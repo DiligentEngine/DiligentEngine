@@ -9,4 +9,12 @@
     <Description>The engine's foundation: hashing, math, containers, IO, logging, threading and serialization.</Description>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- The engine's generators run over this project too: [Serialized] is declared here and
+         Core's own types may carry it. ReferenceOutputAssembly false because a generator ships
+         inside the compiler and nothing links it. -->
+    <ProjectReference Include="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
 </Project>

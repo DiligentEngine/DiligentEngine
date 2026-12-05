@@ -5,6 +5,7 @@
 
   <Folder Name="/Foundation/">
     <Project Path="Foundation/Diligent.Core/Diligent.Core.csproj" />
+    <Project Path="Foundation/Diligent.Core.Generators/Diligent.Core.Generators.csproj" />
     <Project Path="Foundation/Diligent.Core.Tests/Diligent.Core.Tests.csproj" />
   </Folder>
   <Folder Name="/Engine/" />

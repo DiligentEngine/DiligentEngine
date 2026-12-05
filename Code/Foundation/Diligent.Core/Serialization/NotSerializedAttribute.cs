@@ -11,7 +11,14 @@ namespace Diligent.Core.Serialization;
 ///
 /// FIELD ORDER IS THE BINARY FORMAT, so adding or removing this on an existing type changes what
 /// old data means exactly as inserting a field would.
-[AttributeUsage(AttributeTargets.Field, AllowMultiple = false, Inherited = false)]
+/// It applies to a PROPERTY as well, which the Beef's did not need to: a generated body walks
+/// fields, so a C# auto-property on a serialized type would be data that is silently not stored.
+/// The generator reports one (DLG0003), and this is how a property says it was meant to be left
+/// out.
+[AttributeUsage(
+    AttributeTargets.Field | AttributeTargets.Property,
+    AllowMultiple = false,
+    Inherited = false)]
 public sealed class NotSerializedAttribute : Attribute
 {
 }

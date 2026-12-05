@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The engine's source generators. They run INSIDE the compiler, so they are a
+       netstandard2.0 library whatever the engine targets, and they reference nothing of the
+       engine's: a generator that depended on Diligent.Core could not generate code for it. What
+       they know of the engine is attribute names, as strings. -->
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>Diligent.Core.Generators</RootNamespace>
+    <Description>The engine's Roslyn source generators.</Description>
+
+    <!-- Shipped inside the compiler rather than beside the engine. -->
+    <IsPackable>false</IsPackable>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Roslyn's analyzers insist a reported rule is tracked, so the file is part of the build. -->
+    <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all"
+                      ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

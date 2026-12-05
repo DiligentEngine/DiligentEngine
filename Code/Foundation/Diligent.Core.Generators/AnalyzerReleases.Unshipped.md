@@ -1,0 +1,11 @@
+; The rules the engine's generators report, which Roslyn's own analyzers insist are tracked:
+; a rule that appears or changes severity without a line here is a silent change to what the
+; build refuses.
+
+### New Rules
+
+Rule ID | Category               | Severity | Notes
+--------|------------------------|----------|-------------------------------------------------
+DLG0001 | Diligent.Serialization | Error    | A [Serialized] type must be partial
+DLG0002 | Diligent.Serialization | Error    | A base's private field cannot be serialized
+DLG0003 | Diligent.Serialization | Warning  | An auto-property on a serialized type is not stored

@@ -60,6 +60,17 @@
     <VersionSuffix Condition="'$(Configuration)' == 'Debug'">dev</VersionSuffix>
   </PropertyGroup>
 
+  <!-- A generator runs inside the compiler, which is not the engine's target framework and
+       which holds it to none of the engine's shipping rules: it ships no code to a player, so
+       the AOT and trimming analyzers have nothing to say about it, and its own framework is
+       whatever Roslyn loads. -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Generators'))">
+    <IsAotCompatible>false</IsAotCompatible>
+    <EnableAotAnalyzer>false</EnableAotAnalyzer>
+    <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+    <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
+  </PropertyGroup>
+
   <!-- A test module is named <Module>.Tests beside the module it tests, as in Raptor. -->
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
     <IsPackable>false</IsPackable>

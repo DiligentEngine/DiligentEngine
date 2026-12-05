@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` started; builds clean, 452 tests pass and 2 Linux-only skip, NativeAOT proven |
+| current wave | 2, `Core` started; builds clean, 464 tests pass and 2 Linux-only skip, NativeAOT proven |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,284 under `Code/` |
+| `.bf` files left to translate | 4,275 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -51,8 +51,13 @@ Nothing below this line is ported until these hold.
       `allocator-allowlist.txt`
 - [ ] The `[NoAlloc]` attribute and its Roslyn analyzer, reading that same allowlist, because
       C# has no `new` means heap and no `scope` means stack to grep for
-- [ ] The descriptor generator skeleton: one attribute, one generated table, one
-      `[ModuleInitializer]`, a snapshot test over the generated text
+- [~] The generator project, `Diligent.Core.Generators`, and the first real generator in it:
+      `[Serialized]` emits the Serialize body a type's fields describe, which is what Beef's
+      comptime attribute did. It reports three diagnostics of its own (DLG0001 a type that is not
+      partial, DLG0002 a base's private field it cannot name, DLG0003 an auto-property that would
+      silently not be stored), tracked in `AnalyzerReleases.Unshipped.md`. Still open from this
+      item: the generated registry table, the `[ModuleInitializer]`, and the snapshot test over
+      the generated text
 - [x] A NativeAOT publish: a probe exercising every `Diligent.Core` type published to a 1.1MB
       self-contained win-x64 binary and ran correctly, with no AOT or trim warnings. The SDL3
       half of this item is still open
@@ -123,11 +128,13 @@ Started, in file order rather than as one commit:
       `BinarySerializerContext`; and the versioned payload, the schema recorder and the registry,
       `VersionedPayload`, `SchemaRecorder`, `SerializableRegistry`, `GlobalSerializableRegistry`
       and `SerializableRenames`. That is the RUNTIME HALF COMPLETE, all 22 files, with 7 test
-      files. What is left is the two generators and the test files that drive generated bodies:
-      `VersionedPayloadTests` and `SerializableRegistryTests` keep their `.bf` because the cases
-      still to port are in them (7 and 3 of them), and `WireKeyTests`,
-      `GeneratedSerializeTests`, `InheritedSerializeTests`, `ForeignTypeTests` and the seven
-      samples they use are wholly generated
+      files. The FIRST generator is done too, `[Serialized]`, with its six samples,
+      `WireKeyTests` and `GeneratedSerializeTests`. 2 files and 3 test files left:
+      `SerializableRegistryAttribute`'s generated table (with `TestSerializables` and three cases
+      of `SerializableRegistryTests`), `InheritedSerializeTests`, the seven cases of
+      `VersionedPayloadTests` that drive a generated envelope, and `ForeignType`, which marks a
+      type the project does not own: Beef put the attribute on an `extension`, and the C# answer
+      is a generator feature rather than a language one
 - [x] `Reflection`, all 15 of the files that are being ported, with one test file that has no
       Beef counterpart. The 12 files and 437 lines of script surface went with the no-scripting
       decision, and `IReflectedList` went with them for a reason of its own: its design is
@@ -422,6 +429,10 @@ here gets rediscovered as a bug.
 | An attribute is a sealed class, and `ReflectUser` has no counterpart | `Core/Reflection/*.cs` | a Beef attribute is a struct and a C# one must derive from `System.Attribute`, so all fifteen are sealed classes. The bigger difference is what `[AttributeUsage(..., .ReflectAttribute, ReflectUser = .Type | .NonStaticFields)]` did: Beef's reflection is opt in, so the attribute carried the opt-in with it and declaring a component WAS asking for its fields to be findable. C# reflection is not opt in, so nothing is needed to SEE them under CoreCLR; what the player needs is for them to survive trimming and AOT, and an attribute cannot ask for that on its user's behalf. The descriptor generator is what roots them, which is one more reason it is a stage 0 item |
 | `SerializableComponent`'s identity is `StoredTypeId` | `Core/Reflection/SerializableComponentAttribute.cs` | `System.Attribute` already has a `TypeId`, and it means which attribute instance this is for a duplicate check. Hiding a framework member whose meaning is unrelated is worse than a longer name |
 | The inspector marks share names with `System.ComponentModel`'s | `Core/Reflection/*.cs` | `DisplayName`, `Description`, `Category` and `ReadOnly` all exist there, and these are the engine's own anyway: the set has to be uniform, and `Range`'s step and `References` have nothing there to be. Nothing is ambiguous unless a file imports that namespace, which engine code has no reason to |
+| `[Serializable]` is `[Serialized]` | `Core/Serialization/SerializedAttribute.cs`, and 286 sites to come | `System.SerializableAttribute` exists and `using System;` is in every file, so `[Serializable(3)]` would be an ambiguous NAME at every one of those sites, before any overload resolution. The Beef had no such clash. Everything else about it is unchanged, including the three arguments and their defaults |
+| A serialized type must be `partial`, and its generated body is an EXPLICIT implementation | `Core.Generators/SerializeGenerator.cs`, and every serialized type | Beef's comptime added members to any type and added the interface to it; a C# generator adds them to another part of the same declaration, so there has to be one, and it says so (DLG0001) rather than silently emitting nothing. The body is `void ISerializable.Serialize(...)`, as the Beef's was, and for the reason the Beef only hinted at: a type whose base also carries the attribute would otherwise declare a public Serialize that HIDES the base's, where what a derived body is is the whole chain's. The cost, which the Beef's comment names, is that a direct call cannot reach it, so a serializable FIELD moves through the free function |
+| The generated type id is `StableTypeId` | `Core.Generators/SerializeGenerator.cs` | the Beef emitted a `TypeId` const. `TypeId` is the name of the runtime helper class that computes it, and a member of that name inside a type would shadow the class for every other line in that type. The generator carries its own copy of the FNV hash, because it cannot reference Core, and a test asserts the two agree: a disagreement would not break a build, it would orphan every asset already written |
+| A generated body walks FIELDS, so a property is a silent hole | `Core.Generators/SerializeGenerator.cs`, `NotSerializedAttribute.cs` | the Beef walked fields too, and Beef's data types are fields, so it never had to say so. C# habit reaches for an auto-property, which the walk cannot see and which would be data that is quietly not stored: the exact class of bug the rest of this design goes out of its way to prevent. The generator warns (DLG0003), and `[NotSerialized]` now applies to a property as the way to say it was meant to be left out. A base's PRIVATE field is the same kind of hole from the other side, and is an error (DLG0002), where the Beef's walk would have emitted a name that does not compile |
 | No scripting | `Script`, `Script.Facades`, `Script.Resource`, `Script.Pipeline`, `Http.Script`, `Mcp.Script`, and the three VM plugins | the host language is the script language. 6,247 code and 4,114 tests dropped at the bottom rather than patched out at the top |
 | `GUI` loses its `Script` edge | `Scene/GuiScript.cppm` (136 lines), `ScriptDelegate` on a node, in `Tween` and in `Toast` | the facade has no caller and a node's script delegate is a C# delegate. `GUIReflectionImpl` is not script code and becomes generated descriptors |
 | `Net.Manager` RPC dispatch | `ScriptRpcHandler`, `ScriptRpcKind`, `ScriptBinding` | a delegate table, smaller than what it replaces |
