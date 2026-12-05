@@ -1,0 +1,22 @@
+# Patch files must keep LF endings: `git apply` and `patch` match context lines byte for byte,
+# and a CRLF checkout (core.autocrlf=true on Windows) makes them fail against the LF sources
+# they target. The port ledger carries these for changes that cross a module boundary.
+*.patch -text
+*.diff -text
+
+# Batch files must be CRLF: cmd.exe can misparse LF-only scripts, notably around labels and goto.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Shell scripts must be LF, whatever a contributor's core.autocrlf says: a CRLF shebang makes
+# Linux reject the script outright, and these are committed from Windows.
+*.sh text eol=lf
+
+# A native binding's committed archives are binary.
+Dependencies/*/dist/** -text
+*.lib binary
+*.a binary
+*.dll binary
+*.so binary
+*.dylib binary
+*.pdb binary

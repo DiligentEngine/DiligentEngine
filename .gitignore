@@ -1,0 +1,49 @@
+# Build output. Directory.Build.props puts every project's bin and obj under Bin/.
+/Bin/
+# A project that is built outside the solution root still lands these.
+[Bb]in/
+[Oo]bj/
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# LLM
+.claude/settings.local.json
+
+# Test scratch. Suites create these beside the project they run from.
+scratch_*/
+.test-scratch/
+
+# A project's caches (its cook database, import ledger, thumbnails, export builds), wherever it is.
+.cache/
+# Cooked sample output, written at run time and never checked in.
+/Data/Output/
+Cooked/
+Dist/
+# Shader packs are build output. A checkout compiles on demand without one.
+/Data/Engine/Shaders/*.dpak
+
+# Native dependency build trees. The archives under each dist/<Config>-<Platform> are committed;
+# these are the intermediates.
+Dependencies/*/build-debug/
+Dependencies/*/build-release/
+Dependencies/*/build-wasm/
+Dependencies/*/build-android/
+Dependencies/*/build-linux-*/
+__pycache__/
+
+# NativeAOT publish intermediates
+*.ilk
+*.pdb.map
+
+# Beef
+build/
+recovery/
+BeefSpace_User.toml
+
+# The port plan is a working document, kept beside the repo and not tracked in it.
+/PortPlan.md
