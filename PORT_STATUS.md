@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` started; builds clean, 352 tests pass and 2 Linux-only skip, NativeAOT proven |
+| current wave | 2, `Core` started; builds clean, 365 tests pass and 2 Linux-only skip, NativeAOT proven |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,369 under `Code/` |
+| `.bf` files left to translate | 4,362 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -103,7 +103,11 @@ Started, in file order rather than as one commit:
       frontend first, then the sinks. Two files have no Beef counterpart, `LogMessage`, the
       interpolated string handler decision 8 calls for, and `FileLoggerTests`, because
       `FileLogger` is on Core's own IO now and the Beef tested it nowhere
-- [ ] `System`, `Threading`
+- [x] `System`, all 4 files and their 3 test files. They sit at the project root rather than
+      under a `System/` folder, because the Beef put all four in the `Sedulous.Core` namespace
+      and `Diligent.Core.System` would be a namespace fighting the framework's for every name
+      inside it
+- [ ] `Threading`
 - [ ] `Serialization` (24 files, 1,815 lines), where the attribute and registry model meets the
       descriptor generator
 - [ ] `Reflection`, less the 437 lines of script surface
@@ -374,6 +378,9 @@ here gets rediscovered as a bug.
 | A composite owns what it is given | `Core/Logging/CompositeLogger.cs`, and its test | the Beef's `Add` took an owns flag so that something could delete a child. One rule replaces it: adding hands the logger over, `Remove` takes it back, and `Dispose` disposes the children that hold anything, which is the chain the Beef had when a global logger owned a composite that owned a file logger |
 | `FileLogger` is on Core's own IO | `Core/Logging/FileLogger.cs`, and its new test | the Beef built it on corlib's FileStream and its comment said that was the one thing here that would change when Core's IO landed. `FileMode.Append` is its OpenOrCreate-and-seek-to-the-end, and the line is encoded to UTF-8 on the way out, where the Beef's string was already UTF-8 and went out as it stood |
 | `DebugLogger` writes through Trace | `Core/Logging/DebugLogger.cs` | C#'s `Debug.WriteLine` is compiled out of a build without DEBUG defined, and a debugger logger is still wanted in a release build that is being debugged. Trace's default listener is the same OutputDebugString this was reaching for |
+| The zone offset is the framework's | `Core/WallClock.cs`, and its test | the Beef read it from the platform and said why: its corlib's TimeZoneInfo.Local is UTC off Windows, because the tz file reader is a stub. This framework reads the system's zone database on every platform, so `FileTimeToSystemTime`, `SystemTimeToTzSpecificLocalTime`, `SystemTimeToFileTime` and `localtime_r` are gone and the function is one call. `CivilTimeOf` stays the arithmetic it was: handing it to DateTime would be shorter and would throw outside the years 1 to 9999, where this answers for any Unix time at all |
+| `Process` is on the framework's, and its arguments go whole | `Core/Process.cs`, and its test | `System.Diagnostics.Process` is the platform calls one layer down, as Core.IO is on the framework's file APIs; what Core owns is the three-way exit code, the output bounded to its last 16 MiB, and a timeout that kills what it started. ArgumentList passes each argument whole, so the command line the Beef had to build and quote by hand is gone, except for the one case that needs it. The two pipes are still drained concurrently, for the reason the Beef's comment gives at length. `LaunchDetached` is LESS detached: forking a process with a managed runtime in it is not something the runtime supports, and ProcessStartInfo has no creation flags, so the double fork, the setsid and the new process group are gone and what survives is that nothing waits on the child. Its PATH search is written out, since `SearchPathW` is Windows only, and a `.cmd` or `.bat` still goes through cmd.exe with a command line built by hand, because cmd parses its own |
+| A crash note hangs on an unhandled exception | `Core/CrashNoteScope.cs`, and its test | the Beef registered a crash WRITER with its runtime, which ran on the crashing thread however it died, a hard fault included. This runtime has no such hook, so the note is printed by an unhandled exception handler, which covers a managed crash and NOT a native fault in a plugin, which is the case the facility was made for. `WriteNote` is the writer itself, separately callable, so a crash reporter can hand it the note without an exception. The scope is a `ref struct` used with `using`, which is Beef's `scope`, and the notes go in one buffer per thread rather than in each scope, since a C# scope cannot hand out a pointer into itself |
 | No scripting | `Script`, `Script.Facades`, `Script.Resource`, `Script.Pipeline`, `Http.Script`, `Mcp.Script`, and the three VM plugins | the host language is the script language. 6,247 code and 4,114 tests dropped at the bottom rather than patched out at the top |
 | `GUI` loses its `Script` edge | `Scene/GuiScript.cppm` (136 lines), `ScriptDelegate` on a node, in `Tween` and in `Toast` | the facade has no caller and a node's script delegate is a C# delegate. `GUIReflectionImpl` is not script code and becomes generated descriptors |
 | `Net.Manager` RPC dispatch | `ScriptRpcHandler`, `ScriptRpcKind`, `ScriptBinding` | a delegate table, smaller than what it replaces |
