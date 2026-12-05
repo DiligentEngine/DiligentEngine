@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` started; builds clean, 365 tests pass and 2 Linux-only skip, NativeAOT proven |
+| current wave | 2, `Core` started; builds clean, 387 tests pass and 2 Linux-only skip, NativeAOT proven |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,362 under `Code/` |
+| `.bf` files left to translate | 4,353 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -107,7 +107,9 @@ Started, in file order rather than as one commit:
       under a `System/` folder, because the Beef put all four in the `Sedulous.Core` namespace
       and `Diligent.Core.System` would be a namespace fighting the framework's for every name
       inside it
-- [ ] `Threading`
+- [ ] `Threading`: the job system is done, `JobItem`, `Counter`, `ThreadNames`, `JobHooks`,
+      `JobSystem` and `GlobalJobSystem` with their two test files. `Cancel` was dropped for the
+      framework's cancellation token (decision 13). 1 file and 628 lines left, `TaskPool`
 - [ ] `Serialization` (24 files, 1,815 lines), where the attribute and registry model meets the
       descriptor generator
 - [ ] `Reflection`, less the 437 lines of script surface
@@ -381,6 +383,10 @@ here gets rediscovered as a bug.
 | The zone offset is the framework's | `Core/WallClock.cs`, and its test | the Beef read it from the platform and said why: its corlib's TimeZoneInfo.Local is UTC off Windows, because the tz file reader is a stub. This framework reads the system's zone database on every platform, so `FileTimeToSystemTime`, `SystemTimeToTzSpecificLocalTime`, `SystemTimeToFileTime` and `localtime_r` are gone and the function is one call. `CivilTimeOf` stays the arithmetic it was: handing it to DateTime would be shorter and would throw outside the years 1 to 9999, where this answers for any Unix time at all |
 | `Process` is on the framework's, and its arguments go whole | `Core/Process.cs`, and its test | `System.Diagnostics.Process` is the platform calls one layer down, as Core.IO is on the framework's file APIs; what Core owns is the three-way exit code, the output bounded to its last 16 MiB, and a timeout that kills what it started. ArgumentList passes each argument whole, so the command line the Beef had to build and quote by hand is gone, except for the one case that needs it. The two pipes are still drained concurrently, for the reason the Beef's comment gives at length. `LaunchDetached` is LESS detached: forking a process with a managed runtime in it is not something the runtime supports, and ProcessStartInfo has no creation flags, so the double fork, the setsid and the new process group are gone and what survives is that nothing waits on the child. Its PATH search is written out, since `SearchPathW` is Windows only, and a `.cmd` or `.bat` still goes through cmd.exe with a command line built by hand, because cmd parses its own |
 | A crash note hangs on an unhandled exception | `Core/CrashNoteScope.cs`, and its test | the Beef registered a crash WRITER with its runtime, which ran on the crashing thread however it died, a hard fault included. This runtime has no such hook, so the note is printed by an unhandled exception handler, which covers a managed crash and NOT a native fault in a plugin, which is the case the facility was made for. `WriteNote` is the writer itself, separately callable, so a crash reporter can hand it the note without an exception. The scope is a `ref struct` used with `using`, which is Beef's `scope`, and the notes go in one buffer per thread rather than in each scope, since a C# scope cannot hand out a pointer into itself |
+| The job system is the engine's own, not Task | `Core/Threading/JobSystem.cs`, and its test | the framework's thread pool and Task give neither caller participation (a thread that waits runs jobs itself, which is what keeps a zero-worker pool correct and the main thread unblocked under WASM) nor a stable slot per worker to index per-worker scratch with, and both decide for themselves how many threads to run. The frame owns those three things, so the pool stays the engine's. What the framework does supply is the parts underneath: `Environment.ProcessorCount` for the core count the Beef had to ask the platform for, `lock` for its Monitor, and a `SemaphoreSlim` for its latching WaitEvent, which counts the wakes rather than latching one, so a worker may wake to find another took the job and looks again |
+| Reference counting and delegate ownership go | `Core/Threading/JobItem.cs`, `Counter.cs`, `JobSystem.cs` | the Beef's pool OWNED each job's delegate and deleted it once it had run, and its destructor freed what was still queued. The collector owns delegates here, so none of that is written, and a pool destroyed with work in it leaks nothing. `Counter` loses more than that: `Wait` ended with a fence that took the counter's lock, so a caller destroying the counter the moment Wait returned could not free it underneath the thread that had just driven the count to zero inside that lock. Nothing can free it now, so the fence is gone. Its three fields are `internal` where the Beef reached them with `[Friend]` |
+| A thread's name is the framework's | `Core/Threading/ThreadNames.cs`, and its test | the Beef kept the first 31 bytes in a fixed per-thread buffer, so that naming a thread allocated nothing. `Thread.CurrentThread.Name` allocates the one string, which happens once per thread, and in exchange the name is what a debugger's thread list and an external profiler show as well. The 31-byte cut goes with the buffer |
+| A test never asserts inside a job | `Core.Tests/Threading/JobSystemTests.cs` | the Beef's bodies asserted on worker threads, and could. An exception on a worker thread here is nobody's to catch and takes the process with it, so a body records what it saw and the assertion is made on the thread that waited. The classes that install job hooks, which are process-wide, share an xunit collection, because classes otherwise run in parallel and one class's hooks would count another's jobs |
 | No scripting | `Script`, `Script.Facades`, `Script.Resource`, `Script.Pipeline`, `Http.Script`, `Mcp.Script`, and the three VM plugins | the host language is the script language. 6,247 code and 4,114 tests dropped at the bottom rather than patched out at the top |
 | `GUI` loses its `Script` edge | `Scene/GuiScript.cppm` (136 lines), `ScriptDelegate` on a node, in `Tween` and in `Toast` | the facade has no caller and a node's script delegate is a C# delegate. `GUIReflectionImpl` is not script code and becomes generated descriptors |
 | `Net.Manager` RPC dispatch | `ScriptRpcHandler`, `ScriptRpcKind`, `ScriptBinding` | a delegate table, smaller than what it replaces |
@@ -469,6 +475,15 @@ Dated, with the reason, so none of them gets re-litigated from memory.
 11. **2026-12-05. Bind the native dependencies on demand**, in the module that needs each, with
    the linkage decision, `SDL3` and `Bulkan` settled up front because stage 0 and wave 4 cannot
    wait for them.
+13. **2026-12-05. Cooperative cancelling is the framework's `CancellationToken`.** `Cancel.bf`
+    (47 lines) is deleted rather than translated. It is the same design as
+    `CancellationTokenSource` and `CancellationToken`, with two things it could not have: a token
+    is a struct there, so there is nothing to reference count and nothing to keep alive past its
+    source, and `CancellationToken.None` is the "nothing to cancel" the Beef spelled as a null
+    token, which cannot be mistaken for a token nobody checked. It also hands straight to every
+    framework API that takes one, which the engine's own would have needed an adapter for. 31
+    sites in 8 files translate as `CancelToken.Requested(token)` to `token.IsCancellationRequested`.
+    What stays in Core is `ErrorCode.Cancelled`, which is what cancelled work returns.
 12. **2026-12-05. The SIMD compute types are dropped, not ported.** `Float4Simd`, `Vector2`,
     `Vector3`, `Vector4`, `Matrix4` and `SimdMathTests`, 562 lines. Verified in both trees: in
     Sedulous nothing outside those five files and their test names any of them, and in Raptor
