@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` started; builds clean, 63 tests pass, NativeAOT proven |
+| current wave | 2, `Core` started; builds clean, 119 tests pass, NativeAOT proven |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,450 under `Code/` |
+| `.bf` files left to translate | 4,444 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -86,13 +86,14 @@ Started, in file order rather than as one commit:
 - [x] `Base`, `Hashing`, `StringHash`, `ByteSize` (was `ByteSizeText`)
 - [x] `Random`, `SystemEntropy`, `Sha256`, `FixedStepper`, and `Math/GuidGeneration` with them
 - [ ] `SystemPaths`, which needs `IO/Path`'s join and so lands with `IO`
-- [ ] `Math` (36 files, 3,801 lines after `GuidScripting` went with scripting), ported whole
-      per decision 7. Started: `Math` itself, the seven small enums, `Color` and `Color32`, with
-      their tests. Left: the vectors (`Float2`, `Float3`, `Float4`, `Float4Simd`, `Quaternion`),
-      the matrices (`Float3x3`, `Float4x4`, `Transform`, `Projection`), the near-dead
-      `Vector2/3/4` and `Matrix4`, the geometry (`AABB`, `Plane`, `Ray`, `Rectangle`,
+- [ ] `Math`, ported whole per decision 7, less `GuidScripting` (scripting) and the five SIMD
+      files (decision 12, 374 lines). 13 of its 36 files are done: `Math` itself, the seven small
+      enums, `Color` and `Color32`, and the packed vectors `Float2`, `Float3` and `Float4`, with
+      their tests. 17 files and 2,626 lines left: `Quaternion`, the matrices (`Float3x3`,
+      `Float4x4`, `Transform`, `Projection`), the geometry (`AABB`, `Plane`, `Ray`, `Rectangle`,
       `BoundingSphere`, `BoundingFrustum`, `BoundingVolumes`) and the curves (`Curve`,
-      `CurveKey`, `Easings`, `Gradient`, `ContentFit`)
+      `CurveKey`, `Easings`, `Gradient`, `ContentFit`). `Quaternion` needs `Float4x4`, so the
+      matrices go first
 - [x] `Containers`, all three files
 - [ ] `IO`, `Logging`, `System`, `Threading`
 - [ ] `Serialization` (24 files, 1,815 lines), where the attribute and registry model meets the
@@ -326,6 +327,9 @@ here gets rediscovered as a bug.
 
 | what | where | why |
 |---|---|---|
+| The SIMD compute types are not ported | `Core/Math/Float4Simd`, `Vector2/3/4`, `Matrix4`, `SimdMathTests` (562 lines), against Raptor's `Simd`, `SimdVector`, `SimdMatrix`, `SimdConfig` (630) | decision 12. Nothing outside that group and its own test uses them in either tree, and the Beef ones are built on language level `float4` and `ShuffleVector` that C# has no counterpart for, so this would be a rewrite of dead code |
+| Compound assignment is derived, not declared | `Core/Math/Float2.cs`, `Float3.cs`, `Float4.cs` | Beef does not derive `+=` from `+`, so each type declared four mutating compound operators beside its four binary ones. C# derives them, with the same result for a value type and one copy of the arithmetic to keep correct. C# 14 would allow declaring them, but only an in-place mutation of a large value would earn that |
+| Equality takes four members where the Beef took one | `Core/Math/*.cs` | Beef's `[Commutable] operator==` gave `!=` and `Equals` for free. C# warns unless `==`, `!=`, `Equals(T)`, `Equals(object)` and `GetHashCode` are all present and agree, so each value type spells out all five. `IEquatable<T>` as well, which keeps a boxing conversion out of a generic comparison |
 | No scripting | `Script`, `Script.Facades`, `Script.Resource`, `Script.Pipeline`, `Http.Script`, `Mcp.Script`, and the three VM plugins | the host language is the script language. 6,247 code and 4,114 tests dropped at the bottom rather than patched out at the top |
 | `GUI` loses its `Script` edge | `Scene/GuiScript.cppm` (136 lines), `ScriptDelegate` on a node, in `Tween` and in `Toast` | the facade has no caller and a node's script delegate is a C# delegate. `GUIReflectionImpl` is not script code and becomes generated descriptors |
 | `Net.Manager` RPC dispatch | `ScriptRpcHandler`, `ScriptRpcKind`, `ScriptBinding` | a delegate table, smaller than what it replaces |
@@ -341,7 +345,7 @@ here gets rediscovered as a bug.
 | Beef's namespace-scope `static {}` blocks become one partial class | `Core/Math/*.cs` | Beef spells free functions as an anonymous static block per file, so a caller writes `Clamp(x, 0, 1)` unqualified. `static partial class Math` is the counterpart: each file adds its own overloads, so `Lerp(Color, Color, float)` stays in the same overload set as `Lerp(float, float, float)`, and a caller writes `using static Diligent.Core.Math;`. It shadows `System.Math` inside the engine, with the same outside-the-namespace caveat as `Random` |
 | A struct constant becomes a static readonly field | `Core/Math/Color.cs`, `Color32.cs` | C# allows `const` only for the primitives, so `Color.White` and the rest are `static readonly`, as the framework's own colour types have them |
 | `new Color()` and `default(Color)` differ | `Core/Math/Color.cs`, `Color32.cs` | Beef's field initialisers gave an opaque alpha to both. C# runs the parameterless constructor for `new Color()` and skips it for `default(Color)`, so the second is transparent black. Both are now pinned by a test |
-| No compile-time assertions | `Core/Math/MathTests.cs` | Beef's `Compiler.Assert` in a never-called method stopped the BUILD when a constant was wrong. C# has no comptime assert, so those two facts are checked at run time with the rest |
+| No compile-time assertions | `Core/Math/MathTests.cs`, `Float2Tests.cs`, `Float3Tests.cs`, `Float4Tests.cs` | Beef's `Compiler.Assert` in a never-called method stopped the BUILD when a constant was wrong or a struct's layout moved. C# has no comptime assert, so those facts are checked at run time with the rest. The layout cases keep their force: `Unsafe.SizeOf<T>()` and `Unsafe.ByteOffset` through the tests' `Layout` helper, which needs no field name string and nothing the trimmer can lose, where `offsetof` was a keyword |
 | `HandlePool.Get` hands back a reference, not a pointer | `Core/Containers/HandlePool.cs` | the Beef returned `T*` into a slot. A `ref T` is what the collector tracks, so the value may be a managed type and the slot still never moves out from under it. Absence is `Unsafe.NullRef<T>()`, which `Unsafe.IsNullRef` tests, and a `TryGet` is there for callers that want a copy. The test's pointer-identity assertion becomes `Unsafe.AreSame`, which asks the same question |
 | A `HandlePool` is disposable | `Core/Containers/HandlePool.cs` | the Beef freed its pages in a destructor. The pages are the collector's here, so what Dispose is for is the pool id, of which there are 255 per handle type. A pool never disposed holds its id until the process ends, where Beef's scope exit released it |
 | Ordered atomics become `Volatile` | `Core/Containers/HandlePool.cs` | Beef spells the ordering on the operation (`Interlocked.Store(ref x, v, .Release)`). C# has `Volatile.Write` and `Volatile.Read` for release and acquire, and a plain read for relaxed |
@@ -414,6 +418,18 @@ Dated, with the reason, so none of them gets re-litigated from memory.
 11. **2026-12-05. Bind the native dependencies on demand**, in the module that needs each, with
    the linkage decision, `SDL3` and `Bulkan` settled up front because stage 0 and wave 4 cannot
    wait for them.
+12. **2026-12-05. The SIMD compute types are dropped, not ported.** `Float4Simd`, `Vector2`,
+    `Vector3`, `Vector4`, `Matrix4` and `SimdMathTests`, 562 lines. Verified in both trees: in
+    Sedulous nothing outside those five files and their test names any of them, and in Raptor
+    `Simd.cppm`, `SimdVector.cppm` and `SimdMatrix.cppm` are imported only by each other and by
+    `Core.Tests/SimdMathTests.cpp`. They are an unused fast path, and in C# they would be a
+    rewrite rather than a translation: the Beef ones are built on its language level `float4` and
+    `ShuffleVector`, whose C# counterpart is `Vector128<float>` with `Vector128.Shuffle`, and the
+    BCL's own `System.Numerics.Vector4` and `Matrix4x4` are already hardware accelerated, so a
+    hand-written mirror would have to earn its place against them. When a profile names a hot
+    loop, that loop gets `Vector128<T>` where the measurement says to, and the packed `Float*`
+    types stay what everything stores. The `.bf` files stay in the tree until the port is
+    otherwise done, so the decision is reversible by translating them then.
 
 ## Open questions
 
