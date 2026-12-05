@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 0, in progress |
 | current wave | 2, `Core` started; builds clean, 447 tests pass and 2 Linux-only skip, NativeAOT proven |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,321 under `Code/` |
+| `.bf` files left to translate | 4,315 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -110,12 +110,7 @@ Started, in file order rather than as one commit:
 - [x] `Threading`, all 7 of the files that are being ported, and their 3 test files, in two
       commits: the job system, then `TaskPool`. `Cancel` was dropped for the framework's
       cancellation token (decision 13)
-- [ ] `Memory` (4 files, 255 lines), which the list above never mentioned and which is the next
-      decision: `RefControl`, `SharedObject` and `WeakRef` are manual memory management whose
-      counterpart is the collector (`WeakReference<T>` for the last), and `LeakProbe` is what the
-      stage 0 allocation tripwire supersedes. 36 files name `RefCounted`, 25 `WeakRef` and 11
-      `SharedObject`; two of those users are ported already, `CancelToken` as the framework's
-      token and `TaskHandle` as a plain object, and neither needed it
+- [x] `Memory`, all 4 files and their 2 test files, dropped rather than ported (decision 14)
 - [ ] `Serialization` (24 files, 1,815 lines), where the attribute and registry model meets the
       descriptor generator. It splits cleanly, which the file counts now say: 22 of the 24 files
       are RUNTIME and are being translated now, and 2 are comptime GENERATORS
@@ -415,6 +410,7 @@ here gets rediscovered as a bug.
 | A version chain is read through locals | `Core/Serialization/VersionedPayload.cs` | the Beef took the address of a list element's field and read straight into it. `SerializedDataVersion` is readonly here, which is the better shape for a value nothing else mutates, so the loop reads into a local pair and writes the entry back. The envelope on the wire is unchanged, which its schema test pins |
 | A renamed type's test is new | `Core.Tests/Serialization/VersionedPayloadTests.cs`, `SerializableRenames.cs` | `SerializableRenames` is what lets a payload saved under a type's former name still read, and the Beef tested it nowhere. It has a case now, which needed one new member, `Clear`, so the test does not leak a rename into another. Its two tables are plain dictionaries built eagerly where the Beef built them lazily, because C# runs a static initialiser before the first access and Beef does not promise that order |
 | `Serializing.Serialize` is spelled out inside a serializable type | `Core.Tests/Serialization/HandWrittenSample.cs`, `StaleVersionSample.cs` | a type implementing `ISerializable` has its own member called Serialize, and a member wins over a `using static` import, so a body calling the free function has to name the class. The Beef named its namespace at exactly those sites for exactly that reason, and a generated body will do the same |
+| Reference counting is the collector's job | `Core/Memory` (dropped), and every type that held a count | decision 14. What the count was for was memory, and the collector owns that; the weak half is `WeakReference<T>`. What survives is the other thing a destructor did: a type whose death does something gets `IDisposable` and an owner that disposes it, which is why `FileLogger`, `FileStream`, `BufferedStream`, `FileRegionStream`, `JobSystem`, `TaskPool` and `CompositeLogger` are disposable and `Curve`, `CancelToken` and `TaskHandle` are not |
 | No scripting | `Script`, `Script.Facades`, `Script.Resource`, `Script.Pipeline`, `Http.Script`, `Mcp.Script`, and the three VM plugins | the host language is the script language. 6,247 code and 4,114 tests dropped at the bottom rather than patched out at the top |
 | `GUI` loses its `Script` edge | `Scene/GuiScript.cppm` (136 lines), `ScriptDelegate` on a node, in `Tween` and in `Toast` | the facade has no caller and a node's script delegate is a C# delegate. `GUIReflectionImpl` is not script code and becomes generated descriptors |
 | `Net.Manager` RPC dispatch | `ScriptRpcHandler`, `ScriptRpcKind`, `ScriptBinding` | a delegate table, smaller than what it replaces |
@@ -503,6 +499,29 @@ Dated, with the reason, so none of them gets re-litigated from memory.
 11. **2026-12-05. Bind the native dependencies on demand**, in the module that needs each, with
    the linkage decision, `SDL3` and `Bulkan` settled up front because stage 0 and wave 4 cannot
    wait for them.
+14. **2026-12-05. `Core/Memory` is dropped, not ported.** `RefControl`, `SharedObject`,
+    `WeakRef` and `LeakProbe`, 255 lines, with their 178 lines of tests. The first three are a
+    strong and weak reference counting pair whose whole job is lifetime, which is the collector's
+    here, and whose weak half is `WeakReference<T>`: `TryGetTarget` is exactly `WeakRef.Lock`.
+    Read in the tree before deciding: `SharedObject` has 9 users, and what their destruction frees
+    is managed memory (`StaticMeshLife` is an EMPTY SharedObject, a lifetime token held only so a
+    weak reference can ask whether its mesh is still there; `ResourceHandle`'s destructor deletes
+    its product and its callback). `WeakRef<T>` has 4 real users, all of them asking that same
+    question, and the only behaviour that changes is WHEN the answer turns false: at the next
+    collection rather than at the last Release, which for a cache that evicts entries whose
+    source is gone means evicting a little later. `LeakProbe` looks up LeakSanitizer's
+    `__lsan_do_recoverable_leak_check` through dlsym; native leak checking belongs with the
+    native dependencies and the sanitizer lanes, and the managed side's concern is the stage 0
+    allocation tripwire, which is a different question.
+
+    WHAT IS NOT FREE, and is the reason this is written down rather than assumed: dropping the
+    count does not answer deterministic RELEASE. Where a type's destruction does something (a GPU
+    resource, a native handle, a file), the type becomes `IDisposable` and an owner disposes it;
+    `FileLogger` and `FileStream` are that already. And where such a thing has MANY owners, which
+    is what reference counting was for, the answer is the handle pool `Containers` already
+    carries (an id that outlives nothing) or a count on that one type. `Resource` and `RHI` are
+    where that question comes due, in wave 3; this decision says only that Core will not be
+    carrying a generic answer to it.
 13. **2026-12-05. Cooperative cancelling is the framework's `CancellationToken`.** `Cancel.bf`
     (47 lines) is deleted rather than translated. It is the same design as
     `CancellationTokenSource` and `CancellationToken`, with two things it could not have: a token
