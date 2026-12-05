@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Foundation's lowest library. Nothing in the engine is below it, so it references nothing
+       but the framework. Everything a module must not choose for itself is in
+       Directory.Build.props. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Core</RootNamespace>
+    <Description>The engine's foundation: hashing, math, containers, IO, logging, threading and serialization.</Description>
+  </PropertyGroup>
+
+</Project>

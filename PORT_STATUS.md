@@ -12,10 +12,10 @@ ported, or ported but not ticked, is worse than no record at all.
 
 | | |
 |---|---|
-| stage | 0, nothing ported |
-| current wave | not started |
+| stage | 0, in progress |
+| current wave | 2, `Core` started |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,691 |
+| `.bf` files left to translate | 4,478 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -25,6 +25,9 @@ The ledger is git, not this table. Recount before editing the numbers above:
 git ls-files "Code/**/*.bf" | wc -l      # left to translate
 git ls-files "Code/**/*.cs" | wc -l      # translated
 ```
+
+The 206 `.bf` files under `Data/SampleProjects/` are a sample game's own plugin code, not
+engine code, and are not in that count or in the waves below.
 
 A module is ported when its own `.bf` files are gone, its tests are translated and green, and its
 row below is ticked. Anything less is in progress. The waves below hold 139 rows; 137 is that
@@ -67,6 +70,24 @@ A source-less CMake interface target in Raptor, carrying the warning and languag
 ### Wave 2: 0 of 1 (25,552 code, 11,216 tests)
 
 - [ ] `Core` (25,552 code, 11,216 tests)
+
+Raptor's line count is an upper bound here, not an estimate. `Sedulous.Core` is 12,005 lines in
+144 files, with 10,709 lines of tests in 80, because Beef's corlib supplied what Raptor's Core
+had to write: Raptor's `Containers/` is 1,992 lines against 595, its `Text/` 1,648 against
+nothing, its `RTTI/` 666 against nothing, its `Reflection/` 4,345 against 818. The BCL supplies
+the same things here. Expect the same correction in other waves.
+
+Started, in file order rather than as one commit:
+
+- [x] the project, `Diligent.Core` and `Diligent.Core.Tests`
+- [x] `ErrorCode`, and the `Result` type the error decision calls for (no Beef counterpart)
+- [x] `Base`, `Hashing`, `StringHash`, `ByteSize` (was `ByteSizeText`)
+- [ ] `Sha256`, `Random`, `SystemEntropy`, `FixedStepper`, `SystemPaths`
+- [ ] `Math` (37 files, 3,833 lines), ported whole per decision 7
+- [ ] `Containers`, `IO`, `Logging`, `System`, `Threading`
+- [ ] `Serialization` (24 files, 1,815 lines), where the attribute and registry model meets the
+      descriptor generator
+- [ ] `Reflection`, less the 437 lines of script surface
 
 ### Wave 3: 0 of 20 (33,102 code, 14,795 tests)
 
@@ -303,6 +324,10 @@ here gets rediscovered as a bug.
 | Allocators are threaded from the C++, not the Beef | everywhere `IAllocator` appears in Raptor, 963 production sites | Beef is manually managed and answers ownership with `delete` and `scope`. C# has a GC, so Raptor's allocator parameter is the structure that keeps the frame path off the managed heap |
 | The prebuilt native archives are not tracked | `Dependencies/*/dist/` | Sedulous commits 271 files and 548MB of Beef-era static archives. The C# side builds its own, and CoreCLR wants shared libraries |
 | `Policy` has no module | wave 1 | a source-less CMake interface target in Raptor; in C# the job is `Directory.Build.props` |
+| `Core/Memory` is not ported | `RefControl`, `WeakRef`, `SharedObject`, `LeakProbe`, 255 lines | manual reference counting is what a GC is, and `LeakProbe` is a Beef leak-check harness with no counterpart. `WeakReference<T>` covers the one case that remains |
+| Core carries script surface that goes | `Core/Reflection` (12 files, 437 lines) and `Math/GuidScripting.bf` (32) | the no-scripting decision reaches into Core: `ScriptWeakTable`, `ScriptWeak`, `ScriptableAttribute`, `ScriptNameAttribute`, `ScriptMemberPolicy`, `ScriptDomains`, `ScriptCounted`, `SceneFacadeAttribute` and four more. Engine-wide the same decision deletes 605 `[Scriptable]` attribute sites as they are met |
+| `HashText` transcodes rather than casting | `Core/Hashing.cs` | Beef's `String` is UTF-8, so its loop hashed each `char8` as a byte. A C# `char` is a UTF-16 code unit, so the literal translation agrees for ASCII and silently disagrees for everything else, which would change saved type ids without failing a test. Runes are decoded and encoded one at a time instead, and the non-ASCII case is now a test |
+| Append-to-a-caller's-String becomes a formattable value | `Core/ByteSize.cs`, and the pattern for the other 676 `AppendF` sites | Beef wrote text without allocating by appending into a caller's `String`. The C# counterpart is `ISpanFormattable`, which an interpolated string handler calls straight into its buffer |
 | Heap allocation is not visible in the source | everywhere | Beef's `new` means the heap and `scope` means the stack, 9,001 and 18,243 sites across Foundation and Pipeline, so a grep audits it. C# has neither: `new` on a struct allocates nothing, the 1,338 `= .()` literals become `new()`, allocation happens with no `new` at all (boxing, capturing lambdas, `params`, iterators, LINQ), and the JIT may stack-allocate a `new`. Replaced by `[NoAlloc]` with an analyzer, the runtime tripwire, and constructing through `arena.Alloc<T>()` on the frame path |
 
 ## Decisions taken
@@ -339,7 +364,27 @@ Dated, with the reason, so none of them gets re-litigated from memory.
    fork's fluent setters are used at zero sites and need not be emitted. Keep it minimal and
    rebased: its value is that upstream regenerates from `vk.xml`. Acceptance test is a probe
    naming all 132 commands and 183 types the backend calls.
-7. **2026-12-05. Bind the native dependencies on demand**, in the module that needs each, with
+7. **2026-12-05. The math types are the engine's own.** All 3,833 lines of `Core/Math` are
+   ported rather than aliased onto System.Numerics: exact control over layout and convention,
+   byte-for-byte parity with Raptor's asset format, and no BCL behaviour to discover. The cost
+   accepted is that SIMD has to be hand-written with `Vector128<T>` where it matters rather than
+   arriving free with `Vector3`.
+8. **2026-12-05. `StringView` becomes `ReadOnlySpan<char>`**, at 5,016 sites, and the
+   allocation-avoiding `(..., String outText)` append pattern becomes `Span<char>` with
+   `TryFormat` or an interpolated string handler, at the 677 `AppendF` sites. The frame path
+   stays allocation free, which is the property those signatures existed for. Where a span
+   cannot go (a field, an `async` method) the site takes a `string` instead.
+9. **2026-12-05. Errors are a `Result` struct in Core**, not exceptions and not bare `Try`
+   methods. It translates one to one from the Beef's 629 `Result<...>` sites, allocates nothing,
+   and keeps failure in the signature. Beef's two shapes collapse into one: a bare
+   `Result<void>` becomes a `Result` carrying `ErrorCode.Unknown`. `Try!` becomes an early
+   return by hand at 64 sites, and C# will not warn on an ignored `Result`, which is work for
+   the analyzer.
+10. **2026-12-05. Projects and namespaces are `Diligent.<Module>`.** `Code/Foundation/
+    Diligent.Core`, assembly and root namespace `Diligent.Core`, and a module is
+    `Diligent.RHI.Vulkan` or `Diligent.Engine.Render`. Subfolder namespaces follow the Beef:
+    `Diligent.Core` at the root, `Diligent.Core.IO` under `IO`.
+11. **2026-12-05. Bind the native dependencies on demand**, in the module that needs each, with
    the linkage decision, `SDL3` and `Bulkan` settled up front because stage 0 and wave 4 cannot
    wait for them.
 
