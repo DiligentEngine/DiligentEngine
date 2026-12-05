@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` done but for decision 12's hold; builds clean, 479 tests pass and 2 Linux-only skip |
+| current wave | 2, `Core` done but for decision 12's hold; builds clean, 495 tests pass and 2 Linux-only skip |
 | modules ported | 0 of 137 |
 | `.bf` files left to translate | 4,267 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -51,13 +51,18 @@ Nothing below this line is ported until these hold.
       `allocator-allowlist.txt`
 - [ ] The `[NoAlloc]` attribute and its Roslyn analyzer, reading that same allowlist, because
       C# has no `new` means heap and no `scope` means stack to grep for
-- [~] The generator project, `Diligent.Core.Generators`, and the first real generator in it:
-      `[Serialized]` emits the Serialize body a type's fields describe, which is what Beef's
-      comptime attribute did. It reports three diagnostics of its own (DLG0001 a type that is not
-      partial, DLG0002 a base's private field it cannot name, DLG0003 an auto-property that would
-      silently not be stored), tracked in `AnalyzerReleases.Unshipped.md`. Still open from this
-      item: the generated registry table, the `[ModuleInitializer]`, and the snapshot test over
-      the generated text
+- [x] The generator project, `Diligent.Core.Generators`, and both of the generators the Beef's
+      comptime attributes became: `[Serialized]` emits the Serialize body a type's fields
+      describe, and `[SerializableRegistry]` emits the RegisterAll that names every serialized
+      type the project declares. Five diagnostics, tracked in `AnalyzerReleases.Unshipped.md`
+      (DLG0001 a type that is not partial, DLG0002 a base's private field it cannot name, DLG0003
+      an auto-property that would silently not be stored, DLG0004 a value type a registry cannot
+      construct, DLG0005 a registry class that is not partial). The snapshot tests over the
+      generated TEXT are `Diligent.Core.Generators.Tests`, which compiles source with a generator
+      attached and reads what came out, diagnostics and all. No `[ModuleInitializer]`, and that is
+      deliberate: the Beef says in as many words that when the table is populated is the
+      application's business and not Core's, and an initializer takes that choice away, along with
+      the point of being able to run two tables with different registrations in one process
 - [x] A NativeAOT publish: a probe exercising every `Diligent.Core` type published to a 1.1MB
       self-contained win-x64 binary and ran correctly, with no AOT or trim warnings. The SDL3
       half of this item is still open

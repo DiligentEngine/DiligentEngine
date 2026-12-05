@@ -293,12 +293,22 @@ public sealed class SerializeGenerator : IIncrementalGenerator
         return $"partial {kind} {type.Name}";
     }
 
+    /// Whether a field's type will have ISerializable when the compilation is whole.
+    ///
+    /// Asking the type alone is NOT enough, and this is the one place a generator differs from
+    /// comptime in a way that bites: a type in this same compilation gets its interface from this
+    /// generator, and a generator cannot see what another pass adds, so a sibling type carrying
+    /// [Serialized] does not implement the interface yet. The attribute is what says it will.
+    private static bool WillBeSerializable(ITypeSymbol type, INamedTypeSymbol? serializable) =>
+        (serializable is not null && Implements(type, serializable))
+            || HasAttribute(type, SerializedAttribute);
+
     private static FieldMove MoveOf(
         ITypeSymbol fieldType, INamedTypeSymbol? serializable, Compilation compilation)
     {
         // A field that IS serializable goes through the interface overloads, which take a value
         // type by reference so that reading does not read into a box.
-        if (serializable is not null && Implements(fieldType, serializable))
+        if (WillBeSerializable(fieldType, serializable))
         {
             return fieldType.IsValueType ? FieldMove.SerializableValue : FieldMove.SerializableObject;
         }
@@ -324,8 +334,7 @@ public sealed class SerializeGenerator : IIncrementalGenerator
                 return FieldMove.StringList;
             }
 
-            if (!element.IsValueType && serializable is not null
-                && Implements(element, serializable))
+            if (!element.IsValueType && WillBeSerializable(element, serializable))
             {
                 return FieldMove.ObjectList;
             }
@@ -709,8 +718,8 @@ public sealed class SerializeGenerator : IIncrementalGenerator
         ImmutableArray<UnreachableFieldReport> Unreachable,
         ImmutableArray<PropertyReport> Properties)
     {
-        /// A file name a nested type cannot collide on.
-        public string FileHint =>
-            (Namespace is null ? string.Empty : Namespace + ".") + DisplayName.Replace('.', '_');
+        /// A file name a nested type cannot collide on. The display name already carries the
+        /// namespace, so it is the whole of it with the dots flattened.
+        public string FileHint => DisplayName.Replace('.', '_');
     }
 }

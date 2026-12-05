@@ -75,10 +75,12 @@
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <!-- Tests may allocate and may reflect; only the shipping path is held to those analyzers. -->
+    <!-- Tests may allocate and may reflect, and are never published as one file; only the
+         shipping path is held to those analyzers. -->
     <IsAotCompatible>false</IsAotCompatible>
     <EnableAotAnalyzer>false</EnableAotAnalyzer>
     <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+    <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
     <!-- CA1859 (use the concrete type for performance) is wrong for a test on purpose: holding a
          type through the interface it is published behind is often the thing being tested, and a
          test is not a hot path. -->
