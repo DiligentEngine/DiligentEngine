@@ -10,6 +10,7 @@ namespace Diligent.Core;
 /// an unreflected transform would simply not resolve. The C# side's descriptor generation arrives
 /// with Serialization and Reflection; nothing is needed on the type here.
 [StructLayout(LayoutKind.Sequential)]
+[NoAlloc]
 public struct Transform
 {
     public Float3 Position;

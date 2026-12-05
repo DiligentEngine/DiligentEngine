@@ -11,6 +11,7 @@ namespace Diligent.Core;
 /// Sequential layout, for the reason Float2 gives: these reach GPU buffers and file formats. It
 /// is 12 bytes with its fields packed, which Float3Tests pins.
 [StructLayout(LayoutKind.Sequential)]
+[NoAlloc]
 public struct Float3 : IEquatable<Float3>
 {
     public float X;
@@ -116,6 +117,8 @@ public struct Float3 : IEquatable<Float3>
 
     public static bool operator !=(Float3 a, Float3 b) => !a.Equals(b);
 
+    [MayAlloc("A string is the whole of what it returns, and it is for a log line or a "
+        + "debugger, not for a loop.")]
     public override string ToString() =>
         string.Create(System.Globalization.CultureInfo.InvariantCulture, $"({X}, {Y}, {Z})");
 }

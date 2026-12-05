@@ -19,6 +19,7 @@ namespace Diligent.Core;
 /// names arrive by directive and neither wins. Game code and samples are exactly that case, and
 /// they need `using Random = Diligent.Core.Random;` or the full name. Measured with a NativeAOT
 /// probe, not assumed.
+[NoAlloc]
 public struct Random
 {
     private ulong m_state;

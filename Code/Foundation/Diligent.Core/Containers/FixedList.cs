@@ -60,6 +60,7 @@ public struct Buffer32<T>
 /// bound is known at compile time. Overrunning it THROWS rather than growing: the capacity is
 /// chosen as a bound that cannot legitimately be exceeded, so exceeding it is a mistake to
 /// surface rather than absorb.
+[NoAlloc]
 public struct FixedList<T, TBuffer>
     where TBuffer : struct
 {

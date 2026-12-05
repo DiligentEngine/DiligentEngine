@@ -12,6 +12,7 @@ namespace Diligent.Core;
 ///
 /// The packed byte counterpart is Color32; conversions between them live there.
 [StructLayout(LayoutKind.Sequential)]
+[NoAlloc]
 public struct Color : IEquatable<Color>
 {
     public float R;
@@ -86,6 +87,8 @@ public struct Color : IEquatable<Color>
 
     public static bool operator !=(Color a, Color b) => !a.Equals(b);
 
+    [MayAlloc("A string is the whole of what it returns, and it is for a log line or a "
+        + "debugger, not for a loop.")]
     public override string ToString() =>
         string.Create(System.Globalization.CultureInfo.InvariantCulture, $"({R}, {G}, {B}, {A})");
 }

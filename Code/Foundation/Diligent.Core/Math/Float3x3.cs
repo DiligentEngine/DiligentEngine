@@ -9,6 +9,7 @@ namespace Diligent.Core;
 /// Element access is a two-argument indexer, M[row, col]. The storage is reachable as M[row][col]
 /// as well, which is what the Beef's `float[3][3]` gave and what its call sites use.
 [StructLayout(LayoutKind.Sequential)]
+[NoAlloc]
 public struct Float3x3
 {
     /// One row: three floats, laid out contiguously.

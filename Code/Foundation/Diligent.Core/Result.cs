@@ -14,6 +14,7 @@ namespace Diligent.Core;
 ///
 /// Unlike Beef, the compiler will NOT warn when a returned Result is dropped. That is what the
 /// analyzer is for; until it exists, read the call site.
+[NoAlloc]
 public readonly struct Result : IEquatable<Result>
 {
     private readonly ErrorCode m_error;
@@ -56,6 +57,8 @@ public readonly struct Result : IEquatable<Result>
     public static bool operator ==(Result a, Result b) => a.Equals(b);
     public static bool operator !=(Result a, Result b) => !a.Equals(b);
 
+    [MayAlloc("A string is the whole of what it returns, and it is for a log line or a "
+        + "debugger, not for a loop.")]
     public override string ToString() => m_isOk ? "Ok" : $"Error({m_error})";
 }
 

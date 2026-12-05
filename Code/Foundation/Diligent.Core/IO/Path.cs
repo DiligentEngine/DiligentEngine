@@ -22,6 +22,7 @@ namespace Diligent.Core.IO;
 /// "local" on Windows and "ns:local" on Linux, and its separator pair is '\' and '/' on Windows
 /// but '/' twice elsewhere, so a backslash is not a separator to it on Linux. These paths are
 /// logical, not host paths, and they have to mean one thing everywhere.
+[NoAlloc]
 public static class Path
 {
     public const char Separator = '/';
@@ -225,6 +226,11 @@ public static class Path
     }
 
     /// <see cref="TryJoin"/> with the result as a string, for the callers that keep it.
+    ///
+    /// The analyzer does not report this one, because the allocation happens inside
+    /// string.Concat rather than in this body, and it reads only the body. The mark is here
+    /// anyway: it says what the method does, which is the point of writing it down.
+    [MayAlloc("A string is what the caller asked for; TryJoin is the form that writes into one.")]
     public static string Join(ReadOnlySpan<char> a, ReadOnlySpan<char> b)
     {
         if (a.IsEmpty || IsAbsolute(b))
@@ -339,6 +345,8 @@ public static class Path
     }
 
     /// <see cref="TryNormalizeLexically"/> with the result as a string.
+    [MayAlloc("A string is what the caller asked for, and a long path needs a buffer to build "
+        + "it in.")]
     public static string NormalizeLexically(ReadOnlySpan<char> path)
     {
         // Normalising only drops components and joins what is left with one separator each, so
@@ -355,7 +363,14 @@ public static class Path
     public static bool IsInside(ReadOnlySpan<char> path, ReadOnlySpan<char> folder)
     {
         int most = path.Length + folder.Length + 2;
+
+        // A path and a folder that together outrun the stack buffer take the heap rather than
+        // overflow it. This is the only allocation in the method, it needs roughly 500 characters
+        // of path to happen at all, and the alternative is a stack frame sized for the worst
+        // path the file system allows.
+#pragma warning disable DLG1001
         Span<char> buffer = most <= StackChars ? stackalloc char[StackChars] : new char[most];
+#pragma warning restore DLG1001
 
         _ = TryNormalizeLexically(path, buffer, out int pathLength);
         Span<char> rest = buffer[pathLength..];

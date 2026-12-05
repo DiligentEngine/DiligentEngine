@@ -9,6 +9,7 @@ namespace Diligent.Core;
 /// That sign convention is the thing to get right: inverted, culling either keeps everything or
 /// discards everything, and both look plausible in a profiler.
 [StructLayout(LayoutKind.Sequential)]
+[NoAlloc]
 public struct BoundingFrustum
 {
     public const int CornerCount = 8;

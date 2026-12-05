@@ -11,6 +11,7 @@ namespace Diligent.Core;
 /// Sequential layout, for the reason Float2 gives: these reach GPU buffers and file formats.
 /// This is the PACKED four-vector, 16 bytes with no alignment demand, not a SIMD register.
 [StructLayout(LayoutKind.Sequential)]
+[NoAlloc]
 public struct Float4 : IEquatable<Float4>
 {
     public float X;
@@ -121,6 +122,8 @@ public struct Float4 : IEquatable<Float4>
 
     public static bool operator !=(Float4 a, Float4 b) => !a.Equals(b);
 
+    [MayAlloc("A string is the whole of what it returns, and it is for a log line or a "
+        + "debugger, not for a loop.")]
     public override string ToString() =>
         string.Create(System.Globalization.CultureInfo.InvariantCulture, $"({X}, {Y}, {Z}, {W})");
 }

@@ -12,6 +12,7 @@ namespace Diligent.Core;
 /// the next frame longer still. That is the spiral of death, and dropping time is the only way
 /// out of it. A simulation that falls behind runs in slow motion, which is survivable; one that
 /// spirals stops responding.
+[NoAlloc]
 public struct FixedStepper
 {
     /// Sixty hertz.

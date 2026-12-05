@@ -5,6 +5,7 @@ namespace Diligent.Core;
 
 /// A plane, Normal dot p + D = 0.
 [StructLayout(LayoutKind.Sequential)]
+[NoAlloc]
 public struct Plane
 {
     public Float3 Normal;

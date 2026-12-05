@@ -14,6 +14,7 @@ namespace Diligent.Core;
 /// quarter turn swaps its sides), so a 1080 x 1920 region fits 1920 x 1080 content exactly;
 /// DstRect is the axis-aligned rectangle the turned content covers, and the point maps turn
 /// through it. None is the unturned behaviour, unchanged.
+[NoAlloc]
 public struct ContentFit
 {
     /// The outer rect, in Region space.

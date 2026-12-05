@@ -11,6 +11,7 @@ namespace Diligent.Core;
 /// at the texture and format edge, so the transfer functions below are opt-in rather than folded
 /// into the cast.
 [StructLayout(LayoutKind.Sequential)]
+[NoAlloc]
 public struct Color32 : IEquatable<Color32>
 {
     public byte R;
@@ -64,6 +65,8 @@ public struct Color32 : IEquatable<Color32>
 
     public static bool operator !=(Color32 a, Color32 b) => !a.Equals(b);
 
+    [MayAlloc("A string is the whole of what it returns, and it is for a log line or a "
+        + "debugger, not for a loop.")]
     public override string ToString() =>
         string.Create(System.Globalization.CultureInfo.InvariantCulture, $"({R}, {G}, {B}, {A})");
 }

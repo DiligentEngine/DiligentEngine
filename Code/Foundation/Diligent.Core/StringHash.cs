@@ -10,6 +10,7 @@ namespace Diligent.Core;
 ///
 /// The TEXT IS NOT KEPT. This is an identity, not a name, and it cannot be turned back into one.
 /// Anything a person will read has to keep the string as well.
+[NoAlloc]
 public readonly struct StringHash : IEquatable<StringHash>
 {
     private readonly ulong m_value;
@@ -37,5 +38,7 @@ public readonly struct StringHash : IEquatable<StringHash>
 
     public static bool operator !=(StringHash a, StringHash b) => !a.Equals(b);
 
+    [MayAlloc("A string is the whole of what it returns, and it is for a log line or a "
+        + "debugger, not for a loop.")]
     public override string ToString() => $"StringHash({m_value:X16})";
 }

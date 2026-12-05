@@ -5,6 +5,7 @@ namespace Diligent.Core;
 
 /// Axis-aligned bounding box.
 [StructLayout(LayoutKind.Sequential)]
+[NoAlloc]
 public struct AABB
 {
     public Float3 Min;

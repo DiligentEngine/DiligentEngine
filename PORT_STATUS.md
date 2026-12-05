@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` done but for decision 12's hold; builds clean, 495 tests pass and 2 Linux-only skip |
+| current wave | 2, `Core` done but for decision 12's hold; builds clean, 520 tests pass and 2 Linux-only skip |
 | modules ported | 0 of 137 |
 | `.bf` files left to translate | 4,267 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -52,10 +52,19 @@ Nothing below this line is ported until these hold.
       `delegate* unmanaged<>` fields from `GetExport`, called from a published AOT binary. The
       Vulkan binding itself is wave 4 work
 - [ ] The xunit v3 harness, `dotnet test` green over one trivial module
-- [ ] The allocation tripwire, with an allowlist of the same shape as Raptor's
-      `allocator-allowlist.txt`
-- [ ] The `[NoAlloc]` attribute and its Roslyn analyzer, reading that same allowlist, because
-      C# has no `new` means heap and no `scope` means stack to grep for
+- [x] The allocation tripwire, which is `[NoAlloc]`, `[MayAlloc]` and `NoAllocAnalyzer`. These
+      were two items, the tripwire and the attribute; they are one mechanism, because neither
+      half of Raptor's transfers. Raptor scans file TEXT for `DefaultAllocator()` and pins the
+      hits in `allocator-allowlist.txt`; C# has no ambient allocator to name, and the allocations
+      that hurt are the ones with no syntax of their own, a box, a closure, an interpolated
+      string, a LINQ enumerator, a params array. So the rule is an attribute and the check reads
+      operations, and the exemption is `[MayAlloc("reason")]` on the member rather than a path in
+      a pinned file: the analyzer knows which expression allocates and why, which a text scan
+      never could, so there is nothing left for a list to add. A member that otherwise holds and
+      allocates in one expression takes a `#pragma warning disable DLG1001` on that line instead,
+      and the rest of the member stays checked. It reports the body's OWN allocations and does not
+      follow calls, which is stated on the attribute: reporting a call into unmarked code would
+      report most of the framework, and a warning that fires everywhere is one nobody reads
 - [x] The generator project, `Diligent.Core.Generators`, and both of the generators the Beef's
       comptime attributes became: `[Serialized]` emits the Serialize body a type's fields
       describe, and `[SerializableRegistry]` emits the RegisterAll that names every serialized

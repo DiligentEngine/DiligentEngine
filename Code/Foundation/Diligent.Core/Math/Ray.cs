@@ -5,6 +5,7 @@ namespace Diligent.Core;
 
 /// A Position and a Direction.
 [StructLayout(LayoutKind.Sequential)]
+[NoAlloc]
 public struct Ray
 {
     public Float3 Position;

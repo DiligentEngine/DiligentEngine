@@ -5,6 +5,7 @@ namespace Diligent.Core;
 
 /// A 2D rectangle whose X and Y are the min corner.
 [StructLayout(LayoutKind.Sequential)]
+[NoAlloc]
 public struct Rectangle
 {
     public float X;

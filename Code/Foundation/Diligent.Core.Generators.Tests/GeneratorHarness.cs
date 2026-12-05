@@ -6,6 +6,7 @@ using System.Linq;
 using Diligent.Core.Serialization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Diligent.Core.Generators.Tests;
 
@@ -56,6 +57,32 @@ internal static class GeneratorHarness
         return new GeneratorRun(generated, result.Diagnostics, errors);
     }
 
+    /// Runs an ANALYZER over source text instead of a generator, and hands back what it said
+    /// along with the compilation's own errors, so a probe that does not compile cannot pass as a
+    /// clean analysis.
+    public static AnalyzerRun Analyze(DiagnosticAnalyzer analyzer, string source)
+    {
+        CSharpCompilation compilation = CSharpCompilation.Create(
+            "Probe",
+            [CSharpSyntaxTree.ParseText(source)],
+            References,
+            new CSharpCompilationOptions(
+                OutputKind.DynamicallyLinkedLibrary,
+                nullableContextOptions: NullableContextOptions.Enable));
+
+        ImmutableArray<Diagnostic> reported = compilation
+            .WithAnalyzers(ImmutableArray.Create(analyzer))
+            .GetAnalyzerDiagnosticsAsync()
+            .GetAwaiter()
+            .GetResult();
+
+        ImmutableArray<Diagnostic> errors = compilation.GetDiagnostics()
+            .Where(d => d.Severity == DiagnosticSeverity.Error)
+            .ToImmutableArray();
+
+        return new AnalyzerRun(reported, errors);
+    }
+
     private static ImmutableArray<MetadataReference> BuildReferences()
     {
         ImmutableArray<MetadataReference>.Builder references =
@@ -104,4 +131,30 @@ internal sealed record GeneratorRun(
     }
 
     public bool HasDiagnostic(string id) => Diagnostics.Any(d => d.Id == id);
+}
+
+/// What one analysis reported, and whatever the probe source itself failed to compile.
+internal sealed record AnalyzerRun(
+    ImmutableArray<Diagnostic> Reported,
+    ImmutableArray<Diagnostic> Errors)
+{
+    /// The reported messages, in source order, so a case can assert the whole set rather than
+    /// only that something fired.
+    public List<string> Messages() => InOrder
+        .Select(d => d.GetMessage(System.Globalization.CultureInfo.InvariantCulture))
+        .ToList();
+
+    /// The line each report landed on, 1 based, which is how a case pins WHICH expression was
+    /// named rather than merely that one was.
+    public List<int> Lines() => InOrder
+        .Select(d => d.Location.GetLineSpan().StartLinePosition.Line + 1)
+        .ToList();
+
+    /// Source order, and for two reports that START together, the shorter span first. Nested
+    /// calls share a start (`values.Where(...).Count()` begins at `values` whichever of the two
+    /// is being reported), so the end is what separates them, and the shorter one is the inner
+    /// call: evaluation order, which is the order someone fixing the body works in.
+    private IEnumerable<Diagnostic> InOrder => Reported
+        .OrderBy(d => d.Location.SourceSpan.Start)
+        .ThenBy(d => d.Location.SourceSpan.End);
 }

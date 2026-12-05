@@ -18,6 +18,7 @@ namespace Diligent.Core;
 /// say it. The storage is reachable as M[row][col] as well, which is what the Beef's
 /// `float[4][4]` gave and what its 668 call sites use.
 [StructLayout(LayoutKind.Sequential)]
+[NoAlloc]
 public struct Float4x4 : IEquatable<Float4x4>
 {
     /// One row: four floats, laid out contiguously.

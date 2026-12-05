@@ -3,6 +3,7 @@ using System;
 namespace Diligent.Core;
 
 /// A date and a time of day on the proleptic Gregorian calendar.
+[NoAlloc]
 public struct CivilTime
 {
     public int Year = 1970;

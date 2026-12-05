@@ -6,6 +6,7 @@ namespace Diligent.Core;
 
 /// A centre and a Radius.
 [StructLayout(LayoutKind.Sequential)]
+[NoAlloc]
 public struct BoundingSphere
 {
     public Float3 Center;

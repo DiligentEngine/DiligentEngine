@@ -6,6 +6,7 @@ namespace Diligent.Core;
 
 /// Unit quaternion rotation, stored (X, Y, Z, W).
 [StructLayout(LayoutKind.Sequential)]
+[NoAlloc]
 public struct Quaternion : IEquatable<Quaternion>
 {
     public float X;
@@ -68,6 +69,8 @@ public struct Quaternion : IEquatable<Quaternion>
 
     public static bool operator !=(Quaternion a, Quaternion b) => !a.Equals(b);
 
+    [MayAlloc("A string is the whole of what it returns, and it is for a log line or a "
+        + "debugger, not for a loop.")]
     public override readonly string ToString() =>
         string.Create(System.Globalization.CultureInfo.InvariantCulture, $"({X}, {Y}, {Z}, {W})");
 }

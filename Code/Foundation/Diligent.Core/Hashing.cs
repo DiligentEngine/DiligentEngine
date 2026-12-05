@@ -9,6 +9,7 @@ namespace Diligent.Core;
 /// per process on purpose. These are for values that OUTLIVE a run: a type id in a saved file,
 /// a string identity compared across a network. They are fixed algorithms with fixed constants,
 /// and changing either is a format change.
+[NoAlloc]
 public static class Hashing
 {
     public const ulong FnvOffsetBasis = 14695981039346656037UL;

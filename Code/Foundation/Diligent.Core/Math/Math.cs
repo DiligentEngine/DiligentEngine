@@ -22,6 +22,9 @@ namespace Diligent.Core;
 /// forms, not the framework's: Math.Abs(int.MinValue) throws, where this returns int.MinValue as
 /// the two's complement negation does, which is what the engine's index and pixel code was
 /// written against.
+/// Every one of these is arithmetic, which is what [NoAlloc] says here: the attribute is on
+/// the type, so it covers the overloads every file in this folder adds to it as well.
+[NoAlloc]
 public static partial class Math
 {
     public const float Pi = 3.14159265358979323846f;

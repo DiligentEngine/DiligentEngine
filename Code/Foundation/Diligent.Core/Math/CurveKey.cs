@@ -7,6 +7,7 @@ namespace Diligent.Core;
 /// TangentIn and TangentOut are slopes in Value units per Time unit, and matter only for Cubic
 /// segments: in is arriving at this key from the previous segment, out is leaving toward the next.
 /// Constant and Linear ignore them.
+[NoAlloc]
 public struct CurveKey
 {
     public float Time;

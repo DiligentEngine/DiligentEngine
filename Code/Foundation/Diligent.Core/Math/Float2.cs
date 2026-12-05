@@ -11,6 +11,7 @@ namespace Diligent.Core;
 /// of the contract rather than an implementation detail. Float2Tests pins the size and every
 /// field offset for that reason.
 [StructLayout(LayoutKind.Sequential)]
+[NoAlloc]
 public struct Float2 : IEquatable<Float2>
 {
     public float X;
@@ -104,6 +105,8 @@ public struct Float2 : IEquatable<Float2>
 
     public static bool operator !=(Float2 a, Float2 b) => !a.Equals(b);
 
+    [MayAlloc("A string is the whole of what it returns, and it is for a log line or a "
+        + "debugger, not for a loop.")]
     public override string ToString() =>
         string.Create(System.Globalization.CultureInfo.InvariantCulture, $"({X}, {Y})");
 }
