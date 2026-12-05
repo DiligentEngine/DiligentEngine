@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` started; builds clean, 447 tests pass and 2 Linux-only skip, NativeAOT proven |
+| current wave | 2, `Core` started; builds clean, 452 tests pass and 2 Linux-only skip, NativeAOT proven |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,315 under `Code/` |
+| `.bf` files left to translate | 4,284 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -128,7 +128,15 @@ Started, in file order rather than as one commit:
       still to port are in them (7 and 3 of them), and `WireKeyTests`,
       `GeneratedSerializeTests`, `InheritedSerializeTests`, `ForeignTypeTests` and the seven
       samples they use are wholly generated
-- [ ] `Reflection`, less the 437 lines of script surface
+- [x] `Reflection`, all 15 of the files that are being ported, with one test file that has no
+      Beef counterpart. The 12 files and 437 lines of script surface went with the no-scripting
+      decision, and `IReflectedList` went with them for a reason of its own: its design is
+      `extension List<T> : IReflectedList`, a retroactive interface implementation C# cannot
+      express, and the capability it gave (a list's count, element type and element address, read
+      from an object) splits in C# between `System.Collections.IList`, which `List<T>` already
+      implements, and the descriptor generator, which can emit a typed accessor per list field.
+      Its test and `ExtensionAttributeTests`, which pinned that a Beef extension's attribute
+      reaches the extended type, went with their subjects
 
 ### Wave 3: 0 of 20 (33,102 code, 14,795 tests)
 
@@ -411,6 +419,9 @@ here gets rediscovered as a bug.
 | A renamed type's test is new | `Core.Tests/Serialization/VersionedPayloadTests.cs`, `SerializableRenames.cs` | `SerializableRenames` is what lets a payload saved under a type's former name still read, and the Beef tested it nowhere. It has a case now, which needed one new member, `Clear`, so the test does not leak a rename into another. Its two tables are plain dictionaries built eagerly where the Beef built them lazily, because C# runs a static initialiser before the first access and Beef does not promise that order |
 | `Serializing.Serialize` is spelled out inside a serializable type | `Core.Tests/Serialization/HandWrittenSample.cs`, `StaleVersionSample.cs` | a type implementing `ISerializable` has its own member called Serialize, and a member wins over a `using static` import, so a body calling the free function has to name the class. The Beef named its namespace at exactly those sites for exactly that reason, and a generated body will do the same |
 | Reference counting is the collector's job | `Core/Memory` (dropped), and every type that held a count | decision 14. What the count was for was memory, and the collector owns that; the weak half is `WeakReference<T>`. What survives is the other thing a destructor did: a type whose death does something gets `IDisposable` and an owner that disposes it, which is why `FileLogger`, `FileStream`, `BufferedStream`, `FileRegionStream`, `JobSystem`, `TaskPool` and `CompositeLogger` are disposable and `Curve`, `CancelToken` and `TaskHandle` are not |
+| An attribute is a sealed class, and `ReflectUser` has no counterpart | `Core/Reflection/*.cs` | a Beef attribute is a struct and a C# one must derive from `System.Attribute`, so all fifteen are sealed classes. The bigger difference is what `[AttributeUsage(..., .ReflectAttribute, ReflectUser = .Type | .NonStaticFields)]` did: Beef's reflection is opt in, so the attribute carried the opt-in with it and declaring a component WAS asking for its fields to be findable. C# reflection is not opt in, so nothing is needed to SEE them under CoreCLR; what the player needs is for them to survive trimming and AOT, and an attribute cannot ask for that on its user's behalf. The descriptor generator is what roots them, which is one more reason it is a stage 0 item |
+| `SerializableComponent`'s identity is `StoredTypeId` | `Core/Reflection/SerializableComponentAttribute.cs` | `System.Attribute` already has a `TypeId`, and it means which attribute instance this is for a duplicate check. Hiding a framework member whose meaning is unrelated is worse than a longer name |
+| The inspector marks share names with `System.ComponentModel`'s | `Core/Reflection/*.cs` | `DisplayName`, `Description`, `Category` and `ReadOnly` all exist there, and these are the engine's own anyway: the set has to be uniform, and `Range`'s step and `References` have nothing there to be. Nothing is ambiguous unless a file imports that namespace, which engine code has no reason to |
 | No scripting | `Script`, `Script.Facades`, `Script.Resource`, `Script.Pipeline`, `Http.Script`, `Mcp.Script`, and the three VM plugins | the host language is the script language. 6,247 code and 4,114 tests dropped at the bottom rather than patched out at the top |
 | `GUI` loses its `Script` edge | `Scene/GuiScript.cppm` (136 lines), `ScriptDelegate` on a node, in `Tween` and in `Toast` | the facade has no caller and a node's script delegate is a C# delegate. `GUIReflectionImpl` is not script code and becomes generated descriptors |
 | `Net.Manager` RPC dispatch | `ScriptRpcHandler`, `ScriptRpcKind`, `ScriptBinding` | a delegate table, smaller than what it replaces |
