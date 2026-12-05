@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` started; builds clean, 246 tests pass, NativeAOT proven |
+| current wave | 2, `Core` started; builds clean, 284 tests pass, NativeAOT proven |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,412 under `Code/` |
+| `.bf` files left to translate | 4,398 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -93,7 +93,12 @@ Started, in file order rather than as one commit:
       decision is revisited. Ported in five commits: the scalars, enums and colour; the packed
       vectors; the matrices and rotation; the geometry; the curves and fitting
 - [x] `Containers`, all three files
-- [ ] `IO`, `Logging`, `System`, `Threading`
+- [ ] `IO`: the pure half is done, `Path`, `FileMode`, `IStream`, `MemoryStream`,
+      `BinaryReader`, `BinaryWriter` and `BufferedStream` with their four test files and the two
+      stand-in streams the tests need. `SeekOrigin` was dropped for the framework's. 3 files and
+      701 lines left, the half that touches the host: `FileStream`, `FileRegionStream` and
+      `FileSystem`, which `SystemPaths` lands with
+- [ ] `Logging`, `System`, `Threading`
 - [ ] `Serialization` (24 files, 1,815 lines), where the attribute and registry model meets the
       descriptor generator
 - [ ] `Reflection`, less the 437 lines of script surface
@@ -336,6 +341,16 @@ here gets rediscovered as a bug.
 | The SIMD compute types are not ported | `Core/Math/Float4Simd`, `Vector2/3/4`, `Matrix4`, `SimdMathTests` (562 lines), against Raptor's `Simd`, `SimdVector`, `SimdMatrix`, `SimdConfig` (630) | decision 12. Nothing outside that group and its own test uses them in either tree, and the Beef ones are built on language level `float4` and `ShuffleVector` that C# has no counterpart for, so this would be a rewrite of dead code |
 | Compound assignment is derived, not declared | `Core/Math/Float2.cs`, `Float3.cs`, `Float4.cs` | Beef does not derive `+=` from `+`, so each type declared four mutating compound operators beside its four binary ones. C# derives them, with the same result for a value type and one copy of the arithmetic to keep correct. C# 14 would allow declaring them, but only an in-place mutation of a large value would earn that |
 | Equality takes four members where the Beef took one | `Core/Math/*.cs` | Beef's `[Commutable] operator==` gave `!=` and `Equals` for free. C# warns unless `==`, `!=`, `Equals(T)`, `Equals(object)` and `GetHashCode` are all present and agree, so each value type spells out all five. `IEquatable<T>` as well, which keeps a boxing conversion out of a generic comparison |
+| `SeekOrigin` is the framework's | `Core/IO/*.cs` | the Beef declared its own, `Begin`, `Current` and `End`; `System.IO.SeekOrigin` is those three names in that order with those values. A second one would mean converting at every boundary with the framework, `System.IO.FileStream` underneath `FileStream` included, for no behaviour of its own. Each file that needs it says `using SeekOrigin = System.IO.SeekOrigin;`, so a reader sees which one it is, and `SeekOrigin.bf` is deleted rather than translated |
+| `IStream` is an interface, and its typed conveniences extension methods | `Core/IO/IStream.cs` | the Beef's own comment says it is an abstract CLASS only because a Beef extension on an interface resolves when the static type IS the interface, which would have put `ReadValue` and `WriteValue` out of reach through a stream held as its own type. A C# extension method on an interface resolves through any implementer, so the name is honest and nothing is lost. It is deliberately not `System.IO.Stream`: that contract throws where this one answers, a -1 seek and an `IsValid` flag against an exception. An adapter can come when a framework consumer needs one |
+| A path query returns a span of its input | `Core/IO/Path.cs`, and its test | the Beef filled a string the caller owned, because a Beef view has to represent "empty" somehow and a null view compares equal to "" only where the comparison null-checks first, which is what made those tests fail on Windows and pass on Linux. A C# span has no such hazard: a default span and an empty span are one thing to `IsEmpty`, to `SequenceEqual` and to a length. So `Filename`, `Extension`, `Stem` and `Parent` return the slice, which also drops a `scope String` from every call site. The two that BUILD a path keep a destination: `TryJoin` and `TryNormalizeLexically` fill a caller's span, and `Join` and `NormalizeLexically` beside them return a string |
+| Namespace-scope functions with a name prefix become a static class | `Core/IO/Path.cs`, `FileSystem.cs` | Beef's anonymous `static {}` at namespace scope is what C# has a static class for, and the prefix each name carried was standing in for the class: `PathJoin` is `Path.Join`. The class shares its name with `System.IO.Path` and means something else, as the Beef's did; inside `Diligent.Core.IO` ours wins, and outside it both are spelled out |
+| `where T : struct` becomes `where T : unmanaged` | `Core/IO/IStream.cs`, `BinaryReader.cs`, `BinaryWriter.cs` | the Beef's comment calls `struct` the strongest thing it could say about "trivially copyable", and it still admitted a struct holding a reference, which would have gone to the stream as a pointer. C# can say what was meant |
+| A destructor that did work becomes `Dispose` | `Core/IO/BufferedStream.cs`, `FileRegionStream.cs`, and their tests | Beef's `~this()` flushed the buffer when the stream was deleted, which is where its tests relied on a `scope` stream ending. Nothing here runs at a known time, so the flush is `Dispose`'s and the tests say `using`. No finalizer: it would run after the borrowed stream may already be gone, and writing into that is worse than not writing |
+| A string on the wire is transcoded | `Core/IO/BinaryWriter.cs`, `BinaryReader.cs` | the format is unchanged, a `uint` count of UTF-8 bytes then the bytes, because a file written by one tree has to be readable by the other. What changed is that the Beef's string was already UTF-8 and went out by memcpy, while a C# string is UTF-16: the writer encodes into a stack buffer or a rented one, and the reader decodes out of it. `ReadString` hands back a `string` rather than filling one, so the Beef's "a failed read leaves nothing behind, not a fragment" comes free. A count past `int.MaxValue` is refused as well, which the Beef never had to: its `int` is the machine's word |
+| An exhaustive enum switch gains a default arm | `Core/IO/MemoryStream.cs` | Beef insists a switch over an enum covers it, so its `SeekOrigin` switch had no default and could not have one. C# admits a value that is none of the three, and a seek that cannot be made sense of is refused with -1 rather than guessed at as `Begin` |
+| `MemoryStream` holds an array and a length | `Core/IO/MemoryStream.cs` | the Beef held a `List<uint8>` and drove its capacity by hand, because its `Reserve` allocates exactly what it is asked for and exact growth would make byte-at-a-time serialization quadratic. That is an array with a length and geometric growth, which is what this is; nothing in the Beef's list was being used |
+| Normalising reads a drive prefix on every platform | `Core/IO/Path.cs`, and its test | the Beef read one only under a Windows conditional, while `PathIsAbsolute` next door reads one everywhere with the stated reason that a path authored on Windows has to mean the same thing here. That reason holds for normalising too, so "C:/../x" is "C:/x" on a POSIX host rather than "x". One behaviour is also one behaviour to test |
 | No scripting | `Script`, `Script.Facades`, `Script.Resource`, `Script.Pipeline`, `Http.Script`, `Mcp.Script`, and the three VM plugins | the host language is the script language. 6,247 code and 4,114 tests dropped at the bottom rather than patched out at the top |
 | `GUI` loses its `Script` edge | `Scene/GuiScript.cppm` (136 lines), `ScriptDelegate` on a node, in `Tween` and in `Toast` | the facade has no caller and a node's script delegate is a C# delegate. `GUIReflectionImpl` is not script code and becomes generated descriptors |
 | `Net.Manager` RPC dispatch | `ScriptRpcHandler`, `ScriptRpcKind`, `ScriptBinding` | a delegate table, smaller than what it replaces |

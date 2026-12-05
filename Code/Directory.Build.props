@@ -38,8 +38,14 @@
          throughout (Array.Empty<T>, ImmutableArray<T>.Empty, Vector<T>.Count).
          CA1051 (no visible instance fields) is written for classes. This engine's plain data
          structs expose fields, as System.Numerics.Vector3 does, because a property on a mutable
-         struct in a hot loop is a copy waiting to happen and Math alone is 36 files of them. -->
-    <NoWarn>$(NoWarn);CS1591;CA1000;CA1051</NoWarn>
+         struct in a hot loop is a copy waiting to happen and Math alone is 36 files of them.
+         CA1711 (no incorrect suffix) reserves Stream, Collection, Queue, Stack and the rest for
+         types deriving from the framework's own, which is a premise this engine does not share:
+         Core.IO's IStream, MemoryStream, FileStream and BufferedStream are the engine's streams
+         by design and not System.IO.Stream's, and Containers holds the same relationship to the
+         framework's collections. The suffix says what the type is, which is what the rule wants
+         of it. -->
+    <NoWarn>$(NoWarn);CS1591;CA1000;CA1051;CA1711</NoWarn>
 
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
 
