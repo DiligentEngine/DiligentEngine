@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 0, in progress |
 | current wave | 2, `Core` started |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,467 under `Code/` |
+| `.bf` files left to translate | 4,464 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -85,8 +85,7 @@ Started, in file order rather than as one commit:
 - [x] `Random`, `SystemEntropy`, `Sha256`, `FixedStepper`, and `Math/GuidGeneration` with them
 - [ ] `SystemPaths`, which needs `IO/Path`'s join and so lands with `IO`
 - [ ] `Math` (37 files, 3,833 lines), ported whole per decision 7
-- [x] `Containers/FixedList`
-- [ ] `Containers/HandlePool` and `Containers/HandleLabels`
+- [x] `Containers`, all three files
 - [ ] `IO`, `Logging`, `System`, `Threading`
 - [ ] `Serialization` (24 files, 1,815 lines), where the attribute and registry model meets the
       descriptor generator
@@ -329,6 +328,10 @@ here gets rediscovered as a bug.
 | `Policy` has no module | wave 1 | a source-less CMake interface target in Raptor; in C# the job is `Directory.Build.props` |
 | `Core/Memory` is not ported | `RefControl`, `WeakRef`, `SharedObject`, `LeakProbe`, 255 lines | manual reference counting is what a GC is, and `LeakProbe` is a Beef leak-check harness with no counterpart. `WeakReference<T>` covers the one case that remains |
 | Core carries script surface that goes | `Core/Reflection` (12 files, 437 lines) and `Math/GuidScripting.bf` (32) | the no-scripting decision reaches into Core: `ScriptWeakTable`, `ScriptWeak`, `ScriptableAttribute`, `ScriptNameAttribute`, `ScriptMemberPolicy`, `ScriptDomains`, `ScriptCounted`, `SceneFacadeAttribute` and four more. Engine-wide the same decision deletes 605 `[Scriptable]` attribute sites as they are met |
+| `HandlePool.Get` hands back a reference, not a pointer | `Core/Containers/HandlePool.cs` | the Beef returned `T*` into a slot. A `ref T` is what the collector tracks, so the value may be a managed type and the slot still never moves out from under it. Absence is `Unsafe.NullRef<T>()`, which `Unsafe.IsNullRef` tests, and a `TryGet` is there for callers that want a copy. The test's pointer-identity assertion becomes `Unsafe.AreSame`, which asks the same question |
+| A `HandlePool` is disposable | `Core/Containers/HandlePool.cs` | the Beef freed its pages in a destructor. The pages are the collector's here, so what Dispose is for is the pool id, of which there are 255 per handle type. A pool never disposed holds its id until the process ends, where Beef's scope exit released it |
+| Ordered atomics become `Volatile` | `Core/Containers/HandlePool.cs` | Beef spells the ordering on the operation (`Interlocked.Store(ref x, v, .Release)`). C# has `Volatile.Write` and `Volatile.Read` for release and acquire, and a plain read for relaxed |
+| `HandleLabels` describers close over their owner | `Core/Containers/HandleLabels.cs` | the Beef paired a function pointer with a `void* context`, because a Beef function pointer carries no state. A C# delegate closes over its owner, so the context parameter is gone. Its debugger entry point is `[UnmanagedCallersOnly]` rather than `[Export, CLink]`: a real exported symbol in the NativeAOT player, not exported under CoreCLR, where a debugger calls the managed `Describe` instead |
 | `FixedList`'s capacity is a type, not a constant | `Core/Containers/FixedList.cs` | the first language gap in the port. Beef has const generic parameters, so `FixedList<ColorAttachment, const 8>` sizes an inline array from a compile time integer; C# has none. The capacity arrives as an `[InlineArray]` buffer type instead (`Buffer2` to `Buffer32`) and the list reads its length back from `sizeof(TBuffer) / sizeof(T)`. Both real uses in the engine are behind an alias, so no call site gets longer |
 | `FixedList` has one equality, not three | `Core/Containers/FixedList.cs` | Beef selected an implementation by constraint: pairwise `Equals` for a value type, REFERENCE IDENTITY for a class, a mixed hash for anything hashable. C# cannot overload by constraint. The pairwise one through `EqualityComparer<T>.Default` is kept; the identity one had no caller, since `ColorAttachment` is a struct and the only list of a reference type was in a test |
 | `FixedList` throws where Beef asserted | `Core/Containers/FixedList.cs` | `Runtime.Assert` compiles out of a release build; an overrun of a bound that cannot legitimately be exceeded should not become silent memory corruption, so it is an exception |
