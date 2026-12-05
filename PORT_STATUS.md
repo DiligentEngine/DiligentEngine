@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 0, in progress |
 | current wave | 2, `Core` started; builds clean, 63 tests pass, NativeAOT proven |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,464 under `Code/` |
+| `.bf` files left to translate | 4,450 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -86,7 +86,13 @@ Started, in file order rather than as one commit:
 - [x] `Base`, `Hashing`, `StringHash`, `ByteSize` (was `ByteSizeText`)
 - [x] `Random`, `SystemEntropy`, `Sha256`, `FixedStepper`, and `Math/GuidGeneration` with them
 - [ ] `SystemPaths`, which needs `IO/Path`'s join and so lands with `IO`
-- [ ] `Math` (37 files, 3,833 lines), ported whole per decision 7
+- [ ] `Math` (36 files, 3,801 lines after `GuidScripting` went with scripting), ported whole
+      per decision 7. Started: `Math` itself, the seven small enums, `Color` and `Color32`, with
+      their tests. Left: the vectors (`Float2`, `Float3`, `Float4`, `Float4Simd`, `Quaternion`),
+      the matrices (`Float3x3`, `Float4x4`, `Transform`, `Projection`), the near-dead
+      `Vector2/3/4` and `Matrix4`, the geometry (`AABB`, `Plane`, `Ray`, `Rectangle`,
+      `BoundingSphere`, `BoundingFrustum`, `BoundingVolumes`) and the curves (`Curve`,
+      `CurveKey`, `Easings`, `Gradient`, `ContentFit`)
 - [x] `Containers`, all three files
 - [ ] `IO`, `Logging`, `System`, `Threading`
 - [ ] `Serialization` (24 files, 1,815 lines), where the attribute and registry model meets the
@@ -330,6 +336,12 @@ here gets rediscovered as a bug.
 | `Policy` has no module | wave 1 | a source-less CMake interface target in Raptor; in C# the job is `Directory.Build.props` |
 | `Core/Memory` is not ported | `RefControl`, `WeakRef`, `SharedObject`, `LeakProbe`, 255 lines | manual reference counting is what a GC is, and `LeakProbe` is a Beef leak-check harness with no counterpart. `WeakReference<T>` covers the one case that remains |
 | Core carries script surface that goes | `Core/Reflection` (12 files, 437 lines) and `Math/GuidScripting.bf` (32) | the no-scripting decision reaches into Core: `ScriptWeakTable`, `ScriptWeak`, `ScriptableAttribute`, `ScriptNameAttribute`, `ScriptMemberPolicy`, `ScriptDomains`, `ScriptCounted`, `SceneFacadeAttribute` and four more. Engine-wide the same decision deletes 605 `[Scriptable]` attribute sites as they are met |
+| `Round` must name its midpoint mode | `Core/Math/Math.cs` | the framework's default is banker's rounding, so a literal `MathF.Round(x)` sends 2.5 to 2 and silently disagrees with both source trees wherever a tie lands. Raptor calls `std::round` and Beef's extern `Round` lands on `roundf`, both half away from zero, so this passes `MidpointRounding.AwayFromZero`. The Beef's own test for it is why this was caught |
+| Scalar trig is single precision | `Core/Math/Math.cs` | the Beef computed in double and narrowed, because its corlib has no float trig. Raptor calls `std::sqrt(f32)` and `std::sin(f32)`, so `MathF` is the closer of the two to the C++ as well as the faster. A last bit may differ from Sedulous for the same input |
+| Beef's namespace-scope `static {}` blocks become one partial class | `Core/Math/*.cs` | Beef spells free functions as an anonymous static block per file, so a caller writes `Clamp(x, 0, 1)` unqualified. `static partial class Math` is the counterpart: each file adds its own overloads, so `Lerp(Color, Color, float)` stays in the same overload set as `Lerp(float, float, float)`, and a caller writes `using static Diligent.Core.Math;`. It shadows `System.Math` inside the engine, with the same outside-the-namespace caveat as `Random` |
+| A struct constant becomes a static readonly field | `Core/Math/Color.cs`, `Color32.cs` | C# allows `const` only for the primitives, so `Color.White` and the rest are `static readonly`, as the framework's own colour types have them |
+| `new Color()` and `default(Color)` differ | `Core/Math/Color.cs`, `Color32.cs` | Beef's field initialisers gave an opaque alpha to both. C# runs the parameterless constructor for `new Color()` and skips it for `default(Color)`, so the second is transparent black. Both are now pinned by a test |
+| No compile-time assertions | `Core/Math/MathTests.cs` | Beef's `Compiler.Assert` in a never-called method stopped the BUILD when a constant was wrong. C# has no comptime assert, so those two facts are checked at run time with the rest |
 | `HandlePool.Get` hands back a reference, not a pointer | `Core/Containers/HandlePool.cs` | the Beef returned `T*` into a slot. A `ref T` is what the collector tracks, so the value may be a managed type and the slot still never moves out from under it. Absence is `Unsafe.NullRef<T>()`, which `Unsafe.IsNullRef` tests, and a `TryGet` is there for callers that want a copy. The test's pointer-identity assertion becomes `Unsafe.AreSame`, which asks the same question |
 | A `HandlePool` is disposable | `Core/Containers/HandlePool.cs` | the Beef freed its pages in a destructor. The pages are the collector's here, so what Dispose is for is the pool id, of which there are 255 per handle type. A pool never disposed holds its id until the process ends, where Beef's scope exit released it |
 | Ordered atomics become `Volatile` | `Core/Containers/HandlePool.cs` | Beef spells the ordering on the operation (`Interlocked.Store(ref x, v, .Release)`). C# has `Volatile.Write` and `Volatile.Read` for release and acquire, and a plain read for relaxed |
