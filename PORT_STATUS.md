@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 0, in progress |
 | current wave | 2, `Core` started |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,478 under `Code/` |
+| `.bf` files left to translate | 4,469 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -82,7 +82,8 @@ Started, in file order rather than as one commit:
 - [x] the project, `Diligent.Core` and `Diligent.Core.Tests`
 - [x] `ErrorCode`, and the `Result` type the error decision calls for (no Beef counterpart)
 - [x] `Base`, `Hashing`, `StringHash`, `ByteSize` (was `ByteSizeText`)
-- [ ] `Sha256`, `Random`, `SystemEntropy`, `FixedStepper`, `SystemPaths`
+- [x] `Random`, `SystemEntropy`, `Sha256`, `FixedStepper`, and `Math/GuidGeneration` with them
+- [ ] `SystemPaths`, which needs `IO/Path`'s join and so lands with `IO`
 - [ ] `Math` (37 files, 3,833 lines), ported whole per decision 7
 - [ ] `Containers`, `IO`, `Logging`, `System`, `Threading`
 - [ ] `Serialization` (24 files, 1,815 lines), where the attribute and registry model meets the
@@ -326,6 +327,10 @@ here gets rediscovered as a bug.
 | `Policy` has no module | wave 1 | a source-less CMake interface target in Raptor; in C# the job is `Directory.Build.props` |
 | `Core/Memory` is not ported | `RefControl`, `WeakRef`, `SharedObject`, `LeakProbe`, 255 lines | manual reference counting is what a GC is, and `LeakProbe` is a Beef leak-check harness with no counterpart. `WeakReference<T>` covers the one case that remains |
 | Core carries script surface that goes | `Core/Reflection` (12 files, 437 lines) and `Math/GuidScripting.bf` (32) | the no-scripting decision reaches into Core: `ScriptWeakTable`, `ScriptWeak`, `ScriptableAttribute`, `ScriptNameAttribute`, `ScriptMemberPolicy`, `ScriptDomains`, `ScriptCounted`, `SceneFacadeAttribute` and four more. Engine-wide the same decision deletes 605 `[Scriptable]` attribute sites as they are met |
+| `Sha256` is the framework's, not hand written | `Core/Sha256.cs` | the Beef implemented the compression function itself because Beef has no crypto library. `IncrementalHash` and `SHA256.HashData` are hardware accelerated and audited. The type's shape is kept so its callers read the same; the one change a caller sees is that it now holds an unmanaged object and is disposable |
+| `SystemEntropy` is the framework's, not two P/Invokes | `Core/SystemEntropy.cs` | the Beef called `getentropy` and `BCryptGenRandom` directly, with platform ifdefs and 256 byte chunking. `RandomNumberGenerator.Fill` is a wrapper over the same two OS calls. The `bool` signature is kept, with the framework's exception caught, because its callers were written against it |
+| `Random` is NOT the framework's | `Core/Random.cs` | PCG32 is ported exactly, constants and output function included. `System.Random` promises nothing across versions or platforms, and content generated from a seed has to come out the same next year. It keeps the name `Random` and shadows the framework's, which name lookup resolves in the engine's favour |
+| `Guid.Generate` becomes `GuidGeneration.Generate` | `Core/GuidGeneration.cs` | the Beef was an `extension Guid`, so these read as static members of Guid. C# cannot add a static member to another type, so they are named on a class of their own. C# 14 extension members could restore the original call shape later |
 | `HashText` transcodes rather than casting | `Core/Hashing.cs` | Beef's `String` is UTF-8, so its loop hashed each `char8` as a byte. A C# `char` is a UTF-16 code unit, so the literal translation agrees for ASCII and silently disagrees for everything else, which would change saved type ids without failing a test. Runes are decoded and encoded one at a time instead, and the non-ASCII case is now a test |
 | Append-to-a-caller's-String becomes a formattable value | `Core/ByteSize.cs`, and the pattern for the other 676 `AppendF` sites | Beef wrote text without allocating by appending into a caller's `String`. The C# counterpart is `ISpanFormattable`, which an interpolated string handler calls straight into its buffer |
 | Heap allocation is not visible in the source | everywhere | Beef's `new` means the heap and `scope` means the stack, 9,001 and 18,243 sites across Foundation and Pipeline, so a grep audits it. C# has neither: `new` on a struct allocates nothing, the 1,338 `= .()` literals become `new()`, allocation happens with no `new` at all (boxing, capturing lambdas, `params`, iterators, LINQ), and the JIT may stack-allocate a `new`. Replaced by `[NoAlloc]` with an analyzer, the runtime tripwire, and constructing through `arena.Alloc<T>()` on the frame path |
