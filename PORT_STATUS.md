@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` started |
+| current wave | 2, `Core` started; builds clean, 63 tests pass, NativeAOT proven |
 | modules ported | 0 of 137 |
 | `.bf` files left to translate | 4,464 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -53,7 +53,9 @@ Nothing below this line is ported until these hold.
       C# has no `new` means heap and no `scope` means stack to grep for
 - [ ] The descriptor generator skeleton: one attribute, one generated table, one
       `[ModuleInitializer]`, a snapshot test over the generated text
-- [ ] A NativeAOT publish of a hello-world linking the SDL3 binding
+- [x] A NativeAOT publish: a probe exercising every `Diligent.Core` type published to a 1.1MB
+      self-contained win-x64 binary and ran correctly, with no AOT or trim warnings. The SDL3
+      half of this item is still open
 - [ ] The `AssemblyLoadContext` hot-reload spike (open question 3)
 
 ## The order
@@ -337,7 +339,7 @@ here gets rediscovered as a bug.
 | `FixedList` throws where Beef asserted | `Core/Containers/FixedList.cs` | `Runtime.Assert` compiles out of a release build; an overrun of a bound that cannot legitimately be exceeded should not become silent memory corruption, so it is an exception |
 | `Sha256` is the framework's, not hand written | `Core/Sha256.cs` | the Beef implemented the compression function itself because Beef has no crypto library. `IncrementalHash` and `SHA256.HashData` are hardware accelerated and audited. The type's shape is kept so its callers read the same; the one change a caller sees is that it now holds an unmanaged object and is disposable |
 | `SystemEntropy` is the framework's, not two P/Invokes | `Core/SystemEntropy.cs` | the Beef called `getentropy` and `BCryptGenRandom` directly, with platform ifdefs and 256 byte chunking. `RandomNumberGenerator.Fill` is a wrapper over the same two OS calls. The `bool` signature is kept, with the framework's exception caught, because its callers were written against it |
-| `Random` is NOT the framework's | `Core/Random.cs` | PCG32 is ported exactly, constants and output function included. `System.Random` promises nothing across versions or platforms, and content generated from a seed has to come out the same next year. It keeps the name `Random` and shadows the framework's, which name lookup resolves in the engine's favour |
+| `Random` is NOT the framework's | `Core/Random.cs` | PCG32 is ported exactly, constants and output function included. `System.Random` promises nothing across versions or platforms, and content generated from a seed has to come out the same next year. It keeps the Beef's name and shadows the framework's: free inside the engine, where enclosing-namespace lookup wins, but a file outside `Diligent.*` with both `using System;` and `using Diligent.Core;` gets CS0104 and must alias or qualify. Game code and samples are that case |
 | `Guid.Generate` becomes `GuidGeneration.Generate` | `Core/GuidGeneration.cs` | the Beef was an `extension Guid`, so these read as static members of Guid. C# cannot add a static member to another type, so they are named on a class of their own. C# 14 extension members could restore the original call shape later |
 | `HashText` transcodes rather than casting | `Core/Hashing.cs` | Beef's `String` is UTF-8, so its loop hashed each `char8` as a byte. A C# `char` is a UTF-16 code unit, so the literal translation agrees for ASCII and silently disagrees for everything else, which would change saved type ids without failing a test. Runes are decoded and encoded one at a time instead, and the non-ASCII case is now a test |
 | Append-to-a-caller's-String becomes a formattable value | `Core/ByteSize.cs`, and the pattern for the other 676 `AppendF` sites | Beef wrote text without allocating by appending into a caller's `String`. The C# counterpart is `ISpanFormattable`, which an interpolated string handler calls straight into its buffer |

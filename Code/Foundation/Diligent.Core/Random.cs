@@ -10,10 +10,15 @@ namespace Diligent.Core;
 /// not promise. The constants are PCG's and the stream must not be changed: content generated
 /// from a seed today has to come out the same next year.
 ///
-/// This shadows System.Random on purpose, keeping the Beef's name. Name lookup searches the
-/// enclosing namespaces before a using directive, so a bare Random anywhere under
-/// Diligent resolves to this one; write System.Random in full where the framework's is wanted,
-/// which on the engine's side should be nowhere.
+/// This shadows System.Random, keeping the Beef's name. Inside the engine that is free: name
+/// lookup searches the enclosing namespaces before any using directive, so a bare Random anywhere
+/// under Diligent resolves to this one.
+///
+/// OUTSIDE the engine's namespaces it does not. A file that is not under Diligent and writes both
+/// `using System;` and `using Diligent.Core;` gets CS0104, ambiguous reference, because then both
+/// names arrive by directive and neither wins. Game code and samples are exactly that case, and
+/// they need `using Random = Diligent.Core.Random;` or the full name. Measured with a NativeAOT
+/// probe, not assumed.
 public struct Random
 {
     private ulong m_state;
