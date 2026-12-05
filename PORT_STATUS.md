@@ -44,14 +44,25 @@ Nothing below this line is ported until these hold.
       PascalCase for a const or a static readonly because it reads as a constant whatever its
       keyword, camelCase locals). `EnforceCodeStyleInBuild` was already on and warnings are
       errors, so a rule at `warning` there fails the build
-- [ ] The linkage decision: shared libraries for the CoreCLR editor against static archives
+- [~] The linkage decision: shared libraries for the CoreCLR editor against static archives
       through `DirectPInvoke` for the NativeAOT player, applied across all 24 `build-native`
-      scripts
+      scripts. SURVEYED, and the survey is the whole of the problem: 17 of the 20 native
+      dependencies ship a STATIC ARCHIVE ONLY, on every platform, desktop included, and 53MB of
+      them on Win64 alone. `joltc` is the only one with a desktop shared library (`joltcd.dll`,
+      `libjoltc.so`), `SDL3` and `BeefRT` are Android only. Beef links the archives into its own
+      binary, so one binary is the whole engine; CoreCLR cannot do that, and an editor on CoreCLR
+      can only load a shared library. So those 17 either gain a shared target each, or they go
+      into ONE aggregate shared library that links them all and that every binding names. The
+      NativeAOT player wants the archives either way, through `DirectPInvoke`, and wasm and
+      Android have no shared libraries at all, so the archives stay whatever is decided. This is
+      the user's call: it changes what the engine ships as. Nothing downstream of it can be built
+      honestly first, which is why `RHI` and `Shell` are not started
 - [ ] One native binding end to end: `Dependencies/SDL3-Net`, a window on screen from a test
 - [ ] A function pointer loader proved under NativeAOT: `NativeLibrary.Load`, a few
       `delegate* unmanaged<>` fields from `GetExport`, called from a published AOT binary. The
       Vulkan binding itself is wave 4 work
-- [ ] The xunit v3 harness, `dotnet test` green over one trivial module
+- [x] The xunit v3 harness, `dotnet test` green over one trivial module, and well past it: 520
+      tests over `Diligent.Core`, its generators and its analyzer
 - [x] The allocation tripwire, which is `[NoAlloc]`, `[MayAlloc]` and `NoAllocAnalyzer`. These
       were two items, the tripwire and the attribute; they are one mechanism, because neither
       half of Raptor's transfers. Raptor scans file TEXT for `DefaultAllocator()` and pins the
