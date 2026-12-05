@@ -47,7 +47,15 @@ list(APPEND MBEDTLS_SOURCES
     ${TFPSA_DIR}/drivers/everest/library/x25519.c)
 
 # ONE archive, the wrapper and the library together, so the BeefProj names one LibPath.
-add_library(mbedtls-c STATIC
+# STATIC by default, which is what the Beef binary, the NativeAOT player, wasm and Android all
+# link. The editor's host is CoreCLR, which can only LOAD native code, so build-shared.sh and
+# build-shared.ps1 pass SHARED. See PORT_STATUS decision 17.
+#
+# This is deliberately not BUILD_SHARED_LIBS: that reaches into a vendored subproject too, and an
+# upstream built shared would give this dependency several libraries where it should have one.
+set(DILIGENT_LIBRARY_TYPE STATIC CACHE STRING "STATIC to link into a binary, SHARED to load")
+
+add_library(mbedtls-c ${DILIGENT_LIBRARY_TYPE}
     ${CMAKE_CURRENT_SOURCE_DIR}/mbedtls_c.c
     ${MBEDTLS_SOURCES})
 
@@ -90,3 +98,7 @@ endif()
 # Position independent, since a consumer may end up in a shared object.
 set_target_properties(mbedtls-c PROPERTIES POSITION_INDEPENDENT_CODE ON
                                            OUTPUT_NAME mbedtls-c)
+
+# A C API with no .def file, so CMake writes one from every symbol when this is built SHARED.
+# Harmless for a STATIC build, which is why it is not behind a condition.
+set_target_properties(mbedtls-c PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)

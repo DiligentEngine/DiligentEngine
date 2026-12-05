@@ -41,7 +41,15 @@ set(BC7ENC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../bc7enc)
 # ONE archive rather than the wrapper and the upstream core separately: the whole of the
 # vendored encoder is three translation units, so merging them costs nothing and spares the
 # BeefProj an ordered pair of LibPaths.
-add_library(bc7enc-c STATIC
+# STATIC by default, which is what the Beef binary, the NativeAOT player, wasm and Android all
+# link. The editor's host is CoreCLR, which can only LOAD native code, so build-shared.sh and
+# build-shared.ps1 pass SHARED. See PORT_STATUS decision 17.
+#
+# This is deliberately not BUILD_SHARED_LIBS: that reaches into a vendored subproject too, and an
+# upstream built shared would give this dependency several libraries where it should have one.
+set(DILIGENT_LIBRARY_TYPE STATIC CACHE STRING "STATIC to link into a binary, SHARED to load")
+
+add_library(bc7enc-c ${DILIGENT_LIBRARY_TYPE}
     ${CMAKE_CURRENT_SOURCE_DIR}/bc7enc_c.cpp
     ${BC7ENC_DIR}/bc7enc.cpp
     ${BC7ENC_DIR}/rgbcx.cpp
@@ -56,3 +64,7 @@ target_include_directories(bc7enc-c
 # Position independent, since a consumer may end up in a shared object.
 set_target_properties(bc7enc-c PROPERTIES POSITION_INDEPENDENT_CODE ON
                                           OUTPUT_NAME bc7enc-c)
+
+# A C API with no .def file, so CMake writes one from every symbol when this is built SHARED.
+# Harmless for a STATIC build, which is why it is not behind a condition.
+set_target_properties(bc7enc-c PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)

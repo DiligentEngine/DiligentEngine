@@ -55,8 +55,10 @@ Nothing below this line is ported until these hold.
       into ONE aggregate shared library that links them all and that every binding names. The
       NativeAOT player wants the archives either way, through `DirectPInvoke`, and wasm and
       Android have no shared libraries at all, so the archives stay whatever is decided. This is
-      the user's call: it changes what the engine ships as. Nothing downstream of it can be built
-      honestly first, which is why `RHI` and `Shell` are not started
+      the user's call, and it was made: one shared library per dependency, decision 17. Each
+      wrapper's CMake now takes `DILIGENT_LIBRARY_TYPE`, `STATIC` by default so nothing that
+      links an archive changes, and `Dependencies/build-shared.sh` and `build-shared.ps1` pass
+      `SHARED` over a table of the 17. The native builds themselves are the user's to run
 - [ ] One native binding end to end: `Dependencies/SDL3-Net`, a window on screen from a test
 - [ ] A function pointer loader proved under NativeAOT: `NativeLibrary.Load`, a few
       `delegate* unmanaged<>` fields from `GetExport`, called from a published AOT binary. The
@@ -602,6 +604,31 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     that had the ambiguity turned out not to need the import at all. A module elsewhere that hits
     it writes `using Random = Diligent.Core.Random;`, which is one line at the one site rather
     than a name the whole engine carries to avoid a papercut.
+
+17. **2026-12-05. One shared library per dependency.** The editor runs on CoreCLR, which loads
+    native code and cannot link it, so each of the 17 archive-only bindings becomes its own
+    `.dll`/`.so` named after the dependency, which is what a `[LibraryImport]` names. The user
+    chose this over one aggregate native library and over giving up CoreCLR for the editor: a
+    library per binding is the .NET norm, and each can be replaced or versioned on its own.
+
+    HOW: each wrapper's CMake takes `DILIGENT_LIBRARY_TYPE`, `STATIC` by default, so the Beef
+    build, the archives in every `dist/`, the NativeAOT player, wasm and Android are all
+    unchanged. `Dependencies/build-shared.sh` and `build-shared.ps1` pass `SHARED` over one table
+    naming each dependency, its CMake directory, its target and the file that comes out; that
+    table is also the manifest the C# bindings agree with, so the set of native libraries is
+    written down once.
+
+    NOT `BUILD_SHARED_LIBS`, which reaches into a vendored subproject as well: an upstream built
+    shared would give a dependency several libraries where it should have one. Where a binding
+    wraps several archives, AngelScript over upstream angelscript, `msdfgen-c` over
+    `msdfgen-core`, `recastnavigation-c` over five, the wrapper is the one shared library and the
+    upstream goes inside it statically, which is what `joltc` already does with Jolt.
+    `recastnavigation-c` needed no edit: it already had a combined target and the export defines
+    behind its own options.
+
+    Windows exports come from `WINDOWS_EXPORT_ALL_SYMBOLS`, since these are C APIs with no `.def`
+    file and nothing in the sources is marked for export. It is set unconditionally because it
+    does nothing to a static build.
 
 ## Open questions
 

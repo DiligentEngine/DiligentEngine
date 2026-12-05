@@ -33,7 +33,15 @@ unset(CMAKE_POLICY_VERSION_MINIMUM)
 # it. Merging them would need $<TARGET_OBJECTS> on a static library, which is CMake 3.21,
 # above the 3.15 the other bindings build against. The BeefProj lists both, wrapper first,
 # so the link order is stated rather than inferred.
-add_library(msdfgen-c STATIC ${CMAKE_CURRENT_SOURCE_DIR}/msdfgen_c.cpp)
+# STATIC by default, which is what the Beef binary, the NativeAOT player, wasm and Android all
+# link. The editor's host is CoreCLR, which can only LOAD native code, so build-shared.sh and
+# build-shared.ps1 pass SHARED. See PORT_STATUS decision 17.
+#
+# This is deliberately not BUILD_SHARED_LIBS: that reaches into a vendored subproject too, and an
+# upstream built shared would give this dependency several libraries where it should have one.
+set(DILIGENT_LIBRARY_TYPE STATIC CACHE STRING "STATIC to link into a binary, SHARED to load")
+
+add_library(msdfgen-c ${DILIGENT_LIBRARY_TYPE} ${CMAKE_CURRENT_SOURCE_DIR}/msdfgen_c.cpp)
 target_link_libraries(msdfgen-c PUBLIC msdfgen-core)
 
 target_include_directories(msdfgen-c
@@ -41,7 +49,7 @@ target_include_directories(msdfgen-c
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/../msdfgen)
 
-if(BUILD_SHARED_LIBS)
+if(DILIGENT_LIBRARY_TYPE STREQUAL "SHARED")
     target_compile_definitions(msdfgen-c PRIVATE MSDFGEN_C_EXPORTS)
     set_target_properties(msdfgen-c PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
 else()
@@ -49,3 +57,7 @@ else()
 endif()
 
 set_target_properties(msdfgen-c PROPERTIES OUTPUT_NAME msdfgen-c)
+
+# A C API with no .def file, so CMake writes one from every symbol when this is built SHARED.
+# Harmless for a STATIC build, which is why it is not behind a condition.
+set_target_properties(msdfgen-c PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)

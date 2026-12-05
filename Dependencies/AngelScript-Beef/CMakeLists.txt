@@ -27,7 +27,15 @@ set(AS_DISABLE_INSTALL ON CACHE BOOL "" FORCE)
 
 add_subdirectory(angelscript/projects/cmake)
 
-add_library(angelscript_beef STATIC
+# STATIC by default, which is what the Beef binary, the NativeAOT player, wasm and Android all
+# link. The editor's host is CoreCLR, which can only LOAD native code, so build-shared.sh and
+# build-shared.ps1 pass SHARED. See PORT_STATUS decision 17.
+#
+# This is deliberately not BUILD_SHARED_LIBS: that reaches into a vendored subproject too, and an
+# upstream built shared would give this dependency several libraries where it should have one.
+set(DILIGENT_LIBRARY_TYPE STATIC CACHE STRING "STATIC to link into a binary, SHARED to load")
+
+add_library(angelscript_beef ${DILIGENT_LIBRARY_TYPE}
   angelscript_beef.cpp
   add_on/scriptstdstring/scriptstdstring.cpp
   add_on/scriptstdstring/scriptstdstring_utils.cpp
@@ -37,3 +45,7 @@ target_include_directories(angelscript_beef
   PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
   PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/angelscript/include)
 target_link_libraries(angelscript_beef PUBLIC angelscript)
+
+# A C API with no .def file, so CMake writes one from every symbol when this is built SHARED.
+# Harmless for a STATIC build, which is why it is not behind a condition.
+set_target_properties(angelscript_beef PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)

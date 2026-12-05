@@ -39,7 +39,15 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 # NO WRAPPER: astcenc.h is already an extern "C" surface, so the Beef side binds it directly
 # and this builds the upstream core as it stands.
 file(GLOB ASTCENC_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/astcenc/astcenc_*.cpp)
-add_library(astcenc STATIC ${ASTCENC_SOURCES})
+# STATIC by default, which is what the Beef binary, the NativeAOT player, wasm and Android all
+# link. The editor's host is CoreCLR, which can only LOAD native code, so build-shared.sh and
+# build-shared.ps1 pass SHARED. See PORT_STATUS decision 17.
+#
+# This is deliberately not BUILD_SHARED_LIBS: that reaches into a vendored subproject too, and an
+# upstream built shared would give this dependency several libraries where it should have one.
+set(DILIGENT_LIBRARY_TYPE STATIC CACHE STRING "STATIC to link into a binary, SHARED to load")
+
+add_library(astcenc ${DILIGENT_LIBRARY_TYPE} ${ASTCENC_SOURCES})
 
 target_include_directories(astcenc PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/astcenc)
 
@@ -51,3 +59,7 @@ target_compile_definitions(astcenc PUBLIC
 
 set_target_properties(astcenc PROPERTIES POSITION_INDEPENDENT_CODE ON
                                          OUTPUT_NAME astcenc)
+
+# A C API with no .def file, so CMake writes one from every symbol when this is built SHARED.
+# Harmless for a STATIC build, which is why it is not behind a condition.
+set_target_properties(astcenc PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)

@@ -38,9 +38,21 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
 # NOT a wrapper, just the one translation unit a header-only library needs: bcdec's own
 # declarations are already plain C, so the Beef side binds them as they stand.
-add_library(bcdec-c STATIC ${CMAKE_CURRENT_SOURCE_DIR}/bcdec_c.c)
+# STATIC by default, which is what the Beef binary, the NativeAOT player, wasm and Android all
+# link. The editor's host is CoreCLR, which can only LOAD native code, so build-shared.sh and
+# build-shared.ps1 pass SHARED. See PORT_STATUS decision 17.
+#
+# This is deliberately not BUILD_SHARED_LIBS: that reaches into a vendored subproject too, and an
+# upstream built shared would give this dependency several libraries where it should have one.
+set(DILIGENT_LIBRARY_TYPE STATIC CACHE STRING "STATIC to link into a binary, SHARED to load")
+
+add_library(bcdec-c ${DILIGENT_LIBRARY_TYPE} ${CMAKE_CURRENT_SOURCE_DIR}/bcdec_c.c)
 
 target_include_directories(bcdec-c PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../bcdec)
 
 set_target_properties(bcdec-c PROPERTIES POSITION_INDEPENDENT_CODE ON
                                          OUTPUT_NAME bcdec-c)
+
+# A C API with no .def file, so CMake writes one from every symbol when this is built SHARED.
+# Harmless for a STATIC build, which is why it is not behind a condition.
+set_target_properties(bcdec-c PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)

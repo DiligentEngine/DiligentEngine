@@ -11,7 +11,15 @@ set(ZLIB_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../zlib)
 # The library's sources only (no gzip file functions: zlib/README.vendored.md), upstream's
 # zconf.h unedited. No wrapper: zlib's interface is plain C whose stream layout is its ABI, so
 # src/Zlib.bf binds it directly.
-add_library(zlib-c STATIC
+# STATIC by default, which is what the Beef binary, the NativeAOT player, wasm and Android all
+# link. The editor's host is CoreCLR, which can only LOAD native code, so build-shared.sh and
+# build-shared.ps1 pass SHARED. See PORT_STATUS decision 17.
+#
+# This is deliberately not BUILD_SHARED_LIBS: that reaches into a vendored subproject too, and an
+# upstream built shared would give this dependency several libraries where it should have one.
+set(DILIGENT_LIBRARY_TYPE STATIC CACHE STRING "STATIC to link into a binary, SHARED to load")
+
+add_library(zlib-c ${DILIGENT_LIBRARY_TYPE}
     ${ZLIB_DIR}/adler32.c ${ZLIB_DIR}/compress.c ${ZLIB_DIR}/crc32.c ${ZLIB_DIR}/deflate.c
     ${ZLIB_DIR}/infback.c ${ZLIB_DIR}/inffast.c ${ZLIB_DIR}/inflate.c ${ZLIB_DIR}/inftrees.c
     ${ZLIB_DIR}/trees.c ${ZLIB_DIR}/uncompr.c ${ZLIB_DIR}/zutil.c)
@@ -27,3 +35,7 @@ endif()
 # Position independent, since a consumer may end up in a shared object.
 set_target_properties(zlib-c PROPERTIES POSITION_INDEPENDENT_CODE ON
                                         OUTPUT_NAME zlib-c)
+
+# A C API with no .def file, so CMake writes one from every symbol when this is built SHARED.
+# Harmless for a STATIC build, which is why it is not behind a condition.
+set_target_properties(zlib-c PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
