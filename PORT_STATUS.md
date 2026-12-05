@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` started; builds clean, 398 tests pass and 2 Linux-only skip, NativeAOT proven |
+| current wave | 2, `Core` started; builds clean, 401 tests pass and 2 Linux-only skip, NativeAOT proven |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,351 under `Code/` |
+| `.bf` files left to translate | 4,336 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -117,7 +117,15 @@ Started, in file order rather than as one commit:
       `SharedObject`; two of those users are ported already, `CancelToken` as the framework's
       token and `TaskHandle` as a plain object, and neither needed it
 - [ ] `Serialization` (24 files, 1,815 lines), where the attribute and registry model meets the
-      descriptor generator
+      descriptor generator. It splits cleanly, which the file counts now say: 22 of the 24 files
+      are RUNTIME and are being translated now, and 2 are comptime GENERATORS
+      (`SerializableAttribute`, 253 lines, which emits a Serialize body from the field list, and
+      `SerializableRegistryAttribute`, 74, which emits the registry) whose counterpart is the
+      Roslyn source generator that stage 0 calls for. The contracts and the free functions are
+      done: `SerializeMode`, `ScalarKind`, `TypeId`, `SerializedDataVersion`, `ISerializable`,
+      `ISerializer`, `Serializer`, `SerializerContext`, `SerializerFactory`, `Serialize` and the
+      four field attributes, with `TypeIdTests`. 10 files and 1,006 lines left of the runtime
+      half: the binary backend, the versioned payload, the schema recorder and the registry
 - [ ] `Reflection`, less the 437 lines of script surface
 
 ### Wave 3: 0 of 20 (33,102 code, 14,795 tests)
@@ -394,6 +402,9 @@ here gets rediscovered as a bug.
 | A thread's name is the framework's | `Core/Threading/ThreadNames.cs`, and its test | the Beef kept the first 31 bytes in a fixed per-thread buffer, so that naming a thread allocated nothing. `Thread.CurrentThread.Name` allocates the one string, which happens once per thread, and in exchange the name is what a debugger's thread list and an external profiler show as well. The 31-byte cut goes with the buffer |
 | A test never asserts inside a job | `Core.Tests/Threading/JobSystemTests.cs` | the Beef's bodies asserted on worker threads, and could. An exception on a worker thread here is nobody's to catch and takes the process with it, so a body records what it saw and the assertion is made on the thread that waited. The classes that install job hooks, which are process-wide, share an xunit collection, because classes otherwise run in parallel and one class's hooks would count another's jobs |
 | A task handle is not reference counted | `Core/Threading/TaskPool.cs`, and its test | the Beef's pool held one reference until the Pump that handed the handle back, and whoever kept it longer took another. The collector keeps what anyone holds, so AddRef and ReleaseRef go from the type and from every call site, and a handle kept past its Pump is simply still valid. What survives of the Beef's deleting each delegate on the thread that used it is that the work and the completion are each let go of as soon as they have run, so what they captured is not held until the next Pump. `TaskHandle` carries a CA1001 suppression with its reason: its cancellation source has no single owner to dispose it, holds nothing to release, and disposing it would make `Token` throw for a caller still holding the handle |
+| A scalar moves as a span, not a `void*` | `Core/Serialization/ISerializer.cs`, `Serializer.cs`, `Serialize.cs` | the Beef moved bytes through a `void*` and a kind. A managed pointer into a field cannot be handed out as an unmanaged one without pinning it first, so these take a `Span<byte>`, which also carries the length: a backend can check that what it was given is the width the kind names. `Blob` likewise loses its separate size. `Text` takes a `ref string`, because a C# string is immutable and reading has to replace the one it was handed rather than fill it |
+| The `Serialize` free functions are a class called `Serializing` | `Core/Serialization/Serialize.cs` | the Beef declared them at namespace scope, so a body said `Serialize(ar, ref value)` with no qualifier. A C# class cannot hold a member of its own name, so the class is `Serializing` and a body says `using static Diligent.Core.Serialization.Serializing;`, which leaves every call site in the engine reading exactly as the Beef's did. `SerializeValue` and `SerializeEnum` keep their separate names for the same reason, although the Beef's reason for them (its overload set resolving where a generic body was compiled) is not C#'s; what IS the same is that the generic dispatcher has to cast to a concrete type before calling, or it binds straight back to itself. `SerializeList` for objects is `SerializeObjectList`, since C# cannot tell two generic overloads apart by their constraints |
+| `ScalarKind.Size` is an extension method | `Core/Serialization/ScalarKind.cs` | a Beef enum carries members and a C# enum does not, so `kind.Size` is `kind.Size()` |
 | No scripting | `Script`, `Script.Facades`, `Script.Resource`, `Script.Pipeline`, `Http.Script`, `Mcp.Script`, and the three VM plugins | the host language is the script language. 6,247 code and 4,114 tests dropped at the bottom rather than patched out at the top |
 | `GUI` loses its `Script` edge | `Scene/GuiScript.cppm` (136 lines), `ScriptDelegate` on a node, in `Tween` and in `Toast` | the facade has no caller and a node's script delegate is a C# delegate. `GUIReflectionImpl` is not script code and becomes generated descriptors |
 | `Net.Manager` RPC dispatch | `ScriptRpcHandler`, `ScriptRpcKind`, `ScriptBinding` | a delegate table, smaller than what it replaces |
