@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` started; builds clean, 284 tests pass, NativeAOT proven |
+| current wave | 2, `Core` started; builds clean, 320 tests pass and 2 Linux-only skip, NativeAOT proven |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,398 under `Code/` |
+| `.bf` files left to translate | 4,390 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -85,7 +85,7 @@ Started, in file order rather than as one commit:
 - [x] `ErrorCode`, and the `Result` type the error decision calls for (no Beef counterpart)
 - [x] `Base`, `Hashing`, `StringHash`, `ByteSize` (was `ByteSizeText`)
 - [x] `Random`, `SystemEntropy`, `Sha256`, `FixedStepper`, and `Math/GuidGeneration` with them
-- [ ] `SystemPaths`, which needs `IO/Path`'s join and so lands with `IO`
+- [x] `SystemPaths`, which needed `IO/Path`'s join and so landed with `IO`
 - [x] `Math`, all 31 files that are being ported, and their 21 test files. 30 of them are in
       `Math/`; `GuidGeneration` went to the root with `Random` and the rest of the generation
       code. `GuidScripting` went with scripting and the five SIMD files with decision 12, so the
@@ -93,11 +93,12 @@ Started, in file order rather than as one commit:
       decision is revisited. Ported in five commits: the scalars, enums and colour; the packed
       vectors; the matrices and rotation; the geometry; the curves and fitting
 - [x] `Containers`, all three files
-- [ ] `IO`: the pure half is done, `Path`, `FileMode`, `IStream`, `MemoryStream`,
-      `BinaryReader`, `BinaryWriter` and `BufferedStream` with their four test files and the two
-      stand-in streams the tests need. `SeekOrigin` was dropped for the framework's. 3 files and
-      701 lines left, the half that touches the host: `FileStream`, `FileRegionStream` and
-      `FileSystem`, which `SystemPaths` lands with
+- [x] `IO`, all 10 of the files that are being ported, and their 7 test files, in two commits:
+      `Path`, `FileMode`, `IStream`, `MemoryStream`, `BinaryReader`, `BinaryWriter` and
+      `BufferedStream` first, then the three that touch the host, `FileStream`,
+      `FileRegionStream` and `FileSystem`, with `SystemPaths`. `SeekOrigin` was dropped for the
+      framework's. Two tests are Linux only and skip elsewhere: the owner-only permission bits
+      and the short read from a FIFO
 - [ ] `Logging`, `System`, `Threading`
 - [ ] `Serialization` (24 files, 1,815 lines), where the attribute and registry model meets the
       descriptor generator
@@ -351,6 +352,14 @@ here gets rediscovered as a bug.
 | An exhaustive enum switch gains a default arm | `Core/IO/MemoryStream.cs` | Beef insists a switch over an enum covers it, so its `SeekOrigin` switch had no default and could not have one. C# admits a value that is none of the three, and a seek that cannot be made sense of is refused with -1 rather than guessed at as `Begin` |
 | `MemoryStream` holds an array and a length | `Core/IO/MemoryStream.cs` | the Beef held a `List<uint8>` and drove its capacity by hand, because its `Reserve` allocates exactly what it is asked for and exact growth would make byte-at-a-time serialization quadratic. That is an array with a length and geometric growth, which is what this is; nothing in the Beef's list was being used |
 | Normalising reads a drive prefix on every platform | `Core/IO/Path.cs`, and its test | the Beef read one only under a Windows conditional, while `PathIsAbsolute` next door reads one everywhere with the stated reason that a path authored on Windows has to mean the same thing here. That reason holds for normalising too, so "C:/../x" is "C:/x" on a POSIX host rather than "x". One behaviour is also one behaviour to test |
+| Host-facing paths are strings, not spans | `Core/IO/FileStream.cs`, `FileSystem.cs`, and their tests | decision 8 turns a `StringView` into a `ReadOnlySpan<char>`, and these are the exception it allows for: every framework file API takes a `string`, so a span parameter would only hide a `ToString` per call. A string makes that the caller's, where it can be hoisted or avoided, and `Path.Join` hands one over ready |
+| A throwing framework call becomes the answering contract at the edge | `Core/IO/FileStream.cs`, `FileSystem.cs` | the Beef's corlib answered with a `Result` and Core turned that into transferred counts, a -1 seek and an `IsValid` flag. The framework throws instead, so every call that can fail is wrapped once, here, with a filter naming the exceptions that are the file system saying no (`IOException`, `UnauthorizedAccessException`, `ArgumentException`, `NotSupportedException`). A file that will not open is a stream that is not valid, because a constructor cannot answer. Nothing above Core.IO sees an exception from a file |
+| Four platform imports go, four stay | `Core/IO/FileStream.cs`, `FileSystem.cs` | gone, each for a framework call that is exactly it: `fsync` and `FlushFileBuffers` for `Flush(flushToDisk: true)`, `fchmod` for `File.SetUnixFileMode`, `GetFileAttributesW` and `readlink` for `FileSystemInfo.LinkTarget`, `CreateSymbolicLinkW` and `symlink` for `File`/`Directory.CreateSymbolicLink`. Staying, because the framework has no equivalent: `LockFileEx`/`UnlockFileEx` and `flock` (FileStream.Lock is Windows only), `CreateFileW` with `SetFileInformationByHandle` for the POSIX-semantics rename, and `GetFinalPathNameByHandleW` with `realpath` for resolving links. `MoveFileExW` goes too, since `File.Move` with overwrite IS it. The Beef's `FILE_RENAME_INFO` struct becomes the ABI's offsets written out, which is also what keeps the record reflection-free for the AOT player, and OVERLAPPED stays the engine's own blittable declaration rather than `NativeOverlapped`, whose handle fields the interop generator will not marshal without turning runtime marshalling off for the whole assembly |
+| `ListDirectory` goes through `FileSystemEnumerable` | `Core/IO/FileSystem.cs` | the Beef's contract is that the name is only valid during the call, and the framework's one route that keeps it so is the `ref FileSystemEntry` a `FileSystemEnumerable` transform is handed: its `FileName` is a span into the platform's own buffer, where `Directory.EnumerateFileSystemEntries` would allocate a string per entry. The entry is addressable only inside the transform, so the callback runs there and the enumeration yields nothing anyone looks at. It also leaves the self and parent links out, which the Beef skipped by name |
+| `FileStat` is one stat, and is `TryStat` | `Core/IO/FileSystem.cs`, and its test | the Beef walked the parent directory looking for the entry, because that was the one place its corlib gave size and modification time together. A `FileInfo` gives both from one stat, and its `Exists` is false for a directory as well as for something absent, which is both of the cases the walk was ruling out. The name follows the C# rule for a bool with an `out`, as `TryResolveLinks` does for `PathResolveLinks` |
+| `DeleteFile` is idempotent | `Core/IO/FileSystem.cs` | the framework treats an absent file as deleted where the Beef's primitive reported the failure. Every caller in Core wants the file gone, and none reads the answer to find out whether it had been there |
+| The host's own folders are asked for by name | `Core/IO/FileSystem.cs`, `Core/SystemPaths.cs` | `AppContext.BaseDirectory` for the executable's folder, which is the folder holding the application's files in every hosting mode where the process path names the shared host instead; `SpecialFolder.UserProfile` for the home folder, which is $HOME and %USERPROFILE% each on its own platform; and `SpecialFolder.LocalApplicationData` for the user data root, which is XDG_DATA_HOME or ~/.local/share and LOCALAPPDATA, so the Beef's conditional ladder is one call and a missing LOCALAPPDATA no longer loses the folder. Android keeps its fallback to the temp folder |
+| `UserDataDirectoryName` is "Diligent" | `Core/SystemPaths.cs` | the Beef said "Sedulous". It is the one string in the port that decides where a player's saves and settings land on disk, so it is the engine's own name rather than something inherited. Open question 6 |
 | No scripting | `Script`, `Script.Facades`, `Script.Resource`, `Script.Pipeline`, `Http.Script`, `Mcp.Script`, and the three VM plugins | the host language is the script language. 6,247 code and 4,114 tests dropped at the bottom rather than patched out at the top |
 | `GUI` loses its `Script` edge | `Scene/GuiScript.cppm` (136 lines), `ScriptDelegate` on a node, in `Tween` and in `Toast` | the facade has no caller and a node's script delegate is a C# delegate. `GUIReflectionImpl` is not script code and becomes generated descriptors |
 | `Net.Manager` RPC dispatch | `ScriptRpcHandler`, `ScriptRpcKind`, `ScriptBinding` | a delegate table, smaller than what it replaces |
@@ -467,3 +476,7 @@ Still open, from `PortPlan.md`, and each one blocks something eventually:
    `Sedulous.Core`, since `Core` is wave 2 either way.
 5. **Byte-for-byte data versions?** Does the port keep Raptor's asset format exactly, so cooked
    content is interchangeable?
+6. **The name under the user data directory.** `SystemPaths.UserDataDirectoryName` is "Diligent",
+   where the Beef said "Sedulous". It is what the per-user folder holding saves, settings, caches
+   and shader blobs is called, so a player sees it; one constant to change, and cheapest to
+   change now, before anything has written a folder under either name.
