@@ -107,9 +107,12 @@ system loader rather than a prebuilt native library, and `Bulkan` loads it dynam
 `delegate* unmanaged<>` already do in C#. Of `Bulkan`'s 47,102 lines under `src/`, 46,692 are the
 seven files in `src/Generated/`, and none of them is written by hand here, because **Bulkan is a
 fork of a C# binding**: `SedulousWorks/Bulkan.Generator` forked `EvergineTeam/Vulkan.NET` and
-changed the emitter to suit Beef. Take `Evergine.Bindings.Vulkan` and fork it to
-`Dependencies/Vulkan-Net/` only if it falls short. Both keep the raw Vulkan names, which is what
-makes the backend a transliteration: `RHI.Vulkan` calls 132 commands over 183 `Vk*` types as
+changed the emitter to suit Beef. **Fork Vulkan.NET into `Dependencies/Vulkan-Net/`** when wave 4
+reaches it, generator included, rather than referencing the `Evergine.Bindings.Vulkan` package:
+the fork owns the loader (`delegate* unmanaged<>`, because the player is NativeAOT), the vendored
+`vk.xml`, and the generated `sType` struct defaults that `RHI.Vulkan` leans on at 141 sites. Both
+sides keep the raw Vulkan names, which is what makes the backend a transliteration: `RHI.Vulkan`
+calls 132 commands over 183 `Vk*` types as
 `VulkanNative.vkCreateBuffer(...) != .VK_SUCCESS`, and a prefix-stripping binding such as
 Silk.NET would turn all 8,945 of its lines into renames.
 

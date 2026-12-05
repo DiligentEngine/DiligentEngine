@@ -40,9 +40,9 @@ Nothing below this line is ported until these hold.
       through `DirectPInvoke` for the NativeAOT player, applied across all 24 `build-native`
       scripts
 - [ ] One native binding end to end: `Dependencies/SDL3-Net`, a window on screen from a test
-- [ ] The Vulkan binding proved: `Evergine.Bindings.Vulkan` (which Bulkan is a fork of) against
-      a probe naming all 132 commands and 183 `Vk*` types `RHI.Vulkan` uses, plus its target
-      framework, its loader under NativeAOT, and mesh shader EXT in its `Generated/`
+- [ ] A function pointer loader proved under NativeAOT: `NativeLibrary.Load`, a few
+      `delegate* unmanaged<>` fields from `GetExport`, called from a published AOT binary. The
+      Vulkan binding itself is wave 4 work
 - [ ] The xunit v3 harness, `dotnet test` green over one trivial module
 - [ ] The allocation tripwire, with an allowlist of the same shape as Raptor's
       `allocator-allowlist.txt`
@@ -266,7 +266,7 @@ the state.
 | `joltc-Beef` | 3,194 | `Physics` | 3 | not started |
 | `zlib-Beef` | 78 | `Zip` | 3 | not started |
 | `SDL3-Beef` | 65,905 | `Shell.SDL3` | 4 | not started, wanted by stage 0 |
-| `Bulkan` | 51,014 | `RHI.Vulkan` | 4 | not started. `Evergine.Bindings.Vulkan` upstream, forked to `Dependencies/Vulkan-Net/` only if it falls short |
+| `Bulkan` | 51,014 | `RHI.Vulkan` | 4 | not started. Fork `EvergineTeam/Vulkan.NET` into `Dependencies/Vulkan-Net/` at wave 4 |
 | `miniaudio-Beef` | 256 | `Audio` | 4 | not started |
 | `astcenc-Beef` | 300 | `Texture.Compression` | 4 | not started |
 | `bc7enc-Beef` | 195 | `Texture.Compression` | 4 | not started |
@@ -326,10 +326,16 @@ Dated, with the reason, so none of them gets re-litigated from memory.
    makes the 8,945-line backend a transliteration rather than the rename a prefix-stripping
    binding would force. Saves the `wgpu-native` prebuilt and 1,249 lines of backend tests, and
    needs no second backend for Android.
-6. **2026-12-05. The Vulkan binding comes from upstream, not from a retargeted generator.** A
-   package reference first, measured against the 132 commands and 183 types `RHI.Vulkan` calls;
-   a fork at `Dependencies/Vulkan-Net/` only when something forces it, kept minimal and rebased,
-   because its value is that upstream regenerates from `vk.xml`.
+6. **2026-12-05. The Vulkan binding is a fork of `EvergineTeam/Vulkan.NET`, not a reference to
+   its package.** Bulkan is a fork of the same project, so the C# output already exists; the fork
+   goes to `Dependencies/Vulkan-Net/` with its generator, at wave 4 rather than now. Forking
+   rather than referencing owns the three things that matter: a `delegate* unmanaged<>` loader
+   for the NativeAOT player, a vendored `vk.xml` so a spec bump is a deliberate commit, and the
+   generated `sType` struct defaults, which `RHI.Vulkan` leans on at 141 sites across 91 types
+   and whose absence would be a runtime validation failure rather than a compile error. The
+   fork's fluent setters are used at zero sites and need not be emitted. Keep it minimal and
+   rebased: its value is that upstream regenerates from `vk.xml`. Acceptance test is a probe
+   naming all 132 commands and 183 types the backend calls.
 7. **2026-12-05. Bind the native dependencies on demand**, in the module that needs each, with
    the linkage decision, `SDL3` and `Bulkan` settled up front because stage 0 and wave 4 cannot
    wait for them.
