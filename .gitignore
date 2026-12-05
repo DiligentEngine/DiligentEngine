@@ -23,12 +23,21 @@ scratch_*/
 # Cooked sample output, written at run time and never checked in.
 /Data/Output/
 Cooked/
-Dist/
+# A sample project's export builds. Anchored on purpose: ignore matching is case insensitive on
+# Windows, so a bare Dist/ also swallowed every Dependencies/<name>/dist folder.
+/Data/SampleProjects/*/Dist/
 # Shader packs are build output. A checkout compiles on demand without one.
 /Data/Engine/Shaders/*.dpak
 
-# Native dependency build trees. The archives under each dist/<Config>-<Platform> are committed;
-# these are the intermediates.
+# The native dependencies' prebuilt archives. Sedulous commits these, 271 files and 548MB; this
+# repo does not. They are Beef-era static archives, the port never builds the Beef, and CoreCLR
+# loads shared libraries rather than static ones, so the C# side builds what it needs through
+# Dependencies/build-all-native.ps1. Remove these two rules to track them instead.
+Dependencies/*/dist/
+# Bulkan's VulkanMemoryAllocator archives sit one level deeper.
+Dependencies/*/*/dist/
+
+# Native dependency build trees, the intermediates under each library.
 Dependencies/*/build-debug/
 Dependencies/*/build-release/
 Dependencies/*/build-wasm/
@@ -45,19 +54,8 @@ build/
 recovery/
 BeefSpace_User.toml
 
-# LLM
-.claude/settings.local.json
-
-# Test scratch. Suites create these beside the project they run from.
-scratch_*/
-
-# Cooked sample output. Written at run time, per sample, and never checked in.
-/Data/Output/
-
-# Cooked shader packs are build output, the same as Raptor keeps its own under Bin.
-# Sedulous.Tools.ShaderPack writes them; a checkout compiles on demand without one.
-/Data/Engine/Shaders/*.dpak
-# The RHI samples' pack (Sedulous.Tools.ShaderPack --entries), for a device with no compiler.
+# The RHI samples' shader pack (Sedulous.Tools.ShaderPack --entries), for a device with no
+# shader compiler.
 /Data/Samples/RHI/*.dpak
 
 # Web sample output: emcc writes the html, js and wasm beside the project, and the debug
@@ -66,16 +64,6 @@ Code/Samples/*/dist/
 # The player's browser entry writes the same output, and it is not a sample.
 Code/Engine/*/dist/
 Code/Engine/*/dist-profile/
-
-# Emscripten build trees for the vendored native deps, the wasm counterpart of the
-# build-linux-* directories. The ARTIFACTS under dist/Release-wasm32 are committed; these are
-# the intermediates, and joltc's fetches JoltPhysics as a nested git checkout.
-Dependencies/*/build-wasm/
-Dependencies/*/build-android/
-__pycache__/
-
-# A project's caches (its cook database, import ledger, thumbnails, export builds), wherever it is.
-.cache/
 
 # What the editor writes into a sample's Code folder for an outside editor as the project opens (the
 # declarations, the VS Code files): generated from the engine, so not kept.
