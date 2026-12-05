@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` started; builds clean, 387 tests pass and 2 Linux-only skip, NativeAOT proven |
+| current wave | 2, `Core` started; builds clean, 398 tests pass and 2 Linux-only skip, NativeAOT proven |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,353 under `Code/` |
+| `.bf` files left to translate | 4,351 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -107,9 +107,15 @@ Started, in file order rather than as one commit:
       under a `System/` folder, because the Beef put all four in the `Sedulous.Core` namespace
       and `Diligent.Core.System` would be a namespace fighting the framework's for every name
       inside it
-- [ ] `Threading`: the job system is done, `JobItem`, `Counter`, `ThreadNames`, `JobHooks`,
-      `JobSystem` and `GlobalJobSystem` with their two test files. `Cancel` was dropped for the
-      framework's cancellation token (decision 13). 1 file and 628 lines left, `TaskPool`
+- [x] `Threading`, all 7 of the files that are being ported, and their 3 test files, in two
+      commits: the job system, then `TaskPool`. `Cancel` was dropped for the framework's
+      cancellation token (decision 13)
+- [ ] `Memory` (4 files, 255 lines), which the list above never mentioned and which is the next
+      decision: `RefControl`, `SharedObject` and `WeakRef` are manual memory management whose
+      counterpart is the collector (`WeakReference<T>` for the last), and `LeakProbe` is what the
+      stage 0 allocation tripwire supersedes. 36 files name `RefCounted`, 25 `WeakRef` and 11
+      `SharedObject`; two of those users are ported already, `CancelToken` as the framework's
+      token and `TaskHandle` as a plain object, and neither needed it
 - [ ] `Serialization` (24 files, 1,815 lines), where the attribute and registry model meets the
       descriptor generator
 - [ ] `Reflection`, less the 437 lines of script surface
@@ -387,6 +393,7 @@ here gets rediscovered as a bug.
 | Reference counting and delegate ownership go | `Core/Threading/JobItem.cs`, `Counter.cs`, `JobSystem.cs` | the Beef's pool OWNED each job's delegate and deleted it once it had run, and its destructor freed what was still queued. The collector owns delegates here, so none of that is written, and a pool destroyed with work in it leaks nothing. `Counter` loses more than that: `Wait` ended with a fence that took the counter's lock, so a caller destroying the counter the moment Wait returned could not free it underneath the thread that had just driven the count to zero inside that lock. Nothing can free it now, so the fence is gone. Its three fields are `internal` where the Beef reached them with `[Friend]` |
 | A thread's name is the framework's | `Core/Threading/ThreadNames.cs`, and its test | the Beef kept the first 31 bytes in a fixed per-thread buffer, so that naming a thread allocated nothing. `Thread.CurrentThread.Name` allocates the one string, which happens once per thread, and in exchange the name is what a debugger's thread list and an external profiler show as well. The 31-byte cut goes with the buffer |
 | A test never asserts inside a job | `Core.Tests/Threading/JobSystemTests.cs` | the Beef's bodies asserted on worker threads, and could. An exception on a worker thread here is nobody's to catch and takes the process with it, so a body records what it saw and the assertion is made on the thread that waited. The classes that install job hooks, which are process-wide, share an xunit collection, because classes otherwise run in parallel and one class's hooks would count another's jobs |
+| A task handle is not reference counted | `Core/Threading/TaskPool.cs`, and its test | the Beef's pool held one reference until the Pump that handed the handle back, and whoever kept it longer took another. The collector keeps what anyone holds, so AddRef and ReleaseRef go from the type and from every call site, and a handle kept past its Pump is simply still valid. What survives of the Beef's deleting each delegate on the thread that used it is that the work and the completion are each let go of as soon as they have run, so what they captured is not held until the next Pump. `TaskHandle` carries a CA1001 suppression with its reason: its cancellation source has no single owner to dispose it, holds nothing to release, and disposing it would make `Token` throw for a caller still holding the handle |
 | No scripting | `Script`, `Script.Facades`, `Script.Resource`, `Script.Pipeline`, `Http.Script`, `Mcp.Script`, and the three VM plugins | the host language is the script language. 6,247 code and 4,114 tests dropped at the bottom rather than patched out at the top |
 | `GUI` loses its `Script` edge | `Scene/GuiScript.cppm` (136 lines), `ScriptDelegate` on a node, in `Tween` and in `Toast` | the facade has no caller and a node's script delegate is a C# delegate. `GUIReflectionImpl` is not script code and becomes generated descriptors |
 | `Net.Manager` RPC dispatch | `ScriptRpcHandler`, `ScriptRpcKind`, `ScriptBinding` | a delegate table, smaller than what it replaces |
