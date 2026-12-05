@@ -64,6 +64,10 @@
     <IsAotCompatible>false</IsAotCompatible>
     <EnableAotAnalyzer>false</EnableAotAnalyzer>
     <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+    <!-- CA1859 (use the concrete type for performance) is wrong for a test on purpose: holding a
+         type through the interface it is published behind is often the thing being tested, and a
+         test is not a hot path. -->
+    <NoWarn>$(NoWarn);CA1859</NoWarn>
   </PropertyGroup>
 
 </Project>

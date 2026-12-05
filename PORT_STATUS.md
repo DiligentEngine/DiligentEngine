@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` started; builds clean, 320 tests pass and 2 Linux-only skip, NativeAOT proven |
+| current wave | 2, `Core` started; builds clean, 331 tests pass and 2 Linux-only skip, NativeAOT proven |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,390 under `Code/` |
+| `.bf` files left to translate | 4,379 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -99,7 +99,13 @@ Started, in file order rather than as one commit:
       `FileRegionStream` and `FileSystem`, with `SystemPaths`. `SeekOrigin` was dropped for the
       framework's. Two tests are Linux only and skip elsewhere: the owner-only permission bits
       and the short read from a FIFO
-- [ ] `Logging`, `System`, `Threading`
+- [ ] `Logging`: the contract and the frontend are done, `LogLevel`, `LogReference`,
+      `ILogFormatter`, `DefaultLogFormatter`, `ILogger`, `LoggerExtensions`, `BaseLogger` and
+      `GlobalLogger`, with `LogMessage`, the interpolated string handler decision 8 calls for,
+      which has no Beef counterpart. 7 files and 306 lines left, the sinks: `LogRecord`,
+      `DebugLogger`, `ConsoleLoggerOptions`, `ConsoleLogger`, `FileLogger`, `RingLogger` and
+      `CompositeLogger`
+- [ ] `System`, `Threading`
 - [ ] `Serialization` (24 files, 1,815 lines), where the attribute and registry model meets the
       descriptor generator
 - [ ] `Reflection`, less the 437 lines of script surface
@@ -360,6 +366,12 @@ here gets rediscovered as a bug.
 | `DeleteFile` is idempotent | `Core/IO/FileSystem.cs` | the framework treats an absent file as deleted where the Beef's primitive reported the failure. Every caller in Core wants the file gone, and none reads the answer to find out whether it had been there |
 | The host's own folders are asked for by name | `Core/IO/FileSystem.cs`, `Core/SystemPaths.cs` | `AppContext.BaseDirectory` for the executable's folder, which is the folder holding the application's files in every hosting mode where the process path names the shared host instead; `SpecialFolder.UserProfile` for the home folder, which is $HOME and %USERPROFILE% each on its own platform; and `SpecialFolder.LocalApplicationData` for the user data root, which is XDG_DATA_HOME or ~/.local/share and LOCALAPPDATA, so the Beef's conditional ladder is one call and a missing LOCALAPPDATA no longer loses the folder. Android keeps its fallback to the temp folder |
 | `UserDataDirectoryName` is "Diligent" | `Core/SystemPaths.cs` | the Beef said "Sedulous". It is the one string in the port that decides where a player's saves and settings land on disk, so it is the engine's own name rather than something inherited. Open question 6 |
+| A log message is an interpolated string handler | `Core/Logging/LogMessage.cs` (new), `ILogger.cs`, `LoggerExtensions.cs`, and their tests | the Beef passed a format string and `params Object[]` to every logger so an implementation could check the level before paying to format, which cost the boxing of every argument whether the line was wanted or not. Decision 8 names the interpolated string handler as the counterpart of that pattern, and it does the same job better: the compiler asks the handler, before evaluating a single hole, whether to build at all, so a filtered call pays nothing and never even reaches for its arguments, which is what the probe in the tests now counts. An emitted line is built in a pooled buffer and handed on as a span, so it allocates nothing either. The cost is that Beef's `{}` holes become C# `{value}` ones at every call site, which the `{}` to `{0}` rewrite would have cost anyway |
+| The level-named frontend carries its level as a TYPE | `Core/Logging/LogMessage.cs`, `LoggerExtensions.cs` | a handler learns its arguments from the method's parameters, and its constructor is the only place that runs before the holes are evaluated. `LogTrace` has no level parameter to point at, so the level arrives as `LogMessage<TraceLevel>` and a `static abstract` tag interface hands it over. One generic handler, six one-line tags, and `LogWarning($"...")` stays as short as the Beef's |
+| `ILogger.Log` is `Write`, and takes the finished line | `Core/Logging/ILogger.cs`, `BaseLogger.cs` | the member no longer formats anything, because the handler did that before the call, so the name says what is left: write this line. `BaseLogger.LogMessage`, the abstract one a sink implements, is `WriteFormatted` for the same reason, and because `LogMessage` is now the handler's name. `IsEnabled` moves onto the interface, since the handler asks it through there and that is the one place that knows whether a composite's own level has already said no |
+| Ownership flags are gone | `Core/Logging/BaseLogger.cs`, `GlobalLogger.cs` | the Beef paired a formatter with an owns flag, and a global logger with another, because something had to delete them. The collector does that here: a formatter is a property whose null restores the default, and the global's two-way shape survives as one rule instead of a flag, `Shutdown` disposing what is installed if it holds anything and `Detach` handing it back without |
+| `Compiler.ProjectName` has no counterpart | `Core/Logging/BaseLogger.cs` | a Beef logger's name defaulted to the project that constructed it, resolved at the call site by the compiler. C# has nothing that names the calling project at compile time, and the reflection that would name the calling assembly is not something the AOT player can rely on, so the name is a parameter the constructor requires rather than one it guesses wrong |
+| The formatter walks its template once | `Core/Logging/DefaultLogFormatter.cs`, `ILogFormatter.cs` | the Beef appended the template and ran three `Replace` passes over it, each of which had to turn the message into a string of its own. This appends each run of literal text and substitutes each placeholder where it stands, with the same result, the default template's doubled brackets included. The line is built in a thread-static StringBuilder, so a logger called from any thread allocates one buffer per thread and none per line. `ILogFormatter.Format` the PROPERTY is `Template`, because C# will not have a property and a method of one name on one type |
 | No scripting | `Script`, `Script.Facades`, `Script.Resource`, `Script.Pipeline`, `Http.Script`, `Mcp.Script`, and the three VM plugins | the host language is the script language. 6,247 code and 4,114 tests dropped at the bottom rather than patched out at the top |
 | `GUI` loses its `Script` edge | `Scene/GuiScript.cppm` (136 lines), `ScriptDelegate` on a node, in `Tween` and in `Toast` | the facade has no caller and a node's script delegate is a C# delegate. `GUIReflectionImpl` is not script code and becomes generated descriptors |
 | `Net.Manager` RPC dispatch | `ScriptRpcHandler`, `ScriptRpcKind`, `ScriptBinding` | a delegate table, smaller than what it replaces |
