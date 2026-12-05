@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` started; builds clean, 159 tests pass, NativeAOT proven |
+| current wave | 2, `Core` started; builds clean, 201 tests pass, NativeAOT proven |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,435 under `Code/` |
+| `.bf` files left to translate | 4,421 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -87,14 +87,15 @@ Started, in file order rather than as one commit:
 - [x] `Random`, `SystemEntropy`, `Sha256`, `FixedStepper`, and `Math/GuidGeneration` with them
 - [ ] `SystemPaths`, which needs `IO/Path`'s join and so lands with `IO`
 - [ ] `Math`, ported whole per decision 7, less `GuidScripting` (scripting) and the five SIMD
-      files (decision 12, 374 lines). 18 of its 36 files are done: `Math` itself, the seven small
-      enums, `Color` and `Color32`, and the packed vectors `Float2`, `Float3` and `Float4`, with
-      their tests, and the matrices and rotation: `Float3x3`, `Float4x4`, `Quaternion`,
-      `Transform` and `Projection` with theirs, which went together because `Quaternion` needs
-      `Float4x4` and `Float4x4Tests` needs all five. 12 files and 1,744 lines left: the geometry
-      (`AABB`, `Plane`, `Ray`, `Rectangle`, `BoundingSphere`, `BoundingFrustum`,
-      `BoundingVolumes`) and the curves (`Curve`, `CurveKey`, `Easings`, `Gradient`,
-      `ContentFit`)
+      files (decision 12, 374 lines). 25 of its 36 files are done: `Math` itself, the seven small
+      enums, `Color` and `Color32`; the packed vectors `Float2`, `Float3` and `Float4`; the
+      matrices and rotation `Float3x3`, `Float4x4`, `Quaternion`, `Transform` and `Projection`,
+      which went together because `Quaternion` needs `Float4x4` and `Float4x4Tests` needs all
+      five; and the geometry `AABB`, `Plane`, `Ray`, `Rectangle`, `BoundingSphere`,
+      `BoundingFrustum` and `BoundingVolumes`, which went together for the same reason, since
+      `BoundingVolumes` holds every cross-type test and three of the test files need it. 5 files
+      and 832 lines left: the curves and fitting, `Curve`, `CurveKey`, `Easings`, `Gradient` and
+      `ContentFit`
 - [x] `Containers`, all three files
 - [ ] `IO`, `Logging`, `System`, `Threading`
 - [ ] `Serialization` (24 files, 1,815 lines), where the attribute and registry model meets the
@@ -328,7 +329,8 @@ here gets rediscovered as a bug.
 
 | what | where | why |
 |---|---|---|
-| A matrix's elements are nested inline arrays | `Core/Math/Float3x3.cs`, `Float4x4.cs` | Beef's `float[3][3]` and `float[4][4]` are inline storage; C#'s counterpart is `[InlineArray]`, one struct for a row and one for the rows, so `M[row][col]` reads exactly as the Beef's 668 call sites write it and the bytes are the same 36 and 64 contiguous. The two-argument `M[row, col]` indexer stays the public way in |
+| A fixed-size array field becomes an inline array | `Core/Math/Float3x3.cs`, `Float4x4.cs`, `BoundingFrustum.cs` | Beef's `float[3][3]`, `float[4][4]`, `Plane[6]` and `Float3[8]` are inline storage; C#'s counterpart is `[InlineArray]`, one struct per dimension, so `M[row][col]`, `Planes[i]` and `Corners[i]` read exactly as the Beef's call sites write them (668 for the matrices alone) and the bytes stay contiguous at 36, 64, 96 and 96. The matrices keep their two-argument `M[row, col]` indexer as the public way in. An inline array also converts straight to a span, which is how `BoundingSphereFromFrustum` passes the corners where the Beef had to copy them to a local and take its address |
+| A fixed-size array PARAMETER becomes a span | `Core/Math/BoundingVolumes.cs` | `GetCorners(AABB, ref Float3[8])` becomes `GetCorners(in AABB, Span<Float3>)`, so a caller can pass a stackalloc, an inline array or a slice. The length moves from the type to a `Debug.Assert`, which is what a fixed-size array parameter gave for free, and callers say `stackalloc Float3[8]` where the Beef declared `Float3[8] c = ?`. `BoundingSphere.FromPoints` likewise takes a `ReadOnlySpan` where the Beef took a `Span`, since it only reads |
 | Matrices are taken by `in` | `Core/Math/Float3x3.cs`, `Float4x4.cs`, `Quaternion.cs`, `Transform.cs`, `Projection.cs` | Raptor takes `const Float4x4&` everywhere and the Beef's own comment says large matrices are taken by `in` although its signatures do not. 64 bytes per call is worth the reference, and the read-only members are marked `readonly` so there is no defensive copy |
 | `float* Data` becomes a span | `Core/Math/Float4x4.cs` | the Beef handed out a raw pointer to its sixteen floats for GPU upload. `AsSpan` and `AsReadOnlySpan` carry the length, so a copy cannot run off the end, and they need no pinning because the matrix is a value the caller holds. Its three Beef callers are two sample uploads and the glTF loader's copy in, both directions a span covers |
 | `Inverse`'s scratch array is a stackalloc | `Core/Math/Float4x4.cs` | Beef's `float[16]` local is stack storage there and would be a heap array in C#. `stackalloc float[16]` keeps the allocation count at zero, which matters because this runs per visible object |
