@@ -1,5 +1,4 @@
 using System;
-using FileMode = Diligent.Core.IO.FileMode;
 using SeekOrigin = System.IO.SeekOrigin;
 
 namespace Diligent.Core.IO;

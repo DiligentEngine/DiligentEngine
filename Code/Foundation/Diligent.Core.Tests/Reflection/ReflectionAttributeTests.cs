@@ -1,6 +1,5 @@
 using System;
 using System.Reflection;
-using Diligent.Core;
 using Diligent.Scene;
 using Xunit;
 

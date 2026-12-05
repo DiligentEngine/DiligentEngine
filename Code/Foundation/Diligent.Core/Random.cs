@@ -22,7 +22,7 @@ namespace Diligent.Core;
 public struct Random
 {
     private ulong m_state;
-    private ulong m_inc;
+    private readonly ulong m_inc;
 
     public Random()
         : this(0x853c49e6748fea9bUL, 0xda3e39cb94b95bdbUL)

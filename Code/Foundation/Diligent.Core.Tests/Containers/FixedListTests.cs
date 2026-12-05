@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Diligent.Core;
 using Xunit;
 using Small = Diligent.Core.FixedList<int, Diligent.Core.Buffer4<int>>;
 

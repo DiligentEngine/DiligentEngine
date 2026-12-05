@@ -38,7 +38,12 @@ less the two RHI backends deferred out of wave 4.
 Nothing below this line is ported until these hold.
 
 - [x] The repo, `Directory.Build.props`, `Directory.Packages.props`, `DiligentEngine.slnx`
-- [ ] `.editorconfig`
+- [x] `.editorconfig`, encoding the style the ported code already has rather than a new
+      preference: Allman, 4 space indent, 100 columns, types written out instead of `var`, no
+      `this.`, file scoped namespaces, and the naming read off the tree (`m_` instance fields,
+      PascalCase for a const or a static readonly because it reads as a constant whatever its
+      keyword, camelCase locals). `EnforceCodeStyleInBuild` was already on and warnings are
+      errors, so a rule at `warning` there fails the build
 - [ ] The linkage decision: shared libraries for the CoreCLR editor against static archives
       through `DirectPInvoke` for the NativeAOT player, applied across all 24 `build-native`
       scripts
@@ -565,6 +570,18 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     loop, that loop gets `Vector128<T>` where the measurement says to, and the packed `Float*`
     types stay what everything stores. The `.bf` files stay in the tree until the port is
     otherwise done, so the decision is reversible by translating them then.
+15. **2026-12-05. The user data directory is named "Diligent".**
+    `SystemPaths.UserDataDirectoryName`, where the Beef said "Sedulous". It names the per-user
+    folder holding saves, settings, caches and shader blobs, so a player sees it, and it was
+    settled now because nothing has written a folder under either name yet. Open question 6 is
+    closed.
+16. **2026-12-05. `Core.Random` keeps its name.** It collides with `System.Random` only in a file
+    that imports both namespaces and writes the bare name, and that is narrower than it looks:
+    inside `Diligent.Core` and in anything under it, such as `Diligent.Core.Tests`, the enclosing
+    namespace wins over a using and the engine's type is what `Random` means. The one test file
+    that had the ambiguity turned out not to need the import at all. A module elsewhere that hits
+    it writes `using Random = Diligent.Core.Random;`, which is one line at the one site rather
+    than a name the whole engine carries to avoid a papercut.
 
 ## Open questions
 
@@ -581,7 +598,3 @@ Still open, from `PortPlan.md`, and each one blocks something eventually:
    `Sedulous.Core`, since `Core` is wave 2 either way.
 5. **Byte-for-byte data versions?** Does the port keep Raptor's asset format exactly, so cooked
    content is interchangeable?
-6. **The name under the user data directory.** `SystemPaths.UserDataDirectoryName` is "Diligent",
-   where the Beef said "Sedulous". It is what the per-user folder holding saves, settings, caches
-   and shader blobs is called, so a player sees it; one constant to change, and cheapest to
-   change now, before anything has written a folder under either name.

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Diligent.Core;
 using Xunit;
 
 namespace Diligent.Core.Tests;

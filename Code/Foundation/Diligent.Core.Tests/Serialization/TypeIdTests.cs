@@ -1,4 +1,3 @@
-using System;
 using System.Text;
 using Diligent.Core.Serialization;
 using Xunit;

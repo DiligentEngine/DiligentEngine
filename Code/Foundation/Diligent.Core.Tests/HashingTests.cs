@@ -1,6 +1,5 @@
 using System;
 using System.Text;
-using Diligent.Core;
 using Xunit;
 
 namespace Diligent.Core.Tests;

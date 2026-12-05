@@ -7,7 +7,6 @@ using System.IO.Enumeration;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
-using FileMode = Diligent.Core.IO.FileMode;
 
 namespace Diligent.Core.IO;
 

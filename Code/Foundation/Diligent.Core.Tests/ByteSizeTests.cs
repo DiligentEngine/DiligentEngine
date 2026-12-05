@@ -1,5 +1,4 @@
 using System;
-using Diligent.Core;
 using Xunit;
 
 namespace Diligent.Core.Tests;

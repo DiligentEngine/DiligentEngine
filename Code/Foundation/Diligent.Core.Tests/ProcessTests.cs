@@ -3,7 +3,6 @@ using System.Globalization;
 using System.Threading;
 using Xunit;
 using Path = Diligent.Core.IO.Path;
-using Process = Diligent.Core.Process;
 using static Diligent.Core.IO.FileSystem;
 
 namespace Diligent.Core.Tests;

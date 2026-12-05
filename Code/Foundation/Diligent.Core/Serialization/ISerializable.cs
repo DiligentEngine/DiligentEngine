@@ -1,5 +1,3 @@
-using System;
-
 namespace Diligent.Core.Serialization;
 
 /// A type that describes its own data.

@@ -69,8 +69,7 @@ public sealed class BinaryReader
     {
         value = string.Empty;
 
-        uint length = 0;
-        if (!Read(out length))
+        if (!Read(out uint length))
         {
             return false;
         }

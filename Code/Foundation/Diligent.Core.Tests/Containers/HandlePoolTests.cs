@@ -1,8 +1,6 @@
-using System;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
-using Diligent.Core;
 using Xunit;
 using ThingHandle = Diligent.Core.Handle<Diligent.Core.Tests.HandlePoolTests.Thing>;
 using ThingPool = Diligent.Core.HandlePool<Diligent.Core.Tests.HandlePoolTests.Thing, int>;

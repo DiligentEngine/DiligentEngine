@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Xunit;
 using BinaryWriter = Diligent.Core.IO.BinaryWriter;

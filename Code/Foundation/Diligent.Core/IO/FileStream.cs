@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
-using FileMode = Diligent.Core.IO.FileMode;
 using SeekOrigin = System.IO.SeekOrigin;
 
 namespace Diligent.Core.IO;

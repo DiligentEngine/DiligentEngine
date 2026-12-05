@@ -1,5 +1,3 @@
-using System;
-
 namespace Diligent.Core;
 
 /// A function mapping t in [0,1] to an eased interpolation factor.

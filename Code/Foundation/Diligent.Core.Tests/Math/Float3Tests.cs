@@ -1,4 +1,3 @@
-using System;
 using System.Runtime.CompilerServices;
 using Xunit;
 using static Diligent.Core.Math;
