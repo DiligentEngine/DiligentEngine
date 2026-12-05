@@ -1,0 +1,16 @@
+<!-- A failed block (PaperKidGame.as): why it failed, the lives left, and a choice of trying again
+     or going to the title. Styled by PaperKidSheet.css. The screen stack's back (Escape, East) is
+     off here: the game's own Pause action (PaperKidGame.as) takes its place. -->
+<Screen class="fades" nav-default="retry-btn" back="none">
+  <Panel class="dim">
+    <Panel class="card card-bad result-card">
+      <Label id="failed-title" class="headline-bad slab" text="Route failed"/>
+      <Label id="failed-reason" class="body summary" text=""/>
+      <Label id="failed-lives" class="note lives" text=""/>
+      <Panel class="menu result-menu">
+        <Button id="retry-btn" class="primary" text="Try again"/>
+        <Button id="menu-btn" text="Main menu"/>
+      </Panel>
+    </Panel>
+  </Panel>
+</Screen>

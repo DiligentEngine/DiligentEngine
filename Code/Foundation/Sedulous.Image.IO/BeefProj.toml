@@ -1,0 +1,13 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Image.IO"
+TargetType = "BeefLib"
+StartupObject = "Sedulous.Image.IO.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Image" = "*"
+"Sedulous.Image.DDS" = "*"
+"stb_image-Beef" = "*"

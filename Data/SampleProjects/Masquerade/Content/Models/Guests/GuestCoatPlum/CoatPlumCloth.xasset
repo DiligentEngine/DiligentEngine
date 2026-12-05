@@ -1,0 +1,116 @@
+<root>
+	<string name="guid">c149acf3-7a4e-364c-abaa-b012865626e5</string>
+	<string name="typeName">Sedulous.Materials.Pipeline.MaterialAsset</string>
+	<array name="dataVersions" count="1">
+		<u64 name="type">6954260022368370024</u64>
+		<u32 name="version">0</u32>
+	</array>
+	<object name="payload">
+		<object>
+			<string name="fileName"/>
+			<array name="dataVersions" count="1">
+				<u64 name="type">14214410887517557523</u64>
+				<u32 name="version">3</u32>
+			</array>
+			<object>
+				<string name="name">CoatPlumCloth</string>
+				<string name="shaderId">0f374764-024b-1346-928d-1cc0063902b1</string>
+				<string name="shaderName">Silk</string>
+				<u32 name="shaderFlags">0</u32>
+				<u8 name="blendMode">0</u8>
+				<u8 name="depthMode">1</u8>
+				<u8 name="cullMode">1</u8>
+				<u8 name="vertexLayout">4</u8>
+				<array name="propertyNames" count="5">
+					<string>BaseColor</string>
+					<string>SheenColor</string>
+					<string>Sheen</string>
+					<string>SheenPower</string>
+					<string>Roughness</string>
+				</array>
+				<array name="propertyTypes" count="5">
+					<u8>12</u8>
+					<u8>12</u8>
+					<u8>0</u8>
+					<u8>0</u8>
+					<u8>0</u8>
+				</array>
+				<array name="propertyBindings" count="5">
+					<u32>0</u32>
+					<u32>1</u32>
+					<u32>2</u32>
+					<u32>3</u32>
+					<u32>4</u32>
+				</array>
+				<array name="propertyOffsets" count="5">
+					<u32>0</u32>
+					<u32>16</u32>
+					<u32>32</u32>
+					<u32>36</u32>
+					<u32>40</u32>
+				</array>
+				<array name="propertySizes" count="5">
+					<u32>16</u32>
+					<u32>16</u32>
+					<u32>4</u32>
+					<u32>4</u32>
+					<u32>4</u32>
+				</array>
+				<array name="uniformDefaults" count="48">
+					<u8>54</u8>
+					<u8>20</u8>
+					<u8>248</u8>
+					<u8>62</u8>
+					<u8>228</u8>
+					<u8>55</u8>
+					<u8>98</u8>
+					<u8>62</u8>
+					<u8>222</u8>
+					<u8>54</u8>
+					<u8>236</u8>
+					<u8>62</u8>
+					<u8>0</u8>
+					<u8>0</u8>
+					<u8>128</u8>
+					<u8>63</u8>
+					<u8>0</u8>
+					<u8>0</u8>
+					<u8>128</u8>
+					<u8>63</u8>
+					<u8>31</u8>
+					<u8>133</u8>
+					<u8>107</u8>
+					<u8>63</u8>
+					<u8>154</u8>
+					<u8>153</u8>
+					<u8>89</u8>
+					<u8>63</u8>
+					<u8>0</u8>
+					<u8>0</u8>
+					<u8>128</u8>
+					<u8>63</u8>
+					<u8>0</u8>
+					<u8>0</u8>
+					<u8>128</u8>
+					<u8>62</u8>
+					<u8>0</u8>
+					<u8>0</u8>
+					<u8>0</u8>
+					<u8>64</u8>
+					<u8>0</u8>
+					<u8>0</u8>
+					<u8>64</u8>
+					<u8>63</u8>
+					<u8>0</u8>
+					<u8>0</u8>
+					<u8>0</u8>
+					<u8>0</u8>
+				</array>
+				<array name="textureSlots" count="0"/>
+				<array name="textureIds" count="0"/>
+				<u8 name="samplerU">0</u8>
+				<u8 name="samplerV">0</u8>
+			</object>
+		</object>
+	</object>
+</root>

@@ -1,0 +1,24 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Render.Backend.Tests"
+TargetType = "BeefTest"
+StartupObject = "Sedulous.Render.Backend.Tests.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Geometry" = "*"
+"Sedulous.Materials" = "*"
+"Sedulous.Materials.PipelineCache" = "*"
+"Sedulous.Render" = "*"
+"Sedulous.Render.Api" = "*"
+"Sedulous.Profiler" = "*"
+"Sedulous.RenderGraph" = "*"
+"Sedulous.RHI" = "*"
+"Sedulous.RHI.TestSupport" = "*"
+"Sedulous.RHI.DX12" = "*"
+"Sedulous.RHI.Vulkan" = "*"
+"Sedulous.RHI.WebGPU" = "*"
+"Sedulous.Shaders" = "*"
+"Sedulous.Shaders.System" = "*"

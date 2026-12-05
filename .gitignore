@@ -45,5 +45,43 @@ build/
 recovery/
 BeefSpace_User.toml
 
+# LLM
+.claude/settings.local.json
+
+# Test scratch. Suites create these beside the project they run from.
+scratch_*/
+
+# Cooked sample output. Written at run time, per sample, and never checked in.
+/Data/Output/
+
+# Cooked shader packs are build output, the same as Raptor keeps its own under Bin.
+# Sedulous.Tools.ShaderPack writes them; a checkout compiles on demand without one.
+/Data/Engine/Shaders/*.dpak
+# The RHI samples' pack (Sedulous.Tools.ShaderPack --entries), for a device with no compiler.
+/Data/Samples/RHI/*.dpak
+
+# Web sample output: emcc writes the html, js and wasm beside the project, and the debug
+# wasm alone is four megabytes.
+Code/Samples/*/dist/
+# The player's browser entry writes the same output, and it is not a sample.
+Code/Engine/*/dist/
+Code/Engine/*/dist-profile/
+
+# Emscripten build trees for the vendored native deps, the wasm counterpart of the
+# build-linux-* directories. The ARTIFACTS under dist/Release-wasm32 are committed; these are
+# the intermediates, and joltc's fetches JoltPhysics as a nested git checkout.
+Dependencies/*/build-wasm/
+Dependencies/*/build-android/
+__pycache__/
+
+# A project's caches (its cook database, import ledger, thumbnails, export builds), wherever it is.
+.cache/
+
+# What the editor writes into a sample's Code folder for an outside editor as the project opens (the
+# declarations, the VS Code files): generated from the engine, so not kept.
+Data/SampleProjects/*/Code/as.predefined
+Data/SampleProjects/*/Code/.vscode/
+
+
 # The port plan is a working document, kept beside the repo and not tracked in it.
 /PortPlan.md

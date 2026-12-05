@@ -1,0 +1,10 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Shell"
+TargetType = "BeefLib"
+StartupObject = "Sedulous.Shell.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"

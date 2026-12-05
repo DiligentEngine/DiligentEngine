@@ -1,0 +1,55 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Integration.Mcp"
+TargetType = "BeefTest"
+StartupObject = "Sedulous.Integration.Mcp.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Json" = "*"
+"Sedulous.Mcp" = "*"
+"Sedulous.Mcp.Reflection" = "*"
+"Sedulous.Mcp.Script" = "*"
+"Sedulous.Content" = "*"
+"Sedulous.VFS" = "*"
+"Sedulous.Scene" = "*"
+"Sedulous.Scene.Resource" = "*"
+"Sedulous.Net.Replication" = "*"
+"Sedulous.Engine.Render" = "*"
+"Sedulous.Texture.Resource" = "*"
+"Sedulous.Geometry.Resource" = "*"
+"Sedulous.Engine.Composition" = "*"
+"Sedulous.Engine.Project" = "*"
+"Sedulous.Pipeline.Core" = "*"
+"Sedulous.Pipeline.Importer" = "*"
+"Sedulous.Pipeline.Registration" = "*"
+"Sedulous.Texture.Pipeline" = "*"
+"Sedulous.Materials.Pipeline" = "*"
+"Sedulous.Audio.Pipeline" = "*"
+"Sedulous.Script.Pipeline" = "*"
+"Sedulous.Shaders" = "*"
+"Sedulous.Shaders.Pipeline" = "*"
+"Sedulous.Editor.Project" = "*"
+"Sedulous.Settings" = "*"
+"Sedulous.Engine.Run" = "*"
+"Sedulous.Editor.Mcp" = "*"
+# The particles plugin, which the samples enable: its Engine and Pipeline parts, as the MCP host
+# links them.
+"Particles.Engine" = "*"
+"Particles.Pipeline" = "*"
+"Terrain.Engine" = "*"
+"Terrain.Pipeline" = "*"
+
+# A Web export's WGSL cook needs naga and tint beside the executable.
+"Navigation.Engine" = "*"
+"Navigation.Pipeline" = "*"
+"AngelScript.Engine" = "*"
+"AngelScript.Pipeline" = "*"
+"AngelScript.Foundation" = "*"
+[Configs.Test.Linux64]
+PostBuildCmds = ["CopyToTarget(\"$(WorkspaceDir)/../Bin/Naga/bin/linux-x86_64/naga\")", "CopyToTarget(\"$(WorkspaceDir)/../Bin/Tint/bin/linux-x86_64/tint\")", "ExecuteRaw(\"chmod +x \\\"$(TargetDir)/naga\\\" \\\"$(TargetDir)/tint\\\"\")"]
+
+[Configs.Test.Win64]
+PostBuildCmds = ["CopyToTarget(\"$(WorkspaceDir)/../Bin/Naga/bin/win-x64/naga.exe\")", "CopyToTarget(\"$(WorkspaceDir)/../Bin/Tint/bin/win-x64/tint.exe\")"]

@@ -1,0 +1,14 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Materials.Tests"
+TargetType = "BeefTest"
+StartupObject = "Sedulous.Materials.Tests.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.RHI" = "*"
+"Sedulous.RHI.Null" = "*"
+"Sedulous.Shaders" = "*"
+"Sedulous.Materials" = "*"

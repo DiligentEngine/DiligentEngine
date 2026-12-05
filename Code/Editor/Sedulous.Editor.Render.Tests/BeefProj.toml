@@ -1,0 +1,22 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Editor.Render.Tests"
+TargetType = "BeefTest"
+StartupObject = "Sedulous.Editor.Render.Tests.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Settings" = "*"
+"Sedulous.Xml" = "*"
+"Sedulous.Scene" = "*"
+"Sedulous.Engine.Render" = "*"
+"Sedulous.Render.Pipeline" = "*"
+"Sedulous.Editor.Render" = "*"
+"Sedulous.Content" = "*"
+"Sedulous.Editor.Core" = "*"
+"Sedulous.Editor.Project" = "*"
+"Sedulous.Editor.App" = "*"
+"Sedulous.GUI" = "*"
+"Sedulous.GUI.Toolkit" = "*"

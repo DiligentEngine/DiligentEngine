@@ -1,0 +1,12 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Editor.Camera.Tests"
+TargetType = "BeefTest"
+StartupObject = "Sedulous.Editor.Camera.Tests.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Shell" = "*"
+"Sedulous.Editor.Camera" = "*"

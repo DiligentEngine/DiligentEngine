@@ -1,0 +1,16 @@
+<root>
+	<string name="guid">f9c9fe18-bfd0-3146-a3c7-06e07b73b7a2</string>
+	<string name="typeName">Terrain.SplatmapAsset</string>
+	<string name="source">Terrain/Meadow/MeadowSplat.png</string>
+	<array name="dataVersions" count="1">
+		<u64 name="type">3004342472258411434</u64>
+		<u32 name="version">0</u32>
+	</array>
+	<object name="payload">
+		<object>
+			<string name="fileName">Terrain/Meadow/MeadowSplat.png</string>
+			<i32 name="width">1024</i32>
+			<i32 name="height">1024</i32>
+		</object>
+	</object>
+</root>

@@ -1,0 +1,15 @@
+<Solution>
+
+  <!-- The engine's collections, in the order a module may depend: Foundation, then Engine, then
+       the tools above them. A module is added to its collection's folder as it lands. -->
+
+  <Folder Name="/Foundation/" />
+  <Folder Name="/Engine/" />
+  <Folder Name="/Pipeline/" />
+  <Folder Name="/Editor/" />
+  <Folder Name="/Plugins/" />
+  <Folder Name="/Integration/" />
+  <Folder Name="/Samples/" />
+  <Folder Name="/Tools/" />
+
+</Solution>

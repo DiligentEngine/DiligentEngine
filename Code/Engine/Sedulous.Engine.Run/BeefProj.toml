@@ -1,0 +1,32 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Engine.Run"
+TargetType = "BeefLib"
+StartupObject = "Sedulous.Engine.Run.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Content" = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Run" = "*"
+"Sedulous.Engine.Input" = "*"
+"Sedulous.Input" = "*"
+"Sedulous.Messaging" = "*"
+"Sedulous.Net.Manager" = "*"
+"Sedulous.Net.Tls" = "*"
+"Sedulous.Net.Tls.MbedTLS" = "*"
+"Sedulous.Http.Client" = "*"
+"Sedulous.Http.Script" = "*"
+"Sedulous.Net.Replication" = "*"
+"Sedulous.Resource" = "*"
+"Sedulous.Scene" = "*"
+"Sedulous.Scene.Resource" = "*"
+"Sedulous.Engine.Net" = "*"
+"Sedulous.Engine.Behavior" = "*"
+"Sedulous.Engine.Script.Facades" = "*"
+"Sedulous.Script" = "*"
+"Sedulous.Script.Scene" = "*"
+"Sedulous.Script.Resource" = "*"
+"Sedulous.Settings" = "*"
+"Sedulous.Xml.Serialization" = "*"

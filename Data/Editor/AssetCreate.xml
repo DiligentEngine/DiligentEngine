@@ -1,0 +1,14 @@
+<!--
+  Create Asset: the groups as a tree (the group a new asset goes in is chosen, and a click chooses
+  another) over its name, which is checked as it is typed. The line under the name says why Create
+  waits, or what it will make.
+-->
+<Panel class="dialog-body asset-create">
+    <Panel class="form">
+        <Label class="form-label" text="Group"/>
+        <Panel class="form-field"><TreeView id="asset-create-groups" class="tree asset-create-groups"/></Panel>
+        <Label class="form-label" text="Name"/>
+        <Panel class="form-field"><TextField id="asset-create-name"/><Label id="asset-create-why" class="form-help"/></Panel>
+    </Panel>
+    <Panel class="dialog-buttons"><Spacer/><Button id="asset-create-cancel" text="Cancel"/><Button id="asset-create-create" class="primary" text="Create"/></Panel>
+</Panel>

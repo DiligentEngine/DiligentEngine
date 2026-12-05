@@ -1,0 +1,12 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Shell.Null.Tests"
+TargetType = "BeefTest"
+StartupObject = "Sedulous.Shell.Null.Tests.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Shell.Null" = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Shell" = "*"

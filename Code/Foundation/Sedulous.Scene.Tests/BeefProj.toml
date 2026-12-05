@@ -1,0 +1,20 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Scene.Tests"
+TargetType = "BeefTest"
+StartupObject = "Sedulous.Scene.Tests.Program"
+
+[Dependencies]
+"Sedulous.Profiler" = "*"
+corlib = "*"
+"Sedulous.Content" = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Run" = "*"
+"Sedulous.Messaging" = "*"
+"Sedulous.Resource" = "*"
+"Sedulous.Scene" = "*"
+"Sedulous.VFS" = "*"
+
+[Configs.Test."aarch64-linux-android33"]
+BuildKind = "Test"

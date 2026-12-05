@@ -1,0 +1,4262 @@
+using System;
+using Sedulous.Profiler;
+using System.Collections;
+using Sedulous.Core;
+using Sedulous.Core.Logging;
+using Sedulous.Geometry;
+using Sedulous.Materials;
+using Sedulous.Materials.PipelineCache;
+using Sedulous.RHI;
+using Sedulous.Shaders;
+
+namespace Sedulous.Render;
+
+/// The renderer for the mesh categories.
+///
+/// It owns the forward shader's permutations, the GPU rings and the mesh cache, and records
+/// draws for the mesh items it is handed.
+///
+/// EVERY MESH DRAWS INSTANCED. A run of consecutive draws sharing one mesh and material is issued
+/// as one instanced draw, and a lone draw as an instanced draw of one. Each reads the view from a
+/// shared per view block and its instances from the instance table (every mesh's record, kept
+/// across frames) indexed by the draw's offsets, a storage buffer bound at the draw's own run and
+/// read at SV_InstanceID: every instanced draw starts at instance nought, where that index counts
+/// from nought on every backend. A transparent draw is never batched with another, because its
+/// back to front order has to dominate.
+class MeshRenderer : Renderer
+{
+	/// The dynamic offset alignment, which is what a shadow view slot costs.
+	private const uint64 cViewSlot = 256;
+	/// The view block is larger than one alignment unit, the cascades seeing to that.
+	private const uint64 cViewDataSlot = 1024;
+	/// The view ring's start; it grows to the frame's views.
+	private const uint32 cMinViewSlots = 8;
+	/// The per view light budget, the clustering doing the narrowing.
+	private const uint32 cMaxLights = RenderLimits.MaxLightsPerView;
+	/// One per shadow pass and category run, sized with headroom since a slot is tiny.
+	private const uint32 cMaxShadowPasses = 256;
+	/// A set not extracted for this many upload frames releases its buffers and bind groups
+	/// (the device keeps them for frames in flight), and leaves the pool: per chunk vegetation
+	/// sets come and go with the camera, and a set seen once must not pin its buffer for the
+	/// rest of the run.
+	public const uint32 cMultiMeshEvictFrames = 120;
+
+	/// The instances a set's per region slice holds for `count` live ones: rounded up to a
+	/// multiple of 16, so every region's byte offset, capacity times the instance stride, is a
+	/// multiple of 16 strides, which covers the strictest storage buffer offset alignment any
+	/// backend asks for. An odd count bound region one unaligned and WebGPU refused the bind
+	/// group where Vulkan had accepted it.
+	public static uint32 MultiMeshRegionCapacity(uint32 count) => (count + 15) & ~15;
+
+	/// The variant flags a material's active effects turn on: an effect group is active while its
+	/// gate is above nought in the material's values, and an active effect adds its flag (WIND
+	/// for the Wind group). The renderer knows that rule, not what any effect does. A material
+	/// with no active effect keeps the variants it had, so a scene without one renders exactly as
+	/// it did before effects existed. Read from the shared material: a per entity override of a
+	/// gate does not switch the variant (the pipeline is chosen per material), it only changes the
+	/// values an already active effect draws with.
+	public static ShaderFlags MaterialEffectFlags(Material material)
+	{
+		ShaderFlags flags = .None;
+		if (material == null)
+			return flags;
+		for (let group in material.EffectGroups)
+		{
+			if (group.IsActive)
+				flags |= group.Flag;
+		}
+		return flags;
+	}
+	private const uint32 cMaxLocalShadows = RenderLimits.MaxLocalShadowEntries;
+	/// The skinning pool: the staging ring and its device mirror START here and GROW, by
+	/// powers of two up to the cap, the first frame that needs more.
+	///
+	/// Reserving the cap up front cost 128 MB of staging plus 128 MB of VRAM unconditionally,
+	/// in a pool that is EMPTY in any scene without skinning. Growth happens in UploadSkinning
+	/// before anything has referenced this frame's ring or mirror, so the frame that grows
+	/// still skins everything. Each caster's bones are re-emitted per pass, so the usage is the
+	/// caster count times its bones times the passes, and the cap is what a stress test needs
+	/// at once.
+	private const uint32 cInitialBoneMatrices = 1 << 12;
+	private const uint32 cMaxBoneMatrices = 1 << 20;
+
+	private const uint64 cShBytes = sizeof(float) * 4 * 9;
+	private const uint64 cProbeBufferBytes = 64 * RenderLimits.MaxReflectionProbes;
+
+	private const int cMaxFramesInFlight = 8;
+
+	/// A material instance whose material has not been drawn for this many frames is dropped,
+	/// so a stale group stops holding destroyed texture views alive.
+	private const uint32 cInstanceEvictFrames = 240;
+
+	private static uint16[3] sCategories = .(RenderCategories.Opaque, RenderCategories.Masked,
+		RenderCategories.Transparent);
+
+	/// Where one skinning palette landed in the shared pool, in MATRIX units.
+	private struct BoneSlot
+	{
+		public uint32 Base;
+		public uint32 PrevBase;
+	}
+
+	/// A palette to upload. The current and previous pointers, and how many matrices the
+	/// current holds. A per entity caster writes a current and a previous slab, for the
+	/// motion vectors; a crowd's POSE POOL writes only its palettes.
+	private struct SkinnedRef
+	{
+		public Float4x4* Current;
+		public Float4x4* Previous;
+		public uint32 Count;
+		public bool HasPrevious;
+	}
+
+	/// The depth prepass's filled instance range, for the forward to reuse.
+	private struct InstShare
+	{
+		public uint64 OffsetsByteOffset;
+		public uint32 Count;
+	}
+
+	/// One view's set nought group and everything it was built against.
+	private struct ViewBindGroupSlot
+	{
+		public BindGroupHandle Group;
+		public uint32 ViewGeneration;
+		public uint32 LightGeneration;
+		public uint32 LocalGeneration;
+		public uint32 BoneGeneration;
+		public TextureViewHandle Shadow;
+		public uint64 ShadowGeneration;
+		public TextureViewHandle Atlas;
+		public uint64 AtlasGeneration;
+		public uint64 IblGeneration;
+		public TextureViewHandle Prefilter;
+		public TextureViewHandle ProbeCube;
+		public BufferHandle ProbeBuffer;
+	}
+
+	/// A material instance and when it was last drawn.
+	private struct InstanceEntry
+	{
+		public MaterialInstance Instance;
+		public uint32 LastFrame;
+	}
+
+	/// A mesh's own instance of the material in one of its slots, for the properties it sets
+	/// for itself alone (MeshRenderData.Overrides).
+	private struct OverrideInstance
+	{
+		public uint64 Scene;
+		public uint64 EntityId;
+		public uint32 Slot;
+		public uint64 MaterialUid;
+		/// The overrides' version last applied; meaningless until Applied.
+		public uint32 Version;
+		public bool Applied;
+		/// mFrameClock when a draw last used it.
+		public uint32 LastFrame;
+		public MaterialInstance Instance;
+	}
+
+	private IDevice mDevice;
+	private ShaderSystem mShaders;
+	private PipelineStateCache mPsoCache;
+	private MaterialSystem mMaterials;
+	private GpuMeshCache mMeshes ~ delete _;
+
+	private uint32 mFramesInFlight;
+	private uint32 mFrameIndex = 0;
+	/// A monotonically rising count of frames prepared, which the instance eviction clocks on.
+	private uint32 mFrameClock = 0;
+
+
+	private BindGroupLayoutHandle mViewLayout = .Invalid;
+	private BindGroupLayoutHandle mInstanceLayout = .Invalid;
+	private BindGroupLayoutHandle mClusterLayout = .Invalid;
+	private BindGroupLayoutHandle mShadowViewLayout = .Invalid;
+
+	private PipelineLayoutHandle mShadowPipelineLayoutInstanced = .Invalid;
+
+	/// Built on demand per material set layout, so each material's own layout drives its
+	/// pipeline and a custom shader needs no change here at all.
+	private Dictionary<uint64, PipelineLayoutHandle> mPipelineLayouts = new .() ~ delete _;
+	private Dictionary<uint64, PipelineLayoutHandle> mShadowMaskedLayouts = new .() ~ delete _;
+
+	/// A standard material, used by any draw that carries none. It flows through the same
+	/// data driven path as any other, so there is nothing special about the case.
+	private Material mDefaultMaterial = null ~ delete _;
+	/// Keyed by the material's IDENTITY, never its reference: a reloaded material can land at
+	/// the freed address, and a reference keyed instance would serve the dead one's textures.
+	private Dictionary<uint64, InstanceEntry> mInstances = new .() ~ delete _;
+	/// By (scene, entity, slot), mixed into one key; the entry's own fields tell a collision apart.
+	private Dictionary<uint64, OverrideInstance> mOverrideInstances = new .() ~ delete _;
+
+	/// One slot per distinct view block a frame: a view's runs and passes share one.
+	private ViewUniformRing mViewRing ~ delete _;
+	private DynamicUniformRing mShadowViewRing ~ delete _;
+	private DynamicUniformRing mOffsetsRing ~ delete _;
+	private DynamicUniformRing mLightRing ~ delete _;
+	private DynamicUniformRing mLocalShadowRing ~ delete _;
+	/// The skinning STAGING ring, written once a frame and copied to the device.
+	private DynamicUniformRing mBoneRing ~ delete _;
+	/// The per frame slots the pool is currently sized for.
+	private uint32 mBoneSlotsWanted = cInitialBoneMatrices;
+
+	/// A device local mirror of the staging ring. Skinning is read across many passes, the
+	/// forward and every cascade, so a host visible buffer would stream the same matrices over
+	/// the bus once per read; one copy a frame makes the rest land at device bandwidth.
+	private BufferHandle mBoneDevice = .Invalid;
+	private uint64 mBoneDeviceBytes = 0;
+	/// Bumped on recreation, which invalidates the groups that bind it.
+	private uint32 mBoneDeviceGeneration = 0;
+
+	/// This frame's palettes, keyed by their address.
+	private Dictionary<int, BoneSlot> mBoneStart = new .() ~ delete _;
+	private List<SkinnedRef> mSkinnedScratch = new .() ~ delete _;
+	/// A depth like draw's ranges, reused.
+	private List<DepthLikeRange> mDepthRanges = new .() ~ delete _;
+
+	/// Every plain mesh's record (world, last frame's world, tint), written once a frame before
+	/// any pass and only when it changed; its CPU mirror is the motion history. Every mesh draw
+	/// reads it by slot (MeshDrawOffsets.InstanceIndex).
+	private InstanceTable mInstanceTable ~ delete _;
+	/// Above this many items whose records the table already held, they refresh across the job
+	/// system.
+	private const int32 cParallelRefreshItems = 4096;
+	/// This frame's items whose records the table already held, refreshed across the job system,
+	/// and the slot each wrote (InstanceTable.cNoSlot for none). Kept between frames for their
+	/// capacity.
+	private List<MeshRenderData> mRefreshItems = new .() ~ delete _;
+	private List<uint32> mRefreshed = new .() ~ delete _;
+	/// A run whose item has no slot (resolved outside a frame's upload) cannot draw; said once.
+	private bool mNoSlotLogged = false;
+
+	/// The camera prepass fills each opaque run's draw offsets (its records' table slots, its
+	/// bone bases) once and records the range here; the forward looks it up and REUSES it rather than filling it again.
+	/// Keyed by the view and the run's first item: runs of one mesh and material split by their
+	/// slot materials, skinning or fade are apart, and each finds its own. Cleared each frame.
+	private Dictionary<uint64, InstShare> mInstShareCache = new .() ~ delete _;
+
+	/// This frame's light uploads, one per scene's light list (keyed by the list's address):
+	/// every view and pass of a scene reads the same range, so the ring holds each scene's
+	/// lights once. Cleared each frame.
+	private struct LightUpload
+	{
+		public uint32 Offset;
+		public uint32 Count;
+	}
+	private Dictionary<int, LightUpload> mLightUploads = new .() ~ delete _;
+	/// SetSceneLights: what the light ring is sized for.
+	private uint32 mSceneLights = 0;
+	/// The first overflow is said once.
+	private bool mLightOverflowLogged = false;
+
+	/// The last level selected per view and item, persisted ACROSS frames, which is the point
+	/// of hysteresis. Bounded by a cap: on overflow it clears wholesale, which costs at worst
+	/// one frame of unsmoothed selection.
+	private Dictionary<uint64, uint32> mLodLast = new .() ~ delete _;
+
+
+	/// One slot per view: views of different scenes bind different environments in one frame.
+	private List<ViewBindGroupSlot> mViewBindGroups = new .() ~ delete _;
+	/// The CURRENT view's, borrowed from its slot.
+	private BindGroupHandle mViewBindGroup = .Invalid;
+
+	/// The frame's writes for the GPU as profiler counters, registered on first use.
+	private bool mFrameBytesCounters = false;
+	private uint32 mOffsetsBytesCounter = 0;
+	private uint32 mInstanceBytesCounter = 0;
+	private uint32 mViewBytesCounter = 0;
+	private uint32 mLightBytesCounter = 0;
+	private uint32 mBoneBytesCounter = 0;
+	private uint32 mSceneBytesCounter = 0;
+	private uint32 mSceneDrawsCounter = 0;
+	/// The frame's mesh scene uploads.
+	private uint64 mSceneBytes = 0;
+	/// The frame's draws from mesh scenes' batches, every pass.
+	private uint32 mSceneDraws = 0;
+
+	private BindGroupHandle mShadowViewBindGroup = .Invalid;
+	private uint32 mShadowViewBindGroupGeneration = 0;
+	private uint32 mShadowViewBindGroupBoneGeneration = 0;
+	private BindGroupHandle mInstanceBindGroup = .Invalid;
+	/// The InstanceSet a per frame instanced batch binds: no fade, each instance its own id.
+	private BufferHandle mNoFadeSetBuffer = .Invalid;
+	private uint32 mInstanceBindGroupGeneration = 0;
+	/// The offsets ring's generation mInstanceBindGroup binds.
+	private uint32 mInstanceBindGroupOffsetsGeneration = 0;
+
+	/// A retained mesh scene's records on the GPU (UploadMeshScene).
+	private class RetainedInstances
+	{
+		public GpuInstanceBuffer Gpu ~ delete _;
+		public BindGroupHandle Group = .Invalid;
+		public uint32 GroupGeneration = 0;
+		/// The offsets ring's, which the group binds too.
+		public uint32 GroupOffsetsGeneration = 0;
+		public InstanceTableFrameStats Stats = .();
+		/// A posed object's bone bases this frame, by object index, valid where `BonesFrame` holds
+		/// this frame's clock (UploadSkinning).
+		public List<BoneSlot> Bones = new .() ~ delete _;
+		public List<uint32> BonesFrame = new .() ~ delete _;
+
+		public this(IDevice device, uint32 framesInFlight)
+		{
+			Gpu = new .(device, framesInFlight, "mesh.scene.instances");
+		}
+	}
+	/// Each retained mesh scene's records, by its scene (BORROWED keys).
+	private Dictionary<MeshScene, RetainedInstances> mMeshScenes = new .() ~ delete _;
+	/// The mesh scenes this frame uploads (UploadMeshScenes), whose poses UploadSkinning slots.
+	/// BORROWED, and cleared when the frame finishes: a scene forgotten between frames is never
+	/// read again.
+	private List<MeshScene> mFrameMeshScenes = new .() ~ delete _;
+	/// GroupMeshScene's scratch for a skinned batch's level: the members with bones, and those
+	/// without.
+	private List<uint32> mSceneSkinnedSlots = new .() ~ delete _;
+	private List<uint32> mSceneSkinnedObjects = new .() ~ delete _;
+	private List<uint32> mSceneBindSlots = new .() ~ delete _;
+	private List<uint32> mSceneBindObjects = new .() ~ delete _;
+	/// GroupMeshScene's levels of detail, at most.
+	private const uint32 cMaxSceneLods = 8;
+	/// GroupMeshScene's scratch: a batch's visible members' slots and objects, by level of detail.
+	private List<List<uint32>> mSceneLodSlots = new .() ~ DeleteContainerAndItems!(_);
+	private List<List<uint32>> mSceneLodObjects = new .() ~ DeleteContainerAndItems!(_);
+	/// A pass's grouping of a mesh scene: each drawn batch's visible members as member keys
+	/// (DrawItemSorter.MemberKey), sorted, every batch in a region of one array.
+	private class MeshSceneGrouping
+	{
+		public struct Run
+		{
+			/// The scene's batch index.
+			public uint32 Batch;
+			/// Its region's first key.
+			public uint32 Base;
+			/// Its visible members.
+			public uint32 Count;
+
+			public this(uint32 batch, uint32 regionBase, uint32 count)
+			{
+				Batch = batch;
+				Base = regionBase;
+				Count = count;
+			}
+		}
+		/// A part of a run's members culled together (on one thread), and what it kept.
+		public struct Chunk
+		{
+			/// Its run's index in Runs.
+			public uint32 RunIndex;
+			/// Its first member, and where in the run's region it writes.
+			public uint32 First;
+			public uint32 Members;
+			/// The members it kept, from `First`.
+			public uint32 Visible;
+			/// The levels it would remember, from `First` in Remembered.
+			public uint32 Remembered;
+
+			public this(uint32 run, uint32 first, uint32 members)
+			{
+				RunIndex = run;
+				First = first;
+				Members = members;
+				Visible = 0;
+				Remembered = 0;
+			}
+		}
+		/// A level a batch's member would have remembered (ChooseLod), written once every chunk is
+		/// done.
+		public struct RememberedLevel
+		{
+			public uint64 Key;
+			public uint32 Level;
+
+			public this(uint64 key, uint32 level)
+			{
+				Key = key;
+				Level = level;
+			}
+		}
+		public List<uint64> Keys = new .() ~ delete _;
+		public List<uint64> Scratch = new .() ~ delete _;
+		public List<RememberedLevel> Remembered = new .() ~ delete _;
+		public List<Run> Runs = new .() ~ delete _;
+		public List<Chunk> Chunks = new .() ~ delete _;
+		/// The runs as jobs of about cGroupChunkMembers visible members
+		/// (DrawItemSorter.SplitByWeight): each job's first, then the count.
+		public List<uint32> RunJobs = new .() ~ delete _;
+		/// What it was grouped for (a camera view's, shared by its prepass and forward): the
+		/// frame's mFrameClock, the view, the scene (BORROWED) and both matrices.
+		public uint32 Frame = uint32.MaxValue;
+		public RenderView View = null;
+		public MeshScene Scene = null;
+		public Float4x4 ViewProj = .Identity();
+		public Float4x4 ViewMatrix = .Identity();
+	}
+	/// A mesh scene's batches the batch path draws, each with its region of keys and its chunks:
+	/// the same for every pass of a frame, so the frame's first grouping finds them (BatchesFor)
+	/// and every other copies them, rather than asking each batch's materials and mesh again.
+	private class MeshSceneBatches
+	{
+		/// Each drawn batch with its region; Count stays 0 (a grouping counts its own).
+		public List<MeshSceneGrouping.Run> Runs = new .() ~ delete _;
+		public List<MeshSceneGrouping.Chunk> Chunks = new .() ~ delete _;
+		/// The chunks as jobs of about cGroupChunkMembers members (DrawItemSorter.SplitByWeight):
+		/// each job's first, then the count.
+		public List<uint32> ChunkJobs = new .() ~ delete _;
+		/// The runs' members, together.
+		public uint32 Members = 0;
+		/// The mFrameClock they were found in.
+		public uint32 Frame = uint32.MaxValue;
+	}
+	/// Each mesh scene's batches this frame, by its scene (BORROWED keys); dropped with the
+	/// scene's records (ForgetMeshScene).
+	private Dictionary<MeshScene, MeshSceneBatches> mSceneBatches = new .() ~ DeleteDictionaryAndValues!(_);
+	/// The camera views' groupings, reused by their own view's other pass in a frame (and kept
+	/// between frames for their capacity), and the one every other pass groups into.
+	private List<MeshSceneGrouping> mViewGroupings = new .() ~ DeleteContainerAndItems!(_);
+	private MeshSceneGrouping mPassGrouping = new .() ~ delete _;
+	/// Visible members below which a grouping sorts on one thread: a job costs more than it saves.
+	private const uint32 cParallelGroupMembers = 4096;
+	/// Members a grouping culls in one job: a large batch splits into chunks of this many.
+	private const uint32 cGroupChunkMembers = 4096;
+	/// GroupMeshScene's stand in for a batch's level as it is drawn. (A member's level is picked
+	/// with a stand in of each grouping job's own.)
+	private MeshRenderData mSceneHead = new .() ~ delete _;
+	/// The device's storage buffer offset alignment, in bytes: where each draw's offsets run
+	/// starts, since a draw binds its run as a dynamic offset into the instance set.
+	private uint32 mOffsetsAlign = 16;
+
+	private SamplerHandle mShadowSampler = .Invalid;
+	private TextureHandle mDummyShadowTexture = .Invalid;
+	private TextureViewHandle mDummyShadowView = .Invalid;
+	private TextureViewHandle mActiveShadowView = .Invalid;
+	private uint64 mActiveShadowGeneration = 0;
+
+	/// The dummy depth textures are bound, and statically sampled by the shader, on a frame
+	/// with no real caster, but they live OUTSIDE the graph, so the barrier solver never moves
+	/// them out of their undefined initial state. They are transitioned once, the first time
+	/// the encoder is held, so the layout always matches what the descriptor expects.
+	private bool mDummyDepthInit = false;
+
+	private TextureHandle mDummyAtlasTexture = .Invalid;
+	private TextureViewHandle mDummyAtlasView = .Invalid;
+	private TextureViewHandle mActiveAtlasView = .Invalid;
+	private uint64 mActiveAtlasGeneration = 0;
+
+	private uint32 mLocalShadowBase = 0;
+	private uint32 mLocalShadowPassCount = 0;
+	private uint32 mCaptureFacePasses = 0;
+	/// The pick passes re-emitting the draws this frame.
+	private uint32 mPickPasses = 0;
+	/// The shadow passes' caster draws this frame, every view's together.
+	private uint32 mShadowCasterDraws = 0;
+	/// How many dropped-batch warnings have been given; they stop at cMaxRingWarnings.
+	private static uint32 sRingWarnings = 0;
+	private const uint32 cMaxRingWarnings = 8;
+
+	private SamplerHandle mEnvSampler = .Invalid;
+	private BufferHandle mDummyShBuffer = .Invalid;
+	private TextureHandle mDummyCube = .Invalid;
+	private TextureViewHandle mDummyCubeView = .Invalid;
+	private TextureHandle mDummyBrdf = .Invalid;
+	private TextureViewHandle mDummyBrdfView = .Invalid;
+
+	private TextureHandle mDummyProbeCube = .Invalid;
+	private TextureViewHandle mDummyProbeCubeView = .Invalid;
+	private BufferHandle mDummyProbeBuffer = .Invalid;
+	private TextureViewHandle mActiveProbeCube = .Invalid;
+	private BufferHandle mActiveProbeBuffer = .Invalid;
+	private uint32 mActiveProbeCount = 0;
+
+	private Dictionary<uint64, MultiMeshSet> mMultiMeshSets = new .() ~ delete _;
+	/// The shared offsets ramp, which serves EVERY set: the first component indexes that set's
+	/// own buffer, so one static ramp does for all of them. Bound for the depth prepass, the
+	/// forward and every shadow cascade. {i, nought, nought, nought} for mRampCapacity instances,
+	/// then the same in the pick pass's layout (its ids nought, so a set picks as its
+	/// InstanceSet's entity), mRampCapacity entries further on: a multiple of sixteen, so the
+	/// pick part starts on the strictest storage offset alignment.
+	private BufferHandle mRampBuffer = .Invalid;
+	private uint32 mRampCapacity = 0;
+	private uint32 mMultiMeshFrame = 0;
+
+	private BufferHandle mDummyClusterOffsets = .Invalid;
+	private BufferHandle mDummyClusterIndices = .Invalid;
+	private BindGroupHandle mDummyClusterBindGroup = .Invalid;
+	/// A view's set three group for one frame in flight, and what it was built over.
+	private struct ClusterSlot
+	{
+		public BindGroupHandle Group;
+		public BufferHandle Offsets;
+		public uint32 Version;
+	}
+	/// Per (view, frame in flight), grown to the most views one frame draws.
+	private ViewSlots<ClusterSlot> mClusterSlots = new .() ~ delete _;
+
+	private bool mReady = false;
+
+	public this(IDevice device, ShaderSystem shaderSystem, PipelineStateCache psoCache,
+		MaterialSystem materialSystem, uint32 framesInFlight)
+	{
+		mDevice = device;
+		mShaders = shaderSystem;
+		mPsoCache = psoCache;
+		mMaterials = materialSystem;
+		mFramesInFlight = (framesInFlight < 1) ? 1 : framesInFlight;
+		mClusterSlots.SetFramesInFlight(mFramesInFlight);
+		mMeshes = new .(device, mFramesInFlight);
+
+		mViewRing = new .(device, framesInFlight, cViewDataSlot, cMinViewSlots, "mesh.view");
+		mShadowViewRing = new .(device, framesInFlight, cViewSlot, .Uniform | .CopyDst,
+			"mesh.shadowView");
+		mInstanceTable = new .(device, framesInFlight);
+		mOffsetsRing = new .(device, framesInFlight, sizeof(MeshDrawOffsets),
+			.StorageRead | .CopyDst, "mesh.offsets");
+		mLightRing = new .(device, framesInFlight, sizeof(GpuLight), .StorageRead | .CopyDst,
+			"mesh.lights");
+		mLocalShadowRing = new .(device, framesInFlight, sizeof(GpuLocalShadow),
+			.StorageRead | .CopyDst, "mesh.localShadows");
+		mBoneRing = new .(device, framesInFlight, sizeof(Float4x4), .CopySrc, "mesh.bones.staging");
+	}
+
+	public ~this()
+	{
+		Shutdown();
+	}
+
+	public Result<void> Initialize()
+	{
+		// Set nought is the frame contract every material plugs into: the view block at a
+		// dynamic offset, the light list, the shadow maps and their comparison sampler, the
+		// skinning pool, the environment products and the probes. Shadows fold in here rather
+		// than taking a set of their own, the budget being four SETS and not four bindings.
+		var viewEntry = BindGroupLayoutEntry.UniformBuffer(0, .Vertex | .Fragment);
+		viewEntry.HasDynamicOffset = true;
+
+		var lightEntry = BindGroupLayoutEntry.StorageBuffer(0, .Fragment, true, sizeof(GpuLight));
+
+		var shadowTexEntry = BindGroupLayoutEntry.SampledTexture(1, .Fragment, .Texture2DArray);
+		shadowTexEntry.TextureSampleType = .Depth;
+
+		var atlasTexEntry = BindGroupLayoutEntry.SampledTexture(2, .Fragment, .Texture2DArray);
+		atlasTexEntry.TextureSampleType = .Depth;
+
+		var localShadowEntry = BindGroupLayoutEntry.StorageBuffer(3, .Fragment, true,
+			sizeof(GpuLocalShadow));
+
+		var shadowSamplerEntry = BindGroupLayoutEntry();
+		shadowSamplerEntry.Binding = 0;
+		shadowSamplerEntry.Visibility = .Fragment;
+		shadowSamplerEntry.Type = .ComparisonSampler;
+
+		var boneEntry = BindGroupLayoutEntry.StorageBuffer(4, .Vertex, true, sizeof(Float4x4));
+		var iblShEntry = BindGroupLayoutEntry.StorageBuffer(5, .Fragment, true, 16);
+		var prefilterEntry = BindGroupLayoutEntry.SampledTexture(6, .Fragment, .TextureCube);
+		var brdfEntry = BindGroupLayoutEntry.SampledTexture(7, .Fragment, .Texture2D);
+		var envSamplerEntry = BindGroupLayoutEntry.Sampler(1, .Fragment);
+		var probeEntry = BindGroupLayoutEntry.SampledTexture(8, .Fragment, .TextureCubeArray);
+		var probeBufferEntry = BindGroupLayoutEntry.StorageBuffer(9, .Fragment, true,
+			sizeof(GpuProbe));
+
+		var set0 = BindGroupLayoutEntry[13](
+			viewEntry, lightEntry, shadowTexEntry, atlasTexEntry, localShadowEntry,
+			shadowSamplerEntry, boneEntry, iblShEntry, prefilterEntry, brdfEntry,
+			envSamplerEntry, probeEntry, probeBufferEntry);
+
+		var set0Desc = BindGroupLayoutDesc();
+		set0Desc.Entries = .(&set0[0], 13);
+		if (!(mDevice.CreateBindGroupLayout(set0Desc) case .Ok(let viewLayout)))
+			return .Err;
+		mViewLayout = viewLayout;
+
+		// Set one: the per instance structured buffer, the draw's InstanceSet block (its fade
+		// window, instance count and set pick id), and the draw's per instance offsets, bound at
+		// the draw's own run by a dynamic offset (DrawOffsets, read at SV_InstanceID: every
+		// instanced draw starts at instance nought, where SV_InstanceID counts from nought on
+		// every backend).
+		mOffsetsAlign = Math.Max((uint32)16, mDevice.Features.MinStorageBufferOffsetAlignment);
+		mOffsetsRing.SetDynamicWindow(true);
+		{
+			var offsetsEntry = BindGroupLayoutEntry.StorageBuffer(2, .Vertex, true, sizeof(MeshDrawOffsets));
+			offsetsEntry.HasDynamicOffset = true;
+			BindGroupLayoutEntry[3] instanceEntries = .(
+				BindGroupLayoutEntry.StorageBuffer(0, .Vertex, true, sizeof(MeshInstanceData)),
+				BindGroupLayoutEntry.UniformBuffer(1, .Vertex),
+				offsetsEntry);
+			var desc = BindGroupLayoutDesc();
+			desc.Entries = .(&instanceEntries[0], 3);
+			if (!(mDevice.CreateBindGroupLayout(desc) case .Ok(let layout)))
+				return .Err;
+			mInstanceLayout = layout;
+		}
+		// The InstanceSet every per frame instanced batch binds: no fade, each instance its own id.
+		{
+			var desc = BufferDesc();
+			desc.Size = sizeof(MeshInstanceSetData);
+			desc.Usage = .Uniform | .CopyDst;
+			desc.Memory = .CpuToGpu;
+			desc.Label = "mesh.instance-set.unfaded";
+			if (!(mDevice.CreateBuffer(desc) case .Ok(let buffer)))
+				return .Err;
+			mNoFadeSetBuffer = buffer;
+			let mapped = (MeshInstanceSetData*)mDevice.Map(buffer);
+			if (mapped != null)
+			{
+				*mapped = MeshInstanceSetData();
+				mDevice.Unmap(buffer);
+			}
+		}
+
+		// Set two, the material, is NOT a fixed layout here: it is derived per material from
+		// that material's own property list, and the pipeline layout assembled around it. That
+		// is what makes the renderer material driven, a custom shader with a different
+		// property set getting its own layout and pipeline with no change to this file.
+
+		// Set three, the clustered light lists.
+		var clusterOffsetsEntry = BindGroupLayoutEntry.StorageBuffer(0, .Fragment, true, 8);
+		var clusterIndicesEntry = BindGroupLayoutEntry.StorageBuffer(1, .Fragment, true, 4);
+		var set3 = BindGroupLayoutEntry[2](clusterOffsetsEntry, clusterIndicesEntry);
+
+		var set3Desc = BindGroupLayoutDesc();
+		set3Desc.Entries = .(&set3[0], 2);
+		if (!(mDevice.CreateBindGroupLayout(set3Desc) case .Ok(let clusterLayout)))
+			return .Err;
+		mClusterLayout = clusterLayout;
+
+		// The depth only path: a vertex stage and a two set layout, the light's view and the
+		// SAME object or instance layouts the forward uses, so those groups are reused. The view
+		// is the pixel stage's too: a masked surface's depth and pick pixel stages run its
+		// Surface() at the view's camera position and time (ShadowCamera and SceneTime,
+		// PickCamera and SceneTime).
+		var shadowViewEntry = BindGroupLayoutEntry.UniformBuffer(0, .Vertex | .Fragment);
+		shadowViewEntry.HasDynamicOffset = true;
+		// Its set nought carries the skinning pool too, so a skinned caster deforms its shadow.
+		let shadowBoneEntry = BindGroupLayoutEntry.StorageBuffer(4, .Vertex, true,
+			sizeof(Float4x4));
+		var shadowSet0 = BindGroupLayoutEntry[2](shadowViewEntry, shadowBoneEntry);
+
+		var shadowSet0Desc = BindGroupLayoutDesc();
+		shadowSet0Desc.Entries = .(&shadowSet0[0], 2);
+		if (!(mDevice.CreateBindGroupLayout(shadowSet0Desc) case .Ok(let shadowViewLayout)))
+			return .Err;
+		mShadowViewLayout = shadowViewLayout;
+
+		mShadowPipelineLayoutInstanced = MakePipelineLayout2(mShadowViewLayout, mInstanceLayout);
+		if (!mShadowPipelineLayoutInstanced.IsValid)
+			return .Err;
+
+		mDefaultMaterial = MaterialPresets.CreatePbr("__default_pbr");
+		if (mDefaultMaterial == null)
+			return .Err;
+
+		if (CreateShadowResources() case .Err)
+			return .Err;
+
+		return CreateDummyClusters();
+	}
+
+	// ==================== The frame contract ====================
+
+	public override Span<uint16> SupportedCategories => .(&sCategories[0], 3);
+
+	/// This frame's directional shadow map, or null for the single pixel stand in.
+	public override void SetShadowMap(TextureViewHandle view, uint64 generation)
+	{
+		mActiveShadowView = (view.IsValid) ? view : mDummyShadowView;
+		// The stand in never changes.
+		mActiveShadowGeneration = (view.IsValid) ? generation : 0;
+	}
+
+	/// This frame's local light atlas, under the same contract. Each tile re-emits the casters,
+	/// so the pass count feeds the ring sizing.
+	public override void SetShadowAtlas(TextureViewHandle view, uint64 generation, uint32 passCount)
+	{
+		mActiveAtlasView = (view.IsValid) ? view : mDummyAtlasView;
+		mActiveAtlasGeneration = (view.IsValid) ? generation : 0;
+		mLocalShadowPassCount = (view.IsValid) ? passCount : 0;
+	}
+
+	/// Each probe capture face is a forward pass of its own, so they count into the rings.
+	public override void SetPickPasses(uint32 passes)
+	{
+		mPickPasses = passes;
+	}
+
+	/// The view slots this frame has used (distinct view blocks).
+	public uint32 ViewSlotsUsed => mViewRing.FrameSlots;
+
+	public override void SetCaptureFacePasses(uint32 passes)
+	{
+		mCaptureFacePasses = passes;
+	}
+
+	public override void SetShadowCasterDraws(uint32 draws)
+	{
+		mShadowCasterDraws = draws;
+	}
+
+	public override void SetSceneLights(uint32 lights)
+	{
+		mSceneLights = lights;
+	}
+
+	/// The per frame slots the draw offsets ring needs. Each camera pass (the
+	/// depth prepass, the forward, a probe face, a pick) re-emits at most the views' draws;
+	/// each shadow pass (a cascade, a local tile) at most its scene's casters, which the camera
+	/// does not cull. Sized for the larger of the two in every pass, so neither can starve the
+	/// other.
+	public static uint32 InstanceSlotsPerFrame(uint32 maxDraws, uint32 casterDraws,
+		uint32 shadowPasses, uint32 extraCameraPasses)
+	{
+		let largest = Math.Max(casterDraws, maxDraws);
+		return largest * (2 + shadowPasses + extraCameraPasses);
+	}
+
+	/// The draw offsets slots one storage offset alignment spans: a run may skip up to this many
+	/// less one to start on it.
+	private uint32 OffsetsAlignSlots
+	{
+		get
+		{
+			let entry = (uint32)sizeof(MeshDrawOffsets);
+			return Math.Max((uint32)1, (mOffsetsAlign + entry - 1) / entry);
+		}
+	}
+
+	/// A batch the draw offsets ring could not take is dropped; say so, a few times, rather than
+	/// leave a mesh silently missing from a pass.
+	private void WarnInstanceRingFull(StringView pass, uint32 wanted)
+	{
+		if (sRingWarnings >= cMaxRingWarnings)
+			return;
+		sRingWarnings++;
+		GlobalLog(.Warning, "MeshRenderer: the draw offsets ring is full: a {} batch of {} instances was dropped ({} slots already used this frame).{}",
+			pass, wanted, mOffsetsRing.FrameAllocatedSlots,
+			(sRingWarnings == cMaxRingWarnings) ? " Further such warnings suppressed." : "");
+	}
+
+	/// This frame's probes. A null view falls back to the stand ins and a count of nought,
+	/// which keeps the shading on the global environment's reflection.
+	public override void SetProbes(TextureViewHandle cubeArray, BufferHandle probeBuffer, uint32 count)
+	{
+		let has = (cubeArray.IsValid) && (probeBuffer.IsValid) && (count > 0);
+		mActiveProbeCube = has ? cubeArray : mDummyProbeCubeView;
+		mActiveProbeBuffer = has ? probeBuffer : mDummyProbeBuffer;
+		mActiveProbeCount = has ? count : 0;
+	}
+
+	/// Uploads this frame's local shadow entries, bound whole: the shader reads them at the
+	/// base stamped into each view's block.
+	public override void UploadLocalShadows(Span<GpuLocalShadow> shadows, uint32 frameIndex)
+	{
+		mLocalShadowBase = 0;
+		if (shadows.IsEmpty || !mReady)
+			return;
+
+		var count = (uint32)shadows.Length;
+		if (count > cMaxLocalShadows)
+			count = cMaxLocalShadows;
+
+		let range = mLocalShadowRing.AllocateRange(count);
+		if (range.Ok)
+		{
+			Internal.MemCpy(range.Ptr, shadows.Ptr, (int)count * sizeof(GpuLocalShadow));
+			mLocalShadowBase = range.SlotIndex;
+		}
+	}
+
+	/// Sizes every ring for the WHOLE frame's draws once, and opens this frame's region.
+	public override void PrepareFrame(uint32 maxDraws, uint32 frameIndex)
+	{
+		mReady = false;
+		mFrameClock++;
+		PruneStaleMaterialInstances();
+		PruneOverrideInstances();
+		// And the streams of meshes gone or rebuilt in place.
+		mMeshes.Tick();
+
+		if (maxDraws == 0)
+			return;
+
+		// The capacity covers every pass that RE-EMITS draws: the depth prepass and the forward,
+		// one per cascade, one per local shadow tile, one per probe capture face and pick. Under
+		// counting overflows the rings, and an allocation that fails is a draw that disappears:
+		// sizing the shadow passes by the VIEW'S draws let a scene's off camera casters starve the
+		// camera's own, so meshes vanished with their shadows still drawn. Each run starts on the
+		// storage offset alignment, so a run may skip up to that many slots less one: room for
+		// every run to skip them (each run at least one slot).
+		let drawCap = InstanceSlotsPerFrame(maxDraws, mShadowCasterDraws,
+			(uint32)ShadowCascades.Count + mLocalShadowPassCount, mCaptureFacePasses + mPickPasses)
+			* OffsetsAlignSlots;
+		// A pick pass takes a shadow view slot each, as a shadow pass does.
+		let shadowViewCap = cMaxShadowPasses + mPickPasses;
+
+		if (!mShadowViewRing.Reserve(shadowViewCap)
+			|| !mOffsetsRing.Reserve(drawCap) || !mLightRing.Reserve(Math.Max(cMaxLights, mSceneLights))
+			|| !mLocalShadowRing.Reserve(cMaxLocalShadows) || !mBoneRing.Reserve(mBoneSlotsWanted))
+			return;
+
+		if (!EnsureBoneDevice())
+			return;
+
+		if (!EnsureShadowViewBindGroup())
+			return;
+
+		// The view ring holds the views the last frame drew, and a probe's faces when one captures
+		// this frame: a face missing its slot would bake an empty probe.
+		if (!mViewRing.BeginFrame(frameIndex, mCaptureFacePasses))
+			return;
+		mFrameIndex = frameIndex;
+		mShadowViewRing.BeginFrame(frameIndex);
+		mOffsetsRing.BeginFrame(frameIndex);
+		mLightRing.BeginFrame(frameIndex);
+		mLightUploads.Clear();
+		mLocalShadowRing.BeginFrame(frameIndex);
+		mBoneRing.BeginFrame(frameIndex);
+
+		// Per frame: the prepass fills it and the forward reuses it, the offsets being scoped
+		// to this frame's region of the ring.
+		mInstShareCache.Clear();
+		mReady = true;
+	}
+
+	/// What this frame wrote for the GPU, per kind, as profiler counters (a measurement reads
+	/// them): the rings are mapped memory the device's own counters never see.
+	private void PublishFrameBytes()
+	{
+		if (!HasGlobalProfiler())
+			return;
+		let profiler = GlobalProfiler();
+		if (!profiler.Armed)
+			return;
+		if (!mFrameBytesCounters)
+		{
+			mOffsetsBytesCounter = profiler.RegisterCounter("mesh.offsets bytes", .Bytes);
+			mInstanceBytesCounter = profiler.RegisterCounter("mesh.instances bytes", .Bytes);
+			mViewBytesCounter = profiler.RegisterCounter("mesh.views bytes", .Bytes);
+			mLightBytesCounter = profiler.RegisterCounter("mesh.lights bytes", .Bytes);
+			mBoneBytesCounter = profiler.RegisterCounter("mesh.bones bytes", .Bytes);
+			mSceneBytesCounter = profiler.RegisterCounter("mesh.scene bytes", .Bytes);
+			mSceneDrawsCounter = profiler.RegisterCounter("mesh.scene draws", .Count);
+			mFrameBytesCounters = true;
+		}
+		profiler.SetCounter(mOffsetsBytesCounter, RingBytes(mOffsetsRing));
+		profiler.SetCounter(mInstanceBytesCounter, (double)mInstanceTable.FrameStats.Bytes);
+		profiler.SetCounter(mViewBytesCounter, (double)mViewRing.FrameSlots * (double)cViewDataSlot
+			+ RingBytes(mShadowViewRing));
+		profiler.SetCounter(mLightBytesCounter, RingBytes(mLightRing) + RingBytes(mLocalShadowRing));
+		profiler.SetCounter(mBoneBytesCounter, RingBytes(mBoneRing));
+		profiler.SetCounter(mSceneBytesCounter, (double)mSceneBytes);
+		profiler.SetCounter(mSceneDrawsCounter, (double)mSceneDraws);
+	}
+
+	private static double RingBytes(DynamicUniformRing ring) => (double)ring.FrameAllocatedSlots * (double)ring.SlotSize;
+
+	public override void FinishFrame()
+	{
+		PublishFrameBytes();
+		mFrameMeshScenes.Clear(); // a scene forgotten between frames is never read again
+		mSceneBytes = 0;
+		mSceneDraws = 0;
+		// Scoped per ring: unmapping is where the backend flushes its shadow, and on a
+		// backend that emulates mapping that is the most expensive thing in the frame.
+		// Split so the report names WHICH ring rather than just the total.
+		using (ProfileScope("Finish.ViewRing")) { mViewRing.EndFrame(); }
+		using (ProfileScope("Finish.ShadowViewRing")) { mShadowViewRing.EndFrame(); }
+		using (ProfileScope("Finish.BoneRing")) { mBoneRing.EndFrame(); }
+		using (ProfileScope("Finish.OffsetsRing")) { mOffsetsRing.EndFrame(); }
+
+		mReady = false;
+	}
+
+	// ==================== Skinning and the instanced sets ====================
+
+	/// Grows the pool to hold this many matrices per frame: the next power of two, capped.
+	///
+	/// Safe mid frame ONLY here, before this frame's block is allocated. The ring has not
+	/// mapped yet, mapping being lazy; the old buffers are destroyed (the device keeps them for
+	/// frames in flight); and the mirror's generation bump makes every set 0 bind group rebuild
+	/// at record time.
+	private bool GrowBonePool(uint32 needed)
+	{
+		if (needed > cMaxBoneMatrices)
+			return false;
+
+		var wanted = Max(mBoneSlotsWanted, cInitialBoneMatrices);
+		while (wanted < needed)
+			wanted = (wanted >= (cMaxBoneMatrices >> 1)) ? cMaxBoneMatrices : wanted * 2;
+
+		mBoneSlotsWanted = wanted;
+		if (!mBoneRing.Reserve(wanted))
+			return false;
+
+		mBoneRing.BeginFrame(mFrameIndex); // the region base moved with the capacity
+		return EnsureBoneDevice();
+	}
+
+	/// The per frame slots the pool holds. It grows on demand, and the tests pin that.
+	public uint32 BonePoolSlotsPerFrame => mBoneRing.SlotsPerFrame;
+	/// Whether the skeleton whose matrices are at `boneMatrices` was uploaded this frame (its meshes
+	/// draw skinned; else in their bind pose).
+	public bool IsSkinUploaded(Float4x4* boneMatrices) => mBoneStart.ContainsKey((int)(void*)boneMatrices);
+	public static uint32 InitialBonePoolSlots => cInitialBoneMatrices;
+	/// Light slots the ring holds per frame, and those this frame's uploads took.
+	public uint32 LightSlotsPerFrame => mLightRing.SlotsPerFrame;
+	public uint32 LightSlotsUsed => mLightRing.FrameAllocatedSlots;
+
+	/// The device local mirror of the staging ring, recreated when the ring's capacity moves.
+	private bool EnsureBoneDevice()
+	{
+		let want = mBoneRing.ByteCapacity;
+		if ((mBoneDevice.IsValid) && (mBoneDeviceBytes == want))
+			return true;
+
+		if (mBoneDevice.IsValid)
+			mDevice.DestroyBuffer(ref mBoneDevice);
+
+		var desc = BufferDesc();
+		desc.Size = want;
+		desc.Usage = .Storage | .CopyDst;
+		desc.Memory = .GpuOnly;
+		desc.Label = "mesh.bones.device";
+
+		if (!(mDevice.CreateBuffer(desc) case .Ok(let buffer)))
+		{
+			mBoneDeviceBytes = 0;
+			return false;
+		}
+
+		mBoneDevice = buffer;
+		mBoneDeviceBytes = want;
+		// Invalidate the groups that bind it.
+		mBoneDeviceGeneration++;
+		return true;
+	}
+
+	/// The frame's items into the instance table, each given its slot, then the copy into it.
+	private void UploadInstances(Span<ExtractedScene> scenes, ICommandEncoder encoder)
+	{
+		using (ProfileScope("mesh.instances"))
+		{
+			mInstanceTable.BeginFrame(mFrameIndex);
+			using (ProfileScope("mesh.instances.claim"))
+			{
+				for (let scene in scenes)
+				{
+					if (scene == null)
+						continue;
+					for (let data in scene.Items)
+					{
+						if ((data == null) || (data.RendererId != RendererId))
+							continue;
+						let md = (MeshRenderData)data;
+						if (md.MultiMesh)
+							continue; // a set keeps its own instances
+						let claimed = mInstanceTable.Claim(md.Scene, md.EntityId, md.World, md.Color);
+						md.InstanceSlot = claimed.Slot;
+						if (claimed.Refresh)
+							mRefreshItems.Add(md);
+					}
+				}
+			}
+			// The records of the meshes the table already held, compared and written across the
+			// job system (each slot is one item's), then marked in item order so the copy makes few
+			// runs.
+			let count = (int32)mRefreshItems.Count;
+			mRefreshed.Count = count;
+			using (ProfileScope("mesh.instances.refresh"))
+			{
+				if ((count >= cParallelRefreshItems) && HasGlobalJobSystem())
+				{
+					GlobalJobs().ParallelFor(count, scope [&] (i) => RefreshItem(i), cParallelRefreshItems / 4);
+				}
+				else
+				{
+					for (int32 i < count)
+						RefreshItem(i);
+				}
+			}
+			using (ProfileScope("mesh.instances.mark"))
+			{
+				// The written slots from a flat array: through the items it was a cache miss each.
+				for (let slot in mRefreshed)
+				{
+					if (slot != InstanceTable.cNoSlot)
+						mInstanceTable.MarkChanged(slot);
+				}
+			}
+			mRefreshItems.Clear();
+			using (ProfileScope("mesh.instances.end"))
+				mInstanceTable.EndScenes();
+			using (ProfileScope("mesh.instances.upload"))
+				mInstanceTable.Upload(encoder);
+			EnsureInstanceBindGroup();
+		}
+	}
+
+	private void RefreshItem(int32 i)
+	{
+		let md = mRefreshItems[i];
+		mRefreshed[i] = mInstanceTable.Refresh(md.InstanceSlot, md.World, md.Color) ? md.InstanceSlot : InstanceTable.cNoSlot;
+	}
+
+	/// Set one of the instanced draws over the instance table and the draw offsets ring, made
+	/// again when either is.
+	private bool EnsureInstanceBindGroup()
+	{
+		let table = mInstanceTable.Buffer;
+		if (!table.IsValid)
+			return false;
+		let offsets = mOffsetsRing.Buffer;
+		if (!offsets.IsValid)
+			return false;
+		if ((mInstanceBindGroup.IsValid) && (mInstanceBindGroupGeneration == mInstanceTable.Generation)
+			&& (mInstanceBindGroupOffsetsGeneration == mOffsetsRing.Generation))
+			return true;
+		// The old one may still be referenced by a frame in flight: the device keeps it.
+		if (mInstanceBindGroup.IsValid)
+			mDevice.DestroyBindGroup(ref mInstanceBindGroup);
+		BindGroupEntry[3] entries = .(
+			BindGroupEntry.BufferEntry(table, 0, (uint64)mInstanceTable.Capacity * (uint64)sizeof(MeshInstanceData)),
+			BindGroupEntry.BufferEntry(mNoFadeSetBuffer, 0, mDevice.Describe(mNoFadeSetBuffer).Size),
+			// A frame region's bytes, at each draw's own run (the dynamic offset).
+			BindGroupEntry.BufferEntry(offsets, 0, mOffsetsRing.RegionBytes));
+		var desc = BindGroupDesc();
+		desc.Layout = mInstanceLayout;
+		desc.Entries = .(&entries[0], 3);
+		if (!(mDevice.CreateBindGroup(desc) case .Ok(let created)))
+			return false;
+		mInstanceBindGroup = created;
+		mInstanceBindGroupGeneration = mInstanceTable.Generation;
+		mInstanceBindGroupOffsetsGeneration = mOffsetsRing.Generation;
+		return true;
+	}
+
+	/// Whether every item of a run has its table slot (and the table its bind group).
+	private bool RunHasSlots(Span<DrawItem> items, int first, uint32 count)
+	{
+		for (uint32 k < count)
+		{
+			let md = (MeshRenderData)items[first + (int)k].Data;
+			if (md.InstanceSlot == MeshRenderData.cNoInstanceSlot)
+			{
+				if (!mNoSlotLogged)
+				{
+					mNoSlotLogged = true;
+					GlobalLog(.Error, "Render: a mesh resolved with no instance table slot (no upload this frame); not drawn");
+				}
+				return false;
+			}
+		}
+		return mInstanceBindGroup.IsValid;
+	}
+
+	/// The instance table, the frame's per object records (the instances at set one).
+	public InstanceTable InstanceRecords => mInstanceTable;
+
+	/// A retained mesh scene's instance records on the GPU, in a buffer of its own laid out as
+	/// the instance table is, with an instance bind group over it (set one): its batches draw
+	/// from it, their offsets naming its slots. Called once a frame for each mesh scene the frame
+	/// draws, after the scene's sync; only the records it changed are copied.
+	public void UploadMeshScene(MeshScene scene, ICommandEncoder encoder)
+	{
+		var uploadScope = ProfileScope("mesh.scene.upload");
+		defer uploadScope.Dispose();
+		RetainedInstances retained;
+		if (!mMeshScenes.TryGetValue(scene, out retained))
+		{
+			retained = new RetainedInstances(mDevice, mFramesInFlight);
+			mMeshScenes[scene] = retained;
+		}
+		retained.Stats = .();
+		retained.Gpu.Upload(encoder, mFrameIndex, scene.Records, scene.ChangedSlots, ref retained.Stats);
+		mSceneBytes += retained.Stats.Bytes;
+		let buffer = retained.Gpu.Buffer;
+		let offsets = mOffsetsRing.Buffer;
+		if (!buffer.IsValid || !offsets.IsValid
+			|| (retained.Group.IsValid && (retained.GroupGeneration == retained.Gpu.Generation)
+				&& (retained.GroupOffsetsGeneration == mOffsetsRing.Generation)))
+			return;
+		// The same layout as the instance table's group: the shaders index the instances by the
+		// offsets' slot, here a slot of the mesh scene, and read the offsets from the shared ring
+		// at each draw's own run (the dynamic offset).
+		ReleaseBindGroup(retained.Group);
+		retained.Group = .Invalid;
+		BindGroupEntry[3] entries = .(
+			BindGroupEntry.BufferEntry(buffer, 0, (uint64)retained.Gpu.Capacity * (uint64)sizeof(MeshInstanceData)),
+			BindGroupEntry.BufferEntry(mNoFadeSetBuffer, 0, mDevice.Describe(mNoFadeSetBuffer).Size),
+			BindGroupEntry.BufferEntry(offsets, 0, mOffsetsRing.RegionBytes));
+		var desc = BindGroupDesc();
+		desc.Layout = mInstanceLayout;
+		desc.Entries = .(&entries[0], 3);
+		if (!(mDevice.CreateBindGroup(desc) case .Ok(let created)))
+			return;
+		retained.Group = created;
+		retained.GroupGeneration = retained.Gpu.Generation;
+		retained.GroupOffsetsGeneration = mOffsetsRing.Generation;
+	}
+
+	/// The instance bind group over a mesh scene's records: invalid before its first upload.
+	public BindGroupHandle MeshSceneInstances(MeshScene scene)
+		=> mMeshScenes.TryGetValue(scene, let retained) ? retained.Group : .Invalid;
+
+	/// What the mesh scene's last upload did (for tests and measures).
+	public InstanceTableFrameStats MeshSceneUploadStats(MeshScene scene)
+		=> mMeshScenes.TryGetValue(scene, let retained) ? retained.Stats : .();
+
+	/// Lets go of a mesh scene's buffer and bind group: its scene is gone. The device keeps
+	/// both for the frames in flight.
+	public void ForgetMeshScene(MeshScene scene)
+	{
+		if (mMeshScenes.GetAndRemove(scene) case .Ok(let pair))
+		{
+			ReleaseBindGroup(pair.value.Group);
+			delete pair.value;
+		}
+		if (mSceneBatches.GetAndRemove(scene) case .Ok(let found))
+			delete found.value;
+	}
+
+	public override void UploadMeshScenes(Span<MeshScene> scenes, ICommandEncoder encoder)
+	{
+		mFrameMeshScenes.Clear();
+		for (let scene in scenes)
+		{
+			if (scene != null)
+			{
+				UploadMeshScene(scene, encoder);
+				mFrameMeshScenes.Add(scene); // its poses get bones in UploadSkinning
+			}
+		}
+	}
+
+	/// A mesh scene's records on the GPU, or null before its first upload.
+	private RetainedInstances RetainedOf(MeshScene scene)
+		=> mMeshScenes.TryGetValue(scene, let retained) ? retained : null;
+
+	/// A mesh scene object's bone slot this frame, or null (not posed, or the pool was full).
+	private BoneSlot* SceneBones(RetainedInstances retained, uint32 objectIndex)
+	{
+		if ((retained == null) || (objectIndex >= (uint32)retained.BonesFrame.Count)
+			|| (retained.BonesFrame[(int)objectIndex] != mFrameClock))
+			return null;
+		return &retained.Bones[(int)objectIndex];
+	}
+
+	/// The grouping for the context's pass: a camera view's from earlier this frame when it has
+	/// one, else grouped now (BuildGrouping).
+	private MeshSceneGrouping GroupingFor(RenderRecordContext context, MeshScene scene, bool castersOnly)
+	{
+		if (castersOnly || (context.View == null))
+		{
+			// Casters are culled per cascade or tile, and a pass with no view has nothing to share
+			// with: grouped again each time, in one grouping kept for its capacity.
+			mPassGrouping.View = null;
+			BuildGrouping(context, scene, castersOnly, mPassGrouping);
+			return mPassGrouping;
+		}
+		// A camera view's prepass and forward cull, choose levels and sort the same way: the first
+		// of them this frame groups, the other reuses it. The same view matrix and projection are
+		// part of the match, so a pass that sees differently groups for itself.
+		var viewProj = context.ViewProj;
+		var viewMatrix = context.ViewMatrix;
+		MeshSceneGrouping stale = null;
+		for (let grouping in mViewGroupings)
+		{
+			if ((grouping.Frame == mFrameClock) && (grouping.View === context.View) && (grouping.Scene === scene)
+				&& (Internal.MemCmp(&grouping.ViewProj, &viewProj, sizeof(Float4x4)) == 0)
+				&& (Internal.MemCmp(&grouping.ViewMatrix, &viewMatrix, sizeof(Float4x4)) == 0))
+				return grouping;
+			if ((stale == null) && (grouping.Frame != mFrameClock))
+				stale = grouping;
+		}
+		if (stale == null)
+		{
+			stale = new MeshSceneGrouping();
+			mViewGroupings.Add(stale);
+		}
+		BuildGrouping(context, scene, false, stale);
+		stale.Frame = mFrameClock;
+		stale.View = context.View;
+		stale.Scene = scene;
+		stale.ViewProj = viewProj;
+		stale.ViewMatrix = viewMatrix;
+		return stale;
+	}
+
+	/// The mesh scene's batches the batch path draws, with their regions, chunks and chunk jobs:
+	/// found by the frame's first grouping of the scene (a batch's materials asked whether the
+	/// batch path draws it, its mesh looked up) and returned as they are to every other pass of
+	/// the same frame (mFrameClock), since none of that differs between passes.
+	private MeshSceneBatches BatchesFor(MeshScene scene)
+	{
+		MeshSceneBatches batches;
+		if (!mSceneBatches.TryGetValue(scene, out batches))
+		{
+			batches = new MeshSceneBatches();
+			mSceneBatches[scene] = batches;
+		}
+		if (batches.Frame == mFrameClock)
+			return batches;
+		batches.Frame = mFrameClock;
+		// Each batch the batch path draws gets a region as long as its members, at the end of the
+		// last.
+		batches.Runs.Clear();
+		uint32 total = 0;
+		for (uint32 b < scene.BatchIndexEnd)
+		{
+			if (!scene.IsBatch(b))
+				continue;
+			let batch = scene.Batch(b);
+			if ((batch.Mesh == null) || !MeshScene.BatchPathDraws(batch) || (mMeshes.GetOrUpload(batch.Mesh) case .Err))
+				continue;
+			batches.Runs.Add(.(b, total, 0));
+			total += (uint32)scene.BatchMembers(b).Length;
+		}
+		// Each batch's members in chunks of cGroupChunkMembers, so one large batch spreads across
+		// the job system too. A chunk writes its visible members into its own part of its batch's
+		// region, from the part's start.
+		batches.Chunks.Clear();
+		for (uint32 r < (uint32)batches.Runs.Count)
+		{
+			let members = (uint32)scene.BatchMembers(batches.Runs[r].Batch).Length;
+			for (uint32 first = 0; first < members; first += cGroupChunkMembers)
+				batches.Chunks.Add(.(r, first, Math.Min((uint32)cGroupChunkMembers, (uint32)(members - first))));
+		}
+		// A job per chunk would cost a job per batch where every batch has one member (each object
+		// its own material): the chunks go in jobs of about cGroupChunkMembers members instead.
+		DrawItemSorter.SplitByWeight((uint32)batches.Chunks.Count, cGroupChunkMembers,
+			scope [&] (c) => batches.Chunks[(int)c].Members, batches.ChunkJobs);
+		batches.Members = total;
+		return batches;
+	}
+
+	/// Culls, chooses levels of detail for and sorts (DrawItemSorter.SortMemberKeys) the members
+	/// of a mesh scene's batches the batch path draws, for the context's view.
+	///
+	/// Both halves go across the job system. Each batch's members split into chunks of
+	/// cGroupChunkMembers, and a chunk's job culls them, chooses their levels (ChooseLod, which
+	/// only reads the hysteresis map) and takes their view depth, writing only its own part of
+	/// the keys and of Remembered (the part starting at its first member within its batch's
+	/// region, as long as its members, so no two chunks' parts overlap) and its own Chunk entry.
+	/// It reads the scene, the context and the hysteresis map, which nothing writes meanwhile.
+	/// This thread then closes each batch's chunks up to the start of its region and remembers
+	/// their levels (RememberLod), and each batch's sort touches only its own region of the keys
+	/// and the scratch (regions never overlap: each starts where the one before it ends, as long
+	/// as its batch's members). Consecutive chunks, and consecutive batches' sorts, share a job up
+	/// to about cGroupChunkMembers members (DrawItemSorter.SplitByWeight), so a scene of one
+	/// member batches does not cost a job per batch; a job runs its own range of them alone.
+	private void BuildGrouping(RenderRecordContext context, MeshScene scene, bool castersOnly,
+		MeshSceneGrouping grouping)
+	{
+		using (ProfileScope("mesh.scene.group"))
+		{
+			let frustum = BoundingFrustum(context.ViewProj);
+			let spheres = scene.Spheres;
+			// The frame's batches, regions and chunks, copied: this grouping counts and keeps its
+			// own visible members in them.
+			let batches = BatchesFor(scene);
+			grouping.Runs.Clear();
+			grouping.Runs.AddRange(Span<MeshSceneGrouping.Run>(batches.Runs.Ptr, batches.Runs.Count));
+			grouping.Chunks.Clear();
+			grouping.Chunks.AddRange(Span<MeshSceneGrouping.Chunk>(batches.Chunks.Ptr, batches.Chunks.Count));
+			let total = batches.Members;
+			grouping.Keys.Count = (int)total;
+			grouping.Scratch.Count = (int)total;
+			grouping.Remembered.Count = (int)total;
+			// Each visible member at its own level of detail, chosen as an item's is (by the view's
+			// coverage of its sphere, with the same hysteresis, keyed by its entity), and in a
+			// camera pass its view depth. The hysteresis is only read here; what a chunk would
+			// remember waits in its own part and is written after, on this thread.
+			let byDepth = !castersOnly;
+			delegate void(int32) groupChunk = scope [&] (c) =>
+				{
+					// By pointer: the chunk is this job's alone, and a write through the list's
+					// indexer would touch the list itself.
+					let chunk = &grouping.Chunks.Ptr[c];
+					let run = grouping.Runs[(int)chunk.RunIndex];
+					let batch = scene.Batch(run.Batch);
+					let members = scene.BatchMembers(run.Batch);
+					let keys = grouping.Keys.Ptr + (int)(run.Base + chunk.First);
+					let remembered = grouping.Remembered.Ptr + (int)(run.Base + chunk.First);
+					// The level's stand in is this job's own: chunks choose on many threads at once.
+					let lodItem = scope MeshRenderData();
+					// Counted locally and stored once: chunks sit side by side, and a count bumped
+					// in place per member would bounce their shared cache lines between the threads.
+					uint32 count = 0;
+					uint32 rememberedCount = 0;
+					for (uint32 k = chunk.First; k < chunk.First + chunk.Members; k++)
+					{
+						let objectIndex = members[k];
+						let description = scene.Description(objectIndex);
+						let sphere = spheres[objectIndex];
+						let center = Float3(sphere.X, sphere.Y, sphere.Z);
+						// A directional cascade draws the casters chosen for it (RenderRecordContext.CascadeBit).
+						let cascadeSkips = castersOnly && !context.MeshSceneCascades.IsEmpty
+							&& ((objectIndex >= (uint32)context.MeshSceneCascades.Length)
+								|| ((context.MeshSceneCascades[(int)objectIndex] & context.CascadeBit) == 0));
+						if ((sphere.W < 0.0f) || cascadeSkips
+							|| (castersOnly && !description.CastShadows)
+							|| !Intersects(frustum, BoundingSphere(center, sphere.W)))
+							continue;
+						lodItem.Mesh = batch.Mesh;
+						lodItem.WorldCenter = center;
+						lodItem.WorldRadius = sphere.W;
+						lodItem.LodBias = description.LodBias;
+						lodItem.ForceLod = description.ForceLod;
+						lodItem.EntityId = description.EntityId;
+						let choice = ChooseLod(context, lodItem);
+						if (choice.Remember)
+							remembered[(int)rememberedCount++] = .(choice.Key, choice.Level);
+						keys[(int)count++] = DrawItemSorter.MemberKey(Math.Min(choice.Level, cMaxSceneLods - 1), k,
+							byDepth ? DrawItemSorter.MemberDepthBits(sphere, context.ViewMatrix) : 0);
+					}
+					chunk.Visible = count;
+					chunk.Remembered = rememberedCount;
+				};
+			// Each batch's visible members by level and, in a camera pass, nearest first, as the
+			// view's sorted items draw (a shadow pass's casters are not sorted by depth, as the
+			// items' are not).
+			delegate void(int32) sortRun = scope [&] (r) =>
+				{
+					let run = grouping.Runs[r];
+					DrawItemSorter.SortMemberKeys(.(grouping.Keys.Ptr + (int)run.Base, (int)run.Count),
+						.(grouping.Scratch.Ptr + (int)run.Base, (int)run.Count), byDepth);
+				};
+			let chunkCount = (int32)grouping.Chunks.Count;
+			let runCount = (int32)grouping.Runs.Count;
+			let parallel = (total >= cParallelGroupMembers) && HasGlobalJobSystem();
+			// The chunks in the frame's jobs of about cGroupChunkMembers members (BatchesFor).
+			let chunkJobCount = (chunkCount > 0) ? (int32)batches.ChunkJobs.Count - 1 : 0;
+			if (parallel && (chunkJobCount > 1))
+			{
+				GlobalJobs().ParallelFor(chunkJobCount, scope [&] (j) =>
+					{
+						for (uint32 c = batches.ChunkJobs[j]; c < batches.ChunkJobs[j + 1]; c++)
+							groupChunk((int32)c);
+					}, 1);
+			}
+			else
+			{
+				for (int32 c < chunkCount)
+					groupChunk(c);
+			}
+			// Each batch's chunks closed up to the start of its region; the remembered levels
+			// written.
+			for (var run in ref grouping.Runs)
+				run.Count = 0;
+			for (let chunk in grouping.Chunks)
+			{
+				var run = ref grouping.Runs[(int)chunk.RunIndex];
+				let keys = grouping.Keys.Ptr + (int)run.Base;
+				if (chunk.First != run.Count)
+				{
+					for (uint32 i < chunk.Visible)
+						keys[(int)(run.Count + i)] = keys[(int)(chunk.First + i)];
+				}
+				run.Count += chunk.Visible;
+				let remembered = grouping.Remembered.Ptr + (int)(run.Base + chunk.First);
+				for (uint32 i < chunk.Remembered)
+					RememberLod(remembered[(int)i].Key, remembered[(int)i].Level);
+			}
+			// The sorts likewise, a job holding runs of about cGroupChunkMembers visible members.
+			DrawItemSorter.SplitByWeight((uint32)runCount, cGroupChunkMembers,
+				scope [&] (r) => grouping.Runs[(int)r].Count, grouping.RunJobs);
+			let runJobCount = (runCount > 0) ? (int32)grouping.RunJobs.Count - 1 : 0;
+			if (parallel && (runJobCount > 1))
+			{
+				GlobalJobs().ParallelFor(runJobCount, scope [&] (j) =>
+					{
+						for (uint32 r = grouping.RunJobs[j]; r < grouping.RunJobs[j + 1]; r++)
+							sortRun((int32)r);
+					}, 1);
+			}
+			else
+			{
+				for (int32 r < runCount)
+					sortRun(r);
+			}
+		}
+	}
+
+	/// A mesh scene's batches the batch path draws (MeshScene.BatchPathDraws), culled against the
+	/// context's view (shadow casters alone when castersOnly): for each batch and level of detail
+	/// with visible members, a stand in head (the batch's mesh and materials, the level forced) per
+	/// opaque or masked category its slots draw in, the members' slots and their objects, nearest
+	/// first in a camera pass. A skinned batch's members with bones this frame draw `skinned`,
+	/// apart from any without. A camera view's prepass and forward share one grouping
+	/// (GroupingFor).
+	private void GroupMeshScene(RenderRecordContext context, MeshScene scene, bool castersOnly,
+		delegate void(MeshRenderData head, GpuMesh mesh, bool skinned, Span<uint32> slots, Span<uint32> objects) each)
+	{
+		let retained = RetainedOf(scene);
+		while (mSceneLodSlots.Count < cMaxSceneLods)
+			mSceneLodSlots.Add(new List<uint32>());
+		while (mSceneLodObjects.Count < cMaxSceneLods)
+			mSceneLodObjects.Add(new List<uint32>());
+		let grouping = GroupingFor(context, scene, castersOnly);
+		for (let run in grouping.Runs)
+		{
+			if (run.Count == 0)
+				continue;
+			let batch = scene.Batch(run.Batch);
+			// Looked up again rather than kept: an upload between the passes may move what it
+			// points at.
+			let uploaded = mMeshes.GetOrUpload(batch.Mesh);
+			if (uploaded case .Err)
+				continue;
+			let gpuMesh = uploaded.Value;
+			let members = scene.BatchMembers(run.Batch);
+			for (uint32 lod < cMaxSceneLods)
+			{
+				mSceneLodSlots[(int)lod].Clear();
+				mSceneLodObjects[(int)lod].Clear();
+			}
+			for (uint32 i < run.Count)
+			{
+				let key = grouping.Keys[(int)(run.Base + i)];
+				let k = DrawItemSorter.MemberKeyIndex(key);
+				let lod = (int)DrawItemSorter.MemberKeyLevel(key);
+				mSceneLodSlots[lod].Add(batch.FirstSlot + k);
+				mSceneLodObjects[lod].Add(members[k]);
+			}
+			for (uint32 lod < cMaxSceneLods)
+			{
+				let slots = mSceneLodSlots[(int)lod];
+				if (slots.IsEmpty)
+					continue;
+				// What every member shares: the batch's mesh and materials, the level forced; the
+				// category per draw below; the rest as a plain mesh's.
+				let head = mSceneHead;
+				head.RendererId = RendererId;
+				head.EntityId = 0;
+				head.Scene = 0;
+				head.Fade = batch.Faded ? 1.0f : 0.0f; // a faded batch draws dithered (ConfigFor)
+				head.Mesh = batch.Mesh;
+				head.Material = batch.Materials.IsEmpty ? null : batch.Materials[0];
+				head.SubmeshMaterials = (batch.Materials.Length > 1) ? batch.Materials.Ptr : null;
+				head.SubmeshMaterialCount = (batch.Materials.Length > 1) ? (uint32)batch.Materials.Length : 0;
+				head.Overrides = null;
+				head.OverrideCount = 0;
+				head.OverrideVersion = 0;
+				if (batch.Alone)
+				{
+					// Its one member's own properties: the forward draws with instances of its own
+					// (InstanceFor), kept by its scene and entity, as its item's would be.
+					let only = scene.Description(members[0]);
+					head.Overrides = only.Overrides.Ptr;
+					head.OverrideCount = (uint32)only.Overrides.Length;
+					head.OverrideVersion = only.OverrideVersion;
+					head.Scene = only.Scene;
+					head.EntityId = only.EntityId;
+				}
+				head.BoneMatrices = null;
+				head.PreviousBoneMatrices = null;
+				head.BoneCount = 0;
+				head.BoneSlotted = false;
+				head.LodBias = 0.0f;
+				head.ForceLod = (int32)lod;
+				head.MultiMesh = false;
+				let objects = mSceneLodObjects[(int)lod];
+				// A mesh split by category draws once per opaque or masked category, each its own
+				// slots' submeshes (CategorySlots), as extraction's items of it do; its blended
+				// slots are the items'.
+				let split = MeshScene.BatchSplitsCategories(batch);
+				uint16[2] drawn = .(RenderCategories.Opaque, RenderCategories.Masked);
+				for (let category in drawn)
+				{
+					if (split ? !MeshScene.BatchDrawsIn(batch, category) : (category != batch.Category))
+						continue;
+					head.Category = category;
+					head.CategorySlots = split;
+					if (!batch.Skinned || !gpuMesh.SkinBuffer.IsValid)
+					{
+						each(head, gpuMesh, false, .(slots.Ptr, slots.Count), .(objects.Ptr, objects.Count));
+						continue;
+					}
+					// Skinned: the members with bones this frame draw skinned; any the bone pool
+					// could not take draw in the bind pose, never with another skeleton's bones.
+					mSceneSkinnedSlots.Clear();
+					mSceneSkinnedObjects.Clear();
+					mSceneBindSlots.Clear();
+					mSceneBindObjects.Clear();
+					for (int k < objects.Count)
+					{
+						if (SceneBones(retained, objects[k]) != null)
+						{
+							mSceneSkinnedSlots.Add(slots[k]);
+							mSceneSkinnedObjects.Add(objects[k]);
+						}
+						else
+						{
+							mSceneBindSlots.Add(slots[k]);
+							mSceneBindObjects.Add(objects[k]);
+						}
+					}
+					if (!mSceneSkinnedSlots.IsEmpty)
+					{
+						each(head, gpuMesh, true, .(mSceneSkinnedSlots.Ptr, mSceneSkinnedSlots.Count),
+							.(mSceneSkinnedObjects.Ptr, mSceneSkinnedObjects.Count));
+					}
+					if (!mSceneBindSlots.IsEmpty)
+					{
+						each(head, gpuMesh, false, .(mSceneBindSlots.Ptr, mSceneBindSlots.Count),
+							.(mSceneBindObjects.Ptr, mSceneBindObjects.Count));
+					}
+				}
+			}
+		}
+	}
+
+	public override void ResolveMeshScene(RenderRecordContext context, MeshScene scene,
+		List<ResolvedDraw> outDraws)
+	{
+		let instances = MeshSceneInstances(scene);
+		if (!mReady || !instances.IsValid)
+			return;
+		uint32 viewOffset;
+		BindGroupHandle clusterBindGroup;
+		if (!PrepareForwardView(context, out viewOffset, out clusterBindGroup))
+			return;
+		let retained = RetainedOf(scene);
+		GroupMeshScene(context, scene, false, scope [&] (head, mesh, skinned, slots, objects) =>
+			{
+				let count = (uint32)slots.Length;
+				let offsets = mOffsetsRing.AllocateRange(count, mOffsetsAlign);
+				if (!offsets.Ok)
+				{
+					WarnInstanceRingFull("forward (mesh scene)", count);
+					return;
+				}
+				let offsetData = (MeshDrawOffsets*)offsets.Ptr;
+				// Each member's own fade (0 in an unfaded batch) and bones, as an item's.
+				for (uint32 k < count)
+				{
+					let bones = skinned ? SceneBones(retained, objects[k]) : null;
+					offsetData[k] = .(slots[k], (bones != null) ? bones.Base : 0, (bones != null) ? bones.PrevBase : 0,
+						scene.Description(objects[k]).Fade);
+				}
+				let material = (head.Material != null) ? head.Material : mDefaultMaterial;
+				var config = ConfigFor(head, context);
+				if (skinned)
+				{
+					config.VertexLayout = .SkinnedMesh;
+					config.ShaderFlags |= .Skinned;
+				}
+				EmitInstanced(context, viewOffset, clusterBindGroup, head, mesh, config, material,
+					skinned, offsets.ByteOffset, count, instances, outDraws);
+				mSceneDraws++;
+			});
+	}
+
+	public override void ResolveMeshSceneDepth(RenderRecordContext context, MeshScene scene,
+		MeshSceneDepthPass pass, List<ResolvedDraw> outDraws)
+	{
+		let instances = MeshSceneInstances(scene);
+		if (!mReady || !instances.IsValid)
+			return;
+		// The pass's view, as ResolveDepthLike writes it for items.
+		let pick = pass == .Pick;
+		let shadowView = mShadowViewRing.Allocate();
+		if (!shadowView.Ok)
+			return;
+		if (pick)
+		{
+			var pickView = MeshPickViewData();
+			pickView.ViewProj = context.ViewProj;
+			pickView.SceneTime = context.TimeSeconds;
+			pickView.Camera = context.CameraPos;
+			*(MeshPickViewData*)shadowView.Ptr = pickView;
+		}
+		else
+		{
+			var shadowData = MeshShadowViewData(context.ViewProj);
+			shadowData.SceneTime = context.TimeSeconds;
+			shadowData.Camera = context.CameraPos;
+			shadowData.FadeFromCamera = (context.View != null) ? 1 : 0;
+			*(MeshShadowViewData*)shadowView.Ptr = shadowData;
+		}
+		let shadowViewOffset = shadowView.ByteOffset;
+		StringView label = (pass == .Prepass) ? "depth (mesh scene)"
+			: ((pass == .Shadow) ? "shadow (mesh scene)" : "pick (mesh scene)");
+		let retained = RetainedOf(scene);
+		GroupMeshScene(context, scene, pass == .Shadow, scope [&] (head, mesh, skinned, slots, objects) =>
+			{
+				if ((pass == .Prepass) && (head.Category != RenderCategories.Opaque))
+					return; // the prepass draws opaque meshes only, as for items
+				let count = (uint32)slots.Length;
+				let offsets = mOffsetsRing.AllocateRange(count, mOffsetsAlign);
+				if (!offsets.Ok)
+				{
+					WarnInstanceRingFull(label, count);
+					return;
+				}
+				if (pick)
+				{
+					// Each instance writes its own entity (index plus one, generation).
+					let pickOffsetData = (MeshPickDrawOffsets*)offsets.Ptr;
+					for (uint32 k < count)
+					{
+						let entity = scene.Description(objects[k]).EntityId;
+						let bones = skinned ? SceneBones(retained, objects[k]) : null;
+						pickOffsetData[k] = .(slots[k], (bones != null) ? bones.Base : 0, EntityTag.Generation(entity),
+							EntityTag.Index(entity) + 1);
+					}
+				}
+				else
+				{
+					let offsetData = (MeshDrawOffsets*)offsets.Ptr;
+					for (uint32 k < count)
+					{
+						let bones = skinned ? SceneBones(retained, objects[k]) : null;
+						offsetData[k] = .(slots[k], (bones != null) ? bones.Base : 0, (bones != null) ? bones.PrevBase : 0,
+							0.0f);
+					}
+				}
+				EmitDepthInstanced(context, shadowViewOffset, head, mesh, skinned, offsets.ByteOffset, count, instances,
+					pick, outDraws);
+				mSceneDraws++;
+			});
+	}
+
+	/// Writes every distinct skinned palette of every scene the frame draws into the pool ONCE
+	/// this frame and copies the populated range to the device, then records where each landed so
+	/// a resolve can hand the draw its bone base. Before any pass: the alternative, uploading per
+	/// pass, streams the same matrices once per cascade. Every scene at once (editor pages side by
+	/// side): uploaded one scene at a time, each upload lost the one before it, and every page but
+	/// the last drew its skinned meshes in their bind pose.
+	public override void UploadSkinning(Span<ExtractedScene> scenes, ICommandEncoder encoder)
+	{
+		var skinningScope = ProfileScope("mesh.skinning");
+		defer skinningScope.Dispose();
+		mBoneStart.Clear();
+		mSkinnedScratch.Clear();
+		if (!mReady)
+			return;
+
+		UploadInstances(scenes, encoder); // every plain mesh's record, before any pass reads one
+		UploadMultiMeshes(scenes);
+
+		// Once: bring the out of graph stand ins into the layout their descriptors expect, so
+		// they are never sampled while undefined on a frame with no caster.
+		if (!mDummyDepthInit)
+		{
+			if (mDummyShadowTexture.IsValid)
+				encoder.TransitionTexture(mDummyShadowTexture, .Undefined, .DepthStencilRead);
+			if (mDummyAtlasTexture.IsValid)
+				encoder.TransitionTexture(mDummyAtlasTexture, .Undefined, .DepthStencilRead);
+			if (mDummyCube.IsValid)
+				encoder.TransitionTexture(mDummyCube, .Undefined, .ShaderRead);
+			if (mDummyBrdf.IsValid)
+				encoder.TransitionTexture(mDummyBrdf, .Undefined, .ShaderRead);
+			if (mDummyProbeCube.IsValid)
+				encoder.TransitionTexture(mDummyProbeCube, .Undefined, .ShaderRead);
+			mDummyDepthInit = true;
+		}
+
+		// First the DISTINCT palettes across every scene of the frame, keyed by address so a
+		// duplicate is skipped. Each per entity caster costs twice its bones: the current slab and
+		// the previous one. All of them at once: the pool grows (if it must) before this frame's one
+		// block is allocated, the only time it may.
+		uint32 total = 0;
+		for (let scene in scenes)
+		for (let index in scene.SkinnedMeshItems)
+		{
+			let data = scene.Items[index];
+			if ((data == null) || (data.RendererId != RendererId))
+				continue;
+
+			let mesh = (MeshRenderData)data;
+			if ((mesh.BoneMatrices == null) || (mesh.BoneCount == 0))
+				continue;
+			if ((mesh.Mesh == null) || !mesh.Mesh.IsSkinned)
+				continue;
+
+			let key = (int)(void*)mesh.BoneMatrices;
+			if (mBoneStart.ContainsKey(key))
+				continue;
+
+			mBoneStart[key] = .();
+			mSkinnedScratch.Add(.()
+				{
+					Current = mesh.BoneMatrices, Previous = mesh.PreviousBoneMatrices,
+					Count = mesh.BoneCount, HasPrevious = true
+				});
+			total += mesh.BoneCount * 2;
+		}
+
+		// The mesh scenes' skinned objects, as the items: one palette pair each, shared by address.
+		for (let meshScene in mFrameMeshScenes)
+		{
+			for (let objectIndex in meshScene.Posed)
+			{
+				let pose = meshScene.Pose(objectIndex);
+				let mesh = meshScene.Description(objectIndex).Mesh;
+				let key = (int)(void*)pose.Current;
+				if ((mesh == null) || !mesh.IsSkinned || mBoneStart.ContainsKey(key))
+					continue;
+				mBoneStart[key] = .();
+				mSkinnedScratch.Add(.()
+					{
+						Current = pose.Current, Previous = pose.Previous, Count = pose.BoneCount, HasPrevious = true
+					});
+				total += pose.BoneCount * 2;
+			}
+		}
+
+		// Then the crowds' POSE POOLS: a set's palettes uploaded once, whatever its size.
+		for (let scene in scenes)
+		for (let index in scene.MultiMeshItems)
+		{
+			let data = scene.Items[index];
+			if ((data == null) || (data.RendererId != RendererId))
+				continue;
+
+			let mesh = (MeshRenderData)data;
+			if (!mesh.MultiMesh)
+				continue;
+
+			let set = (MultiMeshRenderData)mesh;
+			if ((set.PosePool == null) || (set.PoseCount == 0) || (set.PoseBoneCount == 0))
+				continue;
+			if ((set.Mesh == null) || !set.Mesh.IsSkinned)
+				continue;
+
+			let key = (int)(void*)set.PosePool;
+			if (mBoneStart.ContainsKey(key))
+				continue;
+
+			mBoneStart[key] = .();
+			let poolCount = set.PoseCount * set.PoseBoneCount;
+			mSkinnedScratch.Add(.()
+				{
+					Current = set.PosePool, Previous = set.PreviousPosePool, Count = poolCount,
+					HasPrevious = true
+				});
+			total += poolCount * 2;
+		}
+
+		if (total == 0)
+		{
+			mBoneStart.Clear();
+			return;
+		}
+
+		if ((total > mBoneRing.SlotsPerFrame) && !GrowBonePool(total))
+		{
+			// Over the cap, or the allocation failed: this frame's casters render unskinned.
+			mBoneStart.Clear();
+			return;
+		}
+
+		let block = mBoneRing.AllocateRange(total);
+		if (!block.Ok)
+		{
+			mBoneStart.Clear();
+			return;
+		}
+
+		// Then write each into the block, current slab then previous, and record its bases.
+		uint32 cursor = 0;
+		for (let entry in mSkinnedScratch)
+		{
+			let count = entry.Count;
+			let slotBase = block.SlotIndex + cursor;
+			let destination = (Float4x4*)block.Ptr + cursor;
+
+			Internal.MemCpy(destination, entry.Current, (int)count * sizeof(Float4x4));
+
+			let key = (int)(void*)entry.Current;
+			if (entry.HasPrevious)
+			{
+				Internal.MemCpy(destination + count,
+					(entry.Previous != null) ? entry.Previous : entry.Current,
+					(int)count * sizeof(Float4x4));
+				mBoneStart[key] = .() { Base = slotBase, PrevBase = slotBase + count };
+				cursor += count * 2;
+			}
+			else
+			{
+				mBoneStart[key] = .() { Base = slotBase, PrevBase = slotBase };
+				cursor += count;
+			}
+		}
+
+		// Mirror the populated range into device memory, then make it readable. The buffer goes
+		// to the copy state first: last frame left it readable, and a backend that tracks states
+		// (DX12) would otherwise barrier from a state the copy already left.
+		encoder.TransitionBuffer(mBoneDevice, .ShaderRead, .CopyDst);
+		encoder.CopyBufferToBuffer(mBoneRing.Buffer, block.ByteOffset, mBoneDevice,
+			block.ByteOffset, (uint64)total * sizeof(Float4x4));
+		encoder.TransitionBuffer(mBoneDevice, .CopyDst, .ShaderRead);
+		// Each skinned item's slot, written into it once: the passes read it there, not from the
+		// map per instance per pass.
+		for (let scene in scenes)
+		for (let index in scene.SkinnedMeshItems)
+		{
+			let md = (MeshRenderData)scene.Items[index];
+			if (mBoneStart.TryGetValue((int)(void*)md.BoneMatrices, let slot))
+			{
+				md.BoneBase = slot.Base;
+				md.PrevBoneBase = slot.PrevBase;
+				md.BoneSlotted = true;
+			}
+		}
+
+		// Each posed mesh scene object's bases, read by its batch's draws this frame.
+		for (let meshScene in mFrameMeshScenes)
+		{
+			if (!mMeshScenes.TryGetValue(meshScene, let retained))
+				continue;
+			for (let objectIndex in meshScene.Posed)
+			{
+				if (!mBoneStart.TryGetValue((int)(void*)meshScene.Pose(objectIndex).Current, let slot))
+					continue;
+				if (objectIndex >= (uint32)retained.Bones.Count)
+				{
+					retained.Bones.Resize((int)objectIndex + 1, .());
+					retained.BonesFrame.Resize((int)objectIndex + 1, 0);
+				}
+				retained.Bones[(int)objectIndex] = slot;
+				retained.BonesFrame[(int)objectIndex] = mFrameClock;
+			}
+		}
+
+		for (let scene in scenes)
+			FillSkinnedMultiMeshOffsets(scene);
+	}
+
+	/// Brings every instanced set's persistent buffer up to date and grows the shared ramp to
+	/// the largest of them. A static set falls through instantly after its first upload, and
+	/// that constant cost per frame is the whole point.
+	/// PUBLIC for the lifecycle tests, which drive the pool directly; UploadSkinning is the
+	/// frame's own caller.
+	public void UploadMultiMeshes(Span<ExtractedScene> scenes)
+	{
+		// One frame, however many scenes it draws: a set ages by frames, not by scenes.
+		var multiMeshScope = ProfileScope("mesh.multiMeshes");
+		defer multiMeshScope.Dispose();
+		mMultiMeshFrame++;
+		EvictStaleMultiMeshSets(); // before any early return: a frame with no sets still ages them
+
+		uint32 maxCount = 0;
+		for (let scene in scenes)
+		for (let index in scene.MultiMeshItems)
+		{
+			let data = scene.Items[index];
+			if ((data == null) || (data.RendererId != RendererId))
+				continue;
+
+			let mesh = (MeshRenderData)data;
+			if (!mesh.MultiMesh)
+				continue;
+
+			let set = (MultiMeshRenderData)mesh;
+			if (set.InstanceCount > maxCount)
+				maxCount = set.InstanceCount;
+		}
+
+		if (maxCount == 0)
+			return;
+		if (!EnsureRamp(maxCount))
+			return;
+
+		for (let scene in scenes)
+		for (let index in scene.MultiMeshItems)
+		{
+			let data = scene.Items[index];
+			if ((data == null) || (data.RendererId != RendererId))
+				continue;
+
+			let mesh = (MeshRenderData)data;
+			if (mesh.MultiMesh)
+				EnsureMultiMeshSet((MultiMeshRenderData)mesh);
+		}
+	}
+
+	/// Grows the shared ramp to hold at least this many slots. Its values are static per
+	/// index, so it is filled once per allocation and never rewritten.
+	private bool EnsureRamp(uint32 count)
+	{
+		if ((mRampBuffer.IsValid) && (count <= mRampCapacity))
+			return true;
+
+		// A frame in flight may still be reading the old one: the device keeps it until it is
+		// done.
+		if (mRampBuffer.IsValid)
+			mDevice.DestroyBuffer(ref mRampBuffer);
+
+		// The forward's ramp, then the pick pass's, each a multiple of sixteen entries so the pick
+		// part starts on the strictest storage offset alignment (a set's draw binds it there).
+		Compiler.Assert(sizeof(MeshPickDrawOffsets) == sizeof(MeshDrawOffsets)); // one ramp holds both layouts
+		let capacity = MultiMeshRegionCapacity(count);
+		var desc = BufferDesc();
+		desc.Size = 2 * (uint64)capacity * sizeof(MeshDrawOffsets);
+		desc.Usage = .StorageRead | .CopyDst;
+		desc.Memory = .CpuToGpu;
+		desc.Label = "mesh.multimesh.ramp";
+
+		if (!(mDevice.CreateBuffer(desc) case .Ok(let buffer)))
+		{
+			mRampCapacity = 0;
+			return false;
+		}
+		mRampBuffer = buffer;
+
+		let mapped = (uint8*)mDevice.Map(buffer);
+		if (mapped != null)
+		{
+			let forward = (MeshDrawOffsets*)mapped;
+			let pick = (MeshPickDrawOffsets*)(mapped + (int)capacity * sizeof(MeshDrawOffsets));
+			for (uint32 i = 0; i < capacity; i++)
+			{
+				forward[i] = .(i, 0, 0, 0.0f);
+				pick[i] = .(i, 0, 0, 0);
+			}
+			mDevice.Unmap(buffer);
+		}
+
+		mRampCapacity = capacity;
+		return true;
+	}
+
+	/// Brings one set's persistent buffer and its per region groups up to date, reallocating
+	/// on first sight or a grow and re-uploading only when the version has moved.
+	/// Releases one set's GPU objects (the device keeps them while frames in flight use them).
+	private void ReleaseMultiMeshSet(MultiMeshSet set)
+	{
+		for (int r < MultiMeshSet.cMaxFramesInFlight)
+		{
+			if (!set.InstanceBindGroups[r].IsValid)
+				continue;
+
+			mDevice.DestroyBindGroup(ref set.InstanceBindGroups[r]);
+		}
+		set.ActiveInstanceBindGroup = .Invalid;
+
+		if (set.InstanceBuffer.IsValid)
+			mDevice.DestroyBuffer(ref set.InstanceBuffer);
+		if (set.OffsetsBuffer.IsValid)
+			mDevice.DestroyBuffer(ref set.OffsetsBuffer);
+		if (set.SetBuffer.IsValid)
+			mDevice.DestroyBuffer(ref set.SetBuffer);
+		set.Capacity = 0;
+		set.OffsetsCapacity = 0;
+		set.GroupsOffsets = .Invalid;
+	}
+
+	/// Drops the sets whose last extraction is further back than the eviction window.
+	private void EvictStaleMultiMeshSets()
+	{
+		if (mMultiMeshSets.IsEmpty)
+			return;
+
+		let stale = scope List<uint64>();
+		for (let pair in mMultiMeshSets)
+		{
+			if ((mMultiMeshFrame - pair.value.LastFrame) > cMultiMeshEvictFrames)
+				stale.Add(pair.key);
+		}
+		for (let key in stale)
+		{
+			if (mMultiMeshSets.GetAndRemove(key) case .Ok(let pair))
+			{
+				ReleaseMultiMeshSet(pair.value);
+				delete pair.value;
+			}
+		}
+	}
+
+	/// How many instanced sets the pool holds, for the lifecycle tests.
+	public int MultiMeshSetCount => mMultiMeshSets.Count;
+
+	/// A test readback of a set's InstanceSet block for one REGION: its fade window, its count
+	/// and its pick id.
+	public bool ReadMultiMeshInstanceSet(uint64 key, uint32 region, out MeshInstanceSetData block)
+	{
+		block = .();
+		if (!mMultiMeshSets.TryGetValue(key, let set))
+			return false;
+		if ((!set.SetBuffer.IsValid) || (region >= (uint32)MultiMeshSet.cMaxFramesInFlight))
+			return false;
+		let mapped = (uint8*)mDevice.Map(set.SetBuffer);
+		if (mapped == null)
+			return false;
+		block = *(MeshInstanceSetData*)(mapped + (int)region * (int)cViewSlot);
+		mDevice.Unmap(set.SetBuffer);
+		return true;
+	}
+
+	/// A test readback of the TINT written for one instance.
+	public bool ReadMultiMeshInstanceTint(uint64 key, uint32 region, uint32 index, out Color tint)
+	{
+		tint = .(1, 1, 1, 1);
+		if (!mMultiMeshSets.TryGetValue(key, let set))
+			return false;
+		if ((!set.InstanceBuffer.IsValid) || (region >= (uint32)MultiMeshSet.cMaxFramesInFlight)
+			|| (index >= set.Capacity))
+			return false;
+
+		let mapped = (MeshInstanceData*)mDevice.Map(set.InstanceBuffer);
+		if (mapped == null)
+			return false;
+		tint = mapped[(int)region * (int)set.Capacity + (int)index].Tint;
+		mDevice.Unmap(set.InstanceBuffer);
+		return true;
+	}
+
+	/// A test readback: the world matrix uploaded for one instance of one REGION of the set
+	/// keyed `key`, false when there is no such set, region or slot.
+	///
+	/// Maps the buffer, so it is for a host visible test device and nothing else.
+	public bool ReadMultiMeshInstance(uint64 key, uint32 region, uint32 index, out Float4x4 world)
+	{
+		world = .Identity();
+		if (!mMultiMeshSets.TryGetValue(key, let set))
+			return false;
+		if ((!set.InstanceBuffer.IsValid) || (region >= (uint32)MultiMeshSet.cMaxFramesInFlight)
+			|| (index >= set.Capacity))
+			return false;
+
+		let mapped = (MeshInstanceData*)mDevice.Map(set.InstanceBuffer);
+		if (mapped == null)
+			return false;
+		world = mapped[(int)region * (int)set.Capacity + (int)index].World;
+		mDevice.Unmap(set.InstanceBuffer);
+		return true;
+	}
+
+	private void EnsureMultiMeshSet(MultiMeshRenderData multiMesh)
+	{
+		MultiMeshSet set;
+		if (!mMultiMeshSets.TryGetValue(multiMesh.Key, out set))
+		{
+			set = new MultiMeshSet();
+			mMultiMeshSets[multiMesh.Key] = set;
+		}
+		set.LastFrame = mMultiMeshFrame;
+
+		let regions = Min(mFramesInFlight, (uint32)MultiMeshSet.cMaxFramesInFlight);
+		let region = mFrameIndex % regions;
+		// The whole list when the item carries one: a faded set draws a prefix of it.
+		let uploadCount = Max(multiMesh.InstanceCount, multiMesh.UploadCount);
+
+		if ((!set.InstanceBuffer.IsValid) || (uploadCount > set.Capacity))
+		{
+			// A frame in flight may still reference the old buffer and groups: the device keeps
+			// them until it is done.
+			for (int r < MultiMeshSet.cMaxFramesInFlight)
+			{
+				if (set.InstanceBindGroups[r].IsValid)
+					mDevice.DestroyBindGroup(ref set.InstanceBindGroups[r]);
+			}
+
+			if (set.InstanceBuffer.IsValid)
+				mDevice.DestroyBuffer(ref set.InstanceBuffer);
+
+			// The capacity is ROUNDED so region r's byte offset meets every backend's storage
+			// buffer offset alignment.
+			let capacity = MultiMeshRegionCapacity(uploadCount);
+			let regionBytes = (uint64)capacity * sizeof(MeshInstanceData);
+			var desc = BufferDesc();
+			desc.Size = (uint64)regions * regionBytes;
+			desc.Usage = .StorageRead | .CopyDst;
+			desc.Memory = .CpuToGpu;
+			desc.Label = "mesh.multimesh.instances";
+
+			if (!(mDevice.CreateBuffer(desc) case .Ok(let buffer)))
+			{
+				set.Capacity = 0;
+				return;
+			}
+			set.InstanceBuffer = buffer;
+
+			// The set's InstanceSet block, one slot per region, kept across a capacity change.
+			if (!set.SetBuffer.IsValid)
+			{
+				var setDesc = BufferDesc();
+				setDesc.Size = (uint64)MultiMeshSet.cMaxFramesInFlight * cViewSlot;
+				setDesc.Usage = .Uniform | .CopyDst;
+				setDesc.Memory = .CpuToGpu;
+				setDesc.Label = "mesh.multimesh.instance-set";
+				if (!(mDevice.CreateBuffer(setDesc) case .Ok(let setBuffer)))
+				{
+					mDevice.DestroyBuffer(ref set.InstanceBuffer);
+					set.Capacity = 0;
+					return;
+				}
+				set.SetBuffer = setBuffer;
+			}
+
+			// The groups bind the new buffer: made again below.
+			set.GroupsOffsets = .Invalid;
+			set.Capacity = capacity;
+			// Fresh bytes, so every region is behind.
+			for (int r < MultiMeshSet.cMaxFramesInFlight)
+			{
+				set.RegionVersion[r] = 0;
+				set.RegionCount[r] = 0;
+			}
+		}
+
+		set.Count = multiMesh.InstanceCount;
+
+		// This frame's InstanceSet, in its own region so the GPU's read of the last frame's is
+		// untouched: the fade window, the count each instance's rank divides by (the whole list,
+		// of which a faded set draws a prefix), and the one entity the set picks as.
+		if (set.SetBuffer.IsValid)
+		{
+			let mapped = (uint8*)mDevice.Map(set.SetBuffer);
+			if (mapped != null)
+			{
+				var block = MeshInstanceSetData();
+				block.FadeStart = multiMesh.FadeStart;
+				block.FadeEnd = multiMesh.FadeEnd;
+				block.InstanceCount = Math.Max(uploadCount, 1);
+				block.PickIndex = EntityTag.Index(multiMesh.EntityId) + 1;
+				block.PickGeneration = EntityTag.Generation(multiMesh.EntityId);
+				*(MeshInstanceSetData*)(mapped + (int)region * (int)cViewSlot) = block;
+				mDevice.Unmap(set.SetBuffer);
+			}
+		}
+
+		// A frame writes ONLY its own region while the GPU reads the previous one, which is
+		// what makes this hazard free, and only when that region is behind the item: a new
+		// version, so a static set writes once per region and a per frame dynamic one every
+		// frame, or a draw count above what the region was last written with, whose tail
+		// would otherwise be stale bytes, and stale differently per region.
+		let behind = (set.RegionVersion[region] != multiMesh.Version)
+			|| (set.RegionCount[region] < uploadCount);
+		if (behind && (set.InstanceBuffer.IsValid) && (multiMesh.Transforms != null))
+		{
+			let mapped = (MeshInstanceData*)mDevice.Map(set.InstanceBuffer);
+			if (mapped != null)
+			{
+				let destination = mapped + (int)region * (int)set.Capacity;
+				for (uint32 i = 0; i < uploadCount; i++)
+				{
+					let tint = (multiMesh.Tints != null) ? multiMesh.Tints[i] : multiMesh.Color;
+					// Static content has no motion, so the previous world is the current one.
+					destination[i] = .(multiMesh.Transforms[i], multiMesh.Transforms[i], tint);
+				}
+				mDevice.Unmap(set.InstanceBuffer);
+				set.RegionVersion[region] = multiMesh.Version;
+				set.RegionCount[region] = uploadCount;
+			}
+		}
+
+		// A skinned crowd needs its own offsets buffer, whose bone bases change every frame.
+		// It is allocated here and FILLED once the pool's base is known.
+		set.Skinned = (multiMesh.PosePool != null) && (multiMesh.PoseCount > 0)
+			&& (multiMesh.PoseBoneCount > 0);
+
+		if (set.Skinned
+			&& ((!set.OffsetsBuffer.IsValid) || (multiMesh.InstanceCount > set.OffsetsCapacity)))
+		{
+			if (set.OffsetsBuffer.IsValid)
+				mDevice.DestroyBuffer(ref set.OffsetsBuffer);
+
+			// One region per frame in flight: these are rewritten EVERY frame, so each writes
+			// its own while the GPU reads the previous, never the same bytes. Each region holds
+			// the forward's part, then the pick pass's, each a multiple of sixteen entries so every
+			// part starts on the strictest storage offset alignment (a draw binds it there).
+			let offsetsCapacity = MultiMeshRegionCapacity(multiMesh.InstanceCount);
+			var desc = BufferDesc();
+			desc.Size = (uint64)mFramesInFlight * 2 * (uint64)offsetsCapacity * sizeof(MeshDrawOffsets);
+			desc.Usage = .StorageRead | .CopyDst;
+			desc.Memory = .CpuToGpu;
+			desc.Label = "mesh.multimesh.offsets";
+
+			if (!(mDevice.CreateBuffer(desc) case .Ok(let buffer)))
+			{
+				set.OffsetsCapacity = 0;
+				return;
+			}
+			set.OffsetsBuffer = buffer;
+			set.OffsetsCapacity = offsetsCapacity;
+		}
+
+		// A set one group per region, each over its own slice of the instance buffer so the
+		// shader's Instances[i] indexes within the bound region, with that region's InstanceSet
+		// and the set's draw offsets: its own when skinned, the shared ramp when not, a window of
+		// one part bound at the draw's part by its dynamic offset. Made again when any of them
+		// changes.
+		let offsets = set.Skinned ? set.OffsetsBuffer : mRampBuffer;
+		let window = (uint64)(set.Skinned ? set.OffsetsCapacity : mRampCapacity) * sizeof(MeshDrawOffsets);
+		if ((set.InstanceBuffer.IsValid) && (offsets.IsValid)
+			&& ((set.GroupsOffsets != offsets) || (set.GroupsWindow != window)
+				|| (!set.InstanceBindGroups[region].IsValid)))
+		{
+			// A frame in flight may still reference the old groups: the device keeps them.
+			for (int r < MultiMeshSet.cMaxFramesInFlight)
+			{
+				if (set.InstanceBindGroups[r].IsValid)
+					mDevice.DestroyBindGroup(ref set.InstanceBindGroups[r]);
+			}
+			set.GroupsOffsets = .Invalid;
+			let regionBytes = (uint64)set.Capacity * sizeof(MeshInstanceData);
+			for (uint32 r = 0; r < regions; r++)
+			{
+				BindGroupEntry[3] entries = .(
+					BindGroupEntry.BufferEntry(set.InstanceBuffer, (uint64)r * regionBytes, regionBytes),
+					BindGroupEntry.BufferEntry(set.SetBuffer, (uint64)r * cViewSlot,
+						sizeof(MeshInstanceSetData)),
+					BindGroupEntry.BufferEntry(offsets, 0, window));
+				var bindGroupDesc = BindGroupDesc();
+				bindGroupDesc.Layout = mInstanceLayout;
+				bindGroupDesc.Entries = .(&entries[0], 3);
+
+				if (!(mDevice.CreateBindGroup(bindGroupDesc) case .Ok(let group)))
+				{
+					// Tried again next frame; the set draws nothing until then.
+					set.ActiveInstanceBindGroup = .Invalid;
+					return;
+				}
+				set.InstanceBindGroups[r] = group;
+			}
+			set.GroupsOffsets = offsets;
+			set.GroupsWindow = window;
+		}
+		set.ActiveInstanceBindGroup = set.InstanceBindGroups[region];
+	}
+
+	/// Fills each skinned set's per instance offsets: the instance's index into its own buffer,
+	/// and its pose's base in the shared pool. Once per frame, shared by every pass.
+	private void FillSkinnedMultiMeshOffsets(ExtractedScene scene)
+	{
+		let region = mFrameIndex % mFramesInFlight;
+
+		for (let data in scene.Items)
+		{
+			if ((data == null) || (data.RendererId != RendererId))
+				continue;
+
+			let mesh = (MeshRenderData)data;
+			if (!mesh.MultiMesh)
+				continue;
+
+			let multiMesh = (MultiMeshRenderData)mesh;
+			if ((multiMesh.PosePool == null) || (multiMesh.PoseCount == 0)
+				|| (multiMesh.PoseBoneCount == 0))
+				continue;
+
+			if (!mMultiMeshSets.TryGetValue(multiMesh.Key, let set))
+				continue;
+			if ((!set.OffsetsBuffer.IsValid) || (set.OffsetsCapacity == 0))
+				continue;
+
+			if (!mBoneStart.TryGetValue((int)(void*)multiMesh.PosePool, let pool))
+				continue;
+
+			// Write ONLY this frame's region, the GPU reading the previous one: its forward part,
+			// then its pick part, OffsetsCapacity entries on.
+			let regionBase = region * 2 * set.OffsetsCapacity;
+			let mapped = (MeshDrawOffsets*)mDevice.Map(set.OffsetsBuffer);
+			if (mapped == null)
+				continue;
+			let pickMapped = (MeshPickDrawOffsets*)(mapped + (int)(regionBase + set.OffsetsCapacity));
+
+			for (uint32 i = 0; i < multiMesh.InstanceCount; i++)
+			{
+				// This instance's pose out of the shared palettes, by the caller's policy. The
+				// slot is stable per instance across frames, so the previous pose lines up and
+				// the motion vectors stay right.
+				let pose = PoseSelection.SelectPose(multiMesh.PoseAssignment, i, multiMesh.PoseCount,
+					multiMesh.PoseIndices, (multiMesh.InstanceClips != null) ? multiMesh.InstanceClips[i] : 0,
+					multiMesh.PosesPerClip);
+				let bucket = pose * multiMesh.PoseBoneCount;
+				mapped[regionBase + i] = .(i, pool.Base + bucket, pool.PrevBase + bucket, 0.0f);
+				pickMapped[i] = .(i, pool.Base + bucket, 0, 0); // ids nought: the set's own
+			}
+
+			mDevice.Unmap(set.OffsetsBuffer);
+			set.OffsetsByteOffset = regionBase * (uint32)sizeof(MeshDrawOffsets);
+		}
+	}
+
+	// ==================== Resolving ====================
+
+	/// The forward's state for a camera view (its set nought group, its lights, its clustered
+	/// light lists, its view block in the view ring): the view block's offset and the cluster
+	/// bind group. False when it cannot be had.
+	private bool PrepareForwardView(RenderRecordContext context, out uint32 viewOffset,
+		out BindGroupHandle clusterBindGroup)
+	{
+		viewOffset = 0;
+		clusterBindGroup = .Invalid;
+		// This VIEW's set nought group, carrying its own scene's environment.
+		if (!EnsureViewBindGroup(context))
+			return false;
+
+		// This view's lights into the ring, bound whole: the shader reads them from the
+		// offset stamped into the view block. A scene's lights go up ONCE a frame: this runs per
+		// renderer run in each pass of each view, and an upload per call ran the ring out, after
+		// which a view read slot nought onward, the lights of whichever scene went first.
+		var lightCount = Math.Min((uint32)context.Lights.Length, cMaxLights);
+		uint32 lightOffset = 0;
+		if (lightCount > 0)
+		{
+			let key = (int)(void*)context.Lights.Ptr;
+			if (mLightUploads.TryGetValue(key, let upload))
+			{
+				lightOffset = upload.Offset;
+				lightCount = upload.Count;
+			}
+			else
+			{
+				let range = mLightRing.AllocateRange(lightCount);
+				if (range.Ok)
+				{
+					Internal.MemCpy(range.Ptr, context.Lights.Ptr, (int)lightCount * sizeof(GpuLight));
+					lightOffset = range.SlotIndex;
+				}
+				else
+				{
+					// SetSceneLights sized the ring for every scene; a renderer driven without it
+					// runs out here. The view draws unlit rather than with another scene's lights.
+					if (!mLightOverflowLogged)
+					{
+						GlobalLog(.Warning, "MeshRenderer: the light ring is full ({} slots a frame); {} lights dropped, the view drawn unlit",
+							mLightRing.SlotsPerFrame, lightCount);
+						mLightOverflowLogged = true;
+					}
+					lightCount = 0;
+				}
+				mLightUploads[key] = .() { Offset = lightOffset, Count = lightCount };
+			}
+		}
+
+		// This view's clustered light lists. Without them the grid width stays nought, which
+		// is what makes the shader fall back to looping every light. No lights uploaded: the
+		// binned indices name none, so the lists are not bound.
+		clusterBindGroup = mDummyClusterBindGroup;
+		if (context.Cluster.Valid && (lightCount > 0))
+		{
+			// A slot per view AND frame: two views in one frame have different buffers and must
+			// not share a group, or it thrashes and frees a set still in flight.
+			clusterBindGroup = EnsureClusterBindGroup(context.ViewIndex, context.FrameIndex, context.Cluster.Offsets,
+				context.Cluster.LightIndices, context.Cluster.Version);
+		}
+
+		var viewData = MeshViewData();
+		viewData.ViewProj = context.ViewProj;
+		viewData.PrevViewProj = context.PrevViewProj;
+		viewData.Jitter = context.Jitter;
+		viewData.PrevJitter = context.PrevJitter;
+		viewData.View = context.ViewMatrix;
+		viewData.CameraPos = context.CameraPos;
+		viewData.Ambient = context.Ambient;
+
+		let iblActive = context.Ibl.Valid && (context.Ibl.ShBuffer.IsValid)
+			&& (context.Ibl.PrefilterView.IsValid) && (context.Ibl.BrdfView.IsValid);
+		// Below nought means the shading falls back to flat ambient.
+		viewData.IblMaxLod = iblActive ? context.Ibl.MaxLod : -1.0f;
+
+		// The probes are off DURING a probe capture, so a metallic surface reflects the sky
+		// rather than the probe that is not built yet, which would bake it black.
+		viewData.ProbeBase = context.ProbeBase;
+		viewData.ProbeCount = context.ProbesEnabled ? context.ProbeCount : 0;
+
+		viewData.LightCount = (float)lightCount;
+		viewData.LightOffset = lightOffset;
+
+		if (context.Cascades.Valid)
+		{
+			for (int c < ShadowCascades.Count)
+				viewData.CascadeViewProj[c] = context.Cascades.ViewProjection[c];
+
+			viewData.CascadeSplitFar = .(context.Cascades.SplitFar[0],
+				context.Cascades.SplitFar[1], context.Cascades.SplitFar[2],
+				context.Cascades.SplitFar[3]);
+			viewData.CascadeTexelSize = .(context.Cascades.TexelWorldSize[0],
+				context.Cascades.TexelWorldSize[1], context.Cascades.TexelWorldSize[2],
+				context.Cascades.TexelWorldSize[3]);
+			viewData.ShadowCascadeCount = (float)ShadowCascades.Count;
+			viewData.CascadeLayerBase = (float)context.CascadeLayerBase;
+
+			// The caster light's own biases (its LightComponent, through DirectionalShadow): the
+			// normal offset in TEXELS, scaled by the cascade's world texel size in the shader, and
+			// the receiver's compare bias. Defaults: ShadowBiasDefaults.
+			viewData.ShadowNormalBias = context.Cascades.NormalBias;
+			viewData.ShadowDepthBias = context.Cascades.DepthBias;
+			viewData.ShadowFarFade = context.Cascades.FarFade; // the scene's fade width at the reach
+		}
+
+		// The vertical sign for a shadow lookup. The shadow map rasterises the same way the
+		// colour target does, so a flipped target reads it one way and a negative viewport the
+		// other. OUTSIDE the cascade block: a local shadow lookup uses this sign too, and local
+		// shadows exist without any directional cascade, where the default would collapse every
+		// lookup onto one row of the atlas.
+		viewData.ShadowUvYSign = mDevice.NeedsClipSpaceYFlip ? 1.0f : -1.0f;
+		viewData.DebugMode = (uint32)context.DebugSemantic;
+		viewData.IblDiffuse = context.IblDiffuseIntensity;
+		viewData.IblSpecular = context.IblSpecularIntensity;
+		viewData.SceneTime = context.TimeSeconds;
+		// The previous position sways at last frame's time.
+		viewData.PrevSceneTime = context.PrevTimeSeconds;
+
+		// The ring's base plus THIS view's scene's, the scenes' entries being concatenated and
+		// each light's index being relative to its own scene.
+		viewData.LocalShadowBase = mLocalShadowBase + context.LocalShadowEntryBase;
+
+		if (context.Cluster.Valid)
+		{
+			viewData.ClusterGridX = context.Cluster.GridX;
+			viewData.ClusterGridY = context.Cluster.GridY;
+			viewData.ClusterSliceCount = context.Cluster.SliceCount;
+			viewData.ClusterTileSize = context.Cluster.TileSize;
+			viewData.ClusterViewportX = context.Cluster.ViewportX;
+			viewData.ClusterViewportY = context.Cluster.ViewportY;
+			viewData.ClusterNear = context.Cluster.NearZ;
+			viewData.ClusterFar = context.Cluster.FarZ;
+			viewData.ClusterLogScale = context.Cluster.LogScale;
+			viewData.ClusterLogBias = context.Cluster.LogBias;
+		}
+
+		// Every run of a pass, and every pass of a view, writes the same block: one slot for all.
+		return mViewRing.SlotFor(&viewData, (uint32)sizeof(MeshViewData), out viewOffset);
+	}
+
+	public override void Resolve(RenderRecordContext context, Span<DrawItem> items,
+		List<ResolvedDraw> outDraws)
+	{
+		if (!mReady || items.IsEmpty)
+			return;
+
+		uint32 viewOffset;
+		BindGroupHandle clusterBindGroup;
+		if (!PrepareForwardView(context, out viewOffset, out clusterBindGroup))
+			return;
+
+		// A blended run is never instanced: its back to front order has to dominate.
+		let allowInstancing = (items[0].Data.Category != RenderCategories.Transparent);
+
+		var i = 0;
+		while (i < items.Length)
+		{
+			let head = (MeshRenderData)items[i].Data;
+
+			// An instanced SET is one item drawn many times from its own persistent buffer,
+			// handled on its own and never merged into a neighbouring run.
+			if (head.MultiMesh)
+			{
+				if (mMeshes.GetOrUpload(head.Mesh) case .Ok(let gpuMesh))
+					ResolveMultiMesh(context, viewOffset, clusterBindGroup,
+						(MultiMeshRenderData)head, gpuMesh, outDraws);
+				i++;
+				continue;
+			}
+
+			// Skinned and faded meshes batch like any other: identical instances collapse into
+			// one instanced draw, and a lone one into an instanced draw of one, each instance with
+			// its own bones and fade.
+			let headFaded = head.Fade > 0.0f;
+			// A run draws skinned or not by its head: an item that is the other breaks it.
+			let headSkinned = (head.BoneMatrices != null) && (head.BoneCount > 0);
+
+			// The run extends while the mesh and its materials (every slot's: the run draws with
+			// its head's) match, and while it stays faded or solid as a whole: the two draw with
+			// different pipelines (DITHER). A mesh with material overrides draws alone, with
+			// instances of its own.
+			var j = i + 1;
+			if (allowInstancing && (head.OverrideCount == 0))
+			{
+				while (j < items.Length)
+				{
+					let next = (MeshRenderData)items[j].Data;
+					if (next.MultiMesh || (next.Mesh != head.Mesh)
+						|| (next.Material != head.Material) || !next.SameSubmeshMaterials(head)
+						|| ((next.Fade > 0.0f) != headFaded)
+						|| (((next.BoneMatrices != null) && (next.BoneCount > 0)) != headSkinned)
+						|| (next.OverrideCount > 0)
+						|| (next.CategorySlots != head.CategorySlots)) // a split mesh's item draws some slots only
+						break;
+					j++;
+				}
+			}
+			let runLength = (uint32)(j - i);
+
+			if (mMeshes.GetOrUpload(head.Mesh) case .Ok(let gpuMesh))
+			{
+				// A run of one draws as an instanced draw of one: one path for every mesh.
+				ResolveInstanced(context, viewOffset, clusterBindGroup, items, i, runLength, head,
+					gpuMesh, outDraws);
+			}
+
+			i = j;
+		}
+	}
+
+	/// Re-emits this view's draws as DEPTH ONLY casters, the context's matrix being the
+	/// light's. It mirrors the batching above but produces depth only draws, reusing the draw
+	/// offsets ring, which is what it was sized for, and the instance table.
+	public override void ResolveDepthOnly(RenderRecordContext context, Span<DrawItem> items,
+		List<ResolvedDraw> outDraws)
+	{
+		ResolveDepthLike(context, items, outDraws, false);
+	}
+
+	/// Re-emits this view's draws as PICK ID writers, the context's matrix being the cropped
+	/// camera projection and its colour format the RG32Uint id target: the depth only path
+	/// with the pick_ids shader, whose fragment writes each draw's entity index plus one and
+	/// generation. Static, skinned, instanced and multi mesh draws all pick; a masked material
+	/// keeps its cutout.
+	public override void ResolvePickIds(RenderRecordContext context, Span<DrawItem> items,
+		List<ResolvedDraw> outDraws)
+	{
+		ResolveDepthLike(context, items, outDraws, true);
+	}
+
+	/// The shared body of the depth only and the pick id paths.
+	private void ResolveDepthLike(RenderRecordContext context, Span<DrawItem> items,
+		List<ResolvedDraw> outDraws, bool pick)
+	{
+		if (!mReady || items.IsEmpty)
+			return;
+
+		let shadowView = mShadowViewRing.Allocate();
+		if (!shadowView.Ok)
+			return;
+
+		if (pick)
+		{
+			// The pass level view: the cropped matrix and no group id, the draws carrying
+			// their own.
+			var pickView = MeshPickViewData();
+			pickView.ViewProj = context.ViewProj;
+			pickView.SceneTime = context.TimeSeconds;
+			// The camera the instance fade measures from.
+			pickView.Camera = context.CameraPos;
+			*(MeshPickViewData*)shadowView.Ptr = pickView;
+		}
+		else
+		{
+			var shadowData = MeshShadowViewData(context.ViewProj);
+			shadowData.SceneTime = context.TimeSeconds;
+			shadowData.Camera = context.CameraPos;
+			// A faded set's shadow fades from the camera the pass couples to; a pass with none
+			// (no view) draws every instance.
+			shadowData.FadeFromCamera = (context.View != null) ? 1 : 0;
+			*(MeshShadowViewData*)shadowView.Ptr = shadowData;
+		}
+		let shadowViewOffset = shadowView.ByteOffset;
+
+		var i = 0;
+		while (i < items.Length)
+		{
+			// OURS ONLY. The dispatcher groups runs by renderer, but a foreign item sharing a
+			// category and cast to mesh data is silent nonsense, so the gate is hard.
+			if (items[i].Data.RendererId != RendererId)
+			{
+				i++;
+				continue;
+			}
+
+			let head = (MeshRenderData)items[i].Data;
+			if (head.MultiMesh)
+			{
+				if (mMeshes.GetOrUpload(head.Mesh) case .Ok(let gpuMesh))
+					ResolveMultiMeshDepth(context, shadowViewOffset, (MultiMeshRenderData)head,
+						gpuMesh, outDraws, pick);
+				i++;
+				continue;
+			}
+
+			// Skinned casters batch like static ones, a lone one as a run of one. A run draws
+			// skinned or not by its head, so an item that is the other breaks it.
+			let headSkinned = (head.BoneMatrices != null) && (head.BoneCount > 0);
+			var j = i + 1;
+			while (j < items.Length)
+			{
+				let next = (MeshRenderData)items[j].Data;
+				if (next.MultiMesh || (next.Mesh != head.Mesh) || (next.Material != head.Material)
+					|| !next.SameSubmeshMaterials(head)
+					|| (((next.BoneMatrices != null) && (next.BoneCount > 0)) != headSkinned)
+					|| (next.CategorySlots != head.CategorySlots)) // a split mesh's item draws some slots only
+					break;
+				j++;
+			}
+			let runLength = (uint32)(j - i);
+
+			if (mMeshes.GetOrUpload(head.Mesh) case .Ok(let gpuMesh))
+			{
+				ResolveDepthInstanced(context, shadowViewOffset, items, i, runLength, gpuMesh,
+					outDraws, pick);
+			}
+
+			i = j;
+		}
+	}
+
+	/// The instanced path: one draw for a run sharing a mesh and material.
+	private void ResolveInstanced(RenderRecordContext context, uint32 viewOffset,
+		BindGroupHandle clusterBindGroup, Span<DrawItem> items, int first, uint32 count,
+		MeshRenderData head, GpuMesh mesh, List<ResolvedDraw> outDraws)
+	{
+		let material = (head.Material != null) ? head.Material : mDefaultMaterial;
+		var config = ConfigFor(head, context);
+
+		// The skin stream is per MESH; each instance's bone base rides in its offsets, which is
+		// what lets one draw skin many characters. A skeleton the bone pool could not take (it
+		// overflowed) draws in its bind pose, not with another skeleton's bones.
+		let skinned = (head.BoneMatrices != null) && (head.BoneCount > 0) && (head.Mesh != null)
+			&& head.Mesh.IsSkinned && (mesh.SkinBuffer.IsValid) && head.BoneSlotted;
+		if (skinned)
+		{
+			config.VertexLayout = .SkinnedMesh;
+			config.ShaderFlags |= .Skinned;
+		}
+
+		// The camera prepass already filled this group's instances and offsets, the same
+		// objects in the same order, and recorded the range: REUSE it rather than filling it
+		// again. A miss, from no prepass or a changed count, falls back to a fresh fill. A faded
+		// run is never prepassed, and a solid group of the same mesh and material must not
+		// lend it its range. Keyed by the run's first item: runs of one mesh and material split
+		// by their slots, skinning or fade would share a key by those.
+		uint64 offsetsByteOffset;
+		let shareKey = InstShareKey(head, context.View);
+		let faded = head.Fade > 0.0f;
+
+		if (!faded && mInstShareCache.TryGetValue(shareKey, let shared) && (shared.Count == count))
+		{
+			offsetsByteOffset = shared.OffsetsByteOffset;
+		}
+		else
+		{
+			if (!RunHasSlots(items, first, count))
+				return;
+			let offsets = mOffsetsRing.AllocateRange(count, mOffsetsAlign);
+			if (!offsets.Ok)
+			{
+				WarnInstanceRingFull("forward", count);
+				return;
+			}
+
+			let offsetData = (MeshDrawOffsets*)offsets.Ptr;
+
+			for (uint32 k = 0; k < count; k++)
+			{
+				let md = (MeshRenderData)items[first + (int)k].Data;
+				uint32 boneBase = 0;
+				uint32 prevBase = 0;
+				if (skinned && md.BoneSlotted)
+				{
+					boneBase = md.BoneBase;
+					prevBase = md.PrevBoneBase;
+				}
+				offsetData[k] = .(md.InstanceSlot, boneBase, prevBase, md.Fade);
+			}
+
+			offsetsByteOffset = offsets.ByteOffset;
+		}
+
+		EmitInstanced(context, viewOffset, clusterBindGroup, head, mesh, config, material, skinned,
+			offsetsByteOffset, count, mInstanceBindGroup, outDraws);
+	}
+
+	/// The draws of an instanced run or batch, once its draw offsets are written at
+	/// `offsetsByteOffset` (`count` of them): its submeshes with their materials, at the level
+	/// of detail the head selects, reading the instances from `instances` (the instance table's
+	/// group, or another holder's).
+	private void EmitInstanced(RenderRecordContext context, uint32 viewOffset,
+		BindGroupHandle clusterBindGroup, MeshRenderData head, GpuMesh mesh, PipelineConfig config,
+		Material material, bool skinned, uint64 offsetsByteOffset, uint32 count,
+		BindGroupHandle instances, List<ResolvedDraw> outDraws)
+	{
+		var template = ResolvedDraw();
+		template.ViewSet = mViewBindGroup;
+		template.ViewOffset = viewOffset;
+		template.ViewDynamic = true;
+		template.DrawSet = instances;
+		// Set one: the instances (whole), and this run's draw offsets (DrawOffsets).
+		template.DrawDynamic = true;
+		template.DrawOffset = (uint32)offsetsByteOffset;
+		template.ClusterSet = clusterBindGroup;
+		template.VertexBuffer0 = mesh.VertexBuffer;
+		template.VertexOffset0 = mesh.VertexOffset;
+		if (skinned)
+		{
+			template.VertexBuffer1 = mesh.SkinBuffer;
+			template.VertexOffset1 = mesh.SkinOffset;
+		}
+		template.IndexBuffer = mesh.IndexBuffer;
+		template.IndexFormat = mesh.IndexFormat;
+		template.InstanceCount = count;
+
+		EmitForward(context, config, template, material, head, mesh, outDraws);
+	}
+
+	/// Emits the forward draws for one item: one per submesh where the mesh has its own
+	/// materials or a detail chain, otherwise a single draw for the whole index range.
+	///
+	/// A CHAIN ROUTES BOTH BRANCHES through the selected level's submesh table: the whole
+	/// buffer path would draw every level's concatenated indices at once.
+	private void EmitForward(RenderRecordContext context, PipelineConfig config,
+		ResolvedDraw template, Material fallback, MeshRenderData md, GpuMesh mesh,
+		List<ResolvedDraw> outDraws)
+	{
+		// `slot`: the material slot drawn, whose own instance the mesh uses when it overrides
+		// properties there.
+		void Emit(Material candidate, uint32 slot, uint64 indexOffset, uint32 indexCount)
+		{
+			let use = (candidate != null) ? candidate : fallback;
+			let set2 = mMaterials.GetOrCreateLayout(use);
+			let layout = GetOrCreatePipelineLayout(set2);
+			if (!layout.IsValid)
+				return;
+
+			let own = SlotConfigFor(md, config, candidate, context);
+			let pipeline = mPsoCache.GetPipeline(own, layout, context.ColorFormat);
+			if (!pipeline.IsValid)
+				return;
+
+			var draw = template;
+			draw.Pso = pipeline;
+			draw.MaterialSet = mMaterials.PrepareInstance(InstanceFor(md, slot, use), set2);
+			draw.IndexOffset = indexOffset;
+			draw.IndexCount = indexCount;
+			outDraws.Add(draw);
+		}
+
+		let hasChain = (md.Mesh != null) && (md.Mesh.LodCount > 1);
+		if ((md.Mesh != null) && !md.Mesh.SubMeshes.IsEmpty
+			&& ((md.SubmeshMaterialCount > 0) || hasChain))
+		{
+			let subMeshes = hasChain
+				? md.Mesh.SubMeshesForLod(SelectLod(context, md))
+				: Span<SubMesh>(md.Mesh.SubMeshes.Ptr, md.Mesh.SubMeshes.Count);
+			let stride = (mesh.IndexFormat == .UInt16) ? 2UL : 4UL;
+
+			for (let sub in subMeshes)
+			{
+				let inRange = (sub.MaterialIndex >= 0)
+					&& ((uint32)sub.MaterialIndex < md.SubmeshMaterialCount);
+				var candidate = inRange ? md.SubmeshMaterials[sub.MaterialIndex] : null;
+				var slot = inRange ? (uint32)sub.MaterialIndex : 0;
+				// An unresolved or out of range slot falls back to the item's own material,
+				// which is slot zero.
+				if (candidate == null)
+				{
+					candidate = md.Material;
+					slot = 0;
+				}
+				if (md.CategorySlots && (RenderCategories.MeshSlotCategory(candidate, md.Fade) != md.Category))
+					continue; // another of this mesh's items draws it, in its own pass
+
+				Emit(candidate, slot, mesh.IndexOffset + (uint64)sub.StartIndex * stride,
+					(uint32)sub.IndexCount);
+			}
+			return;
+		}
+
+		Emit(fallback, 0, mesh.IndexOffset, mesh.IndexCount);
+	}
+
+	private void ResolveDepthInstanced(RenderRecordContext context, uint32 shadowViewOffset,
+		Span<DrawItem> items, int first, uint32 count, GpuMesh mesh, List<ResolvedDraw> outDraws,
+		bool pick)
+	{
+		let head = (MeshRenderData)items[first].Data;
+		// A skeleton the bone pool could not take (it overflowed) draws in its bind pose.
+		let skinned = (head.BoneMatrices != null) && (head.BoneCount > 0) && (head.Mesh != null)
+			&& head.Mesh.IsSkinned && (mesh.SkinBuffer.IsValid) && head.BoneSlotted;
+		if (!RunHasSlots(items, first, count))
+			return;
+		let offsets = mOffsetsRing.AllocateRange(count, mOffsetsAlign);
+		if (!offsets.Ok)
+		{
+			WarnInstanceRingFull("depth/shadow", count);
+			return;
+		}
+
+		// One ring entry per instance in either pass's layout (both sixteen bytes): the pick fill is
+		// the pass's own, never shared with the forward, which reads the previous bone base.
+		let offsetData = (MeshDrawOffsets*)offsets.Ptr;
+		let pickOffsetData = (MeshPickDrawOffsets*)offsets.Ptr;
+
+		// When this prepass FEEDS the forward, the forward reuses its draw offsets: each names
+		// the item's record in the instance table.
+		let feedsForward = context.FillInstanceCache;
+
+		for (uint32 k = 0; k < count; k++)
+		{
+			let md = (MeshRenderData)items[first + (int)k].Data;
+
+			uint32 boneBase = 0;
+			uint32 prevBase = 0;
+			if (skinned && md.BoneSlotted)
+			{
+				boneBase = md.BoneBase;
+				prevBase = md.PrevBoneBase;
+			}
+			if (pick)
+				pickOffsetData[k] = .(md.InstanceSlot, boneBase, EntityTag.Generation(md.EntityId), EntityTag.Index(md.EntityId) + 1);
+			else
+				offsetData[k] = .(md.InstanceSlot, boneBase, prevBase, 0.0f);
+		}
+
+		if (feedsForward)
+		{
+			mInstShareCache[InstShareKey(head, context.View)] =
+				.() { OffsetsByteOffset = offsets.ByteOffset, Count = count };
+		}
+
+		EmitDepthInstanced(context, shadowViewOffset, head, mesh, skinned, offsets.ByteOffset, count,
+			mInstanceBindGroup, pick, outDraws);
+	}
+
+	/// The depth like pass's draws of an instanced run or batch (depth prepass, shadows, pick),
+	/// once its draw offsets are written at `offsetsByteOffset`.
+	private void EmitDepthInstanced(RenderRecordContext context, uint32 shadowViewOffset,
+		MeshRenderData head, GpuMesh mesh, bool skinned, uint64 offsetsByteOffset, uint32 count,
+		BindGroupHandle instances, bool pick, List<ResolvedDraw> outDraws)
+	{
+		var draw = ResolvedDraw();
+		draw.ViewSet = mShadowViewBindGroup;
+		draw.ViewOffset = shadowViewOffset;
+		draw.ViewDynamic = true;
+		draw.DrawSet = instances;
+		// Set one: the instances (whole), and this run's draw (or pick) offsets (DrawOffsets).
+		draw.DrawDynamic = true;
+		draw.DrawOffset = (uint32)offsetsByteOffset;
+		draw.VertexBuffer0 = mesh.VertexBuffer;
+		draw.VertexOffset0 = mesh.VertexOffset;
+		if (skinned)
+		{
+			draw.VertexBuffer1 = mesh.SkinBuffer;
+			draw.VertexOffset1 = mesh.SkinOffset;
+		}
+		draw.IndexBuffer = mesh.IndexBuffer;
+		draw.IndexOffset = mesh.IndexOffset;
+		draw.IndexFormat = mesh.IndexFormat;
+		draw.IndexCount = mesh.IndexCount;
+		draw.InstanceCount = count;
+
+		EmitDepthRanges(context, draw, head, mesh, pick, skinned, outDraws);
+	}
+
+	/// The submeshes a depth like draw of `md` resolves per slot: the view's level of a detail
+	/// chain, every submesh when it has per submesh materials, else none (its one material covers
+	/// it).
+	private Span<SubMesh> DepthLikeSubMeshes(RenderRecordContext context, MeshRenderData md, bool chain)
+	{
+		if (md.Mesh == null)
+			return default;
+		if (chain)
+			return md.Mesh.SubMeshesForLod(SelectLod(context, md));
+		if (md.SubmeshMaterialCount == 0)
+			return default; // one material covers the mesh
+		return .(md.Mesh.SubMeshes.Ptr, md.Mesh.SubMeshes.Count);
+	}
+
+	/// One range of a mesh's depth like draw: its material and its indices (`Whole`: the mesh's
+	/// whole index range).
+	public struct DepthLikeRange
+	{
+		public Material Material;
+		public uint32 StartIndex;
+		public uint32 IndexCount;
+		public bool Whole;
+
+		public this(Material material, uint32 startIndex, uint32 indexCount, bool whole)
+		{
+			Material = material;
+			StartIndex = startIndex;
+			IndexCount = indexCount;
+			Whole = whole;
+		}
+	}
+
+	/// The ranges of a mesh's depth like draw (the depth prepass, shadows, or the pick), into
+	/// `outRanges`: each of `subMeshes` with its slot's material (`slots[MaterialIndex]`, else
+	/// `slot0`), as the forward pass draws them, so a masked material, an active effect or a
+	/// material's own depth program in any slot casts and prepasses as itself. One whole range
+	/// when there are no submeshes, or, outside a detail chain (`chain`: a level is its own
+	/// ranges), when every range draws alike (one material, or the plain program with no material
+	/// set for all). For `only`, an item of a mesh split by category (CategorySlots), its
+	/// category's ranges alone.
+	public static void DepthLikeRanges(RenderRecordContext context, Material slot0, Material* slots, uint32 slotCount,
+		Span<SubMesh> subMeshes, bool chain, bool pick, List<DepthLikeRange> outRanges,
+		MeshRenderData only = null)
+	{
+		let filter = (only != null) && only.CategorySlots;
+		outRanges.Clear();
+		if (subMeshes.IsEmpty)
+		{
+			outRanges.Add(.(slot0, 0, 0, true));
+			return;
+		}
+		for (let sub in subMeshes)
+		{
+			var material = ((slots != null) && (sub.MaterialIndex >= 0) && ((uint32)sub.MaterialIndex < slotCount))
+				? slots[sub.MaterialIndex]
+				: null;
+			if (material == null)
+				material = slot0; // an unresolved slot draws as slot zero, as the forward does
+			if (filter && (RenderCategories.MeshSlotCategory(material, only.Fade) != only.Category))
+				continue; // another of the mesh's items draws it (in its own pass, or none)
+			outRanges.Add(.(material, (uint32)sub.StartIndex, (uint32)sub.IndexCount, false));
+		}
+		if (chain || filter || outRanges.IsEmpty)
+			return; // a level is its ranges (the buffer holds every level), as is a filtered mesh's
+		// One draw of the whole mesh when every range draws alike: one material, or the plain
+		// program with no material set for all (opaque slots), as most meshes' shadows are.
+		let first = DepthLikeFor(context, outRanges[0].Material, pick);
+		var alike = true;
+		for (int i = 1; (i < outRanges.Count) && alike; i++)
+		{
+			if (outRanges[i].Material === outRanges[0].Material)
+				continue;
+			let other = DepthLikeFor(context, outRanges[i].Material, pick);
+			alike = !first.MaterialSet && !other.MaterialSet && (other.Config == first.Config);
+		}
+		if (alike)
+		{
+			let material = outRanges[0].Material;
+			outRanges.Clear();
+			outRanges.Add(.(material, 0, 0, true));
+		}
+	}
+
+	/// The vertex stream a depth like draw's pipeline reads, set on `config` (from
+	/// DepthLikeFor): a skinned mesh's full stream and its skinning; else, when the mesh has a
+	/// depth stream (`depthStream`), a shadow or depth prepass draw of the built in program reads
+	/// that slim stream (VertexLayoutType.DepthStream, the DEPTH_STREAM variant), since it uses
+	/// only position and uv. A material's own program and the pick take the full vertex. True
+	/// when the draw reads the depth stream, which the caller then binds.
+	public static bool ChooseDepthLikeStream(ref PipelineConfig config, bool skinned, bool depthStream, bool pick)
+	{
+		if (skinned)
+		{
+			config.VertexLayout = .SkinnedMesh;
+			config.ShaderFlags |= .Skinned;
+			return false;
+		}
+		// The built in shadow and prepass program reads only position (and uv for a cut-out):
+		// given the mesh's slim stream, its vertex fetch is 20 bytes, not the full 52. A shadow
+		// pass of a forest is bound by the triangles it pushes, so what each vertex fetches counts.
+		if (!depthStream || pick || (config.ShaderName != "shadow_depth"))
+			return false;
+		config.VertexLayout = .DepthStream;
+		config.ShaderFlags |= .DepthStream;
+		return true;
+	}
+
+	/// The depth like pipeline and material set (set two) of a draw of `material` onto `draw`;
+	/// false when no pipeline is had. With `depthStream` (the mesh has one), a shadow or depth
+	/// prepass draw of the built in program reads it, and `usesDepthStream` says so: the caller
+	/// binds the stream.
+	private bool DepthLikeDraw(RenderRecordContext context, Material material, bool pick,
+		bool skinned, bool depthStream, ref ResolvedDraw draw, out bool usesDepthStream)
+	{
+		let choice = DepthLikeFor(context, material, pick);
+		var config = choice.Config;
+		usesDepthStream = ChooseDepthLikeStream(ref config, skinned, depthStream, pick);
+		let plain = mShadowPipelineLayoutInstanced;
+		var layout = plain;
+		BindGroupHandle materialSet = .Invalid;
+		if (choice.MaterialSet && (material != null))
+		{
+			let set2 = mMaterials.GetOrCreateLayout(material);
+			layout = GetOrCreateShadowMaskedLayout(set2);
+			materialSet = mMaterials.PrepareInstance(InstanceFor(material), set2);
+			if (!layout.IsValid)
+			{
+				// No layout over the material's set: the built-in program, without it.
+				layout = plain;
+				materialSet = .Invalid;
+				config = pick ? PickConfigFor(context, false) : ShadowConfigFor(context, false);
+				config.CullMode = material.Pipeline.CullMode; // still the material's faces
+				usesDepthStream = ChooseDepthLikeStream(ref config, skinned, depthStream, pick);
+			}
+		}
+		let pipeline = mPsoCache.GetPipeline(config, layout, pick ? context.ColorFormat : .Undefined);
+		if (!pipeline.IsValid)
+			return false;
+		draw.Pso = pipeline;
+		draw.MaterialSet = materialSet; // set two: the material (a cut-out, wind, or its own program)
+		// A built in program cuts out at the material's own threshold, as its forward draw does;
+		// a material's own program reads its cutoff itself.
+		draw.AlphaThreshold = -1.0f;
+		if ((materialSet.IsValid) && config.ShaderFlags.HasFlag(.AlphaTest)
+			&& ((config.ShaderName == "shadow_depth") || (config.ShaderName == "pick_ids")))
+			draw.AlphaThreshold = CutoutThreshold(InstanceFor(material));
+		return true;
+	}
+
+	/// A float of an instance's uniform block, by property name, or `fallback` where the
+	/// material has no such property (a custom shader that declares none).
+	private static float UniformFloat(MaterialInstance instance, StringView name, int component, float fallback)
+	{
+		let material = instance.Material;
+		if (material == null)
+			return fallback;
+		MaterialPropertyDef property;
+		if (!material.FindProperty(name, out property) || !property.IsUniform)
+			return fallback;
+		let values = instance.UniformData;
+		let at = (int)property.Offset + component * sizeof(float);
+		if ((((component + 1) * sizeof(float)) > (int)property.Size) || ((at + sizeof(float)) > values.Length))
+			return fallback;
+		float value = fallback;
+		Internal.MemCpy(&value, values.Ptr + at, sizeof(float));
+		return value;
+	}
+
+	/// The threshold the built in shadow and pick programs test a cut-out's albedo alpha against
+	/// (GpuCutoutPush). The forward cuts out where albedo alpha times base colour alpha falls
+	/// below AlphaCutoff, so the albedo alone is tested against AlphaCutoff over the base alpha;
+	/// a clear base colour cuts out everything.
+	public static float CutoutThreshold(MaterialInstance instance)
+	{
+		let cutoff = Math.Clamp(UniformFloat(instance, "AlphaCutoff", 0, 0.5f), 0.0f, 1.0f);
+		let baseAlpha = Math.Clamp(UniformFloat(instance, "BaseColor", 3, 1.0f), 0.0f, 1.0f);
+		return (baseAlpha > 0.0f) ? Math.Min(cutoff / baseAlpha, 2.0f) : 2.0f;
+	}
+
+	/// Appends `template` once per range, each with its range's pipeline, material set and
+	/// indices.
+	private void EmitDepthLike(RenderRecordContext context, ResolvedDraw template, GpuMesh mesh,
+		List<DepthLikeRange> ranges, bool pick, bool skinned, List<ResolvedDraw> outDraws)
+	{
+		let stride = (mesh.IndexFormat == .UInt16) ? 2UL : 4UL;
+		let depthStream = mesh.DepthBuffer.IsValid;
+		for (let range in ranges)
+		{
+			var draw = template;
+			if (!DepthLikeDraw(context, range.Material, pick, skinned, depthStream, ref draw, let usesDepthStream))
+				continue;
+			if (usesDepthStream)
+			{
+				draw.VertexBuffer0 = mesh.DepthBuffer;
+				draw.VertexOffset0 = mesh.DepthOffset;
+			}
+			if (!range.Whole)
+			{
+				draw.IndexOffset = mesh.IndexOffset + (uint64)range.StartIndex * stride;
+				draw.IndexCount = range.IndexCount;
+			}
+			outDraws.Add(draw);
+		}
+	}
+
+	/// Each submesh of `md` with its own slot's material, as the forward draws it (a masked slot
+	/// cuts its holes in the prepass and the shadows), in the view's level for a detail chain.
+	private void EmitDepthRanges(RenderRecordContext context, ResolvedDraw template, MeshRenderData md, GpuMesh mesh,
+		bool pick, bool skinned, List<ResolvedDraw> outDraws)
+	{
+		let chain = (md.Mesh != null) && (md.Mesh.LodCount > 1);
+		DepthLikeRanges(context, md.Material, md.SubmeshMaterials, md.SubmeshMaterialCount,
+			DepthLikeSubMeshes(context, md, chain), chain, pick, mDepthRanges, md);
+		EmitDepthLike(context, template, mesh, mDepthRanges, pick, skinned, outDraws);
+	}
+
+	/// The forward draw for an instanced set: this set's own persistent instances and the
+	/// shared ramp, one instanced draw per submesh material. NO fill loop, the buffer already
+	/// holding what it needs, and the shader path identical to the ordinary instanced one.
+	private void ResolveMultiMesh(RenderRecordContext context, uint32 viewOffset,
+		BindGroupHandle clusterBindGroup, MultiMeshRenderData multiMesh, GpuMesh mesh,
+		List<ResolvedDraw> outDraws)
+	{
+		if (!mMultiMeshSets.TryGetValue(multiMesh.Key, let set))
+			return;
+		if ((!set.ActiveInstanceBindGroup.IsValid) || (set.Count == 0))
+			return;
+
+		// A skinned crowd takes its per instance bone bases from the set's own offsets buffer;
+		// a static one takes the shared ramp. A skinned set whose skin data is missing falls
+		// back to the static form rather than drawing nothing.
+		let skinned = set.Skinned && (set.OffsetsBuffer.IsValid) && (mesh.SkinBuffer.IsValid);
+		if (!skinned && (!mRampBuffer.IsValid))
+			return;
+
+		let material = (multiMesh.Material != null) ? multiMesh.Material : mDefaultMaterial;
+		var config = ConfigFor(multiMesh, context);
+		if (skinned)
+		{
+			config.VertexLayout = .SkinnedMesh;
+			config.ShaderFlags |= .Skinned;
+		}
+
+		var template = ResolvedDraw();
+		template.ViewSet = mViewBindGroup;
+		template.ViewOffset = viewOffset;
+		template.ViewDynamic = true;
+		template.DrawSet = set.ActiveInstanceBindGroup;
+		// Set one: this set's persistent instances, and its draw offsets: its own this frame when
+		// skinned, the shared ramp's forward part when not. By what the groups bind, not by
+		// `skinned`: a skinned set whose mesh lost its skin stream still binds its own offsets.
+		let ownOffsets = (set.OffsetsBuffer.IsValid) && (set.GroupsOffsets == set.OffsetsBuffer);
+		template.DrawDynamic = true;
+		template.DrawOffset = ownOffsets ? set.OffsetsByteOffset : 0;
+		template.ClusterSet = clusterBindGroup;
+		template.VertexBuffer0 = mesh.VertexBuffer;
+		template.VertexOffset0 = mesh.VertexOffset;
+		if (skinned)
+		{
+			template.VertexBuffer1 = mesh.SkinBuffer;
+			template.VertexOffset1 = mesh.SkinOffset;
+		}
+		template.IndexBuffer = mesh.IndexBuffer;
+		template.IndexFormat = mesh.IndexFormat;
+		template.InstanceCount = set.Count;
+
+		EmitForward(context, config, template, material, multiMesh, mesh, outDraws);
+	}
+
+	/// The depth only draw for an instanced caster, in the camera prepass and in every cascade:
+	/// the same persistent buffer and ramp, under the shadow layout.
+	private void ResolveMultiMeshDepth(RenderRecordContext context, uint32 shadowViewOffset,
+		MultiMeshRenderData multiMesh, GpuMesh mesh, List<ResolvedDraw> outDraws, bool pick)
+	{
+		if (!mMultiMeshSets.TryGetValue(multiMesh.Key, let set))
+			return;
+		if ((!set.ActiveInstanceBindGroup.IsValid) || (set.Count == 0))
+			return;
+
+		let skinned = set.Skinned && (set.OffsetsBuffer.IsValid) && (mesh.SkinBuffer.IsValid);
+		if (!skinned && (!mRampBuffer.IsValid))
+			return;
+
+		// The set's fade and its one pick id ride its InstanceSet (EnsureMultiMeshSet).
+		let viewOffset = shadowViewOffset;
+
+		var draw = ResolvedDraw();
+		draw.ViewSet = mShadowViewBindGroup;
+		draw.ViewOffset = viewOffset;
+		draw.ViewDynamic = true;
+		draw.DrawSet = set.ActiveInstanceBindGroup;
+		// Set one: this set's instances, and its draw offsets in the pass's layout: the pick part
+		// follows the forward part, a part's entries on (its own this frame when skinned, the
+		// shared ramp when not, by what the groups bind, as in the forward).
+		let ownOffsets = (set.OffsetsBuffer.IsValid) && (set.GroupsOffsets == set.OffsetsBuffer);
+		let part = (ownOffsets ? set.OffsetsCapacity : mRampCapacity) * (uint32)sizeof(MeshDrawOffsets);
+		draw.DrawDynamic = true;
+		draw.DrawOffset = (ownOffsets ? set.OffsetsByteOffset : 0) + (pick ? part : 0);
+		draw.VertexBuffer0 = mesh.VertexBuffer;
+		draw.VertexOffset0 = mesh.VertexOffset;
+		if (skinned)
+		{
+			draw.VertexBuffer1 = mesh.SkinBuffer;
+			draw.VertexOffset1 = mesh.SkinOffset;
+		}
+		draw.IndexBuffer = mesh.IndexBuffer;
+		draw.IndexOffset = mesh.IndexOffset;
+		draw.IndexFormat = mesh.IndexFormat;
+		draw.IndexCount = mesh.IndexCount;
+		draw.InstanceCount = set.Count;
+
+		EmitDepthRanges(context, draw, multiMesh, mesh, pick, skinned, outDraws);
+	}
+
+	// ==================== Pipeline configuration ====================
+
+	/// The depth like pipeline (the depth prepass and shadows, or the pick) for a draw of
+	/// `material`, and whether the draw binds the material's set two.
+	public struct DepthLikeChoice
+	{
+		public PipelineConfig Config;
+		/// A masked cut-out, an active effect (its block is in the material's set), or the material's
+		/// own program.
+		public bool MaterialSet;
+	}
+
+	/// The built-in program, or the material's own when its shader has one for this pass (it
+	/// moves its vertices, or cuts out with its own alpha): drawn with it, over the material's
+	/// set two it was generated for. One choice for the instanced and MultiMesh casters.
+	/// The config names the material's program by view: the material outlives the draw.
+	public static DepthLikeChoice DepthLikeFor(RenderRecordContext context, Material material, bool pick)
+	{
+		// A masked caster casts a HOLEY shadow through the alpha test, which needs its material.
+		let masked = (material != null) && (material.Pipeline.BlendMode == .Masked);
+		// An active effect's caster needs set two as well: the effect's block is in the material's
+		// set (b1).
+		let effects = MaterialEffectFlags(material);
+		var choice = DepthLikeChoice();
+		choice.Config = pick ? PickConfigFor(context, masked, effects) : ShadowConfigFor(context, masked, effects);
+		let own = (material == null) ? StringView() : (pick ? StringView(material.PickShaderName) : StringView(material.DepthShaderName));
+		if (!own.IsEmpty)
+			choice.Config.ShaderName = own;
+		// The material's faces, in every depth like pass: a two sided card casts its shadow and
+		// fills the prepass from both sides, and picks from both, as the forward draws it.
+		if (material != null)
+			choice.Config.CullMode = material.Pipeline.CullMode;
+		choice.MaterialSet = masked || (effects != .None) || !own.IsEmpty;
+		return choice;
+	}
+
+	/// The depth only configuration for a shadow pass.
+	private static PipelineConfig ShadowConfigFor(RenderRecordContext context, bool masked = false,
+		ShaderFlags effects = .None)
+	{
+		var config = PipelineConfig();
+		config.ShaderName = "shadow_depth";
+		// The caster sways with the card it casts from.
+		config.ShaderFlags |= effects; // it moves as the mesh does (a swaying card's shadow and pick)
+		config.VertexLayout = .Mesh;
+		config.Instanced = true;
+		config.ShaderFlags |= .Instanced;
+
+		// A masked caster runs the alpha test fragment so its shadow has holes; an opaque one
+		// stays vertex only, with no fragment stage at all.
+		config.DepthOnly = !masked;
+		config.ColorTargetCount = 0;
+		if (masked)
+			config.ShaderFlags |= .AlphaTest;
+
+		config.DepthFormat = context.DepthFormat;
+		// ONLY the camera depth prepass is multisampled, its depth having to match the forward's
+		// for the early rejection to work. A shadow map pass stays single sampled.
+		config.SampleCount = context.DepthPrepass ? context.SampleCount : 1;
+		config.DepthMode = .ReadWrite;
+		config.DepthCompare = Depth.Nearer;
+
+		// FRONT faces into the shadow map. That is the conventional default and gives flat and
+		// architectural casters tight contacts. A curved caster keeps a small grazing gap
+		// inherent to shadow maps; the general fix is a contact shadow pass, not a cull mode
+		// change, which only moves the gap onto the flat casters that are far more common. A
+		// material's own cull mode replaces it (DepthLikeFor): a two sided one casts from both.
+		config.CullMode = .Back;
+
+		// A constant offset and a slope scaled term, applied in the map's own depth space, so
+		// it adds little visible gap where a positional offset would. It pairs with the
+		// receiver side normal offset in the shading.
+		//
+		// The camera prepass must NOT bias: its depth has to equal the forward's exactly, or
+		// the equal depth test rejects the very fragments it was meant to accept.
+		if (!context.DepthPrepass)
+		{
+			// The bias pushes casters AWAY from the light; its sign follows the depth convention.
+			config.DepthBias = (int16)Depth.BiasAwayFromViewer(50);
+			config.DepthBiasSlopeScale = Depth.SlopeBiasAwayFromViewer(1.5f);
+			// The cascade fit bounds the receivers the camera sees; a tall caster toward the light
+			// reaches past its near plane and was clipped away, its shadow with it. Clamped, it
+			// lands on the near plane and still occludes everything behind it. Only a directional
+			// cascade's pass clamps: a spot's or point's would clamp its own lamp's housing.
+			config.DepthClamp = context.ClampShadowCasters;
+		}
+
+		return config;
+	}
+
+	/// The pick id configuration: the depth only layouts with the pick_ids fragment writing the
+	/// RG32Uint id target, single sampled, no bias, a masked material alpha tested. Callers
+	/// override the cull mode from the material.
+	private static PipelineConfig PickConfigFor(RenderRecordContext context, bool masked,
+		ShaderFlags effects = .None)
+	{
+		var config = PipelineConfig();
+		config.ShaderName = "pick_ids";
+		// The pick follows the swayed card.
+		config.ShaderFlags |= effects; // it moves as the mesh does (a swaying card's shadow and pick)
+		config.VertexLayout = .Mesh;
+		config.Instanced = true;
+		config.ShaderFlags |= .Instanced;
+		// A cutout is not a pickable hole.
+		if (masked)
+			config.ShaderFlags |= .AlphaTest;
+		// The id writing fragment, into one integer target: no blend.
+		config.DepthOnly = false;
+		config.ColorTargetCount = 1;
+		config.ColorFormats[0] = context.ColorFormat;
+		config.BlendMode = .Opaque;
+		config.ColorWriteMask = .All;
+		config.DepthFormat = context.DepthFormat;
+		config.SampleCount = 1;
+		config.DepthMode = .ReadWrite;
+		// The nearest surface owns the texel.
+		config.DepthCompare = Depth.Nearer;
+		config.CullMode = .Back;
+		return config;
+	}
+
+	/// The forward configuration for one item, taken from its material and specialised for the
+	/// pass it is drawing into.
+	private static PipelineConfig ConfigFor(MeshRenderData md, RenderRecordContext context) =>
+		ConfigFor(md, md.Material, context);
+
+	/// A submesh's pipeline: its slot material's when that differs from the mesh's and draws in
+	/// the same pass (the same colour targets), or always for an item of a mesh split by
+	/// category (CategorySlots: every slot it draws is of its pass), with the mesh's skinning;
+	/// else the mesh's own. A slot drawing with the mesh's program bound the slot's material
+	/// group to a layout it was not made for: a custom shader on any slot but the first drew
+	/// wrongly or, on WebGPU, not at all.
+	public static PipelineConfig SlotConfigFor(MeshRenderData md, PipelineConfig meshConfig, Material slot,
+		RenderRecordContext context)
+	{
+		if ((slot == null) || (slot === md.Material))
+			return meshConfig;
+		var config = ConfigFor(md, slot, context);
+		// A slot of another blend class (a transparent slot on an opaque mesh) belongs to another
+		// pass, whose targets this one does not have: it keeps the mesh's pipeline. An item of a
+		// mesh split by category draws its own pass's slots alone, each with its own pipeline.
+		if (!md.CategorySlots && (config.ColorTargetCount != meshConfig.ColorTargetCount))
+			return meshConfig;
+		if (meshConfig.VertexLayout == .SkinnedMesh)
+		{
+			config.VertexLayout = .SkinnedMesh;
+			config.ShaderFlags |= .Skinned;
+		}
+		return config;
+	}
+
+	/// The forward configuration of `material` (null: the default opaque one) for one item: a
+	/// slot draws with its own program over the item's per draw state (its fade).
+	public static PipelineConfig ConfigFor(MeshRenderData md, Material material, RenderRecordContext context)
+	{
+		var config = (material != null)
+			? material.Pipeline
+			: PipelineConfig.ForOpaqueMesh("forward");
+
+		config.DepthFormat = context.DepthFormat;
+		// The opaque pass records at the view's sample count and the blended one at a single
+		// sample, so the pipeline matches the attachments of the pass it is recorded into.
+		config.SampleCount = context.SampleCount;
+		config.Instanced = true;
+		config.ShaderFlags |= .Instanced;
+		// Its active effects (the Wind group sways it).
+		config.ShaderFlags |= MaterialEffectFlags(material);
+		// The screen door fade (a cutaway).
+		if (md.Fade > 0.0f)
+			config.ShaderFlags |= .Dither;
+
+		// Opaque and masked draws write the whole set of targets: the shaded colour, then the
+		// view space normal, the motion vector, the roughness and metallic the reflections read,
+		// and the diffuse albedo screen space GI tints its bounce by. A blended draw writes colour
+		// alone, its pass having only that.
+		let gbuffer = (config.BlendMode == .Opaque) || (config.BlendMode == .Masked);
+		if (gbuffer)
+		{
+			config.ColorTargetCount = 5;
+			config.ColorFormats[1] = RenderFormats.GNormal;
+			config.ColorFormats[2] = RenderFormats.GVelocity;
+			config.ColorFormats[3] = RenderFormats.GMaterial;
+			config.ColorFormats[4] = RenderFormats.GAlbedo;
+			config.ShaderFlags |= .GBuffer;
+			// An equal depth fragment from the prepass must PASS, so each opaque pixel is
+			// shaded exactly once.
+			config.DepthCompare = Depth.NearerOrEqual;
+			if (config.BlendMode == .Masked)
+				config.ShaderFlags |= .AlphaTest;
+		}
+		else
+		{
+			config.ColorTargetCount = 1;
+			config.DepthMode = TransparentPassDepth(config.DepthMode);
+		}
+		// Motion vectors: written by the G-buffer pass alone, and read only by the view's
+		// temporal effects (TAA, temporal SSR, SSGI). Without a reader the vertex stage passes
+		// on no clip positions for them, which every triangle's setup would pay for. A shader
+		// whose stages do not declare NO_MOTION keeps its motion.
+		if (!gbuffer || !context.NeedsMotion)
+			config.ShaderFlags |= .NoMotion;
+
+		return config;
+	}
+
+	/// The depth a blended material's pipeline uses in the transparent pass, which reads the
+	/// depth buffer but never writes it (its bundle is depth read only): a writing mode becomes
+	/// ReadOnly. A material authored as data (a blend mode set, the depth left at its ReadWrite
+	/// default) carried a pipeline WebGPU refused inside the pass; Vulkan did not check.
+	public static DepthMode TransparentPassDepth(DepthMode mode)
+		=> ((mode == .ReadWrite) || (mode == .WriteOnly)) ? .ReadOnly : mode;
+
+	// ==================== Layouts, groups and resources ====================
+
+	private BindGroupLayoutHandle MakeLayout(BindGroupLayoutEntry entry)
+	{
+		var e = entry;
+		var desc = BindGroupLayoutDesc();
+		desc.Entries = .(&e, 1);
+
+		if (!(mDevice.CreateBindGroupLayout(desc) case .Ok(let layout)))
+			return .Invalid;
+		return layout;
+	}
+
+	private PipelineLayoutHandle MakePipelineLayout2(BindGroupLayoutHandle set0, BindGroupLayoutHandle set1)
+	{
+		var layouts = BindGroupLayoutHandle[2](set0, set1);
+		var desc = PipelineLayoutDesc();
+		desc.BindGroupLayouts = .(&layouts[0], 2);
+
+		if (!(mDevice.CreatePipelineLayout(desc) case .Ok(let layout)))
+			return .Invalid;
+		return layout;
+	}
+
+	private PipelineLayoutHandle MakePipelineLayout4(BindGroupLayoutHandle set0, BindGroupLayoutHandle set1,
+		BindGroupLayoutHandle set2, BindGroupLayoutHandle set3)
+	{
+		var layouts = BindGroupLayoutHandle[4](set0, set1, set2, set3);
+		var desc = PipelineLayoutDesc();
+		desc.BindGroupLayouts = .(&layouts[0], 4);
+
+		if (!(mDevice.CreatePipelineLayout(desc) case .Ok(let layout)))
+			return .Invalid;
+		return layout;
+	}
+
+	/// The forward layout for a material's set layout: the view, the instances, the material,
+	/// then the clusters.
+	private PipelineLayoutHandle GetOrCreatePipelineLayout(BindGroupLayoutHandle set2)
+	{
+		let key = set2.Key;
+		if (mPipelineLayouts.TryGetValue(key, let cached))
+			return cached;
+
+		let layout = MakePipelineLayout4(mViewLayout, mInstanceLayout, set2, mClusterLayout);
+		if (!layout.IsValid)
+			return .Invalid;
+
+		mPipelineLayouts[key] = layout;
+		return layout;
+	}
+
+	/// The masked caster's layout: the light's view, the instances, and the material the alpha
+	/// test samples.
+	private PipelineLayoutHandle GetOrCreateShadowMaskedLayout(BindGroupLayoutHandle set2)
+	{
+		let key = set2.Key;
+		if (mShadowMaskedLayouts.TryGetValue(key, let cached))
+			return cached;
+
+		// The built in programs' cut-out threshold (GpuCutoutPush) is the fragment's push block;
+		// a material's own program ignores it.
+		var layouts = BindGroupLayoutHandle[3](mShadowViewLayout, mInstanceLayout, set2);
+		var cutout = PushConstantRange();
+		cutout.Stages = .Fragment;
+		cutout.Offset = 0;
+		cutout.Size = sizeof(GpuCutoutPush);
+		var desc = PipelineLayoutDesc();
+		desc.BindGroupLayouts = .(&layouts[0], 3);
+		desc.PushConstantRanges = .(&cutout, 1);
+		if (!(mDevice.CreatePipelineLayout(desc) case .Ok(let layout)))
+			return .Invalid;
+
+		mShadowMaskedLayouts[key] = layout;
+		return layout;
+	}
+
+	/// The instance this renderer keeps for a material, created on first sight. It carries the
+	/// per use overrides and its group is cached by the material system.
+	private MaterialInstance InstanceFor(Material material)
+	{
+		if (mInstances.TryGetValue(material.Uid, var existing))
+		{
+			existing.LastFrame = mFrameClock;
+			mInstances[material.Uid] = existing;
+			return existing.Instance;
+		}
+
+		let instance = new MaterialInstance(material);
+		mInstances[material.Uid] = .() { Instance = instance, LastFrame = mFrameClock };
+		return instance;
+	}
+
+	/// The instance a mesh with material overrides draws `slot` with: one of its own per
+	/// (entity, slot), its overrides applied again over the material's values whenever their
+	/// version changes; the shared instance when none of its overrides is for `slot`.
+	private MaterialInstance InstanceFor(MeshRenderData md, uint32 slot, Material material)
+	{
+		var overridden = false;
+		for (uint32 i = 0; (i < md.OverrideCount) && !overridden; i++)
+			overridden = md.Overrides[i].Slot == slot;
+		if (!overridden)
+			return InstanceFor(material);
+
+		uint64[3] identity = .(md.Scene, md.EntityId, slot);
+		let key = HashBytes(&identity[0], sizeof(uint64[3]));
+		OverrideInstance* entry = null;
+		if (mOverrideInstances.TryGetRef(key, ?, out entry)
+			&& ((entry.Scene != md.Scene) || (entry.EntityId != md.EntityId) || (entry.Slot != slot)
+				|| (entry.MaterialUid != material.Uid)))
+		{
+			// Another mesh mixed to this key, or the slot's material changed: start over with
+			// the new one.
+			ReleaseInstance(entry.Instance);
+			mOverrideInstances.Remove(key);
+			entry = null;
+		}
+		if (entry == null)
+		{
+			var created = OverrideInstance();
+			created.Scene = md.Scene;
+			created.EntityId = md.EntityId;
+			created.Slot = slot;
+			created.MaterialUid = material.Uid;
+			created.Instance = new MaterialInstance(material);
+			mOverrideInstances[key] = created;
+			mOverrideInstances.TryGetRef(key, ?, out entry);
+		}
+
+		entry.LastFrame = mFrameClock;
+		if (!entry.Applied || (entry.Version != md.OverrideVersion))
+		{
+			// Back to the material's own values, then this slot's overrides over them. A name
+			// `Effect.Property` (`Wind.Strength`) reaches the material's effect group: the
+			// instance's setters route it there. This instance is the forward pass's alone: the
+			// shadow and pick passes draw with the shared material's (MeshRenderData.Overrides), and
+			// the variant follows the shared material's gate (MaterialEffectFlags), so an override
+			// changes how an active effect moves the visible mesh, not whether it is on.
+			let instance = entry.Instance;
+			for (let def in material.Properties)
+			{
+				if (def.IsUniform)
+					instance.ResetProperty(def.Name);
+			}
+			instance.ResetEffects();
+			for (uint32 i < md.OverrideCount)
+			{
+				let o = md.Overrides[i];
+				if (o.Slot != slot)
+					continue;
+				if (o.Size == sizeof(float))
+					instance.SetFloat(o.Name, o.Value.X);
+				else
+					instance.SetFloat4(o.Name, o.Value);
+			}
+			entry.Version = md.OverrideVersion;
+			entry.Applied = true;
+		}
+		return entry.Instance;
+	}
+
+	/// Releases an instance's group and uniform buffer (the device keeps them while frames in
+	/// flight bind them), and frees the instance.
+	private void ReleaseInstance(MaterialInstance instance)
+	{
+		ReleaseBindGroup(mMaterials.DetachBindGroup(instance));
+		ReleaseBuffer(mMaterials.DetachUniformBuffer(instance));
+		ReleaseEffectBuffers(instance);
+		delete instance;
+	}
+
+	/// Drops the override instances no draw has used for longer than the frames in flight:
+	/// the overrides were cleared, or the entity has gone.
+	private void PruneOverrideInstances()
+	{
+		if (mOverrideInstances.IsEmpty)
+			return;
+
+		let stale = scope List<uint64>();
+		for (let pair in mOverrideInstances)
+		{
+			if ((mFrameClock - pair.value.LastFrame) > mFramesInFlight + 1)
+				stale.Add(pair.key);
+		}
+		for (let key in stale)
+		{
+			ReleaseInstance(mOverrideInstances[key].Instance);
+			mOverrideInstances.Remove(key);
+		}
+	}
+
+	/// Drops the instances of materials nothing has drawn for a long while.
+	///
+	/// A material here is BORROWED and not reference counted, so there is no moment at which
+	/// the renderer is told one has gone. Ageing them out is what keeps a group from holding
+	/// destroyed texture views alive forever after a hot reload; the cost of a wrong guess is
+	/// rebuilding a group, not a fault.
+	private void PruneStaleMaterialInstances()
+	{
+		if (mInstances.IsEmpty)
+			return;
+
+		let stale = scope List<uint64>();
+		for (let pair in mInstances)
+		{
+			if ((mFrameClock - pair.value.LastFrame) > cInstanceEvictFrames)
+				stale.Add(pair.key);
+		}
+
+		for (let key in stale)
+		{
+			let entry = mInstances[key];
+			// The group may still be bound by a frame in flight: the device keeps it, and the
+			// buffer with it, until it is done.
+			ReleaseBindGroup(mMaterials.DetachBindGroup(entry.Instance));
+			ReleaseBuffer(mMaterials.DetachUniformBuffer(entry.Instance));
+			ReleaseEffectBuffers(entry.Instance);
+			mInstances.Remove(key);
+			delete entry.Instance;
+		}
+	}
+
+	/// Destroys a replaced group, which the device keeps while a frame in flight uses it.
+	private void ReleaseBindGroup(BindGroupHandle group)
+	{
+		var group;
+		if (group.IsValid)
+			mDevice.DestroyBindGroup(ref group);
+	}
+
+	/// Releases an instance's effect group buffers (MaterialSystem.DetachEffectBuffers).
+	private void ReleaseEffectBuffers(MaterialInstance instance)
+	{
+		let buffers = scope List<BufferHandle>();
+		mMaterials.DetachEffectBuffers(instance, buffers);
+		for (let buffer in buffers)
+			ReleaseBuffer(buffer);
+	}
+
+	/// Destroys a released buffer, which the device keeps while a frame in flight uses it.
+	private void ReleaseBuffer(BufferHandle buffer)
+	{
+		var buffer;
+		if (buffer.IsValid)
+			mDevice.DestroyBuffer(ref buffer);
+	}
+
+	/// Rebuilds a group over a ring's buffer when the ring has reallocated. Whole binds the
+	/// entire buffer, for an indexed read; otherwise a window of one slot, for a dynamic offset.
+	/// `secondUniform`, when given, is bound whole as binding one (the instanced set's
+	/// InstanceSet).
+	private bool EnsureRingBindGroup(DynamicUniformRing ring, BindGroupLayoutHandle layout,
+		uint64 bindSize, ref BindGroupHandle group, ref uint32 generation, bool whole,
+		BufferHandle secondUniform = .Invalid)
+	{
+		if ((group.IsValid) && (generation == ring.Generation))
+			return true;
+
+		// The old one may still be referenced by a frame in flight: the device keeps it.
+		if (group.IsValid)
+			mDevice.DestroyBindGroup(ref group);
+
+		let buffer = ring.Buffer;
+		if (!buffer.IsValid)
+			return false;
+
+		BindGroupEntry[2] entries = .(
+			BindGroupEntry.BufferEntry(buffer, 0, whole ? ring.ByteCapacity : bindSize),
+			BindGroupEntry.BufferEntry(secondUniform, 0, (secondUniform.IsValid) ? mDevice.Describe(secondUniform).Size : 0));
+		var desc = BindGroupDesc();
+		desc.Layout = layout;
+		desc.Entries = .(&entries[0], (secondUniform.IsValid) ? 2 : 1);
+
+		if (!(mDevice.CreateBindGroup(desc) case .Ok(let created)))
+			return false;
+
+		group = created;
+		generation = ring.Generation;
+		return true;
+	}
+
+	/// The set nought group for one view.
+	///
+	/// It spans two rings, the view block at a dynamic offset and the whole light list, plus
+	/// the shadow maps, the skinning pool, the environment and the probes. PER VIEW SLOTS,
+	/// because views of different scenes bind different environments within one frame, and the
+	/// slot is keyed by every generation it was built against rather than by any address.
+	private bool EnsureViewBindGroup(RenderRecordContext context)
+	{
+		if (!mActiveShadowView.IsValid)
+			mActiveShadowView = mDummyShadowView;
+		if (!mActiveAtlasView.IsValid)
+			mActiveAtlasView = mDummyAtlasView;
+		if (!mActiveProbeCube.IsValid)
+			mActiveProbeCube = mDummyProbeCubeView;
+		if (!mActiveProbeBuffer.IsValid)
+			mActiveProbeBuffer = mDummyProbeBuffer;
+
+		let iblActive = context.Ibl.Valid && (context.Ibl.ShBuffer.IsValid)
+			&& (context.Ibl.PrefilterView.IsValid) && (context.Ibl.BrdfView.IsValid);
+		let sh = iblActive ? context.Ibl.ShBuffer : mDummyShBuffer;
+		let prefilter = iblActive ? context.Ibl.PrefilterView : mDummyCubeView;
+		let brdf = iblActive ? context.Ibl.BrdfView : mDummyBrdfView;
+		let iblGeneration = iblActive ? context.Ibl.Generation : 0;
+
+		let index = (int)context.ViewIndex;
+		while (mViewBindGroups.Count <= index)
+			mViewBindGroups.Add(.());
+
+		if ((mViewBindGroups[index].Group.IsValid)
+			&& (mViewBindGroups[index].ViewGeneration == mViewRing.Generation)
+			&& (mViewBindGroups[index].LightGeneration == mLightRing.Generation)
+			&& (mViewBindGroups[index].Shadow == mActiveShadowView)
+			&& (mViewBindGroups[index].ShadowGeneration == mActiveShadowGeneration)
+			&& (mViewBindGroups[index].Atlas == mActiveAtlasView)
+			&& (mViewBindGroups[index].AtlasGeneration == mActiveAtlasGeneration)
+			&& (mViewBindGroups[index].LocalGeneration == mLocalShadowRing.Generation)
+			&& (mViewBindGroups[index].BoneGeneration == mBoneDeviceGeneration)
+			&& (mViewBindGroups[index].IblGeneration == iblGeneration)
+			&& (mViewBindGroups[index].Prefilter == prefilter)
+			&& (mViewBindGroups[index].ProbeCube == mActiveProbeCube)
+			&& (mViewBindGroups[index].ProbeBuffer == mActiveProbeBuffer))
+		{
+			mViewBindGroup = mViewBindGroups[index].Group;
+			return true;
+		}
+
+		ReleaseBindGroup(mViewBindGroups[index].Group);
+		mViewBindGroups[index].Group = .Invalid;
+		mViewBindGroup = .Invalid;
+
+		let viewBuffer = mViewRing.Buffer;
+		let lightBuffer = mLightRing.Buffer;
+		let localBuffer = mLocalShadowRing.Buffer;
+		// The shading reads the DEVICE mirror, not the staging ring.
+		let boneBuffer = mBoneDevice;
+
+		if ((!viewBuffer.IsValid) || (!lightBuffer.IsValid) || (!localBuffer.IsValid)
+			|| (!boneBuffer.IsValid) || (!mActiveShadowView.IsValid) || (!mActiveAtlasView.IsValid)
+			|| (!mShadowSampler.IsValid) || (!sh.IsValid) || (!prefilter.IsValid) || (!brdf.IsValid)
+			|| (!mEnvSampler.IsValid))
+			return false;
+
+		// The ORDER must match the layout: the view block, the lights, the cascade map, the
+		// local atlas, the local entries, the comparison sampler, the skinning pool, the
+		// spherical harmonics, the prefiltered cube, the lookup table, the environment sampler,
+		// the probe cubes and their records. The buffers bind whole.
+		var entries = BindGroupEntry[13](
+			BindGroupEntry.BufferEntry(viewBuffer, 0, sizeof(MeshViewData)),
+			BindGroupEntry.BufferEntry(lightBuffer, 0, mLightRing.ByteCapacity),
+			BindGroupEntry.TextureEntry(mActiveShadowView),
+			BindGroupEntry.TextureEntry(mActiveAtlasView),
+			BindGroupEntry.BufferEntry(localBuffer, 0, mLocalShadowRing.ByteCapacity),
+			BindGroupEntry.SamplerEntry(mShadowSampler),
+			BindGroupEntry.BufferEntry(boneBuffer, 0, mBoneDeviceBytes),
+			BindGroupEntry.BufferEntry(sh, 0, cShBytes),
+			BindGroupEntry.TextureEntry(prefilter),
+			BindGroupEntry.TextureEntry(brdf),
+			BindGroupEntry.SamplerEntry(mEnvSampler),
+			BindGroupEntry.TextureEntry(mActiveProbeCube),
+			BindGroupEntry.BufferEntry(mActiveProbeBuffer, 0, cProbeBufferBytes));
+
+		var desc = BindGroupDesc();
+		desc.Layout = mViewLayout;
+		desc.Entries = .(&entries[0], 13);
+
+		if (!(mDevice.CreateBindGroup(desc) case .Ok(let group)))
+			return false;
+
+		mViewBindGroups[index].Group = group;
+		mViewBindGroups[index].ViewGeneration = mViewRing.Generation;
+		mViewBindGroups[index].LightGeneration = mLightRing.Generation;
+		mViewBindGroups[index].Shadow = mActiveShadowView;
+		mViewBindGroups[index].ShadowGeneration = mActiveShadowGeneration;
+		mViewBindGroups[index].Atlas = mActiveAtlasView;
+		mViewBindGroups[index].AtlasGeneration = mActiveAtlasGeneration;
+		mViewBindGroups[index].LocalGeneration = mLocalShadowRing.Generation;
+		mViewBindGroups[index].BoneGeneration = mBoneDeviceGeneration;
+		mViewBindGroups[index].IblGeneration = iblGeneration;
+		mViewBindGroups[index].Prefilter = prefilter;
+		mViewBindGroups[index].ProbeCube = mActiveProbeCube;
+		mViewBindGroups[index].ProbeBuffer = mActiveProbeBuffer;
+		mViewBindGroup = group;
+		return true;
+	}
+
+	private bool EnsureShadowViewBindGroup()
+	{
+		if ((mShadowViewBindGroup.IsValid)
+			&& (mShadowViewBindGroupGeneration == mShadowViewRing.Generation)
+			&& (mShadowViewBindGroupBoneGeneration == mBoneDeviceGeneration))
+			return true;
+
+		ReleaseBindGroup(mShadowViewBindGroup);
+		mShadowViewBindGroup = .Invalid;
+
+		let buffer = mShadowViewRing.Buffer;
+		let boneBuffer = mBoneDevice;
+		if ((!buffer.IsValid) || (!boneBuffer.IsValid))
+			return false;
+
+		// The range is the larger of the two layouts that read this slot: the shadow view (80)
+		// and the pick pass's view (80). WebGPU validates the bound size against the shader's
+		// declared block, so the range must cover both; the slot has room.
+		var entries = BindGroupEntry[2](
+			BindGroupEntry.BufferEntry(buffer, 0,
+				(uint64)Max(sizeof(MeshPickViewData), sizeof(MeshShadowViewData))),
+			BindGroupEntry.BufferEntry(boneBuffer, 0, mBoneDeviceBytes));
+
+		var desc = BindGroupDesc();
+		desc.Layout = mShadowViewLayout;
+		desc.Entries = .(&entries[0], 2);
+
+		if (!(mDevice.CreateBindGroup(desc) case .Ok(let group)))
+			return false;
+
+		mShadowViewBindGroup = group;
+		mShadowViewBindGroupGeneration = mShadowViewRing.Generation;
+		mShadowViewBindGroupBoneGeneration = mBoneDeviceGeneration;
+		return true;
+	}
+
+	/// The comparison sampler and the single pixel stand ins bound when no caster exists, so
+	/// the descriptor set is always complete.
+	private Result<void> CreateShadowResources()
+	{
+		var samplerDesc = SamplerDesc();
+		samplerDesc.MinFilter = .Linear;
+		samplerDesc.MagFilter = .Linear;
+		samplerDesc.MipmapFilter = .Nearest;
+		samplerDesc.AddressU = .ClampToEdge;
+		samplerDesc.AddressV = .ClampToEdge;
+		samplerDesc.AddressW = .ClampToEdge;
+		// Lit where the fragment is no further than what the map recorded.
+		samplerDesc.Compare = Depth.NearerOrEqual; // lit when the receiver is at or nearer than the occluder
+		samplerDesc.Label = "mesh.shadowSampler";
+		if (!(mDevice.CreateSampler(samplerDesc) case .Ok(let shadowSampler)))
+			return .Err;
+		mShadowSampler = shadowSampler;
+
+		var shadowDesc = TextureDesc();
+		shadowDesc.Format = .Depth32Float;
+		shadowDesc.Width = 1;
+		shadowDesc.Height = 1;
+		shadowDesc.ArrayLayerCount = 1;
+		shadowDesc.Usage = .DepthStencil | .Sampled;
+		shadowDesc.Label = "mesh.dummyShadow";
+		if (!(mDevice.CreateTexture(shadowDesc) case .Ok(let shadowTexture)))
+			return .Err;
+		mDummyShadowTexture = shadowTexture;
+
+		// An ARRAY view of one layer, matching the shader's array shadow binding.
+		var shadowViewDesc = TextureViewDesc();
+		shadowViewDesc.Format = .Depth32Float;
+		shadowViewDesc.Aspect = .DepthOnly;
+		shadowViewDesc.Dimension = .Texture2DArray;
+		shadowViewDesc.ArrayLayerCount = 1;
+		if (!(mDevice.CreateTextureView(shadowTexture, shadowViewDesc) case .Ok(let shadowView)))
+			return .Err;
+		mDummyShadowView = shadowView;
+		mActiveShadowView = shadowView;
+
+		var atlasDesc = TextureDesc();
+		atlasDesc.Format = .Depth32Float;
+		atlasDesc.Width = 1;
+		atlasDesc.Height = 1;
+		atlasDesc.ArrayLayerCount = 2;
+		atlasDesc.Usage = .DepthStencil | .Sampled;
+		atlasDesc.Label = "mesh.dummyAtlas";
+		if (!(mDevice.CreateTexture(atlasDesc) case .Ok(let atlasTexture)))
+			return .Err;
+		mDummyAtlasTexture = atlasTexture;
+
+		var atlasViewDesc = TextureViewDesc();
+		atlasViewDesc.Format = .Depth32Float;
+		atlasViewDesc.Aspect = .DepthOnly;
+		atlasViewDesc.Dimension = .Texture2DArray;
+		atlasViewDesc.ArrayLayerCount = 2;
+		if (!(mDevice.CreateTextureView(atlasTexture, atlasViewDesc) case .Ok(let atlasView)))
+			return .Err;
+		mDummyAtlasView = atlasView;
+		mActiveAtlasView = atlasView;
+
+		// The environment's stand ins: zeroed coefficients, so no ambient at all, a single
+		// pixel black cube, and a single pixel lookup table. The colour ones are transitioned
+		// with the depth ones the first time the encoder is held.
+		var envSamplerDesc = SamplerDesc();
+		envSamplerDesc.MinFilter = .Linear;
+		envSamplerDesc.MagFilter = .Linear;
+		envSamplerDesc.MipmapFilter = .Linear;
+		envSamplerDesc.AddressU = .ClampToEdge;
+		envSamplerDesc.AddressV = .ClampToEdge;
+		envSamplerDesc.AddressW = .ClampToEdge;
+		envSamplerDesc.Label = "mesh.envSampler";
+		if (!(mDevice.CreateSampler(envSamplerDesc) case .Ok(let envSampler)))
+			return .Err;
+		mEnvSampler = envSampler;
+
+		var shDesc = BufferDesc();
+		shDesc.Size = cShBytes;
+		shDesc.Usage = .Storage;
+		shDesc.Memory = .GpuOnly;
+		shDesc.Label = "mesh.dummySH";
+		if (!(mDevice.CreateBuffer(shDesc) case .Ok(let shBuffer)))
+			return .Err;
+		mDummyShBuffer = shBuffer;
+
+		var cubeDesc = TextureDesc();
+		cubeDesc.Format = .RGBA16Float;
+		cubeDesc.Width = 1;
+		cubeDesc.Height = 1;
+		cubeDesc.ArrayLayerCount = 6;
+		cubeDesc.Usage = .Sampled | .CopyDst;
+		cubeDesc.Label = "mesh.dummyCube";
+		if (!(mDevice.CreateTexture(cubeDesc) case .Ok(let cube)))
+			return .Err;
+		mDummyCube = cube;
+
+		var cubeViewDesc = TextureViewDesc();
+		cubeViewDesc.Format = .RGBA16Float;
+		cubeViewDesc.Dimension = .TextureCube;
+		cubeViewDesc.ArrayLayerCount = 6;
+		if (!(mDevice.CreateTextureView(cube, cubeViewDesc) case .Ok(let cubeView)))
+			return .Err;
+		mDummyCubeView = cubeView;
+
+		var brdfDesc = TextureDesc();
+		brdfDesc.Format = .RG16Float;
+		brdfDesc.Width = 1;
+		brdfDesc.Height = 1;
+		brdfDesc.Usage = .Sampled | .CopyDst;
+		brdfDesc.Label = "mesh.dummyBRDF";
+		if (!(mDevice.CreateTexture(brdfDesc) case .Ok(let brdf)))
+			return .Err;
+		mDummyBrdf = brdf;
+
+		var brdfViewDesc = TextureViewDesc();
+		brdfViewDesc.Format = .RG16Float;
+		brdfViewDesc.Dimension = .Texture2D;
+		if (!(mDevice.CreateTextureView(brdf, brdfViewDesc) case .Ok(let brdfView)))
+			return .Err;
+		mDummyBrdfView = brdfView;
+
+		// One cube's worth of layers, bound when no probe is active. The count being nought,
+		// the shading stays on the global environment and the content never matters.
+		var probeCubeDesc = TextureDesc();
+		probeCubeDesc.Format = .RGBA16Float;
+		probeCubeDesc.Width = 1;
+		probeCubeDesc.Height = 1;
+		probeCubeDesc.ArrayLayerCount = 6;
+		probeCubeDesc.Usage = .Sampled | .CopyDst;
+		probeCubeDesc.Label = "mesh.dummyProbeCube";
+		if (!(mDevice.CreateTexture(probeCubeDesc) case .Ok(let probeCube)))
+			return .Err;
+		mDummyProbeCube = probeCube;
+
+		var probeCubeViewDesc = TextureViewDesc();
+		probeCubeViewDesc.Format = .RGBA16Float;
+		probeCubeViewDesc.Dimension = .TextureCubeArray;
+		probeCubeViewDesc.ArrayLayerCount = 6;
+		if (!(mDevice.CreateTextureView(probeCube, probeCubeViewDesc) case .Ok(let probeCubeView)))
+			return .Err;
+		mDummyProbeCubeView = probeCubeView;
+
+		var probeBufferDesc = BufferDesc();
+		probeBufferDesc.Size = cProbeBufferBytes;
+		probeBufferDesc.Usage = .Storage;
+		probeBufferDesc.Memory = .GpuOnly;
+		probeBufferDesc.Label = "mesh.dummyProbeBuf";
+		if (!(mDevice.CreateBuffer(probeBufferDesc) case .Ok(let probeBuffer)))
+			return .Err;
+		mDummyProbeBuffer = probeBuffer;
+
+		mActiveProbeCube = mDummyProbeCubeView;
+		mActiveProbeBuffer = mDummyProbeBuffer;
+		return .Ok;
+	}
+
+	/// Tiny placeholder cluster buffers and a group over them, bound when the clustering is
+	/// unavailable. The shader's own zero grid path never reads them, but the set must be bound.
+	private Result<void> CreateDummyClusters()
+	{
+		var offsetsDesc = BufferDesc();
+		offsetsDesc.Size = sizeof(uint32) * 2;
+		offsetsDesc.Usage = .Storage | .CopyDst;
+		offsetsDesc.Memory = .GpuOnly;
+		offsetsDesc.Label = "cluster.dummyOffsets";
+		if (!(mDevice.CreateBuffer(offsetsDesc) case .Ok(let offsets)))
+			return .Err;
+		mDummyClusterOffsets = offsets;
+
+		var indicesDesc = BufferDesc();
+		indicesDesc.Size = sizeof(uint32);
+		indicesDesc.Usage = .Storage | .CopyDst;
+		indicesDesc.Memory = .GpuOnly;
+		indicesDesc.Label = "cluster.dummyIndices";
+		if (!(mDevice.CreateBuffer(indicesDesc) case .Ok(let indices)))
+			return .Err;
+		mDummyClusterIndices = indices;
+
+		// ZERO THEM. A device local buffer's contents are undefined on some backends, and the
+		// shading reads the second component of an offset as a LOOP COUNT: garbage there is an
+		// endless loop on the GPU and a reset device.
+		let queue = mDevice.GetQueue(.Graphics, 0);
+		if (queue != null)
+		{
+			if (queue.CreateTransferBatch() case .Ok(var batch))
+			{
+				var zeros = uint32[2](0, 0);
+				batch.WriteBuffer(mDummyClusterOffsets, 0,
+					.((uint8*)&zeros[0], sizeof(uint32) * 2));
+
+				uint32 zero = 0;
+				batch.WriteBuffer(mDummyClusterIndices, 0, .((uint8*)&zero, sizeof(uint32)));
+
+				batch.Submit().IgnoreError();
+				queue.DestroyTransferBatch(ref batch);
+			}
+		}
+
+		var entries = BindGroupEntry[2](
+			BindGroupEntry.BufferEntry(mDummyClusterOffsets, 0, sizeof(uint32) * 2),
+			BindGroupEntry.BufferEntry(mDummyClusterIndices, 0, sizeof(uint32)));
+
+		var desc = BindGroupDesc();
+		desc.Layout = mClusterLayout;
+		desc.Entries = .(&entries[0], 2);
+
+		if (!(mDevice.CreateBindGroup(desc) case .Ok(let group)))
+			return .Err;
+		mDummyClusterBindGroup = group;
+		return .Ok;
+	}
+
+	/// The set three group for one view and frame slot.
+	///
+	/// It is rebuilt when the buffers' VERSION changes rather than when their addresses do: a
+	/// freed buffer's address is reused by the new allocation, so a cache keyed on the address
+	/// would keep pointing at a destroyed one.
+	private BindGroupHandle EnsureClusterBindGroup(uint32 viewIndex, uint32 frameIndex, BufferHandle offsets, BufferHandle indices,
+		uint32 version)
+	{
+		if ((!offsets.IsValid) || (!indices.IsValid))
+			return mDummyClusterBindGroup;
+		ref ClusterSlot slot = ref mClusterSlots.At(viewIndex, frameIndex);
+
+		if ((slot.Group.IsValid) && (slot.Offsets == offsets)
+			&& (slot.Version == version))
+			return slot.Group;
+
+		if (slot.Group.IsValid)
+			mDevice.DestroyBindGroup(ref slot.Group);
+
+		var entries = BindGroupEntry[2](
+			BindGroupEntry.BufferEntry(offsets, 0, mDevice.Describe(offsets).Size),
+			BindGroupEntry.BufferEntry(indices, 0, mDevice.Describe(indices).Size));
+
+		var desc = BindGroupDesc();
+		desc.Layout = mClusterLayout;
+		desc.Entries = .(&entries[0], 2);
+
+		if (!(mDevice.CreateBindGroup(desc) case .Ok(let group)))
+			return mDummyClusterBindGroup;
+
+		slot.Group = group;
+		slot.Offsets = offsets;
+		slot.Version = version;
+		return group;
+	}
+
+	// ==================== Motion, sharing and detail ====================
+
+	/// Keyed by the VIEW rather than its index: the main view's prepass and forward share one
+	/// view, but a probe capture reuses index nought with a different list entirely.
+	private static uint64 InstShareKey(Object runHead, Object view)
+	{
+		var key = FnvOffsetBasis;
+		key = (key ^ (uint64)(int)(void*)Internal.UnsafeCastToPtr(view)) &* FnvPrime;
+		key = (key ^ (uint64)(int)(void*)Internal.UnsafeCastToPtr(runHead)) &* FnvPrime;
+		return key;
+	}
+
+	/// This view's level for an item: the projected coverage of its bounds against this
+	/// camera, pinned by a forced level, and steadied by the hysteresis remembered per view and
+	/// item, so a view's prepass and forward always agree within a frame.
+	private uint32 SelectLod(RenderRecordContext context, MeshRenderData md)
+	{
+		let choice = ChooseLod(context, md);
+		if (choice.Remember)
+			RememberLod(choice.Key, choice.Level);
+		return choice.Level;
+	}
+
+	/// SelectLod's choice: the level and, when hysteresis applies, the key to remember it under.
+	private struct LodChoice
+	{
+		public uint32 Level;
+		public uint64 Key;
+		public bool Remember;
+
+		public this(uint32 level, uint64 key = 0, bool remember = false)
+		{
+			Level = level;
+			Key = key;
+			Remember = remember;
+		}
+	}
+
+	/// SelectLod's first half, so many threads can choose while one remembers (RememberLod): it
+	/// only READS the hysteresis memory, and touches nothing else of the renderer's.
+	private LodChoice ChooseLod(RenderRecordContext context, MeshRenderData md)
+	{
+		let mesh = md.Mesh;
+		if ((mesh == null) || (mesh.LodCount <= 1))
+			return .(0);
+
+		let maxLod = (uint32)(mesh.LodCount - 1);
+		if (md.ForceLod >= 0)
+			return .(((uint32)md.ForceLod < maxLod) ? (uint32)md.ForceLod : maxLod);
+
+		if (context.View == null)
+		{
+			// A camera independent pass, which is what a local shadow tile is: the COARSEST
+			// level, since a shadow is never finer than anything a view shows. A cascade passes
+			// its owning view instead and shares that view's memory.
+			return .(maxLod);
+		}
+
+		let coverage = MeshLod.LodCoverageFor(context.View.Camera, md.WorldCenter, md.WorldRadius,
+			md.LodBias);
+		var selection = MeshLod.PickLodLevel(mesh, coverage);
+
+		// Keyed per view and item: the entity where there is one, else the mesh's own identity,
+		// which covers a preview with no entity behind it.
+		let itemId = (md.EntityId != 0) ? md.EntityId : mesh.Uid;
+		var key = FnvOffsetBasis;
+		key = (key ^ (uint64)(int)(void*)Internal.UnsafeCastToPtr(context.View)) &* FnvPrime;
+		key = (key ^ itemId) &* FnvPrime;
+
+		if (mLodLast.TryGetValue(key, let last))
+			selection = MeshLod.ApplyLodHysteresis(mesh, coverage, selection, last);
+		return .(selection, key, true);
+	}
+
+	/// SelectLod's second half: remembers a level ChooseLod chose under its key. One thread at a
+	/// time, and none choosing meanwhile.
+	private void RememberLod(uint64 key, uint32 level)
+	{
+		// Bounded memory: at worst one frame of unsmoothed selection.
+		if (mLodLast.Count > 65536)
+			mLodLast.Clear();
+
+		mLodLast[key] = level;
+	}
+
+	private void Shutdown()
+	{
+		if (mDevice == null)
+			return;
+
+		// The instances first: their destructors tell the still live material system, which
+		// owns and destroys their data driven groups.
+		for (let pair in mInstances)
+			delete pair.value.Instance;
+		mInstances.Clear();
+		for (let pair in mOverrideInstances)
+			delete pair.value.Instance;
+		mOverrideInstances.Clear();
+
+		mMeshes.Clear();
+
+		for (var slot in ref mViewBindGroups)
+		{
+			if (slot.Group.IsValid)
+				mDevice.DestroyBindGroup(ref slot.Group);
+		}
+		mViewBindGroups.Clear();
+		// Borrowed from a slot, and already destroyed above.
+		mViewBindGroup = .Invalid;
+
+		if (mShadowViewBindGroup.IsValid)
+			mDevice.DestroyBindGroup(ref mShadowViewBindGroup);
+		if (mInstanceBindGroup.IsValid)
+			mDevice.DestroyBindGroup(ref mInstanceBindGroup);
+		for (let pair in mMeshScenes)
+		{
+			ReleaseBindGroup(pair.value.Group);
+			delete pair.value; // its buffer goes with it
+		}
+		mMeshScenes.Clear();
+		for (let pair in mSceneBatches)
+			delete pair.value;
+		mSceneBatches.Clear();
+		if (mNoFadeSetBuffer.IsValid)
+			mDevice.DestroyBuffer(ref mNoFadeSetBuffer);
+
+		if (mBoneDevice.IsValid)
+		{
+			mDevice.DestroyBuffer(ref mBoneDevice);
+			mBoneDeviceBytes = 0;
+		}
+
+		if (mDummyShadowView.IsValid)
+			mDevice.DestroyTextureView(ref mDummyShadowView);
+		if (mDummyShadowTexture.IsValid)
+			mDevice.DestroyTexture(ref mDummyShadowTexture);
+		if (mDummyAtlasView.IsValid)
+			mDevice.DestroyTextureView(ref mDummyAtlasView);
+		if (mDummyAtlasTexture.IsValid)
+			mDevice.DestroyTexture(ref mDummyAtlasTexture);
+		if (mShadowSampler.IsValid)
+			mDevice.DestroySampler(ref mShadowSampler);
+
+		if (mDummyCubeView.IsValid)
+			mDevice.DestroyTextureView(ref mDummyCubeView);
+		if (mDummyCube.IsValid)
+			mDevice.DestroyTexture(ref mDummyCube);
+		if (mDummyBrdfView.IsValid)
+			mDevice.DestroyTextureView(ref mDummyBrdfView);
+		if (mDummyBrdf.IsValid)
+			mDevice.DestroyTexture(ref mDummyBrdf);
+		if (mDummyProbeCubeView.IsValid)
+			mDevice.DestroyTextureView(ref mDummyProbeCubeView);
+		if (mDummyProbeCube.IsValid)
+			mDevice.DestroyTexture(ref mDummyProbeCube);
+		if (mDummyProbeBuffer.IsValid)
+			mDevice.DestroyBuffer(ref mDummyProbeBuffer);
+		if (mDummyShBuffer.IsValid)
+			mDevice.DestroyBuffer(ref mDummyShBuffer);
+		if (mEnvSampler.IsValid)
+			mDevice.DestroySampler(ref mEnvSampler);
+
+		for (let pair in mMultiMeshSets)
+		{
+			let set = pair.value;
+			for (int r < MultiMeshSet.cMaxFramesInFlight)
+			{
+				if (set.InstanceBindGroups[r].IsValid)
+					mDevice.DestroyBindGroup(ref set.InstanceBindGroups[r]);
+			}
+			if (set.InstanceBuffer.IsValid)
+				mDevice.DestroyBuffer(ref set.InstanceBuffer);
+			if (set.OffsetsBuffer.IsValid)
+				mDevice.DestroyBuffer(ref set.OffsetsBuffer);
+			if (set.SetBuffer.IsValid)
+				mDevice.DestroyBuffer(ref set.SetBuffer);
+			delete set;
+		}
+		mMultiMeshSets.Clear();
+
+		if (mRampBuffer.IsValid)
+		{
+			mDevice.DestroyBuffer(ref mRampBuffer);
+			mRampCapacity = 0;
+		}
+
+		for (var slot in ref mClusterSlots.All)
+		{
+			if (slot.Group.IsValid)
+				mDevice.DestroyBindGroup(ref slot.Group);
+		}
+		if (mDummyClusterBindGroup.IsValid)
+			mDevice.DestroyBindGroup(ref mDummyClusterBindGroup);
+		if (mDummyClusterOffsets.IsValid)
+			mDevice.DestroyBuffer(ref mDummyClusterOffsets);
+		if (mDummyClusterIndices.IsValid)
+			mDevice.DestroyBuffer(ref mDummyClusterIndices);
+
+		for (let pair in mPipelineLayouts)
+		{
+			var layout = pair.value;
+			if (layout.IsValid)
+				mDevice.DestroyPipelineLayout(ref layout);
+		}
+		mPipelineLayouts.Clear();
+
+		for (let pair in mShadowMaskedLayouts)
+		{
+			var layout = pair.value;
+			if (layout.IsValid)
+				mDevice.DestroyPipelineLayout(ref layout);
+		}
+		mShadowMaskedLayouts.Clear();
+
+		if (mShadowPipelineLayoutInstanced.IsValid)
+			mDevice.DestroyPipelineLayout(ref mShadowPipelineLayoutInstanced);
+
+		if (mViewLayout.IsValid)
+			mDevice.DestroyBindGroupLayout(ref mViewLayout);
+		if (mInstanceLayout.IsValid)
+			mDevice.DestroyBindGroupLayout(ref mInstanceLayout);
+		if (mClusterLayout.IsValid)
+			mDevice.DestroyBindGroupLayout(ref mClusterLayout);
+		if (mShadowViewLayout.IsValid)
+			mDevice.DestroyBindGroupLayout(ref mShadowViewLayout);
+
+		// The rings free their own buffers, the device still being valid past this point.
+	}
+}

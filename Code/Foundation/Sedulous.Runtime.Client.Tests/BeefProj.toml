@@ -1,0 +1,19 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Runtime.Client.Tests"
+TargetType = "BeefTest"
+StartupObject = "Sedulous.Runtime.Client.Tests.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.RHI" = "*"
+"Sedulous.Graphics" = "*"
+"Sedulous.Graphics.Null" = "*"
+"Sedulous.Runtime" = "*"
+"Sedulous.Runtime.Client" = "*"
+"Sedulous.Shell" = "*"
+"Sedulous.Shell.Null" = "*"
+"Sedulous.RHI.Null" = "*"
+"Sedulous.Profiler" = "*"

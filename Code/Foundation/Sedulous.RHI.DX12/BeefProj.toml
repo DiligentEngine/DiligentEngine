@@ -1,0 +1,12 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.RHI.DX12"
+TargetType = "BeefLib"
+StartupObject = "Sedulous.RHI.DX12.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.RHI" = "*"
+"Win32" = "*"

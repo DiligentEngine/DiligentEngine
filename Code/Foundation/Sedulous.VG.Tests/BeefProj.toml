@@ -1,0 +1,13 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.VG.Tests"
+TargetType = "BeefTest"
+StartupObject = "Sedulous.VG.Tests.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Image" = "*"
+"Sedulous.Fonts" = "*"
+"Sedulous.VG" = "*"

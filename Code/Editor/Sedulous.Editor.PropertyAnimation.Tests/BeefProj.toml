@@ -1,0 +1,20 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Editor.PropertyAnimation.Tests"
+TargetType = "BeefTest"
+StartupObject = "Sedulous.Editor.PropertyAnimation.Tests.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Scene" = "*"
+"Sedulous.PropertyAnimation" = "*"
+"Sedulous.GUI" = "*"
+"Sedulous.GUI.Toolkit" = "*"
+"Sedulous.Content" = "*"
+"Sedulous.PropertyAnimation.Resource" = "*"
+"Sedulous.PropertyAnimation.Pipeline" = "*"
+"Sedulous.Editor.Project" = "*"
+"Sedulous.Editor.Core" = "*"
+"Sedulous.Editor.PropertyAnimation" = "*"

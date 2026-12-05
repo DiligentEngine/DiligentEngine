@@ -1,0 +1,390 @@
+using System;
+using System.Collections;
+using Sedulous.Core;
+using Sedulous.Geometry;
+using Sedulous.Materials;
+using Sedulous.Materials.PipelineCache;
+using Sedulous.Render;
+using Sedulous.RHI;
+using Sedulous.RHI.TestSupport;
+using Sedulous.RHI.Vulkan;
+using Sedulous.RHI.WebGPU;
+#if BF_PLATFORM_WINDOWS
+using Sedulous.RHI.DX12;
+#endif
+using Sedulous.Shaders;
+using Sedulous.Shaders.Pipeline;
+using Sedulous.Shaders.Resource;
+using Sedulous.VFS;
+
+namespace Sedulous.Integration.Shaders;
+
+/// A surface shader renders as the engine's own does: the built-in PBR written as a lit surface
+/// shader (Data/Tests/Shaders/surface_pbr), cooked by the shader pipeline into its forward, depth
+/// and pick programs, draws a lit, windy sphere on a ground the same as `forward` draws them, on
+/// REAL GPU backends. The test allows a rounding step, since the two programs compute the same
+/// lighting in a different order (the surface samples every texture before the cut-out test) and
+/// another driver may round the last bit differently, nothing more.
+class SurfaceEquivalenceProbeTests
+{
+	private const uint32 cSize = 160;
+	private const String cSurfaceName = "surface_pbr";
+
+	private enum Backend { Vulkan, WebGpu, Dx12 }
+
+	/// The surface PBR's programs, checked as the shader cook proves them: every variant.
+	/// `timedAlpha`: the cut-out also reads Time() (the depth and pick views' clock), through a
+	/// factor that is always one but that the compiler cannot fold, as a dissolve does; otherwise
+	/// the depth pixel stage reads nothing of the view's buffer and its layout goes untested.
+	private static ShaderCheck CookSurfacePbr(String library, bool timedAlpha = false)
+	{
+		let dataRoot = FindDataRoot(.. scope String());
+		Test.Assert(!dataRoot.IsEmpty);
+		DataPath(dataRoot, "Engine/Shaders", library);
+		let text = scope String();
+		Test.Assert(System.IO.File.ReadAllText(DataPath(dataRoot, "Tests/Shaders/surface_pbr/surface_pbr.hlsl", .. scope .()), text) case .Ok);
+		if (timedAlpha)
+		{
+			let alphaLine = "surface.alpha  = input.color.a * BaseColor.a * albedoTex.a;";
+			Test.Assert(text.Contains(alphaLine));
+			text.Replace(alphaLine, "surface.alpha  = input.color.a * BaseColor.a * albedoTex.a * step(-1.0, Time());");
+		}
+		var options = ShaderCheckOptions();
+		options.ShaderLibrary = library;
+		let check = new ShaderCheck();
+		check.Run(text, "surface_pbr.hlsl", options);
+		let errors = scope String();
+		for (let error in check.Errors)
+			error.Format(errors..Append('\n'));
+		Test.Assert(check.IsOk, errors);
+		// The engine's vertex stages sway every surface shader by its material's Wind group, so
+		// its programs declare WIND.
+		Test.Assert(!check.Programs.IsEmpty);
+		Test.Assert(check.Programs[0].VertexMask.HasFlag(.Wind));
+		return check;
+	}
+
+	/// The forward PBR material the scene uses, or the same values on the surface PBR, laid out by
+	/// its properties block (forward's, at forward's offsets); both sway by the same Wind group,
+	/// through the engine's vertex stages, which both programs' WIND variants run. THE CALLER OWNS
+	/// it.
+	private static Material PbrMaterial(StringView name, Float4 color, float metallic, float roughness, bool surface,
+		ShaderCheck cooked, ShaderEffect wind, float windStrength)
+	{
+		if (!surface)
+		{
+			let material = MaterialPresets.CreatePbr(name, color, metallic, roughness);
+			material.AddEffectGroup(wind);
+			material.SetDefaultFloat("Wind.Strength", windStrength);
+			material.SetDefaultFloat("Wind.Speed", 1.0f);
+			material.SetDefaultFloat("Wind.Height", 0.5f);
+			return material;
+		}
+		let builder = scope MaterialBuilder(name);
+		builder..Shader(cSurfaceName)..VertexLayout(.Mesh);
+		for (let property in cooked.Block.Properties)
+		{
+			switch (property.Type)
+			{
+			case .Float: builder.Float(property.Name, property.Value.X);
+			case .Color: builder.Color(property.Name, property.Value);
+			case .ColorHdr: builder.ColorHdr(property.Name, property.Value);
+			case .Texture: builder.Texture(property.Name);
+			case .Sampler: builder.Sampler(property.Name);
+			default: Test.FatalError("surface_pbr declares a property kind this test does not lay out");
+			}
+		}
+		builder.Effect(wind);
+		let material = builder.Build();
+		material.SetDefaultColor("BaseColor", color);
+		material.SetDefaultFloat("Metallic", metallic);
+		material.SetDefaultFloat("Roughness", roughness);
+		material.SetDefaultFloat("Wind.Strength", windStrength);
+		material.SetDefaultFloat("Wind.Speed", 1.0f);
+		material.SetDefaultFloat("Wind.Height", 0.5f);
+		// Laid out as forward's: the values mean the same on both.
+		Test.Assert(material.FindProperty("EmissiveColor", let emissive) && (emissive.Offset == 32));
+		Test.Assert(material.FindProperty("AlphaCutoff", let cutoff) && (cutoff.Offset == 56));
+		material.DepthShaderName..Set(cSurfaceName).Append(ShaderSource.cDepthProgramSuffix);
+		material.PickShaderName..Set(cSurfaceName).Append(ShaderSource.cPickProgramSuffix);
+		return material;
+	}
+
+	/// The scene drawn twice at one time (the second frame's previous time equals its own) and
+	/// read back. Empty when the frame could not be built. `cutOut` makes the ball a masked
+	/// material whose alpha is under its cut-off everywhere, so its depth and shadow draws run the
+	/// surface's own pixel stage and cut the whole ball away.
+	private static void RenderScene(IDevice device, ShaderCheck cooked, bool surface, List<uint8> outPixels, bool cutOut = false)
+	{
+		let dataMount = scope NativeFileSystem(FindDataRoot(.. scope String()));
+		let host = scope ShaderSystemHost();
+		if (host.Initialize(device, dataMount) case .Err)
+			return;
+		defer host.Shutdown();
+		let shaders = host.System;
+		for (let program in cooked.Programs)
+		{
+			let name = scope String(cSurfaceName)..Append(program.Suffix);
+			shaders.RegisterSource(name, .Vertex, program.Text, program.VertexEntryPoint, program.VertexMask);
+			shaders.RegisterSource(name, .Fragment, program.Text, program.FragmentEntryPoint, program.FragmentMask);
+		}
+		if (surface)
+		{
+			// The surface programs resolve: the draws below are the surface shader's, not a
+			// fallback (a missing program would skip the draw, and the images would differ).
+			Test.Assert(shaders.GetVariant(cSurfaceName, .Fragment, .GBuffer).IsValid);
+			Test.Assert(shaders.GetVariant("surface_pbr.depth", .Vertex, .None).IsValid);
+			// The cut-out's own depth pixel stage: what the shadow and the prepass run.
+			if (cutOut)
+				Test.Assert(shaders.GetVariant("surface_pbr.depth", .Fragment, .AlphaTest).IsValid);
+		}
+
+		let psoCache = scope PipelineStateCache(shaders, device);
+		let materials = scope MaterialSystem();
+		if (materials.Initialize(device) case .Err)
+			return;
+		let meshRenderer = scope MeshRenderer(device, shaders, psoCache, materials, 2);
+		if (meshRenderer.Initialize() case .Err)
+			return;
+		let registry = scope RendererRegistry();
+		registry.Register(meshRenderer);
+		// The shadow maps: without them the frame records no shadow pass at all.
+		let shadows = scope ShadowSystem(device, 2);
+		if (shadows.Initialize() case .Err)
+			return;
+		let frame = scope RenderFrame(device, registry, 2, null, null, shadows);
+
+		let sphere = Primitives.Sphere(1.0f, 48, 24);
+		defer delete sphere;
+		let ground = Primitives.Plane(8.0f, 8.0f);
+		defer delete ground;
+		let wind = shaders.EffectForFlag(.Wind);
+		Test.Assert(wind != null);
+		if (wind == null)
+			return;
+		let ball = PbrMaterial("ball", .(0.8f, 0.3f, 0.2f, 1.0f), 0.2f, 0.4f, surface, cooked, wind, 0.15f);
+		defer delete ball;
+		let floor = PbrMaterial("floor", .(0.7f, 0.7f, 0.7f, 1.0f), 0.0f, 0.8f, surface, cooked, wind, 0.0f); // stays put
+		defer delete floor;
+		ball.SetDefaultFloat4("EmissiveColor", .(0.05f, 0.02f, 0.0f, 1.0f));
+		if (cutOut)
+		{
+			ball.SetDefaultFloat4("BaseColor", .(0.8f, 0.3f, 0.2f, 0.1f));
+			ball.Pipeline.BlendMode = .Masked;
+		}
+
+		let scene = scope ExtractedScene();
+		scene.SetAmbient(.(0.15f, 0.15f, 0.18f));
+		let b = scene.Add<MeshRenderData>();
+		b.World = Float4x4.Translation(.(0.0f, 1.3f, -6.0f));
+		b.WorldCenter = .(0.0f, 1.3f, -6.0f);
+		b.WorldRadius = 1.5f;
+		b.Mesh = sphere;
+		b.Material = ball;
+		b.SortBatchKey = SortKeys.BatchKey(Internal.UnsafeCastToPtr(sphere), Internal.UnsafeCastToPtr(ball)); // as extraction sets it
+		b.Category = cutOut ? RenderCategories.Masked : RenderCategories.Opaque;
+		let g = scene.Add<MeshRenderData>();
+		g.World = Float4x4.Translation(.(0.0f, 0.0f, -6.0f));
+		g.WorldCenter = .(0.0f, 0.0f, -6.0f);
+		g.WorldRadius = 6.0f;
+		g.Mesh = ground;
+		g.Material = floor;
+		g.SortBatchKey = SortKeys.BatchKey(Internal.UnsafeCastToPtr(ground), Internal.UnsafeCastToPtr(floor));
+		g.Category = RenderCategories.Opaque;
+		var sun = GpuLight();
+		sun.Type = 0.0f;
+		sun.DirectionWS = Normalized(Float3(0.4f, -1.0f, -0.3f));
+		sun.Intensity = 3.0f;
+		sun.ShadowIndex = 0.0f;
+		sun.ShadowStrength = 1.0f;
+		scene.AddLight(sun);
+		var shadow = DirectionalShadow();
+		shadow.Direction = sun.DirectionWS;
+		shadow.Valid = true;
+		scene.SetDirectionalShadow(shadow);
+
+		var camera = ViewCamera();
+		camera.View = Float4x4.LookAtRH(.(0, 2.5f, 0), .(0, 0.8f, -6), .(0, 1, 0));
+		camera.Projection = Float4x4.PerspectiveFovRH(1.0472f, 1.0f, 0.1f, 100.0f);
+		camera.Position = .(0, 2.5f, 0);
+		camera.FarZ = 100.0f;
+
+		var textureDesc = TextureDesc();
+		textureDesc.Format = .RGBA8Unorm;
+		textureDesc.Width = cSize;
+		textureDesc.Height = cSize;
+		textureDesc.Usage = .RenderTarget | .CopySrc;
+		textureDesc.Label = "surface.target";
+		if (!(device.CreateTexture(textureDesc) case .Ok(var target)))
+			return;
+		defer device.DestroyTexture(ref target);
+		var viewDesc = TextureViewDesc();
+		viewDesc.Format = .RGBA8Unorm;
+		if (!(device.CreateTextureView(target, viewDesc) case .Ok(var targetView)))
+			return;
+		defer device.DestroyTextureView(ref targetView);
+		if (!(device.CreateCommandPool(.Graphics) case .Ok(var pool)))
+			return;
+		defer device.DestroyCommandPool(ref pool);
+		if (!(device.CreateFence(0) case .Ok(var fence)))
+			return;
+		defer device.DestroyFence(ref fence);
+		let queue = device.GetQueue(.Graphics);
+		if (queue == null)
+			return;
+
+		var settings = ViewSettings();
+		settings.Clear = ClearColor.Black;
+		settings.TargetTexture = target;
+		settings.TargetFinalState = .CopySrc;
+		settings.Post.TaaEnabled = false;
+		settings.Post.BloomEnabled = false;
+		for (uint32 i = 0; i < 2; i++)
+		{
+			if (!(pool.CreateEncoder() case .Ok(var encoder)))
+				return;
+			settings.TargetCurrentState = (i == 0) ? .Undefined : .CopySrc;
+			frame.SetTime(1.25f); // mid-sway: the sphere's top has moved
+			frame.Begin(encoder, i % 2);
+			frame.AddView(scene, camera, settings, targetView, .RGBA8Unorm, cSize, cSize);
+			frame.End();
+			let commandBuffer = encoder.Finish();
+			if (commandBuffer == null)
+			{
+				pool.DestroyEncoder(ref encoder);
+				return;
+			}
+			var buffers = ICommandBuffer[1](commandBuffer);
+			queue.Submit(.(&buffers[0], 1), fence, (uint64)i + 1);
+			fence.Wait((uint64)i + 1);
+			pool.DestroyEncoder(ref encoder);
+		}
+
+		let image = RhiTestSupport.Readback(device, target, cSize, cSize);
+		defer delete image;
+		device.WaitIdle();
+		if ((image != null) && image.Valid)
+			outPixels.AddRange(image.Rgba);
+	}
+
+	private static void Probe(IDevice device, ShaderCheck cooked, Backend kind)
+	{
+		let forward = scope List<uint8>();
+		RenderScene(device, cooked, false, forward);
+		let surface = scope List<uint8>();
+		RenderScene(device, cooked, true, surface);
+		Test.Assert(forward.Count == cSize * cSize * 4, scope $"{kind}: forward rendered");
+		Test.Assert(surface.Count == forward.Count, scope $"{kind}: the surface rendered");
+
+		uint32 lit = 0; // pixels the scene covers (not the black clear)
+		uint32 worst = 0; // the largest channel difference
+		uint32 differing = 0; // pixels off by more than rounding
+		for (int i = 0; i < forward.Count; i += 4)
+		{
+			let luma = (uint32)forward[i] + forward[i + 1] + forward[i + 2];
+			if (luma > 15)
+				lit++;
+			uint32 d = 0;
+			for (int c < 3)
+				d = Math.Max(d, (uint32)Math.Abs((int32)forward[i + c] - (int32)surface[i + c]));
+			worst = Math.Max(worst, d);
+			if (d > 2)
+				differing++;
+		}
+		Console.WriteLine(scope $"{kind}: lit pixels {lit}, worst channel difference {worst}, pixels off by more than 2: {differing}");
+		Test.Assert(lit > cSize * cSize / 4, scope $"{kind}: the scene fills the frame");
+		Test.Assert(worst <= 3, scope $"{kind}: rounding, not a different picture ({worst})");
+		Test.Assert(differing <= cSize * cSize / 200, scope $"{kind}: {differing} pixels differ");
+	}
+
+	[Test]
+	public static void TheBuiltInPbrAsASurfaceRendersAsForwardDoesWindAndShadowIncluded()
+	{
+		{
+			let compiler = scope ShaderCompiler();
+			if (compiler.Initialize() case .Err) { Console.WriteLine("SKIP: no DXC runtime"); return; }
+		}
+		let cooked = CookSurfacePbr(scope .());
+		defer delete cooked;
+		for (let kind in scope Backend[](.Vulkan, .WebGpu, .Dx12))
+		{
+			IBackend backend = null;
+			switch (kind)
+			{
+			case .Vulkan:
+				if (VulkanRhi.CreateBackend(false) case .Ok(let created))
+					backend = created;
+			case .WebGpu:
+				if (WebGpuRhi.CreateBackend() case .Ok(let created))
+					backend = created;
+			case .Dx12:
+#if BF_PLATFORM_WINDOWS
+				if (DxRhi.CreateBackend() case .Ok(let created))
+					backend = created;
+#endif
+			}
+			if (backend == null)
+				continue;
+			let device = RhiTestSupport.MakeTestDevice(backend);
+			if (device != null)
+			{
+				Probe(device, cooked, kind);
+				device.Destroy();
+			}
+			else
+			{
+				Console.WriteLine(scope $"{kind} unavailable: skipped");
+			}
+			backend.Destroy();
+			delete backend;
+		}
+	}
+
+	/// A masked surface's depth and pick pixel stages run its Surface() at the view's camera and
+	/// time, read from the shadow view's buffer: the layout must give that buffer to the pixel
+	/// stage too. Vulkan with validation on, as a dissolve found it (a validation error the driver
+	/// tolerates; WebGPU refuses such a pipeline). The cut ball is gone, and so is its shadow.
+	[Test]
+	public static void AMaskedSurfacesShadowRunsItsCutOutUnderValidation()
+	{
+		{
+			let compiler = scope ShaderCompiler();
+			if (compiler.Initialize() case .Err) { Console.WriteLine("SKIP: no DXC runtime"); return; }
+		}
+		let cooked = CookSurfacePbr(scope .(), true);
+		defer delete cooked;
+		if (!(VulkanRhi.CreateBackend(true) case .Ok(let backend)))
+		{
+			Console.WriteLine("SKIP: no Vulkan");
+			return;
+		}
+		defer { backend.Destroy(); delete backend; }
+		let device = RhiTestSupport.MakeTestDevice(backend);
+		if (device == null)
+		{
+			Console.WriteLine("SKIP: no Vulkan device");
+			return;
+		}
+		let errorsBefore = VulkanRhi.ValidationErrorCount;
+		let whole = scope List<uint8>();
+		RenderScene(device, cooked, true, whole);
+		let cut = scope List<uint8>();
+		RenderScene(device, cooked, true, cut, true);
+		device.Destroy();
+		Test.Assert(VulkanRhi.ValidationErrorCount == errorsBefore, scope $"{VulkanRhi.ValidationErrorCount - errorsBefore} validation errors");
+		Test.Assert(whole.Count == cSize * cSize * 4);
+		Test.Assert(cut.Count == whole.Count);
+		// The ball covers a good part of the frame; cut away, the ground shows there instead.
+		uint32 changed = 0;
+		for (int i = 0; i < whole.Count; i += 4)
+		{
+			int32 d = 0;
+			for (int c < 3)
+				d = Math.Max(d, Math.Abs((int32)whole[i + c] - (int32)cut[i + c]));
+			if (d > 8)
+				changed++;
+		}
+		Console.WriteLine(scope $"pixels the cut changes: {changed}");
+		Test.Assert(changed > cSize * cSize / 20, scope $"{changed} pixels changed");
+	}
+}

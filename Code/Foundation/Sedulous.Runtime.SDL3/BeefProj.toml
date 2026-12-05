@@ -1,0 +1,13 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Runtime.SDL3"
+TargetType = "BeefLib"
+StartupObject = "Sedulous.Runtime.SDL3.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Graphics" = "*"
+"Sedulous.Runtime.Client" = "*"
+"Sedulous.Shell" = "*"

@@ -1,0 +1,13 @@
+FileVersion = 1
+
+[Project]
+Name = "Samples.RHI.Sample013_BorderSampler"
+TargetType = "BeefConsoleApplication"
+StartupObject = "Samples.RHI.Sample013_BorderSampler.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.RHI" = "*"
+"Sedulous.Shaders" = "*"
+"Samples.Framework" = "*"

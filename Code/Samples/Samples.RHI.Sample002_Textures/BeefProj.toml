@@ -1,0 +1,13 @@
+FileVersion = 1
+
+[Project]
+Name = "Samples.RHI.Sample002_Textures"
+TargetType = "BeefConsoleApplication"
+StartupObject = "Samples.RHI.Sample002_Textures.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.RHI" = "*"
+"Sedulous.Shaders" = "*"
+"Samples.Framework" = "*"

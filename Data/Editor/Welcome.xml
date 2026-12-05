@@ -1,0 +1,7 @@
+<!--
+  The Project panel without a project: the logo over a quiet line, centred.
+-->
+<Panel class="welcome">
+    <Image class="welcome-logo" src="Branding/sedulous-logo.svg"/>
+    <Label class="welcome-hint" text="Open an asset to begin"/>
+</Panel>

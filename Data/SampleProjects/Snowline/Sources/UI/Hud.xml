@@ -1,0 +1,37 @@
+<!-- The HUD, which Snowline.as fills from the run. Top left are the clock (penalties included), the
+     flash of a missed gate's penalty, and how far behind the avalanche is (on Ridge). In the middle
+     are a landed trick with its points, and the combo. Top right are the gates passed and the gems
+     taken. The controls show along the foot for a few seconds as a run starts. The HUD lies over
+     the run and takes none of its input. Styled by SnowlineSheet.css. The screen stack's back
+     (Escape, East) is off here: the game's own Pause action (Snowline.as) takes its place. -->
+<Screen blocks="false" back="none">
+  <Panel class="hud">
+    <Panel class="hud-top">
+      <Panel class="hud-left">
+        <Panel class="hud-card"><Label id="hud-time" class="hud-time" text="0:00.00"/></Panel>
+        <Label id="hud-penalty" class="hud-penalty" text="+2 s"/>
+        <Panel id="hud-avalanche-panel" class="hud-card hud-avalanche-card">
+          <Label class="hud-avalanche-name" text="Avalanche"/>
+          <Label id="hud-avalanche" class="hud-avalanche" text=""/>
+        </Panel>
+      </Panel>
+      <Panel class="hud-middle">
+        <Label id="hud-trick" class="hud-trick" text=""/>
+        <Label id="hud-combo" class="hud-combo" text=""/>
+      </Panel>
+      <Panel class="hud-right">
+        <Panel class="hud-card"><Label class="hud-name mist" text="Gates"/><Label id="hud-gates" class="hud-count" text="0 / 0"/></Panel>
+        <Panel class="hud-card"><Label class="hud-name ice" text="Gems"/><Label id="hud-gems" class="hud-count" text="0 / 0"/></Panel>
+      </Panel>
+    </Panel>
+    <Panel class="hud-foot">
+      <Panel id="hud-controls" class="controls hud-controls">
+        <Panel class="controls-row"><Label class="controls-action" text="Carve, and spin in the air"/><Prompt class="controls-key" action="Move" set="Gameplay"/></Panel>
+        <Panel class="controls-row"><Label class="controls-action" text="Jump"/><Prompt class="controls-key" action="Jump" set="Gameplay"/></Panel>
+        <Panel class="controls-row"><Label class="controls-action" text="Tuck"/><Prompt class="controls-key" action="Tuck" set="Gameplay"/></Panel>
+        <Panel class="controls-row"><Label class="controls-action" text="Grab, in the air"/><Prompt class="controls-key" action="Grab" set="Gameplay"/></Panel>
+        <Panel class="controls-row"><Label class="controls-action" text="Pause"/><Prompt class="controls-key" action="Pause" set="Gameplay"/></Panel>
+      </Panel>
+    </Panel>
+  </Panel>
+</Screen>

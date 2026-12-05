@@ -1,0 +1,28 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Editor.Preview"
+TargetType = "BeefLib"
+StartupObject = "Sedulous.Editor.Preview.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Shell" = "*"
+"Sedulous.Runtime" = "*"
+"Sedulous.Runtime.Client" = "*"
+"Sedulous.Graphics" = "*"
+"Sedulous.RHI" = "*"
+"Sedulous.Image" = "*"
+"Sedulous.Resource" = "*"
+"Sedulous.Scene" = "*"
+"Sedulous.Engine.Scene" = "*"
+"Sedulous.Render.Api" = "*"
+"Sedulous.Render" = "*"
+"Sedulous.Engine.Render" = "*"
+"Sedulous.Editor.Core" = "*"
+"Sedulous.Editor.Camera" = "*"
+"Sedulous.GUI" = "*"
+"Sedulous.GUI.Hosting" = "*"
+"Sedulous.GUI.Viewport" = "*"
+

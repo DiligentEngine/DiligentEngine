@@ -1,0 +1,14 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Scene"
+TargetType = "BeefLib"
+StartupObject = "Sedulous.Scene.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Profiler" = "*"
+"Sedulous.Run" = "*"
+"Sedulous.Messaging" = "*"
+"Sedulous.Resource" = "*"

@@ -1,0 +1,32 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Engine.Composition"
+TargetType = "BeefLib"
+StartupObject = "Sedulous.Engine.Composition.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Runtime" = "*"
+"Sedulous.Content" = "*"
+"Sedulous.Resource" = "*"
+"Sedulous.Scene" = "*"
+"Sedulous.Scene.Resource" = "*"
+"Sedulous.Script" = "*"
+"Sedulous.Script.Scene" = "*"
+"Sedulous.Net.Replication" = "*"
+"Sedulous.Engine.Domain" = "*"
+"Sedulous.Engine.Animation" = "*"
+"Sedulous.Engine.Audio" = "*"
+"Sedulous.Engine.Run" = "*"
+"Sedulous.Engine.GUI" = "*"
+"Sedulous.Engine.Input" = "*"
+"Sedulous.Engine.Net" = "*"
+"Sedulous.Engine.Physics" = "*"
+"Sedulous.Engine.Render" = "*"
+"Sedulous.Engine.Scene" = "*"
+"Sedulous.Engine.Behavior" = "*"
+"Sedulous.Engine.Script.Facades" = "*"
+"Sedulous.Engine.Spline" = "*"
+"Sedulous.Engine.Sequence" = "*"

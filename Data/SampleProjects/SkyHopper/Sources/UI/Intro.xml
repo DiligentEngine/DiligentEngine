@@ -1,0 +1,13 @@
+<!-- A level's intro (PlatformerGame.as): its number and name on a cloud that drops in from above
+     once the fade clears, and stays until Jump starts play. It lies over the frozen level and takes
+     none of its input. Styled by SkyHopperSheet.css. The screen stack's back (Escape, East) is off
+     here: the game's own Pause action (PlatformerGame.as) takes its place. -->
+<Screen blocks="false" back="none">
+  <Panel class="centre">
+    <Panel id="intro-card" class="cloud intro-card">
+      <Label id="intro-number" class="note intro-number" text="Level 1"/>
+      <Label id="intro-name" class="headline lilita intro-name" text="Grassy Hills"/>
+      <Panel class="prompt-row"><Label class="body intro-prompt" text="Press"/><Prompt class="body intro-prompt" action="Jump" set="Gameplay"/><Label class="body intro-prompt" text="to start"/></Panel>
+    </Panel>
+  </Panel>
+</Screen>

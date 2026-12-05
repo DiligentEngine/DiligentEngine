@@ -1,0 +1,57 @@
+<Project>
+
+  <!-- Every project in the engine. The settings here are the ones a module must not choose for
+       itself: the framework, the language rules, and the analyzers that keep the player AOT and
+       allocation clean. A module's own .csproj says only what it is and what it references. -->
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- Explicit usings, to match the engine's rule that a name is written in full. -->
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+
+    <!-- Build output in one place, as Bin/<Config>/ rather than a bin and obj per project.
+         With 200 modules the per-project folders are unmanageable. -->
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)..\Bin</ArtifactsPath>
+
+    <Deterministic>true</Deterministic>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+
+    <!-- The player is NativeAOT, so every library it can reach must be AOT and trim clean. These
+         are the analyzers that say so at build time instead of at publish time. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Not every public member carries a doc comment; the engine's rule is comments that say why. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+
+    <Authors>Robert Campbell</Authors>
+    <Copyright>Copyright (c) 2026-Present Robert Campbell</Copyright>
+    <Product>DiligentEngine</Product>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <VersionSuffix Condition="'$(Configuration)' == 'Debug'">dev</VersionSuffix>
+  </PropertyGroup>
+
+  <!-- A test module is named <Module>.Tests beside the module it tests, as in Raptor. -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- Tests may allocate and may reflect; only the shipping path is held to those analyzers. -->
+    <IsAotCompatible>false</IsAotCompatible>
+    <EnableAotAnalyzer>false</EnableAotAnalyzer>
+    <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+  </PropertyGroup>
+
+</Project>

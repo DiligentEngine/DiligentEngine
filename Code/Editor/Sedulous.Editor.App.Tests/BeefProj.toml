@@ -1,0 +1,62 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Editor.App.Tests"
+TargetType = "BeefTest"
+StartupObject = "Sedulous.Editor.App.Tests.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Editor.Project" = "*"
+"Sedulous.Settings" = "*"
+"Sedulous.Xml.Serialization" = "*"
+"Sedulous.Editor.Core" = "*"
+"Sedulous.Shell" = "*"
+"Sedulous.Image" = "*"
+"Sedulous.Image.IO" = "*"
+"Sedulous.Fonts" = "*"
+"Sedulous.Fonts.TrueType" = "*"
+"Sedulous.Fonts.DistanceField" = "*"
+"Sedulous.Fonts.DistanceField.Baker" = "*"
+"Sedulous.VFS" = "*"
+"Sedulous.Pipeline.Importer" = "*"
+"Sedulous.Editor.App" = "*"
+"Sedulous.GUI" = "*"
+# The layout store: the GUI dock's controller and layout document.
+"Sedulous.GUI.Docking" = "*"
+# The editor's frame read with the toolkit's elements (its status bar).
+"Sedulous.GUI.Toolkit" = "*"
+# The editor's dock with its floats in windows: a GUI host on the null device and shell.
+"Sedulous.GUI.Hosting" = "*"
+"Sedulous.Graphics.Null" = "*"
+"Sedulous.RHI" = "*"
+"Sedulous.RHI.Null" = "*"
+"Sedulous.Shell.Null" = "*"
+# A headless runtime host for EditorWindow.
+"Sedulous.Runtime" = "*"
+"Sedulous.Runtime.Client" = "*"
+"Sedulous.Graphics" = "*"
+# The MCP host over loopback.
+"Sedulous.Net" = "*"
+"Sedulous.Http" = "*"
+# The Samples tab's downloads, against a loopback server.
+"Sedulous.Http.Client" = "*"
+"Sedulous.Json" = "*"
+"Sedulous.Mcp" = "*"
+"Sedulous.Mcp.Http" = "*"
+"Sedulous.Pipeline.Core" = "*"
+"Sedulous.Editor.Mcp" = "*"
+"Sedulous.Profiler" = "*"
+"Sedulous.Profiler.Capture" = "*"
+"Sedulous.Profiler.GUI" = "*"
+# The editor-wide actions' resource report, over a scratch project's cooked database.
+"Sedulous.Resource" = "*"
+# The project manager: a manifest's engine stamp rewritten, and probed.
+"Sedulous.Engine.Project" = "*"
+# Project Settings: MSAA's levels, and the source asset types its settings name (a scene, a font).
+"Sedulous.Engine.Render" = "*"
+"Sedulous.Scene.Resource" = "*"
+"Sedulous.Fonts.Pipeline" = "*"
+"AngelScript.Engine" = "*"
+"AngelScript.Pipeline" = "*"

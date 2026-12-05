@@ -1,0 +1,13 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Json.Tests"
+TargetType = "BeefTest"
+StartupObject = "Sedulous.Json.Tests.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Json" = "*"
+
+[Configs.Test."aarch64-linux-android33"]
+BuildKind = "Test"

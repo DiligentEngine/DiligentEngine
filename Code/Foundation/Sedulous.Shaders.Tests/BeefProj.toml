@@ -1,0 +1,13 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Shaders.Tests"
+TargetType = "BeefTest"
+StartupObject = "Sedulous.Shaders.Tests.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Shaders" = "*"
+"Sedulous.VFS" = "*"
+"Dxc-Beef" = "*"

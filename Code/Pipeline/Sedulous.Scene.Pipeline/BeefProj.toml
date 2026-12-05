@@ -1,0 +1,23 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Scene.Pipeline"
+TargetType = "BeefLib"
+StartupObject = "Sedulous.Scene.Pipeline.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Content" = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Engine.Render" = "*"
+"Sedulous.Pipeline.Core" = "*"
+"Sedulous.Scene" = "*"
+"Sedulous.Scene.Resource" = "*"
+"Sedulous.Resource" = "*"
+"Sedulous.Materials" = "*"
+"Sedulous.Model.Resource" = "*"
+"Sedulous.ModelImporter" = "*"
+"Sedulous.Animation.Pipeline" = "*"
+"Sedulous.Pipeline.Importer" = "*"
+"Sedulous.Engine.Animation" = "*"
+"Sedulous.Engine.Physics" = "*"

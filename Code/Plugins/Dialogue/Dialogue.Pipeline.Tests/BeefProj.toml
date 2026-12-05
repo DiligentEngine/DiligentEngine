@@ -1,0 +1,12 @@
+FileVersion = 1
+
+[Project]
+Name = "Dialogue.Pipeline.Tests"
+TargetType = "BeefTest"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Dialogue.Foundation" = "*"
+"Dialogue.Engine" = "*"
+"Dialogue.Pipeline" = "*"

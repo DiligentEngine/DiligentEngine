@@ -1,0 +1,24 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Engine.Integration.Tests"
+TargetType = "BeefTest"
+StartupObject = "Sedulous.Engine.Integration.Tests.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Messaging" = "*"
+"Sedulous.Physics" = "*"
+"Sedulous.Runtime" = "*"
+"Sedulous.Scene" = "*"
+"Sedulous.Script" = "*"
+"Sedulous.Script.Resource" = "*"
+"AngelScript.Foundation" = "*"
+"Sedulous.Engine.Scene" = "*"
+"Sedulous.Engine.Physics" = "*"
+"Sedulous.Animation" = "*"
+"Sedulous.Engine.Animation" = "*"
+"Sedulous.Engine.Render" = "*"
+"Sedulous.Engine.Behavior" = "*"
+"Sedulous.Engine.Composition" = "*"

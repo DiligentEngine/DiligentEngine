@@ -1,0 +1,12 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.RHI.WebGPU"
+TargetType = "BeefLib"
+StartupObject = "Sedulous.RHI.WebGPU.Program"
+
+[Dependencies]
+corlib = "*"
+"wgpu-Beef" = "*"
+"Sedulous.Core" = "*"
+"Sedulous.RHI" = "*"

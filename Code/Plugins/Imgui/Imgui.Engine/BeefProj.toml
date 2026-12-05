@@ -1,0 +1,20 @@
+FileVersion = 1
+
+[Project]
+Name = "Imgui.Engine"
+TargetType = "BeefLib"
+
+[Dependencies]
+corlib = "*"
+"cimgui-Beef" = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Engine.Render" = "*"
+"Sedulous.Graphics" = "*"
+"Sedulous.RHI" = "*"
+"Sedulous.Render.Api" = "*"
+"Sedulous.Runtime" = "*"
+"Sedulous.Runtime.Client" = "*"
+"Sedulous.Shaders" = "*"
+"Sedulous.Shaders.System" = "*"
+"Sedulous.Shell" = "*"
+"Sedulous.VFS" = "*"

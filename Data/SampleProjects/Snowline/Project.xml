@@ -1,0 +1,62 @@
+<root>
+	<array name="dataVersions" count="1">
+		<u64 name="type">15697994609334965484</u64>
+		<u32 name="version">16</u32>
+	</array>
+	<object>
+		<string name="name">Snowline</string>
+		<string name="engineVersion">0.1.0</string>
+		<string name="defaultSceneId">3bf5f9c4-b106-8e4a-b815-0cfd3bfabdf0</string>
+		<string name="defaultScene">Scenes/Meadow</string>
+		<string name="runBehavior">Scripts/Snowline</string>
+		<string name="defaultInputMapId">ea81481e-caf6-6543-bc0a-6c9a95c93f62</string>
+		<string name="defaultBusLayoutId">00000000-0000-0000-0000-000000000000</string>
+		<string name="runBehaviorId">b150195f-3b97-e341-a4b3-2f7c5fe047bc</string>
+		<string name="defaultUiFontId">c94db512-6cc2-b449-bfe0-0b528d1c45a1</string>
+		<array name="uiFontIds" count="0"/>
+		<u32 name="renderWidth">0</u32>
+		<u32 name="renderHeight">0</u32>
+		<u8 name="renderFit">1</u8>
+		<u32 name="windowWidth">1280</u32>
+		<u32 name="windowHeight">720</u32>
+		<u8 name="windowMode">0</u8>
+		<bool name="windowResizable">true</bool>
+		<u8 name="orientation">0</u8>
+		<array name="guiStyleSheetIds" count="1">
+			<string>162c22d6-7e8b-764f-b4f0-1165a452ccfd</string>
+		</array>
+		<string name="guiLoadingDocumentId">00000000-0000-0000-0000-000000000000</string>
+		<array name="plugins" count="4">
+			<object>
+				<string name="id">particles</string>
+				<string name="path"></string>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+			<object>
+				<string name="id">terrain</string>
+				<string name="path"></string>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+			<object>
+				<string name="id">navigation</string>
+				<string name="path"></string>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+			<object>
+				<string name="id">angelscript</string>
+				<string name="path"></string>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+		</array>
+		<array name="qualityLevelIds" count="3">
+			<string>f43cc49c-aa22-e842-bcb5-a7884ace4b8c</string>
+			<string>9c90af5e-8bd4-7642-8b58-df1ab8f5c7f9</string>
+			<string>dbfe92e8-6b87-704e-b066-3a6d4b79bede</string>
+		</array>
+		<string name="defaultQualityId">dbfe92e8-6b87-704e-b066-3a6d4b79bede</string>
+	</object>
+</root>

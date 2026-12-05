@@ -1,0 +1,32 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Editor.Project"
+TargetType = "BeefLib"
+StartupObject = "Sedulous.Editor.Project.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Content" = "*"
+"Sedulous.VFS" = "*"
+"Sedulous.VFS.Pak" = "*"
+"Sedulous.Xml.Serialization" = "*"
+"Sedulous.Engine.Project" = "*"
+"Sedulous.Script" = "*"
+"Sedulous.Script.Pipeline" = "*"
+"Sedulous.Engine.Composition" = "*"
+"Sedulous.Settings" = "*"
+"Sedulous.Pipeline.Core" = "*"
+"Sedulous.Pipeline.Cook" = "*"
+"Sedulous.Shaders" = "*"
+"Sedulous.Shaders.System" = "*"
+"Sedulous.Shaders.Resource" = "*"
+"Sedulous.Scene.Resource" = "*"
+"Sedulous.Geometry" = "*"
+"Sedulous.Pipeline.Importer" = "*"
+"Sedulous.Geometry.Pipeline" = "*"
+"Sedulous.Fonts.Pipeline" = "*"
+"Sedulous.Texture.Pipeline" = "*"
+"Sedulous.Render.Pipeline" = "*"
+"Sedulous.Runtime" = "*"

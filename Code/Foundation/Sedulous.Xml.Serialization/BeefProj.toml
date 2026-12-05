@@ -1,0 +1,11 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.Xml.Serialization"
+TargetType = "BeefLib"
+StartupObject = "Sedulous.Xml.Serialization.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Xml" = "*"
+"Sedulous.Core" = "*"

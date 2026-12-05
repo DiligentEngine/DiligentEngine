@@ -1,0 +1,12 @@
+FileVersion = 1
+
+[Project]
+Name = "Sedulous.VG.SVG"
+TargetType = "BeefLib"
+StartupObject = "Sedulous.VG.SVG.Program"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Fonts" = "*"
+"Sedulous.VG" = "*"

@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Loading</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #0a0a0c; }
+    /* The canvas fills the window; its backing pixel size is synced to the displayed size below
+       so WebGPU renders at native resolution and the web shell reconfigures the swap chain to
+       match. */
+    /* touch-action: the canvas takes its own touches (no pan, zoom or double-tap delay). The height
+       is the VISIBLE one (dvh): on a phone 100vh reaches behind the browser's bars, which hid the
+       bottom of the game. vh first for a browser without dvh. */
+    #canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; outline: none; touch-action: none; }
+    /* ?trace: what the page receives and what the engine makes of it, over the game. */
+    #trace { position: fixed; left: 0; top: 0; max-width: 100vw; padding: 4px 6px; margin: 0;
+             background: rgba(0,0,0,0.6); color: #cfe; font: 11px/1.25 monospace; white-space: pre-wrap;
+             pointer-events: none; z-index: 10; }
+    /* What the page shows until the game draws: the engine's logo (or the game's name when the
+       game has a loading screen of its own), what is downloading and how much has come, or why
+       it cannot start. */
+    #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+               background: #0a0a0c; color: #e8ecf3; font: 16px/1.4 system-ui, sans-serif;
+               transition: opacity 0.4s ease; }
+    #loading.done { opacity: 0; pointer-events: none; }
+    #loading .card { width: min(420px, calc(100vw - 32px)); text-align: center; }
+    #loading h1 { margin: 0 0 18px; font-size: 1.9rem; font-weight: 700; letter-spacing: 0.01em; }
+    #loading-logo { display: block; width: 100%; height: auto; margin: 0 0 22px; }
+    #loading-logo[hidden], #loading h1[hidden] { display: none; }
+    #loading .bar { position: relative; height: 6px; border-radius: 3px; background: #23262e; overflow: hidden; }
+    #loading .bar span { position: absolute; top: 0; bottom: 0; width: 35%; border-radius: 3px; background: #4da3ee;
+                         animation: slide 1.2s ease-in-out infinite; }
+    #loading.failed .bar { display: none; }
+    #loading p { margin: 12px 0 0; color: #9aa3b2; font-size: 0.95rem; min-height: 1.4em; }
+    #loading.failed p { color: #e8ecf3; }
+    #loading.ended .bar { display: none; }
+    #loading button { display: none; margin-top: 20px; padding: 10px 26px; border: 0; border-radius: 999px;
+                      background: #4da3ee; color: #0a0a0c; font: 700 1rem system-ui, sans-serif; cursor: pointer; }
+    #loading.ended button, #loading.retry button { display: inline-block; }
+    @keyframes slide { from { left: -35%; } to { left: 100%; } }
+  </style>
+</head>
+<body>
+  <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+  <div id="loading"><div class="card">
+    <img id="loading-logo" src="sedulous-logo.svg" alt="SedulousEngine" width="885" height="200" hidden>
+    <h1 id="loading-name" hidden>Loading</h1>
+    <div class="bar"><span></span></div>
+    <p id="loading-status">Starting</p>
+    <button id="loading-again" type="button" onclick="location.reload()">Play again</button>
+  </div></div>
+  <script type="text/javascript">
+    // The WebGPU backend's mid frame wait tripwire prints a stack, and Chrome truncates
+    // Error.stack at ten frames by default: exactly deep enough to reach WaitIdle and stop
+    // BEFORE the frame that names the waiter the message is asking you to find.
+    Error.stackTraceLimit = 64;
+
+    // ---- the loading card ----
+    var loading = {
+      root: document.getElementById('loading'),
+      status: document.getElementById('loading-status'),
+      received: 0,
+      pending: 0,
+      stage: 'Starting',
+      show: function () {
+        if (this.root.classList.contains('failed')) return;
+        var mb = this.received / (1024 * 1024);
+        this.status.textContent = this.stage + (mb >= 0.1 ? '  (' + mb.toFixed(1) + ' MB)' : '');
+      },
+      // A problem the player can do something about: plain words, and a Try again button when
+      // reloading may help (it does not, for a browser without WebGPU).
+      fail: function (text, canRetry) {
+        if (this.root.classList.contains('failed')) return; // the first reason is the real one
+        this.root.classList.remove('done');
+        this.root.classList.add('failed');
+        this.status.textContent = text;
+        if (canRetry) {
+          var again = document.getElementById('loading-again');
+          again.textContent = 'Try again';
+          this.root.classList.add('retry');
+        }
+      },
+      // The player calls this once the game is running (its first update; player.js).
+      done: function () { this.root.classList.add('done'); },
+      // ...and this when the game has quit: the card comes back, with a way to play again. A game
+      // that stopped before it ever ran did not quit: it could not start, and a reason already
+      // shown (WebGPU not available) stays.
+      ended: function (started) {
+        this.root.classList.remove('done');
+        if (this.root.classList.contains('failed')) return;
+        if (!started) {
+          this.fail('Sorry, the game could not start. It needs WebGPU, which may not be working in ' +
+                    'this browser on this computer. ' + browserHelp, true);
+          return;
+        }
+        this.root.classList.add('ended');
+        this.status.textContent = 'Thanks for playing';
+        document.getElementById('loading-again').focus();
+      }
+    };
+
+    // The game's name, from the manifest the player reads too, for the tab; the card shows the
+    // engine's logo, as the player's own loading screen does, unless the game names a loading
+    // screen of its own (then its name).
+    function showHeading(text) {
+      var match = /<string name="name">([^<]*)<\/string>/.exec(text);
+      if (match && match[1]) {
+        document.title = match[1];
+        document.getElementById('loading-name').textContent = match[1];
+      }
+      var own = /<string name="guiLoadingDocumentId">([^<]*)<\/string>/.exec(text);
+      var hasOwn = own && own[1] && !/^[0-]*$/.test(own[1]);
+      document.getElementById(hasOwn ? 'loading-name' : 'loading-logo').hidden = false;
+    }
+    fetch('player.xml').then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (text) { showHeading(text); holdOrientation(text); })
+      .catch(function () { showHeading(''); });
+
+    // A game held one way (its manifest's orientation: 1 landscape, 2 portrait) on a touch device:
+    // the player's first tap asks for fullscreen and then for the screen to be locked that way,
+    // which a browser grants only from a tap (Android Chrome does; iPhone Safari and desktops
+    // refuse, and the engine then presents the game turned instead). Once: a player who leaves
+    // fullscreen is not pulled back. On the tap's end, so the tap itself reaches the game first.
+    function holdOrientation(text) {
+      var held = /<u8 name="orientation">(\d+)<\/u8>/.exec(text);
+      var way = held ? { '1': 'landscape', '2': 'portrait' }[held[1]] : null;
+      var touch = (navigator.maxTouchPoints || 0) > 0 || window.matchMedia('(pointer: coarse)').matches;
+      if (!way || !touch) return;
+      function hold() {
+        window.removeEventListener('touchend', hold, true);
+        var page = document.documentElement;
+        var full = page.requestFullscreen ? page.requestFullscreen({ navigationUI: 'hide' }) : null;
+        function note(text) { if (trace) trace(text); }
+        function lock() {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock(way).then(function () { note('lock ' + way + ': granted'); },
+                                              function (e) { note('lock ' + way + ': refused (' + e.name + ')'); });
+          } else {
+            note('lock: not offered');
+          }
+        }
+        if (full && full.then) {
+          full.then(function () { note('fullscreen: granted'); lock(); },
+                    function (e) { note('fullscreen: refused (' + e.name + ')'); });
+        } else {
+          note('fullscreen: not offered');
+          lock();
+        }
+      }
+      window.addEventListener('touchend', hold, true);
+    }
+
+    // WebGPU first: without it there is no point downloading a game. A browser can have the API
+    // and still give no adapter (WebGPU turned off, or the GPU blocklisted). The words are for a
+    // player, not a developer.
+    var browserHelp = window.isSecureContext
+        ? 'Try the latest Chrome or Edge on a computer, with hardware acceleration turned on in its settings.'
+        : 'Open this page with an https:// address, in the latest Chrome or Edge on a computer.';
+    if (!navigator.gpu) {
+      loading.fail('Sorry, this game cannot run in this browser. It needs WebGPU, which this browser ' +
+                   'does not have. ' + browserHelp);
+    } else {
+      navigator.gpu.requestAdapter().then(function (adapter) {
+        if (!adapter) {
+          loading.fail('Sorry, this game cannot run here. It needs WebGPU, and your browser cannot use ' +
+                       'it on this computer right now. ' + browserHelp);
+        }
+      }).catch(function () {
+        loading.fail('Sorry, this game cannot run here. It needs WebGPU, and your browser cannot use ' +
+                     'it on this computer right now. ' + browserHelp);
+      });
+    }
+
+    // Every download the game makes (its engine's wasm, its content, which the player fetches
+    // one file after another) goes through fetch: count the bytes as they arrive, so the card
+    // says what is coming and how much has.
+    var pageFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      var url = (typeof input === 'string') ? input : (input && input.url) || '';
+      if (/\.wasm(\?|$)/.test(url)) { loading.stage = 'Downloading the engine'; }
+      else if (/\.d?pak(\?|$)/.test(url)) { loading.stage = 'Downloading the game'; }
+      loading.show();
+      loading.pending += 1;
+      // With nothing left coming, the game is starting (setting up its first scene).
+      function finished() {
+        loading.pending -= 1;
+        if (loading.pending === 0) { loading.stage = 'Starting the game'; loading.show(); }
+      }
+      return pageFetch(input, init).then(function (response) {
+        if (!response.ok || !response.body || typeof ReadableStream === 'undefined') { finished(); return response; }
+        var reader = response.body.getReader();
+        var counted = new ReadableStream({
+          pull: function (controller) {
+            return reader.read().then(function (part) {
+              if (part.done) { controller.close(); finished(); return; }
+              loading.received += part.value.byteLength;
+              loading.show();
+              controller.enqueue(part.value);
+            });
+          },
+          cancel: function (reason) { finished(); return reader.cancel(reason); }
+        });
+        return new Response(counted, { status: response.status, statusText: response.statusText,
+                                       headers: response.headers });
+      }, function (error) { finished(); throw error; });
+    };
+
+    // ?trace in the address: a panel of the browser's pointer events (each with whether the game
+    // took it: defaultPrevented), the engine's input log (the player turns SEDULOUS_INPUT_TRACE on,
+    // WebPage.ApplyInputTrace), every error and warning (the engine's, the page's uncaught ones and
+    // rejections), and what WebGPU reports (the adapter, the device asked for, an uncaptured error,
+    // a device lost, the canvas configured): for a browser with no console at hand, Safari on a
+    // phone. A line repeated at once is counted, not written again, so a per-frame error does not
+    // push the first one out.
+    var trace = null;
+    if (new URLSearchParams(location.search).has('trace')) {
+      var traceLines = [];
+      var traceRepeats = 0;
+      trace = function (text) {
+        var panel = document.getElementById('trace');
+        if (!panel) {
+          panel = document.createElement('pre');
+          panel.id = 'trace';
+          document.body.appendChild(panel);
+        }
+        var stamped = (performance.now() / 1000).toFixed(2) + 's ' + text;
+        if (traceLines.length > 0 && traceLines[traceLines.length - 1].text === text) {
+          traceRepeats += 1;
+          traceLines[traceLines.length - 1].line = stamped + '  (x' + (traceRepeats + 1) + ')';
+        } else {
+          traceRepeats = 0;
+          traceLines.push({ text: text, line: stamped });
+          if (traceLines.length > 40) traceLines.shift();
+        }
+        panel.textContent = traceLines.map(function (l) { return l.line; }).join('\n');
+      };
+      var describe = function (value) {
+        if (value instanceof Error) return value.name + ': ' + value.message + (value.stack ? '\n' + value.stack : '');
+        if (typeof value === 'object' && value !== null) { try { return JSON.stringify(value); } catch (e) { } }
+        return String(value);
+      };
+      ['warn', 'error'].forEach(function (name) {
+        var original = console[name].bind(console);
+        console[name] = function () {
+          original.apply(null, arguments);
+          var parts = [];
+          for (var i = 0; i < arguments.length; ++i) parts.push(describe(arguments[i]));
+          trace((name === 'error' ? 'ERROR ' : 'WARN ') + parts.join(' '));
+        };
+      });
+      window.addEventListener('error', function (e) {
+        trace('ERROR uncaught: ' + e.message + ' at ' + (e.filename || '?') + ':' + e.lineno + ':' + e.colno);
+      });
+      window.addEventListener('unhandledrejection', function (e) { trace('ERROR unhandled rejection: ' + describe(e.reason)); });
+      trace(navigator.userAgent);
+      trace('secure context: ' + window.isSecureContext + ', WebGPU: ' + ('gpu' in navigator) +
+            ', device pixel ratio: ' + window.devicePixelRatio);
+      if (!('gpu' in navigator)) {
+        trace(window.isSecureContext ? 'ERROR navigator.gpu is missing: this browser has no WebGPU'
+                                     : 'ERROR navigator.gpu is missing: WebGPU needs https (or localhost)');
+      } else {
+        var gpu = navigator.gpu;
+        var requestAdapter = gpu.requestAdapter.bind(gpu);
+        gpu.requestAdapter = function (options) {
+          return requestAdapter(options).then(function (adapter) {
+            if (!adapter) { trace('ERROR requestAdapter gave no adapter'); return adapter; }
+            var info = adapter.info || {};
+            trace('adapter: ' + [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(' / ') +
+                  (adapter.isFallbackAdapter ? ' (fallback)' : ''));
+            trace('features: ' + Array.from(adapter.features).sort().join(', '));
+            var limits = [];
+            for (var key in adapter.limits) limits.push(key + '=' + adapter.limits[key]);
+            trace('limits: ' + limits.join(', '));
+            return adapter;
+          }, function (e) { trace('ERROR requestAdapter failed: ' + describe(e)); throw e; });
+        };
+        if (window.GPUAdapter) {
+          var requestDevice = GPUAdapter.prototype.requestDevice;
+          GPUAdapter.prototype.requestDevice = function (descriptor) {
+            if (descriptor) {
+              trace('requestDevice: features ' + JSON.stringify(Array.from(descriptor.requiredFeatures || [])) +
+                    ', limits ' + JSON.stringify(descriptor.requiredLimits || {}));
+            }
+            return requestDevice.call(this, descriptor).then(function (device) {
+              trace('device created');
+              device.addEventListener('uncapturederror', function (e) { trace('ERROR WebGPU: ' + e.error.constructor.name + ': ' + e.error.message); });
+              device.lost.then(function (info) { trace('ERROR WebGPU device lost (' + info.reason + '): ' + info.message); });
+              return device;
+            }, function (e) { trace('ERROR requestDevice failed: ' + describe(e)); throw e; });
+          };
+        }
+        if (window.GPUCanvasContext) {
+          var configure = GPUCanvasContext.prototype.configure;
+          GPUCanvasContext.prototype.configure = function (config) {
+            trace('canvas configured: ' + config.format + ', alpha ' + (config.alphaMode || 'opaque') + ', ' +
+                  this.canvas.width + 'x' + this.canvas.height + ' (preferred ' + gpu.getPreferredCanvasFormat() + ')');
+            try { return configure.call(this, config); }
+            catch (e) { trace('ERROR configure failed: ' + describe(e)); throw e; }
+          };
+        }
+      }
+      ['touchstart', 'touchend', 'touchcancel', 'mousedown', 'mouseup', 'click'].forEach(function (type) {
+        window.addEventListener(type, function (e) {
+          var p = e.changedTouches ? e.changedTouches[0] : e;
+          trace(type + ' (' + Math.round(p.clientX) + ',' + Math.round(p.clientY) + ')' +
+                (e.changedTouches ? ' id ' + p.identifier + ' of ' + e.touches.length : ' button ' + e.button) +
+                (e.defaultPrevented ? ' taken' : ' NOT taken') + ' on ' + (e.target.id || e.target.tagName));
+        });
+      });
+    }
+
+    var Module = {
+      canvas: (function () {
+        var c = document.getElementById('canvas');
+        // The canvas BACKING size is what the swap chain renders at, and CSS only sets its
+        // displayed size. Without this the canvas stays at its default 300x150 backing store
+        // and everything is drawn into a fraction of the page. Capped at 2 so a high ratio
+        // display does not quadruple the pixel cost for no visible gain, and never zero: a
+        // collapsed canvas would configure a zero size swap chain.
+        function resize() {
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          var w = Math.max(1, Math.floor(c.clientWidth * dpr));
+          var h = Math.max(1, Math.floor(c.clientHeight * dpr));
+          if (c.width !== w || c.height !== h) {
+            c.width = w; c.height = h;
+            if (trace) {
+              trace('size: canvas ' + c.clientWidth + 'x' + c.clientHeight + ' css, ' + w + 'x' + h + ' px; window ' +
+                    window.innerWidth + 'x' + window.innerHeight + '; screen ' +
+                    (screen.orientation ? screen.orientation.type : '?'));
+            }
+          }
+        }
+        window.addEventListener('resize', resize);
+        resize();
+        // A window resize event can come before the page has its new size: entering fullscreen and
+        // turning the screen (the orientation lock) fire it mid-change, and the canvas kept its
+        // portrait backing store under a landscape page, the game drawn turned and stretched. The
+        // canvas's own size changing is the event that matters, and the changes themselves are
+        // measured once more after they settle.
+        if (typeof ResizeObserver !== 'undefined') { new ResizeObserver(resize).observe(c); }
+        function settled() { requestAnimationFrame(function () { resize(); setTimeout(resize, 250); }); }
+        document.addEventListener('fullscreenchange', settled);
+        if (screen.orientation && screen.orientation.addEventListener) {
+          screen.orientation.addEventListener('change', settled);
+        }
+        // The canvas is focusable (tabindex), which is what lets it receive key events at all:
+        // take focus so the game's input reaches it at once.
+        window.addEventListener('load', function () { c.focus(); });
+        return c;
+      })(),
+      onRuntimeInitialized: function () { loading.stage = 'Starting the game'; loading.show(); },
+      onAbort: function (what) {
+        console.error('the game stopped while loading: ' + what);
+        loading.fail('Sorry, something went wrong while loading the game.', true);
+      },
+      // The engine's log goes to stdout ("[name] [Warning] ...", "[name] [Error] ..."), as do the
+      // WebGPU backend's own lines ("WebGpuBackend: ..."); what reaches stderr the trace already
+      // takes through console.error.
+      print: function (t) { console.log(t); if (trace && /Ui|Input|WebGpu|\[(Warning|Error|Critical)\]/.test(t)) trace(t); },
+      printErr: function (t) { console.error(t); }
+    };
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>

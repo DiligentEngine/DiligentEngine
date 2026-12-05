@@ -1,0 +1,17 @@
+FileVersion = 1
+
+[Project]
+Name = "AngelScript.Pipeline"
+TargetType = "BeefLib"
+
+[Dependencies]
+corlib = "*"
+"Sedulous.Core" = "*"
+"Sedulous.Profiler" = "*"
+"Sedulous.Script" = "*"
+"AngelScript.Foundation" = "*"
+"Sedulous.Script.Resource" = "*"
+"Sedulous.Script.Pipeline" = "*"
+"Sedulous.Runtime" = "*"
+"Sedulous.Pipeline.Core" = "*"
+"Sedulous.Pipeline.Importer" = "*"
