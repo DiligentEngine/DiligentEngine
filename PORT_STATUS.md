@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` started; builds clean, 401 tests pass and 2 Linux-only skip, NativeAOT proven |
+| current wave | 2, `Core` started; builds clean, 428 tests pass and 2 Linux-only skip, NativeAOT proven |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,336 under `Code/` |
+| `.bf` files left to translate | 4,329 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -124,8 +124,10 @@ Started, in file order rather than as one commit:
       Roslyn source generator that stage 0 calls for. The contracts and the free functions are
       done: `SerializeMode`, `ScalarKind`, `TypeId`, `SerializedDataVersion`, `ISerializable`,
       `ISerializer`, `Serializer`, `SerializerContext`, `SerializerFactory`, `Serialize` and the
-      four field attributes, with `TypeIdTests`. 10 files and 1,006 lines left of the runtime
-      half: the binary backend, the versioned payload, the schema recorder and the registry
+      four field attributes, with `TypeIdTests`, and the binary backend, `RedirectStream`,
+      `BinarySerializer` and `BinarySerializerContext`, with three of its test files. 7 files and
+      762 lines left of the runtime half: the versioned payload, the schema recorder and the
+      registry
 - [ ] `Reflection`, less the 437 lines of script surface
 
 ### Wave 3: 0 of 20 (33,102 code, 14,795 tests)
