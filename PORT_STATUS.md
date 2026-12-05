@@ -1,0 +1,351 @@
+# Port status
+
+What is ported, what diverges from the two source trees, and what was decided along the way. The
+plan of record is `PortPlan.md` at the root, which is a working document and not tracked; this
+file is tracked, and it is what a fresh clone reads to find out where the port stands. The rules
+are in `AGENTS.md`.
+
+**Update this file in the same commit as the work it describes.** A module ticked here but not
+ported, or ported but not ticked, is worse than no record at all.
+
+## Where it stands
+
+| | |
+|---|---|
+| stage | 0, nothing ported |
+| current wave | not started |
+| modules ported | 0 of 137 |
+| `.bf` files left to translate | 4,691 |
+| imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
+| Raptor read at | `df0eb289`, 2026-12-03, master |
+
+The ledger is git, not this table. Recount before editing the numbers above:
+
+```
+git ls-files "Code/**/*.bf" | wc -l      # left to translate
+git ls-files "Code/**/*.cs" | wc -l      # translated
+```
+
+A module is ported when its own `.bf` files are gone, its tests are translated and green, and its
+row below is ticked. Anything less is in progress. The waves below hold 139 rows; 137 is that
+less the two RHI backends deferred out of wave 4.
+
+## Stage 0: the ground
+
+Nothing below this line is ported until these hold.
+
+- [x] The repo, `Directory.Build.props`, `Directory.Packages.props`, `DiligentEngine.slnx`
+- [ ] `.editorconfig`
+- [ ] The linkage decision: shared libraries for the CoreCLR editor against static archives
+      through `DirectPInvoke` for the NativeAOT player, applied across all 24 `build-native`
+      scripts
+- [ ] One native binding end to end: `Dependencies/SDL3-Net`, a window on screen from a test
+- [ ] The Vulkan binding proved: `Evergine.Bindings.Vulkan` (which Bulkan is a fork of) against
+      a probe naming all 132 commands and 183 `Vk*` types `RHI.Vulkan` uses, plus its target
+      framework, its loader under NativeAOT, and mesh shader EXT in its `Generated/`
+- [ ] The xunit v3 harness, `dotnet test` green over one trivial module
+- [ ] The allocation tripwire, with an allowlist of the same shape as Raptor's
+      `allocator-allowlist.txt`
+- [ ] The descriptor generator skeleton: one attribute, one generated table, one
+      `[ModuleInitializer]`, a snapshot test over the generated text
+- [ ] A NativeAOT publish of a hello-world linking the SDL3 binding
+- [ ] The `AssemblyLoadContext` hot-reload spike (open question 3)
+
+## The order
+
+Modules inside one wave are independent of each other, so the order within a wave is free. Line
+counts are Raptor's, as the measured size of the job; the code that gets translated is Sedulous's.
+
+### Wave 1: 1 of 1 (0 code, 0 tests)
+
+A source-less CMake interface target in Raptor, carrying the warning and language policy. In C# that job belongs to `Directory.Build.props`, so it is done.
+
+- [x] `Policy` (0 code, 0 tests)
+
+### Wave 2: 0 of 1 (25,552 code, 11,216 tests)
+
+- [ ] `Core` (25,552 code, 11,216 tests)
+
+### Wave 3: 0 of 20 (33,102 code, 14,795 tests)
+
+- [ ] `Animation` (4,350 code, 2,482 tests)
+- [ ] `Shaders` (3,916 code, 1,880 tests)
+- [ ] `RHI` (3,587 code, 0 tests)
+- [ ] `Xml` (3,057 code, 1,315 tests)
+- [ ] `Net` (2,677 code, 2,390 tests)
+- [ ] `Physics` (2,147 code, 1,657 tests)
+- [ ] `Profiler` (1,893 code, 1,094 tests)
+- [ ] `Shell` (1,833 code, 0 tests)
+- [ ] `Model` (1,572 code, 62 tests)
+- [ ] `I18N` (1,286 code, 513 tests)
+- [ ] `Image` (1,239 code, 870 tests)
+- [ ] `Geometry` (1,091 code, 321 tests)
+- [ ] `VFS` (1,056 code, 543 tests)
+- [ ] `Json` (951 code, 201 tests)
+- [ ] `Settings` (721 code, 451 tests)
+- [ ] `Heightfield` (672 code, 442 tests)
+- [ ] `Spline` (382 code, 168 tests)
+- [ ] `Zip` (372 code, 185 tests)
+- [ ] `Messaging` (215 code, 161 tests)
+- [ ] `Lod` (85 code, 60 tests)
+
+### Wave 4: 0 of 26 (44,696 code, 18,114 tests)
+
+One RHI backend only, and it is Vulkan. The wave holds 28 modules; `RHI.DX12` (9,218 code) and
+`RHI.WebGPU` (7,306 code, 2,071 tests) are not ported here and are listed under After the first
+pass instead. `RHI.Validation` comes with Vulkan, because it is how those two get checked when
+they land.
+
+- [ ] `RHI.Vulkan` (8,945 code, 822 tests)
+- [ ] `RenderGraph` (4,165 code, 2,456 tests)
+- [ ] `Audio` (4,056 code, 1,695 tests)
+- [ ] `Input` (3,636 code, 2,639 tests)
+- [ ] `RHI.Validation` (2,807 code, 530 tests)
+- [ ] `Materials` (2,572 code, 589 tests)
+- [ ] `Shell.SDL3` (2,288 code, 719 tests)
+- [ ] `Fonts` (2,041 code, 666 tests)
+- [ ] `Content` (1,895 code, 1,608 tests)
+- [ ] `Mcp` (1,429 code, 820 tests)
+- [ ] `Http` (1,402 code, 639 tests)
+- [ ] `Shaders.System` (1,304 code, 952 tests)
+- [ ] `Shell.Web` (1,230 code, 0 tests)
+- [ ] `Image.DDS` (1,061 code, 500 tests)
+- [ ] `RHI.Null` (1,019 code, 932 tests)
+- [ ] `Texture.Compression` (864 code, 428 tests)
+- [ ] `Xml.Serialization` (802 code, 571 tests)
+- [ ] `Run` (583 code, 332 tests)
+- [ ] `Net.Tls` (547 code, 0 tests)
+- [ ] `Shell.Null` (402 code, 366 tests)
+- [ ] `VFS.Pak` (381 code, 293 tests)
+- [ ] `Profiler.Capture` (373 code, 248 tests)
+- [ ] `Texture` (325 code, 112 tests)
+- [ ] `VFS.Zip` (244 code, 197 tests)
+- [ ] `RHI.TestSupport` (194 code, 0 tests)
+- [ ] `Model.IO` (131 code, 0 tests)
+
+### Wave 5: 0 of 16 (18,731 code, 13,134 tests)
+
+- [ ] `VG` (6,426 code, 3,552 tests)
+- [ ] `Runtime` (2,229 code, 2,319 tests)
+- [ ] `Resource` (1,753 code, 2,576 tests)
+- [ ] `Net.WebSocket` (1,677 code, 1,115 tests)
+- [ ] `Fonts.TrueType` (1,644 code, 846 tests)
+- [ ] `Graphics` (1,113 code, 491 tests)
+- [ ] `Http.Client` (1,031 code, 692 tests)
+- [ ] `Pipeline.Core` (675 code, 0 tests)
+- [ ] `Net.Tls.MbedTLS` (602 code, 474 tests)
+- [ ] `Materials.PipelineCache` (304 code, 236 tests)
+- [ ] `Fonts.Coverage` (293 code, 206 tests)
+- [ ] `Mcp.Reflection` (246 code, 132 tests)
+- [ ] `Image.IO` (240 code, 0 tests)
+- [ ] `Mcp.Http` (237 code, 415 tests)
+- [ ] `Fonts.DistanceField` (159 code, 80 tests)
+- [ ] `Fonts.Bidi` (102 code, 0 tests)
+
+### Wave 6: 0 of 24 (20,718 code, 10,610 tests)
+
+Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
+
+- [ ] `Scene` (4,325 code, 2,897 tests)
+- [ ] `VG.Renderer` (2,350 code, 950 tests)
+- [ ] `VG.SVG` (1,986 code, 814 tests)
+- [ ] `Model.FBX` (1,494 code, 482 tests)
+- [ ] `Pipeline.Importer` (1,438 code, 303 tests)
+- [ ] `Pipeline.Cook` (1,150 code, 779 tests)
+- [ ] `Model.GLTF` (1,149 code, 264 tests)
+- [ ] `Animation.Resource` (981 code, 544 tests)
+- [ ] `Runtime.Client` (876 code, 523 tests)
+- [ ] `Fonts.Resource` (694 code, 427 tests)
+- [ ] `Fonts.DistanceField.Baker` (638 code, 502 tests)
+- [ ] `Texture.Resource` (588 code, 371 tests)
+- [ ] `Fonts.HarfBuzz` (486 code, 510 tests)
+- [ ] `Shaders.Resource` (412 code, 190 tests)
+- [ ] `Audio.Resource` (407 code, 0 tests)
+- [ ] `RHI.Capture` (401 code, 344 tests)
+- [ ] `Geometry.Resource` (372 code, 239 tests)
+- [ ] `Heightfield.Resource` (198 code, 181 tests)
+- [ ] `Physics.Resource` (184 code, 0 tests)
+- [ ] `Fonts.Coverage.Baker` (171 code, 145 tests)
+- [ ] `Image.Resource` (126 code, 0 tests)
+- [ ] `GUI.Resources` (117 code, 78 tests)
+- [ ] `VG.Resource` (97 code, 67 tests)
+- [ ] `Input.Resource` (78 code, 0 tests)
+
+### Wave 7: 0 of 18 (65,718 code, 42,641 tests)
+
+- [ ] `GUI` (50,835 code, 30,812 tests)
+- [ ] `Scene.Resource` (4,406 code, 3,346 tests)
+- [ ] `Texture.Pipeline` (1,898 code, 1,761 tests)
+- [ ] `Net.Replication` (1,707 code, 1,121 tests)
+- [ ] `Shaders.Pipeline` (1,076 code, 958 tests)
+- [ ] `Audio.Pipeline` (974 code, 1,005 tests)
+- [ ] `PropertyAnimation` (958 code, 739 tests)
+- [ ] `Geometry.Pipeline` (739 code, 841 tests)
+- [ ] `Materials.Resource` (714 code, 825 tests)
+- [ ] `Fonts.Pipeline` (533 code, 390 tests)
+- [ ] `Render.Api` (452 code, 0 tests)
+- [ ] `Heightfield.Pipeline` (368 code, 312 tests)
+- [ ] `Animation.Pipeline` (320 code, 157 tests)
+- [ ] `Image.Pipeline` (204 code, 171 tests)
+- [ ] `VG.Pipeline` (196 code, 140 tests)
+- [ ] `Input.Pipeline` (180 code, 63 tests)
+- [ ] `Runtime.Web` (97 code, 0 tests)
+- [ ] `Runtime.Desktop` (61 code, 0 tests)
+
+### Wave 8: 0 of 14 (58,892 code, 21,744 tests)
+
+- [ ] `Render` (27,224 code, 6,655 tests)
+- [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
+- [ ] `GUI.Code` (5,816 code, 2,235 tests)
+- [ ] `Profiler.GUI` (3,708 code, 1,033 tests)
+- [ ] `Sequence` (1,471 code, 891 tests)
+- [ ] `GUI.Inspector` (1,169 code, 317 tests)
+- [ ] `Net.Manager` (1,034 code, 689 tests)
+- [ ] `GUI.Shell` (800 code, 851 tests)
+- [ ] `GUI.Gamekit` (647 code, 656 tests)
+- [ ] `Materials.Pipeline` (474 code, 448 tests)
+- [ ] `Physics.Pipeline` (433 code, 303 tests)
+- [ ] `Model.Resource` (384 code, 0 tests)
+- [ ] `PropertyAnimation.Resource` (305 code, 191 tests)
+- [ ] `GUI.VFS` (128 code, 97 tests)
+
+### Wave 9: 0 of 6 (7,551 code, 5,612 tests)
+
+- [ ] `ModelImporter` (3,654 code, 3,200 tests)
+- [ ] `GUI.Hosting` (2,453 code, 1,297 tests)
+- [ ] `GUI.Testing` (581 code, 319 tests)
+- [ ] `GUI.Pipeline` (393 code, 338 tests)
+- [ ] `Sequence.Resource` (324 code, 265 tests)
+- [ ] `PropertyAnimation.Pipeline` (146 code, 193 tests)
+
+### Wave 10: 0 of 3 (4,837 code, 3,346 tests)
+
+- [ ] `GUI.Docking` (4,283 code, 2,867 tests)
+- [ ] `GUI.Viewport` (427 code, 243 tests)
+- [ ] `Sequence.Pipeline` (127 code, 236 tests)
+
+### Wave 11: 0 of 1 (276 code, 276 tests)
+
+- [ ] `Pipeline.Registration` (276 code, 276 tests)
+
+### Wave 12: 0 of 5 (14,610 code, 9,578 tests)
+
+Not Foundation or Pipeline, but the five Engine modules that close them: `Render.Pipeline` and `Scene.Pipeline` reach up into these, and inverting that edge would be a redesign of the domain split rather than a port.
+
+- [ ] `Engine.Render` (7,154 code, 4,634 tests)
+- [ ] `Engine.Animation` (3,850 code, 2,680 tests)
+- [ ] `Engine.Physics` (3,177 code, 2,035 tests)
+- [ ] `Engine.Scene` (228 code, 229 tests)
+- [ ] `Engine.Domain` (201 code, 0 tests)
+
+### Wave 13: 0 of 2 (955 code, 845 tests)
+
+Unblocked by wave 12.
+
+- [ ] `Scene.Pipeline` (612 code, 636 tests)
+- [ ] `Render.Pipeline` (343 code, 209 tests)
+
+## After the first pass
+
+142 modules and 226k lines, in three groups, each with its own order to work out when it comes
+up: the rest of `Engine`, then `Editor` and `Tools`, then the plugins and samples. Plus the two
+deferred backends.
+
+- [ ] `RHI.DX12` (9,218), once Vulkan has proven the abstraction and `RHI.Validation` can check
+      it
+- [ ] `RHI.WebGPU` (7,306), with `Shell.Web` and `Runtime.Web` when the web target is real
+
+## The native bindings
+
+Bound on demand, in the module that needs each one. `PortPlan.md` carries the reasoning; this is
+the state.
+
+| binding | lines | first consumer | wave | state |
+|---|---|---|---|---|
+| `Dxc-Beef` | 1,899 | `Shaders` | 3 | not started |
+| `joltc-Beef` | 3,194 | `Physics` | 3 | not started |
+| `zlib-Beef` | 78 | `Zip` | 3 | not started |
+| `SDL3-Beef` | 65,905 | `Shell.SDL3` | 4 | not started, wanted by stage 0 |
+| `Bulkan` | 51,014 | `RHI.Vulkan` | 4 | not started. `Evergine.Bindings.Vulkan` upstream, forked to `Dependencies/Vulkan-Net/` only if it falls short |
+| `miniaudio-Beef` | 256 | `Audio` | 4 | not started |
+| `astcenc-Beef` | 300 | `Texture.Compression` | 4 | not started |
+| `bc7enc-Beef` | 195 | `Texture.Compression` | 4 | not started |
+| `bcdec-Beef` | 177 | `Image.DDS` | 4 | not started |
+| `stb_truetype-Beef` | 2,483 | `Fonts.TrueType` | 5 | not started |
+| `stb_image-Beef` | 1,568 | `Image.IO` | 5 | not started |
+| `sheenbidi-Beef` | 131 | `Fonts.Bidi` | 5 | not started |
+| `mbedtls-Beef` | 130 | `Net.Tls.MbedTLS` | 5 | not started |
+| `ufbx-Beef` | 7,736 | `Model.FBX` | 6 | not started |
+| `cgltf-Beef` | 865 | `Model.GLTF` | 6 | not started |
+| `msdfgen-Beef` | 319 | `Fonts.DistanceField.Baker` | 6 | not started, shim likely written fresh |
+| `harfbuzz-Beef` | 319 | `Fonts.HarfBuzz` | 6 | not started |
+| `meshoptimizer-Beef` | 366 | `Geometry.Pipeline` | 7 | not started |
+
+Not ported at all, and why: `Win32-Beef` (54,810, `RHI.DX12` alone), `wgpu-Beef` (5,495,
+deferred with `RHI.WebGPU`), `cimgui` (8,715) and `recastnavigation` (3,544, DotRecast may mean no
+native library at all) in Engine plugins, `AngelScript-Beef` (341) with the scripting decision,
+and `dr_libs` (2,557), which no project in the tree depends on.
+
+## Divergences from the source trees
+
+Every place the C# deliberately differs from Sedulous and Raptor. A divergence not written down
+here gets rediscovered as a bug.
+
+| what | where | why |
+|---|---|---|
+| No scripting | `Script`, `Script.Facades`, `Script.Resource`, `Script.Pipeline`, `Http.Script`, `Mcp.Script`, and the three VM plugins | the host language is the script language. 6,247 code and 4,114 tests dropped at the bottom rather than patched out at the top |
+| `GUI` loses its `Script` edge | `Scene/GuiScript.cppm` (136 lines), `ScriptDelegate` on a node, in `Tween` and in `Toast` | the facade has no caller and a node's script delegate is a C# delegate. `GUIReflectionImpl` is not script code and becomes generated descriptors |
+| `Net.Manager` RPC dispatch | `ScriptRpcHandler`, `ScriptRpcKind`, `ScriptBinding` | a delegate table, smaller than what it replaces |
+| Registration rows dropped | `Net.Replication`, `Pipeline.Registration` | one script root type, a facade name, the script cook's row |
+| Vulkan is the first RHI backend | wave 4 | runs on every desktop and on Android, binds the system loader rather than a prebuilt library. `RHI.DX12` and `RHI.WebGPU` deferred |
+| Allocators are threaded from the C++, not the Beef | everywhere `IAllocator` appears in Raptor, 963 production sites | Beef is manually managed and answers ownership with `delete` and `scope`. C# has a GC, so Raptor's allocator parameter is the structure that keeps the frame path off the managed heap |
+| The prebuilt native archives are not tracked | `Dependencies/*/dist/` | Sedulous commits 271 files and 548MB of Beef-era static archives. The C# side builds its own, and CoreCLR wants shared libraries |
+| `Policy` has no module | wave 1 | a source-less CMake interface target in Raptor; in C# the job is `Directory.Build.props` |
+
+## Decisions taken
+
+Dated, with the reason, so none of them gets re-litigated from memory.
+
+1. **2026-12-05. Port Sedulous, read Raptor for the allocators.** Sedulous is current to within
+   about 35 commits, its suite is the larger one (202 projects and 306k lines against 190 and
+   254k), and it kept the comments (measured by comment share, denser than the C++ in `Core`,
+   `Render` and `Scene`). The C++ is read for the allocator threading and for the 963 lines in 7
+   modules with no Beef version.
+2. **2026-12-05. Translate in place.** The Beef is imported unchanged in its own commit, then
+   `git mv Thing.bf Thing.cs` and edited, so the translation is a readable diff and git sees the
+   rename. `git ls-files "Code/**/*.bf"` is the ledger.
+3. **2026-12-05. Bottom up by dependency wave, Foundation and Pipeline first**, not in vertical
+   runnable slices, with checkpoints inside the order instead.
+4. **2026-12-05. Close the two collections rather than defer their two upward edges.** Five
+   Engine modules (14,610 code) come in as wave 12 so `Render.Pipeline` and `Scene.Pipeline` can
+   land, and wave 8's renderer gets a scene to render.
+5. **2026-12-05. Vulkan first, not WebGPU.** Same wave, same dependencies, so it is a
+   substitution. The 51k-line `Bulkan` binding looked like the cost, and is not: Bulkan is a fork
+   of `EvergineTeam/Vulkan.NET`, a C# binding on NuGet as `Evergine.Bindings.Vulkan`, so the C#
+   half of those 46,692 generated lines already exists. Both keep the raw Vulkan names, which
+   makes the 8,945-line backend a transliteration rather than the rename a prefix-stripping
+   binding would force. Saves the `wgpu-native` prebuilt and 1,249 lines of backend tests, and
+   needs no second backend for Android.
+6. **2026-12-05. The Vulkan binding comes from upstream, not from a retargeted generator.** A
+   package reference first, measured against the 132 commands and 183 types `RHI.Vulkan` calls;
+   a fork at `Dependencies/Vulkan-Net/` only when something forces it, kept minimal and rebased,
+   because its value is that upstream regenerates from `vk.xml`.
+7. **2026-12-05. Bind the native dependencies on demand**, in the module that needs each, with
+   the linkage decision, `SDL3` and `Bulkan` settled up front because stage 0 and wave 4 cannot
+   wait for them.
+
+## Open questions
+
+Still open, from `PortPlan.md`, and each one blocks something eventually:
+
+1. **Android timing.** Does the first pass keep the Android path alive, or is it picked up later?
+2. **The GUI toolkit.** Port the 76k-line toolkit, or host an existing .NET shell? Wanted during
+   waves 3 to 6, because `GUI` is wave 7.
+3. **Hot reload.** The `AssemblyLoadContext` spike is a stage 0 item precisely because the answer
+   shapes how modules are loaded.
+4. **Raptor's allocator strategy into Sedulous first?** Beef supports custom allocators and
+   Sedulous already did it once for the renderer (`FrameArena : ITypedAllocator`, 120 lines, 11
+   `new:arena` sites). The middle path on the table is generalising `FrameArena` into
+   `Sedulous.Core`, since `Core` is wave 2 either way.
+5. **Byte-for-byte data versions?** Does the port keep Raptor's asset format exactly, so cooked
+   content is interchangeable?
