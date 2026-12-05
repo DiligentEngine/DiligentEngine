@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` started; builds clean, 464 tests pass and 2 Linux-only skip, NativeAOT proven |
+| current wave | 2, `Core` done but for decision 12's hold; builds clean, 479 tests pass and 2 Linux-only skip |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,275 under `Code/` |
+| `.bf` files left to translate | 4,267 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -78,6 +78,10 @@ A source-less CMake interface target in Raptor, carrying the warning and languag
 
 - [ ] `Core` (25,552 code, 11,216 tests)
 
+Done but for decision 12's hold. Every folder is translated, 479 tests pass, and the 6 `.bf`
+files left in it are the five SIMD compute types and their test, kept on purpose so that decision
+is reversible. The row stays unticked by that one thing, since a ported module has no `.bf` left.
+
 Raptor's line count is an upper bound here, not an estimate. `Sedulous.Core` is 12,005 lines in
 144 files, with 10,709 lines of tests in 80, because Beef's corlib supplied what Raptor's Core
 had to write: Raptor's `Containers/` is 1,992 lines against 595, its `Text/` 1,648 against
@@ -116,25 +120,16 @@ Started, in file order rather than as one commit:
       commits: the job system, then `TaskPool`. `Cancel` was dropped for the framework's
       cancellation token (decision 13)
 - [x] `Memory`, all 4 files and their 2 test files, dropped rather than ported (decision 14)
-- [ ] `Serialization` (24 files, 1,815 lines), where the attribute and registry model meets the
-      descriptor generator. It splits cleanly, which the file counts now say: 22 of the 24 files
-      are RUNTIME and are being translated now, and 2 are comptime GENERATORS
-      (`SerializableAttribute`, 253 lines, which emits a Serialize body from the field list, and
-      `SerializableRegistryAttribute`, 74, which emits the registry) whose counterpart is the
-      Roslyn source generator that stage 0 calls for. The contracts and the free functions are
-      done: `SerializeMode`, `ScalarKind`, `TypeId`, `SerializedDataVersion`, `ISerializable`,
-      `ISerializer`, `Serializer`, `SerializerContext`, `SerializerFactory`, `Serialize` and the
-      four field attributes; the binary backend, `RedirectStream`, `BinarySerializer` and
-      `BinarySerializerContext`; and the versioned payload, the schema recorder and the registry,
-      `VersionedPayload`, `SchemaRecorder`, `SerializableRegistry`, `GlobalSerializableRegistry`
-      and `SerializableRenames`. That is the RUNTIME HALF COMPLETE, all 22 files, with 7 test
-      files. The FIRST generator is done too, `[Serialized]`, with its six samples,
-      `WireKeyTests` and `GeneratedSerializeTests`. 2 files and 3 test files left:
-      `SerializableRegistryAttribute`'s generated table (with `TestSerializables` and three cases
-      of `SerializableRegistryTests`), `InheritedSerializeTests`, the seven cases of
-      `VersionedPayloadTests` that drive a generated envelope, and `ForeignType`, which marks a
-      type the project does not own: Beef put the attribute on an `extension`, and the C# answer
-      is a generator feature rather than a language one
+- [x] `Serialization`, all 24 files and their 23 test files. The runtime half translated
+      directly; the two comptime generators became the two Roslyn generators in
+      `Diligent.Core.Generators`, and the test files that drive a generated body came with them.
+      Three files were dropped rather than ported, `ForeignType`, `ForeignTypeSerialization` and
+      `ForeignTypeTests`: the Beef put `[Serializable]` on an `extension`, which both carried the
+      attribute to a type the project does not own and added the interface to it, and C# can do
+      neither. It has exactly ONE user in the whole tree, that test, so nothing in the engine
+      leans on it; if it is ever wanted, the generator can emit a static body and a registration
+      for a named foreign type, which a caller invokes by name, because an interface cannot be
+      added to a type you do not own
 - [x] `Reflection`, all 15 of the files that are being ported, with one test file that has no
       Beef counterpart. The 12 files and 437 lines of script surface went with the no-scripting
       decision, and `IReflectedList` went with them for a reason of its own: its design is

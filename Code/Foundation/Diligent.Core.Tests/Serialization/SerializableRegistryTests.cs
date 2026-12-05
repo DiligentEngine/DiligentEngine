@@ -10,10 +10,10 @@ namespace Diligent.Core.Tests;
 
 /// The registry, and the polymorphic load it exists for.
 ///
-/// Every case here uses an INSTANCE registry and a hand written serializable, so nothing touches
-/// the process-wide one and nothing waits on a generated registration. The Beef's three cases
-/// that do ([SerializableRegistry]'s generated RegisterAll finding every declared type, creating
-/// those types by id, and only attributed types being registered) land with the generator.
+/// Most cases here use an INSTANCE registry and a hand written serializable, so nothing touches
+/// the process-wide one. The three at the end are the generated registry's, and they do touch it:
+/// nothing else in the suite installs anything there, and the cases of one class run one at a
+/// time.
 public class SerializableRegistryTests
 {
     private const ulong SampleId = 0x5A;
@@ -130,6 +130,50 @@ public class SerializableRegistryTests
             HandWrittenSample sample = Assert.IsType<HandWrittenSample>(loaded);
             Assert.Equal(21.5f, sample.Celsius);
         }
+    }
+
+    /// The generated RegisterAll finds every serialized type the project declares, with nothing
+    /// listed anywhere by hand. That is the whole reason the registry is generated: a
+    /// hand-maintained list is a second place to update and a silent failure when someone
+    /// forgets, because the type simply never loads.
+    [Fact]
+    public void RegisterAllFindsEveryDeclaredType()
+    {
+        GlobalSerializableRegistry.Current.Clear();
+        Assert.Equal(0, GlobalSerializableRegistry.Current.Count);
+
+        TestSerializables.RegisterAll();
+
+        Assert.True(
+            GlobalSerializableRegistry.Current.IsRegistered(SerializableSample.StableTypeId));
+        Assert.True(GlobalSerializableRegistry.Current.IsRegistered(VersionedSample.StableTypeId));
+
+        // Every serialized type in the project, not only the two this case names.
+        Assert.True(GlobalSerializableRegistry.Current.Count >= 2);
+    }
+
+    [Fact]
+    public void CreatesByTypeId()
+    {
+        TestSerializables.RegisterAll();
+
+        ISerializable? created =
+            GlobalSerializableRegistry.Current.Create(SerializableSample.StableTypeId);
+        Assert.IsType<SerializableSample>(created);
+
+        ISerializable? versioned =
+            GlobalSerializableRegistry.Current.Create(VersionedSample.StableTypeId);
+        Assert.IsType<VersionedSample>(versioned);
+    }
+
+    /// Only what carries the attribute is registered. A hand-written ISerializable is
+    /// serializable but not constructible by id, because nothing recorded an id for it.
+    [Fact]
+    public void OnlyAttributedTypesAreRegistered()
+    {
+        TestSerializables.RegisterAll();
+        Assert.Null(GlobalSerializableRegistry.Current.Create(
+            TypeId.Of("Diligent.Core.Tests.HandWrittenSample")));
     }
 
     /// A type this build does not have is skipped whole rather than desyncing the stream, which

@@ -9,3 +9,5 @@ Rule ID | Category               | Severity | Notes
 DLG0001 | Diligent.Serialization | Error    | A [Serialized] type must be partial
 DLG0002 | Diligent.Serialization | Error    | A base's private field cannot be serialized
 DLG0003 | Diligent.Serialization | Warning  | An auto-property on a serialized type is not stored
+DLG0004 | Diligent.Serialization | Warning  | A serialized value type cannot be registered by id
+DLG0005 | Diligent.Serialization | Error    | A serializable registry must be partial

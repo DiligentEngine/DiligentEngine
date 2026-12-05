@@ -2,6 +2,8 @@ using System;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Xunit;
+using BinaryReader = Diligent.Core.IO.BinaryReader;
+using BinaryWriter = Diligent.Core.IO.BinaryWriter;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
 using SeekOrigin = System.IO.SeekOrigin;
 using static Diligent.Core.Serialization.Serializing;
@@ -14,11 +16,10 @@ namespace Diligent.Core.Tests;
 /// reader that guessed at an older layout would decode the wrong fields and hand back a value
 /// that looks perfectly plausible.
 ///
-/// Seven of the Beef's cases are not here yet: they drive a GENERATED body ([Serializable]'s
-/// envelope, and the [Appended], [Retired] and [Renamed] fields a legacy reader decodes), and
-/// those rules live in the generator rather than in this file. They land with it. What is here is
-/// every rule VersionedPayload itself owns, driven through hand written envelopes, which is also
-/// the shape the generator must emit.
+/// The cases that drive a GENERATED body are at the end: the envelope [Serialized] emits, and
+/// the [Appended], [Retired] and [Renamed] fields a legacy reader decodes. Those rules live in
+/// the generator; the ones before them are VersionedPayload's own, driven through hand written
+/// envelopes, which is also the shape the generator has to emit.
 public class VersionedPayloadTests
 {
     [Fact]
@@ -370,6 +371,258 @@ public class VersionedPayloadTests
             Assert.False(reader.IsOk, "without the reader, data with no envelope is refused");
             VersionedPayload.End(reader);
         }
+    }
+
+    /// Declaring a version is how you opt in. It costs bytes in every payload, so a type that
+    /// never needs to migrate should not be paying for one.
+    [Fact]
+    public void AnUnversionedTypeWritesNoEnvelope()
+    {
+        MemoryStream plain = new MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(plain, SerializeMode.Write);
+            SerializableSample sample = new SerializableSample();
+            Serialize(writer, (ISerializable)sample);
+        }
+
+        // Id, weight, enabled, kind, three floats, a guid, and an empty prefixed string.
+        Assert.Equal(4 + 4 + 1 + 2 + 12 + 16 + 4, plain.Size());
+    }
+
+    [Fact]
+    public void AVersionedTypeWritesItsChainFirst()
+    {
+        MemoryStream stream = new MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(stream, SerializeMode.Write);
+            VersionedSample sample = new VersionedSample { Value = 9 };
+            Serialize(writer, (ISerializable)sample);
+        }
+
+        // A uint count, then one (ulong id, uint version) pair, then the field.
+        Assert.Equal(4 + (8 + 4) + 4, stream.Size());
+
+        Assert.Equal(0, stream.Seek(0, SeekOrigin.Begin));
+        BinaryReader reader = new BinaryReader(stream);
+        Assert.True(reader.Read(out uint count));
+        Assert.True(reader.Read(out ulong typeId));
+        Assert.True(reader.Read(out uint version));
+        Assert.True(reader.Read(out int value));
+
+        Assert.Equal(1u, count);
+        Assert.Equal(VersionedSample.StableTypeId, typeId);
+        Assert.Equal(3u, version);
+        Assert.Equal(9, value);
+    }
+
+    [Fact]
+    public void AVersionedTypeRoundTrips()
+    {
+        MemoryStream stream = new MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(stream, SerializeMode.Write);
+            VersionedSample sample = new VersionedSample { Value = -321 };
+            Serialize(writer, (ISerializable)sample);
+        }
+
+        Assert.Equal(0, stream.Seek(0, SeekOrigin.Begin));
+        VersionedSample target = new VersionedSample();
+        {
+            BinarySerializer reader = new BinarySerializer(stream, SerializeMode.Read);
+            Serialize(reader, (ISerializable)target);
+            Assert.True(reader.IsOk);
+        }
+
+        Assert.Equal(-321, target.Value);
+    }
+
+    /// A generated body refused its version reads none of its fields: the payload is in another
+    /// layout, and reading it as this one overwrote them with what the failed read handed back.
+    [Fact]
+    public void AGeneratedBodyLeavesARefusedPayloadUnread()
+    {
+        MemoryStream old = new MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(old, SerializeMode.Write);
+
+            // The type is at 3.
+            VersionedPayload.Begin(writer, VersionedSample.StableTypeId, 1);
+            writer.BeginObject();
+            int value = 77;
+            writer.Key("value");
+            Serialize(writer, ref value);
+            writer.EndObject();
+            VersionedPayload.End(writer);
+        }
+
+        Assert.Equal(0, old.Seek(0, SeekOrigin.Begin));
+        VersionedSample target = new VersionedSample { Value = 5 };
+        BinarySerializer reader = new BinarySerializer(old, SerializeMode.Read);
+        Serialize(reader, (ISerializable)target);
+        Assert.True(reader.Status.TryGetError(out ErrorCode error));
+        Assert.Equal(ErrorCode.NotSupported, error);
+        Assert.Equal(5, target.Value);
+        Assert.Equal(0u, reader.Version);
+    }
+
+    /// A legacy reader (minReadVersion) takes data stored before a field was [Appended(version)],
+    /// positional binary included: the field keeps its default and the read stays in step. Data
+    /// older than the legacy reader still refuses.
+    [Fact]
+    public void ALegacyReaderReadsAPayloadFromBeforeAnAppendedField()
+    {
+        {
+            MemoryStream stream = new MemoryStream();
+            WriteGrownV1(stream, 1, 41);
+            GrownVersionedSample target = new GrownVersionedSample();
+            BinarySerializer reader = new BinarySerializer(stream, SerializeMode.Read);
+            Serialize(reader, (ISerializable)target);
+            Assert.True(reader.IsOk);
+            Assert.Equal(41, target.Value);
+            Assert.Equal(-2, target.Added);
+        }
+
+        // The current version round trips the appended field.
+        {
+            MemoryStream stream = new MemoryStream();
+            {
+                BinarySerializer writer = new BinarySerializer(stream, SerializeMode.Write);
+                GrownVersionedSample sample = new GrownVersionedSample
+                {
+                    Value = 5,
+                    Added = 6,
+                };
+                Serialize(writer, (ISerializable)sample);
+            }
+
+            Assert.Equal(0, stream.Seek(0, SeekOrigin.Begin));
+            GrownVersionedSample target = new GrownVersionedSample();
+            BinarySerializer reader = new BinarySerializer(stream, SerializeMode.Read);
+            Serialize(reader, (ISerializable)target);
+            Assert.True(reader.IsOk);
+            Assert.Equal(5, target.Value);
+            Assert.Equal(6, target.Added);
+        }
+
+        // Below the legacy reader: refused.
+        {
+            MemoryStream stream = new MemoryStream();
+            WriteGrownV1(stream, 0, 41);
+            GrownVersionedSample target = new GrownVersionedSample();
+            BinarySerializer reader = new BinarySerializer(stream, SerializeMode.Read);
+            Serialize(reader, (ISerializable)target);
+            Assert.False(reader.IsOk);
+        }
+    }
+
+    /// A field [Retired(version)] reads from data stored before the version that dropped it, in
+    /// its old place, positional binary included, and is never written: a payload saved since,
+    /// and a copy made through the serializer, holds none.
+    [Fact]
+    public void ARetiredFieldReadsFromOlderDataAloneAndIsNeverWritten()
+    {
+        // Version 1, by hand: the chain, then the three fields it had.
+        {
+            MemoryStream stream = new MemoryStream();
+            WriteThreeFieldV1(stream, ShrunkVersionedSample.StableTypeId, 7, 4, 9);
+            ShrunkVersionedSample target = new ShrunkVersionedSample();
+            BinarySerializer reader = new BinarySerializer(stream, SerializeMode.Read);
+            Serialize(reader, (ISerializable)target);
+            Assert.True(reader.IsOk);
+            Assert.Equal(7, target.Before);
+            Assert.Equal(4, target.Carried);
+            Assert.Equal(9, target.After);
+        }
+
+        // The current version writes the two fields alone, under their keys.
+        {
+            MemoryStream stream = new MemoryStream();
+            {
+                KeyRecordingSerializer writer =
+                    new KeyRecordingSerializer(stream, SerializeMode.Write);
+                ShrunkVersionedSample sample = new ShrunkVersionedSample
+                {
+                    Before = 1,
+                    Carried = 5,
+                    After = 2,
+                };
+                Serialize(writer, (ISerializable)sample);
+                Assert.True(writer.IsOk);
+                Assert.DoesNotContain("oldCount", writer.Keys);
+                Assert.DoesNotContain("carried", writer.Keys);
+            }
+
+            Assert.Equal(0, stream.Seek(0, SeekOrigin.Begin));
+            ShrunkVersionedSample target = new ShrunkVersionedSample();
+            BinarySerializer reader = new BinarySerializer(stream, SerializeMode.Read);
+            Serialize(reader, (ISerializable)target);
+            Assert.True(reader.IsOk);
+            Assert.Equal(1, target.Before);
+            Assert.Equal(0, target.Carried);
+            Assert.Equal(2, target.After);
+        }
+    }
+
+    /// A field [Renamed(version)] reads from data stored before the version in its old place,
+    /// positional binary included, and is written under its own key alone.
+    [Fact]
+    public void ARenamedFieldReadsOlderDataInPlaceAndWritesItsNewKey()
+    {
+        // Version 1, by hand: the chain, then the three fields.
+        {
+            MemoryStream stream = new MemoryStream();
+            WriteThreeFieldV1(stream, RenamedVersionedSample.StableTypeId, 7, 4, 9);
+            RenamedVersionedSample target = new RenamedVersionedSample();
+            BinarySerializer reader = new BinarySerializer(stream, SerializeMode.Read);
+            Serialize(reader, (ISerializable)target);
+            Assert.True(reader.IsOk);
+            Assert.Equal(7, target.Before);
+            Assert.Equal(4, target.Moved);
+            Assert.Equal(9, target.After);
+        }
+
+        // The current version writes the new key, never the former one.
+        {
+            MemoryStream stream = new MemoryStream();
+            KeyRecordingSerializer writer =
+                new KeyRecordingSerializer(stream, SerializeMode.Write);
+            RenamedVersionedSample sample = new RenamedVersionedSample { Moved = 5 };
+            Serialize(writer, (ISerializable)sample);
+            Assert.True(writer.IsOk);
+            Assert.DoesNotContain("oldName", writer.Keys);
+            Assert.Contains("moved", writer.Keys);
+        }
+    }
+
+    /// A version 1 payload, written by hand: the chain, then the one field it had.
+    private static void WriteGrownV1(MemoryStream stream, uint version, int value)
+    {
+        {
+            BinaryWriter writer = new BinaryWriter(stream);
+            Assert.True(writer.Write(1u));
+            Assert.True(writer.Write(GrownVersionedSample.StableTypeId));
+            Assert.True(writer.Write(version));
+            Assert.True(writer.Write(value));
+        }
+
+        Assert.Equal(0, stream.Seek(0, SeekOrigin.Begin));
+    }
+
+    /// A version 1 payload of three ints, written by hand.
+    private static void WriteThreeFieldV1(
+        MemoryStream stream, ulong typeId, int first, int second, int third)
+    {
+        {
+            BinaryWriter writer = new BinaryWriter(stream);
+            Assert.True(writer.Write(1u));
+            Assert.True(writer.Write(typeId));
+            Assert.True(writer.Write(1u));
+            Assert.True(writer.Write(first));
+            Assert.True(writer.Write(second));
+            Assert.True(writer.Write(third));
+        }
+
+        Assert.Equal(0, stream.Seek(0, SeekOrigin.Begin));
     }
 
     /// A keyed backend over binary that says whether the envelope's key is there, as the text
