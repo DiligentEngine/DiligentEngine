@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` started; builds clean, 119 tests pass, NativeAOT proven |
+| current wave | 2, `Core` started; builds clean, 159 tests pass, NativeAOT proven |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,444 under `Code/` |
+| `.bf` files left to translate | 4,435 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -87,13 +87,14 @@ Started, in file order rather than as one commit:
 - [x] `Random`, `SystemEntropy`, `Sha256`, `FixedStepper`, and `Math/GuidGeneration` with them
 - [ ] `SystemPaths`, which needs `IO/Path`'s join and so lands with `IO`
 - [ ] `Math`, ported whole per decision 7, less `GuidScripting` (scripting) and the five SIMD
-      files (decision 12, 374 lines). 13 of its 36 files are done: `Math` itself, the seven small
+      files (decision 12, 374 lines). 18 of its 36 files are done: `Math` itself, the seven small
       enums, `Color` and `Color32`, and the packed vectors `Float2`, `Float3` and `Float4`, with
-      their tests. 17 files and 2,626 lines left: `Quaternion`, the matrices (`Float3x3`,
-      `Float4x4`, `Transform`, `Projection`), the geometry (`AABB`, `Plane`, `Ray`, `Rectangle`,
-      `BoundingSphere`, `BoundingFrustum`, `BoundingVolumes`) and the curves (`Curve`,
-      `CurveKey`, `Easings`, `Gradient`, `ContentFit`). `Quaternion` needs `Float4x4`, so the
-      matrices go first
+      their tests, and the matrices and rotation: `Float3x3`, `Float4x4`, `Quaternion`,
+      `Transform` and `Projection` with theirs, which went together because `Quaternion` needs
+      `Float4x4` and `Float4x4Tests` needs all five. 12 files and 1,744 lines left: the geometry
+      (`AABB`, `Plane`, `Ray`, `Rectangle`, `BoundingSphere`, `BoundingFrustum`,
+      `BoundingVolumes`) and the curves (`Curve`, `CurveKey`, `Easings`, `Gradient`,
+      `ContentFit`)
 - [x] `Containers`, all three files
 - [ ] `IO`, `Logging`, `System`, `Threading`
 - [ ] `Serialization` (24 files, 1,815 lines), where the attribute and registry model meets the
@@ -327,6 +328,10 @@ here gets rediscovered as a bug.
 
 | what | where | why |
 |---|---|---|
+| A matrix's elements are nested inline arrays | `Core/Math/Float3x3.cs`, `Float4x4.cs` | Beef's `float[3][3]` and `float[4][4]` are inline storage; C#'s counterpart is `[InlineArray]`, one struct for a row and one for the rows, so `M[row][col]` reads exactly as the Beef's 668 call sites write it and the bytes are the same 36 and 64 contiguous. The two-argument `M[row, col]` indexer stays the public way in |
+| Matrices are taken by `in` | `Core/Math/Float3x3.cs`, `Float4x4.cs`, `Quaternion.cs`, `Transform.cs`, `Projection.cs` | Raptor takes `const Float4x4&` everywhere and the Beef's own comment says large matrices are taken by `in` although its signatures do not. 64 bytes per call is worth the reference, and the read-only members are marked `readonly` so there is no defensive copy |
+| `float* Data` becomes a span | `Core/Math/Float4x4.cs` | the Beef handed out a raw pointer to its sixteen floats for GPU upload. `AsSpan` and `AsReadOnlySpan` carry the length, so a copy cannot run off the end, and they need no pinning because the matrix is a value the caller holds. Its three Beef callers are two sample uploads and the glTF loader's copy in, both directions a span covers |
+| `Inverse`'s scratch array is a stackalloc | `Core/Math/Float4x4.cs` | Beef's `float[16]` local is stack storage there and would be a heap array in C#. `stackalloc float[16]` keeps the allocation count at zero, which matters because this runs per visible object |
 | The SIMD compute types are not ported | `Core/Math/Float4Simd`, `Vector2/3/4`, `Matrix4`, `SimdMathTests` (562 lines), against Raptor's `Simd`, `SimdVector`, `SimdMatrix`, `SimdConfig` (630) | decision 12. Nothing outside that group and its own test uses them in either tree, and the Beef ones are built on language level `float4` and `ShuffleVector` that C# has no counterpart for, so this would be a rewrite of dead code |
 | Compound assignment is derived, not declared | `Core/Math/Float2.cs`, `Float3.cs`, `Float4.cs` | Beef does not derive `+=` from `+`, so each type declared four mutating compound operators beside its four binary ones. C# derives them, with the same result for a value type and one copy of the arithmetic to keep correct. C# 14 would allow declaring them, but only an in-place mutation of a large value would earn that |
 | Equality takes four members where the Beef took one | `Core/Math/*.cs` | Beef's `[Commutable] operator==` gave `!=` and `Equals` for free. C# warns unless `==`, `!=`, `Equals(T)`, `Equals(object)` and `GetHashCode` are all present and agree, so each value type spells out all five. `IEquatable<T>` as well, which keeps a boxing conversion out of a generic comparison |
@@ -344,7 +349,7 @@ here gets rediscovered as a bug.
 | Scalar trig is single precision | `Core/Math/Math.cs` | the Beef computed in double and narrowed, because its corlib has no float trig. Raptor calls `std::sqrt(f32)` and `std::sin(f32)`, so `MathF` is the closer of the two to the C++ as well as the faster. A last bit may differ from Sedulous for the same input |
 | Beef's namespace-scope `static {}` blocks become one partial class | `Core/Math/*.cs` | Beef spells free functions as an anonymous static block per file, so a caller writes `Clamp(x, 0, 1)` unqualified. `static partial class Math` is the counterpart: each file adds its own overloads, so `Lerp(Color, Color, float)` stays in the same overload set as `Lerp(float, float, float)`, and a caller writes `using static Diligent.Core.Math;`. It shadows `System.Math` inside the engine, with the same outside-the-namespace caveat as `Random` |
 | A struct constant becomes a static readonly field | `Core/Math/Color.cs`, `Color32.cs` | C# allows `const` only for the primitives, so `Color.White` and the rest are `static readonly`, as the framework's own colour types have them |
-| `new Color()` and `default(Color)` differ | `Core/Math/Color.cs`, `Color32.cs` | Beef's field initialisers gave an opaque alpha to both. C# runs the parameterless constructor for `new Color()` and skips it for `default(Color)`, so the second is transparent black. Both are now pinned by a test |
+| `new T()` and `default(T)` differ on every type with field initialisers | `Core/Math/Color.cs`, `Color32.cs`, `Quaternion.cs`, `Transform.cs` | Beef's field initialisers applied to every way of making a value. C# runs the parameterless constructor for `new T()` and skips it for `default(T)`, so the zeroed form is a transparent colour, a quaternion that is not a rotation, and a transform whose zero scale collapses what it is applied to. Each is pinned by a test, and `Transform` keeps the Beef's own warning about it: there the trap was a `const Transform` folded without its initialisers, which C# cannot write at all |
 | No compile-time assertions | `Core/Math/MathTests.cs`, `Float2Tests.cs`, `Float3Tests.cs`, `Float4Tests.cs` | Beef's `Compiler.Assert` in a never-called method stopped the BUILD when a constant was wrong or a struct's layout moved. C# has no comptime assert, so those facts are checked at run time with the rest. The layout cases keep their force: `Unsafe.SizeOf<T>()` and `Unsafe.ByteOffset` through the tests' `Layout` helper, which needs no field name string and nothing the trimmer can lose, where `offsetof` was a keyword |
 | `HandlePool.Get` hands back a reference, not a pointer | `Core/Containers/HandlePool.cs` | the Beef returned `T*` into a slot. A `ref T` is what the collector tracks, so the value may be a managed type and the slot still never moves out from under it. Absence is `Unsafe.NullRef<T>()`, which `Unsafe.IsNullRef` tests, and a `TryGet` is there for callers that want a copy. The test's pointer-identity assertion becomes `Unsafe.AreSame`, which asks the same question |
 | A `HandlePool` is disposable | `Core/Containers/HandlePool.cs` | the Beef freed its pages in a destructor. The pages are the collector's here, so what Dispose is for is the pool id, of which there are 255 per handle type. A pool never disposed holds its id until the process ends, where Beef's scope exit released it |
