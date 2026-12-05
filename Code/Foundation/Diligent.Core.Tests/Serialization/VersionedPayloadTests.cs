@@ -1,0 +1,411 @@
+using System;
+using Diligent.Core.IO;
+using Diligent.Core.Serialization;
+using Xunit;
+using MemoryStream = Diligent.Core.IO.MemoryStream;
+using SeekOrigin = System.IO.SeekOrigin;
+using static Diligent.Core.Serialization.Serializing;
+
+namespace Diligent.Core.Tests;
+
+/// Version envelopes: the stamp that says which layout a payload was written under.
+///
+/// ONE supported layout per type. The stamp exists to REFUSE anything else, not to migrate it: a
+/// reader that guessed at an older layout would decode the wrong fields and hand back a value
+/// that looks perfectly plausible.
+///
+/// Seven of the Beef's cases are not here yet: they drive a GENERATED body ([Serializable]'s
+/// envelope, and the [Appended], [Retired] and [Renamed] fields a legacy reader decodes), and
+/// those rules live in the generator rather than in this file. They land with it. What is here is
+/// every rule VersionedPayload itself owns, driven through hand written envelopes, which is also
+/// the shape the generator must emit.
+public class VersionedPayloadTests
+{
+    [Fact]
+    public void CurrentDataReadsBothFields()
+    {
+        MemoryStream stream = new MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(stream, SerializeMode.Write);
+            StaleVersionSample sample = new StaleVersionSample { Width = 7, Height = 11 };
+            Serialize(writer, sample);
+        }
+
+        Assert.Equal(4 + (8 + 4) + 4 + 4, stream.Size());
+
+        Assert.Equal(0, stream.Seek(0, SeekOrigin.Begin));
+        StaleVersionSample target = new StaleVersionSample();
+        {
+            BinarySerializer reader = new BinarySerializer(stream, SerializeMode.Read);
+            Serialize(reader, target);
+        }
+
+        Assert.Equal(7, target.Width);
+        Assert.Equal(11, target.Height);
+    }
+
+    /// A payload written under an older version is REFUSED, not migrated.
+    ///
+    /// This is the whole bargain: bumping a data version means re-saving what was written under
+    /// the old one. The alternative is a reader that quietly decodes the wrong fields, which fails
+    /// much later and much less obviously.
+    [Fact]
+    public void StaleDataIsRefusedRatherThanMigrated()
+    {
+        MemoryStream old = new MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(old, SerializeMode.Write);
+            StaleVersionSample sample = new StaleVersionSample
+            {
+                WriteVersion = 1,
+                Width = 42,
+                Height = 999,
+            };
+            Serialize(writer, sample);
+        }
+
+        Assert.Equal(0, old.Seek(0, SeekOrigin.Begin));
+        StaleVersionSample target = new StaleVersionSample();
+        BinarySerializer reader = new BinarySerializer(old, SerializeMode.Read);
+        Serialize(reader, target);
+
+        Assert.False(reader.IsOk, "the version one payload was refused");
+        Assert.True(reader.Status.TryGetError(out ErrorCode error));
+        Assert.Equal(ErrorCode.NotSupported, error);
+    }
+
+    /// A chain carrying MORE entries than the type declares is refused too: it describes a type
+    /// hierarchy this build does not have, so the fields after it are not ours to read.
+    [Fact]
+    public void AChainWithExtraEntriesIsRefused()
+    {
+        MemoryStream stream = new MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(stream, SerializeMode.Write);
+            ReadOnlySpan<SerializedDataVersion> chain =
+            [
+                new SerializedDataVersion(
+                    StaleVersionSample.StableTypeId, StaleVersionSample.CurrentVersion),
+                new SerializedDataVersion(0xBA5E, 1),
+            ];
+            VersionedPayload.Begin(writer, chain);
+            VersionedPayload.End(writer);
+        }
+
+        Assert.Equal(0, stream.Seek(0, SeekOrigin.Begin));
+        BinarySerializer reader = new BinarySerializer(stream, SerializeMode.Read);
+        VersionedPayload.Begin(
+            reader, StaleVersionSample.StableTypeId, StaleVersionSample.CurrentVersion);
+        Assert.False(reader.IsOk);
+        Assert.True(reader.Status.TryGetError(out ErrorCode error));
+        Assert.Equal(ErrorCode.NotSupported, error);
+        VersionedPayload.End(reader);
+    }
+
+    /// And a chain naming a DIFFERENT type: the right version of the wrong thing is still the
+    /// wrong thing.
+    [Fact]
+    public void AChainNamingAnotherTypeIsRefused()
+    {
+        MemoryStream stream = new MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(stream, SerializeMode.Write);
+            VersionedPayload.Begin(writer, 0xF00D, StaleVersionSample.CurrentVersion);
+            VersionedPayload.End(writer);
+        }
+
+        Assert.Equal(0, stream.Seek(0, SeekOrigin.Begin));
+        BinarySerializer reader = new BinarySerializer(stream, SerializeMode.Read);
+        VersionedPayload.Begin(
+            reader, StaleVersionSample.StableTypeId, StaleVersionSample.CurrentVersion);
+        Assert.False(reader.IsOk);
+        Assert.True(reader.Status.TryGetError(out ErrorCode error));
+        Assert.Equal(ErrorCode.NotSupported, error);
+        VersionedPayload.End(reader);
+    }
+
+    /// A type stored under a FORMER name is the same type: a rename makes its old id an identity
+    /// of the current one, so a payload saved before the move still reads.
+    [Fact]
+    public void AFormerIdentityIsAcceptedOnceTheRenameIsRegistered()
+    {
+        const string Former = "Diligent.Core.Tests.MovedSample";
+        const string Current = "Diligent.Content.MovedSample";
+
+        MemoryStream stream = new MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(stream, SerializeMode.Write);
+            VersionedPayload.Begin(writer, TypeId.Of(Former), 2);
+            VersionedPayload.End(writer);
+        }
+
+        // Without the rename, the stored id names a type this build does not have.
+        Assert.Equal(0, stream.Seek(0, SeekOrigin.Begin));
+        {
+            BinarySerializer reader = new BinarySerializer(stream, SerializeMode.Read);
+            VersionedPayload.Begin(reader, TypeId.Of(Current), 2);
+            Assert.False(reader.IsOk);
+            VersionedPayload.End(reader);
+        }
+
+        SerializableRenames.Register(Former, Current);
+        try
+        {
+            Assert.Equal(0, stream.Seek(0, SeekOrigin.Begin));
+            BinarySerializer reader = new BinarySerializer(stream, SerializeMode.Read);
+            VersionedPayload.Begin(reader, TypeId.Of(Current), 2);
+            Assert.True(reader.IsOk, "the former identity is the same type");
+            VersionedPayload.End(reader);
+
+            Assert.True(SerializableRenames.TryCurrentName(Former, out string? current));
+            Assert.Equal(Current, current);
+            Assert.False(SerializableRenames.TryCurrentName(Current, out string? _));
+        }
+        finally
+        {
+            SerializableRenames.Clear();
+        }
+    }
+
+    /// Outside any payload there is no version, and asking for one that is not in the chain
+    /// answers zero rather than the concrete type's.
+    [Fact]
+    public void VersionIsZeroOutsideAScopeAndForAbsentTypes()
+    {
+        MemoryStream stream = new MemoryStream();
+        BinarySerializer ar = new BinarySerializer(stream, SerializeMode.Write);
+        Assert.Equal(0u, ar.Version);
+        Assert.Equal(0u, ar.VersionOf(12345));
+
+        ReadOnlySpan<SerializedDataVersion> chain = [new SerializedDataVersion(777, 4)];
+        ar.PushVersionScope(chain);
+        Assert.Equal(4u, ar.Version);
+        Assert.Equal(4u, ar.VersionOf(777));
+        Assert.Equal(0u, ar.VersionOf(778));
+
+        ar.PopVersionScope();
+        Assert.Equal(0u, ar.Version);
+    }
+
+    /// Scopes nest, and leaving one restores the one outside it.
+    [Fact]
+    public void ScopesNestAndRestore()
+    {
+        MemoryStream stream = new MemoryStream();
+        BinarySerializer ar = new BinarySerializer(stream, SerializeMode.Write);
+
+        ReadOnlySpan<SerializedDataVersion> outer = [new SerializedDataVersion(1, 10)];
+        ReadOnlySpan<SerializedDataVersion> inner = [new SerializedDataVersion(2, 20)];
+
+        ar.PushVersionScope(outer);
+        Assert.Equal(10u, ar.Version);
+
+        ar.PushVersionScope(inner);
+        Assert.Equal(20u, ar.Version);
+        Assert.Equal(0u, ar.VersionOf(1));
+
+        ar.PopVersionScope();
+        Assert.Equal(10u, ar.Version);
+
+        ar.PopVersionScope();
+        Assert.Equal(0u, ar.Version);
+    }
+
+    /// A chain length that could not be real is a corrupt stream. Reading it out would desync
+    /// everything after, so it fails instead.
+    [Fact]
+    public void AnImplausibleChainLengthFailsThePayload()
+    {
+        // Past the chain limit, though few enough that the reader takes the count unasked.
+        MemoryStream stream = new MemoryStream();
+        Assert.True(stream.WriteValue(100u));
+        Assert.Equal(0, stream.Seek(0, SeekOrigin.Begin));
+
+        BinarySerializer reader = new BinarySerializer(stream, SerializeMode.Read);
+        VersionedPayload.Begin(reader, 1, 1);
+        Assert.False(reader.IsOk);
+        Assert.True(reader.Status.TryGetError(out ErrorCode error));
+        Assert.Equal(ErrorCode.OutOfRange, error);
+        Assert.Equal(0u, reader.Version);
+        VersionedPayload.End(reader);
+
+        // A count the bytes left cannot hold fails sooner, as the array's count.
+        MemoryStream huge = new MemoryStream();
+        Assert.True(huge.WriteValue(100000u));
+        Assert.Equal(0, huge.Seek(0, SeekOrigin.Begin));
+
+        BinarySerializer hugeReader = new BinarySerializer(huge, SerializeMode.Read);
+        VersionedPayload.Begin(hugeReader, 1, 1);
+        Assert.True(hugeReader.Status.TryGetError(out ErrorCode hugeError));
+        Assert.Equal(ErrorCode.Internal, hugeError);
+        Assert.Equal(0u, hugeReader.Version);
+        VersionedPayload.End(hugeReader);
+    }
+
+    /// A LEGACY READER moves the floor: a stored version at or above it is accepted and the scope
+    /// reports what the DATA said, so the body can branch; below the floor, and above the current
+    /// version, are still refused.
+    [Fact]
+    public void ALegacyReaderAcceptsDownToItsFloorAndNoFurther()
+    {
+        const ulong Type = 0xFEED;
+        const uint Current = 3;
+        const uint Floor = 2;
+
+        // At the floor: accepted, and the STORED version is what the body sees.
+        MemoryStream atFloor = new MemoryStream();
+        Write(atFloor, Floor);
+        (bool floorOk, uint floorVersion) = Read(atFloor, Floor);
+        Assert.True(floorOk, "a payload at the floor is accepted");
+        Assert.Equal(Floor, floorVersion);
+
+        // The current version still reads as itself.
+        MemoryStream current = new MemoryStream();
+        Write(current, Current);
+        (bool currentOk, uint currentVersion) = Read(current, Floor);
+        Assert.True(currentOk);
+        Assert.Equal(Current, currentVersion);
+
+        // BELOW the floor: refused, the reader having declared it cannot decode that layout.
+        MemoryStream older = new MemoryStream();
+        Write(older, Floor - 1);
+        Assert.False(Read(older, Floor).Ok, "below the floor is still refused");
+
+        // ABOVE the current version: refused whatever the floor says, since data from a later
+        // build describes fields this one does not have.
+        MemoryStream newer = new MemoryStream();
+        Write(newer, Current + 1);
+        Assert.False(Read(newer, Floor).Ok, "a future version is refused, floor or no floor");
+
+        // And with NO floor the old rule holds exactly.
+        MemoryStream strict = new MemoryStream();
+        Write(strict, Floor);
+        Assert.False(Read(strict, 0).Ok, "no floor means the current version alone");
+
+        // A payload carrying exactly `stored` in its chain.
+        static void Write(MemoryStream into, uint stored)
+        {
+            BinarySerializer writer = new BinarySerializer(into, SerializeMode.Write);
+            ReadOnlySpan<SerializedDataVersion> chain =
+                [new SerializedDataVersion(Type, stored)];
+            VersionedPayload.Begin(writer, chain);
+            VersionedPayload.End(writer);
+        }
+
+        // Reads it back under the floor, answering what the scope reported.
+        static (bool Ok, uint Version) Read(MemoryStream from, uint floor)
+        {
+            Assert.Equal(0, from.Seek(0, SeekOrigin.Begin));
+            BinarySerializer reader = new BinarySerializer(from, SerializeMode.Read);
+            VersionedPayload.Begin(reader, Type, Current, floor);
+            (bool, uint) answer = (reader.IsOk, reader.Version);
+            VersionedPayload.End(reader);
+            return answer;
+        }
+    }
+
+    /// A type that keeps a legacy reader from version 0 reads its version 0 data: an envelope
+    /// stamped 0, and on a keyed backend a payload with no envelope at all (stored before the type
+    /// was versioned), the scope saying 0; without the reader both are refused.
+    [Fact]
+    public void ALegacyReaderFromVersionZeroReadsNeverVersionedData()
+    {
+        const ulong Type = 0xBEEF;
+
+        // An envelope stamped 0, read by a type now at version 1.
+        MemoryStream stamped = new MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(stamped, SerializeMode.Write);
+            VersionedPayload.Begin(writer, Type, 0);
+            VersionedPayload.End(writer);
+        }
+
+        foreach (bool keeps in new[] { true, false })
+        {
+            Assert.Equal(0, stamped.Seek(0, SeekOrigin.Begin));
+            BinarySerializer reader = new BinarySerializer(stamped, SerializeMode.Read);
+            VersionedPayload.Begin(reader, Type, 1, 0, keeps);
+            Assert.Equal(keeps, reader.IsOk);
+            if (keeps)
+            {
+                Assert.Equal(0u, reader.Version);
+            }
+
+            VersionedPayload.End(reader);
+        }
+
+        // No envelope: the payload's own field alone, as the type wrote it before it had one.
+        MemoryStream bare = new MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(bare, SerializeMode.Write);
+            int value = 77;
+            writer.Key("value");
+            Serialize(writer, ref value);
+        }
+
+        Assert.Equal(0, bare.Seek(0, SeekOrigin.Begin));
+        {
+            EnvelopeKeySerializer reader = new EnvelopeKeySerializer(bare, SerializeMode.Read)
+            {
+                HasEnvelope = false,
+            };
+            VersionedPayload.Begin(reader, Type, 1, 0, true);
+            Assert.True(reader.IsOk);
+            Assert.Equal(0u, reader.Version);
+
+            int value = 0;
+            reader.Key("value");
+            Serialize(reader, ref value);
+            Assert.Equal(77, value);
+            VersionedPayload.End(reader);
+        }
+
+        Assert.Equal(0, bare.Seek(0, SeekOrigin.Begin));
+        {
+            EnvelopeKeySerializer reader = new EnvelopeKeySerializer(bare, SerializeMode.Read)
+            {
+                HasEnvelope = false,
+            };
+            VersionedPayload.Begin(reader, Type, 1);
+            Assert.False(reader.IsOk, "without the reader, data with no envelope is refused");
+            VersionedPayload.End(reader);
+        }
+    }
+
+    /// A keyed backend over binary that says whether the envelope's key is there, as the text
+    /// format can: a payload stored before its type was versioned has none.
+    private sealed class EnvelopeKeySerializer : Serializer
+    {
+        private readonly BinarySerializer m_inner;
+
+        public EnvelopeKeySerializer(IStream stream, SerializeMode mode)
+            : base(mode)
+        {
+            m_inner = new BinarySerializer(stream, mode);
+        }
+
+        public bool HasEnvelope { get; set; } = true;
+
+        public override bool HasKey(ReadOnlySpan<char> name) =>
+            !name.SequenceEqual("dataVersions") || HasEnvelope;
+
+        public override void Key(ReadOnlySpan<char> name) => m_inner.Key(name);
+
+        public override void BeginObject() => m_inner.BeginObject();
+
+        public override void EndObject() => m_inner.EndObject();
+
+        public override void BeginArray(ref uint count) => m_inner.BeginArray(ref count);
+
+        public override void EndArray() => m_inner.EndArray();
+
+        public override void Scalar(Span<byte> value, ScalarKind kind) =>
+            m_inner.Scalar(value, kind);
+
+        public override void Text(ref string value) => m_inner.Text(ref value);
+
+        public override void Blob(Span<byte> data) => m_inner.Blob(data);
+
+        public override void GuidValue(ref Guid value) => m_inner.GuidValue(ref value);
+    }
+}

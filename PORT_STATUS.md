@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` started; builds clean, 428 tests pass and 2 Linux-only skip, NativeAOT proven |
+| current wave | 2, `Core` started; builds clean, 447 tests pass and 2 Linux-only skip, NativeAOT proven |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,329 under `Code/` |
+| `.bf` files left to translate | 4,321 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -124,10 +124,15 @@ Started, in file order rather than as one commit:
       Roslyn source generator that stage 0 calls for. The contracts and the free functions are
       done: `SerializeMode`, `ScalarKind`, `TypeId`, `SerializedDataVersion`, `ISerializable`,
       `ISerializer`, `Serializer`, `SerializerContext`, `SerializerFactory`, `Serialize` and the
-      four field attributes, with `TypeIdTests`, and the binary backend, `RedirectStream`,
-      `BinarySerializer` and `BinarySerializerContext`, with three of its test files. 7 files and
-      762 lines left of the runtime half: the versioned payload, the schema recorder and the
-      registry
+      four field attributes; the binary backend, `RedirectStream`, `BinarySerializer` and
+      `BinarySerializerContext`; and the versioned payload, the schema recorder and the registry,
+      `VersionedPayload`, `SchemaRecorder`, `SerializableRegistry`, `GlobalSerializableRegistry`
+      and `SerializableRenames`. That is the RUNTIME HALF COMPLETE, all 22 files, with 7 test
+      files. What is left is the two generators and the test files that drive generated bodies:
+      `VersionedPayloadTests` and `SerializableRegistryTests` keep their `.bf` because the cases
+      still to port are in them (7 and 3 of them), and `WireKeyTests`,
+      `GeneratedSerializeTests`, `InheritedSerializeTests`, `ForeignTypeTests` and the seven
+      samples they use are wholly generated
 - [ ] `Reflection`, less the 437 lines of script surface
 
 ### Wave 3: 0 of 20 (33,102 code, 14,795 tests)
@@ -407,6 +412,9 @@ here gets rediscovered as a bug.
 | A scalar moves as a span, not a `void*` | `Core/Serialization/ISerializer.cs`, `Serializer.cs`, `Serialize.cs` | the Beef moved bytes through a `void*` and a kind. A managed pointer into a field cannot be handed out as an unmanaged one without pinning it first, so these take a `Span<byte>`, which also carries the length: a backend can check that what it was given is the width the kind names. `Blob` likewise loses its separate size. `Text` takes a `ref string`, because a C# string is immutable and reading has to replace the one it was handed rather than fill it |
 | The `Serialize` free functions are a class called `Serializing` | `Core/Serialization/Serialize.cs` | the Beef declared them at namespace scope, so a body said `Serialize(ar, ref value)` with no qualifier. A C# class cannot hold a member of its own name, so the class is `Serializing` and a body says `using static Diligent.Core.Serialization.Serializing;`, which leaves every call site in the engine reading exactly as the Beef's did. `SerializeValue` and `SerializeEnum` keep their separate names for the same reason, although the Beef's reason for them (its overload set resolving where a generic body was compiled) is not C#'s; what IS the same is that the generic dispatcher has to cast to a concrete type before calling, or it binds straight back to itself. `SerializeList` for objects is `SerializeObjectList`, since C# cannot tell two generic overloads apart by their constraints |
 | `ScalarKind.Size` is an extension method | `Core/Serialization/ScalarKind.cs` | a Beef enum carries members and a C# enum does not, so `kind.Size` is `kind.Size()` |
+| A version chain is read through locals | `Core/Serialization/VersionedPayload.cs` | the Beef took the address of a list element's field and read straight into it. `SerializedDataVersion` is readonly here, which is the better shape for a value nothing else mutates, so the loop reads into a local pair and writes the entry back. The envelope on the wire is unchanged, which its schema test pins |
+| A renamed type's test is new | `Core.Tests/Serialization/VersionedPayloadTests.cs`, `SerializableRenames.cs` | `SerializableRenames` is what lets a payload saved under a type's former name still read, and the Beef tested it nowhere. It has a case now, which needed one new member, `Clear`, so the test does not leak a rename into another. Its two tables are plain dictionaries built eagerly where the Beef built them lazily, because C# runs a static initialiser before the first access and Beef does not promise that order |
+| `Serializing.Serialize` is spelled out inside a serializable type | `Core.Tests/Serialization/HandWrittenSample.cs`, `StaleVersionSample.cs` | a type implementing `ISerializable` has its own member called Serialize, and a member wins over a `using static` import, so a body calling the free function has to name the class. The Beef named its namespace at exactly those sites for exactly that reason, and a generated body will do the same |
 | No scripting | `Script`, `Script.Facades`, `Script.Resource`, `Script.Pipeline`, `Http.Script`, `Mcp.Script`, and the three VM plugins | the host language is the script language. 6,247 code and 4,114 tests dropped at the bottom rather than patched out at the top |
 | `GUI` loses its `Script` edge | `Scene/GuiScript.cppm` (136 lines), `ScriptDelegate` on a node, in `Tween` and in `Toast` | the facade has no caller and a node's script delegate is a C# delegate. `GUIReflectionImpl` is not script code and becomes generated descriptors |
 | `Net.Manager` RPC dispatch | `ScriptRpcHandler`, `ScriptRpcKind`, `ScriptBinding` | a delegate table, smaller than what it replaces |
