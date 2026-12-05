@@ -107,10 +107,10 @@ public readonly struct Sha256Digest : IEquatable<Sha256Digest>, ISpanFormattable
         return true;
     }
 
-    public string ToString(string? format, IFormatProvider? provider)
+    public string ToString(string? format, IFormatProvider? formatProvider)
     {
         Span<char> hex = stackalloc char[HexLength];
-        bool formatted = TryFormat(hex, out int written, format, provider);
+        bool formatted = TryFormat(hex, out int written, format, formatProvider);
         System.Diagnostics.Debug.Assert(formatted && written == HexLength, "HexLength is wrong.");
         return new string(hex);
     }

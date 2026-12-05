@@ -32,8 +32,14 @@
     <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
 
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <!-- Not every public member carries a doc comment; the engine's rule is comments that say why. -->
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- Not every public member carries a doc comment; the engine's rule is comments that say why.
+         CA1000 (no statics on a generic type) rules out Result<T>.Ok, Handle<T>.Invalid and
+         FixedList<T>.Capacity, which are the right API and which the framework's own generics do
+         throughout (Array.Empty<T>, ImmutableArray<T>.Empty, Vector<T>.Count).
+         CA1051 (no visible instance fields) is written for classes. This engine's plain data
+         structs expose fields, as System.Numerics.Vector3 does, because a property on a mutable
+         struct in a hot loop is a copy waiting to happen and Math alone is 36 files of them. -->
+    <NoWarn>$(NoWarn);CS1591;CA1000;CA1051</NoWarn>
 
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
 

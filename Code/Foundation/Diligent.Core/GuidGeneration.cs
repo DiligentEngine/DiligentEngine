@@ -19,10 +19,10 @@ public static class GuidGeneration
 
     /// An RFC 4122 version 4 Guid from OS entropy: one nobody can predict or replay (a secret, a
     /// token), never for an id that must reproduce from a seed. False when the OS refused
-    /// entropy; <paramref name="guid"/> is default then.
-    public static bool TryGenerateFromSystemEntropy(out Guid guid)
+    /// entropy; <paramref name="generated"/> is default then.
+    public static bool TryGenerateFromSystemEntropy(out Guid generated)
     {
-        guid = default;
+        generated = default;
 
         Span<byte> words = stackalloc byte[16];
         if (!SystemEntropy.Fill(words))
@@ -30,7 +30,7 @@ public static class GuidGeneration
             return false;
         }
 
-        guid = Tagged(
+        generated = Tagged(
             BinaryPrimitives.ReadUInt64LittleEndian(words),
             BinaryPrimitives.ReadUInt64LittleEndian(words[8..]));
         return true;

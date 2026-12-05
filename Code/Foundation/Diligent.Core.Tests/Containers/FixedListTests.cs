@@ -9,7 +9,7 @@ namespace Diligent.Core.Tests;
 /// The inline fixed capacity list.
 public class FixedListTests
 {
-    /// `Small` above is the alias the Beef wrote as `FixedList<int, const 4>`. Both real uses in
+    /// `Small` above is the alias the Beef wrote as `FixedList&lt;int, const 4&gt;`. Both real uses in
     /// the engine are behind an alias like it, which is why the longer type argument costs nothing
     /// at a call site.
     private const int SmallCapacity = 4;

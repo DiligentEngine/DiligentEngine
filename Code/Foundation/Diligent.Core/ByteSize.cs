@@ -52,10 +52,10 @@ public readonly struct ByteSize : ISpanFormattable, IEquatable<ByteSize>
             out charsWritten);
     }
 
-    public string ToString(string? format, IFormatProvider? provider)
+    public string ToString(string? format, IFormatProvider? formatProvider)
     {
         Span<char> buffer = stackalloc char[MaxFormattedLength];
-        bool formatted = TryFormat(buffer, out int written, format, provider);
+        bool formatted = TryFormat(buffer, out int written, format, formatProvider);
         System.Diagnostics.Debug.Assert(formatted, "MaxFormattedLength is wrong.");
         return new string(buffer[..written]);
     }
