@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` started; builds clean, 331 tests pass and 2 Linux-only skip, NativeAOT proven |
+| current wave | 2, `Core` started; builds clean, 352 tests pass and 2 Linux-only skip, NativeAOT proven |
 | modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,379 under `Code/` |
+| `.bf` files left to translate | 4,369 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -99,12 +99,10 @@ Started, in file order rather than as one commit:
       `FileRegionStream` and `FileSystem`, with `SystemPaths`. `SeekOrigin` was dropped for the
       framework's. Two tests are Linux only and skip elsewhere: the owner-only permission bits
       and the short read from a FIFO
-- [ ] `Logging`: the contract and the frontend are done, `LogLevel`, `LogReference`,
-      `ILogFormatter`, `DefaultLogFormatter`, `ILogger`, `LoggerExtensions`, `BaseLogger` and
-      `GlobalLogger`, with `LogMessage`, the interpolated string handler decision 8 calls for,
-      which has no Beef counterpart. 7 files and 306 lines left, the sinks: `LogRecord`,
-      `DebugLogger`, `ConsoleLoggerOptions`, `ConsoleLogger`, `FileLogger`, `RingLogger` and
-      `CompositeLogger`
+- [x] `Logging`, all 15 files, and their 6 test files, in two commits: the contract and the
+      frontend first, then the sinks. Two files have no Beef counterpart, `LogMessage`, the
+      interpolated string handler decision 8 calls for, and `FileLoggerTests`, because
+      `FileLogger` is on Core's own IO now and the Beef tested it nowhere
 - [ ] `System`, `Threading`
 - [ ] `Serialization` (24 files, 1,815 lines), where the attribute and registry model meets the
       descriptor generator
@@ -372,6 +370,10 @@ here gets rediscovered as a bug.
 | Ownership flags are gone | `Core/Logging/BaseLogger.cs`, `GlobalLogger.cs` | the Beef paired a formatter with an owns flag, and a global logger with another, because something had to delete them. The collector does that here: a formatter is a property whose null restores the default, and the global's two-way shape survives as one rule instead of a flag, `Shutdown` disposing what is installed if it holds anything and `Detach` handing it back without |
 | `Compiler.ProjectName` has no counterpart | `Core/Logging/BaseLogger.cs` | a Beef logger's name defaulted to the project that constructed it, resolved at the call site by the compiler. C# has nothing that names the calling project at compile time, and the reflection that would name the calling assembly is not something the AOT player can rely on, so the name is a parameter the constructor requires rather than one it guesses wrong |
 | The formatter walks its template once | `Core/Logging/DefaultLogFormatter.cs`, `ILogFormatter.cs` | the Beef appended the template and ran three `Replace` passes over it, each of which had to turn the message into a string of its own. This appends each run of literal text and substitutes each placeholder where it stands, with the same result, the default template's doubled brackets included. The line is built in a thread-static StringBuilder, so a logger called from any thread allocates one buffer per thread and none per line. `ILogFormatter.Format` the PROPERTY is `Template`, because C# will not have a property and a method of one name on one type |
+| A retained log record is read without being copied out | `Core/Logging/RingLogger.cs`, `LogRecord.cs`, and their tests | the Beef copied the text into a string the caller owned, because a record is a value type and a view into one would have pointed into whichever copy the caller held. `CollectionsMarshal.AsSpan` takes the span from the List's own storage, which is not a copy, so `GetMessage` hands one out and says only that the next write may move on. The record's inline array is 256 CHARACTERS rather than 256 UTF-8 bytes, so it is 520 bytes rather than 264, and a truncation can halve a surrogate pair where the Beef's halved a multi-byte sequence. `Unsafe.SkipInit` is Beef's `LogRecord record = ?`, and keeps the 512-byte clear per line that the Beef's comment went out of its way to avoid |
+| A composite owns what it is given | `Core/Logging/CompositeLogger.cs`, and its test | the Beef's `Add` took an owns flag so that something could delete a child. One rule replaces it: adding hands the logger over, `Remove` takes it back, and `Dispose` disposes the children that hold anything, which is the chain the Beef had when a global logger owned a composite that owned a file logger |
+| `FileLogger` is on Core's own IO | `Core/Logging/FileLogger.cs`, and its new test | the Beef built it on corlib's FileStream and its comment said that was the one thing here that would change when Core's IO landed. `FileMode.Append` is its OpenOrCreate-and-seek-to-the-end, and the line is encoded to UTF-8 on the way out, where the Beef's string was already UTF-8 and went out as it stood |
+| `DebugLogger` writes through Trace | `Core/Logging/DebugLogger.cs` | C#'s `Debug.WriteLine` is compiled out of a build without DEBUG defined, and a debugger logger is still wanted in a release build that is being debugged. Trace's default listener is the same OutputDebugString this was reaching for |
 | No scripting | `Script`, `Script.Facades`, `Script.Resource`, `Script.Pipeline`, `Http.Script`, `Mcp.Script`, and the three VM plugins | the host language is the script language. 6,247 code and 4,114 tests dropped at the bottom rather than patched out at the top |
 | `GUI` loses its `Script` edge | `Scene/GuiScript.cppm` (136 lines), `ScriptDelegate` on a node, in `Tween` and in `Toast` | the facade has no caller and a node's script delegate is a C# delegate. `GUIReflectionImpl` is not script code and becomes generated descriptors |
 | `Net.Manager` RPC dispatch | `ScriptRpcHandler`, `ScriptRpcKind`, `ScriptBinding` | a delegate table, smaller than what it replaces |
