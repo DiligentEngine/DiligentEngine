@@ -46,6 +46,8 @@ Nothing below this line is ported until these hold.
 - [ ] The xunit v3 harness, `dotnet test` green over one trivial module
 - [ ] The allocation tripwire, with an allowlist of the same shape as Raptor's
       `allocator-allowlist.txt`
+- [ ] The `[NoAlloc]` attribute and its Roslyn analyzer, reading that same allowlist, because
+      C# has no `new` means heap and no `scope` means stack to grep for
 - [ ] The descriptor generator skeleton: one attribute, one generated table, one
       `[ModuleInitializer]`, a snapshot test over the generated text
 - [ ] A NativeAOT publish of a hello-world linking the SDL3 binding
@@ -301,6 +303,7 @@ here gets rediscovered as a bug.
 | Allocators are threaded from the C++, not the Beef | everywhere `IAllocator` appears in Raptor, 963 production sites | Beef is manually managed and answers ownership with `delete` and `scope`. C# has a GC, so Raptor's allocator parameter is the structure that keeps the frame path off the managed heap |
 | The prebuilt native archives are not tracked | `Dependencies/*/dist/` | Sedulous commits 271 files and 548MB of Beef-era static archives. The C# side builds its own, and CoreCLR wants shared libraries |
 | `Policy` has no module | wave 1 | a source-less CMake interface target in Raptor; in C# the job is `Directory.Build.props` |
+| Heap allocation is not visible in the source | everywhere | Beef's `new` means the heap and `scope` means the stack, 9,001 and 18,243 sites across Foundation and Pipeline, so a grep audits it. C# has neither: `new` on a struct allocates nothing, the 1,338 `= .()` literals become `new()`, allocation happens with no `new` at all (boxing, capturing lambdas, `params`, iterators, LINQ), and the JIT may stack-allocate a `new`. Replaced by `[NoAlloc]` with an analyzer, the runtime tripwire, and constructing through `arena.Alloc<T>()` on the frame path |
 
 ## Decisions taken
 

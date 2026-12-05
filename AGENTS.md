@@ -143,6 +143,13 @@ facade has no caller.
 - **Thread the owner's allocator.** The frame path does not allocate on the managed heap, and the
   allocation tripwire fails a test the day that changes. It reads an allowlist of the same shape
   as Raptor's `Code/Foundation/Core.Tests/allocator-allowlist.txt`.
+- **Do not read the source to find out whether something allocates.** Beef could: `new` was the
+  heap and `scope` was the stack. C# cannot. `new` on a struct allocates nothing, `scope` has no
+  counterpart, the allocations that matter happen with no `new` in sight (boxing, a capturing
+  lambda, `params`, an iterator, LINQ, an interpolated string), and the JIT may stack-allocate a
+  `new` that looks like a heap allocation. The markers here are `[NoAlloc]` with its analyzer and
+  the runtime tripwire. On the frame path, construct through `arena.Alloc<T>()` so that a bare
+  `new` inside a `[NoAlloc]` region is the thing that stands out.
 - **Ask a type or a capability** instead of hard-coding a list of type names.
 - **Keep the documents honest in the same commit.** A change a user would notice adds its line to
   `CHANGELOG.md` under Unreleased.
