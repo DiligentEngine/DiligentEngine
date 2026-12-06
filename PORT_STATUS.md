@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 11 of 20; builds clean, 1,757 tests pass and 2 Linux-only skip |
+| current wave | 3, 11 of 20; builds clean, 1,771 tests pass and 2 Linux-only skip |
 | modules ported | 25 of 137 rows |
-| `.bf` files left to translate | 3,699 under `Code/` |
+| `.bf` files left to translate | 3,693 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
