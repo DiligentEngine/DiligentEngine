@@ -42,6 +42,7 @@
     <Project Path="Foundation/Diligent.RHI.Vulkan.Integration.Tests/Diligent.RHI.Vulkan.Integration.Tests.csproj" />
     <Project Path="Foundation/Diligent.Profiling/Diligent.Profiling.csproj" />
     <Project Path="Foundation/Diligent.Profiling.Tests/Diligent.Profiling.Tests.csproj" />
+    <Project Path="Foundation/Diligent.RenderGraph/Diligent.RenderGraph.csproj" />
     <Project Path="Foundation/Diligent.Resource/Diligent.Resource.csproj" />
     <Project Path="Foundation/Diligent.Resource.Tests/Diligent.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Run/Diligent.Run.csproj" />
