@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The authorable 3D spline: cubic Bezier, with the arc length table that makes evenly
+       spaced placement and distance queries possible. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Spline</RootNamespace>
+    <Description>An authorable cubic Bezier spline with arc length parameterisation.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+  </ItemGroup>
+
+</Project>

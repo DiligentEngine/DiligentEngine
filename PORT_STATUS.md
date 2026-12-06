@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 2 of 20; builds clean, 554 tests pass and 2 Linux-only skip |
-| modules ported | 2 of 137 |
-| `.bf` files left to translate | 4,261 under `Code/` |
+| current wave | 3, 3 of 20; builds clean, 574 tests pass and 2 Linux-only skip |
+| modules ported | 3 of 137 |
+| `.bf` files left to translate | 4,256 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -98,7 +98,7 @@ Nothing below this line is ported until these hold.
       to 0, and the detached handle whose mapping outlives it. That probe is a scratchpad project
       rather than a tracked one, as the earlier Core probe was: a tracked one belongs beside the
       player, which has no project yet. The Vulkan binding itself is wave 4 work
-- [x] The xunit v3 harness, `dotnet test` green over one trivial module, and well past it: 554
+- [x] The xunit v3 harness, `dotnet test` green over one trivial module, and well past it: 574
       tests over `Diligent.Core`, its generators and its analyzer
 - [x] The allocation tripwire, which is `[NoAlloc]`, `[MayAlloc]` and `NoAllocAnalyzer`. These
       were two items, the tripwire and the attribute; they are one mechanism, because neither
@@ -240,7 +240,7 @@ Started, in file order rather than as one commit:
       Its test and `ExtensionAttributeTests`, which pinned that a Beef extension's attribute
       reaches the extended type, went with their subjects
 
-### Wave 3: 2 of 20 (33,102 code, 14,795 tests)
+### Wave 3: 3 of 20 (33,102 code, 14,795 tests)
 
 - [ ] `Animation` (4,350 code, 2,482 tests)
 - [ ] `Shaders` (3,916 code, 1,880 tests)
@@ -258,7 +258,7 @@ Started, in file order rather than as one commit:
 - [ ] `Json` (951 code, 201 tests)
 - [ ] `Settings` (721 code, 451 tests)
 - [ ] `Heightfield` (672 code, 442 tests)
-- [ ] `Spline` (382 code, 168 tests)
+- [x] `Spline` (382 code, 168 tests)
 - [ ] `Zip` (372 code, 185 tests)
 - [x] `Messaging` (215 code, 161 tests)
 - [x] `Lod` (85 code, 60 tests)
@@ -468,7 +468,7 @@ here gets rediscovered as a bug.
 | what | where | why |
 |---|---|---|
 | A fixed-size array field becomes an inline array | `Core/Math/Float3x3.cs`, `Float4x4.cs`, `BoundingFrustum.cs` | Beef's `float[3][3]`, `float[4][4]`, `Plane[6]` and `Float3[8]` are inline storage; C#'s counterpart is `[InlineArray]`, one struct per dimension, so `M[row][col]`, `Planes[i]` and `Corners[i]` read exactly as the Beef's call sites write them (668 for the matrices alone) and the bytes stay contiguous at 36, 64, 96 and 96. The matrices keep their two-argument `M[row, col]` indexer as the public way in. An inline array also converts straight to a span, which is how `BoundingSphereFromFrustum` passes the corners where the Beef had to copy them to a local and take its address |
-| A List's elements are mutated through a span | `Core/Math/Curve.cs` and its test, `Messaging/EventBus.cs` | Beef's `List<T>` indexer hands back a REFERENCE, so `curve.Keys[0].TangentMode = .Flat` edits the key in the list. C#'s hands back a copy, and the compiler refuses the field assignment outright rather than silently dropping it, so an in-place edit goes through `CollectionsMarshal.AsSpan(list)`. Whole-element assignment, `Keys[0] = key`, works either way. This will recur wherever the engine holds structs in a List |
+| A List's elements are mutated through a span | `Core/Math/Curve.cs` and its test, `Messaging/EventBus.cs`, `Spline/SplineCurve.cs` and its test | Beef's `List<T>` indexer hands back a REFERENCE, so `curve.Keys[0].TangentMode = .Flat` edits the key in the list. C#'s hands back a copy, and the compiler refuses the field assignment outright rather than silently dropping it, so an in-place edit goes through `CollectionsMarshal.AsSpan(list)`. Whole-element assignment, `Keys[0] = key`, works either way. This will recur wherever the engine holds structs in a List |
 | A container that owned memory loses its destructor | `Core/Math/Curve.cs` | Beef's `List<CurveKey> mKeys = new .() ~ delete _` freed its list when the curve died. The collector owns it here, so `Curve` has no finalizer and nothing to dispose: it holds no unmanaged resource. Types that do get `IDisposable`, as `HandlePool` has |
 | Beef's `var t;` parameter aliasing disappears | `Core/Math/Easings.cs` | a Beef parameter is immutable, so sixteen of the easings opened with `var t;` to alias it into a mutable local. A C# parameter is already a mutable local, so those lines are gone and the bodies read as the textbook forms |
 | A fixed-size array PARAMETER becomes a span | `Core/Math/BoundingVolumes.cs` | `GetCorners(AABB, ref Float3[8])` becomes `GetCorners(in AABB, Span<Float3>)`, so a caller can pass a stackalloc, an inline array or a slice. The length moves from the type to a `Debug.Assert`, which is what a fixed-size array parameter gave for free, and callers say `stackalloc Float3[8]` where the Beef declared `Float3[8] c = ?`. `BoundingSphere.FromPoints` likewise takes a `ReadOnlySpan` where the Beef took a `Span`, since it only reads |
@@ -573,6 +573,8 @@ here gets rediscovered as a bug.
 | An event payload is an `object?`, not a `Variant` | `Messaging/PendingEvent.cs`, `EventBus.cs` | `Variant` is Beef's CORLIB type, not Sedulous's, so there is nothing in Core to port: the C# counterpart of a payload that may be anything is a reference. What goes with it is the ownership. The Beef's bus OWNED each payload and disposed it once delivered, so `PendingEvent` was `IDisposable` and a dropped queue had to walk itself freeing them; here the collector owns the payload, `PendingEvent` is a readonly struct with nothing to dispose, and dropping the queue is `Clear()`. A value payload boxes on publish, which the Beef's `Variant.Create` did too |
 | `Unsubscribe` loses its `deleteCallback` argument | `Messaging/EventBus.cs`, `EventSubscriber.cs` | the Beef's bus could TAKE a callback and delete it as the entry left, after it had returned if it was the one running, for an owner that frees its handlers mid drain. A delegate is collected when nothing holds it, so there is nothing to hand over and nothing to time: the argument, the `DeleteCallback` field and `DeleteHandedOver` are all gone, and the bus's own list is what keeps a subscribed callback alive. The `Dead` flag stays, because it is not about memory: it is what stops a handler hearing anything more while the list is frozen for the drain |
 | A `scope` collection inside a per frame method becomes a field | `Messaging/EventBus.cs` | Beef's `scope List<PendingEvent>()` inside `Drain` cost nothing, since a scoped list dies with the call. A C# list is a heap object, and `Drain` runs every frame, so the batch is a field cleared per pass instead. Safe because a drain cannot reenter, which the method already guarantees for its own reasons |
+| A file that imports both `System` and `Diligent.Core` aliases `Math` | `Spline/SplineCurve.cs`, and every module that needs a span and Core's maths | the two namespaces both have a `Math`, so the bare name is CS0104 as soon as a file wants `Span<T>` and `Float3` together. `using Math = Diligent.Core.Math;` says which, in the file that needs it, the way `Core.Tests` already aliases `Path`. `using static` does not answer this one: `SplineCurve` has a `Length` property of its own, and a member always wins over an imported name, so `Math.Length` has to be written out anyway. This is the same collision as decision 16's `Random`, and it will recur in any module that does maths on spans |
+| A struct that serializes itself declares the method and not the interface | `Spline/SplinePoint.cs` | the generator's self-serializing path emits `field.Serialize(ar)` straight onto the field, so the method alone is the whole contract, and the Beef declared no interface either. Implementing `ISerializable` would box the point on every write, which is what DLG0004 exists to refuse |
 
 ## Decisions taken
 
