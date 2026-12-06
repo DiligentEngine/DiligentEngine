@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The layer above the stateless compiler: compile on demand and cache, per shader variant,
+       or serve a cooked pack with no compiler at all. It needs an RHI device to create modules,
+       which is why it lives apart from the RHI free Shaders module.
+
+       Its types keep the Beef's namespace, Diligent.Shaders, while the assembly is named for
+       the module: the two halves of the shader layer read as one namespace to a consumer. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Shaders</RootNamespace>
+    <AssemblyName>Diligent.Shaders.System</AssemblyName>
+    <Description>Shader variant caching, hot reload and the cooked pack seam, over an RHI device.</Description>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, of which this names
+         a few. An unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\Diligent.Shaders\Diligent.Shaders.csproj" />
+    <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- ShaderModuleHandle and the RHI's other handles are `global using` aliases, which stop
+         at the assembly that declares them, so a consumer links the file the way the RHI's
+         other consumers do. -->
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>
