@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 13 of 20; builds clean, 1,007 tests pass and 2 Linux-only skip |
-| modules ported | 13 of 137 |
-| `.bf` files left to translate | 3,932 under `Code/` |
+| current wave | 3, 9 of 20; builds clean, 1,066 tests pass and 2 Linux-only skip |
+| modules ported | 15 of 137 rows (recounted; this figure and three wave headings had drifted) |
+| `.bf` files left to translate | 3,917 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -240,7 +240,7 @@ Started, in file order rather than as one commit:
       Its test and `ExtensionAttributeTests`, which pinned that a Beef extension's attribute
       reaches the extended type, went with their subjects
 
-### Wave 3: 6 of 20 (33,102 code, 14,795 tests)
+### Wave 3: 9 of 20 (33,102 code, 14,795 tests)
 
 - [ ] `Animation` (4,350 code, 2,482 tests)
 - [ ] `Shaders` (3,916 code, 1,880 tests)
@@ -262,7 +262,15 @@ Started, in file order rather than as one commit:
 - [x] `Shell` (1,833 code, 0 tests)
 - [ ] `Model` (1,572 code, 62 tests)
 - [ ] `I18N` (1,286 code, 513 tests)
-- [ ] `Image` (1,239 code, 870 tests)
+- [x] `Image` (1,239 code, 870 tests). The pixel formats, the `ImageData` family every
+      consumer takes, the owning `Image` with its manipulation and procedural factories, the
+      shelf packing atlas builder and the procedural normal maps. Ported as `Diligent.Imaging`
+      under decision 19. 59 cases, the Beef's 54 plus five: the format table's own sweep over
+      `Enum.GetValues`, which is what replaces the compile time exhaustiveness the Beef's
+      switch had; the checkerboard's default colours, which a C# default argument cannot state
+      outright; the copying constructor against `Adopt`, which is the mistake two constructors
+      would have made; and two on the packer the Beef left unsaid, a source in another format
+      and a null image
 - [ ] `Geometry` (1,091 code, 321 tests)
 - [x] `VFS` (1,056 code, 543 tests). The scheme mount table, the five capability interfaces, the
       native backend with its mapped top-level folder, and the stat-sweep change source. 40 cases,
@@ -276,7 +284,7 @@ Started, in file order rather than as one commit:
 - [x] `Messaging` (215 code, 161 tests)
 - [x] `Lod` (85 code, 60 tests)
 
-### Wave 4: 0 of 26 (44,696 code, 18,114 tests)
+### Wave 4: 3 of 26 (44,696 code, 18,114 tests)
 
 One RHI backend only, and it is Vulkan. The wave holds 28 modules; `RHI.DX12` (9,218 code) and
 `RHI.WebGPU` (7,306 code, 2,071 tests) are not ported here and are listed under After the first
@@ -322,7 +330,7 @@ they land.
 - [ ] `RHI.TestSupport` (194 code, 0 tests)
 - [ ] `Model.IO` (131 code, 0 tests)
 
-### Wave 5: 0 of 16 (18,731 code, 13,134 tests)
+### Wave 5: 2 of 16 (18,731 code, 13,134 tests)
 
 - [ ] `VG` (6,426 code, 3,552 tests)
 - [x] `Runtime` (2,229 code, 2,319 tests). The subsystem manager and its lifecycle, the plugin
@@ -508,7 +516,7 @@ here gets rediscovered as a bug.
 |---|---|---|
 | A fixed-size array field becomes an inline array | `Core/Math/Float3x3.cs`, `Float4x4.cs`, `BoundingFrustum.cs` | Beef's `float[3][3]`, `float[4][4]`, `Plane[6]` and `Float3[8]` are inline storage; C#'s counterpart is `[InlineArray]`, one struct per dimension, so `M[row][col]`, `Planes[i]` and `Corners[i]` read exactly as the Beef's call sites write them (668 for the matrices alone) and the bytes stay contiguous at 36, 64, 96 and 96. The matrices keep their two-argument `M[row, col]` indexer as the public way in. An inline array also converts straight to a span, which is how `BoundingSphereFromFrustum` passes the corners where the Beef had to copy them to a local and take its address |
 | A List's elements are mutated through a span | `Core/Math/Curve.cs` and its test, `Messaging/EventBus.cs`, `Spline/SplineCurve.cs` and its test | Beef's `List<T>` indexer hands back a REFERENCE, so `curve.Keys[0].TangentMode = .Flat` edits the key in the list. C#'s hands back a copy, and the compiler refuses the field assignment outright rather than silently dropping it, so an in-place edit goes through `CollectionsMarshal.AsSpan(list)`. Whole-element assignment, `Keys[0] = key`, works either way. This will recur wherever the engine holds structs in a List |
-| A container that owned memory loses its destructor | `Core/Math/Curve.cs` | Beef's `List<CurveKey> mKeys = new .() ~ delete _` freed its list when the curve died. The collector owns it here, so `Curve` has no finalizer and nothing to dispose: it holds no unmanaged resource. Types that do get `IDisposable`, as `HandlePool` has |
+| A container that owned memory loses its destructor | `Core/Math/Curve.cs`, `Imaging/ImageAtlasBuilder.cs`, `AtlasEntry.cs` | Beef's `List<CurveKey> mKeys = new .() ~ delete _` freed its list when the curve died. The collector owns it here, so `Curve` has no finalizer and nothing to dispose: it holds no unmanaged resource. Types that do get `IDisposable`, as `HandlePool` has |
 | Beef's `var t;` parameter aliasing disappears | `Core/Math/Easings.cs` | a Beef parameter is immutable, so sixteen of the easings opened with `var t;` to alias it into a mutable local. A C# parameter is already a mutable local, so those lines are gone and the bodies read as the textbook forms |
 | A fixed-size array PARAMETER becomes a span | `Core/Math/BoundingVolumes.cs` | `GetCorners(AABB, ref Float3[8])` becomes `GetCorners(in AABB, Span<Float3>)`, so a caller can pass a stackalloc, an inline array or a slice. The length moves from the type to a `Debug.Assert`, which is what a fixed-size array parameter gave for free, and callers say `stackalloc Float3[8]` where the Beef declared `Float3[8] c = ?`. `BoundingSphere.FromPoints` likewise takes a `ReadOnlySpan` where the Beef took a `Span`, since it only reads |
 | Matrices are taken by `in` | `Core/Math/Float3x3.cs`, `Float4x4.cs`, `Quaternion.cs`, `Transform.cs`, `Projection.cs` | Raptor takes `const Float4x4&` everywhere and the Beef's own comment says large matrices are taken by `in` although its signatures do not. 64 bytes per call is worth the reference, and the read-only members are marked `readonly` so there is no defensive copy |
@@ -664,6 +672,12 @@ here gets rediscovered as a bug.
 | `ReferenceShape` and `ReferenceIds` take values, not addresses, and say they need reflection | `Resource/ReferenceShape.cs`, `ReferenceIds.cs` | Beef reached a component field by OFFSET inside a pool; C# reflection has no such address, so these take the value boxed and the caller writes the box back, which it had to do anyway for a struct field. And reading a field by name off a type nothing names statically is what trimming and NativeAOT cannot see, so every such entry point is [RequiresUnreferencedCode]. A scene answers the manager through ReferenceIds IN THE PLAYER, so this is a real constraint rather than an editor-only one: open question 6 |
 | `ResourceFactoryDesc` is a class, and the set holds descriptions rather than pointers | `Resource/ResourceComposition.cs` | Beef made it a struct and kept raw pointers into each module's static array so the skipped list could tell two descriptions apart. A C# class is already that identity, so Skipped holds the descriptions. The field-order hazard its Beef destructor had (the skipped list freed before the factories that clear it) has no counterpart |
 | `ResourceHold` is IDisposable with one owner | `Resource/ResourceHold.cs` | Beef made it a SharedObject so several owners could share one hold and the last out released it. Every call site has one owner, and a second owner can hold a second hold: the count that mattered is the handle's, and the handle still has it |
+| The namespace is `Diligent.Imaging`, not `Diligent.Image` | all of `Imaging/` | decision 19. C# forbids a type sharing its namespace's leaf when the consumer lives under the same root, so a namespace `Diligent.Image` would make the simple name `Image` unreachable from every other `Diligent.*` module. The TYPE keeps its name, the segment is renamed, and no use site changes |
+| A borrowed view holds `Memory<byte>` rather than a pointer and a length | `Imaging/ImageDataRef.cs` | the Beef held `uint8* mPixels` and `int mLength` side by side and built a span from the pair on every read. Memory IS that pair, with the length attached to the data rather than kept beside it, so a view cannot be built with a length that does not match. Writable, not read only, because the Beef's `PixelData` is writable and the atlas builder writes through one |
+| The format table throws on a value that was never declared | `Imaging/PixelFormat.cs` | the Beef's switch was exhaustive with no default arm, and the compiler enforced that: a format added without a size broke the build. A C# switch expression always needs a final arm, because an enum variable may hold a value no member declares, so the arm throws rather than inventing a plausible size, and `EveryDeclaredFormatIsSizedAndCounted` sweeps `Enum.GetValues` for what the compiler used to say |
+| `HalfToFloat` is the framework's conversion, not the Beef's bit arithmetic | `Imaging/PixelFormat.cs` | the Beef wrote 30 lines of sign, exponent and mantissa re-basing because it had no half float type. `BitConverter.UInt16BitsToHalf` and the widening to float ARE that arithmetic, and `HalfToFloatDecodesEveryClassOfValue` pins the agreement on every class the hand written version named: normals, subnormals, both zeros with their sign, both infinities, NaN and the largest finite half |
+| Adopting a pixel buffer is a named factory, not a second constructor | `Imaging/OwnedImageData.cs` | the Beef overloaded on `Span<uint8>` to copy and `List<uint8>` to take ownership, which read clearly at the call site. A C# array converts implicitly to a span, so the same pair would let overload resolution pick ADOPTION, silently, for a caller who wrote what reads as a copy. `Adopt` says it, and a test pins that the constructor still copies an array |
+| A `Color32` default argument becomes nullable | `Imaging/Image.cs` | `CreateCheckerboard` defaulted its two colours to `Color32.White` and `Color32.Black`. A C# default argument must be a compile time constant and a `Color32` constant cannot be written, so the parameters are `Color32?` and null means the Beef's own default. A caller that passes a colour is unchanged, and a test pins what the defaults are |
 
 ## Decisions taken
 
@@ -840,6 +854,49 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     `typedef unsigned int Uint64` that SDL declares for a compiler without `stdint.h`, which
     would have truncated every window flag above bit 31; and `SDL_Rect` had lost its `x`, because
     `int x, y;` declares two fields and the generator was reading one.
+
+19. **2026-12-06. A module whose primary type shares its name takes a renamed namespace.** C#
+    forbids a type sharing its namespace's leaf when the consumer lives under the same root: with
+    a namespace `Diligent.Image`, the simple name `Image` written inside `Diligent.Fonts`
+    resolves to that NAMESPACE, because `Diligent` has a member of that name, and the `using`
+    never gets a look in. The error is CS0118, "Image is a namespace but is used like a type".
+    Beef has no such rule, which is why `Sedulous.Image.Image` was fine.
+
+    All three escapes were tried and none works. A `global using Image = Diligent.Image.Image;`
+    loses, because a global alias lives in the global namespace, below `Diligent`. A per-file
+    `using Image = ...` loses too, because with a file scoped namespace the alias sits in the
+    compilation unit rather than in the namespace declaration, so it is reached after `Diligent`
+    as well. Only a renamed namespace compiles, and qualifying at the use site is the
+    alternative: 1,676 bare uses across 513 files, `Scene` alone being 1,057 of them.
+
+    So the NAMESPACE is renamed and every type keeps the name the Beef gave it, which leaves all
+    1,676 use sites reading as they do in the Beef. The segment is retired engine wide rather
+    than on the one module: `Diligent.Image` must not exist as a namespace AT ALL, or `Diligent`
+    has a member named `Image` again and the collision comes straight back through
+    `Image.DDS`, `Image.IO`, `Image.Resource` or `Image.Pipeline`. 63 namespaces carry one of
+    these segments, the editor's `Editor.Image` and the engine collection's `Engine.Scene` among
+    them, and each is renamed by substituting the segment. The project folder and the assembly
+    follow the namespace; the module keeps its Beef name in the wave rows above, so a row still
+    maps one to one onto a Beef module.
+
+    | Beef segment | the type that collides | C# segment |
+    |---|---|---|
+    | `Image` | `Image` | `Imaging` |
+    | `Scene` | `Scene` | `Scenes` |
+    | `Model` | `Model` | `Models` |
+    | `Settings` | `Settings` | `Configuration` |
+    | `Heightfield` | `Heightfield` | `Heightfields` |
+    | `RenderGraph` | `RenderGraph` | `RenderGraphs` |
+    | `Profiler` | `Profiler` | `Profiling` |
+    | `Sequence` | `Sequence` | `Sequencing` |
+    | `Inspector` | `Inspector` | `Inspection` |
+
+    The same rule covers the incidental cases as the port meets them, and this table grows a row
+    when it does. The survey already names three: a type `Resource` in `Mcp` against the
+    namespace `Diligent.Resource`, a type `Run` in the editor's play tools against
+    `Diligent.Run`, and a type `Pipeline` in `Render` against `Render.Pipeline`. Each is the
+    same collision seen from a different direction, and each is answered by renaming the
+    namespace rather than the type.
 
 ## Open questions
 

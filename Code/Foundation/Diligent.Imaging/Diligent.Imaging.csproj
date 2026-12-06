@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- CPU side images: the pixel formats, the ImageData family every consumer takes, the owning
+       Image with its manipulation and procedural factories, the shelf packing atlas builder and
+       the procedural normal maps.
+
+       Named Imaging rather than Image because C# forbids a type sharing its namespace's leaf
+       name when the consumer lives under the same root: with a namespace Diligent.Image, the
+       name Image in Diligent.Fonts resolves to that NAMESPACE and never reaches the type.
+       Decision 19. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Imaging</RootNamespace>
+    <Description>CPU side image data: pixel formats, the ImageData family, manipulation, atlas packing and procedural normal maps.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+  </ItemGroup>
+
+</Project>
