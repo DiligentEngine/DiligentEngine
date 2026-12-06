@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- xunit v3 test projects are executables: the runner is linked into the test assembly. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Run.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Run\Diligent.Run.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The RunId alias, which a global using declares per assembly: linked rather than copied,
+         as the RHI's tests link its Aliases.cs. -->
+    <Compile Include="..\Diligent.Run\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

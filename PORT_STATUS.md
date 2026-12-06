@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 9 of 20; builds clean, 826 tests pass and 2 Linux-only skip |
-| modules ported | 9 of 137 |
-| `.bf` files left to translate | 4,019 under `Code/` |
+| current wave | 3, 10 of 20; builds clean, 836 tests pass and 2 Linux-only skip |
+| modules ported | 10 of 137 |
+| `.bf` files left to translate | 4,014 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -303,7 +303,10 @@ they land.
       the first text one: typed tags, keyed fields, hex blobs and the unknown-section passthrough
       that lets a payload this build cannot instantiate survive a load and save. 23 cases, the
       Beef's 22 plus one for a file cut short, which the Beef's context handled and did not test
-- [ ] `Run` (583 code, 332 tests)
+- [x] `Run` (583 code, 332 tests). A run's id, state machine, event bus, the services it holds by
+      type (owned, borrowed, per session), the deferred mutations its scripts queue, and the
+      registry that announces every transition. 10 cases, the Beef's 9 plus one for an unbalanced
+      Leave, which the Beef asserted and a release build dropped
 - [ ] `Net.Tls` (547 code, 0 tests)
 - [ ] `Shell.Null` (402 code, 366 tests)
 - [ ] `VFS.Pak` (381 code, 293 tests)
@@ -623,6 +626,10 @@ here gets rediscovered as a bug.
 | The read scope is written back after the cursor moves | `Xml.Serialization/XmlSerializer.cs` | Beef's `Locate` took a `ref` into the stack and advanced the cursor in place. A C# List hands out a copy of a struct, so Locate assigns the scope back. Same single-pass forward search, which is what keeps an array of keyed objects from reading every element as the first |
 | One document field instead of two | `Xml.Serialization/XmlSerializer.cs` | the Beef kept an owned document for write mode and a borrowed one for read mode, deleting the first with the serializer. The collector owns either, so there is one field and read mode simply does not create one |
 | `XmlSerializerFactory` lives on `XmlFormat`, and the factory is not owned | `Xml.Serialization/XmlSerializerFactory.cs` | the Beef's free function returned an owned delegate the caller deleted, and each context with it. A C# delegate and its contexts are collected, so the factory is just returned; it sits on a static class a caller brings in with `using static`, as Core's Math free functions do |
+| An owned service is DISPOSED where Beef deleted it, and a run is IDisposable | `Run/RunBase.cs`, `RunRegistry.cs` | the ownership split is the point of Add against Register, so it is kept: the run disposes what it owns, in reverse order of registration, and leaves a borrowed one alone. Beef's destructor called Dispose; C# has none to lean on, so RunBase and RunRegistry are IDisposable and their owner disposes them. The tests pin the same moments the Beef's destructor notes did |
+| `RunId` is a global using alias | `Run/Aliases.cs` | `typealias RunId = uint64` is visible across the Beef's namespace; a C# global using belongs to its assembly, so the module declares it and the tests LINK that file, as the RHI's tests already do |
+| `RunMutations.Leave` throws where Beef asserted | `Run/RunMutations.cs` | `Runtime.Assert` compiles out of a release build. An unbalanced Leave means the next Flush runs work inside the walk it was deferred out of, which is the one thing this type exists to prevent, so it is an exception, as Core's FixedList bounds are |
+| The visitor and announcement delegates are plain `Action<T>` | `Run/RunRegistry.cs`, `IRun.cs` | Beef's `delegate void(IRun)` scoped at each call site is a C# `Action<IRun>` the collector owns. The copy each announcement walks is kept, because the reason for it is unchanged: a listener may unsubscribe while it is being told |
 
 ## Decisions taken
 
