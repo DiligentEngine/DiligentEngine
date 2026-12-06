@@ -12,10 +12,10 @@ ported, or ported but not ticked, is worse than no record at all.
 
 | | |
 |---|---|
-| stage | 0, DONE but for the Linux half of the native builds |
-| current wave | 2, `Core` done but for decision 12's hold; builds clean, 535 tests pass and 2 Linux-only skip |
-| modules ported | 0 of 137 |
-| `.bf` files left to translate | 4,267 under `Code/` |
+| stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
+| current wave | 3, 1 of 20; builds clean, 546 tests pass and 2 Linux-only skip |
+| modules ported | 1 of 137 |
+| `.bf` files left to translate | 4,265 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -98,7 +98,7 @@ Nothing below this line is ported until these hold.
       to 0, and the detached handle whose mapping outlives it. That probe is a scratchpad project
       rather than a tracked one, as the earlier Core probe was: a tracked one belongs beside the
       player, which has no project yet. The Vulkan binding itself is wave 4 work
-- [x] The xunit v3 harness, `dotnet test` green over one trivial module, and well past it: 535
+- [x] The xunit v3 harness, `dotnet test` green over one trivial module, and well past it: 546
       tests over `Diligent.Core`, its generators and its analyzer
 - [x] The allocation tripwire, which is `[NoAlloc]`, `[MayAlloc]` and `NoAllocAnalyzer`. These
       were two items, the tripwire and the attribute; they are one mechanism, because neither
@@ -240,7 +240,7 @@ Started, in file order rather than as one commit:
       Its test and `ExtensionAttributeTests`, which pinned that a Beef extension's attribute
       reaches the extended type, went with their subjects
 
-### Wave 3: 0 of 20 (33,102 code, 14,795 tests)
+### Wave 3: 1 of 20 (33,102 code, 14,795 tests)
 
 - [ ] `Animation` (4,350 code, 2,482 tests)
 - [ ] `Shaders` (3,916 code, 1,880 tests)
@@ -261,7 +261,7 @@ Started, in file order rather than as one commit:
 - [ ] `Spline` (382 code, 168 tests)
 - [ ] `Zip` (372 code, 185 tests)
 - [ ] `Messaging` (215 code, 161 tests)
-- [ ] `Lod` (85 code, 60 tests)
+- [x] `Lod` (85 code, 60 tests)
 
 ### Wave 4: 0 of 26 (44,696 code, 18,114 tests)
 
@@ -567,6 +567,9 @@ here gets rediscovered as a bug.
 | The binding's doc comments are `/* */`, not `///` | `Dependencies/SDL3-Net/src/*.cs` | SDL's comments are full of `\param`, `<` and `>`; C# would read them as XML and reject them, with warnings as errors. They cross over verbatim as ordinary comments instead, which is what the Beef did with them too, and the project generates no documentation file |
 | The generated binding is little endian | `Dependencies/SDL3-Net/generate.py` | SDL declares `SDL_AUDIO_S16` and `SDL_PIXELFORMAT_RGBA32` inside `#if SDL_BYTEORDER == SDL_LIL_ENDIAN`, so a generator that kept both branches would declare each twice. The generator decides that one conditional, since every platform this engine targets is little endian, and keeps both branches of any conditional it cannot decide (`#ifdef SDL_PLATFORM_WINDOWS`), because a binding wants every platform's entry points and a P/Invoke for a function this platform's library lacks costs nothing until it is called |
 | `SDL_AppInit`, `SDL_AppIterate`, `SDL_AppEvent`, `SDL_AppQuit` and `SDL_main` are absent | `Dependencies/SDL3-Net/src/SDL_main.cs` | the Beef declares all five, but they are not SDL's to export: the APPLICATION implements them and SDL calls them, which is why the header marks them `SDLMAIN_DECLSPEC` rather than `SDL_DECLSPEC`. An import of a symbol the library does not have would fail at the first call. The player will export them with `[UnmanagedCallersOnly]` when it uses the callback entry points, and that is its code, not the binding's |
+| A module's free functions are called through `using static` | `Code/Foundation/Diligent.Lod/LodMath.cs`, and every module after it | Beef's `using Sedulous.Core;` brings in that namespace's free functions, so `TransformPoint(center, view)` and `Pow(2, -bias)` read unqualified. C# has no free function, and Core put them on `public static partial class Math`, so a module that wants the Beef's call shape writes `using static Diligent.Core.Math;` beside its `using Diligent.Core;`. Where the two collide, the file says which it means, as `Core.Tests` already does with `Math.Determinant` |
+| A Beef span over a fixed buffer becomes a collection expression | `Code/Foundation/Diligent.Lod.Tests/LodMathTests.cs` | the Beef's tests built a `Span<float>` through a `float[3]*` and a helper, because the storage had to outlive the call. A C# collection expression into a `ReadOnlySpan<float>` is compiled to readonly data in the assembly, so the helper has nothing left to do and the literal sits where it is read |
+| `Span<T>` in a signature becomes `ReadOnlySpan<T>` where nothing writes | `Code/Foundation/Diligent.Lod/LodMath.cs` | Beef has one span type, so a read-only parameter is still `Span<float>`. C# has both, and a threshold table is read. The call sites are unchanged, since an array and a collection expression both convert |
 
 ## Decisions taken
 

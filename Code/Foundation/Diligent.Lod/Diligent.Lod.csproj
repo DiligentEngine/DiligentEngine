@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Level of detail selection maths. A leaf of its own rather than part of Core, because LOD
+       is a domain concept and Core must not know about it. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Lod</RootNamespace>
+    <Description>Level of detail selection: projected coverage, the threshold walk and hysteresis.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+  </ItemGroup>
+
+</Project>

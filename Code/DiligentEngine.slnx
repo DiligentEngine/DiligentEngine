@@ -8,6 +8,8 @@
     <Project Path="Foundation/Diligent.Core.Generators/Diligent.Core.Generators.csproj" />
     <Project Path="Foundation/Diligent.Core.Generators.Tests/Diligent.Core.Generators.Tests.csproj" />
     <Project Path="Foundation/Diligent.Core.Tests/Diligent.Core.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Lod/Diligent.Lod.csproj" />
+    <Project Path="Foundation/Diligent.Lod.Tests/Diligent.Lod.Tests.csproj" />
   </Folder>
   <!-- The native bindings live outside Code/, under Dependencies/<name>-Net/, where Sedulous
        keeps its Beef ones, and build with everything else. -->
