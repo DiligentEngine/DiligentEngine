@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 10 of 20; builds clean, 836 tests pass and 2 Linux-only skip |
-| modules ported | 10 of 137 |
-| `.bf` files left to translate | 4,014 under `Code/` |
+| current wave | 3, 11 of 20; builds clean, 894 tests pass and 2 Linux-only skip |
+| modules ported | 11 of 137 |
+| `.bf` files left to translate | 3,994 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -319,7 +319,11 @@ they land.
 ### Wave 5: 0 of 16 (18,731 code, 13,134 tests)
 
 - [ ] `VG` (6,426 code, 3,552 tests)
-- [ ] `Runtime` (2,229 code, 2,319 tests)
+- [x] `Runtime` (2,229 code, 2,319 tests). The subsystem manager and its lifecycle, the plugin
+      manifest and its checks, the project's entries and their settings, the loader's recording
+      and the host that decides what a project enables. 58 cases, the Beef's 55 plus the part
+      kinds parsed exactly, the host platform tag, and the one that reads a manifest the BEEF
+      engine wrote (see open question 5, now answered)
 - [ ] `Resource` (1,753 code, 2,576 tests)
 - [ ] `Net.WebSocket` (1,677 code, 1,115 tests)
 - [ ] `Fonts.TrueType` (1,644 code, 846 tests)
@@ -630,6 +634,11 @@ here gets rediscovered as a bug.
 | `RunId` is a global using alias | `Run/Aliases.cs` | `typealias RunId = uint64` is visible across the Beef's namespace; a C# global using belongs to its assembly, so the module declares it and the tests LINK that file, as the RHI's tests already do |
 | `RunMutations.Leave` throws where Beef asserted | `Run/RunMutations.cs` | `Runtime.Assert` compiles out of a release build. An unbalanced Leave means the next Flush runs work inside the walk it was deferred out of, which is the one thing this type exists to prevent, so it is an exception, as Core's FixedList bounds are |
 | The visitor and announcement delegates are plain `Action<T>` | `Run/RunRegistry.cs`, `IRun.cs` | Beef's `delegate void(IRun)` scoped at each call site is a C# `Action<IRun>` the collector owns. The copy each announcement walks is kept, because the reason for it is unchanged: a listener may unsubscribe while it is being told |
+| A part registers from a module initializer, not a static constructor | `Runtime/PluginRegistry.cs` | Beef's `[AlwaysInclude]` plus a static constructor guaranteed every linked part registered itself at startup. A C# static constructor runs only when its type is first touched, which for a part nothing names is never, so a part uses `[ModuleInitializer]`, which runs as the assembly loads. The registry also gained a Clear, because a C# test can stand up its own set and must put the registry back |
+| `ManifestXml` is text the part supplies, not a compile-time file read | `Runtime/PluginPart.cs` | Beef's `Compiler.ReadText` read the package's Plugin.xml at COMPILE time. C# has no comptime, so a part supplies the text itself (an embedded resource, a generated constant, a raw string) and what the host does with it is unchanged. The tests embed the engine's own manifest through the csproj, which fails the build on a moved file exactly as the Beef's did |
+| The registry statics are on `GlobalSerializableRegistry.Current` | `Runtime/PluginLoader.cs` | the Beef called `GlobalSerializableRegistry.Register/Unregister/SetRegistrationObserver` at namespace scope; Core's C# half already gathers them on the one instance that accessor hands out, so the loader goes through `Current` rather than reintroducing a second spelling |
+| A manifest's reader and writer answer a value, not an out parameter | `Runtime/PluginManifest.cs` | `Write(String outXml)` becomes `Result<string>`, as the port's other append-into-a-caller's-string methods have. Read keeps its out parameter, because the caller supplies the object it wants filled |
+| The host platform tag is decided at run time | `Runtime/PluginHost.cs` | Beef chose it with `#if BF_PLATFORM_*` at compile time; .NET asks `OperatingSystem.Is*`, which answers the same for a build that runs where it was built and the right thing for a portable one. Android is tested BEFORE Linux, since a .NET Android build is also a Linux one, which is the same ordering trap Raptor's `__linux__` has |
 
 ## Decisions taken
 
@@ -825,5 +834,14 @@ Still open, from `PortPlan.md`, and each one blocks something eventually:
    Sedulous already did it once for the renderer (`FrameArena : ITypedAllocator`, 120 lines, 11
    `new:arena` sites). The middle path on the table is generalising `FrameArena` into
    `Sedulous.Core`, since `Core` is wave 2 either way.
-5. **Byte-for-byte data versions?** Does the port keep Raptor's asset format exactly, so cooked
-   content is interchangeable?
+5. **Byte-for-byte data versions? ANSWERED for the type envelope, 2026-12-05.** A stored
+   payload's version envelope carries the hash of its type's QUALIFIED NAME, so every file the
+   Beef engine wrote names `Sedulous.*` and this build's types name `Diligent.*`: without a
+   rename, the envelope refuses the file rather than guessing, which is what it is for. Core
+   already ships the mechanism, `SerializableRenames.Register(formerName, currentName)`, and the
+   Runtime port proves it over the engine's own `Code/Plugins/*/Plugin.xml`: refused before the
+   rename, read after it, with not one file edited. So the answer for the envelope is a single
+   process-wide rename table, registered at startup before anything loads, with one line per
+   serializable type the port moves. What is still open is WHERE that table lives (every
+   serializable type is one line, so a generated one is worth considering) and whether the FIELD
+   layout stays byte-for-byte too, which only a cooked-content comparison can settle.
