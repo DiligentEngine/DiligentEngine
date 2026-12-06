@@ -59,4 +59,4 @@ public sealed class CapturedImage
 }
 
 /// What CountWhere asks of each pixel. A named delegate, because a `Func` cannot take a span.
-public delegate bool PixelPredicate(Span<byte> rgba);
+public delegate bool PixelPredicate(ReadOnlySpan<byte> rgba);

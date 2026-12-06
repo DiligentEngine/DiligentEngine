@@ -13,8 +13,8 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 11 of 20; builds clean, 1,771 tests pass and 2 Linux-only skip |
-| modules ported | 25 of 137 rows |
+| current wave | 4, 8 of 26; builds clean, 1,839 tests pass and 2 Linux-only skip |
+| modules ported | 26 of 137 rows |
 | `.bf` files left to translate | 3,693 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
@@ -291,14 +291,21 @@ Started, in file order rather than as one commit:
 - [x] `Messaging` (215 code, 161 tests)
 - [x] `Lod` (85 code, 60 tests)
 
-### Wave 4: 7 of 26 (44,696 code, 18,114 tests)
+### Wave 4: 8 of 26 (44,696 code, 18,114 tests)
 
 One RHI backend only, and it is Vulkan. The wave holds 28 modules; `RHI.DX12` (9,218 code) and
 `RHI.WebGPU` (7,306 code, 2,071 tests) are not ported here and are listed under After the first
 pass instead. `RHI.Validation` comes with Vulkan, because it is how those two get checked when
 they land.
 
-- [ ] `RHI.Vulkan` (8,945 code, 822 tests)
+- [x] `RHI.Vulkan` (8,945 code, 822 tests). The backend: instance and adapters, the logical
+      device and its queues, every resource, the descriptor layer, five kinds of pipeline, the
+      command and pass encoders, render bundles, the transfer batch and the swap chain. 82 cases
+      against the real driver on this machine, the Beef's 70 plus twelve, with 0 skipped: a
+      compute shader reads what a transfer batch staged and returns it doubled, a mip chain is
+      generated and every level ends in one layout, acceleration structures build at both
+      levels, and a cleared target reads back pixel for pixel. The Beef's 454-line integration
+      swapchain suite waits for `Shell.SDL3`, which a surface needs a window from
 - [ ] `RenderGraph` (4,165 code, 2,456 tests)
 - [ ] `Audio` (4,056 code, 1,695 tests)
 - [ ] `Input` (3,636 code, 2,639 tests)
@@ -548,7 +555,7 @@ the state.
 | `joltc-Beef` | 3,194 | `Physics` | 3 | not started |
 | `zlib-Beef` | 78 | `Zip` | 3 | not started |
 | `SDL3-Beef` | 65,905 | `Shell.SDL3` | 4 | DONE, generated: `Dependencies/SDL3-Net`, decision 18 |
-| `Bulkan` | 51,014 | `RHI.Vulkan` | 4 | not started. Fork `EvergineTeam/Vulkan.NET` into `Dependencies/Vulkan-Net/` at wave 4 |
+| `Bulkan` | 51,014 | `RHI.Vulkan` | 4 | DONE, forked: `Dependencies/Vulkan-Net`, decision 6 |
 | `miniaudio-Beef` | 256 | `Audio` | 4 | not started |
 | `astcenc-Beef` | 300 | `Texture.Compression` | 4 | not started |
 | `bc7enc-Beef` | 195 | `Texture.Compression` | 4 | not started |
@@ -791,6 +798,11 @@ here gets rediscovered as a bug.
 | The MAX_ENUM sentinel is named by the backend | `RHI.Vulkan/VulkanBindGroupLayout.cs` | the generator skips the registry's MAX_ENUM values, and `ToVkDescriptorType` needs one meaning no descriptor type at all for the `_` arm C# requires. Declared as the number Vulkan gives it. A binding type from outside the enumeration then FAILS the layout rather than being created as descriptor type zero, which is SAMPLER: a sampler bound where a shader reads a buffer |
 | The device is `IDisposable`, and the pool, the queues and the swap chain are cleaned up by their owner | `RHI.Vulkan/VulkanDevice.cs`, `VulkanQueue.cs`, `VulkanCommandPool.cs` | the Beef freed a queue's timeline semaphore and a pool's command buffers from destructors. A C# finalizer must not call into a device from another thread, so each one's teardown is an explicit call its owner makes, as the RHI.Null destructor row already sets out: the device cleans up its queues and disposes its tables, and `Dispose` is Destroy by another name for a caller that reaches for `using` |
 | The API version macros are the fork's own | `Dependencies/Vulkan-Net/src/ApiVersion.cs` | `VK_MAKE_API_VERSION` and `VK_API_VERSION_1_3` are C macros, not registry enumerants, so upstream's generator does not emit them and its one sample writes the bit shifts out by hand. Bulkan declares them in its handwritten half, so the fork does too and the backend's instance setup reads as the Beef's did |
+| A shared device is a FIXTURE, and `ZzTearDown` goes | `RHI.Vulkan.Tests/VulkanFixture.cs` and every suite | the Beef shared one backend and device per file through a static `Ready()` with a `sTried` flag, and tore them down in a fake test named to sort last, which was the only hook its runner gave. xunit owns a fixture's lifetime, so the teardown is `Dispose` and the fake test disappears: four of them, one per file that had one. The `sTried` flag goes too, a fixture being constructed once by definition. Three fixtures rather than one, because the suites want different devices: a plain one, one asking for every feature the adapter reported, and one with a compute queue. The suites run in a non parallel collection, since they share a driver and a process wide validation error count |
+| A busy wait is in THIS Stopwatch's ticks | `RHI.Vulkan.Tests/VulkanQueryTests.cs` | the Beef added a flat 200,000 to `Stopwatch.GetTimestamp()` for a 200 ms wait, its Stopwatch counting microseconds. .NET's counts at `Stopwatch.Frequency`, 10 MHz on Windows, so the same literal waited 20 ms and the case failed on its own 199 ms floor. Caught by running it. Derived from the frequency now, which is right on either platform |
+| The embedded SPIR-V was carried over by SCRIPT | `RHI.Vulkan.Tests/TestShaders.cs` | 708 hex words across four shaders, transcribed by hand, is 708 chances to mistype one, and a mangled blob fails as a driver rejection rather than as anything that points at the typo. Extracted from the Beef file by a script that checked each array against its declared length. The words are stored as `uint[]` as the Beef stored them, and converted to bytes ONCE per shader, since `ShaderModuleDesc` takes a `ReadOnlyMemory<byte>` and a fresh array per pipeline would be garbage per pipeline |
+| `PixelPredicate` takes a READ ONLY span | `RHI.TestSupport/CapturedImage.cs` | ported as `Span<byte>` with no consumer to say otherwise. Its first one is the readback smoke test, whose predicate only reads, and the analyzer said so (CA1517). Changed rather than suppressed: a predicate that cannot write is the honest signature, and `CountWhere` hands it a `Span` that converts |
+| The integration swap chain tests wait for `Shell.SDL3` | `RHI.Vulkan.Integration.Tests/` | the Beef's integration project holds two files. The readback smoke test needs only a device and is here. The 454-line swapchain suite needs a real window (`SDL3Shell`, `IWindow.Native`) to make a surface from, so it lands with that module rather than being faked against a headless surface, which would test something else |
 
 ## Decisions taken
 
