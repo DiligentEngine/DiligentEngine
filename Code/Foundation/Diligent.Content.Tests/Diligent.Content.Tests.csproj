@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- xunit v3 test projects are executables: the runner is linked into the test assembly. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Content.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Content\Diligent.Content.csproj" />
+    <!-- The XML backend, which the fixture offers beside the binary one: a store that names no
+         format has to be exercised through both. -->
+    <ProjectReference Include="..\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
+    <!-- The generator writes the Serialize bodies and the registry declared here. -->
+    <ProjectReference Include="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

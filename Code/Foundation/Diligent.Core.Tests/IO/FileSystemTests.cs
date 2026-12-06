@@ -380,6 +380,35 @@ public class FileSystemTests
         Assert.True(RemoveDirectoryRecursive(Scratch));
     }
 
+    /// A DIRECTORY moves too, which is what the Beef's one-line File.Move did: it was the platform
+    /// rename, and both move a directory. .NET's File.Move refuses one, so this is the case that
+    /// would otherwise silently fail a caller renaming a folder (a content group's rename).
+    [Fact]
+    public void MoveFileMovesADirectoryWithWhatIsInIt()
+    {
+        _ = RemoveDirectoryRecursive(Scratch);
+        Assert.True(CreateDirectory(Scratch));
+
+        string from = Path.Join(Scratch, "before");
+        string to = Path.Join(Scratch, "after");
+        Assert.True(CreateDirectory(from));
+        Assert.True(WriteFile(Path.Join(from, "inside.bin"), [1, 2]).IsOk);
+
+        Assert.True(MoveFile(from, to));
+        Assert.False(DirectoryExists(from));
+        Assert.True(DirectoryExists(to));
+        Assert.True(FileExists(Path.Join(to, "inside.bin")));
+
+        List<byte> readBack = [];
+        Assert.True(ReadFile(Path.Join(to, "inside.bin"), readBack).IsOk);
+        Assert.Equal(2, readBack.Count);
+
+        // And a directory that is not there is still false rather than a throw.
+        Assert.False(MoveFile(Path.Join(Scratch, "absent"), Path.Join(Scratch, "elsewhere")));
+
+        Assert.True(RemoveDirectoryRecursive(Scratch));
+    }
+
     /// Discovery anchors at the executable, so it has to name a directory that exists.
     [Fact]
     public void TheExecutableAndWorkingDirectoriesResolve()

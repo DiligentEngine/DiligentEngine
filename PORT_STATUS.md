@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 11 of 20; builds clean, 894 tests pass and 2 Linux-only skip |
-| modules ported | 11 of 137 |
-| `.bf` files left to translate | 3,994 under `Code/` |
+| current wave | 3, 12 of 20; builds clean, 933 tests pass and 2 Linux-only skip |
+| modules ported | 12 of 137 |
+| `.bf` files left to translate | 3,975 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -291,7 +291,13 @@ they land.
 - [ ] `Materials` (2,572 code, 589 tests)
 - [ ] `Shell.SDL3` (2,288 code, 719 tests)
 - [ ] `Fonts` (2,041 code, 666 tests)
-- [ ] `Content` (1,895 code, 1,608 tests)
+- [x] `Content` (1,895 code, 1,608 tests). The content database: groups as directories, instances
+      as envelopes, data streams as sidecars, the scan that reads headers alone, the refresh a
+      watcher drives, and the layered view an editor reads its cooked products through. 38 cases,
+      the Beef's 37 plus the fixed step's bounds. It found a defect in the ported Core:
+      `MoveFile` could not move a DIRECTORY, where the Beef's one-line `File.Move` was the
+      platform rename and moved either, so a content group's rename silently did nothing. Fixed
+      in Core with a case of its own
 - [ ] `Mcp` (1,429 code, 820 tests)
 - [ ] `Http` (1,402 code, 639 tests)
 - [ ] `Shaders.System` (1,304 code, 952 tests)
@@ -645,6 +651,9 @@ here gets rediscovered as a bug.
 | The registry statics are on `GlobalSerializableRegistry.Current` | `Runtime/PluginLoader.cs` | the Beef called `GlobalSerializableRegistry.Register/Unregister/SetRegistrationObserver` at namespace scope; Core's C# half already gathers them on the one instance that accessor hands out, so the loader goes through `Current` rather than reintroducing a second spelling |
 | A manifest's reader and writer answer a value, not an out parameter | `Runtime/PluginManifest.cs` | `Write(String outXml)` becomes `Result<string>`, as the port's other append-into-a-caller's-string methods have. Read keeps its out parameter, because the caller supplies the object it wants filled |
 | The host platform tag is decided at run time | `Runtime/PluginHost.cs` | Beef chose it with `#if BF_PLATFORM_*` at compile time; .NET asks `OperatingSystem.Is*`, which answers the same for a build that runs where it was built and the right thing for a portable one. Android is tested BEFORE Linux, since a .NET Android build is also a Linux one, which is the same ordering trap Raptor's `__linux__` has |
+| `internal` where the Beef used `[Friend]` | `Content/Group.cs`, `Instance.cs`, `ContentDatabase.cs` | Beef reached a private member from a declared friend (`group.[Friend]AddChildGroup`). The three types are one module, so `internal` says the same thing: the database and the scanner reach them, nothing outside does |
+| The tree holds its nodes rather than owning them | `Content/ContentDatabase.cs` | Beef's database deleted every group and instance with itself, and Delete freed the node. The collector does that, so Delete unlinks and drops the index entry; what still MATTERS is that nothing else prunes those lists, and a deleted group's node is simply unreachable where the Beef's was dangling |
+| `Core.MoveFile` moves a directory too | `Core/IO/FileSystem.cs` | the Beef's `MoveFile` was one line of `System.IO.File.Move`, which is the platform rename and moves a directory as happily as a file; .NET splits the two and `File.Move` refuses a directory. So the C# one asks and uses `Directory.Move` for that case. Found by Content's group rename, which is a directory move and had been silently doing nothing |
 
 ## Decisions taken
 

@@ -290,10 +290,21 @@ public static partial class FileSystem
         }
     }
 
+    /// Moves a file OR a directory, which is what the Beef's one line did: its `File.Move` was
+    /// the platform rename (MoveFileW, rename), and both move a directory as happily as a file.
+    /// .NET splits them and `File.Move` refuses a directory outright, so the directory case is
+    /// named here rather than left to each caller to discover. A content group's rename is a
+    /// directory move, and that is how this was found.
     public static bool MoveFile(string from, string to)
     {
         try
         {
+            if (Directory.Exists(from))
+            {
+                Directory.Move(from, to);
+                return true;
+            }
+
             File.Move(from, to);
             return true;
         }
