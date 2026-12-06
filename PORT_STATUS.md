@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 9 of 20; builds clean, 1,555 tests pass and 2 Linux-only skip |
-| modules ported | 19 of 137 rows |
-| `.bf` files left to translate | 3,780 under `Code/` |
+| current wave | 3, 9 of 20; builds clean, 1,574 tests pass and 2 Linux-only skip |
+| modules ported | 20 of 137 rows |
+| `.bf` files left to translate | 3,772 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -284,7 +284,7 @@ Started, in file order rather than as one commit:
 - [x] `Messaging` (215 code, 161 tests)
 - [x] `Lod` (85 code, 60 tests)
 
-### Wave 4: 4 of 26 (44,696 code, 18,114 tests)
+### Wave 4: 5 of 26 (44,696 code, 18,114 tests)
 
 One RHI backend only, and it is Vulkan. The wave holds 28 modules; `RHI.DX12` (9,218 code) and
 `RHI.WebGPU` (7,306 code, 2,071 tests) are not ported here and are listed under After the first
@@ -334,7 +334,9 @@ they land.
 - [ ] `Shell.Null` (402 code, 366 tests)
 - [ ] `VFS.Pak` (381 code, 293 tests)
 - [ ] `Profiler.Capture` (373 code, 248 tests)
-- [ ] `Texture` (325 code, 112 tests)
+- [x] `Texture` (325 code, 112 tests). The CPU side staging description, the pixel format to
+      GPU format bridge, and the sampling, wrap and shape enumerations a cooked texture stores.
+      19 cases, the Beef's 18 plus the format sweep below
 - [ ] `VFS.Zip` (244 code, 197 tests)
 - [ ] `RHI.TestSupport` (194 code, 0 tests)
 - [ ] `Model.IO` (131 code, 0 tests)
@@ -733,6 +735,8 @@ here gets rediscovered as a bug.
 | The named colour table is static | `VG.SVG/SVGColorParser.cs` | Beef's `scope` had nowhere else to put a literal table, so thirty entries were built on the stack per colour parsed. It holds no state, so it is `static readonly` and a document's hundred colours read one table |
 | The attribute map's repeated key assigns | `VG.SVG/SVGAttributes.cs` | both take the LAST value, as a browser does. The Beef had to find the string it owned and overwrite it in place to avoid leaking the key; C# assigns over the entry |
 | Collapsed inner text is returned, not appended | `VG.SVG/SVGLoader.cs` | the Beef appended into the element's owned `String`; C# builds it in a `StringBuilder` and hands back the `string`. The one caller passed an empty target, so the accumulating form was never used |
+| `TextureData` is a `ref struct` | `Texture/TextureData.cs` | its pixels are a borrowed span, which the Beef said in a comment and C# can enforce: the description cannot outlive the buffer by being parked in a field or a list. Nothing held one, so nothing lost by it |
+| The exhaustive format switch has a throwing arm and a sweep | `Texture/TextureFormatUtils.cs`, `Texture.Tests/TextureFormatUtilsTests.cs` | Beef's switch over `PixelFormat` had NO default, so adding a pixel format failed to compile here rather than silently becoming RGBA8. A C# switch expression cannot refuse at compile time, so the arm throws naming the format and a test sweeps every `PixelFormat` in both colour spaces. This is the pattern decided for Core's exhaustive switches, met here on one whose compile-time refusal was the point |
 
 ## Decisions taken
 

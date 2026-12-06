@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The layer between images and the GPU: a CPU side staging description, the pixel format
+       bridge, and the sampling and shape enumerations a cooked texture stores. It owns no device
+       handle, which is what lets the cooking tools and the headless tests use it. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Texture</RootNamespace>
+    <Description>Staged texture data, the image to GPU format bridge, and the sampling enumerations.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\Diligent.RHI\Diligent.RHI.csproj" />
+  </ItemGroup>
+
+</Project>
