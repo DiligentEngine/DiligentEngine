@@ -702,6 +702,20 @@ def render_type(binding, c_type):
     return binding.map_type(text)
 
 
+def blittable(spelling):
+    """A function pointer argument, made blittable.
+
+    C# `bool` is NOT blittable, and an [UnmanagedCallersOnly] method may not use a type that
+    is not: a callback type spelled with `bool` cannot be implemented in C# at all, which
+    the runtime says as "Non-blittable parameter types are invalid for UnmanagedCallersOnly
+    methods" the first time one is prepared. SDL's bool is one byte, so a function pointer
+    says `byte` where a P/Invoke signature can say `bool` and carry
+    [MarshalAs(UnmanagedType.U1)] beside it. A POINTER to one is blittable already and is
+    left alone.
+    """
+    return "byte" if spelling == "bool" else spelling
+
+
 def render_params(binding, text):
     """A C parameter list as (type, name, is_bool) triples."""
     text = drop_comments(strip_noise(text)).strip()
@@ -723,7 +737,8 @@ def render_params(binding, text):
         pointer = re.match(r"^(.*?)\(\s*SDLCALL\s*\*\s*(\w*)\s*\)\s*\((.*)\)$", part)
         if pointer:
             inner = render_params(binding, pointer.group(3))
-            arguments = [t for t, _, _ in inner] + [render_type(binding, pointer.group(1))]
+            arguments = ([blittable(t) for t, _, _ in inner]
+                         + [blittable(render_type(binding, pointer.group(1)))])
             out.append(("delegate* unmanaged[Cdecl]<%s>" % ", ".join(arguments),
                         pointer.group(2) or "callback", False))
             continue
@@ -819,7 +834,8 @@ def emit_header(binding, header, symbols):
             if c_type.startswith("@fn:"):
                 returns, parameters = c_type[4:].split("|", 1)
                 inner = render_params(binding, parameters)
-                arguments = [t for t, _, _ in inner] + [render_type(binding, returns)]
+                arguments = ([blittable(t) for t, _, _ in inner]
+                              + [blittable(render_type(binding, returns))])
                 lines.append("    public delegate* unmanaged[Cdecl]<%s> %s;" % (
                     ", ".join(arguments), member_name(field)))
                 continue
@@ -965,7 +981,8 @@ def main():
                 inner = render_params(binding, c_params)
             except Variadic:
                 continue
-            arguments = [t for t, _, _ in inner] + [render_type(binding, c_return)]
+            arguments = ([blittable(t) for t, _, _ in inner]
+                         + [blittable(render_type(binding, c_return))])
             binding.callbacks[name] = "delegate* unmanaged[Cdecl]<%s>" % ", ".join(arguments)
 
     # Constants, including every enum member, worked out together: one may name another, and a

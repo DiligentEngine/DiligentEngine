@@ -34,6 +34,28 @@ records already hold. Measured across the 44 handles it emits, those two are the
 affected: the other 42 really are opaque. Their functions now take `SDL_Surface*` and
 `SDL_Texture*`, which is what the headers say and what the Beef binding had.
 
+## A callback type cannot say `bool`
+
+The other silent one, and this one did not even compile wrong: it compiled, and then the runtime
+refused the program. C# `bool` is not blittable, and an `[UnmanagedCallersOnly]` method, which is
+the only way to hand a native API a C# function, may use nothing that is not. The generator had
+read SDL's event filter typedef straight across:
+
+```c
+typedef bool (SDLCALL *SDL_EventFilter)(void *userdata, SDL_Event *event);
+```
+
+as `delegate* unmanaged[Cdecl]<void*, SDL_Event*, bool>`, a type no managed method can satisfy.
+The runtime says so as "Non-blittable parameter types are invalid for UnmanagedCallersOnly
+methods", and it says it at whatever call first needs the method prepared, which in the shell was
+`SDL_CreateWindow` several frames away from the callback.
+
+SDL's bool is one byte, so the generator now says `byte` inside a function pointer type. A
+P/Invoke signature keeps `bool`, since there it can carry `[MarshalAs(UnmanagedType.U1)]`
+beside it, and a `bool*` is left alone because a pointer is blittable already. Measured across
+the 49 callback types it emits, 14 named `bool` and were unusable before this; the shell's event
+watch is the first one the engine installs.
+
 ## Regenerating
 
 ```

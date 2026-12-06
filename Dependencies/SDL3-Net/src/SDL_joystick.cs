@@ -138,11 +138,11 @@ public unsafe struct SDL_VirtualJoystickDesc
     public void* userdata;
     public delegate* unmanaged[Cdecl]<void*, void> Update;
     public delegate* unmanaged[Cdecl]<void*, int, void> SetPlayerIndex;
-    public delegate* unmanaged[Cdecl]<void*, ushort, ushort, bool> Rumble;
-    public delegate* unmanaged[Cdecl]<void*, ushort, ushort, bool> RumbleTriggers;
-    public delegate* unmanaged[Cdecl]<void*, byte, byte, byte, bool> SetLED;
-    public delegate* unmanaged[Cdecl]<void*, void*, int, bool> SendEffect;
-    public delegate* unmanaged[Cdecl]<void*, bool, bool> SetSensorsEnabled;
+    public delegate* unmanaged[Cdecl]<void*, ushort, ushort, byte> Rumble;
+    public delegate* unmanaged[Cdecl]<void*, ushort, ushort, byte> RumbleTriggers;
+    public delegate* unmanaged[Cdecl]<void*, byte, byte, byte, byte> SetLED;
+    public delegate* unmanaged[Cdecl]<void*, void*, int, byte> SendEffect;
+    public delegate* unmanaged[Cdecl]<void*, byte, byte> SetSensorsEnabled;
     public delegate* unmanaged[Cdecl]<void*, void> Cleanup;
 }
 

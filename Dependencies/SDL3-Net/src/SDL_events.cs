@@ -1290,7 +1290,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial void SDL_SetEventFilter(delegate* unmanaged[Cdecl]<void*, SDL_Event*, bool> filter, void* userdata);
+    public static partial void SDL_SetEventFilter(delegate* unmanaged[Cdecl]<void*, SDL_Event*, byte> filter, void* userdata);
 
     /*
      * Query the current event filter.
@@ -1313,7 +1313,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_GetEventFilter(delegate* unmanaged[Cdecl]<void*, SDL_Event*, bool>* filter, void** userdata);
+    public static partial bool SDL_GetEventFilter(delegate* unmanaged[Cdecl]<void*, SDL_Event*, byte>* filter, void** userdata);
 
     /*
      * Add a callback to be triggered when an event is added to the event queue.
@@ -1349,7 +1349,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_AddEventWatch(delegate* unmanaged[Cdecl]<void*, SDL_Event*, bool> filter, void* userdata);
+    public static partial bool SDL_AddEventWatch(delegate* unmanaged[Cdecl]<void*, SDL_Event*, byte> filter, void* userdata);
 
     /*
      * Remove an event watch callback added with SDL_AddEventWatch().
@@ -1369,7 +1369,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial void SDL_RemoveEventWatch(delegate* unmanaged[Cdecl]<void*, SDL_Event*, bool> filter, void* userdata);
+    public static partial void SDL_RemoveEventWatch(delegate* unmanaged[Cdecl]<void*, SDL_Event*, byte> filter, void* userdata);
 
     /*
      * Run a specific filter function on the current event queue, removing any
@@ -1392,7 +1392,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial void SDL_FilterEvents(delegate* unmanaged[Cdecl]<void*, SDL_Event*, bool> filter, void* userdata);
+    public static partial void SDL_FilterEvents(delegate* unmanaged[Cdecl]<void*, SDL_Event*, byte> filter, void* userdata);
 
     /*
      * Set the state of processing events by type.

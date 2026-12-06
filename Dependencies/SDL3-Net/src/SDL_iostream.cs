@@ -84,8 +84,8 @@ public unsafe struct SDL_IOStreamInterface
     public delegate* unmanaged[Cdecl]<void*, long, SDL_IOWhence, long> seek;
     public delegate* unmanaged[Cdecl]<void*, void*, nuint, SDL_IOStatus*, nuint> read;
     public delegate* unmanaged[Cdecl]<void*, void*, nuint, SDL_IOStatus*, nuint> write;
-    public delegate* unmanaged[Cdecl]<void*, SDL_IOStatus*, bool> flush;
-    public delegate* unmanaged[Cdecl]<void*, bool> close;
+    public delegate* unmanaged[Cdecl]<void*, SDL_IOStatus*, byte> flush;
+    public delegate* unmanaged[Cdecl]<void*, byte> close;
 }
 
 public static unsafe partial class SDL

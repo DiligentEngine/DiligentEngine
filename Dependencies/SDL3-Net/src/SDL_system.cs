@@ -119,7 +119,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial void SDL_SetWindowsMessageHook(delegate* unmanaged[Cdecl]<void*, MSG, bool> callback, void* userdata);
+    public static partial void SDL_SetWindowsMessageHook(delegate* unmanaged[Cdecl]<void*, MSG, byte> callback, void* userdata);
 
     /*
      * Get the D3D9 adapter index that matches the specified display.
@@ -173,7 +173,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial void SDL_SetX11EventHook(delegate* unmanaged[Cdecl]<void*, XEvent, bool> callback, void* userdata);
+    public static partial void SDL_SetX11EventHook(delegate* unmanaged[Cdecl]<void*, XEvent, byte> callback, void* userdata);
 
     /*
      * Sets the UNIX nice value for a thread.
@@ -538,7 +538,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_RequestAndroidPermission(byte* permission, delegate* unmanaged[Cdecl]<void*, byte*, bool, void> cb, void* userdata);
+    public static partial bool SDL_RequestAndroidPermission(byte* permission, delegate* unmanaged[Cdecl]<void*, byte*, byte, void> cb, void* userdata);
 
     /*
      * Shows an Android toast notification.

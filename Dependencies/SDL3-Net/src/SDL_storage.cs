@@ -53,16 +53,16 @@ public readonly struct SDL_Storage : System.IEquatable<SDL_Storage>
 public unsafe struct SDL_StorageInterface
 {
     public uint version;
-    public delegate* unmanaged[Cdecl]<void*, bool> close;
-    public delegate* unmanaged[Cdecl]<void*, bool> ready;
-    public delegate* unmanaged[Cdecl]<void*, byte*, delegate* unmanaged[Cdecl]<void*, byte*, byte*, SDL_EnumerationResult>, void*, bool> enumerate;
-    public delegate* unmanaged[Cdecl]<void*, byte*, SDL_PathInfo*, bool> info;
-    public delegate* unmanaged[Cdecl]<void*, byte*, void*, ulong, bool> read_file;
-    public delegate* unmanaged[Cdecl]<void*, byte*, void*, ulong, bool> write_file;
-    public delegate* unmanaged[Cdecl]<void*, byte*, bool> mkdir;
-    public delegate* unmanaged[Cdecl]<void*, byte*, bool> remove;
-    public delegate* unmanaged[Cdecl]<void*, byte*, byte*, bool> rename;
-    public delegate* unmanaged[Cdecl]<void*, byte*, byte*, bool> copy;
+    public delegate* unmanaged[Cdecl]<void*, byte> close;
+    public delegate* unmanaged[Cdecl]<void*, byte> ready;
+    public delegate* unmanaged[Cdecl]<void*, byte*, delegate* unmanaged[Cdecl]<void*, byte*, byte*, SDL_EnumerationResult>, void*, byte> enumerate;
+    public delegate* unmanaged[Cdecl]<void*, byte*, SDL_PathInfo*, byte> info;
+    public delegate* unmanaged[Cdecl]<void*, byte*, void*, ulong, byte> read_file;
+    public delegate* unmanaged[Cdecl]<void*, byte*, void*, ulong, byte> write_file;
+    public delegate* unmanaged[Cdecl]<void*, byte*, byte> mkdir;
+    public delegate* unmanaged[Cdecl]<void*, byte*, byte> remove;
+    public delegate* unmanaged[Cdecl]<void*, byte*, byte*, byte> rename;
+    public delegate* unmanaged[Cdecl]<void*, byte*, byte*, byte> copy;
     public delegate* unmanaged[Cdecl]<void*, ulong> space_remaining;
 }
 
