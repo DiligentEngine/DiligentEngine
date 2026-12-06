@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The shader system's suites: the variant cache and the pack seam over the Null backend's
+       device, so they need no GPU, and DXC where a case actually compiles. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Shaders.System.Tests</RootNamespace>
+    <AssemblyName>Diligent.Shaders.System.Tests</AssemblyName>
+    <!-- xunit v3 test projects are executables: the runner is linked into the test assembly. -->
+    <OutputType>Exe</OutputType>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, of which these name
+         a few. An unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 9 of 26; builds clean, 1,961 tests pass and 2 Linux-only skip |
-| modules ported | 28 of 137 rows |
-| `.bf` files left to translate | 3,638 under `Code/` |
+| current wave | 4, 10 of 26; builds clean, 1,989 tests pass and 2 Linux-only skip |
+| modules ported | 29 of 137 rows |
+| `.bf` files left to translate | 3,630 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -303,7 +303,7 @@ Started, in file order rather than as one commit:
 - [x] `Messaging` (215 code, 161 tests)
 - [x] `Lod` (85 code, 60 tests)
 
-### Wave 4: 8 of 26 (44,696 code, 18,114 tests)
+### Wave 4: 10 of 26 (44,696 code, 18,114 tests)
 
 One RHI backend only, and it is Vulkan. The wave holds 28 modules; `RHI.DX12` (9,218 code) and
 `RHI.WebGPU` (7,306 code, 2,071 tests) are not ported here and are listed under After the first
@@ -350,7 +350,17 @@ they land.
       in Core with a case of its own
 - [ ] `Mcp` (1,429 code, 820 tests)
 - [ ] `Http` (1,402 code, 639 tests)
-- [ ] `Shaders.System` (1,304 code, 952 tests)
+- [x] `Shaders.System` (1,304 code, 952 tests). The layer above the stateless compiler: the
+      variant cache that compiles on demand or serves prebuilt blobs, the pull seam a provider
+      implements, the development file provider that doubles as the compiler's include resolver,
+      and the host that makes the pack versus development decision once for every consumer. 28
+      cases, the Beef's 28 file for file and case for case, over the Null backend's device so
+      they need no GPU: a request canonicalized against the stage's declared mask the same way
+      on both paths, a failed variant remembered until its source changes, a registered source
+      beating the pack and an empty one served from it, hot reload through a real change source
+      including an include edit that rebuilds everything, and the dist root whose only Shaders
+      content is the pack entering pack mode while a stage file beside it goes back to
+      development
 - [ ] `Shell.Web` (1,230 code, 0 tests)
 - [ ] `Image.DDS` (1,061 code, 500 tests)
 - [x] `RHI.Null` (1,019 code, 932 tests). The headless backend: real objects holding no GPU
