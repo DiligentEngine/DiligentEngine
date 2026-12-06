@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 9 of 26; builds clean, 1,869 tests pass and 2 Linux-only skip |
+| current wave | 4, 9 of 26; builds clean, 1,877 tests pass and 2 Linux-only skip |
 | modules ported | 27 of 137 rows |
-| `.bf` files left to translate | 3,677 under `Code/` |
+| `.bf` files left to translate | 3,675 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -304,8 +304,9 @@ they land.
       against the real driver on this machine, the Beef's 70 plus twelve, with 0 skipped: a
       compute shader reads what a transfer batch staged and returns it doubled, a mip chain is
       generated and every level ends in one layout, acceleration structures build at both
-      levels, and a cleared target reads back pixel for pixel. The Beef's 454-line integration
-      swapchain suite waits for `Shell.SDL3`, which a surface needs a window from
+      levels, and a cleared target reads back pixel for pixel. The integration suites, which
+      ask the GPU to render rather than only to create, add nine more: the readback substrate,
+      and the eight swapchain cases against a real window now that `Shell.SDL3` can open one
 - [ ] `RenderGraph` (4,165 code, 2,456 tests)
 - [ ] `Audio` (4,056 code, 1,695 tests)
 - [ ] `Input` (3,636 code, 2,639 tests)
@@ -808,7 +809,8 @@ here gets rediscovered as a bug.
 | A busy wait is in THIS Stopwatch's ticks | `RHI.Vulkan.Tests/VulkanQueryTests.cs` | the Beef added a flat 200,000 to `Stopwatch.GetTimestamp()` for a 200 ms wait, its Stopwatch counting microseconds. .NET's counts at `Stopwatch.Frequency`, 10 MHz on Windows, so the same literal waited 20 ms and the case failed on its own 199 ms floor. Caught by running it. Derived from the frequency now, which is right on either platform |
 | The embedded SPIR-V was carried over by SCRIPT | `RHI.Vulkan.Tests/TestShaders.cs` | 708 hex words across four shaders, transcribed by hand, is 708 chances to mistype one, and a mangled blob fails as a driver rejection rather than as anything that points at the typo. Extracted from the Beef file by a script that checked each array against its declared length. The words are stored as `uint[]` as the Beef stored them, and converted to bytes ONCE per shader, since `ShaderModuleDesc` takes a `ReadOnlyMemory<byte>` and a fresh array per pipeline would be garbage per pipeline |
 | `PixelPredicate` takes a READ ONLY span | `RHI.TestSupport/CapturedImage.cs` | ported as `Span<byte>` with no consumer to say otherwise. Its first one is the readback smoke test, whose predicate only reads, and the analyzer said so (CA1517). Changed rather than suppressed: a predicate that cannot write is the honest signature, and `CountWhere` hands it a `Span` that converts |
-| The integration swap chain tests wait for `Shell.SDL3` | `RHI.Vulkan.Integration.Tests/` | the Beef's integration project holds two files. The readback smoke test needs only a device and is here. The 454-line swapchain suite needs a real window (`SDL3Shell`, `IWindow.Native`) to make a surface from, so it lands with that module rather than being faked against a headless surface, which would test something else |
+| The integration swap chain tests open a VISIBLE window | `RHI.Vulkan.Integration.Tests/SwapChainFixture.cs` | the Beef's suite was written against a real window for the reason it wrote down: a chain negotiates against a surface's capabilities and there is no surface without one. Unlike the shell's own suites it cannot use SDL's dummy video driver, because that driver has no surface for Vulkan to create, so running these briefly puts a 320x240 window on the screen. Carried across as it was, rather than faked against a headless surface, which would test something else. The Beef's statics, lazy `Ready()` and `ZzTearDown` become one `IDisposable` fixture, as the unit suites' did, and the suite joins a collection that does not run in parallel so it does not open a window while the readback case drives a device of its own |
+| A described handle is nullable, so a case reads `!.Value` | `RHI.Vulkan.Integration.Tests/VulkanSwapChainTests.cs` | `IDevice.Describe` answers `TextureDesc?` rather than the Beef's `TextureDesc`, which is the existing shape row about a handle the device does not know describing as null rather than as zeroes. Where the Beef wrote `sDevice.Describe(texture).Width` four times over, this takes the description once into a local and asserts on it: the same four assertions, and the nullable read stated once |
 | SDL's user data is a `GCHandle`, and its callbacks are `[UnmanagedCallersOnly]` | `Shell.SDL3/SDL3Shell.cs`, `SDL3DialogService.cs`, `PendingDialog.cs` | Beef passed `Internal.UnsafeCastToPtr(this)` as SDL's `void* userdata` and cast a `function` for the callback. Neither is available over a managed heap: the object's address is not stable and a managed delegate is not a native entry point. So each owner allocates a `GCHandle` to itself, hands SDL the handle, and the trampoline resolves it back, and each callback is `[UnmanagedCallersOnly]`. It therefore cannot throw across the boundary, which is why the event watch and the dialog trampoline only look things up and copy |
 | A dialog's strings are unmanaged for the dialog's life | `Shell.SDL3/PendingDialog.cs` | SDL keeps the pointers it is handed rather than copying them, and the dialog is asynchronous, so the filter names and the default path must outlive the Show that started it. Beef kept Beef `String`s and handed out `CStr()`. Here each one is an unmanaged block the pending dialog allocates and frees, since a pinned managed string would have to stay pinned across an arbitrary wait |
 | The window flags and the key modifiers are plain integers | `Shell.SDL3/SDL3WindowManager.cs`, `SDL3KeyMap.cs`, and the project's linked `Aliases.cs` | the binding declares `SDL_WindowFlags` and `SDL_Keymod` as `global using` aliases for `ulong` and `ushort`, and the bits as `SDL.SDL_WINDOW_*` and `SDL.SDL_KMOD_*` constants rather than enum members. A `global using` stops at the assembly that declares it, so the project links the binding's `Aliases.cs` the way Diligent.RHI's consumers link its own, and a signature that meant `SDL_Keymod` says `ushort` |

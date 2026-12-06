@@ -4,8 +4,8 @@
        target read back pixel by pixel. Separate from the unit suite because it links
        RHI.TestSupport and asks the GPU to render, not only to create.
 
-       The Beef's integration project also held the swapchain tests, which need a real window
-       from Shell.SDL3. Those arrive with that module; see PORT_STATUS. -->
+       The swapchain cases need a real window from Shell.SDL3 to make a surface from, and a
+       visible one: SDL's dummy video driver has no surface for Vulkan to create. -->
 
   <PropertyGroup>
     <RootNamespace>Diligent.RHI.Vulkan.Integration.Tests</RootNamespace>
@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Diligent.RHI.Vulkan\Diligent.RHI.Vulkan.csproj" />
     <ProjectReference Include="..\Diligent.RHI.TestSupport\Diligent.RHI.TestSupport.csproj" />
+    <ProjectReference Include="..\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />
   </ItemGroup>
 
   <ItemGroup>
