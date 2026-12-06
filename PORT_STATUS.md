@@ -813,6 +813,16 @@ Dated, with the reason, so none of them gets re-litigated from memory.
    fork's fluent setters are used at zero sites and need not be emitted. Keep it minimal and
    rebased: its value is that upstream regenerates from `vk.xml`. Acceptance test is a probe
    naming all 132 commands and 183 types the backend calls.
+
+   *Landed 2026-12-06.* `Dependencies/Vulkan-Net/PROVENANCE.md` carries the provenance and the
+   figures: 862 commands as function pointers, 1,295 structures with an `sType` default and the
+   explicit parameterless constructor C# needs to run it, 0 marshalled delegates. One measured
+   correction to the wording above: "the C# half already exists" is true of the raw names, which
+   is what made the transliteration cheap, but understates the fork. Upstream emits NEITHER
+   `sType` defaults NOR function pointers; Bulkan emits both. So the two generator changes are
+   the fork, not a detail of it. Six platform gated structures keep a bare `sType` because
+   upstream emits the structure without that platform's `VkStructureType` members; the backend
+   does not touch them. The acceptance probe is still owed, and lands with `RHI.Vulkan`.
 7. **2026-12-05. The math types are the engine's own.** All 3,833 lines of `Core/Math` are
    ported rather than aliased onto System.Numerics: exact control over layout and convention,
    byte-for-byte parity with Raptor's asset format, and no BCL behaviour to discover. The cost
