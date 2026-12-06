@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 9 of 20; builds clean, 1,218 tests pass and 2 Linux-only skip |
+| current wave | 3, 9 of 20; builds clean, 1,293 tests pass and 2 Linux-only skip |
 | modules ported | 16 of 137 rows |
-| `.bf` files left to translate | 3,828 under `Code/` |
+| `.bf` files left to translate | 3,813 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -354,9 +354,11 @@ they land.
         shapes and the dash generator. 53 cases, the Beef's 51 plus the fill rule's own sweep and
         a path's instance id, which the tessellation cache keys on. `CachedPath` and `PathCache`
         went to the tessellation layer instead, since both call the tessellators
-  - [ ] tessellation: `Triangulator`, `FillTessellator`, `StrokeTessellator`, `VGGradientTess`,
-        `ClipPathManager`
-  - [ ] fills: `IVGFill` and the four implementations
+  - [x] fills and tessellation: the fill seam and its four implementations, the ear clipping
+        triangulator with its hole bridging, the fill tessellator with its analytic fringe, the
+        stroke tessellator with its joins, caps and dashing, and the tessellation cache. 75
+        cases, the Beef's 74 plus the gradient tessellation mode's own sweep. `ClipPathManager`
+        went to the context layer instead, since it emits into a `VGBatch`
   - [ ] the context: `VGContext`, `VGBatch`, `VGLayer`
 - [x] `Runtime` (2,229 code, 2,319 tests). The subsystem manager and its lifecycle, the plugin
       manifest and its checks, the project's entries and their settings, the loader's recording
