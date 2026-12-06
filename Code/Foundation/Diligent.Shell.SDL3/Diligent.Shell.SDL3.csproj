@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The SDL3 shell: the window, its events, and the input devices behind the Shell
+       interfaces. The binding it calls is Dependencies/SDL3-Net, generated from the vendored
+       SDL3 headers; see PORT_STATUS decision 18. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Shell.SDL3</RootNamespace>
+    <Description>The SDL3 implementation of the shell.</Description>
+    <!-- The linked Aliases.cs declares the binding's whole alias vocabulary, of which this
+         shell names a few. An unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The binding's own type aliases, not a second copy. `SDL_WindowFlags` and
+         `SDL_Keymod` are `global using` names for `ulong` and `ushort`, and a `global using`
+         stops at the assembly that declares it, so a consumer links the file the way
+         Diligent.RHI's consumers link its Aliases.cs. An alias this shell does not name is
+         not an unused using. -->
+    <Compile Include="..\..\..\Dependencies\SDL3-Net\src\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Shell\Diligent.Shell.csproj" />
+    <ProjectReference Include="..\..\..\Dependencies\SDL3-Net\SDL3.Net.csproj" />
+  </ItemGroup>
+
+</Project>
