@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 7 of 20; builds clean, 763 tests pass and 2 Linux-only skip |
-| modules ported | 7 of 137 |
-| `.bf` files left to translate | 4,042 under `Code/` |
+| current wave | 3, 8 of 20; builds clean, 803 tests pass and 2 Linux-only skip |
+| modules ported | 8 of 137 |
+| `.bf` files left to translate | 4,023 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -264,7 +264,10 @@ Started, in file order rather than as one commit:
 - [ ] `I18N` (1,286 code, 513 tests)
 - [ ] `Image` (1,239 code, 870 tests)
 - [ ] `Geometry` (1,091 code, 321 tests)
-- [ ] `VFS` (1,056 code, 543 tests)
+- [x] `VFS` (1,056 code, 543 tests). The scheme mount table, the five capability interfaces, the
+      native backend with its mapped top-level folder, and the stat-sweep change source. 40 cases,
+      the Beef's 37 plus three for UnreadableFiles, which the Beef shipped untested and is the one
+      thing standing between a file that could not be read and whatever would be written over it
 - [x] `Json` (951 code, 201 tests)
 - [ ] `Settings` (721 code, 451 tests)
 - [ ] `Heightfield` (672 code, 442 tests)
@@ -607,6 +610,11 @@ here gets rediscovered as a bug.
 | `ToXml` lives on `XmlFragment`, a static class | `Xml/XmlToXml.cs` | the Beef put it in a nameless `static {}`, a free function. C# has none, so a caller brings it in with `using static`, as Core's Math free functions already do |
 | `Describe` is an extension method, and needs a fallback arm | `Xml/XmlResult.cs` | Beef declares a property on an enum; C# cannot, so `result.Describe()` reads the same at the call site. The Beef's switch covered every case it declares and had no default, where C# needs one because the underlying type carries values the enum does not name: a member added without its text lands there, which `XmlResultTests` is the tripwire for |
 | The document's factory methods stay instance methods | `Xml/XmlDocument.cs` | CA1822 would have made all eight static, since none touches instance data today. A node is created THROUGH its document in the Beef and in every DOM, and the day one of them consults the document (an id table, a name pool) every call site already reads correctly. Suppressed over the block, with that reason beside it |
+| `DirEntry` and the mount point are plain structs, not IDisposable | `VFS/DirEntry.cs`, `VirtualFileSystem.cs` | both OWNED a Beef String, so a list of entries was disposed rather than cleared and a mount point had a Dispose that freed its scheme. A C# string is collected, so both are readonly structs and a caller just clears the list. The ownership that still MATTERS is kept: a stream from Open is the caller's to dispose, and a mounted backend is still not owned by the table |
+| The change source cannot mutate a dictionary value in place | `VFS/NativeChangeSource.cs` | Beef cleared each entry's Seen flag through a `ref` over the dictionary. A C# dictionary hands out copies of a struct value, so the keys are collected first and each value is written back. Same sweep, one allocation per poll, and the alternative (a class entry, or `CollectionsMarshal`) would trade that for a less obvious invariant |
+| `OnWritten` is a property, not an owned delegate | `VFS/NativeFileSystem.cs` | Beef declared `public delegate void(StringView) OnWritten ~ delete _`, so the mount owned the closure and freed it. A C# delegate is collected, and the contract that matters (told after the attempt, on the thread that wrote, once per path a write touched) is unchanged and still pinned by its test |
+| `FileStat` is `TryStat`, and the directory helpers are `FileSystem.*` | `VFS/NativeFileSystem.cs`, `DataRoot.cs` | the Beef called free functions out of `Sedulous.Core.IO`; Core's C# half already gathers them on a static `FileSystem` class with the Try naming the framework uses, so the VFS calls them there rather than reintroducing a second spelling |
+| Capability defaults are default interface methods | `VFS/IWritableFileSystem.cs` | Beef gave the three optional writes bodies on the interface that return NotSupported. C# default interface members are the same thing, so a backend that can honestly do none of them still implements the interface by writing only Save and Delete |
 
 ## Decisions taken
 

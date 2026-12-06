@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The virtual filesystem: a scheme mount table, the capability interfaces a backend
+       implements only what it can of, the native backend and its stat-sweep change source. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.VFS</RootNamespace>
+    <!-- CA1716 reserves `to`, because VB uses To as a keyword. Move(from, to) is the Beef's
+         signature and the name every filesystem gives the pair; a renamed `destination` beside a
+         `from` would read worse at every call site than the warning is worth. -->
+    <NoWarn>$(NoWarn);CA1716</NoWarn>
+    <Description>The virtual filesystem: mounts, capabilities, the native backend and change tracking.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+  </ItemGroup>
+
+</Project>
