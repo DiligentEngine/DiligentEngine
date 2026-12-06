@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 9 of 20; builds clean, 1,165 tests pass and 2 Linux-only skip |
+| current wave | 3, 9 of 20; builds clean, 1,218 tests pass and 2 Linux-only skip |
 | modules ported | 16 of 137 rows |
-| `.bf` files left to translate | 3,840 under `Code/` |
+| `.bf` files left to translate | 3,828 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -350,8 +350,10 @@ they land.
         (evaluation, length, adaptive flattening, the SVG endpoint arc conversion). 34 cases, the
         Beef's 31 plus the spread method's own sweep, which replaces the compile time
         exhaustiveness its switch had, and two on the box descriptors' value equality
-  - [ ] paths: `Path`, `PathBuilder`, `PathIterator`, `PathFlattener`, `FlattenedSubPath`,
-        `CachedPath`, `PathCache`, `ShapeBuilder`, `DashGenerator`
+  - [x] paths: the immutable path and its iterator, the builder, the flattener, the common
+        shapes and the dash generator. 53 cases, the Beef's 51 plus the fill rule's own sweep and
+        a path's instance id, which the tessellation cache keys on. `CachedPath` and `PathCache`
+        went to the tessellation layer instead, since both call the tessellators
   - [ ] tessellation: `Triangulator`, `FillTessellator`, `StrokeTessellator`, `VGGradientTess`,
         `ClipPathManager`
   - [ ] fills: `IVGFill` and the four implementations
