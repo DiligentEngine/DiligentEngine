@@ -33,8 +33,9 @@ public partial interface IDxcUtils
     /// caller is about to let go of. codePage is a DXC_CP value.
     void CreateBlob(nint data, uint size, uint codePage, out IDxcBlobEncoding? blobEncoding);
 
-    /// Reads a file into a blob. codePage may be null, which asks DXC to work it out.
-    unsafe void LoadFile([MarshalAs(UnmanagedType.LPWStr)] string fileName, uint* codePage,
+    /// Reads a file into a blob. codePage may be null, which asks DXC to work it out. The
+    /// name is a DxcWide pointer, for the reason IDxcIncludeHandler gives.
+    unsafe void LoadFile(nint fileName, uint* codePage,
         out IDxcBlobEncoding? blobEncoding);
 
     /// stream is an IStream**, which this binding does not declare.
@@ -59,9 +60,7 @@ public partial interface IDxcUtils
 
     /// Assembles a command line out of its pieces. args is an IDxcCompilerArgs**, which this
     /// binding does not declare: the engine builds its arguments itself.
-    unsafe void BuildArguments([MarshalAs(UnmanagedType.LPWStr)] string? sourceName,
-        [MarshalAs(UnmanagedType.LPWStr)] string? entryPoint,
-        [MarshalAs(UnmanagedType.LPWStr)] string? targetProfile,
+    unsafe void BuildArguments(nint sourceName, nint entryPoint, nint targetProfile,
         nint arguments, uint argCount, DxcDefine* defines, uint defineCount, out nint args);
 
     /// Takes a shader PDB apart into its hash and the container inside it.

@@ -30,14 +30,16 @@ internal sealed partial class TestIncludeHandler : IDxcIncludeHandler
     /// Every name DXC asked for, in order, so a test can say what it went looking for.
     public List<string> Asked { get; } = [];
 
-    public unsafe int LoadSource(string filename, out IDxcBlob? source)
+    public unsafe int LoadSource(nint filename, out IDxcBlob? source)
     {
-        Asked.Add(filename);
+        // A POINTER in DXC's own character width, not a marshalled string: DxcWide reads it.
+        string asked = DxcWide.Read(filename) ?? string.Empty;
+        Asked.Add(asked);
         source = null;
 
         // DXC asks with the path as written, prefixed by the current directory: match on the
         // file name alone, which is all this handler serves.
-        string name = filename.Replace('\\', '/');
+        string name = asked.Replace('\\', '/');
         int slash = name.LastIndexOf('/');
         if (slash >= 0)
         {
@@ -395,9 +397,17 @@ public unsafe class BindingTests : IClassFixture<DxcFixture>
 
         // It is a real handler: asked for a file that is not there, it refuses rather than
         // doing something else entirely, which is what a wrong slot would do.
-        int hr = handler.LoadSource("this-file-does-not-exist.hlsli", out IDxcBlob? loaded);
-        Assert.True(Hresult.Failed(hr), $"hr was 0x{hr:X8}");
-        Assert.Null(loaded);
+        nint name = DxcWide.Allocate("this-file-does-not-exist.hlsli");
+        try
+        {
+            int hr = handler.LoadSource(name, out IDxcBlob? loaded);
+            Assert.True(Hresult.Failed(hr), $"hr was 0x{hr:X8}");
+            Assert.Null(loaded);
+        }
+        finally
+        {
+            DxcWide.Free(name);
+        }
     }
 
     /// Utils converts a blob's text to UTF-8 and to wide, which are the two accessors the
@@ -519,6 +529,37 @@ public unsafe class BindingTests : IClassFixture<DxcFixture>
         Assert.True(sawObject);
     }
 
+    /// A wide string round trips at the platform's width, and the width is the one DXC uses.
+    ///
+    /// Two bytes per character on Windows and four elsewhere: this is the assumption the whole
+    /// binding rests on, so it is asserted rather than left in a comment.
+    [Fact]
+    public void AWideStringRoundTripsAtThePlatformWidth()
+    {
+        Assert.Equal(OperatingSystem.IsWindows() ? 2 : 4, DxcWide.CharSize);
+
+        nint text = DxcWide.Allocate("vertex main");
+        try
+        {
+            Assert.Equal("vertex main", DxcWide.Read(text));
+
+            // The units really are that wide: the second character sits one unit along, and
+            // the bytes between it and the first are the padding a narrower read would stop
+            // at.
+            Assert.Equal('e', (char)Marshal.ReadInt16(text, DxcWide.CharSize));
+        }
+        finally
+        {
+            DxcWide.Free(text);
+        }
+
+        Assert.Equal(0, DxcWide.Allocate(null));
+        Assert.Null(DxcWide.Read(0));
+
+        // Freeing nothing is allowed, so a caller's finally needs no test of its own.
+        DxcWide.Free(0);
+    }
+
     /// An argument array survives the call, and an empty one is allowed.
     [Fact]
     public void ArgumentsAreBuiltAndFreed()
@@ -530,10 +571,10 @@ public unsafe class BindingTests : IClassFixture<DxcFixture>
 
             // Each pointer is a wide string, in order.
             nint* array = (nint*)args.Pointer;
-            Assert.Equal("-T", Marshal.PtrToStringUni(array[0]));
-            Assert.Equal("ps_6_0", Marshal.PtrToStringUni(array[1]));
-            Assert.Equal("-E", Marshal.PtrToStringUni(array[2]));
-            Assert.Equal("main", Marshal.PtrToStringUni(array[3]));
+            Assert.Equal("-T", DxcWide.Read(array[0]));
+            Assert.Equal("ps_6_0", DxcWide.Read(array[1]));
+            Assert.Equal("-E", DxcWide.Read(array[2]));
+            Assert.Equal("main", DxcWide.Read(array[3]));
         }
 
         using DxcArguments empty = new DxcArguments([]);

@@ -71,6 +71,20 @@ compares what it gets back.
 so `Compile` is `PreserveSig` too: throwing on its HRESULT would turn a diagnostic meant for
 whoever wrote the shader into an exception, and make a genuine failure to run look the same.
 
+## A wide string is not always UTF-16
+
+dxcapi.h spells every string parameter `LPCWSTR`. On Windows that is a 16 bit unit, which is
+what .NET means by `UnmanagedType.LPWStr`; on Linux DXC's own adapter header makes it
+`wchar_t`, which is 32 bits. A `[MarshalAs(UnmanagedType.LPWStr)] string` would therefore be
+correct on Windows and arrive on Linux as half a string of interleaved nulls. The Beef binding
+said the same thing in the one place it converted: "two bytes per unit on Windows and four on
+Linux, which is why this is not a cast".
+
+So every `LPCWSTR` here is an `nint` and goes through `DxcWide`, which allocates and reads at
+the platform's width. The suite asserts the width and reads a character back out of the block
+at it. The Windows half is measured; the Linux width follows DXC's adapter header and the Beef
+binding, and is confirmed when the Linux lane runs.
+
 ## Loading
 
 `DxcCreateInstance` is an ordinary `[LibraryImport]`, resolved by the runtime on the FIRST CALL.

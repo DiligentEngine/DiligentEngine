@@ -9,7 +9,7 @@ namespace Dxc;
 /// The Beef did this inside its Compile wrapper with a scoped conversion per argument. Here
 /// it is a disposable of its own, because a pinned managed string array cannot be handed out
 /// as char** without staying pinned for the whole call and C# has no scope that spans it.
-/// Unmanaged blocks, freed together.
+/// Unmanaged blocks, freed together, each in DXC's own character width.
 public sealed unsafe class DxcArguments : IDisposable
 {
     private nint[]? m_pointers;
@@ -23,7 +23,7 @@ public sealed unsafe class DxcArguments : IDisposable
         m_pointers = new nint[arguments.Count];
         for (int i = 0; i < arguments.Count; i++)
         {
-            m_pointers[i] = Marshal.StringToCoTaskMemUni(arguments[i]);
+            m_pointers[i] = DxcWide.Allocate(arguments[i]);
         }
 
         // The array itself is unmanaged too: DXC is handed a char** that has to stay put for
@@ -50,7 +50,7 @@ public sealed unsafe class DxcArguments : IDisposable
         {
             foreach (nint pointer in m_pointers)
             {
-                Marshal.FreeCoTaskMem(pointer);
+                DxcWide.Free(pointer);
             }
 
             m_pointers = null;

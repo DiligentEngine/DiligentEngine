@@ -15,10 +15,14 @@ namespace Dxc;
 /// that does not know a file returns a failing one and DXC turns that into its own
 /// "file not found" diagnostic pointing at the #include line. A consumer therefore has to
 /// read the HRESULT rather than assume a blob came back.
+///
+/// The file name is a POINTER, not a marshalled string: DXC's LPCWSTR is 16 bits wide on
+/// Windows and 32 on Linux, so a MarshalAs would be right on one platform only. DxcWide.Read
+/// turns it into a string, and DxcWide.Allocate makes one to pass.
 [GeneratedComInterface]
 [Guid("7f61fc7d-950d-467f-b3e3-3c02fb49187c")]
 public partial interface IDxcIncludeHandler
 {
     [PreserveSig]
-    int LoadSource([MarshalAs(UnmanagedType.LPWStr)] string filename, out IDxcBlob? source);
+    int LoadSource(nint filename, out IDxcBlob? source);
 }
