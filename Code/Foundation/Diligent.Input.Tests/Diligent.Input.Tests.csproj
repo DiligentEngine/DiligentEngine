@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The input module's suites. Every device is synthetic, so nothing here needs a window, a
+       shell or a GPU: the maps are data and the runtime is a pure function of what the fakes
+       report. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Input.Tests</RootNamespace>
+    <AssemblyName>Diligent.Input.Tests</AssemblyName>
+    <!-- xunit v3 test projects are executables: the runner is linked into the test assembly. -->
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Input\Diligent.Input.csproj" />
+  </ItemGroup>
+
+</Project>

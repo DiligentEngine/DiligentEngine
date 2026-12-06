@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 12 of 26; builds clean, 2,171 tests pass and 2 Linux-only skip |
-| modules ported | 31 of 137 rows |
-| `.bf` files left to translate | 3,515 under `Code/` |
+| current wave | 4, 13 of 26; builds clean, 2,263 tests pass and 2 Linux-only skip |
+| modules ported | 32 of 137 rows |
+| `.bf` files left to translate | 3,468 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -303,7 +303,7 @@ Started, in file order rather than as one commit:
 - [x] `Messaging` (215 code, 161 tests)
 - [x] `Lod` (85 code, 60 tests)
 
-### Wave 4: 12 of 26 (44,696 code, 18,114 tests)
+### Wave 4: 13 of 26 (44,696 code, 18,114 tests)
 
 One RHI backend only, and it is Vulkan. The wave holds 28 modules; `RHI.DX12` (9,218 code) and
 `RHI.WebGPU` (7,306 code, 2,071 tests) are not ported here and are listed under After the first
@@ -330,7 +330,17 @@ they land.
       disagree and one again once they do not, and an imported target taking its final state right
       after its last pass rather than at the end of the graph
 - [ ] `Audio` (4,056 code, 1,695 tests)
-- [ ] `Input` (3,636 code, 2,639 tests)
+- [x] `Input` (3,636 code, 2,639 tests). Named actions over physical bindings: the map and its
+      sets as pure data, the flat Binding record each source reads its own fields out of, the
+      serialization and validation both halves of the asset path share, the rebind capture and the
+      player's overrides, the names a HUD prompt and a rebind screen both render through, the input
+      kind tracker, the scripted timeline a playtest is driven by, and the runtime that evaluates
+      the lot once a frame. 92 cases, the Beef's 92 file for file and case for case, every device
+      synthetic so none needs a window or a GPU: a diagonal normalised, a circular dead zone
+      rescaled rather than clipped, a modifier group satisfied by either side, held suppression
+      latching across a modal boundary in both directions, the four press shapes, a floating touch
+      stick anchored on the finger and kept against a second one, and an edge seen exactly once in
+      the first fixed step of a frame
 - [x] `RHI.Validation` (2,807 code, 530 tests). The transparent layer over any backend: it
       forwards everything, changes no result, and reports what a backend would answer with
       undefined behaviour or a hang. Nineteen files for the Beef's nineteen: the wrappers from
@@ -881,6 +891,12 @@ here gets rediscovered as a bug.
 | `TrackedHandles` keeps its destroyed labels in a plain ring | `RHI.Validation/TrackedHandles.cs` | the Beef's ring held `(handle, String)` and deleted the label it evicted; the strings are the collector's here, so the ring is the array and the cursor alone. `LabelOf` RETURNS the label rather than appending to an out String, which is what the C# string makes natural |
 | The suites share one collection that does not run in parallel | `RHI.Validation.Tests/ValidationFixture.cs` | every case installs the PROCESS GLOBAL validation callback, which is how the rules are asserted at all, so two suites at once would each capture the other's messages. `CapturedMessages` is IDisposable rather than destructor driven for the same reason: WHEN the callback comes off is the point and cannot be left to the collector |
 | A null `ISurface`, `IFence` or backend is passed as `null!` in the suites | `RHI.Validation.Tests/*.cs` | the layer's job is to catch exactly these, so the cases have to hand it one. The parameters are non nullable because every honest caller has a value, and the null forgiving operator is the test saying it is breaking the contract on purpose |
+| `ActionState` and the kind tracker's listener Entry are CLASSES | `Input/ActionRuntime.cs`, `InputKind.cs` | the Beef held both as structs it reached by `ref`. The evaluation mutates an action's state through several helpers, and a struct in a List is a copy, so every write would have been lost; the listener's Removed flag is written while the list is being walked, which is the same problem. Nothing else about them changed |
+| A loop counter cannot be cast to an enum, so the control name parser walks the members | `Input/ScriptedInputSource.cs` | Beef's `(T)i` was a compile-time conversion. The C# counterpart would be `(T)(object)i`, which boxes an `int` while KeyCode, MouseButton, GamepadButton and GamepadAxis are all `uint` backed: the unbox throws, which two cases caught. `Enum.GetValues<T>()` gives the same set, and the one member it adds is each enum's Count sentinel, skipped by name. Enum.TryParse was NOT used: it would also accept a number, where the Beef accepted only a case name |
+| `ForEachPad`'s delegate becomes a `PadAt` helper and the caller's loop | `Input/ActionRuntime.cs` | the Beef passed a `scope` closure per binding per frame. Binding evaluation is the hottest path in the module, and a helper returning the pad or null keeps the allocation off it while reading the same |
+| `Validate`'s optional error becomes an overload | `Input/InputMapValidation.cs` | the Beef took a nullable `String` a caller could leave off. A C# `out` cannot be omitted, so there are two: one that reports the first problem and one that only answers the verdict, which is what its case asks for |
+| `InputKind.Name` is an extension METHOD | `Input/InputKind.cs`, `Input.Tests/InputKindTests.cs` | the Beef put the property on the enum itself; a C# enum holds nothing but its members. The call sites read `.Name()` rather than `.Name` |
+| ScriptedInput is a playtest TIMELINE, not the scripting surface | `Input/ScriptedInputSource.cs`, `ScriptedInputJson.cs` | worth saying because the name invites the opposite conclusion: these drive a recorded device level timeline for a playtest nobody plays by hand, so the no-scripting decision does not reach them. What it does remove from this module is 20 `[Scriptable]` attribute sites |
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.

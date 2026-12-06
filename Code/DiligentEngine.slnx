@@ -28,6 +28,7 @@
     <Project Path="Foundation/Diligent.Imaging.Tests/Diligent.Imaging.Tests.csproj" />
     <Project Path="Foundation/Diligent.Json/Diligent.Json.csproj" />
     <Project Path="Foundation/Diligent.Input/Diligent.Input.csproj" />
+    <Project Path="Foundation/Diligent.Input.Tests/Diligent.Input.Tests.csproj" />
     <Project Path="Foundation/Diligent.Json.Tests/Diligent.Json.Tests.csproj" />
     <Project Path="Foundation/Diligent.Lod/Diligent.Lod.csproj" />
     <Project Path="Foundation/Diligent.Lod.Tests/Diligent.Lod.Tests.csproj" />

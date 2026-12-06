@@ -95,16 +95,16 @@ public sealed class ScriptedInputSource : IInputSourceProvider
     /// A key, mouse button, pad button or pad axis by its enum case name, case-insensitive: "D",
     /// "Space", "LeftShift"; "Left"; "South", "DPadUp"; "LeftX", "RightTrigger".
     public static bool ParseKey(string name, out KeyCode outKey) =>
-        ParseName((int)KeyCode.Count, name, out outKey);
+        ParseName(name, out outKey);
 
     public static bool ParseMouseButton(string name, out MouseButton outButton) =>
-        ParseName((int)MouseButton.Count, name, out outButton);
+        ParseName(name, out outButton);
 
     public static bool ParsePadButton(string name, out GamepadButton outButton) =>
-        ParseName((int)GamepadButton.Count, name, out outButton);
+        ParseName(name, out outButton);
 
     public static bool ParsePadAxis(string name, out GamepadAxis outAxis) =>
-        ParseName((int)GamepadAxis.Count, name, out outAxis);
+        ParseName(name, out outAxis);
 
     public IGamepad? GetGamepad(int index) =>
         ((index >= 0) && (index < m_padCount)) ? m_pads[index] : null;
@@ -214,18 +214,26 @@ public sealed class ScriptedInputSource : IInputSourceProvider
         }
     }
 
-    /// The Beef built a scratch String per case and compared it; Enum.GetName is the counterpart,
-    /// and iterating the cases rather than Enum.TryParse keeps the Beef's rule that only a CASE
-    /// NAME parses: TryParse would also accept a number.
-    private static bool ParseName<T>(int count, string name, out T outValue)
+    /// A control by its enum case name, case-insensitive.
+    ///
+    /// The Beef built a scratch String per case and compared it, stopping at each enum's Count so
+    /// that only a real control parsed. Casting a loop counter to T is not available here: casting
+    /// a boxed int unboxes, and every one of these enums is uint backed, so it throws. Walking the
+    /// declared members instead gives the same set, and the one member they add is the Count
+    /// sentinel, skipped by name because it is not a control.
+    private static bool ParseName<T>(string name, out T outValue)
         where T : struct, Enum
     {
         outValue = default;
-        for (int i = 0; i < count; i++)
+        foreach (T value in Enum.GetValues<T>())
         {
-            T value = (T)(object)i;
             string? text = Enum.GetName(value);
-            if ((text != null) && string.Equals(text, name, StringComparison.OrdinalIgnoreCase))
+            if ((text == null) || string.Equals(text, "Count", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            if (string.Equals(text, name, StringComparison.OrdinalIgnoreCase))
             {
                 outValue = value;
                 return true;
