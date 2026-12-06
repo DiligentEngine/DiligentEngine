@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The null backend: real objects holding no GPU state, for headless work (tests, tooling, and
+       CI boxes with no GPU). Everything it hands out is freed through the matching Destroy, so a
+       headless test exercises the same create and destroy pairing a real backend needs. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.RHI.Null</RootNamespace>
+    <Description>A headless RHI backend: real objects, no GPU.</Description>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, which a backend
+         implements all of. An unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.RHI\Diligent.RHI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The binding's own handle aliases, not a second copy. -->
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

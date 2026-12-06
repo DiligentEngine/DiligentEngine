@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 9 of 20; builds clean, 1,587 tests pass and 2 Linux-only skip |
-| modules ported | 20 of 137 rows |
-| `.bf` files left to translate | 3,772 under `Code/` |
+| current wave | 3, 9 of 20; builds clean, 1,631 tests pass and 2 Linux-only skip |
+| modules ported | 21 of 137 rows |
+| `.bf` files left to translate | 3,735 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -284,7 +284,7 @@ Started, in file order rather than as one commit:
 - [x] `Messaging` (215 code, 161 tests)
 - [x] `Lod` (85 code, 60 tests)
 
-### Wave 4: 5 of 26 (44,696 code, 18,114 tests)
+### Wave 4: 6 of 26 (44,696 code, 18,114 tests)
 
 One RHI backend only, and it is Vulkan. The wave holds 28 modules; `RHI.DX12` (9,218 code) and
 `RHI.WebGPU` (7,306 code, 2,071 tests) are not ported here and are listed under After the first
@@ -320,7 +320,11 @@ they land.
 - [ ] `Shaders.System` (1,304 code, 952 tests)
 - [ ] `Shell.Web` (1,230 code, 0 tests)
 - [ ] `Image.DDS` (1,061 code, 500 tests)
-- [ ] `RHI.Null` (1,019 code, 932 tests)
+- [x] `RHI.Null` (1,019 code, 932 tests). The headless backend: real objects holding no GPU
+      state, a buffer on real CPU memory that maps and round trips, a swap chain that cycles its
+      index, and a queue that completes work as it is submitted. 44 cases, the Beef's own. Brought
+      forward out of order because EVERY GPU side module's tests need it: VG.Renderer's three
+      suites are written against it, and the backends, the validation layer and Render's will be
 - [ ] `Texture.Compression` (864 code, 428 tests)
 - [x] `Xml.Serialization` (802 code, 571 tests). The XML backend for Core's serializer contract,
       the first text one: typed tags, keyed fields, hex blobs and the unknown-section passthrough
@@ -746,6 +750,11 @@ here gets rediscovered as a bug.
 | The renderer COMPILES the RHI's alias file | `VG.Renderer/Diligent.VG.Renderer.csproj` | the handle names are `global using` aliases, which belong to their assembly, so a consumer that wants the short names declares them too. It links `RHI/Aliases.cs` rather than keeping a second copy, as the RHI's own tests do, and carries the same `IDE0005` exemption: an alias the renderer does not use is not an unused using of its own |
 | `PipelineKind.Count` is a constant beside the enum | `VG.Renderer/PipelineKind.cs` | Beef declared the constant INSIDE the enum; a C# enum holds nothing but its members, so it is `PipelineKinds.Count` in a static class beside it, and a test checks it against `Enum.GetValues` |
 | `float[2]` in an upload block is `Float2` | `VG.Renderer/VGBlurUniforms.cs`, `VGRenderVertex.cs` | the same two floats to the ABI, reading as the vector each one is. `VGRenderVertex` stays its own type although it is now byte for byte `VGVertex`: it is the layout the vertex declaration describes, so a change to `VGVertex` or to the maths types under it shows up as a size mismatch the suite catches rather than a silently reinterpreted buffer |
+| A destructor's work moves to Destroy or Dispose | `RHI.Null/NullDevice.cs`, `NullBackend.cs`, `NullAdapter.cs`, `NullSwapChain.cs`, `NullCommandPool.cs` | the Beef freed its tables, its devices and its swap chain images from destructors that `delete` ran. A C# finalizer must not touch a shared tracker or table (it runs on another thread, in any order), so each one's teardown is an explicit call the owner above it makes: the backend's `Destroy` releases the adapter's devices, `DestroySwapChain` takes a chain's images back out of the device's tables, and `DestroyCommandPool` ends the pool's recordings |
+| The free functions are closures, not a function pointer and a context | `RHI/Null/NullDevice.cs` | Beef passed `=> FreeBuffer` with `Internal.UnsafeCastToPtr(this)` beside it, because its function pointers cannot capture. A C# `Action<object>` closes over the device, so `ResourceTable` needs no context parameter and the counters are reached directly |
+| A mapped buffer's bytes are PINNED | `RHI.Null/NullBuffer.cs` | the Beef's `List<uint8>` was already at a fixed address; a C# array is not, and `Map` hands out a pointer the caller holds across other work. The array is pinned for the buffer's life through a `GCHandle` the free function releases |
+| `DescPtr` has no counterpart | `RHI.Null/Null*.cs` | the Beef's `IDevice.Describe` returned a pointer INTO the object, so each held type exposed one. The C# one returns a nullable struct, so `Describe` is `table.Get(handle)?.Desc` and the pointer disappears |
+| The debugger label test calls `Describe`, not `DebugHandleLabel` | `RHI.Null.Tests/BufferLifetimeTests.cs` | Core's `DebugHandleLabel` is `[UnmanagedCallersOnly]` here, a real exported symbol for a native debugger and not callable from managed code at all. `HandleLabels.Describe` is what it answers with, so that is what the case asks |
 
 ## Decisions taken
 
