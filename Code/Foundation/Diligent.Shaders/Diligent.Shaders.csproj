@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The shader layer: the permutation flags and their defines, the compile and cook option
+       shapes, the HLSL property and variant parsers, the DXC compiler seam and its include
+       handler, the WGSL translation, and the cooked pack and its cooker.
+
+       It references the DXC binding and Core, and NOT the RHI: a compile targets one stage
+       profile, which is why this module has a ShaderStage of its own. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Shaders</RootNamespace>
+    <Description>Shader permutations, compilation through DXC, WGSL translation and the cooked pack.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\..\Dependencies\Dxc-Net\Dxc.Net.csproj" />
+  </ItemGroup>
+
+</Project>
