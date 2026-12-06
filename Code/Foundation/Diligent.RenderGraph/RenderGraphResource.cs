@@ -197,11 +197,11 @@ public sealed class RenderGraphResource
 
     /// Frees what the graph created. A persistent or imported resource is the caller's, so this
     /// does nothing for those.
-    public void ReleaseTransient(IDevice device)
+    /// The device is NULLABLE, as the Beef's effectively was: a resource the graph does not own
+    /// returns before it looks at either, which is what lets a caller with no device ask.
+    public void ReleaseTransient(IDevice? device)
     {
-        ArgumentNullException.ThrowIfNull(device);
-
-        if (Lifetime != RGResourceLifetime.Transient)
+        if ((Lifetime != RGResourceLifetime.Transient) || (device == null))
         {
             return;
         }

@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 10 of 26; builds clean, 1,989 tests pass and 2 Linux-only skip |
-| modules ported | 29 of 137 rows |
-| `.bf` files left to translate | 3,553 under `Code/` |
+| current wave | 4, 11 of 26; builds clean, 2,126 tests pass and 2 Linux-only skip |
+| modules ported | 30 of 137 rows |
+| `.bf` files left to translate | 3,539 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -303,7 +303,7 @@ Started, in file order rather than as one commit:
 - [x] `Messaging` (215 code, 161 tests)
 - [x] `Lod` (85 code, 60 tests)
 
-### Wave 4: 10 of 26 (44,696 code, 18,114 tests)
+### Wave 4: 11 of 26 (44,696 code, 18,114 tests)
 
 One RHI backend only, and it is Vulkan. The wave holds 28 modules; `RHI.DX12` (9,218 code) and
 `RHI.WebGPU` (7,306 code, 2,071 tests) are not ported here and are listed under After the first
@@ -319,7 +319,16 @@ they land.
       levels, and a cleared target reads back pixel for pixel. The integration suites, which
       ask the GPU to render rather than only to create, add nine more: the readback substrate,
       and the eight swapchain cases against a real window now that `Shell.SDL3` can open one
-- [ ] `RenderGraph` (4,165 code, 2,456 tests)
+- [x] `RenderGraph` (4,165 code, 2,456 tests). The frame's work declared as passes with their
+      resource accesses, from which the graph builds the dependency edges, culls what nothing
+      consumes, sorts what is left, pools the transient targets, inserts the barriers and records
+      the pass bodies. 137 cases, the Beef's 137 file for file and case for case, and all but the
+      execution and profiler suites need no device at all, which is what a compile that takes no
+      encoder buys: culling propagated backward through a chain, a cycle refused rather than
+      partly run, a reader of a range written in parts ordered after every part's writer, the
+      subresource tracker diverging and collapsing back, one barrier per layer while the layers
+      disagree and one again once they do not, and an imported target taking its final state right
+      after its last pass rather than at the end of the graph
 - [ ] `Audio` (4,056 code, 1,695 tests)
 - [ ] `Input` (3,636 code, 2,639 tests)
 - [ ] `RHI.Validation` (2,807 code, 530 tests)
@@ -849,6 +858,14 @@ here gets rediscovered as a bug.
 | A native callback returns a BYTE where C returns `bool` | `Shell.SDL3/SDL3Shell.cs`, and the binding's `generate.py` | C# `bool` is not blittable and an `[UnmanagedCallersOnly]` method may not use a type that is not: the runtime refuses to prepare one, saying "Non-blittable parameter types are invalid for UnmanagedCallersOnly methods", and it says it at the FIRST unrelated call that happens to need the method prepared, which here was `SDL_CreateWindow`. The generated binding spelled SDL's event filter type `delegate* unmanaged[Cdecl]<void*, SDL_Event*, bool>`, which no managed method can satisfy, so the event watch could not be installed at all. SDL's bool is one byte: the generator now says `byte` inside a function pointer, where a P/Invoke signature can still say `bool` and carry `[MarshalAs(UnmanagedType.U1)]` beside it. Measured across the 49 callback types it emits, 14 named `bool` and were unusable. Found by running the suites, not by the build |
 | A fixture is one per case, in a collection that does not run in parallel | `Shell.SDL3.Tests/ShellFixture.cs` | Beef's `scope ShellFixture()` built a shell per case and deleted it at the end of the scope, which is also one `SDL_Init` and one `SDL_Quit` per case. xunit runs collections in parallel by default and two of those overlapping is not something SDL supports, so the fixture is `IDisposable` behind a `using` and every shell suite joins one `[CollectionDefinition("Shell", DisableParallelization = true)]`: the same remedy as the Vulkan suites' collection, for the same reason |
 | The headless driver is set through the environment | `Shell.SDL3.Tests/HeadlessDriver.cs` | carried across as the Beef wrote it, including the reason: SDL reads its video driver from the environment during `SDL_Init`, so a hint set beforehand does not reach that decision, and the variable is overwritten rather than defaulted so that a developer whose session names a real driver does not still get a window on screen. `SDL_setenv_unsafe` takes two UTF-8 pointers, which is the one piece that differs: the strings are marshalled to unmanaged blocks and freed |
+| `ClearColor.Black` cannot be a default argument, and `default` is NOT Black | `RenderGraph/PassBuilder.cs`, `RenderGraph.Tests/RGTypeTests.cs` | Beef defaulted `SetColorTarget`'s clearValue to `.Black`. A C# default argument has to be a constant, and `default(ClearColor)` is not that value: the struct's `A` initialises to 1, which only `new` runs, so a zeroed one clears to TRANSPARENT black. The parameter is `ClearColor?` with `?? ClearColor.Black` behind it. The subresource parameters DO default to `default`, which is correct for that struct alone because every field of `RGSubresourceRange` initialises to nought, and a case pins that `default(RGSubresourceRange).IsAll` |
+| The graph, the transient pool and the GPU profiler are IDisposable; the barrier solver is not | `RenderGraph/RenderGraph.cs`, `TransientTexturePool.cs`, `GraphProfiler.cs`, `BarrierSolver.cs` | the first three hold device objects (pooled textures, the deferred deletions, query sets and readbacks) that have to go back while the device is alive, so each one's teardown is explicit and the graph disposes the pool as the Beef's destructor reached it through the pool's own. The solver needed none: the Beef deleted its per texture trackers and here the dictionary dropping them is all there is to do. A graph MUST be disposed for another reason too, which the suites rely on: `HandlePool` holds one of 255 pool ids per handle type and only `Dispose` gives it back |
+| `RGHandle`'s typealias is a linked `global using` in a file of its own | `RenderGraph/RGAliases.cs`, `RenderGraph.Tests/Diligent.RenderGraph.Tests.csproj` | a `global using` stops at the assembly that declares it, so a consumer links the file, as the RHI's consumers link `Aliases.cs`. Its own file rather than `RGHandle.cs`, which declares the tag: a linked file that also declared a type would define it twice |
+| `Resources`, `Passes` and `ExecutionOrder` are ReadOnlySpan over the lists' storage | `RenderGraph/RenderGraph.cs` | the Beef handed out `Span<T>` built from `Ptr` and `Count`; `CollectionsMarshal.AsSpan` is the counterpart, and read only because nothing writes through them. The resource span's element type is NULLABLE, `RenderGraphResource?`, because a recycled slot really does hold nothing and every reader already tested for it |
+| `RenderGraphConfig` is published as `Config` | `RenderGraph/RenderGraph.cs` | both source trees STORE it and read only `FrameBufferCount`, in the constructor. A private field nothing reads is a build error under this tree's analyzers, and a consumer asking how many slots the graph buffers over wants it anyway |
+| `ReleaseTransient` takes a NULLABLE device | `RenderGraph/RenderGraphResource.cs`, `RenderGraph.Tests/RGResourceTests.cs` | the Beef's case hands it null to check that a resource the graph does not own returns before it touches either, which a C# argument check would have thrown on first. The parameter is `IDevice?` and the early return tests both, so the case carries across as written |
+| One test support file the Beef did not have | `RenderGraph.Tests/NullDevice.cs` | the Beef stood a backend, a device and its textures up inline in each case with `defer delete`. That is one `using` here, and it remembers the textures and views so a case does not unwind them by hand. `RecordingEncoder`, the Beef's own support file, carries across one for one; its `BeginRenderPass` THROWS without an Inner encoder where the Beef answered null, since the interface here says a pass |
+| The profiler suite is serialized against the rest | `RenderGraph.Tests/RGProfilerTests.cs` | it installs the PROCESS WIDE global profiler, which `RenderGraph.Execute` reads to decide whether to measure, so it sits in a collection that does not run in parallel. The Beef's runner was single threaded and needed nothing said |
 
 ## Decisions taken
 

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The render graph's suites. Most of them need no device at all, which is the point of a
+       compile that takes no encoder; the rest run over the Null backend, so none needs a GPU. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.RenderGraph.Tests</RootNamespace>
+    <AssemblyName>Diligent.RenderGraph.Tests</AssemblyName>
+    <!-- xunit v3 test projects are executables: the runner is linked into the test assembly. -->
+    <OutputType>Exe</OutputType>
+    <!-- The linked Aliases.cs files declare the RHI's and the graph's whole handle vocabulary, of
+         which these name a few. An unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.RenderGraph\Diligent.RenderGraph.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+    <Compile Include="..\Diligent.RenderGraph\RGAliases.cs" Link="RGAliases.cs" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,449 @@
+using System;
+using System.Collections.Generic;
+using Diligent.RHI;
+using Diligent.RHI.Null;
+using Xunit;
+
+namespace Diligent.RenderGraph.Tests;
+
+/// Executing a graph against a device: allocation, pooling, the transient identities, and the
+/// bundle path.
+public class RGExecutionTests
+{
+    /// A null device, a command pool, an encoder, and an imported back buffer to draw into.
+    private sealed class Harness : IDisposable
+    {
+        private IBackend? m_backend;
+        private ICommandPool? m_pool;
+        private ICommandEncoder? m_encoder;
+
+        public Harness()
+        {
+            IBackend backend = NullRhi.CreateBackend();
+            m_backend = backend;
+            Device = backend.EnumerateAdapters()[0].CreateDevice(new DeviceDesc()).Value;
+            m_pool = Device.CreateCommandPool(QueueType.Graphics).Value;
+            m_encoder = m_pool.CreateEncoder().Value;
+
+            TextureDesc textureDesc =
+                TextureDesc.RenderTarget(TextureFormat.RGBA8Unorm, 64, 64);
+            textureDesc.Label = "RGExecutionTests.Harness.this";
+            Backbuffer = Device.CreateTexture(textureDesc).Value;
+
+            TextureViewDesc viewDesc = new TextureViewDesc();
+            viewDesc.Label = "RGExecutionTests.Harness.this";
+            BackbufferView = Device.CreateTextureView(Backbuffer, viewDesc).Value;
+        }
+
+        public IDevice Device { get; }
+
+        public ICommandEncoder Encoder => m_encoder!;
+
+        public TextureHandle Backbuffer { get; private set; }
+
+        public TextureViewHandle BackbufferView { get; private set; }
+
+        public void Dispose()
+        {
+            TextureViewHandle view = BackbufferView;
+            Device.DestroyTextureView(ref view);
+            BackbufferView = view;
+
+            TextureHandle texture = Backbuffer;
+            Device.DestroyTexture(ref texture);
+            Backbuffer = texture;
+
+            if (m_pool != null)
+            {
+                m_pool.DestroyEncoder(ref m_encoder);
+                Device.DestroyCommandPool(ref m_pool);
+            }
+
+            Device.Destroy();
+            if (m_backend != null)
+            {
+                m_backend.Destroy();
+                m_backend = null;
+            }
+        }
+    }
+
+    /// One frame: a transient written and then read into the back buffer, answering the
+    /// transient's identity and view.
+    private static void RunFrame(RenderGraph graph, Harness harness, int frameIndex,
+        out ulong outGeneration, out TextureViewHandle outView)
+    {
+        ulong generation = 0;
+        TextureViewHandle view = TextureViewHandle.Invalid;
+
+        graph.SetOutputSize(64, 64);
+        graph.BeginFrame(frameIndex);
+
+        RGHandle backbuffer = graph.ImportTarget("Backbuffer", harness.Backbuffer,
+            harness.BackbufferView, ResourceState.Present);
+        RGHandle scene = graph.CreateTransient("Scene",
+            new RGTextureDesc(TextureFormat.RGBA16Float, 64, 64));
+
+        _ = graph.AddRenderPass("Scene", builder =>
+        {
+            _ = builder.SetColorTarget(0, scene, LoadOp.Clear, StoreOp.Store);
+            _ = builder.SetExecute(encoder =>
+            {
+                generation = graph.GetTextureGeneration(scene);
+                view = graph.GetTextureView(scene);
+            });
+        });
+        _ = graph.AddRenderPass("Present", builder =>
+        {
+            _ = builder.ReadTexture(scene);
+            _ = builder.SetColorTarget(0, backbuffer, LoadOp.Clear, StoreOp.Store);
+            _ = builder.NeverCull();
+            _ = builder.SetExecute(encoder => { });
+        });
+
+        Assert.True(graph.Execute(harness.Encoder).IsOk);
+        graph.EndFrame();
+
+        outGeneration = generation;
+        outView = view;
+    }
+
+    /// A pooled texture keeps its identity, which is what lets a bind group cache over the view
+    /// stay valid rather than being rebuilt every frame.
+    [Fact]
+    public void APooledTransientKeepsItsIdentity()
+    {
+        using Harness harness = new Harness();
+        using RenderGraph graph = new RenderGraph(harness.Device);
+
+        RunFrame(graph, harness, 0, out ulong firstGeneration,
+            out TextureViewHandle firstView);
+        RunFrame(graph, harness, 1, out ulong secondGeneration,
+            out TextureViewHandle secondView);
+
+        Assert.NotEqual(0ul, firstGeneration);
+        Assert.True(firstView.IsValid);
+        Assert.Equal(firstGeneration, secondGeneration);
+        Assert.Equal(firstView, secondView);
+    }
+
+    /// Two DIFFERENT transients are two different physical textures, so their identities differ: a
+    /// cache keyed on one must not serve the other.
+    [Fact]
+    public void DistinctTransientsGetDistinctIdentities()
+    {
+        using Harness harness = new Harness();
+        using RenderGraph graph = new RenderGraph(harness.Device);
+
+        ulong firstGeneration = 0;
+        ulong secondGeneration = 0;
+
+        graph.SetOutputSize(64, 64);
+        graph.BeginFrame(0);
+
+        RGHandle backbuffer = graph.ImportTarget("Backbuffer", harness.Backbuffer,
+            harness.BackbufferView, ResourceState.Present);
+        RGHandle first = graph.CreateTransient("A",
+            new RGTextureDesc(TextureFormat.RGBA16Float, 64, 64));
+        RGHandle second = graph.CreateTransient("B",
+            new RGTextureDesc(TextureFormat.RGBA8Unorm, 32, 32));
+
+        _ = graph.AddRenderPass("PassA", builder =>
+        {
+            _ = builder.SetColorTarget(0, first, LoadOp.Clear, StoreOp.Store);
+            _ = builder.SetExecute(encoder =>
+                firstGeneration = graph.GetTextureGeneration(first));
+        });
+        _ = graph.AddRenderPass("PassB", builder =>
+        {
+            _ = builder.SetColorTarget(0, second, LoadOp.Clear, StoreOp.Store);
+            _ = builder.SetExecute(encoder =>
+                secondGeneration = graph.GetTextureGeneration(second));
+        });
+        _ = graph.AddRenderPass("Sink", builder =>
+        {
+            _ = builder.SetColorTarget(0, backbuffer, LoadOp.Clear, StoreOp.Store);
+            _ = builder.ReadTexture(first);
+            _ = builder.ReadTexture(second);
+            _ = builder.NeverCull();
+            _ = builder.SetExecute(encoder => { });
+        });
+
+        Assert.True(graph.Execute(harness.Encoder).IsOk);
+
+        Assert.NotEqual(0ul, firstGeneration);
+        Assert.NotEqual(0ul, secondGeneration);
+        Assert.NotEqual(firstGeneration, secondGeneration);
+    }
+
+    /// A CULLED pass's body never runs, which is the whole point of culling.
+    [Fact]
+    public void ACulledPassDoesNotRun()
+    {
+        using Harness harness = new Harness();
+        using RenderGraph graph = new RenderGraph(harness.Device);
+
+        bool orphanRan = false;
+        bool keptRan = false;
+
+        graph.SetOutputSize(64, 64);
+        graph.BeginFrame(0);
+        RGHandle backbuffer = graph.ImportTarget("Backbuffer", harness.Backbuffer,
+            harness.BackbufferView, ResourceState.Present);
+        RGHandle orphaned = graph.CreateTransient("Orphaned",
+            new RGTextureDesc(TextureFormat.RGBA8Unorm, 64, 64));
+
+        _ = graph.AddRenderPass("Orphan", builder =>
+        {
+            _ = builder.SetColorTarget(0, orphaned, LoadOp.Clear, StoreOp.Store);
+            _ = builder.SetExecute(encoder => orphanRan = true);
+        });
+        _ = graph.AddRenderPass("Kept", builder =>
+        {
+            _ = builder.SetColorTarget(0, backbuffer, LoadOp.Clear, StoreOp.Store);
+            _ = builder.NeverCull();
+            _ = builder.SetExecute(encoder => keptRan = true);
+        });
+
+        Assert.True(graph.Execute(harness.Encoder).IsOk);
+        Assert.False(orphanRan);
+        Assert.True(keptRan);
+    }
+
+    /// A condition that says no skips the pass for THIS FRAME without rebuilding the graph.
+    [Fact]
+    public void AFalseConditionSkipsThePass()
+    {
+        using Harness harness = new Harness();
+        using RenderGraph graph = new RenderGraph(harness.Device);
+
+        bool ran = false;
+        graph.SetOutputSize(64, 64);
+        graph.BeginFrame(0);
+        RGHandle backbuffer = graph.ImportTarget("Backbuffer", harness.Backbuffer,
+            harness.BackbufferView, ResourceState.Present);
+
+        _ = graph.AddRenderPass("Conditional", builder =>
+        {
+            _ = builder.SetColorTarget(0, backbuffer, LoadOp.Clear, StoreOp.Store);
+            _ = builder.NeverCull();
+            _ = builder.EnableIf(() => false);
+            _ = builder.SetExecute(encoder => ran = true);
+        });
+
+        Assert.True(graph.Execute(harness.Encoder).IsOk);
+        Assert.False(ran);
+        Assert.False(graph.Passes[0].IsCulled, "skipped rather than culled");
+    }
+
+    /// A bundle pass records its bundles BEFORE the pass begins, which is the only time a bundle
+    /// can be made, and the graph then replays them inside it.
+    [Fact]
+    public void ABundlePassRecordsBeforeThePassBegins()
+    {
+        using Harness harness = new Harness();
+        using RenderGraph graph = new RenderGraph(harness.Device);
+
+        bool recorded = false;
+        graph.SetOutputSize(64, 64);
+        graph.BeginFrame(0);
+        RGHandle backbuffer = graph.ImportTarget("Backbuffer", harness.Backbuffer,
+            harness.BackbufferView, ResourceState.Present);
+
+        _ = graph.AddRenderPass("Bundled", builder =>
+        {
+            _ = builder.SetColorTarget(0, backbuffer, LoadOp.Clear, StoreOp.Store);
+            _ = builder.NeverCull();
+            _ = builder.SetBundleExecute((encoder, bundles) => recorded = true);
+        });
+
+        Assert.True(graph.Execute(harness.Encoder).IsOk);
+        Assert.True(recorded);
+    }
+
+    /// A bundle pass that produces NO bundles still runs, so its attachments are still cleared: a
+    /// frame where the workers had nothing to draw is not a frame with no pass.
+    [Fact]
+    public void ABundlePassWithNoBundlesStillRuns()
+    {
+        using Harness harness = new Harness();
+        using RenderGraph graph = new RenderGraph(harness.Device);
+
+        graph.SetOutputSize(64, 64);
+        graph.BeginFrame(0);
+        RGHandle backbuffer = graph.ImportTarget("Backbuffer", harness.Backbuffer,
+            harness.BackbufferView, ResourceState.Present);
+
+        _ = graph.AddRenderPass("Empty", builder =>
+        {
+            _ = builder.SetColorTarget(0, backbuffer, LoadOp.Clear, StoreOp.Store);
+            _ = builder.NeverCull();
+            _ = builder.SetBundleExecute((encoder, bundles) => { });
+        });
+
+        Assert.True(graph.Execute(harness.Encoder).IsOk);
+        Assert.Equal(1, graph.ExecutionOrder.Length);
+    }
+
+    /// A compute pass and a copy pass record through their own callbacks.
+    [Fact]
+    public void ComputeAndCopyPassesRun()
+    {
+        using Harness harness = new Harness();
+        using RenderGraph graph = new RenderGraph(harness.Device);
+
+        bool computeRan = false;
+        bool copyRan = false;
+
+        graph.BeginFrame(0);
+        _ = graph.AddComputePass("Compute", builder =>
+        {
+            _ = builder.HasSideEffects();
+            _ = builder.SetComputeExecute(encoder => computeRan = true);
+        });
+        _ = graph.AddCopyPass("Copy", builder =>
+        {
+            _ = builder.HasSideEffects();
+            _ = builder.SetCopyExecute(encoder => copyRan = true);
+        });
+
+        Assert.True(graph.Execute(harness.Encoder).IsOk);
+        Assert.True(computeRan && copyRan);
+    }
+
+    /// A transient nothing references is NEVER ALLOCATED, which is the other half of culling.
+    [Fact]
+    public void AnUnreferencedTransientIsNotAllocated()
+    {
+        using Harness harness = new Harness();
+        using RenderGraph graph = new RenderGraph(harness.Device);
+
+        graph.SetOutputSize(64, 64);
+        graph.BeginFrame(0);
+        RGHandle unused = graph.CreateTransient("Unused",
+            new RGTextureDesc(TextureFormat.RGBA8Unorm, 64, 64));
+
+        Assert.True(graph.Compile().IsOk);
+        Assert.False(graph.GetTexture(unused).IsValid);
+    }
+
+    /// The pool ages out what nothing has asked for, so a target that stops being used does not
+    /// sit on GPU memory forever.
+    [Fact]
+    public void ThePoolAgesOutWhatIsUnwanted()
+    {
+        using Harness harness = new Harness();
+        using TransientTexturePool pool = new TransientTexturePool(harness.Device);
+        pool.MaxUnusedFrames = 2;
+
+        TextureDesc desc = TextureDesc.RenderTarget(TextureFormat.RGBA8Unorm, 16, 16);
+        desc.Label = "RGExecutionTests.ThePoolAgesOutWhatIsUnwanted";
+        TextureHandle texture = harness.Device.CreateTexture(desc).Value;
+
+        TextureViewDesc viewDesc = new TextureViewDesc();
+        viewDesc.Label = "RGExecutionTests.ThePoolAgesOutWhatIsUnwanted";
+        TextureViewHandle view = harness.Device.CreateTextureView(texture, viewDesc).Value;
+        pool.ReturnToPool(desc, texture, view, 1);
+        Assert.Equal(1, pool.Count);
+
+        pool.EndFrame();
+        pool.EndFrame();
+        Assert.Equal(1, pool.Count);
+
+        pool.EndFrame();
+        Assert.Equal(0, pool.Count);
+    }
+
+    /// Matching is EXACT: a target that differs in any of its description is a different target,
+    /// and handing back a near miss gives a pass the wrong shape.
+    [Fact]
+    public void ThePoolMatchesExactly()
+    {
+        using Harness harness = new Harness();
+        using TransientTexturePool pool = new TransientTexturePool(harness.Device);
+
+        TextureDesc desc = TextureDesc.RenderTarget(TextureFormat.RGBA8Unorm, 16, 16);
+        desc.Label = "RGExecutionTests.ThePoolMatchesExactly";
+        TextureHandle texture = harness.Device.CreateTexture(desc).Value;
+
+        TextureViewDesc viewDesc = new TextureViewDesc();
+        viewDesc.Label = "RGExecutionTests.ThePoolMatchesExactly";
+        TextureViewHandle view = harness.Device.CreateTextureView(texture, viewDesc).Value;
+        pool.ReturnToPool(desc, texture, view, 7);
+
+        TextureDesc different = desc;
+        different.Width = 32;
+        Assert.False(pool.TryAcquire(different, out TextureHandle missTexture,
+            out TextureViewHandle missView, out ulong missGeneration));
+        Assert.False(missTexture.IsValid);
+        Assert.False(missView.IsValid);
+        Assert.Equal(0ul, missGeneration);
+
+        Assert.True(pool.TryAcquire(desc, out TextureHandle hitTexture,
+            out TextureViewHandle hitView, out ulong hitGeneration));
+        Assert.Equal(texture, hitTexture);
+        Assert.Equal(7ul, hitGeneration);
+        Assert.Equal(0, pool.Count);
+
+        // Acquiring took it out of the pool, so the pool will not free it.
+        harness.Device.DestroyTextureView(ref hitView);
+        harness.Device.DestroyTexture(ref hitTexture);
+    }
+
+    /// A camera's render texture: written by one view, then sampled later in the same frame by a
+    /// pass that does not declare it (a sprite, a UI image). It must be shader readable by then,
+    /// not only at the end of the graph, where its final state used to be applied.
+    [Fact]
+    public void AnImportedTargetTakesItsFinalStateRightAfterItsLastPass()
+    {
+        using Harness harness = new Harness();
+        TextureDesc desc = TextureDesc.RenderTarget(TextureFormat.RGBA8Unorm, 32, 32);
+        desc.Label = "RGExecutionTests.Minimap";
+        TextureHandle target = harness.Device.CreateTexture(desc).Value;
+
+        TextureViewDesc viewDesc = new TextureViewDesc();
+        viewDesc.Label = "RGExecutionTests.Minimap";
+        TextureViewHandle targetView =
+            harness.Device.CreateTextureView(target, viewDesc).Value;
+
+        try
+        {
+            List<string> log = [];
+            RecordingEncoder encoder = new RecordingEncoder();
+            encoder.Inner = harness.Encoder;
+            encoder.Log = log;
+
+            using RenderGraph graph = new RenderGraph(harness.Device);
+            graph.SetOutputSize(64, 64);
+            graph.BeginFrame(0);
+            RGHandle minimap = graph.ImportTarget("Minimap", target, targetView,
+                ResourceState.ShaderRead, ResourceState.ShaderRead);
+            RGHandle backbuffer = graph.ImportTarget("Backbuffer", harness.Backbuffer,
+                harness.BackbufferView, ResourceState.Present);
+            _ = graph.AddRenderPass("DrawMinimap", builder =>
+            {
+                _ = builder.SetColorTarget(0, minimap, LoadOp.Clear, StoreOp.Store);
+                _ = builder.NeverCull();
+                _ = builder.SetExecute(pass => log.Add("draw minimap"));
+            });
+            _ = graph.AddRenderPass("DrawWorld", builder =>
+            {
+                _ = builder.SetColorTarget(0, backbuffer, LoadOp.Clear, StoreOp.Store);
+                _ = builder.NeverCull();
+                _ = builder.SetExecute(pass => log.Add("draw world"));
+            });
+            Assert.True(graph.Execute(encoder).IsOk);
+            graph.EndFrame();
+
+            Assert.Equal(3, log.Count);
+            Assert.Equal("draw minimap", log[0]);
+            Assert.Equal("target->shader-read", log[1]);
+            Assert.Equal("draw world", log[2]);
+        }
+        finally
+        {
+            harness.Device.DestroyTextureView(ref targetView);
+            harness.Device.DestroyTexture(ref target);
+        }
+    }
+}
