@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` done but for decision 12's hold; builds clean, 520 tests pass and 2 Linux-only skip |
+| current wave | 2, `Core` done but for decision 12's hold; builds clean, 527 tests pass and 2 Linux-only skip |
 | modules ported | 0 of 137 |
 | `.bf` files left to translate | 4,267 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -60,10 +60,21 @@ Nothing below this line is ported until these hold.
       links an archive changes, and `Dependencies/build-shared.sh` and `build-shared.ps1` pass
       `SHARED` over a table of the 17. The native builds themselves are the user's to run
 - [ ] One native binding end to end: `Dependencies/SDL3-Net`, a window on screen from a test
-- [ ] A function pointer loader proved under NativeAOT: `NativeLibrary.Load`, a few
-      `delegate* unmanaged<>` fields from `GetExport`, called from a published AOT binary. The
-      Vulkan binding itself is wave 4 work
-- [x] The xunit v3 harness, `dotnet test` green over one trivial module, and well past it: 520
+- [x] A function pointer loader proved under NativeAOT, which is `Core/Library/DynamicLibrary.cs`
+      over `NativeLibrary`: `Load`, `Unload`, `Detach`, `IsLoaded` and `GetSymbol`, the members
+      Raptor's `foundation::core::DynamicLibrary` has, since the Beef has none of this at all.
+      Seven cases open a library the platform already has (`kernel32.dll`, or `libc.so.6` off
+      Windows), fill a structure of `delegate* unmanaged<>` fields from its exports and call
+      through them. What makes them a proof rather than a smoke test is that the answers are
+      checked against what the runtime knows on its own: the process id the library reports has to
+      be the process id `Environment.ProcessId` reports, which it can only be if the call reached
+      the real function. The AOT half is the same checks from a published self-contained win-x64
+      binary, 909KB, no AOT or trim warnings, eleven of eleven held, the dispatch table among
+      them, and with it the missing file that fails `NotFound`, the missing symbol that resolves
+      to 0, and the detached handle whose mapping outlives it. That probe is a scratchpad project
+      rather than a tracked one, as the earlier Core probe was: a tracked one belongs beside the
+      player, which has no project yet. The Vulkan binding itself is wave 4 work
+- [x] The xunit v3 harness, `dotnet test` green over one trivial module, and well past it: 527
       tests over `Diligent.Core`, its generators and its analyzer
 - [x] The allocation tripwire, which is `[NoAlloc]`, `[MayAlloc]` and `NoAllocAnalyzer`. These
       were two items, the tripwire and the attribute; they are one mechanism, because neither
@@ -110,7 +121,7 @@ A source-less CMake interface target in Raptor, carrying the warning and languag
 
 - [ ] `Core` (25,552 code, 11,216 tests)
 
-Done but for decision 12's hold. Every folder is translated, 479 tests pass, and the 6 `.bf`
+Done but for decision 12's hold. Every folder is translated, 486 tests pass, and the 6 `.bf`
 files left in it are the five SIMD compute types and their test, kept on purpose so that decision
 is reversible. The row stays unticked by that one thing, since a ported module has no `.bf` left.
 
@@ -490,6 +501,7 @@ here gets rediscovered as a bug.
 | `HashText` transcodes rather than casting | `Core/Hashing.cs` | Beef's `String` is UTF-8, so its loop hashed each `char8` as a byte. A C# `char` is a UTF-16 code unit, so the literal translation agrees for ASCII and silently disagrees for everything else, which would change saved type ids without failing a test. Runes are decoded and encoded one at a time instead, and the non-ASCII case is now a test |
 | Append-to-a-caller's-String becomes a formattable value | `Core/ByteSize.cs`, and the pattern for the other 676 `AppendF` sites | Beef wrote text without allocating by appending into a caller's `String`. The C# counterpart is `ISpanFormattable`, which an interpolated string handler calls straight into its buffer |
 | Heap allocation is not visible in the source | everywhere | Beef's `new` means the heap and `scope` means the stack, 9,001 and 18,243 sites across Foundation and Pipeline, so a grep audits it. C# has neither: `new` on a struct allocates nothing, the 1,338 `= .()` literals become `new()`, allocation happens with no `new` at all (boxing, capturing lambdas, `params`, iterators, LINQ), and the JIT may stack-allocate a `new`. Replaced by `[NoAlloc]` with an analyzer, the runtime tripwire, and constructing through `arena.Alloc<T>()` on the frame path |
+| A type neither source tree's managed half has, `DynamicLibrary` | `Core/Library/DynamicLibrary.cs`, and its tests | Sedulous never opens a library and has nothing of the kind, not one `BfpDynLib` call: Beef links every native dependency into its own binary, so there is nothing to open. CoreCLR cannot link native code at all, which is decision 17, so the host has to load it, and the callers are Raptor's two: a plugin, and an API whose entry points come from a driver rather than from a link, which is Vulkan. The shape is Raptor's member for member, with two differences the language forces. `GetSymbol` hands back a bare `nint` where Raptor's `GetSymbol<T>` hands back the typed pointer, because a C# type argument may not be a function pointer type, so the cast stays at the call site; and there is no constructor taking a path, because a constructor cannot return a `Result` and `new DynamicLibrary(path)` would read as though it had worked. No finalizer either, for the reason Raptor's `Detach` gives: a library its owner forgot stays mapped, which costs address space and nothing else, where a finalizer would be free to unmap it under a function pointer still in use |
 
 ## Decisions taken
 
