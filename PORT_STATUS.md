@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 8 of 26; builds clean, 1,839 tests pass and 2 Linux-only skip |
-| modules ported | 26 of 137 rows |
-| `.bf` files left to translate | 3,693 under `Code/` |
+| current wave | 4, 9 of 26; builds clean, 1,869 tests pass and 2 Linux-only skip |
+| modules ported | 27 of 137 rows |
+| `.bf` files left to translate | 3,677 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -311,7 +311,13 @@ they land.
 - [ ] `Input` (3,636 code, 2,639 tests)
 - [ ] `RHI.Validation` (2,807 code, 530 tests)
 - [ ] `Materials` (2,572 code, 589 tests)
-- [ ] `Shell.SDL3` (2,288 code, 719 tests)
+- [x] `Shell.SDL3` (2,288 code, 719 tests). The desktop backend: the shell and its event pump,
+      the window manager with its screens and capabilities, the window (native handles, software
+      present, icons, geometry), the input manager and its keyboard, mouse, touch and gamepad
+      devices, the scancode table, and the file dialogs. 30 cases, the Beef's 30 case for case,
+      run headlessly through SDL's dummy video driver: synthetic events pushed at the real pump,
+      so the mapping and the fold into each frame's snapshot are both covered. The suites found
+      two real faults, one in the binding and one in the shell, both in the rows below
 - [x] `Fonts` (2,041 code, 666 tests). The font, atlas, baker, parser, service and shaper
       seams, the value types layout is built out of, the cluster based helpers an editable text
       control asks of a laid out line, the process wide registries, the font cache and the scaled
@@ -809,6 +815,9 @@ here gets rediscovered as a bug.
 | `PassBackToPlatform` is not ported, and says so | `Shell.SDL3/SDL3Shell.cs` | the Beef reached Android's `Activity.moveTaskToBack` through a HAND LAID OUT JNI function table, indexing jni.h's `JNINativeInterface` by ordinal with padding fields between the entries it wanted. A .NET Android build reaches Java through its own interop, and there is no Android build of this engine yet (open question 1). Left as nothing, which is what the interface's own default does and what the method means on a desktop, with the reason written where the body was rather than a table that looks like it works |
 | A span property is over an array, not over the list | `Shell.SDL3/SDL3WindowManager.cs`, `SDL3InputManager.cs` | Beef handed back `.(mLive.Ptr, mLive.Count)`, a span straight over its list's storage. A C# `List` gives no such span that survives an Add, and these lists are added to while a caller holds the span (the pump pushes events). The array is taken per read, which is a copy the Beef did not make: these are read once per frame by the host, not in a loop |
 | The shell, its windows, its queues and its pads are closed by their owner | `Shell.SDL3/SDL3Shell.cs`, `SDL3Window.cs`, `SDL3Gamepad.cs`, `SDL3Mouse.cs` | the Beef freed the SDL window, the gamepad handle and the cached cursors from destructors, in an order that had to put them all before `SDL_Quit`. A C# finalizer must not call into SDL from another thread, so each one is an explicit `Destroy` or `Close` its owner makes and the shell is `IDisposable`: the same rule as the RHI's destructor row, and the ordering it protects is the same one |
+| A native callback returns a BYTE where C returns `bool` | `Shell.SDL3/SDL3Shell.cs`, and the binding's `generate.py` | C# `bool` is not blittable and an `[UnmanagedCallersOnly]` method may not use a type that is not: the runtime refuses to prepare one, saying "Non-blittable parameter types are invalid for UnmanagedCallersOnly methods", and it says it at the FIRST unrelated call that happens to need the method prepared, which here was `SDL_CreateWindow`. The generated binding spelled SDL's event filter type `delegate* unmanaged[Cdecl]<void*, SDL_Event*, bool>`, which no managed method can satisfy, so the event watch could not be installed at all. SDL's bool is one byte: the generator now says `byte` inside a function pointer, where a P/Invoke signature can still say `bool` and carry `[MarshalAs(UnmanagedType.U1)]` beside it. Measured across the 49 callback types it emits, 14 named `bool` and were unusable. Found by running the suites, not by the build |
+| A fixture is one per case, in a collection that does not run in parallel | `Shell.SDL3.Tests/ShellFixture.cs` | Beef's `scope ShellFixture()` built a shell per case and deleted it at the end of the scope, which is also one `SDL_Init` and one `SDL_Quit` per case. xunit runs collections in parallel by default and two of those overlapping is not something SDL supports, so the fixture is `IDisposable` behind a `using` and every shell suite joins one `[CollectionDefinition("Shell", DisableParallelization = true)]`: the same remedy as the Vulkan suites' collection, for the same reason |
+| The headless driver is set through the environment | `Shell.SDL3.Tests/HeadlessDriver.cs` | carried across as the Beef wrote it, including the reason: SDL reads its video driver from the environment during `SDL_Init`, so a hint set beforehand does not reach that decision, and the variable is overwritten rather than defaulted so that a developer whose session names a real driver does not still get a window on screen. `SDL_setenv_unsafe` takes two UTF-8 pointers, which is the one piece that differs: the strings are marshalled to unmanaged blocks and freed |
 
 ## Decisions taken
 

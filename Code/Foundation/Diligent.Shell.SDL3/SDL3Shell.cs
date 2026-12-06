@@ -124,13 +124,18 @@ public sealed unsafe class SDL3Shell : IShell, IDisposable
     /// window's surface away once the background one returns). The earliest word of going,
     /// and the last of coming back (the window's new surface is there by then). On Android
     /// SDL raises both on the thread that pumps its events, the app's own.
+    /// Returns a BYTE, not a bool: an `[UnmanagedCallersOnly]` method may only use blittable
+    /// types and C# `bool` is not one, which the runtime says as "Non-blittable parameter
+    /// types are invalid for UnmanagedCallersOnly methods" the first time the method is
+    /// prepared. SDL's own bool is one byte, so the binding spells the callback type with
+    /// `byte` and one is what this answers: non zero to keep the event.
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static bool OnWatchedEvent(void* userData, SDL_Event* e)
+    private static byte OnWatchedEvent(void* userData, SDL_Event* e)
     {
         if ((userData == null)
             || GCHandle.FromIntPtr((IntPtr)userData).Target is not SDL3Shell shell)
         {
-            return true;
+            return 1;
         }
 
         if (((SDL_EventType)e->type == SDL_EventType.SDL_EVENT_WILL_ENTER_BACKGROUND)
@@ -146,7 +151,7 @@ public sealed unsafe class SDL3Shell : IShell, IDisposable
             shell.m_onEnterForeground?.Invoke();
         }
 
-        return true;
+        return 1;
     }
 
     public IWindowManager WindowManager => m_windows;
