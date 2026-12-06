@@ -37,6 +37,8 @@
     <Project Path="Foundation/Diligent.RHI.TestSupport/Diligent.RHI.TestSupport.csproj" />
     <Project Path="Foundation/Diligent.RHI.Null/Diligent.RHI.Null.csproj" />
     <Project Path="Foundation/Diligent.RHI.Null.Tests/Diligent.RHI.Null.Tests.csproj" />
+    <Project Path="Foundation/Diligent.RHI.Validation/Diligent.RHI.Validation.csproj" />
+    <Project Path="Foundation/Diligent.RHI.Validation.Tests/Diligent.RHI.Validation.Tests.csproj" />
     <Project Path="Foundation/Diligent.RHI.Vulkan/Diligent.RHI.Vulkan.csproj" />
     <Project Path="Foundation/Diligent.RHI.Vulkan.Tests/Diligent.RHI.Vulkan.Tests.csproj" />
     <Project Path="Foundation/Diligent.RHI.Vulkan.Integration.Tests/Diligent.RHI.Vulkan.Integration.Tests.csproj" />

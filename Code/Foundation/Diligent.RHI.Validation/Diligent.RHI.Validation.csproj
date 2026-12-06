@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A transparent validation layer over any RHI backend: it forwards everything, changes no
+       result, and reports the misuse a backend would answer with undefined behaviour or a hang.
+
+       This is how the backends get checked. Wrap in a debug build, do not wrap in a release one,
+       and no caller changes a line. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.RHI.Validation</RootNamespace>
+    <AssemblyName>Diligent.RHI.Validation</AssemblyName>
+    <Description>A transparent RHI validation layer: resource tracking, state checks and leak reports.</Description>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, of which this names
+         most but not all. An unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.RHI\Diligent.RHI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

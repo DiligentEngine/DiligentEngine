@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The validation layer's own suites, over the Null backend: the layer must be TRANSPARENT,
+       so what sits under it should do nothing interesting and every message then comes from the
+       layer itself. No GPU needed. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.RHI.Validation.Tests</RootNamespace>
+    <AssemblyName>Diligent.RHI.Validation.Tests</AssemblyName>
+    <!-- xunit v3 test projects are executables: the runner is linked into the test assembly. -->
+    <OutputType>Exe</OutputType>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.RHI.Validation\Diligent.RHI.Validation.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

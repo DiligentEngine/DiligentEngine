@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 11 of 26; builds clean, 2,126 tests pass and 2 Linux-only skip |
-| modules ported | 30 of 137 rows |
-| `.bf` files left to translate | 3,539 under `Code/` |
+| current wave | 4, 12 of 26; builds clean, 2,171 tests pass and 2 Linux-only skip |
+| modules ported | 31 of 137 rows |
+| `.bf` files left to translate | 3,515 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -303,7 +303,7 @@ Started, in file order rather than as one commit:
 - [x] `Messaging` (215 code, 161 tests)
 - [x] `Lod` (85 code, 60 tests)
 
-### Wave 4: 11 of 26 (44,696 code, 18,114 tests)
+### Wave 4: 12 of 26 (44,696 code, 18,114 tests)
 
 One RHI backend only, and it is Vulkan. The wave holds 28 modules; `RHI.DX12` (9,218 code) and
 `RHI.WebGPU` (7,306 code, 2,071 tests) are not ported here and are listed under After the first
@@ -331,7 +331,17 @@ they land.
       after its last pass rather than at the end of the graph
 - [ ] `Audio` (4,056 code, 1,695 tests)
 - [ ] `Input` (3,636 code, 2,639 tests)
-- [ ] `RHI.Validation` (2,807 code, 530 tests)
+- [x] `RHI.Validation` (2,807 code, 530 tests). The transparent layer over any backend: it
+      forwards everything, changes no result, and reports what a backend would answer with
+      undefined behaviour or a hang. Nineteen files for the Beef's nineteen: the wrappers from
+      backend down to each encoder, the per handle tracking that names a stale or leaked resource
+      by the label it was created with, and the log the rules are asserted through. 45 cases, the
+      Beef's 45 file for file and case for case, over the Null backend because the layer must be
+      transparent and what sits under it should do nothing interesting: a correct sequence reports
+      NOTHING, storage on CPU visible memory refused because a DX12 upload heap cannot allow
+      unordered access, a draw without a viewport refused where a bundle's is not, a statistics
+      query that will not nest, the acquire, present and resize cycle, and a present forwarded the
+      UNWRAPPED queue because a real backend casts it to its own type
 - [ ] `Materials` (2,572 code, 589 tests)
 - [x] `Shell.SDL3` (2,288 code, 719 tests). The desktop backend: the shell and its event pump,
       the window manager with its screens and capabilities, the window (native handles, software
@@ -866,7 +876,11 @@ here gets rediscovered as a bug.
 | `ReleaseTransient` takes a NULLABLE device | `RenderGraph/RenderGraphResource.cs`, `RenderGraph.Tests/RGResourceTests.cs` | the Beef's case hands it null to check that a resource the graph does not own returns before it touches either, which a C# argument check would have thrown on first. The parameter is `IDevice?` and the early return tests both, so the case carries across as written |
 | One test support file the Beef did not have | `RenderGraph.Tests/NullDevice.cs` | the Beef stood a backend, a device and its textures up inline in each case with `defer delete`. That is one `using` here, and it remembers the textures and views so a case does not unwind them by hand. `RecordingEncoder`, the Beef's own support file, carries across one for one; its `BeginRenderPass` THROWS without an Inner encoder where the Beef answered null, since the interface here says a pass |
 | The profiler suite is serialized against the rest | `RenderGraph.Tests/RGProfilerTests.cs` | it installs the PROCESS WIDE global profiler, which `RenderGraph.Execute` reads to decide whether to measure, so it sits in a collection that does not run in parallel. The Beef's runner was single threaded and needed nothing said |
-
+| `ValidationCallback` is a delegate declaration, not a typealias | `RHI.Validation/ValidationCallback.cs` | the Beef aliased a delegate type; C# has the declaration itself, so the file holds the delegate. `ValidationLog` also HOLDS the callback, where the Beef made the caller keep it alive: a process global diagnostic channel that could outlive its own callback was a footgun with nothing to gain |
+| The fifteen DestroyX bodies become one generic helper | `RHI.Validation/ValidatedDevice.cs` | the Beef wrote the same three lines fifteen times (untrack, report if it was not there, forward, invalidate). Here `DestroyHandle` takes the inner device's own destroy as a `DestroyAction<TTag>` delegate, so each one still names its own method and kind in the message and the rule lives in one place |
+| `TrackedHandles` keeps its destroyed labels in a plain ring | `RHI.Validation/TrackedHandles.cs` | the Beef's ring held `(handle, String)` and deleted the label it evicted; the strings are the collector's here, so the ring is the array and the cursor alone. `LabelOf` RETURNS the label rather than appending to an out String, which is what the C# string makes natural |
+| The suites share one collection that does not run in parallel | `RHI.Validation.Tests/ValidationFixture.cs` | every case installs the PROCESS GLOBAL validation callback, which is how the rules are asserted at all, so two suites at once would each capture the other's messages. `CapturedMessages` is IDisposable rather than destructor driven for the same reason: WHEN the callback comes off is the point and cannot be left to the collector |
+| A null `ISurface`, `IFence` or backend is passed as `null!` in the suites | `RHI.Validation.Tests/*.cs` | the layer's job is to catch exactly these, so the cases have to hand it one. The parameters are non nullable because every honest caller has a value, and the null forgiving operator is the test saying it is breaking the contract on purpose |
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.
