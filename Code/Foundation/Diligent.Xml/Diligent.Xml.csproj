@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- XML: a lexer, a parser, a document tree and a writer. Namespace aware. Parsing never
+       throws: it answers with an XmlResult. Building a tree by hand does throw where the Beef
+       asserted, since a node attached twice corrupts the sibling chain. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Xml</RootNamespace>
+    <Description>XML: a namespace aware lexer, parser, document tree and writer.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+  </ItemGroup>
+
+</Project>

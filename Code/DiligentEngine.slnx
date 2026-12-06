@@ -20,6 +20,8 @@
     <Project Path="Foundation/Diligent.Shell.Tests/Diligent.Shell.Tests.csproj" />
     <Project Path="Foundation/Diligent.Spline/Diligent.Spline.csproj" />
     <Project Path="Foundation/Diligent.Spline.Tests/Diligent.Spline.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Xml/Diligent.Xml.csproj" />
+    <Project Path="Foundation/Diligent.Xml.Tests/Diligent.Xml.Tests.csproj" />
   </Folder>
   <!-- The native bindings live outside Code/, under Dependencies/<name>-Net/, where Sedulous
        keeps its Beef ones, and build with everything else. -->

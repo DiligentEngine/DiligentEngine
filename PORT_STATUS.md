@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 6 of 20; builds clean, 666 tests pass and 2 Linux-only skip |
-| modules ported | 6 of 137 |
-| `.bf` files left to translate | 4,068 under `Code/` |
+| current wave | 3, 7 of 20; builds clean, 763 tests pass and 2 Linux-only skip |
+| modules ported | 7 of 137 |
+| `.bf` files left to translate | 4,042 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -250,7 +250,12 @@ Started, in file order rather than as one commit:
       values in order, because the range predicates read off that order and a backend's tables
       and a cooked pipeline store the numbers. 34 cases, the Beef's 34, including the sweep over
       every format that proves each is sized one way or the other
-- [ ] `Xml` (3,057 code, 1,315 tests)
+- [x] `Xml` (3,057 code, 1,315 tests). The lexer, the parser, the document tree, the writer and
+      the namespace rules. 97 cases, the Beef's 90 plus the result codes' own: the 40 FourCCs were
+      diffed against the Beef value for value, since they travel in logs and in saved reports.
+      Where the Beef scanned UTF-8 BYTES this scans UTF-16 chars, so the error COLUMN and the
+      length a reader reports are in that unit; the rules themselves are written as predicates and
+      read the same, and a test walks all 65,536 char values against them
 - [ ] `Net` (2,677 code, 2,390 tests)
 - [ ] `Physics` (2,147 code, 1,657 tests)
 - [ ] `Profiler` (1,893 code, 1,094 tests)
@@ -594,6 +599,14 @@ here gets rediscovered as a bug.
 | `FixedList` is sized by a buffer type, not a const generic argument | `RHI/Aliases.cs` | Beef wrote `FixedList<ColorAttachment, const RhiLimits.MaxColorAttachments>`; C# has no const generic parameter, so Core's FixedList takes the inline BUFFER type and `Buffer8` is the eight that limit asks for. The limit is still the one place the number lives, and a test checks the capacity against it |
 | A free function pointer with a context becomes a closure | `RHI/Lifetime.cs` | the Beef's `SubmissionTracker` took `function void(void* context, Object held)` plus the context, because a Beef function pointer carries no state. A C# delegate closes over its owner, so the context parameter is gone, exactly as Core's HandleLabels describers already dropped theirs |
 | `ResourceTable` is IDisposable; `Interlocked.Sub` has no counterpart | `RHI/Lifetime.cs`, `DeviceCounters.cs` | the table owns a HandlePool and a global label registration, so it is disposable where the Beef had a destructor, and CA1001 says the same thing. And Beef's `Interlocked.Sub` on a `uint64` becomes an add of the two's complement, which is the same instruction either way |
+| The lexer scans UTF-16 chars, not UTF-8 bytes | `Xml/XmlLexer.cs`, `XmlDocument.cs` | a Beef String is UTF-8 and a C# string is UTF-16, so every length the lexer reports and the error COLUMN the document reports are in chars. The RULES are unchanged because the Beef wrote them as predicates rather than byte tables: "everything above 0x7F is accepted wholesale, being part of a character this scan does not decode" says the same thing in either unit, and the test that walked all 256 byte values now walks all 65,536 char values. Where the Beef skipped a UTF-8 continuation byte when counting a column, this skips a low surrogate, and a character reference above the BMP becomes a surrogate PAIR where the Beef wrote four bytes |
+| `XmlDocument.Parse` takes a string, not a view | `Xml/XmlDocument.cs` | the line counter holds the text being parsed in a FIELD, so it can count it once however many nodes ask their line, and a C# field cannot be a `ReadOnlySpan<char>`. The parser itself still threads `ref ReadOnlySpan<char>` exactly as the Beef threaded `ref StringView`, and the failure position is still derived from what is left rather than carried down |
+| A node's children are an `IEnumerable<XmlNode>`, not a custom enumerator | `Xml/XmlNode.cs` | Beef's `XmlNodeChildren` was a struct with a `GetNext`, holding the live sibling chain and warned against being held across a change to it. A C# iterator says the same thing in the language: it walks the chain lazily, and changing the chain under it is the caller's mistake either way |
+| Attaching an attached node throws where the Beef asserted | `Xml/XmlNode.cs` | Beef's `Debug.Assert` compiles out of a release build, so a node attached in two places shipped as a sibling chain that loops or loses its tail. These throw, for the same reason Core's `FixedList` bounds do, and a test pins it |
+| `ReadName`'s out parameter cannot leave the caller's string alone | `Xml/XmlLexer.cs` | the Beef's overload wrote into a caller's String and touched nothing on a failure. A C# `out string` must be assigned on every path, so a failure reads empty. Nothing in the Beef relied on the old value, and the test now states which it is |
+| `ToXml` lives on `XmlFragment`, a static class | `Xml/XmlToXml.cs` | the Beef put it in a nameless `static {}`, a free function. C# has none, so a caller brings it in with `using static`, as Core's Math free functions already do |
+| `Describe` is an extension method, and needs a fallback arm | `Xml/XmlResult.cs` | Beef declares a property on an enum; C# cannot, so `result.Describe()` reads the same at the call site. The Beef's switch covered every case it declares and had no default, where C# needs one because the underlying type carries values the enum does not name: a member added without its text lands there, which `XmlResultTests` is the tripwire for |
+| The document's factory methods stay instance methods | `Xml/XmlDocument.cs` | CA1822 would have made all eight static, since none touches instance data today. A node is created THROUGH its document in the Beef and in every DOM, and the day one of them consults the document (an id table, a name pool) every call site already reads correctly. Suppressed over the block, with that reason beside it |
 
 ## Decisions taken
 
