@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Both DDS header forms, the layer and level layout of the payload, every block format
+       decoded against hand built blocks, the DX10 round trip, and the documented refusals. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Image.DDS.Tests</RootNamespace>
+    <AssemblyName>Diligent.Image.DDS.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Image.DDS\Diligent.Image.DDS.csproj" />
+  </ItemGroup>
+
+</Project>

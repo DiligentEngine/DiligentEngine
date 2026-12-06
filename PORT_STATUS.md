@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 14 of 26; builds clean, 2,277 tests pass and 2 Linux-only skip |
-| modules ported | 34 of 137 rows |
-| `.bf` files left to translate | 3,464 under `Code/` |
+| current wave | 4, 15 of 26; builds clean, 2,294 tests pass and 2 Linux-only skip |
+| modules ported | 35 of 137 rows |
+| `.bf` files left to translate | 3,458 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -397,7 +397,13 @@ they land.
       content is the pack entering pack mode while a stage file beside it goes back to
       development
 - [ ] `Shell.Web` (1,230 code, 0 tests)
-- [ ] `Image.DDS` (1,061 code, 500 tests)
+- [x] `Image.DDS` (1,061 code, 500 tests). The DDS container under both header forms, the
+      legacy FourCC one and the DX10 extension that NAMES the DXGI format: parsed as it stands
+      keeping the payload bytes layer major, any level decoded to an Image through bcdec, and the
+      DX10 form written. A header only read (`ReadDdsHeader`) costs 144 bytes rather than the
+      file, which on a project of a few hundred textures is the difference between a few hundred
+      bytes and gigabytes. 13 cases: the Beef's 12 case for case, plus one for the header only
+      path, which the Beef declared and left uncovered
 - [x] `RHI.Null` (1,019 code, 932 tests). The headless backend: real objects holding no GPU
       state, a buffer on real CPU memory that maps and round trips, a swap chain that cycles its
       index, and a queue that completes work as it is submitted. 44 cases, the Beef's own. Brought
@@ -627,7 +633,7 @@ the state.
 | `miniaudio-Beef` | 256 | `Audio` | 4 | not started |
 | `astcenc-Beef` | 300 | `Texture.Compression` | 4 | not started |
 | `bc7enc-Beef` | 195 | `Texture.Compression` | 4 | not started |
-| `bcdec-Beef` | 177 | `Image.DDS` | 4 | not started |
+| `bcdec-Beef` | 177 | `Image.DDS` | 4 | DONE, by hand: `Dependencies/bcdec-Net`, 4 cases against the D3D11.3 spec |
 | `stb_truetype-Beef` | 2,483 | `Fonts.TrueType` | 5 | not started |
 | `stb_image-Beef` | 1,568 | `Image.IO` | 5 | not started |
 | `sheenbidi-Beef` | 131 | `Fonts.Bidi` | 5 | not started |
@@ -911,6 +917,11 @@ here gets rediscovered as a bug.
 | The Beef's bare `static` blocks become named static classes | `Zip/Zip.cs`, and the bindings | Beef declares functions and constants at namespace scope inside `static { }`, so `Crc32(...)` and `MAX_WBITS` are callable after a `using`. C# has no function in a namespace: `Zip.Crc32` and `Zlib.MAX_WBITS` are the counterpart, and a consumer that wants the Beef's call shape back adds `using static`. The RHI.Validation and Input ports did the same where the Beef used one |
 | A zip entry's name is read as UTF-8 | `Zip/Zip.cs` | the format says the stored bytes are CP437, or UTF-8 when the entry's flag says so. The Beef read the bytes straight into its String, which is UTF-8; this does the same explicitly, because it is what every tool the engine downloads an archive from writes and the alternative is a code page table for names nothing produces |
 | `ZipFileSystem` is IDisposable | `VFS.Zip/ZipFileSystem.cs` | the Beef freed the archive's FileStream from a destructor. It holds that file open for the backend's whole life, which is the point of reading a stored entry in place, so when it closes is the owner's business rather than the collector's |
+| `FourCC` stays a method, and the comparisons stay an `if` chain | `Image.DDS/Dds.cs` | the first port of this file turned the Beef's `FourCC('D','X','T','1')` calls into precomputed hex constants, because a C# `switch` label must be a compile-time constant and a `const` cannot call a method. Reverted: nothing here needs a compile-time value, both uses are runtime comparisons, and the constants asked a reader to trust twelve hand-worked numbers instead of reading the four characters. The Beef's own shape, a static helper and an `if` chain, carries across exactly |
+| `Math` is qualified where the engine has its own | `Image.DDS/DdsDecode.cs`, `Dds.cs` | `Diligent.Core.Math` and `System.Math` are both in scope, so a bare `Math.Clamp` is CS0104. The clamp is `Core.Math.Clamp`, which is the one the Beef called, and the `uint` max is `uint.Max`, since the engine's Math has no unsigned overload |
+| The decode splits into DecodeHdr and DecodeLdr | `Image.DDS/DdsDecode.cs` | the Beef held both in one function because its `scope` lambdas and `defer` close over the one frame. In C# the pointer into `Image.PixelData` has to come from a `fixed` block, and one function with two `fixed` regions around two switch statements nests far enough to hide the control flow. The two halves take the span pointer as an argument instead; the branch between them, and every case inside, is the Beef's |
+| A block decoder is a named delegate | `Image.DDS/DdsDecode.cs` | the Beef passed `delegate void(uint8* block, uint8* tile)` inline with `scope` and `scope [&]`. C# names it `DecodeBlock` once, and the captures that the Beef spelled `[&]` (a format's `isSigned`) are ordinary closures. The lambdas allocate where the Beef's `scope` did not, which is a per level cost of one delegate, not per block |
+| A 13th case covers the header only read | `Image.DDS.Tests/DdsTests.cs` | `ReadDdsHeader` and `IsDdsFile` are the reason the module splits a header parse out of `LoadDds` at all, and the Beef's 12 cases never called either. The case writes a real file, reads its facts back, and pins the two refusals (a missing file, and one shorter than magic plus header). Counted as an addition rather than parity |
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.

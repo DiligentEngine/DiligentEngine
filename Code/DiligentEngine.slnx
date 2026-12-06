@@ -25,6 +25,8 @@
     <Project Path="Foundation/Diligent.I18N/Diligent.I18N.csproj" />
     <Project Path="Foundation/Diligent.I18N.Tests/Diligent.I18N.Tests.csproj" />
     <Project Path="Foundation/Diligent.Imaging/Diligent.Imaging.csproj" />
+    <Project Path="Foundation/Diligent.Image.DDS/Diligent.Image.DDS.csproj" />
+    <Project Path="Foundation/Diligent.Image.DDS.Tests/Diligent.Image.DDS.Tests.csproj" />
     <Project Path="Foundation/Diligent.Imaging.Tests/Diligent.Imaging.Tests.csproj" />
     <Project Path="Foundation/Diligent.Json/Diligent.Json.csproj" />
     <Project Path="Foundation/Diligent.Input/Diligent.Input.csproj" />
@@ -82,9 +84,11 @@
     <Project Path="../Dependencies/Vulkan-Net/src/Vulkan.Net.csproj" />
     <Project Path="../Dependencies/Dxc-Net/Dxc.Net.csproj" />
     <Project Path="../Dependencies/zlib-Net/zlib.Net.csproj" />
+    <Project Path="../Dependencies/bcdec-Net/bcdec.Net.csproj" />
     <Project Path="../Dependencies/SDL3-Net.Tests/SDL3.Net.Tests.csproj" />
     <Project Path="../Dependencies/Dxc-Net.Tests/Dxc.Net.Tests.csproj" />
     <Project Path="../Dependencies/zlib-Net.Tests/zlib.Net.Tests.csproj" />
+    <Project Path="../Dependencies/bcdec-Net.Tests/bcdec.Net.Tests.csproj" />
   </Folder>
 
   <Folder Name="/Engine/" />

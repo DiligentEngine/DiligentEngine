@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The bcdec binding: a BCn decoder over the bcdec-c the dependency already builds.
+       See PROVENANCE.md for what is bound and why a second decoder exists at all. -->
+
+  <PropertyGroup>
+    <RootNamespace>Bcdec</RootNamespace>
+    <AssemblyName>bcdec.Net</AssemblyName>
+    <Description>bcdec bindings: a BCn decoder, BC6H included.</Description>
+
+    <!-- Every name in here is bcdec's own, and the point of a binding is that they match the
+         header a reader has open beside it. CA1707 and the naming rules would ask for all of
+         them to be renamed, so the analysers are off and the warnings that are not about names
+         are still errors. -->
+    <AnalysisLevel>latest-none</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="src\**" />
+    <Compile Include="src\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+    <!-- The bcdec-c the dependency's own build-shared script produced, beside whatever loads
+         this. One copy in the repo while both trees are here. -->
+    <Content Include="..\bcdec-Beef\dist\Release-Win64\bcdec-c.dll"
+             Link="bcdec-c.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The bcdec binding against a BC6H block built bit by bit here, checked against what the
+       D3D11.3 specification says it decodes to. EXACT, not approximate: see BindingTests. -->
+
+  <PropertyGroup>
+    <RootNamespace>Bcdec.Tests</RootNamespace>
+    <AssemblyName>bcdec.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\bcdec-Net\bcdec.Net.csproj" />
+  </ItemGroup>
+
+</Project>
