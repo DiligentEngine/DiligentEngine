@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 9 of 20; builds clean, 1,293 tests pass and 2 Linux-only skip |
-| modules ported | 16 of 137 rows |
-| `.bf` files left to translate | 3,813 under `Code/` |
+| current wave | 3, 9 of 20; builds clean, 1,402 tests pass and 2 Linux-only skip |
+| modules ported | 17 of 137 rows |
+| `.bf` files left to translate | 3,801 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -339,11 +339,11 @@ they land.
 - [ ] `RHI.TestSupport` (194 code, 0 tests)
 - [ ] `Model.IO` (131 code, 0 tests)
 
-### Wave 5: 2 of 16 (18,731 code, 13,134 tests)
+### Wave 5: 3 of 16 (18,731 code, 13,134 tests)
 
-- [ ] `VG` (6,426 code, 3,552 tests). IN PROGRESS, in layers rather than as one commit, as
+- [x] `VG` (6,426 code, 3,552 tests). Ported in four layers rather than as one commit, as
       `Core` was: the module is 44 files and 6,380 lines of Sedulous with 5,739 of tests, which is
-      the largest in the port after Core.
+      the largest in the port after Core. 271 cases, the Beef's 265 plus six.
   - [x] the value types: the eleven enums, the vertex layouts and their strides, the command and
         state records, the border and radius descriptors, the stroke style, the gradient stop,
         the text effects, the gradient spread and stop interpolation, and the Bezier maths
@@ -359,7 +359,9 @@ they land.
         stroke tessellator with its joins, caps and dashing, and the tessellation cache. 75
         cases, the Beef's 74 plus the gradient tessellation mode's own sweep. `ClipPathManager`
         went to the context layer instead, since it emits into a `VGBatch`
-  - [ ] the context: `VGContext`, `VGBatch`, `VGLayer`
+  - [x] the context: the batch and its layer records, the clip path manager, and `VGContext`
+        itself: 3,120 lines, the largest file in the port, kept as one file as the Beef has it.
+        109 cases, the Beef's own, translated one for one
 - [x] `Runtime` (2,229 code, 2,319 tests). The subsystem manager and its lifecycle, the plugin
       manifest and its checks, the project's entries and their settings, the loader's recording
       and the host that decides what a project enables. 58 cases, the Beef's 55 plus the part
@@ -715,6 +717,10 @@ here gets rediscovered as a bug.
 | The shaper creator is a delegate, not a function pointer | `Fonts/TextShaperFactory.cs` | Beef's `typealias Creator = function ITextShaper()` is a raw function pointer, which compares by address. `Func<ITextShaper>` compares by target and method, so the same static method registered twice is recognised as the same creator, which is what Register and Unregister are asking |
 | A registry that owned what it held DISPOSES it | `Fonts/FontParserFactory.cs`, `FontAtlasBakerFactory.cs` | the Beef's `Shutdown` deleted the parsers and bakers it still held, and a parser wraps a native rasteriser's state, so the release has to happen at a known time rather than at a collection. Unregister still hands ownership back and Shutdown still must not touch what was taken out, which is what the Beef said about a double free and what a test now pins by counting disposals |
 | A constant is renamed where the convention's name would shadow Core's | `VG/CurveUtils.cs` | the convention takes Beef's `cFoo` to `Foo`, which would make this file's `cEpsilon` an `Epsilon` shadowing the one `using static Diligent.Core.Math` brings in. Core's is 1e-6f and this is 1e-4f, so a use of the wrong one would be silent; it is `CurveEpsilon` |
+| A `List`'s elements are mutated through a span, again | `VG/VGContext.cs` | the row above, met at scale: the context edits vertices it has already appended (the transform, the opacity), rewrites a command's layer when a backdrop blur moves what was drawn, and extends the open command's index count to batch a box or a picture with the one before it. All of those are `CollectionsMarshal.AsSpan`, and the two that take a `ref` to the last command say so |
+| A layer's stacks are swapped aside, not copied | `VG/VGContext.cs` | Beef's `Swap!(save.ClipPaths, mClipPaths)` traded the lists, which is what gives a layer's content a clip and opacity stack of its own and hands the enclosing ones back at the pop. C# says the same with a tuple assignment, which is why those four fields are not readonly |
+| A glyph walk's text and positions are copied for the pass delegate | `VG/VGContext.cs` | the Beef passed a closure over its `StringView` and `Span<GlyphPosition>` to the per pass emitter, which runs the walk once for the shadow, once for the glow, once for the outline and once for the glyphs. A C# lambda cannot capture a span at all, so the text and the positions are copied once per draw. The alternative was four separate walks or a ref struct enumerator per pass, and neither reads as the Beef does |
+| `VGContext` stays one file | `VG/VGContext.cs` | 3,120 lines, the largest file in the port, where the house style would reach for partial declarations. It is one class in the Beef and one class in Raptor, the drawing surface a caller holds, and splitting it would put the pixel snapping, the clip replay and the stencil phases in different files from the calls that use them |
 
 ## Decisions taken
 
