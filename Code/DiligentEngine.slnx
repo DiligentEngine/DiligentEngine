@@ -36,6 +36,8 @@
     <Project Path="Foundation/Diligent.RHI.Tests/Diligent.RHI.Tests.csproj" />
     <Project Path="Foundation/Diligent.RHI.Null/Diligent.RHI.Null.csproj" />
     <Project Path="Foundation/Diligent.RHI.Null.Tests/Diligent.RHI.Null.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Profiling/Diligent.Profiling.csproj" />
+    <Project Path="Foundation/Diligent.Profiling.Tests/Diligent.Profiling.Tests.csproj" />
     <Project Path="Foundation/Diligent.Resource/Diligent.Resource.csproj" />
     <Project Path="Foundation/Diligent.Resource.Tests/Diligent.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Run/Diligent.Run.csproj" />

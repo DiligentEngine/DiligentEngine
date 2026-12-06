@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The capture store every profiler view reads, the views' own computations, the capture file
+       format, and the process wide frontend instrumentation calls.
+
+       The namespace is Diligent.Profiling, not Diligent.Profiler: decision 19, since the type
+       Profiler would otherwise be unreachable from every other Diligent.* module. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Profiling</RootNamespace>
+    <Description>The profiler: its store, its views' arithmetic, its capture format and the frontend.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+  </ItemGroup>
+
+</Project>

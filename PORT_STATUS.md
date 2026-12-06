@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 10 of 20; builds clean, 1,728 tests pass and 2 Linux-only skip |
-| modules ported | 23 of 137 rows |
-| `.bf` files left to translate | 3,715 under `Code/` |
+| current wave | 3, 11 of 20; builds clean, 1,757 tests pass and 2 Linux-only skip |
+| modules ported | 24 of 137 rows |
+| `.bf` files left to translate | 3,699 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -240,7 +240,7 @@ Started, in file order rather than as one commit:
       Its test and `ExtensionAttributeTests`, which pinned that a Beef extension's attribute
       reaches the extended type, went with their subjects
 
-### Wave 3: 10 of 20 (33,102 code, 14,795 tests)
+### Wave 3: 11 of 20 (33,102 code, 14,795 tests)
 
 - [ ] `Animation` (4,350 code, 2,482 tests)
 - [ ] `Shaders` (3,916 code, 1,880 tests)
@@ -258,7 +258,11 @@ Started, in file order rather than as one commit:
       read the same, and a test walks all 65,536 char values against them
 - [ ] `Net` (2,677 code, 2,390 tests)
 - [ ] `Physics` (2,147 code, 1,657 tests)
-- [ ] `Profiler` (1,893 code, 1,094 tests)
+- [x] `Profiler` (1,893 code, 1,094 tests). The capture store threads record into without a
+      lock, the views' arithmetic over a source, the capture file format and the process wide
+      frontend. Ported as `Diligent.Profiling` (decision 19: the type `Profiler` keeps its name).
+      29 cases, the Beef's own count, its `[SkipCall]` case replaced by the `[Conditional]` one
+      below. GUI's last dependency, scripting having gone
 - [x] `Shell` (1,833 code, 0 tests)
 - [ ] `Model` (1,572 code, 62 tests)
 - [x] `I18N` (1,286 code, 513 tests). Locale ids shaped as BCP 47, CLDR plural rules as data a
@@ -767,6 +771,10 @@ here gets rediscovered as a bug.
 | `Format` returns its text rather than appending | `I18N/Localization.cs` | the Beef appended into a caller's String and took `params Span<Object>`; C# returns the string and takes `params object?[]`. The bool special case stays for the same reason the Beef had it, that both languages spell a bool capitalised and a translation should not, and every other argument formats INVARIANTLY so a number reads the same whatever the host's culture |
 | Pseudolocalization counts a letter per UTF-16 code point | `I18N/Localization.cs` | the Beef counted a letter per UTF-8 lead byte, skipping continuation bytes, to pad by the text's length in characters. The C# form skips a surrogate pair's second half, which is the same count |
 | The direction and category names are looked up by array | `I18N/StringTable.cs`, `PluralRule.cs` | Beef declared the name tables and the name-to-value lookups INSIDE the enums; a C# enum holds nothing but its members, so `PluralCategory.Name()` is an extension on `PluralCategories` and the direction names are a static array beside the table, as `PipelineKinds.Count` was |
+| `[Conditional]` stands in for `[SkipCall]`, and does not reach a `using` | `Profiling/GlobalProfiler.cs`, `ProfileScopeToken.cs`, `Profiling.Tests/ConditionalCallTests.cs` | Beef's `[SkipCall]` removed the call at the CALL SITE, arguments and all, on a method that RETURNS a value too, so an uninstrumented build dropped a whole `using (ProfileScope(name))` statement. `[Conditional]` does the same for a void method, which the frame hooks are, but may not be applied to one that returns a value nor to an interface implementation, which rules out both halves of the scope form. So a scope costs ONE BRANCH in a shipping build rather than nothing: `ProfileScope` hands back a token whose `m_began` is false, and `Dispose` falls through on its first test. `DILIGENT_PROFILING` in `Directory.Build.props` is the Beef's `#if !SHIPPING`, and the suite pins that an undefined symbol really does omit the call and its arguments |
+| One clock, not two | `Profiling/ProfileClock.cs` | the Beef declared `QueryPerformanceCounter` and `QueryPerformanceFrequency` itself on Windows, because its `Stopwatch` counted from its own first call there and the profiler needs an ABSOLUTE count a GPU timestamp can land on. .NET's `Stopwatch.GetTimestamp` IS QueryPerformanceCounter on Windows and CLOCK_MONOTONIC on POSIX, so the platform split and both P/Invokes go |
+| The global profiler takes no ownership | `Profiling/GlobalProfiler.cs` | `InitGlobalProfiler(profiler, owns)` existed so `Shutdown` could `delete` what it had been handed. The collector owns it here and it holds no unmanaged resource, so `Init` takes the profiler alone, and the case that checked the delete checks instead that installing replaces and the previous one keeps working |
+| A ring's counters are plain fields | `Profiling/Profiler.cs` | Beef declared `volatile int64 Written` and also passed it to `Interlocked`; C# forbids `volatile` on a field an `Interlocked` call takes by `ref`, so the fields are plain and every read and write goes through `Volatile` or `Interlocked` explicitly. The memory ordering is the same, said at the use rather than at the declaration |
 
 ## Decisions taken
 
