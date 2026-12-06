@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- What the vertex shader is handed each draw. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Samples.RHI.Sample022_StencilOutline</RootNamespace>
+    <AssemblyName>Sample022_StencilOutline</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- The sample numbers carry an underscore, as the Beef's did, so the folder and the type
+         match the shader folder under Data/Samples/RHI. -->
+    <NoWarn>$(NoWarn);IDE0005;CA1707</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Samples.Framework\Diligent.Samples.Framework.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>
