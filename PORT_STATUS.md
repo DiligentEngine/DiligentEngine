@@ -14,7 +14,7 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3, 11 of 20; builds clean, 1,757 tests pass and 2 Linux-only skip |
-| modules ported | 24 of 137 rows |
+| modules ported | 25 of 137 rows |
 | `.bf` files left to translate | 3,699 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
@@ -291,7 +291,7 @@ Started, in file order rather than as one commit:
 - [x] `Messaging` (215 code, 161 tests)
 - [x] `Lod` (85 code, 60 tests)
 
-### Wave 4: 6 of 26 (44,696 code, 18,114 tests)
+### Wave 4: 7 of 26 (44,696 code, 18,114 tests)
 
 One RHI backend only, and it is Vulkan. The wave holds 28 modules; `RHI.DX12` (9,218 code) and
 `RHI.WebGPU` (7,306 code, 2,071 tests) are not ported here and are listed under After the first
@@ -349,7 +349,9 @@ they land.
       GPU format bridge, and the sampling, wrap and shape enumerations a cooked texture stores.
       19 cases, the Beef's 18 plus the format sweep below
 - [ ] `VFS.Zip` (244 code, 197 tests)
-- [ ] `RHI.TestSupport` (194 code, 0 tests)
+- [x] `RHI.TestSupport` (194 code, 0 tests). Device creation and colour target readback for
+      the backends' render suites. NO tests of its own, as the Beef has none: it is the plumbing
+      those suites are written in, and the Vulkan backend's are what exercise it
 - [ ] `Model.IO` (131 code, 0 tests)
 
 ### Wave 5: 3 of 16 (18,731 code, 13,134 tests)
@@ -775,6 +777,7 @@ here gets rediscovered as a bug.
 | One clock, not two | `Profiling/ProfileClock.cs` | the Beef declared `QueryPerformanceCounter` and `QueryPerformanceFrequency` itself on Windows, because its `Stopwatch` counted from its own first call there and the profiler needs an ABSOLUTE count a GPU timestamp can land on. .NET's `Stopwatch.GetTimestamp` IS QueryPerformanceCounter on Windows and CLOCK_MONOTONIC on POSIX, so the platform split and both P/Invokes go |
 | The global profiler takes no ownership | `Profiling/GlobalProfiler.cs` | `InitGlobalProfiler(profiler, owns)` existed so `Shutdown` could `delete` what it had been handed. The collector owns it here and it holds no unmanaged resource, so `Init` takes the profiler alone, and the case that checked the delete checks instead that installing replaces and the previous one keeps working |
 | A ring's counters are plain fields | `Profiling/Profiler.cs` | Beef declared `volatile int64 Written` and also passed it to `Interlocked`; C# forbids `volatile` on a field an `Interlocked` call takes by `ref`, so the fields are plain and every read and write goes through `Volatile` or `Interlocked` explicitly. The memory ordering is the same, said at the use rather than at the declaration |
+| A captured pixel is a span, and the readback's `defer`s are nested `finally`s | `RHI.TestSupport/CapturedImage.cs`, `RhiTestSupport.cs` | `At` handed back a `uint8*` and a probe read four bytes off it; a `Span<byte>` of four is the same bytes with the length attached. `CountWhere`'s predicate is a named delegate because a `Func` cannot take a span. The readback stacked five `defer`s to unwind a buffer, a pool, a fence and an encoder in order; C# nests a `try`/`finally` per owned thing, which keeps the one ordering that matters: the encoder is released only after the device has gone idle |
 
 ## Decisions taken
 
