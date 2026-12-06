@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 9 of 20; builds clean, 1,631 tests pass and 2 Linux-only skip |
-| modules ported | 21 of 137 rows |
-| `.bf` files left to translate | 3,735 under `Code/` |
+| current wave | 3, 9 of 20; builds clean, 1,694 tests pass and 2 Linux-only skip |
+| modules ported | 22 of 137 rows |
+| `.bf` files left to translate | 3,719 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -393,18 +393,21 @@ they land.
 - [ ] `Fonts.DistanceField` (159 code, 80 tests)
 - [ ] `Fonts.Bidi` (102 code, 0 tests)
 
-### Wave 6: 2 of 24 (20,718 code, 10,610 tests)
+### Wave 6: 3 of 24 (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
 - [ ] `Scene` (4,325 code, 2,897 tests)
-- [ ] `VG.Renderer` (2,350 code, 950 tests). IN PROGRESS, in two layers: the renderer is one
-      2,006 line file and `VGPassTargets` calls into it, so the value types land first.
+- [x] `VG.Renderer` (2,350 code, 950 tests). Ported in two layers: the renderer is one 2,006
+      line file and `VGPassTargets` calls into it for its stencil format, so the value types
+      landed first. 76 cases, the Beef's 45 recut (eleven looped over a table of modes, which
+      become `[Theory]` rows) plus the 13 the value types never had.
   - [x] the value types: the slice, the stats, the target config, the scissor, the two uniform
         blocks, the render vertex, the pipeline and stencil role enumerations and the cached
         texture. 13 cases, all new: the Beef has no suite for them, because its field
         initialisers run for every way a struct can be had and C#'s run only for `new`
-  - [ ] the renderer: `VGRenderer` and `VGPassTargets`
+  - [x] the renderer: `VGRenderer`, 1,900 lines, and `VGPassTargets`. 63 cases over three
+        suites, all against the null backend
 - [x] `VG.SVG` (1,986 code, 814 tests). The reader over the SVG subset an icon uses, its
       colour, path and transform parsers, and the pass that draws a parsed document into a
       context. 151 cases, the Beef's 113 re-cut: eleven of its cases looped over a table of
@@ -755,6 +758,8 @@ here gets rediscovered as a bug.
 | A mapped buffer's bytes are PINNED | `RHI.Null/NullBuffer.cs` | the Beef's `List<uint8>` was already at a fixed address; a C# array is not, and `Map` hands out a pointer the caller holds across other work. The array is pinned for the buffer's life through a `GCHandle` the free function releases |
 | `DescPtr` has no counterpart | `RHI.Null/Null*.cs` | the Beef's `IDevice.Describe` returned a pointer INTO the object, so each held type exposed one. The C# one returns a nullable struct, so `Describe` is `table.Get(handle)?.Desc` and the pointer disappears |
 | The debugger label test calls `Describe`, not `DebugHandleLabel` | `RHI.Null.Tests/BufferLifetimeTests.cs` | Core's `DebugHandleLabel` is `[UnmanagedCallersOnly]` here, a real exported symbol for a native debugger and not callable from managed code at all. `HandleLabels.Describe` is what it answers with, so that is what the case asks |
+| The texture cache HOLDS its key | `VG.Renderer/VGRenderer.cs`, `VG.Renderer.Tests/VGRenderDispatchTests.cs` | the Beef keyed on the image's raw ADDRESS, never dereferenced, so a deleted image and a new one the allocator put at the same address were one key and the stored instance id told them apart. A C# `Dictionary<ImageData, CachedTexture>` with `ReferenceEqualityComparer` keys by identity as that did, but it holds the image, so a cached one is never collected and nothing is ever placed where it was. Two of the Beef's cases are therefore unreachable and are replaced by one that states the C# contract, that two distinct images never share an entry. The id check stays, for the one case left: an external key re-registered under a new identity. The eviction contract is unchanged and is what keeps the cache from growing without bound, since an entry's GPU objects must be destroyed explicitly whatever holds the key |
+| `VGTargetConfig` reaches Initialize as a nullable | `VG.Renderer/VGRenderer.cs` | a C# default parameter must be a compile time constant, and `new VGTargetConfig()` is not one: its field initialisers run. Null means the plain pass, which is what the struct's own defaults say |
 
 ## Decisions taken
 

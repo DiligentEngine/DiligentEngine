@@ -17,6 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
     <ProjectReference Include="..\Diligent.VG.Renderer\Diligent.VG.Renderer.csproj" />
   </ItemGroup>
 
