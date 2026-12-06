@@ -91,6 +91,12 @@ target_compile_definitions(mbedtls-c PRIVATE MBEDTLS_THREADING_C)
 if(WIN32)
     target_compile_definitions(mbedtls-c PRIVATE MBEDTLS_THREADING_ALT)
     target_include_directories(mbedtls-c PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../mbedtls-house)
+
+    # mbedtls_platform_get_entropy calls BCryptGenRandom, which lives in bcrypt. An archive can
+    # leave that symbol for whoever links last, and the Beef binary happened to supply it; a DLL
+    # has no later link, so it has to say so itself. Upstream Mbed TLS links bcrypt on Windows
+    # for the same function. PRIVATE, because nothing a consumer writes needs the name.
+    target_link_libraries(mbedtls-c PRIVATE bcrypt)
 else()
     target_compile_definitions(mbedtls-c PRIVATE MBEDTLS_THREADING_PTHREAD)
 endif()

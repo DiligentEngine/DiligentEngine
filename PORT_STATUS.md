@@ -44,7 +44,7 @@ Nothing below this line is ported until these hold.
       PascalCase for a const or a static readonly because it reads as a constant whatever its
       keyword, camelCase locals). `EnforceCodeStyleInBuild` was already on and warnings are
       errors, so a rule at `warning` there fails the build
-- [~] The linkage decision: shared libraries for the CoreCLR editor against static archives
+- [x] The linkage decision: shared libraries for the CoreCLR editor against static archives
       through `DirectPInvoke` for the NativeAOT player, applied across all 24 `build-native`
       scripts. SURVEYED, and the survey is the whole of the problem: 17 of the 20 native
       dependencies ship a STATIC ARCHIVE ONLY, on every platform, desktop included, and 53MB of
@@ -58,7 +58,19 @@ Nothing below this line is ported until these hold.
       the user's call, and it was made: one shared library per dependency, decision 17. Each
       wrapper's CMake now takes `DILIGENT_LIBRARY_TYPE`, `STATIC` by default so nothing that
       links an archive changes, and `Dependencies/build-shared.sh` and `build-shared.ps1` pass
-      `SHARED` over a table of the 17. The native builds themselves are the user's to run
+      `SHARED` over a table of the 17.
+
+      BUILT on Win64, all 17, which with `joltc`'s own makes 18 shared libraries and 18MB against
+      the 53MB of archives. One needed a real fix, and it is the fix the shape predicts:
+      `mbedtls-c` left `BCryptGenRandom` unresolved, because an archive can leave a symbol for
+      whoever links last and the Beef binary happened to supply it, where a DLL has no later
+      link. It links `bcrypt` itself now, as upstream Mbed TLS does on Windows. The exports were
+      checked rather than assumed: `zlib-c.dll` exports `z_crc32` and the rest under the `z_`
+      prefix this zlib is built with, which is the prefix the Beef binding already names, so
+      `WINDOWS_EXPORT_ALL_SYMBOLS` is doing what it was put there for. The STATIC default was
+      rebuilt afterwards on the one wrapper that changed, and still produces its archive.
+
+      Linux has not been run: this machine is Windows, and `build-shared.sh` is the same table
 - [x] One native binding end to end: `Dependencies/SDL3-Net`, generated from the vendored SDL3
       3.4.0 headers by `generate.py`. 1,255 functions, 1,033 constants and every type in the 52
       headers the Beef binds, 0 declarations skipped, in 42,316 lines of generated C# from 1,067
@@ -677,8 +689,9 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     NativeAOT binary drove this repository's own vendored `SDL3.dll` with all 16 checks holding,
     headless on the dummy driver.
 
-    WHY IT WAS STILL NOT TAKEN. It drops the `SDL_` prefix from everything: `SDL_Init(.SDL_INIT_VIDEO)`
-    in the Beef would become `SDL.Init(SDL.InitFlags.Video)`, so the largest module that consumes
+    WHY IT WAS STILL NOT TAKEN. It drops the `SDL_` prefix from everything, so the Beef's
+    `SDL_Init(.SDL_INIT_VIDEO)` would become `SDL.Init(SDL.InitFlags.Video)` and the module that
+    consumes
     it would stop reading as a translation of the Beef it came from, against the rule the whole
     port is held to. And the engine's window, input and audio entry points would be one
     maintainer's package to version, where generating keeps a bump mechanical and the binding
