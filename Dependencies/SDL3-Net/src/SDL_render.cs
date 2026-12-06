@@ -29,26 +29,6 @@ public readonly struct SDL_Renderer : System.IEquatable<SDL_Renderer>
     public static bool operator ==(SDL_Renderer a, SDL_Renderer b) => a.Equals(b);
     public static bool operator !=(SDL_Renderer a, SDL_Renderer b) => !a.Equals(b);
 }
-/* !SDL_INTERNAL */
-/* An opaque SDL handle. A pointer in C, so a one field readonly struct here: the
-   same thing to the ABI, and ordinary safe code to hold.
-
-   CS0649 is off over the field because nothing in C# ever assigns it: the value
-   comes back from the library through the ABI. */
-#pragma warning disable CS0649
-public readonly struct SDL_Texture : System.IEquatable<SDL_Texture>
-{
-    private readonly nint m_handle;
-#pragma warning restore CS0649
-
-    public bool IsNull => m_handle == 0;
-
-    public bool Equals(SDL_Texture other) => m_handle == other.m_handle;
-    public override bool Equals(object? obj) => obj is SDL_Texture other && Equals(other);
-    public override int GetHashCode() => m_handle.GetHashCode();
-    public static bool operator ==(SDL_Texture a, SDL_Texture b) => a.Equals(b);
-    public static bool operator !=(SDL_Texture a, SDL_Texture b) => !a.Equals(b);
-}
 /*
  * A custom GPU render state.
  *
@@ -150,6 +130,24 @@ public unsafe struct SDL_GPURenderStateCreateInfo
     public int num_storage_buffers;
     public SDL_GPUBuffer* storage_buffers;
     public SDL_PropertiesID props;
+}
+/*
+ * An efficient driver-specific representation of pixel data
+ *
+ * \since This struct is available since SDL 3.2.0.
+ *
+ * \sa SDL_CreateTexture
+ * \sa SDL_CreateTextureFromSurface
+ * \sa SDL_CreateTextureWithProperties
+ * \sa SDL_DestroyTexture
+ */
+[StructLayout(LayoutKind.Sequential)]
+public unsafe struct SDL_Texture
+{
+    public SDL_PixelFormat format;
+    public int w;
+    public int h;
+    public int refcount;
 }
 
 public static unsafe partial class SDL
@@ -618,7 +616,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Renderer SDL_CreateSoftwareRenderer(SDL_Surface surface);
+    public static partial SDL_Renderer SDL_CreateSoftwareRenderer(SDL_Surface* surface);
 
     /*
      * Get the renderer associated with a window.
@@ -842,7 +840,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Texture SDL_CreateTexture(SDL_Renderer renderer, SDL_PixelFormat format, SDL_TextureAccess access, int w, int h);
+    public static partial SDL_Texture* SDL_CreateTexture(SDL_Renderer renderer, SDL_PixelFormat format, SDL_TextureAccess access, int w, int h);
 
     /*
      * Create a texture from an existing surface.
@@ -873,7 +871,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Texture SDL_CreateTextureFromSurface(SDL_Renderer renderer, SDL_Surface surface);
+    public static partial SDL_Texture* SDL_CreateTextureFromSurface(SDL_Renderer renderer, SDL_Surface* surface);
 
     /*
      * Create a texture for a rendering context with the specified properties.
@@ -1006,7 +1004,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Texture SDL_CreateTextureWithProperties(SDL_Renderer renderer, SDL_PropertiesID props);
+    public static partial SDL_Texture* SDL_CreateTextureWithProperties(SDL_Renderer renderer, SDL_PropertiesID props);
 
     /*
      * Get the properties associated with a texture.
@@ -1108,7 +1106,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_PropertiesID SDL_GetTextureProperties(SDL_Texture texture);
+    public static partial SDL_PropertiesID SDL_GetTextureProperties(SDL_Texture* texture);
 
     /*
      * Get the renderer that created an SDL_Texture.
@@ -1124,7 +1122,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Renderer SDL_GetRendererFromTexture(SDL_Texture texture);
+    public static partial SDL_Renderer SDL_GetRendererFromTexture(SDL_Texture* texture);
 
     /*
      * Get the size of a texture, as floating point values.
@@ -1145,7 +1143,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_GetTextureSize(SDL_Texture texture, float* w, float* h);
+    public static partial bool SDL_GetTextureSize(SDL_Texture* texture, float* w, float* h);
 
     /*
      * Set the palette used by a texture.
@@ -1171,7 +1169,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SetTexturePalette(SDL_Texture texture, SDL_Palette* palette);
+    public static partial bool SDL_SetTexturePalette(SDL_Texture* texture, SDL_Palette* palette);
 
     /*
      * Get the palette used by a texture.
@@ -1189,7 +1187,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Palette* SDL_GetTexturePalette(SDL_Texture texture);
+    public static partial SDL_Palette* SDL_GetTexturePalette(SDL_Texture* texture);
 
     /*
      * Set an additional color value multiplied into render copy operations.
@@ -1222,7 +1220,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SetTextureColorMod(SDL_Texture texture, byte r, byte g, byte b);
+    public static partial bool SDL_SetTextureColorMod(SDL_Texture* texture, byte r, byte g, byte b);
 
     /*
      * Set an additional color value multiplied into render copy operations.
@@ -1255,7 +1253,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SetTextureColorModFloat(SDL_Texture texture, float r, float g, float b);
+    public static partial bool SDL_SetTextureColorModFloat(SDL_Texture* texture, float r, float g, float b);
 
     /*
      * Get the additional color value multiplied into render copy operations.
@@ -1279,7 +1277,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_GetTextureColorMod(SDL_Texture texture, byte* r, byte* g, byte* b);
+    public static partial bool SDL_GetTextureColorMod(SDL_Texture* texture, byte* r, byte* g, byte* b);
 
     /*
      * Get the additional color value multiplied into render copy operations.
@@ -1303,7 +1301,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_GetTextureColorModFloat(SDL_Texture texture, float* r, float* g, float* b);
+    public static partial bool SDL_GetTextureColorModFloat(SDL_Texture* texture, float* r, float* g, float* b);
 
     /*
      * Set an additional alpha value multiplied into render copy operations.
@@ -1333,7 +1331,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SetTextureAlphaMod(SDL_Texture texture, byte alpha);
+    public static partial bool SDL_SetTextureAlphaMod(SDL_Texture* texture, byte alpha);
 
     /*
      * Set an additional alpha value multiplied into render copy operations.
@@ -1363,7 +1361,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SetTextureAlphaModFloat(SDL_Texture texture, float alpha);
+    public static partial bool SDL_SetTextureAlphaModFloat(SDL_Texture* texture, float alpha);
 
     /*
      * Get the additional alpha value multiplied into render copy operations.
@@ -1385,7 +1383,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_GetTextureAlphaMod(SDL_Texture texture, byte* alpha);
+    public static partial bool SDL_GetTextureAlphaMod(SDL_Texture* texture, byte* alpha);
 
     /*
      * Get the additional alpha value multiplied into render copy operations.
@@ -1407,7 +1405,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_GetTextureAlphaModFloat(SDL_Texture texture, float* alpha);
+    public static partial bool SDL_GetTextureAlphaModFloat(SDL_Texture* texture, float* alpha);
 
     /*
      * Set the blend mode for a texture, used by SDL_RenderTexture().
@@ -1430,7 +1428,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SetTextureBlendMode(SDL_Texture texture, SDL_BlendMode blendMode);
+    public static partial bool SDL_SetTextureBlendMode(SDL_Texture* texture, SDL_BlendMode blendMode);
 
     /*
      * Get the blend mode used for texture copy operations.
@@ -1450,7 +1448,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_GetTextureBlendMode(SDL_Texture texture, SDL_BlendMode* blendMode);
+    public static partial bool SDL_GetTextureBlendMode(SDL_Texture* texture, SDL_BlendMode* blendMode);
 
     /*
      * Set the scale mode used for texture scale operations.
@@ -1474,7 +1472,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SetTextureScaleMode(SDL_Texture texture, SDL_ScaleMode scaleMode);
+    public static partial bool SDL_SetTextureScaleMode(SDL_Texture* texture, SDL_ScaleMode scaleMode);
 
     /*
      * Get the scale mode used for texture scale operations.
@@ -1494,7 +1492,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_GetTextureScaleMode(SDL_Texture texture, SDL_ScaleMode* scaleMode);
+    public static partial bool SDL_GetTextureScaleMode(SDL_Texture* texture, SDL_ScaleMode* scaleMode);
 
     /*
      * Update the given texture rectangle with new pixel data.
@@ -1532,7 +1530,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_UpdateTexture(SDL_Texture texture, SDL_Rect* rect, void* pixels, int pitch);
+    public static partial bool SDL_UpdateTexture(SDL_Texture* texture, SDL_Rect* rect, void* pixels, int pitch);
 
     /*
      * Update a rectangle within a planar YV12 or IYUV texture with new pixel
@@ -1568,7 +1566,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_UpdateYUVTexture(SDL_Texture texture, SDL_Rect* rect, byte* Yplane, int Ypitch, byte* Uplane, int Upitch, byte* Vplane, int Vpitch);
+    public static partial bool SDL_UpdateYUVTexture(SDL_Texture* texture, SDL_Rect* rect, byte* Yplane, int Ypitch, byte* Uplane, int Upitch, byte* Vplane, int Vpitch);
 
     /*
      * Update a rectangle within a planar NV12 or NV21 texture with new pixels.
@@ -1600,7 +1598,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_UpdateNVTexture(SDL_Texture texture, SDL_Rect* rect, byte* Yplane, int Ypitch, byte* UVplane, int UVpitch);
+    public static partial bool SDL_UpdateNVTexture(SDL_Texture* texture, SDL_Rect* rect, byte* Yplane, int Ypitch, byte* UVplane, int UVpitch);
 
     /*
      * Lock a portion of the texture for **write-only** pixel access.
@@ -1636,7 +1634,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_LockTexture(SDL_Texture texture, SDL_Rect* rect, void** pixels, int* pitch);
+    public static partial bool SDL_LockTexture(SDL_Texture* texture, SDL_Rect* rect, void** pixels, int* pitch);
 
     /*
      * Lock a portion of the texture for **write-only** pixel access, and expose
@@ -1676,7 +1674,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_LockTextureToSurface(SDL_Texture texture, SDL_Rect* rect, SDL_Surface* surface);
+    public static partial bool SDL_LockTextureToSurface(SDL_Texture* texture, SDL_Rect* rect, SDL_Surface** surface);
 
     /*
      * Unlock a texture, uploading the changes to video memory, if needed.
@@ -1700,7 +1698,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial void SDL_UnlockTexture(SDL_Texture texture);
+    public static partial void SDL_UnlockTexture(SDL_Texture* texture);
 
     /*
      * Set a texture as the current rendering target.
@@ -1731,7 +1729,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SetRenderTarget(SDL_Renderer renderer, SDL_Texture texture);
+    public static partial bool SDL_SetRenderTarget(SDL_Renderer renderer, SDL_Texture* texture);
 
     /*
      * Get the current render target.
@@ -1751,7 +1749,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Texture SDL_GetRenderTarget(SDL_Renderer renderer);
+    public static partial SDL_Texture* SDL_GetRenderTarget(SDL_Renderer renderer);
 
     /*
      * Set a device-independent resolution and presentation mode for rendering.
@@ -2629,7 +2627,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_RenderTexture(SDL_Renderer renderer, SDL_Texture texture, SDL_FRect* srcrect, SDL_FRect* dstrect);
+    public static partial bool SDL_RenderTexture(SDL_Renderer renderer, SDL_Texture* texture, SDL_FRect* srcrect, SDL_FRect* dstrect);
 
     /*
      * Copy a portion of the source texture to the current rendering target, with
@@ -2661,7 +2659,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_RenderTextureRotated(SDL_Renderer renderer, SDL_Texture texture, SDL_FRect* srcrect, SDL_FRect* dstrect, double angle, SDL_FPoint* center, SDL_FlipMode flip);
+    public static partial bool SDL_RenderTextureRotated(SDL_Renderer renderer, SDL_Texture* texture, SDL_FRect* srcrect, SDL_FRect* dstrect, double angle, SDL_FPoint* center, SDL_FlipMode flip);
 
     /*
      * Copy a portion of the source texture to the current rendering target, with
@@ -2693,7 +2691,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_RenderTextureAffine(SDL_Renderer renderer, SDL_Texture texture, SDL_FRect* srcrect, SDL_FPoint* origin, SDL_FPoint* right, SDL_FPoint* down);
+    public static partial bool SDL_RenderTextureAffine(SDL_Renderer renderer, SDL_Texture* texture, SDL_FRect* srcrect, SDL_FPoint* origin, SDL_FPoint* right, SDL_FPoint* down);
 
     /*
      * Tile a portion of the texture to the current rendering target at subpixel
@@ -2724,7 +2722,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_RenderTextureTiled(SDL_Renderer renderer, SDL_Texture texture, SDL_FRect* srcrect, float scale, SDL_FRect* dstrect);
+    public static partial bool SDL_RenderTextureTiled(SDL_Renderer renderer, SDL_Texture* texture, SDL_FRect* srcrect, float scale, SDL_FRect* dstrect);
 
     /*
      * Perform a scaled copy using the 9-grid algorithm to the current rendering
@@ -2763,7 +2761,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_RenderTexture9Grid(SDL_Renderer renderer, SDL_Texture texture, SDL_FRect* srcrect, float left_width, float right_width, float top_height, float bottom_height, float scale, SDL_FRect* dstrect);
+    public static partial bool SDL_RenderTexture9Grid(SDL_Renderer renderer, SDL_Texture* texture, SDL_FRect* srcrect, float left_width, float right_width, float top_height, float bottom_height, float scale, SDL_FRect* dstrect);
 
     /*
      * Perform a scaled copy using the 9-grid algorithm to the current rendering
@@ -2805,7 +2803,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_RenderTexture9GridTiled(SDL_Renderer renderer, SDL_Texture texture, SDL_FRect* srcrect, float left_width, float right_width, float top_height, float bottom_height, float scale, SDL_FRect* dstrect, float tileScale);
+    public static partial bool SDL_RenderTexture9GridTiled(SDL_Renderer renderer, SDL_Texture* texture, SDL_FRect* srcrect, float left_width, float right_width, float top_height, float bottom_height, float scale, SDL_FRect* dstrect, float tileScale);
 
     /*
      * Render a list of triangles, optionally using a texture and indices into the
@@ -2834,7 +2832,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_RenderGeometry(SDL_Renderer renderer, SDL_Texture texture, SDL_Vertex* vertices, int num_vertices, int* indices, int num_indices);
+    public static partial bool SDL_RenderGeometry(SDL_Renderer renderer, SDL_Texture* texture, SDL_Vertex* vertices, int num_vertices, int* indices, int num_indices);
 
     /*
      * Render a list of triangles, optionally using a texture and indices into the
@@ -2868,7 +2866,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_RenderGeometryRaw(SDL_Renderer renderer, SDL_Texture texture, float* xy, int xy_stride, SDL_FColor* color, int color_stride, float* uv, int uv_stride, int num_vertices, void* indices, int num_indices, int size_indices);
+    public static partial bool SDL_RenderGeometryRaw(SDL_Renderer renderer, SDL_Texture* texture, float* xy, int xy_stride, SDL_FColor* color, int color_stride, float* uv, int uv_stride, int num_vertices, void* indices, int num_indices, int size_indices);
 
     /*
      * Set the texture addressing mode used in SDL_RenderGeometry().
@@ -2944,7 +2942,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Surface SDL_RenderReadPixels(SDL_Renderer renderer, SDL_Rect* rect);
+    public static partial SDL_Surface* SDL_RenderReadPixels(SDL_Renderer renderer, SDL_Rect* rect);
 
     /*
      * Update the screen with any rendering performed since the previous call.
@@ -3017,7 +3015,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial void SDL_DestroyTexture(SDL_Texture texture);
+    public static partial void SDL_DestroyTexture(SDL_Texture* texture);
 
     /*
      * Destroy the rendering context for a window and free all associated

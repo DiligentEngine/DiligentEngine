@@ -1713,7 +1713,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SetWindowIcon(SDL_Window window, SDL_Surface icon);
+    public static partial bool SDL_SetWindowIcon(SDL_Window window, SDL_Surface* icon);
 
     /*
      * Request that the window's position be set.
@@ -2508,7 +2508,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Surface SDL_GetWindowSurface(SDL_Window window);
+    public static partial SDL_Surface* SDL_GetWindowSurface(SDL_Window window);
 
     /*
      * Toggle VSync for the window surface.
@@ -3035,7 +3035,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SetWindowShape(SDL_Window window, SDL_Surface shape);
+    public static partial bool SDL_SetWindowShape(SDL_Window window, SDL_Surface* shape);
 
     /*
      * Request a window to demand attention from the user.

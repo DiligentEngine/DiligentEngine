@@ -449,7 +449,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Surface SDL_AcquireCameraFrame(SDL_Camera camera, ulong* timestampNS);
+    public static partial SDL_Surface* SDL_AcquireCameraFrame(SDL_Camera camera, ulong* timestampNS);
 
     /*
      * Release a frame of video acquired from a camera.
@@ -480,7 +480,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial void SDL_ReleaseCameraFrame(SDL_Camera camera, SDL_Surface frame);
+    public static partial void SDL_ReleaseCameraFrame(SDL_Camera camera, SDL_Surface* frame);
 
     /*
      * Use this function to shut down camera processing and close the camera

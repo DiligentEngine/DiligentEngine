@@ -5,26 +5,6 @@ using System.Runtime.InteropServices;
 
 namespace SDL3;
 
-/* !SDL_INTERNAL */
-/* An opaque SDL handle. A pointer in C, so a one field readonly struct here: the
-   same thing to the ABI, and ordinary safe code to hold.
-
-   CS0649 is off over the field because nothing in C# ever assigns it: the value
-   comes back from the library through the ABI. */
-#pragma warning disable CS0649
-public readonly struct SDL_Surface : System.IEquatable<SDL_Surface>
-{
-    private readonly nint m_handle;
-#pragma warning restore CS0649
-
-    public bool IsNull => m_handle == 0;
-
-    public bool Equals(SDL_Surface other) => m_handle == other.m_handle;
-    public override bool Equals(object? obj) => obj is SDL_Surface other && Equals(other);
-    public override int GetHashCode() => m_handle.GetHashCode();
-    public static bool operator ==(SDL_Surface a, SDL_Surface b) => a.Equals(b);
-    public static bool operator !=(SDL_Surface a, SDL_Surface b) => !a.Equals(b);
-}
 /*
  * The scaling mode.
  *
@@ -48,6 +28,46 @@ public enum SDL_FlipMode
     SDL_FLIP_HORIZONTAL = 1,
     SDL_FLIP_VERTICAL = 2,
     SDL_FLIP_HORIZONTAL_AND_VERTICAL = 3,  /* (SDL_FLIP_HORIZONTAL | SDL_FLIP_VERTICAL) */
+}
+/*
+ * A collection of pixels used in software blitting.
+ *
+ * Pixels are arranged in memory in rows, with the top row first. Each row
+ * occupies an amount of memory given by the pitch (sometimes known as the row
+ * stride in non-SDL APIs).
+ *
+ * Within each row, pixels are arranged from left to right until the width is
+ * reached. Each pixel occupies a number of bits appropriate for its format,
+ * with most formats representing each pixel as one or more whole bytes (in
+ * some indexed formats, instead multiple pixels are packed into each byte),
+ * and a byte order given by the format. After encoding all pixels, any
+ * remaining bytes to reach the pitch are used as padding to reach a desired
+ * alignment, and have undefined contents.
+ *
+ * When a surface holds YUV format data, the planes are assumed to be
+ * contiguous without padding between them, e.g. a 32x32 surface in NV12
+ * format with a pitch of 32 would consist of 32x32 bytes of Y plane followed
+ * by 32x16 bytes of UV plane.
+ *
+ * When a surface holds MJPG format data, pixels points at the compressed JPEG
+ * image and pitch is the length of that data.
+ *
+ * \since This struct is available since SDL 3.2.0.
+ *
+ * \sa SDL_CreateSurface
+ * \sa SDL_DestroySurface
+ */
+[StructLayout(LayoutKind.Sequential)]
+public unsafe struct SDL_Surface
+{
+    public SDL_SurfaceFlags flags;
+    public SDL_PixelFormat format;
+    public int w;
+    public int h;
+    public int pitch;
+    public void* pixels;
+    public int refcount;
+    public void* reserved;
 }
 
 public static unsafe partial class SDL
@@ -93,7 +113,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Surface SDL_CreateSurface(int width, int height, SDL_PixelFormat format);
+    public static partial SDL_Surface* SDL_CreateSurface(int width, int height, SDL_PixelFormat format);
 
     /*
      * Allocate a new surface with a specific pixel format and existing pixel
@@ -126,7 +146,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Surface SDL_CreateSurfaceFrom(int width, int height, SDL_PixelFormat format, void* pixels, int pitch);
+    public static partial SDL_Surface* SDL_CreateSurfaceFrom(int width, int height, SDL_PixelFormat format, void* pixels, int pitch);
 
     /*
      * Free a surface.
@@ -145,7 +165,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial void SDL_DestroySurface(SDL_Surface surface);
+    public static partial void SDL_DestroySurface(SDL_Surface* surface);
 
     /*
      * Get the properties associated with a surface.
@@ -188,7 +208,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_PropertiesID SDL_GetSurfaceProperties(SDL_Surface surface);
+    public static partial SDL_PropertiesID SDL_GetSurfaceProperties(SDL_Surface* surface);
 
     /*
      * Set the colorspace used by a surface.
@@ -213,7 +233,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SetSurfaceColorspace(SDL_Surface surface, SDL_Colorspace colorspace);
+    public static partial bool SDL_SetSurfaceColorspace(SDL_Surface* surface, SDL_Colorspace colorspace);
 
     /*
      * Get the colorspace used by a surface.
@@ -236,7 +256,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Colorspace SDL_GetSurfaceColorspace(SDL_Surface surface);
+    public static partial SDL_Colorspace SDL_GetSurfaceColorspace(SDL_Surface* surface);
 
     /*
      * Create a palette and associate it with a surface.
@@ -270,7 +290,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Palette* SDL_CreateSurfacePalette(SDL_Surface surface);
+    public static partial SDL_Palette* SDL_CreateSurfacePalette(SDL_Surface* surface);
 
     /*
      * Set the palette used by a surface.
@@ -297,7 +317,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SetSurfacePalette(SDL_Surface surface, SDL_Palette* palette);
+    public static partial bool SDL_SetSurfacePalette(SDL_Surface* surface, SDL_Palette* palette);
 
     /*
      * Get the palette used by a surface.
@@ -315,7 +335,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Palette* SDL_GetSurfacePalette(SDL_Surface surface);
+    public static partial SDL_Palette* SDL_GetSurfacePalette(SDL_Surface* surface);
 
     /*
      * Add an alternate version of a surface.
@@ -347,7 +367,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_AddSurfaceAlternateImage(SDL_Surface surface, SDL_Surface image);
+    public static partial bool SDL_AddSurfaceAlternateImage(SDL_Surface* surface, SDL_Surface* image);
 
     /*
      * Return whether a surface has alternate versions available.
@@ -367,7 +387,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SurfaceHasAlternateImages(SDL_Surface surface);
+    public static partial bool SDL_SurfaceHasAlternateImages(SDL_Surface* surface);
 
     /*
      * Get an array including all versions of a surface.
@@ -398,7 +418,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Surface* SDL_GetSurfaceImages(SDL_Surface surface, int* count);
+    public static partial SDL_Surface** SDL_GetSurfaceImages(SDL_Surface* surface, int* count);
 
     /*
      * Remove all alternate versions of a surface.
@@ -420,7 +440,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial void SDL_RemoveSurfaceAlternateImages(SDL_Surface surface);
+    public static partial void SDL_RemoveSurfaceAlternateImages(SDL_Surface* surface);
 
     /*
      * Set up a surface for directly accessing the pixels.
@@ -452,7 +472,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_LockSurface(SDL_Surface surface);
+    public static partial bool SDL_LockSurface(SDL_Surface* surface);
 
     /*
      * Release a surface after directly accessing the pixels.
@@ -470,7 +490,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial void SDL_UnlockSurface(SDL_Surface surface);
+    public static partial void SDL_UnlockSurface(SDL_Surface* surface);
 
     /*
      * Load a BMP or PNG image from a seekable SDL data stream.
@@ -494,7 +514,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Surface SDL_LoadSurface_IO(SDL_IOStream src, [MarshalAs(UnmanagedType.U1)] bool closeio);
+    public static partial SDL_Surface* SDL_LoadSurface_IO(SDL_IOStream src, [MarshalAs(UnmanagedType.U1)] bool closeio);
 
     /*
      * Load a BMP or PNG image from a file.
@@ -516,7 +536,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Surface SDL_LoadSurface(byte* file);
+    public static partial SDL_Surface* SDL_LoadSurface(byte* file);
 
     /*
      * Load a BMP image from a seekable SDL data stream.
@@ -541,7 +561,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Surface SDL_LoadBMP_IO(SDL_IOStream src, [MarshalAs(UnmanagedType.U1)] bool closeio);
+    public static partial SDL_Surface* SDL_LoadBMP_IO(SDL_IOStream src, [MarshalAs(UnmanagedType.U1)] bool closeio);
 
     /*
      * Load a BMP image from a file.
@@ -564,7 +584,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Surface SDL_LoadBMP(byte* file);
+    public static partial SDL_Surface* SDL_LoadBMP(byte* file);
 
     /*
      * Save a surface to a seekable SDL data stream in BMP format.
@@ -594,7 +614,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SaveBMP_IO(SDL_Surface surface, SDL_IOStream dst, [MarshalAs(UnmanagedType.U1)] bool closeio);
+    public static partial bool SDL_SaveBMP_IO(SDL_Surface* surface, SDL_IOStream dst, [MarshalAs(UnmanagedType.U1)] bool closeio);
 
     /*
      * Save a surface to a file in BMP format.
@@ -622,7 +642,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SaveBMP(SDL_Surface surface, byte* file);
+    public static partial bool SDL_SaveBMP(SDL_Surface* surface, byte* file);
 
     /*
      * Load a PNG image from a seekable SDL data stream.
@@ -651,7 +671,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Surface SDL_LoadPNG_IO(SDL_IOStream src, [MarshalAs(UnmanagedType.U1)] bool closeio);
+    public static partial SDL_Surface* SDL_LoadPNG_IO(SDL_IOStream src, [MarshalAs(UnmanagedType.U1)] bool closeio);
 
     /*
      * Load a PNG image from a file.
@@ -678,7 +698,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Surface SDL_LoadPNG(byte* file);
+    public static partial SDL_Surface* SDL_LoadPNG(byte* file);
 
     /*
      * Save a surface to a seekable SDL data stream in PNG format.
@@ -702,7 +722,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SavePNG_IO(SDL_Surface surface, SDL_IOStream dst, [MarshalAs(UnmanagedType.U1)] bool closeio);
+    public static partial bool SDL_SavePNG_IO(SDL_Surface* surface, SDL_IOStream dst, [MarshalAs(UnmanagedType.U1)] bool closeio);
 
     /*
      * Save a surface to a file in PNG format.
@@ -724,7 +744,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SavePNG(SDL_Surface surface, byte* file);
+    public static partial bool SDL_SavePNG(SDL_Surface* surface, byte* file);
 
     /*
      * Set the RLE acceleration hint for a surface.
@@ -750,7 +770,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SetSurfaceRLE(SDL_Surface surface, [MarshalAs(UnmanagedType.U1)] bool enabled);
+    public static partial bool SDL_SetSurfaceRLE(SDL_Surface* surface, [MarshalAs(UnmanagedType.U1)] bool enabled);
 
     /*
      * Returns whether the surface is RLE enabled.
@@ -770,7 +790,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SurfaceHasRLE(SDL_Surface surface);
+    public static partial bool SDL_SurfaceHasRLE(SDL_Surface* surface);
 
     /*
      * Set the color key (transparent pixel) in a surface.
@@ -801,7 +821,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SetSurfaceColorKey(SDL_Surface surface, [MarshalAs(UnmanagedType.U1)] bool enabled, uint key);
+    public static partial bool SDL_SetSurfaceColorKey(SDL_Surface* surface, [MarshalAs(UnmanagedType.U1)] bool enabled, uint key);
 
     /*
      * Returns whether the surface has a color key.
@@ -822,7 +842,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SurfaceHasColorKey(SDL_Surface surface);
+    public static partial bool SDL_SurfaceHasColorKey(SDL_Surface* surface);
 
     /*
      * Get the color key (transparent pixel) for a surface.
@@ -848,7 +868,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_GetSurfaceColorKey(SDL_Surface surface, uint* key);
+    public static partial bool SDL_GetSurfaceColorKey(SDL_Surface* surface, uint* key);
 
     /*
      * Set an additional color value multiplied into blit operations.
@@ -878,7 +898,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SetSurfaceColorMod(SDL_Surface surface, byte r, byte g, byte b);
+    public static partial bool SDL_SetSurfaceColorMod(SDL_Surface* surface, byte r, byte g, byte b);
 
     /*
      * Get the additional color value multiplied into blit operations.
@@ -902,7 +922,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_GetSurfaceColorMod(SDL_Surface surface, byte* r, byte* g, byte* b);
+    public static partial bool SDL_GetSurfaceColorMod(SDL_Surface* surface, byte* r, byte* g, byte* b);
 
     /*
      * Set an additional alpha value used in blit operations.
@@ -929,7 +949,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SetSurfaceAlphaMod(SDL_Surface surface, byte alpha);
+    public static partial bool SDL_SetSurfaceAlphaMod(SDL_Surface* surface, byte alpha);
 
     /*
      * Get the additional alpha value used in blit operations.
@@ -950,7 +970,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_GetSurfaceAlphaMod(SDL_Surface surface, byte* alpha);
+    public static partial bool SDL_GetSurfaceAlphaMod(SDL_Surface* surface, byte* alpha);
 
     /*
      * Set the blend mode used for blit operations.
@@ -975,7 +995,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SetSurfaceBlendMode(SDL_Surface surface, SDL_BlendMode blendMode);
+    public static partial bool SDL_SetSurfaceBlendMode(SDL_Surface* surface, SDL_BlendMode blendMode);
 
     /*
      * Get the blend mode used for blit operations.
@@ -995,7 +1015,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_GetSurfaceBlendMode(SDL_Surface surface, SDL_BlendMode* blendMode);
+    public static partial bool SDL_GetSurfaceBlendMode(SDL_Surface* surface, SDL_BlendMode* blendMode);
 
     /*
      * Set the clipping rectangle for a surface.
@@ -1023,7 +1043,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_SetSurfaceClipRect(SDL_Surface surface, SDL_Rect* rect);
+    public static partial bool SDL_SetSurfaceClipRect(SDL_Surface* surface, SDL_Rect* rect);
 
     /*
      * Get the clipping rectangle for a surface.
@@ -1049,7 +1069,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_GetSurfaceClipRect(SDL_Surface surface, SDL_Rect* rect);
+    public static partial bool SDL_GetSurfaceClipRect(SDL_Surface* surface, SDL_Rect* rect);
 
     /*
      * Flip a surface vertically or horizontally.
@@ -1068,7 +1088,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_FlipSurface(SDL_Surface surface, SDL_FlipMode flip);
+    public static partial bool SDL_FlipSurface(SDL_Surface* surface, SDL_FlipMode flip);
 
     /*
      * Return a copy of a surface rotated clockwise a number of degrees.
@@ -1100,7 +1120,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Surface SDL_RotateSurface(SDL_Surface surface, float angle);
+    public static partial SDL_Surface* SDL_RotateSurface(SDL_Surface* surface, float angle);
 
     /*
      * Creates a new surface identical to the existing surface.
@@ -1124,7 +1144,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Surface SDL_DuplicateSurface(SDL_Surface surface);
+    public static partial SDL_Surface* SDL_DuplicateSurface(SDL_Surface* surface);
 
     /*
      * Creates a new surface identical to the existing surface, scaled to the
@@ -1149,7 +1169,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Surface SDL_ScaleSurface(SDL_Surface surface, int width, int height, SDL_ScaleMode scaleMode);
+    public static partial SDL_Surface* SDL_ScaleSurface(SDL_Surface* surface, int width, int height, SDL_ScaleMode scaleMode);
 
     /*
      * Copy an existing surface to a new surface of the specified format.
@@ -1181,7 +1201,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Surface SDL_ConvertSurface(SDL_Surface surface, SDL_PixelFormat format);
+    public static partial SDL_Surface* SDL_ConvertSurface(SDL_Surface* surface, SDL_PixelFormat format);
 
     /*
      * Copy an existing surface to a new surface of the specified format and
@@ -1213,7 +1233,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Surface SDL_ConvertSurfaceAndColorspace(SDL_Surface surface, SDL_PixelFormat format, SDL_Palette* palette, SDL_Colorspace colorspace, SDL_PropertiesID props);
+    public static partial SDL_Surface* SDL_ConvertSurfaceAndColorspace(SDL_Surface* surface, SDL_PixelFormat format, SDL_Palette* palette, SDL_Colorspace colorspace, SDL_PropertiesID props);
 
     /*
      * Copy a block of pixels of one format to another format.
@@ -1330,7 +1350,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_PremultiplySurfaceAlpha(SDL_Surface surface, [MarshalAs(UnmanagedType.U1)] bool linear);
+    public static partial bool SDL_PremultiplySurfaceAlpha(SDL_Surface* surface, [MarshalAs(UnmanagedType.U1)] bool linear);
 
     /*
      * Clear a surface with a specific color, with floating point precision.
@@ -1357,7 +1377,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_ClearSurface(SDL_Surface surface, float r, float g, float b, float a);
+    public static partial bool SDL_ClearSurface(SDL_Surface* surface, float r, float g, float b, float a);
 
     /*
      * Perform a fast fill of a rectangle with a specific color.
@@ -1389,7 +1409,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_FillSurfaceRect(SDL_Surface dst, SDL_Rect* rect, uint color);
+    public static partial bool SDL_FillSurfaceRect(SDL_Surface* dst, SDL_Rect* rect, uint color);
 
     /*
      * Perform a fast fill of a set of rectangles with a specific color.
@@ -1421,7 +1441,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_FillSurfaceRects(SDL_Surface dst, SDL_Rect* rects, int count, uint color);
+    public static partial bool SDL_FillSurfaceRects(SDL_Surface* dst, SDL_Rect* rects, int count, uint color);
 
     /*
      * Performs a fast blit from the source surface to the destination surface
@@ -1498,7 +1518,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_BlitSurface(SDL_Surface src, SDL_Rect* srcrect, SDL_Surface dst, SDL_Rect* dstrect);
+    public static partial bool SDL_BlitSurface(SDL_Surface* src, SDL_Rect* srcrect, SDL_Surface* dst, SDL_Rect* dstrect);
 
     /*
      * Perform low-level surface blitting only.
@@ -1526,7 +1546,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_BlitSurfaceUnchecked(SDL_Surface src, SDL_Rect* srcrect, SDL_Surface dst, SDL_Rect* dstrect);
+    public static partial bool SDL_BlitSurfaceUnchecked(SDL_Surface* src, SDL_Rect* srcrect, SDL_Surface* dst, SDL_Rect* dstrect);
 
     /*
      * Perform a scaled blit to a destination surface, which may be of a different
@@ -1554,7 +1574,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_BlitSurfaceScaled(SDL_Surface src, SDL_Rect* srcrect, SDL_Surface dst, SDL_Rect* dstrect, SDL_ScaleMode scaleMode);
+    public static partial bool SDL_BlitSurfaceScaled(SDL_Surface* src, SDL_Rect* srcrect, SDL_Surface* dst, SDL_Rect* dstrect, SDL_ScaleMode scaleMode);
 
     /*
      * Perform low-level surface scaled blitting only.
@@ -1583,7 +1603,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_BlitSurfaceUncheckedScaled(SDL_Surface src, SDL_Rect* srcrect, SDL_Surface dst, SDL_Rect* dstrect, SDL_ScaleMode scaleMode);
+    public static partial bool SDL_BlitSurfaceUncheckedScaled(SDL_Surface* src, SDL_Rect* srcrect, SDL_Surface* dst, SDL_Rect* dstrect, SDL_ScaleMode scaleMode);
 
     /*
      * Perform a stretched pixel copy from one surface to another.
@@ -1610,7 +1630,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_StretchSurface(SDL_Surface src, SDL_Rect* srcrect, SDL_Surface dst, SDL_Rect* dstrect, SDL_ScaleMode scaleMode);
+    public static partial bool SDL_StretchSurface(SDL_Surface* src, SDL_Rect* srcrect, SDL_Surface* dst, SDL_Rect* dstrect, SDL_ScaleMode scaleMode);
 
     /*
      * Perform a tiled blit to a destination surface, which may be of a different
@@ -1639,7 +1659,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_BlitSurfaceTiled(SDL_Surface src, SDL_Rect* srcrect, SDL_Surface dst, SDL_Rect* dstrect);
+    public static partial bool SDL_BlitSurfaceTiled(SDL_Surface* src, SDL_Rect* srcrect, SDL_Surface* dst, SDL_Rect* dstrect);
 
     /*
      * Perform a scaled and tiled blit to a destination surface, which may be of a
@@ -1672,7 +1692,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_BlitSurfaceTiledWithScale(SDL_Surface src, SDL_Rect* srcrect, float scale, SDL_ScaleMode scaleMode, SDL_Surface dst, SDL_Rect* dstrect);
+    public static partial bool SDL_BlitSurfaceTiledWithScale(SDL_Surface* src, SDL_Rect* srcrect, float scale, SDL_ScaleMode scaleMode, SDL_Surface* dst, SDL_Rect* dstrect);
 
     /*
      * Perform a scaled blit using the 9-grid algorithm to a destination surface,
@@ -1712,7 +1732,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_BlitSurface9Grid(SDL_Surface src, SDL_Rect* srcrect, int left_width, int right_width, int top_height, int bottom_height, float scale, SDL_ScaleMode scaleMode, SDL_Surface dst, SDL_Rect* dstrect);
+    public static partial bool SDL_BlitSurface9Grid(SDL_Surface* src, SDL_Rect* srcrect, int left_width, int right_width, int top_height, int bottom_height, float scale, SDL_ScaleMode scaleMode, SDL_Surface* dst, SDL_Rect* dstrect);
 
     /*
      * Map an RGB triple to an opaque pixel value for a surface.
@@ -1748,7 +1768,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial uint SDL_MapSurfaceRGB(SDL_Surface surface, byte r, byte g, byte b);
+    public static partial uint SDL_MapSurfaceRGB(SDL_Surface* surface, byte r, byte g, byte b);
 
     /*
      * Map an RGBA quadruple to a pixel value for a surface.
@@ -1785,7 +1805,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial uint SDL_MapSurfaceRGBA(SDL_Surface surface, byte r, byte g, byte b, byte a);
+    public static partial uint SDL_MapSurfaceRGBA(SDL_Surface* surface, byte r, byte g, byte b, byte a);
 
     /*
      * Retrieves a single pixel from a surface.
@@ -1819,7 +1839,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_ReadSurfacePixel(SDL_Surface surface, int x, int y, byte* r, byte* g, byte* b, byte* a);
+    public static partial bool SDL_ReadSurfacePixel(SDL_Surface* surface, int x, int y, byte* r, byte* g, byte* b, byte* a);
 
     /*
      * Retrieves a single pixel from a surface.
@@ -1850,7 +1870,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_ReadSurfacePixelFloat(SDL_Surface surface, int x, int y, float* r, float* g, float* b, float* a);
+    public static partial bool SDL_ReadSurfacePixelFloat(SDL_Surface* surface, int x, int y, float* r, float* g, float* b, float* a);
 
     /*
      * Writes a single pixel to a surface.
@@ -1880,7 +1900,7 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_WriteSurfacePixel(SDL_Surface surface, int x, int y, byte r, byte g, byte b, byte a);
+    public static partial bool SDL_WriteSurfacePixel(SDL_Surface* surface, int x, int y, byte r, byte g, byte b, byte a);
 
     /*
      * Writes a single pixel to a surface.
@@ -1907,5 +1927,5 @@ public static unsafe partial class SDL
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     [return: MarshalAs(UnmanagedType.U1)]
-    public static partial bool SDL_WriteSurfacePixelFloat(SDL_Surface surface, int x, int y, float r, float g, float b, float a);
+    public static partial bool SDL_WriteSurfacePixelFloat(SDL_Surface* surface, int x, int y, float r, float g, float b, float a);
 }

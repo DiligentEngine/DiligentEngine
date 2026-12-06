@@ -78,7 +78,7 @@ public enum SDL_MouseWheelDirection
 [StructLayout(LayoutKind.Sequential)]
 public unsafe struct SDL_CursorFrameInfo
 {
-    public SDL_Surface surface;
+    public SDL_Surface* surface;
     public uint duration;
 }
 
@@ -558,7 +558,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Cursor SDL_CreateColorCursor(SDL_Surface surface, int hot_x, int hot_y);
+    public static partial SDL_Cursor SDL_CreateColorCursor(SDL_Surface* surface, int hot_x, int hot_y);
 
     /*
      * Create an animated color cursor.

@@ -115,7 +115,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial SDL_Tray SDL_CreateTray(SDL_Surface icon, byte* tooltip);
+    public static partial SDL_Tray SDL_CreateTray(SDL_Surface* icon, byte* tooltip);
 
     /*
      * Updates the system tray icon's icon.
@@ -133,7 +133,7 @@ public static unsafe partial class SDL
 
     [LibraryImport(LibraryName)]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial void SDL_SetTrayIcon(SDL_Tray tray, SDL_Surface icon);
+    public static partial void SDL_SetTrayIcon(SDL_Tray tray, SDL_Surface* icon);
 
     /*
      * Updates the system tray icon's tooltip.

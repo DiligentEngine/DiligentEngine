@@ -581,6 +581,23 @@ def read(name, raw):
 
         header.records.append((match.group(1), name_, fields, docs))
 
+    # The TWO STEP form: `struct SDL_Surface { ... };` and then
+    # `typedef struct SDL_Surface SDL_Surface;` further down. The loop above only matches a
+    # body the typedef itself carries, so without this the body is never read and the typedef
+    # below is taken for an opaque handle: SDL_Surface and SDL_Texture are fully defined
+    # structures that came out as handles, and nothing could read a surface's width.
+    for match in re.finditer(r"^(struct|union)\s+(\w+)\s*\n?\s*\{", text, re.M):
+        if is_claimed(match.start()):
+            continue
+        body, end = brace_block(text, text.index("{", match.start()))
+        name_ = match.group(2)
+        docs = take_docs(raw, match.start())
+        claim(match.start(), end + 1)
+        fields = parse_fields(header, name_, body)
+        if fields is None:
+            continue
+        header.records.append((match.group(1), name_, fields, docs))
+
     for match in TYPEDEF_CALLBACK.finditer(text):
         if is_claimed(match.start()):
             continue
@@ -598,6 +615,10 @@ def read(name, raw):
 
     for match in TYPEDEF_OPAQUE.finditer(text):
         if is_claimed(match.start()):
+            continue
+        # `typedef struct X X;` after a body this header already read names that structure,
+        # not a handle: declaring it again would hide the fields behind an opaque struct.
+        if any(record[1] == match.group(2) for record in header.records):
             continue
         header.opaque.append((match.group(2), take_docs(raw, match.start())))
         claim(match.start(), match.end())

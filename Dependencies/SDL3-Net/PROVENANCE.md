@@ -12,6 +12,28 @@ C# bindings for SDL3, generated from the SDL3 headers this repository already ve
 | generator | `generate.py`, whose docstring is the construct-by-construct table |
 | as generated | 1,255 functions, 1,033 constants, every type in those 52 headers, 0 declarations skipped |
 
+## The two step struct form
+
+Worth writing down because the generator got it wrong and the symptom was silent. SDL declares
+most of its structures as `typedef struct X { ... } X;`, which the generator reads in one match.
+Two are declared in TWO steps instead:
+
+```c
+struct SDL_Surface { ... };          /* the body */
+typedef struct SDL_Surface SDL_Surface;   /* and the name, further down */
+```
+
+The body is not preceded by `typedef`, so the generator's record scan missed it, and the typedef
+below then matched the OPAQUE HANDLE pattern, which is exactly what `typedef struct SDL_Window
+SDL_Window;` looks like. `SDL_Surface` and `SDL_Texture` came out as one field handles: they
+compiled, they passed to and from every function that takes one, and nothing could read a
+surface's `w`. The shell's software present path is what found it.
+
+The generator reads the bare `struct X { ... };` form now, and the opaque scan skips a name the
+records already hold. Measured across the 44 handles it emits, those two are the only ones
+affected: the other 42 really are opaque. Their functions now take `SDL_Surface*` and
+`SDL_Texture*`, which is what the headers say and what the Beef binding had.
+
 ## Regenerating
 
 ```
