@@ -66,7 +66,9 @@
   <Folder Name="/Dependencies/">
     <Project Path="../Dependencies/SDL3-Net/SDL3.Net.csproj" />
     <Project Path="../Dependencies/Vulkan-Net/src/Vulkan.Net.csproj" />
+    <Project Path="../Dependencies/Dxc-Net/Dxc.Net.csproj" />
     <Project Path="../Dependencies/SDL3-Net.Tests/SDL3.Net.Tests.csproj" />
+    <Project Path="../Dependencies/Dxc-Net.Tests/Dxc.Net.Tests.csproj" />
   </Folder>
 
   <Folder Name="/Engine/" />

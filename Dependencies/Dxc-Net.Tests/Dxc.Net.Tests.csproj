@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The binding's own tests: that the declarations agree with the dxcompiler the engine
+       ships, which only running them can say. A COM vtable with a method missing from the
+       middle compiles perfectly and calls the wrong function, so these are the only thing
+       standing between a wrong slot and a shader compiler that returns nonsense. -->
+
+  <PropertyGroup>
+    <RootNamespace>Dxc.Tests</RootNamespace>
+    <AssemblyName>Dxc.Net.Tests</AssemblyName>
+    <!-- xunit v3 test projects are executables: the runner is linked into the test assembly. -->
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Dxc-Net\Dxc.Net.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+</Project>

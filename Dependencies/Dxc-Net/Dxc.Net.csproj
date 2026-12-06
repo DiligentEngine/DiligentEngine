@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The DXC binding: source generated COM interop over dxcompiler, written by hand because
+       dxcapi.h is a COM header and nothing generates one. See PROVENANCE.md for what is bound
+       and what is not, and PORT_STATUS decision 20. -->
+
+  <PropertyGroup>
+    <RootNamespace>Dxc</RootNamespace>
+    <AssemblyName>Dxc.Net</AssemblyName>
+    <Description>DirectX Shader Compiler bindings over dxcompiler's COM interface.</Description>
+
+    <!-- Every name in here is DXC's own, from DXC_OUT_KIND to GetBufferPointer, and the point
+         of a binding is that they match the header a reader has open beside it. CA1707 and the
+         naming rules would ask for all of them to be renamed, so the analysers are off and the
+         warnings that are not about names are still errors. -->
+    <AnalysisLevel>latest-none</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <!-- The COM source generators need unsafe (every vtable call is one) and this switch, which
+         is what tells the generator to emit ComWrappers based stubs rather than refusing. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableGeneratedComInterfaceComImportInterop>true</EnableGeneratedComInterfaceComImportInterop>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="src\**" />
+    <Compile Include="src\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+    <!-- The dxcompiler the engine already vendors, beside whatever loads this. One copy in the
+         repo while both trees are here: the Beef build and this one read the same dist.
+         dxil.dll signs a DXIL container, and DXC loads it by name from the same folder: without
+         it a DXIL compile still succeeds but the container is unsigned, which a driver refuses.
+         SPIR-V output does not involve it. -->
+    <Content Include="..\Dxc-Beef\dist\bin\x64\dxcompiler.dll"
+             Link="dxcompiler.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <Content Include="..\Dxc-Beef\dist\bin\x64\dxil.dll"
+             Link="dxil.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(OS)' != 'Windows_NT'">
+    <Content Include="..\Dxc-Beef\dist\lib\linux-x64\libdxcompiler.so"
+             Link="libdxcompiler.so" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>

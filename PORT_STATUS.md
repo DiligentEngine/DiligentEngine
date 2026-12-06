@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 9 of 26; builds clean, 1,877 tests pass and 2 Linux-only skip |
+| current wave | 4, 9 of 26; builds clean, 1,892 tests pass and 2 Linux-only skip |
 | modules ported | 27 of 137 rows |
 | `.bf` files left to translate | 3,675 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -811,6 +811,9 @@ here gets rediscovered as a bug.
 | `PixelPredicate` takes a READ ONLY span | `RHI.TestSupport/CapturedImage.cs` | ported as `Span<byte>` with no consumer to say otherwise. Its first one is the readback smoke test, whose predicate only reads, and the analyzer said so (CA1517). Changed rather than suppressed: a predicate that cannot write is the honest signature, and `CountWhere` hands it a `Span` that converts |
 | The integration swap chain tests open a VISIBLE window | `RHI.Vulkan.Integration.Tests/SwapChainFixture.cs` | the Beef's suite was written against a real window for the reason it wrote down: a chain negotiates against a surface's capabilities and there is no surface without one. Unlike the shell's own suites it cannot use SDL's dummy video driver, because that driver has no surface for Vulkan to create, so running these briefly puts a 320x240 window on the screen. Carried across as it was, rather than faked against a headless surface, which would test something else. The Beef's statics, lazy `Ready()` and `ZzTearDown` become one `IDisposable` fixture, as the unit suites' did, and the suite joins a collection that does not run in parallel so it does not open a window while the readback case drives a device of its own |
 | A described handle is nullable, so a case reads `!.Value` | `RHI.Vulkan.Integration.Tests/VulkanSwapChainTests.cs` | `IDevice.Describe` answers `TextureDesc?` rather than the Beef's `TextureDesc`, which is the existing shape row about a handle the device does not know describing as null rather than as zeroes. Where the Beef wrote `sDevice.Describe(texture).Width` four times over, this takes the description once into a local and asserts on it: the same four assertions, and the nullable read stated once |
+| `DxcCreateInstance` is a plain `[LibraryImport]`, and `DxcLibrary.bf` is gone | `Dependencies/Dxc-Net/src/Dxc.cs` | the Beef resolved dxcompiler with a hand written `dlopen` on every platform but Windows, 76 lines with a guard flag, because a static link put an undefined symbol in every object that referenced it and a wasm link then failed on a symbol no browser has, for a path a browser never takes. .NET resolves a p/invoke on first call, so a build that never compiles a shader never looks for the library: the whole file collapses into one declaration, and `Dxc.CreateInstance` catches the `DllNotFoundException` to turn a missing compiler into a failing HRESULT, which is the graceful miss the Beef file existed for |
+| A DXC callback is a `[GeneratedComClass]`, not a vtable laid out by hand | `Dependencies/Dxc-Net/src/IDxcIncludeHandler.cs`, and the `Shaders` module when it lands | the Beef's `EngineIncludeHandler` wrote DXC's vtable itself, with static functions taking the instance back as their first argument and a reference count it kept by hand, because a Beef object cannot be given a vtable. The attribute does all of it here. Unlike the SDL and Vulkan callbacks, which stay `[UnmanagedCallersOnly]` plus a `GCHandle`, this one is a COM interface with an IID, which is exactly what the COM source generators are for: see decision 20 |
+| `DxcDefine` holds pointers, not strings | `Dependencies/Dxc-Net/src/DxcTypes.cs` | the C struct is two `LPCWSTR`. A C# struct holding a `[MarshalAs(LPWStr)] string` is a MANAGED type, and a managed type has no address, so `DxcDefine*` does not compile (CS8500) and an array of them could not be passed at all. Both fields are `nint`, which the caller fills with `Marshal.StringToCoTaskMemUni` and frees; nothing in the engine calls `BuildArguments`, which is the only method that takes them |
 | SDL's user data is a `GCHandle`, and its callbacks are `[UnmanagedCallersOnly]` | `Shell.SDL3/SDL3Shell.cs`, `SDL3DialogService.cs`, `PendingDialog.cs` | Beef passed `Internal.UnsafeCastToPtr(this)` as SDL's `void* userdata` and cast a `function` for the callback. Neither is available over a managed heap: the object's address is not stable and a managed delegate is not a native entry point. So each owner allocates a `GCHandle` to itself, hands SDL the handle, and the trampoline resolves it back, and each callback is `[UnmanagedCallersOnly]`. It therefore cannot throw across the boundary, which is why the event watch and the dialog trampoline only look things up and copy |
 | A dialog's strings are unmanaged for the dialog's life | `Shell.SDL3/PendingDialog.cs` | SDL keeps the pointers it is handed rather than copying them, and the dialog is asynchronous, so the filter names and the default path must outlive the Show that started it. Beef kept Beef `String`s and handed out `CStr()`. Here each one is an unmanaged block the pending dialog allocates and frees, since a pinned managed string would have to stay pinned across an arbitrary wait |
 | The window flags and the key modifiers are plain integers | `Shell.SDL3/SDL3WindowManager.cs`, `SDL3KeyMap.cs`, and the project's linked `Aliases.cs` | the binding declares `SDL_WindowFlags` and `SDL_Keymod` as `global using` aliases for `ulong` and `ushort`, and the bits as `SDL.SDL_WINDOW_*` and `SDL.SDL_KMOD_*` constants rather than enum members. A `global using` stops at the assembly that declares it, so the project links the binding's `Aliases.cs` the way Diligent.RHI's consumers link its own, and a signature that meant `SDL_Keymod` says `ushort` |
@@ -1049,6 +1052,39 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     `Diligent.Run`, and a type `Pipeline` in `Render` against `Render.Pipeline`. Each is the
     same collision seen from a different direction, and each is answered by renaming the
     namespace rather than the type.
+
+20. **2026-12-06. DXC is bound by hand, as source generated COM, and only where the engine
+    reaches.** dxcapi.h is a COM header: nine interfaces of function pointers, not the flat
+    export list a generator reads, so nothing generates one and SDL3's answer does not apply
+    here. The binding is `Dependencies/Dxc-Net`, 7 files, written against the Beef binding's own
+    structs, which carry every IID and every vtable in order. dxcapi.h itself is not vendored,
+    only the built libraries.
+
+    `[GeneratedComInterface]` for the interfaces the engine calls and `[GeneratedComClass]` for
+    the one it implements. The Beef laid both sides out by hand, and for its include handler
+    that meant writing the vtable itself: three IUnknown slots and a `LoadSource`, static
+    functions taking the instance back as their first argument, and a reference count it
+    maintained. Here the attributes are the whole of it, the runtime owns the counting and the
+    `QueryInterface`, and it is the interop NativeAOT supports, which open question 6 needs
+    anyway. Measured before any of it was written: a probe compiled a shader through a managed
+    include handler and read the SPIR-V back.
+
+    Nine interfaces are bound, each COMPLETE, the rest of the header not at all. Complete
+    because a COM interface is a vtable: a method left out of the middle does not fail to
+    compile, it moves every method after it up a slot and the wrong function is called.
+    `IDxcUtils` is the case that settles it, since the engine wants
+    `CreateDefaultIncludeHandler`, the seventh of thirteen. Not the rest, because the linker,
+    the validator, the optimizer, the container builder, reflection and the PDB utilities are
+    vtables that would have to be RIGHT rather than declarations that have to compile, and
+    nothing asks for them: the Beef declared 25 interfaces and the engine called 9.
+
+    `Dependencies/Dxc-Net.Tests`, 15 cases against the vendored dxcompiler, is what makes that
+    more than an assertion, and each case reaches the LAST method of the interface it uses,
+    because the last one is where a shifted slot shows. Three things it measured that the
+    header does not say are in `Dxc-Net/PROVENANCE.md`: `DXC_OUT_OBJECT` is 1 and
+    `DXC_OUT_ERRORS` is 2 and getting them backwards is silent, a text blob comes back one byte
+    longer than its text with a null in it, and a compile that REJECTS a shader returns `S_OK`
+    with the rejection in the result's status.
 
 ## Open questions
 
