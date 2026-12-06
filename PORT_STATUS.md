@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 17 of 26; builds clean, 2,322 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 69 of 137 rows |
-| `.bf` files left to translate | 3,413 under `Code/` |
+| current wave | 4, 18 of 26; builds clean, 2,347 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 70 of 137 rows |
+| `.bf` files left to translate | 3,400 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -296,7 +296,15 @@ Started, in file order rather than as one commit:
       the Beef's 37 plus three for UnreadableFiles, which the Beef shipped untested and is the one
       thing standing between a file that could not be read and whatever would be written over it
 - [x] `Json` (951 code, 201 tests)
-- [ ] `Settings` (721 code, 451 tests)
+- [x] `Settings` (721 code, 451 tests; the suite is actually 731 lines). A typed, versioned,
+      backend agnostic store: one instance per section type, created on first access so an absent
+      section reads as its declared defaults, and the CALLER picks the backend. The part worth
+      having is the passthrough: a section whose type this build cannot create is kept VERBATIM
+      and re-emitted by the next save, so running an older build once does not silently delete a
+      newer file's settings, and a plugin's section registering after the file was read is still
+      read when first asked for. 21 cases, the Beef's 21, every round trip run on BOTH backends
+      because preserving a section means capturing raw bytes and a text and a positional backend
+      do that very differently
 - [ ] `Heightfield` (672 code, 442 tests)
 - [x] `Spline` (382 code, 168 tests)
 - [x] `Zip` (372 code, 185 tests). Reading a zip: the central directory from the end of the
@@ -1049,6 +1057,10 @@ here gets rediscovered as a bug.
 | `default` is NEVER used for an RHI desc or layout entry | every sample, `RHI.Capture.Tests` | the trap that cost the most in this port, paid three times: `ClearColor` in RenderGraph, `RenderPipelineDesc` in Sample002, and `BindGroupLayoutEntry` in Sample023. C# runs a struct's field initialisers only for `new`; Beef's `.()` runs them too, so a Beef `.()` translates to `new X()` and NEVER to `default`. Each failure was silent at compile time and would have rendered wrong: a POINT LIST where a triangle list was meant, `Multisample.SampleCount` of 0, a descriptor count of 0. All three were caught by RUNNING the samples under Vulkan's validation layer, not by building or by the suites, which is the argument for the sweep. The Beef's own Sample021 comments warn about the same thing for its array literals |
 | `Sedulous.Profiler.Capture` is `Diligent.Profiling.Capture` | `Diligent.Profiling.Capture/` | it follows `Sedulous.Profiler`, which was already ported as `Diligent.Profiling`, so the child keeps the parent's name rather than reviving the old one. Nothing else moved |
 | `WriteCaptureFiles` returns the path | `Profiling.Capture/CaptureRecorder.cs` | the Beef appended into a caller's `String` and used an empty result to mean failure. The C# returns a `string`, empty on failure, which both callers already treated as the answer; same contract, one fewer out parameter |
+| A Beef `Event<>` becomes a C# `event` | `Settings/Settings.cs` | the first of these in the port. Beef's `Event<delegate void(StringView)>` is a struct that OWNS its subscriber list and has to be disposed, which is what `~ _.Dispose()` on the field was for. A C# `event Action<string>?` is the language's own: subscribers attach with `+=`, nothing owns a list to free, and the destructor line has no counterpart. `MarkChanged` raises it with `?.Invoke`, which also covers the no-subscriber case the Beef's call did implicitly |
+| A generated serializable's id is `StableTypeId` | `Settings.Tests/*.cs` | the Beef's `[Serializable]` comptime gave each type a `TypeId` static, and its tests said `SectionX.TypeId`. The C# generator emits `StableTypeId` (a `const ulong`), so the tests say `SectionX.StableTypeId`. The VALUE is the same FNV-1a hash of the qualified name, which `TypeId.Of` computes and a Core test checks the two against each other |
+| Two namespaces in one file means BLOCK namespaces | `Settings.Tests/MovedSections.cs` | the rename case needs the same type name in two namespaces, which the Beef wrote as two `namespace { }` blocks beside the test class. C# refuses a file that mixes a file-scoped namespace with any other, so the two moved types live in their own file with block namespaces and the test class keeps the file-scoped form the rest of the tree uses |
+| `SettingAttribute` drops the Beef's reflection flags | `Settings/SettingAttribute.cs` | the Beef wrote `[AttributeUsage(.Field, .ReflectAttribute, ReflectUser = .Type | .NonStaticFields)]`, which is how Beef opts a type into reflection at all. C# reflection is not opt-in, so those flags have no counterpart and the usage is the ordinary `AttributeTargets.Field`. Keeping the fields reachable under trimming is the descriptor generator's job, as decision 19 already set out |
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.

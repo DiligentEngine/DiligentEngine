@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A settings store: typed sections saved and loaded through either backend, with unknown
+       sections kept verbatim so an older build cannot delete a newer file's settings. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Settings</RootNamespace>
+    <AssemblyName>Diligent.Settings</AssemblyName>
+    <Description>Typed settings sections, saved and loaded with passthrough for unknown ones.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+  </ItemGroup>
+
+</Project>
