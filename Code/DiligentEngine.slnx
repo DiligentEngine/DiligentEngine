@@ -66,7 +66,11 @@
     <Project Path="Foundation/Diligent.Spline.Tests/Diligent.Spline.Tests.csproj" />
     <Project Path="Foundation/Diligent.VFS/Diligent.VFS.csproj" />
     <Project Path="Foundation/Diligent.VFS.Tests/Diligent.VFS.Tests.csproj" />
+    <Project Path="Foundation/Diligent.VFS.Zip/Diligent.VFS.Zip.csproj" />
+    <Project Path="Foundation/Diligent.VFS.Zip.Tests/Diligent.VFS.Zip.Tests.csproj" />
     <Project Path="Foundation/Diligent.Xml/Diligent.Xml.csproj" />
+    <Project Path="Foundation/Diligent.Zip/Diligent.Zip.csproj" />
+    <Project Path="Foundation/Diligent.Zip.Tests/Diligent.Zip.Tests.csproj" />
     <Project Path="Foundation/Diligent.Xml.Tests/Diligent.Xml.Tests.csproj" />
     <Project Path="Foundation/Diligent.Xml.Serialization/Diligent.Xml.Serialization.csproj" />
     <Project Path="Foundation/Diligent.Xml.Serialization.Tests/Diligent.Xml.Serialization.Tests.csproj" />
@@ -77,8 +81,10 @@
     <Project Path="../Dependencies/SDL3-Net/SDL3.Net.csproj" />
     <Project Path="../Dependencies/Vulkan-Net/src/Vulkan.Net.csproj" />
     <Project Path="../Dependencies/Dxc-Net/Dxc.Net.csproj" />
+    <Project Path="../Dependencies/zlib-Net/zlib.Net.csproj" />
     <Project Path="../Dependencies/SDL3-Net.Tests/SDL3.Net.Tests.csproj" />
     <Project Path="../Dependencies/Dxc-Net.Tests/Dxc.Net.Tests.csproj" />
+    <Project Path="../Dependencies/zlib-Net.Tests/zlib.Net.Tests.csproj" />
   </Folder>
 
   <Folder Name="/Engine/" />

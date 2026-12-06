@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The zip backend read through the VFS, over Data/Tests/Zip's project.zip: a stored file in
+       place and a deflated one inflated, against what the zip reader itself extracts. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.VFS.Zip.Tests</RootNamespace>
+    <AssemblyName>Diligent.VFS.Zip.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.VFS.Zip\Diligent.VFS.Zip.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The zlib binding against the real zlib-c: the ABI the declarations claim, checked rather
+       than assumed. A wrong uLong width moves every ZStream field after it, and the failure is
+       silent. -->
+
+  <PropertyGroup>
+    <RootNamespace>Zlib.Tests</RootNamespace>
+    <AssemblyName>zlib.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\zlib-Net\zlib.Net.csproj" />
+  </ItemGroup>
+
+</Project>

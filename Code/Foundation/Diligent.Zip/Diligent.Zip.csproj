@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Reading a zip archive: its central directory, an entry inflated and checked against its
+       CRC, and extracting the lot under a folder. The one consumer is the sample downloads. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Zip</RootNamespace>
+    <AssemblyName>Diligent.Zip</AssemblyName>
+    <Description>Reading zip archives: the central directory, raw inflate, and safe extraction.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\..\Dependencies\zlib-Net\zlib.Net.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 13 of 26; builds clean, 2,263 tests pass and 2 Linux-only skip |
-| modules ported | 32 of 137 rows |
-| `.bf` files left to translate | 3,468 under `Code/` |
+| current wave | 4, 14 of 26; builds clean, 2,277 tests pass and 2 Linux-only skip |
+| modules ported | 34 of 137 rows |
+| `.bf` files left to translate | 3,464 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -299,7 +299,13 @@ Started, in file order rather than as one commit:
 - [ ] `Settings` (721 code, 451 tests)
 - [ ] `Heightfield` (672 code, 442 tests)
 - [x] `Spline` (382 code, 168 tests)
-- [ ] `Zip` (372 code, 185 tests)
+- [x] `Zip` (372 code, 185 tests). Reading a zip: the central directory from the end of the
+      stream, an entry stored or deflated and checked against its CRC-32, and extraction that
+      refuses the whole archive before writing anything when a name would land outside the folder.
+      7 cases, the Beef's 7 case for case, against archives the system's own tools wrote
+      (Data/Tests/Zip): Info-ZIP with deflated, stored and empty entries, one stored outright, and
+      Python's zipfile for the escape, the damaged entry and the 1000 byte comment. Reading a real
+      archive is the point: a hand-built one would only prove the reader agrees with itself
 - [x] `Messaging` (215 code, 161 tests)
 - [x] `Lod` (85 code, 60 tests)
 
@@ -413,7 +419,11 @@ they land.
 - [x] `Texture` (325 code, 112 tests). The CPU side staging description, the pixel format to
       GPU format bridge, and the sampling, wrap and shape enumerations a cooked texture stores.
       19 cases, the Beef's 18 plus the format sweep below
-- [ ] `VFS.Zip` (244 code, 197 tests)
+- [x] `VFS.Zip` (244 code, 197 tests). The zip as a read-only VFS backend over one folder of
+      it: a stored entry read IN PLACE as a region of the archive file, so a game's pak inside an
+      APK is never copied whole, and a deflated one inflated on open. 2 cases, the Beef's 2: the
+      backend's own surface against what the zip reader extracts, and the same folder mounted in a
+      VirtualFileSystem answering as any other backend does
 - [x] `RHI.TestSupport` (194 code, 0 tests). Device creation and colour target readback for
       the backends' render suites. NO tests of its own, as the Beef has none: it is the plumbing
       those suites are written in, and the Vulkan backend's are what exercise it
@@ -609,9 +619,9 @@ the state.
 
 | binding | lines | first consumer | wave | state |
 |---|---|---|---|---|
-| `Dxc-Beef` | 1,899 | `Shaders` | 3 | not started |
+| `Dxc-Beef` | 1,899 | `Shaders` | 3 | DONE, by hand: `Dependencies/Dxc-Net`, decision 20 |
 | `joltc-Beef` | 3,194 | `Physics` | 3 | not started |
-| `zlib-Beef` | 78 | `Zip` | 3 | not started |
+| `zlib-Beef` | 78 | `Zip` | 3 | DONE, by hand: `Dependencies/zlib-Net`, 5 cases against the real library |
 | `SDL3-Beef` | 65,905 | `Shell.SDL3` | 4 | DONE, generated: `Dependencies/SDL3-Net`, decision 18 |
 | `Bulkan` | 51,014 | `RHI.Vulkan` | 4 | DONE, forked: `Dependencies/Vulkan-Net`, decision 6 |
 | `miniaudio-Beef` | 256 | `Audio` | 4 | not started |
@@ -897,6 +907,10 @@ here gets rediscovered as a bug.
 | `Validate`'s optional error becomes an overload | `Input/InputMapValidation.cs` | the Beef took a nullable `String` a caller could leave off. A C# `out` cannot be omitted, so there are two: one that reports the first problem and one that only answers the verdict, which is what its case asks for |
 | `InputKind.Name` is an extension METHOD | `Input/InputKind.cs`, `Input.Tests/InputKindTests.cs` | the Beef put the property on the enum itself; a C# enum holds nothing but its members. The call sites read `.Name()` rather than `.Name` |
 | ScriptedInput is a playtest TIMELINE, not the scripting surface | `Input/ScriptedInputSource.cs`, `ScriptedInputJson.cs` | worth saying because the name invites the opposite conclusion: these drive a recorded device level timeline for a playtest nobody plays by hand, so the no-scripting decision does not reach them. What it does remove from this module is 20 `[Scriptable]` attribute sites |
+| `uLong` is CULong, and CULong is NOT nuint | `Dependencies/zlib-Net/src/Zlib.cs`, `zlib-Net.Tests/BindingTests.cs` | zlib's uLong is C's unsigned long: 32 bits on Windows and wasm, 64 on Linux64, appearing four times in ZStream and in z_crc32's signature, so getting it wrong moves every field after it. The Beef said `c_ulong`; the counterpart is `System.Runtime.InteropServices.CULong`, whose `Value` property is typed `nuint` and so invites the assumption that it is pointer sized. It is not: MEASURED on this machine, `sizeof(CULong)` is 4 where `sizeof(nuint)` is 8. One declaration therefore has the right layout on every target with nothing conditionally compiled, and a case pins the figures so a change to either cannot pass quietly |
+| The Beef's bare `static` blocks become named static classes | `Zip/Zip.cs`, and the bindings | Beef declares functions and constants at namespace scope inside `static { }`, so `Crc32(...)` and `MAX_WBITS` are callable after a `using`. C# has no function in a namespace: `Zip.Crc32` and `Zlib.MAX_WBITS` are the counterpart, and a consumer that wants the Beef's call shape back adds `using static`. The RHI.Validation and Input ports did the same where the Beef used one |
+| A zip entry's name is read as UTF-8 | `Zip/Zip.cs` | the format says the stored bytes are CP437, or UTF-8 when the entry's flag says so. The Beef read the bytes straight into its String, which is UTF-8; this does the same explicitly, because it is what every tool the engine downloads an archive from writes and the alternative is a code page table for names nothing produces |
+| `ZipFileSystem` is IDisposable | `VFS.Zip/ZipFileSystem.cs` | the Beef freed the archive's FileStream from a destructor. It holds that file open for the backend's whole life, which is the point of reading a stored entry in place, so when it closes is the owner's business rather than the collector's |
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.
