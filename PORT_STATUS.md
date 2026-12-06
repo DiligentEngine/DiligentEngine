@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 9 of 20; builds clean, 1,402 tests pass and 2 Linux-only skip |
-| modules ported | 17 of 137 rows |
-| `.bf` files left to translate | 3,801 under `Code/` |
+| current wave | 3, 9 of 20; builds clean, 1,404 tests pass and 2 Linux-only skip |
+| modules ported | 18 of 137 rows |
+| `.bf` files left to translate | 3,798 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -387,7 +387,7 @@ they land.
 - [ ] `Fonts.DistanceField` (159 code, 80 tests)
 - [ ] `Fonts.Bidi` (102 code, 0 tests)
 
-### Wave 6: 0 of 24 (20,718 code, 10,610 tests)
+### Wave 6: 1 of 24 (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
@@ -413,7 +413,11 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [ ] `Fonts.Coverage.Baker` (171 code, 145 tests)
 - [ ] `Image.Resource` (126 code, 0 tests)
 - [ ] `GUI.Resources` (117 code, 78 tests)
-- [ ] `VG.Resource` (97 code, 67 tests)
+- [x] `VG.Resource` (97 code, 67 tests). The cooked vector image, its product and the factory
+      between them, with the module an engine composition takes that factory from. 2 cases, the
+      Beef's own. The first module whose stored type NAMES itself in a test: the instance is
+      created as `Diligent.VG.Resource.VectorImageResource`, which is the clean break of decision
+      5 written down rather than described
 - [ ] `Input.Resource` (78 code, 0 tests)
 
 ### Wave 7: 0 of 18 (65,718 code, 42,641 tests)
