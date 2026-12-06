@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 4, 17 of 26; builds clean, 2,322 tests pass and 2 Linux-only skip. The RHI samples have started: the framework and Sample001, the framework verified by running it |
-| modules ported | 46 of 137 rows |
-| `.bf` files left to translate | 3,437 under `Code/` |
+| modules ported | 48 of 137 rows |
+| `.bf` files left to translate | 3,435 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -646,7 +646,11 @@ a screen rather than only in a suite.
       per instance data in separate vertex buffers with different step modes.
 - [x] `Sample008_DepthBuffer` (255 code). Three overlapping quads where depth decides what shows,
       with the depth target built by hand since that is the subject.
-- [ ] The other 22 RHI samples (7,281 code), Sample009 through Sample030.
+- [x] `Sample009_Mipmaps` (389 code). A receding checkerboard floor, its mip chain GENERATED on
+      the GPU and every level transitioned to shader read in one barrier.
+- [x] `Sample010_MSAA` (228 code). Four sample rendering resolved as the pass ENDS, with the
+      pipeline's sample count matched to the attachment's.
+- [ ] The other 20 RHI samples (6,664 code), Sample011 through Sample030.
 
 ### The two backend arms, to port later
 
