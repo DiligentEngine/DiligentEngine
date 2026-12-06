@@ -43,6 +43,10 @@ Dependencies/*/build-release/
 Dependencies/*/build-wasm/
 Dependencies/*/build-android/
 Dependencies/*/build-linux-*/
+# build-shared.ps1 and build-shared.sh keep their own trees, so a shared build never disturbs the
+# archives beside it. Decision 17.
+Dependencies/*/build-shared-release/
+Dependencies/*/build-shared-debug/
 __pycache__/
 
 # NativeAOT publish intermediates
