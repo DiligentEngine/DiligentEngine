@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 9 of 20; builds clean, 1,131 tests pass and 2 Linux-only skip |
+| current wave | 3, 9 of 20; builds clean, 1,165 tests pass and 2 Linux-only skip |
 | modules ported | 16 of 137 rows |
-| `.bf` files left to translate | 3,867 under `Code/` |
+| `.bf` files left to translate | 3,840 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -341,7 +341,21 @@ they land.
 
 ### Wave 5: 2 of 16 (18,731 code, 13,134 tests)
 
-- [ ] `VG` (6,426 code, 3,552 tests)
+- [ ] `VG` (6,426 code, 3,552 tests). IN PROGRESS, in layers rather than as one commit, as
+      `Core` was: the module is 44 files and 6,380 lines of Sedulous with 5,739 of tests, which is
+      the largest in the port after Core.
+  - [x] the value types: the eleven enums, the vertex layouts and their strides, the command and
+        state records, the border and radius descriptors, the stroke style, the gradient stop,
+        the text effects, the gradient spread and stop interpolation, and the Bezier maths
+        (evaluation, length, adaptive flattening, the SVG endpoint arc conversion). 34 cases, the
+        Beef's 31 plus the spread method's own sweep, which replaces the compile time
+        exhaustiveness its switch had, and two on the box descriptors' value equality
+  - [ ] paths: `Path`, `PathBuilder`, `PathIterator`, `PathFlattener`, `FlattenedSubPath`,
+        `CachedPath`, `PathCache`, `ShapeBuilder`, `DashGenerator`
+  - [ ] tessellation: `Triangulator`, `FillTessellator`, `StrokeTessellator`, `VGGradientTess`,
+        `ClipPathManager`
+  - [ ] fills: `IVGFill` and the four implementations
+  - [ ] the context: `VGContext`, `VGBatch`, `VGLayer`
 - [x] `Runtime` (2,229 code, 2,319 tests). The subsystem manager and its lifecycle, the plugin
       manifest and its checks, the project's entries and their settings, the loader's recording
       and the host that decides what a project enables. 58 cases, the Beef's 55 plus the part
