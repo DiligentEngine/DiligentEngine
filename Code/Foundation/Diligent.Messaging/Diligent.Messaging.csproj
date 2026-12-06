@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The name keyed event bus, and nothing else. A run scope facility: it knows nothing of
+       scenes and nothing of scripting. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Messaging</RootNamespace>
+    <Description>A deferred, name keyed event bus.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+  </ItemGroup>
+
+</Project>
