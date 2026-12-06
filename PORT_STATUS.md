@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 3 of 20; builds clean, 574 tests pass and 2 Linux-only skip |
-| modules ported | 3 of 137 |
-| `.bf` files left to translate | 4,256 under `Code/` |
+| current wave | 3, 4 of 20; builds clean, 601 tests pass and 2 Linux-only skip |
+| modules ported | 4 of 137 |
+| `.bf` files left to translate | 4,248 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -98,7 +98,7 @@ Nothing below this line is ported until these hold.
       to 0, and the detached handle whose mapping outlives it. That probe is a scratchpad project
       rather than a tracked one, as the earlier Core probe was: a tracked one belongs beside the
       player, which has no project yet. The Vulkan binding itself is wave 4 work
-- [x] The xunit v3 harness, `dotnet test` green over one trivial module, and well past it: 574
+- [x] The xunit v3 harness, `dotnet test` green over one trivial module, and well past it: 601
       tests over `Diligent.Core`, its generators and its analyzer
 - [x] The allocation tripwire, which is `[NoAlloc]`, `[MayAlloc]` and `NoAllocAnalyzer`. These
       were two items, the tripwire and the attribute; they are one mechanism, because neither
@@ -240,7 +240,7 @@ Started, in file order rather than as one commit:
       Its test and `ExtensionAttributeTests`, which pinned that a Beef extension's attribute
       reaches the extended type, went with their subjects
 
-### Wave 3: 3 of 20 (33,102 code, 14,795 tests)
+### Wave 3: 4 of 20 (33,102 code, 14,795 tests)
 
 - [ ] `Animation` (4,350 code, 2,482 tests)
 - [ ] `Shaders` (3,916 code, 1,880 tests)
@@ -255,7 +255,7 @@ Started, in file order rather than as one commit:
 - [ ] `Image` (1,239 code, 870 tests)
 - [ ] `Geometry` (1,091 code, 321 tests)
 - [ ] `VFS` (1,056 code, 543 tests)
-- [ ] `Json` (951 code, 201 tests)
+- [x] `Json` (951 code, 201 tests)
 - [ ] `Settings` (721 code, 451 tests)
 - [ ] `Heightfield` (672 code, 442 tests)
 - [x] `Spline` (382 code, 168 tests)
@@ -575,6 +575,8 @@ here gets rediscovered as a bug.
 | A `scope` collection inside a per frame method becomes a field | `Messaging/EventBus.cs` | Beef's `scope List<PendingEvent>()` inside `Drain` cost nothing, since a scoped list dies with the call. A C# list is a heap object, and `Drain` runs every frame, so the batch is a field cleared per pass instead. Safe because a drain cannot reenter, which the method already guarantees for its own reasons |
 | A file that imports both `System` and `Diligent.Core` aliases `Math` | `Spline/SplineCurve.cs`, and every module that needs a span and Core's maths | the two namespaces both have a `Math`, so the bare name is CS0104 as soon as a file wants `Span<T>` and `Float3` together. `using Math = Diligent.Core.Math;` says which, in the file that needs it, the way `Core.Tests` already aliases `Path`. `using static` does not answer this one: `SplineCurve` has a `Length` property of its own, and a member always wins over an imported name, so `Math.Length` has to be written out anyway. This is the same collision as decision 16's `Random`, and it will recur in any module that does maths on spans |
 | A struct that serializes itself declares the method and not the interface | `Spline/SplinePoint.cs` | the generator's self-serializing path emits `field.Serialize(ar)` straight onto the field, so the method alone is the whole contract, and the Beef declared no interface either. Implementing `ISerializable` would box the point on every write, which is what DLG0004 exists to refuse |
+| The JSON parser counts characters where the Beef counted bytes | `Json/JsonParser.cs`, `JsonParseResult.cs`, and their tests | a Beef String IS UTF-8, so the parser worked in bytes and a reported position was a byte offset; a C# string is UTF-16. They agree over every delimiter JSON has, so the only visible difference is a position inside a string literal that carries non-ASCII text before the fault, and the length a decoded escape reports: U+00E9 is one char here and was two bytes there, U+1F600 is a surrogate pair here and was four bytes there. The two tests that counted those bytes check the codepoint AND the UTF-8 byte count now, so what they were pinning down is still pinned down |
+| A value's text goes into a StringBuilder, through Write and ToJson | `Json/JsonValue.cs` | Beef's `ToString(String outText, bool pretty)` appends into a caller's string, which is how Beef writes text without allocating. The counterpart is a StringBuilder, and the name is Write: an overload of ToString that takes arguments reads as the framework's formatting and is not it. `ToJson()` is there for the caller that wants just the one string, and `ToString()` is `ToJson()` |
 
 ## Decisions taken
 

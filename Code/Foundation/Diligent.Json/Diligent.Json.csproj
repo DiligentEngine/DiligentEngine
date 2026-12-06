@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- RFC 8259 JSON: a document model, a recursive descent parser and a writer. It references
+       nothing, not even Core, as the Beef's did not: JSON is its own island. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Json</RootNamespace>
+    <Description>RFC 8259 JSON: a document model, a bounded parser and a writer.</Description>
+  </PropertyGroup>
+
+</Project>
