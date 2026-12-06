@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 12 of 20; builds clean, 933 tests pass and 2 Linux-only skip |
-| modules ported | 12 of 137 |
-| `.bf` files left to translate | 3,975 under `Code/` |
+| current wave | 3, 13 of 20; builds clean, 1,007 tests pass and 2 Linux-only skip |
+| modules ported | 13 of 137 |
+| `.bf` files left to translate | 3,932 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -331,7 +331,11 @@ they land.
       kinds parsed exactly, the host platform tag, and the two that pin the clean break: a
       manifest the BEEF engine wrote is refused, and the engine's own packages' manifests are
       still its until the content migration (open question 5)
-- [ ] `Resource` (1,753 code, 2,576 tests)
+- [x] `Resource` (1,753 code, 2,576 tests). The resource manager: handles, factories, dependency
+      edges, the two stage asynchronous load, the graveyard, the unused sweep and the composition.
+      74 cases, the Beef's 71. This is where decision 14's deferred question came due, and the
+      answer is below: deterministic DISPOSAL for products, an explicit hold count on the one type
+      that needs one, and a disposed handle reading as gone
 - [ ] `Net.WebSocket` (1,677 code, 1,115 tests)
 - [ ] `Fonts.TrueType` (1,644 code, 846 tests)
 - [ ] `Graphics` (1,113 code, 491 tests)
@@ -654,6 +658,12 @@ here gets rediscovered as a bug.
 | `internal` where the Beef used `[Friend]` | `Content/Group.cs`, `Instance.cs`, `ContentDatabase.cs` | Beef reached a private member from a declared friend (`group.[Friend]AddChildGroup`). The three types are one module, so `internal` says the same thing: the database and the scanner reach them, nothing outside does |
 | The tree holds its nodes rather than owning them | `Content/ContentDatabase.cs` | Beef's database deleted every group and instance with itself, and Delete freed the node. The collector does that, so Delete unlinks and drops the index entry; what still MATTERS is that nothing else prunes those lists, and a deleted group's node is simply unreachable where the Beef's was dangling |
 | `Core.MoveFile` moves a directory too | `Core/IO/FileSystem.cs` | the Beef's `MoveFile` was one line of `System.IO.File.Move`, which is the platform rename and moves a directory as happily as a file; .NET splits the two and `File.Move` refuses a directory. So the C# one asks and uses `Directory.Move` for that case. Found by Content's group rename, which is a directory move and had been silently doing nothing |
+| A product is RELEASED by disposal, on the graveyard's schedule | `Resource/ResourceHandle.cs`, `ResourceManager.cs` | decision 14 said Core would carry no generic answer to deterministic release and that Resource was where it came due. It comes due here because the graveyard exists to free a product's GPU objects a known number of frames after nothing can be drawing with them: a collector cannot promise that. So a handle disposes its product when it is replaced or let go, the graveyard disposes what ages out, and the manager disposes its handles. The tests that counted Beef destructor calls count disposals, at the same moments |
+| `ResourceHandle` carries a HOLD count, and nothing else does | `Resource/ResourceHandle.cs`, `Proxy.cs`, `ResourceHold.cs` | Beef read "does anything outside the cache hold this?" off its weak reference count, and Purge, PurgeUnreferenced, the unused sweep and the Unreferenced column all ask it. A collector cannot answer, so the one type that needs a count has one: Retain and Forget move it, and it counts HOLDERS alone where the Beef's control block counted the cache as one (cache-only is zero here, one there). It is bookkeeping, never lifetime |
+| A DISPOSED handle reads as gone | `Resource/ResourceHandle.cs`, `Proxy.cs` | "a holder that outlives the manager is told rather than dangling" was true in the Beef the moment the manager released its handles. A weak reference alone would answer null only at the next collection, so a disposed handle is reported as gone at once and the contract keeps its timing |
+| `ReferenceShape` and `ReferenceIds` take values, not addresses, and say they need reflection | `Resource/ReferenceShape.cs`, `ReferenceIds.cs` | Beef reached a component field by OFFSET inside a pool; C# reflection has no such address, so these take the value boxed and the caller writes the box back, which it had to do anyway for a struct field. And reading a field by name off a type nothing names statically is what trimming and NativeAOT cannot see, so every such entry point is [RequiresUnreferencedCode]. A scene answers the manager through ReferenceIds IN THE PLAYER, so this is a real constraint rather than an editor-only one: open question 6 |
+| `ResourceFactoryDesc` is a class, and the set holds descriptions rather than pointers | `Resource/ResourceComposition.cs` | Beef made it a struct and kept raw pointers into each module's static array so the skipped list could tell two descriptions apart. A C# class is already that identity, so Skipped holds the descriptions. The field-order hazard its Beef destructor had (the skipped list freed before the factories that clear it) has no counterpart |
+| `ResourceHold` is IDisposable with one owner | `Resource/ResourceHold.cs` | Beef made it a SharedObject so several owners could share one hold and the last out released it. Every call site has one owner, and a second owner can hold a second hold: the count that mattered is the handle's, and the handle still has it |
 
 ## Decisions taken
 
@@ -859,3 +869,12 @@ Still open, from `PortPlan.md`, and each one blocks something eventually:
    pipeline is ported, and nothing registers a rename. What that leaves is the migration item
    below; the field layout question (whether a re-cooked file is byte-for-byte what Raptor
    writes) is still only answerable by comparing cooked output.
+6. **Runtime reflection under NativeAOT.** `ReferenceIds` walks a component's fields by
+   reflection to answer "which resource ids does this hold", and a SCENE asks it in the PLAYER,
+   which is the AOT-published host; `ReferenceShape` reads and writes a reference's `Id` by name
+   for the inspector and the agent tools. Both are marked [RequiresUnreferencedCode], so the
+   constraint is visible rather than hidden, and a host that publishes AOT today would have to
+   root the types. The lasting answer is a GENERATOR, as Core's [Serialized] bodies already are:
+   emit the reference walk from the component declarations and the reflection goes away. Wanted
+   before the player is published AOT, so before the first shipped build rather than before the
+   next module. Found porting Resource, 2026-12-06.
