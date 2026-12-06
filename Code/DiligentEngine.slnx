@@ -51,6 +51,7 @@
     <Project Path="Foundation/Diligent.Shell/Diligent.Shell.csproj" />
     <Project Path="Foundation/Diligent.Shell.Tests/Diligent.Shell.Tests.csproj" />
     <Project Path="Foundation/Diligent.Shaders/Diligent.Shaders.csproj" />
+    <Project Path="Foundation/Diligent.Shaders.Tests/Diligent.Shaders.Tests.csproj" />
     <Project Path="Foundation/Diligent.Shell.SDL3/Diligent.Shell.SDL3.csproj" />
     <Project Path="Foundation/Diligent.Shell.SDL3.Tests/Diligent.Shell.SDL3.Tests.csproj" />
     <Project Path="Foundation/Diligent.Spline/Diligent.Spline.csproj" />

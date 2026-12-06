@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 9 of 26; builds clean, 1,893 tests pass and 2 Linux-only skip |
-| modules ported | 27 of 137 rows |
-| `.bf` files left to translate | 3,675 under `Code/` |
+| current wave | 4, 9 of 26; builds clean, 1,961 tests pass and 2 Linux-only skip |
+| modules ported | 28 of 137 rows |
+| `.bf` files left to translate | 3,638 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -240,10 +240,22 @@ Started, in file order rather than as one commit:
       Its test and `ExtensionAttributeTests`, which pinned that a Beef extension's attribute
       reaches the extended type, went with their subjects
 
-### Wave 3: 11 of 20 (33,102 code, 14,795 tests)
+### Wave 3: 12 of 20 (33,102 code, 14,795 tests)
 
 - [ ] `Animation` (4,350 code, 2,482 tests)
-- [ ] `Shaders` (3,916 code, 1,880 tests)
+- [x] `Shaders` (3,916 code, 1,880 tests). The permutation flags and the one table that names
+      their defines, the compile and cook option shapes, the properties and effect block parsers
+      with the HLSL they generate, the variant model (a stage's declared mask, the
+      canonicalization development and a shipped build apply identically, the power set the cook
+      builds so every canonical request lands somewhere, and the drift lint that fails a stage
+      branching on a flag it did not declare), the DXC compiler seam on the new binding, the
+      engine's include handler, the WGSL translation through naga and tint, and the cooked pack
+      with its cooker. 68 cases, the Beef's 68 file for file and case for case, and they run the
+      whole path rather than the parsers alone: a properties block expanded and compiled with the
+      author's line numbers kept, an effect served from disk and from a resolver, all 35 of the
+      RHI samples' shaders cooked to SPIR-V in 64 compiles, a corpus cooked twice byte for byte
+      the same, and the toon sample's two stages cooked to SPIR-V and WGSL in 24 variants with
+      tint accepting every one
 - [x] `RHI` (3,587 code, 0 tests). All 137 types: 42 enums, the descriptors, the 30 interfaces,
       the format tables, the submission tracker and the resource tables. The enums and the 68
       member TextureFormat were verified member for member against the Beef, names and explicit
@@ -813,6 +825,9 @@ here gets rediscovered as a bug.
 | A described handle is nullable, so a case reads `!.Value` | `RHI.Vulkan.Integration.Tests/VulkanSwapChainTests.cs` | `IDevice.Describe` answers `TextureDesc?` rather than the Beef's `TextureDesc`, which is the existing shape row about a handle the device does not know describing as null rather than as zeroes. Where the Beef wrote `sDevice.Describe(texture).Width` four times over, this takes the description once into a local and asserts on it: the same four assertions, and the nullable read stated once |
 | `DxcCreateInstance` is a plain `[LibraryImport]`, and `DxcLibrary.bf` is gone | `Dependencies/Dxc-Net/src/Dxc.cs` | the Beef resolved dxcompiler with a hand written `dlopen` on every platform but Windows, 76 lines with a guard flag, because a static link put an undefined symbol in every object that referenced it and a wasm link then failed on a symbol no browser has, for a path a browser never takes. .NET resolves a p/invoke on first call, so a build that never compiles a shader never looks for the library: the whole file collapses into one declaration, and `Dxc.CreateInstance` catches the `DllNotFoundException` to turn a missing compiler into a failing HRESULT, which is the graceful miss the Beef file existed for |
 | A DXC callback is a `[GeneratedComClass]`, not a vtable laid out by hand | `Dependencies/Dxc-Net/src/IDxcIncludeHandler.cs`, and the `Shaders` module when it lands | the Beef's `EngineIncludeHandler` wrote DXC's vtable itself, with static functions taking the instance back as their first argument and a reference count it kept by hand, because a Beef object cannot be given a vtable. The attribute does all of it here. Unlike the SDL and Vulkan callbacks, which stay `[UnmanagedCallersOnly]` plus a `GCHandle`, this one is a COM interface with an IID, which is exactly what the COM source generators are for: see decision 20 |
+| A suite's scratch directory is under the build tree | `Shaders.Tests/ShaderEffectCompileTests.cs`, `ShaderPackCookerTests.cs`, `WgslCookTests.cs` | the Beef wrote its corpora and intermediates under the system temp path. These use a relative directory, which is where the port's other suites already put theirs and what the engine's own convention asks for: scratch data lands under the build tree the tests run in, so a run cleans up after itself and two checkouts do not share one folder |
+| The DXC load race keeps the race and drops the reset | `Shaders.Tests/DxcLoadRaceTests.cs` | the Beef's case was Linux only and reached into the binding for `DxcLibrary.Forget()`, resetting its hand written `dlopen` so the resolve ran again with every worker asking. There is no such code to reset: the library is a `[LibraryImport]` the runtime resolves once, on first call, under its own lock. So the thing the file existed to protect is kept, eight compilers built at once and every one of them usable, and it runs on every platform rather than one |
+| The WGSL gate runs on Windows, because the suite picks the platform's tools | `Shaders.Tests/WgslCookTests.cs` | the Beef named `Bin/Naga/bin/linux-x86_64/naga` and `Bin/Tint/bin/linux-x86_64/tint` outright, so its WGSL half SKIPPED on Windows although `Bin/Naga` and `Bin/Tint` carry a win-x64 build. The folder is chosen by platform here, and the whole suite runs with nothing skipped: naga translating, the binding shifts surviving into the WGSL, the long float literals shortened for Safari, and tint rejecting the uniformity violation naga only warns about. naga has no macOS build, so a Mac still has no WGSL half and says so |
 | Every DXC string is a pointer at the platform's width, not a marshalled string | `Dependencies/Dxc-Net/src/DxcWide.cs` | dxcapi.h spells them all `LPCWSTR`. On Windows that is 16 bits, which is what `UnmanagedType.LPWStr` means; on Linux DXC's adapter header makes it `wchar_t`, which is 32. A `MarshalAs` would have been right on one platform and arrived on the other as half a string of interleaved nulls, which is the kind of fault that compiles, passes on the machine it was written on, and fails on the lane nobody ran yet. The Beef said the same thing where it converted by hand. So each one is an `nint` through `DxcWide`, the suite asserts the width and reads a character back out of a block at it, and the Linux width follows DXC's header and the Beef pending that lane |
 | `DxcDefine` holds pointers, not strings | `Dependencies/Dxc-Net/src/DxcTypes.cs` | the C struct is two `LPCWSTR`. A C# struct holding a `[MarshalAs(LPWStr)] string` is a MANAGED type, and a managed type has no address, so `DxcDefine*` does not compile (CS8500) and an array of them could not be passed at all. Both fields are `nint`, which the caller fills with `Marshal.StringToCoTaskMemUni` and frees; nothing in the engine calls `BuildArguments`, which is the only method that takes them |
 | SDL's user data is a `GCHandle`, and its callbacks are `[UnmanagedCallersOnly]` | `Shell.SDL3/SDL3Shell.cs`, `SDL3DialogService.cs`, `PendingDialog.cs` | Beef passed `Internal.UnsafeCastToPtr(this)` as SDL's `void* userdata` and cast a `function` for the callback. Neither is available over a managed heap: the object's address is not stable and a managed delegate is not a native entry point. So each owner allocates a `GCHandle` to itself, hands SDL the handle, and the trampoline resolves it back, and each callback is `[UnmanagedCallersOnly]`. It therefore cannot throw across the boundary, which is why the event watch and the dialog trampoline only look things up and copy |

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The shader layer's suites. The parser cases need nothing but the module; the ones that
+       compile need the dxcompiler the binding copies beside them, and skip where there is
+       none. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Shaders.Tests</RootNamespace>
+    <!-- xunit v3 test projects are executables: the runner is linked into the test assembly. -->
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Shaders\Diligent.Shaders.csproj" />
+    <!-- The entry shader cook reads Data/Samples/RHI, which the data root walk finds. -->
+    <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+</Project>
