@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The stb_image binding, loader and writer, over the stb_image the dependency already
+       builds. See PROVENANCE.md for the surface and the two things worth knowing before use. -->
+
+  <PropertyGroup>
+    <RootNamespace>StbImage</RootNamespace>
+    <AssemblyName>stb_image.Net</AssemblyName>
+    <Description>stb_image bindings: the loader and the writer.</Description>
+
+    <!-- Every name in here is stb's own, and the point of a binding is that they match the
+         header a reader has open beside it. CA1707 and the naming rules would ask for all of
+         them to be renamed, so the analysers are off and the warnings that are not about names
+         are still errors. -->
+    <AnalysisLevel>latest-none</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="src\**" />
+    <Compile Include="src\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+    <!-- The stb_image the dependency's own build-shared script produced, beside whatever loads
+         this. One copy in the repo while both trees are here. -->
+    <Content Include="..\stb_image-Beef\dist\Release-Win64\stb_image.dll"
+             Link="stb_image.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>

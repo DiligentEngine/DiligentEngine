@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The stb_image binding against the real stb_image: a round trip through the writer and the
+       loader, the info path, the failure string, and the three global knobs. -->
+
+  <PropertyGroup>
+    <RootNamespace>StbImage.Tests</RootNamespace>
+    <AssemblyName>stb_image.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- The assembly is named after stb, whose own name has the underscore in it; CA1707 would
+         have it renamed to something that no longer matches the library it binds. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\stb_image-Net\stb_image.Net.csproj" />
+  </ItemGroup>
+
+</Project>

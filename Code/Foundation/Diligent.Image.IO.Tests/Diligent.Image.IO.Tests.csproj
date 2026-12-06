@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Decoding and encoding against real encoded bytes, embedded rather than checked in as
+       files, so these cases do not depend on a working directory. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Image.IO.Tests</RootNamespace>
+    <AssemblyName>Diligent.Image.IO.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 15 of 26; builds clean, 2,294 tests pass and 2 Linux-only skip |
-| modules ported | 35 of 137 rows |
-| `.bf` files left to translate | 3,458 under `Code/` |
+| current wave | 4, 16 of 26; builds clean, 2,317 tests pass and 2 Linux-only skip |
+| modules ported | 36 of 137 rows |
+| `.bf` files left to translate | 3,453 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -478,7 +478,13 @@ they land.
 - [ ] `Materials.PipelineCache` (304 code, 236 tests)
 - [ ] `Fonts.Coverage` (293 code, 206 tests)
 - [ ] `Mcp.Reflection` (246 code, 132 tests)
-- [ ] `Image.IO` (240 code, 0 tests)
+- [x] `Image.IO` (240 code, 359 tests). Loading and saving through stb_image, with a DDS
+      sniffed by its MAGIC rather than its extension and sent to the DDS reader instead, so every
+      image consumer reads one as its decoded level nought without knowing it did. A 16 bit path
+      kept separate for heightmaps, where the ordinary load's eight bits read as terracing. 16
+      cases, the Beef's 16 case for case, including the lossless PNG round trip through disk that
+      is what actually proves the writer is wired to the reader. This row used to read "0 tests";
+      the suite is 359 lines
 - [ ] `Mcp.Http` (237 code, 415 tests)
 - [ ] `Fonts.DistanceField` (159 code, 80 tests)
 - [ ] `Fonts.Bidi` (102 code, 0 tests)
@@ -635,7 +641,7 @@ the state.
 | `bc7enc-Beef` | 195 | `Texture.Compression` | 4 | not started |
 | `bcdec-Beef` | 177 | `Image.DDS` | 4 | DONE, by hand: `Dependencies/bcdec-Net`, 4 cases against the D3D11.3 spec |
 | `stb_truetype-Beef` | 2,483 | `Fonts.TrueType` | 5 | not started |
-| `stb_image-Beef` | 1,568 | `Image.IO` | 5 | not started |
+| `stb_image-Beef` | 806 | `Image.IO` | 5 | DONE, by hand: `Dependencies/stb_image-Net`, 7 cases against the real library. The 1,568 this row used to read counted `recovery/`, an editor backup of the same file |
 | `sheenbidi-Beef` | 131 | `Fonts.Bidi` | 5 | not started |
 | `mbedtls-Beef` | 130 | `Net.Tls.MbedTLS` | 5 | not started |
 | `ufbx-Beef` | 7,736 | `Model.FBX` | 6 | not started |
@@ -922,6 +928,10 @@ here gets rediscovered as a bug.
 | The decode splits into DecodeHdr and DecodeLdr | `Image.DDS/DdsDecode.cs` | the Beef held both in one function because its `scope` lambdas and `defer` close over the one frame. In C# the pointer into `Image.PixelData` has to come from a `fixed` block, and one function with two `fixed` regions around two switch statements nests far enough to hide the control flow. The two halves take the span pointer as an argument instead; the branch between them, and every case inside, is the Beef's |
 | A block decoder is a named delegate | `Image.DDS/DdsDecode.cs` | the Beef passed `delegate void(uint8* block, uint8* tile)` inline with `scope` and `scope [&]`. C# names it `DecodeBlock` once, and the captures that the Beef spelled `[&]` (a format's `isSigned`) are ordinary closures. The lambdas allocate where the Beef's `scope` did not, which is a per level cost of one delegate, not per block |
 | A 13th case covers the header only read | `Image.DDS.Tests/DdsTests.cs` | `ReadDdsHeader` and `IsDdsFile` are the reason the module splits a header parse out of `LoadDds` at all, and the Beef's 12 cases never called either. The case writes a real file, reads its facts back, and pins the two refusals (a missing file, and one shorter than magic plus header). Counted as an addition rather than parity |
+| stb's three write knobs are properties over their exported addresses | `Dependencies/stb_image-Net/src/StbImageWrite.cs` | `stbi_write_png_compression_level`, `stbi_write_force_png_filter` and `stbi_write_tga_with_rle` are stb GLOBAL VARIABLES. The Beef declared them `[CLink] public static extern int32` and read them as fields; C# has no counterpart, since `LibraryImport` binds functions and an `extern` field is not a thing. Each resolves its export once through `NativeLibrary` (via this assembly, so a resolver or a probing path applies as it would to a function) and is reached through a pointer, which is what the Beef's declaration compiled to. MEASURED, because an unexported data symbol gives a null pointer and a crash on first use rather than a load error: all three are exported, and each reads back as stb's documented default (8, -1, 1) before anything writes to it, which also proves the address and width are right. A case pins it |
+| stb's revision history and contributor list are not copied | `Dependencies/stb_image-Net/src/StbImage.cs` | the Beef's `stb_image.bf` is 762 lines, most of it stb's history and contributors copied out of the header. The parts a CALLER needs are kept as comments (the pixel layout, what `desired_channels` does, what happens on failure, what the I/O callbacks must do); the history, the contributors and the licence stay in the vendored header beside it, which is where they are maintained |
+| `LastFailureReason` returns the string | `Image.IO/ImageIO.cs` | the Beef appended into a caller's `String` to keep the allocation at the call site. The C# returns a `string`, which is what every other engine function that answers with text now does, and the only caller is an error path |
+| A path becomes null terminated UTF-8 bytes explicitly | `Image.IO/ImageIO.cs` | a Beef `String` is already null terminated, so `scope String(path)` could be handed straight to stb's `char8*`. A C# `string` is UTF-16 and not terminated, so `Terminated` makes the bytes. Kept as bytes rather than a marshalled string so the allocation is visible where it happens, which is the rule the SDL3 binding set |
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.
