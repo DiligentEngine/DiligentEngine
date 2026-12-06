@@ -1,4 +1,4 @@
-namespace Sedulous.Input;
+namespace Diligent.Input;
 
 /// The device CLASSES a UI took this frame.
 ///
@@ -7,12 +7,15 @@ namespace Sedulous.Input;
 ///
 /// Two classes rather than one flag, so a menu eating the mouse does not also mute gamepad
 /// movement. Republished every frame by whoever owns the UI, and sticky until it changes.
-struct ConsumptionMask
+public struct ConsumptionMask
 {
-	/// MouseButton, MouseAxis, MouseDelta and the touch sources.
-	public bool Pointer = false;
-	/// Key, and Composite2D, which is four keys.
-	public bool Keyboard = false;
+    /// MouseButton, MouseAxis, MouseDelta and the touch sources.
+    public bool Pointer = false;
 
-	public this() {}
+    /// Key, and Composite2D, which is four keys.
+    public bool Keyboard = false;
+
+    public ConsumptionMask()
+    {
+    }
 }
