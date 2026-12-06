@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A capture of the next few seconds, written as a profile stream and as Chrome trace JSON
+       beside it.
+
+       Named after Diligent.Profiling, which is what Sedulous.Profiler became, so this is
+       Profiling.Capture rather than Profiler.Capture. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Profiling.Capture</RootNamespace>
+    <AssemblyName>Diligent.Profiling.Capture</AssemblyName>
+    <Description>Writing a profile capture as a stream and as Chrome trace JSON.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Json\Diligent.Json.csproj" />
+    <ProjectReference Include="..\Diligent.Profiling\Diligent.Profiling.csproj" />
+  </ItemGroup>
+
+</Project>

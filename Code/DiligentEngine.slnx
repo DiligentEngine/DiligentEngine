@@ -83,6 +83,8 @@
     <Project Path="Foundation/Diligent.RHI.Vulkan.Integration.Tests/Diligent.RHI.Vulkan.Integration.Tests.csproj" />
     <Project Path="Foundation/Diligent.Profiling/Diligent.Profiling.csproj" />
     <Project Path="Foundation/Diligent.Profiling.Tests/Diligent.Profiling.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Profiling.Capture/Diligent.Profiling.Capture.csproj" />
+    <Project Path="Foundation/Diligent.Profiling.Capture.Tests/Diligent.Profiling.Capture.Tests.csproj" />
     <Project Path="Foundation/Diligent.RenderGraph/Diligent.RenderGraph.csproj" />
     <Project Path="Foundation/Diligent.RenderGraph.Tests/Diligent.RenderGraph.Tests.csproj" />
     <Project Path="Foundation/Diligent.Resource/Diligent.Resource.csproj" />

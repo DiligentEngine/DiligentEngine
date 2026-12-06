@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 4, 17 of 26; builds clean, 2,322 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 68 of 137 rows |
-| `.bf` files left to translate | 3,415 under `Code/` |
+| modules ported | 69 of 137 rows |
+| `.bf` files left to translate | 3,413 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -421,7 +421,12 @@ they land.
 - [ ] `Net.Tls` (547 code, 0 tests)
 - [ ] `Shell.Null` (402 code, 366 tests)
 - [ ] `VFS.Pak` (381 code, 293 tests)
-- [ ] `Profiler.Capture` (373 code, 248 tests)
+- [x] `Profiler.Capture` (373 code, 248 tests), as `Diligent.Profiling.Capture`. A capture of
+      the next few seconds: arm the profiler, let the time run, wait GpuGraceFrames more for the
+      last frames' GPU passes to arrive, then write the frames as a profile stream and as Chrome
+      trace JSON beside it for Perfetto. 5 cases, the Beef's 5, and the strongest is that the
+      Chrome JSON exported from a capture READ BACK off a stream is identical to the JSON from the
+      live source, so the stream round trip loses nothing the export can see
 - [x] `Texture` (325 code, 112 tests). The CPU side staging description, the pixel format to
       GPU format bridge, and the sampling, wrap and shape enumerations a cooked texture stores.
       19 cases, the Beef's 18 plus the format sweep below
@@ -1042,6 +1047,8 @@ here gets rediscovered as a bug.
 | A desc struct is built with `new`, NEVER `default` | every sample, `RHI.Capture.Tests/ScreenshotTests.cs` | the second time this trap has been paid for in this port, after `ClearColor` in RenderGraph, and this time RUNNING the samples is what found it. The RHI's desc structs carry field initialisers and a parameterless constructor; C# runs those only for `new`, so `RenderPipelineDesc desc = default` zeroes them. `PrimitiveTopology.PointList` is 0, so Sample002, which never sets Topology because the Beef's `RenderPipelineDesc()` already said TriangleList, asked the GPU for a POINT LIST and Vulkan's validation layer said so: "PointSize is not written to, but Pipeline topology is set to VK_PRIMITIVE_TOPOLOGY_POINT_LIST". `Multisample.SampleCount` was 0 rather than 1 by the same route. Nine sites corrected; a C struct in a binding (`SDL_VirtualJoystickDesc`) stays `default`, since zeroed is what C means there |
 | A Beef value array in a struct becomes an InlineArray | `Sample007_Instancing/Program.cs` | the Beef's `InstanceData` held `float[2] Offset` and `float[4] Color`, which are VALUE arrays inside the struct and give it the 24 byte layout the pipeline declares as its instance stride. A C# `float[]` is a reference, which would make the struct hold two pointers and the stride wrong in a way nothing would report. `[InlineArray(2)]` and `[InlineArray(4)]` nested structs are the counterpart, and `sizeof(InstanceData)` still feeds the stride as the Beef's did |
 | `default` is NEVER used for an RHI desc or layout entry | every sample, `RHI.Capture.Tests` | the trap that cost the most in this port, paid three times: `ClearColor` in RenderGraph, `RenderPipelineDesc` in Sample002, and `BindGroupLayoutEntry` in Sample023. C# runs a struct's field initialisers only for `new`; Beef's `.()` runs them too, so a Beef `.()` translates to `new X()` and NEVER to `default`. Each failure was silent at compile time and would have rendered wrong: a POINT LIST where a triangle list was meant, `Multisample.SampleCount` of 0, a descriptor count of 0. All three were caught by RUNNING the samples under Vulkan's validation layer, not by building or by the suites, which is the argument for the sweep. The Beef's own Sample021 comments warn about the same thing for its array literals |
+| `Sedulous.Profiler.Capture` is `Diligent.Profiling.Capture` | `Diligent.Profiling.Capture/` | it follows `Sedulous.Profiler`, which was already ported as `Diligent.Profiling`, so the child keeps the parent's name rather than reviving the old one. Nothing else moved |
+| `WriteCaptureFiles` returns the path | `Profiling.Capture/CaptureRecorder.cs` | the Beef appended into a caller's `String` and used an empty result to mean failure. The C# returns a `string`, empty on failure, which both callers already treated as the answer; same contract, one fewer out parameter |
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.
