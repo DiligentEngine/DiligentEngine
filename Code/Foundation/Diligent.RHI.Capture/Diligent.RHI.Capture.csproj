@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The backbuffer to PNG capture behind the application's screenshot path, the F11 hotkey and the
+       screenshot command line flags. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.RHI.Capture</RootNamespace>
+    <AssemblyName>Diligent.RHI.Capture</AssemblyName>
+    <Description>Capturing a backbuffer to a PNG.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- The linked Aliases.cs declares all fifteen RHI handles and this module uses two, which
+         IDE0005 reports as unnecessary. RenderGraph and RHI.Validation suppress it for the same
+         reason. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+    <ProjectReference Include="..\Diligent.RHI\Diligent.RHI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The handle aliases, as RenderGraph and RHI.Validation link them: a global using is per
+         project, so a consumer of the RHI's handles links the one file that declares them
+         rather than restating them. -->
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 16 of 26; builds clean, 2,317 tests pass and 2 Linux-only skip |
-| modules ported | 36 of 137 rows |
-| `.bf` files left to translate | 3,453 under `Code/` |
+| current wave | 4, 17 of 26; builds clean, 2,322 tests pass and 2 Linux-only skip |
+| modules ported | 37 of 137 rows |
+| `.bf` files left to translate | 3,450 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -521,7 +521,16 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [ ] `Fonts.HarfBuzz` (486 code, 510 tests)
 - [ ] `Shaders.Resource` (412 code, 190 tests)
 - [ ] `Audio.Resource` (407 code, 0 tests)
-- [ ] `RHI.Capture` (401 code, 344 tests)
+- [x] `RHI.Capture` (401 code, 344 tests). The backbuffer to PNG capture: arm, copy the
+      presented backbuffer inside the frame and put its state back so the host's own Present
+      transition still holds, then once the GPU is done map the 256 byte aligned rows into a
+      tight RGBA8 image, swizzle a BGRA surface, sRGB encode an RGBA16Float one, turn a
+      pre-rotated frame back to the window's picture, and write the PNG. 5 cases, the Beef's 5,
+      and the GPU one RAN rather than skipped: the Vulkan suites report 90 cases and 0 skips on
+      this machine, and their fixture skips whenever there is no device, so the probe really
+      cleared textures, copied, mapped, wrote PNGs and read them back. ONE GAP: the Beef's GPU
+      case probed WebGPU as well. `RHI.WebGPU` is not ported, and `ProbeOn` already skips a
+      backend it cannot create, so that half is two lines to add when the backend lands
 - [ ] `Geometry.Resource` (372 code, 239 tests)
 - [ ] `Heightfield.Resource` (198 code, 181 tests)
 - [ ] `Physics.Resource` (184 code, 0 tests)
@@ -932,6 +941,10 @@ here gets rediscovered as a bug.
 | stb's revision history and contributor list are not copied | `Dependencies/stb_image-Net/src/StbImage.cs` | the Beef's `stb_image.bf` is 762 lines, most of it stb's history and contributors copied out of the header. The parts a CALLER needs are kept as comments (the pixel layout, what `desired_channels` does, what happens on failure, what the I/O callbacks must do); the history, the contributors and the licence stay in the vendored header beside it, which is where they are maintained |
 | `LastFailureReason` returns the string | `Image.IO/ImageIO.cs` | the Beef appended into a caller's `String` to keep the allocation at the call site. The C# returns a `string`, which is what every other engine function that answers with text now does, and the only caller is an error path |
 | A path becomes null terminated UTF-8 bytes explicitly | `Image.IO/ImageIO.cs` | a Beef `String` is already null terminated, so `scope String(path)` could be handed straight to stb's `char8*`. A C# `string` is UTF-16 and not terminated, so `Terminated` makes the bytes. Kept as bytes rather than a marshalled string so the allocation is visible where it happens, which is the rule the SDL3 binding set |
+| The screenshot destructor is gone | `RHI.Capture/ScreenshotCapture.cs` | the Beef's `~this` only cleared its recorded flag, because there is no device in a destructor to release the readback buffer with, and it said so in a comment. The owning application calls `Release(device)` in its shutdown either way, so the destructor told a reader nothing and has no C# counterpart worth writing. `Release` carries the comment instead |
+| The log goes through GlobalLogger's interpolated handler | `RHI.Capture/ScreenshotCapture.cs` | the Beef wrote `GlobalLog(.Error, scope $"...")`, which formats the string and then decides whether anything wanted it. `GlobalLogger.Log` takes an `[InterpolatedStringHandlerArgument]`, so nothing in the message is evaluated when no logger is installed or the level is filtered. Strictly better than the Beef at the same call shape, and the reason no call here uses `string.Create` |
+| A consumer of the RHI's handles links `Aliases.cs` and suppresses IDE0005 | `RHI.Capture/*.csproj` | a `global using` is per project, so the handle aliases do not reach a consumer through a ProjectReference. RenderGraph and RHI.Validation already link the one file that declares them and suppress IDE0005, because it declares fifteen handles and no consumer uses all of them. Matched rather than restated: a second declaration of the same alias is the thing most likely to drift |
+| The GPU case probes Vulkan only, for now | `RHI.Capture.Tests/ScreenshotTests.cs` | the Beef's `AClearedRgba8AndBgra8TargetRoundTripsToAPngOnVulkanAndWebGpu` probed both backends. `RHI.WebGPU` has not been ported, so the case is named `...OnVulkan` and runs the Vulkan half. Recorded as a GAP rather than a decision: `ProbeOn` takes any `IBackend` and already skips one it cannot create, so restoring the WebGPU half is two lines and a reference |
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.
