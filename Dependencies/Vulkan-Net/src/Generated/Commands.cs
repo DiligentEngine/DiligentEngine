@@ -3460,6 +3460,8 @@ namespace Evergine.Bindings.Vulkan
 				NativeLib.instance = instance;
 			}
 
+			NativeLib.Missing.Clear();
+
 			vkCreateInstance_ptr = (delegate* unmanaged[Cdecl]<VkInstanceCreateInfo*, VkAllocationCallbacks*, VkInstance*, VkResult>)NativeLib.LoadFunctionPointer("vkCreateInstance");
 			vkDestroyInstance_ptr = (delegate* unmanaged[Cdecl]<VkInstance, VkAllocationCallbacks*, void>)NativeLib.LoadFunctionPointer("vkDestroyInstance");
 			vkEnumeratePhysicalDevices_ptr = (delegate* unmanaged[Cdecl]<VkInstance, uint*, VkPhysicalDevice*, VkResult>)NativeLib.LoadFunctionPointer("vkEnumeratePhysicalDevices");

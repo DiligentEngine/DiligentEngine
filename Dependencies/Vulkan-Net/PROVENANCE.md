@@ -89,6 +89,31 @@ missing command as an error, so the fork keeps a `NativeLibrary.Missing` list: a
 after `LoadFunctionPointers` and learns what the driver does not offer, instead of finding out at
 the call.
 
+### The loader runs TWICE, and that is not a fork change
+
+Worth writing down because it is not obvious and because getting it wrong is a hard fault
+rather than an exception. `vulkan-1.dll` exports only the core entry points: measured on a
+Windows machine, 597 of the 862 commands are NOT in its export table, including every
+`VK_EXT_debug_utils` call, all of ray tracing and mesh shaders, calibrated timestamps, and the
+Xlib, Wayland and Android surface constructors. An extension entry point comes from
+`vkGetInstanceProcAddr`, which needs an instance, which does not exist when the static
+constructor runs.
+
+So `LoadFunctionPointers` takes an optional instance, and it is called twice: once from the
+static constructor, where it resolves what the library exports, and again by the backend right
+after `vkCreateInstance`, where `NativeLibrary.LoadFunctionPointer` falls through to
+`vkGetInstanceProcAddr` for everything the first pass missed. That second call is what Beef's
+`LoadInstanceFunctions(instance, flags)` and `LoadPostInstanceFunctions(instance)` did, so the
+backend's two calls become one. On the same machine the count falls from 597 to 79, the
+remainder being another platform's extensions and video encode, none of which the engine calls.
+
+A backend that forgets the second call gets a null pointer for `vkCmdBeginDebugUtilsLabelEXT`,
+which the render graph calls once per pass on EVERY path including the shipping one.
+
+The one fork change here: `Missing` is cleared at the top of each pass, so the list describes
+the pass that just ran. Accumulating would leave it naming 597 commands that are loaded and
+callable, which is worse than not having the list.
+
 ### What the fork does NOT take
 
 Upstream's fluent setters are used at zero sites in the backend and are not emitted. The

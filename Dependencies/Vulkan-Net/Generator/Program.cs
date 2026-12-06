@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
@@ -352,6 +352,13 @@ namespace VulkanGen
                 file.WriteLine("\t\t\t{");
                 file.WriteLine("\t\t\t\tNativeLib.instance = instance;");
                 file.WriteLine("\t\t\t}");
+                file.WriteLine();
+                // The fork's Missing list is what a caller reads to learn which commands the
+                // driver does not offer, so each pass reports its OWN result. Without the clear the
+                // list still holds the first pass's 597 (everything vulkan-1.dll does not export),
+                // which the instance pass then resolves: accumulating would make the list say a
+                // command is absent when it is in fact loaded and callable.
+                file.WriteLine("\t\t\tNativeLib.Missing.Clear();");
                 file.WriteLine();
 
                 foreach (var command in vulkanVersion.Commands)
