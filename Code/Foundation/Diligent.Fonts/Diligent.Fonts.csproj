@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Text: the font and atlas seams, the value types layout is built out of, the cluster based
+       shaper helpers an editable text control asks of a laid out line, the font cache, and the
+       scaled views that let one distance field bake serve a whole interface.
+
+       Names no font format. A backend registers a parser and a baker with the factories here, and
+       a game links only the formats it ships. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Fonts</RootNamespace>
+    <!-- CA1716 reserves `end`, because VB uses End as a keyword. A run of text is [start, end) in
+         the Beef, in UAX #9 and in every shaper, and the pair is what makes the arithmetic in
+         these bodies readable; `finish` beside a `start` would not. -->
+    <NoWarn>$(NoWarn);CA1716</NoWarn>
+    <Description>Text: the font and atlas seams, layout value types, cluster based hit testing and carets, the font cache and the scaled views.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Imaging\Diligent.Imaging.csproj" />
+  </ItemGroup>
+
+</Project>

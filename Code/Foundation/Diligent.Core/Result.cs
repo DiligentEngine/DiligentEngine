@@ -118,3 +118,80 @@ public readonly struct Result<T>
 
     public override string ToString() => m_isOk ? $"Ok({m_value})" : $"Error({m_error})";
 }
+
+/// An operation that either produced a value or failed with a reason of its OWN type.
+///
+/// The general form of Beef's built in `Result&lt;T, E&gt;`. <see cref="Result"/> and
+/// <see cref="Result{T}"/> cover the 403 places in the two trees whose reason is an
+/// <see cref="ErrorCode"/>; three modules state a reason of their own instead, because their
+/// failures call for different responses rather than differing in degree. Fonts'
+/// `FontLoadResult` tells a missing file from an atlas sized too small for the range asked for,
+/// and Model's `ModelLoadResult` does the same for a mesh.
+///
+/// There is deliberately NO void form. A `Result&lt;TError&gt;` would read as
+/// <see cref="Result{T}"/> with its parameter meaning the opposite thing, so an operation with
+/// its own reason and nothing to return carries whatever it already worked out instead: Fonts'
+/// wrapped shaping returns the height it measured, which the Beef handed back through an out
+/// parameter beside a `Result&lt;void, FontLoadResult&gt;`.
+public readonly struct Result<TValue, TError>
+{
+    private readonly TValue m_value;
+    private readonly TError m_error;
+    private readonly bool m_isOk;
+
+    private Result(bool isOk, TValue value, TError error)
+    {
+        m_isOk = isOk;
+        m_value = value;
+        m_error = error;
+    }
+
+    public static Result<TValue, TError> Ok(TValue value) =>
+        new Result<TValue, TError>(true, value, default!);
+
+    public static Result<TValue, TError> Fail(TError error) =>
+        new Result<TValue, TError>(false, default!, error);
+
+    public bool IsOk => m_isOk;
+
+    public bool IsError => !m_isOk;
+
+    /// The value. Reading it on a failed Result is a defect in the caller, not a condition to
+    /// handle, so it throws rather than handing back a default that would travel.
+    public TValue Value => m_isOk
+        ? m_value
+        : throw new InvalidOperationException(
+            $"Result<{typeof(TValue).Name}, {typeof(TError).Name}> failed with {m_error}.");
+
+    /// Why it failed, or the default of its type when it did not fail at all. Test
+    /// <see cref="IsOk"/> first; this is not a discriminator. Unlike <see cref="Result"/>, whose
+    /// ErrorCode has an Unknown member to stand in, a caller's own reason type may well have
+    /// nothing that means "no reason", and its default is whatever its first member is.
+    public TError Error => m_error;
+
+    /// The shape most call sites want, and the one that cannot be read wrong.
+    public bool TryGetValue(out TValue value)
+    {
+        value = m_value;
+        return m_isOk;
+    }
+
+    public bool TryGetError(out TError error)
+    {
+        error = m_error;
+        return !m_isOk;
+    }
+
+    /// The value if it worked, this instead if it did not.
+    public TValue ValueOr(TValue fallback) => m_isOk ? m_value : fallback;
+
+    /// So a method body reads `return font;` and `return FontLoadResult.FileNotFound;`, which is
+    /// what the Beef said with `.Ok(font)` and `.Err(.FileNotFound)`. Declaring both is only
+    /// ambiguous for a Result whose value and reason are the SAME type, which the compiler
+    /// refuses at that use rather than here.
+    public static implicit operator Result<TValue, TError>(TValue value) => Ok(value);
+
+    public static implicit operator Result<TValue, TError>(TError error) => Fail(error);
+
+    public override string ToString() => m_isOk ? $"Ok({m_value})" : $"Error({m_error})";
+}
