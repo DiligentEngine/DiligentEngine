@@ -12,7 +12,7 @@ ported, or ported but not ticked, is worse than no record at all.
 
 | | |
 |---|---|
-| stage | 0, in progress |
+| stage | 0, DONE but for the Linux half of the native builds |
 | current wave | 2, `Core` done but for decision 12's hold; builds clean, 535 tests pass and 2 Linux-only skip |
 | modules ported | 0 of 137 |
 | `.bf` files left to translate | 4,267 under `Code/` |
@@ -130,7 +130,38 @@ Nothing below this line is ported until these hold.
       half is closed too: a second probe links `SDL3.Net`, publishes to a 960KB win-x64 binary
       with no AOT or trim warnings, and opens a window headlessly from it, so `[LibraryImport]`
       over the generated binding is known to survive trimming and native compilation
-- [ ] The `AssemblyLoadContext` hot-reload spike (open question 3)
+- [x] The `AssemblyLoadContext` hot-reload spike (open question 3). It measured these, and
+      every one of them shapes the module loader:
+
+      A collectible context loads a module from a COPY of its file, calls it through a contract
+      the HOST owns, and unloads in 2 collections. Load and first call 2ms, unload 1ms, on a
+      module with one type. After the unload the file is replaceable, which is exactly what a
+      rebuild in a running editor needs, and the reloaded build answers differently, so this is
+      new code and not the same assembly handed back.
+
+      The contract type has to live in the host's own context. A type loaded twice in two
+      contexts is two different types, and the cast across them fails at run time with a message
+      that reads like a lie. The loader returns null for that name so it resolves from the
+      default context, which is the whole trick.
+
+      The failure an engine actually hits is silent. One reference still held and the context
+      NEVER goes away, whatever `Unload` was told, and the held object goes on working, so the
+      old code stays live with nothing to say so. And while any context holding the assembly is
+      alive, its file cannot be replaced or deleted (`UnauthorizedAccessException` on Windows),
+      which is why loading a copy is a requirement and not a nicety.
+
+      NativeAOT refuses, which is the finding that matters most. A collectible context still
+      CONSTRUCTS there, so a loader would look fine until the first load: `LoadFromAssemblyPath`
+      throws `PlatformNotSupportedException`. The trim analyzer says the same thing at build
+      time, IL2026, because the method is `[RequiresUnreferencedCode]`, and under this engine's
+      warnings-as-errors that fails the build. So the call cannot sit in a Foundation assembly
+      the player also links: managed hot reload belongs to the EDITOR, on CoreCLR, and the player
+      has none. That is also what Raptor does, where reload is native, through `DynamicLibrary`
+      over versioned copies, and `Detach` exists precisely so the old module is leaked rather
+      than unmapped under a live pointer.
+
+      What remains is the decision the facts above are for, and that one is the user's: open
+      question 3
 
 ## The order
 
@@ -720,8 +751,13 @@ Still open, from `PortPlan.md`, and each one blocks something eventually:
 1. **Android timing.** Does the first pass keep the Android path alive, or is it picked up later?
 2. **The GUI toolkit.** Port the 76k-line toolkit, or host an existing .NET shell? Wanted during
    waves 3 to 6, because `GUI` is wave 7.
-3. **Hot reload.** The `AssemblyLoadContext` spike is a stage 0 item precisely because the answer
-   shapes how modules are loaded.
+3. **Hot reload.** The spike is DONE, and its measurements are in the stage 0 list above. What
+   is left is the decision they were for: whether a module is loaded into a collectible context
+   per module so the editor can reload it, with the discipline that buys (no reference may
+   outlive the module, a module is loaded from a copy, the contract assemblies live in the host),
+   or whether the editor restarts to pick up a rebuild and the loader stays simple. The player
+   has no choice to make: NativeAOT cannot load an assembly at all, so whatever the editor does
+   is the editor's alone.
 4. **Raptor's allocator strategy into Sedulous first?** Beef supports custom allocators and
    Sedulous already did it once for the renderer (`FrameArena : ITypedAllocator`, 120 lines, 11
    `new:arena` sites). The middle path on the table is generalising `FrameArena` into
