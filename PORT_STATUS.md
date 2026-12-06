@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 18 of 26; builds clean, 2,347 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 70 of 137 rows |
-| `.bf` files left to translate | 3,400 under `Code/` |
+| current wave | 4, 19 of 26; builds clean, 2,383 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 71 of 137 rows |
+| `.bf` files left to translate | 3393 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -305,7 +305,16 @@ Started, in file order rather than as one commit:
       read when first asked for. 21 cases, the Beef's 21, every round trip run on BOTH backends
       because preserving a section means capturing raw bytes and a text and a positional backend
       do that very differently
-- [ ] `Heightfield` (672 code, 442 tests)
+- [x] `Heightfield` (672 code, 442 tests; measured 629 code and 639 test lines). A square grid of
+      quantised heights and the sampling maths over it, the shared source of truth the terrain
+      renderer, the physics collider and the navigation bake all read rather than asking the
+      renderer. A side of 64k + 1 tiles into 64 quad chunks that share their edges; the ushort
+      samples span a world Y range over an XZ footprint centred on the local origin. The part
+      worth having is the per sample cut plane and the ONE rule every consumer applies to it, a
+      triangle with a cut vertex is gone, so a hole cannot mean one thing to the eye and another
+      to a foot: the ray march passes through a cut cell, and the brushes that work on a hole have
+      their own query that takes the cut as surface. 36 cases, the Beef's 36 case for case,
+      including the angled crossing inside a cut that a straight down ray cannot tell apart
 - [x] `Spline` (382 code, 168 tests)
 - [x] `Zip` (372 code, 185 tests). Reading a zip: the central directory from the end of the
       stream, an entry stored or deflated and checked against its CRC-32, and extraction that
@@ -1061,6 +1070,9 @@ here gets rediscovered as a bug.
 | A generated serializable's id is `StableTypeId` | `Settings.Tests/*.cs` | the Beef's `[Serializable]` comptime gave each type a `TypeId` static, and its tests said `SectionX.TypeId`. The C# generator emits `StableTypeId` (a `const ulong`), so the tests say `SectionX.StableTypeId`. The VALUE is the same FNV-1a hash of the qualified name, which `TypeId.Of` computes and a Core test checks the two against each other |
 | Two namespaces in one file means BLOCK namespaces | `Settings.Tests/MovedSections.cs` | the rename case needs the same type name in two namespaces, which the Beef wrote as two `namespace { }` blocks beside the test class. C# refuses a file that mixes a file-scoped namespace with any other, so the two moved types live in their own file with block namespaces and the test class keeps the file-scoped form the rest of the tree uses |
 | `SettingAttribute` drops the Beef's reflection flags | `Settings/SettingAttribute.cs` | the Beef wrote `[AttributeUsage(.Field, .ReflectAttribute, ReflectUser = .Type | .NonStaticFields)]`, which is how Beef opts a type into reflection at all. C# reflection is not opt-in, so those flags have no counterpart and the usage is the ordinary `AttributeTargets.Field`. Keeping the fields reachable under trimming is the descriptor generator's job, as decision 19 already set out |
+| A `Span` over a `List` comes from `CollectionsMarshal` | `Heightfield/Heightfield.cs` | the Beef wrote `Span<uint16>(mSamples.Ptr, mSamples.Count)`, reaching into the list's buffer, and the consumers WRITE through it: a test fills the field by assigning through the span, and so will the importer. `CollectionsMarshal.AsSpan` is the same window onto the same buffer. A `ToArray` would copy and the writes would land nowhere, which nothing would report |
+| A Beef by-reference `for` over a span becomes an indexed loop | `Heightfield.Tests/*.cs` | the Beef wrote `for (var stored in ref field.Samples) stored = sample`, which binds each element by reference and assigns through it. C# cannot bind a `foreach` variable by reference, so the tests index the span. It is the same memory either way; what would not work is `foreach (ushort stored in ...)`, which copies and silently fills nothing |
+| A Beef local value array stays on the stack | `Heightfield/Heightfield.cs` | the slab clip's `float[3](origin.X, origin.Y, origin.Z)` and its three siblings are Beef STACK value arrays, which is what lets the clip loop over the three axes instead of writing each out. `float[]` in C# is a heap array, so four allocations would land in every ray query; `Span<float> originAxes = [...]` keeps them where the Beef had them |
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The grid, the sampling maths, the ray march, and the sculpt and hole brushes. All headless:
+       nothing here needs a device or an editor. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Heightfield.Tests</RootNamespace>
+    <AssemblyName>Diligent.Heightfield.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Heightfield\Diligent.Heightfield.csproj" />
+  </ItemGroup>
+
+</Project>

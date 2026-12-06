@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A square grid of quantised heights and the sampling maths over it: the shared source of
+       truth for the terrain renderer, the physics collider and the navigation bake. Nothing here
+       touches a device, and nothing here knows what terrain is. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Heightfield</RootNamespace>
+    <AssemblyName>Diligent.Heightfield</AssemblyName>
+    <Description>A quantised height grid, its sampling maths, and the sculpt and hole brushes.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+  </ItemGroup>
+
+</Project>
