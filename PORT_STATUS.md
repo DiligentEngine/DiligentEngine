@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 4, 17 of 26; builds clean, 2,322 tests pass and 2 Linux-only skip. The RHI samples have started: the framework and Sample001, the framework verified by running it |
-| modules ported | 56 of 137 rows |
-| `.bf` files left to translate | 3,427 under `Code/` |
+| modules ported | 58 of 137 rows |
+| `.bf` files left to translate | 3,425 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -669,8 +669,12 @@ a screen rather than only in a suite.
 - [x] `Sample020_MeshShaders` (184 code). A triangle emitted entirely by a mesh shader at shader
       model 6.5: no vertex buffer, no vertex shader, and the pass extension rather than its base
       interface.
-- [ ] The other 12 RHI samples (4,569 code): Sample018, Sample019 and Sample021 through
-      Sample030.
+- [x] `Sample018_Bindless` (361 code). Four textures in ONE unbounded array indexed by a push
+      constant, the bind group created empty and filled by index, nothing rebound between draws.
+- [x] `Sample019_BatchUpload` (353 code). One batch of vertices, indices and a texture submitted
+      ASYNCHRONOUSLY, the frame loop polling the fence rather than stalling. Reports both
+      "submitted asynchronously" and "completed, so rendering is enabled" here, so the poll works.
+- [ ] The other 10 RHI samples (3,855 code), Sample021 through Sample030.
 
 ### The two backend arms, to port later
 
