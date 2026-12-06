@@ -10,6 +10,7 @@ C# bindings for Vulkan: a fork of `EvergineTeam/Vulkan.NET`, generated from a ve
 | spec | `KhronosRegistry/vk.xml`, vendored, so a spec bump is a deliberate commit |
 | generator | `Generator/`, upstream's own with the two changes below |
 | generated | `src/Generated/`, written by the generator and by nothing else |
+| as generated | 862 commands as function pointers, 1,295 structures with an `sType` default and the constructor that runs it, 0 marshalled delegates |
 | library | the system `vulkan-1.dll` on Windows, `libvulkan.so.1` on Linux; loaded by name at run time |
 
 The namespace stays `Evergine.Bindings.Vulkan` and the command class stays `VulkanNative`, both
@@ -40,7 +41,15 @@ Upstream's generator never reads that attribute, so its `VkImageCreateInfo.sType
 uninitialised field and every caller sets it by hand. Bulkan emits it, and the backend leans on
 that at 141 sites across 91 types.
 
-The fork reads the attribute (`Member.FixedValue`) and emits the initialiser.
+The fork reads the attribute (`Member.FixedValue`) and emits the initialiser, on 1,295 of the
+generated structures.
+
+Not on all of them, and the exception is an asymmetry in upstream the change exposed: the
+generator emits a platform gated STRUCTURE (`VkNativeBufferANDROID`, `VkNativeBufferOHOS` and
+four more) but not that platform's `VkStructureType` MEMBERS, so an initialiser naming one would
+not compile. Upstream never noticed, having emitted no initialisers at all. So the emitter checks
+that the enum actually declares the value, and those six keep a bare `sType` exactly as upstream
+left them. The backend does not touch them.
 
 **A C# hazard this introduces, which Beef did not have.** A struct with a field initialiser needs
 an explicit parameterless constructor in C#, and `default(T)` does **not** run it:

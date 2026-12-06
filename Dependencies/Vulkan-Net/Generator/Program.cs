@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
@@ -154,6 +155,23 @@ namespace VulkanGen
             }
 
             // structs
+            // The enum values the binding DECLARES, by enum name. The struct emitter needs
+            // this because the two are not symmetric: the generator emits a platform gated
+            // structure (VkNativeBufferANDROID, VkNativeBufferOHOS and four more) but not that
+            // platform's VkStructureType members, so an sType initialiser naming one of them
+            // would not compile. Upstream never noticed, having emitted no initialisers at all.
+            var declaredEnumValues = new Dictionary<string, HashSet<string>>();
+            foreach (var e in vulkanVersion.Enums)
+            {
+                var declared = new HashSet<string>();
+                foreach (var member in e.Values)
+                {
+                    declared.Add(member.Name);
+                }
+
+                declaredEnumValues[Helpers.GetPrettyEnumName(e.Name)] = declared;
+            }
+
             using (StreamWriter file = File.CreateText(Path.Combine(outputPath, "Structs.cs")))
             {
                 file.WriteLine("using System;");
@@ -231,7 +249,10 @@ namespace VulkanGen
                                 }
                             }
                         }
-                        else if ((member.FixedValue != null) && !member.FixedValue.Contains(','))
+                        else if ((member.FixedValue != null)
+                            && !member.FixedValue.Contains(',')
+                            && declaredEnumValues.TryGetValue(csType, out var declaredValues)
+                            && declaredValues.Contains(member.FixedValue))
                         {
                             // vk.xml names the one legal value of this member, which in practice
                             // is sType. Emitting it is what lets a caller write
