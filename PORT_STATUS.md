@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 4, 10 of 26; builds clean, 1,989 tests pass and 2 Linux-only skip |
 | modules ported | 29 of 137 rows |
-| `.bf` files left to translate | 3,630 under `Code/` |
+| `.bf` files left to translate | 3,553 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -312,8 +312,8 @@ they land.
 
 - [x] `RHI.Vulkan` (8,945 code, 822 tests). The backend: instance and adapters, the logical
       device and its queues, every resource, the descriptor layer, five kinds of pipeline, the
-      command and pass encoders, render bundles, the transfer batch and the swap chain. 82 cases
-      against the real driver on this machine, the Beef's 70 plus twelve, with 0 skipped: a
+      command and pass encoders, render bundles, the transfer batch and the swap chain. 81 cases
+      against the real driver on this machine, the Beef's 70 plus eleven, with 0 skipped: a
       compute shader reads what a transfer batch staged and returns it doubled, a mip chain is
       generated and every level ends in one layout, acceleration structures build at both
       levels, and a cleared target reads back pixel for pixel. The integration suites, which
