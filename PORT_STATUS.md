@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 8 of 20; builds clean, 803 tests pass and 2 Linux-only skip |
-| modules ported | 8 of 137 |
-| `.bf` files left to translate | 4,023 under `Code/` |
+| current wave | 3, 9 of 20; builds clean, 826 tests pass and 2 Linux-only skip |
+| modules ported | 9 of 137 |
+| `.bf` files left to translate | 4,019 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -299,7 +299,10 @@ they land.
 - [ ] `Image.DDS` (1,061 code, 500 tests)
 - [ ] `RHI.Null` (1,019 code, 932 tests)
 - [ ] `Texture.Compression` (864 code, 428 tests)
-- [ ] `Xml.Serialization` (802 code, 571 tests)
+- [x] `Xml.Serialization` (802 code, 571 tests). The XML backend for Core's serializer contract,
+      the first text one: typed tags, keyed fields, hex blobs and the unknown-section passthrough
+      that lets a payload this build cannot instantiate survive a load and save. 23 cases, the
+      Beef's 22 plus one for a file cut short, which the Beef's context handled and did not test
 - [ ] `Run` (583 code, 332 tests)
 - [ ] `Net.Tls` (547 code, 0 tests)
 - [ ] `Shell.Null` (402 code, 366 tests)
@@ -615,6 +618,11 @@ here gets rediscovered as a bug.
 | `OnWritten` is a property, not an owned delegate | `VFS/NativeFileSystem.cs` | Beef declared `public delegate void(StringView) OnWritten ~ delete _`, so the mount owned the closure and freed it. A C# delegate is collected, and the contract that matters (told after the attempt, on the thread that wrote, once per path a write touched) is unchanged and still pinned by its test |
 | `FileStat` is `TryStat`, and the directory helpers are `FileSystem.*` | `VFS/NativeFileSystem.cs`, `DataRoot.cs` | the Beef called free functions out of `Sedulous.Core.IO`; Core's C# half already gathers them on a static `FileSystem` class with the Try naming the framework uses, so the VFS calls them there rather than reintroducing a second spelling |
 | Capability defaults are default interface methods | `VFS/IWritableFileSystem.cs` | Beef gave the three optional writes bodies on the interface that return NotSupported. C# default interface members are the same thing, so a backend that can honestly do none of them still implements the interface by writing only Save and Delete |
+| The scalar helpers take the value's BYTES, not a `void*` | `Xml.Serialization/XmlSerializer.cs` | Core's C# contract is `Scalar(Span<byte>, ScalarKind)` where the Beef's was `Scalar(void*, ScalarKind)`, so each kind is read out of the span and written back into it with `MemoryMarshal`, in the machine's own order as a dereference was. Core's SchemaRecorder, the other backend that turns a scalar into text, already does exactly this |
+| A float's shortest round-tripping form comes from the runtime, not a format string | `Xml.Serialization/XmlSerializer.cs` | the Beef leaned on its own `ToString`, with a note that a toolchain older than August 2026 read its own output back lossily. .NET has written the shortest round-trippable form since Core 3.0, so the invariant-culture default is the same promise with no caveat, and the round-trip tests compare BITS to hold it |
+| The read scope is written back after the cursor moves | `Xml.Serialization/XmlSerializer.cs` | Beef's `Locate` took a `ref` into the stack and advanced the cursor in place. A C# List hands out a copy of a struct, so Locate assigns the scope back. Same single-pass forward search, which is what keeps an array of keyed objects from reading every element as the first |
+| One document field instead of two | `Xml.Serialization/XmlSerializer.cs` | the Beef kept an owned document for write mode and a borrowed one for read mode, deleting the first with the serializer. The collector owns either, so there is one field and read mode simply does not create one |
+| `XmlSerializerFactory` lives on `XmlFormat`, and the factory is not owned | `Xml.Serialization/XmlSerializerFactory.cs` | the Beef's free function returned an owned delegate the caller deleted, and each context with it. A C# delegate and its contexts are collected, so the factory is just returned; it sits on a static class a caller brings in with `using static`, as Core's Math free functions do |
 
 ## Decisions taken
 
