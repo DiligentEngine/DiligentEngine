@@ -22,6 +22,8 @@
     <Project Path="Foundation/Diligent.Texture.Tests/Diligent.Texture.Tests.csproj" />
     <Project Path="Foundation/Diligent.VG/Diligent.VG.csproj" />
     <Project Path="Foundation/Diligent.VG.Tests/Diligent.VG.Tests.csproj" />
+    <Project Path="Foundation/Diligent.I18N/Diligent.I18N.csproj" />
+    <Project Path="Foundation/Diligent.I18N.Tests/Diligent.I18N.Tests.csproj" />
     <Project Path="Foundation/Diligent.Imaging/Diligent.Imaging.csproj" />
     <Project Path="Foundation/Diligent.Imaging.Tests/Diligent.Imaging.Tests.csproj" />
     <Project Path="Foundation/Diligent.Json/Diligent.Json.csproj" />

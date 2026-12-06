@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Localization: locale ids shaped as BCP 47, CLDR plural rules as data, the string tables
+       that carry them, and the lookup that falls back along a locale's parents. No database of
+       locales: which way a language is written and how it counts are the tables' to say. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.I18N</RootNamespace>
+    <Description>Locale ids, plural rules, string tables and the localization lookup.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+  </ItemGroup>
+
+</Project>

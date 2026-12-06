@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 9 of 20; builds clean, 1,694 tests pass and 2 Linux-only skip |
-| modules ported | 22 of 137 rows |
-| `.bf` files left to translate | 3,719 under `Code/` |
+| current wave | 3, 10 of 20; builds clean, 1,728 tests pass and 2 Linux-only skip |
+| modules ported | 23 of 137 rows |
+| `.bf` files left to translate | 3,715 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -240,7 +240,7 @@ Started, in file order rather than as one commit:
       Its test and `ExtensionAttributeTests`, which pinned that a Beef extension's attribute
       reaches the extended type, went with their subjects
 
-### Wave 3: 9 of 20 (33,102 code, 14,795 tests)
+### Wave 3: 10 of 20 (33,102 code, 14,795 tests)
 
 - [ ] `Animation` (4,350 code, 2,482 tests)
 - [ ] `Shaders` (3,916 code, 1,880 tests)
@@ -261,7 +261,10 @@ Started, in file order rather than as one commit:
 - [ ] `Profiler` (1,893 code, 1,094 tests)
 - [x] `Shell` (1,833 code, 0 tests)
 - [ ] `Model` (1,572 code, 62 tests)
-- [ ] `I18N` (1,286 code, 513 tests)
+- [x] `I18N` (1,286 code, 513 tests). Locale ids shaped as BCP 47, CLDR plural rules as data a
+      table carries, the string table itself and the resolver over a chain of them, with
+      pseudolocalization. 34 cases, the Beef's 21 recut (its shape case looped over a table of
+      ids, which becomes `[Theory]` rows). One of GUI's three remaining dependencies
 - [x] `Image` (1,239 code, 870 tests). The pixel formats, the `ImageData` family every
       consumer takes, the owning `Image` with its manipulation and procedural factories, the
       shelf packing atlas builder and the procedural normal maps. Ported as `Diligent.Imaging`
@@ -760,6 +763,10 @@ here gets rediscovered as a bug.
 | The debugger label test calls `Describe`, not `DebugHandleLabel` | `RHI.Null.Tests/BufferLifetimeTests.cs` | Core's `DebugHandleLabel` is `[UnmanagedCallersOnly]` here, a real exported symbol for a native debugger and not callable from managed code at all. `HandleLabels.Describe` is what it answers with, so that is what the case asks |
 | The texture cache HOLDS its key | `VG.Renderer/VGRenderer.cs`, `VG.Renderer.Tests/VGRenderDispatchTests.cs` | the Beef keyed on the image's raw ADDRESS, never dereferenced, so a deleted image and a new one the allocator put at the same address were one key and the stored instance id told them apart. A C# `Dictionary<ImageData, CachedTexture>` with `ReferenceEqualityComparer` keys by identity as that did, but it holds the image, so a cached one is never collected and nothing is ever placed where it was. Two of the Beef's cases are therefore unreachable and are replaced by one that states the C# contract, that two distinct images never share an entry. The id check stays, for the one case left: an external key re-registered under a new identity. The eviction contract is unchanged and is what keeps the cache from growing without bound, since an entry's GPU objects must be destroyed explicitly whatever holds the key |
 | `VGTargetConfig` reaches Initialize as a nullable | `VG.Renderer/VGRenderer.cs` | a C# default parameter must be a compile time constant, and `new VGTargetConfig()` is not one: its field initialisers run. Null means the plain pass, which is what the struct's own defaults say |
+| A resolved text is a `string`, and the scratch buffer goes | `I18N/Localization.cs` | the Beef returned a `StringView` and had to keep a buffer alive for a pseudolocalized one, with a "valid until the next call" contract and a comment about the text possibly being a view of that very buffer. A C# string is immutable and owned by whoever holds it, so the buffer, the aliasing hazard and the contract all go |
+| `Format` returns its text rather than appending | `I18N/Localization.cs` | the Beef appended into a caller's String and took `params Span<Object>`; C# returns the string and takes `params object?[]`. The bool special case stays for the same reason the Beef had it, that both languages spell a bool capitalised and a translation should not, and every other argument formats INVARIANTLY so a number reads the same whatever the host's culture |
+| Pseudolocalization counts a letter per UTF-16 code point | `I18N/Localization.cs` | the Beef counted a letter per UTF-8 lead byte, skipping continuation bytes, to pad by the text's length in characters. The C# form skips a surrogate pair's second half, which is the same count |
+| The direction and category names are looked up by array | `I18N/StringTable.cs`, `PluralRule.cs` | Beef declared the name tables and the name-to-value lookups INSIDE the enums; a C# enum holds nothing but its members, so `PluralCategory.Name()` is an extension on `PluralCategories` and the direction names are a static array beside the table, as `PipelineKinds.Count` was |
 
 ## Decisions taken
 
