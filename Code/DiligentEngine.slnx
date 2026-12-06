@@ -60,6 +60,7 @@
        keeps its Beef ones, and build with everything else. -->
   <Folder Name="/Dependencies/">
     <Project Path="../Dependencies/SDL3-Net/SDL3.Net.csproj" />
+    <Project Path="../Dependencies/Vulkan-Net/src/Vulkan.Net.csproj" />
     <Project Path="../Dependencies/SDL3-Net.Tests/SDL3.Net.Tests.csproj" />
   </Folder>
 

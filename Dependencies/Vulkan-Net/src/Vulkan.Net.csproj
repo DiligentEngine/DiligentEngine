@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Vulkan binding, generated from the vendored vk.xml by ../Generator. Nothing here is
+       written by hand, which is the point: a spec bump is a re-run. See PROVENANCE.md and
+       PORT_STATUS decision 6.
+
+       Upstream's own csproj is replaced rather than patched: it targeted net10.0, set its own
+       copyright and packed an icon and a readme for NuGet, none of which applies to a fork
+       vendored into this repository. -->
+
+  <PropertyGroup>
+    <RootNamespace>Evergine.Bindings.Vulkan</RootNamespace>
+    <AssemblyName>Vulkan.Net</AssemblyName>
+    <Description>Vulkan bindings, generated from vk.xml; a fork of EvergineTeam/Vulkan.NET.</Description>
+
+    <!-- Every Vulkan command takes pointers, so the whole binding is unsafe by nature. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- Generated code answers to the compiler, not to the house style: warnings are still
+         errors, so a real mistake fails the build, but a style rule has nothing to say about a
+         file no one types in. -->
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <!-- latest-none rather than a mode: the engine's props set AnalysisLevel itself, and the
+         level carries the mode with it. Every name here is Vulkan's own, so the naming rules are
+         exactly the ones that must not fire: CA1707 would ask that VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO
+         be renamed, and CA1711 that VkImageUsageFlags not end in Flags. -->
+    <AnalysisLevel>latest-none</AnalysisLevel>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <!-- Upstream predates nullable reference types and the generator does not annotate. -->
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+</Project>

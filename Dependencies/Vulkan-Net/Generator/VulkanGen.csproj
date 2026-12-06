@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The binding generator, upstream's own (EvergineTeam/Vulkan.NET) with the fork's two
+       changes. A TOOL, not shipped code: it runs on a developer's machine to regenerate ../src
+       from ../KhronosRegistry/vk.xml and nothing links it. README.md gives the command.
+
+       It answers to the compiler but not to the house rules. Upstream was written before
+       nullable reference types and does not annotate, so the engine's settings would turn a
+       hundred pre-existing warnings into errors in a file nobody here types in. Keeping it
+       unannotated is what lets a rebase onto upstream stay a rebase. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>VulkanGen</AssemblyName>
+    <RootNamespace>VulkanGen</RootNamespace>
+    <Nullable>disable</Nullable>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest-none</AnalysisLevel>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <!-- A tool, so it is not part of the engine's output and not packed. -->
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+  </PropertyGroup>
+
+</Project>
