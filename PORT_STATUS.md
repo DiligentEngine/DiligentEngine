@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 4 of 20; builds clean, 601 tests pass and 2 Linux-only skip |
-| modules ported | 4 of 137 |
-| `.bf` files left to translate | 4,248 under `Code/` |
+| current wave | 3, 5 of 20; builds clean, 632 tests pass and 2 Linux-only skip |
+| modules ported | 5 of 137 |
+| `.bf` files left to translate | 4,208 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -98,7 +98,7 @@ Nothing below this line is ported until these hold.
       to 0, and the detached handle whose mapping outlives it. That probe is a scratchpad project
       rather than a tracked one, as the earlier Core probe was: a tracked one belongs beside the
       player, which has no project yet. The Vulkan binding itself is wave 4 work
-- [x] The xunit v3 harness, `dotnet test` green over one trivial module, and well past it: 601
+- [x] The xunit v3 harness, `dotnet test` green over one trivial module, and well past it: 632
       tests over `Diligent.Core`, its generators and its analyzer
 - [x] The allocation tripwire, which is `[NoAlloc]`, `[MayAlloc]` and `NoAllocAnalyzer`. These
       were two items, the tripwire and the attribute; they are one mechanism, because neither
@@ -240,7 +240,7 @@ Started, in file order rather than as one commit:
       Its test and `ExtensionAttributeTests`, which pinned that a Beef extension's attribute
       reaches the extended type, went with their subjects
 
-### Wave 3: 4 of 20 (33,102 code, 14,795 tests)
+### Wave 3: 5 of 20 (33,102 code, 14,795 tests)
 
 - [ ] `Animation` (4,350 code, 2,482 tests)
 - [ ] `Shaders` (3,916 code, 1,880 tests)
@@ -249,7 +249,7 @@ Started, in file order rather than as one commit:
 - [ ] `Net` (2,677 code, 2,390 tests)
 - [ ] `Physics` (2,147 code, 1,657 tests)
 - [ ] `Profiler` (1,893 code, 1,094 tests)
-- [ ] `Shell` (1,833 code, 0 tests)
+- [x] `Shell` (1,833 code, 0 tests)
 - [ ] `Model` (1,572 code, 62 tests)
 - [ ] `I18N` (1,286 code, 513 tests)
 - [ ] `Image` (1,239 code, 870 tests)
@@ -577,6 +577,11 @@ here gets rediscovered as a bug.
 | A struct that serializes itself declares the method and not the interface | `Spline/SplinePoint.cs` | the generator's self-serializing path emits `field.Serialize(ar)` straight onto the field, so the method alone is the whole contract, and the Beef declared no interface either. Implementing `ISerializable` would box the point on every write, which is what DLG0004 exists to refuse |
 | The JSON parser counts characters where the Beef counted bytes | `Json/JsonParser.cs`, `JsonParseResult.cs`, and their tests | a Beef String IS UTF-8, so the parser worked in bytes and a reported position was a byte offset; a C# string is UTF-16. They agree over every delimiter JSON has, so the only visible difference is a position inside a string literal that carries non-ASCII text before the fault, and the length a decoded escape reports: U+00E9 is one char here and was two bytes there, U+1F600 is a surrogate pair here and was four bytes there. The two tests that counted those bytes check the codepoint AND the UTF-8 byte count now, so what they were pinning down is still pinned down |
 | A value's text goes into a StringBuilder, through Write and ToJson | `Json/JsonValue.cs` | Beef's `ToString(String outText, bool pretty)` appends into a caller's string, which is how Beef writes text without allocating. The counterpart is a StringBuilder, and the name is Write: an overload of ToString that takes arguments reads as the framework's formatting and is not it. `ToJson()` is there for the caller that wants just the one string, and `ToString()` is `ToJson()` |
+| A Beef struct's field initialisers have no counterpart for `default` | `Shell/WindowSettings.cs`, `TouchPoint.cs`, `Screen.cs` | Beef runs a struct's field initialisers for `WindowSettings()` and not for a defaulted one, and C# is the same, so the Beef's defaults are not something a `default` carries. Where the defaults are the whole point, as a 1280 by 720 resizable window titled Shell, there is a `Create()` that writes them; where one field had a non-zero default (a touch's pressure of 1, a screen's scale of 1) the field says so and every producer sets it. A reader who assumes `default` means the Beef's defaults is the bug this row exists to prevent |
+| An enum's methods become extension methods | `Shell/KeyModifiers.cs` | Beef declares methods and operators on an enum; C# can declare neither. `[Flags]` gives the bitwise operators the Beef wrote out, and `HasAny`, which is the one that matters because it is what "is a shift held" actually asks, is an extension method, so a call site reads exactly as it did |
+| A dialog's callback takes an array, not a span | `Shell/IDialogService.cs` | the Beef handed the callback a `Span<String>` valid for the call. A span is a ref struct, so it cannot be a delegate's type argument at all: the paths arrive as a `string[]` the callback may keep. The Beef also CONSUMED the callback, deleting it once the dialog answered; the collector owns it here |
+| A native handle is an `nint`, and borrowed pixels are `ReadOnlyMemory<byte>` | `Shell/NativeWindow.cs`, `WindowIconImage.cs` | the Beef passed `void*` for a window handle and `uint8*` for icon pixels. A backend holds and compares an `nint` in safe code and casts at the one call that needs a pointer, and memory with a length cannot be handed over as a pointer nobody knows the size of |
+| `InputRouter` is IDisposable where the Beef had a destructor | `Shell/InputRouter.cs` | its destructor existed for one thing: a pointer lock is state on the REAL mouse, so a router that goes away holding one has to give it back. Nothing else in it needs releasing, and a finalizer would run too late to matter |
 
 ## Decisions taken
 

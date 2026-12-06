@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The raw operating system service: windows, the event pump, run state and input devices.
+       Interfaces only, plus the surface layer that slices a window into gated viewports. A
+       backend (SDL3, null, web) implements it; nothing here talks to a platform. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Shell</RootNamespace>
+    <Description>The shell: windows, the event pump and input, as interfaces a backend implements.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -14,6 +14,8 @@
     <Project Path="Foundation/Diligent.Lod.Tests/Diligent.Lod.Tests.csproj" />
     <Project Path="Foundation/Diligent.Messaging/Diligent.Messaging.csproj" />
     <Project Path="Foundation/Diligent.Messaging.Tests/Diligent.Messaging.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Shell/Diligent.Shell.csproj" />
+    <Project Path="Foundation/Diligent.Shell.Tests/Diligent.Shell.Tests.csproj" />
     <Project Path="Foundation/Diligent.Spline/Diligent.Spline.csproj" />
     <Project Path="Foundation/Diligent.Spline.Tests/Diligent.Spline.Tests.csproj" />
   </Folder>
