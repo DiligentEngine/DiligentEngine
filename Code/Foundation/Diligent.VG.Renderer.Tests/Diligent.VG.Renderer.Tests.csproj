@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- xunit v3 test projects are executables: the runner is linked into the test assembly. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.VG.Renderer.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, of which these tests
+         name a few. An unused alias there is not an unused using here to delete. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.VG.Renderer\Diligent.VG.Renderer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- As the renderer and the RHI's own tests do: the binding's file, not a second copy. -->
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

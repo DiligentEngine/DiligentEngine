@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 9 of 20; builds clean, 1,574 tests pass and 2 Linux-only skip |
+| current wave | 3, 9 of 20; builds clean, 1,587 tests pass and 2 Linux-only skip |
 | modules ported | 20 of 137 rows |
 | `.bf` files left to translate | 3,772 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -394,7 +394,13 @@ they land.
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
 - [ ] `Scene` (4,325 code, 2,897 tests)
-- [ ] `VG.Renderer` (2,350 code, 950 tests)
+- [ ] `VG.Renderer` (2,350 code, 950 tests). IN PROGRESS, in two layers: the renderer is one
+      2,006 line file and `VGPassTargets` calls into it, so the value types land first.
+  - [x] the value types: the slice, the stats, the target config, the scissor, the two uniform
+        blocks, the render vertex, the pipeline and stencil role enumerations and the cached
+        texture. 13 cases, all new: the Beef has no suite for them, because its field
+        initialisers run for every way a struct can be had and C#'s run only for `new`
+  - [ ] the renderer: `VGRenderer` and `VGPassTargets`
 - [x] `VG.SVG` (1,986 code, 814 tests). The reader over the SVG subset an icon uses, its
       colour, path and transform parsers, and the pass that draws a parsed document into a
       context. 151 cases, the Beef's 113 re-cut: eleven of its cases looped over a table of
@@ -737,6 +743,9 @@ here gets rediscovered as a bug.
 | Collapsed inner text is returned, not appended | `VG.SVG/SVGLoader.cs` | the Beef appended into the element's owned `String`; C# builds it in a `StringBuilder` and hands back the `string`. The one caller passed an empty target, so the accumulating form was never used |
 | `TextureData` is a `ref struct` | `Texture/TextureData.cs` | its pixels are a borrowed span, which the Beef said in a comment and C# can enforce: the description cannot outlive the buffer by being parked in a field or a list. Nothing held one, so nothing lost by it |
 | The exhaustive format switch has a throwing arm and a sweep | `Texture/TextureFormatUtils.cs`, `Texture.Tests/TextureFormatUtilsTests.cs` | Beef's switch over `PixelFormat` had NO default, so adding a pixel format failed to compile here rather than silently becoming RGBA8. A C# switch expression cannot refuse at compile time, so the arm throws naming the format and a test sweeps every `PixelFormat` in both colour spaces. This is the pattern decided for Core's exhaustive switches, met here on one whose compile-time refusal was the point |
+| The renderer COMPILES the RHI's alias file | `VG.Renderer/Diligent.VG.Renderer.csproj` | the handle names are `global using` aliases, which belong to their assembly, so a consumer that wants the short names declares them too. It links `RHI/Aliases.cs` rather than keeping a second copy, as the RHI's own tests do, and carries the same `IDE0005` exemption: an alias the renderer does not use is not an unused using of its own |
+| `PipelineKind.Count` is a constant beside the enum | `VG.Renderer/PipelineKind.cs` | Beef declared the constant INSIDE the enum; a C# enum holds nothing but its members, so it is `PipelineKinds.Count` in a static class beside it, and a test checks it against `Enum.GetValues` |
+| `float[2]` in an upload block is `Float2` | `VG.Renderer/VGBlurUniforms.cs`, `VGRenderVertex.cs` | the same two floats to the ABI, reading as the vector each one is. `VGRenderVertex` stays its own type although it is now byte for byte `VGVertex`: it is the layout the vertex declaration describes, so a change to `VGVertex` or to the maths types under it shows up as a size mismatch the suite catches rather than a silently reinterpreted buffer |
 
 ## Decisions taken
 

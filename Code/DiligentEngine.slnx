@@ -12,6 +12,8 @@
     <Project Path="Foundation/Diligent.Content.Tests/Diligent.Content.Tests.csproj" />
     <Project Path="Foundation/Diligent.Fonts/Diligent.Fonts.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Tests/Diligent.Fonts.Tests.csproj" />
+    <Project Path="Foundation/Diligent.VG.Renderer/Diligent.VG.Renderer.csproj" />
+    <Project Path="Foundation/Diligent.VG.Renderer.Tests/Diligent.VG.Renderer.Tests.csproj" />
     <Project Path="Foundation/Diligent.VG.Resource/Diligent.VG.Resource.csproj" />
     <Project Path="Foundation/Diligent.VG.SVG/Diligent.VG.SVG.csproj" />
     <Project Path="Foundation/Diligent.VG.SVG.Tests/Diligent.VG.SVG.Tests.csproj" />

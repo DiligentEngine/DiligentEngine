@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The GPU side of vector graphics: the pipelines, the per frame buffers, the texture cache and
+       the dispatch that turns a VGBatch into draws. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.VG.Renderer</RootNamespace>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, and the renderer names
+         most but not all of them. An unused alias there is not an unused using here to delete:
+         the file belongs to the RHI. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+    <Description>Draws a VGBatch through the RHI: pipelines, buffers, the texture cache and the dispatch.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\Diligent.Texture\Diligent.Texture.csproj" />
+    <ProjectReference Include="..\Diligent.VG\Diligent.VG.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The handle aliases, compiled from the binding's own file rather than kept as a second
+         copy, as the RHI's own tests do: the names used here are the names it defines. -->
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>
