@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 5 of 20; builds clean, 632 tests pass and 2 Linux-only skip |
-| modules ported | 5 of 137 |
-| `.bf` files left to translate | 4,208 under `Code/` |
+| current wave | 3, 6 of 20; builds clean, 666 tests pass and 2 Linux-only skip |
+| modules ported | 6 of 137 |
+| `.bf` files left to translate | 4,068 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -98,7 +98,7 @@ Nothing below this line is ported until these hold.
       to 0, and the detached handle whose mapping outlives it. That probe is a scratchpad project
       rather than a tracked one, as the earlier Core probe was: a tracked one belongs beside the
       player, which has no project yet. The Vulkan binding itself is wave 4 work
-- [x] The xunit v3 harness, `dotnet test` green over one trivial module, and well past it: 632
+- [x] The xunit v3 harness, `dotnet test` green over one trivial module, and well past it: 666
       tests over `Diligent.Core`, its generators and its analyzer
 - [x] The allocation tripwire, which is `[NoAlloc]`, `[MayAlloc]` and `NoAllocAnalyzer`. These
       were two items, the tripwire and the attribute; they are one mechanism, because neither
@@ -240,15 +240,16 @@ Started, in file order rather than as one commit:
       Its test and `ExtensionAttributeTests`, which pinned that a Beef extension's attribute
       reaches the extended type, went with their subjects
 
-### Wave 3: 5 of 20 (33,102 code, 14,795 tests)
+### Wave 3: 6 of 20 (33,102 code, 14,795 tests)
 
 - [ ] `Animation` (4,350 code, 2,482 tests)
 - [ ] `Shaders` (3,916 code, 1,880 tests)
-- [~] `RHI` (3,587 code, 0 tests). IN PROGRESS: the 42 enums are translated and verified
-      member for member against the Beef, names and explicit values in order, because a
-      backend's tables and a cooked pipeline store the numbers. The descriptors, the interfaces,
-      the resource tables and the submission tracker are still to come, so the Beef sources stay
-      until they are
+- [x] `RHI` (3,587 code, 0 tests). All 137 types: 42 enums, the descriptors, the 30 interfaces,
+      the format tables, the submission tracker and the resource tables. The enums and the 68
+      member TextureFormat were verified member for member against the Beef, names and explicit
+      values in order, because the range predicates read off that order and a backend's tables
+      and a cooked pipeline store the numbers. 34 cases, the Beef's 34, including the sweep over
+      every format that proves each is sized one way or the other
 - [ ] `Xml` (3,057 code, 1,315 tests)
 - [ ] `Net` (2,677 code, 2,390 tests)
 - [ ] `Physics` (2,147 code, 1,657 tests)
@@ -586,6 +587,13 @@ here gets rediscovered as a bug.
 | A dialog's callback takes an array, not a span | `Shell/IDialogService.cs` | the Beef handed the callback a `Span<String>` valid for the call. A span is a ref struct, so it cannot be a delegate's type argument at all: the paths arrive as a `string[]` the callback may keep. The Beef also CONSUMED the callback, deleting it once the dialog answered; the collector owns it here |
 | A native handle is an `nint`, and borrowed pixels are `ReadOnlyMemory<byte>` | `Shell/NativeWindow.cs`, `WindowIconImage.cs` | the Beef passed `void*` for a window handle and `uint8*` for icon pixels. A backend holds and compares an `nint` in safe code and casts at the one call that needs a pointer, and memory with a length cannot be handed over as a pointer nobody knows the size of |
 | `InputRouter` is IDisposable where the Beef had a destructor | `Shell/InputRouter.cs` | its destructor existed for one thing: a pointer lock is state on the REAL mouse, so a router that goes away holding one has to give it back. Nothing else in it needs releasing, and a finalizer would run too late to matter |
+| A descriptor holds `ReadOnlyMemory<T>`, except the barrier group | `RHI/*Desc.cs`, `VertexState.cs`, `FragmentState.cs`, `BarrierGroup.cs` | the Beef held `Span<T>` in a dozen descriptors, which C# cannot do without making each a ref struct, and a ref struct then cannot be `Nullable<T>` (RenderPipelineDesc has `FragmentState?`) nor STORED, which the capture and validation layers do with every descriptor they see. So those hold memory. `BarrierGroup` is the exception and keeps spans: it is neither nullable nor stored, and it is built once per transition on the frame path, where `ICommandEncoder.TransitionTexture` puts one barrier on the stack and hands it over. With memory that convenience would allocate every call |
+| `Describe` answers a nullable descriptor, not a pointer | `RHI/IDevice.cs` | the Beef returned `BufferDesc*` into the device's own table, null for a stale handle. Every caller only reads it, and a pointer into a live table is a lifetime nobody can check, so it is a `BufferDesc?`: the same two answers, one of which the compiler now enforces you handle |
+| `GetLabel` returns the label rather than appending it | `RHI/IDevice.cs`, `Lifetime.cs` | the Beef appended into a caller's String, which is how Beef avoids an allocation. A label is read on a debugging path, by a report or a debugger, so a string costs nothing that matters there and the fifteen overloads read as questions instead of out parameters |
+| The handle typealiases are global using aliases, which stop at the assembly | `RHI/Aliases.cs` | `typealias BufferHandle = Handle<BufferTag>` is visible across the Beef's namespace; a C# using alias belongs to the file, and a global one to the assembly. So the binding declares them globally for its own files, and a consumer that wants the short names declares them too: the RHI's tests LINK `Aliases.cs` rather than keep a second copy, and the backends will do the same. A consumer that does not sees `Handle<BufferTag>`, which is the same type |
+| `FixedList` is sized by a buffer type, not a const generic argument | `RHI/Aliases.cs` | Beef wrote `FixedList<ColorAttachment, const RhiLimits.MaxColorAttachments>`; C# has no const generic parameter, so Core's FixedList takes the inline BUFFER type and `Buffer8` is the eight that limit asks for. The limit is still the one place the number lives, and a test checks the capacity against it |
+| A free function pointer with a context becomes a closure | `RHI/Lifetime.cs` | the Beef's `SubmissionTracker` took `function void(void* context, Object held)` plus the context, because a Beef function pointer carries no state. A C# delegate closes over its owner, so the context parameter is gone, exactly as Core's HandleLabels describers already dropped theirs |
+| `ResourceTable` is IDisposable; `Interlocked.Sub` has no counterpart | `RHI/Lifetime.cs`, `DeviceCounters.cs` | the table owns a HandlePool and a global label registration, so it is disposable where the Beef had a destructor, and CA1001 says the same thing. And Beef's `Interlocked.Sub` on a `uint64` becomes an add of the two's complement, which is the same instruction either way |
 
 ## Decisions taken
 

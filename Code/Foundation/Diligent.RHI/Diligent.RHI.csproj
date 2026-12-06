@@ -6,6 +6,11 @@
 
   <PropertyGroup>
     <RootNamespace>Diligent.RHI</RootNamespace>
+    <!-- CA1716 reserves End, Module and the like because another language uses them as keywords.
+         These are the graphics APIs' own names, as WebGPU, Vulkan and DX12 write them and as the
+         Beef wrote them; renaming them would make every call site read unlike the API it stands
+         for, which is the one thing this vocabulary must not do. -->
+    <NoWarn>$(NoWarn);CA1716</NoWarn>
     <Description>The render hardware interface: devices, resources, passes and pipelines, as the abstraction a backend implements.</Description>
   </PropertyGroup>
 

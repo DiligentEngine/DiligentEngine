@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- xunit v3 test projects are executables: the runner is linked into the test assembly. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.RHI.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <!-- The linked Aliases.cs declares the binding's whole handle vocabulary, and these tests
+         name three of them. An unused alias there is not an unused using here to delete: the
+         file belongs to the RHI. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.RHI\Diligent.RHI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- A global using alias belongs to the assembly that declares it, so the RHI's handle names
+         do not reach a consumer. A consumer that wants them declares them, and the tests link
+         the binding's own file rather than keeping a second copy: that way the names they use
+         are the names it defines. The backends will do the same. -->
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>
