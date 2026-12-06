@@ -1,0 +1,7 @@
+<Project>
+
+  <!-- Central package management, from the one file that names a version. -->
+
+  <Import Project="..\Code\Directory.Packages.props" />
+
+</Project>

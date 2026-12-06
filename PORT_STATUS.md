@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 0, in progress |
-| current wave | 2, `Core` done but for decision 12's hold; builds clean, 527 tests pass and 2 Linux-only skip |
+| current wave | 2, `Core` done but for decision 12's hold; builds clean, 535 tests pass and 2 Linux-only skip |
 | modules ported | 0 of 137 |
 | `.bf` files left to translate | 4,267 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -59,7 +59,19 @@ Nothing below this line is ported until these hold.
       wrapper's CMake now takes `DILIGENT_LIBRARY_TYPE`, `STATIC` by default so nothing that
       links an archive changes, and `Dependencies/build-shared.sh` and `build-shared.ps1` pass
       `SHARED` over a table of the 17. The native builds themselves are the user's to run
-- [ ] One native binding end to end: `Dependencies/SDL3-Net`, a window on screen from a test
+- [x] One native binding end to end: `Dependencies/SDL3-Net`, generated from the vendored SDL3
+      3.4.0 headers by `generate.py`. 1,255 functions, 1,033 constants and every type in the 52
+      headers the Beef binds, 0 declarations skipped, in 42,316 lines of generated C# from 1,067
+      lines of generator. The eight cases in `SDL3-Net.Tests` open a window, rename it, read its
+      size back, push an event through the queue and poll it out again, and check the structure
+      sizes and the computed constants against what the library makes of them.
+
+      The item said "a window on screen from a test", and that part is written down differently
+      here on purpose: neither source tree does that. Sedulous forces `SDL_VIDEODRIVER=dummy`
+      before any init through a `HeadlessDriver` its every fixture goes through, and Raptor's
+      SDL3 shell tests do the same in as many words, so that a suite needs no display and never
+      flashes a window at whoever is running it. These do it that way too. A window actually on
+      screen is a visual check, and those are the user's
 - [x] A function pointer loader proved under NativeAOT, which is `Core/Library/DynamicLibrary.cs`
       over `NativeLibrary`: `Load`, `Unload`, `Detach`, `IsLoaded` and `GetSymbol`, the members
       Raptor's `foundation::core::DynamicLibrary` has, since the Beef has none of this at all.
@@ -74,7 +86,7 @@ Nothing below this line is ported until these hold.
       to 0, and the detached handle whose mapping outlives it. That probe is a scratchpad project
       rather than a tracked one, as the earlier Core probe was: a tracked one belongs beside the
       player, which has no project yet. The Vulkan binding itself is wave 4 work
-- [x] The xunit v3 harness, `dotnet test` green over one trivial module, and well past it: 527
+- [x] The xunit v3 harness, `dotnet test` green over one trivial module, and well past it: 535
       tests over `Diligent.Core`, its generators and its analyzer
 - [x] The allocation tripwire, which is `[NoAlloc]`, `[MayAlloc]` and `NoAllocAnalyzer`. These
       were two items, the tripwire and the attribute; they are one mechanism, because neither
@@ -103,7 +115,9 @@ Nothing below this line is ported until these hold.
       the point of being able to run two tables with different registrations in one process
 - [x] A NativeAOT publish: a probe exercising every `Diligent.Core` type published to a 1.1MB
       self-contained win-x64 binary and ran correctly, with no AOT or trim warnings. The SDL3
-      half of this item is still open
+      half is closed too: a second probe links `SDL3.Net`, publishes to a 960KB win-x64 binary
+      with no AOT or trim warnings, and opens a window headlessly from it, so `[LibraryImport]`
+      over the generated binding is known to survive trimming and native compilation
 - [ ] The `AssemblyLoadContext` hot-reload spike (open question 3)
 
 ## The order
@@ -382,7 +396,7 @@ the state.
 | `Dxc-Beef` | 1,899 | `Shaders` | 3 | not started |
 | `joltc-Beef` | 3,194 | `Physics` | 3 | not started |
 | `zlib-Beef` | 78 | `Zip` | 3 | not started |
-| `SDL3-Beef` | 65,905 | `Shell.SDL3` | 4 | not started, wanted by stage 0 |
+| `SDL3-Beef` | 65,905 | `Shell.SDL3` | 4 | DONE, generated: `Dependencies/SDL3-Net`, decision 18 |
 | `Bulkan` | 51,014 | `RHI.Vulkan` | 4 | not started. Fork `EvergineTeam/Vulkan.NET` into `Dependencies/Vulkan-Net/` at wave 4 |
 | `miniaudio-Beef` | 256 | `Audio` | 4 | not started |
 | `astcenc-Beef` | 300 | `Texture.Compression` | 4 | not started |
@@ -502,6 +516,14 @@ here gets rediscovered as a bug.
 | Append-to-a-caller's-String becomes a formattable value | `Core/ByteSize.cs`, and the pattern for the other 676 `AppendF` sites | Beef wrote text without allocating by appending into a caller's `String`. The C# counterpart is `ISpanFormattable`, which an interpolated string handler calls straight into its buffer |
 | Heap allocation is not visible in the source | everywhere | Beef's `new` means the heap and `scope` means the stack, 9,001 and 18,243 sites across Foundation and Pipeline, so a grep audits it. C# has neither: `new` on a struct allocates nothing, the 1,338 `= .()` literals become `new()`, allocation happens with no `new` at all (boxing, capturing lambdas, `params`, iterators, LINQ), and the JIT may stack-allocate a `new`. Replaced by `[NoAlloc]` with an analyzer, the runtime tripwire, and constructing through `arena.Alloc<T>()` on the frame path |
 | A type neither source tree's managed half has, `DynamicLibrary` | `Core/Library/DynamicLibrary.cs`, and its tests | Sedulous never opens a library and has nothing of the kind, not one `BfpDynLib` call: Beef links every native dependency into its own binary, so there is nothing to open. CoreCLR cannot link native code at all, which is decision 17, so the host has to load it, and the callers are Raptor's two: a plugin, and an API whose entry points come from a driver rather than from a link, which is Vulkan. The shape is Raptor's member for member, with two differences the language forces. `GetSymbol` hands back a bare `nint` where Raptor's `GetSymbol<T>` hands back the typed pointer, because a C# type argument may not be a function pointer type, so the cast stays at the call site; and there is no constructor taking a path, because a constructor cannot return a `Result` and `new DynamicLibrary(path)` would read as though it had worked. No finalizer either, for the reason Raptor's `Detach` gives: a library its owner forgot stays mapped, which costs address space and nothing else, where a finalizer would be free to unmap it under a function pointer still in use |
+| The binding's functions live on a class, not in the namespace | `Dependencies/SDL3-Net/src/*.cs` | Beef declares `[CLink] public static extern` at namespace scope, so a call reads `SDL_Init(...)` after `using SDL3;`. C# has no function in a namespace, so every function and constant goes on `public static partial class SDL` and a consumer writes `using SDL3;` with `using static SDL3.SDL;`, which gets the Beef's call shape back exactly. The types stay at namespace level, as the Beef has them |
+| An opaque SDL type is a typed handle, not a pointer | `Dependencies/SDL3-Net/src/*.cs` | the Beef declares an empty `[CRepr] struct SDL_Window` and passes `SDL_Window*`, which would make every line of the consuming shell `unsafe`. A one field `readonly struct` over `nint` is the same thing to the ABI, is ordinary safe code to hold and compare, and is what PortPlan's own mapping table called for. A C `SDL_Window*` is therefore `SDL_Window` here and `SDL_Window**` is `SDL_Window*`: the opaque type absorbs one star |
+| `const char *` is `byte*`, not a marshalled string | `Dependencies/SDL3-Net/src/*.cs` | a `string` parameter allocates on every call, and the engine's rule is that an allocation is visible where it happens. The callers transcode, which is also what the Beef did with its UTF-8 `char8*` |
+| A variadic function is declared without its ellipsis | `Dependencies/SDL3-Net/src/*.cs`, 16 functions led by `SDL_SetError` and the nine `SDL_Log*` | C# cannot declare the arguments after a C format string, and dropping these functions would drop how a backend reports an error. The fixed parameters are declared and the caller formats first, which is what a C caller does when it has nothing to substitute, so the ABI holds. Each one says so in a comment above it |
+| An enum member is a number, with the C expression beside it | `Dependencies/SDL3-Net/src/*.cs` | SDL computes many of them through its own macros: `SDL_PIXELFORMAT_RGBA8888` is one `SDL_DEFINE_PIXELFORMAT` over four members of three other enums, and C# cannot call a macro. The generator works the value out and emits the number with the C text in a comment, so the result is checkable by eye against the header. A test checks several of them against what the library itself makes of the same thing |
+| The binding's doc comments are `/* */`, not `///` | `Dependencies/SDL3-Net/src/*.cs` | SDL's comments are full of `\param`, `<` and `>`; C# would read them as XML and reject them, with warnings as errors. They cross over verbatim as ordinary comments instead, which is what the Beef did with them too, and the project generates no documentation file |
+| The generated binding is little endian | `Dependencies/SDL3-Net/generate.py` | SDL declares `SDL_AUDIO_S16` and `SDL_PIXELFORMAT_RGBA32` inside `#if SDL_BYTEORDER == SDL_LIL_ENDIAN`, so a generator that kept both branches would declare each twice. The generator decides that one conditional, since every platform this engine targets is little endian, and keeps both branches of any conditional it cannot decide (`#ifdef SDL_PLATFORM_WINDOWS`), because a binding wants every platform's entry points and a P/Invoke for a function this platform's library lacks costs nothing until it is called |
+| `SDL_AppInit`, `SDL_AppIterate`, `SDL_AppEvent`, `SDL_AppQuit` and `SDL_main` are absent | `Dependencies/SDL3-Net/src/SDL_main.cs` | the Beef declares all five, but they are not SDL's to export: the APPLICATION implements them and SDL calls them, which is why the header marks them `SDLMAIN_DECLSPEC` rather than `SDL_DECLSPEC`. An import of a symbol the library does not have would fail at the first call. The player will export them with `[UnmanagedCallersOnly]` when it uses the callback entry points, and that is its code, not the binding's |
 
 ## Decisions taken
 
@@ -641,6 +663,42 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     Windows exports come from `WINDOWS_EXPORT_ALL_SYMBOLS`, since these are C APIs with no `.def`
     file and nothing in the sources is marked for export. It is set unconditionally because it
     does nothing to a static build.
+
+18. **2026-12-05. SDL3 is bound by generating from the headers, not by a package.** The user's
+    call, and the one PortPlan deferred to stage 0 so that it could be taken against a measured
+    alternative rather than on taste.
+
+    WHAT WAS MEASURED. `Silk.NET.SDL` is out: the published 2.x line binds SDL **2**, and the
+    SDL3 bindings are in the 3.0 rewrite, which is still in preview. `SDL3-CS` 3.4.20 measured
+    well: zlib licensed like SDL itself, generated rather than hand written, version matched to
+    the vendored 3.4.0, managed assembly separate from its native packages, and every one of the
+    81 distinct SDL functions the Beef's `Sedulous.Shell.SDL3` actually calls is in it, which is
+    the check PortPlan asks for instead of taking advertised coverage. A probe published to a
+    NativeAOT binary drove this repository's own vendored `SDL3.dll` with all 16 checks holding,
+    headless on the dummy driver.
+
+    WHY IT WAS STILL NOT TAKEN. It drops the `SDL_` prefix from everything: `SDL_Init(.SDL_INIT_VIDEO)`
+    in the Beef would become `SDL.Init(SDL.InitFlags.Video)`, so the largest module that consumes
+    it would stop reading as a translation of the Beef it came from, against the rule the whole
+    port is held to. And the engine's window, input and audio entry points would be one
+    maintainer's package to version, where generating keeps a bump mechanical and the binding
+    ours.
+
+    WHAT IT COST. 1,067 lines of `generate.py` for 42,316 lines of generated C#, against the
+    Beef's 47,969 hand written. The generator's docstring is the construct-by-construct table,
+    the same shape `wgpu-Beef/generate.py` and `cimgui-Beef/generate_bindings.py` already have in
+    this tree, which is what PortPlan means by retargeting a generator being an edit to the
+    right-hand column.
+
+    WHAT THE ORACLE WAS. `SDL3-Beef/src` is a hand written binding of these same headers, so the
+    generator's `--audit` compares what it declares against what the Beef declares. That is what
+    found `const char *SDLCALL SDL_GetHint(...)`, where SDL writes the star against the calling
+    convention with no space and the obvious regex misses the function entirely. The compiler
+    found the rest, and the tests found what compiles and is still wrong: `SDL_WindowFlags` had
+    come out 32 bits wide, because the alias chain had followed `Uint64` through the
+    `typedef unsigned int Uint64` that SDL declares for a compiler without `stdint.h`, which
+    would have truncated every window flag above bit 31; and `SDL_Rect` had lost its `x`, because
+    `int x, y;` declares two fields and the generator was reading one.
 
 ## Open questions
 

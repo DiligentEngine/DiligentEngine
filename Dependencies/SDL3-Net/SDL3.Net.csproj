@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The SDL3 binding, generated from the vendored headers by generate.py. Nothing here is
+       written by hand, which is the point: an SDL bump is a re-run. See PORT_STATUS decision 18.
+  -->
+
+  <PropertyGroup>
+    <RootNamespace>SDL3</RootNamespace>
+    <AssemblyName>SDL3.Net</AssemblyName>
+    <Description>SDL3 bindings, generated from the SDL3 3.4.0 headers.</Description>
+
+    <!-- Generated code answers to the compiler, not to the house style: warnings are still
+         errors, so a real mistake fails the build, but a style rule has nothing to say about a
+         file no one types in. The doc comments are SDL's own, kept verbatim inside /* */ rather
+         than rewritten as XML, so there is no documentation file to generate either. -->
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <!-- latest-none rather than a mode: the engine's props set AnalysisLevel itself, and the
+         level carries the mode with it. Every name here is SDL's own, so the naming rules are
+         exactly the ones that must not fire: CA1707 would ask that SDL_INIT_VIDEO be renamed. -->
+    <AnalysisLevel>latest-none</AnalysisLevel>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="src\**" />
+    <Compile Include="src\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+    <!-- The SDL3 the engine already vendors, beside whatever loads this. One copy of SDL in the
+         repo while both trees are here: the Beef build and this one read the same dist. Linux
+         takes SDL3 from the system, as SDL3-Beef's README says it does there. -->
+    <Content Include="..\SDL3-Beef\dist\SDL3-3.4.0\lib\x64\SDL3.dll"
+             Link="SDL3.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>

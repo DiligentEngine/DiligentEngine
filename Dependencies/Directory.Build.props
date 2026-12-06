@@ -1,0 +1,9 @@
+<Project>
+
+  <!-- A binding is a project like any other, so it answers to the engine's settings: the
+       framework, the language rules, the AOT analyzers, the output under Bin/. Imported rather
+       than copied, so there is one place the engine's rules are written. -->
+
+  <Import Project="..\Code\Directory.Build.props" />
+
+</Project>

@@ -9,6 +9,13 @@
     <Project Path="Foundation/Diligent.Core.Generators.Tests/Diligent.Core.Generators.Tests.csproj" />
     <Project Path="Foundation/Diligent.Core.Tests/Diligent.Core.Tests.csproj" />
   </Folder>
+  <!-- The native bindings live outside Code/, under Dependencies/<name>-Net/, where Sedulous
+       keeps its Beef ones, and build with everything else. -->
+  <Folder Name="/Dependencies/">
+    <Project Path="../Dependencies/SDL3-Net/SDL3.Net.csproj" />
+    <Project Path="../Dependencies/SDL3-Net.Tests/SDL3.Net.Tests.csproj" />
+  </Folder>
+
   <Folder Name="/Engine/" />
   <Folder Name="/Pipeline/" />
   <Folder Name="/Editor/" />
