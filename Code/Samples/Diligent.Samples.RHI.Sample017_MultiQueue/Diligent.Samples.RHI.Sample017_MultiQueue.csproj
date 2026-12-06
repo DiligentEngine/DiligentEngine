@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Compute on a DEDICATED queue, feeding the graphics queue through a fence. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Samples.RHI.Sample017_MultiQueue</RootNamespace>
+    <AssemblyName>Sample017_MultiQueue</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- The sample numbers carry an underscore, as the Beef's did, so the folder and the type
+         match the shader folder under Data/Samples/RHI. -->
+    <NoWarn>$(NoWarn);IDE0005;CA1707</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Samples.Framework\Diligent.Samples.Framework.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

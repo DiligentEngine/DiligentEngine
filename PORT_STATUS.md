@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 4, 17 of 26; builds clean, 2,322 tests pass and 2 Linux-only skip. The RHI samples have started: the framework and Sample001, the framework verified by running it |
-| modules ported | 52 of 137 rows |
-| `.bf` files left to translate | 3,431 under `Code/` |
+| modules ported | 56 of 137 rows |
+| `.bf` files left to translate | 3,427 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -658,7 +658,19 @@ a screen rather than only in a suite.
       texture coordinates running outside the texture so the border is most of each quad.
 - [x] `Sample014_Blit` (232 code). A small target scaled up by a COPY: no pipeline, no shader, no
       pass, and the back buffer never a render target.
-- [ ] The other 16 RHI samples (5,741 code), Sample015 through Sample030.
+- [x] `Sample015_Queries` (267 code). GPU timestamps around a pass, resolved into a mappable
+      buffer and read a frame LATE, after the fence for that frame.
+- [x] `Sample016_Readback` (315 code). A 16x16 target copied back and counted. It does not just
+      run: a triangle covering half of clip space reads back as exactly 128 of 256 pixels, 50%,
+      with the interpolated centre colour, so the whole path is VERIFIED by a number.
+- [x] `Sample017_MultiQueue` (406 code). Compute on a dedicated queue feeding graphics through a
+      fence, the wait on the GPU rather than the CPU. Reports "Using a dedicated compute queue" on
+      this machine, so the two queue path really ran.
+- [x] `Sample020_MeshShaders` (184 code). A triangle emitted entirely by a mesh shader at shader
+      model 6.5: no vertex buffer, no vertex shader, and the pass extension rather than its base
+      interface.
+- [ ] The other 12 RHI samples (4,569 code): Sample018, Sample019 and Sample021 through
+      Sample030.
 
 ### The two backend arms, to port later
 
