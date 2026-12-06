@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Vulkan backend. The binding it calls is Dependencies/Vulkan-Net, a fork of
+       EvergineTeam/Vulkan.NET whose generator emits sType defaults and function pointers; see
+       that folder's PROVENANCE.md, and PORT_STATUS decision 6 for why it is a fork. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.RHI.Vulkan</RootNamespace>
+    <Description>The Vulkan RHI backend.</Description>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, which a backend
+         implements all of. An unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\..\..\Dependencies\Vulkan-Net\src\Vulkan.Net.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The RHI's own handle aliases, not a second copy. -->
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>
