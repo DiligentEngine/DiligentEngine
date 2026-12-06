@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 4, 17 of 26; builds clean, 2,322 tests pass and 2 Linux-only skip. The RHI samples have started: the framework and Sample001, the framework verified by running it |
-| modules ported | 39 of 137 rows |
-| `.bf` files left to translate | 3,444 under `Code/` |
+| modules ported | 42 of 137 rows |
+| `.bf` files left to translate | 3,441 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -632,7 +632,13 @@ a screen rather than only in a suite.
       `--frames=N` exists for.
 - [x] `Samples.RHI.Sample001_Triangle` (204 code). A coloured triangle from a vertex buffer: the
       smallest thing that exercises compile, upload, pipeline, pass, submit and present.
-- [ ] The other 29 RHI samples (9,300 code), Sample002 through Sample030.
+- [x] `Sample002_Textures` (280 code). A textured quad: the binding model every later sample
+      builds on.
+- [x] `Sample003_UniformBuffers` (297 code). A rotating cube: a uniform buffer for the matrix,
+      push constants for a tint, a depth buffer.
+- [x] `Sample004_Compute` (339 code). A point grid animated by compute and drawn as geometry out
+      of the same buffer, so the barriers between the two passes are the sample.
+- [ ] The other 26 RHI samples (8,384 code), Sample005 through Sample030.
 
 ### The two backend arms, to port later
 
@@ -983,6 +989,7 @@ here gets rediscovered as a bug.
 | The samples' Android data branch has no counterpart yet | `Samples.Framework/SampleApp.cs` | the Beef's `Run` had a `BF_PLATFORM_ANDROID` branch mounting the app's APK in place (`--apk`, through a `ZipFileSystem` over `assets/Data`) instead of resolving a data root. There is no Android host in this tree, so the branch has nothing to compile against; `VFS.Zip` is ported and ready for it, and the comment in `Run` says what the branch did |
 | A sample's fields are properties on the base | `Samples.Framework/SampleApp.cs` | the Beef exposed `mShell`, `mDevice`, `mWidth` and the rest as `protected` fields a sample assigned at will. They are `protected` properties with private setters here, so a sample reads the device and the swap chain but cannot reseat them behind the framework's back, which is what the Beef's teardown assumed anyway |
 | `DepthBuffer`'s handles are properties, so destroy takes a local | `Samples.Framework/DepthBuffer.cs` | the Beef's `Texture` and `View` were public fields passed straight to `DestroyTexture(ref ...)`. A C# property cannot be passed by `ref`, so each destroy copies to a local, passes that, and writes it back. The same three lines either way, and the handles stay read-only to a sample |
+| A desc struct is built with `new`, NEVER `default` | every sample, `RHI.Capture.Tests/ScreenshotTests.cs` | the second time this trap has been paid for in this port, after `ClearColor` in RenderGraph, and this time RUNNING the samples is what found it. The RHI's desc structs carry field initialisers and a parameterless constructor; C# runs those only for `new`, so `RenderPipelineDesc desc = default` zeroes them. `PrimitiveTopology.PointList` is 0, so Sample002, which never sets Topology because the Beef's `RenderPipelineDesc()` already said TriangleList, asked the GPU for a POINT LIST and Vulkan's validation layer said so: "PointSize is not written to, but Pipeline topology is set to VK_PRIMITIVE_TOPOLOGY_POINT_LIST". `Multisample.SampleCount` was 0 rather than 1 by the same route. Nine sites corrected; a C struct in a binding (`SDL_VirtualJoystickDesc`) stays `default`, since zeroed is what C means there |
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.

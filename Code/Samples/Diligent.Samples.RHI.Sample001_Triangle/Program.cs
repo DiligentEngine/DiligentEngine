@@ -108,7 +108,7 @@ internal sealed class TriangleSample : SampleApp
             ClearValue = new ClearColor(0.1f, 0.1f, 0.15f, 1.0f),
         };
 
-        RenderPassDesc passDesc = default;
+        RenderPassDesc passDesc = new RenderPassDesc();
         passDesc.ColorAttachments.Add(colorAttachment);
 
         IRenderPassEncoder pass = encoder.BeginRenderPass(passDesc)!;
@@ -266,7 +266,7 @@ internal sealed class TriangleSample : SampleApp
         VertexBufferLayout[] buffers = [vertexLayout];
         ColorTargetState[] targets = [colorTarget];
 
-        RenderPipelineDesc desc = default;
+        RenderPipelineDesc desc = new RenderPipelineDesc();
         desc.Layout = m_pipelineLayout;
         desc.Vertex.Shader = new ProgrammableStage(m_vertexShader, "VSMain", ShaderStage.Vertex);
         desc.Vertex.Buffers = buffers;

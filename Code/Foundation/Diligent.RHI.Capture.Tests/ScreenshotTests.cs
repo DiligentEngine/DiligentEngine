@@ -281,7 +281,7 @@ public unsafe class ScreenshotTests
             ClearValue = new ClearColor(0.2f, 0.6f, 1.0f, 1.0f),
         };
 
-        RenderPassDesc passDesc = default;
+        RenderPassDesc passDesc = new RenderPassDesc();
         passDesc.ColorAttachments.Add(colorAttachment);
         IRenderPassEncoder? pass = encoder.BeginRenderPass(passDesc);
         Assert.NotNull(pass);
