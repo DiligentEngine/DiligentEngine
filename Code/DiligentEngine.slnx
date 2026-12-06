@@ -13,6 +13,8 @@
     <Project Path="Foundation/Diligent.Fonts/Diligent.Fonts.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Tests/Diligent.Fonts.Tests.csproj" />
     <Project Path="Foundation/Diligent.VG.Resource/Diligent.VG.Resource.csproj" />
+    <Project Path="Foundation/Diligent.VG.SVG/Diligent.VG.SVG.csproj" />
+    <Project Path="Foundation/Diligent.VG.SVG.Tests/Diligent.VG.SVG.Tests.csproj" />
     <Project Path="Foundation/Diligent.VG.Resource.Tests/Diligent.VG.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.VG/Diligent.VG.csproj" />
     <Project Path="Foundation/Diligent.VG.Tests/Diligent.VG.Tests.csproj" />

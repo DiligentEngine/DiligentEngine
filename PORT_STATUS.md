@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3, 9 of 20; builds clean, 1,404 tests pass and 2 Linux-only skip |
-| modules ported | 18 of 137 rows |
-| `.bf` files left to translate | 3,798 under `Code/` |
+| current wave | 3, 9 of 20; builds clean, 1,555 tests pass and 2 Linux-only skip |
+| modules ported | 19 of 137 rows |
+| `.bf` files left to translate | 3,780 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -387,13 +387,17 @@ they land.
 - [ ] `Fonts.DistanceField` (159 code, 80 tests)
 - [ ] `Fonts.Bidi` (102 code, 0 tests)
 
-### Wave 6: 1 of 24 (20,718 code, 10,610 tests)
+### Wave 6: 2 of 24 (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
 - [ ] `Scene` (4,325 code, 2,897 tests)
 - [ ] `VG.Renderer` (2,350 code, 950 tests)
-- [ ] `VG.SVG` (1,986 code, 814 tests)
+- [x] `VG.SVG` (1,986 code, 814 tests). The reader over the SVG subset an icon uses, its
+      colour, path and transform parsers, and the pass that draws a parsed document into a
+      context. 151 cases, the Beef's 113 re-cut: eleven of its cases looped over a table of
+      inputs, which become `[Theory]` rows so a failure names the input rather than printing it
+      into a message
 - [ ] `Model.FBX` (1,494 code, 482 tests)
 - [ ] `Pipeline.Importer` (1,438 code, 303 tests)
 - [ ] `Pipeline.Cook` (1,150 code, 779 tests)
@@ -725,6 +729,10 @@ here gets rediscovered as a bug.
 | A layer's stacks are swapped aside, not copied | `VG/VGContext.cs` | Beef's `Swap!(save.ClipPaths, mClipPaths)` traded the lists, which is what gives a layer's content a clip and opacity stack of its own and hands the enclosing ones back at the pop. C# says the same with a tuple assignment, which is why those four fields are not readonly |
 | A glyph walk's text and positions are copied for the pass delegate | `VG/VGContext.cs` | the Beef passed a closure over its `StringView` and `Span<GlyphPosition>` to the per pass emitter, which runs the walk once for the shadow, once for the glow, once for the outline and once for the glyphs. A C# lambda cannot capture a span at all, so the text and the positions are copied once per draw. The alternative was four separate walks or a ref struct enumerator per pass, and neither reads as the Beef does |
 | `VGContext` stays one file | `VG/VGContext.cs` | 3,120 lines, the largest file in the port, where the house style would reach for partial declarations. It is one class in the Beef and one class in Raptor, the drawing surface a caller holds, and splitting it would put the pixel snapping, the clip replay and the stencil phases in different files from the calls that use them |
+| A scan helper returns `bool` with an `out`, not a `Result` | `VG.SVG/SVGPathParser.cs`, `SVGTransformParser.cs` | the Beef wrapped `ScanNumber`'s bool in `Result<float, ErrorCode>` purely so `Try!` could early-return from it, then threw the error code away. Without that macro the wrapper buys nothing, and `ScanNumber` itself already has the shape. The flag reader keeps an `out` for its value, since a zero flag and a failure are both `false` |
+| The named colour table is static | `VG.SVG/SVGColorParser.cs` | Beef's `scope` had nowhere else to put a literal table, so thirty entries were built on the stack per colour parsed. It holds no state, so it is `static readonly` and a document's hundred colours read one table |
+| The attribute map's repeated key assigns | `VG.SVG/SVGAttributes.cs` | both take the LAST value, as a browser does. The Beef had to find the string it owned and overwrite it in place to avoid leaking the key; C# assigns over the entry |
+| Collapsed inner text is returned, not appended | `VG.SVG/SVGLoader.cs` | the Beef appended into the element's owned `String`; C# builds it in a `StringBuilder` and hands back the `string`. The one caller passed an empty target, so the accumulating form was never used |
 
 ## Decisions taken
 

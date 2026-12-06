@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The SVG reader and its renderer: a hand written parser over the subset an icon or a piece
+       of interface art uses, and the pass that draws a parsed document into a VGContext. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.VG.SVG</RootNamespace>
+    <Description>Reads SVG documents and draws them through a vector graphics context.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts\Diligent.Fonts.csproj" />
+    <ProjectReference Include="..\Diligent.VG\Diligent.VG.csproj" />
+  </ItemGroup>
+
+</Project>
