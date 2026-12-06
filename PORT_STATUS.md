@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 4, 17 of 26; builds clean, 2,322 tests pass and 2 Linux-only skip. The RHI samples have started: the framework and Sample001, the framework verified by running it |
-| modules ported | 48 of 137 rows |
-| `.bf` files left to translate | 3,435 under `Code/` |
+| modules ported | 52 of 137 rows |
+| `.bf` files left to translate | 3,431 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -650,7 +650,15 @@ a screen rather than only in a suite.
       the GPU and every level transitioned to shader read in one barrier.
 - [x] `Sample010_MSAA` (228 code). Four sample rendering resolved as the pass ENDS, with the
       pipeline's sample count matched to the attachment's.
-- [ ] The other 20 RHI samples (6,664 code), Sample011 through Sample030.
+- [x] `Sample011_MRT` (366 code). Two outputs from one fragment shader, then a composite pass
+      that reads both back, which is what proves they were written.
+- [x] `Sample012_Wireframe` (325 code). Wireframe as a FILL MODE, asked for as a device feature
+      and checked as well as requested; depth tested but not written, since the edges overlap.
+- [x] `Sample013_BorderSampler` (365 code). Three border colours over the same geometry, with
+      texture coordinates running outside the texture so the border is most of each quad.
+- [x] `Sample014_Blit` (232 code). A small target scaled up by a COPY: no pipeline, no shader, no
+      pass, and the back buffer never a render target.
+- [ ] The other 16 RHI samples (5,741 code), Sample015 through Sample030.
 
 ### The two backend arms, to port later
 
