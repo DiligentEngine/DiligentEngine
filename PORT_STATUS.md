@@ -322,8 +322,9 @@ they land.
 - [x] `Runtime` (2,229 code, 2,319 tests). The subsystem manager and its lifecycle, the plugin
       manifest and its checks, the project's entries and their settings, the loader's recording
       and the host that decides what a project enables. 58 cases, the Beef's 55 plus the part
-      kinds parsed exactly, the host platform tag, and the one that reads a manifest the BEEF
-      engine wrote (see open question 5, now answered)
+      kinds parsed exactly, the host platform tag, and the two that pin the clean break: a
+      manifest the BEEF engine wrote is refused, and the engine's own packages' manifests are
+      still its until the content migration (open question 5)
 - [ ] `Resource` (1,753 code, 2,576 tests)
 - [ ] `Net.WebSocket` (1,677 code, 1,115 tests)
 - [ ] `Fonts.TrueType` (1,644 code, 846 tests)
@@ -451,6 +452,11 @@ deferred backends.
 - [ ] `RHI.DX12` (9,218), once Vulkan has proven the abstraction and `RHI.Validation` can check
       it
 - [ ] `RHI.WebGPU` (7,306), with `Shell.Web` and `Runtime.Web` when the web target is real
+- [ ] **The content migration.** Every stored payload in the tree (`Data/`, the sample projects,
+      each package's `Plugin.xml`) names its type as the Beef engine did, and this build refuses
+      those by design (open question 5). They are re-written once the pipeline is ported: whatever
+      re-cooks content stamps the current envelope, and until then a test that wants to read one
+      re-stamps a copy and says so. Nothing is edited by hand.
 
 ## The native bindings
 
@@ -834,14 +840,13 @@ Still open, from `PortPlan.md`, and each one blocks something eventually:
    Sedulous already did it once for the renderer (`FrameArena : ITypedAllocator`, 120 lines, 11
    `new:arena` sites). The middle path on the table is generalising `FrameArena` into
    `Sedulous.Core`, since `Core` is wave 2 either way.
-5. **Byte-for-byte data versions? ANSWERED for the type envelope, 2026-12-05.** A stored
-   payload's version envelope carries the hash of its type's QUALIFIED NAME, so every file the
-   Beef engine wrote names `Sedulous.*` and this build's types name `Diligent.*`: without a
-   rename, the envelope refuses the file rather than guessing, which is what it is for. Core
-   already ships the mechanism, `SerializableRenames.Register(formerName, currentName)`, and the
-   Runtime port proves it over the engine's own `Code/Plugins/*/Plugin.xml`: refused before the
-   rename, read after it, with not one file edited. So the answer for the envelope is a single
-   process-wide rename table, registered at startup before anything loads, with one line per
-   serializable type the port moves. What is still open is WHERE that table lives (every
-   serializable type is one line, so a generated one is worth considering) and whether the FIELD
-   layout stays byte-for-byte too, which only a cooked-content comparison can settle.
+5. **Byte-for-byte data versions? DECIDED, 2026-12-05: a clean break.** A stored payload's
+   version envelope carries the hash of its type's QUALIFIED NAME, so every file the Beef engine
+   wrote names `Sedulous.*` and this build's types name `Diligent.*`: the envelope refuses such a
+   file rather than guessing, which is what it is for. Core ships a mechanism that would keep
+   them readable (`SerializableRenames.Register(formerName, currentName)`, one line per moved
+   type, registered at startup), and the Runtime port demonstrated it works over the engine's own
+   `Code/Plugins/*/Plugin.xml`. The decision is NOT to use it: the content is re-cooked once the
+   pipeline is ported, and nothing registers a rename. What that leaves is the migration item
+   below; the field layout question (whether a re-cooked file is byte-for-byte what Raptor
+   writes) is still only answerable by comparing cooked output.

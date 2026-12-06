@@ -24,8 +24,8 @@ public class PluginManifestTests
     /// rather than written as a literal: the Beef's manifests carry the hash of
     /// `Sedulous.Runtime.PluginManifest`, and this type is `Diligent.Runtime.PluginManifest`.
     /// TheEnvelopeIdIsTheHashOfTheTypesName pins where the number comes from, and
-    /// AManifestWrittenByTheBeefEngineReadsOnceItsRenameIsRegistered pins that the old one still
-    /// reads.
+    /// AManifestTheBeefEngineWroteIsRefused pins that the old one does not read, which is what
+    /// the port's clean break means.
     private static string HandWritten => $$"""
         <root>
         	<array name="dataVersions" count="1">
@@ -133,71 +133,59 @@ public class PluginManifestTests
     }
 
     /// Every manifest the Beef engine wrote, the engine's own packages' Plugin.xml among them,
-    /// carries the hash of `Sedulous.Runtime.PluginManifest`. Registering that as a former
-    /// identity is what lets this build read them, with no edit to a single file.
+    /// carries the hash of `Sedulous.Runtime.PluginManifest`, so this build REFUSES it rather
+    /// than guessing at its layout.
     ///
-    /// Stated here because it is the whole of the port's answer for stored data whose type moved,
-    /// and it is Core's own mechanism rather than anything this module adds.
+    /// That is the port's decision, not an oversight: a clean break, with the content re-cooked
+    /// once the pipeline is ported, over carrying a rename table for every type that moved. Core
+    /// has the other mechanism (SerializableRenames) should that ever be wanted; nothing here
+    /// registers one.
     [Fact]
-    public void AManifestWrittenByTheBeefEngineReadsOnceItsRenameIsRegistered()
+    public void AManifestTheBeefEngineWroteIsRefused()
     {
-        string beefWritten = HandWritten.Replace(
-            PluginManifest.StableTypeId.ToString(CultureInfo.InvariantCulture),
-            TypeId.Of("Sedulous.Runtime.PluginManifest").ToString(CultureInfo.InvariantCulture),
-            StringComparison.Ordinal);
+        string beefWritten = BeefWritten(HandWritten);
 
-        SerializableRenames.Clear();
-        try
-        {
-            // Without the rename it is refused rather than guessed at.
-            PluginManifest refused = new PluginManifest();
-            Assert.True(PluginManifest.Read(beefWritten, refused).IsError);
+        PluginManifest refused = new PluginManifest();
+        Assert.True(PluginManifest.Read(beefWritten, refused).IsError);
 
-            SerializableRenames.Register("Sedulous.Runtime.PluginManifest",
-                "Diligent.Runtime.PluginManifest");
-
-            PluginManifest read = new PluginManifest();
-            Assert.True(PluginManifest.Read(beefWritten, read).IsOk);
-            Assert.Equal("probe", read.Id);
-            Assert.Equal(2, read.Parts.Count);
-        }
-        finally
-        {
-            SerializableRenames.Clear();
-        }
+        // And the current one reads, so the refusal is about the stored name and nothing else.
+        PluginManifest read = new PluginManifest();
+        Assert.True(PluginManifest.Read(HandWritten, read).IsOk);
+        Assert.Equal("probe", read.Id);
     }
 
-    /// Each engine package's Plugin.xml reads and passes the checks for the engine it names.
+    /// The engine's own packages' Plugin.xml files are still the ones the Beef engine wrote, so
+    /// this build refuses them until the content migration re-stamps their envelope. Their
+    /// CONTENT is checked here all the same, through the same fields read off a re-stamped copy,
+    /// so a package whose manifest stops being well formed still fails a test.
     ///
     /// Beef read the file at COMPILE time (`Compiler.ReadText`), so a missing or moved file was a
     /// build error. The csproj embeds it as a resource, which fails the build the same way.
     [Fact]
-    public void TheEnginesPackagesManifestsReadAndPassTheirChecks()
+    public void TheEnginesPackagesManifestsAreTheBeefsUntilTheContentMigration()
     {
-        string imguiXml = EmbeddedManifest("Imgui");
+        string onDisk = EmbeddedManifest("Imgui");
 
-        SerializableRenames.Clear();
-        try
-        {
-            // The files on disk were written by the Beef engine, under its own type name.
-            SerializableRenames.Register("Sedulous.Runtime.PluginManifest",
-                "Diligent.Runtime.PluginManifest");
+        // As it stands on disk: written under the former type name, so refused.
+        PluginManifest refused = new PluginManifest();
+        Assert.True(PluginManifest.Read(onDisk, refused).IsError);
 
-            PluginManifest imgui = new PluginManifest();
-            Assert.True(PluginManifest.Read(imguiXml, imgui).IsOk);
-            Assert.Equal("imgui", imgui.Id);
-            Assert.True(imgui.HasPart(PluginPartKind.Engine));
-            Assert.NotNull(imgui.FindPlatform("Linux64"));
-            Assert.NotNull(imgui.FindPlatform("Win64"));
-            Assert.NotNull(imgui.FindPlatform("Web"));
+        // Re-stamped, which is what the migration will do to the file itself.
+        string migrated = onDisk.Replace(
+            TypeId.Of("Sedulous.Runtime.PluginManifest").ToString(CultureInfo.InvariantCulture),
+            PluginManifest.StableTypeId.ToString(CultureInfo.InvariantCulture),
+            StringComparison.Ordinal);
 
-            StringBuilder whyNot = new StringBuilder();
-            Assert.True(imgui.Check($"{imgui.EngineVersion}.0", whyNot), whyNot.ToString());
-        }
-        finally
-        {
-            SerializableRenames.Clear();
-        }
+        PluginManifest imgui = new PluginManifest();
+        Assert.True(PluginManifest.Read(migrated, imgui).IsOk);
+        Assert.Equal("imgui", imgui.Id);
+        Assert.True(imgui.HasPart(PluginPartKind.Engine));
+        Assert.NotNull(imgui.FindPlatform("Linux64"));
+        Assert.NotNull(imgui.FindPlatform("Win64"));
+        Assert.NotNull(imgui.FindPlatform("Web"));
+
+        StringBuilder whyNot = new StringBuilder();
+        Assert.True(imgui.Check($"{imgui.EngineVersion}.0", whyNot), whyNot.ToString());
     }
 
     [Fact]
@@ -414,6 +402,12 @@ public class PluginManifestTests
         return !manifest.Check(engineVersion, whyNot)
             && whyNot.ToString().Contains(expected, StringComparison.Ordinal);
     }
+
+    /// The same payload as the Beef engine wrote it: the envelope under the former type name.
+    private static string BeefWritten(string current) => current.Replace(
+        PluginManifest.StableTypeId.ToString(CultureInfo.InvariantCulture),
+        TypeId.Of("Sedulous.Runtime.PluginManifest").ToString(CultureInfo.InvariantCulture),
+        StringComparison.Ordinal);
 
     /// An engine package's Plugin.xml, embedded by the csproj.
     private static string EmbeddedManifest(string package)
