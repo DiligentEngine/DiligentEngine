@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The render hardware interface: the vocabulary every backend implements and every renderer
+       speaks. Interfaces, descriptors and enums only; no backend, and nothing that talks to a
+       driver. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.RHI</RootNamespace>
+    <Description>The render hardware interface: devices, resources, passes and pipelines, as the abstraction a backend implements.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+  </ItemGroup>
+
+</Project>

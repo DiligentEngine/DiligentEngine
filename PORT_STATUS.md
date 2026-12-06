@@ -244,7 +244,11 @@ Started, in file order rather than as one commit:
 
 - [ ] `Animation` (4,350 code, 2,482 tests)
 - [ ] `Shaders` (3,916 code, 1,880 tests)
-- [ ] `RHI` (3,587 code, 0 tests)
+- [~] `RHI` (3,587 code, 0 tests). IN PROGRESS: the 42 enums are translated and verified
+      member for member against the Beef, names and explicit values in order, because a
+      backend's tables and a cooked pipeline store the numbers. The descriptors, the interfaces,
+      the resource tables and the submission tracker are still to come, so the Beef sources stay
+      until they are
 - [ ] `Xml` (3,057 code, 1,315 tests)
 - [ ] `Net` (2,677 code, 2,390 tests)
 - [ ] `Physics` (2,147 code, 1,657 tests)
