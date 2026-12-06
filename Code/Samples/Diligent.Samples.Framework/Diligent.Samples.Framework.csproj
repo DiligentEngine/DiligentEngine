@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The base every RHI sample derives from: a window, a backend, a device, a queue and a swap
+       chain, with event pumping, timing and screenshots.
+
+       BACKENDS: Vulkan only for now. The Beef framework also selected D3D12 and WebGPU;
+       RHI.DX12 and RHI.WebGPU are not ported yet, so those two arms report that the backend is
+       not built in. See PORT_STATUS.md. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Samples.Framework</RootNamespace>
+    <AssemblyName>Diligent.Samples.Framework</AssemblyName>
+    <Description>The base class and helpers every RHI sample derives from.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- The linked Aliases.cs declares all fifteen RHI handles; a sample uses a few. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI.Capture\Diligent.RHI.Capture.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI.Validation\Diligent.RHI.Validation.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI.Vulkan\Diligent.RHI.Vulkan.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shaders\Diligent.Shaders.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell\Diligent.Shell.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS.Zip\Diligent.VFS.Zip.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

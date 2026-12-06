@@ -31,6 +31,8 @@
     <Project Path="Foundation/Diligent.Image.IO.Tests/Diligent.Image.IO.Tests.csproj" />
     <Project Path="Foundation/Diligent.RHI.Capture/Diligent.RHI.Capture.csproj" />
     <Project Path="Foundation/Diligent.RHI.Capture.Tests/Diligent.RHI.Capture.Tests.csproj" />
+    <Project Path="Samples/Diligent.Samples.Framework/Diligent.Samples.Framework.csproj" />
+    <Project Path="Samples/Diligent.Samples.RHI.Sample001_Triangle/Diligent.Samples.RHI.Sample001_Triangle.csproj" />
     <Project Path="Foundation/Diligent.Imaging.Tests/Diligent.Imaging.Tests.csproj" />
     <Project Path="Foundation/Diligent.Json/Diligent.Json.csproj" />
     <Project Path="Foundation/Diligent.Input/Diligent.Input.csproj" />

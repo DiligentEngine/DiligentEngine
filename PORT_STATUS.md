@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 17 of 26; builds clean, 2,322 tests pass and 2 Linux-only skip |
-| modules ported | 37 of 137 rows |
-| `.bf` files left to translate | 3,450 under `Code/` |
+| current wave | 4, 17 of 26; builds clean, 2,322 tests pass and 2 Linux-only skip. The RHI samples have started: the framework and Sample001, the framework verified by running it |
+| modules ported | 39 of 137 rows |
+| `.bf` files left to translate | 3,444 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -309,7 +309,7 @@ Started, in file order rather than as one commit:
 - [x] `Messaging` (215 code, 161 tests)
 - [x] `Lod` (85 code, 60 tests)
 
-### Wave 4: 13 of 26 (44,696 code, 18,114 tests)
+### Wave 4: 17 of 26 (44,696 code, 18,114 tests)
 
 One RHI backend only, and it is Vulkan. The wave holds 28 modules; `RHI.DX12` (9,218 code) and
 `RHI.WebGPU` (7,306 code, 2,071 tests) are not ported here and are listed under After the first
@@ -617,6 +617,41 @@ Unblocked by wave 12.
 
 - [ ] `Scene.Pipeline` (612 code, 636 tests)
 - [ ] `Render.Pipeline` (343 code, 209 tests)
+
+## The RHI samples
+
+Thirty samples over one framework, each a small program that drives the RHI directly: the
+reference for what the abstraction can actually do, and the way a backend change gets looked at on
+a screen rather than only in a suite.
+
+- [x] `Samples.Framework` (750 code, 0 tests). The base every sample derives from: a window, a
+      backend, a device, a queue and a swap chain, with event pumping, timing, polled resize and
+      screenshots. VERIFIED by running Sample001 rather than only building it: a real Vulkan
+      device (an RTX 3060 on this machine), the swap chain negotiating FIFO and R8G8B8A8_SRGB, 8
+      frames rendered and a clean exit 0 through the real shutdown path, which is what
+      `--frames=N` exists for.
+- [x] `Samples.RHI.Sample001_Triangle` (204 code). A coloured triangle from a vertex buffer: the
+      smallest thing that exercises compile, upload, pipeline, pass, submit and present.
+- [ ] The other 29 RHI samples (9,300 code), Sample002 through Sample030.
+
+### The two backend arms, to port later
+
+`SampleApp.CreateBackend` has three arms in the Beef: Vulkan, D3D12 (Windows only) and WebGPU
+(everywhere but Android). `RHI.DX12` (8,593 lines, 40 files, and NO tests in the Beef) and
+`RHI.WebGPU` (6,718 lines, 40 files, 2,790 test lines) are not ported, so those two arms report
+that the backend is not built in this tree and name the flag to use instead.
+
+They do NOT fall back to Vulkan: a sample that looked like it ran on D3D12 while running on
+Vulkan is worse than one that refuses. Each arm is a single CreateBackend call once its backend
+lands, and the C# comment beside it says exactly what the Beef's arm did.
+
+### What the screenshot flags do in these samples: nothing
+
+`SampleApp` carries the whole `--screenshot` path, and NONE of the thirty samples calls
+`CaptureBackbuffer`. Measured, not assumed: `grep -l CaptureBackbuffer` over all thirty Beef
+samples returns none. So the flags parse and arm and never fire here. Carried across as it
+stands, because the framework is also the base for anything else built on it, but worth knowing
+before someone passes `--screenshot` to a sample and waits for a file.
 
 ## After the first pass
 
@@ -945,6 +980,9 @@ here gets rediscovered as a bug.
 | The log goes through GlobalLogger's interpolated handler | `RHI.Capture/ScreenshotCapture.cs` | the Beef wrote `GlobalLog(.Error, scope $"...")`, which formats the string and then decides whether anything wanted it. `GlobalLogger.Log` takes an `[InterpolatedStringHandlerArgument]`, so nothing in the message is evaluated when no logger is installed or the level is filtered. Strictly better than the Beef at the same call shape, and the reason no call here uses `string.Create` |
 | A consumer of the RHI's handles links `Aliases.cs` and suppresses IDE0005 | `RHI.Capture/*.csproj` | a `global using` is per project, so the handle aliases do not reach a consumer through a ProjectReference. RenderGraph and RHI.Validation already link the one file that declares them and suppress IDE0005, because it declares fifteen handles and no consumer uses all of them. Matched rather than restated: a second declaration of the same alias is the thing most likely to drift |
 | The GPU case probes Vulkan only, for now | `RHI.Capture.Tests/ScreenshotTests.cs` | the Beef's `AClearedRgba8AndBgra8TargetRoundTripsToAPngOnVulkanAndWebGpu` probed both backends. `RHI.WebGPU` has not been ported, so the case is named `...OnVulkan` and runs the Vulkan half. Recorded as a GAP rather than a decision: `ProbeOn` takes any `IBackend` and already skips one it cannot create, so restoring the WebGPU half is two lines and a reference |
+| The samples' Android data branch has no counterpart yet | `Samples.Framework/SampleApp.cs` | the Beef's `Run` had a `BF_PLATFORM_ANDROID` branch mounting the app's APK in place (`--apk`, through a `ZipFileSystem` over `assets/Data`) instead of resolving a data root. There is no Android host in this tree, so the branch has nothing to compile against; `VFS.Zip` is ported and ready for it, and the comment in `Run` says what the branch did |
+| A sample's fields are properties on the base | `Samples.Framework/SampleApp.cs` | the Beef exposed `mShell`, `mDevice`, `mWidth` and the rest as `protected` fields a sample assigned at will. They are `protected` properties with private setters here, so a sample reads the device and the swap chain but cannot reseat them behind the framework's back, which is what the Beef's teardown assumed anyway |
+| `DepthBuffer`'s handles are properties, so destroy takes a local | `Samples.Framework/DepthBuffer.cs` | the Beef's `Texture` and `View` were public fields passed straight to `DestroyTexture(ref ...)`. A C# property cannot be passed by `ref`, so each destroy copies to a local, passes that, and writes it back. The same three lines either way, and the handles stay read-only to a sample |
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.
