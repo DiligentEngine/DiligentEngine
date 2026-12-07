@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,212 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 73 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2908 under `Code/` |
+| current wave | 5 begun; builds clean, 3,240 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 74 of 137 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2898 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1110,7 +1110,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       the factory is the `as` cast alone, the Beef's delete-on-mismatch branch having nothing to
       do here.
 
-### Wave 7: 4 of 18 (65,718 code, 42,641 tests)
+### Wave 7: 5 of 18 (65,718 code, 42,641 tests)
 
 - [ ] `GUI` (50,835 code, 30,812 tests)
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
@@ -1247,7 +1247,41 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       its profile copy copies values rather than taking the object, which a reference could
       otherwise let a later write reach back through.
 - [ ] `Geometry.Pipeline` (739 code, 841 tests)
-- [ ] `Materials.Resource` (714 code, 825 tests)
+- [x] `Materials.Resource` (measured 630 code, 1052 tests; 764 and 1146 in C#). COMPLETE: the
+      authored material record, the forward shader's contract, and the factory that builds a
+      cooked source into a runtime material, resolving its shader and its texture slots and
+      recording the dependency edges a reload travels. All 27 Beef cases are ported, as 28 xunit
+      cases: the depth and pick program case was a Beef loop over two bools and is a `[Theory]`
+      with one `[InlineData]` each, so it reports as two.
+      Five divergences.
+      A MATERIAL'S TEXTURE HOLD IS HANDED OVER rather than shared, and it is never given back.
+      Beef's `ResourceHold` was a `SharedObject`: the factory made one, handed the material a
+      share and released its own, and the LAST share out called `Forget()` on the handle, so
+      deleting a material (and any copy of it) released the texture. C#'s `ResourceHold` is
+      `IDisposable` with one owner, `Material` is not disposable, and nothing disposes the hold,
+      so the handle's hold count never comes back down and `ResourceManager.Purge` keeps the
+      texture for the life of the manager even once every material that drew with it is gone.
+      This is a LEAK the Beef did not have, and the module's test says so where it is missed
+      (`AMaterialAndItsCopyHoldTheTextureTheyDrawWith` asserts the hold is taken and that the
+      texture stays, instead of the Beef's last two assertions, which have no C# counterpart).
+      The fix is a decision about the resource layer's lifetimes, not about this module, and it is
+      open question 7 below. `Models.Resource` hands its albedo hold over the same way and is
+      subject to the same question.
+      `MaterialFactory.ResolveShaderName` ANSWERS A RECORD. The Beef filled an out string and two
+      `ref` parameters with the depth and pick names; a `private readonly record struct
+      ShaderNames` carries the three out together, which is one return value instead of three
+      bound-together outputs.
+      `ForwardMaterialContract.IsComplete` takes an `out string missing` where the Beef took an
+      optional caller owned `String` to append the first missing name to. There is no caller owned
+      buffer to fill here, and an `out` is how C# answers "no, and here is why".
+      `MaterialSource.MigrateWindLanes` reads and writes the uniform blob with
+      `MemoryMarshal.Read`/`Write` where the Beef did pointer arithmetic into it, and truncates
+      its parallel lists through a private `Truncate<T>` because C#'s `List<T>.Count` is not
+      settable the way Beef's was.
+      `MaterialEffectGroup.IsActive` is a METHOD here, taking the values span it reads the gate
+      out of, so the Beef's `group.IsActive` over a material's own defaults is
+      `group.IsActiveByDefault`. That was `Materials`' call, not this module's; it is noted
+      because this module's tests are the first callers to meet it.
 - [ ] `Fonts.Pipeline` (533 code, 390 tests)
 - [x] `Render.Api` (452 code, 0 tests; measured 676 code lines). COMPLETE, and no tests, as
       the Beef has none: it is a SEAM of interfaces and value types, naming only core, RHI and
@@ -2139,3 +2173,26 @@ Still open, from `PortPlan.md`, and each one blocks something eventually:
    (`SetComponentBoxed`), and a settings block, being an object, needs nothing further. So what
    remains for the accessors is the COST and the trimming, not the semantics: the walk above is
    correct today and is what they would have to reproduce.
+
+7. **Who gives a resource hold back? FOUND porting `Materials.Resource`, 2026-12-07.** Beef's
+   `ResourceHold` was a `SharedObject`, so a holder's share went when the holder was deleted and
+   the last share out called `Forget()` on the handle. C#'s is `IDisposable` with one owner, and
+   the two holders that exist today are products nothing disposes: a `Material` holding the
+   texture it draws with, and a model's mesh holding its albedo. Neither `Material` nor the model
+   product is `IDisposable`, so the hold is never disposed, the handle's hold count never comes
+   back down, and `ResourceManager.Purge` keeps that texture for the life of the manager even
+   once every material that drew with it is gone. The Beef released it; this is a LEAK the port
+   introduced, and it is why `Materials.Resource.Tests` asserts the texture STAYS rather than
+   that it goes.
+   Three shapes are on the table. Make the products disposable and have the manager dispose a
+   product it releases, which is explicit and matches how the manager already treats a product's
+   GPU objects, but puts `IDisposable` on types a game holds casually and on every copy a
+   `Clone()` makes. Give `ResourceHold` a FINALIZER that forgets the handle, which reproduces the
+   Beef's semantics exactly (the owner's death releases the share) at the cost of a finalizer
+   calling into a handle on the finalizer thread, so `Retain`/`Forget` would have to be safe
+   there. Or hold the handle WEAKLY and let the manager ask whether anything still references the
+   product, which is the call `StaticMeshLife` already made for the mesh upload cache and needs
+   no counter at all. The third is the most in keeping with the rest of the port; it is also the
+   largest change to `ResourceManager`, whose sweep asks `Holds > 0` today.
+   Wanted before a long running editor session matters, which is before the content pipeline
+   lands rather than before the next module.

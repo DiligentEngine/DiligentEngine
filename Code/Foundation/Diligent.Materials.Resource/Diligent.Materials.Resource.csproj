@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The authored material: its shader reference, declared properties, render state and packed
+       defaults, plus the factory that binds the shader and the textures mid build, which is what
+       records the dependency edges a reload travels. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Materials.Resource</RootNamespace>
+    <AssemblyName>Diligent.Materials.Resource</AssemblyName>
+    <Description>Material resources: the authored source, its effect groups and the factory.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The RHI's handle aliases, for the texture view a material's default holds. -->
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Materials\Diligent.Materials.csproj" />
+    <ProjectReference Include="..\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Shaders.Resource\Diligent.Shaders.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
+    <ProjectReference Include="..\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- The linked Aliases.cs declares every RHI handle alias and this module uses one, so the
+         rest read as unnecessary usings. Suppressed as Diligent.Materials does. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+</Project>
