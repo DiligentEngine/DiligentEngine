@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 2,682 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 83 of 137 rows |
-| `.bf` files left to translate | 3239 under `Code/` |
+| current wave | 5 begun; builds clean, 2,708 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 84 of 137 rows, plus the descriptor generator (new) |
+| `.bf` files left to translate | 3233 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -652,7 +652,30 @@ they land.
       SPAN by the bake's oversampling, since the offsets and the advance the packer recorded are
       logical, so dividing them too draws every glyph at the wrong place and dividing nothing
       draws it at twice its size over its neighbours. 19 cases, the Beef's 19 case for case
-- [ ] `Mcp.Reflection` (246 code, 132 tests)
+- [x] `Mcp.Reflection` (246 code, 132 tests; measured 252 code and 321 test lines). COMPLETE,
+      11 cases, the Beef's 10 plus one.
+      THE SUBSTRATE CHANGED, and the module is a different shape for it. The Beef read a global
+      process-wide type table. Reading .NET's metadata instead was the obvious translation and is
+      not available: every shipping library has IsAotCompatible, EnableAotAnalyzer and
+      EnableTrimAnalyzer on with warnings as errors, and the runtime-reflection draft produced six
+      hard errors (IL2026 on Assembly.GetTypes, IL2070 on GetFields/GetProperties/GetMethods,
+      IL3000 twice on Assembly.Location). The attributes that silence those would not have made it
+      work; they propagate the requirement to callers and let the build pass, and the tool would
+      then report whatever survived trimming AS the type surface. An agent would write against a
+      surface that does not exist and the failure would look like the agent being wrong rather
+      than the tool lying.
+      So the tools read the generated TypeCatalog, and the Beef's opt-in [Reflect] turns out to
+      have been the right design all along rather than a limitation to translate away. See the
+      descriptor generator row under Core.
+      Four divergences. The catalog is the source rather than the runtime, which is the module.
+      Member type names are C#'s as an agent would WRITE them, so `int` where the Beef reported
+      `int32`, because whoever reads them is about to write C#. `properties` carries fields AND
+      properties, since those are a C# type's data members, which makes the Beef's generic key
+      name literally accurate. And the Beef's case asserting that no pointer, array or boxed
+      wrapper is listed becomes a stronger one: a generated catalog cannot contain them, because a
+      description exists only where a declaration carries the attribute, so the case asserts the
+      listing is EXACTLY what was asked for. The eleventh case pins the opt-in itself: the test
+      class is a public type in the same assembly carrying no attribute, and is not described
 - [x] `Image.IO` (240 code, 359 tests). Loading and saving through stb_image, with a DDS
       sniffed by its MAGIC rather than its extension and sent to the DDS reader instead, so every
       image consumer reads one as its decoded level nought without knowing it did. A 16 bit path
@@ -660,6 +683,24 @@ they land.
       cases, the Beef's 16 case for case, including the lossless PNG round trip through disk that
       is what actually proves the writer is wired to the reader. This row used to read "0 tests";
       the suite is 359 lines
+- [x] `Core.Reflection` catalog and the DESCRIPTOR GENERATOR, stage one. NEW, no Beef
+      counterpart: Beef had runtime reflection and needed none of this.
+      [Reflect] on a type and one [ReflectCatalog] partial class per project, and the generator
+      emits a TypeDescriptor per reflected type: its name, namespace, base, data members, methods
+      and enum cases, as ordinary code the trimmer keeps because the code names it. Member type
+      names come from the compiler's own minimally qualified display form, so a primitive is its
+      C# keyword and a generic is spelled out, rather than from a keyword table of the
+      generator's own that would have to be kept in step with the language. Scoped to the project
+      as SerializableRegistryGenerator is, so a program's surface is the union of its projects'
+      catalogs, which is also what lets a plugin contribute its own. DLG0006 when the catalog
+      class is not partial. 11 generator cases, one of them asserting the emitted file verbatim,
+      and 5 catalog cases.
+      This is the generator decision 19 and open question 6 both point at. STAGE ONE IS NAMES AND
+      TYPES, which is all the agent tools need. What it does not yet emit is ACCESSORS, the get
+      and set per member that would let ReferenceIds walk a component's reference fields and
+      ReferenceShape read an id by name without reflecting; open question 6 stays open for those
+      two and now names what that stage has to solve, which is write-back through a boxed struct.
+      Adding them is additive to MemberDescriptor
 - [x] `Mcp.Http` (237 code, 415 tests; measured 208 code and 434 test lines). COMPLETE, 6 cases,
       the Beef's 6, over real loopback sockets and stable over 10 consecutive runs. The MCP
       streamable HTTP binding: POST /mcp carries one JSON-RPC message, GET /events is the event
@@ -1025,7 +1066,7 @@ here gets rediscovered as a bug.
 | A renamed type's test is new | `Core.Tests/Serialization/VersionedPayloadTests.cs`, `SerializableRenames.cs` | `SerializableRenames` is what lets a payload saved under a type's former name still read, and the Beef tested it nowhere. It has a case now, which needed one new member, `Clear`, so the test does not leak a rename into another. Its two tables are plain dictionaries built eagerly where the Beef built them lazily, because C# runs a static initialiser before the first access and Beef does not promise that order |
 | `Serializing.Serialize` is spelled out inside a serializable type | `Core.Tests/Serialization/HandWrittenSample.cs`, `StaleVersionSample.cs` | a type implementing `ISerializable` has its own member called Serialize, and a member wins over a `using static` import, so a body calling the free function has to name the class. The Beef named its namespace at exactly those sites for exactly that reason, and a generated body will do the same |
 | Reference counting is the collector's job | `Core/Memory` (dropped), and every type that held a count | decision 14. What the count was for was memory, and the collector owns that; the weak half is `WeakReference<T>`. What survives is the other thing a destructor did: a type whose death does something gets `IDisposable` and an owner that disposes it, which is why `FileLogger`, `FileStream`, `BufferedStream`, `FileRegionStream`, `JobSystem`, `TaskPool` and `CompositeLogger` are disposable and `Curve`, `CancelToken` and `TaskHandle` are not |
-| An attribute is a sealed class, and `ReflectUser` has no counterpart | `Core/Reflection/*.cs` | a Beef attribute is a struct and a C# one must derive from `System.Attribute`, so all fifteen are sealed classes. The bigger difference is what `[AttributeUsage(..., .ReflectAttribute, ReflectUser = .Type | .NonStaticFields)]` did: Beef's reflection is opt in, so the attribute carried the opt-in with it and declaring a component WAS asking for its fields to be findable. C# reflection is not opt in, so nothing is needed to SEE them under CoreCLR; what the player needs is for them to survive trimming and AOT, and an attribute cannot ask for that on its user's behalf. The descriptor generator is what roots them, which is one more reason it is a stage 0 item |
+| An attribute is a sealed class, and `ReflectUser` has no counterpart | `Core/Reflection/*.cs` | a Beef attribute is a struct and a C# one must derive from `System.Attribute`, so all fifteen are sealed classes. The bigger difference is what `[AttributeUsage(..., .ReflectAttribute, ReflectUser = .Type | .NonStaticFields)]` did: Beef's reflection is opt in, so the attribute carried the opt-in with it and declaring a component WAS asking for its fields to be findable. C# reflection is not opt in, so nothing is needed to SEE them under CoreCLR; what the player needs is for them to survive trimming and AOT, and an attribute cannot ask for that on its user's behalf. The descriptor generator is what roots them, which is one more reason it is a stage 0 item. It EXISTS as of 2026-12-06 (`Core.Generators/ReflectCatalogGenerator.cs`): [Reflect] names a type and the generated descriptor keeps it. Stage one describes; the accessors a component's field walk needs are open question 6 |
 | `SerializableComponent`'s identity is `StoredTypeId` | `Core/Reflection/SerializableComponentAttribute.cs` | `System.Attribute` already has a `TypeId`, and it means which attribute instance this is for a duplicate check. Hiding a framework member whose meaning is unrelated is worse than a longer name |
 | The inspector marks share names with `System.ComponentModel`'s | `Core/Reflection/*.cs` | `DisplayName`, `Description`, `Category` and `ReadOnly` all exist there, and these are the engine's own anyway: the set has to be uniform, and `Range`'s step and `References` have nothing there to be. Nothing is ambiguous unless a file imports that namespace, which engine code has no reason to |
 | `[Serializable]` is `[Serialized]` | `Core/Serialization/SerializedAttribute.cs`, and 286 sites to come | `System.SerializableAttribute` exists and `using System;` is in every file, so `[Serializable(3)]` would be an ambiguous NAME at every one of those sites, before any overload resolution. The Beef had no such clash. Everything else about it is unchanged, including the three arguments and their defaults |
@@ -1256,7 +1297,7 @@ here gets rediscovered as a bug.
 | A Beef `Event<>` becomes a C# `event` | `Settings/Settings.cs` | the first of these in the port. Beef's `Event<delegate void(StringView)>` is a struct that OWNS its subscriber list and has to be disposed, which is what `~ _.Dispose()` on the field was for. A C# `event Action<string>?` is the language's own: subscribers attach with `+=`, nothing owns a list to free, and the destructor line has no counterpart. `MarkChanged` raises it with `?.Invoke`, which also covers the no-subscriber case the Beef's call did implicitly |
 | A generated serializable's id is `StableTypeId` | `Settings.Tests/*.cs` | the Beef's `[Serializable]` comptime gave each type a `TypeId` static, and its tests said `SectionX.TypeId`. The C# generator emits `StableTypeId` (a `const ulong`), so the tests say `SectionX.StableTypeId`. The VALUE is the same FNV-1a hash of the qualified name, which `TypeId.Of` computes and a Core test checks the two against each other |
 | Two namespaces in one file means BLOCK namespaces | `Settings.Tests/MovedSections.cs` | the rename case needs the same type name in two namespaces, which the Beef wrote as two `namespace { }` blocks beside the test class. C# refuses a file that mixes a file-scoped namespace with any other, so the two moved types live in their own file with block namespaces and the test class keeps the file-scoped form the rest of the tree uses |
-| `SettingAttribute` drops the Beef's reflection flags | `Settings/SettingAttribute.cs` | the Beef wrote `[AttributeUsage(.Field, .ReflectAttribute, ReflectUser = .Type | .NonStaticFields)]`, which is how Beef opts a type into reflection at all. C# reflection is not opt-in, so those flags have no counterpart and the usage is the ordinary `AttributeTargets.Field`. Keeping the fields reachable under trimming is the descriptor generator's job, as decision 19 already set out |
+| `SettingAttribute` drops the Beef's reflection flags | `Settings/SettingAttribute.cs` | the Beef wrote `[AttributeUsage(.Field, .ReflectAttribute, ReflectUser = .Type | .NonStaticFields)]`, which is how Beef opts a type into reflection at all. C# reflection is not opt-in, so those flags have no counterpart and the usage is the ordinary `AttributeTargets.Field`. Keeping the fields reachable under trimming is the descriptor generator's job, as decision 19 already set out; that generator landed 2026-12-06 |
 | A `Span` over a `List` comes from `CollectionsMarshal` | `Heightfield/Heightfield.cs` | the Beef wrote `Span<uint16>(mSamples.Ptr, mSamples.Count)`, reaching into the list's buffer, and the consumers WRITE through it: a test fills the field by assigning through the span, and so will the importer. `CollectionsMarshal.AsSpan` is the same window onto the same buffer. A `ToArray` would copy and the writes would land nowhere, which nothing would report |
 | A Beef by-reference `for` over a span becomes an indexed loop | `Heightfield.Tests/*.cs` | the Beef wrote `for (var stored in ref field.Samples) stored = sample`, which binds each element by reference and assigns through it. C# cannot bind a `foreach` variable by reference, so the tests index the span. It is the same memory either way; what would not work is `foreach (ushort stored in ...)`, which copies and silently fills nothing |
 | A Beef local value array stays on the stack | `Heightfield/Heightfield.cs` | the slab clip's `float[3](origin.X, origin.Y, origin.Z)` and its three siblings are Beef STACK value arrays, which is what lets the clip loop over the three axes instead of writing each out. `float[]` in C# is a heap array, so four allocations would land in every ray query; `Span<float> originAxes = [...]` keeps them where the Beef had them |
@@ -1577,12 +1618,17 @@ Still open, from `PortPlan.md`, and each one blocks something eventually:
    pipeline is ported, and nothing registers a rename. What that leaves is the migration item
    below; the field layout question (whether a re-cooked file is byte-for-byte what Raptor
    writes) is still only answerable by comparing cooked output.
-6. **Runtime reflection under NativeAOT.** `ReferenceIds` walks a component's fields by
-   reflection to answer "which resource ids does this hold", and a SCENE asks it in the PLAYER,
-   which is the AOT-published host; `ReferenceShape` reads and writes a reference's `Id` by name
-   for the inspector and the agent tools. Both are marked [RequiresUnreferencedCode], so the
-   constraint is visible rather than hidden, and a host that publishes AOT today would have to
-   root the types. The lasting answer is a GENERATOR, as Core's [Serialized] bodies already are:
-   emit the reference walk from the component declarations and the reflection goes away. Wanted
-   before the player is published AOT, so before the first shipped build rather than before the
-   next module. Found porting Resource, 2026-12-06.
+6. **Runtime reflection under NativeAOT: the accessors.** NARROWED, 2026-12-06. The generator
+   this called for EXISTS now, as `ReflectCatalogGenerator`, and the agent tools no longer
+   reflect at all. What is left is the half that needs more than names. `ReferenceIds` walks a
+   component's fields to answer "which resource ids does this hold", and a SCENE asks it in the
+   PLAYER, which is the AOT-published host; `ReferenceShape` reads and writes a reference's `Id`
+   by name for the inspector. Both are still marked [RequiresUnreferencedCode], so the constraint
+   stays visible, and both want a GET and a SET per member rather than a description of it.
+   The thing that stage has to solve is write-back through a boxed struct: a component is a value
+   type, so an accessor taking `object` would set a field on a copy nobody keeps. The likely shape
+   is a generated accessor per field typed to its declaring type, which is what the generator can
+   emit and reflection cannot. Additive to `MemberDescriptor`, and nothing emitted today changes.
+   Wanted before the player is published AOT, so before the first shipped build rather than
+   before the next module. Found porting Resource, 2026-12-06; the first half landed with
+   Mcp.Reflection the same day.

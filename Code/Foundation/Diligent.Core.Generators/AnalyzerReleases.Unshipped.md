@@ -11,4 +11,5 @@ DLG0002 | Diligent.Serialization | Error    | A base's private field cannot be s
 DLG0003 | Diligent.Serialization | Warning  | An auto-property on a serialized type is not stored
 DLG0004 | Diligent.Serialization | Warning  | A serialized value type cannot be registered by id
 DLG0005 | Diligent.Serialization | Error    | A serializable registry must be partial
+DLG0006 | Diligent.Reflection    | Error    | A reflect catalog must be partial
 DLG1001 | Diligent.Performance  | Warning  | A no-alloc body allocates

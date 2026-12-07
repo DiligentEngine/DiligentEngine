@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The reflection tools over a generated catalog.
+
+       The generator runs over THIS project, so the fixtures' descriptions are produced the way a
+       real module's are: this is the end to end check that the attribute, the generator and the
+       catalog work through an ordinary project reference, which the generator's own tests
+       (which run it in process) cannot show. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Mcp.Reflection.Tests</RootNamespace>
+    <AssemblyName>Diligent.Mcp.Reflection.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Mcp.Reflection\Diligent.Mcp.Reflection.csproj" />
+    <ProjectReference Include="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>
