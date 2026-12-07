@@ -1282,7 +1282,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       The factory's type check is the one pattern match, the Beef having deleted what it read on
       two separate paths.
 - [ ] `Physics.Resource` (184 code, 0 tests)
-- [ ] `Fonts.Coverage.Baker` (171 code, 145 tests)
+- [x] `Fonts.Coverage.Baker` (171 code, 145 tests; measured 169 code and 228 test lines). The tooling half of `Fonts.Coverage`: TrueType bytes to a pre-rasterized atlas, so a packaged game never links stb_truetype. 6 cases, the Beef's own. `BakedFontData` keeps `Detach` although nothing is freed here, because it still says which object owns the pair next
 - [x] `Image.Resource` (126 code, 129 tests; measured 128 code and 129 test lines). COMPLETE,
       and `Imaging` under decision 19's rename.
       Two divergences. The pixels are a byte ARRAY rather than a list: `SetPixels` replaces them

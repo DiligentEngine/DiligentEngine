@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The tooling half of Fonts.Coverage: the rasterizer runs HERE, and the packaged game loads
+       what came out and never links stb_truetype.
+
+       In Foundation rather than Pipeline because callers with no cook context bake with it, the
+       editor's live font preview among them, so it takes bytes and options and nothing else. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Fonts.Coverage.Baker</RootNamespace>
+    <Description>Bakes TrueType bytes into a pre-rasterized coverage atlas, at tooling time.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts\Diligent.Fonts.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts.Coverage\Diligent.Fonts.Coverage.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts.TrueType\Diligent.Fonts.TrueType.csproj" />
+  </ItemGroup>
+
+</Project>

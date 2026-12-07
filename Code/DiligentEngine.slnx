@@ -12,6 +12,7 @@
     <Project Path="Foundation/Diligent.Content.Tests/Diligent.Content.Tests.csproj" />
     <Project Path="Foundation/Diligent.Fonts/Diligent.Fonts.csproj" />
     <Project Path="Foundation/Diligent.Fonts.TrueType/Diligent.Fonts.TrueType.csproj" />
+    <Project Path="Foundation/Diligent.Fonts.HarfBuzz/Diligent.Fonts.HarfBuzz.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Tests/Diligent.Fonts.Tests.csproj" />
     <Project Path="Foundation/Diligent.Fonts.TrueType.Tests/Diligent.Fonts.TrueType.Tests.csproj" />
     <Project Path="Foundation/Diligent.VG.Renderer/Diligent.VG.Renderer.csproj" />
@@ -95,7 +96,9 @@
     <Project Path="Foundation/Diligent.Heightfield/Diligent.Heightfield.csproj" />
     <Project Path="Foundation/Diligent.Heightfield.Tests/Diligent.Heightfield.Tests.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Coverage/Diligent.Fonts.Coverage.csproj" />
+    <Project Path="Foundation/Diligent.Fonts.Coverage.Baker/Diligent.Fonts.Coverage.Baker.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Coverage.Tests/Diligent.Fonts.Coverage.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Fonts.Coverage.Baker.Tests/Diligent.Fonts.Coverage.Baker.Tests.csproj" />
     <Project Path="Foundation/Diligent.Textures.Resource/Diligent.Textures.Resource.csproj" />
     <Project Path="Foundation/Diligent.Textures.Resource.Tests/Diligent.Textures.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Shaders.Resource/Diligent.Shaders.Resource.csproj" />
