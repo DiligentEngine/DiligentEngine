@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The TrueType backend against a REAL typeface, Roboto, which the engine already ships.
+       What is under test is the parsing of the name, glyph and kerning tables, so a synthesised
+       fixture would only have the shapes it was built with. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Fonts.TrueType.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Fonts.TrueType\Diligent.Fonts.TrueType.csproj" />
+  </ItemGroup>
+
+</Project>

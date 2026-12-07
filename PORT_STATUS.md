@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,506 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 3,572 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 83 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2826 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -860,7 +860,7 @@ they land.
       slot before handing its payload on, because its list was not compacted until it drained and
       a destruct part way through would otherwise free an entry twice. There is nothing to free
       here, so the head index is all that is left of that dance.
-- [ ] `Fonts.TrueType` (1,644 code, 846 tests)
+- [x] `Fonts.TrueType` (1,644 code, 846 tests; measured 1,512 code and 1,742 test lines). The TrueType, OpenType and collection backend over `stb_truetype.Net`: the parser, the glyph index packer, the coverage atlas, the baker, the basic shaper and the font service. 66 cases, the Beef's own, against the Roboto the engine ships, because what is under test is the parsing of the name, glyph and kerning tables and a synthesised fixture would only have the shapes it was built with
 - [x] `Graphics` (1,113 code, 491 tests; measured 842 code and 508 test lines), with
       `Graphics.Null` (29 lines, a row this ledger never had). The presentation layer over the
       RHI: the shared GPU created once for the whole application, one render window per shell
@@ -1834,6 +1834,7 @@ here gets rediscovered as a bug.
 
 | what | where | why |
 |---|---|---|
+| A font's bytes and its parsed info live in UNMANAGED memory | `Fonts.TrueType/TrueTypeFont.cs` | `stbtt_fontinfo` keeps a raw pointer into the font file's bytes and every metric read afterwards reads that buffer, so the Beef's `List<uint8>` field was enough: Beef does not move it. The collector is free to move a `byte[]`, and a pointer taken with `fixed` over a field is pinned only for that block, so returning one out of it is exactly the dangling pointer the ownership comment warns about. Both the bytes and the `stbtt_fontinfo` are `NativeMemory` allocations freed together, info first since it points into the bytes, which is what makes the font `IDisposable` and `CachedFont` already drives that |
 | joltc's two job callback FIELDS lose a star | `Dependencies/joltc-Net/src/JoltC.cs` | the C typedefs are FUNCTION types, so `typedef void JPH_JobFunction(void*)` makes C's `JPH_JobFunction*` one function pointer. Beef's `function` is already a pointer, so the Beef writing `JPH_QueueJobCallback*` and `JPH_QueueJobsCallback*` for `JPH_JobSystemConfig`'s two fields is one level of indirection too many. Both are eight bytes, so it never showed as a layout fault, but assigning it as the Beef declares hands Jolt the address of a slot HOLDING the pointer, which Jolt then calls as code. The Beef drops the star correctly for parameters and kept it on these two fields; the C# has one pointer in both places. Verified against the vendored `joltc.h` |
 | cgltf's accessor readers are documented as unchecked | `Dependencies/cgltf-Net/src/Cgltf.cs` | `cgltf_accessor_read_float`, `_read_uint` and `_read_index` compute `offset + stride * index` and read, with NO check of `index` against the accessor's `count`: an index past the end is an out of bounds read of the buffer that still returns 1, so a loader has to bound the index itself. The Beef binding did not say so. Verified by reading the vendored `cgltf.h`, not assumed, after a test asserting the opposite failed. `cgltf_accessor_unpack_floats` is the one call that does the bound, clamping to what is available, and the suite pins that instead: demonstrating the unchecked read would mean performing it |
 | `unpack_bc1`'s return is documented the other way round | `Dependencies/bc7enc-Net/src/Bc7Enc.cs` | the Beef binding's comment said "zero when the block used the three colour mode", and that is BACKWARDS. `rgbcx.h` says "Returns true if the block uses 3 color punchthrough alpha mode" and `bc7enc-c` passes that straight through, so ONE means three colour punchthrough alpha and zero is an ordinary four colour block. A cook following the old comment would read transparency exactly where there was none. Settled by test, not by reading: encoding with the three colour mode forbidden gives zero. The comment is corrected here and the Beef's is left as it is, since the Beef binding still builds the native library and its text is not what either tree compiles |
