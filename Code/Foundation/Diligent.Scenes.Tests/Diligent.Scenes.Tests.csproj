@@ -21,6 +21,10 @@
          a scene holds is only observable through one. -->
     <ProjectReference Include="..\Diligent.Content\Diligent.Content.csproj" />
     <ProjectReference Include="..\Diligent.Vfs\Diligent.Vfs.csproj" />
+    <!-- The system suite checks the scene's own profiler scopes and drives a run's bus and
+         its deferred mutations. -->
+    <ProjectReference Include="..\Diligent.Profiling\Diligent.Profiling.csproj" />
+    <ProjectReference Include="..\Diligent.Run\Diligent.Run.csproj" />
   </ItemGroup>
 
 </Project>

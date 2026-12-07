@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 2,905 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 86 of 137 rows, plus the descriptor generator and `Scene` layer 1 |
-| `.bf` files left to translate | 3111 under `Code/` |
+| current wave | 5 begun; builds clean, 2,948 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 87 of 137 rows, plus the descriptor generator |
+| `.bf` files left to translate | 3088 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -831,17 +831,17 @@ they land.
 - [ ] `Fonts.DistanceField` (159 code, 80 tests)
 - [ ] `Fonts.Bidi` (102 code, 0 tests)
 
-### Wave 6: 3 of 24 (20,718 code, 10,610 tests)
+### Wave 6: 4 of 24 (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
-- [ ] `Scene` (4,325 code, 2,897 tests). Layer 1 of 2 is in: the ENTITY TABLE, the transform
-      hierarchy, the component pools and the per scene systems, 3,697 code and 1,917 test lines
-      measured, 57 cases, the Beef's 57 exactly. What is left is the composition half:
-      `SceneManager`, `SceneRegistry`, `SceneComposition`, `SceneModuleContributions`,
-      `SceneModule`, `SerializableComponentManager` and `ResourceBindingComponentManager`, with
-      43 cases over them.
-      Seven divergences in the layer.
+- [x] `Scene` (4,325 code, 2,897 tests; measured 4,674 code and 3,604 test lines).
+      COMPLETE, 100 cases, the Beef's 100, in two layers: what a scene IS, then what composes
+      one. First the ENTITY TABLE, the transform hierarchy, the component pools and the per
+      scene systems; then `SceneManager`, `SceneRegistry`, `SceneComposition`,
+      `SceneModuleContributions`, `SceneModule`, `SerializableComponentManager` and
+      `ResourceBindingComponentManager`.
+      Eleven divergences, five of them the collector's doing.
       THE POINTERS BECOME REFERENCES. `ComponentManager<T>` handed out a `T*` into its sparse
       set pool, and `ComponentManagerBase` a `void*`. A C# pool is a managed array the collector
       may move, so there is no address to hand out: the typed face is `ref T` and absence is a
@@ -883,6 +883,39 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       manager outlives the scene that held it, so the sweep itself is asserted.
       `Skin`, the resource-id fixture, drops its `[Reflect(.NonStaticFields)]`: the walk it
       exercises is the reflected one, and .NET reflects what is loaded.
+      Four more in the composition layer.
+      THE COMPTIME IDENTITY BECOMES A RUNTIME READ, and this is the deferred decision settled.
+      `SerializableComponentManager` baked its component's `[SerializableComponent]` values in
+      with Beef `[Comptime]`, for two stated reasons. The first was that its
+      `Type.GetCustomAttribute` had to CONSTRUCT the attribute through `MethodInfo.Invoke`, which
+      the wasm runtime could not dispatch, so the pool fatalled on the web over an attribute that
+      was plainly there. MEASURED: reading the attribute off the type in the constructor passes
+      the AOT and trim analyzers clean, since the trimmer keeps an attribute whose type is named
+      in code. The second reason was cost and a COMPILE TIME catch for a component that forgot
+      its attribute. The cost is one read per pool per scene, which is nothing; the catch is
+      genuinely lost, and becomes a throw at first construction, which an engine start, a test
+      run or a cook all reach immediately. A generator would restore it, as
+      `ReflectCatalogGenerator` does for the type surface, and is the answer if a component ever
+      ships without one; it is not worth the machinery today.
+      `SceneModule` is a CLASS. The Beef's was a struct whose dependencies were a span of
+      pointers to modules a caller might hold on the stack, and that span is the whole reason its
+      composition copied each module by value and dropped it. A C# reference cannot dangle, so a
+      composition holds the modules themselves, and `ACompositionOwnsItsModuleCopies` is renamed
+      `ACompositionKeepsTheOrderItBuilt`: the bug it pinned, a dereferenced dead stack module,
+      cannot be written here, and what is left to check is the order.
+      A contribution is keyed by `Type` rather than by a `uint64` hash of a type name, which was
+      what the Beef's reflection could produce; `Scene.RemoveSystem` takes the same.
+      `SelfDestroyer` and `StopWitness`, the manager fixtures, drop their statics and their
+      `int*`: `AddSystem` hands the system back, so the state is the instance's, and a counter
+      shared by reference stands in for the pointer. The two suites that touch PROCESS WIDE state
+      (the probes, and `SceneModuleContributions.Global`) share one xunit collection, because
+      xunit runs test classes in parallel where the Beef ran them one at a time, and the clearing
+      each test already does only means something if they do not overlap.
+      `ComponentLookupBenchmark` is the port's FIRST benchmark, and sets the pattern: Beef's
+      `[Test(Ignore=true)]` becomes xunit's `[Fact(Explicit = true)]`, which keeps it out of a
+      normal run without reporting a skip, so a suite's skip count stays the signal it is.
+      MEASURED: the battery reads 100 passed and 0 skipped with it present, and it runs and
+      prints its six lines under `-explicit only`.
 - [x] `VG.Renderer` (2,350 code, 950 tests). Ported in two layers: the renderer is one 2,006
       line file and `VGPassTargets` calls into it for its stencil format, so the value types
       landed first. 76 cases, the Beef's 45 recut (eleven looped over a table of modes, which
