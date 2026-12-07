@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,245 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 74 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2896 under `Code/` |
+| current wave | 5 begun; builds clean, 3,266 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 75 of 137 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2888 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -759,7 +759,7 @@ they land.
       `SupportsExtension` takes a span, which is what GetExtension now answers with, and the
       parameter is `extension` rather than the Beef's `@extension`: it is not a C# keyword.
 
-### Wave 5: 10 of 16 (18,731 code, 13,134 tests)
+### Wave 5: 11 of 16 (18,731 code, 13,134 tests)
 
 - [x] `VG` (6,426 code, 3,552 tests). Ported in four layers rather than as one commit, as
       `Core` was: the module is 44 files and 6,380 lines of Sedulous with 5,739 of tests, which is
@@ -808,9 +808,50 @@ they land.
       BACKBUFFER's size rather than the window's, since a viewport outside the attachment drops the
       whole command buffer on WebGPU. 19 cases, the Beef's 19 case for case, all headless over the
       null RHI and the null shell
-- [ ] `Http.Client` (1,031 code, 692 tests)
+- [x] `Http.Client` (measured 1,121 code, 700 tests; 1,379 and 734 in C#). COMPLETE, 21 of the
+      Beef's 23 cases. The game facing HTTP client: GET, POST and any method; bodies by
+      Content-Length, chunked or until close, kept or streamed to a request's OnHead and OnBody;
+      redirects within a limit, an https request never followed to http, and credentials dropped
+      on a hop to another origin; a timeout over the whole request; cancel; a cap on the
+      response's size; and a line break in a header, the method or the URL refused before
+      anything is sent.
+      TWO CASES ARE NOT PORTED, and will not be until something implements `ITlsBackend`: they
+      drive the client through a real TLS backend against a self-signed loopback server, and the
+      Beef's was `Net.Tls.MbedTLS`, which is on the native bindings list. Nothing else is blocked
+      by it: the case that asserts a client with NO backend refuses an https URL is here, and so
+      is every plain case. One of the two was already opt-in (it fetched a real site and ran only
+      under ENGINE_HTTP_LIVE), so what is actually missing is the self-signed loopback case.
+      Five divergences.
+      THE BROWSER BACKEND IS .NET's HttpClient, NOT A BINDING. The Beef declared its own slice of
+      emscripten's fetch.h, 321 of the module's lines, two structs that had to match the emsdk
+      field for field and a `#if BF_PLATFORM_WASM` around the lot. .NET's `System.Net.Http`
+      HttpClient IS that fetch on a browser build, since the runtime's browser handler calls it,
+      so the standing rule applies: where .NET has the facility, the P/Invoke goes (the
+      `QueryPerformanceFrequency` precedent). The CONTRACT is what is kept, because that is what a
+      game sees: Send returns at once, nothing is heard outside Pump, and a cancelled request is
+      never heard from again.
+      `HttpClients.Create` CHOOSES AT RUN TIME, on `OperatingSystem.IsBrowser()`, where the Beef
+      chose at compile time on `BF_PLATFORM_WASM`. One build of this library serves every host,
+      which is how every other platform branch in the port reads.
+      NOTHING IS OWNED BY Send. The Beef took the request and the completion delegate and deleted
+      both with the job; the rule left here is only the one it enforced by taking them, which is
+      not to change a request that is in flight. The streamed callbacks are COPIED onto the
+      caller's thread rather than nulled on the request, for the same reason.
+      `NativeHttpClient` is `IDisposable`, and so is `IHttpClient`. The Beef ended its worker in a
+      destructor; the thread needs ending explicitly here, or a client the application let go
+      keeps connecting and reading.
+      The Beef's `Exchange` kept one stream alive across a `defer delete` and read inside it;
+      here the connect and the read loop are two methods, because a `using` over an interface the
+      implementations dispose and the read loop's `out string` do not sit in one body. The
+      RETIRED stream list goes too: it existed so deleting a stream could not free the delegate
+      that was running, and dropping the reference is all that is needed.
 - [ ] `Pipeline.Core` (675 code, 0 tests)
 - [ ] `Net.Tls.MbedTLS` (602 code, 474 tests)
+      Blocked on the mbedtls binding, and it is the only thing standing between `Http.Client`
+      and its last two cases: nothing in the C# tree implements `ITlsBackend`, so no test can
+      drive a TLS connection. A .NET `SslStream` backend would also satisfy that interface, and
+      the rule that put `X509Store` in `TlsSystemRoots` would favour it; it is NOT decided, and
+      the binding is what this row names.
 - [x] `Materials.PipelineCache` (304 code, 236 tests; measured 301 code and 455 test lines).
       COMPLETE, 17 cases, the Beef's 17. The render side pipeline cache: a config, the layout it
       draws through and the target format it writes, mapped to a compiled pipeline, with reload
