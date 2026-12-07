@@ -130,6 +130,7 @@
     <Project Path="Foundation/Diligent.Models.IO/Diligent.Models.IO.csproj" />
     <Project Path="Foundation/Diligent.Render.Api/Diligent.Render.Api.csproj" />
     <Project Path="Foundation/Diligent.Models.Resource/Diligent.Models.Resource.csproj" />
+    <Project Path="Foundation/Diligent.Net.Tls/Diligent.Net.Tls.csproj" />
     <Project Path="Foundation/Diligent.Animation.Tests/Diligent.Animation.Tests.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Tests/Diligent.Scenes.Tests.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Resource.Tests/Diligent.Scenes.Resource.Tests.csproj" />

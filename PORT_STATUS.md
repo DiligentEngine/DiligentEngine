@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 5 begun; builds clean, 3,212 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 72 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2915 under `Code/` |
+| modules ported | 73 of 137 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2908 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -480,7 +480,7 @@ Started, in file order rather than as one commit:
 - [x] `Messaging` (215 code, 161 tests)
 - [x] `Lod` (85 code, 60 tests)
 
-### Wave 4: 22 of 26 (44,696 code, 18,114 tests)
+### Wave 4: 23 of 26 (44,696 code, 18,114 tests)
 
 One RHI backend only, and it is Vulkan. The wave holds 28 modules; `RHI.DX12` (9,218 code) and
 `RHI.WebGPU` (7,306 code, 2,071 tests) are not ported here and are listed under After the first
@@ -687,7 +687,23 @@ they land.
       type (owned, borrowed, per session), the deferred mutations its scripts queue, and the
       registry that announces every transition. 10 cases, the Beef's 9 plus one for an unbalanced
       Leave, which the Beef asserted and a release build dropped
-- [ ] `Net.Tls` (547 code, 0 tests)
+- [x] `Net.Tls` (547 code, 0 tests; measured 682 code lines). COMPLETE, and no tests, as the
+      Beef has none: it is the SEAM a backend plugs into. A session is a byte engine that never
+      touches a socket, so any transport carries it, two sessions wired together run a whole
+      handshake headlessly, and a backend is only the crypto. With it the trust configuration
+      and the two byte streams the HTTP and WebSocket clients are written against once, for
+      http and https alike. `Net.Tls.MbedTLS` is the backend, and waits on the mbedtls binding.
+      Four divergences.
+      THE WINDOWS ROOT STORE IS READ THROUGH `X509Store`, which retires the Beef's three crypt32
+      imports and its `CertContext` struct: the same trade the QueryPerformanceFrequency row
+      records, .NET having the facility. The platform is asked at RUN TIME, as the host platform
+      tag row sets out, with Android before Linux.
+      `TlsSystemRoots.Load` ANSWERS where it looked rather than filling an optional string the
+      caller owned.
+      A session and both streams are IDISPOSABLE where the Beef's destructors freed what they
+      owned: a backend's session holds native crypto state, and a stream owns its socket.
+      A root in DER is a `byte[]` rather than a list of lists: nothing appends to one after the
+      store hands it over.
 - [x] `Shell.Null` (402 code, 366 tests; measured 493 code and 439 test lines). A shell with no
       operating system behind it, and the module seven other suites were waiting on. Headless does
       not mean inert, which is the whole point of it: window creation, the deferred destroy and

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The TLS seam: a session is a byte engine that never touches a socket, so any transport
+       carries it and a backend is only the crypto. With it the two streams the HTTP and
+       WebSocket clients are written against once, for http and https alike. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Net.Tls</RootNamespace>
+    <AssemblyName>Diligent.Net.Tls</AssemblyName>
+    <Description>The TLS session seam, the trust configuration, and the plain and TLS byte streams.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Net\Diligent.Net.csproj" />
+  </ItemGroup>
+
+</Project>
