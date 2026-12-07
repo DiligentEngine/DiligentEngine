@@ -14,7 +14,7 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 5 begun; builds clean, 3,086 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 98 of 137 rows, plus the descriptor generator |
+| modules ported | 66 of 137 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2987 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
@@ -24,6 +24,14 @@ The ledger is git, not this table. Recount before editing the numbers above:
 ```
 git ls-files "Code/**/*.bf" | wc -l      # left to translate
 git ls-files "Code/**/*.cs" | wc -l      # translated
+
+# Each wave's count and the total, which is the "modules ported" figure above. The CHECKBOXES
+# are the authority, and these counters drift the moment a row is ticked without them, so
+# RECOUNT rather than increment. The sample rows are their own section and not in this total.
+awk '/^### Wave /{if(w)print w": "d" of "t; w=$2" "substr($3,1,length($3)-1); d=0; t=0; next}
+     /^## /{if(w)print w": "d" of "t; w=""}
+     w&&/^- \[[ x]\] `[^`]+` \(/{t++; T++; if($0~/^- \[x\]/){d++; D++}}
+     END{if(w)print w": "d" of "t; print "ported: "D" of "T}' PORT_STATUS.md
 ```
 
 The 206 `.bf` files under `Data/SampleProjects/` are a sample game's own plugin code, not
@@ -240,7 +248,7 @@ Started, in file order rather than as one commit:
       Its test and `ExtensionAttributeTests`, which pinned that a Beef extension's attribute
       reaches the extended type, went with their subjects
 
-### Wave 3: 12 of 20 (33,102 code, 14,795 tests)
+### Wave 3: 19 of 20 (33,102 code, 14,795 tests)
 
 - [x] `Animation` (4,350 code, 2,482 tests; measured 3,955 code and 2,737 test lines).
       COMPLETE, 82 cases, the Beef's 80 plus two, in four layers: the DATA, the player, the state
@@ -472,7 +480,7 @@ Started, in file order rather than as one commit:
 - [x] `Messaging` (215 code, 161 tests)
 - [x] `Lod` (85 code, 60 tests)
 
-### Wave 4: 17 of 26 (44,696 code, 18,114 tests)
+### Wave 4: 21 of 26 (44,696 code, 18,114 tests)
 
 One RHI backend only, and it is Vulkan. The wave holds 28 modules; `RHI.DX12` (9,218 code) and
 `RHI.WebGPU` (7,306 code, 2,071 tests) are not ported here and are listed under After the first
@@ -711,7 +719,7 @@ they land.
       those suites are written in, and the Vulkan backend's are what exercise it
 - [ ] `Model.IO` (131 code, 0 tests)
 
-### Wave 5: 3 of 16 (18,731 code, 13,134 tests)
+### Wave 5: 9 of 16 (18,731 code, 13,134 tests)
 
 - [x] `VG` (6,426 code, 3,552 tests). Ported in four layers rather than as one commit, as
       `Core` was: the module is 44 files and 6,380 lines of Sedulous with 5,739 of tests, which is
@@ -842,7 +850,7 @@ they land.
       the split. One divergence: `SetPixels` drops the list it replaces rather than deleting it.
 - [ ] `Fonts.Bidi` (102 code, 0 tests)
 
-### Wave 6: 11 of 24 (20,718 code, 10,610 tests)
+### Wave 6: 12 of 24 (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
@@ -1048,7 +1056,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       the factory is the `as` cast alone, the Beef's delete-on-mismatch branch having nothing to
       do here.
 
-### Wave 7: 0 of 18 (65,718 code, 42,641 tests)
+### Wave 7: 2 of 18 (65,718 code, 42,641 tests)
 
 - [ ] `GUI` (50,835 code, 30,812 tests)
 - [ ] `Scene.Resource` (4,406 code, 3,346 tests). LAYER 1 OF 3 LANDED: the scene stream
@@ -1155,7 +1163,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [ ] `Runtime.Web` (97 code, 0 tests)
 - [ ] `Runtime.Desktop` (61 code, 0 tests)
 
-### Wave 8: 0 of 14 (58,892 code, 21,744 tests)
+### Wave 8: 1 of 14 (58,892 code, 21,744 tests)
 
 - [ ] `Render` (27,224 code, 6,655 tests)
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
@@ -1198,7 +1206,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 
 - [ ] `Pipeline.Registration` (276 code, 276 tests)
 
-### Wave 12: 0 of 5 (14,610 code, 9,578 tests)
+### Wave 12: 1 of 5 (14,610 code, 9,578 tests)
 
 Not Foundation or Pipeline, but the five Engine modules that close them: `Render.Pipeline` and `Scene.Pipeline` reach up into these, and inverting that edge would be a redesign of the domain split rather than a port.
 
