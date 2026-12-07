@@ -586,7 +586,12 @@ they land.
       suite a module away, and they are both the most intricate arithmetic here and the part C#
       re-expressed in spans and list indices, so they are tested where they live. Text is UTF-16
       throughout, so the Beef's byte offsets are code unit offsets; clusters still count
-      codepoints and nothing above this changes unit
+      codepoints and nothing above this changes unit.
+      One divergence in the suites: the TWO that read the process wide bidi resolver share an
+      xunit collection. `BidiResolverFactory.Resolver` is one slot for the whole process, which a
+      host installs at start up; the Beef ran its tests one at a time, so the suite that installs
+      one and takes it out again could not be seen by the suite that asserts none is installed.
+      xunit runs test CLASSES in parallel, and under a loaded full run they met.
 - [x] `Content` (1,895 code, 1,608 tests). The content database: groups as directories, instances
       as envelopes, data streams as sidecars, the scan that reads headers alone, the refresh a
       watcher drives, and the layered view an editor reads its cooked products through. 38 cases,

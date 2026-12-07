@@ -12,6 +12,7 @@ namespace Diligent.Fonts.Tests;
 /// The Beef left these to its TrueType backend's suite, a module away. They are the most intricate
 /// arithmetic in Fonts and the part C# re-expressed in spans and list indices, so they are tested
 /// here, where they live.
+[Collection(BidiResolverGlobal.Name)]
 public class ClusterShaperTests
 {
     private static bool Near(float a, float b, float tolerance = 0.001f) => Abs(a - b) <= tolerance;

@@ -4,7 +4,21 @@ using Xunit;
 
 namespace Diligent.Fonts.Tests;
 
+/// The xunit collection for the suites that read or write the PROCESS WIDE bidi resolver.
+///
+/// BidiResolverFactory.Resolver is one slot for the whole process, which a host installs at start
+/// up. The Beef ran its tests one at a time, so a suite that installed one and took it out again
+/// could not be seen by another. xunit runs test CLASSES in parallel, and the suite that installs
+/// it and the one that asserts nothing is installed read that same slot, so under a loaded run
+/// they met and the second failed. One collection serialises them.
+[CollectionDefinition(BidiResolverGlobal.Name)]
+public sealed class BidiResolverGlobal
+{
+    public const string Name = "bidi resolver";
+}
+
 /// Laying a line out in visual runs from its levels: UAX #9 rules L1 and L2.
+[Collection(BidiResolverGlobal.Name)]
 public class BidiTests
 {
     [Fact]
