@@ -143,6 +143,7 @@
     <Project Path="Foundation/Diligent.Materials.PipelineCache/Diligent.Materials.PipelineCache.csproj" />
     <Project Path="Foundation/Diligent.Models.IO/Diligent.Models.IO.csproj" />
     <Project Path="Foundation/Diligent.Model.GLTF/Diligent.Model.GLTF.csproj" />
+    <Project Path="Foundation/Diligent.Model.FBX/Diligent.Model.FBX.csproj" />
     <Project Path="Foundation/Diligent.Render.Api/Diligent.Render.Api.csproj" />
     <Project Path="Foundation/Diligent.Models.Resource/Diligent.Models.Resource.csproj" />
     <Project Path="Foundation/Diligent.Materials.Resource/Diligent.Materials.Resource.csproj" />
@@ -164,6 +165,7 @@
     <Project Path="Foundation/Diligent.Materials.PipelineCache.Tests/Diligent.Materials.PipelineCache.Tests.csproj" />
     <Project Path="Foundation/Diligent.Models.IO.Tests/Diligent.Models.IO.Tests.csproj" />
     <Project Path="Foundation/Diligent.Model.GLTF.Tests/Diligent.Model.GLTF.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Model.FBX.Tests/Diligent.Model.FBX.Tests.csproj" />
     <Project Path="Foundation/Diligent.Models.Resource.Tests/Diligent.Models.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Materials.Resource.Tests/Diligent.Materials.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Input.Resource.Tests/Diligent.Input.Resource.Tests.csproj" />

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The FBX and OBJ loader, over ufbx.
+
+       Unlike glTF, an FBX carries whatever axes and units the tool that wrote it used, and its
+       geometry is neither triangulated nor indexed the way a GPU wants. The load asks ufbx to
+       convert on the way in and then rebuilds the geometry: triangulate, deduplicate, index. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Model.FBX</RootNamespace>
+    <AssemblyName>Diligent.Model.FBX</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Loads FBX and OBJ models through ufbx.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Image.DDS\Diligent.Image.DDS.csproj" />
+    <ProjectReference Include="..\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+    <ProjectReference Include="..\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\Diligent.Models\Diligent.Models.csproj" />
+    <ProjectReference Include="..\Diligent.Models.IO\Diligent.Models.IO.csproj" />
+    <ProjectReference Include="..\..\..\Dependencies\ufbx-Net\ufbx.Net.csproj" />
+  </ItemGroup>
+
+</Project>

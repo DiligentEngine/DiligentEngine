@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The ufbx backed loader, driven with OBJ fixtures for the geometry and material mapping and
+       with small ASCII FBX documents for what OBJ cannot express. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Model.FBX.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Model.FBX\Diligent.Model.FBX.csproj" />
+  </ItemGroup>
+
+</Project>

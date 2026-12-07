@@ -13,8 +13,8 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,702 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 91 of 139 rows, plus the descriptor generator and the samples |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,729 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 92 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2749 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
@@ -1085,7 +1085,7 @@ they land.
       reason: 0xFE and 0xFD mean "take the direction from the first strong character", which is a
       different answer from a plain 0 or 1, and an enum makes passing the wrong one harder.
 
-### Wave 6: 21 of 25 (20,718 code, 10,610 tests)
+### Wave 6: 22 of 25 (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
@@ -1185,7 +1185,22 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       context. 151 cases, the Beef's 113 re-cut: eleven of its cases looped over a table of
       inputs, which become `[Theory]` rows so a failure names the input rather than printing it
       into a message
-- [ ] `Model.FBX` (1,494 code, 482 tests)
+- [x] `Model.FBX` (1,494 code, 482 tests; measured 1,279 code and 921 test lines). The whole
+      loader over ufbx: the load options that convert axes and units on the way IN, materials on
+      both the PBR and the legacy Phong/Lambert branch with the classic-versus-PBR opacity and
+      transmission rules, texture images from the file's own bytes or from a path resolved as
+      recorded, beside the model, then up five parent levels, alpha mode detected by SCANNING the
+      base colour texture, the triangulate-deduplicate-index mesh build with byte exact vertex
+      welding behind a hash bucket, the heaviest four skin weights renormalised, nodes, skins, and
+      animations BAKED by ufbx rather than read as curves. Five partial declarations on the Beef's
+      own section seams. 25 cases, the Beef's own, OBJ fixtures for the geometry and material
+      mapping and small ASCII FBX documents for what OBJ cannot express.
+      Three divergences. The vertex and index buffers are built locally and copied in through
+      SetVertexData and SetIndexData, as in the glTF loader, because C#'s ModelMesh hands out only
+      read-only views. A ufbx string is DECODED rather than copied, the Beef's strings having been
+      UTF-8 like ufbx's. And two Beef helpers have no counterpart: EqualsIgnoreCase is
+      StringComparison.OrdinalIgnoreCase, and AppendCString was DEAD CODE in the Beef, defined and
+      never called, which a method-by-method diff of the two is what established
 - [ ] `Pipeline.Importer` (1,438 code, 303 tests)
 - [ ] `Pipeline.Cook` (1,150 code, 779 tests)
 - [x] `Model.GLTF` (1,149 code, 264 tests; measured 959 code and 657 test lines). The whole
