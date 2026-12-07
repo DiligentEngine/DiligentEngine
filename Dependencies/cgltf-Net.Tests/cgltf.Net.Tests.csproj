@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The cgltf binding against the real library, on glTF documents written by the test. -->
+
+  <PropertyGroup>
+    <RootNamespace>Cgltf.Tests</RootNamespace>
+    <AssemblyName>cgltf.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\cgltf-Net\cgltf.Net.csproj" />
+  </ItemGroup>
+
+
+</Project>

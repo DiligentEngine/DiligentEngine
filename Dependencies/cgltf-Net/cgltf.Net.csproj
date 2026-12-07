@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The cgltf binding: a glTF 2.0 parser, bound directly. Almost all struct layout, so see
+       PROVENANCE.md for what that means. -->
+
+  <PropertyGroup>
+    <RootNamespace>Cgltf</RootNamespace>
+    <AssemblyName>cgltf.Net</AssemblyName>
+    <Description>cgltf bindings: the glTF 2.0 document, parsed and walked.</Description>
+    <AnalysisLevel>latest-none</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="src\**" />
+    <Compile Include="src\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+    <Content Include="..\cgltf-Beef\dist\Release-Win64\cgltf.dll"
+             Link="cgltf.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>
