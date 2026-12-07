@@ -277,8 +277,15 @@ Started, in file order rather than as one commit:
       does. A read past the end sets a STICKY overflow flag and reads as nought rather than
       reading whatever is next in memory, and a byte count past what the buffer holds fails the
       reader outright, so a few bytes cannot ask a peer to size a 4 GB buffer. 7 cases, the Beef's
-      7 case for case. Left: the sockets, the simulated network, the reliable transport
-      (1,140 lines, the bulk of it) and the session
+      7 case for case.
+      Then the VOCABULARY and the SIM NETWORK: the endpoint, the peer and event types, the
+      reliability and role enums, the datagram socket interface, and a deterministic in memory
+      network that is LOSSY ON PURPOSE. That sim is the reliability layer's whole test harness,
+      because a seeded generator plus a manual clock turns "works most of the time" into a
+      repeatable failure, and one of its cases pins exactly that: the same seed delivers the same
+      subset of a hundred datagrams. 3 more cases, the Beef's 3, so 10 in the suite. Left: the
+      real UDP and TCP sockets, the loopback transport, the reliable transport (1,140 lines, the
+      bulk of it) and the session
 - [ ] `Physics` (2,147 code, 1,657 tests)
 - [x] `Profiler` (1,893 code, 1,094 tests). The capture store threads record into without a
       lock, the views' arithmetic over a source, the capture file format and the process wide
