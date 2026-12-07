@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 25 of 26; builds clean, 2,506 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 78 of 137 rows |
-| `.bf` files left to translate | 3339 under `Code/` |
+| current wave | 4, 26 of 26; builds clean, 2,539 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 79 of 137 rows |
+| `.bf` files left to translate | 3311 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -276,7 +276,18 @@ Started, in file order rather than as one commit:
       29 cases, the Beef's own count, its `[SkipCall]` case replaced by the `[Conditional]` one
       below. GUI's last dependency, scripting having gone
 - [x] `Shell` (1,833 code, 0 tests)
-- [ ] `Model` (1,572 code, 62 tests)
+- [x] `Model` (1,572 code, 62 tests; measured 1,061 code and 691 test lines, so the test count was
+      out by an order of magnitude). The IMPORTER's representation of a model file: meshes,
+      materials, bones, skins, animations and textures as the file authored them, deliberately
+      apart from the engine's runtime form so the importer can carry what the runtime has no use
+      for, such as the file's original up axis. A mesh here is UNTYPED, raw bytes plus a
+      VertexElement list, because a model file decides its own vertex layout and the converter is
+      what imposes one; everything that reads a position does so through a semantic lookup rather
+      than assuming offset nought, and a case exists for exactly that. The refusals are the
+      careful part: index data of the wrong width and vertex data that does not fit are REFUSED
+      rather than truncated, since a partly written buffer draws garbage, and a joint index
+      outside a remap keeps its value rather than silently binding to joint zero. 33 cases, the
+      Beef's 33 case for case
 - [x] `I18N` (1,286 code, 513 tests). Locale ids shaped as BCP 47, CLDR plural rules as data a
       table carries, the string table itself and the resolver over a chain of them, with
       pseudolocalization. 34 cases, the Beef's 21 recut (its shape case looped over a table of
@@ -1156,6 +1167,9 @@ here gets rediscovered as a bug.
 | A Beef `Float3[3]` becomes three named fields | `Geometry/MeshRaycast.cs` | the hit's three corners were a value array, read by index in NearestCorner's loop. Core's inline array sizes are 2, 4, 8 and 16, so a Buffer4 would leave a fourth element a reader has to know to ignore. The three are named, and a `Corner(int)` accessor serves the loop |
 | `StaticMeshLife` needs no SharedObject | `Geometry/StaticMeshLife.cs` | the Beef derived it from SharedObject so several owners could share one token and the last out released it, and a holder called Retain and Forget. A `WeakReference` to a plain object stops resolving once the mesh is collected, which is the whole question a GPU cache asks, so the token is an empty sealed class. SharedObject was never ported; ResourceHold made the same call for the same reason |
 | CA1517 is suppressed over the tangent span, with the reason | `Geometry/StaticMesh.cs` | the analyzer reads `GenerateTangentsImpl`'s `Span<StaticMeshVertex>` as read-only and asks for a ReadOnlySpan. It is wrong: the final loop writes `vertices[i].Tangent` through the span's ref returning indexer, which a ReadOnlySpan refuses outright, and writing the tangents back is what the method is FOR. Suppressed at the signature rather than project wide, so the next one of these is still reported |
+| `[Scriptable]` is dropped | `Model/Enums.cs` | the Beef's `[Scriptable(.AllPublic)]` on TextureWrap opted the type into its reflection tables. C# reflection is not opt in, so there is nothing to annotate and nothing to replace it with. Diligent.Input's InteractionKind recorded the same for `[Reflect]` |
+| The Model enums live in one file | `Model/Enums.cs` | the Beef gave each of its fourteen small enums its own `.bf`, which is its convention. One file of enums reads as one table of what the importer can say, and a reader looking for AlphaMode does not have to know it is its own file. The types and their values are unchanged, and the values are STORED, so none was reordered |
+| An importer's measured test count was out by ten times | `PORT_STATUS.md` | the ledger said Model had 62 test lines against 1,572 of code, which read as a module barely covered. It is 691 test lines against 1,061, and 33 cases. Worth a row because the number was the one an estimate of remaining work leaned on |
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.
