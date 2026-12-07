@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The stb_truetype binding against a REAL font, which is the only way to check a font
+       parser: the layouts either match the library or they do not, and a synthetic file would
+       only test the test. -->
+
+  <PropertyGroup>
+    <RootNamespace>StbTrueType.Tests</RootNamespace>
+    <AssemblyName>stb_truetype.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- The assembly is named after stb, whose own name has the underscore in it; CA1707 would
+         have it renamed to something that no longer matches the library it binds. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\stb_truetype-Net\stb_truetype.Net.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Inter, which the editor already ships under the SIL Open Font Licence (its text is
+         beside the font in Data/Editor/Fonts/inter/OFL.txt). Used rather than vendored again:
+         one copy of a font in the repository. -->
+    <Content Include="..\..\Data\Editor\Fonts\inter\Inter-Regular.ttf"
+             Link="Inter-Regular.ttf" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>
