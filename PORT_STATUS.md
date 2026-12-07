@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,016 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 93 of 137 rows, plus the descriptor generator |
-| `.bf` files left to translate | 3044 under `Code/` |
+| current wave | 5 begun; builds clean, 3,037 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 94 of 137 rows, plus the descriptor generator |
+| `.bf` files left to translate | 3025 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -831,7 +831,7 @@ they land.
 - [ ] `Fonts.DistanceField` (159 code, 80 tests)
 - [ ] `Fonts.Bidi` (102 code, 0 tests)
 
-### Wave 6: 10 of 24 (20,718 code, 10,610 tests)
+### Wave 6: 11 of 24 (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
@@ -1037,7 +1037,35 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [ ] `GUI` (50,835 code, 30,812 tests)
 - [ ] `Scene.Resource` (4,406 code, 3,346 tests)
 - [ ] `Texture.Pipeline` (1,898 code, 1,761 tests)
-- [ ] `Net.Replication` (1,707 code, 1,121 tests)
+- [x] `Net.Replication` (1,707 code, 1,121 tests; measured 1,769 code and 1,117 test lines).
+      COMPLETE, 21 cases, the Beef's 21. Server authoritative state replication: the full
+      snapshot, the per peer delta against a baseline of what that peer was last sent, relevancy
+      as SECURITY rather than bandwidth, and the interpolation buffer a client plays low rate
+      updates back from.
+      Six divergences.
+      THE ADDRESSES BECOME BOXES, as PropertyAnimation's did and for the same reason: the Beef's
+      codec read and wrote a component's storage directly at each field's offset, explicitly to
+      keep its allocating Variant out of a per frame path. A C# component is a struct in a managed
+      pool with no address, so the codec moves VALUES through `FieldInfo` and the caller stores
+      the box back with `SetComponentBoxed`. The boxing this costs is exactly what open question
+      6's generated accessors would remove, which is now the only thing left wanting from them.
+      `FieldCodec.ReadValue` answers the decoded VALUE, or null for an unsupported type, where the
+      Beef wrote into an address and answered a bool. That also gives for nothing what the Beef
+      had to arrange with a hoisted scratch buffer: a field is set only once its read is known
+      good, so an overflow cannot half write a live field.
+      An interpolation sample is a BOXED COPY rather than a flat byte copy read back at offsets.
+      `GetComponentBoxed` hands out a fresh box per call, which is what makes handing one to the
+      timeline safe.
+      `[Replicated]` drops `ReflectUser`: the Beef needed the mark to switch field reflection on
+      for its containing type, and C# reflection is not opt in. What the player needs instead is
+      for the fields to survive trimming, which an attribute cannot ask for on its user's behalf.
+      `SampleInterpolation` is STATIC. It reads nothing of the model's own state, the buffer and
+      the scene being handed in, and the analyzer is right that saying so beats implying a
+      dependency that is not there.
+      A registered spawn handler and relevance hook are no longer OWNED: the Beef deleted the
+      delegate each replaced.
+      The `Mood` test fixture's walk copies the component out rather than keeping a `Mood*` across
+      it, a `ref` not being storable.
 - [ ] `Shaders.Pipeline` (1,076 code, 958 tests)
 - [ ] `Audio.Pipeline` (974 code, 1,005 tests)
 - [x] `PropertyAnimation` (958 code, 739 tests; measured 1,291 code and 847 test lines).

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Server authoritative state replication: the full snapshot, the per peer delta against a
+       baseline of what that peer was last sent, relevancy, and the interpolation buffer clients
+       play low rate updates back from.
+
+       A component is reached as a BOX throughout, where the Beef took its address out of the pool:
+       see open question 6. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Net.Replication</RootNamespace>
+    <AssemblyName>Diligent.Net.Replication</AssemblyName>
+    <Description>State replication: snapshots, per peer deltas and interpolation.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Net\Diligent.Net.csproj" />
+    <ProjectReference Include="..\Diligent.Scenes\Diligent.Scenes.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The replicated field layout harvest, the codec, snapshots, per peer deltas, relevancy and
+       interpolation. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Net.Replication.Tests</RootNamespace>
+    <AssemblyName>Diligent.Net.Replication.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Net.Replication\Diligent.Net.Replication.csproj" />
+  </ItemGroup>
+
+</Project>
