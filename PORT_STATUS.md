@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,086 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 3,118 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 66 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2987 under `Code/` |
+| `.bf` files left to translate | 2977 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1059,14 +1059,19 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 ### Wave 7: 2 of 18 (65,718 code, 42,641 tests)
 
 - [ ] `GUI` (50,835 code, 30,812 tests)
-- [ ] `Scene.Resource` (4,406 code, 3,346 tests). LAYER 1 OF 3 LANDED: the scene stream
-      (2,175 Beef code and 937 test lines; measured 2,605 code and 1,007 test lines), 22 cases,
-      the Beef's 22 for the six test files it carries. Whole scene serialization in one
-      bidirectional pass, in both encodings, with the prefab delta records it writes and the
-      passes that run after a read. Layer 2 is the prefab core (capture, spawn, nesting and the
-      snapshot) and layer 3 the deltas, overrides, apply, rebuild and diff; `SceneStorage` and
-      `SceneResources` land with the prefab resource they name.
-      Five divergences so far.
+- [ ] `Scene.Resource` (4,406 code, 3,346 tests). LAYERS 1 AND 2 OF 3 LANDED, 54 cases, the
+      Beef's 54 for the eleven test files they carry.
+      Layer 1 was the SCENE STREAM (2,175 Beef code and 937 test lines; measured 2,605 code and
+      1,007 test lines), 22 cases: whole scene serialization in one bidirectional pass, in both
+      encodings, with the prefab delta records it writes and the passes that run after a read.
+      Layer 2 is the PREFAB CORE (966 Beef code and 1,419 test lines; measured 1,168 code and
+      1,525 test lines), 32 cases: capturing a subtree as a payload, spawning it with fresh or
+      preassigned ids and a baseline per member, the two layers of a nested instance's
+      customisation, respawning what a load parked, and the in memory snapshot entering play is
+      built on. Layer 3 is the overrides, apply, rebuild, diff and the spawn system, with the
+      prefab RESOURCE: `ScenePrefabs.bf` is still here for one overload of it, the one that
+      builds its resolver from a ResourceManager's loaded prefabs, which needs that resource.
+      Seven divergences so far.
       `SceneStreamReader` keeps NO FIELDS but the encoding it detected. The Beef's owned the
       serializer and, for text, the parsed document behind it, because an XML serializer reads
       through the document and a caller that let it go would be reading freed nodes; here the
@@ -1094,6 +1099,15 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       `Block`. The Beef held the block in a `Settings` field and handed out its address through
       `SettingsInstance`; the base's object valued member is itself `Settings`, and one type
       cannot hold both a field and an override of that name.
+      A resolved PAYLOAD STREAM IS DISPOSED where the Beef deleted it. The Beef's
+      `PrefabPayloadStream` told `PrefabPayloads` in its destructor that the spawn had finished
+      with the prefab, which is how the open chain that refuses a prefab nesting itself is
+      counted. C# has no deterministic destructor, so the spawn and the respawn pass dispose what
+      the resolver handed them, in a `finally` where the Beef wrote `defer delete`, and the
+      stream will implement IDisposable when it lands.
+      `PrefabSpawn`'s private helpers take the concrete `Serializer` rather than the Beef's
+      `ISerializer`: the reader hands one out, nothing else calls them, and the analyzer is right
+      that an interface nobody needs there is an interface dispatch per field.
 - [ ] `Texture.Pipeline` (1,898 code, 1,761 tests)
 - [x] `Net.Replication` (1,707 code, 1,121 tests; measured 1,769 code and 1,117 test lines).
       COMPLETE, 21 cases, the Beef's 21. Server authoritative state replication: the full
