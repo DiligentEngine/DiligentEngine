@@ -100,6 +100,7 @@
     <Project Path="Foundation/Diligent.Fonts.Coverage.Tests/Diligent.Fonts.Coverage.Tests.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Coverage.Baker.Tests/Diligent.Fonts.Coverage.Baker.Tests.csproj" />
     <Project Path="Foundation/Diligent.Fonts.DistanceField.Baker.Tests/Diligent.Fonts.DistanceField.Baker.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Fonts.HarfBuzz.Tests/Diligent.Fonts.HarfBuzz.Tests.csproj" />
     <Project Path="Foundation/Diligent.Textures.Resource/Diligent.Textures.Resource.csproj" />
     <Project Path="Foundation/Diligent.Textures.Resource.Tests/Diligent.Textures.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Shaders.Resource/Diligent.Shaders.Resource.csproj" />

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The HarfBuzz shaper through ITextShaper, over two real typefaces the engine ships: Roboto
+       for the Latin ligatures and DejaVu Sans Mono for the Arabic joining. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Fonts.HarfBuzz.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Fonts.HarfBuzz\Diligent.Fonts.HarfBuzz.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts.Bidi\Diligent.Fonts.Bidi.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts.DistanceField.Baker\Diligent.Fonts.DistanceField.Baker.csproj" />
+  </ItemGroup>
+
+</Project>

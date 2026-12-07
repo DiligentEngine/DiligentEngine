@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Real text shaping behind the engine's ITextShaper: ligatures, Arabic joining, Indic
+       reordering, marks placed by the font's own tables.
+
+       No HarfBuzz type crosses the interface, so a game that installs this one gets better text
+       without naming HarfBuzz anywhere above the font services. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Fonts.HarfBuzz</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>HarfBuzz text shaping behind ITextShaper: ligatures, joining, reordering and mark placement.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts\Diligent.Fonts.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts.TrueType\Diligent.Fonts.TrueType.csproj" />
+    <ProjectReference Include="..\..\..\Dependencies\harfbuzz-Net\harfbuzz.Net.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,572 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 3,611 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 83 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2826 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -1233,7 +1233,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       crash somewhere else entirely. 30 cases, the Beef's 30 case for case, the async pair among
       them: a decode on a worker and an upload on the main thread, landing on the same product the
       synchronous path does
-- [ ] `Fonts.HarfBuzz` (486 code, 510 tests)
+- [x] `Fonts.HarfBuzz` (486 code, 510 tests; measured 452 code and 559 test lines). Real shaping behind `ITextShaper`: ligatures, Arabic joining, Indic reordering and marks from the font's own tables, with wrapping that measures in logical runs and reorders each line. 15 cases, the Beef's own. The blob is DUPLICATE rather than READONLY; see the divergences
 - [x] `Shaders.Resource` (412 code, 190 tests; measured 374 code and 284 test lines). The cooked
       shader, the runtime handle, and the factory that registers the sources with the shared
       shader system. The handle holds NO variants of its own: they belong to the system, which is
@@ -1834,6 +1834,7 @@ here gets rediscovered as a bug.
 
 | what | where | why |
 |---|---|---|
+| HarfBuzz takes its own copy of a font file | `Fonts.HarfBuzz/HarfBuzzTextShaper.cs` | the Beef made its blob `HB_MEMORY_MODE_READONLY`, which has HarfBuzz keep the caller's pointer and read through it on every shape. An `IFont` hands its file over as a span whose storage the shaper cannot see: the engine's own font keeps it in unmanaged memory, but a font with a `byte[]` behind it is free to move and HarfBuzz would read where it used to be. The blob is `DUPLICATE` here, one copy per distinct font file, which is the price of not depending on that. The cache is still keyed by the file's address and length so a font and the scaled views over it share one HarfBuzz font, and that pointer is only ever compared |
 | A font's bytes and its parsed info live in UNMANAGED memory | `Fonts.TrueType/TrueTypeFont.cs` | `stbtt_fontinfo` keeps a raw pointer into the font file's bytes and every metric read afterwards reads that buffer, so the Beef's `List<uint8>` field was enough: Beef does not move it. The collector is free to move a `byte[]`, and a pointer taken with `fixed` over a field is pinned only for that block, so returning one out of it is exactly the dangling pointer the ownership comment warns about. Both the bytes and the `stbtt_fontinfo` are `NativeMemory` allocations freed together, info first since it points into the bytes, which is what makes the font `IDisposable` and `CachedFont` already drives that |
 | joltc's two job callback FIELDS lose a star | `Dependencies/joltc-Net/src/JoltC.cs` | the C typedefs are FUNCTION types, so `typedef void JPH_JobFunction(void*)` makes C's `JPH_JobFunction*` one function pointer. Beef's `function` is already a pointer, so the Beef writing `JPH_QueueJobCallback*` and `JPH_QueueJobsCallback*` for `JPH_JobSystemConfig`'s two fields is one level of indirection too many. Both are eight bytes, so it never showed as a layout fault, but assigning it as the Beef declares hands Jolt the address of a slot HOLDING the pointer, which Jolt then calls as code. The Beef drops the star correctly for parameters and kept it on these two fields; the C# has one pointer in both places. Verified against the vendored `joltc.h` |
 | cgltf's accessor readers are documented as unchecked | `Dependencies/cgltf-Net/src/Cgltf.cs` | `cgltf_accessor_read_float`, `_read_uint` and `_read_index` compute `offset + stride * index` and read, with NO check of `index` against the accessor's `count`: an index past the end is an out of bounds read of the buffer that still returns 1, so a loader has to bound the index itself. The Beef binding did not say so. Verified by reading the vendored `cgltf.h`, not assumed, after a test asserting the opposite failed. `cgltf_accessor_unpack_floats` is the one call that does the bound, clamping to what is available, and the suite pins that instead: demonstrating the unchecked read would mean performing it |
