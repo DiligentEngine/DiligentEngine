@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,197 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 69 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2942 under `Code/` |
+| current wave | 5 begun; builds clean, 3,205 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 70 of 137 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2939 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -480,7 +480,7 @@ Started, in file order rather than as one commit:
 - [x] `Messaging` (215 code, 161 tests)
 - [x] `Lod` (85 code, 60 tests)
 
-### Wave 4: 21 of 26 (44,696 code, 18,114 tests)
+### Wave 4: 22 of 26 (44,696 code, 18,114 tests)
 
 One RHI backend only, and it is Vulkan. The wave holds 28 modules; `RHI.DX12` (9,218 code) and
 `RHI.WebGPU` (7,306 code, 2,071 tests) are not ported here and are listed under After the first
@@ -722,7 +722,19 @@ they land.
 - [x] `RHI.TestSupport` (194 code, 0 tests). Device creation and colour target readback for
       the backends' render suites. NO tests of its own, as the Beef has none: it is the plumbing
       those suites are written in, and the Vulkan backend's are what exercise it
-- [ ] `Model.IO` (131 code, 0 tests)
+- [x] `Model.IO` (131 code, 0 tests; measured 131 code and 210 test lines, the row's nought
+      tests being wrong: Sedulous carries a 182 line suite for it). COMPLETE, 8 cases, the Beef's
+      8. The loader seam: a format specific loader registers itself and the registry dispatches
+      by file extension, so a caller loads a model without naming a format.
+      `Diligent.Models.IO` under decision 19's rename, which this module is what forced.
+      Three divergences. `GetExtension` ANSWERS a slice of the path rather than appending to a
+      string the caller owned: the answer is always a run of the path, so there is nothing to
+      allocate.
+      There is no `ModelData` alias. The Beef needed one because inside `Sedulous.Model.IO` the
+      bare name `Model` resolved to the enclosing namespace; the rename retires that segment, so
+      the type is named `Model` here as it is everywhere else.
+      `SupportsExtension` takes a span, which is what GetExtension now answers with, and the
+      parameter is `extension` rather than the Beef's `@extension`: it is not a C# keyword.
 
 ### Wave 5: 10 of 16 (18,731 code, 13,134 tests)
 

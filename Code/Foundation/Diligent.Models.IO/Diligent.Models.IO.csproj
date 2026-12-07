@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The loader seam: a format specific loader registers itself and the registry dispatches by
+       file extension, so a caller loads a model without naming a format. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Models.IO</RootNamespace>
+    <AssemblyName>Diligent.Models.IO</AssemblyName>
+    <Description>Model loading: the loader interface and the registry that dispatches by extension.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Models\Diligent.Models.csproj" />
+  </ItemGroup>
+
+</Project>
