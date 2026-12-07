@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The geometry resource types: the cooked static and skinned mesh wires with their LOD chain,
+       and the two factories that build them into runtime meshes.
+
+       Bounds are never stored: they are derived from the vertices at load, so a stored copy cannot
+       disagree with the data it came from. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Geometry</RootNamespace>
+    <AssemblyName>Diligent.Geometry.Resource</AssemblyName>
+    <Description>Geometry resources: the cooked static and skinned meshes, and their factories.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Geometry\Diligent.Geometry.csproj" />
+    <ProjectReference Include="..\Diligent.Resource\Diligent.Resource.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The serialization generators: [Serialized] bodies and the registry's RegisterAll. -->
+    <ProjectReference Include="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

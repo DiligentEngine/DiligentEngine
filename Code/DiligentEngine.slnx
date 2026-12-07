@@ -114,9 +114,13 @@
     <Project Path="Foundation/Diligent.Animation/Diligent.Animation.csproj" />
     <Project Path="Foundation/Diligent.Scenes/Diligent.Scenes.csproj" />
     <Project Path="Foundation/Diligent.Animation.Resource/Diligent.Animation.Resource.csproj" />
+    <Project Path="Foundation/Diligent.Geometry.Resource/Diligent.Geometry.Resource.csproj" />
+    <Project Path="Foundation/Diligent.Imaging.Resource/Diligent.Imaging.Resource.csproj" />
+    <Project Path="Foundation/Diligent.Input.Resource/Diligent.Input.Resource.csproj" />
     <Project Path="Foundation/Diligent.Animation.Tests/Diligent.Animation.Tests.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Tests/Diligent.Scenes.Tests.csproj" />
     <Project Path="Foundation/Diligent.Animation.Resource.Tests/Diligent.Animation.Resource.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Geometry.Resource.Tests/Diligent.Geometry.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Materials/Diligent.Materials.csproj" />
     <Project Path="Foundation/Diligent.Materials.Tests/Diligent.Materials.Tests.csproj" />
     <Project Path="Foundation/Diligent.Mcp/Diligent.Mcp.csproj" />

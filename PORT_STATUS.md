@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 2,963 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 88 of 137 rows, plus the descriptor generator |
-| `.bf` files left to translate | 3076 under `Code/` |
+| current wave | 5 begun; builds clean, 2,977 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 91 of 137 rows, plus the descriptor generator |
+| `.bf` files left to translate | 3062 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -831,7 +831,7 @@ they land.
 - [ ] `Fonts.DistanceField` (159 code, 80 tests)
 - [ ] `Fonts.Bidi` (102 code, 0 tests)
 
-### Wave 6: 5 of 24 (20,718 code, 10,610 tests)
+### Wave 6: 8 of 24 (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
@@ -995,18 +995,39 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       cleared textures, copied, mapped, wrote PNGs and read them back. ONE GAP: the Beef's GPU
       case probed WebGPU as well. `RHI.WebGPU` is not ported, and `ProbeOn` already skips a
       backend it cannot create, so that half is two lines to add when the backend lands
-- [ ] `Geometry.Resource` (372 code, 239 tests)
+- [x] `Geometry.Resource` (372 code, 239 tests; measured 354 code and 599 test lines).
+      COMPLETE, 14 cases, the Beef's 14. The cooked static and skinned mesh wires with their
+      validated LOD chain, and the two factories.
+      Two divergences.
+      The blob copies are SPAN work rather than memcpy. The Beef copied bytes between a byte
+      buffer and a typed one with Internal.MemCpy and a hand computed size; `StaticMesh.VertexData`
+      is already a span of bytes here, so a capture is `AddRange`, and a fill is
+      `MemoryMarshal.Cast`, which is the framework's own name for the reinterpret and cannot
+      disagree with itself about the stride.
+      A factory's type check collapses into one pattern match, as Animation.Resource's did, the
+      Beef having deleted the record it rejected on two separate paths.
 - [ ] `Heightfield.Resource` (198 code, 181 tests)
 - [ ] `Physics.Resource` (184 code, 0 tests)
 - [ ] `Fonts.Coverage.Baker` (171 code, 145 tests)
-- [ ] `Image.Resource` (126 code, 0 tests)
+- [x] `Image.Resource` (126 code, 0 tests; measured 128 code lines). COMPLETE, and `Imaging`
+      under decision 19's rename.
+      Two divergences. The pixels are a byte ARRAY rather than a list: `SetPixels` replaces them
+      wholesale, so a list adds nothing, and Memory over the array is what `ImageDataRef` takes
+      where the Beef handed it a raw pointer and a count, which keeps the storage reachable for
+      as long as the view.
+      They carry `[NotSerialized]`, the counterpart of the Beef keeping them private and off the
+      wire: the header serializes and the pixels ride the instance's own stream, so browsing a
+      thousand images reads a thousand headers. MEASURED: without it the generated body does not
+      compile, the array needing a `ref` the generator does not pass.
 - [ ] `GUI.Resources` (117 code, 78 tests)
 - [x] `VG.Resource` (97 code, 67 tests). The cooked vector image, its product and the factory
       between them, with the module an engine composition takes that factory from. 2 cases, the
       Beef's own. The first module whose stored type NAMES itself in a test: the instance is
       created as `Diligent.VG.Resource.VectorImageResource`, which is the clean break of decision
       5 written down rather than described
-- [ ] `Input.Resource` (78 code, 0 tests)
+- [x] `Input.Resource` (78 code, 0 tests; measured 72 code lines). COMPLETE. One divergence:
+      the factory is the `as` cast alone, the Beef's delete-on-mismatch branch having nothing to
+      do here.
 
 ### Wave 7: 0 of 18 (65,718 code, 42,641 tests)
 
