@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Threading;
 using Xunit;
@@ -406,28 +408,51 @@ public class JobSystemTests
     }
 
     /// A JobSystem's workers are named by their slot, "Worker N".
+    ///
+    /// Work is fed until every worker has run a body, rather than once. A single ParallelFor is
+    /// NOT enough: Wait makes the calling thread run jobs too, and the caller's slot is
+    /// WorkerCount, which this filters out, so on a loaded machine the caller can drain every
+    /// chunk before a freshly started worker is ever scheduled and nothing worker-side is seen
+    /// at all. That is a flake in the test and not a fault in the naming, and it was observed
+    /// once in a full battery run before the loop below replaced the single pass.
+    ///
+    /// The deadline is what fails if a worker genuinely never names itself, which is the bug
+    /// this case is for.
     [Fact]
     public void AJobSystemsWorkersAreNamedByTheirSlot()
     {
         using JobSystem jobs = new JobSystem(3);
         object seenLock = new object();
         List<(string Name, string Expected)> seen = [];
+        bool[] observed = new bool[jobs.WorkerCount];
 
-        jobs.ParallelFor(
-            3000,
-            i =>
-            {
-                int slot = jobs.CurrentSlot;
-                if (slot >= 0 && slot < jobs.WorkerCount)
+        Stopwatch clock = Stopwatch.StartNew();
+        while (Array.IndexOf(observed, false) >= 0 && clock.Elapsed < TimeSpan.FromSeconds(30))
+        {
+            jobs.ParallelFor(
+                600,
+                i =>
                 {
-                    lock (seenLock)
+                    int slot = jobs.CurrentSlot;
+                    if (slot >= 0 && slot < jobs.WorkerCount)
                     {
-                        seen.Add((
-                            ThreadNames.Current,
-                            "Worker " + slot.ToString(CultureInfo.InvariantCulture)));
+                        lock (seenLock)
+                        {
+                            observed[slot] = true;
+                            seen.Add((
+                                ThreadNames.Current,
+                                "Worker " + slot.ToString(CultureInfo.InvariantCulture)));
+                        }
                     }
-                }
-            });
+                });
+        }
+
+        // Every worker ran at least one body, so the names below are the whole set and not a
+        // lucky subset of it.
+        for (int slot = 0; slot < observed.Length; slot++)
+        {
+            Assert.True(observed[slot], $"worker {slot} never ran a body");
+        }
 
         Assert.NotEmpty(seen);
         foreach ((string name, string expected) in seen)
