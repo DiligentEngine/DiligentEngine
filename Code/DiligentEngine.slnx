@@ -140,6 +140,7 @@
     <Project Path="Foundation/Diligent.Runtime.Desktop/Diligent.Runtime.Desktop.csproj" />
     <Project Path="Foundation/Diligent.Net.Tls/Diligent.Net.Tls.csproj" />
     <Project Path="Foundation/Diligent.Net.Tls.MbedTls/Diligent.Net.Tls.MbedTls.csproj" />
+    <Project Path="Foundation/Diligent.Fonts.Bidi/Diligent.Fonts.Bidi.csproj" />
     <Project Path="Foundation/Diligent.Animation.Tests/Diligent.Animation.Tests.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Tests/Diligent.Scenes.Tests.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Resource.Tests/Diligent.Scenes.Resource.Tests.csproj" />
@@ -164,6 +165,7 @@
     <Project Path="Foundation/Diligent.GUI.Resources.Tests/Diligent.GUI.Resources.Tests.csproj" />
     <Project Path="Foundation/Diligent.Net.Replication.Tests/Diligent.Net.Replication.Tests.csproj" />
     <Project Path="Foundation/Diligent.Net.Tls.MbedTls.Tests/Diligent.Net.Tls.MbedTls.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Fonts.Bidi.Tests/Diligent.Fonts.Bidi.Tests.csproj" />
     <Project Path="Foundation/Diligent.Fonts.DistanceField.Tests/Diligent.Fonts.DistanceField.Tests.csproj" />
     <Project Path="Foundation/Diligent.PropertyAnimation.Resource.Tests/Diligent.PropertyAnimation.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Vfs.Pak.Tests/Diligent.Vfs.Pak.Tests.csproj" />
@@ -211,12 +213,14 @@
     <Project Path="../Dependencies/bcdec-Net/bcdec.Net.csproj" />
     <Project Path="../Dependencies/stb_image-Net/stb_image.Net.csproj" />
     <Project Path="../Dependencies/mbedtls-Net/mbedtls.Net.csproj" />
+    <Project Path="../Dependencies/sheenbidi-Net/sheenbidi.Net.csproj" />
     <Project Path="../Dependencies/SDL3-Net.Tests/SDL3.Net.Tests.csproj" />
     <Project Path="../Dependencies/Dxc-Net.Tests/Dxc.Net.Tests.csproj" />
     <Project Path="../Dependencies/zlib-Net.Tests/zlib.Net.Tests.csproj" />
     <Project Path="../Dependencies/bcdec-Net.Tests/bcdec.Net.Tests.csproj" />
     <Project Path="../Dependencies/stb_image-Net.Tests/stb_image.Net.Tests.csproj" />
     <Project Path="../Dependencies/mbedtls-Net.Tests/mbedtls.Net.Tests.csproj" />
+    <Project Path="../Dependencies/sheenbidi-Net.Tests/sheenbidi.Net.Tests.csproj" />
   </Folder>
 
   <Folder Name="/Engine/" />

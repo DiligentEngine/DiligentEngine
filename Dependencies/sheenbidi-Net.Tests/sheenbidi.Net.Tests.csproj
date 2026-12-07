@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The SheenBidi binding against the real library: mixed Latin and Arabic resolving to the
+       levels the bidi algorithm says, and a neutral paragraph taking the base level it is
+       given. -->
+
+  <PropertyGroup>
+    <RootNamespace>SheenBidi.Tests</RootNamespace>
+    <AssemblyName>sheenbidi.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\sheenbidi-Net\sheenbidi.Net.csproj" />
+  </ItemGroup>
+
+</Project>

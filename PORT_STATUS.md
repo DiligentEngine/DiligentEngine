@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,396 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 82 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2827 under `Code/` |
+| current wave | 5 begun; builds clean, 3,409 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 83 of 139 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2826 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -765,7 +765,7 @@ they land.
       `SupportsExtension` takes a span, which is what GetExtension now answers with, and the
       parameter is `extension` rather than the Beef's `@extension`: it is not a C# keyword.
 
-### Wave 5: 13 of 16 (18,731 code, 13,134 tests)
+### Wave 5: 14 of 16 (18,731 code, 13,134 tests)
 
 - [x] `VG` (6,426 code, 3,552 tests). Ported in four layers rather than as one commit, as
       `Core` was: the module is 44 files and 6,380 lines of Sedulous with 5,739 of tests, which is
@@ -1027,7 +1027,23 @@ they land.
       COMPLETE, 9 cases, the Beef's 9. The distance field atlas and nothing else: RGBA8 linear
       pixels and a region per glyph, with no msdfgen anywhere near it, which is the whole point of
       the split. One divergence: `SetPixels` drops the list it replaces rather than deleting it.
-- [ ] `Fonts.Bidi` (102 code, 0 tests)
+- [x] `Fonts.Bidi` (measured 64 code, 0 tests; 97 code and 121 test lines in C#). COMPLETE. The
+      Unicode bidirectional algorithm behind `IBidiResolver`, over SheenBidi: a paragraph's levels
+      from UTF-32, one per character as clusters count them, with the library's objects made and
+      released per call so one resolver serves every shaper and thread. No SheenBidi type crosses
+      the interface, and this is the only project that references `sheenbidi.Net`.
+      Two divergences.
+      IT HAS A SUITE, where the Beef had none. A module ported with no test is the gap this
+      ledger has had to correct twice today, and what the resolver answers IS the whole of what
+      the module contributes: a wrong level reorders a line on screen without failing anything
+      else. Eight cases: the levels for mixed Latin and Arabic, `Auto` taking its direction from
+      the first strong character both ways, a right-to-left paragraph of Latin, no codepoints at
+      all, a reused `BidiLevels` replaced rather than appended to, and the install a shaper reads
+      through. They share one xunit collection, because the resolver slot is process-wide.
+      `SBLevel` and `SBStringEncoding` are ENUMS in the binding where the Beef had typealiases
+      over `uint8` and `uint32` with loose constants beside them. The two Default levels are the
+      reason: 0xFE and 0xFD mean "take the direction from the first strong character", which is a
+      different answer from a plain 0 or 1, and an enum makes passing the wrong one harder.
 
 ### Wave 6: 15 of 25 (20,718 code, 10,610 tests)
 
@@ -1798,7 +1814,7 @@ the state.
 | `bcdec-Beef` | 177 | `Image.DDS` | 4 | DONE, by hand: `Dependencies/bcdec-Net`, 4 cases against the D3D11.3 spec |
 | `stb_truetype-Beef` | 2,483 | `Fonts.TrueType` | 5 | not started |
 | `stb_image-Beef` | 806 | `Image.IO` | 5 | DONE, by hand: `Dependencies/stb_image-Net`, 7 cases against the real library. The 1,568 this row used to read counted `recovery/`, an editor backup of the same file |
-| `sheenbidi-Beef` | 131 | `Fonts.Bidi` | 5 | not started |
+| `sheenbidi-Beef` | 131 | `Fonts.Bidi` | 5 | DONE, by hand: `Dependencies/sheenbidi-Net`, 5 cases against the real library |
 | `mbedtls-Beef` | 130 | `Net.Tls.MbedTLS` | 5 | DONE, by hand: `Dependencies/mbedtls-Net`, 7 cases against the real library, a TLS 1.3 handshake over buffers included |
 | `ufbx-Beef` | 7,736 | `Model.FBX` | 6 | not started |
 | `cgltf-Beef` | 865 | `Model.GLTF` | 6 | not started |
