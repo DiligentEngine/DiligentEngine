@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 2,793 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 2,811 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 85 of 137 rows, plus the descriptor generator (new) |
-| `.bf` files left to translate | 3184 under `Code/` |
+| `.bf` files left to translate | 3178 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -265,8 +265,22 @@ Started, in file order rather than as one commit:
       which is unstable (two keys at one time could swap) and would pay for a quicksort over a
       clip that already arrives in time order.
       27 cases, the Beef's 26 plus the rename one.
-      Left: the player and root motion (around 800 lines, 22 cases), the state graph (1,350 lines,
-      16 cases) and InverseKinematics (691 lines, 16 cases)
+      Then the PLAYER: the clock, the looping and the events, the pose overlay that lays a
+      one-shot or a crossfade over the clip's pose, the modifier stack that runs between the
+      sample and the palette, and root motion.
+      Two divergences here. The event handler was OWNED and deleted on a set; a C# delegate is the
+      collector's, and the set still REPLACES rather than adds, because one player drives one
+      thing. And OneShotSettings is the eighth site of the `default` versus `new` trap: Speed,
+      BlendIn and BlendOut all default non-zero, so a defaulted one would play at no speed with no
+      blend, and it gets an explicit parameterless constructor.
+      ModelPoseCache keeps its reused touched buffer as an array it grows rather than a List it
+      resizes, which is the same sparing of an allocation per partial rebuild.
+      18 more cases, the 19 of the Beef's that need no graph, less one: the Beef's
+      NoneChangesNothingAndTheGraphPlayerRunsThemAfterItsLayers is two assertions in one case, so
+      the half that needs no graph is here as NoneChangesNothing and the half that does lands with
+      the graph. 45 in all so far.
+      Left: the state graph (1,350 lines, 16 cases plus the 5 deferred here) and
+      InverseKinematics (691 lines, 16 cases)
 - [x] `Shaders` (3,916 code, 1,880 tests). The permutation flags and the one table that names
       their defines, the compile and cook option shapes, the properties and effect block parsers
       with the HLSL they generate, the variant model (a stage's declared mask, the
