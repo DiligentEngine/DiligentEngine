@@ -188,10 +188,15 @@ class Source:
         """(name, [(type, field, trailing_comment)], doc) for the ones with a body."""
         out = []
         for m in re.finditer(
-            r"((?:^[ \t]*///[^\n]*\n)*)^[ \t]*\[CRepr\]\s*struct\s+(\w+)\s*\n[ \t]*\{\n(.*?)^[ \t]*\}",
+            r"((?:^[ \t]*///[^\n]*\n)*)^([ \t]*)\[CRepr\]\s*struct\s+(\w+)\s*\n[ \t]*\{\n(.*?)^\2\}",
             self.text, re.M | re.S,
         ):
-            doc, name, body = m.groups()
+            # The closing brace is the STRUCT'S, matched at the indentation its [CRepr]
+            # sits at. A bare indent-then-brace also matches the one closing an anonymous
+            # union block, and every field after such a block is then cut off. joltc has
+            # no union today, so nothing was lost here; ufbx did, and lost fifteen fields
+            # across two structs before this was found.
+            doc, _indent, name, body = m.groups()
             fields = []
             # A field can span lines, which the multi-argument function pointers in the
             # `*_Procs` tables do. Accumulate until the statement terminates.
@@ -555,6 +560,74 @@ def main():
             if not re.search(r"\b%s\b" % re.escape(found), produced):
                 missing.append("%s %s" % (kind, found))
 
+    # Every struct's FIELDS, read out of the BEEF INDEPENDENTLY of the parse above.
+    #
+    # Not driven by source.structs(): a field audit that shares the parse agrees with a
+    # parser bug instead of catching it, which is what happened in the ufbx generator. A
+    # brace counter cannot be fooled by indentation. Same lesson as this generator's own
+    # first bug, where the audit read one of two source files and so reported the other's
+    # entry points present.
+    produced_structs = {}
+    current = None
+    for line in produced.split(chr(10)):
+        if line.startswith("public ") and " struct " in line:
+            current = line.rsplit(" ", 1)[-1].strip()
+            produced_structs[current] = []
+        elif line == "}":
+            current = None
+        elif current is not None:
+            produced_structs[current].append(line.strip())
+
+    audited_structs = 0
+    audited_fields = 0
+    beef_lines = beef.split(chr(10))
+    at = 0
+    while at < len(beef_lines):
+        head = beef_lines[at].strip()
+        at += 1
+        # joltc writes `[CRepr] struct Name` on ONE line; a forward declaration ends in a
+        # semicolon and has no body. The first attempt at this scan looked for a line
+        # starting with "struct" and so examined nothing at all, which is why the
+        # counters below are printed: a silent zero is the failure mode of an audit.
+        if head.startswith("[CRepr]"):
+            head = head[len("[CRepr]"):].strip()
+        if not head.startswith("struct ") or head.endswith(";") or "(" in head:
+            continue
+        struct_name = head[len("struct "):].strip()
+        if not struct_name or not struct_name.replace("_", "").isalnum():
+            continue
+        while at < len(beef_lines) and "{" not in beef_lines[at]:
+            at += 1
+        depth = 0
+        found = []
+        while at < len(beef_lines):
+            line = beef_lines[at]
+            at += 1
+            depth += line.count("{") - line.count("}")
+            stripped = line.strip()
+            if (stripped.startswith("public ") and stripped.endswith(";")
+                    and "(" not in stripped):
+                parts = stripped[len("public "):-1].split(None, 1)
+                if len(parts) == 2:
+                    for piece in parts[1].split(","):
+                        piece = piece.strip().lstrip("@")
+                        if piece and piece.replace("_", "").isalnum():
+                            found.append(piece)
+            if depth <= 0:
+                break
+        own = produced_structs.get(struct_name)
+        if not found or own is None:
+            continue
+        declared = set()
+        for line in own:
+            if line.startswith("public ") and line.endswith(";"):
+                declared.add(line[:-1].rsplit(" ", 1)[-1].lstrip("@"))
+        audited_structs += 1
+        audited_fields += len(found)
+        for field_name in found:
+            if field_name not in declared:
+                missing.append("field %s.%s" % (struct_name, field_name))
+
     if missing:
         print("MISSING from the generated binding (%d):" % len(missing))
         for item in missing[:40]:
@@ -565,7 +638,8 @@ def main():
     print("  constants %d, opaque %d, enums %d, structs %d, functions %d, aliases %d (%d callbacks)"
           % (len(source.constants()), len(source.opaque()), len(source.enums()),
              len(source.structs()), len(source.functions()), len(simple), len(callbacks)))
-    print("  every Beef declaration is present")
+    print("  every Beef declaration is present, and the %d fields of %d structs"
+          % (audited_fields, audited_structs))
 
 
 def alias_target(value):

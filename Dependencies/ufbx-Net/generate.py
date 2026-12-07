@@ -588,6 +588,10 @@ def main():
     # compares what it finds to the produced text. A parser bug is then a failure here rather
     # than a pair of wrongs that cancel. It is the same lesson as joltc's audit reading one of
     # two source files: an audit has to read the source, not the thing it is auditing.
+    # Counted and printed: a scan that silently examines nothing is the failure
+    # mode of an audit, and the joltc copy of this did exactly that at first.
+    audited_structs = 0
+    audited_fields = 0
     lines = beef.split(chr(10))
     index = 0
     while index < len(lines):
@@ -629,6 +633,8 @@ def main():
             for line in group:
                 if line.startswith("public ") and line.endswith(";"):
                     declared.add(line[:-1].rsplit(" ", 1)[-1])
+        audited_structs += 1
+        audited_fields += len(found_fields)
         for field_name in found_fields:
             if ident(field_name) not in declared:
                 missing.append("field %s.%s" % (struct_name, field_name))
@@ -643,7 +649,8 @@ def main():
     print("  constants %d, enums %d, structs %d, functions %d, aliases %d, data %d"
           % (len(source.constants()), len(enum_list), len(struct_list),
              len(source.functions()), len(SIMPLE), len(DATA)))
-    print("  every Beef declaration is present, and every struct's fields")
+    print("  every Beef declaration is present, and the %d fields of %d structs"
+          % (audited_fields, audited_structs))
 
 
 if __name__ == "__main__":
