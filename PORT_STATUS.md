@@ -13,8 +13,8 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,680 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 90 of 139 rows, plus the descriptor generator and the samples |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,702 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 91 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2749 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
@@ -1085,7 +1085,7 @@ they land.
       reason: 0xFE and 0xFD mean "take the direction from the first strong character", which is a
       different answer from a plain 0 or 1, and an enum makes passing the wrong one harder.
 
-### Wave 6: 20 of 25 (20,718 code, 10,610 tests)
+### Wave 6: 21 of 25 (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
@@ -1188,7 +1188,22 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [ ] `Model.FBX` (1,494 code, 482 tests)
 - [ ] `Pipeline.Importer` (1,438 code, 303 tests)
 - [ ] `Pipeline.Cook` (1,150 code, 779 tests)
-- [ ] `Model.GLTF` (1,149 code, 264 tests)
+- [x] `Model.GLTF` (1,149 code, 264 tests; measured 959 code and 657 test lines). The whole
+      loader over cgltf: materials with KHR unlit, specular-glossiness, emissive strength and
+      transmission, MSFT_texture_dds preference, textures from a data URI, a file beside the
+      document or a GLB buffer view, every primitive of a mesh merged into one buffer with a part
+      each, the wide index path, nodes in both the matrix and the TRS spelling, skins, and
+      animation channels including the cubic spline layout. Split across four partial
+      declarations on the Beef's own section seams. 22 cases, the Beef's own, the two long JSON
+      fixtures lifted VERBATIM so a behaviour difference cannot be a fixture difference.
+      Three divergences. The Beef wrote through the mesh's own vertex and index storage; C#'s
+      ModelMesh hands out read-only views and copies through SetVertexData and SetIndexData, so
+      the buffers are built locally and copied in once per mesh. The per vertex scratch buffers
+      are stackalloc'd ONCE for the whole mesh rather than inside the loops, which is what
+      CA2014 is about and which the Beef's fixed-size locals got for free. And a C string from
+      cgltf is DECODED rather than copied: the Beef's strings were UTF-8 like cgltf's, a C#
+      string is UTF-16, and it goes through the UTF-8 encoder rather than `new string(sbyte*)`,
+      which would read the bytes in the machine's ANSI codepage
 - [x] `Animation.Resource` (981 code, 544 tests; measured 1,150 code and 707 test lines).
       COMPLETE, 15 cases, the Beef's 15. The cooked skeleton, clip and graph wires, their three
       factories, and the root motion cook.

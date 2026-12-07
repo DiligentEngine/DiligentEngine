@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The glTF loader over real documents written to scratch files: node transforms in both
+       spellings, merged primitives, the wide index path, materials and their extensions, sampler
+       defaulting, and animation channels. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Model.GLTF.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Model.GLTF\Diligent.Model.GLTF.csproj" />
+  </ItemGroup>
+
+</Project>

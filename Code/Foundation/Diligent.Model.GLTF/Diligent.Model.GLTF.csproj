@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The glTF and GLB loader, over cgltf.
+
+       The parsed document is held until the next load or until the loader is disposed, because
+       cgltf's accessors point into it and the conversion reads through them. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Model.GLTF</RootNamespace>
+    <AssemblyName>Diligent.Model.GLTF</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Loads glTF and GLB models through cgltf.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Image.DDS\Diligent.Image.DDS.csproj" />
+    <ProjectReference Include="..\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+    <ProjectReference Include="..\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\Diligent.Models\Diligent.Models.csproj" />
+    <ProjectReference Include="..\Diligent.Models.IO\Diligent.Models.IO.csproj" />
+    <ProjectReference Include="..\..\..\Dependencies\cgltf-Net\cgltf.Net.csproj" />
+  </ItemGroup>
+
+</Project>
