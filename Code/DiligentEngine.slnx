@@ -145,6 +145,7 @@
     <Project Path="Foundation/Diligent.Model.GLTF/Diligent.Model.GLTF.csproj" />
     <Project Path="Foundation/Diligent.Model.FBX/Diligent.Model.FBX.csproj" />
     <Project Path="Foundation/Diligent.Audio/Diligent.Audio.csproj" />
+    <Project Path="Foundation/Diligent.Audio.Resource/Diligent.Audio.Resource.csproj" />
     <Project Path="Foundation/Diligent.Render.Api/Diligent.Render.Api.csproj" />
     <Project Path="Foundation/Diligent.Models.Resource/Diligent.Models.Resource.csproj" />
     <Project Path="Foundation/Diligent.Materials.Resource/Diligent.Materials.Resource.csproj" />
@@ -168,6 +169,7 @@
     <Project Path="Foundation/Diligent.Model.GLTF.Tests/Diligent.Model.GLTF.Tests.csproj" />
     <Project Path="Foundation/Diligent.Model.FBX.Tests/Diligent.Model.FBX.Tests.csproj" />
     <Project Path="Foundation/Diligent.Audio.Tests/Diligent.Audio.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Audio.Resource.Tests/Diligent.Audio.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Models.Resource.Tests/Diligent.Models.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Materials.Resource.Tests/Diligent.Materials.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Input.Resource.Tests/Diligent.Input.Resource.Tests.csproj" />

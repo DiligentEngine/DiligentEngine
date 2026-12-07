@@ -13,8 +13,8 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,800 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 93 of 139 rows, plus the descriptor generator and the samples |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,812 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 94 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2749 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
@@ -1113,7 +1113,7 @@ they land.
       reason: 0xFE and 0xFD mean "take the direction from the first strong character", which is a
       different answer from a plain 0 or 1, and an enum makes passing the wrong one harder.
 
-### Wave 6: 22 of 25 (20,718 code, 10,610 tests)
+### Wave 6: 23 of 25 (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
@@ -1343,7 +1343,21 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       name plus a suffix, and the handle says whether they replace the built-ins for every
       material or only for a masked one. 7 cases, the Beef's 7 case for case, four of them
       compiling through a real DXC and all four ran here, 0 skipped
-- [ ] `Audio.Resource` (407 code, 0 tests)
+- [x] `Audio.Resource` (407 code, 0 tests; measured 471 code and 513 test lines, the row's
+      "0 tests" predating the suite). Three record and product pairs with their factories and the
+      resource module: a clip, whose CONTAINER bytes stay in the instance's own data stream
+      because a decoded sidecar would be an order of magnitude larger for no gain; a mixer layout,
+      whose wire is flat parallel arrays over one shared effect pool that both the fixed four and
+      the named buses index runs of; and a cue, whose variants point at clips BY ID so the bind is
+      what records the cue-to-clip edge a reimport travels along. A streamed clip takes a
+      re-openable source over the instance's data stream rather than any bytes, so the mount pages
+      it as it plays. 12 cases, the Beef's own, including the one that plays a streamed clip right
+      through the engine's file system bridge.
+      Two divergences, both the collector's doing: a factory no longer deletes the record it read,
+      so a stored type that is not ours is a failed pattern match answering null, and the fixture
+      is IDisposable rather than having a destructor. Every read is BOUNDED as the Beef's was,
+      against the pool a run indexes and against the shortest of a parallel array's siblings, and
+      three cases pin that rather than trusting it
 - [x] `RHI.Capture` (401 code, 344 tests). The backbuffer to PNG capture: arm, copy the
       presented backbuffer inside the frame and put its state back so the host's own Present
       transition still holds, then once the GPU is done map the 256 byte aligned rows into a
