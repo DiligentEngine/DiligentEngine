@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,304 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 76 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2867 under `Code/` |
+| current wave | 5 begun; builds clean, 3,318 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 77 of 137 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2857 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1428,7 +1428,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [ ] `Runtime.Web` (97 code, 0 tests)
 - [ ] `Runtime.Desktop` (61 code, 0 tests)
 
-### Wave 8: 2 of 14 (58,892 code, 21,744 tests)
+### Wave 8: 3 of 14 (58,892 code, 21,744 tests)
 
 - [ ] `Render` (27,224 code, 6,655 tests)
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
@@ -1436,7 +1436,39 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [ ] `Profiler.GUI` (3,708 code, 1,033 tests)
 - [ ] `Sequence` (1,471 code, 891 tests)
 - [ ] `GUI.Inspector` (1,169 code, 317 tests)
-- [ ] `Net.Manager` (1,034 code, 689 tests)
+- [x] `Net.Manager` (measured 539 code, 655 tests; 649 and 675 in C#). COMPLETE but for one TLS
+      case. The networked ENDPOINT a running game holds: a live session and RPC table over a
+      datagram socket, with the replication of one scene attached, driven as two halves on their
+      own lanes (transport every frame so connections stay alive while a scene is paused,
+      replication on the fixed lane so a paused simulation produces no deltas). Plus the owning
+      factories (`HostServer`, `JoinServer`, which take a bare host over UDP or a ws:// and
+      wss:// address over the gateway), the declarative startup and the runtime bundle.
+      13 of the Beef's 14 cases, reported as 14: the wss join case is TLS-only, and the half of
+      it that needs no backend, that a wss join refuses without one, is its own case here. Every
+      replication wiring case is ported, so the end to end path (a server assigned entity's state
+      reaching a client's scene with no manual wiring) is checked.
+      Four divergences.
+      `BrowserPageIsSecure` REPLACES A JS CALL. The Beef read `location.protocol` through
+      `emscripten_run_script_int` to decide whether a bare host is joined over wss:// or ws://,
+      since a browser refuses ws:// from an https page. There is no counterpart: calling into the
+      page needs `JSImport`, which compiles only for the browser target framework, and this
+      library is one assembly for every host. So it is a static the web shell SETS at startup,
+      defaulting to true because a shipped game is served over https. FIRST OF ITS KIND in the
+      port, and the shape to follow for the next browser fact the engine needs.
+      `NetworkStartup.Create()` AND A `ReliableConfig?` PARAMETER. Beef defaulted both structs in
+      signatures to a constructed value; C# can only default a struct parameter to `default`,
+      whose `ReliableConfig` keeps alive never, times out at once and resends nothing. So the
+      factories take `ReliableConfig?` and substitute `ReliableConfig.Create()`, and the startup
+      struct carries a `Create()` beside its parameterless constructor.
+      `UpdateTransport`, `UpdateReplication` and `Update` carry `[RequiresUnreferencedCode]`,
+      because the replication calls under them reflect over components. The attribute propagates
+      to every caller, which is open question 6's constraint made visible at the one place a game
+      actually drives the network.
+      Dispose releases THE SOCKET ALONE. The Beef's destructor deleted the session, the
+      interpolation, the replication and the RPC table in a stated order, because the session
+      borrowed the socket; only the socket holds anything the collector cannot take back, so it
+      is all that is released, and it goes after DisconnectAll for the same reason the Beef's
+      did. `SetPlayerEvents` likewise takes no ownership, so one handler may serve two endpoints.
 - [ ] `GUI.Shell` (800 code, 851 tests)
 - [ ] `GUI.Gamekit` (647 code, 656 tests)
 - [ ] `Materials.Pipeline` (474 code, 448 tests)

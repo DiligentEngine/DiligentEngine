@@ -133,6 +133,7 @@
     <Project Path="Foundation/Diligent.Materials.Resource/Diligent.Materials.Resource.csproj" />
     <Project Path="Foundation/Diligent.Http.Client/Diligent.Http.Client.csproj" />
     <Project Path="Foundation/Diligent.Net.WebSocket/Diligent.Net.WebSocket.csproj" />
+    <Project Path="Foundation/Diligent.Net.Manager/Diligent.Net.Manager.csproj" />
     <Project Path="Foundation/Diligent.Net.Tls/Diligent.Net.Tls.csproj" />
     <Project Path="Foundation/Diligent.Animation.Tests/Diligent.Animation.Tests.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Tests/Diligent.Scenes.Tests.csproj" />
@@ -147,6 +148,7 @@
     <Project Path="Foundation/Diligent.Imaging.Resource.Tests/Diligent.Imaging.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Http.Client.Tests/Diligent.Http.Client.Tests.csproj" />
     <Project Path="Foundation/Diligent.Net.WebSocket.Tests/Diligent.Net.WebSocket.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Net.Manager.Tests/Diligent.Net.Manager.Tests.csproj" />
     <Project Path="Foundation/Diligent.Animation.Resource.Tests/Diligent.Animation.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Geometry.Resource.Tests/Diligent.Geometry.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.PropertyAnimation.Tests/Diligent.PropertyAnimation.Tests.csproj" />
