@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The desktop execution model: a blocking wall clock loop driving an application against a
+       shell until either stops. Windowing backend agnostic: it works only through IShell. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Runtime.Desktop</RootNamespace>
+    <AssemblyName>Diligent.Runtime.Desktop</AssemblyName>
+    <Description>The desktop runner: a blocking wall clock loop over an application host.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Graphics\Diligent.Graphics.csproj" />
+    <ProjectReference Include="..\Diligent.Runtime.Client\Diligent.Runtime.Client.csproj" />
+    <ProjectReference Include="..\Diligent.Shell\Diligent.Shell.csproj" />
+  </ItemGroup>
+
+</Project>

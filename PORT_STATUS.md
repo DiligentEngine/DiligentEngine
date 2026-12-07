@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,367 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 80 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2833 under `Code/` |
+| current wave | 5 begun; builds clean, 3,368 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 81 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2830 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -182,6 +182,10 @@ landed 2026-12-07, and the sweep that found them (every `Sedulous.*.Tests` whose
 turned up only three other suites, all genuinely blocked rather than missed: `Render.Backend.Tests`
 on `Render`, `GUI.Fuzz.Tests` on `GUI`, and `VG.Backend.Tests` on the font bakers, `RHI.DX12` and
 `RHI.WebGPU`. MEASURE a row's suite before ticking it, rather than reading the figure beside it.
+
+The survey also MISSED A MODULE: `Runtime.SDL3`, 57 lines, had no row at all, and was found when
+its dependency landed and nothing in the ledger named it. It is a row now, as `Runtime.Desktop`,
+which is why the total is 138 and not 137.
 
 ### Wave 1: 1 of 1 (0 code, 0 tests)
 
@@ -1005,7 +1009,7 @@ they land.
       the split. One divergence: `SetPixels` drops the list it replaces rather than deleting it.
 - [ ] `Fonts.Bidi` (102 code, 0 tests)
 
-### Wave 6: 14 of 24 (20,718 code, 10,610 tests)
+### Wave 6: 15 of 25 (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
@@ -1160,6 +1164,24 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       where the Beef's comment required the caller to: a C# delegate keeps what it captured.
       The test shells are NOT disposed, because `NullShell` is not disposable; the Beef scoped
       them and its destructor ran. Nothing in them holds anything outside the process.
+- [x] `Runtime.Desktop` (measured 57 code, 73 tests; 71 and 109 in C#). COMPLETE, 1 case, the
+      Beef's 1. The desktop execution model: a blocking wall clock loop driving an application
+      against a shell until either stops, with the delta clamped so a frame that took a second
+      (a breakpoint, a window drag, a swap chain rebuild) is not handed to the simulation as a
+      real second, and a rest after a tick that presented nothing, since the present is what
+      paces the loop.
+      THIS ROW DID NOT EXIST before 2026-12-07: the survey missed the module, as it missed two
+      suites (see the note under The order). It is counted now, so the denominator is 138 rather
+      than 137.
+      Two divergences.
+      RENAMED from `Runtime.SDL3` to `Runtime.Desktop`. It names no backend and references none:
+      SDL3 was simply the shell the desktop entry point happened to build, and the Beef's own
+      comment says the loop is windowing backend agnostic. The name now says what the module is,
+      which is the execution model. Its sibling `Runtime.Web` keeps its name, being genuinely
+      about the browser.
+      The skipped case uses `Assert.Skip`. The Beef wrote a line to the console and returned,
+      which reads as a pass; a skip shows in the run's tally. Its headless SDL driver is a COPY
+      of the shell suite's, because that one is internal to its own project.
 - [ ] `Fonts.Resource` (694 code, 427 tests)
 - [ ] `Fonts.DistanceField.Baker` (638 code, 502 tests)
 - [x] `Texture.Resource` (588 code, 371 tests; measured 633 code and 780 test lines). The cooked

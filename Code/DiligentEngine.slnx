@@ -137,6 +137,7 @@
     <Project Path="Foundation/Diligent.Sequencing/Diligent.Sequencing.csproj" />
     <Project Path="Foundation/Diligent.Sequencing.Resource/Diligent.Sequencing.Resource.csproj" />
     <Project Path="Foundation/Diligent.Runtime.Client/Diligent.Runtime.Client.csproj" />
+    <Project Path="Foundation/Diligent.Runtime.Desktop/Diligent.Runtime.Desktop.csproj" />
     <Project Path="Foundation/Diligent.Net.Tls/Diligent.Net.Tls.csproj" />
     <Project Path="Foundation/Diligent.Animation.Tests/Diligent.Animation.Tests.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Tests/Diligent.Scenes.Tests.csproj" />
@@ -155,6 +156,7 @@
     <Project Path="Foundation/Diligent.Sequencing.Tests/Diligent.Sequencing.Tests.csproj" />
     <Project Path="Foundation/Diligent.Sequencing.Resource.Tests/Diligent.Sequencing.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Runtime.Client.Tests/Diligent.Runtime.Client.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Runtime.Desktop.Tests/Diligent.Runtime.Desktop.Tests.csproj" />
     <Project Path="Foundation/Diligent.Animation.Resource.Tests/Diligent.Animation.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Geometry.Resource.Tests/Diligent.Geometry.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.PropertyAnimation.Tests/Diligent.PropertyAnimation.Tests.csproj" />
