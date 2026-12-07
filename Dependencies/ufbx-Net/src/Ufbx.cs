@@ -4027,4 +4027,50 @@ public static unsafe partial class UfbxNative
 
     [LibraryImport(LibraryName)]
     public static partial ufbx_metadata_object* ufbx_as_metadata_object(ufbx_element* element);
+
+    // ---- the exported data ---------------------------------------------------------
+    //
+    // VALUES, not imports: the shipped ufbx.dll does not export these symbols (see
+    // DATA in generate.py), so each is the initializer from ufbx/ufbx.c at the line
+    // named. Properties rather than static fields, so there is no static
+    // initialisation order to get wrong.
+
+    /// ufbx.c:30245
+    public static ufbx_coordinate_axes ufbx_axes_left_handed_y_up => new ufbx_coordinate_axes { right = ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_POSITIVE_X, up = ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_POSITIVE_Y, front = ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_NEGATIVE_Z };
+
+    /// ufbx.c:30248
+    public static ufbx_coordinate_axes ufbx_axes_left_handed_z_up => new ufbx_coordinate_axes { right = ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_POSITIVE_X, up = ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_POSITIVE_Z, front = ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_POSITIVE_Y };
+
+    /// ufbx.c:30239
+    public static ufbx_coordinate_axes ufbx_axes_right_handed_y_up => new ufbx_coordinate_axes { right = ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_POSITIVE_X, up = ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_POSITIVE_Y, front = ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_POSITIVE_Z };
+
+    /// ufbx.c:30242
+    public static ufbx_coordinate_axes ufbx_axes_right_handed_z_up => new ufbx_coordinate_axes { right = ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_POSITIVE_X, up = ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_POSITIVE_Z, front = ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_NEGATIVE_Y };
+
+    /// ufbx.c:30231
+    public static ufbx_blob ufbx_empty_blob => default;
+
+    /// ufbx.c:30230
+    public static ufbx_string ufbx_empty_string => default;
+
+    /// ufbx.c:30232
+    public static ufbx_matrix ufbx_identity_matrix => new ufbx_matrix { m00 = 1, m11 = 1, m22 = 1 };
+
+    /// ufbx.c:30237
+    public static ufbx_quat ufbx_identity_quat => new ufbx_quat { w = 1 };
+
+    /// ufbx.c:30233
+    public static ufbx_transform ufbx_identity_transform => new ufbx_transform { rotation = new ufbx_quat { w = 1 }, scale = new ufbx_vec3 { x = 1, y = 1, z = 1 } };
+
+    /// ufbx.c:877, ufbx_pack_version(0, 21, 2)
+    public static uint ufbx_source_version => (0 * 1000000u) + (21 * 1000u) + 2u;
+
+    /// ufbx.c:30234
+    public static ufbx_vec2 ufbx_zero_vec2 => default;
+
+    /// ufbx.c:30235
+    public static ufbx_vec3 ufbx_zero_vec3 => default;
+
+    /// ufbx.c:30236
+    public static ufbx_vec4 ufbx_zero_vec4 => default;
 }

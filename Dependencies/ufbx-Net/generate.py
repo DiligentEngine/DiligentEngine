@@ -78,6 +78,53 @@ SIMPLE = {}
 INLINE_ARRAYS = {}
 
 
+# The exported DATA symbols, which the Beef declares as `[LinkName(..)] public static extern
+# <type> <name>;`.
+#
+# They are NOT imported here, because the shipped ufbx.dll DOES NOT EXPORT THEM: `ufbx_abi_data`
+# is a bare `extern` in the header and `ufbx_abi_data_def` expands to nothing in the source, so
+# they are ordinary globals, and a Windows DLL exports only what is marked for export. A dump of
+# the DLL's 206 exports finds none of these thirteen. So each is emitted as its VALUE, read out of
+# ufbx/ufbx.c, with the line it came from; a `[LibraryImport]` of them would fail to bind at the
+# first call.
+#
+# The audit below fails if the Beef declares a data symbol this table does not cover, so an
+# upstream bump that adds one stops here instead of going quietly missing.
+DATA = {
+    "ufbx_source_version": ("uint", "(0 * 1000000u) + (21 * 1000u) + 2u",
+        "ufbx.c:877, ufbx_pack_version(0, 21, 2)"),
+    "ufbx_empty_string": ("ufbx_string", "default", "ufbx.c:30230"),
+    "ufbx_empty_blob": ("ufbx_blob", "default", "ufbx.c:30231"),
+    "ufbx_identity_matrix": ("ufbx_matrix",
+        "new ufbx_matrix { m00 = 1, m11 = 1, m22 = 1 }", "ufbx.c:30232"),
+    "ufbx_identity_transform": ("ufbx_transform",
+        "new ufbx_transform { rotation = new ufbx_quat { w = 1 }, "
+        "scale = new ufbx_vec3 { x = 1, y = 1, z = 1 } }", "ufbx.c:30233"),
+    "ufbx_zero_vec2": ("ufbx_vec2", "default", "ufbx.c:30234"),
+    "ufbx_zero_vec3": ("ufbx_vec3", "default", "ufbx.c:30235"),
+    "ufbx_zero_vec4": ("ufbx_vec4", "default", "ufbx.c:30236"),
+    "ufbx_identity_quat": ("ufbx_quat", "new ufbx_quat { w = 1 }", "ufbx.c:30237"),
+    "ufbx_axes_right_handed_y_up": ("ufbx_coordinate_axes", "Axes(\"POSITIVE_X\", "
+        "\"POSITIVE_Y\", \"POSITIVE_Z\")", "ufbx.c:30239"),
+    "ufbx_axes_right_handed_z_up": ("ufbx_coordinate_axes", "Axes(\"POSITIVE_X\", "
+        "\"POSITIVE_Z\", \"NEGATIVE_Y\")", "ufbx.c:30242"),
+    "ufbx_axes_left_handed_y_up": ("ufbx_coordinate_axes", "Axes(\"POSITIVE_X\", "
+        "\"POSITIVE_Y\", \"NEGATIVE_Z\")", "ufbx.c:30245"),
+    "ufbx_axes_left_handed_z_up": ("ufbx_coordinate_axes", "Axes(\"POSITIVE_X\", "
+        "\"POSITIVE_Z\", \"POSITIVE_Y\")", "ufbx.c:30248"),
+}
+
+
+def axes_expression(expr):
+    """Turns the Axes("A", "B", "C") shorthand in DATA into the C# initializer."""
+    if not expr.startswith("Axes("):
+        return expr
+    parts = [p.strip().strip('"') for p in expr[len("Axes("):-1].split(",")]
+    return ("new ufbx_coordinate_axes { right = ufbx_coordinate_axis"
+            ".UFBX_COORDINATE_AXIS_%s, up = ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_%s, "
+            "front = ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_%s }" % tuple(parts))
+
+
 def callback_signature(beef):
     """`function RET(T a, U b)` to a C# unmanaged function pointer type."""
     m = re.match(r"^function\s+([\w\.]+\**)\s*\((.*)\)$", beef.strip())
@@ -471,6 +518,19 @@ def main():
         args = ", ".join("%s %s" % (csharp_type(t), ident(p)) for t, p in params)
         w("    [LibraryImport(LibraryName)]")
         w("    public static partial %s %s(%s);" % (csharp_type(ret), name, args))
+
+    w("")
+    w("    // ---- the exported data ---------------------------------------------------------")
+    w("    //")
+    w("    // VALUES, not imports: the shipped ufbx.dll does not export these symbols (see")
+    w("    // DATA in generate.py), so each is the initializer from ufbx/ufbx.c at the line")
+    w("    // named. Properties rather than static fields, so there is no static")
+    w("    // initialisation order to get wrong.")
+    for data_name in sorted(DATA):
+        kind, expr, where = DATA[data_name]
+        w("")
+        w("    /// %s" % where)
+        w("    public static %s %s => %s;" % (kind, data_name, axes_expression(expr)))
     w("}")
 
     produced = "\n".join(lines) + "\n"
@@ -488,6 +548,10 @@ def main():
         (r"^[ \t]*(?:\[[^\]]*\]\s*)?(?:public\s+)?typealias\s+(\w+)\s*=", "alias"),
         (r"^[ \t]*public const \w+ (\w+) =", "const"),
         (r"\[CLink\]\s*public static extern\s+[\w\.\*]+\s+(\w+)\s*\(", "function"),
+        # DATA, which the pattern above cannot see: it requires a '(' and a data declaration
+        # has none. This is how thirteen exported globals went missing once.
+        (r'\[LinkName\("[^"]+"\)\]\s*public static extern\s+[\w\.\*]+\s+(\w+)\s*;',
+         "data"),
     ):
         for found in re.findall(pattern, beef, re.M):
             if not re.search(r"\b%s\b" % re.escape(found), produced):
@@ -500,9 +564,9 @@ def main():
         raise SystemExit(1)
 
     print("audited, wrote nothing" if audit else "wrote Ufbx.cs")
-    print("  constants %d, enums %d, structs %d, functions %d, aliases %d"
+    print("  constants %d, enums %d, structs %d, functions %d, aliases %d, data %d"
           % (len(source.constants()), len(enum_list), len(struct_list),
-             len(source.functions()), len(SIMPLE)))
+             len(source.functions()), len(SIMPLE), len(DATA)))
     print("  every Beef declaration is present")
 
 

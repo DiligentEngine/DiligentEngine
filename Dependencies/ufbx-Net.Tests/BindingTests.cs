@@ -370,6 +370,72 @@ public unsafe class BindingTests
             ? string.Empty
             : Marshal.PtrToStringUTF8((nint)value.data, (int)value.length);
 
+    /// The thirteen exported DATA symbols, which are values here rather than imports.
+    ///
+    /// ufbx declares them `ufbx_abi_data`, a bare `extern`, and defines them with
+    /// `ufbx_abi_data_def`, which expands to nothing: they are ordinary globals, and the shipped
+    /// ufbx.dll exports only its 206 functions. A LibraryImport of one would bind at the first
+    /// call and fail there, so the generator emits each as the initializer from ufbx.c.
+    ///
+    /// Which makes THIS the case that matters: nothing links these to the library, so only a test
+    /// can say they still hold. The axes are the load bearing ones, since the FBX loader asks
+    /// ufbx to convert a scene into right handed Y up on the way in.
+    [Fact]
+    public void TheExportedDataSymbolsCarryTheValuesUfbxDefines()
+    {
+        // ufbx.c:30239. The loader's target space: X right, Y up, Z front.
+        ufbx_coordinate_axes yUp = ufbx_axes_right_handed_y_up;
+        Assert.Equal(ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_POSITIVE_X, yUp.right);
+        Assert.Equal(ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_POSITIVE_Y, yUp.up);
+        Assert.Equal(ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_POSITIVE_Z, yUp.front);
+
+        // ufbx.c:30242. Z up swaps up and front, and front turns negative: a right handed frame
+        // cannot simply relabel two axes and stay right handed.
+        ufbx_coordinate_axes zUp = ufbx_axes_right_handed_z_up;
+        Assert.Equal(ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_POSITIVE_Z, zUp.up);
+        Assert.Equal(ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_NEGATIVE_Y, zUp.front);
+
+        // ufbx.c:30245 and :30248, the left handed pair.
+        Assert.Equal(ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_NEGATIVE_Z,
+            ufbx_axes_left_handed_y_up.front);
+        Assert.Equal(ufbx_coordinate_axis.UFBX_COORDINATE_AXIS_POSITIVE_Y,
+            ufbx_axes_left_handed_z_up.front);
+
+        // ufbx.c:30232. Identity, and ufbx's matrix is three by four: m03 to m23 are the
+        // translation and there is no fourth row.
+        ufbx_matrix identity = ufbx_identity_matrix;
+        Assert.Equal(1.0, identity.m00);
+        Assert.Equal(1.0, identity.m11);
+        Assert.Equal(1.0, identity.m22);
+        Assert.Equal(0.0, identity.m03);
+        Assert.Equal(0.0, identity.m13);
+        Assert.Equal(0.0, identity.m23);
+
+        // ufbx.c:30233 and :30237. A transform at rest: no move, no turn, unit scale.
+        ufbx_transform rest = ufbx_identity_transform;
+        Assert.Equal(0.0, rest.translation.x);
+        Assert.Equal(1.0, rest.rotation.w);
+        Assert.Equal(1.0, rest.scale.x);
+        Assert.Equal(1.0, rest.scale.y);
+        Assert.Equal(1.0, rest.scale.z);
+        Assert.Equal(1.0, ufbx_identity_quat.w);
+        Assert.Equal(0.0, ufbx_identity_quat.x);
+
+        // ufbx.c:30234 to :30236, and :30230 to :30231.
+        Assert.Equal(0.0, ufbx_zero_vec2.x);
+        Assert.Equal(0.0, ufbx_zero_vec3.z);
+        Assert.Equal(0.0, ufbx_zero_vec4.w);
+        Assert.Equal((nuint)0, ufbx_empty_string.length);
+        Assert.Equal((nuint)0, ufbx_empty_blob.size);
+
+        // ufbx.c:877, ufbx_pack_version(0, 21, 2), read back through the library's own packing
+        // convention so a bump that moves the version fails here rather than drifting.
+        Assert.Equal(21002u, ufbx_source_version);
+        Assert.Equal(0u, ufbx_source_version / 1000000u);
+        Assert.Equal(21u, (ufbx_source_version / 1000u) % 1000u);
+        Assert.Equal(2u, ufbx_source_version % 1000u);
+    }
+
     /// One loaded scene, freed at the end. ufbx owns everything hanging off it, so nothing
     /// inside is freed separately.
     private sealed class Scene : IDisposable
