@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The ufbx binding: a single file FBX loader. GENERATED from the Beef by generate.py
+       beside this file, which audits itself; see PROVENANCE.md. -->
+
+  <PropertyGroup>
+    <RootNamespace>Ufbx</RootNamespace>
+    <AssemblyName>ufbx.Net</AssemblyName>
+    <Description>ufbx bindings: the FBX scene, loaded and walked.</Description>
+    <AnalysisLevel>latest-none</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="src\**" />
+    <Compile Include="src\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+    <Content Include="..\ufbx-Beef\dist\Release-Win64\ufbx.dll"
+             Link="ufbx.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>

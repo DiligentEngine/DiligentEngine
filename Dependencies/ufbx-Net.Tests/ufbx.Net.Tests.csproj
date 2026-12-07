@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The ufbx binding against the real library, on an FBX document the test writes: the
+       binding is generated, so what needs proving is that the generated shapes are right. -->
+
+  <PropertyGroup>
+    <RootNamespace>Ufbx.Tests</RootNamespace>
+    <AssemblyName>ufbx.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ufbx-Net\ufbx.Net.csproj" />
+  </ItemGroup>
+
+
+</Project>
