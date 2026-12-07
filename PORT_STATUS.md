@@ -294,9 +294,24 @@ Started, in file order rather than as one commit:
       the Beef's bug of stopping a frame's receive loop on the first empty datagram cannot occur.
       The `WSAIoctl` extern for SIO_UDP_CONNRESET is gone too, since Socket.IOControl takes the
       code. 15 cases, 25 in the suite, and the suite is stable over 12 consecutive runs. ONE
-      Beef case is DEFERRED: TheReliableTransportHandshakesAndDeliversOverRealSockets needs the
-      reliable transport, and lands with it. Left: the loopback transport, the reliable transport
-      (1,140 lines, the bulk of it), the session and that deferred case
+      Beef case was DEFERRED here and is now LANDED, below.
+      Then the RELIABLE TRANSPORT (1,140 lines, the bulk of the module): reliable UDP over the
+      unreliable substrate, with a packet header and ack bits, ack-driven round trip estimation,
+      reliable messages re-included in every packet until acked and released IN ORDER, sequenced
+      unreliable with a stale one dropped, fragmentation and reassembly, keepalive and timeout,
+      and a handshake whose challenge cookie means a server holds NOTHING for a request until the
+      client answers from its own address. Congestion control is not implemented, as the Beef's
+      comment says. Nearly every case is a bug that was once shipped, written as the invariant it
+      broke: a spoofed request flood filling a server with peers, a Data packet of an earlier
+      session at the same address read as this one's, a 20 ms resend floor flooding a quiet link
+      before any round trip was measured, an unacked queue growing without end, ids running past
+      where sixteen bit sequence comparison still works, fragments appended past MaxMessageBytes
+      by a peer that ignores it, and unreliable messages past the first packet's worth dropped
+      outright. 25 cases, the Beef's 25, over seeded loss, duplication and reorder with no
+      sockets. The DEFERRED socket case landed with it: the transport handshakes and delivers over
+      REAL sockets, where a packet arrives when it arrives rather than on the sim's synchronous
+      clock. 51 in the suite, stable over 10 consecutive runs. Left: the loopback transport
+      (LoopbackLink and LoopbackEndpoint), the session and the RPC table
 - [ ] `Physics` (2,147 code, 1,657 tests)
 - [x] `Profiler` (1,893 code, 1,094 tests). The capture store threads record into without a
       lock, the views' arithmetic over a source, the capture file format and the process wide

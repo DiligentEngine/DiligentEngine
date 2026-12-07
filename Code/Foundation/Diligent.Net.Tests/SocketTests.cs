@@ -399,6 +399,69 @@ public class SocketTests
         Assert.Single(got);
     }
 
+    /// Everything else about the transport runs on the sim, which delivers synchronously. This one
+    /// puts it on the OS stack, where a packet arrives when it arrives, so a handshake that only
+    /// works against the sim's timing would show up here.
+    ///
+    /// This is the case the socket layer deferred: it needs the reliable transport, and lands with
+    /// it rather than being dropped.
+    [Fact]
+    public void TheReliableTransportHandshakesAndDeliversOverRealSockets()
+    {
+        using UdpSocket serverSocket = new UdpSocket(0);
+        using UdpSocket clientSocket = new UdpSocket(0);
+        Assert.True(serverSocket.IsOpen);
+        Assert.True(clientSocket.IsOpen);
+
+        ReliableTransport server = new ReliableTransport(serverSocket);
+        ReliableTransport client = new ReliableTransport(clientSocket);
+        server.SetAccepting(true);
+        uint peer = client.Connect(serverSocket.LocalEndpoint);
+
+        void Pump(int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                client.Update(10.0f);
+                server.Update(10.0f);
+                Thread.Sleep(1);
+            }
+        }
+
+        Pump(30);
+
+        NetEvent netEvent = new NetEvent();
+        bool connected = false;
+        while (server.Poll(netEvent))
+        {
+            if (netEvent.Kind == NetEventKind.Connected)
+            {
+                connected = true;
+            }
+        }
+
+        Assert.True(connected);
+
+        byte[] payload = [0xCA, 0xFE, 0xBA, 0xBE];
+        client.Send(peer, 0, payload, Reliability.ReliableOrdered);
+
+        bool delivered = false;
+        for (int i = 0; (i < 100) && !delivered; i++)
+        {
+            Pump(2);
+            while (server.Poll(netEvent))
+            {
+                if ((netEvent.Kind == NetEventKind.Received) && (netEvent.Payload.Count == 4)
+                    && (netEvent.Payload[0] == 0xCA) && (netEvent.Payload[3] == 0xBE))
+                {
+                    delivered = true;
+                }
+            }
+        }
+
+        Assert.True(delivered);
+    }
+
     /// Drives the non blocking connect and accept to completion, and hands back the accepted side.
     private static TcpSocket? AcceptConnected(TcpListener listener, TcpSocket client)
     {
