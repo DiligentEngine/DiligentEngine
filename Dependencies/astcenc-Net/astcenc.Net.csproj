@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The astcenc binding: ARM's ASTC encoder and decoder, bound DIRECTLY because astcenc.h is
+       already an extern "C" surface. See PROVENANCE.md for what that costs. -->
+
+  <PropertyGroup>
+    <RootNamespace>AstcEnc</RootNamespace>
+    <AssemblyName>astcenc.Net</AssemblyName>
+    <Description>astcenc bindings: the ASTC encoder and decoder.</Description>
+    <AnalysisLevel>latest-none</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="src\**" />
+    <Compile Include="src\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+    <Content Include="..\astcenc-Beef\dist\Release-Win64\astcenc.dll"
+             Link="astcenc.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>

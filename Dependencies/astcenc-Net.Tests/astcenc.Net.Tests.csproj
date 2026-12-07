@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The astcenc binding against the real library: a whole image encoded and decoded, and the
+       config struct proved to line up by what the library writes into it. -->
+
+  <PropertyGroup>
+    <RootNamespace>AstcEnc.Tests</RootNamespace>
+    <AssemblyName>astcenc.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\astcenc-Net\astcenc.Net.csproj" />
+  </ItemGroup>
+
+</Project>

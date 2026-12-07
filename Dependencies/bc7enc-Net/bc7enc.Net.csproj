@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The bc7enc binding: BC1 to BC7 encoders and the decoders that check them, over the
+       bc7enc-c the dependency already builds. See PROVENANCE.md for the scope. -->
+
+  <PropertyGroup>
+    <RootNamespace>Bc7Enc</RootNamespace>
+    <AssemblyName>bc7enc.Net</AssemblyName>
+    <Description>bc7enc bindings: the BCn encoders and decoders a cook needs.</Description>
+    <AnalysisLevel>latest-none</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="src\**" />
+    <Compile Include="src\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+    <Content Include="..\bc7enc-Beef\dist\Release-Win64\bc7enc-c.dll"
+             Link="bc7enc-c.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>

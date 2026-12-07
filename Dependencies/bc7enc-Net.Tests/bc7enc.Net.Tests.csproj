@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The bc7enc binding against the real library: every encoder round trips through its own
+       decoder, which is what a cook rests on. -->
+
+  <PropertyGroup>
+    <RootNamespace>Bc7Enc.Tests</RootNamespace>
+    <AssemblyName>bc7enc.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\bc7enc-Net\bc7enc.Net.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,424 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 3,442 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 83 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2826 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -1809,8 +1809,8 @@ the state.
 | `SDL3-Beef` | 65,905 | `Shell.SDL3` | 4 | DONE, generated: `Dependencies/SDL3-Net`, decision 18 |
 | `Bulkan` | 51,014 | `RHI.Vulkan` | 4 | DONE, forked: `Dependencies/Vulkan-Net`, decision 6 |
 | `miniaudio-Beef` | 256 | `Audio` | 4 | DONE, by hand: `Dependencies/miniaudio-Net`, 7 cases against the real library through a no-device engine |
-| `astcenc-Beef` | 300 | `Texture.Compression` | 4 | not started |
-| `bc7enc-Beef` | 195 | `Texture.Compression` | 4 | not started |
+| `astcenc-Beef` | 300 | `Texture.Compression` | 4 | DONE, by hand: `Dependencies/astcenc-Net`, 8 cases against the real library. NO shim: astcenc.h is already extern "C", so the 27 field config struct is mirrored directly and `astcenc_config_init` writing it back is what proves the layout |
+| `bc7enc-Beef` | 195 | `Texture.Compression` | 4 | DONE, by hand: `Dependencies/bc7enc-Net`, 10 round trip cases against the real library. The Beef's comment on `unpack_bc1`'s return was BACKWARDS; corrected, see the divergences |
 | `bcdec-Beef` | 177 | `Image.DDS` | 4 | DONE, by hand: `Dependencies/bcdec-Net`, 4 cases against the D3D11.3 spec |
 | `stb_truetype-Beef` | 1,242 | `Fonts.TrueType` | 5 | DONE, by hand: `Dependencies/stb_truetype-Net`, 8 cases against a real font. The 2,483 this row used to read counted `recovery/`, an editor backup of the same file, as `stb_image`'s once did |
 | `stb_image-Beef` | 806 | `Image.IO` | 5 | DONE, by hand: `Dependencies/stb_image-Net`, 7 cases against the real library. The 1,568 this row used to read counted `recovery/`, an editor backup of the same file |
@@ -1834,6 +1834,7 @@ here gets rediscovered as a bug.
 
 | what | where | why |
 |---|---|---|
+| `unpack_bc1`'s return is documented the other way round | `Dependencies/bc7enc-Net/src/Bc7Enc.cs` | the Beef binding's comment said "zero when the block used the three colour mode", and that is BACKWARDS. `rgbcx.h` says "Returns true if the block uses 3 color punchthrough alpha mode" and `bc7enc-c` passes that straight through, so ONE means three colour punchthrough alpha and zero is an ordinary four colour block. A cook following the old comment would read transparency exactly where there was none. Settled by test, not by reading: encoding with the three colour mode forbidden gives zero. The comment is corrected here and the Beef's is left as it is, since the Beef binding still builds the native library and its text is not what either tree compiles |
 | A fixed-size array field becomes an inline array | `Core/Math/Float3x3.cs`, `Float4x4.cs`, `BoundingFrustum.cs` | Beef's `float[3][3]`, `float[4][4]`, `Plane[6]` and `Float3[8]` are inline storage; C#'s counterpart is `[InlineArray]`, one struct per dimension, so `M[row][col]`, `Planes[i]` and `Corners[i]` read exactly as the Beef's call sites write them (668 for the matrices alone) and the bytes stay contiguous at 36, 64, 96 and 96. The matrices keep their two-argument `M[row, col]` indexer as the public way in. An inline array also converts straight to a span, which is how `BoundingSphereFromFrustum` passes the corners where the Beef had to copy them to a local and take its address |
 | A List's elements are mutated through a span | `Core/Math/Curve.cs` and its test, `Messaging/EventBus.cs`, `Spline/SplineCurve.cs` and its test | Beef's `List<T>` indexer hands back a REFERENCE, so `curve.Keys[0].TangentMode = .Flat` edits the key in the list. C#'s hands back a copy, and the compiler refuses the field assignment outright rather than silently dropping it, so an in-place edit goes through `CollectionsMarshal.AsSpan(list)`. Whole-element assignment, `Keys[0] = key`, works either way. This will recur wherever the engine holds structs in a List |
 | A container that owned memory loses its destructor | `Core/Math/Curve.cs`, `Imaging/ImageAtlasBuilder.cs`, `AtlasEntry.cs`, `Fonts/FontCacheKey.cs` | Beef's `List<CurveKey> mKeys = new .() ~ delete _` freed its list when the curve died. The collector owns it here, so `Curve` has no finalizer and nothing to dispose: it holds no unmanaged resource. Types that do get `IDisposable`, as `HandlePool` has |
