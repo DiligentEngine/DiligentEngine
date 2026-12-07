@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Diligent.RHI;
 using Xunit;
 
-namespace Diligent.Texture.Resource.Tests;
+namespace Diligent.Textures.Resource.Tests;
 
 /// Working out what a cooked payload holds and where each piece goes.
 ///

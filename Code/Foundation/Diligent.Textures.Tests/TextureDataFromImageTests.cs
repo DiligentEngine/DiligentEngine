@@ -2,7 +2,7 @@ using Diligent.Imaging;
 using Diligent.RHI;
 using Xunit;
 
-namespace Diligent.Texture.Tests;
+namespace Diligent.Textures.Tests;
 
 /// Staging an image for upload.
 public class TextureDataFromImageTests

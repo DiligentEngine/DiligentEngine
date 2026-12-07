@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using Diligent.RHI;
 
-namespace Diligent.Texture.Resource;
+namespace Diligent.Textures.Resource;
 
 /// The runtime product: a live GPU texture, its default view, and its sampler.
 ///

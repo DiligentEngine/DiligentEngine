@@ -2007,6 +2007,7 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     | `Profiler` | `Profiler` | `Profiling` |
     | `Sequence` | `Sequence` | `Sequencing` |
     | `Inspector` | `Inspector` | `Inspection` |
+    | `Texture` | `Texture` | `Textures` | (applied 2026-12-07, met while porting `Model.Resource`)
 
     The same rule covers the incidental cases as the port meets them, and this table grows a row
     when it does. The survey already names three: a type `Resource` in `Mcp` against the
@@ -2014,6 +2015,11 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     `Diligent.Run`, and a type `Pipeline` in `Render` against `Render.Pipeline`. Each is the
     same collision seen from a different direction, and each is answered by renaming the
     namespace rather than the type.
+
+    `Texture` is the first the port met rather than surveyed, and it is worth recording how: the
+    type lives in `Texture.Resource`, not in `Texture`, so nothing inside its own module ever hit
+    it. It fired the moment `Model.Resource` wrote the bare name `Texture` from a module away,
+    which is exactly the shape the decision describes.
 
 20. **2026-12-06. DXC is bound by hand, as source generated COM, and only where the engine
     reaches.** dxcapi.h is a COM header: nine interfaces of function pointers, not the flat

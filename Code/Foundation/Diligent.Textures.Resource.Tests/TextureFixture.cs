@@ -8,7 +8,7 @@ using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 
-namespace Diligent.Texture.Resource.Tests;
+namespace Diligent.Textures.Resource.Tests;
 
 /// A scratch mount, a content database over it, a null device, and the texture factory registered.
 /// The whole stack, because a device backed factory measured against a stand in would prove
@@ -17,7 +17,7 @@ internal sealed class TextureFixture : IDisposable
 {
     /// The type name an instance stores. Spelled out, because that string is the format: a reader
     /// resolves the primary by hashing it.
-    public const string TypeName = "Diligent.Texture.Resource.TextureResource";
+    public const string TypeName = "Diligent.Textures.Resource.TextureResource";
 
     private readonly string m_root;
 
@@ -72,7 +72,7 @@ internal sealed class TextureFixture : IDisposable
     public Guid AuthorRenderTexture(string name, RenderTextureResource record)
     {
         Instance instance = Database.RootGroup.CreateInstance(name,
-            "Diligent.Texture.Resource.RenderTextureResource")!;
+            "Diligent.Textures.Resource.RenderTextureResource")!;
         Assert.True(instance.WriteObject(record).IsOk);
         return instance.Id;
     }

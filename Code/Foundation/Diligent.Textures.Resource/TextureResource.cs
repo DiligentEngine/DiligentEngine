@@ -1,7 +1,7 @@
 using Diligent.Core.Serialization;
 using Diligent.RHI;
 
-namespace Diligent.Texture.Resource;
+namespace Diligent.Textures.Resource;
 
 /// The cooked texture RECORD: everything about a texture except its pixels.
 ///

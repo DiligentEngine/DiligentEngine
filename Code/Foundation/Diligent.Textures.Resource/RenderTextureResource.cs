@@ -1,7 +1,7 @@
 using Diligent.Core.Serialization;
 using Diligent.RHI;
 
-namespace Diligent.Texture.Resource;
+namespace Diligent.Textures.Resource;
 
 /// The cooked render texture RECORD: a texture a camera renders into, with no pixels of its own.
 /// Its product is an ordinary Texture, so whatever samples a texture (a sprite, a decal, a

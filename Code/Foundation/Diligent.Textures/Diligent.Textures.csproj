@@ -5,7 +5,7 @@
        handle, which is what lets the cooking tools and the headless tests use it. -->
 
   <PropertyGroup>
-    <RootNamespace>Diligent.Texture</RootNamespace>
+    <RootNamespace>Diligent.Textures</RootNamespace>
     <Description>Staged texture data, the image to GPU format bridge, and the sampling enumerations.</Description>
   </PropertyGroup>
 

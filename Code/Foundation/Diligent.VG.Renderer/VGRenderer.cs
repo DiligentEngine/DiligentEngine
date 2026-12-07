@@ -5,7 +5,7 @@ using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Imaging;
 using Diligent.RHI;
-using Diligent.Texture;
+using Diligent.Textures;
 using static Diligent.Core.Math;
 
 namespace Diligent.VG.Renderer;

@@ -18,8 +18,8 @@
     <Project Path="Foundation/Diligent.VG.SVG/Diligent.VG.SVG.csproj" />
     <Project Path="Foundation/Diligent.VG.SVG.Tests/Diligent.VG.SVG.Tests.csproj" />
     <Project Path="Foundation/Diligent.VG.Resource.Tests/Diligent.VG.Resource.Tests.csproj" />
-    <Project Path="Foundation/Diligent.Texture/Diligent.Texture.csproj" />
-    <Project Path="Foundation/Diligent.Texture.Tests/Diligent.Texture.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Textures/Diligent.Textures.csproj" />
+    <Project Path="Foundation/Diligent.Textures.Tests/Diligent.Textures.Tests.csproj" />
     <Project Path="Foundation/Diligent.VG/Diligent.VG.csproj" />
     <Project Path="Foundation/Diligent.VG.Tests/Diligent.VG.Tests.csproj" />
     <Project Path="Foundation/Diligent.I18N/Diligent.I18N.csproj" />
@@ -94,8 +94,8 @@
     <Project Path="Foundation/Diligent.Heightfield.Tests/Diligent.Heightfield.Tests.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Coverage/Diligent.Fonts.Coverage.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Coverage.Tests/Diligent.Fonts.Coverage.Tests.csproj" />
-    <Project Path="Foundation/Diligent.Texture.Resource/Diligent.Texture.Resource.csproj" />
-    <Project Path="Foundation/Diligent.Texture.Resource.Tests/Diligent.Texture.Resource.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Textures.Resource/Diligent.Textures.Resource.csproj" />
+    <Project Path="Foundation/Diligent.Textures.Resource.Tests/Diligent.Textures.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Shaders.Resource/Diligent.Shaders.Resource.csproj" />
     <Project Path="Foundation/Diligent.Shaders.Resource.Tests/Diligent.Shaders.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Shell.Null/Diligent.Shell.Null.csproj" />

@@ -5,8 +5,8 @@
        prove nothing about the part that needs a device. -->
 
   <PropertyGroup>
-    <RootNamespace>Diligent.Texture.Resource.Tests</RootNamespace>
-    <AssemblyName>Diligent.Texture.Resource.Tests</AssemblyName>
+    <RootNamespace>Diligent.Textures.Resource.Tests</RootNamespace>
+    <AssemblyName>Diligent.Textures.Resource.Tests</AssemblyName>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
 
@@ -18,7 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
-    <ProjectReference Include="..\Diligent.Texture.Resource\Diligent.Texture.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
     <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
   </ItemGroup>
 

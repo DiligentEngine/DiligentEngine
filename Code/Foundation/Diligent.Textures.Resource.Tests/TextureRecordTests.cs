@@ -3,7 +3,7 @@ using Diligent.Core.Serialization;
 using Diligent.RHI;
 using Xunit;
 
-namespace Diligent.Texture.Resource.Tests;
+namespace Diligent.Textures.Resource.Tests;
 
 /// The cooked record, and the registration without which it cannot be read back.
 public class TextureRecordTests
@@ -83,7 +83,7 @@ public class TextureRecordTests
 
         // Registered under the name an instance stores.
         Assert.True(registry.IsRegistered(
-            TypeId.Of("Diligent.Texture.Resource.TextureResource")));
+            TypeId.Of("Diligent.Textures.Resource.TextureResource")));
 
         ISerializable? created = registry.Create(TextureResource.StableTypeId);
         Assert.IsType<TextureResource>(created);

@@ -2,7 +2,7 @@ using System;
 using Diligent.Imaging;
 using Diligent.RHI;
 
-namespace Diligent.Texture;
+namespace Diligent.Textures;
 
 /// The bridge between how an image stores its pixels and how the GPU reads them.
 public static class TextureFormatUtils

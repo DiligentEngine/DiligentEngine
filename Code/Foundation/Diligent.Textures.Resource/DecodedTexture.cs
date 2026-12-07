@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Diligent.Texture.Resource;
+namespace Diligent.Textures.Resource;
 
 /// What the worker produced, waiting for the main thread to turn it into a GPU texture.
 ///

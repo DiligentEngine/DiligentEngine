@@ -1,4 +1,4 @@
-namespace Diligent.Texture;
+namespace Diligent.Textures;
 
 /// What sampling outside zero to one does.
 ///

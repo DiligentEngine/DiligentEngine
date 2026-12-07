@@ -1,4 +1,4 @@
-namespace Diligent.Texture;
+namespace Diligent.Textures;
 
 /// How an asset asks to be sampled between texels, and between mips.
 ///

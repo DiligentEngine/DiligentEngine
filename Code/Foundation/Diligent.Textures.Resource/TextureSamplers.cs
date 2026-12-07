@@ -1,6 +1,6 @@
 using Diligent.RHI;
 
-namespace Diligent.Texture.Resource;
+namespace Diligent.Textures.Resource;
 
 /// The sampler a cooked record asks for.
 ///

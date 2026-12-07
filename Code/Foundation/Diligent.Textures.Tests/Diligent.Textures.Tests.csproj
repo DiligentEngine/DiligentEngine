@@ -3,7 +3,7 @@
   <!-- xunit v3 test projects are executables: the runner is linked into the test assembly. -->
 
   <PropertyGroup>
-    <RootNamespace>Diligent.Texture.Tests</RootNamespace>
+    <RootNamespace>Diligent.Textures.Tests</RootNamespace>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
 
@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Diligent.Texture\Diligent.Texture.csproj" />
+    <ProjectReference Include="..\Diligent.Textures\Diligent.Textures.csproj" />
   </ItemGroup>
 
 </Project>

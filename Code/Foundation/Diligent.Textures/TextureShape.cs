@@ -1,4 +1,4 @@
-namespace Diligent.Texture;
+namespace Diligent.Textures;
 
 /// The logical shape of a texture ASSET, which is not the same as its GPU storage: a cubemap is
 /// stored as a six layer 2D array and only viewed as a cube. This says what the author meant, so a

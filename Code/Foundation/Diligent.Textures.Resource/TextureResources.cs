@@ -3,7 +3,7 @@ using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.RHI;
 
-namespace Diligent.Texture.Resource;
+namespace Diligent.Textures.Resource;
 
 /// Registration for the texture resource types.
 ///

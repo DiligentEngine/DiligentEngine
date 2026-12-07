@@ -8,7 +8,7 @@ using Diligent.Resource;
 using Diligent.RHI;
 using Xunit;
 
-namespace Diligent.Texture.Resource.Tests;
+namespace Diligent.Textures.Resource.Tests;
 
 /// The whole runtime load: a cooked record and its pixel stream in a content database, through the
 /// manager, onto a device.

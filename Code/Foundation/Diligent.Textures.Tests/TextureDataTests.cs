@@ -2,7 +2,7 @@ using System;
 using Diligent.RHI;
 using Xunit;
 
-namespace Diligent.Texture.Tests;
+namespace Diligent.Textures.Tests;
 
 /// The upload descriptor: what each factory sets, and what a mip level costs.
 public class TextureDataTests

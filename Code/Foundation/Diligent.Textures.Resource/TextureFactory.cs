@@ -7,7 +7,7 @@ using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.RHI;
 
-namespace Diligent.Texture.Resource;
+namespace Diligent.Textures.Resource;
 
 /// Builds a cooked texture record into a live GPU texture.
 ///
