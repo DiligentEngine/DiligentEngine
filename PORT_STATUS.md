@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 5 begun; builds clean, 3,205 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 70 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2939 under `Code/` |
+| modules ported | 71 of 137 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2922 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1094,7 +1094,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       the factory is the `as` cast alone, the Beef's delete-on-mismatch branch having nothing to
       do here.
 
-### Wave 7: 3 of 18 (65,718 code, 42,641 tests)
+### Wave 7: 4 of 18 (65,718 code, 42,641 tests)
 
 - [ ] `GUI` (50,835 code, 30,812 tests)
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
@@ -1233,7 +1233,28 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [ ] `Geometry.Pipeline` (739 code, 841 tests)
 - [ ] `Materials.Resource` (714 code, 825 tests)
 - [ ] `Fonts.Pipeline` (533 code, 390 tests)
-- [ ] `Render.Api` (452 code, 0 tests)
+- [x] `Render.Api` (452 code, 0 tests; measured 676 code lines). COMPLETE, and no tests, as
+      the Beef has none: it is a SEAM of interfaces and value types, naming only core, RHI and
+      scene types so a tool can drive scene rendering or register an overlay without linking the
+      renderer. The two tier overlay model lives here, with the per view and per window views an
+      overlay draws through, the registry that keeps both sorted, and the debug view and post
+      overrides an editor viewport renders with.
+      Four divergences.
+      THE OPTIONAL PARAMETERS THE BEEF DEFAULTED TO A CONSTRUCTED VALUE ARE NULLABLE. A C#
+      optional parameter can only default a struct to `default`, and for three of these that is
+      a different value: `TargetState`'s resource states come out Undefined rather than
+      RenderTarget, `SceneSize`'s source rectangle shows a slice of no width rather than the
+      whole image, and a handle's `default` reports itself invalid but is not EQUAL to Invalid.
+      So null is what "not given" is said with and the implementation substitutes the
+      constructed value; `ViewportRect` and `Rectangle` stay plain optionals, their zero being
+      their default.
+      The two per render overrides are NULLABLE VALUES rather than pointers, which is how the
+      Beef let a caller leave them out.
+      A view's scene key and a render's viewport key are OBJECTS where the Beef took `void*`: a
+      C# scene or viewport has no address to hand out, and what the renderer wants of them is an
+      identity, compared with ReferenceEquals.
+      `OverlayRegistry` constrains its parameter to a reference type, so its identity compares
+      are `ReferenceEquals` rather than the Beef's `===` on an interface.
 - [ ] `Heightfield.Pipeline` (368 code, 312 tests)
 - [ ] `Animation.Pipeline` (320 code, 157 tests)
 - [ ] `Image.Pipeline` (204 code, 171 tests)
