@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 2,811 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 2,832 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 85 of 137 rows, plus the descriptor generator (new) |
-| `.bf` files left to translate | 3178 under `Code/` |
+| `.bf` files left to translate | 3159 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -279,8 +279,27 @@ Started, in file order rather than as one commit:
       NoneChangesNothingAndTheGraphPlayerRunsThemAfterItsLayers is two assertions in one case, so
       the half that needs no graph is here as NoneChangesNothing and the half that does lands with
       the graph. 45 in all so far.
-      Left: the state graph (1,350 lines, 16 cases plus the 5 deferred here) and
-      InverseKinematics (691 lines, 16 cases)
+      Then the STATE GRAPH: parameters, conditions and transitions, the two blend trees, the
+      layers, and the player that runs a state machine per layer and combines them. Three
+      behaviours carry it. A TRIGGER clears itself when a transition that tested it fires, and
+      only then, so one set mid crossfade waits for the fade rather than being spent by the
+      update that saw it. A fade is not interrupted unless its transition says it may be, and an
+      interruptible one that gives way fades on from the pose of that moment rather than snapping.
+      And only the BASE layer moves the character: an override or additive layer moves bones.
+      Three divergences. AnimationGraphState loses its `ownsNode` flag and the second constructor
+      that set it, which existed so a graph built in one place could delete what it made: the
+      collector owns the node either way, so the Beef's AStateOwnsOrBorrowsItsNode becomes
+      AStateHoldsItsNodeAndHowItIsPlayed, keeping the half that still has a subject.
+      AnimationLayer.SetMask is an ordinary property, since there is nothing to delete.
+      And IAnimationStateNode's RootMotion parameters are `fromNormalized` and `toNormalized`
+      because CA1716 refuses `to` on an interface member (a reserved word in another CLS
+      language), which also renames FireEvents' to the interface's own spelling, as CA1725 asks.
+      A layer runtime's normalized times are PROPERTIES, so the player advances a local and writes
+      it back where the Beef passed `ref runtime.CurrentTime` into a field.
+      21 more cases: the Beef's 16 plus the 5 the earlier layers deferred, which sit together in
+      AnimationGraphRootMotionTests because what they have in common is the graph player. 66 in
+      all so far.
+      Left: InverseKinematics (691 lines, 16 cases)
 - [x] `Shaders` (3,916 code, 1,880 tests). The permutation flags and the one table that names
       their defines, the compile and cook option shapes, the properties and effect block parsers
       with the HLSL they generate, the variant model (a stage's declared mask, the
