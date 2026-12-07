@@ -9,6 +9,7 @@ namespace Diligent.Geometry.Resource.Tests;
 
 /// Meshes as resources: cook a mesh into the content database, then build it back through the
 /// ResourceManager and check the runtime mesh is the one that went in.
+[Collection(GeometryResourceGlobals.Name)]
 public class MeshResourceTests
 {
     /// Every part of the mesh that was stored comes back, and the part that was NOT stored is

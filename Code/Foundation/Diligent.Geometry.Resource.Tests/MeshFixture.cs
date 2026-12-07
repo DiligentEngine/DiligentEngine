@@ -4,9 +4,23 @@ using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Diligent.VFS;
+using Xunit;
 using static Diligent.Core.IO.FileSystem;
 
 namespace Diligent.Geometry.Resource.Tests;
+
+/// The xunit collection for the suites that build a MeshFixture.
+///
+/// The fixture registers the geometry types in the GLOBAL serializable registry, whose table is a
+/// plain dictionary: registration is a start up act on one thread in the engine, so nothing
+/// synchronises it. xunit runs test CLASSES in parallel, so two classes constructing a fixture at
+/// once were two threads inserting into that dictionary, which corrupts it. One collection
+/// serialises them.
+[CollectionDefinition(GeometryResourceGlobals.Name)]
+public sealed class GeometryResourceGlobals
+{
+    public const string Name = "geometry resource registry";
+}
 
 /// A scratch mount, a content database over it, and a resource manager with the mesh factories
 /// registered. The whole stack, so nothing here is measured against a stand-in.

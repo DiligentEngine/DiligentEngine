@@ -1009,7 +1009,12 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [x] `Geometry.Resource` (372 code, 239 tests; measured 354 code and 599 test lines).
       COMPLETE, 14 cases, the Beef's 14. The cooked static and skinned mesh wires with their
       validated LOD chain, and the two factories.
-      Two divergences.
+      Three divergences.
+      Its TWO SUITES SHARE ONE xunit collection. The fixture registers the geometry types in the
+      GLOBAL serializable registry, whose table is a plain dictionary because registration is a
+      start up act on one thread; xunit runs test CLASSES in parallel, so two classes building a
+      fixture at once were two threads inserting into it, which corrupted it and failed thirteen
+      cases in a loaded full run. The Beef ran its tests one at a time and could not meet this.
       The blob copies are SPAN work rather than memcpy. The Beef copied bytes between a byte
       buffer and a typed one with Internal.MemCpy and a hand computed size; `StaticMesh.VertexData`
       is already a span of bytes here, so a capture is `AddRange`, and a fill is

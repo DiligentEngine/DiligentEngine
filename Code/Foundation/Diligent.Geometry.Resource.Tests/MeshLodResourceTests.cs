@@ -10,6 +10,7 @@ namespace Diligent.Geometry.Resource.Tests;
 ///
 /// This is the load path that has to survive malformed data: a cooked table that disagrees with
 /// its own submesh count must render at level 0 rather than slice past the end of a list.
+[Collection(GeometryResourceGlobals.Name)]
 public class MeshLodResourceTests
 {
     [Fact]
