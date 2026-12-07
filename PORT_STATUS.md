@@ -13,8 +13,8 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,777 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 92 of 139 rows, plus the descriptor generator and the samples |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,800 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 93 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2749 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
@@ -533,7 +533,7 @@ Started, in file order rather than as one commit:
 - [x] `Messaging` (215 code, 161 tests)
 - [x] `Lod` (85 code, 60 tests)
 
-### Wave 4: 23 of 26 (44,696 code, 18,114 tests)
+### Wave 4: 24 of 26 (44,696 code, 18,114 tests)
 
 One RHI backend only, and it is Vulkan. The wave holds 28 modules; `RHI.DX12` (9,218 code) and
 `RHI.WebGPU` (7,306 code, 2,071 tests) are DEFERRED, not dropped, and are listed under After the first
@@ -559,34 +559,35 @@ they land.
       subresource tracker diverging and collapsing back, one barrier per layer while the layers
       disagree and one again once they do not, and an imported target taking its final state right
       after its last pass rather than at the end of the graph
-- [ ] `Audio` (4,056 code, 1,695 tests; measured 3,735 code and 2,482 test lines). In two layers.
+- [x] `Audio` (4,056 code, 1,695 tests; measured 3,735 code and 2,482 test lines). In two layers.
   - [x] the value types, the bus naming, the reverberator and the codec seam: the five enums, the
         bus settings, named buses and layout, the play parameters, the voice handle and status, the
         engine settings, `AudioBusNames` (the shared seam three readers use: applying a layout,
         validating a cooked one, and addressing a bus by string), `FreeverbState` (eight damped
         combs into four allpasses per channel, pure maths with no backend near it) and
-        `AudioCodec` over miniaudio. 20 cases, the Beef's own. Two divergences: the Beef's
-        `volatile float` fields become plain fields read and written through `Volatile`, C#
-        forbidding a volatile float and the ordering being the same; and `AudioBusNames.NameOf`
-        grows a default arm answering the empty name, C# having no exhaustive switch over an enum
-        whose variable may hold an undeclared value
-  - [ ] `AudioClip`, `SoundCue` and `AudioEngine` (2,588 lines). The clip rides with the engine
-        because its destruction hook is the engine's (`ForgetClip`), and a cue's variants hold
-        clips. The CODE is all written and builds clean, across seven partial declarations on the
-        Beef's own section seams; 28 of its 51 cases are ported and pass.
-    - [x] the clip, the cue, and the engine's core: the voice pool with generation checked
-          handles, fade then reap, pause and resume holding a ramp's place, the setters, the
-          buses, the true cursor, suspend, and a start part way into a clip. 28 cases: 7 for the
-          cue's wheel, 7 driving the binding's own C surface, and 14 for the engine
-    - [ ] the remaining 23: the bus layout (5), the run groups (4), the scene groups (8) and the
-          voice stealing (6)
-      Four divergences so far. The VFS procs table is allocated off the unmanaged heap and the
-      callbacks are `[UnmanagedCallersOnly]` statics taking the engine as a `GCHandle`, for the
-      same reason the physics world needs that shape. A registered payload's frames are PINNED
-      arrays rather than the Beef's lists, because the backend keeps the pointer it was handed and
-      a managed array may move. `AudioClip` is IDisposable where the Beef had a destructor, so its
-      ForgetClip hook runs when the caller disposes it rather than at an unpredictable collection.
-      And `SoundCue.Resolve`'s eligible set is a `stackalloc` span rather than a scoped array
+        `AudioCodec` over miniaudio. 20 cases, the Beef's own
+  - [x] `AudioClip`, `SoundCue` and `AudioEngine` (2,588 lines), across seven partial declarations
+        on the Beef's own section seams: the fixed voice pool with generation checked handles,
+        priority stealing with a distance tie break and a bounded dying list, the recent play
+        merge, the bus graph and its effect chains, named custom buses reconciled BY NAME across a
+        layout rebuild (a kept bus updating in place, a removed one handing its voices back alive),
+        run and scene groups with their lazily made children and the gains that flow down them,
+        the music slot per run, the file system bridge a streamed voice pages through, and the
+        headless pump that makes all of it deterministic without a device. 51 cases, the Beef's
+        own, for 71 in the suite
+      Six divergences. The VFS procs table is allocated off the unmanaged heap and its callbacks
+      are `[UnmanagedCallersOnly]` statics taking the engine as a `GCHandle`, the shape the physics
+      world needed for the same two reasons. A registered payload's frames are PINNED arrays
+      rather than the Beef's lists, because the resource manager holds the payload by reference and
+      a managed array may move under it. `AudioClip` is IDisposable where the Beef had a
+      destructor, so its ForgetClip hook runs on disposal; the engine also forgets every clip at
+      shutdown, so a missed Dispose costs a registration held until then rather than a dangling
+      read. The reverberator's `volatile float` fields become plain fields read and written through
+      `Volatile`, C# forbidding a volatile float. `AudioBusNames.NameOf` grows a default arm
+      answering the empty name, C# having no exhaustive switch over an enum. And
+      `AppendStreamName(String, key)` becomes `StreamName(key)` returning a string, C# having no
+      append-to-String idiom; its suite still pins that a key with its top bit set survives the hex
+      round trip, which is the Android tagged-pointer bug that found it
 - [x] `Input` (3,636 code, 2,639 tests). Named actions over physical bindings: the map and its
       sets as pure data, the flat Binding record each source reads its own fields out of, the
       serialization and validation both halves of the asset path share, the rebind capture and the
