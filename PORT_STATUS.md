@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 2,612 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 80 of 137 rows |
-| `.bf` files left to translate | 3277 under `Code/` |
+| current wave | 5 begun; builds clean, 2,636 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 81 of 137 rows |
+| `.bf` files left to translate | 3264 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -473,8 +473,8 @@ they land.
       platform rename and moved either, so a content group's rename silently did nothing. Fixed
       in Core with a case of its own
 - [ ] `Mcp` (1,429 code, 820 tests)
-- [~] `Http` (1,402 code, 639 tests; measured 1,420 code and 796 test lines, 24 cases). IN
-      PROGRESS, in two layers. Done: the PARSER, an incremental HTTP/1.1 reader for a request or a
+- [x] `Http` (1,402 code, 639 tests; measured 1,420 code and 796 test lines). COMPLETE, 24
+      cases, the Beef's 24 case for case, in two layers. The PARSER, an incremental HTTP/1.1 reader for a request or a
       response, which is the piece that has to survive whatever a peer sends. A STRICT SUBSET on
       purpose: a chunked REQUEST fails rather than being half supported, because a wrong body
       boundary is worse than a refusal. The cases are all about hostile or awkward input, and the
@@ -486,7 +486,18 @@ they land.
       real one after it, where taking it as the answer once meant a server's 100 Continue ended
       the parse and the real response was never read; and Consumed reports what belongs to the
       message, so a WebSocket's first frames arriving with the upgrade's head can be handed on.
-      17 cases, the Beef's 17. Left: the server, the client and the SSE stream
+      17 cases, the Beef's 17.
+      Then the SERVER, the CLIENT and the SSE stream, over real loopback sockets. The server is a
+      PUMP model and single threaded by contract, so every case runs the client on a worker and
+      pumps from the test thread. Two behaviours are the interesting ones. A handler may answer
+      NOT YET (null), which keeps the request pending on its connection and asks the handler again
+      every pump with the SAME request, kept sequence and all: what an MCP tool waiting on a
+      background cook needs, and the case pins that it is counted answered once, when it finally
+      answers. And a pending request that will never be answered is reported to an abandon
+      handler, whether its peer left while waiting or the server stopped, so a host can release
+      what it was holding. An event stream response writes the stream headers and hands the
+      connection over rather than closing it. 7 cases, the Beef's 7, stable over 10 consecutive
+      runs
 - [x] `Shaders.System` (1,304 code, 952 tests). The layer above the stateless compiler: the
       variant cache that compiles on demand or serves prebuilt blobs, the pull seam a provider
       implements, the development file provider that doubles as the compiler's include resolver,
