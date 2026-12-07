@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The animation resource types: the cooked wires, their factories and the root motion cook. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Animation.Resource.Tests</RootNamespace>
+    <AssemblyName>Diligent.Animation.Resource.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Animation.Resource\Diligent.Animation.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Vfs\Diligent.Vfs.csproj" />
+    <!-- The legacy read case inspects the XML a clip record writes. -->
+    <ProjectReference Include="..\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The module's BoneTransform alias. A global using belongs to its assembly. -->
+    <Compile Include="..\Diligent.Animation\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+</Project>

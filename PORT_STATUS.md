@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 2,948 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 87 of 137 rows, plus the descriptor generator |
-| `.bf` files left to translate | 3088 under `Code/` |
+| current wave | 5 begun; builds clean, 2,963 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 88 of 137 rows, plus the descriptor generator |
+| `.bf` files left to translate | 3076 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -831,7 +831,7 @@ they land.
 - [ ] `Fonts.DistanceField` (159 code, 80 tests)
 - [ ] `Fonts.Bidi` (102 code, 0 tests)
 
-### Wave 6: 4 of 24 (20,718 code, 10,610 tests)
+### Wave 6: 5 of 24 (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
@@ -935,7 +935,27 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [ ] `Pipeline.Importer` (1,438 code, 303 tests)
 - [ ] `Pipeline.Cook` (1,150 code, 779 tests)
 - [ ] `Model.GLTF` (1,149 code, 264 tests)
-- [ ] `Animation.Resource` (981 code, 544 tests)
+- [x] `Animation.Resource` (981 code, 544 tests; measured 1,150 code and 707 test lines).
+      COMPLETE, 15 cases, the Beef's 15. The cooked skeleton, clip and graph wires, their three
+      factories, and the root motion cook.
+      Four divergences.
+      The root motion strip took `ref` into its key lists straight, the Beef's List indexer giving
+      a reference. A C# indexer gives a copy, so the three key pools are taken as SPANS once,
+      outside the loop, and written through those: the same shape the `Scene` transform writes
+      take.
+      `List.Set`, which the clip wire leaned on in fifteen places to replace a list's contents,
+      has no C# counterpart. One private `Replace` helper clears and takes the other's items.
+      A factory's "something else was stored under this type name" path collapses into the
+      pattern match. The Beef read the record, tested it, and deleted it twice over on the two
+      failure paths; `is not T record` says the same thing once, and the collector takes what it
+      rejected.
+      `AnimationGraphSource` builds its states with the two argument `AnimationGraphState`, the
+      Beef passing `true` for an `ownsNode` flag that the Animation port already dropped (wave 3),
+      and sets `AnimationLayer.Mask` as the property that port made of `SetMask`. Both were
+      recorded there and are simply consumed here, which is what a ported dependency should feel
+      like.
+      The test fixture is DISPOSABLE where the Beef had a destructor removing its scratch
+      directory: file work does not belong in a finalizer (decision 14).
 - [ ] `Runtime.Client` (876 code, 523 tests)
 - [ ] `Fonts.Resource` (694 code, 427 tests)
 - [ ] `Fonts.DistanceField.Baker` (638 code, 502 tests)

@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The animation resource types: the cooked skeleton, clip and graph wires, their factories,
+       and the root motion cook that bakes a clip's root travel into its curve.
+
+       Every wire is FLAT PARALLEL ARRAYS, so the serializer never nests. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Animation.Resource</RootNamespace>
+    <AssemblyName>Diligent.Animation.Resource</AssemblyName>
+    <Description>Animation resources: the cooked skeleton, clip and graph, and their factories.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Animation\Diligent.Animation.csproj" />
+    <ProjectReference Include="..\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Resource\Diligent.Resource.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The serialization generators: [Serialized] bodies and the registry's RegisterAll. -->
+    <ProjectReference Include="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The module's BoneTransform alias. A global using belongs to its assembly, so this links
+         the file rather than keeping a copy, as Diligent.Animation's tests do. -->
+    <Compile Include="..\Diligent.Animation\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+</Project>
