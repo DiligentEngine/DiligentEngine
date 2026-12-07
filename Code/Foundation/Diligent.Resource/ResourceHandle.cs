@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Diligent.Resource;
 
@@ -18,19 +19,32 @@ namespace Diligent.Resource;
 ///    timing is the point: a product owns GPU views and buffers, and the graveyard exists to
 ///    release them a known number of frames after nothing can be drawing with them. A collector
 ///    cannot promise that, so the release is explicit.
-///  - It carries its own HOLD count, which Retain and Forget move. Beef read "does anything
-///    outside the cache hold this?" off its weak reference count, and that question has no
-///    answer under a collector: Purge, the unused sweep and the Unreferenced column all need it,
-///    so the one type that needs a count has one. It counts holders ALONE, where the Beef's
-///    control block counted the cache as one, so "cache only" is zero here and was one there.
+///  - It knows what holds it, and the answer has TWO halves, because its two kinds of holder
+///    end differently. A stored proxy is retained and forgotten by its owner, which is a
+///    balanced pair someone actually writes, so those are a count. A ResourceHold belongs to a
+///    PRODUCT (a material holding the texture it draws with), and nothing disposes a product, so
+///    those are watched WEAKLY and counted while they live. That is the call `StaticMeshLife`
+///    already made for the mesh upload cache: a weak reference stops resolving once the owner is
+///    collected, which is the whole question the cache asks. Beef read the same question off a
+///    SharedObject's reference count, where the last share out released the handle; this reads
+///    it off reachability, and a holder that is collected gives its hold back exactly as the
+///    Beef's did. Either way the cache itself is not a holder, so "cache only" is zero here and
+///    was one there.
 ///  - A DISPOSED handle reads as gone, which is what makes "a holder is told rather than
 ///    dangling" deterministic: the manager disposes its handles as it goes, and a proxy watching
 ///    one answers null at once rather than at the next collection.
 public sealed class ResourceHandle : IDisposable
 {
+    /// Holds WATCHED rather than counted: a product's hold is given back by the collector when
+    /// the product goes, since nothing disposes a product. Lazily made, because most handles
+    /// never have one.
+    private List<WeakReference<ResourceHold>>? m_watched;
+
     private object? m_product;
     private Action? m_onReady;
-    private int m_holds;
+
+    /// The holders that announce themselves and give it back: a stored proxy.
+    private int m_retained;
 
     /// The current product, or null. The handle owns it.
     public object? Product => m_product;
@@ -42,9 +56,17 @@ public sealed class ResourceHandle : IDisposable
     /// Whether the manager has let this handle go. A proxy reads a disposed handle as gone.
     public bool IsDisposed { get; private set; }
 
-    /// How many stored holders are watching: a retained proxy, a ResourceHold. The cache itself
-    /// is not one of them.
-    public int Holds => m_holds;
+    /// How many stored holders are watching: a retained proxy, and every ResourceHold whose
+    /// owner is still alive. The cache itself is not one of them.
+    ///
+    /// Reading this COMPACTS the watched list, dropping the holds whose owners have been
+    /// collected. Main thread only, as Retain and Forget are: every hold in the engine is made
+    /// on the thread that binds the resource.
+    ///
+    /// A CYCLE still pins both ends, as it did in the Beef: two products each holding the
+    /// other's handle keep each other reachable, so neither hold ever clears. Nothing in the
+    /// engine does that, and a reference count could not have answered it either.
+    public int Holds => m_retained + LiveHolds();
 
     /// Fires ONCE, on the main thread, when an async load reaches Ready, and is then cleared.
     ///
@@ -68,13 +90,44 @@ public sealed class ResourceHandle : IDisposable
     }
 
     /// A stored holder arrives and leaves. Balanced: a proxy that retains forgets.
-    internal void Retain() => m_holds++;
+    internal void Retain() => m_retained++;
 
     internal void Forget()
     {
-        if (m_holds > 0)
+        if (m_retained > 0)
         {
-            m_holds--;
+            m_retained--;
+        }
+    }
+
+    /// A ResourceHold starts watching. Watched weakly, so the hold's owner being collected is
+    /// what gives it back.
+    internal void AddHold(ResourceHold hold)
+    {
+        m_watched ??= [];
+        m_watched.Add(new WeakReference<ResourceHold>(hold));
+    }
+
+    /// A ResourceHold disposed: given back now rather than at the next collection.
+    internal void RemoveHold(ResourceHold hold)
+    {
+        if (m_watched is null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < m_watched.Count; i++)
+        {
+            if (!m_watched[i].TryGetTarget(out ResourceHold? watched))
+            {
+                continue;
+            }
+
+            if (ReferenceEquals(watched, hold))
+            {
+                m_watched.RemoveAt(i);
+                return;
+            }
         }
     }
 
@@ -131,5 +184,29 @@ public sealed class ResourceHandle : IDisposable
         (product as IDisposable)?.Dispose();
 
         State = ResourceState.Unloaded;
+    }
+
+    /// The watched holds whose owners are still alive, compacting the dead ones out as it counts.
+    private int LiveHolds()
+    {
+        if (m_watched is null)
+        {
+            return 0;
+        }
+
+        int live = 0;
+        for (int i = m_watched.Count - 1; i >= 0; i--)
+        {
+            if (m_watched[i].TryGetTarget(out _))
+            {
+                live++;
+            }
+            else
+            {
+                m_watched.RemoveAt(i);
+            }
+        }
+
+        return live;
     }
 }

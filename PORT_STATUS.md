@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,368 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 3,372 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 81 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2830 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -1422,19 +1422,17 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       cases: the depth and pick program case was a Beef loop over two bools and is a `[Theory]`
       with one `[InlineData]` each, so it reports as two.
       Five divergences.
-      A MATERIAL'S TEXTURE HOLD IS HANDED OVER rather than shared, and it is never given back.
-      Beef's `ResourceHold` was a `SharedObject`: the factory made one, handed the material a
-      share and released its own, and the LAST share out called `Forget()` on the handle, so
-      deleting a material (and any copy of it) released the texture. C#'s `ResourceHold` is
-      `IDisposable` with one owner, `Material` is not disposable, and nothing disposes the hold,
-      so the handle's hold count never comes back down and `ResourceManager.Purge` keeps the
-      texture for the life of the manager even once every material that drew with it is gone.
-      This is a LEAK the Beef did not have, and the module's test says so where it is missed
-      (`AMaterialAndItsCopyHoldTheTextureTheyDrawWith` asserts the hold is taken and that the
-      texture stays, instead of the Beef's last two assertions, which have no C# counterpart).
-      The fix is a decision about the resource layer's lifetimes, not about this module, and it is
-      open question 7 below. `Models.Resource` hands its albedo hold over the same way and is
-      subject to the same question.
+      A MATERIAL'S TEXTURE HOLD IS HANDED OVER rather than shared. Beef's `ResourceHold` was a
+      `SharedObject`: the factory made one, handed the material a share and released its own, and
+      the last share out called `Forget()` on the handle. C#'s has one owner, which is the
+      material, and the handle WATCHES it weakly, so the material being collected is what gives
+      the texture back. `AMaterialAndItsCopyHoldTheTextureTheyDrawWith` asserts the Beef's whole
+      behaviour, the release once neither the material nor its copy draws with it included.
+      THIS COST A FIX TO THE RESOURCE LAYER, which this module's test found: the hold was
+      originally never given back at all, since nothing disposes a product, and the texture stayed
+      pinned for the life of the manager. Open question 7 has the whole of it. The middle of that
+      case is a method rather than a block, because a debug build keeps a local alive to the end
+      of its method and the case could not otherwise observe its own subject.
       `MaterialFactory.ResolveShaderName` ANSWERS A RECORD. The Beef filled an out string and two
       `ref` parameters with the depth and pick names; a `private readonly record struct
       ShaderNames` carries the three out together, which is one return value instead of three
@@ -1569,8 +1567,10 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       `Texture` collision the decision's table now also records.
       Three divergences.
       A texture hold is HANDED OVER rather than shared. The Beef's `ResourceHold` was a shared
-      object and the factory released its own share once the material had taken one; the C# hold
-      has a single owner, which is the material, so there is nothing left to give back.
+      object and the factory released its own share once the mesh had taken one; the C# hold has
+      a single owner, which is the mesh, and the handle WATCHES it weakly, so the mesh being
+      collected gives the texture back. That weak watch is open question 7's answer, fixed
+      2026-12-07 after `Materials.Resource` found the hold was never given back at all.
       `ModelPlacement` takes its nodes as a LIST rather than a span. The walk is one body shared
       by two overloads through a delegate that reads a node's parent, as the Beef's was, and a C#
       lambda cannot capture a span; every caller holds a list anyway.
@@ -2436,25 +2436,31 @@ Still open, from `PortPlan.md`, and each one blocks something eventually:
    remains for the accessors is the COST and the trimming, not the semantics: the walk above is
    correct today and is what they would have to reproduce.
 
-7. **Who gives a resource hold back? FOUND porting `Materials.Resource`, 2026-12-07.** Beef's
-   `ResourceHold` was a `SharedObject`, so a holder's share went when the holder was deleted and
-   the last share out called `Forget()` on the handle. C#'s is `IDisposable` with one owner, and
-   the two holders that exist today are products nothing disposes: a `Material` holding the
-   texture it draws with, and a model's mesh holding its albedo. Neither `Material` nor the model
-   product is `IDisposable`, so the hold is never disposed, the handle's hold count never comes
-   back down, and `ResourceManager.Purge` keeps that texture for the life of the manager even
-   once every material that drew with it is gone. The Beef released it; this is a LEAK the port
-   introduced, and it is why `Materials.Resource.Tests` asserts the texture STAYS rather than
-   that it goes.
-   Three shapes are on the table. Make the products disposable and have the manager dispose a
-   product it releases, which is explicit and matches how the manager already treats a product's
-   GPU objects, but puts `IDisposable` on types a game holds casually and on every copy a
-   `Clone()` makes. Give `ResourceHold` a FINALIZER that forgets the handle, which reproduces the
-   Beef's semantics exactly (the owner's death releases the share) at the cost of a finalizer
-   calling into a handle on the finalizer thread, so `Retain`/`Forget` would have to be safe
-   there. Or hold the handle WEAKLY and let the manager ask whether anything still references the
-   product, which is the call `StaticMeshLife` already made for the mesh upload cache and needs
-   no counter at all. The third is the most in keeping with the rest of the port; it is also the
-   largest change to `ResourceManager`, whose sweep asks `Holds > 0` today.
-   Wanted before a long running editor session matters, which is before the content pipeline
-   lands rather than before the next module.
+7. **Who gives a resource hold back? ANSWERED, 2026-12-07: the handle counts LIVING holds.**
+   Found porting `Materials.Resource` and fixed the same day. Beef's `ResourceHold` was a
+   `SharedObject`, so a holder's share went when the holder was deleted and the last share out
+   called `Forget()` on the handle. C#'s has one owner, and the two holders that exist are
+   products nothing disposes: a `Material` holding the texture it draws with, and a model's mesh
+   holding its albedo. Neither is disposable, so the hold was never given back, the handle's hold
+   count never came down, and `ResourceManager.Purge` kept that texture for the life of the
+   manager once every material that drew with it was gone. That was a leak the port introduced.
+   WHAT IT IS NOW: `ResourceHandle` answers `Holds` in two halves, because its two kinds of
+   holder end differently. A stored proxy is retained and forgotten by its owner, a balanced pair
+   someone actually writes, so those stay a count. A `ResourceHold` is WATCHED WEAKLY and counted
+   while it lives, so the collector taking its owner is what gives it back, which is precisely
+   the Beef's last share out and precisely the call `StaticMeshLife` already made for the mesh
+   upload cache. Disposing still gives one back AT ONCE, so a holder that knows when it is
+   finished (a sequence runner released by its play) says so and the rest need not.
+   The two shapes NOT taken, and why. Making the products disposable would put `IDisposable` on
+   types a game holds casually and on every copy a `Clone()` makes, and would have the manager
+   disposing products a game still has a reference to. A finalizer on the hold would reproduce
+   the Beef exactly, but it would call into a handle from the finalizer thread, against a count
+   that is not interlocked.
+   What it costs: `Holds` is no longer O(1), since it compacts its watched list as it counts, and
+   it is main thread only, which is what `Retain` and `Forget` already assumed. A CYCLE still
+   pins both ends, two products each holding the other's handle keeping each other reachable, as
+   it did in the Beef, where a reference count could not have answered it either. Nothing in the
+   engine does that.
+   `Diligent.Resource.Tests/ResourceHoldTests.cs` is the mechanism's own suite, and
+   `Materials.Resource`'s case now asserts the Beef's whole behaviour: the texture released once
+   neither the material nor its copy draws with it.

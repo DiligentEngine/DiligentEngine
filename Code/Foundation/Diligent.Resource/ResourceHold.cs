@@ -8,9 +8,16 @@ namespace Diligent.Resource;
 /// resource library itself: it keeps the hold beside the piece.
 ///
 /// Beef made this a SharedObject so several owners could share one hold and the last one out
-/// released it. Here it is IDisposable with one owner, because that is what every call site does,
-/// and a second owner holds a second hold: the count that mattered was the handle's, and the
-/// handle still has it.
+/// released it. Here it has ONE owner, because that is what every call site does, and a second
+/// owner holds a second hold: the count that mattered was the handle's, and the handle still has
+/// it.
+///
+/// THE HANDLE WATCHES THIS WEAKLY, which is what replaces the Beef's last share out. A hold
+/// belongs to a product, and nothing disposes a product: a material drawing with a texture's view
+/// is let go by the game, collected, and its hold goes with it, at which point the handle stops
+/// counting it and the texture can be purged. Disposing is still the way to give one back AT
+/// ONCE, and a holder that knows when it is finished (a sequence runner released by its play)
+/// should; one that does not need never.
 public sealed class ResourceHold : IDisposable
 {
     private readonly WeakReference<ResourceHandle>? m_handle;
@@ -26,7 +33,7 @@ public sealed class ResourceHold : IDisposable
 
         m_handle = new WeakReference<ResourceHandle>(handle);
         m_held = handle;
-        handle.Retain();
+        handle.AddHold(this);
     }
 
     /// The handle it holds, or null.
@@ -63,6 +70,6 @@ public sealed class ResourceHold : IDisposable
     {
         ResourceHandle? held = m_held;
         m_held = null;
-        held?.Forget();
+        held?.RemoveHold(this);
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Content;
 using Diligent.Core;
@@ -162,17 +163,20 @@ public class MaterialFactoryTests
         Assert.Contains(textureId, dependencies);
     }
 
-    /// A material HOLDS the texture whose view it draws with, and so does a copy of it.
+    /// A material holds the texture whose view it draws with, and so does a copy of it: the
+    /// texture is not released while either draws with it, and is once neither does.
     ///
-    /// The Beef's case went further: it dropped the material, then the copy, and asserted the
-    /// texture was released once neither drew with it. That half has NO C# counterpart, and the
-    /// reason is worth stating where it is missed. Beef's ResourceHold was a SharedObject whose
-    /// last share released the handle, and deleting the material released its share. A C#
-    /// ResourceHold is IDisposable with one owner, Material is not IDisposable, and nothing
-    /// disposes the hold: the handle's hold count never comes back down, so the texture stays
-    /// pinned for the life of the manager even once every material that drew with it is gone.
-    /// Recorded on the module's row and as an open question; the fix is a decision about the
-    /// resource layer's lifetimes, not about this module.
+    /// The Beef deleted the material and then the copy, each delete releasing a share of the
+    /// hold. Nothing deletes a product here, so the counterpart of a delete is dropping the last
+    /// reference and letting the collector take it: the handle watches each hold weakly and
+    /// stops counting one whose owner is gone.
+    ///
+    /// THE MIDDLE OF THE CASE IS A METHOD rather than a block, which is the one thing the shape
+    /// of this test owes to the runtime. A debug build keeps a local alive to the end of its
+    /// method whether or not the code still uses it, so a `copy = null` in this frame does not
+    /// make the copy collectable and the case could not observe its own subject. A frame that
+    /// RETURNS has no such locals, so the copy's whole life is DriveBothThenDropTheMaterial, and
+    /// what comes back is a weak reference that says whether it really went.
     [Fact]
     public void AMaterialAndItsCopyHoldTheTextureTheyDrawWith()
     {
@@ -185,12 +189,37 @@ public class MaterialFactoryTests
         Guid id = fixture.CookMaterial("textured", source);
         fixture.Manager.SetUnusedFrames(2);
 
+        ResourceHandle? texture = fixture.Manager.FindHandle(textureId);
+        WeakReference<Material> copy =
+            DriveBothThenDropTheMaterial(fixture, id, textureId, out texture);
+        Assert.NotNull(texture);
+
+        // And once neither draws with it, it goes.
+        Settle();
+        Assert.False(copy.TryGetTarget(out _), "the copy was collected");
+        Assert.Equal(0, texture.Holds);
+        for (int i = 0; i < 20; i++)
+        {
+            fixture.Manager.CollectGarbage();
+        }
+
+        Assert.Null(texture.Product);
+    }
+
+    /// Binds the material, clones it, drops the MATERIAL and checks the copy's hold alone keeps
+    /// the texture. Answers a weak reference to the copy, whose only strong reference was this
+    /// frame's.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference<Material> DriveBothThenDropTheMaterial(MaterialFixture fixture,
+        Guid id, Guid textureId, out ResourceHandle? texture)
+    {
         Proxy<Material> material = fixture.Manager.Bind<Material>(id);
         material.Retain();
-        ResourceHandle? texture = fixture.Manager.FindHandle(textureId);
+        texture = fixture.Manager.FindHandle(textureId);
         Assert.NotNull(texture);
         Assert.True(texture.Holds > 0, "the material holds it");
         Assert.NotNull(material.Get);
+
         Material copy = material.Get.Clone();
         Assert.True(copy.GetDefaultTexture(copy.GetPropertyIndex("AlbedoMap")).IsValid,
             "the copy draws with the same view");
@@ -202,17 +231,28 @@ public class MaterialFactoryTests
 
         Assert.NotNull(texture.Product);
 
-        // The material's own handle goes once nothing holds it.
+        // The material goes; its copy still draws with the view.
         material.Forget();
+        Settle();
         for (int i = 0; i < 20; i++)
         {
             fixture.Manager.CollectGarbage();
         }
 
         Assert.Null(fixture.Manager.FindHandle(id)?.Product);
-
-        // And the texture stays, which is the divergence above rather than the copy's doing.
         Assert.NotNull(texture.Product);
+        Assert.True(texture.Holds > 0, "the copy holds the texture");
+
+        return new WeakReference<Material>(copy);
+    }
+
+    /// Collects what is unreachable, so a hold whose owner has just been dropped is given back
+    /// at a moment this test chooses. The Beef's delete did this by hand.
+    private static void Settle()
+    {
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
     }
 
     /// A slot that cannot be filled leaves the material usable: the system substitutes a
