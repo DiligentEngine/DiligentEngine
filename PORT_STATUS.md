@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 20 of 26; builds clean, 2,403 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 72 of 137 rows |
-| `.bf` files left to translate | 3389 under `Code/` |
+| current wave | 4, 21 of 26; builds clean, 2,433 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 73 of 137 rows |
+| `.bf` files left to translate | 3375 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -548,7 +548,19 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [ ] `Runtime.Client` (876 code, 523 tests)
 - [ ] `Fonts.Resource` (694 code, 427 tests)
 - [ ] `Fonts.DistanceField.Baker` (638 code, 502 tests)
-- [ ] `Texture.Resource` (588 code, 371 tests)
+- [x] `Texture.Resource` (588 code, 371 tests; measured 633 code and 780 test lines). The cooked
+      texture record, the live GPU product a material binds, and the factory between them. DEVICE
+      BACKED, so it is the first factory here that cannot run headless: its tests stand it up on
+      the null backend, because a device backed factory measured against a stand in would prove
+      nothing about the part that needs a device. The pixels live in the instance's "data" stream
+      rather than the record, since they are the heavy part and a database browsing a thousand
+      textures wants a thousand headers. The arithmetic that decides how far into that payload to
+      read is its own class with its own tests: a compressed level is measured by its BLOCK
+      footprint, never per texel, and a truncated payload yields the levels it can satisfy and
+      stops, because refusing gives a black texture with no clue why and reading past the end is a
+      crash somewhere else entirely. 30 cases, the Beef's 30 case for case, the async pair among
+      them: a decode on a worker and an upload on the main thread, landing on the same product the
+      synchronous path does
 - [ ] `Fonts.HarfBuzz` (486 code, 510 tests)
 - [ ] `Shaders.Resource` (412 code, 190 tests)
 - [ ] `Audio.Resource` (407 code, 0 tests)
@@ -1085,6 +1097,10 @@ here gets rediscovered as a bug.
 | A default interface member is reached only through the interface | `Fonts.Coverage.Tests/BakedFontAtlasTests.cs` | `IFontAtlas.Mode` and `DistanceFieldRange` have default implementations, which an atlas that is plain coverage does not restate. The Beef's `atlas.Mode` read the abstract class's own default through the instance; C# refuses that on the concrete type, so the case reads them through an `IFontAtlas` view. Worth a row because the compiler error names the member, not the reason, and the instinct is to add an override that says nothing |
 | `List.Resize` has no C# counterpart | `Fonts.Coverage.Tests/BakedFontAtlasTests.cs` | the Beef's `List.Resize(n)` grows a list to n zeroed elements. C# `Capacity` is not a count: setting it leaves `Count` at zero, so every index afterwards throws and the atlas reports no pixels. A small helper adds the elements, and the tests use it wherever the Beef resized |
 | `SetPixels` takes the buffer by assignment, with no delete | `Fonts.Coverage/BakedFontAtlas.cs` | the Beef deleted the list it was holding before taking the new one, and a test existed for that delete. The dropped list is collected here, so the replacement is the assignment alone; what still holds, and what the comment says, is that the CALLER must not keep writing through the list it handed over. The test that proved the take compares the span's first element against the caller's with `Unsafe.AreSame`, which is the Beef's pointer comparison |
+| A Beef destructor that frees GPU handles becomes IDisposable | `Texture.Resource/Texture.cs` | the Beef's `~this` destroyed the view, the sampler and the texture, in that order, through the device it was built on. A collector cannot promise when, and the order matters because a backend that validates objects to a view outliving its texture. `IResourceFactory` already states that the handle disposes what a factory built, so the product implements `IDisposable` and keeps the Beef's order |
+| `IStream` is not `IDisposable`, so a stream is released by test | `Texture.Resource/TextureFactory.cs` | the Beef's `defer delete stream` freed the read stream on every path. `IStream` declares no disposal, while an implementation holding a file handle has it, so the read is wrapped in try/finally with `(stream as IDisposable)?.Dispose()`, which is how the rest of the tree releases one. A `using` does not compile against the interface |
+| `Diligent.Resource.ResourceState` is named in full in these tests | `Texture.Resource.Tests/TextureFactoryTests.cs` | `Diligent.RHI` declares its own `ResourceState`, a GPU barrier state, and a test of a device backed factory has both namespaces in scope. The Beef had one. The resource lifecycle one is spelled out rather than aliased, so a reader is not left wondering which of the two a bare `Ready` belongs to |
+| The clear for a render texture is an array, not a memset | `Texture.Resource/TextureFactory.cs` | the Beef resized a list and called `Internal.MemSet` to zero it, which is the transparent black a render texture starts at so that sampling it before its camera has drawn is defined. A new C# array is already zeroed, so the memset has nothing to do |
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.
