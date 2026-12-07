@@ -283,9 +283,20 @@ Started, in file order rather than as one commit:
       network that is LOSSY ON PURPOSE. That sim is the reliability layer's whole test harness,
       because a seeded generator plus a manual clock turns "works most of the time" into a
       repeatable failure, and one of its cases pins exactly that: the same seed delivers the same
-      subset of a hundred datagrams. 3 more cases, the Beef's 3, so 10 in the suite. Left: the
-      real UDP and TCP sockets, the loopback transport, the reliable transport (1,140 lines, the
-      bulk of it) and the session
+      subset of a hundred datagrams. 3 more cases, the Beef's 3.
+      Then the REAL SOCKETS: NetAddress, UdpSocket, TcpSocket, TcpListener and SocketInheritance,
+      the only part of Net that touches the operating system. Four of the Beef's platform
+      workarounds turned out to be unnecessary, each MEASURED rather than assumed: .NET's
+      LocalEndPoint reports the port a zero bind chose, so the `getsockname` extern is gone; a
+      socket's handle is already non-inheritable, so the close-on-exec marking is gone; a second
+      UDP bind on a held port is already refused, so the no-SO_REUSEADDR invariant holds by
+      itself; and a receive tells an EMPTY datagram (0) apart from none waiting (WouldBlock), so
+      the Beef's bug of stopping a frame's receive loop on the first empty datagram cannot occur.
+      The `WSAIoctl` extern for SIO_UDP_CONNRESET is gone too, since Socket.IOControl takes the
+      code. 15 cases, 25 in the suite, and the suite is stable over 12 consecutive runs. ONE
+      Beef case is DEFERRED: TheReliableTransportHandshakesAndDeliversOverRealSockets needs the
+      reliable transport, and lands with it. Left: the loopback transport, the reliable transport
+      (1,140 lines, the bulk of it), the session and that deferred case
 - [ ] `Physics` (2,147 code, 1,657 tests)
 - [x] `Profiler` (1,893 code, 1,094 tests). The capture store threads record into without a
       lock, the views' arithmetic over a source, the capture file format and the process wide
