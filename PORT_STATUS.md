@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,749 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,777 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 92 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2749 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -570,9 +570,23 @@ they land.
         forbidding a volatile float and the ordering being the same; and `AudioBusNames.NameOf`
         grows a default arm answering the empty name, C# having no exhaustive switch over an enum
         whose variable may hold an undeclared value
-  - [ ] `AudioClip`, `SoundCue` and `AudioEngine` (2,588 lines), with the remaining 51 cases. The
-        clip rides with the engine because its destruction hook is the engine's (`ForgetClip`),
-        and a cue's variants hold clips
+  - [ ] `AudioClip`, `SoundCue` and `AudioEngine` (2,588 lines). The clip rides with the engine
+        because its destruction hook is the engine's (`ForgetClip`), and a cue's variants hold
+        clips. The CODE is all written and builds clean, across seven partial declarations on the
+        Beef's own section seams; 28 of its 51 cases are ported and pass.
+    - [x] the clip, the cue, and the engine's core: the voice pool with generation checked
+          handles, fade then reap, pause and resume holding a ramp's place, the setters, the
+          buses, the true cursor, suspend, and a start part way into a clip. 28 cases: 7 for the
+          cue's wheel, 7 driving the binding's own C surface, and 14 for the engine
+    - [ ] the remaining 23: the bus layout (5), the run groups (4), the scene groups (8) and the
+          voice stealing (6)
+      Four divergences so far. The VFS procs table is allocated off the unmanaged heap and the
+      callbacks are `[UnmanagedCallersOnly]` statics taking the engine as a `GCHandle`, for the
+      same reason the physics world needs that shape. A registered payload's frames are PINNED
+      arrays rather than the Beef's lists, because the backend keeps the pointer it was handed and
+      a managed array may move. `AudioClip` is IDisposable where the Beef had a destructor, so its
+      ForgetClip hook runs when the caller disposes it rather than at an unpredictable collection.
+      And `SoundCue.Resolve`'s eligible set is a `stackalloc` span rather than a scoped array
 - [x] `Input` (3,636 code, 2,639 tests). Named actions over physical bindings: the map and its
       sets as pure data, the flat Binding record each source reads its own fields out of, the
       serialization and validation both halves of the asset path share, the rebind capture and the
