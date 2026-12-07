@@ -176,6 +176,14 @@ Nothing below this line is ported until these hold.
 Modules inside one wave are independent of each other, so the order within a wave is free. Line
 counts are Raptor's, as the measured size of the job; the code that gets translated is Sedulous's.
 
+DELETE THE BEEF SOURCE IN THE SAME COMMIT as the translation: the whole `Sedulous.<Module>`
+directory, `BeefProj.toml` included. `Code/BeefSpace.toml` and the dependents' project files are
+NOT edited, so the Beef workspace breaks progressively as the port advances and the dangling
+references are expected. The one exception on disk is `Sedulous.Core`'s five SIMD files, which
+decision 12 keeps on purpose. This was missed for four modules on 2026-12-07 (`Fonts.TrueType`,
+both bakers and `Fonts.HarfBuzz`) and swept up in one commit afterwards; the step belongs in the
+commit that lands the translation.
+
 A row's test figure is from the survey and has been wrong twice, both times as a zero: `Image.Resource`
 and `Input.Resource` were ticked COMPLETE with "0 tests" while their Beef suites sat on disk. Both
 landed 2026-12-07, and the sweep that found them (every `Sedulous.*.Tests` whose library is gone)
