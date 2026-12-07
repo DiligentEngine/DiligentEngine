@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 2,766 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 2,793 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 85 of 137 rows, plus the descriptor generator (new) |
-| `.bf` files left to translate | 3207 under `Code/` |
+| `.bf` files left to translate | 3184 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -242,7 +242,31 @@ Started, in file order rather than as one commit:
 
 ### Wave 3: 12 of 20 (33,102 code, 14,795 tests)
 
-- [ ] `Animation` (4,350 code, 2,482 tests)
+- [~] `Animation` (4,350 code, 2,482 tests; measured 3,955 code and 2,737 test lines, 80 cases).
+      IN PROGRESS, in four layers: the DATA, the player, the state graph, then IK. Done: the
+      vocabulary, the skeleton, the clip and the SAMPLER.
+      Four divergences, three of them the collector's doing.
+      AnimationPose is a READONLY REF STRUCT. It holds Spans over bones somebody else owns, and
+      the Beef's comment could only ask a reader not to outlive them; a ref struct cannot be a
+      field, boxed or captured, so the compiler refuses the one mistake. Nothing in the module
+      stored a pose, so nothing is given up.
+      The skeleton's name map stops owning its keys. The Beef copied every key because "a bone
+      renamed after the map was built would leave a key hashed under the name it no longer has,
+      and every lookup of it would miss"; a C# string is IMMUTABLE, so renaming a bone gives its
+      Name a different string and the map holds the old one, going stale rather than broken, which
+      is exactly what the copies bought. A case of its own pins that behaviour now that nothing
+      implements it.
+      A fired event's name was a StringView BORROWED for the call, so a handler that kept it
+      copied it; a C# string is a reference and a handler may simply keep it.
+      And `typealias BoneTransform = Transform` becomes a module global using in an Aliases.cs the
+      tests LINK, as Diligent.Run's RunId is handled: a C# global using belongs to its assembly.
+      EasingType.Count moves to the Easing class, since C# cannot put a const on an enum.
+      AnimationTrack keeps its hand written STABLE insertion sort rather than taking List.Sort,
+      which is unstable (two keys at one time could swap) and would pay for a quicksort over a
+      clip that already arrives in time order.
+      27 cases, the Beef's 26 plus the rename one.
+      Left: the player and root motion (around 800 lines, 22 cases), the state graph (1,350 lines,
+      16 cases) and InverseKinematics (691 lines, 16 cases)
 - [x] `Shaders` (3,916 code, 1,880 tests). The permutation flags and the one table that names
       their defines, the compile and cook option shapes, the properties and effect block parsers
       with the HLSL they generate, the variant model (a stage's declared mask, the

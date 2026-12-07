@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Skeletal animation: skeletons and clips, the sampler that evaluates them, the player and
+       the state graph over it, pose modifiers and inverse kinematics. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Animation</RootNamespace>
+    <AssemblyName>Diligent.Animation</AssemblyName>
+    <Description>Skeletal animation: clips, poses, blending, state graphs and IK.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+  </ItemGroup>
+
+</Project>
