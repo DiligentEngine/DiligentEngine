@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The cooked model manifest and the factory that assembles it: a model owns nothing, every
+       mesh, material, texture, skeleton and clip being its own cooked resource referenced by
+       id, so two models sharing a material share one copy of it. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Models.Resource</RootNamespace>
+    <AssemblyName>Diligent.Models.Resource</AssemblyName>
+    <Description>Model resources: the cooked manifest, the runtime model and its factory.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The RHI's handle aliases, for the texture view a material's default holds. -->
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Animation\Diligent.Animation.csproj" />
+    <ProjectReference Include="..\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Geometry\Diligent.Geometry.csproj" />
+    <ProjectReference Include="..\Diligent.Materials\Diligent.Materials.csproj" />
+    <ProjectReference Include="..\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- The linked Aliases.cs declares every RHI handle alias and this module uses one, so the
+         rest read as unnecessary usings. Suppressed as Diligent.Materials does. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+</Project>

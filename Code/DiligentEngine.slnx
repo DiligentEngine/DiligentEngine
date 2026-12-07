@@ -129,6 +129,7 @@
     <Project Path="Foundation/Diligent.Materials.PipelineCache/Diligent.Materials.PipelineCache.csproj" />
     <Project Path="Foundation/Diligent.Models.IO/Diligent.Models.IO.csproj" />
     <Project Path="Foundation/Diligent.Render.Api/Diligent.Render.Api.csproj" />
+    <Project Path="Foundation/Diligent.Models.Resource/Diligent.Models.Resource.csproj" />
     <Project Path="Foundation/Diligent.Animation.Tests/Diligent.Animation.Tests.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Tests/Diligent.Scenes.Tests.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Resource.Tests/Diligent.Scenes.Resource.Tests.csproj" />
@@ -136,6 +137,7 @@
     <Project Path="Foundation/Diligent.Heightfield.Resource.Tests/Diligent.Heightfield.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Materials.PipelineCache.Tests/Diligent.Materials.PipelineCache.Tests.csproj" />
     <Project Path="Foundation/Diligent.Models.IO.Tests/Diligent.Models.IO.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Models.Resource.Tests/Diligent.Models.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Animation.Resource.Tests/Diligent.Animation.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Geometry.Resource.Tests/Diligent.Geometry.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.PropertyAnimation.Tests/Diligent.PropertyAnimation.Tests.csproj" />

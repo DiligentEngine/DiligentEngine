@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,205 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 71 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2922 under `Code/` |
+| current wave | 5 begun; builds clean, 3,212 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 72 of 137 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2915 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1263,7 +1263,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [ ] `Runtime.Web` (97 code, 0 tests)
 - [ ] `Runtime.Desktop` (61 code, 0 tests)
 
-### Wave 8: 1 of 14 (58,892 code, 21,744 tests)
+### Wave 8: 2 of 14 (58,892 code, 21,744 tests)
 
 - [ ] `Render` (27,224 code, 6,655 tests)
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
@@ -1276,7 +1276,24 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [ ] `GUI.Gamekit` (647 code, 656 tests)
 - [ ] `Materials.Pipeline` (474 code, 448 tests)
 - [ ] `Physics.Pipeline` (433 code, 303 tests)
-- [ ] `Model.Resource` (384 code, 0 tests)
+- [x] `Model.Resource` (384 code, 0 tests; measured 509 code and 361 test lines, the row's
+      nought tests being wrong: Sedulous carries a 342 line suite for it). COMPLETE, 7 cases,
+      the Beef's 7. The cooked manifest, which owns NOTHING: every mesh, material, texture,
+      skeleton and clip is its own cooked resource referenced by id, so two models sharing a
+      material share one copy. With it the runtime model holding each leaf as a proxy, the
+      factory that resolves them synchronously because those binds ARE the dependency edges, and
+      the placement rules a model prefab puts a skinned mesh and a bone attachment by.
+      `Diligent.Models.Resource` under decision 19's rename, and this module is what met the
+      `Texture` collision the decision's table now also records.
+      Three divergences.
+      A texture hold is HANDED OVER rather than shared. The Beef's `ResourceHold` was a shared
+      object and the factory released its own share once the material had taken one; the C# hold
+      has a single owner, which is the material, so there is nothing left to give back.
+      `ModelPlacement` takes its nodes as a LIST rather than a span. The walk is one body shared
+      by two overloads through a delegate that reads a node's parent, as the Beef's was, and a C#
+      lambda cannot capture a span; every caller holds a list anyway.
+      The factory's type check is the one pattern match, the Beef having deleted what it read on
+      two separate paths.
 - [x] `PropertyAnimation.Resource` (305 code, 191 tests; measured 338 code and 314 test lines).
       COMPLETE, 8 cases, the Beef's 8. The cooked clip's flat parallel array wire, described by
       hand rather than generated so the asset's legacy reader has somewhere to live, and its

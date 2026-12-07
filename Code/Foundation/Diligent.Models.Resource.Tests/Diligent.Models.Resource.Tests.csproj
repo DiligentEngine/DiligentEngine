@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A cooked manifest assembled into a runtime model, with every leaf resolved through the
+       manager: the mesh, skeleton and clip factories are all in the fixture, because the point
+       of the model factory is partly the dependency edges it records mid build. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Models.Resource.Tests</RootNamespace>
+    <AssemblyName>Diligent.Models.Resource.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Animation.Resource\Diligent.Animation.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Geometry.Resource\Diligent.Geometry.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Models.Resource\Diligent.Models.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+</Project>
