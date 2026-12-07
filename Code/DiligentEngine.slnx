@@ -112,7 +112,9 @@
     <Project Path="Foundation/Diligent.Http/Diligent.Http.csproj" />
     <Project Path="Foundation/Diligent.Http.Tests/Diligent.Http.Tests.csproj" />
     <Project Path="Foundation/Diligent.Animation/Diligent.Animation.csproj" />
+    <Project Path="Foundation/Diligent.Scenes/Diligent.Scenes.csproj" />
     <Project Path="Foundation/Diligent.Animation.Tests/Diligent.Animation.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Scenes.Tests/Diligent.Scenes.Tests.csproj" />
     <Project Path="Foundation/Diligent.Materials/Diligent.Materials.csproj" />
     <Project Path="Foundation/Diligent.Materials.Tests/Diligent.Materials.Tests.csproj" />
     <Project Path="Foundation/Diligent.Mcp/Diligent.Mcp.csproj" />

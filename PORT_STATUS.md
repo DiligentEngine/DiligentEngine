@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 2,848 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 86 of 137 rows, plus the descriptor generator (new) |
-| `.bf` files left to translate | 3155 under `Code/` |
+| current wave | 5 begun; builds clean, 2,905 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 86 of 137 rows, plus the descriptor generator and `Scene` layer 1 |
+| `.bf` files left to translate | 3111 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -835,7 +835,54 @@ they land.
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
-- [ ] `Scene` (4,325 code, 2,897 tests)
+- [ ] `Scene` (4,325 code, 2,897 tests). Layer 1 of 2 is in: the ENTITY TABLE, the transform
+      hierarchy, the component pools and the per scene systems, 3,697 code and 1,917 test lines
+      measured, 57 cases, the Beef's 57 exactly. What is left is the composition half:
+      `SceneManager`, `SceneRegistry`, `SceneComposition`, `SceneModuleContributions`,
+      `SceneModule`, `SerializableComponentManager` and `ResourceBindingComponentManager`, with
+      43 cases over them.
+      Seven divergences in the layer.
+      THE POINTERS BECOME REFERENCES. `ComponentManager<T>` handed out a `T*` into its sparse
+      set pool, and `ComponentManagerBase` a `void*`. A C# pool is a managed array the collector
+      may move, so there is no address to hand out: the typed face is `ref T` and absence is a
+      NULL REF tested with `Unsafe.IsNullRef`, which is the pattern the framework itself uses for
+      exactly this (`CollectionsMarshal.GetValueRefOrNullRef`). The untyped face cannot be a
+      reference at all, since it has no type to be a reference to, so `GetComponentAddress` and
+      `EditComponentAddress` become `GetComponentBoxed`, a boxed COPY, and `SetComponentBoxed`,
+      which stores one back and marks as the Beef's write face did. A reflected read wants a box
+      anyway.
+      `List<T>[i].Field = x` DOES NOT COMPILE for a struct, the indexer giving a copy, and the
+      Beef wrote exactly that throughout `Scene` because its own indexer gives a reference. One
+      private `Tx(index)` returning `ref TransformData` is what every transform write goes
+      through; nothing else in the type touches the list by index.
+      DISPOSE IT, twice over (decision 14). `ComponentManager<T>` swept its pool in a destructor
+      and `Scene` left the live scene list and cancelled its queued run mutations in one; both
+      are `Dispose`, and a scene disposes its systems. The live scene list then holds WEAK
+      references as a backstop, pruned on the walk `CollectLiveResourceIds` already makes, so a
+      scene nobody disposed stops holding resources once it is collected rather than for the life
+      of the process.
+      `TypeKey<T>()` hashed a type NAME to a `uint64` to key the systems and to name one for
+      removal. A `Dictionary<Type, SceneSystem>` on `typeof(T)` is what C# has, and it is
+      AOT safe, so `RemoveSystem(uint64)` becomes `RemoveSystem(Type)`.
+      `SkinningPaletteVersion` folded each source system's ADDRESS into its hash, to mark one
+      coming or going. A C# object has no stable address; `RuntimeHelpers.GetHashCode` is the
+      runtime's own identity hash and stands in for one.
+      `SkinningPalette` carried a raw `Float4x4*` and a separate `BoneCount` that could disagree
+      with it. `ReadOnlyMemory<Float4x4>` carries its own length, so `BoneCount` is derived.
+      `EntityEvent` is a READONLY REF STRUCT, as `AnimationPose` is, over arguments the poster
+      owns; `EntityEventArg`'s `StringView` field becomes `string` so the argument stays an
+      ordinary struct that can live in that span.
+      Two test divergences. `EachSceneHasItsOwnSerial` leaned on the stack reusing one address to
+      show the serial is not the address; a C# scene has no address to reuse, so what is checked
+      is that the counter only ever rises. `AnEntityReferenceIsReflectedByItsId` read the field's
+      VALUE through Beef reflection: the generated catalog describes the type and carries no
+      accessors yet, so the shape half (which is what picks an inspector's editor) is asserted
+      against the catalog and the read half waits on open question 6.
+      The manager teardown case gains an assertion rather than losing one: the Beef could only
+      read the count before the scene went and leave the sweep to its leak checker, while a C#
+      manager outlives the scene that held it, so the sweep itself is asserted.
+      `Skin`, the resource-id fixture, drops its `[Reflect(.NonStaticFields)]`: the walk it
+      exercises is the reflected one, and .NET reflects what is loaded.
 - [x] `VG.Renderer` (2,350 code, 950 tests). Ported in two layers: the renderer is one 2,006
       line file and `VGPassTargets` calls into it for its stencil format, so the value types
       landed first. 76 cases, the Beef's 45 recut (eleven looped over a table of modes, which
