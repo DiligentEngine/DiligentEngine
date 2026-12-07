@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 26 of 26; builds clean, 2,539 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 79 of 137 rows |
-| `.bf` files left to translate | 3311 under `Code/` |
+| current wave | 5 begun; builds clean, 2,612 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 80 of 137 rows |
+| `.bf` files left to translate | 3277 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -268,9 +268,10 @@ Started, in file order rather than as one commit:
       Where the Beef scanned UTF-8 BYTES this scans UTF-16 chars, so the error COLUMN and the
       length a reader reports are in that unit; the rules themselves are written as predicates and
       read the same, and a test walks all 65,536 char values against them
-- [~] `Net` (2,677 code, 2,390 tests; measured 2,986 code and 2,443 test lines, 73 cases). IN
-      PROGRESS, ported in LAYERS, each with its own tests, because it is the largest module left
-      and one commit of it would be unverifiable in pieces. Done: the BIT LAYER (BitWriter and
+- [x] `Net` (2,677 code, 2,390 tests; measured 2,986 code and 2,443 test lines). COMPLETE, 73
+      cases, the Beef's 73 case for case, ported in five LAYERS each with its own tests, because
+      it is the largest module in the port and one commit of it could not be verified in pieces.
+      The BIT LAYER (BitWriter and
       BitReader, 285 lines), which every protocol above it encodes through, because bandwidth is
       the scarce resource in a game protocol: a bool costs one bit, a length one byte, and a
       position whatever precision it actually needs. The part worth having is what a BAD packet
@@ -310,8 +311,16 @@ Started, in file order rather than as one commit:
       outright. 25 cases, the Beef's 25, over seeded loss, duplication and reorder with no
       sockets. The DEFERRED socket case landed with it: the transport handshakes and delivers over
       REAL sockets, where a packet arrives when it arrives rather than on the sim's synchronous
-      clock. 51 in the suite, stable over 10 consecutive runs. Left: the loopback transport
-      (LoopbackLink and LoopbackEndpoint), the session and the RPC table
+      clock.
+      Last the LOOPBACK transport, the SESSION and the RPC table. The loopback is a second
+      INetTransport for the layers above, and it treats a reliable channel as guaranteed on
+      purpose: the real ack and resend behaviour is proved against the lossy datagram sim instead,
+      so a replication test over the loopback is testing replication and not the transport. The
+      session holds the roles, the peer registry, broadcast, and a server-authoritative clock
+      whose syncs and welcomes ride a control channel the game NEVER sees, which one case pins
+      directly. The RPC table hashes a name to the wire with FNV-1a and ignores a call this build
+      does not know, so a peer running newer code cannot take a server down. 22 more cases, the
+      Beef's 22, for 73 in the suite, stable over 10 consecutive runs
 - [ ] `Physics` (2,147 code, 1,657 tests)
 - [x] `Profiler` (1,893 code, 1,094 tests). The capture store threads record into without a
       lock, the views' arithmetic over a source, the capture file format and the process wide
