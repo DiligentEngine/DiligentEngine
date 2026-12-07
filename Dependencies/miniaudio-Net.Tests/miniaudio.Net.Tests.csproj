@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The miniaudio binding against the real library, with NO audio device: a no device engine
+       is pumped by hand, which is what makes the mixer testable on a build machine. -->
+
+  <PropertyGroup>
+    <RootNamespace>MiniAudio.Tests</RootNamespace>
+    <AssemblyName>miniaudio.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\miniaudio-Net\miniaudio.Net.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,409 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 3,416 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 83 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2826 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -1808,7 +1808,7 @@ the state.
 | `zlib-Beef` | 78 | `Zip` | 3 | DONE, by hand: `Dependencies/zlib-Net`, 5 cases against the real library |
 | `SDL3-Beef` | 65,905 | `Shell.SDL3` | 4 | DONE, generated: `Dependencies/SDL3-Net`, decision 18 |
 | `Bulkan` | 51,014 | `RHI.Vulkan` | 4 | DONE, forked: `Dependencies/Vulkan-Net`, decision 6 |
-| `miniaudio-Beef` | 256 | `Audio` | 4 | not started |
+| `miniaudio-Beef` | 256 | `Audio` | 4 | DONE, by hand: `Dependencies/miniaudio-Net`, 7 cases against the real library through a no-device engine |
 | `astcenc-Beef` | 300 | `Texture.Compression` | 4 | not started |
 | `bc7enc-Beef` | 195 | `Texture.Compression` | 4 | not started |
 | `bcdec-Beef` | 177 | `Image.DDS` | 4 | DONE, by hand: `Dependencies/bcdec-Net`, 4 cases against the D3D11.3 spec |

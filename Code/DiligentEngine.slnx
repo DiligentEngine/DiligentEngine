@@ -214,6 +214,7 @@
     <Project Path="../Dependencies/stb_image-Net/stb_image.Net.csproj" />
     <Project Path="../Dependencies/mbedtls-Net/mbedtls.Net.csproj" />
     <Project Path="../Dependencies/sheenbidi-Net/sheenbidi.Net.csproj" />
+    <Project Path="../Dependencies/miniaudio-Net/miniaudio.Net.csproj" />
     <Project Path="../Dependencies/SDL3-Net.Tests/SDL3.Net.Tests.csproj" />
     <Project Path="../Dependencies/Dxc-Net.Tests/Dxc.Net.Tests.csproj" />
     <Project Path="../Dependencies/zlib-Net.Tests/zlib.Net.Tests.csproj" />
@@ -221,6 +222,7 @@
     <Project Path="../Dependencies/stb_image-Net.Tests/stb_image.Net.Tests.csproj" />
     <Project Path="../Dependencies/mbedtls-Net.Tests/mbedtls.Net.Tests.csproj" />
     <Project Path="../Dependencies/sheenbidi-Net.Tests/sheenbidi.Net.Tests.csproj" />
+    <Project Path="../Dependencies/miniaudio-Net.Tests/miniaudio.Net.Tests.csproj" />
   </Folder>
 
   <Folder Name="/Engine/" />
