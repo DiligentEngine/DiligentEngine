@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A play on a scene: property tracks over several bound entities, events fired only when
+       played through, holds, loops, the three finishes, rebinding, the editor's pose,
+       serialization, and the track kinds registered. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Sequencing.Tests</RootNamespace>
+    <AssemblyName>Diligent.Sequencing.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Sequencing\Diligent.Sequencing.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

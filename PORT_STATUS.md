@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,318 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 77 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2857 under `Code/` |
+| current wave | 5 begun; builds clean, 3,344 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 78 of 137 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2852 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1428,13 +1428,45 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [ ] `Runtime.Web` (97 code, 0 tests)
 - [ ] `Runtime.Desktop` (61 code, 0 tests)
 
-### Wave 8: 3 of 14 (58,892 code, 21,744 tests)
+### Wave 8: 4 of 14 (58,892 code, 21,744 tests)
 
 - [ ] `Render` (27,224 code, 6,655 tests)
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
 - [ ] `GUI.Code` (5,816 code, 2,235 tests)
 - [ ] `Profiler.GUI` (3,708 code, 1,033 tests)
-- [ ] `Sequence` (1,471 code, 891 tests)
+- [x] `Sequence` (measured 1,279 code, 944 tests; 1,744 and 1,070 in C#). COMPLETE, 26 cases,
+      the Beef's 26. `Sequencing` under decision 19's rename, since the namespace would otherwise
+      collide with the `Sequence` type in it. A timeline that drives several entities at once:
+      tracks of keys bound by name to the sequence's cast, markers some of which hold the
+      playhead until the game says go on, the property and event track kinds with their editing
+      surface (channels, moves, inserts, deletes), and the play that runs one on a scene, which is
+      what both the editor's preview and the game's player go through so a sequence looks the same
+      in both. Holds come from markers AND from runners, and the earlier wins.
+      Six divergences.
+      `[RequiresUnreferencedCode]` RUNS THE WHOLE WAY DOWN, from `SequencePlay.Play`, `Advance`,
+      `Seek`, `Pose` and `Stop` through `SequenceTrack.Begin` and `SequenceTrackRunner.Evaluate`
+      and `Release`. A property track resolves and writes its target by reflection, and the
+      annotation must match on EVERY override, so even the event track and the test probes, which
+      reflect over nothing, carry it to satisfy IL2046. It is open question 6's constraint at its
+      most visible: a game that drives a sequence is a game that reflects.
+      A LIST OF STRUCTS HANDS BACK A COPY, so `MoveKeys` writes the whole key back where the Beef
+      wrote through the element (`Property.QuatKeys[i].Time = ...` would change nothing). The same
+      trap as everywhere else; here it would have silently unsorted a channel.
+      The runners are NOT OWNED. Beef's play deleted each runner, and deliberately deleted them
+      without releasing them when the play itself was destroyed, since the scene might be going
+      with it. Dropping the references is the whole of that here, which also means the Beef's
+      "destroying a play releases nothing" case has no counterpart: a play that is merely let go
+      cannot be observed at a chosen moment. Its case keeps the Abandon half, which is what a
+      scene teardown actually calls, and says so.
+      `GetKeyChannelName` and `GetSection` ANSWER rather than fill: a returned string, and an
+      `out string label`, where the Beef appended into a caller's `String`.
+      `SequenceTrackRunner.Evaluate` NAMES ITS PARAMETER `sequenceStep`, because `step` is a
+      reserved word in another .NET language and CA1716 refuses it on a virtual member.
+      The settings fixture's block is a CLASS OF FIELDS. A class because `SceneSystem.Settings` is
+      an object where the Beef's was a `void*`, as the scene port's own fixture already had it;
+      FIELDS because `PropertyBindingResolver` walks `FieldInfo`, so a block of properties is a
+      block with nothing to key. Found by four failing cases, and worth stating: a settings block
+      a game writes with properties will not animate.
 - [ ] `GUI.Inspector` (1,169 code, 317 tests)
 - [x] `Net.Manager` (measured 539 code, 655 tests; 649 and 675 in C#). COMPLETE but for one TLS
       case. The networked ENDPOINT a running game holds: a live session and RPC table over a
