@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,344 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 78 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2852 under `Code/` |
+| current wave | 5 begun; builds clean, 3,350 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 79 of 137 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2849 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1533,13 +1533,34 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       is lost, the same trap the scene's transform writes hit.
 - [ ] `GUI.VFS` (128 code, 97 tests)
 
-### Wave 9: 0 of 6 (7,551 code, 5,612 tests)
+### Wave 9: 1 of 6 (7,551 code, 5,612 tests)
 
 - [ ] `ModelImporter` (3,654 code, 3,200 tests)
 - [ ] `GUI.Hosting` (2,453 code, 1,297 tests)
 - [ ] `GUI.Testing` (581 code, 319 tests)
 - [ ] `GUI.Pipeline` (393 code, 338 tests)
-- [ ] `Sequence.Resource` (324 code, 265 tests)
+- [x] `Sequence.Resource` (measured 255 code, 251 tests; 320 and 297 in C#). COMPLETE, 6 cases,
+      the Beef's 6. `Sequencing.Resource`, under its library's rename. The cooked sequence, its
+      factory, and the NESTED track kind: another sequence played inside one over a section of its
+      timeline, on the same cast (each of its names filled by the outer play's entity of that
+      name), looping over the section or holding at its end, its events reaching the outer
+      listener, and a sequence refused from playing inside itself directly or through another.
+      Two divergences, and the first is a change to `Sequence` ITSELF, made here because this is
+      the module that needed it.
+      `SequenceTrackRunner` IS NOW `IDisposable`, and `SequencePlay` disposes each runner
+      wherever the Beef deleted one (ClearRunners, and a rebind's replacement). The nested
+      runner is the first that holds something outside the scene, a `ResourceHold` on the
+      sequence it plays, and the Beef gave that back in a DESTRUCTOR which also ran when the play
+      was destroyed without releasing. Without a Dispose that pair had nowhere to go: CA1001 said
+      so, and the alternative was to leave a hold outstanding on every nested play, which is open
+      question 7's leak reproduced on purpose. A release does NOT give the hold back, because a
+      released runner may be stepped again; only the play letting go of it ends it. The base's
+      Dispose does nothing, and nothing in the engine has an unmanaged handle to free here, so
+      there is no finalizer and no `Dispose(bool)`; `GC.SuppressFinalize` is there for the
+      derived type that might one day introduce one.
+      The factory HANDS THE SEQUENCE OVER rather than swapping it. Beef's `Swap!` left the source
+      holding an empty sequence for its own destructor to delete; the product takes the reference
+      and the source is given a fresh one, so nothing reads a moved sequence.
 - [ ] `PropertyAnimation.Pipeline` (146 code, 193 tests)
 
 ### Wave 10: 0 of 3 (4,837 code, 3,346 tests)

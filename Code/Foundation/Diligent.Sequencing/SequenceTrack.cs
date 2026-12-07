@@ -42,8 +42,13 @@ public struct SequenceStep
 }
 
 /// One track's work in one play: made when the play begins, told each step, released when the
-/// play ends.
-public abstract class SequenceTrackRunner
+/// play ends, and DISPOSED when the play lets go of it.
+///
+/// Disposable because the Beef had a destructor: a runner holding something outside the scene (a
+/// nested sequence's resource hold, a voice) gave it back there, and the play deleted every
+/// runner whether it had released them or not. Dispose is that destructor, and the play calls it
+/// wherever the Beef deleted.
+public abstract class SequenceTrackRunner : IDisposable
 {
     /// Asked at the runner's hold time and each step after: whether its hold still stands. The
     /// play goes on once it answers false, or when the play is resumed.
@@ -71,6 +76,15 @@ public abstract class SequenceTrackRunner
     /// shown until it is read), or a negative time for none. The play stops there, as at a hold
     /// marker, once the step to it has been applied.
     public virtual float HoldTime(float after, float upTo) => -1.0f;
+
+    /// Lets go of what this runner holds outside the scene, whether or not it was released. A
+    /// runner with nothing of its own needs nothing here.
+    ///
+    /// No finalizer and no `Dispose(bool)`: a runner holds managed things (a resource hold, a
+    /// nested play), never an unmanaged handle, so the pattern CA1816 asks for would be
+    /// ceremony over nothing. SuppressFinalize is here because the rule is right about derived
+    /// types: one that ever does introduce a finalizer gets the suppression for free.
+    public virtual void Dispose() => GC.SuppressFinalize(this);
 }
 
 /// What a track is given to begin in a play.

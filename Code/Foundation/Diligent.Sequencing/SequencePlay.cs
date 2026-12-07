@@ -174,6 +174,7 @@ public sealed class SequencePlay
                 {
                     _ = m_holders.Remove(m_runners[r].Runner);
                     m_runners[r].Runner.Release(false);
+                    m_runners[r].Runner.Dispose();
                     m_runners.RemoveAt(r);
                     break;
                 }
@@ -466,9 +467,17 @@ public sealed class SequencePlay
         m_begun = false;
     }
 
+    /// Where the Beef deleted each runner: disposed, so one holding something outside the scene
+    /// gives it back, and WITHOUT releasing, because this is also the teardown path (Abandon),
+    /// where the scene's other systems may already be gone.
     private void ClearRunners()
     {
         m_holders.Clear();
+        foreach (Running running in m_runners)
+        {
+            running.Runner.Dispose();
+        }
+
         m_runners.Clear();
     }
 
