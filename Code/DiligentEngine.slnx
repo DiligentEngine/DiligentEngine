@@ -103,6 +103,7 @@
     <Project Path="Foundation/Diligent.Fonts.HarfBuzz.Tests/Diligent.Fonts.HarfBuzz.Tests.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Resource.Tests/Diligent.Fonts.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Physics.Tests/Diligent.Physics.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Physics.Resource.Tests/Diligent.Physics.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Textures.Resource/Diligent.Textures.Resource.csproj" />
     <Project Path="Foundation/Diligent.Textures.Resource.Tests/Diligent.Textures.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Shaders.Resource/Diligent.Shaders.Resource.csproj" />
@@ -133,6 +134,7 @@
     <Project Path="Foundation/Diligent.Fonts.DistanceField.Baker/Diligent.Fonts.DistanceField.Baker.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Resource/Diligent.Fonts.Resource.csproj" />
     <Project Path="Foundation/Diligent.Physics/Diligent.Physics.csproj" />
+    <Project Path="Foundation/Diligent.Physics.Resource/Diligent.Physics.Resource.csproj" />
     <Project Path="Foundation/Diligent.PropertyAnimation.Resource/Diligent.PropertyAnimation.Resource.csproj" />
     <Project Path="Foundation/Diligent.Engine.Domain/Diligent.Engine.Domain.csproj" />
     <Project Path="Foundation/Diligent.Vfs.Pak/Diligent.Vfs.Pak.csproj" />

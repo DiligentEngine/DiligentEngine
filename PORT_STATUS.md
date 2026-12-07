@@ -13,8 +13,8 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,676 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 89 of 139 rows, plus the descriptor generator and the samples |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,680 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 90 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2749 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
@@ -1085,7 +1085,7 @@ they land.
       reason: 0xFE and 0xFD mean "take the direction from the first strong character", which is a
       different answer from a plain 0 or 1, and an enum makes passing the wrong one harder.
 
-### Wave 6: 19 of 25 (20,718 code, 10,610 tests)
+### Wave 6: 20 of 25 (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
@@ -1321,7 +1321,20 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       reinterpret and cannot disagree with itself about the stride.
       The factory's type check is the one pattern match, the Beef having deleted what it read on
       two separate paths.
-- [ ] `Physics.Resource` (184 code, 0 tests)
+- [x] `Physics.Resource` (184 code, 0 tests; measured 195 code and 196 test lines, the row's
+      "0 tests" predating the suite). Two record and product pairs, their factories and the
+      resource module: a collision shape, whose blob is the backend's own binary state with the
+      debug triangles cached beside it so a gizmo need not restore the shape every frame, and a
+      physical material's three numbers. PURELY CPU, as the Beef's was: the blob is handed to the
+      world as bytes and restored only when a body is made from it. 4 cases, the Beef's own,
+      including the one that carries a cooked blob from the database straight into a live world
+      and lands it on its own half extent.
+      Two divergences, both the collector's doing: a factory no longer deletes the record it read,
+      so a stored type that is not ours is simply a failed pattern match answering null, and the
+      fixture is IDisposable rather than having a destructor, its scratch directory being file
+      work a finalizer should not do. `CollisionShape.Bytes` keeps the Beef's borrowed span
+      through CollectionsMarshal, with the same warning it always had: it is the list's own
+      storage and goes stale the moment the list grows
 - [x] `Fonts.Coverage.Baker` (171 code, 145 tests; measured 169 code and 228 test lines). The tooling half of `Fonts.Coverage`: TrueType bytes to a pre-rasterized atlas, so a packaged game never links stb_truetype. 6 cases, the Beef's own. `BakedFontData` keeps `Detach` although nothing is freed here, because it still says which object owns the pair next
 - [x] `Image.Resource` (126 code, 129 tests; measured 128 code and 129 test lines). COMPLETE,
       and `Imaging` under decision 19's rename.
