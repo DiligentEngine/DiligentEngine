@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Mbed TLS binding against the real library: the crypto starts and hashes a published
+       vector, a self-signed certificate comes back, and a client and a server shake hands over
+       in-memory buffers and talk. -->
+
+  <PropertyGroup>
+    <RootNamespace>MbedTls.Tests</RootNamespace>
+    <AssemblyName>mbedtls.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\mbedtls-Net\mbedtls.Net.csproj" />
+  </ItemGroup>
+
+</Project>

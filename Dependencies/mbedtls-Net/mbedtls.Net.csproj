@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Mbed TLS binding, over the mbedtls-c the dependency already builds. See PROVENANCE.md
+       for why every Mbed TLS type stays on the C side. -->
+
+  <PropertyGroup>
+    <RootNamespace>MbedTls</RootNamespace>
+    <AssemblyName>mbedtls.Net</AssemblyName>
+    <Description>Mbed TLS bindings: sessions over in-memory buffers, trust, and certificates.</Description>
+
+    <!-- Every name in here is the C shim's own, and the point of a binding is that they match the
+         header a reader has open beside it. CA1707 and the naming rules would ask for all of
+         them to be renamed, so the analysers are off and the warnings that are not about names
+         are still errors. -->
+    <AnalysisLevel>latest-none</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="src\**" />
+    <Compile Include="src\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+    <!-- The mbedtls-c the dependency's own build-shared script produced, beside whatever loads
+         this. One copy in the repo while both trees are here. -->
+    <Content Include="..\mbedtls-Beef\dist\Release-Win64\mbedtls-c.dll"
+             Link="mbedtls-c.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>

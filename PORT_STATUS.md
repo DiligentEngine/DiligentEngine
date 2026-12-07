@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,372 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 3,379 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 81 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2830 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -1780,7 +1780,7 @@ the state.
 | `stb_truetype-Beef` | 2,483 | `Fonts.TrueType` | 5 | not started |
 | `stb_image-Beef` | 806 | `Image.IO` | 5 | DONE, by hand: `Dependencies/stb_image-Net`, 7 cases against the real library. The 1,568 this row used to read counted `recovery/`, an editor backup of the same file |
 | `sheenbidi-Beef` | 131 | `Fonts.Bidi` | 5 | not started |
-| `mbedtls-Beef` | 130 | `Net.Tls.MbedTLS` | 5 | not started |
+| `mbedtls-Beef` | 130 | `Net.Tls.MbedTLS` | 5 | DONE, by hand: `Dependencies/mbedtls-Net`, 7 cases against the real library, a TLS 1.3 handshake over buffers included |
 | `ufbx-Beef` | 7,736 | `Model.FBX` | 6 | not started |
 | `cgltf-Beef` | 865 | `Model.GLTF` | 6 | not started |
 | `msdfgen-Beef` | 319 | `Fonts.DistanceField.Baker` | 6 | not started, shim likely written fresh |
