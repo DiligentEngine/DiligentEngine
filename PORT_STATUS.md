@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,172 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 67 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2950 under `Code/` |
+| current wave | 5 begun; builds clean, 3,180 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 68 of 137 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2945 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -855,7 +855,7 @@ they land.
       the split. One divergence: `SetPixels` drops the list it replaces rather than deleting it.
 - [ ] `Fonts.Bidi` (102 code, 0 tests)
 
-### Wave 6: 12 of 24 (20,718 code, 10,610 tests)
+### Wave 6: 13 of 24 (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
@@ -1035,7 +1035,15 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       disagree with itself about the stride.
       A factory's type check collapses into one pattern match, as Animation.Resource's did, the
       Beef having deleted the record it rejected on two separate paths.
-- [ ] `Heightfield.Resource` (198 code, 181 tests)
+- [x] `Heightfield.Resource` (198 code, 181 tests; measured 195 code and 280 test lines).
+      COMPLETE, 8 cases, the Beef's 8. The cooked grid's metadata, the two sidecar streams its
+      samples and hole plane ride, and the factory that builds a runtime grid from all three,
+      refusing an inconsistent cook with an EMPTY grid rather than a malformed one.
+      Two divergences. The blob copies are SPAN work rather than memcpy, as Geometry.Resource's
+      are: `MemoryMarshal.AsBytes` over the grid's samples is the framework's own name for the
+      reinterpret and cannot disagree with itself about the stride.
+      The factory's type check is the one pattern match, the Beef having deleted what it read on
+      two separate paths.
 - [ ] `Physics.Resource` (184 code, 0 tests)
 - [ ] `Fonts.Coverage.Baker` (171 code, 145 tests)
 - [x] `Image.Resource` (126 code, 0 tests; measured 128 code lines). COMPLETE, and `Imaging`
