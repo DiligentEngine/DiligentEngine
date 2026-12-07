@@ -96,6 +96,8 @@
     <Project Path="Foundation/Diligent.Fonts.Coverage.Tests/Diligent.Fonts.Coverage.Tests.csproj" />
     <Project Path="Foundation/Diligent.Texture.Resource/Diligent.Texture.Resource.csproj" />
     <Project Path="Foundation/Diligent.Texture.Resource.Tests/Diligent.Texture.Resource.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Shaders.Resource/Diligent.Shaders.Resource.csproj" />
+    <Project Path="Foundation/Diligent.Shaders.Resource.Tests/Diligent.Shaders.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Resource.Tests/Diligent.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Run/Diligent.Run.csproj" />
     <Project Path="Foundation/Diligent.Run.Tests/Diligent.Run.Tests.csproj" />

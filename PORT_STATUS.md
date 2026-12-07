@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 21 of 26; builds clean, 2,433 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 73 of 137 rows |
-| `.bf` files left to translate | 3375 under `Code/` |
+| current wave | 4, 22 of 26; builds clean, 2,440 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 74 of 137 rows |
+| `.bf` files left to translate | 3369 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -562,7 +562,17 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       them: a decode on a worker and an upload on the main thread, landing on the same product the
       synchronous path does
 - [ ] `Fonts.HarfBuzz` (486 code, 510 tests)
-- [ ] `Shaders.Resource` (412 code, 190 tests)
+- [x] `Shaders.Resource` (412 code, 190 tests; measured 374 code and 284 test lines). The cooked
+      shader, the runtime handle, and the factory that registers the sources with the shared
+      shader system. The handle holds NO variants of its own: they belong to the system, which is
+      what lets two materials on one shader share compiled modules rather than each compiling its
+      own. The build registers every program and then INVALIDATES the shader, which is what makes
+      a reload observable rather than silently serving stale modules: variants compiled from the
+      previous source are dropped and the version a pipeline cache watches moves. A surface shader
+      carries its own depth and pick programs beside the main one, registered under the shader's
+      name plus a suffix, and the handle says whether they replace the built-ins for every
+      material or only for a masked one. 7 cases, the Beef's 7 case for case, four of them
+      compiling through a real DXC and all four ran here, 0 skipped
 - [ ] `Audio.Resource` (407 code, 0 tests)
 - [x] `RHI.Capture` (401 code, 344 tests). The backbuffer to PNG capture: arm, copy the
       presented backbuffer inside the frame and put its state back so the host's own Present
@@ -1101,6 +1111,10 @@ here gets rediscovered as a bug.
 | `IStream` is not `IDisposable`, so a stream is released by test | `Texture.Resource/TextureFactory.cs` | the Beef's `defer delete stream` freed the read stream on every path. `IStream` declares no disposal, while an implementation holding a file handle has it, so the read is wrapped in try/finally with `(stream as IDisposable)?.Dispose()`, which is how the rest of the tree releases one. A `using` does not compile against the interface |
 | `Diligent.Resource.ResourceState` is named in full in these tests | `Texture.Resource.Tests/TextureFactoryTests.cs` | `Diligent.RHI` declares its own `ResourceState`, a GPU barrier state, and a test of a device backed factory has both namespaces in scope. The Beef had one. The resource lifecycle one is spelled out rather than aliased, so a reader is not left wondering which of the two a bare `Ready` belongs to |
 | The clear for a render texture is an array, not a memset | `Texture.Resource/TextureFactory.cs` | the Beef resized a list and called `Internal.MemSet` to zero it, which is the transparent black a render texture starts at so that sampling it before its camera has drawn is defined. A new C# array is already zeroed, so the memset has nothing to do |
+| A Beef `StringView` into a record becomes the record's own string | `Shaders.Resource/ShaderProgram.cs` | the Beef's ShaderProgram held views into the ShaderSource it came from, so a program borrowed its source's buffers and could not outlive them, and the factory had to keep the source alive across the registration. A C# string is immutable and shared by reference, so these ARE the source's strings with nothing copied and no lifetime to respect |
+| `StripSources` replaces list entries rather than clearing strings | `Shaders.Resource/ShaderSource.cs` | the Beef cleared each `String` IN PLACE, which every view into it then saw at once. A C# string cannot be cleared, so the list entries are replaced. The difference is visible only to a ShaderProgram handed out BEFORE the strip, which keeps the source it was built with; no caller strips across a live program, and the comment says so |
+| `ShaderSystem` lives in `Diligent.Shaders`, not `Diligent.Shaders.System` | `Shaders.Resource/*.cs` | the assembly is Diligent.Shaders.System and the namespace is Diligent.Shaders, which is what keeps `using Diligent.Shaders.System;` from colliding with `System` inside a `Diligent.Shaders.*` namespace. Code under Diligent.Shaders.Resource needs no using at all: the parent namespace is already in scope. Worth a row because the error, that `System` does not exist in `Diligent.Shaders`, reads like a missing reference |
+| A Beef test that printed SKIP becomes `Assert.Skip` | `Shaders.Resource.Tests/ShaderFactoryTests.cs` | four cases need a DXC runtime beside the binary. The Beef wrote the line to the console and returned, which its runner counted as a PASS, so a machine without DXC reported seven passing cases having compiled nothing. `Assert.Skip` tells the runner. All four ran on this machine and the suite reports 0 skips, which is how that is now checkable |
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.
