@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 19 of 26; builds clean, 2,383 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 71 of 137 rows |
-| `.bf` files left to translate | 3393 under `Code/` |
+| current wave | 4, 20 of 26; builds clean, 2,403 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 72 of 137 rows |
+| `.bf` files left to translate | 3389 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -498,7 +498,16 @@ they land.
 - [ ] `Pipeline.Core` (675 code, 0 tests)
 - [ ] `Net.Tls.MbedTLS` (602 code, 474 tests)
 - [ ] `Materials.PipelineCache` (304 code, 236 tests)
-- [ ] `Fonts.Coverage` (293 code, 206 tests)
+- [x] `Fonts.Coverage` (293 code, 206 tests; measured 283 code and 425 test lines). A font and an
+      atlas whose tables were baked ahead of time, with no rasteriser behind either: what lets a
+      shipped game carry fonts without linking a font parser, and a `.font` resource load straight
+      into something drawable. The two things worth knowing are both about what a WRONG
+      translation would quietly do. The kerning key packs an ordered pair into one integer with
+      the second codepoint masked through unsigned, because a negative one would sign extend
+      across the whole key and collide with an unrelated pair; and a quad divides only the region
+      SPAN by the bake's oversampling, since the offsets and the advance the packer recorded are
+      logical, so dividing them too draws every glyph at the wrong place and dividing nothing
+      draws it at twice its size over its neighbours. 19 cases, the Beef's 19 case for case
 - [ ] `Mcp.Reflection` (246 code, 132 tests)
 - [x] `Image.IO` (240 code, 359 tests). Loading and saving through stb_image, with a DDS
       sniffed by its MAGIC rather than its extension and sent to the DDS reader instead, so every
@@ -1073,6 +1082,9 @@ here gets rediscovered as a bug.
 | A `Span` over a `List` comes from `CollectionsMarshal` | `Heightfield/Heightfield.cs` | the Beef wrote `Span<uint16>(mSamples.Ptr, mSamples.Count)`, reaching into the list's buffer, and the consumers WRITE through it: a test fills the field by assigning through the span, and so will the importer. `CollectionsMarshal.AsSpan` is the same window onto the same buffer. A `ToArray` would copy and the writes would land nowhere, which nothing would report |
 | A Beef by-reference `for` over a span becomes an indexed loop | `Heightfield.Tests/*.cs` | the Beef wrote `for (var stored in ref field.Samples) stored = sample`, which binds each element by reference and assigns through it. C# cannot bind a `foreach` variable by reference, so the tests index the span. It is the same memory either way; what would not work is `foreach (ushort stored in ...)`, which copies and silently fills nothing |
 | A Beef local value array stays on the stack | `Heightfield/Heightfield.cs` | the slab clip's `float[3](origin.X, origin.Y, origin.Z)` and its three siblings are Beef STACK value arrays, which is what lets the clip loop over the three axes instead of writing each out. `float[]` in C# is a heap array, so four allocations would land in every ray query; `Span<float> originAxes = [...]` keeps them where the Beef had them |
+| A default interface member is reached only through the interface | `Fonts.Coverage.Tests/BakedFontAtlasTests.cs` | `IFontAtlas.Mode` and `DistanceFieldRange` have default implementations, which an atlas that is plain coverage does not restate. The Beef's `atlas.Mode` read the abstract class's own default through the instance; C# refuses that on the concrete type, so the case reads them through an `IFontAtlas` view. Worth a row because the compiler error names the member, not the reason, and the instinct is to add an override that says nothing |
+| `List.Resize` has no C# counterpart | `Fonts.Coverage.Tests/BakedFontAtlasTests.cs` | the Beef's `List.Resize(n)` grows a list to n zeroed elements. C# `Capacity` is not a count: setting it leaves `Count` at zero, so every index afterwards throws and the atlas reports no pixels. A small helper adds the elements, and the tests use it wherever the Beef resized |
+| `SetPixels` takes the buffer by assignment, with no delete | `Fonts.Coverage/BakedFontAtlas.cs` | the Beef deleted the list it was holding before taking the new one, and a test existed for that delete. The dropped list is collected here, so the replacement is the assignment alone; what still holds, and what the comment says, is that the CALLER must not keep writing through the list it handed over. The test that proved the take compares the span's first element against the caller's with `Unsafe.AreSame`, which is the Beef's pointer comparison |
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.

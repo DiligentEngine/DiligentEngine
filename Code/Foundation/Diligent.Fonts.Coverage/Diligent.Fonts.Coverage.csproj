@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A font and an atlas whose tables were baked ahead of time: no rasteriser behind either, so a
+       shipped game carries fonts without linking a font parser. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Fonts.Coverage</RootNamespace>
+    <AssemblyName>Diligent.Fonts.Coverage</AssemblyName>
+    <Description>A pre-baked font and its coverage atlas, loaded without a font parser.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts\Diligent.Fonts.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A pre-baked font and its atlas: the tables, the packed kerning key, the quad the cursor
+       steps past, and the clear that a hot reload refills in place. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Fonts.Coverage.Tests</RootNamespace>
+    <AssemblyName>Diligent.Fonts.Coverage.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Fonts.Coverage\Diligent.Fonts.Coverage.csproj" />
+  </ItemGroup>
+
+</Project>
