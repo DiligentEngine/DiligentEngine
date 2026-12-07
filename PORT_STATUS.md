@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 2,977 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 91 of 137 rows, plus the descriptor generator |
-| `.bf` files left to translate | 3062 under `Code/` |
+| current wave | 5 begun; builds clean, 3,014 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 92 of 137 rows, plus the descriptor generator |
+| `.bf` files left to translate | 3046 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -831,7 +831,7 @@ they land.
 - [ ] `Fonts.DistanceField` (159 code, 80 tests)
 - [ ] `Fonts.Bidi` (102 code, 0 tests)
 
-### Wave 6: 8 of 24 (20,718 code, 10,610 tests)
+### Wave 6: 9 of 24 (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
@@ -1037,7 +1037,31 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [ ] `Net.Replication` (1,707 code, 1,121 tests)
 - [ ] `Shaders.Pipeline` (1,076 code, 958 tests)
 - [ ] `Audio.Pipeline` (974 code, 1,005 tests)
-- [ ] `PropertyAnimation` (958 code, 739 tests)
+- [x] `PropertyAnimation` (958 code, 739 tests; measured 1,291 code and 847 test lines).
+      COMPLETE, 37 cases, the Beef's 37. A clip of property tracks, the dot joined path resolved
+      against a reflected type, and the target sources that find what a track names on a scene.
+      The first module to CONSUME the ported `Scene`, which it does unchanged.
+      Four divergences.
+      THE ADDRESSES BECOME OBJECTS, and this settles open question 6's write-back half (recorded
+      there in full). The Beef walked raw `void*` offsets into a live component, pointer
+      arithmetic for a value member and a pointer-follow for a reference one, reading and writing
+      the leaf through a Variant over that address. A C# component has no address, so the instance
+      is an object: a real one for a settings block, a BOX for a component, with the write storing
+      each value-type level back up the chain and the caller storing the top box back through
+      `SetComponentBoxed`.
+      So the component path and the transform path become ONE SHAPE. The Beef already read,
+      changed and wrote back for the transform, because `SetLocalTransform` is what marks the
+      world matrix dirty; the component path now does the same, where it used to take an address
+      out of the pool.
+      `TrackTarget.Object` was a `void*` the source cast back and is simply the object, since it
+      always was one; `Variant` has no counterpart at all, an `object` being what a reflected set
+      takes.
+      A registered source is no longer OWNED. The Beef deleted one on replacement, on withdrawal,
+      and when it refused one for using a built in id; here a withdrawn source is dropped and a
+      refused one is left to its caller.
+      The test fixtures' settings block becomes a CLASS, as the scene port's own fixture did, and
+      its profile copy copies values rather than taking the object, which a reference could
+      otherwise let a later write reach back through.
 - [ ] `Geometry.Pipeline` (739 code, 841 tests)
 - [ ] `Materials.Resource` (714 code, 825 tests)
 - [ ] `Fonts.Pipeline` (533 code, 390 tests)
@@ -1867,3 +1891,13 @@ Still open, from `PortPlan.md`, and each one blocks something eventually:
    Wanted before the player is published AOT, so before the first shipped build rather than
    before the next module. Found porting Resource, 2026-12-06; the first half landed with
    Mcp.Reflection the same day.
+   THE WRITE-BACK IS SOLVED, 2026-12-07, by `PropertyAnimation`, which is the module that had to
+   do it rather than describe it: `PropertyBindingResolver` walks a dot joined path over a live
+   component and writes its leaf. The shape, which a generated accessor would keep: descend the
+   chain collecting each level's box, set the leaf on the innermost, then walk back UP storing
+   each VALUE-type level into the level that holds it, because setting a field on a box mutates
+   that box and nothing else. A reference level needs no store, being shared. The top box is
+   mutated in place, so a caller holding a boxed component stores it back where it came from
+   (`SetComponentBoxed`), and a settings block, being an object, needs nothing further. So what
+   remains for the accessors is the COST and the trimming, not the semantics: the walk above is
+   correct today and is what they would have to reproduce.
