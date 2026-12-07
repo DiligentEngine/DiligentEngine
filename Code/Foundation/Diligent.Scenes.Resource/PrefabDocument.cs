@@ -1,8 +1,7 @@
-using System;
-using Sedulous.Core;
-using Sedulous.Core.Serialization;
+using Diligent.Core;
+using Diligent.Core.Serialization;
 
-namespace Sedulous.Scene.Resource;
+namespace Diligent.Scenes.Resource;
 
 /// The primary object of a prefab instance.
 ///
@@ -10,8 +9,8 @@ namespace Sedulous.Scene.Resource;
 /// prefab from a scene. The stream format behind it is identical, which is what lets a
 /// scene editor open a prefab unchanged.
 [DisplayName("Prefab")] // the kind the editor names it by, as File > New does
-[Serializable]
-class PrefabDocument
+[Serialized]
+public sealed partial class PrefabDocument
 {
-	public String Name = new .() ~ delete _;
+    public string Name = string.Empty;
 }

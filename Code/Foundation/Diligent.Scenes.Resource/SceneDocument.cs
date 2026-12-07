@@ -1,8 +1,7 @@
-using System;
-using Sedulous.Core;
-using Sedulous.Core.Serialization;
+using Diligent.Core;
+using Diligent.Core.Serialization;
 
-namespace Sedulous.Scene.Resource;
+namespace Diligent.Scenes.Resource;
 
 /// The primary object of a scene instance.
 ///
@@ -10,8 +9,8 @@ namespace Sedulous.Scene.Resource;
 /// discovered, and the world itself lives in the instance's "scene" data stream. A
 /// database browsing a thousand scenes reads a thousand names, not a thousand worlds.
 [DisplayName("Scene")] // the kind the editor names it by, as File > New does
-[Serializable]
-class SceneDocument
+[Serialized]
+public sealed partial class SceneDocument
 {
-	public String Name = new .() ~ delete _;
+    public string Name = string.Empty;
 }

@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,064 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 3,086 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 98 of 137 rows, plus the descriptor generator |
-| `.bf` files left to translate | 3013 under `Code/` |
+| `.bf` files left to translate | 2987 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1051,7 +1051,41 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 ### Wave 7: 0 of 18 (65,718 code, 42,641 tests)
 
 - [ ] `GUI` (50,835 code, 30,812 tests)
-- [ ] `Scene.Resource` (4,406 code, 3,346 tests)
+- [ ] `Scene.Resource` (4,406 code, 3,346 tests). LAYER 1 OF 3 LANDED: the scene stream
+      (2,175 Beef code and 937 test lines; measured 2,605 code and 1,007 test lines), 22 cases,
+      the Beef's 22 for the six test files it carries. Whole scene serialization in one
+      bidirectional pass, in both encodings, with the prefab delta records it writes and the
+      passes that run after a read. Layer 2 is the prefab core (capture, spawn, nesting and the
+      snapshot) and layer 3 the deltas, overrides, apply, rebuild and diff; `SceneStorage` and
+      `SceneResources` land with the prefab resource they name.
+      Five divergences so far.
+      `SceneStreamReader` keeps NO FIELDS but the encoding it detected. The Beef's owned the
+      serializer and, for text, the parsed document behind it, because an XML serializer reads
+      through the document and a caller that let it go would be reading freed nodes; here the
+      serializer holds the document and the collector keeps both. The type stays rather than
+      becoming a static call, because every caller wants both answers.
+      PrefabEntityRefs REMAPS THROUGH A BOX, as Net.Replication's codec and PropertyAnimation's
+      binder do. The Beef took the component's address out of the pool and added each field's
+      offset to it, writing an EntityRef in place; a C# component has no address, so the walk
+      reads and writes through `FieldInfo` and the box goes back through `SetComponentBoxed`. A
+      nested VALUE level is stored into the level that holds it, innermost first, which is open
+      question 6's write-back; a reference level and a list are shared, so they need nothing.
+      Its list walk goes through `IList` rather than the Beef's `IReflectedList`, and a struct
+      element is read, walked and written back for the same reason.
+      The WARNING TEXT for an unknown component type lives in WarnOnce rather than at its two
+      call sites. `GlobalLogger.Log` takes an interpolated string HANDLER, which has to be a
+      literal where it is written, and the Beef passed the same sentence from both callers.
+      A computed delta and a parked descriptor go into ONE LIST, in write order. The Beef kept
+      two because the first were its to free and the second belonged to the scene; nothing here
+      is freed by hand.
+      The resolve tests bring a DATABASE they never read. The Beef built its manager as
+      `ResourceManager(null)`, saying the pass only hands the manager through; the C# manager
+      refuses a null database, since every other path through it reads one, so the tests build
+      the smallest honest one: a scratch directory with nothing in it.
+      A test fixture's settings block is a CLASS with fields, and the system's typed accessor is
+      `Block`. The Beef held the block in a `Settings` field and handed out its address through
+      `SettingsInstance`; the base's object valued member is itself `Settings`, and one type
+      cannot hold both a field and an override of that name.
 - [ ] `Texture.Pipeline` (1,898 code, 1,761 tests)
 - [x] `Net.Replication` (1,707 code, 1,121 tests; measured 1,769 code and 1,117 test lines).
       COMPLETE, 21 cases, the Beef's 21. Server authoritative state replication: the full
