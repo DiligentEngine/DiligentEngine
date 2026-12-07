@@ -82,4 +82,29 @@ public class McpPathPolicyTests
         Assert.Equal(Path.NormalizeLexically(Path.Join(cwd, "shots/a.png")), resolved);
         Assert.False(policy.Check("../outside.png", out _, out _));
     }
+
+    /// A tool that takes a path outside the project says so with openWorldHint, its class kept.
+    [Fact]
+    public void OpenWorldKeepsTheClassAndSaysItReachesOut()
+    {
+        McpServer server = new McpServer();
+        server.RegisterTool("import", "reads a file from outside", new SchemaBuilder().Build(),
+            ToolAnnotations.Creates.OpenWorld,
+            (JsonValue arguments, JsonValue outResult, out string outError) =>
+            {
+                outError = string.Empty;
+                return ToolOutcome.Answered;
+            });
+
+        Assert.Equal(LineState.Answered, server.HandleLine(
+            "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}", out string line));
+        JsonValue response = JsonValue.Parse(line);
+        JsonValue? hints = response.Get("result")?.Get("tools")?.At(0)?.Get("annotations");
+        Assert.NotNull(hints);
+        Assert.True(hints.Get("openWorldHint")?.AsBool());
+        Assert.False(hints.Get("readOnlyHint")?.AsBool());
+        Assert.False(hints.Get("destructiveHint")?.AsBool());
+        Assert.False(hints.Get("idempotentHint")?.AsBool());
+        Assert.NotNull(server.Paths);
+    }
 }

@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 2,639 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 81 of 137 rows (Mcp in progress) |
-| `.bf` files left to translate | 3264 under `Code/` |
+| current wave | 5 begun; builds clean, 2,676 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 82 of 137 rows |
+| `.bf` files left to translate | 3242 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -472,25 +472,36 @@ they land.
       `MoveFile` could not move a DIRECTORY, where the Beef's one-line `File.Move` was the
       platform rename and moved either, so a content group's rename silently did nothing. Fixed
       in Core with a case of its own
-- [~] `Mcp` (1,429 code, 820 tests; measured 1,678 code and 1,061 test lines, 40 cases). IN
-      PROGRESS, in two layers. Done: the VOCABULARY, the schema builder and the PATH POLICY.
-      The policy is the security boundary of the whole MCP surface: every path argument used to
-      be taken as given, so an agent could be led to write a screenshot over any file or import
-      one from anywhere. It allows the open project, the folders the user approved for that
-      project, the user data and temp folders, and the folders the user named, and nothing else;
-      paths are compared by their text, so a link inside an allowed folder can still lead out of
-      it, which the comment says rather than pretending otherwise.
-      Two divergences, both from the same root. Tool and Resource each carried a Context field,
+- [x] `Mcp` (1,429 code, 820 tests; measured 1,678 code and 1,061 test lines). COMPLETE, 40
+      cases, the Beef's 40 case for case, in two layers.
+      The VOCABULARY, the schema builder and the PATH POLICY first. The policy is the security
+      boundary of the whole MCP surface: every path argument used to be taken as given, so an
+      agent could be led to write a screenshot over any file or import one from anywhere. It
+      allows the open project, the folders the user approved for that project, the user data and
+      temp folders, and the folders the user named, and nothing else; paths are compared by their
+      text, so a link inside an allowed folder can still lead out of it, which the comment says
+      rather than pretending otherwise.
+      Then the SERVER: JSON-RPC 2.0, the MCP lifecycle, the tool and resource registry, and the
+      schema validator. Three behaviours carry the file. A tool may answer NOT FINISHED and be
+      re-entered with the same line every pump, each call keeping its own state across its
+      re-entries and known by the transport's id, so two identical calls in flight from two
+      agents do not share one; the observer hears such a call Started once, then Finished or
+      Abandoned, under one serial. Changes to the tool table made by a running handler WAIT until
+      it returns, because applying them in place deleted the running tool under its own handler
+      (a project open loads plugins that register and unregister tools), while HasTool answers as
+      the table will stand. And the validator refuses an UNDECLARED field at any depth, naming it
+      by path and listing what the tool takes: a misspelt argument silently ignored is a call
+      that does something other than what was asked.
+      Four divergences, three from one root. Tool and Resource each carried a Context field,
       OWNED, because a Beef closure has no destructor and could not free what it captured; a C#
-      lambda's captures are the collector's, so both fields are gone and a handler simply closes
-      over what it needs (McpHostInfo's State class with it). And ToolOutcome loses its implicit
-      conversion from bool, which let a handler that answers at once write `return true`: C#
-      cannot add a conversion to an enum, so a handler names the case or calls
-      ToolOutcomes.From(answered).
+      lambda's captures are the collector's, so both fields are gone, and McpHostInfo's State
+      class with them. A finished call's state was deleted, so a tool put its cleanup in its
+      state's destructor; here the server disposes a state that is IDisposable and one holding
+      only managed memory needs nothing. ToolOutcome loses its implicit conversion from bool,
+      which let a handler that answers at once write `return true`: C# cannot add a conversion to
+      an enum, so a handler names the case or calls ToolOutcomes.From(answered). And
       ITransport.ReadLine returns the line or null at end of stream, where the Beef filled a
-      caller's String and returned a bool; a C# string is its own answer.
-      3 cases, and the 4th in the Beef's path policy file needs the server, so it lands with it.
-      Left: McpServer (714 lines) and its 37 cases
+      caller's String and returned a bool
 - [x] `Http` (1,402 code, 639 tests; measured 1,420 code and 796 test lines). COMPLETE, 24
       cases, the Beef's 24 case for case, in two layers. The PARSER, an incremental HTTP/1.1 reader for a request or a
       response, which is the piece that has to survive whatever a peer sends. A STRICT SUBSET on
