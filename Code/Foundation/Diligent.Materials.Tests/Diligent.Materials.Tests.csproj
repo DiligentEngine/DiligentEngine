@@ -16,8 +16,22 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The RHI's handle aliases. A global using belongs to its assembly, so a consumer that
+         wants the short names links the file, as Diligent.Graphics does. -->
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Diligent.Materials\Diligent.Materials.csproj" />
     <ProjectReference Include="..\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
   </ItemGroup>
+
+  <PropertyGroup>
+    <!-- The linked Aliases.cs declares every RHI handle alias, and this module uses a few of
+         them, so the rest read as unnecessary usings. Suppressed as Diligent.Graphics and
+         Diligent.RHI.Null do, for the same reason: the file is shared, not trimmed per
+         consumer. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
 
 </Project>

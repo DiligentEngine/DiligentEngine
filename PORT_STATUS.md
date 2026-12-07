@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 2,725 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 84 of 137 rows, plus the descriptor generator (new) |
-| `.bf` files left to translate | 3220 under `Code/` |
+| current wave | 5 begun; builds clean, 2,766 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 85 of 137 rows, plus the descriptor generator (new) |
+| `.bf` files left to translate | 3207 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -447,31 +447,47 @@ they land.
       unordered access, a draw without a viewport refused where a bundle's is not, a statistics
       query that will not nest, the acquire, present and resize cycle, and a present forwarded the
       UNWRAPPED queue because a real backend casts it to its own type
-- [~] `Materials` (2,572 code, 589 tests; measured 2,403 code and 1,331 test lines, 55 cases:
-      the ledger's test figure was out by more than half). IN PROGRESS, in two layers. Done: the
-      VOCABULARY, the declared property model, the predefined vertex layouts and the PIPELINE KEY.
-      PipelineConfig is the seventh site of the `default` versus `new` trap and the worst so far,
-      because it is a CACHE KEY: nine of its fields have a non-zero default, so a defaulted one is
-      a different pipeline from the one the writer meant (no vertex layout, no culling, depth
-      disabled, no colour target) and a cache would happily serve it. It gets an explicit
+- [x] `Materials` (2,572 code, 589 tests; measured 2,403 code and 1,331 test lines: the ledger's
+      test figure was out by more than half). COMPLETE, 58 cases, the Beef's 55 plus three, in two
+      layers.
+      The VOCABULARY, the declared property model, the predefined vertex layouts and the PIPELINE
+      KEY first. PipelineConfig is the seventh site of the `default` versus `new` trap and the
+      worst so far, because it is a CACHE KEY: nine of its fields have a non-zero default, so a
+      defaulted one is a different pipeline from the one the writer meant (no vertex layout, no
+      culling, depth disabled, no colour target) and a cache would serve it. It gets an explicit
       parameterless constructor, as RHI's RenderBundleDesc has, and a case of its own asserting
-      that `default` is NOT the constructed one, so the difference is on the record rather than in
-      a comment.
-      Three divergences. The Beef's `HashCode` property is `ContentHash`, still a ulong because it
-      is the pipeline cache's 64 bit key, with GetHashCode folded down from it so the two can
-      never disagree about which configs are the same; `[Commutable] operator==` becomes
+      that `default` is NOT the constructed one.
+      Then the MATERIAL, its instances, the builder, the presets and the SYSTEM that infers a bind
+      group layout from a material's declarations. That inference is the module's whole idea: a new
+      material with a custom shader declares what it has and the layout follows, so the renderer
+      does not change.
+      Seven divergences. `HashCode` is `ContentHash`, still a ulong because it is the pipeline
+      cache's 64 bit key, with GetHashCode folded down from it; `[Commutable] operator==` becomes
       IEquatable with the four members C# expects. VertexLayouts hands back ReadOnlyMemory over
       static readonly arrays where the Beef returned a Span into a static fixed buffer: read only
       because nothing stopped a caller writing through the shared table, and Memory rather than
-      Span because VertexBufferLayout STORES what it is given. And MaterialPropertyDef.Name and
-      MaterialEffectGroup's property names were VIEWS into the owner's own storage, with the Beef
-      warning that a def outliving its material dangles; a C# string is a reference the collector
-      keeps alive, so the warning has nothing to warn about and the effect group's parallel list
-      of owned names is gone.
-      17 cases, the Beef's 15 plus the `default` case and one pinning that the depth stream keeps
-      the full mesh layout's shader locations.
-      Left: Material, MaterialInstance, MaterialBuilder, MaterialSystem, MaterialPresets and
-      IMaterialInstanceSink (1,550 lines) and their 40 cases
+      Span because VertexBufferLayout STORES what it is given. A def's Name and the effect group's
+      property names were VIEWS into the owner's storage, with the Beef warning that a def
+      outliving its material dangles: a C# string is a reference the collector keeps alive, so
+      both of the port's stable-backing lists are gone, and Clone's pointer comparison that
+      re-pointed a copy's config at its own name storage is gone with them. The default texture
+      OWNERS were SharedObject references with AddRef and Release; holding the reference is
+      keeping the owner loaded, which is the THIRD site to retire the count and the third to need
+      nothing in its place. MaterialInstance and MaterialSystem both told their sink or tore down
+      their device state in a DESTRUCTOR, which a C# finalizer may not do (another thread, no
+      ordering, no touching other managed objects), so both are IDisposable, as decision 14 set
+      out. The presets' Float4 defaults move into OVERLOADS, because a C# optional parameter takes
+      only a constant and the only Float4 constant is its zero value: a sentinel in the body would
+      have made the Beef's opaque white and opaque black unreachable as explicit arguments.
+      MaterialBuilder.Build still EMPTIES the builder, and a second call now throws rather than
+      dereferencing null.
+      The MaterialInstance note about what a reference counted material would have given a
+      renderer is rewritten rather than copied: half of it (the material cannot be freed under the
+      instance) is the collector's now, and half (the GPU side needs both the bind group and the
+      uniform buffer detached before the product goes) is unchanged, because the collector has no
+      opinion about GPU memory.
+      Three cases beyond the Beef's: the `default` pipeline config, the depth stream keeping the
+      full mesh layout's shader locations, and Build refusing a second call
 - [x] `Shell.SDL3` (2,288 code, 719 tests). The desktop backend: the shell and its event pump,
       the window manager with its screens and capabilities, the window (native handles, software
       present, icons, geometry), the input manager and its keyboard, mouse, touch and gamepad
