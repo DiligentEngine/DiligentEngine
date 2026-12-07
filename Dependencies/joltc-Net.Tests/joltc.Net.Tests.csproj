@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The joltc binding against the real library, by running a physics simulation: the
+       binding is generated, so what needs proving is that the generated shapes are right. -->
+
+  <PropertyGroup>
+    <RootNamespace>JoltC.Tests</RootNamespace>
+    <AssemblyName>joltc.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\joltc-Net\joltc.Net.csproj" />
+  </ItemGroup>
+
+
+</Project>

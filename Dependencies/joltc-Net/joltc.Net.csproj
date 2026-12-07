@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The joltc binding: the C API for Jolt Physics. GENERATED from the Beef by generate.py
+       beside this file, which audits itself; see PROVENANCE.md. -->
+
+  <PropertyGroup>
+    <RootNamespace>JoltC</RootNamespace>
+    <AssemblyName>joltc.Net</AssemblyName>
+    <Description>joltc bindings: Jolt Physics through its C API.</Description>
+    <AnalysisLevel>latest-none</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="src\**" />
+    <Compile Include="src\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+    <Content Include="..\joltc-Beef\dist\Release-Win64\joltc.dll"
+             Link="joltc.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>
