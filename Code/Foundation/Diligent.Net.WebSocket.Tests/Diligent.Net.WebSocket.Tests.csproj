@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The handshake maths and the frame codec against the RFC's own vectors, and the server
+       gateway over a loopback client. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Net.WebSocket.Tests</RootNamespace>
+    <AssemblyName>Diligent.Net.WebSocket.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Net.WebSocket\Diligent.Net.WebSocket.csproj" />
+  </ItemGroup>
+
+</Project>

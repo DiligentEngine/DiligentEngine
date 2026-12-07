@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,266 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 3,289 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 75 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2888 under `Code/` |
+| `.bf` files left to translate | 2876 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -793,7 +793,29 @@ they land.
       74 cases, the Beef's 71. This is where decision 14's deferred question came due, and the
       answer is below: deterministic DISPOSAL for products, an explicit hold count on the one type
       that needs one, and a disposed handle reading as gone
-- [ ] `Net.WebSocket` (1,677 code, 1,115 tests)
+- [ ] `Net.WebSocket` (measured 1,673 code, 1,355 tests). IN PROGRESS, in layers, as
+      `Scene.Resource` went: LAYER ONE IS DONE, the codec and the handshake, with 23 of the
+      Beef's 42 cases (`WebSocketCodecTests`'s 13 and `WebSocketHandshakeTests`'s 10). What is
+      left is the server gateway (`WebSocketServerGateway`, 411 lines, 9 cases over a loopback
+      client), the client socket (`WebSocketClientSocket`, 443) and the hybrid socket, and then
+      `WssTests`'s 10 cases, which are blocked on `ITlsBackend` exactly as `Http.Client`'s two
+      are.
+      Layer one's divergences.
+      SHA-1 AND BASE64 ARE .NET's, and the Beef's 147 hand rolled lines are gone. It rolled them
+      on the grounds that both are tiny, fixed by the RFC, and that the accept value is an ECHO
+      rather than a secret; none of that survives a platform shipping `SHA1.HashData` and
+      `Convert.ToBase64String`, which are the same two functions. The accept value needs SHA-1
+      and no other hash, so `CA5350` is suppressed on `ComputeAccept` with the Beef's own
+      reasoning as the justification. Their two vector tests are KEPT, now over the .NET calls,
+      because what they pin is which encoding a browser will accept: standard base64 with
+      padding, never base64url.
+      `ComputeAccept` and `Validate` ANSWER rather than fill: a returned string, and an
+      `out string outKey`, where the Beef appended into caller owned `String`s.
+      The frame parser's masking key is ONE `stackalloc` outside the decode loop, cleared each
+      time round. Beef declared `uint8[4] key = default` per iteration; a span allocated per
+      frame in an unbounded loop is a stack overflow a peer can provoke by sending enough frames
+      in one read, which is what CA2014 names. Clearing it each time is what keeps an unmasked
+      frame XORing against zeroes.
 - [ ] `Fonts.TrueType` (1,644 code, 846 tests)
 - [x] `Graphics` (1,113 code, 491 tests; measured 842 code and 508 test lines), with
       `Graphics.Null` (29 lines, a row this ledger never had). The presentation layer over the
