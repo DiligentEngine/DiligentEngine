@@ -268,7 +268,17 @@ Started, in file order rather than as one commit:
       Where the Beef scanned UTF-8 BYTES this scans UTF-16 chars, so the error COLUMN and the
       length a reader reports are in that unit; the rules themselves are written as predicates and
       read the same, and a test walks all 65,536 char values against them
-- [ ] `Net` (2,677 code, 2,390 tests)
+- [~] `Net` (2,677 code, 2,390 tests; measured 2,986 code and 2,443 test lines, 73 cases). IN
+      PROGRESS, ported in LAYERS, each with its own tests, because it is the largest module left
+      and one commit of it would be unverifiable in pieces. Done: the BIT LAYER (BitWriter and
+      BitReader, 285 lines), which every protocol above it encodes through, because bandwidth is
+      the scarce resource in a game protocol: a bool costs one bit, a length one byte, and a
+      position whatever precision it actually needs. The part worth having is what a BAD packet
+      does. A read past the end sets a STICKY overflow flag and reads as nought rather than
+      reading whatever is next in memory, and a byte count past what the buffer holds fails the
+      reader outright, so a few bytes cannot ask a peer to size a 4 GB buffer. 7 cases, the Beef's
+      7 case for case. Left: the sockets, the simulated network, the reliable transport
+      (1,140 lines, the bulk of it) and the session
 - [ ] `Physics` (2,147 code, 1,657 tests)
 - [x] `Profiler` (1,893 code, 1,094 tests). The capture store threads record into without a
       lock, the views' arithmetic over a source, the capture file format and the process wide

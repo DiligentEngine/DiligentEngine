@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The networking layer: the bit packer every game protocol encodes through, the datagram and
+       stream sockets, the reliable transport over UDP, and the session that drives them.
+
+       Ported in layers. This project grows one layer at a time, each with its own tests. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Net</RootNamespace>
+    <AssemblyName>Diligent.Net</AssemblyName>
+    <Description>Bit packing, sockets, a reliable UDP transport and the session over it.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+  </ItemGroup>
+
+</Project>
