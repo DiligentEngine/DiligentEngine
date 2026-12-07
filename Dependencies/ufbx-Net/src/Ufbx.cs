@@ -1800,6 +1800,12 @@ public unsafe struct ufbx_material_map
 {
     /// The anonymous union; see ufbx_material_mapValue.
     public ufbx_material_mapValue value;
+    public long value_int;
+    public ufbx_texture* texture;
+    public byte has_value;
+    public byte texture_enabled;
+    public byte feature_disabled;
+    public byte value_components;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -1979,6 +1985,15 @@ public unsafe struct ufbx_shader_texture_input
 
     /// The anonymous union; see ufbx_shader_texture_inputValue.
     public ufbx_shader_texture_inputValue value;
+    public long value_int;
+    public ufbx_string value_str;
+    public ufbx_blob value_blob;
+    public ufbx_texture* texture;
+    public long texture_output_index;
+    public byte texture_enabled;
+    public ufbx_prop* prop;
+    public ufbx_prop* texture_prop;
+    public ufbx_prop* texture_enabled_prop;
 }
 
 [StructLayout(LayoutKind.Sequential)]

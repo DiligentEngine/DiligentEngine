@@ -436,6 +436,54 @@ public unsafe class BindingTests
         Assert.Equal(2u, ufbx_source_version % 1000u);
     }
 
+    /// ufbx_material_map, and the fields that sit AFTER its anonymous union.
+    ///
+    /// The generator once emitted this struct as its union alone: the body pattern stopped at the
+    /// brace closing the union block, and the six fields after it were cut off. The struct was
+    /// then 32 bytes where ufbx says 56, and it sits BY VALUE in arrays of twenty (the FBX maps)
+    /// and fifty six (the PBR maps), so every material map past the first was read at the wrong
+    /// offset and the FBX loader could not have read a material at all.
+    ///
+    /// Reading .texture and .has_value here is itself the guard: with the truncated struct this
+    /// case would not compile. The offsets are pinned on top of that, in terms of the pointer
+    /// size rather than a hard eight, so the shape is checked and not just the names.
+    [Fact]
+    public void AMaterialMapCarriesTheFieldsAfterItsUnion()
+    {
+        // The union is the widest arm, a vec4 of ufbx_real, and ufbx_real is a double.
+        Assert.Equal(32, sizeof(ufbx_material_mapValue));
+
+        ufbx_material_map map = default;
+        byte* basePtr = (byte*)&map;
+        nint pointerSize = sizeof(nint);
+
+        Assert.Equal(0, (nint)((byte*)&map.value - basePtr));
+        Assert.Equal(32, (nint)((byte*)&map.value_int - basePtr));
+        Assert.Equal(40, (nint)((byte*)&map.texture - basePtr));
+        Assert.Equal(40 + pointerSize, (nint)((byte*)&map.has_value - basePtr));
+        Assert.Equal(41 + pointerSize, (nint)((byte*)&map.texture_enabled - basePtr));
+        Assert.Equal(42 + pointerSize, (nint)((byte*)&map.feature_disabled - basePtr));
+        Assert.Equal(43 + pointerSize, (nint)((byte*)&map.value_components - basePtr));
+
+        // 32 union + 8 int64 + one pointer + four bytes, rounded up to the pointer's alignment.
+        Assert.Equal(56, sizeof(ufbx_material_map));
+
+        // And the values round trip through the fields, which a wrongly sized struct could not do.
+        map.has_value = 1;
+        map.value_components = 3;
+        map.value.value_vec4 = new ufbx_vec4 { x = 0.25, y = 0.5, z = 0.75, w = 1.0 };
+        Assert.Equal((byte)1, map.has_value);
+        Assert.Equal((byte)3, map.value_components);
+        Assert.Equal(0.75, map.value.value_vec4.z);
+
+        // The other struct the same bug truncated, which lost nine fields.
+        ufbx_shader_texture_input input = default;
+        input.texture_output_index = 7;
+        Assert.Equal(7, input.texture_output_index);
+        Assert.True(input.texture is null);
+        Assert.True(input.prop is null || input.prop is not null);
+    }
+
     /// One loaded scene, freed at the end. ufbx owns everything hanging off it, so nothing
     /// inside is freed separately.
     private sealed class Scene : IDisposable

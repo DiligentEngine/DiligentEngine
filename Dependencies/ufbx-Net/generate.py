@@ -303,11 +303,17 @@ class Source:
 
     def structs(self):
         out = []
+        # The closing brace has to be the STRUCT'S, matched at the indentation its
+        # [CRepr] sits at. A bare `^[ 	]*\}` also matches the `};` that closes an
+        # anonymous union block, which is indented one level deeper, and a struct with
+        # fields AFTER such a block had every one of them silently cut off:
+        # ufbx_material_map lost six, texture and has_value among them, and
+        # ufbx_shader_texture_input lost nine.
         for m in re.finditer(
-            r"((?:^[ \t]*///[^\n]*\n)*)^[ \t]*\[CRepr\][ \t]*\n[ \t]*public struct\s+(\w+)\s*\n[ \t]*\{\n(.*?)^[ \t]*\}",
+            r"((?:^[ \t]*///[^\n]*\n)*)^([ \t]*)\[CRepr\][ \t]*\n[ \t]*public struct\s+(\w+)\s*\n[ \t]*\{\n(.*?)^\2\}",
             self.text, re.M | re.S,
         ):
-            doc, name, body = m.groups()
+            doc, _indent, name, body = m.groups()
             out.append((name, split_fields(body, name), doc))
         return out
 
@@ -557,6 +563,76 @@ def main():
             if not re.search(r"\b%s\b" % re.escape(found), produced):
                 missing.append("%s %s" % (kind, found))
 
+    # The produced file split into struct blocks, by the lines this script wrote.
+    produced_structs = {}
+    current = None
+    for line in produced.split(chr(10)):
+        if line.startswith("public ") and " struct " in line:
+            current = line.rsplit(" ", 1)[-1].strip()
+            produced_structs[current] = []
+        elif line == "}":
+            current = None
+        elif current is not None:
+            produced_structs[current].append(line.strip())
+
+    # Every struct's FIELDS, read out of the BEEF INDEPENDENTLY of the parse above.
+    #
+    # Two bugs taught this. ufbx_material_map shipped with only its union, because the body
+    # pattern stopped at the brace closing an anonymous union block and cut off the six
+    # fields after it, texture and has_value among them; a struct used by value inside
+    # another (and that one sits in arrays of 20 and 56) mis-sizes everything around it.
+    # Then a field audit driven by struct_list PASSED anyway, because the parse and the
+    # emission both came from the same truncated read and agreed with each other.
+    #
+    # So this walks the .bf with a BRACE COUNTER, which cannot be fooled by indentation, and
+    # compares what it finds to the produced text. A parser bug is then a failure here rather
+    # than a pair of wrongs that cancel. It is the same lesson as joltc's audit reading one of
+    # two source files: an audit has to read the source, not the thing it is auditing.
+    lines = beef.split(chr(10))
+    index = 0
+    while index < len(lines):
+        head = lines[index].strip()
+        index += 1
+        if not head.startswith("public struct "):
+            continue
+        struct_name = head[len("public struct "):].strip()
+        if not struct_name or not struct_name.replace("_", "").isalnum():
+            continue
+        while index < len(lines) and "{" not in lines[index]:
+            index += 1
+        depth = 0
+        found_fields = []
+        while index < len(lines):
+            line = lines[index]
+            index += 1
+            depth += line.count("{") - line.count("}")
+            stripped = line.strip()
+            if stripped.startswith("public ") and stripped.endswith(";") and "(" not in stripped:
+                decl = stripped[len("public "):-1]
+                parts = decl.split(None, 1)
+                if len(parts) == 2:
+                    for piece in parts[1].split(","):
+                        piece = piece.strip().lstrip("@")
+                        if piece and piece.replace("_", "").isalnum():
+                            found_fields.append(piece)
+            if depth <= 0:
+                break
+        if not found_fields:
+            continue
+        own = produced_structs.get(struct_name)
+        if own is None:
+            missing.append("struct body %s" % struct_name)
+            continue
+        # A union arm lands in the companion <Name>Value struct, so both are searched.
+        declared = set()
+        for group in (own, produced_structs.get(struct_name + "Value", [])):
+            for line in group:
+                if line.startswith("public ") and line.endswith(";"):
+                    declared.add(line[:-1].rsplit(" ", 1)[-1])
+        for field_name in found_fields:
+            if ident(field_name) not in declared:
+                missing.append("field %s.%s" % (struct_name, field_name))
+
     if missing:
         print("MISSING from the generated binding (%d):" % len(missing))
         for item in missing[:40]:
@@ -567,7 +643,7 @@ def main():
     print("  constants %d, enums %d, structs %d, functions %d, aliases %d, data %d"
           % (len(source.constants()), len(enum_list), len(struct_list),
              len(source.functions()), len(SIMPLE), len(DATA)))
-    print("  every Beef declaration is present")
+    print("  every Beef declaration is present, and every struct's fields")
 
 
 if __name__ == "__main__":
