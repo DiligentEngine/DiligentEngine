@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The renderer's suites, landing layer by layer with the code they cover. What is here now is
+       the category registry, the level of detail pick, the pose selection and the debug font. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Render.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Render\Diligent.Render.csproj" />
+  </ItemGroup>
+
+</Project>

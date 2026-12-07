@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The renderer: extraction, the draw list, the passes and the frame that runs them.
+
+       Ported in layers from the leaves up. This project grows as each layer lands; what is here
+       now is the category registry, the level of detail pick, the pose selection and the debug
+       font, all of which are pure over Core, Geometry, Lod and Materials. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Render</RootNamespace>
+    <AssemblyName>Diligent.Render</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>The renderer: extraction, the draw list, the passes and the frame.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Geometry\Diligent.Geometry.csproj" />
+    <ProjectReference Include="..\Diligent.Lod\Diligent.Lod.csproj" />
+    <ProjectReference Include="..\Diligent.Materials\Diligent.Materials.csproj" />
+    <ProjectReference Include="..\Diligent.Render.Api\Diligent.Render.Api.csproj" />
+  </ItemGroup>
+
+</Project>

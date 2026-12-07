@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,812 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,845 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 94 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2749 under `Code/` |
+| `.bf` files left to translate | 2670 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1640,7 +1640,33 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 
 ### Wave 8: 4 of 14 (58,892 code, 21,744 tests)
 
-- [ ] `Render` (27,224 code, 6,655 tests)
+- [ ] `Render` (27,224 code, 6,655 tests). IN PROGRESS, ported in layers from the leaves up:
+      141 Beef sources and 38 suites, too much for one pass, and the suites cut ACROSS the
+      module (FrameArenaTests exercises ExtractedScene, SortKeyTests needs DrawItem), so a layer
+      is the set of files whose own suites it can satisfy whole rather than the files that merely
+      compile alone. Each layer lands with its complete suites and its Beef sources deleted;
+      `Sedulous.Render` has not built since `Sedulous.RHI` went, eleven of its twelve
+      dependencies being gone already, so a partial deletion costs nothing.
+  - [x] the pure leaves: `SortMode`, `PassAffinity`, `CategoryInfo`, `RenderCategories`,
+        `CategoryRegistry`, `PoseAssignment`, `PoseSelection`, `MeshLod`, `DebugFont`. 33 cases,
+        the Beef's 33, over four suites.
+        Four divergences.
+        `CategoryInfo.Name` IS A STRING, not a borrowed view. The Beef held a `StringView` over a
+        literal the registrant kept alive, and its own test scoped each generated name to the
+        enclosing method to honour that; a C# string reference carries its own lifetime, so the
+        registry no longer holds anything open on the caller's behalf.
+        `DebugFont.FontData` IS STATIC READONLY, not a const: a C# const cannot be an array. It
+        is never written after its initialiser, and the baker only reads it. The 95 glyph rows
+        were lifted from the Beef mechanically and counted (760 bytes, 95 rows) rather than
+        retyped.
+        The font's constants are PascalCase (`CharWidth` for `cCharWidth`), under the house
+        naming, so its suite names them that way too.
+        `TryGetCharUV` takes a `char`, where the Beef took `char32`. The font covers printable
+        ASCII only and the method refuses everything outside it, so the narrower type loses
+        nothing and is what a C# caller already has.
+        `MeshThresholds` returns `ReadOnlySpan<float>` over `CollectionsMarshal.AsSpan`, the same
+        view over the list's own storage the Beef built from `List.Ptr`, sliced rather than
+        copied.
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
 - [ ] `GUI.Code` (5,816 code, 2,235 tests)
 - [ ] `Profiler.GUI` (3,708 code, 1,033 tests)
