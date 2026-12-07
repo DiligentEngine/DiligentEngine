@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The TLS seam over its Mbed TLS backend, headless and over loopback sockets: a handshake
+       and data both ways, the refusals, and the stream conventions. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Net.Tls.MbedTls.Tests</RootNamespace>
+    <AssemblyName>Diligent.Net.Tls.MbedTls.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Net\Diligent.Net.csproj" />
+    <ProjectReference Include="..\Diligent.Net.Tls.MbedTls\Diligent.Net.Tls.MbedTls.csproj" />
+  </ItemGroup>
+
+</Project>

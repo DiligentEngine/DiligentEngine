@@ -1,5 +1,8 @@
 using System.Globalization;
 using System.Threading;
+using Diligent.Net.Tls;
+using Diligent.Net.Tls.MbedTls;
+using Diligent.Net.WebSocket;
 using Xunit;
 
 namespace Diligent.Net.Manager.Tests;
@@ -7,9 +10,8 @@ namespace Diligent.Net.Manager.Tests;
 /// Joining a host's WebSocket gateway by address: a native client given "ws://..." joins over a
 /// WebSocket instead of UDP, the session and its RPCs unchanged.
 ///
-/// THE BEEF'S SECOND CASE WAS wss, with a self-signed certificate through its MbedTLS backend.
-/// Nothing in this tree implements `ITlsBackend`, so it is not here; what IS here from it is the
-/// half that needs no backend, which is that a wss join refuses without one.
+/// Then wss, with a self-signed certificate through the Mbed TLS backend, which is the case the
+/// Beef had and this suite could not run until the backend landed.
 public class WebSocketJoinTests
 {
     [Fact]
@@ -27,11 +29,38 @@ public class WebSocketJoinTests
         JoinAndCall(server, client);
     }
 
-    /// From the Beef's wss case: with no backend there is no join, which needs no backend to
-    /// check.
+    /// wss end to end through the gateway: the host serves its own certificate, the client
+    /// trusts that one and no other, and the session and its RPCs run over it unchanged.
     [Fact]
-    public void AWssJoinWithNoTlsBackendIsRefused() =>
-        Assert.Null(NetworkManager.JoinServer("wss://localhost", FreePort()));
+    public void AWssAddressJoinsAHostWithACertificateTrusted()
+    {
+        MbedTlsBackend backend = new MbedTlsBackend();
+        WebSocketTls tls = new WebSocketTls
+        {
+            Backend = backend,
+        };
+
+        bool made = TlsCertificates.CreateSelfSigned("localhost", TlsCertificates.Time(-1),
+            TlsCertificates.Time(30), out string pem, out string key, out string error);
+        Assert.True(made, error);
+        tls.Config.CertificateChainPem = pem;
+        tls.Config.PrivateKeyPem = key;
+
+        ushort webSocketPort = FreePort();
+        using NetworkManager? server = NetworkManager.HostServer(0, true, null, webSocketPort,
+            tls);
+        Assert.NotNull(server);
+
+        using NetworkManager? client = NetworkManager.JoinServer("wss://localhost",
+            webSocketPort, null, backend, TlsTrust.Roots, pem);
+        Assert.NotNull(client);
+        JoinAndCall(server, client);
+
+        // wss with no backend: no join; and a host whose key does not load: no host.
+        Assert.Null(NetworkManager.JoinServer("wss://localhost", webSocketPort));
+        tls.Config.PrivateKeyPem = "not a key";
+        Assert.Null(NetworkManager.HostServer(0, true, null, FreePort(), tls));
+    }
 
     /// A port nothing listens on: the probe's, closed on return (as other tests do).
     private static ushort FreePort()

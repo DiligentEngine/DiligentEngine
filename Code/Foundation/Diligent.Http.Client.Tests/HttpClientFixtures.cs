@@ -26,22 +26,34 @@ internal sealed class Heard
 }
 
 /// A server that answers each connection once, with what its answer makes of the request's head,
-/// then closes. Pumped on the test thread.
-///
-/// The Beef's could be given a TLS backend, a certificate and a key, for the https cases. Nothing
-/// implements ITlsBackend in this tree yet, so the plain half is all that is here; the TLS
-/// constructor comes back with those two cases.
+/// then closes; plain or TLS. Pumped on the test thread.
 internal sealed class RawServer : IDisposable
 {
     private readonly TcpListener m_listener = new TcpListener(0, true);
     private readonly Action<string, StringBuilder> m_answer;
     private readonly List<Connection> m_connections = [];
 
+    /// BORROWED, null for a plain server.
+    private readonly ITlsBackend? m_tls;
+
+    private readonly string m_pem;
+    private readonly string m_key;
+
     public RawServer(Action<string, StringBuilder> answer)
+        : this(answer, null, string.Empty, string.Empty)
+    {
+    }
+
+    /// With a backend and a certificate, every connection is TLS first (https).
+    public RawServer(Action<string, StringBuilder> answer, ITlsBackend? tls, string pem,
+        string key)
     {
         ArgumentNullException.ThrowIfNull(answer);
 
         m_answer = answer;
+        m_tls = tls;
+        m_pem = pem;
+        m_key = key;
     }
 
     public ushort Port => m_listener.BoundPort;
@@ -51,9 +63,24 @@ internal sealed class RawServer : IDisposable
         for (TcpSocket? socket = m_listener.Accept(); socket != null;
             socket = m_listener.Accept())
         {
+            INetByteStream stream;
+            if (m_tls != null)
+            {
+                TlsServerConfig config = new TlsServerConfig
+                {
+                    CertificateChainPem = m_pem,
+                    PrivateKeyPem = m_key,
+                };
+                stream = new TlsStream(socket, m_tls.CreateServer(config));
+            }
+            else
+            {
+                stream = new PlainStream(socket);
+            }
+
             m_connections.Add(new Connection
             {
-                Stream = new PlainStream(socket),
+                Stream = stream,
             });
         }
 

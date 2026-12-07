@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Mbed TLS backend of the TLS seam: the only project that references mbedtls.Net.
+       Desktop and the Deck compose it; a web build does not reference it at all, because the
+       browser does its own TLS. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Net.Tls.MbedTls</RootNamespace>
+    <AssemblyName>Diligent.Net.Tls.MbedTls</AssemblyName>
+    <Description>The Mbed TLS backend: TLS 1.2 and 1.3 sessions, trust, and self-signed certificates.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Net.Tls\Diligent.Net.Tls.csproj" />
+    <ProjectReference Include="..\..\..\Dependencies\mbedtls-Net\mbedtls.Net.csproj" />
+  </ItemGroup>
+
+</Project>

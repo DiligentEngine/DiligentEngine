@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,379 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 81 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2830 under `Code/` |
+| current wave | 5 begun; builds clean, 3,396 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 82 of 139 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2827 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -765,7 +765,7 @@ they land.
       `SupportsExtension` takes a span, which is what GetExtension now answers with, and the
       parameter is `extension` rather than the Beef's `@extension`: it is not a C# keyword.
 
-### Wave 5: 12 of 16 (18,731 code, 13,134 tests)
+### Wave 5: 13 of 16 (18,731 code, 13,134 tests)
 
 - [x] `VG` (6,426 code, 3,552 tests). Ported in four layers rather than as one commit, as
       `Core` was: the module is 44 files and 6,380 lines of Sedulous with 5,739 of tests, which is
@@ -806,13 +806,12 @@ they land.
       hybrid socket is the point of the whole module: one datagram socket carrying both native UDP
       peers and browser websocket peers, so the session, reliability and replication layers above
       cannot tell them apart and need no branch of their own.
-      38 OF THE BEEF'S 42 CASES. The four left are the TLS half of `WssTests`: the gateway over
-      TLS, a plain client refused by it, a key that does not load leaving the gateway closed, a
-      join over wss, and a certificate the client does not trust. Nothing in this tree implements
-      `ITlsBackend`, exactly as `Http.Client`'s two missing cases say, so no test can reach a
-      handshake. Six of that suite's ten cases ARE here, because they are what the same code does
-      over ws, which is the same path up to the stream it runs on, and the gateway's own TLS
-      configuration is translated and compiled even where nothing can exercise it.
+      ALL 42 OF THE BEEF'S CASES, the TLS half of `WssTests` included since `Net.Tls.MbedTLS`
+      landed the same day: a TLS client upgrading through the gateway and exchanging frames both
+      ways, a plain client refused by a TLS gateway, a key that does not load leaving the gateway
+      closed and saying why, a client joining over wss with the host's certificate trusted, and
+      the three ways a wss join is refused. They live in `WssTests.cs` beside the suite that
+      needs no backend.
       Layer one's divergences.
       SHA-1 AND BASE64 ARE .NET's, and the Beef's 147 hand rolled lines are gone. It rolled them
       on the grounds that both are tiny, fixed by the RFC, and that the accept value is an ECHO
@@ -882,12 +881,12 @@ they land.
       on a hop to another origin; a timeout over the whole request; cancel; a cap on the
       response's size; and a line break in a header, the method or the URL refused before
       anything is sent.
-      TWO CASES ARE NOT PORTED, and will not be until something implements `ITlsBackend`: they
-      drive the client through a real TLS backend against a self-signed loopback server, and the
-      Beef's was `Net.Tls.MbedTLS`, which is on the native bindings list. Nothing else is blocked
-      by it: the case that asserts a client with NO backend refuses an https URL is here, and so
-      is every plain case. One of the two was already opt-in (it fetched a real site and ran only
-      under ENGINE_HTTP_LIVE), so what is actually missing is the self-signed loopback case.
+      22 OF THE BEEF'S 23 CASES, the https one included since `Net.Tls.MbedTLS` landed the same
+      day: the client speaks TLS to a self-signed loopback server, sends the name in its Host
+      header, and refuses both an https request redirected to http and a certificate it has no
+      reason to trust. The one case not ported is the Beef's live internet fetch, which ran only
+      under ENGINE_HTTP_LIVE; this port will not have it, because a suite that can reach the
+      network on a whim fails on a build machine for reasons of its own.
       Five divergences.
       THE BROWSER BACKEND IS .NET's HttpClient, NOT A BINDING. The Beef declared its own slice of
       emscripten's fetch.h, 321 of the module's lines, two structs that had to match the emsdk
@@ -913,12 +912,31 @@ they land.
       RETIRED stream list goes too: it existed so deleting a stream could not free the delegate
       that was running, and dropping the reference is all that is needed.
 - [ ] `Pipeline.Core` (675 code, 0 tests)
-- [ ] `Net.Tls.MbedTLS` (602 code, 474 tests)
-      Blocked on the mbedtls binding, and it is the only thing standing between `Http.Client`
-      and its last two cases: nothing in the C# tree implements `ITlsBackend`, so no test can
-      drive a TLS connection. A .NET `SslStream` backend would also satisfy that interface, and
-      the rule that put `X509Store` in `TlsSystemRoots` would favour it; it is NOT decided, and
-      the binding is what this row names.
+- [x] `Net.Tls.MbedTLS` (measured 353 code, 485 tests; 609 and 591 in C#). COMPLETE, 12 cases,
+      the Beef's 12. `Net.Tls.MbedTls` in C#, since the rest of the port writes an acronym past
+      two letters as a word. The Mbed TLS backend of the TLS seam: TLS 1.2 and 1.3, the client
+      checking the server's name and chain against its trust, the server presenting its chain,
+      and the self-signed certificates a test and a LAN host serve. The ONLY project that
+      references `mbedtls.Net`.
+      THIS UNBLOCKED EVERY TLS CASE IN THE TREE. Seven were left unported for want of an
+      `ITlsBackend`: `Net.WebSocket` is now 42 of 42, `Net.Manager` 14 of 14, and `Http.Client`
+      22 of 23, the one left being the Beef's live internet fetch, which this port will not have
+      (a suite that can reach the network on a whim fails on a build machine for reasons of its
+      own). Each of those rows says so.
+      Four divergences.
+      NOTHING IS GUARDED BY A PLATFORM CHECK, where the Beef wrapped both files in
+      `#if !BF_PLATFORM_WASM`. A web build does not REFERENCE the project, which is the same
+      statement made once in the build rather than at the top of every file, and the browser does
+      its own TLS.
+      The session is `IDisposable` and frees the shim's session there, where the Beef's destructor
+      did. The seam was already `IDisposable` for exactly this: the C# port anticipated a backend
+      holding native crypto state, and this is the backend that does.
+      `TlsCertificates.CreateSelfSigned` ANSWERS its two PEM blocks through `out` parameters,
+      where the Beef appended into three caller owned strings.
+      The ALPN names are PINNED for the one call that reads them. Beef handed the shim an array of
+      `CStr()` pointers into strings it already held; C# has to keep each NUL-terminated copy from
+      moving while the call runs, so each is a pinned handle and the array of pointers is native
+      memory freed straight after.
 - [x] `Materials.PipelineCache` (304 code, 236 tests; measured 301 code and 455 test lines).
       COMPLETE, 17 cases, the Beef's 17. The render side pipeline cache: a config, the layout it
       draws through and the target format it writes, mapped to a compiled pipeline, with reload
@@ -1526,10 +1544,11 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       replication on the fixed lane so a paused simulation produces no deltas). Plus the owning
       factories (`HostServer`, `JoinServer`, which take a bare host over UDP or a ws:// and
       wss:// address over the gateway), the declarative startup and the runtime bundle.
-      13 of the Beef's 14 cases, reported as 14: the wss join case is TLS-only, and the half of
-      it that needs no backend, that a wss join refuses without one, is its own case here. Every
-      replication wiring case is ported, so the end to end path (a server assigned entity's state
-      reaching a client's scene with no manual wiring) is checked.
+      ALL 14 OF THE BEEF'S CASES, the wss join included since `Net.Tls.MbedTLS` landed the same
+      day: the host serves its own certificate, the client trusts that one and no other, and the
+      session and its RPCs run over it unchanged. Every replication wiring case is ported too, so
+      the end to end path (a server assigned entity's state reaching a client's scene with no
+      manual wiring) is checked.
       Four divergences.
       `BrowserPageIsSecure` REPLACES A JS CALL. The Beef read `location.protocol` through
       `emscripten_run_script_int` to decide whether a bare host is joined over wss:// or ws://,

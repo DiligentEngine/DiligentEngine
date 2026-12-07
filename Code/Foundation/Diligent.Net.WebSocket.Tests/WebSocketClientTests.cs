@@ -11,12 +11,9 @@ namespace Diligent.Net.WebSocket.Tests;
 /// refuses wss with no backend and an address or config with a line break in it, and its frame
 /// parser takes a server's unmasked frames only.
 ///
-/// THE BEEF'S SUITE WAS `WssTests` AND MOSTLY TLS. Six of its ten cases need a real TLS backend
-/// (the gateway over TLS, a plain client refused by it, a key that does not load, a join over
-/// wss, a certificate the client does not trust, and a wss client meeting a plain gateway), and
-/// nothing in this tree implements `ITlsBackend`. Those are the module's remaining gap, named on
-/// its row; everything here is what the same code does over ws, which is the same code path up
-/// to the stream it runs on.
+/// THE BEEF'S SUITE WAS `WssTests`, and its TLS half lives in `WssTests.cs` beside this, now
+/// that the Mbed TLS backend is here. These are the cases that need no backend: the same code
+/// path up to the stream it runs on.
 public class WebSocketClientTests
 {
     [Fact]
@@ -133,26 +130,7 @@ public class WebSocketClientTests
         Assert.Contains("control character", client.Failure, StringComparison.Ordinal);
     }
 
-    /// The TLS-free half of the Beef's refusals case. The other two halves, a certificate the
-    /// client does not trust and a wss client meeting a plain gateway, both need a backend to
-    /// get as far as a handshake.
-    [Fact]
-    public void WssWithNoTlsBackendIsRefused()
-    {
-        WebSocketClientConfig config = new WebSocketClientConfig
-        {
-            Host = "localhost",
-            Port = 1,
-            Secure = true,
-            Tls = null,
-        };
-
-        using WebSocketClientSocket client = new WebSocketClientSocket(config);
-        Assert.False(client.IsOpen);
-        Assert.Contains("TLS backend", client.Failure, StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static void JoinAndTalk(WebSocketServerGateway gateway,
+    internal static void JoinAndTalk(WebSocketServerGateway gateway,
         WebSocketClientConfig config)
     {
         using WebSocketClientSocket client = new WebSocketClientSocket(config);
@@ -195,7 +173,7 @@ public class WebSocketClientTests
         Assert.Contains("closed", client.Failure, StringComparison.OrdinalIgnoreCase);
     }
 
-    private static bool Exchange(WebSocketServerGateway gateway, WebSocketClientSocket client,
+    internal static bool Exchange(WebSocketServerGateway gateway, WebSocketClientSocket client,
         List<byte[]> got, List<byte[]> atGateway, ref uint clientId, Func<bool> done)
     {
         WsGatewayEvent gatewayEvent = new WsGatewayEvent();

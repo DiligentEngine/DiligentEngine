@@ -139,6 +139,7 @@
     <Project Path="Foundation/Diligent.Runtime.Client/Diligent.Runtime.Client.csproj" />
     <Project Path="Foundation/Diligent.Runtime.Desktop/Diligent.Runtime.Desktop.csproj" />
     <Project Path="Foundation/Diligent.Net.Tls/Diligent.Net.Tls.csproj" />
+    <Project Path="Foundation/Diligent.Net.Tls.MbedTls/Diligent.Net.Tls.MbedTls.csproj" />
     <Project Path="Foundation/Diligent.Animation.Tests/Diligent.Animation.Tests.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Tests/Diligent.Scenes.Tests.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Resource.Tests/Diligent.Scenes.Resource.Tests.csproj" />
@@ -162,6 +163,7 @@
     <Project Path="Foundation/Diligent.PropertyAnimation.Tests/Diligent.PropertyAnimation.Tests.csproj" />
     <Project Path="Foundation/Diligent.GUI.Resources.Tests/Diligent.GUI.Resources.Tests.csproj" />
     <Project Path="Foundation/Diligent.Net.Replication.Tests/Diligent.Net.Replication.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Net.Tls.MbedTls.Tests/Diligent.Net.Tls.MbedTls.Tests.csproj" />
     <Project Path="Foundation/Diligent.Fonts.DistanceField.Tests/Diligent.Fonts.DistanceField.Tests.csproj" />
     <Project Path="Foundation/Diligent.PropertyAnimation.Resource.Tests/Diligent.PropertyAnimation.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Vfs.Pak.Tests/Diligent.Vfs.Pak.Tests.csproj" />

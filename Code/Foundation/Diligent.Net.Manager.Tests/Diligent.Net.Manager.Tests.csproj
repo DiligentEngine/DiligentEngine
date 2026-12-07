@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Net.Manager\Diligent.Net.Manager.csproj" />
+    <ProjectReference Include="..\Diligent.Net.Tls.MbedTls\Diligent.Net.Tls.MbedTls.csproj" />
   </ItemGroup>
 
 </Project>

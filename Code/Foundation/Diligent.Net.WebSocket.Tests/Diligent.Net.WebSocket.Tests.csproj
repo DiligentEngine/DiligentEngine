@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Net.WebSocket\Diligent.Net.WebSocket.csproj" />
+    <ProjectReference Include="..\Diligent.Net.Tls.MbedTls\Diligent.Net.Tls.MbedTls.csproj" />
   </ItemGroup>
 
 </Project>

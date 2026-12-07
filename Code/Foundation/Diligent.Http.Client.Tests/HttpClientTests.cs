@@ -3,6 +3,8 @@ using System.Globalization;
 using System.Text;
 using System.Threading;
 using Diligent.Net;
+using Diligent.Net.Tls;
+using Diligent.Net.Tls.MbedTls;
 using Xunit;
 
 namespace Diligent.Http.Client.Tests;
@@ -13,10 +15,11 @@ namespace Diligent.Http.Client.Tests;
 /// a redirect's own not streamed; the cap; a cancel). Also URL parsing and redirect resolution
 /// alone.
 ///
-/// THE TWO HTTPS CASES ARE NOT HERE. They drive the client through a real TLS backend against a
-/// self-signed loopback server, and nothing implements ITlsBackend in this tree yet: the Beef's
-/// MbedTLS backend is on the blocked list with its binding. What is kept is the one case that
-/// needs no backend, which is the refusal when a client has none.
+/// Then https, through the Mbed TLS backend against a self-signed loopback server: a request
+/// served, an https request redirected to http refused, and a client that does not trust the
+/// certificate failing. The Beef's other https case fetched a REAL site over the internet and
+/// ran only under an environment variable; it is not here, because a suite that can reach the
+/// network on a whim fails on a build machine for reasons of its own.
 public class HttpClientTests
 {
     [Fact]
@@ -390,6 +393,50 @@ public class HttpClientTests
         Assert.Equal(1, heard.Heads);
         Assert.Equal(0, heard.Pieces);
         Assert.False(heard.Done);
+    }
+
+    /// https end to end: the client speaks TLS to the loopback server, sends the name in its
+    /// Host header, and gets the body back. Then the two refusals that matter: an https request
+    /// redirected to http, which would silently drop the encryption, and a certificate the
+    /// client has no reason to trust.
+    [Fact]
+    public void HttpsThroughTheTlsBackendAndAnHttpsRequestRedirectedToHttpRefused()
+    {
+        bool made = TlsCertificates.CreateSelfSigned("localhost", TlsCertificates.Time(-1),
+            TlsCertificates.Time(30), out string pem, out string key, out string error);
+        Assert.True(made, error);
+
+        MbedTlsBackend tls = new MbedTlsBackend();
+        string seen = string.Empty;
+        using RawServer server = new RawServer((head, reply) =>
+        {
+            seen = head;
+            _ = head.StartsWith("GET /down", StringComparison.Ordinal)
+                ? reply.Append("HTTP/1.1 302 Found\r\nLocation: http://127.0.0.1:1/\r\n"
+                    + "Content-Length: 0\r\n\r\n")
+                : reply.Append("HTTP/1.1 200 OK\r\nContent-Length: 6\r\n\r\nsecure");
+        }, tls, pem, key);
+
+        using NativeHttpClient client = new NativeHttpClient(tls, TlsTrust.Roots, pem);
+
+        HttpClientResponse r = Loopback.Fetch(client,
+            HttpClientRequest.Get(Loopback.Url(server.Port, "/x", true)), server.Pump);
+        Assert.Equal(200, r.Status);
+        Assert.Equal("secure", r.BodyText);
+        Assert.Contains(string.Create(CultureInfo.InvariantCulture,
+            $"Host: localhost:{server.Port}"), seen, StringComparison.OrdinalIgnoreCase);
+
+        HttpClientResponse down = Loopback.Fetch(client,
+            HttpClientRequest.Get(Loopback.Url(server.Port, "/down", true)), server.Pump);
+        Assert.False(down.Ok);
+        Assert.Contains("refused", down.Error, StringComparison.OrdinalIgnoreCase);
+
+        // A client that does not trust the certificate fails, saying why.
+        using NativeHttpClient wary = new NativeHttpClient(tls, TlsTrust.Roots, "");
+        HttpClientResponse untrusted = Loopback.Fetch(wary,
+            HttpClientRequest.Get(Loopback.Url(server.Port, "/x", true)), server.Pump);
+        Assert.False(untrusted.Ok);
+        Assert.NotEmpty(untrusted.Error);
     }
 
     /// Header values went onto the wire as given, so one carrying CR LF wrote a header (or a
