@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The storage entry points across the content boundary they exist to cross: an instance
+       materialising with the right primary, a document type resolving out of the registry by
+       its stored name, and a world coming back out of a sidecar stream written on a previous
+       run. Separate from the unit suite because it writes files and reopens a database over
+       them, where the unit suite drives the serializer over a memory stream. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Scenes.Resource.Integration.Tests</RootNamespace>
+    <AssemblyName>Diligent.Scenes.Resource.Integration.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+</Project>

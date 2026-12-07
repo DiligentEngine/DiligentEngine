@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,141 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 66 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2968 under `Code/` |
+| current wave | 5 begun; builds clean, 3,172 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 67 of 137 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2950 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1061,13 +1061,14 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       the factory is the `as` cast alone, the Beef's delete-on-mismatch branch having nothing to
       do here.
 
-### Wave 7: 2 of 18 (65,718 code, 42,641 tests)
+### Wave 7: 3 of 18 (65,718 code, 42,641 tests)
 
 - [ ] `GUI` (50,835 code, 30,812 tests)
-- [ ] `Scene.Resource` (4,406 code, 3,346 tests). LAYERS 1 TO 3 OF 4 LANDED, 77 cases, the
-      Beef's 77 for the fifteen test files they carry. FOUR layers rather than the three first
-      planned: the override machinery and the prefab resource came apart cleanly, and the
-      resource brings the content database with it.
+- [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
+      COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
+      the override machinery and the prefab resource came apart cleanly, and the resource brings
+      the content database with it. The 5 integration cases are their own project, as the Beef's
+      were, because they write files and reopen a database over them.
       Layer 1 was the SCENE STREAM (2,175 Beef code and 937 test lines; measured 2,605 code and
       1,007 test lines), 22 cases: whole scene serialization in one bidirectional pass, in both
       encodings, with the prefab delta records it writes and the passes that run after a read.
@@ -1076,8 +1077,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       preassigned ids and a baseline per member, the two layers of a nested instance's
       customisation, respawning what a load parked, and the in memory snapshot entering play is
       built on. Layer 3 is the overrides, apply, rebuild, diff and the spawn system, with the
-      prefab RESOURCE: `ScenePrefabs.bf` is still here for one overload of it, the one that
-      builds its resolver from a ResourceManager's loaded prefabs, which needs that resource.
+      prefab RESOURCE.
       Layer 3 is the OVERRIDE MACHINERY (943 Beef code and 914 test lines; measured 1,073 code
       and 839 test lines), 23 cases: asking what an instance has changed, which an inspector
       marks a field with and which saving asks too; applying an instance back to its prefab,
@@ -1085,9 +1085,15 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       content; reverting one instance and carrying a template edit out to every instance of it,
       keeping what somebody deliberately changed; and the diff against a nested prefab's PURE
       template, which apply needs because a nested instance's baselines already have its owner's
-      customisation folded in. Layer 4 is the prefab resource, the storage over a content
-      database and the spawn system.
-      Seven divergences so far.
+      customisation folded in.
+      Layer 4 is the PREFAB RESOURCE and the storage (787 Beef code and 1,211 test lines;
+      measured 981 code and 1,377 test lines), 31 cases: a prefab loaded for spawning and the
+      factory that reads its record, which transcodes a text source into the binary wire once as
+      it loads when the host offers a composer and keeps it as text when a component has no
+      manager here; the payload chain that refuses a prefab nesting itself; the scene and prefab
+      save and load over a content instance; the module's registration; and the scene system a
+      script's Spawn reaches.
+      Ten divergences.
       `SceneStreamReader` keeps NO FIELDS but the encoding it detected. The Beef's owned the
       serializer and, for text, the parsed document behind it, because an XML serializer reads
       through the document and a caller that let it go would be reading freed nodes; here the
@@ -1124,6 +1130,16 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       `PrefabSpawn`'s private helpers take the concrete `Serializer` rather than the Beef's
       `ISerializer`: the reader hands one out, nothing else calls them, and the analyzer is right
       that an interface nobody needs there is an interface dispatch per field.
+      `PrefabPayloadStream` IS IDISPOSABLE, which is the other half of the write up above. The
+      Beef's destructor told `PrefabPayloads` that a spawn had finished with a prefab, which is
+      how the open chain is counted; here every caller that the Beef wrote `defer delete` for
+      disposes it instead, and a finalizer would be the wrong place because the count has to drop
+      when the spawn ends rather than whenever a collection runs.
+      `SceneStorage.SourceText` ANSWERS the text rather than filling a string the caller passed,
+      as a `Result<string>`: the Beef's out-parameter string was a buffer it owned.
+      `PrefabSpawnSystem.Spawn`'s rotation default is an OVERLOAD, not a parameter. The Beef
+      defaulted it to the identity quaternion; a C# optional parameter takes a compile time
+      constant and a struct is not one.
 - [ ] `Texture.Pipeline` (1,898 code, 1,761 tests)
 - [x] `Net.Replication` (1,707 code, 1,121 tests; measured 1,769 code and 1,117 test lines).
       COMPLETE, 21 cases, the Beef's 21. Server authoritative state replication: the full

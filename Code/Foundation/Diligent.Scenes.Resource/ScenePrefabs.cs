@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
+using Diligent.Resource;
 
 namespace Diligent.Scenes.Resource;
 
@@ -19,10 +20,16 @@ public static class ScenePrefabs
     /// where the Beef deleted it.
     public delegate IStream? PayloadResolver(Guid prefabId);
 
+    /// Respawns every parked descriptor from the prefabs <paramref name="resources"/> has
+    /// loaded, binding each one the first time it is placed: a level placing one prefab fifty
+    /// times reads it once, and a prefab edited and reloaded places as it now is. What a running
+    /// game's scene loads use; the editor's authoring reads its sources instead.
+    [RequiresUnreferencedCode("Respawning applies an instance's overrides, which remaps entity "
+        + "references by reflection; see PrefabEntityRefs.")]
+    public static void ResolveScenePrefabs(Scene scene, ResourceManager resources) =>
+        ResolveScenePrefabs(scene, new PrefabPayloads(resources).Resolver);
+
     /// Respawns every parked descriptor, applying its deltas.
-    ///
-    /// The overload that builds its resolver from a ResourceManager's loaded prefabs lands with
-    /// the prefab resource itself, which is why `ScenePrefabs.bf` is still here.
     [RequiresUnreferencedCode("Respawning applies an instance's overrides, which remaps entity "
         + "references by reflection; see PrefabEntityRefs.")]
     public static void ResolveScenePrefabs(Scene scene, PayloadResolver? resolver)
