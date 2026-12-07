@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,628 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 3,633 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 83 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2826 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -425,7 +425,13 @@ Started, in file order rather than as one commit:
       directly. The RPC table hashes a name to the wire with FNV-1a and ignores a call this build
       does not know, so a peer running newer code cannot take a server down. 22 more cases, the
       Beef's 22, for 73 in the suite, stable over 10 consecutive runs
-- [ ] `Physics` (2,147 code, 1,657 tests)
+- [ ] `Physics` (2,147 code, 1,657 tests; measured 2,407 code and 1,965 test lines). In two layers.
+  - [x] the value types and the cooking seam: the five enums, the body, shape, joint and character
+        descs, the world settings, the dense semantic-times-group layer folding, the refcounted
+        process wide runtime and the shared job pool, and `ShapeCooking` over the `jcb_*` seam. 4
+        cases, the Beef's own, which run against the LIBRARY rather than against anything of ours so
+        a joltc or Jolt upgrade that moves the seam fails here
+  - [ ] `PhysicsWorld` (1,650 lines) and its world triangles, with the remaining 43 cases
 - [x] `Profiler` (1,893 code, 1,094 tests). The capture store threads record into without a
       lock, the views' arithmetic over a source, the capture file format and the process wide
       frontend. Ported as `Diligent.Profiling` (decision 19: the type `Profiler` keeps its name).

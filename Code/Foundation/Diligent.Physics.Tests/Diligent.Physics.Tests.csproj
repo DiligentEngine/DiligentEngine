@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The physics world against the real Jolt. Jolt's factory and type registry are PROCESS
+       WIDE, so everything here runs in one collection rather than in parallel. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Physics.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Physics\Diligent.Physics.csproj" />
+  </ItemGroup>
+
+</Project>

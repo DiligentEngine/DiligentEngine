@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The rigid body world, over Jolt through its C API.
+
+       The backend is COMMITTED rather than abstracted: there is no layer to swap it out, and
+       none of its types appear in this surface. A body is a handle, and the shapes, queries and
+       events all speak the engine's own vocabulary. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Physics</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Rigid body physics: the world, its bodies, joints, characters, queries and shape cooking.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\..\Dependencies\joltc-Net\joltc.Net.csproj" />
+  </ItemGroup>
+
+</Project>
