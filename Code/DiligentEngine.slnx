@@ -100,6 +100,9 @@
     <Project Path="Foundation/Diligent.Shaders.Resource.Tests/Diligent.Shaders.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Shell.Null/Diligent.Shell.Null.csproj" />
     <Project Path="Foundation/Diligent.Shell.Null.Tests/Diligent.Shell.Null.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Graphics/Diligent.Graphics.csproj" />
+    <Project Path="Foundation/Diligent.Graphics.Null/Diligent.Graphics.Null.csproj" />
+    <Project Path="Foundation/Diligent.Graphics.Tests/Diligent.Graphics.Tests.csproj" />
     <Project Path="Foundation/Diligent.Resource.Tests/Diligent.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Run/Diligent.Run.csproj" />
     <Project Path="Foundation/Diligent.Run.Tests/Diligent.Run.Tests.csproj" />

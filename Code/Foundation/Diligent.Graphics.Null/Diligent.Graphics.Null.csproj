@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A headless GraphicsDevice over the null RHI.
+
+       A SEPARATE project from the GPU factory so a headless consumer, CI, a server, the tests,
+       links no backend at all. It is also the reference for what a real backend has to provide. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Graphics.Null</RootNamespace>
+    <AssemblyName>Diligent.Graphics.Null</AssemblyName>
+    <Description>A headless GraphicsDevice over the null RHI.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Graphics\Diligent.Graphics.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 23 of 26; builds clean, 2,459 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 75 of 137 rows |
-| `.bf` files left to translate | 3363 under `Code/` |
+| current wave | 4, 24 of 26; builds clean, 2,478 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 77 of 137 rows |
+| `.bf` files left to translate | 3352 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -500,7 +500,19 @@ they land.
       that needs one, and a disposed handle reading as gone
 - [ ] `Net.WebSocket` (1,677 code, 1,115 tests)
 - [ ] `Fonts.TrueType` (1,644 code, 846 tests)
-- [ ] `Graphics` (1,113 code, 491 tests)
+- [x] `Graphics` (1,113 code, 491 tests; measured 842 code and 508 test lines), with
+      `Graphics.Null` (29 lines, a row this ledger never had). The presentation layer over the
+      RHI: the shared GPU created once for the whole application, one render window per shell
+      window, and a frame's hand off to whatever draws into it. The HOST owns acquire, fence
+      synchronisation, submit, present and the backbuffer's state transitions, and a consumer
+      records content and nothing else, which is the split that lets a UI, a sample and a renderer
+      share one presentation path. The behaviour worth having is all in the recovery: a swap chain
+      out of date AT THE SAME SIZE is made again rather than failing every acquire forever, a
+      rebuild that fails keeps the old chain and is tried again next frame, a present mode the
+      device refuses leaves the window in the mode it had rather than dark, and a frame reports the
+      BACKBUFFER's size rather than the window's, since a viewport outside the attachment drops the
+      whole command buffer on WebGPU. 19 cases, the Beef's 19 case for case, all headless over the
+      null RHI and the null shell
 - [ ] `Http.Client` (1,031 code, 692 tests)
 - [ ] `Pipeline.Core` (675 code, 0 tests)
 - [ ] `Net.Tls.MbedTLS` (602 code, 474 tests)
@@ -1126,6 +1138,10 @@ here gets rediscovered as a bug.
 | `SetScreens` copies nothing, because a C# string cannot be mutated behind it | `Shell.Null/NullWindowManager.cs` | the Beef's Screen BORROWED a `String` for its name, so the manager copied each one and a case proved it by mutating the string it had handed over. A C# `Screen` struct holds an immutable `string`, so the struct copy is already safe and that mutation has no counterpart to write |
 | The last text input area is a named record, not an unnamed tuple | `Shell.Null/NullWindow.cs` | the Beef held `(int32 x, int32 y, int32 width, int32 height, int32 caretX)` and read it positionally. A C# tuple would work the same way; a `readonly record struct TextInputArea` spells the five out at every use and compares in one assertion |
 | A headless shell's default settings are `Create()`, never `default` | `Shell.Null/NullShell.cs` | the Beef's `NullShell(WindowSettings settings = .())` ran the struct's field initialisers, so the default shell got a 1280 by 720 window titled Shell, which a case asserts. A C# default parameter cannot call `Create()`, and `default` would zero every field: no title and no size, with the case failing on the title and nothing else saying why. The parameter is nullable and null means `WindowSettings.Create()`. The fourth time this trap has been paid for in the port |
+| `GraphicsDeviceDesc` and `RenderWindowDesc` get a `Create()` | `Graphics/GraphicsDeviceDesc.cs`, `RenderWindowDesc.cs` | both Beef structs carried field initialisers that a `.()` ran, and a defaulted one here is not them: the device desc would ask for ZERO frames in flight, which divides by zero on the first AdvanceFrame, and the window desc for a zero buffer swap chain. `Create()` is where the defaults live, as WindowSettings.Create already is. Fifth and sixth time this trap has been paid for |
+| The validation default tests `DEBUG`, not `RELEASE` | `Graphics/GraphicsDeviceDesc.cs` | the Beef wrote `#if RELEASE` for a validation default that is off in an optimized build. C# defines DEBUG for a debug build and nothing for release, so the test is inverted rather than renamed. The first preprocessor conditional in the port, and its case tests the same way |
+| `PresentModes.Named` is a read-only span over a private array | `Graphics/RenderWindowDesc.cs` | the Beef exposed a `NamedPresentMode[3]` field, which is a value array: a caller reading it got a copy. A C# array field hands out the reference, so any caller could rewrite the table every executable's settings parse through. The array is private and the property is a `ReadOnlySpan` of it |
+| The web backend's one frame clamp is a note, not code | `Graphics/GraphicsDevice.cs` | the Beef clamped frames in flight to ONE under `BF_PLATFORM_WASM`, because a browser surface hands out a single reused texture while submit validates asynchronously: more than one frame in flight drops submits and silently produces nothing from a one shot bake. RHI.WebGPU is not ported, so there is no symbol to test; the reasoning is recorded at the clamp site so it goes back WITH that backend rather than being rediscovered |
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.
