@@ -364,7 +364,14 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     src_dir = args[0] if args else os.path.join(here, "..", "joltc-Beef", "src")
     out_dir = args[1] if len(args) > 1 else os.path.join(here, "src")
-    text = io.open(os.path.join(src_dir, "JoltC.bf"), encoding="utf-8").read()
+    # EVERY .bf in the source directory. joltc-Beef has two: JoltC.bf over joltc.h, and
+    # JoltCShapeCooking.bf over the shape cooking seam joltc itself does not expose.
+    # Reading only the first dropped eight jcb_* entry points and the jcb_blob handle.
+    names = sorted(n for n in os.listdir(src_dir) if n.endswith(".bf"))
+    if not names:
+        raise SystemExit("no .bf files in " + src_dir)
+    text = "\n".join(
+        io.open(os.path.join(src_dir, n), encoding="utf-8").read() for n in names)
     source = Source(text)
 
     tas = source.typealiases()
@@ -386,8 +393,8 @@ def main():
     lines = []
     w = lines.append
 
-    w("// GENERATED from ../joltc-Beef/src/JoltC.bf by generate.py beside this project, which")
-    w("// checks on its way out that every Beef declaration arrived (`generate.py --audit`")
+    w("// GENERATED from every .bf in ../joltc-Beef/src by generate.py beside this project,")
+    w("// which checks on its way out that every Beef declaration arrived (`generate.py --audit`")
     w("// re-runs that check and writes nothing). Do NOT edit by hand: fix the generator and")
     w("// run it again, so the next joltc bump is one command rather than a hand patch.")
     w("//")
@@ -533,8 +540,8 @@ def main():
 
     # Every declaration the Beef makes has to appear in what was just built. This is the
     # point of generating rather than typing: the check is mechanical too.
-    beef = io.open(os.path.join(src_dir, "JoltC.bf"), encoding="utf-8").read()
-    beef = beef.replace("\r\n", "\n")
+    # The SAME text the generator read, so the audit cannot miss a file the parse saw.
+    beef = text.replace("\r\n", "\n")
     produced = "\n".join(lines) + "\n" + "\n".join(g)
     missing = []
     for pattern, kind in (

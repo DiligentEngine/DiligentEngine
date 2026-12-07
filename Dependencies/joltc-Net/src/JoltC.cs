@@ -1,5 +1,5 @@
-// GENERATED from ../joltc-Beef/src/JoltC.bf by generate.py beside this project, which
-// checks on its way out that every Beef declaration arrived (`generate.py --audit`
+// GENERATED from every .bf in ../joltc-Beef/src by generate.py beside this project,
+// which checks on its way out that every Beef declaration arrived (`generate.py --audit`
 // re-runs that check and writes nothing). Do NOT edit by hand: fix the generator and
 // run it again, so the next joltc bump is one command rather than a hand patch.
 //
@@ -439,6 +439,9 @@ public struct JPH_VehicleController;
 
 /// Opaque.
 public struct JPH_VehicleTrack;
+
+/// Opaque.
+public struct jcb_blob;
 
 // ---- enums -------------------------------------------------------------------------
 
@@ -5176,4 +5179,28 @@ public static unsafe partial class JoltCNative
 
     [LibraryImport(LibraryName)]
     public static partial void JPH_LinearCurve_GetPoints(JPH_LinearCurve* curve, JPH_Point* points, uint* count);
+
+    [LibraryImport(LibraryName)]
+    public static partial void* jcb_blob_data(jcb_blob* blob);
+
+    [LibraryImport(LibraryName)]
+    public static partial nuint jcb_blob_size(jcb_blob* blob);
+
+    [LibraryImport(LibraryName)]
+    public static partial void jcb_blob_destroy(jcb_blob* blob);
+
+    [LibraryImport(LibraryName)]
+    public static partial void jcb_convex_hull_settings_set_hull_tolerance(JPH_ConvexHullShapeSettings* settings, float tolerance);
+
+    [LibraryImport(LibraryName)]
+    public static partial jcb_blob* jcb_shape_save(JPH_Shape* shape);
+
+    [LibraryImport(LibraryName)]
+    public static partial JPH_Shape* jcb_shape_restore(void* data, nuint size);
+
+    [LibraryImport(LibraryName)]
+    public static partial jcb_blob* jcb_shape_triangles(JPH_Shape* shape);
+
+    [LibraryImport(LibraryName)]
+    public static partial jcb_blob* jcb_shape_world_triangles(JPH_Shape* shape, JPH_Vec3* position, JPH_Quat* rotation, JPH_Vec3* boxMin, JPH_Vec3* boxMax);
 }

@@ -1813,7 +1813,7 @@ the state.
 | binding | lines | first consumer | wave | state |
 |---|---|---|---|---|
 | `Dxc-Beef` | 1,899 | `Shaders` | 3 | DONE, by hand: `Dependencies/Dxc-Net`, decision 20 |
-| `joltc-Beef` | 3,194 | `Physics` | 3 | DONE, GENERATED: `Dependencies/joltc-Net`, by `generate.py` beside it, which audits itself (every one of the 1,201 functions, 117 opaque handles, 70 structs, 29 enums and 29 aliases is checked present). 10 cases against the real library, running a simulation, because a wrong layout fails as a body that never moves rather than at the call. Second generated binding after SDL3, decision 18's reasoning |
+| `joltc-Beef` | 3,194 | `Physics` | 3 | DONE, GENERATED: `Dependencies/joltc-Net`, by `generate.py` beside it, which audits itself (every one of the 1,209 functions, 118 opaque handles, 70 structs, 29 enums and 29 aliases is checked present). 11 cases against the real library, running a simulation, because a wrong layout fails as a body that never moves rather than at the call. Second generated binding after SDL3, decision 18's reasoning. The first pass read only `JoltC.bf` and so dropped the eight `jcb_*` entry points and the `jcb_blob` handle in `JoltCShapeCooking.bf`; the generator reads EVERY `.bf` now and audits against the same text it parsed |
 | `zlib-Beef` | 78 | `Zip` | 3 | DONE, by hand: `Dependencies/zlib-Net`, 5 cases against the real library |
 | `SDL3-Beef` | 65,905 | `Shell.SDL3` | 4 | DONE, generated: `Dependencies/SDL3-Net`, decision 18 |
 | `Bulkan` | 51,014 | `RHI.Vulkan` | 4 | DONE, forked: `Dependencies/Vulkan-Net`, decision 6 |

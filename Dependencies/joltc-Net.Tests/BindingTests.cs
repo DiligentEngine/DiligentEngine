@@ -468,6 +468,125 @@ public unsafe class BindingTests : IClassFixture<JoltFixture>
         Assert.Equal(settings.baumgarte, back.baumgarte);
     }
 
+    /// The SHAPE COOKING seam, which joltc itself does not expose: a shape's self describing
+    /// binary state in and out of a blob, and its triangles.
+    ///
+    /// These eight entry points live in joltc-Beef's SECOND .bf file, and the generator read
+    /// only the first, so they were silently absent until Physics asked for them. This case is
+    /// what would have caught that, so it is here now rather than in the module above.
+    [Fact]
+    public void AShapeCooksToABlobAndBackAndGivesItsTriangles()
+    {
+        // A convex hull: cooking produces hulls and meshes, which are LEAF shapes, and the
+        // save seam is documented for leaves only.
+        JPH_Vec3* points = stackalloc JPH_Vec3[]
+        {
+            new JPH_Vec3 { x = 0, y = 0, z = 0 },
+            new JPH_Vec3 { x = 1, y = 0, z = 0 },
+            new JPH_Vec3 { x = 0, y = 1, z = 0 },
+            new JPH_Vec3 { x = 0, y = 0, z = 1 },
+        };
+
+        JPH_ConvexHullShapeSettings* settings = JPH_ConvexHullShapeSettings_Create(points, 4,
+            JoltCConstants.JPH_DEFAULT_CONVEX_RADIUS);
+        Assert.True(settings != null);
+
+        // The tolerance knob joltc's own create cannot reach, which is why the seam exists.
+        jcb_convex_hull_settings_set_hull_tolerance(settings, 0.001f);
+
+        JPH_ConvexHullShape* hull = JPH_ConvexHullShapeSettings_CreateShape(settings);
+        JPH_ShapeSettings_Destroy((JPH_ShapeSettings*)settings);
+        Assert.True(hull != null);
+
+        try
+        {
+            JPH_Shape* shape = (JPH_Shape*)hull;
+
+            // Saved, and the blob has bytes.
+            jcb_blob* saved = jcb_shape_save(shape);
+            Assert.True(saved != null);
+            try
+            {
+                nuint size = jcb_blob_size(saved);
+                Assert.True(size > 0, $"a saved hull is {size} bytes");
+                void* data = jcb_blob_data(saved);
+                Assert.True(data != null);
+
+                // Restored: the CALLER owns what comes back.
+                JPH_Shape* restored = jcb_shape_restore(data, size);
+                Assert.True(restored != null);
+                try
+                {
+                    // The same shape: a hull of the same volume.
+                    Assert.Equal(JPH_Shape_GetVolume(shape), JPH_Shape_GetVolume(restored), 3);
+                    Assert.Equal(JPH_ShapeSubType.JPH_ShapeSubType_ConvexHull,
+                        JPH_Shape_GetSubType(restored));
+                }
+                finally
+                {
+                    JPH_Shape_Destroy(restored);
+                }
+
+                // Nonsense is REFUSED rather than indexed into Jolt's construct table: the
+                // leading byte is checked before anything is read.
+                byte* rubbish = stackalloc byte[] { 0xFE, 0xFE, 0xFE, 0xFE, 0xFE, 0xFE, 0xFE, 0xFE };
+                Assert.True(jcb_shape_restore(rubbish, 8) == null);
+                Assert.True(jcb_shape_restore(null, 0) == null);
+            }
+            finally
+            {
+                jcb_blob_destroy(saved);
+            }
+
+            // Its triangles, as float triples: three vertices, nine floats, per triangle.
+            jcb_blob* triangles = jcb_shape_triangles(shape);
+            Assert.True(triangles != null);
+            try
+            {
+                nuint bytes = jcb_blob_size(triangles);
+                int floats = (int)bytes / sizeof(float);
+                Assert.True(floats >= 9, $"{floats} floats is less than one triangle");
+                Assert.Equal(0, floats % 9);
+            }
+            finally
+            {
+                jcb_blob_destroy(triangles);
+            }
+
+            // And placed in the world, clipped to a box that contains it.
+            JPH_Vec3 at = default;
+            JPH_Quat rotation = Identity();
+            JPH_Vec3 boxMin = new JPH_Vec3 { x = -10, y = -10, z = -10 };
+            JPH_Vec3 boxMax = new JPH_Vec3 { x = 10, y = 10, z = 10 };
+            jcb_blob* placed = jcb_shape_world_triangles(shape, &at, &rotation, &boxMin,
+                &boxMax);
+            Assert.True(placed != null);
+            try
+            {
+                Assert.True(jcb_blob_size(placed) > 0);
+            }
+            finally
+            {
+                jcb_blob_destroy(placed);
+            }
+
+            // A box far from the shape touches nothing.
+            JPH_Vec3 farMin = new JPH_Vec3 { x = 1000, y = 1000, z = 1000 };
+            JPH_Vec3 farMax = new JPH_Vec3 { x = 1010, y = 1010, z = 1010 };
+            jcb_blob* nothing = jcb_shape_world_triangles(shape, &at, &rotation, &farMin,
+                &farMax);
+            if (nothing != null)
+            {
+                Assert.Equal((nuint)0, jcb_blob_size(nothing));
+                jcb_blob_destroy(nothing);
+            }
+        }
+        finally
+        {
+            JPH_Shape_Destroy((JPH_Shape*)hull);
+        }
+    }
+
     private static JPH_Quat Identity()
         => new JPH_Quat { x = 0.0f, y = 0.0f, z = 0.0f, w = 1.0f };
 
