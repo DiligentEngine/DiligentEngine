@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,298 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 75 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2870 under `Code/` |
+| current wave | 5 begun; builds clean, 3,304 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 76 of 137 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2867 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -759,7 +759,7 @@ they land.
       `SupportsExtension` takes a span, which is what GetExtension now answers with, and the
       parameter is `extension` rather than the Beef's `@extension`: it is not a C# keyword.
 
-### Wave 5: 11 of 16 (18,731 code, 13,134 tests)
+### Wave 5: 12 of 16 (18,731 code, 13,134 tests)
 
 - [x] `VG` (6,426 code, 3,552 tests). Ported in four layers rather than as one commit, as
       `Core` was: the module is 44 files and 6,380 lines of Sedulous with 5,739 of tests, which is
@@ -793,14 +793,20 @@ they land.
       74 cases, the Beef's 71. This is where decision 14's deferred question came due, and the
       answer is below: deterministic DISPOSAL for products, an explicit hold count on the one type
       that needs one, and a disposed handle reading as gone
-- [ ] `Net.WebSocket` (measured 1,673 code, 1,355 tests). IN PROGRESS, in layers, as
-      `Scene.Resource` went: LAYER ONE IS DONE, the codec and the handshake, with 23 of the
-      Beef's 42 cases (`WebSocketCodecTests`'s 13 and `WebSocketHandshakeTests`'s 10). What is
-      LAYER TWO IS DONE TOO, the server gateway and the hybrid socket, with
-      `WebSocketGatewayTests`'s 9 cases over a real loopback socket: 32 of 42 now. What is left
-      is the client socket (`WebSocketClientSocket`, 443 lines, and the emscripten one beside
-      it), and then `WssTests`'s 10 cases, which are blocked on `ITlsBackend` exactly as
-      `Http.Client`'s two are.
+- [x] `Net.WebSocket` (measured 1,673 code, 1,355 tests; 1,875 and 1,220 in C#). COMPLETE but
+      for the TLS cases, ported in three layers as `Scene.Resource` went: the codec and the
+      handshake, then the server gateway and the hybrid socket, then the client socket. WebSockets
+      are how a browser build joins a game, since a browser cannot open a raw UDP socket, and the
+      hybrid socket is the point of the whole module: one datagram socket carrying both native UDP
+      peers and browser websocket peers, so the session, reliability and replication layers above
+      cannot tell them apart and need no branch of their own.
+      38 OF THE BEEF'S 42 CASES. The four left are the TLS half of `WssTests`: the gateway over
+      TLS, a plain client refused by it, a key that does not load leaving the gateway closed, a
+      join over wss, and a certificate the client does not trust. Nothing in this tree implements
+      `ITlsBackend`, exactly as `Http.Client`'s two missing cases say, so no test can reach a
+      handshake. Six of that suite's ten cases ARE here, because they are what the same code does
+      over ws, which is the same path up to the stream it runs on, and the gateway's own TLS
+      configuration is translated and compiled even where nothing can exercise it.
       Layer one's divergences.
       SHA-1 AND BASE64 ARE .NET's, and the Beef's 147 hand rolled lines are gone. It rolled them
       on the grounds that both are tiny, fixed by the RFC, and that the accept value is an ECHO
@@ -829,6 +835,26 @@ they land.
       ran the struct's field initialisers; `default` would give a cap of nought, which the
       `Math.Max(count, 1)` in SetMaxClients would hide into a one client gateway. The same
       `default` versus `new` trap as everywhere else in the port.
+      Layer three's divergences.
+      THE BROWSER CLIENT IS `ClientWebSocket`, NOT A BINDING, for the reason the browser HTTP
+      backend is .NET's HttpClient: the Beef declared its own slice of emscripten's websocket.js,
+      six entry points and four event structs that had to match the emsdk field for field, and
+      `ClientWebSocket` IS the browser's WebSocket on a browser build. Where .NET has the
+      facility, the binding goes. The CONTRACT is kept, because that is what a session sees: open
+      before the handshake completes, a send before it queues, received frames wait for a Receive,
+      and a stray text frame is ignored.
+      Its queues are LOCKED where the Beef's were not. Emscripten's callbacks ran on the browser's
+      event loop, which is the frame runner's thread, so the Beef needed no lock; a task
+      completion can land on any thread.
+      `WebSocketClientSocket` IS ONE PUBLIC TYPE OVER TWO IMPLEMENTATIONS. Beef had one type with
+      two `#if` halves and compiled one of them; this assembly ships both and picks on
+      `OperatingSystem.IsBrowser()`, so the halves are an internal `IWebSocketClientTransport`
+      behind the one type a caller names. The run time branch is the rule everywhere else in the
+      port, and keeping one public type is what stops `Net.Manager` caring.
+      The native half's received datagrams are BYTE ARRAYS, not pooled lists. The Beef nulled each
+      slot before handing its payload on, because its list was not compacted until it drained and
+      a destruct part way through would otherwise free an entry twice. There is nothing to free
+      here, so the head index is all that is left of that dance.
 - [ ] `Fonts.TrueType` (1,644 code, 846 tests)
 - [x] `Graphics` (1,113 code, 491 tests; measured 842 code and 508 test lines), with
       `Graphics.Null` (29 lines, a row this ledger never had). The presentation layer over the
