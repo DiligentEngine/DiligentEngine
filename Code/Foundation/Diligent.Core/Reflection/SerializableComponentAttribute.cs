@@ -1,6 +1,6 @@
 using System;
 
-namespace Diligent.Scene;
+namespace Diligent.Scenes;
 
 /// Marks a component that PERSISTS, and states its identity on disk.
 ///

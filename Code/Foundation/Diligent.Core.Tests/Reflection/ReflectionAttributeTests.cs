@@ -1,6 +1,6 @@
 using System;
 using System.Reflection;
-using Diligent.Scene;
+using Diligent.Scenes;
 using Xunit;
 
 namespace Diligent.Core.Tests;

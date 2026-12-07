@@ -1,6 +1,6 @@
 using System;
 
-namespace Diligent.Scene;
+namespace Diligent.Scenes;
 
 /// Marks a value type as a COMPONENT.
 ///
@@ -21,7 +21,7 @@ namespace Diligent.Scene;
 /// Its parameterless constructor matters too: an inspector's Reset reads the type's defaults from
 /// an instance it makes.
 ///
-/// In namespace Diligent.Scene, inside Diligent.Core, as the Beef had it: Core owns the attribute
+/// In namespace Diligent.Scenes, inside Diligent.Core, as the Beef had it: Core owns the attribute
 /// machinery and a component is a scene concept.
 [AttributeUsage(AttributeTargets.Struct, Inherited = false, AllowMultiple = false)]
 public sealed class ComponentAttribute : Attribute

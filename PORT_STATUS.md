@@ -1655,7 +1655,7 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     | Beef segment | the type that collides | C# segment |
     |---|---|---|
     | `Image` | `Image` | `Imaging` |
-    | `Scene` | `Scene` | `Scenes` |
+    | `Scene` | `Scene` | `Scenes` | (applied 2026-12-07, Core's two component attributes included)
     | `Model` | `Model` | `Models` |
     | `Settings` | `Settings` | `Configuration` |
     | `Heightfield` | `Heightfield` | `Heightfields` |
