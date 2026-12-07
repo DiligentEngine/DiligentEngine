@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The headless shell is not only a test double: it is the reference for what a real backend
+       must provide, so what is pinned here is the behaviour every backend owes. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Shell.Null.Tests</RootNamespace>
+    <AssemblyName>Diligent.Shell.Null.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Shell.Null\Diligent.Shell.Null.csproj" />
+  </ItemGroup>
+
+</Project>

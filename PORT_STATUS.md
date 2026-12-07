@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 22 of 26; builds clean, 2,440 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 74 of 137 rows |
-| `.bf` files left to translate | 3369 under `Code/` |
+| current wave | 4, 23 of 26; builds clean, 2,459 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 75 of 137 rows |
+| `.bf` files left to translate | 3363 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -436,7 +436,14 @@ they land.
       registry that announces every transition. 10 cases, the Beef's 9 plus one for an unbalanced
       Leave, which the Beef asserted and a release build dropped
 - [ ] `Net.Tls` (547 code, 0 tests)
-- [ ] `Shell.Null` (402 code, 366 tests)
+- [x] `Shell.Null` (402 code, 366 tests; measured 493 code and 439 test lines). A shell with no
+      operating system behind it, and the module seven other suites were waiting on. Headless does
+      not mean inert, which is the whole point of it: window creation, the deferred destroy and
+      flush, main window tracking by id so destroying it never promotes another into its place,
+      the close handler's veto, an in memory clipboard that really round trips, devices that
+      report nothing but always answer, and dialogs that call back at once with nothing rather
+      than never answering. It is also the REFERENCE for what a real backend owes, so what its
+      tests pin is every backend's contract. 19 cases, the Beef's 19 case for case
 - [ ] `VFS.Pak` (381 code, 293 tests)
 - [x] `Profiler.Capture` (373 code, 248 tests), as `Diligent.Profiling.Capture`. A capture of
       the next few seconds: arm the profiler, let the time run, wait GpuGraceFrames more for the
@@ -1115,6 +1122,10 @@ here gets rediscovered as a bug.
 | `StripSources` replaces list entries rather than clearing strings | `Shaders.Resource/ShaderSource.cs` | the Beef cleared each `String` IN PLACE, which every view into it then saw at once. A C# string cannot be cleared, so the list entries are replaced. The difference is visible only to a ShaderProgram handed out BEFORE the strip, which keeps the source it was built with; no caller strips across a live program, and the comment says so |
 | `ShaderSystem` lives in `Diligent.Shaders`, not `Diligent.Shaders.System` | `Shaders.Resource/*.cs` | the assembly is Diligent.Shaders.System and the namespace is Diligent.Shaders, which is what keeps `using Diligent.Shaders.System;` from colliding with `System` inside a `Diligent.Shaders.*` namespace. Code under Diligent.Shaders.Resource needs no using at all: the parent namespace is already in scope. Worth a row because the error, that `System` does not exist in `Diligent.Shaders`, reads like a missing reference |
 | A Beef test that printed SKIP becomes `Assert.Skip` | `Shaders.Resource.Tests/ShaderFactoryTests.cs` | four cases need a DXC runtime beside the binary. The Beef wrote the line to the console and returned, which its runner counted as a PASS, so a machine without DXC reported seven passing cases having compiled nothing. `Assert.Skip` tells the runner. All four ran on this machine and the suite reports 0 skips, which is how that is now checkable |
+| A null window's native handle is its id, not a pointer to itself | `Shell.Null/NullWindow.cs` | the Beef put `Internal.UnsafeCastToPtr(this)` in `NativeWindow.Window`, and a test took the surface away and checked the handle went null. Nothing ever dereferences it, so what the pointer supplied was a value that is distinct per window and never zero: the id is that, without pinning a managed object or handing out an address |
+| `SetScreens` copies nothing, because a C# string cannot be mutated behind it | `Shell.Null/NullWindowManager.cs` | the Beef's Screen BORROWED a `String` for its name, so the manager copied each one and a case proved it by mutating the string it had handed over. A C# `Screen` struct holds an immutable `string`, so the struct copy is already safe and that mutation has no counterpart to write |
+| The last text input area is a named record, not an unnamed tuple | `Shell.Null/NullWindow.cs` | the Beef held `(int32 x, int32 y, int32 width, int32 height, int32 caretX)` and read it positionally. A C# tuple would work the same way; a `readonly record struct TextInputArea` spells the five out at every use and compares in one assertion |
+| A headless shell's default settings are `Create()`, never `default` | `Shell.Null/NullShell.cs` | the Beef's `NullShell(WindowSettings settings = .())` ran the struct's field initialisers, so the default shell got a 1280 by 720 window titled Shell, which a case asserts. A C# default parameter cannot call `Create()`, and `default` would zero every field: no title and no size, with the case failing on the title and nothing else saying why. The parameter is nullable and null means `WindowSettings.Create()`. The fourth time this trap has been paid for in the port |
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.
