@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The engine's runtime mesh: a static vertex stream, an index buffer, submeshes, bounds, the
+       geometry operations over that stream, and the procedural primitives.
+
+       Distinct from an imported model, which is a loaded FILE's representation. This is the
+       canonical, upload ready form the renderer and scene components consume. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Geometry</RootNamespace>
+    <AssemblyName>Diligent.Geometry</AssemblyName>
+    <Description>The runtime mesh, its index buffer, its skinning stream and the primitives.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+  </ItemGroup>
+
+</Project>

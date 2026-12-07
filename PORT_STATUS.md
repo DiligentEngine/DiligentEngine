@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 4, 24 of 26; builds clean, 2,478 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 77 of 137 rows |
-| `.bf` files left to translate | 3352 under `Code/` |
+| current wave | 4, 25 of 26; builds clean, 2,506 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 78 of 137 rows |
+| `.bf` files left to translate | 3339 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -290,7 +290,16 @@ Started, in file order rather than as one commit:
       outright; the copying constructor against `Adopt`, which is the mistake two constructors
       would have made; and two on the packer the Beef left unsaid, a source in another format
       and a null image
-- [ ] `Geometry` (1,091 code, 321 tests)
+- [x] `Geometry` (1,091 code, 321 tests; measured 1,032 code and 729 test lines). The engine's
+      runtime mesh: a static vertex stream, a format tagged index buffer, submeshes, bounds, the
+      geometry operations over that stream, and the procedural primitives. The design point is
+      that a SkinnedMesh IS-A StaticMesh with its static data byte identical and in the same
+      place, so it passes anywhere a static mesh is expected and the static draw path just works.
+      Two things are contracts rather than implementation: the 52 and 24 byte stream layouts, which
+      a shader reads by offset, so the structs are sequential and the sizes AND every field offset
+      are asserted; and the winding of every primitive, which is checked twice over on different
+      assumptions, because a reversed sphere is invisible in every other measurement and shows up
+      only as back face culling hiding the whole shell. 28 cases, the Beef's 28 case for case
 - [x] `VFS` (1,056 code, 543 tests). The scheme mount table, the five capability interfaces, the
       native backend with its mapped top-level folder, and the stat-sweep change source. 40 cases,
       the Beef's 37 plus three for UnreadableFiles, which the Beef shipped untested and is the one
@@ -1142,6 +1151,11 @@ here gets rediscovered as a bug.
 | The validation default tests `DEBUG`, not `RELEASE` | `Graphics/GraphicsDeviceDesc.cs` | the Beef wrote `#if RELEASE` for a validation default that is off in an optimized build. C# defines DEBUG for a debug build and nothing for release, so the test is inverted rather than renamed. The first preprocessor conditional in the port, and its case tests the same way |
 | `PresentModes.Named` is a read-only span over a private array | `Graphics/RenderWindowDesc.cs` | the Beef exposed a `NamedPresentMode[3]` field, which is a value array: a caller reading it got a copy. A C# array field hands out the reference, so any caller could rewrite the table every executable's settings parse through. The array is private and the property is a `ReadOnlySpan` of it |
 | The web backend's one frame clamp is a note, not code | `Graphics/GraphicsDevice.cs` | the Beef clamped frames in flight to ONE under `BF_PLATFORM_WASM`, because a browser surface hands out a single reused texture while submit validates asynchronously: more than one frame in flight drops submits and silently produces nothing from a one shot bake. RHI.WebGPU is not ported, so there is no symbol to test; the reasoning is recorded at the clamp site so it goes back WITH that backend rather than being rediscovered |
+| `[CRepr]` becomes `[StructLayout(LayoutKind.Sequential)]` | `Geometry/StaticMeshVertex.cs`, `VertexSkinning.cs` | both are GPU layout contracts uploaded verbatim and read by a shader that knows where each attribute sits, which is what the Beef's `[CRepr]` guaranteed against its packer reordering fields. The tests measure the result rather than trusting it: `Marshal.SizeOf` for the 52 and 24 byte strides, `Marshal.OffsetOf` for all five vertex fields and both skinning fields |
+| C# has no `alignof`, so the alignment is MEASURED | `Geometry.Tests/GeometryTests.cs` | the Beef asserted `alignof(StaticMeshVertex) == 4`, which is the difference between a packed stream and a SIMD aligned one whose stride would be padded to 64. A probe struct of a byte followed by the vertex puts it at the vertex's alignment, and `Marshal.OffsetOf` reads that back as 4. The size assertion alone would catch the padding, but not the intent |
+| A Beef `Float3[3]` becomes three named fields | `Geometry/MeshRaycast.cs` | the hit's three corners were a value array, read by index in NearestCorner's loop. Core's inline array sizes are 2, 4, 8 and 16, so a Buffer4 would leave a fourth element a reader has to know to ignore. The three are named, and a `Corner(int)` accessor serves the loop |
+| `StaticMeshLife` needs no SharedObject | `Geometry/StaticMeshLife.cs` | the Beef derived it from SharedObject so several owners could share one token and the last out released it, and a holder called Retain and Forget. A `WeakReference` to a plain object stops resolving once the mesh is collected, which is the whole question a GPU cache asks, so the token is an empty sealed class. SharedObject was never ported; ResourceHold made the same call for the same reason |
+| CA1517 is suppressed over the tangent span, with the reason | `Geometry/StaticMesh.cs` | the analyzer reads `GenerateTangentsImpl`'s `Span<StaticMeshVertex>` as read-only and asks for a ReadOnlySpan. It is wrong: the final loop writes `vertices[i].Tangent` through the span's ref returning indexer, which a ReadOnlySpan refuses outright, and writing the tangents back is what the method is FOR. Suppressed at the signature rather than project wide, so the next one of these is still reported |
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.
