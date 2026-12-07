@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,037 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 94 of 137 rows, plus the descriptor generator |
-| `.bf` files left to translate | 3025 under `Code/` |
+| current wave | 5 begun; builds clean, 3,054 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 96 of 137 rows, plus the descriptor generator |
+| `.bf` files left to translate | 3018 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -828,7 +828,10 @@ they land.
       host's list IS that reference, so a sweep on either side leaves the other intact by
       construction. This is the second site to retire RefCounted and the second to need nothing
       in its place; see Http
-- [ ] `Fonts.DistanceField` (159 code, 80 tests)
+- [x] `Fonts.DistanceField` (159 code, 80 tests; measured 146 code and 171 test lines).
+      COMPLETE, 9 cases, the Beef's 9. The distance field atlas and nothing else: RGBA8 linear
+      pixels and a region per glyph, with no msdfgen anywhere near it, which is the whole point of
+      the split. One divergence: `SetPixels` drops the list it replaces rather than deleting it.
 - [ ] `Fonts.Bidi` (102 code, 0 tests)
 
 ### Wave 6: 11 of 24 (20,718 code, 10,610 tests)
@@ -1119,7 +1122,14 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [ ] `Materials.Pipeline` (474 code, 448 tests)
 - [ ] `Physics.Pipeline` (433 code, 303 tests)
 - [ ] `Model.Resource` (384 code, 0 tests)
-- [ ] `PropertyAnimation.Resource` (305 code, 191 tests)
+- [x] `PropertyAnimation.Resource` (305 code, 191 tests; measured 338 code and 314 test lines).
+      COMPLETE, 8 cases, the Beef's 8. The cooked clip's flat parallel array wire, described by
+      hand rather than generated so the asset's legacy reader has somewhere to live, and its
+      factory.
+      Two divergences. The factory's type check is the pattern match alone, as the other resource
+      layers' are. And a test that sets a key's tangent mode goes through
+      `CollectionsMarshal.AsSpan`: `Keys[0].TangentMode = x` over a C# list writes to a copy and
+      is lost, the same trap the scene's transform writes hit.
 - [ ] `GUI.VFS` (128 code, 97 tests)
 
 ### Wave 9: 0 of 6 (7,551 code, 5,612 tests)

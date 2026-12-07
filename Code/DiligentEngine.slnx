@@ -120,6 +120,8 @@
     <Project Path="Foundation/Diligent.PropertyAnimation/Diligent.PropertyAnimation.csproj" />
     <Project Path="Foundation/Diligent.GUI.Resources/Diligent.GUI.Resources.csproj" />
     <Project Path="Foundation/Diligent.Net.Replication/Diligent.Net.Replication.csproj" />
+    <Project Path="Foundation/Diligent.Fonts.DistanceField/Diligent.Fonts.DistanceField.csproj" />
+    <Project Path="Foundation/Diligent.PropertyAnimation.Resource/Diligent.PropertyAnimation.Resource.csproj" />
     <Project Path="Foundation/Diligent.Animation.Tests/Diligent.Animation.Tests.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Tests/Diligent.Scenes.Tests.csproj" />
     <Project Path="Foundation/Diligent.Animation.Resource.Tests/Diligent.Animation.Resource.Tests.csproj" />
@@ -127,6 +129,8 @@
     <Project Path="Foundation/Diligent.PropertyAnimation.Tests/Diligent.PropertyAnimation.Tests.csproj" />
     <Project Path="Foundation/Diligent.GUI.Resources.Tests/Diligent.GUI.Resources.Tests.csproj" />
     <Project Path="Foundation/Diligent.Net.Replication.Tests/Diligent.Net.Replication.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Fonts.DistanceField.Tests/Diligent.Fonts.DistanceField.Tests.csproj" />
+    <Project Path="Foundation/Diligent.PropertyAnimation.Resource.Tests/Diligent.PropertyAnimation.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Materials/Diligent.Materials.csproj" />
     <Project Path="Foundation/Diligent.Materials.Tests/Diligent.Materials.Tests.csproj" />
     <Project Path="Foundation/Diligent.Mcp/Diligent.Mcp.csproj" />

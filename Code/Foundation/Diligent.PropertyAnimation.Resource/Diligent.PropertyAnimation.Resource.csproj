@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The cooked property animation clip: flat parallel arrays, so the serializer never nests,
+       and its factory. Described by hand rather than generated, for the asset's legacy reader. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.PropertyAnimation.Resource</RootNamespace>
+    <AssemblyName>Diligent.PropertyAnimation.Resource</AssemblyName>
+    <Description>Property animation resources: the cooked clip and its factory.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.PropertyAnimation\Diligent.PropertyAnimation.csproj" />
+    <ProjectReference Include="..\Diligent.Resource\Diligent.Resource.csproj" />
+  </ItemGroup>
+
+</Project>

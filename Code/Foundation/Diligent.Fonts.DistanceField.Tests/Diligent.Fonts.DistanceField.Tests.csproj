@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The runtime half of a distance field atlas: reading one back, with no baker in sight. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Fonts.DistanceField.Tests</RootNamespace>
+    <AssemblyName>Diligent.Fonts.DistanceField.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Fonts.DistanceField\Diligent.Fonts.DistanceField.csproj" />
+  </ItemGroup>
+
+</Project>
