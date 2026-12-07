@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The meshoptimizer binding. It declares ONLY what the trimmed vendoring defines; see
+       PROVENANCE.md for why that matters. -->
+
+  <PropertyGroup>
+    <RootNamespace>MeshOptimizer</RootNamespace>
+    <AssemblyName>meshoptimizer.Net</AssemblyName>
+    <Description>meshoptimizer bindings: index and vertex optimisation, simplification, analysis.</Description>
+    <AnalysisLevel>latest-none</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="src\**" />
+    <Compile Include="src\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+    <Content Include="..\meshoptimizer-Beef\dist\Release-Win64\meshoptimizer.dll"
+             Link="meshoptimizer.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>

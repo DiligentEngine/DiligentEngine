@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The HarfBuzz binding against the real library, shaping real text with a real font. -->
+
+  <PropertyGroup>
+    <RootNamespace>HarfBuzz.Tests</RootNamespace>
+    <AssemblyName>harfbuzz.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\harfbuzz-Net\harfbuzz.Net.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Inter, which the editor already ships under the SIL Open Font Licence (its text is
+         beside the font in Data/Editor/Fonts/inter/OFL.txt). Used rather than vendored again:
+         one copy of a font in the repository. -->
+    <Content Include="..\..\Data\Editor\Fonts\inter\Inter-Regular.ttf"
+             Link="Inter-Regular.ttf" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>

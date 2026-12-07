@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The HarfBuzz binding: OpenType text shaping, bound directly since HarfBuzz is a C API
+       already. See PROVENANCE.md. -->
+
+  <PropertyGroup>
+    <RootNamespace>HarfBuzz</RootNamespace>
+    <AssemblyName>harfbuzz.Net</AssemblyName>
+    <Description>HarfBuzz bindings: the shaping surface the engine's font services call.</Description>
+    <AnalysisLevel>latest-none</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="src\**" />
+    <Compile Include="src\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+    <Content Include="..\harfbuzz-Beef\dist\Release-Win64\harfbuzz.dll"
+             Link="harfbuzz.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The meshoptimizer binding against the real library, on a generated grid mesh. -->
+
+  <PropertyGroup>
+    <RootNamespace>MeshOptimizer.Tests</RootNamespace>
+    <AssemblyName>meshoptimizer.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\meshoptimizer-Net\meshoptimizer.Net.csproj" />
+  </ItemGroup>
+
+</Project>

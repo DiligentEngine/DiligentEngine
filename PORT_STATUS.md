@@ -1819,8 +1819,8 @@ the state.
 | `ufbx-Beef` | 7,736 | `Model.FBX` | 6 | not started |
 | `cgltf-Beef` | 865 | `Model.GLTF` | 6 | not started |
 | `msdfgen-Beef` | 319 | `Fonts.DistanceField.Baker` | 6 | not started, shim likely written fresh |
-| `harfbuzz-Beef` | 319 | `Fonts.HarfBuzz` | 6 | not started |
-| `meshoptimizer-Beef` | 366 | `Geometry.Pipeline` | 7 | not started |
+| `harfbuzz-Beef` | 219 | `Fonts.HarfBuzz` | 6 | DONE, by hand: `Dependencies/harfbuzz-Net`, 10 cases against the real library, shaping real text with a real font. The opaque handles are typed `readonly struct`s rather than `nint`, keeping what the Beef's empty `[CRepr] struct`s gave. The 319 this row read was the binding's 219 plus the dependency's own 100 line Beef test program, which is not ported: the C# binding has its own suite |
+| `meshoptimizer-Beef` | 301 | `Geometry.Pipeline` | 7 | DONE, by hand: `Dependencies/meshoptimizer-Net`, 8 cases against the real library on a generated grid mesh. Declares ONLY what the trimmed vendoring defines, since anything else links fine and fails on first call. The 366 this row read was the binding's 301 plus the dependency's own 65 line Beef test program, which is not ported: the C# binding has its own suite |
 
 Not ported at all, and why: `Win32-Beef` (54,810, `RHI.DX12` alone), `wgpu-Beef` (5,495,
 deferred with `RHI.WebGPU`), `cimgui` (8,715) and `recastnavigation` (3,544, DotRecast may mean no
