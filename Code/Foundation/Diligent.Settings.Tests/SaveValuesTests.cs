@@ -128,7 +128,7 @@ public class SaveValuesTests
     [Fact]
     public void ASaveValueOfAKindThisBuildDoesNotKnowIsSkippedTheRestRead()
     {
-        SaveValues.Register();
+        SerializableRegistry registry = OwnRegistry();
         SerializerFactory factory = XmlSerializerFactory();
         Settings store = new Settings();
         _ = store.Section<SaveValues>().SetInt("a.before", 1);
@@ -147,7 +147,7 @@ public class SaveValuesTests
         _ = edited.Write(Encoding.UTF8.GetBytes(text));
         Assert.Equal(0, edited.Seek(0, System.IO.SeekOrigin.Begin));
         Settings read = new Settings();
-        Assert.True(read.Load(edited, factory).IsOk);
+        Assert.True(read.Load(edited, factory, registry).IsOk);
         SaveValues? values = read.Find<SaveValues>();
         Assert.NotNull(values);
         Assert.Equal(2, values.Count);
@@ -156,9 +156,24 @@ public class SaveValuesTests
         Assert.False(values.Has("m.marker"));
     }
 
+    /// A registry of this project's own rather than the global one.
+    ///
+    /// Registration is a STARTUP act: the engine registers its types and then loads, and
+    /// SerializableRegistry is a plain dictionary that assumes no write races a read. xunit runs
+    /// test classes in parallel, so two cases calling `SaveValues.Register()` on the global
+    /// registry write it while a third reads it, and the read intermittently misses a type that
+    /// is there. The Beef's runner was sequential and never saw this. UnknownSectionTests already
+    /// takes its own registry for the same reason, so the cases here do too.
+    private static SerializableRegistry OwnRegistry()
+    {
+        SerializableRegistry registry = new SerializableRegistry();
+        SaveValues.Register(registry);
+        return registry;
+    }
+
     private static void RoundTrip(SerializerFactory factory)
     {
-        SaveValues.Register();
+        SerializableRegistry registry = OwnRegistry();
         MemoryStream stream = new MemoryStream();
         {
             Settings store = new Settings();
@@ -173,7 +188,7 @@ public class SaveValuesTests
 
         Assert.Equal(0, stream.Seek(0, System.IO.SeekOrigin.Begin));
         Settings loaded = new Settings();
-        Assert.True(loaded.Load(stream, factory).IsOk);
+        Assert.True(loaded.Load(stream, factory, registry).IsOk);
         SaveValues? read = loaded.Find<SaveValues>();
         Assert.NotNull(read);
         Assert.Equal(5, read.Count);
