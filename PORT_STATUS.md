@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 2,832 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 85 of 137 rows, plus the descriptor generator (new) |
-| `.bf` files left to translate | 3159 under `Code/` |
+| current wave | 5 begun; builds clean, 2,848 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 86 of 137 rows, plus the descriptor generator (new) |
+| `.bf` files left to translate | 3155 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -242,9 +242,9 @@ Started, in file order rather than as one commit:
 
 ### Wave 3: 12 of 20 (33,102 code, 14,795 tests)
 
-- [~] `Animation` (4,350 code, 2,482 tests; measured 3,955 code and 2,737 test lines, 80 cases).
-      IN PROGRESS, in four layers: the DATA, the player, the state graph, then IK. Done: the
-      vocabulary, the skeleton, the clip and the SAMPLER.
+- [x] `Animation` (4,350 code, 2,482 tests; measured 3,955 code and 2,737 test lines).
+      COMPLETE, 82 cases, the Beef's 80 plus two, in four layers: the DATA, the player, the state
+      graph, then IK. First the vocabulary, the skeleton, the clip and the SAMPLER.
       Four divergences, three of them the collector's doing.
       AnimationPose is a READONLY REF STRUCT. It holds Spans over bones somebody else owns, and
       the Beef's comment could only ask a reader not to outlive them; a ref struct cannot be a
@@ -299,7 +299,24 @@ Started, in file order rather than as one commit:
       21 more cases: the Beef's 16 plus the 5 the earlier layers deferred, which sit together in
       AnimationGraphRootMotionTests because what they have in common is the graph player. 66 in
       all so far.
-      Left: InverseKinematics (691 lines, 16 cases)
+      Then INVERSE KINEMATICS, the module's densest file: a two bone chain, an aim shared over a
+      spine, and a foot solve over both. Pure functions over a skeleton, a local pose and its model
+      space matrices, with no physics and no scene; each writes local rotations and keeps the cache
+      current from the highest bone it changed down, so bones above a chain never move.
+      Four divergences. The fixed buffers in FootIkState and FootIkResult become Core's Buffer4,
+      which is the same four floats inline; the per solve scratch (the poses a weight blend holds
+      back, the per leg goals) is `stackalloc`, so nothing here allocates, as the Beef's comment
+      promises. TwoBoneIkSettings, AimIkSettings and FootIkSettings are the ninth, tenth and
+      eleventh sites of the `default` versus `new` trap and all three get explicit parameterless
+      constructors: a defaulted AimIkSettings aims along no axis with no reach and no weight.
+      CA1517 is suppressed over TurnInModel with its reason, as at Geometry's
+      GenerateTangentsImpl: the analyzer reads the span as read only and the body writes a
+      rotation through it, which is what the method is for. And SolveFootIk's easing is a local
+      function RETURNING the eased value rather than the Beef's one taking `ref`, because a
+      Buffer4 element cannot be passed by reference into a local function that also captures.
+      16 cases, the Beef's 16 across three files, including the one that pins the cache's storage
+      neither moving nor growing over twenty frames of solving: the Beef compared the span's Ptr,
+      and the address of the first element says the same thing.
 - [x] `Shaders` (3,916 code, 1,880 tests). The permutation flags and the one table that names
       their defines, the compile and cook option shapes, the properties and effect block parsers
       with the HLSL they generate, the variant model (a stage's declared mask, the
