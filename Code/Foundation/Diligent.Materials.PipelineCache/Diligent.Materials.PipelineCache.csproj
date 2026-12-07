@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The render side pipeline cache: a pipeline config, the layout it draws through and the
+       target format it writes, mapped to a compiled render pipeline, rebuilt when its shader
+       is reloaded. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Materials.PipelineCache</RootNamespace>
+    <AssemblyName>Diligent.Materials.PipelineCache</AssemblyName>
+    <Description>The pipeline state cache: configs and layouts to compiled pipelines.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Materials\Diligent.Materials.csproj" />
+    <ProjectReference Include="..\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The RHI's handle aliases. A global using belongs to its assembly, so a consumer that
+         wants the short names links the file, as Diligent.Materials does. -->
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- The linked Aliases.cs declares every RHI handle alias and this module uses three, so the
+         rest read as unnecessary usings. Suppressed as Diligent.Materials does, for the same
+         reason: the file is shared, not trimmed per consumer. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+</Project>

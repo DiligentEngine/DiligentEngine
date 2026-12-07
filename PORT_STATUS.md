@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,180 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 68 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2945 under `Code/` |
+| current wave | 5 begun; builds clean, 3,197 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 69 of 137 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2942 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -724,7 +724,7 @@ they land.
       those suites are written in, and the Vulkan backend's are what exercise it
 - [ ] `Model.IO` (131 code, 0 tests)
 
-### Wave 5: 9 of 16 (18,731 code, 13,134 tests)
+### Wave 5: 10 of 16 (18,731 code, 13,134 tests)
 
 - [x] `VG` (6,426 code, 3,552 tests). Ported in four layers rather than as one commit, as
       `Core` was: the module is 44 files and 6,380 lines of Sedulous with 5,739 of tests, which is
@@ -776,7 +776,20 @@ they land.
 - [ ] `Http.Client` (1,031 code, 692 tests)
 - [ ] `Pipeline.Core` (675 code, 0 tests)
 - [ ] `Net.Tls.MbedTLS` (602 code, 474 tests)
-- [ ] `Materials.PipelineCache` (304 code, 236 tests)
+- [x] `Materials.PipelineCache` (304 code, 236 tests; measured 301 code and 455 test lines).
+      COMPLETE, 17 cases, the Beef's 17. The render side pipeline cache: a config, the layout it
+      draws through and the target format it writes, mapped to a compiled pipeline, with reload
+      handled by VERSION POLLING at the point of use rather than listener bookkeeping.
+      Three divergences.
+      The vertex buffer and colour target lists are ARRAYS. The Beef declared fixed sized ones on
+      the stack and handed the descriptor pointers into them; a RHI descriptor's spans are
+      ReadOnlyMemory here, which cannot be made from the stack, and the pipeline outlives the
+      call that built it.
+      An entry does NOT copy the shader's name. The Beef kept its own String because the config
+      held a view into storage that may go; a C# string is a reference the collector keeps alive,
+      so the config is stored as it came.
+      The cache is DISPOSABLE where the Beef had a destructor: the pipelines are the device's,
+      and a finalizer is the wrong place to hand them back.
 - [x] `Fonts.Coverage` (293 code, 206 tests; measured 283 code and 425 test lines). A font and an
       atlas whose tables were baked ahead of time, with no rasteriser behind either: what lets a
       shipped game carry fonts without linking a font parser, and a `.font` resource load straight

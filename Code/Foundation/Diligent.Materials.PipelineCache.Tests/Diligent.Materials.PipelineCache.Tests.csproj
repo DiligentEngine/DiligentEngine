@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Building, caching and rebuilding a pipeline when its shader is reloaded, over the null
+       device and a shader system fed from a cooked pack: nothing here is about compiling, so
+       the tests run everywhere rather than only where a shader compiler is installed. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Materials.PipelineCache.Tests</RootNamespace>
+    <AssemblyName>Diligent.Materials.PipelineCache.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Materials.PipelineCache\Diligent.Materials.PipelineCache.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>
