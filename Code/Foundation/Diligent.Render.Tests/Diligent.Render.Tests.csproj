@@ -1,12 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- The renderer's suites, landing layer by layer with the code they cover. What is here now is
-       the category registry, the level of detail pick, the pose selection and the debug font. -->
+       the pure leaves and the GPU resource plumbing. -->
 
   <PropertyGroup>
     <RootNamespace>Diligent.Render.Tests</RootNamespace>
     <OutputType>Exe</OutputType>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, and this names
+         most but not all of them. An unused alias there is not an unused using here to
+         delete: the file belongs to the RHI. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,6 +21,13 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Render\Diligent.Render.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The handle aliases, compiled from the RHI's own file rather than kept as a second
+         copy, as VG.Renderer and the RHI's own tests do. -->
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
   </ItemGroup>
 
 </Project>

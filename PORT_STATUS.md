@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,845 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,871 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 94 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2670 under `Code/` |
+| `.bf` files left to translate | 2658 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1667,6 +1667,39 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
         `MeshThresholds` returns `ReadOnlySpan<float>` over `CollectionsMarshal.AsSpan`, the same
         view over the list's own storage the Beef built from `List.Ptr`, sliced rather than
         copied.
+  - [x] the GPU resource plumbing: `GpuBufferAlloc`, `GpuBufferPool`, `DynamicUniformRange`,
+        `DynamicUniformRing`, `ViewUniformRing`, `GpuMesh`, `GpuMeshCache`, `BindGroupInputs`,
+        `BindGroupCache`, `BindGroups`, `ViewSlots`. 26 cases, the Beef's 26, over three suites.
+        `InstanceTable` and `GpuInstanceBuffer` wait for the extraction layer, their suite needing
+        ExtractedScene and MeshRenderData; `MeshGpuData` waits for the push constant structs,
+        MeshGpuLayoutTests pinning the whole module's GPU layout contract at once.
+        Five divergences.
+        THE BIND GROUP CACHE IS NOT GENERIC. The Beef took its slot count as a const generic
+        parameter (`BindGroupCache<3>`, `BindGroupInputs<5>`), which C# has no equivalent of: a
+        type parameter cannot size an inline array. So `BindGroupInputs` carries the count as a
+        value beside storage for the largest the engine asks for (5; every instantiation across
+        the tree is 1, 3 or 5), `Matches` compares it first, and `BindGroupCache` drops its
+        parameter. Nothing is read past the count, so what is given up is the compile time
+        separation between a three slot cache and a five slot one: a mismatch the Beef refused to
+        compile is now a cache miss.
+        `BindGroupInputs` also implements equality, which the Beef left to `Matches` alone; a C#
+        struct used as a dictionary value wants it, and both sides answer through `Matches`.
+        The pools and rings are DISPOSABLE where the Beef had destructors: they own device
+        buffers, and a finalizer is the wrong place to reach back into a device. `RenderHarness`
+        calls `Backend.Destroy()` on the way out, as MaterialSystemFixture does.
+        `GpuMesh.BuildDepthStream` writes through `MemoryMarshal.Write` over a span of the list's
+        own storage, where the Beef advanced a `uint8*` through it: no unsafe block, and it cannot
+        run past the end.
+        A MESH DIES WHEN IT IS COLLECTED, so the case for retiring a gone mesh's streams makes
+        and drops it inside a `[MethodImpl(NoInlining)]` method of its own (a local would stay
+        rooted in the calling frame) and then ASSERTS that the life token went dead before
+        ticking. The whole case rests on the cache seeing a dead token, so a mesh that survived
+        would have made it pass for the wrong reason. The Beef deleted the mesh outright.
+        `Diligent.Core.Math` has only `float` and `int` overloads of `Max`, so the unsigned sites
+        call `System.Math.Max` and those files do not import it, as the `Clamp` note records
+        elsewhere.
+        Both projects LINK the RHI's `Aliases.cs` and carry the `IDE0005` exemption, as
+        VG.Renderer does and for the same reason.
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
 - [ ] `GUI.Code` (5,816 code, 2,235 tests)
 - [ ] `Profiler.GUI` (3,708 code, 1,033 tests)
