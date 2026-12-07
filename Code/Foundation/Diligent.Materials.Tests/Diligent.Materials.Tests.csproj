@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The material layer: the pipeline key, the predefined vertex layouts, and the declared
+       property model. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Materials.Tests</RootNamespace>
+    <AssemblyName>Diligent.Materials.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Materials\Diligent.Materials.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
+  </ItemGroup>
+
+</Project>

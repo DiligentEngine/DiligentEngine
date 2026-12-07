@@ -111,6 +111,8 @@
     <Project Path="Foundation/Diligent.Net.Tests/Diligent.Net.Tests.csproj" />
     <Project Path="Foundation/Diligent.Http/Diligent.Http.csproj" />
     <Project Path="Foundation/Diligent.Http.Tests/Diligent.Http.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Materials/Diligent.Materials.csproj" />
+    <Project Path="Foundation/Diligent.Materials.Tests/Diligent.Materials.Tests.csproj" />
     <Project Path="Foundation/Diligent.Mcp/Diligent.Mcp.csproj" />
     <Project Path="Foundation/Diligent.Mcp.Tests/Diligent.Mcp.Tests.csproj" />
     <Project Path="Foundation/Diligent.Mcp.Http/Diligent.Mcp.Http.csproj" />

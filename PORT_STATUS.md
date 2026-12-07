@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 2,708 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 2,725 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 84 of 137 rows, plus the descriptor generator (new) |
-| `.bf` files left to translate | 3233 under `Code/` |
+| `.bf` files left to translate | 3220 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -447,7 +447,31 @@ they land.
       unordered access, a draw without a viewport refused where a bundle's is not, a statistics
       query that will not nest, the acquire, present and resize cycle, and a present forwarded the
       UNWRAPPED queue because a real backend casts it to its own type
-- [ ] `Materials` (2,572 code, 589 tests)
+- [~] `Materials` (2,572 code, 589 tests; measured 2,403 code and 1,331 test lines, 55 cases:
+      the ledger's test figure was out by more than half). IN PROGRESS, in two layers. Done: the
+      VOCABULARY, the declared property model, the predefined vertex layouts and the PIPELINE KEY.
+      PipelineConfig is the seventh site of the `default` versus `new` trap and the worst so far,
+      because it is a CACHE KEY: nine of its fields have a non-zero default, so a defaulted one is
+      a different pipeline from the one the writer meant (no vertex layout, no culling, depth
+      disabled, no colour target) and a cache would happily serve it. It gets an explicit
+      parameterless constructor, as RHI's RenderBundleDesc has, and a case of its own asserting
+      that `default` is NOT the constructed one, so the difference is on the record rather than in
+      a comment.
+      Three divergences. The Beef's `HashCode` property is `ContentHash`, still a ulong because it
+      is the pipeline cache's 64 bit key, with GetHashCode folded down from it so the two can
+      never disagree about which configs are the same; `[Commutable] operator==` becomes
+      IEquatable with the four members C# expects. VertexLayouts hands back ReadOnlyMemory over
+      static readonly arrays where the Beef returned a Span into a static fixed buffer: read only
+      because nothing stopped a caller writing through the shared table, and Memory rather than
+      Span because VertexBufferLayout STORES what it is given. And MaterialPropertyDef.Name and
+      MaterialEffectGroup's property names were VIEWS into the owner's own storage, with the Beef
+      warning that a def outliving its material dangles; a C# string is a reference the collector
+      keeps alive, so the warning has nothing to warn about and the effect group's parallel list
+      of owned names is gone.
+      17 cases, the Beef's 15 plus the `default` case and one pinning that the depth stream keeps
+      the full mesh layout's shader locations.
+      Left: Material, MaterialInstance, MaterialBuilder, MaterialSystem, MaterialPresets and
+      IMaterialInstanceSink (1,550 lines) and their 40 cases
 - [x] `Shell.SDL3` (2,288 code, 719 tests). The desktop backend: the shell and its event pump,
       the window manager with its screens and capabilities, the window (native handles, software
       present, icons, geometry), the input manager and its keyboard, mouse, touch and gamepad
