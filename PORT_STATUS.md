@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,633 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 83 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2826 under `Code/` |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,676 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 89 of 139 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2749 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -270,7 +270,7 @@ Started, in file order rather than as one commit:
       Its test and `ExtensionAttributeTests`, which pinned that a Beef extension's attribute
       reaches the extended type, went with their subjects
 
-### Wave 3: 19 of 20 (33,102 code, 14,795 tests)
+### Wave 3: 20 of 20 (33,102 code, 14,795 tests)
 
 - [x] `Animation` (4,350 code, 2,482 tests; measured 3,955 code and 2,737 test lines).
       COMPLETE, 82 cases, the Beef's 80 plus two, in four layers: the DATA, the player, the state
@@ -425,13 +425,38 @@ Started, in file order rather than as one commit:
       directly. The RPC table hashes a name to the wire with FNV-1a and ignores a call this build
       does not know, so a peer running newer code cannot take a server down. 22 more cases, the
       Beef's 22, for 73 in the suite, stable over 10 consecutive runs
-- [ ] `Physics` (2,147 code, 1,657 tests; measured 2,407 code and 1,965 test lines). In two layers.
+- [x] `Physics` (2,147 code, 1,657 tests; measured 2,407 code and 1,965 test lines). In two layers.
   - [x] the value types and the cooking seam: the five enums, the body, shape, joint and character
         descs, the world settings, the dense semantic-times-group layer folding, the refcounted
         process wide runtime and the shared job pool, and `ShapeCooking` over the `jcb_*` seam. 4
         cases, the Beef's own, which run against the LIBRARY rather than against anything of ours so
         a joltc or Jolt upgrade that moves the seam fails here
-  - [ ] `PhysicsWorld` (1,650 lines) and its world triangles, with the remaining 43 cases
+  - [x] `PhysicsWorld` (1,650 lines) and its world triangles: the layer tables the broad phase and
+        the pair filter are driven by, bodies, the four queries, the per body pair contact
+        bookkeeping, characters and the five joint kinds. Split across six partial declarations on
+        the Beef's own section seams rather than one sixteen hundred line unit. 43 cases, the Beef's
+        own, for 47 in the suite.
+        Eight divergences, five of them the one root: a C# callback the backend calls cannot be an
+        instance method. The filter and listener procedures are `[UnmanagedCallersOnly]` statics,
+        and the world and each query's object ride the user word as a `GCHandle` where the Beef
+        passed a raw object pointer. The Beef's dispatch tells a filter MODE (three small integers)
+        from an object by size, which still holds because a GCHandle is an address in the runtime's
+        handle table; that is the runtime's business rather than a documented promise, so
+        `UserWord` CHECKS it, and a handle smaller than the last mode throws instead of being read
+        as a mode and quietly passing every body. The three procedure tables are allocated off the
+        unmanaged heap and never freed, because a C# static field of a struct type has no address
+        that stays put for the process and the backend keeps the pointer rather than copying what
+        it points at. `WithQueryShape`'s closure became `TryBuildQueryShape`, since a lambda cannot
+        close over a pointer; the validation it exists for, a non positive dimension refused in
+        front of the backend, stays in the one place. `FindPair` answers `ref ContactPair` tested
+        with `Unsafe.IsNullRef` where the Beef returned a pointer from `TryGetRef`, because writing
+        the pair back through a copy would lose every touch count the sleep bookkeeping turns on.
+        The two collectors hold their result BY VALUE, the Beef having pointed them at stack
+        locals. `ShapeDesc.Cooked` and `.HeightSamples` are `ReadOnlyMemory` rather than spans,
+        a struct field not being able to be a span: borrowed and read only while the body is
+        created, as before. And `JointId` and `CharacterId` are `global using` aliases in an
+        `Aliases.cs` a consumer LINKS rather than copies, as the RHI's backends link its own, a C#
+        alias being per assembly
 - [x] `Profiler` (1,893 code, 1,094 tests). The capture store threads record into without a
       lock, the views' arithmetic over a source, the capture file format and the process wide
       frontend. Ported as `Diligent.Profiling` (decision 19: the type `Profiler` keeps its name).
@@ -780,7 +805,7 @@ they land.
       `SupportsExtension` takes a span, which is what GetExtension now answers with, and the
       parameter is `extension` rather than the Beef's `@extension`: it is not a C# keyword.
 
-### Wave 5: 14 of 16 (18,731 code, 13,134 tests)
+### Wave 5: 15 of 16 (18,731 code, 13,134 tests)
 
 - [x] `VG` (6,426 code, 3,552 tests). Ported in four layers rather than as one commit, as
       `Core` was: the module is 44 files and 6,380 lines of Sedulous with 5,739 of tests, which is
@@ -1060,7 +1085,7 @@ they land.
       reason: 0xFE and 0xFD mean "take the direction from the first strong character", which is a
       different answer from a plain 0 or 1, and an enum makes passing the wrong one harder.
 
-### Wave 6: 15 of 25 (20,718 code, 10,610 tests)
+### Wave 6: 19 of 25 (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 

@@ -19,4 +19,9 @@
     <ProjectReference Include="..\Diligent.Physics\Diligent.Physics.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The Physics module's own handle aliases, not a second copy. -->
+    <Compile Include="..\Diligent.Physics\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
 </Project>

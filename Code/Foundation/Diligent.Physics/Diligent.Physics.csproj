@@ -13,8 +13,18 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- PhysicsJobPool is the module's own, as the Beef's was, and its suite checks that the
+         worker pool is shared by every world: the one thing here a test reads that a game does
+         not. -->
+    <InternalsVisibleTo Include="Diligent.Physics.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
     <ProjectReference Include="..\..\..\Dependencies\joltc-Net\joltc.Net.csproj" />
   </ItemGroup>
+
+  <!-- A plugin or satellite that speaks JointId and CharacterId links this file; the aliases are
+       global per ASSEMBLY, so a referencing project does not inherit them. -->
 
 </Project>
