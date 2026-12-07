@@ -14,7 +14,7 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 5 begun; builds clean, 3,368 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 81 of 138 rows, plus the descriptor generator and the samples |
+| modules ported | 81 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2830 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
@@ -183,9 +183,11 @@ turned up only three other suites, all genuinely blocked rather than missed: `Re
 on `Render`, `GUI.Fuzz.Tests` on `GUI`, and `VG.Backend.Tests` on the font bakers, `RHI.DX12` and
 `RHI.WebGPU`. MEASURE a row's suite before ticking it, rather than reading the figure beside it.
 
-The survey also MISSED A MODULE: `Runtime.SDL3`, 57 lines, had no row at all, and was found when
-its dependency landed and nothing in the ledger named it. It is a row now, as `Runtime.Desktop`,
-which is why the total is 138 and not 137.
+The survey also MISSED TWO MODULES. `Runtime.SDL3`, 57 lines, had no row at all, and was found
+when its dependency landed and nothing in the ledger named it; the sweep that followed found
+`Graphics.Gpu`, 76 lines, missing too. Both are rows now, the first as `Runtime.Desktop`, which
+is why the total is 139 and not 137. The nine script modules have no rows either, and that is
+correct: the no scripting decision drops them rather than porting them.
 
 ### Wave 1: 1 of 1 (0 code, 0 tests)
 
@@ -1637,12 +1639,21 @@ Not Foundation or Pipeline, but the five Engine modules that close them: `Render
       the scene facet by value and handed out a POINTER into itself, safe only because a domain
       module lives for the process. The facet is now the module or null.
 
-### Wave 13: 0 of 2 (955 code, 845 tests)
+### Wave 13: 0 of 3 (1,031 code, 845 tests)
 
 Unblocked by wave 12.
 
 - [ ] `Scene.Pipeline` (612 code, 636 tests)
 - [ ] `Render.Pipeline` (343 code, 209 tests)
+- [ ] `Graphics.Gpu` (measured 76 code, 0 tests). Turning a `GraphicsDeviceDesc` into a live
+      device on a real backend: the one place that names every backend at once, which is why it is
+      a module of its own rather than a function in `Graphics`.
+      BLOCKED on `RHI.DX12` and `RHI.WebGPU`, which it selects between, and it is the whole
+      reason both have to land before it. Vulkan and the null backend are here already.
+      THIS ROW DID NOT EXIST before 2026-12-07 either: the sweep that found `Runtime.SDL3` had no
+      row found this one too, and these were the only two. The nine script modules also have no
+      rows, which is correct, since the no scripting decision drops them rather than porting them.
+      Put in wave 13 because that is where its blockers leave it, not because the survey said so.
 
 ## The RHI samples
 
