@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Cooking a font record into a content database and loading it back as the runtime product,
+       with no rasterizer anywhere in the path. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Fonts.Resource.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Fonts.Resource\Diligent.Fonts.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+</Project>

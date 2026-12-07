@@ -1,0 +1,218 @@
+using System;
+using System.Collections.Generic;
+using Diligent.Core;
+using Diligent.Fonts.Coverage;
+using Diligent.Resource;
+using Xunit;
+
+namespace Diligent.Fonts.Resource.Tests;
+
+/// Resolving (family, size) over bound products, which is what the UI actually asks of a font: a
+/// name and a size, never a file.
+public sealed class ResourceFontServiceTests
+{
+    [Fact]
+    public void TheServiceResolvesAFamilyAndASize()
+    {
+        using FontFixture fixture = new FontFixture("scratch_fontsvc");
+
+        Guid id = fixture.Cook("font", FontResourcePixels.Coverage,
+            FontFixture.CoveragePixels());
+
+        Proxy<Font> proxy = fixture.Manager.Bind<Font>(id);
+        Assert.NotNull(proxy.Get);
+
+        using ResourceFontService service = new ResourceFontService();
+        service.AddFont(proxy.Get);
+
+        Assert.Equal("TestFamily", service.DefaultFontFamily);
+
+        // Exact.
+        CachedFont? at12 = service.GetFont("TestFamily", 12.0f);
+        Assert.NotNull(at12);
+        Assert.Equal(12.0f, at12.Font.PixelHeight);
+        Assert.NotNull(at12.Shaper);
+
+        // Closest, through the default family, for a size nothing was baked at.
+        CachedFont? at100 = service.GetFont(100.0f);
+        Assert.NotNull(at100);
+        Assert.Equal(24.0f, at100.Font.PixelHeight);
+
+        // A family nobody registered falls back to the default rather than returning null, so a
+        // missing font renders in something rather than not at all.
+        Assert.Same(at12, service.GetFont("NoSuchFamily", 12.0f));
+
+        // So HasFamily is what tells them apart.
+        Assert.True(service.HasFamily("TestFamily"));
+        Assert.False(service.HasFamily("NoSuchFamily"));
+    }
+
+    [Fact]
+    public void TheAtlasTextureResolvesBothWays()
+    {
+        using FontFixture fixture = new FontFixture("scratch_fontsvc_tex");
+
+        Guid id = fixture.Cook("font", FontResourcePixels.Coverage,
+            FontFixture.CoveragePixels());
+
+        Proxy<Font> proxy = fixture.Manager.Bind<Font>(id);
+        using ResourceFontService service = new ResourceFontService();
+        service.AddFont(proxy.Get);
+
+        CachedFont? at12 = service.GetFont("TestFamily", 12.0f);
+        Assert.NotNull(service.GetAtlasTexture(at12));
+        Assert.NotNull(service.GetAtlasTexture("TestFamily", 24.0f));
+
+        // The two sizes are separate bakes, so separate textures.
+        Assert.NotSame(service.GetAtlasTexture("TestFamily", 24.0f),
+            service.GetAtlasTexture(at12));
+
+        // An unregistered CachedFont has no texture rather than the first one that fits.
+        //
+        // The Beef passed three nulls; C#'s CachedFont takes a font and an atlas that are not
+        // nullable, so this is an empty baked pair, which is the same thing for the lookup: a
+        // CachedFont the service never handed out.
+        using CachedFont stranger = new CachedFont(new BakedFont(), new BakedFontAtlas());
+        Assert.Null(service.GetAtlasTexture(stranger));
+    }
+
+    /// End to end over the baked tables: the shaper reads only metrics and glyph info, so it
+    /// works on a font that came off disk exactly as it does on a parsed one.
+    [Fact]
+    public void ShapingRunsOverTheBakedTables()
+    {
+        using FontFixture fixture = new FontFixture("scratch_fontsvc_shape");
+
+        Guid id = fixture.Cook("font", FontResourcePixels.Coverage,
+            FontFixture.CoveragePixels());
+
+        Proxy<Font> proxy = fixture.Manager.Bind<Font>(id);
+        using ResourceFontService service = new ResourceFontService();
+        service.AddFont(proxy.Get);
+
+        CachedFont? at12 = service.GetFont("TestFamily", 12.0f);
+        Assert.NotNull(at12);
+
+        List<GlyphPosition> positions = [];
+        Result<float, FontLoadResult> shaped =
+            at12.Shaper!.ShapeText(at12.Font, "A", positions);
+        Assert.True(shaped.IsOk);
+        Assert.Equal(6.0f, shaped.Value);
+        Assert.Single(positions);
+    }
+
+    /// A distance field serves every size from ONE bake, so a size nothing was baked at gets a
+    /// scaled view rather than the bake-size tables.
+    [Fact]
+    public void DistanceFieldFamiliesSynthesizeScaledViews()
+    {
+        using FontFixture fixture = new FontFixture("scratch_fontsvc_df");
+
+        Guid id = fixture.Cook("font", FontResourcePixels.DistanceField,
+            FontFixture.DistanceFieldPixels());
+
+        Proxy<Font> proxy = fixture.Manager.Bind<Font>(id);
+        using ResourceFontService service = new ResourceFontService();
+        service.AddFont(proxy.Get);
+
+        // A baked size resolves to the product itself, with nothing wrapped.
+        CachedFont? at12 = service.GetFont("TestFamily", 12.0f);
+        Assert.NotNull(at12);
+        Assert.Equal(12.0f, at12.Font.PixelHeight);
+
+        // A size nothing was baked at gets a view over the nearest bake.
+        CachedFont? at16 = service.GetFont("TestFamily", 16.0f);
+        Assert.NotNull(at16);
+        Assert.NotSame(at12, at16);
+        Assert.Equal(16.0f, at16.Font.PixelHeight);
+        Assert.Equal(AtlasMode.DistanceField, at16.Atlas.Mode);
+        Assert.Equal(3.0f, at16.Atlas.DistanceFieldRange);
+
+        // The metrics scale with it: a 6 unit advance at the 12 pixel bake is 8 at 16.
+        Assert.Equal(8.0f, at16.Font.GetGlyphInfo('A').AdvanceWidth);
+
+        // CACHED, so asking again returns the same one rather than building another.
+        Assert.Same(at16, service.GetFont("TestFamily", 16.0f));
+
+        // And it shares the base bake's texture, because it is the same atlas read at a
+        // different scale.
+        Assert.NotNull(service.GetAtlasTexture(at16));
+        Assert.Same(service.GetAtlasTexture(at12), service.GetAtlasTexture(at16));
+
+        // Shaping runs over the view too.
+        List<GlyphPosition> positions = [];
+        Result<float, FontLoadResult> shaped =
+            at16.Shaper!.ShapeText(at16.Font, "A", positions);
+        Assert.True(shaped.IsOk);
+        Assert.Equal(8.0f, shaped.Value);
+    }
+
+    /// A coverage family does NOT get scaled views: a coverage atlas is sharp only near the size
+    /// it was baked at, so an unbaked size resolves to the nearest bake as it is.
+    [Fact]
+    public void CoverageFamiliesDoNotSynthesize()
+    {
+        using FontFixture fixture = new FontFixture("scratch_fontsvc_nosynth");
+
+        Guid id = fixture.Cook("font", FontResourcePixels.Coverage,
+            FontFixture.CoveragePixels());
+
+        Proxy<Font> proxy = fixture.Manager.Bind<Font>(id);
+        using ResourceFontService service = new ResourceFontService();
+        service.AddFont(proxy.Get);
+
+        int before = service.EntryCount;
+        CachedFont? at16 = service.GetFont("TestFamily", 16.0f);
+        Assert.NotNull(at16);
+        Assert.Equal(12.0f, at16.Font.PixelHeight);
+        Assert.Equal(before, service.EntryCount);
+    }
+
+    /// Nothing registered resolves to nothing, rather than crashing on an empty table.
+    [Fact]
+    public void AnEmptyServiceResolvesToNothing()
+    {
+        using ResourceFontService service = new ResourceFontService();
+
+        Assert.Null(service.GetFont(12.0f));
+        Assert.Null(service.GetFont("Anything", 12.0f));
+        Assert.Null(service.GetAtlasTexture("Anything", 12.0f));
+        Assert.Empty(service.DefaultFontFamily);
+
+        service.AddFont(null); // and a null registration is ignored
+        Assert.Equal(0, service.EntryCount);
+    }
+
+    /// Clear releases the service's own wrappers and leaves the PRODUCT intact, which is what
+    /// makes rebinding a font mid-session safe.
+    [Fact]
+    public void ClearReleasesTheWrappersAndNotTheProduct()
+    {
+        using FontFixture fixture = new FontFixture("scratch_fontsvc_clear");
+
+        Guid id = fixture.Cook("font", FontResourcePixels.DistanceField,
+            FontFixture.DistanceFieldPixels());
+
+        Proxy<Font> proxy = fixture.Manager.Bind<Font>(id);
+        Font? product = proxy.Get;
+        Assert.NotNull(product);
+
+        using ResourceFontService service = new ResourceFontService();
+        service.AddFont(product);
+        _ = service.GetFont("TestFamily", 16.0f); // a synthesized entry as well as the bases
+        Assert.Equal(3, service.EntryCount);
+
+        service.Clear();
+        Assert.Equal(0, service.EntryCount);
+
+        // The product still holds its own tables: the service owned only the wrappers.
+        Assert.Equal(2, product.EntryCount);
+        Assert.True(product.EntryAt(0).Font!.HasGlyph('A'));
+        Assert.True(product.EntryAt(0).Atlas!
+            .Contains(product.EntryAt(0).Atlas!.GlyphFor('A')));
+
+        // And it can be registered again afterwards.
+        service.AddFont(product);
+        Assert.NotNull(service.GetFont("TestFamily", 12.0f));
+    }
+}

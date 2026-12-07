@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The font resource types: the cooked font record, its factory, the runtime product, and the
+       service that resolves a family and a size over bound products.
+
+       DEVICE FREE: the atlases stay CPU side as images and whichever layer draws text uploads
+       them, which is what lets a font bind with no graphics device at all. The record is FLAT
+       PARALLEL ARRAYS, so the serializer never nests. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Fonts.Resource</RootNamespace>
+    <AssemblyName>Diligent.Fonts.Resource</AssemblyName>
+    <Description>Font resources: the cooked record, its factory, the runtime product and the resource font service.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts\Diligent.Fonts.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts.Coverage\Diligent.Fonts.Coverage.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts.DistanceField\Diligent.Fonts.DistanceField.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts.TrueType\Diligent.Fonts.TrueType.csproj" />
+    <ProjectReference Include="..\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\Diligent.Resource\Diligent.Resource.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The serialization generators: [Serialized] bodies and the registry's RegisterAll. -->
+    <ProjectReference Include="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

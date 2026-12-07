@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,611 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 3,628 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 83 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2826 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -1227,7 +1227,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       The skipped case uses `Assert.Skip`. The Beef wrote a line to the console and returned,
       which reads as a pass; a skip shows in the run's tally. Its headless SDL driver is a COPY
       of the shell suite's, because that one is internal to its own project.
-- [ ] `Fonts.Resource` (694 code, 427 tests)
+- [x] `Fonts.Resource` (694 code, 427 tests; measured 702 code and 693 test lines). The cooked font record, its device free factory, the runtime product and the service that resolves a family and a size over bound products. 17 cases, the Beef's 17. `ResourceFontService.Hold` takes a `ResourceHold` it owns, where the Beef took a reference on a shared one; `SharedObject` was not ported and C#'s hold has one owner. A base entry disposes its SHAPER alone, since `CachedFont.Font` and `.Atlas` are get-only here where the Beef nulled them before deleting
 - [x] `Fonts.DistanceField.Baker` (638 code, 502 tests; measured 629 code and 837 test lines). The MTSDF baker over `msdfgen.Net` and `stb_truetype.Net`: the glyph outline to an msdfgen shape, the shelf packer that sizes the atlas to its cells, and the parallel field generation. 18 cases, the Beef's own, and they are ORIENTATION and WINDING tests above all: both mistakes produce an atlas full of plausible data that renders as garbage and neither shows in a dimension check
 - [x] `Texture.Resource` (588 code, 371 tests; measured 633 code and 780 test lines). The cooked
       texture record, the live GPU product a material binds, and the factory between them. DEVICE
