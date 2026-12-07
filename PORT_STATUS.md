@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,350 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 79 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2849 under `Code/` |
+| current wave | 5 begun; builds clean, 3,367 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 80 of 137 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2833 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1005,7 +1005,7 @@ they land.
       the split. One divergence: `SetPixels` drops the list it replaces rather than deleting it.
 - [ ] `Fonts.Bidi` (102 code, 0 tests)
 
-### Wave 6: 13 of 24 (20,718 code, 10,610 tests)
+### Wave 6: 14 of 24 (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
@@ -1130,7 +1130,36 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       like.
       The test fixture is DISPOSABLE where the Beef had a destructor removing its scratch
       directory: file work does not belong in a finalizer (decision 14).
-- [ ] `Runtime.Client` (876 code, 523 tests)
+- [x] `Runtime.Client` (measured 648 code, 688 tests; 844 and 743 in C#). COMPLETE, 17 cases,
+      the Beef's 17. The generic host that drives exactly ONE application: infrastructure rather
+      than a base class, loop agnostic with no run loop of its own (a shell layer drives Start,
+      Tick and Stop, a blocking loop on the desktop and a callback in a browser), and multi
+      window uniformly, the main window being simply windows[0]. Plus the embedding adapter that
+      lets one application run unchanged inside an editor, the device counter publisher that
+      hands a frame's draws, passes, binds and memory to the profiler, and the application seam
+      itself. Headless is a supported way to run, not a degraded one, and every case but four
+      exercises it.
+      Five divergences.
+      `HostPlatformName` AND THE BUILD STAMP ASK AT RUN TIME, where the Beef chose on its
+      `BF_PLATFORM` defines. `OperatingSystem.IsAndroid()` is asked BEFORE Linux, which is the
+      same ordering rule the rest of the port follows for a platform that answers to both.
+      THE `#if !SHIPPING` GATES ARE GONE from the device counters and the capture check. There is
+      no shipping define in this build, and both were already gated on a profiler being armed,
+      which a shipping host does not do; the gate was belt and braces over the real condition.
+      `ApplicationSettings.Create()` AND `RenderWindowDesc.Create()` where the Beef defaulted
+      `ApplicationSettings` and `RenderWindowDesc` in interface properties. A C# default
+      interface implementation can return a constructed value, which these do, but a struct
+      PARAMETER could not: the `Create()` pair is the shape the port uses everywhere, and
+      `ApplicationSettings` gained one for it. `default` would pace a fixed lane of nought
+      seconds.
+      The host is `IDisposable`, for its TASK POOL. The Beef's destructor freed the pool, the
+      subsystem manager and the counter publisher; the pool's workers are threads, so a host let
+      go without ending it leaves them running, and Dispose stops the host then releases the pool
+      and the manager.
+      `SetExitHandler` takes no ownership and makes no promise about keeping a delegate alive,
+      where the Beef's comment required the caller to: a C# delegate keeps what it captured.
+      The test shells are NOT disposed, because `NullShell` is not disposable; the Beef scoped
+      them and its destructor ran. Nothing in them holds anything outside the process.
 - [ ] `Fonts.Resource` (694 code, 427 tests)
 - [ ] `Fonts.DistanceField.Baker` (638 code, 502 tests)
 - [x] `Texture.Resource` (588 code, 371 tests; measured 633 code and 780 test lines). The cooked

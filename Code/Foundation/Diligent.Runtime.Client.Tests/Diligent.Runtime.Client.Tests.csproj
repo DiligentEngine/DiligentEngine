@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The host driving one application, headless and step by step: Tick takes an explicit
+       delta, which is the whole reason a frame is testable at all. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Runtime.Client.Tests</RootNamespace>
+    <AssemblyName>Diligent.Runtime.Client.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Graphics.Null\Diligent.Graphics.Null.csproj" />
+    <ProjectReference Include="..\Diligent.Runtime.Client\Diligent.Runtime.Client.csproj" />
+    <ProjectReference Include="..\Diligent.Shell.Null\Diligent.Shell.Null.csproj" />
+  </ItemGroup>
+
+</Project>

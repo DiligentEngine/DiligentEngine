@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The generic host that drives exactly one application: loop agnostic, multi window, and the
+       same whether the application runs standalone or embedded in an editor. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Runtime.Client</RootNamespace>
+    <AssemblyName>Diligent.Runtime.Client</AssemblyName>
+    <Description>The application host: one application, its subsystems, its windows and its frame.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Graphics\Diligent.Graphics.csproj" />
+    <ProjectReference Include="..\Diligent.Profiling\Diligent.Profiling.csproj" />
+    <ProjectReference Include="..\Diligent.Profiling.Capture\Diligent.Profiling.Capture.csproj" />
+    <ProjectReference Include="..\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\Diligent.Runtime\Diligent.Runtime.csproj" />
+    <ProjectReference Include="..\Diligent.Shell\Diligent.Shell.csproj" />
+    <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+</Project>
