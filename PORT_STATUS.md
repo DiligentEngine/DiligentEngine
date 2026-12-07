@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,289 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 3,298 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 75 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2876 under `Code/` |
+| `.bf` files left to translate | 2870 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -796,10 +796,11 @@ they land.
 - [ ] `Net.WebSocket` (measured 1,673 code, 1,355 tests). IN PROGRESS, in layers, as
       `Scene.Resource` went: LAYER ONE IS DONE, the codec and the handshake, with 23 of the
       Beef's 42 cases (`WebSocketCodecTests`'s 13 and `WebSocketHandshakeTests`'s 10). What is
-      left is the server gateway (`WebSocketServerGateway`, 411 lines, 9 cases over a loopback
-      client), the client socket (`WebSocketClientSocket`, 443) and the hybrid socket, and then
-      `WssTests`'s 10 cases, which are blocked on `ITlsBackend` exactly as `Http.Client`'s two
-      are.
+      LAYER TWO IS DONE TOO, the server gateway and the hybrid socket, with
+      `WebSocketGatewayTests`'s 9 cases over a real loopback socket: 32 of 42 now. What is left
+      is the client socket (`WebSocketClientSocket`, 443 lines, and the emscripten one beside
+      it), and then `WssTests`'s 10 cases, which are blocked on `ITlsBackend` exactly as
+      `Http.Client`'s two are.
       Layer one's divergences.
       SHA-1 AND BASE64 ARE .NET's, and the Beef's 147 hand rolled lines are gone. It rolled them
       on the grounds that both are tiny, fixed by the RFC, and that the accept value is an ECHO
@@ -816,6 +817,18 @@ they land.
       frame in an unbounded loop is a stack overflow a peer can provoke by sending enough frames
       in one read, which is what CA2014 names. Clearing it each time is what keeps an unmasked
       frame XORing against zeroes.
+      Layer two's divergences.
+      THE GATEWAY AND THE HYBRID SOCKET ARE DISPOSABLE. The Beef closed each client's stream in
+      the gateway's destructor and let the listener's own destructor run; both hold a socket, and
+      a gateway a test lets go without closing its listener leaves the port bound for the rest of
+      the process. The hybrid socket disposes both halves for the same reason.
+      The gateway's `Failure` is READONLY and its clients' streams are closed through one
+      `Client.Close`, which the drop loop and Dispose both call: Beef had the stream's own
+      destructor for that, and it ran whether the connection had been closed or not.
+      `ReliableConfig.Create()`, not `default`, for the client cap. Beef's `ReliableConfig()`
+      ran the struct's field initialisers; `default` would give a cap of nought, which the
+      `Math.Max(count, 1)` in SetMaxClients would hide into a one client gateway. The same
+      `default` versus `new` trap as everywhere else in the port.
 - [ ] `Fonts.TrueType` (1,644 code, 846 tests)
 - [x] `Graphics` (1,113 code, 491 tests; measured 842 code and 508 test lines), with
       `Graphics.Null` (29 lines, a row this ledger never had). The presentation layer over the
