@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Baking a real typeface through msdfgen. ORIENTATION and WINDING above all: both mistakes
+       produce an atlas full of plausible looking data that renders as garbage, and neither shows
+       up in a dimension or region check. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Fonts.DistanceField.Baker.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Fonts.DistanceField.Baker\Diligent.Fonts.DistanceField.Baker.csproj" />
+  </ItemGroup>
+
+</Project>

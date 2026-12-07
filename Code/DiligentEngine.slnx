@@ -99,6 +99,7 @@
     <Project Path="Foundation/Diligent.Fonts.Coverage.Baker/Diligent.Fonts.Coverage.Baker.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Coverage.Tests/Diligent.Fonts.Coverage.Tests.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Coverage.Baker.Tests/Diligent.Fonts.Coverage.Baker.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Fonts.DistanceField.Baker.Tests/Diligent.Fonts.DistanceField.Baker.Tests.csproj" />
     <Project Path="Foundation/Diligent.Textures.Resource/Diligent.Textures.Resource.csproj" />
     <Project Path="Foundation/Diligent.Textures.Resource.Tests/Diligent.Textures.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Shaders.Resource/Diligent.Shaders.Resource.csproj" />
@@ -126,6 +127,7 @@
     <Project Path="Foundation/Diligent.GUI.Resources/Diligent.GUI.Resources.csproj" />
     <Project Path="Foundation/Diligent.Net.Replication/Diligent.Net.Replication.csproj" />
     <Project Path="Foundation/Diligent.Fonts.DistanceField/Diligent.Fonts.DistanceField.csproj" />
+    <Project Path="Foundation/Diligent.Fonts.DistanceField.Baker/Diligent.Fonts.DistanceField.Baker.csproj" />
     <Project Path="Foundation/Diligent.PropertyAnimation.Resource/Diligent.PropertyAnimation.Resource.csproj" />
     <Project Path="Foundation/Diligent.Engine.Domain/Diligent.Engine.Domain.csproj" />
     <Project Path="Foundation/Diligent.Vfs.Pak/Diligent.Vfs.Pak.csproj" />

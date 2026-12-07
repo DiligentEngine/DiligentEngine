@@ -1219,7 +1219,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       which reads as a pass; a skip shows in the run's tally. Its headless SDL driver is a COPY
       of the shell suite's, because that one is internal to its own project.
 - [ ] `Fonts.Resource` (694 code, 427 tests)
-- [ ] `Fonts.DistanceField.Baker` (638 code, 502 tests)
+- [x] `Fonts.DistanceField.Baker` (638 code, 502 tests; measured 629 code and 837 test lines). The MTSDF baker over `msdfgen.Net` and `stb_truetype.Net`: the glyph outline to an msdfgen shape, the shelf packer that sizes the atlas to its cells, and the parallel field generation. 18 cases, the Beef's own, and they are ORIENTATION and WINDING tests above all: both mistakes produce an atlas full of plausible data that renders as garbage and neither shows in a dimension check
 - [x] `Texture.Resource` (588 code, 371 tests; measured 633 code and 780 test lines). The cooked
       texture record, the live GPU product a material binds, and the factory between them. DEVICE
       BACKED, so it is the first factory here that cannot run headless: its tests stand it up on

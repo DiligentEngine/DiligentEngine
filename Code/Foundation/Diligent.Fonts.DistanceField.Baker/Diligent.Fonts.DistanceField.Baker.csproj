@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The tooling half of Fonts.DistanceField: it links msdfgen and stb_truetype, and what it
+       produces a packaged game loads without either.
+
+       Resolution independent, which is the whole reason to pay for it: one bake renders crisply
+       at any size, where a coverage atlas is sharp only near the size it was baked at. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Fonts.DistanceField.Baker</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Bakes a multi-channel distance field atlas from a TrueType font, through msdfgen.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts\Diligent.Fonts.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts.DistanceField\Diligent.Fonts.DistanceField.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts.TrueType\Diligent.Fonts.TrueType.csproj" />
+    <ProjectReference Include="..\..\..\Dependencies\msdfgen-Net\msdfgen.Net.csproj" />
+    <ProjectReference Include="..\..\..\Dependencies\stb_truetype-Net\stb_truetype.Net.csproj" />
+  </ItemGroup>
+
+</Project>
