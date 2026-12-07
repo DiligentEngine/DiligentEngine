@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,054 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 96 of 137 rows, plus the descriptor generator |
-| `.bf` files left to translate | 3018 under `Code/` |
+| current wave | 5 begun; builds clean, 3,064 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 98 of 137 rows, plus the descriptor generator |
+| `.bf` files left to translate | 3013 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -683,7 +683,15 @@ they land.
       report nothing but always answer, and dialogs that call back at once with nothing rather
       than never answering. It is also the REFERENCE for what a real backend owes, so what its
       tests pin is every backend's contract. 19 cases, the Beef's 19 case for case
-- [ ] `VFS.Pak` (381 code, 293 tests)
+- [x] `VFS.Pak` (381 code, 293 tests; measured 384 code and 420 test lines). COMPLETE, 10
+      cases, the Beef's 10. The archive format, the read only filesystem over one (including a
+      pak lying inside a larger file, as a game's does in an Android APK), and the offline
+      builder. Its own project so a compression codec never pulls into the core VFS.
+      Three divergences. The format constants were a namespace scope `static {}` block, which C#
+      has no counterpart for, so they are a static class as the rest of the port does it.
+      `PendingEntry` was `IDisposable` to free the locator and bytes it owned, and is a plain
+      record here. And the two IFileSystem members take `path` rather than `locator`, the
+      interface naming it so, which CA1725 is right to insist on.
 - [x] `Profiler.Capture` (373 code, 248 tests), as `Diligent.Profiling.Capture`. A capture of
       the next few seconds: arm the profiler, let the time run, wait GpuGraceFrames more for the
       last frames' GPU passes to arrive, then write the frames as a profile stream and as Chrome
@@ -1159,7 +1167,10 @@ Not Foundation or Pipeline, but the five Engine modules that close them: `Render
 - [ ] `Engine.Animation` (3,850 code, 2,680 tests)
 - [ ] `Engine.Physics` (3,177 code, 2,035 tests)
 - [ ] `Engine.Scene` (228 code, 229 tests)
-- [ ] `Engine.Domain` (201 code, 0 tests)
+- [x] `Engine.Domain` (201 code, 0 tests; measured 40 code lines). COMPLETE. One divergence,
+      and it is `SceneModule` becoming a class (recorded under `Scene`) paying off: the Beef kept
+      the scene facet by value and handed out a POINTER into itself, safe only because a domain
+      module lives for the process. The facet is now the module or null.
 
 ### Wave 13: 0 of 2 (955 code, 845 tests)
 

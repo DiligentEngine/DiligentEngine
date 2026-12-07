@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- One engine domain's declaration and the facets it contributes: its scene content and the
+       resource libraries it brings. The composition root lists the domains and asks for a facet;
+       it never collects anything itself. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.Domain</RootNamespace>
+    <AssemblyName>Diligent.Engine.Domain</AssemblyName>
+    <Description>A domain module: the scene and resource facets a domain contributes.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Scenes\Diligent.Scenes.csproj" />
+  </ItemGroup>
+
+</Project>

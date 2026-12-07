@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The .pak archive: its format, the read only filesystem over one, and the offline builder.
+
+       Its own project so a compression codec never pulls into the core VFS, which every consumer
+       links. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.VFS.Pak</RootNamespace>
+    <AssemblyName>Diligent.VFS.Pak</AssemblyName>
+    <Description>The .pak archive: its format, a filesystem over one, and the builder.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Vfs\Diligent.Vfs.csproj" />
+  </ItemGroup>
+
+</Project>
