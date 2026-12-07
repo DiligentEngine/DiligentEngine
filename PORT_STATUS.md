@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,118 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 3,141 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 66 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2977 under `Code/` |
+| `.bf` files left to translate | 2968 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1064,8 +1064,10 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 ### Wave 7: 2 of 18 (65,718 code, 42,641 tests)
 
 - [ ] `GUI` (50,835 code, 30,812 tests)
-- [ ] `Scene.Resource` (4,406 code, 3,346 tests). LAYERS 1 AND 2 OF 3 LANDED, 54 cases, the
-      Beef's 54 for the eleven test files they carry.
+- [ ] `Scene.Resource` (4,406 code, 3,346 tests). LAYERS 1 TO 3 OF 4 LANDED, 77 cases, the
+      Beef's 77 for the fifteen test files they carry. FOUR layers rather than the three first
+      planned: the override machinery and the prefab resource came apart cleanly, and the
+      resource brings the content database with it.
       Layer 1 was the SCENE STREAM (2,175 Beef code and 937 test lines; measured 2,605 code and
       1,007 test lines), 22 cases: whole scene serialization in one bidirectional pass, in both
       encodings, with the prefab delta records it writes and the passes that run after a read.
@@ -1076,6 +1078,15 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       built on. Layer 3 is the overrides, apply, rebuild, diff and the spawn system, with the
       prefab RESOURCE: `ScenePrefabs.bf` is still here for one overload of it, the one that
       builds its resolver from a ResourceManager's loaded prefabs, which needs that resource.
+      Layer 3 is the OVERRIDE MACHINERY (943 Beef code and 914 test lines; measured 1,073 code
+      and 839 test lines), 23 cases: asking what an instance has changed, which an inspector
+      marks a field with and which saving asks too; applying an instance back to its prefab,
+      under the members' source ids and without letting one instance's placement become template
+      content; reverting one instance and carrying a template edit out to every instance of it,
+      keeping what somebody deliberately changed; and the diff against a nested prefab's PURE
+      template, which apply needs because a nested instance's baselines already have its owner's
+      customisation folded in. Layer 4 is the prefab resource, the storage over a content
+      database and the spawn system.
       Seven divergences so far.
       `SceneStreamReader` keeps NO FIELDS but the encoding it detected. The Beef's owned the
       serializer and, for text, the parsed document behind it, because an XML serializer reads
