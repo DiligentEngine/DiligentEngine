@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,442 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 3,473 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 83 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2826 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -1818,7 +1818,7 @@ the state.
 | `mbedtls-Beef` | 130 | `Net.Tls.MbedTLS` | 5 | DONE, by hand: `Dependencies/mbedtls-Net`, 7 cases against the real library, a TLS 1.3 handshake over buffers included |
 | `ufbx-Beef` | 7,736 | `Model.FBX` | 6 | not started |
 | `cgltf-Beef` | 865 | `Model.GLTF` | 6 | not started |
-| `msdfgen-Beef` | 319 | `Fonts.DistanceField.Baker` | 6 | not started, shim likely written fresh |
+| `msdfgen-Beef` | 228 | `Fonts.DistanceField.Baker` | 6 | DONE, by hand: `Dependencies/msdfgen-Net`, 13 cases against the real library on outlines built by hand. No fresh shim was needed: the dependency already builds `msdfgen-c`. The winding that decides inside from outside, and the range being in shape units rather than pixels, are both pinned by tests, since the library reports neither. The 319 this row read counted the dependency's own Beef test program |
 | `harfbuzz-Beef` | 219 | `Fonts.HarfBuzz` | 6 | DONE, by hand: `Dependencies/harfbuzz-Net`, 10 cases against the real library, shaping real text with a real font. The opaque handles are typed `readonly struct`s rather than `nint`, keeping what the Beef's empty `[CRepr] struct`s gave. The 319 this row read was the binding's 219 plus the dependency's own 100 line Beef test program, which is not ported: the C# binding has its own suite |
 | `meshoptimizer-Beef` | 301 | `Geometry.Pipeline` | 7 | DONE, by hand: `Dependencies/meshoptimizer-Net`, 8 cases against the real library on a generated grid mesh. Declares ONLY what the trimmed vendoring defines, since anything else links fine and fails on first call. The 366 this row read was the binding's 301 plus the dependency's own 65 line Beef test program, which is not ported: the C# binding has its own suite |
 

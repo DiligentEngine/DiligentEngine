@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The msdfgen binding against the real library: fields generated from outlines built by
+       hand, and read back. -->
+
+  <PropertyGroup>
+    <RootNamespace>MsdfGen.Tests</RootNamespace>
+    <AssemblyName>msdfgen.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\msdfgen-Net\msdfgen.Net.csproj" />
+  </ItemGroup>
+
+
+</Project>

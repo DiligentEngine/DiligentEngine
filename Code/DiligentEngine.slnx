@@ -220,6 +220,7 @@
     <Project Path="../Dependencies/astcenc-Net/astcenc.Net.csproj" />
     <Project Path="../Dependencies/meshoptimizer-Net/meshoptimizer.Net.csproj" />
     <Project Path="../Dependencies/harfbuzz-Net/harfbuzz.Net.csproj" />
+    <Project Path="../Dependencies/msdfgen-Net/msdfgen.Net.csproj" />
     <Project Path="../Dependencies/SDL3-Net.Tests/SDL3.Net.Tests.csproj" />
     <Project Path="../Dependencies/Dxc-Net.Tests/Dxc.Net.Tests.csproj" />
     <Project Path="../Dependencies/zlib-Net.Tests/zlib.Net.Tests.csproj" />
@@ -233,6 +234,7 @@
     <Project Path="../Dependencies/astcenc-Net.Tests/astcenc.Net.Tests.csproj" />
     <Project Path="../Dependencies/meshoptimizer-Net.Tests/meshoptimizer.Net.Tests.csproj" />
     <Project Path="../Dependencies/harfbuzz-Net.Tests/harfbuzz.Net.Tests.csproj" />
+    <Project Path="../Dependencies/msdfgen-Net.Tests/msdfgen.Net.Tests.csproj" />
   </Folder>
 
   <Folder Name="/Engine/" />

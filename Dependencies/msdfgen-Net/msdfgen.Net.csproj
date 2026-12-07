@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The msdfgen binding, over the msdfgen-c wrapper the dependency already builds: msdfgen
+       is C++ and ships no C API at this version. See PROVENANCE.md. -->
+
+  <PropertyGroup>
+    <RootNamespace>MsdfGen</RootNamespace>
+    <AssemblyName>msdfgen.Net</AssemblyName>
+    <Description>msdfgen bindings: multi-channel signed distance fields from outlines.</Description>
+    <AnalysisLevel>latest-none</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="src\**" />
+    <Compile Include="src\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+    <Content Include="..\msdfgen-Beef\dist\Release-Win64\msdfgen-c.dll"
+             Link="msdfgen-c.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>
