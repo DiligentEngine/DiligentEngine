@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 2,676 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 82 of 137 rows |
-| `.bf` files left to translate | 3242 under `Code/` |
+| current wave | 5 begun; builds clean, 2,682 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 83 of 137 rows |
+| `.bf` files left to translate | 3239 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -660,7 +660,19 @@ they land.
       cases, the Beef's 16 case for case, including the lossless PNG round trip through disk that
       is what actually proves the writer is wired to the reader. This row used to read "0 tests";
       the suite is 359 lines
-- [ ] `Mcp.Http` (237 code, 415 tests)
+- [x] `Mcp.Http` (237 code, 415 tests; measured 208 code and 434 test lines). COMPLETE, 6 cases,
+      the Beef's 6, over real loopback sockets and stable over 10 consecutive runs. The MCP
+      streamable HTTP binding: POST /mcp carries one JSON-RPC message, GET /events is the event
+      stream, and localhost plus a bearer token is the whole trust decision. The token is checked
+      FIRST and on BOTH routes, so an unauthorised caller learns nothing about what the host
+      serves, and an empty token is refused before the socket opens rather than after. The four
+      refusals stay distinct (401, 405, 404, and 202 for a notification that has no JSON-RPC
+      response of its own) because they mean four different things to a client.
+      One divergence. The Beef took its OWN reference on each event stream with AddRef, since the
+      HTTP server held one too and dropped it on its own schedule; holding the stream in the
+      host's list IS that reference, so a sweep on either side leaves the other intact by
+      construction. This is the second site to retire RefCounted and the second to need nothing
+      in its place; see Http
 - [ ] `Fonts.DistanceField` (159 code, 80 tests)
 - [ ] `Fonts.Bidi` (102 code, 0 tests)
 

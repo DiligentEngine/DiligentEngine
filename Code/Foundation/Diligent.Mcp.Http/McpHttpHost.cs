@@ -1,0 +1,223 @@
+using System;
+using System.Collections.Generic;
+using Diligent.Http;
+
+namespace Diligent.Mcp.Http;
+
+/// How the host binds and what it accepts as proof of trust.
+public struct McpHttpConfig
+{
+    /// Nought lets the operating system choose; read BoundPort after Start.
+    public ushort Port;
+
+    /// REQUIRED. Start refuses an empty one, because localhost is the boundary and this is the
+    /// lock: without it anything on the machine could drive the editor.
+    public string Token;
+
+    /// Every field's default is its zero here, so this is what `default` already gives. It exists
+    /// because its siblings have one and a field with a non-zero default would otherwise be read
+    /// as zero at every call site that wrote `default`.
+    public static McpHttpConfig Create() => new McpHttpConfig
+    {
+        Port = 0,
+        Token = string.Empty,
+    };
+}
+
+/// The MCP streamable HTTP binding: the SAME McpServer registry the stdio host serves, over
+/// Diligent.Http. Localhost plus a bearer token is the trust decision.
+///
+/// A satellite of Diligent.Mcp, so the protocol core stays transport free.
+///
+/// The surface:
+///   POST /mcp     one JSON-RPC message per request, the body being the line. The response is the
+///                 200 body; a notification, having no response, answers 202.
+///   GET  /events  the Server-Sent Events channel for server initiated traffic. Broadcast sends
+///                 to every listener; a `: connected` comment confirms the stream.
+///   anything else 404. The wrong method on a known route is 405, and a missing or wrong token is
+///                 401 on BOTH routes.
+///
+/// Pump from ONE thread, the same one throughout. Handlers run synchronously inside it, so a tool
+/// may touch that thread's state; Broadcast is safe from it too.
+///
+/// The McpServer must outlive the host.
+public sealed class McpHttpHost : IDisposable
+{
+    private readonly McpServer m_server;
+    private readonly HttpServer m_http = new HttpServer();
+
+    /// The streams this host is listening on.
+    ///
+    /// The Beef took its OWN reference on each with AddRef, because the HTTP server held one too
+    /// and dropped it on its own schedule. Holding the stream in this list IS that reference, and
+    /// a sweep on either side now leaves the other side's reference intact by construction.
+    private readonly List<SseStream> m_listeners = [];
+
+    private string m_token = string.Empty;
+
+    public McpHttpHost(McpServer server) => m_server = server;
+
+    public bool IsRunning => m_http.IsRunning;
+
+    public ushort BoundPort => m_http.BoundPort;
+
+    public int ListenerCount => m_listeners.Count;
+
+    /// A tool call is waiting on a tool that is not finished. A host that idles must keep pumping
+    /// until it is answered.
+    public bool HasPendingRequest => m_http.PendingRequestCount > 0;
+
+    /// Binds and starts serving. False on an empty token, which is refused BEFORE the socket
+    /// opens: a host that serves without a lock is worse than one that does not start.
+    public bool Start(McpHttpConfig config)
+    {
+        if (string.IsNullOrEmpty(config.Token))
+        {
+            return false;
+        }
+
+        m_token = config.Token;
+
+        HttpServerConfig httpConfig = HttpServerConfig.Create();
+        httpConfig.Port = config.Port;
+        if (!m_http.Start(httpConfig))
+        {
+            return false;
+        }
+
+        m_http.SetHandler(Handle);
+
+        // A call waiting on a tool whose caller left ends there: the tool's state for it goes.
+        m_http.SetAbandonHandler(request => m_server.AbandonCall(request.Sequence));
+        m_http.SetStreamHandler((request, stream) =>
+        {
+            // Confirmed immediately: a client treats the first bytes as proof the stream is live,
+            // and waits otherwise.
+            _ = stream.WriteComment("connected");
+            m_listeners.Add(stream);
+        });
+
+        return true;
+    }
+
+    public void Stop()
+    {
+        foreach (SseStream listener in m_listeners)
+        {
+            listener.Close();
+        }
+
+        m_listeners.Clear();
+        m_http.Stop();
+    }
+
+    /// One pump of the underlying server: accept, read, dispatch, write. Returns the requests
+    /// completed this call, so a caller can sleep briefly on nought rather than spin.
+    public int Pump()
+    {
+        int completed = m_http.Pump();
+
+        // Sweep listeners whose peer has gone. POLLED rather than inferred from the last write,
+        // for the reason SseStream.PollLive gives.
+        for (int i = 0; i < m_listeners.Count;)
+        {
+            if (m_listeners[i].PollLive())
+            {
+                i++;
+                continue;
+            }
+
+            m_listeners.RemoveAt(i);
+        }
+
+        return completed;
+    }
+
+    /// Sends one event to every connected listener, returning how many received it. A stream whose
+    /// write fails has lost its peer and is dropped.
+    public int Broadcast(string eventName, string data)
+    {
+        int delivered = 0;
+        for (int i = 0; i < m_listeners.Count;)
+        {
+            if (m_listeners[i].WriteEvent(eventName, data))
+            {
+                delivered++;
+                i++;
+                continue;
+            }
+
+            m_listeners.RemoveAt(i);
+        }
+
+        return delivered;
+    }
+
+    public void Dispose()
+    {
+        Stop();
+        m_http.Dispose();
+    }
+
+    // ---- Handling ----------------------------------------------------------------------------
+
+    private HttpResponse? Handle(HttpRequest request)
+    {
+        // Checked FIRST, and on every route: an unauthorised caller learns nothing about what the
+        // host serves.
+        if (!Authorized(request))
+        {
+            return HttpResponse.Json(401, "{\"error\":\"missing or invalid bearer token\"}");
+        }
+
+        if (string.Equals(request.Target, "/mcp", StringComparison.Ordinal))
+        {
+            if (!string.Equals(request.Method, "POST", StringComparison.Ordinal))
+            {
+                return HttpResponse.Json(405,
+                    "{\"error\":\"POST one JSON-RPC message per request\"}");
+            }
+
+            // The request's number is the call's identity: the same each time an unfinished call
+            // comes back, and different for two identical calls in flight at once.
+            switch (m_server.HandleLine(request.BodyText, out string line, request.Sequence))
+            {
+                case LineState.Notification:
+
+                    // Accepted, with nothing to say.
+                    return new HttpResponse { Status = 202 };
+
+                case LineState.NotFinished:
+
+                    // The tool asked to be re-entered: NOT YET, so the request waits on its
+                    // connection and comes back through here on the next Pump.
+                    return null;
+
+                default:
+                    return HttpResponse.Json(200, line);
+            }
+        }
+
+        if (string.Equals(request.Target, "/events", StringComparison.Ordinal))
+        {
+            return string.Equals(request.Method, "GET", StringComparison.Ordinal)
+                ? HttpResponse.EventStreamResponse()
+                : HttpResponse.Json(405, "{\"error\":\"GET opens the event stream\"}");
+        }
+
+        return HttpResponse.Json(404,
+            "{\"error\":\"unknown endpoint - POST /mcp or GET /events\"}");
+    }
+
+    private bool Authorized(HttpRequest request)
+    {
+        const string Prefix = "Bearer ";
+        string authorization = request.Header("Authorization");
+        if (!authorization.StartsWith(Prefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        return string.Equals(authorization[Prefix.Length..], m_token, StringComparison.Ordinal);
+    }
+}
