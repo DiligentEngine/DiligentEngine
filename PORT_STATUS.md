@@ -176,6 +176,13 @@ Nothing below this line is ported until these hold.
 Modules inside one wave are independent of each other, so the order within a wave is free. Line
 counts are Raptor's, as the measured size of the job; the code that gets translated is Sedulous's.
 
+A row's test figure is from the survey and has been wrong twice, both times as a zero: `Image.Resource`
+and `Input.Resource` were ticked COMPLETE with "0 tests" while their Beef suites sat on disk. Both
+landed 2026-12-07, and the sweep that found them (every `Sedulous.*.Tests` whose library is gone)
+turned up only three other suites, all genuinely blocked rather than missed: `Render.Backend.Tests`
+on `Render`, `GUI.Fuzz.Tests` on `GUI`, and `VG.Backend.Tests` on the font bakers, `RHI.DX12` and
+`RHI.WebGPU`. MEASURE a row's suite before ticking it, rather than reading the figure beside it.
+
 ### Wave 1: 1 of 1 (0 code, 0 tests)
 
 A source-less CMake interface target in Raptor, carrying the warning and language policy. In C# that job belongs to `Directory.Build.props`, so it is done.
