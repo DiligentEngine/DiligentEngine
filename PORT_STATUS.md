@@ -473,7 +473,20 @@ they land.
       platform rename and moved either, so a content group's rename silently did nothing. Fixed
       in Core with a case of its own
 - [ ] `Mcp` (1,429 code, 820 tests)
-- [ ] `Http` (1,402 code, 639 tests)
+- [~] `Http` (1,402 code, 639 tests; measured 1,420 code and 796 test lines, 24 cases). IN
+      PROGRESS, in two layers. Done: the PARSER, an incremental HTTP/1.1 reader for a request or a
+      response, which is the piece that has to survive whatever a peer sends. A STRICT SUBSET on
+      purpose: a chunked REQUEST fails rather than being half supported, because a wrong body
+      boundary is worse than a refusal. The cases are all about hostile or awkward input, and the
+      hardest is the framing: the whole wire is parsed again a BYTE AT A TIME and three bytes at a
+      time, which is what catches an accumulate-then-scan parser. A head past 16 KiB is refused so
+      an unauthenticated peer cannot make a server buffer without bound; a Content-Length past the
+      cap is refused from the header ALONE, before a body byte is buffered; an over-read past the
+      declared length is dropped rather than kept; a 1xx interim response is passed over for the
+      real one after it, where taking it as the answer once meant a server's 100 Continue ended
+      the parse and the real response was never read; and Consumed reports what belongs to the
+      message, so a WebSocket's first frames arriving with the upgrade's head can be handed on.
+      17 cases, the Beef's 17. Left: the server, the client and the SSE stream
 - [x] `Shaders.System` (1,304 code, 952 tests). The layer above the stateless compiler: the
       variant cache that compiles on demand or serves prebuilt blobs, the pull seam a provider
       implements, the development file provider that doubles as the compiler's include resolver,
