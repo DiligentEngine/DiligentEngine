@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A cooked CPU image: its header out of the envelope, its pixels out of the stream beside
+       it, and the non owning view that borrows them. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Imaging.Resource.Tests</RootNamespace>
+    <AssemblyName>Diligent.Imaging.Resource.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Imaging.Resource\Diligent.Imaging.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+</Project>

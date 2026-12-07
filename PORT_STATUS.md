@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 5 begun; builds clean, 3,240 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 5 begun; builds clean, 3,245 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 74 of 137 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2898 under `Code/` |
+| `.bf` files left to translate | 2896 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1087,8 +1087,8 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       two separate paths.
 - [ ] `Physics.Resource` (184 code, 0 tests)
 - [ ] `Fonts.Coverage.Baker` (171 code, 145 tests)
-- [x] `Image.Resource` (126 code, 0 tests; measured 128 code lines). COMPLETE, and `Imaging`
-      under decision 19's rename.
+- [x] `Image.Resource` (126 code, 129 tests; measured 128 code and 129 test lines). COMPLETE,
+      and `Imaging` under decision 19's rename.
       Two divergences. The pixels are a byte ARRAY rather than a list: `SetPixels` replaces them
       wholesale, so a list adds nothing, and Memory over the array is what `ImageDataRef` takes
       where the Beef handed it a raw pointer and a count, which keeps the storage reachable for
@@ -1106,9 +1106,15 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       Beef's own. The first module whose stored type NAMES itself in a test: the instance is
       created as `Diligent.VG.Resource.VectorImageResource`, which is the clean break of decision
       5 written down rather than described
-- [x] `Input.Resource` (78 code, 0 tests; measured 72 code lines). COMPLETE. One divergence:
-      the factory is the `as` cast alone, the Beef's delete-on-mismatch branch having nothing to
-      do here.
+- [x] `Input.Resource` (78 code, 111 tests; measured 72 code and 111 test lines). COMPLETE. One
+      divergence: the factory is the `as` cast alone, the Beef's delete-on-mismatch branch having
+      nothing to do here.
+      Its test suite landed LATER than the module, 2026-12-07: both these rows were first
+      written as "0 tests" from the survey, and the two Beef suites were sitting on disk the
+      whole time. Nothing about either module changed; what changed is that they are now
+      covered. The authoring helper is where C# differs: `Interaction` and `ActionProcessors`
+      are struct PROPERTIES, so the test assigns the whole value where the Beef wrote one field
+      through the getter, which here would change a copy and nothing else.
 
 ### Wave 7: 5 of 18 (65,718 code, 42,641 tests)
 
