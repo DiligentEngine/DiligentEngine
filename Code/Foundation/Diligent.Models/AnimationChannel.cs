@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using Diligent.Core;
 using static Diligent.Core.Math;
 
-namespace Diligent.Model;
+namespace Diligent.Models;
 
 /// One animated property of one bone, as a list of keyframes plus how to read between them.
 public sealed class AnimationChannel

@@ -5,8 +5,8 @@
        indices, and the animation channels' interpolation. -->
 
   <PropertyGroup>
-    <RootNamespace>Diligent.Model.Tests</RootNamespace>
-    <AssemblyName>Diligent.Model.Tests</AssemblyName>
+    <RootNamespace>Diligent.Models.Tests</RootNamespace>
+    <AssemblyName>Diligent.Models.Tests</AssemblyName>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
 
@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Diligent.Model\Diligent.Model.csproj" />
+    <ProjectReference Include="..\Diligent.Models\Diligent.Models.csproj" />
   </ItemGroup>
 
 </Project>

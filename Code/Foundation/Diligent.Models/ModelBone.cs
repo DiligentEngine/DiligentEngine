@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 
-namespace Diligent.Model;
+namespace Diligent.Models;
 
 /// A bone, which is also a node: a model's hierarchy and its skeleton are the same tree.
 public sealed class ModelBone

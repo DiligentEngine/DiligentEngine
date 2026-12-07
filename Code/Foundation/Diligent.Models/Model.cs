@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using Diligent.Core;
 using static Diligent.Core.Math;
 
-namespace Diligent.Model;
+namespace Diligent.Models;
 
 /// A whole imported model: meshes, materials, bones, skins, animations and textures.
 ///

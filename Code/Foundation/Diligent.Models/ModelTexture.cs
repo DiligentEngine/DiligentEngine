@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace Diligent.Model;
+namespace Diligent.Models;
 
 /// A texture a model refers to, either by URI or as embedded bytes.
 ///

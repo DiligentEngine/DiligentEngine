@@ -1,4 +1,4 @@
-namespace Diligent.Model;
+namespace Diligent.Models;
 
 /// How a material's alpha is treated.
 public enum AlphaMode : uint

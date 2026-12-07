@@ -105,8 +105,8 @@
     <Project Path="Foundation/Diligent.Graphics.Tests/Diligent.Graphics.Tests.csproj" />
     <Project Path="Foundation/Diligent.Geometry/Diligent.Geometry.csproj" />
     <Project Path="Foundation/Diligent.Geometry.Tests/Diligent.Geometry.Tests.csproj" />
-    <Project Path="Foundation/Diligent.Model/Diligent.Model.csproj" />
-    <Project Path="Foundation/Diligent.Model.Tests/Diligent.Model.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Models/Diligent.Models.csproj" />
+    <Project Path="Foundation/Diligent.Models.Tests/Diligent.Models.Tests.csproj" />
     <Project Path="Foundation/Diligent.Net/Diligent.Net.csproj" />
     <Project Path="Foundation/Diligent.Net.Tests/Diligent.Net.Tests.csproj" />
     <Project Path="Foundation/Diligent.Http/Diligent.Http.csproj" />

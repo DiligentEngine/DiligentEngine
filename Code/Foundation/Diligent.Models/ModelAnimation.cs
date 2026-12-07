@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace Diligent.Model;
+namespace Diligent.Models;
 
 /// One animation clip: a set of channels and how long they run for.
 public sealed class ModelAnimation

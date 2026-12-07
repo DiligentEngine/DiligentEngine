@@ -1967,7 +1967,7 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     |---|---|---|
     | `Image` | `Image` | `Imaging` |
     | `Scene` | `Scene` | `Scenes` | (applied 2026-12-07, Core's two component attributes included)
-    | `Model` | `Model` | `Models` |
+    | `Model` | `Model` | `Models` | (applied 2026-12-07, before `Model.IO` could bring the collision back)
     | `Settings` | `Settings` | `Configuration` |
     | `Heightfield` | `Heightfield` | `Heightfields` |
     | `RenderGraph` | `RenderGraph` | `RenderGraphs` |

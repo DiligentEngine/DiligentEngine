@@ -5,7 +5,7 @@ using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
 
-namespace Diligent.Model.Tests;
+namespace Diligent.Models.Tests;
 
 /// The importer's model representation, written against what the types are actually for.
 public class ModelTests
