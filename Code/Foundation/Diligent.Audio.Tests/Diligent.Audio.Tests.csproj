@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The audio module: bus naming, the codec seam against the real miniaudio, the
+       reverberator's maths, and the engine's state machine in headless mode. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Audio.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Audio\Diligent.Audio.csproj" />
+  </ItemGroup>
+
+</Project>

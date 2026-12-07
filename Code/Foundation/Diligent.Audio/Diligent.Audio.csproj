@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The audio engine over miniaudio: the mixer, its voices and buses, the codec seam, and the
+       reverberator.
+
+       HEADLESS is a first class mode: the mixer is pumped by hand from the update, which is what
+       lets the tests, the cooker and a machine with no sound card run the whole state machine
+       deterministically. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Audio</RootNamespace>
+    <AssemblyName>Diligent.Audio</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Audio: the engine, its voices and buses, the codec seam and the reverberator.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\..\..\Dependencies\miniaudio-Net\miniaudio.Net.csproj" />
+  </ItemGroup>
+
+</Project>

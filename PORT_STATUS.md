@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,729 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,749 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 92 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2749 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -559,7 +559,20 @@ they land.
       subresource tracker diverging and collapsing back, one barrier per layer while the layers
       disagree and one again once they do not, and an imported target taking its final state right
       after its last pass rather than at the end of the graph
-- [ ] `Audio` (4,056 code, 1,695 tests)
+- [ ] `Audio` (4,056 code, 1,695 tests; measured 3,735 code and 2,482 test lines). In two layers.
+  - [x] the value types, the bus naming, the reverberator and the codec seam: the five enums, the
+        bus settings, named buses and layout, the play parameters, the voice handle and status, the
+        engine settings, `AudioBusNames` (the shared seam three readers use: applying a layout,
+        validating a cooked one, and addressing a bus by string), `FreeverbState` (eight damped
+        combs into four allpasses per channel, pure maths with no backend near it) and
+        `AudioCodec` over miniaudio. 20 cases, the Beef's own. Two divergences: the Beef's
+        `volatile float` fields become plain fields read and written through `Volatile`, C#
+        forbidding a volatile float and the ordering being the same; and `AudioBusNames.NameOf`
+        grows a default arm answering the empty name, C# having no exhaustive switch over an enum
+        whose variable may hold an undeclared value
+  - [ ] `AudioClip`, `SoundCue` and `AudioEngine` (2,588 lines), with the remaining 51 cases. The
+        clip rides with the engine because its destruction hook is the engine's (`ForgetClip`),
+        and a cue's variants hold clips
 - [x] `Input` (3,636 code, 2,639 tests). Named actions over physical bindings: the map and its
       sets as pure data, the flat Binding record each source reads its own fields out of, the
       serialization and validation both halves of the asset path share, the rebind capture and the
