@@ -535,10 +535,10 @@ Started, in file order rather than as one commit:
 
 ### Wave 4: 24 of 26 (44,696 code, 18,114 tests)
 
-One RHI backend only, and it is Vulkan. The wave holds 28 modules; `RHI.DX12` (9,218 code) and
-`RHI.WebGPU` (7,306 code, 2,071 tests) are DEFERRED, not dropped, and are listed under After the first
-pass instead. `RHI.Validation` comes with Vulkan, because it is how those two get checked when
-they land.
+One RHI backend only, and it is Vulkan. The wave holds 28 modules; `RHI.DX12` (8,593 code, and
+NO tests of its own) and `RHI.WebGPU` (6,718 code, 2,790 tests) are DEFERRED, not dropped, and
+are listed under After the first pass instead. `RHI.Validation` comes with Vulkan, because it
+is how those two get checked when they land.
 
 - [x] `RHI.Vulkan` (8,945 code, 822 tests). The backend: instance and adapters, the logical
       device and its queues, every resource, the descriptor layer, five kinds of pipeline, the
@@ -2311,9 +2311,9 @@ before someone passes `--screenshot` to a sample and waits for a file.
 up: the rest of `Engine`, then `Editor` and `Tools`, then the plugins and samples. Plus the two
 deferred backends.
 
-- [ ] `RHI.DX12` (9,218), once Vulkan has proven the abstraction and `RHI.Validation` can check
-      it
-- [ ] `RHI.WebGPU` (7,306), with `Shell.Web` and `Runtime.Web` when the web target is real
+- [ ] `RHI.DX12` (8,593, and no tests of its own), once Vulkan has proven the abstraction and
+      `RHI.Validation` can check it
+- [ ] `RHI.WebGPU` (6,718, 2,790 tests), with `Shell.Web` and `Runtime.Web` when the web target is real
 - [ ] **The content migration.** Every stored payload in the tree (`Data/`, the sample projects,
       each package's `Plugin.xml`) names its type as the Beef engine did, and this build refuses
       those by design (open question 5). They are re-written once the pipeline is ported: whatever
