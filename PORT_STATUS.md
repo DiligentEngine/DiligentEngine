@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,986 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,992 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 94 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2606 under `Code/` |
+| `.bf` files left to translate | 2604 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1798,6 +1798,22 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
         the right aligned text encoding as -(margin + 1) and its resolve against the viewport,
         the shared character store both kinds of text index into, and the projective divide the
         frustum corners need all port as they stand.
+  - [x] GPU picking: `PickSystem` with `PickRect`, `PickHit`, `PickResult` and
+        `PickRecordDelegate`. 6 cases, the Beef's 6, covering the tag layout, the rect clamp,
+        the projection crop, the readback decode and the whole request state machine on the Null
+        device (declared, retired on the ring's round trip, taken once, expiry, cancel, and
+        cancel of an in flight readback).
+        Three divergences.
+        The viewport key is an OBJECT, compared with ReferenceEquals, where the Beef keyed slots
+        by `void*`: the same call already made for Render.Api's key, ViewSettings.ViewportKey
+        and a view's debug slots.
+        `DecodeTexels` takes a `ReadOnlySpan<byte>` rather than a `uint8*`, so the length is the
+        caller's to state and the Beef's null check becomes an empty check; it reads each texel
+        with MemoryMarshal instead of casting to `uint32*`. Its case passes `default` where the
+        Beef passed null.
+        A slot's buffer is freed through a local, since `IDevice.DestroyBuffer` takes a `ref`
+        and C# cannot pass a field of a class by reference through one; the handle is written
+        back after. `PickSystem` is disposable where the Beef had a destructor.
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
 - [ ] `GUI.Code` (5,816 code, 2,235 tests)
 - [ ] `Profiler.GUI` (3,708 code, 1,033 tests)
