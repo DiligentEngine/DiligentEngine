@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,128 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,138 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 95 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2504 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -2333,6 +2333,7 @@ the state.
 | `SDL3-Beef` | 65,905 | `Shell.SDL3` | 4 | DONE, generated: `Dependencies/SDL3-Net`, decision 18 |
 | `Bulkan` | 51,014 | `RHI.Vulkan` | 4 | DONE, forked: `Dependencies/Vulkan-Net`, decision 6 |
 | `Win32-Beef` | 54,810 | `RHI.DX12` | 4 | DONE, GENERATED: `Dependencies/Win32-Net`, decision 22. By CsWin32 over the Win32 metadata, which is what `Win32Gen-Beef2` read to write the Beef, so the declarations line up and the backend will transliterate. 137 curated symbols, 427 files, 74,564 lines, no documentation prose (that text is Microsoft's own; see PROVENANCE.md, which is also where the licence sits). 13 cases against the real Direct3D 12 on WARP, so no GPU is needed. `src/Support.cs` is hand written beside the generated half, as `Win32-Beef/src/Support.bf` is: the d3d12.h helper constructors are C++ inline code, not metadata, and the backend calls them at 80 sites. THREE divergences the backend will feel, all in PROVENANCE.md, and the one that matters is that a COM method returns void and THROWS where the Beef returned an HRESULT it tested at 64 sites |
+| `wgpu-Beef` | 5,495 | `RHI.WebGPU` | 4 | DONE, GENERATED: `Dependencies/wgpu-Net`, decision 23. By retargeting the Beef's own `generate.py`, so the parsing is the same and only the emitters differ: 114 structures, 70 enumerations, 8 flag sets, 23 handles, 228 entry points, 0 skipped, audited against `wgpu-Beef/src` as SDL3-Net is against SDL3-Beef. The headers and the 23 MB of prebuilt libraries are NOT copied; both trees read the one dist. 10 cases against the real library, which load it, create an instance from a null descriptor and from a filled one, and SWEEP all 46 default bearing structures. FIVE divergences, in PROVENANCE.md, and the hazard is Vulkan-Net's: `new` runs a struct's field initialisers and `default` does not, so a zeroed descriptor is a different and usually invalid request. The generator also PRUNES a nested default whose own type defaults to nothing, which the Beef emitted unconditionally; the sweep is what found the four |
 | `miniaudio-Beef` | 256 | `Audio` | 4 | DONE, by hand: `Dependencies/miniaudio-Net`, 7 cases against the real library through a no-device engine |
 | `astcenc-Beef` | 300 | `Texture.Compression` | 4 | DONE, by hand: `Dependencies/astcenc-Net`, 8 cases against the real library. NO shim: astcenc.h is already extern "C", so the 27 field config struct is mirrored directly and `astcenc_config_init` writing it back is what proves the layout |
 | `bc7enc-Beef` | 195 | `Texture.Compression` | 4 | DONE, by hand: `Dependencies/bc7enc-Net`, 10 round trip cases against the real library. The Beef's comment on `unpack_bc1`'s return was BACKWARDS; corrected, see the divergences |
@@ -2347,12 +2348,12 @@ the state.
 | `harfbuzz-Beef` | 219 | `Fonts.HarfBuzz` | 6 | DONE, by hand: `Dependencies/harfbuzz-Net`, 10 cases against the real library, shaping real text with a real font. The opaque handles are typed `readonly struct`s rather than `nint`, keeping what the Beef's empty `[CRepr] struct`s gave. The 319 this row read was the binding's 219 plus the dependency's own 100 line Beef test program, which is not ported: the C# binding has its own suite |
 | `meshoptimizer-Beef` | 301 | `Geometry.Pipeline` | 7 | DONE, by hand: `Dependencies/meshoptimizer-Net`, 8 cases against the real library on a generated grid mesh. Declares ONLY what the trimmed vendoring defines, since anything else links fine and fails on first call. The 366 this row read was the binding's 301 plus the dependency's own 65 line Beef test program, which is not ported: the C# binding has its own suite |
 
-`wgpu-Beef` (5,495, `RHI.WebGPU`) is the last one outstanding.
+None are outstanding.
 
 Decision 21 had both deferred backend bindings arriving WITH their backend. That is no longer so:
-the user's call, 2026-12-08, is to land both bindings first and then the two backends, so that a
-backend port is a port and not a port plus an argument about its binding. `Win32-Net` is done
-under decision 22.
+the user's call, 2026-12-08, was to land both bindings first and then the two backends, so that
+a backend port is a port and not a port plus an argument about its binding. Both are done,
+under decisions 22 and 23, and `RHI.DX12` and `RHI.WebGPU` are now unblocked.
 
 Not ported at all, and why: `cimgui` (8,715) and `recastnavigation` (3,544, DotRecast may mean no
 native library at all) in Engine plugins, `AngelScript-Beef` (341) with the scripting decision,
@@ -3007,6 +3008,32 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     a HAND WRITTEN file beside the generated output that this binding had to grow a counterpart
     to. The audit cannot check LAYOUT, both bindings reading the same metadata, so 13 cases
     drive the real Direct3D 12 on the WARP software adapter instead.
+
+23. **2026-12-08. The wgpu binding is the Beef's own generator, retargeted to C#.**
+    The user's call, taken with decision 22 and ahead of the WebGPU backend.
+
+    WHAT IT COST. `wgpu-Beef/generate.py` is 456 lines parsing the vendored v29.0.1.1
+    headers; the C# generator is that file with the emitters and the type map replaced, the
+    parsing untouched. This is what PortPlan means by retargeting a generator being an edit
+    to the right-hand column, and it is the fourth generated binding after SDL3, joltc and
+    ufbx.
+
+    WHY NOT A COMMUNITY BINDING. The same objection as decisions 18 and 22, and a sharper one
+    here: the header's INIT macros are the only record of which fields default to a SENTINEL
+    rather than to zero, and a binding that drops them hands wgpu a valid-looking request that
+    means something else. Generating from the headers keeps them.
+
+    THE HAZARD IT INHERITS, which is decision 6's. Beef ran a struct's field initialisers
+    however the struct was obtained; C# runs them for `new` and not for `default`. 46
+    structures carry one, and `wgpu-Net.Tests` sweeps every one rather than trusting it, which
+    is the same acceptance test the Vulkan fork has over its 1,303.
+
+    WHAT THE ORACLE FOUND, and this is why the audit is not optional. Reading one header at a
+    time left `WGPUInstance` unknown while emitting `wgpu.cs`, and an unknown name maps to
+    itself: every `wgpu.h` entry point took the empty handle struct BY VALUE, one byte where
+    an address belongs. It compiled, the struct being a real type. `webgpu.h` is the prelude
+    for `wgpu.h` now. The audit also reported two FALSE absences, both its own patterns being
+    too narrow for a return type holding spaces and for a flag written as a shift.
 
 ## Open questions
 

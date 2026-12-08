@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The wgpu-native binding, generated from the vendored headers by generate.py.
+       Nothing in src/ is written by hand, which is the point: a wgpu-native bump is a
+       re-run. See PORT_STATUS decision 23 and PROVENANCE.md. -->
+
+  <PropertyGroup>
+    <RootNamespace>Wgpu</RootNamespace>
+    <AssemblyName>wgpu.Net</AssemblyName>
+    <Description>WebGPU bindings, generated from the wgpu-native v29.0.1.1 headers.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- Generated code answers to the compiler, not to the house style, exactly as
+         SDL3-Net does: warnings are still errors, so a real mistake fails the build, but
+         a style rule has nothing to say about a file no one types in. The doc comments
+         are the header's own, kept verbatim inside /* */ rather than rewritten as XML,
+         so there is no documentation file to generate either. -->
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <!-- latest-none rather than a mode: the engine's props set AnalysisLevel themselves
+         and the level carries the mode with it. Every name here is the header's own, so
+         the naming rules are exactly the ones that must not fire: CA1707 would ask that
+         WGPUBufferUsage_MapRead be renamed. -->
+    <AnalysisLevel>latest-none</AnalysisLevel>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="src\**" />
+    <Compile Include="src\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+    <!-- The wgpu-native the repository already vendors, beside whatever loads this. One
+         copy while both trees are here: the Beef build and this one read the same dist,
+         as SDL3-Net reads SDL3-Beef's. Windows also needs the import library beside the
+         DLL, which the wgpu-native release carries. -->
+    <Content Include="..\wgpu-Beef\dist\lib\x64\wgpu_native.dll"
+             Link="wgpu_native.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(OS)' != 'Windows_NT'">
+    <Content Include="..\wgpu-Beef\dist\lib\linux-x64\libwgpu_native.so"
+             Link="libwgpu_native.so" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>

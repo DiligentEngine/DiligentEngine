@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The wgpu binding against the real wgpu-native: the ABI the declarations claim,
+       checked rather than assumed, plus the struct-default sweep that holds down the one
+       hazard the port introduces. generate.py's audit proves every declaration the Beef
+       binding has is here; only running the library proves the shapes. -->
+
+  <PropertyGroup>
+    <RootNamespace>Wgpu.Tests</RootNamespace>
+    <AssemblyName>wgpu.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- The tests say the header's own names. -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\wgpu-Net\wgpu.Net.csproj" />
+  </ItemGroup>
+
+</Project>
