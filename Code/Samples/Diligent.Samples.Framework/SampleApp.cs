@@ -8,6 +8,7 @@ using Diligent.RHI;
 using Diligent.RHI.Capture;
 using Diligent.RHI.Validation;
 using Diligent.RHI.Vulkan;
+using Diligent.RHI.WebGPU;
 using Diligent.Shell;
 using Diligent.Shell.SDL3;
 using Diligent.VFS;
@@ -347,19 +348,27 @@ public abstract class SampleApp : IDisposable
                 m_innerBackend = backend;
                 break;
 
-            // NOT PORTED YET. The Beef selected D3D12 here (Windows only) and WebGPU below
-            // (everywhere but Android). RHI.DX12 and RHI.WebGPU have no C# counterpart yet, so the
-            // flags keep their meaning and say so plainly rather than falling back to Vulkan,
-            // which would make a sample look like it ran on a backend it never touched. Each arm
-            // is one CreateBackend call once its backend lands; see PORT_STATUS.md.
+            case BackendType.WebGPU:
+                // No validation flag to pass: wgpu-native validates unconditionally and has
+                // no layer to switch on. ValidationRhi still wraps it below.
+                if (!WebGpuRhi.CreateBackend().TryGetValue(out IBackend? webgpu))
+                {
+                    Console.Error.WriteLine(
+                        "SampleApp: the WebGPU backend could not be created");
+                    return ErrorCode.Unknown;
+                }
+
+                m_innerBackend = webgpu;
+                break;
+
+            // NOT PORTED YET. The Beef selected D3D12 here, on Windows only. RHI.DX12 has no C#
+            // counterpart yet, so the flag keeps its meaning and says so plainly rather than
+            // falling back to Vulkan, which would make a sample look like it ran on a backend it
+            // never touched. The arm is one CreateBackend call once that backend lands, as the
+            // WebGPU arm above became when its did; see PORT_STATUS.md.
             case BackendType.DX12:
                 Console.Error.WriteLine(
                     "SampleApp: the DX12 backend is not built in this tree yet (RHI.DX12 is not ported); run with --vulkan");
-                return ErrorCode.NotSupported;
-
-            case BackendType.WebGPU:
-                Console.Error.WriteLine(
-                    "SampleApp: the WebGPU backend is not built in this tree yet (RHI.WebGPU is not ported); run with --vulkan");
                 return ErrorCode.NotSupported;
 
             default:

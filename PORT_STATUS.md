@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,152 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,194 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 95 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2504 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -189,8 +189,8 @@ and `Input.Resource` were ticked COMPLETE with "0 tests" while their Beef suites
 landed 2026-12-07, and the sweep that found them (every `Sedulous.*.Tests` whose library is gone)
 turned up only three other suites, all genuinely blocked rather than missed: `Render.Backend.Tests`
 on `Render`, `GUI.Fuzz.Tests` on `GUI`, and `VG.Backend.Tests` on the font bakers, `RHI.DX12` and
-`RHI.WebGPU`. The bakers landed 2026-12-07, so that suite now waits only on a backend it can
-probe; see decision 21 for when the other two arrive. MEASURE a row's suite before ticking it, rather than reading the figure beside it.
+`RHI.WebGPU`. The bakers landed 2026-12-07 and `RHI.WebGPU` 2026-12-08, so that suite can now
+be probed on WebGPU; see decision 21 for when the other two arrive. MEASURE a row's suite before ticking it, rather than reading the figure beside it.
 
 The survey also MISSED TWO MODULES. `Runtime.SDL3`, 57 lines, had no row at all, and was found
 when its dependency landed and nothing in the ledger named it; the sweep that followed found
@@ -537,7 +537,7 @@ Started, in file order rather than as one commit:
 
 Vulkan first, and the wave holds 28 modules. `RHI.DX12` (8,593 code, and NO tests of its own)
 and `RHI.WebGPU` (6,718 code, 2,790 tests) were DEFERRED and are now in hand, their bindings
-having landed under decisions 22 and 23: WebGPU is IN PROGRESS from 2026-12-08, DX12 after it.
+having landed under decisions 22 and 23: WebGPU landed 2026-12-08, DX12 is next.
 `RHI.Validation` comes with Vulkan, because it is how both get checked.
 
 - [x] `RHI.Vulkan` (8,945 code, 822 tests). The backend: instance and adapters, the logical
@@ -1365,9 +1365,10 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       pre-rotated frame back to the window's picture, and write the PNG. 5 cases, the Beef's 5,
       and the GPU one RAN rather than skipped: the Vulkan suites report 90 cases and 0 skips on
       this machine, and their fixture skips whenever there is no device, so the probe really
-      cleared textures, copied, mapped, wrote PNGs and read them back. ONE GAP: the Beef's GPU
-      case probed WebGPU as well. `RHI.WebGPU` is not ported YET, and `ProbeOn` already skips a
-      backend it cannot create, so that half is two lines to add when the backend lands
+      cleared textures, copied, mapped, wrote PNGs and read them back. The Beef's GPU case
+      probed WebGPU as well, which was a GAP until that backend landed 2026-12-08; the case is
+      named `...OnVulkanAndWebGpu` again and BOTH halves run on this machine, checked by making
+      each probe throw rather than trusting a pass that a silent skip would also give
 - [x] `Geometry.Resource` (372 code, 239 tests; measured 354 code and 599 test lines).
       COMPLETE, 14 cases, the Beef's 14. The cooked static and skinned mesh wires with their
       validated LOD chain, and the two factories.
@@ -2207,8 +2208,8 @@ Unblocked by wave 12.
 - [ ] `Graphics.Gpu` (measured 76 code, 0 tests). Turning a `GraphicsDeviceDesc` into a live
       device on a real backend: the one place that names every backend at once, which is why it is
       a module of its own rather than a function in `Graphics`.
-      BLOCKED on `RHI.DX12` and `RHI.WebGPU`, which it selects between, and it is the whole
-      reason both have to land before it. Vulkan and the null backend are here already.
+      BLOCKED on `RHI.DX12`, which it selects between; `RHI.WebGPU` landed 2026-12-08, and
+      Vulkan and the null backend were here already.
       THIS ROW DID NOT EXIST before 2026-12-07 either: the sweep that found `Runtime.SDL3` had no
       row found this one too, and these were the only two. The nine script modules also have no
       rows, which is correct, since the no scripting decision drops them rather than porting them.
@@ -2289,9 +2290,9 @@ fence completing.
 ### The two backend arms, to port later
 
 `SampleApp.CreateBackend` has three arms in the Beef: Vulkan, D3D12 (Windows only) and WebGPU
-(everywhere but Android). `RHI.DX12` (8,593 lines, 40 files, and NO tests in the Beef) and
-`RHI.WebGPU` (6,718 lines, 40 files, 2,790 test lines) are deferred, so those two arms report
-that the backend is not built in this tree and name the flag to use instead.
+(everywhere but Android). `RHI.WebGPU` landed 2026-12-08, so its arm is live; `RHI.DX12`
+(8,593 lines, 40 files, and NO tests in the Beef) is still deferred, so that one arm reports
+that the backend is not built in this tree and names the flag to use instead.
 
 They do NOT fall back to Vulkan: a sample that looked like it ran on D3D12 while running on
 Vulkan is worse than one that refuses. Each arm is a single CreateBackend call once its backend
@@ -2313,12 +2314,13 @@ deferred backends.
 
 - [ ] `RHI.DX12` (8,593, and no tests of its own), once Vulkan has proven the abstraction and
       `RHI.Validation` can check it
-- [ ] `RHI.WebGPU` (6,718, 2,790 tests). IN PROGRESS from 2026-12-08, no longer waiting on
-      `Shell.Web` and `Runtime.Web`: a headless device needs no surface, and 44 of its 45
-      cases never make one. 40 Beef sources and 17 suites. It does NOT layer the way `Render`
-      did: 16 of the 17 suites name `WebGpuBackend`, which reaches the whole module, so the
-      split is the one `RHI.Vulkan` took, which is what can be checked without a device and
-      then the backend.
+- [x] `RHI.WebGPU` (6,718, 2,790 tests). DONE 2026-12-08. It did not wait on `Shell.Web` and
+      `Runtime.Web` after all: a headless device needs no surface, and 44 of its 45 cases never
+      make one. 40 Beef sources and 17 suites, landed as 41 files and 8,099 lines against 21
+      test files and 4,046. It did NOT layer the way `Render` did: 16 of the 17 suites name
+      `WebGpuBackend`, which reaches the whole module, so the split is the one `RHI.Vulkan`
+      took, which is what can be checked without a device and then the backend. 54 cases, the
+      Beef's 45 suite for suite and case for case, plus 9 `ConversionTests` it never had.
   - [x] THE PROJECT AND THE CONVERSION TABLES. `WebGpuBackendInfo` (the version word, which
         is a wgpu-native extension and absent from a browser) and `WebGpuConversions` (27
         mappings, the register space shift table and the blit allowlist). 12 cases over two
@@ -2332,7 +2334,43 @@ deferred backends.
         caller owns, a Beef `StringView` already being UTF-8 where a C# string is UTF-16; and
         the Android exclusion is on the PROJECT rather than `#if !BF_PLATFORM_ANDROID` in
         each of the 40 files.
-  - [ ] The backend: the remaining 38 sources and 42 cases over 15 suites.
+  - [x] THE BACKEND. The remaining 38 sources and 42 cases over 15 suites, all against this
+        machine's real adapter: a cube draw through shifted bindings reads back exactly its
+        eighth of red, push constants reach compute and fragment through the forced uniform
+        emulation, a persistent map proves writes through a held pointer land on the GPU and
+        that three redundant flushes are elided while the GPU still holds the right bytes, and
+        the sky pass survives a far plane draw into two targets against read only depth.
+        TEN divergences, all forced by the language or the runtime rather than chosen:
+    - A held pointer must not move, so a mapped buffer's shadow is unmanaged
+      (`NativeMemory.AllocZeroed`) rather than a managed array.
+    - Every wgpu callback is `[UnmanagedCallersOnly]` with a `GCHandle` for its state. TWO are
+      a deliberate SAFETY divergence: `WebGpuTransferBatch`'s desktop drain and
+      `WebGpuBackend`'s browser adapter request passed the addresses of STACK LOCALS to
+      callbacks that outlive the frame, which is undefined the moment one is late. Both are
+      heap records now, with an orphan flag so a callback arriving after a timeout releases
+      what it was handed instead of writing through a dead frame.
+    - `WebGpuRenderPipeline` builds ONE flattened attribute array with a window per buffer.
+      The Beef kept a list per buffer and a comment promising never to resize it; a C# list
+      that reallocates would move attributes a descriptor already points at.
+    - `OperatingSystem.IsBrowser()` at runtime where the Beef had `#if BF_PLATFORM_WASM`, so
+      one build carries both paths and `NativeOnly` guards all 11 wgpu-native extensions.
+    - `GetQueue` is non-nullable and falls back to graphics for an index it has not got,
+      matching `VulkanDevice`. The Beef's case asserted `== null` for one, so it asserts
+      `Assert.Same` now.
+    - `Label` is an `IDisposable` holding UTF-8 bytes and counts BYTES, a Beef `StringView`
+      being UTF-8 already where a C# string is UTF-16.
+    - Beef fixed arrays are `[InlineArray(N)]`, and `Internal.MemCmp` and `MemCpy` are
+      `Span.SequenceEqual` and `CopyTo`.
+    - `Result<void, ErrorCode>` collapses to plain `Result` in the swap chain.
+    - 16 `Destroy*` parameters are renamed from the Beef's uniform `x` to the interface's own
+      names, and `CreateSurface` to `windowHandle` and `displayHandle`, because CA1725 is an
+      error in this tree.
+    - IN THE SUITES: xunit runs test classes in PARALLEL, and `WebGpuDiagnostics` counts
+      uncaptured errors PROCESS WIDE. `ScissorTests` read one error it had not caused and
+      failed. The four suites that read the count or deliberately provoke a refusal now share
+      a collection; Beef's runner was single threaded and needed none of this. Two helpers are
+      shared where the Beef repeated them per suite (`RawDevice`, because a Beef lambda cannot
+      capture and its version had nowhere else to live, and `UploadChain`).
 - [ ] **The content migration.** Every stored payload in the tree (`Data/`, the sample projects,
       each package's `Plugin.xml`) names its type as the Beef engine did, and this build refuses
       those by design (open question 5). They are re-written once the pipeline is ported: whatever
@@ -2663,7 +2701,7 @@ here gets rediscovered as a bug.
 | The screenshot destructor is gone | `RHI.Capture/ScreenshotCapture.cs` | the Beef's `~this` only cleared its recorded flag, because there is no device in a destructor to release the readback buffer with, and it said so in a comment. The owning application calls `Release(device)` in its shutdown either way, so the destructor told a reader nothing and has no C# counterpart worth writing. `Release` carries the comment instead |
 | The log goes through GlobalLogger's interpolated handler | `RHI.Capture/ScreenshotCapture.cs` | the Beef wrote `GlobalLog(.Error, scope $"...")`, which formats the string and then decides whether anything wanted it. `GlobalLogger.Log` takes an `[InterpolatedStringHandlerArgument]`, so nothing in the message is evaluated when no logger is installed or the level is filtered. Strictly better than the Beef at the same call shape, and the reason no call here uses `string.Create` |
 | A consumer of the RHI's handles links `Aliases.cs` and suppresses IDE0005 | `RHI.Capture/*.csproj` | a `global using` is per project, so the handle aliases do not reach a consumer through a ProjectReference. RenderGraph and RHI.Validation already link the one file that declares them and suppress IDE0005, because it declares fifteen handles and no consumer uses all of them. Matched rather than restated: a second declaration of the same alias is the thing most likely to drift |
-| The GPU case probes Vulkan only, for now | `RHI.Capture.Tests/ScreenshotTests.cs` | the Beef's `AClearedRgba8AndBgra8TargetRoundTripsToAPngOnVulkanAndWebGpu` probed both backends. `RHI.WebGPU` has not been ported YET, so the case is named `...OnVulkan` and runs the Vulkan half. Recorded as a GAP rather than a decision: `ProbeOn` takes any `IBackend` and already skips one it cannot create, so restoring the WebGPU half is two lines and a reference |
+| A point list sample cannot build its pipeline on WebGPU | `Data/Samples/RHI/Sample004_Compute/Render.hlsl`, `Sample017_MultiQueue` | these two are the only samples drawing `PointList`, and their vertex shader declares `[[vk::builtin("PointSize")]]`, which VULKAN REQUIRES for a point list and WGSL has no equivalent for at all: a WebGPU point is always one pixel. naga refuses the builtin ("Unsupported builtin PointSize"), so `wgpuDeviceCreateRenderPipeline` hands back a pipeline that is INVALID rather than null, the backend cannot tell, and the failure surfaces two calls later as a wgpu PANIC out of submit. The other 28 samples run clean on WebGPU, and the six needing ray tracing, mesh shaders, bindless, wireframe or border sampling skip gracefully by naming the capability. NOT a port defect: the Beef has no PointSize handling in its WebGPU backend either, and this turned up only because the samples were run on WebGPU, which the Beef's own verification never did. Two separate fixes, and WHERE the first belongs is a decision, not a detail: the builtin has to go from the shader, the cooker or the ingestion path; and a pipeline wgpu reports invalid should fail at creation rather than panicking later, which is the same misattribution `SkyDrawTests` documents |
 | The samples' Android data branch has no counterpart yet | `Samples.Framework/SampleApp.cs` | the Beef's `Run` had a `BF_PLATFORM_ANDROID` branch mounting the app's APK in place (`--apk`, through a `ZipFileSystem` over `assets/Data`) instead of resolving a data root. There is no Android host in this tree, so the branch has nothing to compile against; `VFS.Zip` is ported and ready for it, and the comment in `Run` says what the branch did |
 | A sample's fields are properties on the base | `Samples.Framework/SampleApp.cs` | the Beef exposed `mShell`, `mDevice`, `mWidth` and the rest as `protected` fields a sample assigned at will. They are `protected` properties with private setters here, so a sample reads the device and the swap chain but cannot reseat them behind the framework's back, which is what the Beef's teardown assumed anyway |
 | `DepthBuffer`'s handles are properties, so destroy takes a local | `Samples.Framework/DepthBuffer.cs` | the Beef's `Texture` and `View` were public fields passed straight to `DestroyTexture(ref ...)`. A C# property cannot be passed by `ref`, so each destroy copies to a local, passes that, and writes it back. The same three lines either way, and the handles stay read-only to a sample |
@@ -2697,7 +2735,7 @@ here gets rediscovered as a bug.
 | `GraphicsDeviceDesc` and `RenderWindowDesc` get a `Create()` | `Graphics/GraphicsDeviceDesc.cs`, `RenderWindowDesc.cs` | both Beef structs carried field initialisers that a `.()` ran, and a defaulted one here is not them: the device desc would ask for ZERO frames in flight, which divides by zero on the first AdvanceFrame, and the window desc for a zero buffer swap chain. `Create()` is where the defaults live, as WindowSettings.Create already is. Fifth and sixth time this trap has been paid for |
 | The validation default tests `DEBUG`, not `RELEASE` | `Graphics/GraphicsDeviceDesc.cs` | the Beef wrote `#if RELEASE` for a validation default that is off in an optimized build. C# defines DEBUG for a debug build and nothing for release, so the test is inverted rather than renamed. The first preprocessor conditional in the port, and its case tests the same way |
 | `PresentModes.Named` is a read-only span over a private array | `Graphics/RenderWindowDesc.cs` | the Beef exposed a `NamedPresentMode[3]` field, which is a value array: a caller reading it got a copy. A C# array field hands out the reference, so any caller could rewrite the table every executable's settings parse through. The array is private and the property is a `ReadOnlySpan` of it |
-| The web backend's one frame clamp is a note, not code | `Graphics/GraphicsDevice.cs` | the Beef clamped frames in flight to ONE under `BF_PLATFORM_WASM`, because a browser surface hands out a single reused texture while submit validates asynchronously: more than one frame in flight drops submits and silently produces nothing from a one shot bake. RHI.WebGPU is not ported yet, so there is no symbol to test; the reasoning is recorded at the clamp site so it goes back WITH that backend rather than being rediscovered |
+| The web backend's one frame clamp is a note, not code | `Graphics/GraphicsDevice.cs` | the Beef clamped frames in flight to ONE under `BF_PLATFORM_WASM`, because a browser surface hands out a single reused texture while submit validates asynchronously: more than one frame in flight drops submits and silently produces nothing from a one shot bake. The reasoning is recorded at the clamp site. `RHI.WebGPU` landed 2026-12-08, so there IS a backend to clamp for now, but still no way to run the case that would prove it: the clamp only matters on a browser surface, and `Shell.Web` and `Runtime.Web` are not ported. It stays a note until a web host can exercise it |
 | `[CRepr]` becomes `[StructLayout(LayoutKind.Sequential)]` | `Geometry/StaticMeshVertex.cs`, `VertexSkinning.cs` | both are GPU layout contracts uploaded verbatim and read by a shader that knows where each attribute sits, which is what the Beef's `[CRepr]` guaranteed against its packer reordering fields. The tests measure the result rather than trusting it: `Marshal.SizeOf` for the 52 and 24 byte strides, `Marshal.OffsetOf` for all five vertex fields and both skinning fields |
 | C# has no `alignof`, so the alignment is MEASURED | `Geometry.Tests/GeometryTests.cs` | the Beef asserted `alignof(StaticMeshVertex) == 4`, which is the difference between a packed stream and a SIMD aligned one whose stride would be padded to 64. A probe struct of a byte followed by the vertex puts it at the vertex's alignment, and `Marshal.OffsetOf` reads that back as 4. The size assertion alone would catch the padding, but not the intent |
 | A Beef `Float3[3]` becomes three named fields | `Geometry/MeshRaycast.cs` | the hit's three corners were a value array, read by index in NearestCorner's loop. Core's inline array sizes are 2, 4, 8 and 16, so a Buffer4 would leave a fourth element a reader has to know to ignore. The three are named, and a `Corner(int)` accessor serves the loop |

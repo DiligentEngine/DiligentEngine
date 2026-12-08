@@ -7,6 +7,7 @@ using Diligent.Image.IO;
 using Diligent.Imaging;
 using Diligent.RHI.TestSupport;
 using Diligent.RHI.Vulkan;
+using Diligent.RHI.WebGPU;
 using Xunit;
 
 namespace Diligent.RHI.Capture.Tests;
@@ -16,9 +17,8 @@ namespace Diligent.RHI.Capture.Tests;
 /// backbuffer, completed, written as a PNG and read back through the image loader. It pins that
 /// the file exists and is right, which a GPU copy alone never did.
 ///
-/// The Beef's GPU case probed Vulkan AND WebGPU. RHI.WebGPU is not ported yet, so this runs the
-/// Vulkan half; ProbeOn already skips a backend it cannot create, so the WebGPU half is two lines
-/// to add once that backend lands.
+/// It probes Vulkan AND WebGPU, as the Beef's did: ProbeOn skips a backend this machine
+/// cannot create, so each half runs where it can.
 public unsafe class ScreenshotTests
 {
     private static ScreenshotOptions Parse(params string[] args) =>
@@ -179,12 +179,17 @@ public unsafe class ScreenshotTests
     }
 
     [Fact]
-    public void AClearedRgba8AndBgra8TargetRoundTripsToAPngOnVulkan()
+    public void AClearedRgba8AndBgra8TargetRoundTripsToAPngOnVulkanAndWebGpu()
     {
         IBackend? vulkan = VulkanRhi.CreateBackend(false).TryGetValue(out IBackend? created)
             ? created
             : null;
         ProbeOn(vulkan, "vulkan");
+
+        IBackend? webgpu = WebGpuRhi.CreateBackend().TryGetValue(out IBackend? made)
+            ? made
+            : null;
+        ProbeOn(webgpu, "webgpu");
     }
 
     /// A pre-rotated backbuffer holds the window's picture turned; the screenshot turns it back. A
