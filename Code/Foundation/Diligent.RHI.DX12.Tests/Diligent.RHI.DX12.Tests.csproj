@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- xunit v3 test projects are executables: the runner is linked into the test assembly.
+
+       The Beef had NO DX12 suite at all, so every case here is new; the WebGPU suites are the
+       template, as they were written against the same RHI contract. See PORT_STATUS decision 24. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.RHI.DX12.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, of which these tests
+         name many but not all. An unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.RHI.DX12\Diligent.RHI.DX12.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The RHI's own handle aliases, as the RHI's own tests do. -->
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

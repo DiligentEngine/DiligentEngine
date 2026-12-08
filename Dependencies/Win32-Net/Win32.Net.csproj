@@ -51,6 +51,7 @@
          every regeneration, which is a patch to maintain against a tool that already does the
          job. -->
     <InternalsVisibleTo Include="Diligent.RHI.DX12" />
+    <InternalsVisibleTo Include="Diligent.RHI.DX12.Tests" />
     <InternalsVisibleTo Include="Win32.Net.Tests" />
   </ItemGroup>
 

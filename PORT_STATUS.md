@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,194 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,206 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on Vulkan on a real GPU with no validation errors; on WebGPU 28 do, and the other two are a recorded gap |
 | modules ported | 95 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2504 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -2312,8 +2312,26 @@ before someone passes `--screenshot` to a sample and waits for a file.
 up: the rest of `Engine`, then `Editor` and `Tools`, then the plugins and samples. Plus the two
 deferred backends.
 
-- [ ] `RHI.DX12` (8,593, and no tests of its own), once Vulkan has proven the abstraction and
-      `RHI.Validation` can check it
+- [ ] `RHI.DX12` (8,593, and NO TESTS of its own). IN PROGRESS from 2026-12-08, Vulkan having
+      proven the abstraction and `RHI.Validation` being able to check it. 40 Beef sources, all
+      of them wrapped in `#if BF_PLATFORM_WINDOWS`. It is the only module in the port with no
+      Beef suite to satisfy, so EVERY case here is new and the WebGPU backend's are the
+      template: decision 24 says why that and not a translation of the Vulkan suites.
+  - [x] THE PROJECT AND THE CONVERSION TABLES. `DxConversions`, which is 23 mappings, the
+        three-way depth format split (typeless on the resource, typed on each view), the sRGB
+        typeless families and the descriptor range types. 12 cases, all new, which sweep every
+        mapping over every declared value AND one outside the enumeration, then pin what the
+        file's own comments claim: that an ASTC format is refused rather than rounded to BC,
+        that an sRGB twin and its UNORM twin share one typeless family, that the DXGI direction
+        is deliberately NOT a bijection, that each of the eight filter combinations has its own
+        enumerator and a comparison twin, and that `IsSamplerBinding` agrees exactly with which
+        bindings map to the SAMPLER range type, since those two disagreeing stages a bind
+        group's descriptors into the wrong heap. ONE divergence, and it is forced:
+        `DxConversions` is INTERNAL where `WebGpuConversions` is public, because the types it
+        returns are internal (CsWin32 emits every declaration that way, decision 22) and a
+        public signature over an internal type does not compile. The binding and the backend
+        each name `Diligent.RHI.DX12.Tests` so the cases can still spell `DXGI_FORMAT`.
+  - [ ] The backend: the remaining 39 sources.
 - [x] `RHI.WebGPU` (6,718, 2,790 tests). DONE 2026-12-08. It did not wait on `Shell.Web` and
       `Runtime.Web` after all: a headless device needs no surface, and 44 of its 45 cases never
       make one. 40 Beef sources and 17 suites, landed as 41 files and 8,099 lines against 21
@@ -3102,6 +3120,29 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     an address belongs. It compiled, the struct being a real type. `webgpu.h` is the prelude
     for `wgpu.h` now. The audit also reported two FALSE absences, both its own patterns being
     too narrow for a return type holding spaces and for a flag written as a shift.
+
+24. **2026-12-08. The DX12 suites are written against the WebGPU suites, not translated
+    from the Vulkan ones.** Mine, the Beef having left nothing to copy: `Sedulous.RHI.DX12` is
+    the one module in the whole port with NO test project beside it, so there is no parity to
+    measure and the only question was what to write instead.
+
+    WHY THE WEBGPU SUITES. They were written against this same RHI contract by this same port,
+    one layer earlier, and they are the newest reading of what a backend owes: a cube draw read
+    back pixel for pixel, a persistent map, a far plane draw into two targets, a scissor past
+    the target's edge. Each is a claim about the RHI rather than about wgpu, so each has a DX12
+    counterpart worth asserting. The Vulkan suites are the older sibling and are 81 cases over
+    a wider surface, much of it Vulkan's own.
+
+    WHAT THIS DOES NOT CLAIM. These cases are not parity with anything, and the ledger must
+    never report them as such: a count beside this module is a count of what was written, not
+    of what was matched. That is the opposite of every other row, which is why it is a decision
+    rather than a note.
+
+    WHAT IT COSTS. A gap in these suites is a gap nothing else will catch, where elsewhere the
+    Beef's own cases are a second opinion. The answer is the same one `ConversionTests` takes
+    everywhere: sweep an enumeration rather than name a few values, and assert what the
+    production file's own comments claim, so a comment and its code cannot drift apart
+    silently.
 
 ## Open questions
 
