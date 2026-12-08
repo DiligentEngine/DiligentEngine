@@ -12,14 +12,14 @@ namespace Diligent.Render;
 /// It owns its draw list. Pooled, so binding it for a new use keeps that list's storage rather than
 /// freeing and reallocating it every frame.
 ///
-/// The Beef's SetMeshScene and MeshSceneToDraw are NOT here yet. MeshScene is ported now, but the
-/// only case that reads either of them is in RenderFrameTests, so they arrive with RenderFrame
-/// rather than ahead of their cases; the Beef file stays until then.
 public sealed class RenderView
 {
     private readonly List<DrawItem> m_drawList = [];
 
     private ExtractedScene? m_scene;
+
+    /// SetMeshScene's; BORROWED.
+    private MeshScene? m_meshScene;
     private ViewCamera m_camera = new ViewCamera();
     private ViewSettings m_settings = new ViewSettings();
 
@@ -154,6 +154,9 @@ public sealed class RenderView
         }
 
         m_drawList.Clear();
+
+        // Each frame's binder says again whether it draws from one.
+        m_meshScene = null;
     }
 
     /// Builds this view's draw list from the bound snapshot: each renderable gets a view dependent
@@ -257,4 +260,13 @@ public sealed class RenderView
     public void SetDebugView(object? debugDraw) => DebugViewList = debugDraw;
 
     public void SetSceneKey(object? key) => SceneKey = key;
+
+    /// The retained meshes this view draws in batches (null: every mesh from the items): the
+    /// opaque pass, the depth prepass and the pick pass leave out the items it draws
+    /// (MeshScene.DrawnFromMeshScene) and draw its batches, and so do its scene's shadows and a
+    /// probe's capture faces. Set after Bind, for a camera view of a scene that keeps a mesh
+    /// scene.
+    public void SetMeshScene(MeshScene? scene) => m_meshScene = scene;
+
+    public MeshScene? MeshSceneToDraw => m_meshScene;
 }

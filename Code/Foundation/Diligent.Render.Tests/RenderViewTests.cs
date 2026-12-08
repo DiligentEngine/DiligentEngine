@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.RHI;
+using Diligent.RHI.Null;
 using Xunit;
 
 using static Diligent.Core.Math;
@@ -10,8 +11,6 @@ namespace Diligent.Render.Tests;
 
 /// A view over a snapshot: what it draws, in what order, and what it culls.
 ///
-/// The Beef suite has one more case, TheFrameGatesCullingByItsSwitchAndTheViewsSetting, which drives
-/// the cull through a RenderFrame. It lands with RenderFrame; everything else here is the view's own.
 public sealed class RenderViewTests
 {
     private static Float4x4 Projection() =>
@@ -478,5 +477,49 @@ public sealed class RenderViewTests
         scene.Reset();
         Assert.True(scene.ItemBounds.IsEmpty);
         Assert.True(scene.SkinnedMeshItems.IsEmpty);
+    }
+
+    /// The frame gates the cull by BOTH its own switch, on by default, and the view's
+    /// setting, which a "draw everything" override clears for an A/B.
+    [Fact]
+    public void TheFrameGatesCullingByItsSwitchAndTheViewsSetting()
+    {
+        using NullDevice device = new NullDevice();
+
+        using ExtractedScene scene = new ExtractedScene();
+        _ = AddMeshAt(scene, 10.0f, RenderCategories.Opaque);
+        MeshRenderData behind = scene.Add<MeshRenderData>();
+        behind.WorldCenter = new Float3(0, 0, 500);
+        behind.WorldRadius = 1.0f;
+
+        // AddView only builds the draw list.
+        RendererRegistry registry = new RendererRegistry();
+        using RenderFrame frame = new RenderFrame(device, registry, 2);
+
+        // On by default, for every host.
+        Assert.True(frame.ViewCulling);
+
+        RenderView culled = frame.AddView(scene, LookingForward(), new ViewSettings(),
+            TextureViewHandle.Invalid, TextureFormat.BGRA8Unorm, 800, 600);
+        Assert.Equal(1, culled.DrawList.Length);
+        Assert.Equal(1u, culled.CulledCount);
+
+        // The view opting out draws everything even with the frame's switch on.
+        ViewSettings optOut = new ViewSettings
+        {
+            FrustumCull = false,
+        };
+
+        RenderView all = frame.AddView(scene, LookingForward(), optOut,
+            TextureViewHandle.Invalid, TextureFormat.BGRA8Unorm, 800, 600);
+        Assert.Equal(2, all.DrawList.Length);
+        Assert.Equal(0u, all.CulledCount);
+
+        // And the frame's switch off overrides a view that would have culled.
+        frame.SetViewCulling(false);
+        RenderView none = frame.AddView(scene, LookingForward(), new ViewSettings(),
+            TextureViewHandle.Invalid, TextureFormat.BGRA8Unorm, 800, 600);
+        Assert.Equal(2, none.DrawList.Length);
+        Assert.Equal(0u, none.CulledCount);
     }
 }

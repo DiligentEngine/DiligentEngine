@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,078 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
-| modules ported | 94 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2553 under `Code/` |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,115 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| modules ported | 95 of 139 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 2504 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1638,9 +1638,9 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [ ] `Runtime.Web` (97 code, 0 tests)
 - [ ] `Runtime.Desktop` (61 code, 0 tests)
 
-### Wave 8: 4 of 14 (58,892 code, 21,744 tests)
+### Wave 8: 5 of 14 (58,892 code, 21,744 tests)
 
-- [ ] `Render` (27,224 code, 6,655 tests). IN PROGRESS, ported in layers from the leaves up:
+- [x] `Render` (27,224 code, 6,655 tests). DONE, ported in layers from the leaves up:
       141 Beef sources and 38 suites, too much for one pass, and the suites cut ACROSS the
       module (FrameArenaTests exercises ExtractedScene, SortKeyTests needs DrawItem), so a layer
       is the set of files whose own suites it can satisfy whole rather than the files that merely
@@ -2006,10 +2006,40 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
         The sky's uniform is written by assigning THROUGH A TYPED POINTER where the Beef
         memcpied a byte count, and the pass's pipeline cache is iterated and destroyed
         through a span of its list: a foreach over a List hands out no ref.
-        Still behind, and all that is left of the module: RenderFrameTests (17),
-        RenderPostChainTests (8), RenderShadowCompositionTests (7), DepthPrepassParityTests
-        (3), ShadowClampTests (1) and RenderViewTests' one deferred case, which need
-        RenderFrame and so land with it and the remaining passes.
+  - [x] RENDERFRAME and the fourteen remaining passes, which land together because none of
+        the passes has a suite of its own: `ForwardPass`, `ClusterSystem`, `AoPass`,
+        `DecalPass`, `SkyPass` (earlier), `SsrPass`, `SsgiPass`, `BloomPass`, `ExposurePass`,
+        `TonemapPass`, `TaaPass`, `FxaaPass`, `MsaaResolvePass`, `DebugDrawPass`,
+        `DebugBlitPass`, and the twenty five leaf types beside them. 37 cases over six
+        suites, all WHOLE: RenderFrameTests (17), RenderPostChainTests (8),
+        RenderShadowCompositionTests (7), DepthPrepassParityTests (3), ShadowClampTests (1)
+        and RenderViewTests' deferred culling case. The module is DONE.
+        RenderFrame itself is in FIVE PARTIALS, as the mesh renderer is: the state and
+        configuration, the depth and shadow recording bodies, the per scene shadow
+        composition, the frame composition with the atlas and the probe capture, and the per
+        view chain.
+        Seven divergences.
+        DISPOSABLE throughout where each had a destructor.
+        `RenderView` gained SetMeshScene and MeshSceneToDraw, held back since layer 9 for
+        want of a case: the forward pass is the first caller, reading the retained meshes a
+        view draws in batches so it leaves their items out.
+        `ExtractedScene` gained `LightsMemory`. The record context holds the lights as
+        `ReadOnlyMemory` because the mesh renderer's upload cache keys on their IDENTITY,
+        this port's answer to the Beef keying on the list's backing pointer; C# can make no
+        memory over a List, so the scene keeps an array it refills when they change. Each
+        scene owns its own, which is what tells two scenes' lights apart within a frame.
+        `SortKeys` gained the two IDENTITY overloads of BatchKey its own note predicted: the
+        runtime's identity hash stands in for the address the Beef shifted, and the submesh
+        aware form (unported until now, having had no caller) came with them.
+        The cascade masks live in REUSABLE ARRAYS, the record context holding them as memory
+        too, so a steady frame allocates none where a per pass copy would allocate four times
+        a view a frame.
+        `AddView` takes its three opaque handles as OBJECTS where the Beef took `void*`, and
+        the view debug draw casts them with `as`: a wrong one answers null rather than
+        reading another type's bytes.
+        Three `stackalloc`s sit OUTSIDE their loops (the cascade slices and margins, the
+        debug quad's corners): a Beef stack array in a loop body reuses one slot, where a C#
+        stackalloc allocates again each turn, which the analyser rejects outright.
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
 - [ ] `GUI.Code` (5,816 code, 2,235 tests)
 - [ ] `Profiler.GUI` (3,708 code, 1,033 tests)

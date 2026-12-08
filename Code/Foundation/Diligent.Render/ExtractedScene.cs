@@ -29,6 +29,10 @@ public sealed class ExtractedScene : IDisposable
     private readonly List<ReflectionProbe> m_probes = [];
 
     private bool m_indexed;
+
+    // The lights as one ARRAY, which LightsMemory hands out; rebuilt whenever they change.
+    private GpuLight[] m_lightsArray = [];
+    private bool m_lightsArrayValid;
     private Float3 m_ambient = new Float3(0.03f, 0.03f, 0.03f);
 
     /// The world position of the FIRST view that renders this snapshot, set by the render subsystem
@@ -114,6 +118,30 @@ public sealed class ExtractedScene : IDisposable
 
     public ReadOnlySpan<GpuLight> Lights => CollectionsMarshal.AsSpan(m_lights);
 
+    /// The same lights shaped as MEMORY, which is what a per frame cache keys on by IDENTITY
+    /// (the mesh renderer uploads a scene's lights once a frame and finds them again by this).
+    /// The Beef keyed on the list's backing pointer; C# cannot make a Memory over a List, so
+    /// the scene keeps an array it refills whenever the lights change. Each scene owns its own,
+    /// which is what tells two scenes' lights apart within a frame.
+    public ReadOnlyMemory<GpuLight> LightsMemory
+    {
+        get
+        {
+            if (!m_lightsArrayValid || (m_lightsArray.Length < m_lights.Count))
+            {
+                if (m_lightsArray.Length < m_lights.Count)
+                {
+                    m_lightsArray = new GpuLight[m_lights.Count];
+                }
+
+                CollectionsMarshal.AsSpan(m_lights).CopyTo(m_lightsArray);
+                m_lightsArrayValid = true;
+            }
+
+            return new ReadOnlyMemory<GpuLight>(m_lightsArray, 0, m_lights.Count);
+        }
+    }
+
     public ReadOnlySpan<LocalShadowCaster> LocalShadowCasters =>
         CollectionsMarshal.AsSpan(m_localCasters);
 
@@ -188,7 +216,11 @@ public sealed class ExtractedScene : IDisposable
         }
     }
 
-    public void AddLight(GpuLight light) => m_lights.Add(light);
+    public void AddLight(GpuLight light)
+    {
+        m_lights.Add(light);
+        m_lightsArrayValid = false;
+    }
 
     /// With more lights than a view shades (RenderLimits.MaxLightsPerView), orders them by what
     /// each brings to the view, so the cut drops the least: directional lights first, then the rest
@@ -197,6 +229,7 @@ public sealed class ExtractedScene : IDisposable
     /// light carries its own ShadowIndex, so nothing else refers to its place in the list.
     public void RankLights()
     {
+        m_lightsArrayValid = false;
         if (m_lights.Count <= (int)RenderLimits.MaxLightsPerView)
         {
             // Every light is shaded: keep extraction order.
@@ -338,6 +371,7 @@ public sealed class ExtractedScene : IDisposable
         SceneSerial = 0;
         m_items.Clear();
         m_indexed = false;
+        m_lightsArrayValid = false;
         m_lights.Clear();
         m_localCasters.Clear();
         m_decals.Clear();
