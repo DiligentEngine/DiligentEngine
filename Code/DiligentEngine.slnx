@@ -136,7 +136,7 @@
     <Project Path="Foundation/Diligent.Physics/Diligent.Physics.csproj" />
     <Project Path="Foundation/Diligent.Physics.Resource/Diligent.Physics.Resource.csproj" />
     <Project Path="Foundation/Diligent.PropertyAnimation.Resource/Diligent.PropertyAnimation.Resource.csproj" />
-    <Project Path="Foundation/Diligent.Engine.Domain/Diligent.Engine.Domain.csproj" />
+    <Project Path="Engine/Diligent.Engine.Domain/Diligent.Engine.Domain.csproj" />
     <Project Path="Foundation/Diligent.Vfs.Pak/Diligent.Vfs.Pak.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Resource/Diligent.Scenes.Resource.csproj" />
     <Project Path="Foundation/Diligent.Heightfield.Resource/Diligent.Heightfield.Resource.csproj" />
