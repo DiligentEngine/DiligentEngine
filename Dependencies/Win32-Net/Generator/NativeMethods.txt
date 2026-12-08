@@ -13,6 +13,7 @@ CreateEventW
 D3D12CreateDevice
 D3D12GetDebugInterface
 D3D12SerializeRootSignature
+D3DCompile
 QueryPerformanceCounter
 QueryPerformanceFrequency
 WaitForSingleObject

@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,206 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on Vulkan on a real GPU with no validation errors; on WebGPU 28 do, and the other two are a recorded gap |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,239 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
 | modules ported | 95 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2504 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -189,8 +189,8 @@ and `Input.Resource` were ticked COMPLETE with "0 tests" while their Beef suites
 landed 2026-12-07, and the sweep that found them (every `Sedulous.*.Tests` whose library is gone)
 turned up only three other suites, all genuinely blocked rather than missed: `Render.Backend.Tests`
 on `Render`, `GUI.Fuzz.Tests` on `GUI`, and `VG.Backend.Tests` on the font bakers, `RHI.DX12` and
-`RHI.WebGPU`. The bakers landed 2026-12-07 and `RHI.WebGPU` 2026-12-08, so that suite can now
-be probed on WebGPU; see decision 21 for when the other two arrive. MEASURE a row's suite before ticking it, rather than reading the figure beside it.
+`RHI.WebGPU`. The bakers landed 2026-12-07 and both backends 2026-12-08, so that suite has
+a backend to probe on; see decision 21 for when the other two arrive. MEASURE a row's suite before ticking it, rather than reading the figure beside it.
 
 The survey also MISSED TWO MODULES. `Runtime.SDL3`, 57 lines, had no row at all, and was found
 when its dependency landed and nothing in the ledger named it; the sweep that followed found
@@ -537,7 +537,7 @@ Started, in file order rather than as one commit:
 
 Vulkan first, and the wave holds 28 modules. `RHI.DX12` (8,593 code, and NO tests of its own)
 and `RHI.WebGPU` (6,718 code, 2,790 tests) were DEFERRED and are now in hand, their bindings
-having landed under decisions 22 and 23: WebGPU landed 2026-12-08, DX12 is next.
+having landed under decisions 22 and 23: both landed 2026-12-08, so all three backends are in.
 `RHI.Validation` comes with Vulkan, because it is how both get checked.
 
 - [x] `RHI.Vulkan` (8,945 code, 822 tests). The backend: instance and adapters, the logical
@@ -2208,8 +2208,8 @@ Unblocked by wave 12.
 - [ ] `Graphics.Gpu` (measured 76 code, 0 tests). Turning a `GraphicsDeviceDesc` into a live
       device on a real backend: the one place that names every backend at once, which is why it is
       a module of its own rather than a function in `Graphics`.
-      BLOCKED on `RHI.DX12`, which it selects between; `RHI.WebGPU` landed 2026-12-08, and
-      Vulkan and the null backend were here already.
+      It selects between the backends, which is why it waited for them; ALL THREE landed
+      2026-12-08, so nothing blocks it now.
       THIS ROW DID NOT EXIST before 2026-12-07 either: the sweep that found `Runtime.SDL3` had no
       row found this one too, and these were the only two. The nine script modules also have no
       rows, which is correct, since the no scripting decision drops them rather than porting them.
@@ -2290,9 +2290,8 @@ fence completing.
 ### The two backend arms, to port later
 
 `SampleApp.CreateBackend` has three arms in the Beef: Vulkan, D3D12 (Windows only) and WebGPU
-(everywhere but Android). `RHI.WebGPU` landed 2026-12-08, so its arm is live; `RHI.DX12`
-(8,593 lines, 40 files, and NO tests in the Beef) is still deferred, so that one arm reports
-that the backend is not built in this tree and names the flag to use instead.
+(everywhere but Android). All three landed 2026-12-08, so all three arms are live and none
+reports a backend missing from this tree.
 
 They do NOT fall back to Vulkan: a sample that looked like it ran on D3D12 while running on
 Vulkan is worse than one that refuses. Each arm is a single CreateBackend call once its backend
@@ -2312,11 +2311,13 @@ before someone passes `--screenshot` to a sample and waits for a file.
 up: the rest of `Engine`, then `Editor` and `Tools`, then the plugins and samples. Plus the two
 deferred backends.
 
-- [ ] `RHI.DX12` (8,593, and NO TESTS of its own). IN PROGRESS from 2026-12-08, Vulkan having
-      proven the abstraction and `RHI.Validation` being able to check it. 40 Beef sources, all
-      of them wrapped in `#if BF_PLATFORM_WINDOWS`. It is the only module in the port with no
-      Beef suite to satisfy, so EVERY case here is new and the WebGPU backend's are the
-      template: decision 24 says why that and not a translation of the Vulkan suites.
+- [x] `RHI.DX12` (8,593, and NO TESTS of its own). DONE 2026-12-08, Vulkan having proven the
+      abstraction and `RHI.Validation` being able to check it. 40 Beef sources, all of them
+      wrapped in `#if BF_PLATFORM_WINDOWS`, landed as 47 files and 10,905 lines against 12 test
+      files and 2,589. It is the only module in the port with no Beef suite to satisfy, so
+      EVERY one of its 45 cases is new and the WebGPU backend's suites are the template:
+      decision 24 says why that and not a translation of the Vulkan suites, and what the
+      absence of a second opinion costs.
   - [x] THE PROJECT AND THE CONVERSION TABLES. `DxConversions`, which is 23 mappings, the
         three-way depth format split (typeless on the resource, typed on each view), the sRGB
         typeless families and the descriptor range types. 12 cases, all new, which sweep every
@@ -2331,7 +2332,68 @@ deferred backends.
         returns are internal (CsWin32 emits every declaration that way, decision 22) and a
         public signature over an internal type does not compile. The binding and the backend
         each name `Diligent.RHI.DX12.Tests` so the cases can still spell `DXGI_FORMAT`.
-  - [ ] The backend: the remaining 39 sources.
+  - [x] THE BACKEND. The remaining 39 sources, and 33 cases over six suites, every one of
+        them against this machine's real adapter rather than WARP: a clear round trips to the
+        CPU pixel for pixel, a fullscreen triangle DRAWS through a real root signature and
+        reads back the colour its constant buffer held (which is the one case that exercises
+        the whole descriptor path at once, from the layout's table offsets through the
+        signature's serialisation to the per draw staging), a transfer batch's buffer and
+        texture uploads read back with their rows padded to 256, and the barrier coalescing is
+        checked WITH THE DEBUG LAYER ON.
+    - THE DEBUG LAYER is what makes the barrier cases evidence rather than a crash test. A
+      wrong transition before state is undefined behaviour that usually does not fault, so
+      `BarrierTests` creates its device with validation, swaps the global logger for a ring,
+      and fails if the layer said anything. That caught a real one: creating a texture whose
+      format has no DXGI spelling handed `UNKNOWN` to `CreateCommittedResource`, which fails
+      either way but as an invalid call the layer reports. It is refused in `DxTexture` now,
+      before D3D12 is called at all. The Beef has the same hole.
+    - TEN divergences, all forced by the language rather than chosen:
+    - `DxPipelineLayout` builds ONE flat list of descriptor ranges with a (start, count) window
+      per table and copies it into unmanaged memory before the root parameters point into it.
+      The Beef gave each table a `scope::` list and handed D3D12 its `.Ptr`; a C# list has no
+      stable address at all, and there is no bounded number of `fixed` blocks to nest, one per
+      group.
+    - `DxScratch` is that same problem generalised, and it is new: a state object is a tree of
+      pointers into export names and bytecode that must ALL be alive and fixed until
+      `CreateStateObject` returns. It is a bump allocator whose lifetime is the call, which is
+      exactly what `scope` was. Its `AlignOf` is measured rather than guessed, because C# has no
+      `alignof` and `DxMeshPipeline`'s subobject stream is parsed by D3D12 at those offsets;
+      `ScratchTests` pins it against `DXGI_SAMPLE_DESC`, which is 8 bytes long and 4 aligned and
+      so is the case a size based guess gets wrong.
+    - EVERY type is `internal`, where `RHI.Vulkan` and `RHI.WebGPU` are public, because their
+      signatures name CsWin32's internal declarations. `DxRhi.CreateBackend` is the one public
+      thing, naming no Win32 type.
+    - `DxDevice` is a `partial` over two files, and `DxCommandEncoder` over three: the Beef's
+      are 1,348 and 1,046 lines of unrelated subjects.
+    - `Describe` answers a nullable value rather than a pointer into the object, so no resource
+      keeps a `DescPtr`; `GetLabel` returns a string; `GetQueue` is non-nullable and falls back
+      to graphics. All three are `IDevice`'s C# shape, taken with Vulkan.
+    - `GetShaderGroupHandles` looks its pipeline up in the tables. The Beef cast the HANDLE to
+      the implementation type, which is a different kind of value; the Vulkan port corrected
+      the same line.
+    - `WriteTexture` CLAMPS its row copies to the caller's span. The Beef read `BytesPerRow` per
+      row whatever the span's length, so a short one walked off the end of it.
+    - A struct inline array has `AsSpan` but no indexer unless its element is primitive, so
+      `pso.BlendState.RenderTarget[i]` becomes `.AsSpan()[i]`; Beef fixed arrays are
+      `[InlineArray]`; a `Monitor` is a plain object under `lock`; and the free functions are
+      closures rather than a static function and a `void*` context.
+    - A sampler table is compared as BYTES (`MemoryMarshal.AsBytes`), which is the Beef's
+      `MemCmp`: the default equality for a struct goes through reflection, and this one holds a
+      fixed float array.
+    - IN THE SUITES: the assembly runs SERIAL, which is not a convenience. D3D12's debug layer
+      is enabled for the process and only before any device is made, so enabling it while
+      another suite holds a device left that device undefined, and it showed as an unrelated
+      readback buffer failing to create. The WebGPU suites could get away with a collection per
+      hazard; this one could not.
+    - BEYOND THE SUITES: all 30 RHI samples run on `--dx12`, every one of them with the
+      DEBUG LAYER ON and not one validation message between them. That is what covers the paths
+      the cases above do not reach: Sample021 and Sample028 build acceleration structures and
+      create ray tracing state objects (so `DxScratch` really does keep a tree of
+      pointers alive across `CreateStateObject`), Sample020 goes through the mesh
+      pipeline's subobject stream (so `AlignOf` is right, where being wrong shifts every
+      later subobject), Sample017 opens a dedicated compute queue, and Sample018 binds a
+      bindless table. The two samples that PANIC on WebGPU over the `PointSize`
+      builtin run clean here, that annotation being Vulkan's and ignored on this path.
 - [x] `RHI.WebGPU` (6,718, 2,790 tests). DONE 2026-12-08. It did not wait on `Shell.Web` and
       `Runtime.Web` after all: a headless device needs no surface, and 44 of its 45 cases never
       make one. 40 Beef sources and 17 suites, landed as 41 files and 8,099 lines against 21
@@ -2407,7 +2469,7 @@ the state.
 | `zlib-Beef` | 78 | `Zip` | 3 | DONE, by hand: `Dependencies/zlib-Net`, 5 cases against the real library |
 | `SDL3-Beef` | 65,905 | `Shell.SDL3` | 4 | DONE, generated: `Dependencies/SDL3-Net`, decision 18 |
 | `Bulkan` | 51,014 | `RHI.Vulkan` | 4 | DONE, forked: `Dependencies/Vulkan-Net`, decision 6 |
-| `Win32-Beef` | 54,810 | `RHI.DX12` | 4 | DONE, GENERATED: `Dependencies/Win32-Net`, decision 22. By CsWin32 over the Win32 metadata, which is what `Win32Gen-Beef2` read to write the Beef, so the declarations line up and the backend will transliterate. 137 curated symbols, 427 files, 74,922 lines, no documentation prose (that text is Microsoft's own; see PROVENANCE.md, which is also where the licence sits). 15 cases against the real Direct3D 12 on WARP, so no GPU is needed. `src/Support.cs` is hand written beside the generated half, as `Win32-Beef/src/Support.bf` is: the d3d12.h helper constructors are C++ inline code, not metadata, and the backend calls them at 80 sites. THREE divergences the backend will feel, all in PROVENANCE.md. The one that mattered was that a COM method returned void and THREW where the Beef returned an HRESULT it tested at 64 sites; the generation now REWRITES the output so 585 methods return their HRESULT under their own name, 614 convenience overloads that have a value to return keeping the throw |
+| `Win32-Beef` | 54,810 | `RHI.DX12` | 4 | DONE, GENERATED: `Dependencies/Win32-Net`, decision 22. By CsWin32 over the Win32 metadata, which is what `Win32Gen-Beef2` read to write the Beef, so the declarations line up and the backend will transliterate. 138 curated symbols, 431 files, 75,112 lines, no documentation prose (that text is Microsoft's own; see PROVENANCE.md, which is also where the licence sits). 15 cases against the real Direct3D 12 on WARP, so no GPU is needed. `src/Support.cs` is hand written beside the generated half, as `Win32-Beef/src/Support.bf` is: the d3d12.h helper constructors are C++ inline code, not metadata, and the backend calls them at 80 sites. THREE divergences the backend will feel, all in PROVENANCE.md. The one that mattered was that a COM method returned void and THREW where the Beef returned an HRESULT it tested at 64 sites; the generation now REWRITES the output so 587 methods return their HRESULT under their own name, 614 convenience overloads that have a value to return keeping the throw. `D3DCompile` was ADDED to NativeMethods.txt for the backend: its internal blit pipeline compiles three lines of HLSL at run time rather than cooking a backend private shader, and the regeneration that added it changed nothing else, which is the generator being deterministic |
 | `wgpu-Beef` | 5,495 | `RHI.WebGPU` | 4 | DONE, GENERATED: `Dependencies/wgpu-Net`, decision 23. By retargeting the Beef's own `generate.py`, so the parsing is the same and only the emitters differ: 114 structures, 70 enumerations, 8 flag sets, 23 handles, 228 entry points, 0 skipped, audited against `wgpu-Beef/src` as SDL3-Net is against SDL3-Beef. The headers and the 23 MB of prebuilt libraries are NOT copied; both trees read the one dist. 10 cases against the real library, which load it, create an instance from a null descriptor and from a filled one, and SWEEP all 46 default bearing structures. FIVE divergences, in PROVENANCE.md, and the hazard is Vulkan-Net's: `new` runs a struct's field initialisers and `default` does not, so a zeroed descriptor is a different and usually invalid request. The generator also PRUNES a nested default whose own type defaults to nothing, which the Beef emitted unconditionally; the sweep is what found the four |
 | `miniaudio-Beef` | 256 | `Audio` | 4 | DONE, by hand: `Dependencies/miniaudio-Net`, 7 cases against the real library through a no-device engine |
 | `astcenc-Beef` | 300 | `Texture.Compression` | 4 | DONE, by hand: `Dependencies/astcenc-Net`, 8 cases against the real library. NO shim: astcenc.h is already extern "C", so the 27 field config struct is mirrored directly and `astcenc_config_init` writing it back is what proves the layout |

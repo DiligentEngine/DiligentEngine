@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\Foundation\Diligent.RHI\Diligent.RHI.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.RHI.Capture\Diligent.RHI.Capture.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.RHI.Validation\Diligent.RHI.Validation.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI.DX12\Diligent.RHI.DX12.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.RHI.Vulkan\Diligent.RHI.Vulkan.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.RHI.WebGPU\Diligent.RHI.WebGPU.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Imaging\Diligent.Imaging.csproj" />
