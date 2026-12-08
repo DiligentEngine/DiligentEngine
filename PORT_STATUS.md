@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,960 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,986 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 94 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2613 under `Code/` |
+| `.bf` files left to translate | 2606 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1786,6 +1786,18 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
         language, and the method's own documentation calls them entries.
         Both projects also link the render graph's `RGAliases.cs`, since `RGHandle` is a global
         using alias there as the RHI's handles are in theirs.
+  - [x] the immediate mode debug drawing: `DebugDraw` with `DebugVertex`, `Debug2DCommand`,
+        `Debug2DKind`, `Debug3DTextCommand` and `GridPlaneDesc`. 26 cases, the Beef's 26.
+        Two divergences.
+        `ScreenLineQuad` takes a `Span<Float2>` where the Beef took `ref Float2[4]`: a fixed size
+        array is not a parameter type in C#, and a span says the same thing while accepting an
+        array, a stack buffer or a slice. It checks the length rather than trusting it.
+        The text methods take `ReadOnlySpan<char>` for the Beef's `StringView`, and a `string`
+        converts to one implicitly, so every call site reads as it did.
+        Nothing else moved: the packing (red in the LOW byte, against the colour's own order),
+        the right aligned text encoding as -(margin + 1) and its resolve against the viewport,
+        the shared character store both kinds of text index into, and the projective divide the
+        frustum corners need all port as they stand.
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
 - [ ] `GUI.Code` (5,816 code, 2,235 tests)
 - [ ] `Profiler.GUI` (3,708 code, 1,033 tests)
