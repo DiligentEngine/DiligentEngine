@@ -189,8 +189,21 @@ and `Input.Resource` were ticked COMPLETE with "0 tests" while their Beef suites
 landed 2026-12-07, and the sweep that found them (every `Sedulous.*.Tests` whose library is gone)
 turned up only three other suites, all genuinely blocked rather than missed: `Render.Backend.Tests`
 on `Render`, `GUI.Fuzz.Tests` on `GUI`, and `VG.Backend.Tests` on the font bakers, `RHI.DX12` and
-`RHI.WebGPU`. The bakers landed 2026-12-07 and both backends 2026-12-08, so that suite has
-a backend to probe on; see decision 21 for when the other two arrive. MEASURE a row's suite before ticking it, rather than reading the figure beside it.
+`RHI.WebGPU`. MEASURE a row's suite before ticking it, rather than reading the figure beside it.
+
+TWO OF THE THREE ARE NOW UNBLOCKED AND STILL UNPORTED, which is the only kind of blocked
+suite that can rot quietly: nothing names them and their Beef trees are still on disk.
+- `Render.Backend.Tests` (29 files, 7,275 lines, 42 cases) waited on `Render`, which
+  landed 2026-12-08, and on all three RHI backends, which did too. Every dependency it
+  names now has a C# counterpart.
+- `VG.Backend.Tests` (6 files, 1,438 lines, 15 cases) waited on the font bakers, which
+  landed 2026-12-07, and on the same three backends. Likewise complete.
+- `GUI.Fuzz.Tests` is the one still genuinely blocked, on `GUI`; see decision 21.
+
+Neither of the first two is a "then" item that can wait for its own wave: they are the only
+coverage of what a backend does under the RENDER and VG layers rather than on its own,
+and they are the Beef's own cases, so unlike `RHI.DX12`'s suites they are parity to be
+measured. They go next, before `GUI`.
 
 The survey also MISSED TWO MODULES. `Runtime.SDL3`, 57 lines, had no row at all, and was found
 when its dependency landed and nothing in the ledger named it; the sweep that followed found
