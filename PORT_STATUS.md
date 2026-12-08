@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,073 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,078 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 94 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2557 under `Code/` |
+| `.bf` files left to translate | 2553 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1984,6 +1984,29 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
         Beef deleted each: none of Material, StaticMesh or ShaderEffect is disposable here.
         Still behind, and all that is left of the module: ReplaceInFlightTests (5 cases), which
         needs ShadowSystem and SkyPass but not RenderFrame; then RenderFrameTests (17),
+        RenderPostChainTests (8), RenderShadowCompositionTests (7), DepthPrepassParityTests
+  - [x] the SHADOW MAPS and the SKY: `ShadowSystem`, `SkyPass` and `SkyUniform`, which are
+        between them all ReplaceInFlightTests needs. 5 cases, the suite WHOLE, and the last
+        one that needs no RenderFrame. Three of the five cases were already covered by code
+        in hand (the uniform ring, the bind group cache, the groups of destroyed views); the
+        other two are what brought these two files forward. The sky case really compiles the
+        sky shader, runs three frames of two views at different sample counts through a real
+        graph, and counts both the pipeline binds and the RHI's own stale use log.
+        Five divergences.
+        DISPOSABLE where each had a destructor, as everything owning device resources is.
+        `ShadowSystem.Format`, `CascadeCount`, `AtlasTileCapacity` and `Initialize` are
+        STATIC: none reads a field, and an instance member that could be static is a build
+        error here. Initialize does nothing in the Beef either, the textures appearing on
+        first use, so a caller writes `ShadowSystem.Initialize()`.
+        The twelve per slot arrays are `[InlineArray]` structs, as the Beef's
+        `T[cMaxFramesInFlight]` fixed arrays were.
+        The create failure paths destroy through the handles they were given where the Beef
+        copied each into a `doomed` local first: its `let` bindings were immutable and a
+        destroy takes a `ref`.
+        The sky's uniform is written by assigning THROUGH A TYPED POINTER where the Beef
+        memcpied a byte count, and the pass's pipeline cache is iterated and destroyed
+        through a span of its list: a foreach over a List hands out no ref.
+        Still behind, and all that is left of the module: RenderFrameTests (17),
         RenderPostChainTests (8), RenderShadowCompositionTests (7), DepthPrepassParityTests
         (3), ShadowClampTests (1) and RenderViewTests' one deferred case, which need
         RenderFrame and so land with it and the remaining passes.
