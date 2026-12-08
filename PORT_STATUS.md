@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,932 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,960 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 94 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2628 under `Code/` |
+| `.bf` files left to translate | 2613 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1758,6 +1758,34 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
         A NAN CHECK IS NAMED. The sky case ended `Test.Assert(moved.X == moved.X, "finite")`,
         relying on NaN not equalling itself; C# rejects a self comparison outright (CS1718), so it
         is `float.IsFinite`, which is the same question asked by name.
+  - [x] the view and the renderer seam: `RenderView`, `RenderViewPool`, `ViewSettings`,
+        `ViewPostConfig`, `RenderRecordContext`, `Renderer`, `RendererRegistry`, `ResolvedDraw`,
+        `DrawEmitter`, `IblBinding`, `ClusterBinding`, `MultiMeshRenderData`, `TaaJitter`,
+        `GpuCutoutPush`, `MeshSceneDepthPass`. 28 cases, the Beef's 28 of the 29 these two
+        suites hold.
+        THREE FILES LAND INCOMPLETE, each because MeshScene is not ported and each recorded in
+        its own header. `Renderer` is missing UploadMeshScenes, ResolveMeshScene and
+        ResolveMeshSceneDepth; `RenderView` is missing SetMeshScene and MeshSceneToDraw. All five
+        are pass-throughs or virtual no-ops with no caller and no case in this layer, so they
+        arrive with MeshScene rather than ahead of it, and both `.bf` files stay. RenderViewTests
+        lands 17 of its 18 cases: TheFrameGatesCullingByItsSwitchAndTheViewsSetting drives the
+        cull through a RenderFrame, so it waits for that, and its `.bf` stays too.
+        `TaaJitter` was listed in the first layer's plan and never actually written; the compiler
+        found it when its cases arrived here, which is where it belongs.
+        Four divergences.
+        A VIEW'S THREE OPAQUE SLOTS ARE OBJECTS. The Beef kept the per scene and per view debug
+        draw lists and the scene key as `void*` to stay free of the debug module; a C# reference
+        is just as opaque, nothing here reads one, and the holder casts it back. Its case handed
+        in the addresses of three locals and now hands in three distinct objects, checked by
+        identity. `ViewSettings.ViewportKey` goes the same way, as Render.Api's own already did.
+        `RenderRecordContext` holds `ReadOnlyMemory<T>` for the lights and the mesh scene cascade
+        bits, where the Beef held spans: a C# struct field cannot be a span, which is the same
+        wall the RHI's descriptors met.
+        `UploadLocalShadows` names its parameter `entries`, not the Beef's `shadows`: CA1716
+        refuses a virtual member's parameter that collides with a reserved word in another .NET
+        language, and the method's own documentation calls them entries.
+        Both projects also link the render graph's `RGAliases.cs`, since `RGHandle` is a global
+        using alias there as the RHI's handles are in theirs.
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
 - [ ] `GUI.Code` (5,816 code, 2,235 tests)
 - [ ] `Profiler.GUI` (3,708 code, 1,033 tests)

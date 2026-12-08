@@ -28,6 +28,7 @@
     <!-- The handle aliases, compiled from the RHI's own file rather than kept as a second
          copy, as VG.Renderer and the RHI's own tests do. -->
     <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+    <Compile Include="..\Diligent.RenderGraph\RGAliases.cs" Link="RGAliases.cs" />
   </ItemGroup>
 
 </Project>
