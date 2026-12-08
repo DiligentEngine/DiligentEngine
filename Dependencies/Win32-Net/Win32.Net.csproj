@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Win32 binding. src/Generated is written by generate.py and by nothing else;
+       src/Support.cs is the hand written half, as Win32-Beef has its own src/Support.bf.
+       See PORT_STATUS decision 22 and PROVENANCE.md.
+
+       Note what is NOT here: Microsoft.Windows.CsWin32. It is a source generator that leaves
+       no assembly behind, so the code it emitted compiles on its own, and the generator is
+       referenced only by Generator/Win32Gen.csproj, which this build never touches. -->
+
+  <PropertyGroup>
+    <RootNamespace>Windows.Win32</RootNamespace>
+    <AssemblyName>Win32.Net</AssemblyName>
+    <Description>Win32 and Direct3D 12 bindings, generated from the Win32 metadata.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- Windows only, and the build says so rather than failing on a platform check later:
+         every entry point here is in a Windows system library. -->
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+
+    <!-- Generated code answers to the compiler, not to the house style, exactly as SDL3-Net
+         does: warnings are still errors, so a real mistake fails the build, but a style rule
+         has nothing to say about a file no one types in. -->
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <!-- latest-none rather than a mode: the engine's props set AnalysisLevel themselves and the
+         level carries the mode with it. Every name here is Win32's own, so the naming rules are
+         exactly the ones that must not fire: CA1707 would ask that D3D12_RESOURCE_FLAG_NONE be
+         renamed, and CA1069 that D3D12_RESOURCE_STATES stop declaring two names for one value,
+         which the header does. -->
+    <AnalysisLevel>latest-none</AnalysisLevel>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <!-- The generator emits its own nullable annotations and its own unreachable branches. -->
+    <NoWarn>$(NoWarn);CS0649;CS0169;CS8981</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Remove first: the SDK globs src/** in by default, and Generator/ holds a project of
+         its own that this one must not compile. -->
+    <Compile Remove="src\**" />
+    <Compile Remove="Generator\**" />
+    <Compile Include="src\*.cs" />
+    <Compile Include="src\Generated\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- CsWin32 emits every declaration INTERNAL. That is not a setting: it generates into the
+         assembly that consumes it, where internal is right. This binding is an assembly of its
+         own, as Win32-Beef is a library of its own, so it names its consumers instead. The
+         alternative was rewriting 74,564 lines of machine output from internal to public on
+         every regeneration, which is a patch to maintain against a tool that already does the
+         job. -->
+    <InternalsVisibleTo Include="Diligent.RHI.DX12" />
+    <InternalsVisibleTo Include="Win32.Net.Tests" />
+  </ItemGroup>
+
+</Project>

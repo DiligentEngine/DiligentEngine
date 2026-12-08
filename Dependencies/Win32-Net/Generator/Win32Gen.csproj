@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The HARNESS that generates the binding, and nothing else: it is not part of the build and
+       nothing references it. generate.py builds it and copies the emitted files into
+       ../src/Generated. See PORT_STATUS decision 22.
+
+       It sits outside the solution deliberately. The engine's own props would put this under
+       central package management and treat every analyser suggestion as an error, neither of
+       which applies to a tool that runs by hand to write machine output. -->
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest-none</AnalysisLevel>
+
+    <!-- What makes the output vendorable: the generator writes its files to disk instead of
+         keeping them in memory for the compiler alone. -->
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <CompilerGeneratedFilesOutputPath>Emitted</CompilerGeneratedFilesOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- PrivateAssets=all: an analyser, so nothing of it reaches an assembly. That is also why
+         the emitted source compiles on its own, with this package nowhere in sight. -->
+    <PackageReference Include="Microsoft.Windows.CsWin32" Version="0.3.371">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- NO MSDN PROSE IN THE OUTPUT, which is what lets the declarations be vendored: the doc
+       comments come from Microsoft.Windows.SDK.Win32Docs, whose text is the documentation
+       itself, and PROVENANCE.md says why that is not carried.
+
+       CsWin32 lifts the ProjectionDocs ITEM into the CsWin32InputDocPaths PROPERTY inside
+       AssembleCsWin32InputPaths, because a source generator can only see properties. So the
+       item has to be cleared before that target runs: clearing it later leaves the property
+       already assembled, the generator still finds the docs, and 8,764 learn.microsoft.com
+       references come out the other end. -->
+  <Target Name="DropProjectionDocs" BeforeTargets="AssembleCsWin32InputPaths">
+    <ItemGroup>
+      <ProjectionDocs Remove="@(ProjectionDocs)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

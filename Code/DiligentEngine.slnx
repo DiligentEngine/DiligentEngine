@@ -231,6 +231,7 @@
        keeps its Beef ones, and build with everything else. -->
   <Folder Name="/Dependencies/">
     <Project Path="../Dependencies/SDL3-Net/SDL3.Net.csproj" />
+    <Project Path="../Dependencies/Win32-Net/Win32.Net.csproj" />
     <Project Path="../Dependencies/Vulkan-Net/src/Vulkan.Net.csproj" />
     <Project Path="../Dependencies/Dxc-Net/Dxc.Net.csproj" />
     <Project Path="../Dependencies/zlib-Net/zlib.Net.csproj" />
@@ -249,6 +250,7 @@
     <Project Path="../Dependencies/joltc-Net/joltc.Net.csproj" />
     <Project Path="../Dependencies/ufbx-Net/ufbx.Net.csproj" />
     <Project Path="../Dependencies/SDL3-Net.Tests/SDL3.Net.Tests.csproj" />
+    <Project Path="../Dependencies/Win32-Net.Tests/Win32.Net.Tests.csproj" />
     <Project Path="../Dependencies/Dxc-Net.Tests/Dxc.Net.Tests.csproj" />
     <Project Path="../Dependencies/zlib-Net.Tests/zlib.Net.Tests.csproj" />
     <Project Path="../Dependencies/bcdec-Net.Tests/bcdec.Net.Tests.csproj" />

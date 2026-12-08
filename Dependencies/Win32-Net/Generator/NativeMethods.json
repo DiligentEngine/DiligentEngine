@@ -1,0 +1,14 @@
+{
+  "$schema": "https://aka.ms/CsWin32.schema.json",
+
+  // Raw vtables rather than marshalled COM wrappers: a struct of
+  // delegate* unmanaged[Stdcall] per interface, which is what Win32-Beef's
+  // [CRepr] struct with its nested VTable already is, and what the DX12
+  // backend calls through. With marshalling on, CsWin32 emits ComImport
+  // interfaces instead and the backend would stop reading as a translation.
+  "allowMarshaling": false,
+
+  // One file per type, as Win32-Beef emits one file per namespace: a diff
+  // after a regeneration then names the types that changed.
+  "emitSingleFile": false
+}

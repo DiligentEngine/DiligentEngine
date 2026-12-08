@@ -47,6 +47,9 @@ COMPONENTS = [
     ("miniaudio", "https://github.com/mackron/miniaudio", "MIT-0 (chosen of MIT-0 OR Unlicense)", ["miniaudio-Beef/miniaudio/LICENSE"]),
     ("wgpu-native", "https://github.com/gfx-rs/wgpu-native", "MIT (chosen of MIT OR Apache-2.0)", ["wgpu-Beef/LICENSE.MIT"]),
     ("Bulkan (Vulkan bindings)", "https://github.com/jayrulez/Bulkan", "MIT", ["Bulkan/LICENSE"]),
+    ("Win32 metadata (the Direct3D 12 binding's declarations are generated from it)",
+     "https://github.com/microsoft/win32metadata", "Microsoft Windows SDK licence",
+     ["Win32-Net/LICENSE.WindowsSDK"]),
     ("DirectX Shader Compiler (editor and cook tools only)", "https://github.com/microsoft/DirectXShaderCompiler",
      "NCSA, with the notices of what it includes", ["Dxc-Beef/LICENSE.TXT", "Dxc-Beef/ThirdPartyNotices.txt"]),
 ]

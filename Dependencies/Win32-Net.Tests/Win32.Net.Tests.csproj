@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Win32 binding against the real Direct3D 12: the ABI the declarations claim, checked
+       rather than assumed. generate.py's audit proves every symbol the backend names is
+       DECLARED; only running the device proves the declarations are the right SHAPE. A wrong
+       field width moves every field after it and the failure is silent, which is how a
+       generated binding goes wrong. -->
+
+  <PropertyGroup>
+    <RootNamespace>Win32.Tests</RootNamespace>
+    <AssemblyName>Win32.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+
+    <!-- The binding's own names are Win32's, and the tests say them. -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Win32-Net\Win32.Net.csproj" />
+  </ItemGroup>
+
+</Project>
