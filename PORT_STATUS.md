@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,892 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,932 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 94 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2633 under `Code/` |
+| `.bf` files left to translate | 2628 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1743,6 +1743,21 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
         form ports verbatim, pointers and all, since its own case feeds it two made up addresses
         and dereferences neither; a C# object has no stable address, so when that one real caller
         is ported it will want an identity based overload beside it.
+  - [x] the shadow fitting and the overlays: `ShadowMath` and `SkyProjection`. 40 cases, the
+        Beef's 40, over three suites, of which only ShadowMathTests needed new production code:
+        LightRankingTests covers `ExtractedScene.RankLights` from the layer before, and
+        OverlayRegistryTests exercises Render.Api's overlay registry, debug view and camera,
+        which were ported with that module. They live in the RENDERER's suite because that is
+        where the Beef keeps them; Render.Api still has no suite of its own, as its row says.
+        Three divergences.
+        `ComputeCascades` takes `AABB?` where the Beef took `AABB*`. The pointer was only ever a
+        way to say "no receiver bounds", which is what null says here.
+        `CasterShadowReachesView` walks `BoundingFrustum.PlaneCount` rather than asking the plane
+        set for a length: Core holds the six planes as an `[InlineArray]`, which has an indexer
+        but no `Length`.
+        A NAN CHECK IS NAMED. The sky case ended `Test.Assert(moved.X == moved.X, "finite")`,
+        relying on NaN not equalling itself; C# rejects a self comparison outright (CS1718), so it
+        is `float.IsFinite`, which is the same question asked by name.
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
 - [ ] `GUI.Code` (5,816 code, 2,235 tests)
 - [ ] `Profiler.GUI` (3,708 code, 1,033 tests)
