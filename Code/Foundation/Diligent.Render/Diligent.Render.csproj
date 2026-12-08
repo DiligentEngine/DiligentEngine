@@ -23,9 +23,13 @@
     <ProjectReference Include="..\Diligent.Geometry\Diligent.Geometry.csproj" />
     <ProjectReference Include="..\Diligent.Lod\Diligent.Lod.csproj" />
     <ProjectReference Include="..\Diligent.Materials\Diligent.Materials.csproj" />
+    <ProjectReference Include="..\Diligent.Materials.PipelineCache\Diligent.Materials.PipelineCache.csproj" />
     <ProjectReference Include="..\Diligent.Render.Api\Diligent.Render.Api.csproj" />
     <ProjectReference Include="..\Diligent.RHI\Diligent.RHI.csproj" />
     <ProjectReference Include="..\Diligent.RenderGraph\Diligent.RenderGraph.csproj" />
+    <ProjectReference Include="..\Diligent.Profiling\Diligent.Profiling.csproj" />
+    <ProjectReference Include="..\Diligent.Shaders\Diligent.Shaders.csproj" />
+    <ProjectReference Include="..\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
   </ItemGroup>
 
   <ItemGroup>

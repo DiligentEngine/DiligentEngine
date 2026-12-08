@@ -13,10 +13,6 @@ namespace Diligent.Render;
 /// The frame bracket exists so a renderer sizes its transient buffers ONCE: growing one mid frame
 /// would invalidate the draws already resolved against it.
 ///
-/// INCOMPLETE BY DESIGN for now: the Beef also declares UploadMeshScenes, ResolveMeshScene and
-/// ResolveMeshSceneDepth, all three taking a MeshScene. MeshScene is ported now, but all three are
-/// virtual no-ops whose only cases drive them through a MeshRenderer, so they arrive with that
-/// renderer rather than ahead of their cases; the Beef file stays until then.
 public abstract class Renderer
 {
     /// This renderer's dispatch id, which is its index in the registry.
@@ -119,6 +115,29 @@ public abstract class Renderer
     /// bone buffer: uploading per pass would stream the same matrices across the bus once per
     /// cascade.
     public virtual void UploadSkinning(ReadOnlySpan<ExtractedScene> scenes, ICommandEncoder encoder)
+    {
+    }
+
+    /// The retained mesh scenes this frame's camera views draw from (RenderView.MeshSceneToDraw),
+    /// each once: their changed records up to the device, before UploadSkinning, which gives their
+    /// skinned objects' palettes bones beside the items'.
+    public virtual void UploadMeshScenes(ReadOnlySpan<MeshScene> scenes, ICommandEncoder encoder)
+    {
+    }
+
+    /// A camera view's retained meshes the batch path draws (MeshScene.BatchPathDraws), culled
+    /// against the view and drawn a batch and level of detail at a time: in the opaque pass,
+    /// after the view's items, which leave those meshes out (MeshScene.DrawnFromMeshScene).
+    public virtual void ResolveMeshScene(RenderRecordContext context, MeshScene scene,
+        List<ResolvedDraw> outDraws)
+    {
+    }
+
+    /// A mesh scene's batches in a depth only pass: the camera's prepass (opaque only), a shadow
+    /// (opaque and masked casters, culled against the light's frustum) or the pick ids (opaque
+    /// and masked, each instance writing its entity).
+    public virtual void ResolveMeshSceneDepth(RenderRecordContext context, MeshScene scene,
+        MeshSceneDepthPass pass, List<ResolvedDraw> outDraws)
     {
     }
 

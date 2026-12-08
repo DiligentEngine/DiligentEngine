@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Materials;
+using Diligent.RHI;
 using Xunit;
 
 namespace Diligent.Render.Tests;
@@ -11,9 +13,7 @@ namespace Diligent.Render.Tests;
 /// contiguous slot range that grows and shrinks, free ranges merged and compacted, the records and
 /// the changed slots, the previous world's catch-up, and hidden objects keeping their place.
 ///
-/// The Beef suite has two more cases, which drive a whole frame through a MeshRenderer. They land
-/// with that renderer.
-///
+/// 
 /// IN THE GLOBAL JOB SYSTEM'S COLLECTION, as InstanceTableTests is: one of its cases brackets that
 /// process-wide pool, and xunit runs two classes at once unless they share a collection, which
 /// would let one class's Shutdown take the pool from under the other's jobs.
@@ -715,6 +715,122 @@ public sealed class MeshSceneTests
         DrawItemSorter.SplitByWeight(7, 4096, i => 0, starts);
         Assert.Equal(2, starts.Count);
         Assert.Equal(7u, starts[1]);
+    }
+
+    /// A mesh scene's records go to a buffer of its own, only what changed after the first frame.
+    /// A frame's passes share the batches the first of them found, and the next frame finds them
+    /// again: an object added in a batch of its own between two frames draws in the second.
+    [Fact]
+    public void ABatchAddedBetweenFramesDrawsInTheNextFramesPasses()
+    {
+        using RenderFrameFixture fixture = new RenderFrameFixture(64, 64);
+        using MeshRenderer? renderer = fixture.MakeMeshRenderer();
+        if (renderer == null)
+        {
+            return;
+        }
+
+        StaticMesh cube = Primitives.Cube(1.0f);
+        Material red = MaterialPresets.CreatePbr("red", new Float4(1, 0, 0, 1), 0.0f, 0.5f);
+        Material blue = MaterialPresets.CreatePbr("blue", new Float4(0, 0, 1, 1), 0.0f, 0.5f);
+        Material?[] redSlot = [red];
+        Material?[] blueSlot = [blue];
+        MeshScene meshes = new MeshScene();
+        try
+        {
+            MeshObjectDescription description = new MeshObjectDescription
+            {
+                Mesh = cube,
+                Materials = redSlot,
+            };
+
+            _ = meshes.Add(description, Float4x4.Identity(), cube.Bounds);
+
+            List<ResolvedDraw> first = [];
+            renderer.PrepareFrame(1, 0);
+            renderer.UploadMeshScene(meshes, fixture.Encoder);
+            renderer.ResolveMeshSceneDepth(new RenderRecordContext(), meshes,
+                MeshSceneDepthPass.Shadow, first);
+            renderer.FinishFrame();
+            Assert.Single(first);
+
+            meshes.BeginFrame();
+            description.Materials = blueSlot;
+
+            // Where the first stands: both in view.
+            _ = meshes.Add(description, Float4x4.Identity(), cube.Bounds);
+            List<ResolvedDraw> second = [];
+            renderer.PrepareFrame(1, 1);
+            renderer.UploadMeshScene(meshes, fixture.Encoder);
+            renderer.ResolveMeshSceneDepth(new RenderRecordContext(), meshes,
+                MeshSceneDepthPass.Shadow, second);
+            renderer.FinishFrame();
+
+            // Two batches: the new one found.
+            Assert.Equal(2, second.Count);
+        }
+        finally
+        {
+            renderer.ForgetMeshScene(meshes);
+        }
+    }
+
+    [Fact]
+    public void AMeshScenesRecordsGoToABufferOfItsOwnOnlyWhatChangedAfterTheFirstFrame()
+    {
+        using RenderFrameFixture fixture = new RenderFrameFixture(64, 64);
+        using MeshRenderer? renderer = fixture.MakeMeshRenderer();
+        if (renderer == null)
+        {
+            return;
+        }
+
+        StaticMesh cube = Primitives.Cube(1.0f);
+        Material material = MaterialPresets.CreatePbr("lit", new Float4(1, 1, 1, 1), 0.0f, 0.5f);
+        Material?[] slots = [material];
+        MeshScene meshes = new MeshScene();
+        MeshObjectDescription description = new MeshObjectDescription
+        {
+            Mesh = cube,
+            Materials = slots,
+        };
+
+        MeshObjectHandle[] objects = new MeshObjectHandle[3];
+        for (int i = 0; i < 3; i++)
+        {
+            objects[i] = meshes.Add(description, Float4x4.Translation(new Float3(i, 0, 0)),
+                cube.Bounds);
+        }
+
+        Assert.False(renderer.MeshSceneInstances(meshes).IsValid,
+            "nothing before its first upload");
+        renderer.PrepareFrame(1, 0);
+        renderer.UploadMeshScene(meshes, fixture.Encoder);
+        Assert.True(renderer.MeshSceneInstances(meshes).IsValid);
+        Assert.True(renderer.MeshSceneUploadStats(meshes).Grew, "made, and filled whole");
+        Assert.Equal(meshes.SlotSpan * (ulong)Unsafe.SizeOf<MeshInstanceData>(),
+            renderer.MeshSceneUploadStats(meshes).Bytes);
+        BindGroupHandle first = renderer.MeshSceneInstances(meshes);
+
+        meshes.BeginFrame();
+        renderer.PrepareFrame(1, 1);
+        renderer.UploadMeshScene(meshes, fixture.Encoder);
+        Assert.Equal(0u, renderer.MeshSceneUploadStats(meshes).Copies); // at rest: nothing copied
+        Assert.Equal(first, renderer.MeshSceneInstances(meshes)); // the same buffer, the same group
+
+        meshes.BeginFrame();
+        meshes.SetTransform(objects[1], Float4x4.Translation(new Float3(9, 0, 0)), cube.Bounds);
+        renderer.PrepareFrame(1, 0);
+        renderer.UploadMeshScene(meshes, fixture.Encoder);
+
+        // The one moved record.
+        Assert.Equal(1u, renderer.MeshSceneUploadStats(meshes).Copies);
+        Assert.Equal((ulong)Unsafe.SizeOf<MeshInstanceData>(),
+            renderer.MeshSceneUploadStats(meshes).Bytes);
+
+        renderer.ForgetMeshScene(meshes);
+        Assert.False(renderer.MeshSceneInstances(meshes).IsValid);
+        renderer.FinishFrame();
     }
 
     /// A scene, two meshes, two materials and a one slot material list of each.

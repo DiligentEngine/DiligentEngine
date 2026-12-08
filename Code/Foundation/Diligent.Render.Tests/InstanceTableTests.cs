@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
+using Diligent.Geometry;
+using Diligent.Materials;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;
@@ -11,9 +14,7 @@ namespace Diligent.Render.Tests;
 /// slots found by scene and entity, freed when the entity is no longer drawn; the copy into the
 /// table recorded between two transitions.
 ///
-/// The Beef suite has three more cases, which drive a whole frame through a MeshRenderer. They land
-/// with that renderer.
-///
+/// 
 /// IN THE GLOBAL JOB SYSTEM'S COLLECTION: ManyChangesStagedInPiecesEachReachTheirSlot brackets that
 /// process-wide pool, and a class in that collection runs alone, so no other suite's Shutdown takes
 /// the pool from under its jobs.
@@ -477,6 +478,189 @@ public sealed class InstanceTableTests
 
     /// A Null device, the table, and one encoder each frame records into: a copying one when
     /// `Copying` is set.
+    /// One frame of a scene of three meshes, the first at `x`; `outSlots` takes each one's slot.
+    private static void MeshFrame(MeshRenderer renderer, RenderFrameFixture fixture,
+        StaticMesh cube, Material material, uint index, float x, List<uint> outSlots)
+    {
+        ExtractedScene scene = new ExtractedScene();
+        for (uint i = 0; i < 3; i++)
+        {
+            MeshRenderData md = scene.Add<MeshRenderData>();
+            md.Mesh = cube;
+            md.Material = material;
+            md.RendererId = renderer.RendererId;
+            md.Category = RenderCategories.Opaque;
+            md.Scene = SceneA;
+            md.EntityId = Entity(i, 1);
+            md.World = At((i == 0) ? x : i);
+        }
+
+        renderer.PrepareFrame(3, index % 2);
+        ExtractedScene[] scenes = [scene];
+        renderer.UploadSkinning(scenes, fixture.Encoder);
+        outSlots.Clear();
+        foreach (RenderData? data in scene.Items)
+        {
+            outSlots.Add(((MeshRenderData)data!).InstanceSlot);
+        }
+
+        renderer.FinishFrame();
+    }
+
+    [Fact]
+    public void TheMeshRenderersFrameGivesEachMeshItsRecordWrittenOnlyWhenItMoves()
+    {
+        using RenderFrameFixture fixture = new RenderFrameFixture(64, 64);
+        using MeshRenderer? renderer = fixture.MakeMeshRenderer();
+        if (renderer == null)
+        {
+            return;
+        }
+
+        StaticMesh cube = Primitives.Cube(1.0f);
+        Material material = MaterialPresets.CreatePbr("lit", new Float4(1, 1, 1, 1), 0.0f, 0.5f);
+
+        List<uint> slots = [];
+        MeshFrame(renderer, fixture, cube, material, 0, 0, slots);
+        Assert.Equal(3, slots.Count);
+        foreach (uint slot in slots)
+        {
+            Assert.NotEqual(MeshRenderData.NoInstanceSlot, slot);
+        }
+
+        Assert.Equal(3u, renderer.InstanceRecords.FrameStats.Written);
+        uint first = slots[0];
+
+        MeshFrame(renderer, fixture, cube, material, 1, 0, slots);
+        Assert.Equal(first, slots[0]);
+        Assert.Equal(0u, renderer.InstanceRecords.FrameStats.Written); // at rest: nothing written
+
+        MeshFrame(renderer, fixture, cube, material, 2, 4, slots); // the first moves
+        Assert.Equal(1u, renderer.InstanceRecords.FrameStats.Written);
+        Assert.True(Same(renderer.InstanceRecords.Record(first).World, At(4)));
+        Assert.True(Same(renderer.InstanceRecords.Record(first).PrevWorld, At(0)));
+    }
+
+    /// A run whose item was never given a slot (resolved with no upload this frame) is not drawn,
+    /// though the table and its bind group are there from an earlier frame.
+    [Fact]
+    public void AMeshResolvedWithNoUploadIsNotDrawn()
+    {
+        using RenderFrameFixture fixture = new RenderFrameFixture(64, 64);
+        using MeshRenderer? renderer = fixture.MakeMeshRenderer();
+        if (renderer == null)
+        {
+            return;
+        }
+
+        StaticMesh cube = Primitives.Cube(1.0f);
+        Material material = MaterialPresets.CreatePbr("lit", new Float4(1, 1, 1, 1), 0.0f, 0.5f);
+        MeshRenderData rd = new MeshRenderData
+        {
+            WorldRadius = 1.0f,
+            Mesh = cube,
+            Material = material,
+            RendererId = renderer.RendererId,
+            Category = RenderCategories.Opaque,
+        };
+
+        DrawItem[] items = [new DrawItem(0, rd)];
+        List<uint> slots = [];
+
+        // The table made and bound.
+        MeshFrame(renderer, fixture, cube, material, 0, 0, slots);
+        Assert.True(renderer.InstanceRecords.Buffer.IsValid);
+        renderer.PrepareFrame(1, 1);
+        List<ResolvedDraw> draws = [];
+        renderer.Resolve(new RenderRecordContext(), items, draws);
+        renderer.FinishFrame();
+        Assert.Empty(draws);
+    }
+
+    private static void ManyMeshesFrame(MeshRenderer renderer, RenderFrameFixture fixture,
+        StaticMesh cube, Material material, uint count, uint index, float offset,
+        List<uint> outSlots)
+    {
+        ExtractedScene scene = new ExtractedScene();
+        for (uint i = 0; i < count; i++)
+        {
+            MeshRenderData md = scene.Add<MeshRenderData>();
+            md.Mesh = cube;
+            md.Material = material;
+            md.RendererId = renderer.RendererId;
+            md.Category = RenderCategories.Opaque;
+            md.Scene = SceneA;
+            md.EntityId = Entity(i, 1);
+            md.World = At(i + offset);
+        }
+
+        renderer.PrepareFrame(count, index % 2);
+        ExtractedScene[] scenes = [scene];
+        renderer.UploadSkinning(scenes, fixture.Encoder);
+        outSlots.Clear();
+        foreach (RenderData? data in scene.Items)
+        {
+            outSlots.Add(((MeshRenderData)data!).InstanceSlot);
+        }
+
+        renderer.FinishFrame();
+    }
+
+    /// Enough meshes to refresh across the job system and to stage in pieces at once: every
+    /// record is still the one its mesh carries.
+    [Fact]
+    public void RefreshedAcrossTheJobSystemEveryRecordIsTheOneItsMeshCarries()
+    {
+        GlobalJobSystem.Init(4);
+        try
+        {
+            RefreshManyMeshes();
+        }
+        finally
+        {
+            GlobalJobSystem.Shutdown();
+        }
+    }
+
+    private static void RefreshManyMeshes()
+    {
+        using RenderFrameFixture fixture = new RenderFrameFixture(64, 64);
+        using MeshRenderer? renderer = fixture.MakeMeshRenderer();
+        if (renderer == null)
+        {
+            return;
+        }
+
+        StaticMesh cube = Primitives.Cube(1.0f);
+        Material material = MaterialPresets.CreatePbr("lit", new Float4(1, 1, 1, 1), 0.0f, 0.5f);
+
+        const uint Meshes = 10000;
+        List<uint> slots = [];
+        ManyMeshesFrame(renderer, fixture, cube, material, Meshes, 0, 0, slots);
+
+        // The previous worlds catch up.
+        ManyMeshesFrame(renderer, fixture, cube, material, Meshes, 1, 0, slots);
+        Assert.Equal(0u, renderer.InstanceRecords.FrameStats.Written);
+
+        // Every mesh moves.
+        ManyMeshesFrame(renderer, fixture, cube, material, Meshes, 2, 0.5f, slots);
+        InstanceTableFrameStats moved = renderer.InstanceRecords.FrameStats;
+        Assert.Equal(Meshes, moved.Written);
+        Assert.Equal(Meshes * (ulong)Unsafe.SizeOf<MeshInstanceData>(), moved.Bytes);
+        Assert.Equal((int)Meshes, slots.Count);
+        uint wrong = 0;
+        for (uint i = 0; i < Meshes; i++)
+        {
+            MeshInstanceData record = renderer.InstanceRecords.Record(slots[(int)i]);
+            if (!Same(record.World, At(i + 0.5f)) || !Same(record.PrevWorld, At(i)))
+            {
+                wrong++;
+            }
+        }
+
+        Assert.Equal(0u, wrong);
+    }
+
     private sealed class Bed : IDisposable
     {
         private ICommandPool? m_pool;

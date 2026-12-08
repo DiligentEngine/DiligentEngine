@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,026 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,040 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 94 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2594 under `Code/` |
+| `.bf` files left to translate | 2586 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1861,6 +1861,42 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
         Renderer's three MeshScene methods and RenderView's two members still wait, their notes
         amended: MeshScene no longer blocks them, but the only cases that read them need
         MeshRenderer and RenderFrame.
+  - [x] the mesh renderer: `MeshRenderer` (4,262 Beef lines, about 130 methods) in NINE
+        PARTIALS, as AudioEngine went in eight: the frame contract and the rings, the instance
+        table, the retained mesh scenes, the skinning pool, the instanced sets, the resolve, the
+        pipelines, the material instances and the bind groups. With it `MultiMeshSet`, `GpuProbe`
+        and `RenderFormats`, which it names, and the test fixture every frame suite is built on.
+        14 cases: MultiMeshLifecycleTests WHOLE (9), and the last of MeshSceneTests (2) and
+        InstanceTableTests (3), so both of those suites and their `.bf` files are complete.
+        `Renderer` gains the three MeshScene methods and the Beef file for it goes.
+        PipelineEntry stays BEHIND: nothing here names it (the passes and SpriteRenderer do), so
+        it lands with them rather than ahead of its cases. MeshGpuLayoutTests still waits on the
+        push constant types the passes bring.
+        Eight divergences.
+        THREE DICTIONARIES KEYED BY AN ADDRESS IN THE BEEF become keyed by the thing itself: the
+        bone palettes and the per scene light uploads by their `ReadOnlyMemory<T>`, whose own
+        equality is exactly the Beef's question (the same object, index and length), and the
+        level of detail hysteresis by a (view, item) pair, since an identity hash would let two
+        views share one entry. InstShareKey goes the same way, a (view, run head) tuple, and the
+        Beef's FNV mixing of the two addresses disappears with it.
+        An override instance is a STRUCT the dictionary takes back by copy, where the Beef held a
+        pointer into the dictionary's own storage and wrote through it.
+        `GroupMeshScene` hands its draws a DELEGATE TYPE of its own: a span is a ref struct, which
+        C# allows as a delegate's parameter but not as a type argument, so no Action could carry
+        the slots and objects. Its chunk jobs write through spans taken inside the job rather than
+        through the lists' indexers, as MeshScene's own parallel half does.
+        `EnsureMultiMeshSet` is four methods (the set, the offsets, the groups, the whole), the
+        one Beef function having run past two hundred lines of nesting.
+        The instance group of the table and of each retained mesh scene is made in ONE place:
+        identical in the Beef bar the buffer, and the C# Describe being nullable would have given
+        each copy its own null check.
+        `MakeLayout` and `EnsureRingBindGroup` are DROPPED: neither has a caller in the Beef
+        either, and an unused private member is a build error here.
+        `EnsureRamp` checks that both offset layouts are one size with a debug assertion where
+        the Beef asserted it at compile time, C# having no static assertion over a type's size.
+        The fixture finds the shaders with `DataRoot.FindDataRoot` (the marker file) where the
+        Beef walked up for the folder, and hands out a renderer already initialised, so a case
+        that cannot be run returns as the Beef's early return did.
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
 - [ ] `GUI.Code` (5,816 code, 2,235 tests)
 - [ ] `Profiler.GUI` (3,708 code, 1,033 tests)
