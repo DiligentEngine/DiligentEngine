@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,871 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,892 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 94 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2658 under `Code/` |
+| `.bf` files left to translate | 2633 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1700,6 +1700,49 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
         elsewhere.
         Both projects LINK the RHI's `Aliases.cs` and carry the `IDE0005` exemption, as
         VG.Renderer does and for the same reason.
+  - [x] the extracted scene: `RenderData` with `EntityTag` and `RenderDataKind`,
+        `MeshRenderData`, `SpriteRenderData`, `DrawItem`, `SortKeys`, `FrameArena`,
+        `ExtractedScene`, and the value types the snapshot carries (`GpuLight`,
+        `GpuLocalShadow`, `LocalShadowCaster`, `DecalInstance`, `ReflectionProbe`,
+        `SkySnapshot` with `SkyMode`, `DirectionalShadow`, `SceneShadowSettings`,
+        `ShadowCascades`, `AtlasTile`, `MaterialPropertyOverride`, `ProbeUpdateMode`,
+        `RenderLimits`, `ShadowBiasDefaults`). 21 cases, the Beef's 21, over two suites.
+        `DrawItemSorter` is ported ONLY as far as `RadixSortDrawItems`, which is what SortKeyTests
+        covers; its mesh batch member key helpers (`MemberKey`, `MemberDepthBits`,
+        `SortMemberKeys`, `SplitByWeight`) are covered by MeshSceneTests, which needs
+        MeshRenderer, so the `.bf` stays until that layer takes the rest.
+        Five divergences, and one finding.
+        RENDER DATA IS NOT ARENA ALLOCATED. The Beef made every item in the snapshot's frame
+        arena (`new:mArena T()`, through `FrameArena : ITypedAllocator`), so an item lived until
+        the reset and was never freed individually. C# cannot place an object anywhere but the
+        managed heap, so `ExtractedScene.Add<T>` is an ordinary `new` and the snapshot's own list
+        is what keeps an item alive for the frame. Nothing is freed individually either way,
+        which is the property the arena was there for. The arena KEEPS its other job, the raw byte
+        copies behind `AddArray`, and loses its typed half: there is no C# allocator protocol to
+        implement. This settles open question 4 for the C# side, whatever the Beef tree does.
+        A BORROWED ARRAY IS `ReadOnlyMemory<T>`, not a pointer and a count. Two of
+        MeshRenderData's four could not be pointers at all: `Material*` is a pointer to a managed
+        reference, which C# has no way to express. So all four are memory, which borrows without
+        copying and carries its own length, as the RHI's descriptors already do; the parallel
+        count fields become computed properties over them. One effect worth noting: the Beef's
+        skinned item test was `(BoneMatrices != null) && (BoneCount > 0)`, two facts that could
+        disagree, and is now the one fact `BoneCount > 0`.
+        `MaterialPropertyOverride.Name` is a string, not a borrowed `String` the owner frees.
+        `ShadowCascades` holds its four fixed arrays as `[InlineArray]` structs, which is how C#
+        keeps them in the struct rather than on the heap.
+        THE STRIDE TRAP DOES NOT EXIST HERE. `AddArray` was measured by `strideof(T)` rather than
+        `sizeof(T)` because the Beef's `sizeof` left a struct's tail padding out, and a copy
+        measured by it dropped the last element's final bytes. C# has one size for a struct and
+        it IS the stride, so the case that pinned it now pins the OUTCOME it protected instead:
+        every element, the last included, keeps its trailing byte.
+        FINDING: the four argument `SortKeys.BatchKey(mesh, material, submesh, count)` IS DEAD
+        CODE in the Beef. Its comment claims a purpose (two instances of one mesh whose second
+        slot differs must not fuse into one run) but a search of every `.bf` in the tree finds no
+        caller: the only live call anywhere is the two argument form, in Render.Backend.Tests. It
+        is dropped rather than ported, as `AppendCString` was in the FBX loader. The two argument
+        form ports verbatim, pointers and all, since its own case feeds it two made up addresses
+        and dereferences neither; a C# object has no stable address, so when that one real caller
+        is ported it will want an identity based overload beside it.
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
 - [ ] `GUI.Code` (5,816 code, 2,235 tests)
 - [ ] `Profiler.GUI` (3,708 code, 1,033 tests)
