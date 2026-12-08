@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,051 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,052 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 94 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2573 under `Code/` |
+| `.bf` files left to translate | 2570 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1912,6 +1912,20 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
         every offset came out the Beef's on the first run.
         Still behind: the remaining passes' own push and parameter blocks go with their passes,
         no case here naming them.
+  - [x] the sprite renderer: `SpriteRenderer` and `SpritePipelineEntry`. 1 case, the suite
+        WHOLE. It needs only the fixture and its own renderer, so it lands well before
+        RenderFrame; the case drives twelve runs of one view through it and the sprite shader is
+        really compiled, the draws being counted.
+        Three divergences.
+        DISPOSABLE where the Beef had a destructor, as every renderer in this port is.
+        `EnsurePipeline` works through a SPAN of its cache rather than the list's indexer, which
+        would copy the struct out and write the change back to a copy; the span is taken again
+        after the pipeline is built, the list having possibly grown.
+        Shutdown destroys each texture group through a COPY of its handle where the Beef
+        destroyed through the iterator's ref: the dictionary is cleared straight after.
+        Both ShaderStage enums are in scope (the RHI's and the shader system's), so each use is
+        qualified, as PipelineStateCache already does. PipelineEntry stays behind still: the
+        sprite cache has its own entry type, and the passes are PipelineEntry's callers.
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
 - [ ] `GUI.Code` (5,816 code, 2,235 tests)
 - [ ] `Profiler.GUI` (3,708 code, 1,033 tests)
