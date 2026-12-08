@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 3,992 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,005 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 94 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2604 under `Code/` |
+| `.bf` files left to translate | 2601 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1814,6 +1814,25 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
         A slot's buffer is freed through a local, since `IDevice.DestroyBuffer` takes a `ref`
         and C# cannot pass a field of a class by reference through one; the handle is written
         back after. `PickSystem` is disposable where the Beef had a destructor.
+  - [x] the instance table: `MeshGpuData` (its six GPU layout structs), `GpuInstanceBuffer`,
+        `InstanceTable` and `InstanceTableFrameStats`. 13 cases, the Beef's 13 of the 16 its
+        suite holds; the other three drive a whole frame through a MeshRenderer and land with it.
+        `MeshGpuData` ports WHOLE, so its `.bf` goes, but MeshGpuLayoutTests stays: that suite
+        pins about twenty push constant and mirror types at once, so it needs the passes too.
+        Four divergences.
+        `Refresh` compares the matrix and the colour with `Equals` where the Beef did MemCmp
+        through pointers: both carry structural equality here, which is the same comparison
+        without the unsafe block. Its suite's own `Same` helper goes the same way.
+        `MeshViewData.CascadeViewProj` is an `[InlineArray]`, as ShadowCascades' four are: a C#
+        struct cannot hold a fixed array any other way, and the layout contract needs it inline.
+        `GpuInstanceBuffer.StageRecords` cannot hand its records SPAN to a job, a ref struct not
+        being allowed in a closure, so the pointer and length travel instead and the span is
+        rebuilt inside. The staging ring is flushed in a `finally` where the Beef used `defer`.
+        THE COPYING ENCODER IMPLEMENTS THE INTERFACE. The Beef derived from NullCommandEncoder
+        and shadowed one method; the C# one is sealed, so the test encoder implements
+        ICommandEncoder itself, every member but the buffer copy doing nothing. TransitionBuffer
+        and TransitionTexture are the interface's own default implementations over Barrier, so a
+        no-op Barrier covers them.
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
 - [ ] `GUI.Code` (5,816 code, 2,235 tests)
 - [ ] `Profiler.GUI` (3,708 code, 1,033 tests)
