@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- xunit v3 test projects are executables: the runner is linked into the test assembly.
+
+       The VECTOR path on a REAL device, across all three backends. It waited for the font
+       bakers and for the two deferred backends; all three landed 2026-12-08. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.VG.Backend.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, of which these tests
+         name a few. An unused alias there is not an unused using here to delete. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.RHI.TestSupport\Diligent.RHI.TestSupport.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.Vulkan\Diligent.RHI.Vulkan.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.WebGPU\Diligent.RHI.WebGPU.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.DX12\Diligent.RHI.DX12.csproj" />
+    <ProjectReference Include="..\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts.Coverage.Baker\Diligent.Fonts.Coverage.Baker.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts.DistanceField.Baker\Diligent.Fonts.DistanceField.Baker.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts.Resource\Diligent.Fonts.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts.TrueType\Diligent.Fonts.TrueType.csproj" />
+    <ProjectReference Include="..\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+    <ProjectReference Include="..\Diligent.VG.Renderer\Diligent.VG.Renderer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- As the renderer and the RHI's own tests do: the binding's file, not a second copy. -->
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,239 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,296 tests pass and 2 Linux-only skip, with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
 | modules ported | 95 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2504 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -191,19 +191,41 @@ turned up only three other suites, all genuinely blocked rather than missed: `Re
 on `Render`, `GUI.Fuzz.Tests` on `GUI`, and `VG.Backend.Tests` on the font bakers, `RHI.DX12` and
 `RHI.WebGPU`. MEASURE a row's suite before ticking it, rather than reading the figure beside it.
 
-TWO OF THE THREE ARE NOW UNBLOCKED AND STILL UNPORTED, which is the only kind of blocked
-suite that can rot quietly: nothing names them and their Beef trees are still on disk.
+OF THE THREE, ONE IS DONE AND ONE IS NEXT; the third is still genuinely blocked. An unblocked
+blocked suite is the only kind that can rot quietly, so each is named here with its state.
 - `Render.Backend.Tests` (29 files, 7,275 lines, 42 cases) waited on `Render`, which
   landed 2026-12-08, and on all three RHI backends, which did too. Every dependency it
   names now has a C# counterpart.
-- `VG.Backend.Tests` (6 files, 1,438 lines, 15 cases) waited on the font bakers, which
-  landed 2026-12-07, and on the same three backends. Likewise complete.
+- [x] `VG.Backend.Tests` DONE 2026-12-08. 15 cases, the Beef's 15 name for name, which
+  xunit runs as 58 ROWS: a case that looped over the three backends, and sometimes over
+  the blend spaces and sample counts too, is a theory with a row each. 6 files and 1,711
+  lines against the Beef's 1,438. All 58 pass on this machine with nothing skipped, so
+  every probe really ran on Vulkan, WebGPU AND DX12.
+  - THE FAN OUT IS THE POINT, and the one divergence worth the name. The vector path is
+    stencil heavy (a stencil then cover fill, a clip pushed as a stencil mask, a resolve
+    over hard edges) and configured per backend, so one passing says nothing about the
+    others. The Beef looped inside one case, which reported ONE result and named the
+    backend only in a failure message; a theory row makes the backend part of the test
+    NAME, so a WebGPU regression can no longer hide behind a Vulkan pass in the same
+    case.
+  - The fixture is `IDisposable` and every case holds it in a `using`, where the Beef had a
+    destructor: a C# finalizer runs on a thread of its own at a time nobody chose, which
+    is no place to tear a GPU device down.
+  - The DX12 arm is a RUN TIME platform check. The Beef guarded the `using` itself out with
+    `#if BF_PLATFORM_WINDOWS`, the namespace not existing there; the C# backend is one
+    assembly with a platform floor, so the reference always compiles and the fixture
+    answers NOT READY off Windows.
+  - Two helper shapes changed because C# cannot express the Beef's: the per case local
+    predicates (`Red`, `Dark` and the rest) are static helpers taking the image, since a C#
+    local function cannot be shared between cases; and the scene recorder is an
+    `Action<VGContext>` rather than a Beef delegate, with no `defer delete` on the paths it
+    builds.
 - `GUI.Fuzz.Tests` is the one still genuinely blocked, on `GUI`; see decision 21.
 
 Neither of the first two is a "then" item that can wait for its own wave: they are the only
 coverage of what a backend does under the RENDER and VG layers rather than on its own,
 and they are the Beef's own cases, so unlike `RHI.DX12`'s suites they are parity to be
-measured. They go next, before `GUI`.
+measured. Both go before `GUI`.
 
 The survey also MISSED TWO MODULES. `Runtime.SDL3`, 57 lines, had no row at all, and was found
 when its dependency landed and nothing in the ledger named it; the sweep that followed found
@@ -2794,6 +2816,7 @@ here gets rediscovered as a bug.
 | The screenshot destructor is gone | `RHI.Capture/ScreenshotCapture.cs` | the Beef's `~this` only cleared its recorded flag, because there is no device in a destructor to release the readback buffer with, and it said so in a comment. The owning application calls `Release(device)` in its shutdown either way, so the destructor told a reader nothing and has no C# counterpart worth writing. `Release` carries the comment instead |
 | The log goes through GlobalLogger's interpolated handler | `RHI.Capture/ScreenshotCapture.cs` | the Beef wrote `GlobalLog(.Error, scope $"...")`, which formats the string and then decides whether anything wanted it. `GlobalLogger.Log` takes an `[InterpolatedStringHandlerArgument]`, so nothing in the message is evaluated when no logger is installed or the level is filtered. Strictly better than the Beef at the same call shape, and the reason no call here uses `string.Create` |
 | A consumer of the RHI's handles links `Aliases.cs` and suppresses IDE0005 | `RHI.Capture/*.csproj` | a `global using` is per project, so the handle aliases do not reach a consumer through a ProjectReference. RenderGraph and RHI.Validation already link the one file that declares them and suppress IDE0005, because it declares fifteen handles and no consumer uses all of them. Matched rather than restated: a second declaration of the same alias is the thing most likely to drift |
+| `AudioEngine.Forget` walks another engine's voice lists unlocked | `Audio/AudioEngine.cs` | FOUND BY THE BATTERY 2026-12-08, while landing `VG.Backend.Tests`, and NOT caused by it: an `ArgumentOutOfRangeException` out of `Forget` at the backwards walk over `m_dyingVoices`, reached from `AudioClip.Dispose`. The mechanism is plain from the code rather than guessed: `Engines` is a STATIC list every engine registers in, and `AudioEngine.ForgetClip` is static too and calls `Forget` on EVERY engine in the process, which mutates that engine's `m_voices` and `m_dyingVoices` with no per engine lock (the only lock in the file guards the engine LIST). xunit runs test classes in parallel, so one class disposing a clip reaches into another class's live engine and indexes a list that class is shrinking. It is intermittent, and the VG suite only changed the interleaving by adding 58 GPU rows that take 40 seconds. NOT A PORT DIVERGENCE: the Beef has the same static registry and the same unlocked `Forget`. It is also not confined to tests, which is why it is recorded rather than worked around: any application with two engines, or one engine and a clip released on a loader thread, hits it. The fix is a per engine lock taken by `Forget` and by the engine's own mutators of those two lists, which is a locking decision in shipped audio code and so the user's to take rather than a line to slip into a VG commit |
 | A point list sample cannot build its pipeline on WebGPU | `Data/Samples/RHI/Sample004_Compute/Render.hlsl`, `Sample017_MultiQueue` | these two are the only samples drawing `PointList`, and their vertex shader declares `[[vk::builtin("PointSize")]]`, which VULKAN REQUIRES for a point list and WGSL has no equivalent for at all: a WebGPU point is always one pixel. naga refuses the builtin ("Unsupported builtin PointSize"), so `wgpuDeviceCreateRenderPipeline` hands back a pipeline that is INVALID rather than null, the backend cannot tell, and the failure surfaces two calls later as a wgpu PANIC out of submit. The other 28 samples run clean on WebGPU, and the six needing ray tracing, mesh shaders, bindless, wireframe or border sampling skip gracefully by naming the capability. NOT a port defect: the Beef has no PointSize handling in its WebGPU backend either, and this turned up only because the samples were run on WebGPU, which the Beef's own verification never did. Two separate fixes, and WHERE the first belongs is a decision, not a detail: the builtin has to go from the shader, the cooker or the ingestion path; and a pipeline wgpu reports invalid should fail at creation rather than panicking later, which is the same misattribution `SkyDrawTests` documents |
 | The samples' Android data branch has no counterpart yet | `Samples.Framework/SampleApp.cs` | the Beef's `Run` had a `BF_PLATFORM_ANDROID` branch mounting the app's APK in place (`--apk`, through a `ZipFileSystem` over `assets/Data`) instead of resolving a data root. There is no Android host in this tree, so the branch has nothing to compile against; `VFS.Zip` is ported and ready for it, and the comment in `Run` says what the branch did |
 | A sample's fields are properties on the base | `Samples.Framework/SampleApp.cs` | the Beef exposed `mShell`, `mDevice`, `mWidth` and the rest as `protected` fields a sample assigned at will. They are `protected` properties with private setters here, so a sample reads the device and the swap chain but cannot reseat them behind the framework's back, which is what the Beef's teardown assumed anyway |
