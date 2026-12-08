@@ -17,7 +17,7 @@ namespace Diligent.Render.Tests;
 /// IN THE GLOBAL JOB SYSTEM'S COLLECTION, as InstanceTableTests is: one of its cases brackets that
 /// process-wide pool, and xunit runs two classes at once unless they share a collection, which
 /// would let one class's Shutdown take the pool from under the other's jobs.
-[Collection(GlobalJobs.Name)]
+[Collection(SharedGlobals.Name)]
 public sealed class MeshSceneTests
 {
     private static bool Listed(ReadOnlySpan<uint> slots, uint slot)

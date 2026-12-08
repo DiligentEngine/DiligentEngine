@@ -18,7 +18,7 @@ namespace Diligent.Render.Tests;
 /// IN THE GLOBAL JOB SYSTEM'S COLLECTION: ManyChangesStagedInPiecesEachReachTheirSlot brackets that
 /// process-wide pool, and a class in that collection runs alone, so no other suite's Shutdown takes
 /// the pool from under its jobs.
-[Collection(GlobalJobs.Name)]
+[Collection(SharedGlobals.Name)]
 public sealed class InstanceTableTests
 {
     private const ulong SceneA = 11;

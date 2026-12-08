@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,060 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,073 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 94 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2561 under `Code/` |
+| `.bf` files left to translate | 2557 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1967,6 +1967,26 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
         The convolution pass takes a COPY of its face index per iteration: a C# lambda
         captures the loop variable itself, which by execute time holds six, where the Beef's
         closure copied the value for itself.
+  - [x] the four suites that need NO RenderFrame, found by checking the remaining ones case by
+        case: WindTests (10), MotionTests (1), TransparentPassTests (1) and FrameBytesTests
+        (1). 13 cases and NO production code at all: every member they name (the mesh
+        renderer's pipeline and depth-like choices, the effect gates, the cut-out threshold,
+        the snapshot's clock, the frame byte counters) landed with the mesh renderer in layer
+        10. They waited only because the module's queue was walked from the leaves up.
+        Two divergences.
+        The collection `GlobalJobs` is now `SharedGlobals`, "the process wide render state",
+        and MultiMeshLifecycleTests joins it with FrameBytesTests. The global profiler is one
+        per process and a frame's record takes the LAST value set for a counter, so a renderer
+        finishing a frame in a class running beside the armed one would publish its own bytes
+        over the counters under test. The Beef's runner was single threaded and had neither
+        hazard; this is the same answer the job system already needed.
+        The materials, meshes and effect tables these cases make are left to the GC where the
+        Beef deleted each: none of Material, StaticMesh or ShaderEffect is disposable here.
+        Still behind, and all that is left of the module: ReplaceInFlightTests (5 cases), which
+        needs ShadowSystem and SkyPass but not RenderFrame; then RenderFrameTests (17),
+        RenderPostChainTests (8), RenderShadowCompositionTests (7), DepthPrepassParityTests
+        (3), ShadowClampTests (1) and RenderViewTests' one deferred case, which need
+        RenderFrame and so land with it and the remaining passes.
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
 - [ ] `GUI.Code` (5,816 code, 2,235 tests)
 - [ ] `Profiler.GUI` (3,708 code, 1,033 tests)

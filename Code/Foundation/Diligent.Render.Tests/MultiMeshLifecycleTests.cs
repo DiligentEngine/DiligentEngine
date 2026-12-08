@@ -12,6 +12,10 @@ namespace Diligent.Render.Tests;
 
 /// The instanced set pool's lifecycle: eviction once a set stops being extracted, the caster
 /// opt out, and the region alignment every backend needs.
+///
+/// It joins the shared collection: it drives a mesh renderer to FinishFrame, which publishes
+/// the frame byte counters the frame bytes suite reads.
+[Collection(SharedGlobals.Name)]
 public sealed class MultiMeshLifecycleTests
 {
     /// A dense filler, which is what a grass layer is, opts out of casting: it stays in the
