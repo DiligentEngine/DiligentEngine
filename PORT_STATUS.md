@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,055 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,060 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 94 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2567 under `Code/` |
+| `.bf` files left to translate | 2562 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1946,6 +1946,27 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
         The suite's steady state case disposes each of its thirty two frame graphs as its
         iteration ends, where the Beef's `scope::` held them all to the end of the method:
         none is compiled, so nothing turns on it.
+  - [x] the REFLECTION PROBES: `ReflectionProbeSystem` with `ProbeCapture`,
+        `ProbeCaptureTask` and `ProbeRange`. 5 cases, the suite WHOLE, and the last of the
+        three systems that need only the fixture, so the passes and RenderFrame are all that
+        is left of the module. The cases compile the blit and convolution shaders for real
+        and pin the slot reuse: a probe keeps its slice across frames by key, a slot comes
+        back when its probe is gone, and a resolution change remakes both arrays and
+        recaptures every probe once.
+        Five divergences.
+        DISPOSABLE where the Beef had a destructor; the constructor rejects a null device, so
+        the tear down needs no guard against one where the Beef checked.
+        The SIX fixed arrays are `[InlineArray]` structs, as MultiMeshSet's are: a C# class
+        field holds a fixed array no other way, and six heap arrays per system would be six
+        allocations where the Beef had none.
+        `Assign` takes a `ReadOnlySpan`, this port's shape for a borrowed array, where the
+        Beef took a `Span`: it reads the probes and writes none of them.
+        `TransformSignature`'s mixin is a LOCAL FUNCTION, which closes over the running hash
+        by reference as the mixin did, and the FNV multiply is explicitly `unchecked`, as
+        every other FNV site in this port writes it.
+        The convolution pass takes a COPY of its face index per iteration: a C# lambda
+        captures the loop variable itself, which by execute time holds six, where the Beef's
+        closure copied the value for itself.
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
 - [ ] `GUI.Code` (5,816 code, 2,235 tests)
 - [ ] `Profiler.GUI` (3,708 code, 1,033 tests)
