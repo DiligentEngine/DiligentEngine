@@ -3275,6 +3275,65 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     production file's own comments claim, so a comment and its code cannot drift apart
     silently.
 
+25. **2026-12-08. The browser target is MONO WASM, not NativeAOT-LLVM, and the spike proved
+    the two mechanisms it stands on.** `Samples.WebTriangle` needs no Engine layer at all: its
+    dependencies are `Core`, `RHI`, `RHI.WebGPU`, `Shell` and `Shell.Web`, five of which are
+    already ported, so `Shell.Web` (1,230 code lines, no tests) is the only missing piece and
+    the sample is 239 lines. What was NOT obvious is which compiler could build it.
+
+    NATIVEAOT-LLVM CANNOT, and this is measured rather than read: the `dotnet-experimental`
+    feed carries 294 versions of `Microsoft.DotNet.ILCompiler.LLVM` across majors 6, 7, 8, 9
+    and 10 only, the newest being `10.0.0-alpha.1.24531.4`. There is no 11.x, and this tree is
+    `net11.0` on SDK `11.0.100`. Community reports put official browser NativeAOT in .NET 12.
+
+    SO THE TARGET IS THE MONO FLAVOUR, through the `wasm-tools` workload, and a throwaway
+    spike answered the two questions that decide whether the port can run at all rather than
+    merely compile. Both were answered by EXECUTION under node, not by a successful build.
+    - REVERSE P/INVOKE WORKS. Native C called a managed `[UnmanagedCallersOnly]` static
+      through a wasm function pointer and received the argument intact; and emscripten's own
+      `emscripten_set_main_loop_arg` drove a managed callback three times with its `userData`
+      intact, `emscripten_cancel_main_loop` stopping it. That is the mechanism Shell.Web's
+      frame loop needs and the shape all nine of the WebGPU backend's callbacks use
+      (`OnAdapterRequested`, `OnDeviceRequested`, `OnDeviceLost`, `OnMapped`,
+      `OnUncapturedError`, `OnWorkDone`, `OnDrained`, `OnSignalled`, `OnTextureConsumed`).
+    - EMDAWNWEBGPU LINKS. `wgpuCreateInstance` resolved through the port and returned a non
+      null handle. The A/B is what makes this worth anything: with the port absent the link
+      failed with `undefined symbol: wgpuCreateInstance`, and with it present the same managed
+      code links and runs.
+
+    WHAT IS STILL UNPROVEN, and it is the larger risk of the two left: the DOM event
+    registrations (`emscripten_set_keydown_callback_on_thread` and the thirteen others
+    Shell.Web uses) answered `EMSCRIPTEN_RESULT_UNKNOWN_TARGET` under node, which has no
+    `window`. That is an artefact of the host rather than a marshalling failure, and the same
+    `em_callback` machinery is proven by the main loop, but it wants a browser to confirm. And
+    ASYNCIFY is untouched: the Beef build carries `-s ASYNCIFY` with a 1 MB asyncify stack
+    because the engine blocks on WebGPU's async requests, and whether that survives over Mono's
+    runtime and GC is the open question.
+
+    THE BUILD RECIPE, every line of it found the hard way and none of it guessable:
+    - `UseMonoRuntime=true` is REQUIRED. .NET 11's browser-wasm defaults to a CoreCLR flavour
+      whose runtime pack ships no `native/src`, so emscripten cannot relink it and neither a
+      C shim nor a port can join the module. The Mono pack is `11.0.1` on nuget.org.
+    - `WasmBuildNative=true`, and a `NativeFileReference` per C file.
+    - `EmccExtraCFlags` and `EmccExtraLDFlags` are PROPERTIES, not items. Declared as items
+      they are silently dropped, the port never loads, and the only symptom is an undefined
+      symbol that looks like the port being unavailable.
+    - `WasmCachePath` must point somewhere WRITABLE. The SDK's emscripten cache lives under
+      `Program Files`, and a port fetch writes to `cache/ports`, so the default fails with
+      `PermissionError: [WinError 5]`. Setting `EM_CACHE` does not help, because the targets
+      set `EM_CACHE` from `WasmCachePath` and override it.
+    - Build with `-m:1` the first time, or parallel emcc processes race on the cold cache and
+      fail with `[WinError 32]`.
+    - The project must use the `Microsoft.NET.Sdk.WebAssembly` SDK (what `dotnet new
+      wasmbrowser` gives). A hand rolled csproj with a RID produces no boot manifest, and the
+      runtime refuses to start with "Expect to have one dotnetwasm asset in resources".
+    - The static web asset pipeline CACHES the fingerprinted assembly: a changed Program.cs
+      can publish a stale `.wasm`. Delete `obj` and `bin` when the output must be trusted,
+      which is how a spike result nearly got read off code that was never built.
+    - To run the bundle under node rather than a browser, node needs
+      `--experimental-wasm-exnref`: the module is built with `-wasm-use-legacy-eh=0`, so it
+      uses the new exception handling proposal.
+
 ## Open questions
 
 Still open, from `PortPlan.md`, and each one blocks something eventually:
