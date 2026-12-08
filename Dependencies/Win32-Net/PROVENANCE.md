@@ -7,7 +7,7 @@ C# bindings for Win32 and Direct3D 12, generated from the Win32 metadata by CsWi
 | generator | `Microsoft.Windows.CsWin32` 0.3.371, MIT, referenced only by `Generator/Win32Gen.csproj` |
 | metadata | `Microsoft.Windows.SDK.Win32Metadata`, which CsWin32 brings; the Windows SDK licence, `LICENSE.WindowsSDK` beside this file |
 | asked for | `Generator/NativeMethods.txt`, 137 symbols: the 429 the Beef backend names, less the enum members, plus their closure |
-| as generated | 427 files, 74,564 lines, 0 warnings, 0 declarations skipped |
+| as generated | 427 files, 74,922 lines, 0 warnings, 0 declarations skipped; 585 methods rewritten to return their HRESULT |
 | hand written | `src/Support.cs`, the counterpart of `Win32-Beef/src/Support.bf` |
 | library | the system `d3d12.dll`, `dxgi.dll` and `kernel32.dll`; nothing is vendored and nothing ships |
 | consumer | `Diligent.RHI.DX12` alone, which is the only module in the tree that names Win32 at all |
@@ -64,11 +64,10 @@ its own, so `Win32.Net.csproj` carries `InternalsVisibleTo` for `Diligent.RHI.DX
 The alternative was rewriting 74,564 lines of machine output from `internal` to `public` on
 every regeneration, which is a patch to maintain against a tool that already does the job.
 
-### 2. A COM method returns void and THROWS; the Beef returned an HRESULT
+### 2. A COM method returns its HRESULT, because the output is REWRITTEN
 
-This is the one that changes the backend, and it changes it at 64 sites.
-
-CsWin32's instance methods call through the vtable and then `ThrowOnFailure()`:
+CsWin32 emits an instance method that calls through the vtable and then `ThrowOnFailure()`,
+so it returns void and raises:
 
 ```csharp
 public unsafe void CreateFence(ulong InitialValue, D3D12_FENCE_FLAGS Flags,
@@ -79,16 +78,50 @@ public unsafe void CreateFence(ulong InitialValue, D3D12_FENCE_FLAGS Flags,
 ```
 
 The Beef backend tests `FAILED(hr)` at 48 sites and `SUCCEEDED(hr)` at 16, and turns a failure
-into the port's `Result`. It cannot do that through these methods, because the HRESULT never
-reaches it. A FREE function is unaffected and still returns its HRESULT, which is why
-`D3D12CreateDevice`, `CreateDXGIFactory2` and `D3D12SerializeRootSignature` read as the Beef
-does.
+into the port's `Result`. The other ~550 calls it makes were unchecked, which in the Beef meant
+carrying on, not throwing. So exceptions are not the error model this backend is written in at
+any of its 577 call sites.
 
-Three ways out, and the choice belongs to the backend port, where the call sites are known:
-call through the generated `Vtbl` struct, whose fields are typed function pointers returning
-HRESULT; wrap the methods the backend checks in HRESULT-returning helpers in `src/Support.cs`;
-or let the exception propagate and catch it at the boundary. Nothing is added here ahead of
-that decision: a convenience no one calls is a convenience whose mistakes nothing finds.
+`generate.py` therefore runs a pass over the emitted files before publishing them. A void method
+whose LAST statement is the throwing call returns that HRESULT instead, under its own name:
+
+```csharp
+public unsafe winmdroot.Foundation.HRESULT CreateFence(ulong InitialValue,
+    D3D12_FENCE_FLAGS Flags, Guid* riid, void** ppFence)
+{
+    return ((delegate* unmanaged[Stdcall]<...>)lpVtbl[36])(..., riid, ppFence);
+}
+```
+
+585 methods are rewritten. The name does not change, which is the point: the backend reads as
+the Beef did, `hr = device->CreateFence(..)` and then `hr.Failed`.
+
+**What it does not touch.** CsWin32 also emits CONVENIENCE overloads that return a value and
+throw-check on the way, such as `DXGI_ADAPTER_DESC GetDesc()`, which fills a local and returns
+it. Their HRESULT has nowhere to go without changing what they return, so 614 of those keep
+throwing. The backend does not use them: the Beef passes pointers, which is the raw form, and
+that form is exception free end to end. Both counts are printed on every generation, so a
+CsWin32 change that moved methods between the two shapes would be visible rather than quietly
+enlarging the throwing half.
+
+**The friendly generic overload** (`CreateFence<T>(out T* ppFence)`) called the raw method and
+returned void. After the rewrite it would have DISCARDED the HRESULT, which is worse than
+throwing, so the pass gives it an `__result` it returns. That variable is declared at the top of
+the body rather than at the call, because the call can sit inside a `fixed` block and a variable
+declared there is out of scope by the closing brace.
+
+**What this costs, stated plainly.** An ignored return is now silent where a throw was loud. The
+Beef had exactly that property and this backend is a translation of the Beef, but a call site
+that forgets to check carries on after a failure. That is the trade taken for an error model the
+backend can actually use.
+
+**Why a transform over machine output is acceptable here.** It is not a patch to maintain by
+hand: it runs on every generation, it is idempotent, and it REFUSES rather than guessing. A
+throwing statement it cannot place fails the generation, so the pass cannot silently leave one
+call site throwing among its neighbours. The house already owns its generators this way:
+`Vulkan-Net` is a fork of upstream's generator for the same kind of reason, and
+`Dependencies/Win32-Net.Tests` sweeps the committed output rather than trusting the generator's
+own check.
 
 ### 3. An anonymous union is NESTED, where Beef flattened it
 
@@ -126,3 +159,9 @@ itself, a descriptor heap's handle stride, a root signature serialised through t
 array pointers, a fence waited on through the event entry points, and a command list that
 records a transition barrier and closes. A structure of the wrong size is a refused creation
 there, which is the only place it shows.
+
+Two of its cases are about the no-exceptions pass rather than the ABI: one asks for a heap as an
+interface it does not implement and asserts E_NOINTERFACE comes BACK, through both the raw method
+and the generic overload; the other sweeps the committed output and asserts the raw methods
+return HRESULT. A deterministic failure was needed for the first, and an undefined descriptor
+heap type is not one: WARP returns S_OK for it with no debug layer loaded.

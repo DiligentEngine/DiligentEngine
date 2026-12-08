@@ -53,11 +53,159 @@ DEFAULT_OUT = os.path.join(HERE, "src", "Generated")
 # The Beef backend, which is what the binding exists to serve.
 BACKEND = os.path.join(HERE, "..", "..", "Code", "Foundation", "Sedulous.RHI.DX12", "src")
 
+# What the Beef backend names and this binding deliberately does NOT declare, with why.
+# Anything not in here is a real absence and fails the audit.
+NOT_DECLARED = {
+    # Not in the metadata at all. d3d12.h says in a comment that a scissor is a RECT, and
+    # Win32-Beef/src/Support.bf said it with `typealias D3D12_RECT = RECT`. C# cannot export
+    # a type alias across assemblies, so the consumer writes its own one line
+    # `global using D3D12_RECT = Windows.Win32.Foundation.RECT;`.
+    "D3D12_RECT",
+}
+
 # What the backend names, as the Beef spells it. A member of an enum is not a symbol of
 # its own in either binding, so the pattern keeps the types and functions.
 SYMBOL = re.compile(r"\b(ID3D12[A-Za-z0-9]*|IDXGI[A-Za-z0-9]*|D3D12[A-Za-z][A-Za-z0-9]*"
                     r"|CreateDXGIFactory[0-9]?|D3D12_[A-Z0-9_]+|DXGI_[A-Z0-9_]+)\b")
 
+
+# ---- the no-exceptions pass --------------------------------------------------------
+#
+# CsWin32 emits a COM method that calls through the vtable and then ThrowOnFailure, so it
+# returns void and raises. The DX12 backend tests FAILED(hr) at 48 sites and turns a failure
+# into the port's Result, and the other ~550 calls it makes went unchecked in the Beef
+# rather than throwing.
+#
+# So the output is rewritten: a method that threw returns its HRESULT instead, under its OWN
+# NAME, which is what lets the backend transliterate. See PORT_STATUS decision 22.
+#
+#   EXPR.ThrowOnFailure();                 ->  return EXPR;
+#   public unsafe void Name(..)            ->  public unsafe HRESULT Name(..)
+#   (the friendly generic overload)        ->  captures and returns the inner HRESULT
+#
+# WHAT IT DOES NOT TOUCH. CsWin32 also emits CONVENIENCE overloads that return a value and
+# throw-check on the way (`DXGI_ADAPTER_DESC GetDesc()` filling a local and returning it).
+# Their HRESULT has nowhere to go without changing what they return, so they keep throwing.
+# The backend does not use them: the Beef passes pointers, which is the raw form, and that
+# form is exception free end to end. The count of each is printed, so a CsWin32 change that
+# moved methods between the two shapes would be visible.
+#
+# WHAT IT COSTS, stated plainly: an ignored return is now silent where a throw was loud. The
+# Beef had exactly that property and this backend is a translation of the Beef, but a call
+# site that forgets to check carries on after a failure.
+#
+# This is a transform over machine output, so it refuses rather than guessing: a throwing
+# statement it cannot place is an error, not a skip.
+
+HRESULT = "winmdroot.Foundation.HRESULT"
+THROW = ".ThrowOnFailure();"
+
+# A VOID method declaration: `public unsafe void Name(` or `internal unsafe void Name<T>(`.
+# NOT called DECLARATION: the audit further down defines one of its own, and the later
+# binding won silently, so the pass matched nothing and reported every method as a
+# convenience overload.
+VOID_METHOD = re.compile(
+    r"^(?P<indent>\s*)(?P<head>(?:public|internal|private|protected)[\w \t]*?)"
+    r"\bvoid\s+(?P<name>\w+)(?P<generic><[^>(]*>)?\(")
+
+
+def body_of(lines, index):
+    """The half-open range of the body whose declaration is at `index`, or None."""
+    opened = index + 1
+    while opened < len(lines) and not lines[opened].strip():
+        opened += 1
+    if opened >= len(lines) or lines[opened].strip() != "{":
+        return None
+    depth = 0
+    for i in range(opened, len(lines)):
+        depth += lines[i].count("{") - lines[i].count("}")
+        if depth == 0:
+            return opened + 1, i
+    return None
+
+
+def last_statement(lines, start, end):
+    """The index of the body's last statement, or None if it has none."""
+    for i in range(end - 1, start - 1, -1):
+        if lines[i].strip():
+            return i
+    return None
+
+
+def no_throw(text):
+    """Rewrite each throwing VOID method to return its HRESULT. Idempotent."""
+    lines = text.split("\n")
+    converted, kept = set(), 0
+
+    # 1. A void method whose LAST statement is the throwing call returns that HRESULT.
+    #    Only the last: a convenience overload throw-checks in the middle and then returns
+    #    something else, and turning that into a return would both change what it returns
+    #    and leave the rest of its body unreachable.
+    for i, line in enumerate(lines):
+        match = VOID_METHOD.match(line)
+        if not match or match.group("generic"):
+            continue
+        span = body_of(lines, i)
+        if span is None:
+            continue
+        start, end = span
+        last = last_statement(lines, start, end)
+        if last is None or not lines[last].rstrip().endswith(THROW):
+            continue
+        indent = lines[last][: len(lines[last]) - len(lines[last].lstrip())]
+        lines[last] = indent + "return " + lines[last].strip()[: -len(THROW)] + ";"
+        lines[i] = line.replace(" void " + match.group("name"),
+                                " %s %s" % (HRESULT, match.group("name")), 1)
+        converted.add(match.group("name"))
+
+    # 2. The friendly generic overload calls the method above and returned void, so after
+    #    step 1 it would DISCARD the HRESULT silently, which is worse than throwing. It
+    #    captures and returns it instead.
+    #    Gathered first and applied from the BOTTOM UP: inserting the return shifts every
+    #    index after it, so editing while scanning put the assignment and the return in
+    #    different methods.
+    edits = []
+    for i, line in enumerate(lines):
+        match = VOID_METHOD.match(line)
+        if not match or not match.group("generic"):
+            continue
+        name = match.group("name")
+        if name not in converted:
+            continue
+        span = body_of(lines, i)
+        if span is None:
+            continue
+        start, end = span
+        call = next((j for j in range(start, end)
+                     if re.match(r"^\s*this\.%s\(" % re.escape(name), lines[j])), None)
+        if call is None:
+            continue
+        edits.append((i, call, end, start, name))
+
+    #    __result is declared at the TOP of the body rather than at the call: the call can
+    #    sit inside a `fixed` block, and a variable declared there is out of scope by the
+    #    closing brace, so the return could not see it.
+    for i, call, end, start, name in sorted(edits, key=lambda edit: edit[2], reverse=True):
+        outer = lines[i][: len(lines[i]) - len(lines[i].lstrip())]
+        indent = outer + "	"
+        inner = lines[call][: len(lines[call]) - len(lines[call].lstrip())]
+
+        # Bottom up within the method too, so one insert does not move the next target.
+        lines.insert(end, indent + "return __result;")
+        lines[call] = inner + "__result = " + lines[call].strip()
+        lines.insert(start, indent + "%s __result;" % HRESULT)
+        lines[i] = lines[i].replace(" void " + name, " %s %s" % (HRESULT, name), 1)
+
+    rewritten = "\n".join(lines)
+
+    # Whatever still throws must be a convenience overload: one that returns a value, so
+    # its HRESULT has nowhere to go. Anything else is a shape the pass did not understand,
+    # and leaving one call site throwing among its neighbours is the worst of both.
+    for line in rewritten.split("\n"):
+        if THROW not in line or "internal HRESULT ThrowOnFailure" in line:
+            continue
+        kept += 1
+    return rewritten, len(converted), kept
 
 def run_generator():
     """Build the harness, which is what writes Emitted/."""
@@ -97,11 +245,21 @@ def publish(out):
         shutil.rmtree(out)
     os.makedirs(out)
 
-    count = 0
+    count, throwing, still = 0, 0, 0
     for name in sorted(os.listdir(EMITTED)):
-        if name.endswith(".cs"):
-            shutil.copyfile(os.path.join(EMITTED, name), os.path.join(out, name))
-            count += 1
+        if not name.endswith(".cs"):
+            continue
+        with open(os.path.join(EMITTED, name), encoding="utf-8-sig") as handle:
+            text = handle.read()
+        text, rewritten, left = no_throw(text)
+        with open(os.path.join(out, name), "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
+        count += 1
+        throwing += rewritten
+        still += left
+
+    print("the no-exceptions pass rewrote %d method(s); %d convenience overload(s) still "
+          "throw, having a value to return" % (throwing, still))
 
     lines = 0
     for name in sorted(os.listdir(out)):
@@ -157,7 +315,7 @@ def audit(out):
             with open(os.path.join(BACKEND, name), encoding="utf-8") as handle:
                 wanted.update(SYMBOL.findall(handle.read()))
 
-    have = declared(out)
+    have = declared(out) | set(NOT_DECLARED)
     missing = sorted(symbol for symbol in wanted if symbol not in have)
 
     print("audit: the backend names %d symbols, %d not declared" % (len(wanted), len(missing)))

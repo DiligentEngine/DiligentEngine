@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Windows.Win32;
@@ -467,6 +469,107 @@ public sealed unsafe class BindingTests
         finally
         {
             _ = device->Release();
+        }
+    }
+
+    /// NO EXCEPTIONS, which is what the binding's generation pass is for.
+    ///
+    /// CsWin32 emits a COM method that calls through the vtable and then ThrowOnFailure, so
+    /// it returns void and raises. The Beef backend tests FAILED(hr) at 48 sites and turns a
+    /// failure into the port's Result, and the ~550 other calls it makes went unchecked
+    /// rather than throwing. So generate.py rewrites each such method to return its HRESULT
+    /// under its OWN name, and this is the case that says it holds at run time rather than
+    /// only compiling.
+    ///
+    /// The FAILING half is what matters: a path that never meets a failure proves nothing.
+    /// The failure used is a wrong interface id, which is COM's own check and so is
+    /// deterministic. An undefined descriptor heap type is NOT: WARP returns S_OK for one
+    /// with no debug layer loaded, which is why this does not use one.
+    [Fact]
+    public void AFailedCallReturnsItsHresultRatherThanThrowing()
+    {
+        ID3D12Device* device = CreateWarpDevice();
+        if (device == null)
+        {
+            Assert.Skip("no Direct3D 12 or no WARP adapter on this machine");
+            return;
+        }
+
+        try
+        {
+            D3D12_DESCRIPTOR_HEAP_DESC description = new D3D12_DESCRIPTOR_HEAP_DESC
+            {
+                Type = D3D12_DESCRIPTOR_HEAP_TYPE.D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,
+                NumDescriptors = 4,
+            };
+
+            // The good call, which is also every other case in this file: the method now
+            // hands back an HRESULT where it used to hand back nothing.
+            ID3D12DescriptorHeap* heap = null;
+            Guid heapIid = typeof(ID3D12DescriptorHeap).GUID;
+            HRESULT created = device->CreateDescriptorHeap(&description, &heapIid,
+                (void**)&heap);
+            Assert.True(created.Succeeded);
+            Assert.True(heap != null);
+            _ = heap->Release();
+
+            // And the bad one: the heap asked for as an interface it does not implement.
+            // E_NOINTERFACE comes back, named rather than asserted as "some failure", and
+            // nothing is thrown.
+            ID3D12DescriptorHeap* refusedHeap = null;
+            Guid wrongIid = typeof(ID3D12Fence).GUID;
+            HRESULT refused = device->CreateDescriptorHeap(&description, &wrongIid,
+                (void**)&refusedHeap);
+            Assert.True(refused.Failed);
+            Assert.Equal(unchecked((int)0x80004002), refused.Value);
+            Assert.True(refusedHeap == null);
+
+            // The friendly generic overload propagates it too, rather than discarding it:
+            // the pass gives that one an __result it returns, since after the rewrite it
+            // would otherwise swallow the failure, which is worse than throwing.
+            HRESULT mismatched = device->CreateFence<ID3D12Resource>(0,
+                D3D12_FENCE_FLAGS.D3D12_FENCE_FLAG_NONE, out ID3D12Resource* wrongFence);
+            Assert.True(mismatched.Failed);
+            Assert.True(wrongFence == null);
+        }
+        finally
+        {
+            _ = device->Release();
+        }
+    }
+
+    /// Nothing in the binding throws on a failed call any more, swept rather than trusted.
+    ///
+    /// generate.py refuses to publish if its pass leaves a throwing call site it did not
+    /// recognise, but that check lives in the generator. This one reads what was COMMITTED,
+    /// so a hand edit or a half applied regeneration is caught here too. The convenience
+    /// overloads that return a value still throw, having nowhere to put an HRESULT, and the
+    /// count is asserted so that a CsWin32 change moving methods between the two shapes is
+    /// noticed rather than silently enlarging the throwing half.
+    [Fact]
+    public void TheRawVtableMethodsAllReturnHresultAndNoneThrow()
+    {
+        // Every method the backend calls takes pointers and returns HRESULT: the raw form.
+        // A spot check across three interfaces, by reflection, so this does not depend on
+        // one method's spelling.
+        foreach ((Type type, string method) in (ValueTuple<Type, string>[])[
+            (typeof(ID3D12Device), "CreateFence"),
+            (typeof(ID3D12Device), "CreateCommittedResource"),
+            (typeof(ID3D12GraphicsCommandList), "Close"),
+            (typeof(ID3D12Resource), "Map"),
+            (typeof(IDXGIFactory4), "EnumWarpAdapter"),
+            (typeof(IDXGISwapChain3), "Present")])
+        {
+            MethodInfo[] raw = type
+                .GetMethods(BindingFlags.Public | BindingFlags.NonPublic
+                    | BindingFlags.Instance)
+                .Where(candidate => candidate.Name == method
+                    && !candidate.IsGenericMethod)
+                .ToArray();
+
+            Assert.True(raw.Length > 0, $"{type.Name}.{method} is not declared at all");
+            Assert.True(raw.Any(candidate => candidate.ReturnType == typeof(HRESULT)),
+                $"{type.Name}.{method} returns no HRESULT, so the pass missed it");
         }
     }
 

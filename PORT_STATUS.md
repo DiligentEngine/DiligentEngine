@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,138 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,140 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 95 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2504 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -2332,7 +2332,7 @@ the state.
 | `zlib-Beef` | 78 | `Zip` | 3 | DONE, by hand: `Dependencies/zlib-Net`, 5 cases against the real library |
 | `SDL3-Beef` | 65,905 | `Shell.SDL3` | 4 | DONE, generated: `Dependencies/SDL3-Net`, decision 18 |
 | `Bulkan` | 51,014 | `RHI.Vulkan` | 4 | DONE, forked: `Dependencies/Vulkan-Net`, decision 6 |
-| `Win32-Beef` | 54,810 | `RHI.DX12` | 4 | DONE, GENERATED: `Dependencies/Win32-Net`, decision 22. By CsWin32 over the Win32 metadata, which is what `Win32Gen-Beef2` read to write the Beef, so the declarations line up and the backend will transliterate. 137 curated symbols, 427 files, 74,564 lines, no documentation prose (that text is Microsoft's own; see PROVENANCE.md, which is also where the licence sits). 13 cases against the real Direct3D 12 on WARP, so no GPU is needed. `src/Support.cs` is hand written beside the generated half, as `Win32-Beef/src/Support.bf` is: the d3d12.h helper constructors are C++ inline code, not metadata, and the backend calls them at 80 sites. THREE divergences the backend will feel, all in PROVENANCE.md, and the one that matters is that a COM method returns void and THROWS where the Beef returned an HRESULT it tested at 64 sites |
+| `Win32-Beef` | 54,810 | `RHI.DX12` | 4 | DONE, GENERATED: `Dependencies/Win32-Net`, decision 22. By CsWin32 over the Win32 metadata, which is what `Win32Gen-Beef2` read to write the Beef, so the declarations line up and the backend will transliterate. 137 curated symbols, 427 files, 74,922 lines, no documentation prose (that text is Microsoft's own; see PROVENANCE.md, which is also where the licence sits). 15 cases against the real Direct3D 12 on WARP, so no GPU is needed. `src/Support.cs` is hand written beside the generated half, as `Win32-Beef/src/Support.bf` is: the d3d12.h helper constructors are C++ inline code, not metadata, and the backend calls them at 80 sites. THREE divergences the backend will feel, all in PROVENANCE.md. The one that mattered was that a COM method returned void and THREW where the Beef returned an HRESULT it tested at 64 sites; the generation now REWRITES the output so 585 methods return their HRESULT under their own name, 614 convenience overloads that have a value to return keeping the throw |
 | `wgpu-Beef` | 5,495 | `RHI.WebGPU` | 4 | DONE, GENERATED: `Dependencies/wgpu-Net`, decision 23. By retargeting the Beef's own `generate.py`, so the parsing is the same and only the emitters differ: 114 structures, 70 enumerations, 8 flag sets, 23 handles, 228 entry points, 0 skipped, audited against `wgpu-Beef/src` as SDL3-Net is against SDL3-Beef. The headers and the 23 MB of prebuilt libraries are NOT copied; both trees read the one dist. 10 cases against the real library, which load it, create an instance from a null descriptor and from a filled one, and SWEEP all 46 default bearing structures. FIVE divergences, in PROVENANCE.md, and the hazard is Vulkan-Net's: `new` runs a struct's field initialisers and `default` does not, so a zeroed descriptor is a different and usually invalid request. The generator also PRUNES a nested default whose own type defaults to nothing, which the Beef emitted unconditionally; the sweep is what found the four |
 | `miniaudio-Beef` | 256 | `Audio` | 4 | DONE, by hand: `Dependencies/miniaudio-Net`, 7 cases against the real library through a no-device engine |
 | `astcenc-Beef` | 300 | `Texture.Compression` | 4 | DONE, by hand: `Dependencies/astcenc-Net`, 8 cases against the real library. NO shim: astcenc.h is already extern "C", so the 27 field config struct is mirrored directly and `astcenc_config_init` writing it back is what proves the layout |
@@ -3000,6 +3000,17 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     all of it and leaves 74,564 lines of names, signatures, field offsets and vtable order. The
     SDK licence text is vendored beside the binding and carried in THIRD-PARTY-NOTICES.txt,
     neither of which `Win32-Beef` ever did.
+
+    NO EXCEPTIONS, decided 2026-12-08 after the binding landed. The user's call. CsWin32
+    emits a COM method that throws on failure, and the Beef backend tests FAILED(hr) at 48
+    sites while leaving ~550 other calls unchecked, so exceptions are not the error model
+    this backend is written in anywhere. Wrappers for the 26 checked methods were spiked and
+    proved (E_NOINTERFACE came back rather than being raised) and then DROPPED: they would
+    have left the other calls throwing and every call site carrying a suffix. Instead the
+    generation rewrites the emitted files, so a method returns its HRESULT under its OWN
+    name and the backend transliterates. 585 rewritten; the 614 convenience overloads that
+    return a value keep throwing, and the backend does not call them. The cost is that an
+    ignored return is now silent where a throw was loud, which is what the Beef did too.
 
     WHAT THE ORACLE WAS. `Win32-Beef` is a second binding of the same metadata, so `generate.py
     --audit` checks every symbol the Beef backend names against what this one declares, as
