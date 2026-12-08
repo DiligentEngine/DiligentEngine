@@ -191,11 +191,44 @@ turned up only three other suites, all genuinely blocked rather than missed: `Re
 on `Render`, `GUI.Fuzz.Tests` on `GUI`, and `VG.Backend.Tests` on the font bakers, `RHI.DX12` and
 `RHI.WebGPU`. MEASURE a row's suite before ticking it, rather than reading the figure beside it.
 
-OF THE THREE, ONE IS DONE AND ONE IS NEXT; the third is still genuinely blocked. An unblocked
-blocked suite is the only kind that can rot quietly, so each is named here with its state.
-- `Render.Backend.Tests` (29 files, 7,275 lines, 42 cases) waited on `Render`, which
-  landed 2026-12-08, and on all three RHI backends, which did too. Every dependency it
-  names now has a C# counterpart.
+OF THE THREE, TWO ARE DONE; the third is still genuinely blocked. An unblocked blocked suite is
+the only kind that can rot quietly, so each is named here with its state.
+- [x] `Render.Backend.Tests` DONE 2026-12-08. 42 cases, the Beef's 42 name for name, which
+  xunit runs as 102 ROWS: a case that looped over the three backends is a theory with a row
+  each. 30 files and 9,291 lines against the Beef's 29 files and 7,275. All 102 pass on this
+  machine with nothing skipped, so every probe really ran on Vulkan, WebGPU AND DX12.
+  - THE SUITE IS SERIALISED, assembly wide, and that is the divergence that matters. The
+    Beef ran its cases one after another; xunit runs test CLASSES in parallel, and two of
+    these cannot bear it. `GpuProfileProbeTests` installs a PROCESS WIDE profiler
+    (`GlobalProfiler.Init`) and then asserts that every GPU pass of frame k lies inside
+    frame k's own CPU span: any other suite rendering beside it files its passes into that
+    same lane, where they belong to no frame of the probe's own and read as passes outside
+    their frame. Measured, not guessed: the three profile cases pass alone and 8 of 32
+    passes land outside their frame when the suite runs in parallel. So
+    `Parallelism.cs` carries `[assembly: CollectionBehavior(DisableTestParallelization =
+    true)]`, as `RHI.DX12.Tests` does, which also keeps three backends' devices from being
+    created at once. The suite takes about eight minutes that way.
+  - `ShadowSystem.Initialize()` is STATIC in C# (it touches no state and returns Ok), so the
+    two probes that call it name the type rather than the instance.
+  - THE POINTER FIELDS ARE MEMORY NOW, which changed five probes' shape: `Transforms`,
+    `SubmeshMaterials`, `Overrides`, `BoneMatrices` and `PreviousBoneMatrices` are
+    `ReadOnlyMemory<T>` where the Beef took a raw pointer into a stack array, and
+    `SubmeshMaterialCount`, `OverrideCount` and `BoneCount` are computed from the span's
+    length rather than set beside it. Each probe hands over an array and the collector keeps
+    it alive, so a pose written per frame still moves the mesh as the Beef's pointer did.
+  - `ViewportKey` is an `object`, not an address, so each probe that keys a viewport makes
+    `new object()` where the Beef took `&viewportKey`.
+  - `SortKeys.BatchKey(object, object)` replaces
+    `BatchKey(Internal.UnsafeCastToPtr(mesh), Internal.UnsafeCastToPtr(material))`.
+  - A PREDICATE CANNOT TAKE A SPAN ACROSS A LAMBDA in C#, so `ReverseZProbeTests`'
+    `CentreFraction` takes the image and the coordinates rather than the Beef's pixel
+    pointer delegate.
+  - One translation bug the suite caught on its own, worth recording because the trap is
+    general: `new VertexSkinning()` is NOT the Beef's `VertexSkinning()`. C#'s default
+    leaves every weight at zero, so each vertex collapses to the origin under any palette
+    and the skinned bars drew nothing at all (the probe read a uniform wall and a stray of
+    exactly 0). `VertexSkinning.Create()` is the Beef's meaning, all weight on joint zero,
+    and the type's own doc comment says so.
 - [x] `VG.Backend.Tests` DONE 2026-12-08. 15 cases, the Beef's 15 name for name, which
   xunit runs as 58 ROWS: a case that looped over the three backends, and sometimes over
   the blend spaces and sample counts too, is a theory with a row each. 6 files and 1,711
@@ -222,10 +255,10 @@ blocked suite is the only kind that can rot quietly, so each is named here with 
     builds.
 - `GUI.Fuzz.Tests` is the one still genuinely blocked, on `GUI`; see decision 21.
 
-Neither of the first two is a "then" item that can wait for its own wave: they are the only
-coverage of what a backend does under the RENDER and VG layers rather than on its own,
-and they are the Beef's own cases, so unlike `RHI.DX12`'s suites they are parity to be
-measured. Both go before `GUI`.
+Neither of the first two was a "then" item that could wait for its own wave: they are the only
+coverage of what a backend does under the RENDER and VG layers rather than on its own, and they
+are the Beef's own cases, so unlike `RHI.DX12`'s suites they are parity to be measured. Both
+landed before `GUI`, which is what remains.
 
 The survey also MISSED TWO MODULES. `Runtime.SDL3`, 57 lines, had no row at all, and was found
 when its dependency landed and nothing in the ledger named it; the sweep that followed found

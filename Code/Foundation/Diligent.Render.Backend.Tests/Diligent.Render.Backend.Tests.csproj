@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- xunit v3 test projects are executables: the runner is linked into the test assembly.
+
+       The RENDER module on a REAL device, across all three backends. It waited on Render and
+       on the two deferred backends; all three landed 2026-12-08. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Render.Backend.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, of which these tests
+         name a few. An unused alias there is not an unused using here to delete. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Geometry\Diligent.Geometry.csproj" />
+    <ProjectReference Include="..\Diligent.Materials\Diligent.Materials.csproj" />
+    <ProjectReference Include="..\Diligent.Materials.PipelineCache\Diligent.Materials.PipelineCache.csproj" />
+    <ProjectReference Include="..\Diligent.Profiling\Diligent.Profiling.csproj" />
+    <ProjectReference Include="..\Diligent.Render\Diligent.Render.csproj" />
+    <ProjectReference Include="..\Diligent.Render.Api\Diligent.Render.Api.csproj" />
+    <ProjectReference Include="..\Diligent.RenderGraph\Diligent.RenderGraph.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.TestSupport\Diligent.RHI.TestSupport.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.Vulkan\Diligent.RHI.Vulkan.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.WebGPU\Diligent.RHI.WebGPU.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.DX12\Diligent.RHI.DX12.csproj" />
+    <ProjectReference Include="..\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- As Render's and the RHI's own tests do: the binding's file, not a second copy. -->
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+    <!-- And the graph's own handle alias, which a consumer links the same way. -->
+    <Compile Include="..\Diligent.RenderGraph\RGAliases.cs" Link="RGAliases.cs" />
+  </ItemGroup>
+
+</Project>
