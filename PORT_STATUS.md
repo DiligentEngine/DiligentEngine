@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,140 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,152 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 95 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2504 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
@@ -535,10 +535,10 @@ Started, in file order rather than as one commit:
 
 ### Wave 4: 24 of 26 (44,696 code, 18,114 tests)
 
-One RHI backend only, and it is Vulkan. The wave holds 28 modules; `RHI.DX12` (8,593 code, and
-NO tests of its own) and `RHI.WebGPU` (6,718 code, 2,790 tests) are DEFERRED, not dropped, and
-are listed under After the first pass instead. `RHI.Validation` comes with Vulkan, because it
-is how those two get checked when they land.
+Vulkan first, and the wave holds 28 modules. `RHI.DX12` (8,593 code, and NO tests of its own)
+and `RHI.WebGPU` (6,718 code, 2,790 tests) were DEFERRED and are now in hand, their bindings
+having landed under decisions 22 and 23: WebGPU is IN PROGRESS from 2026-12-08, DX12 after it.
+`RHI.Validation` comes with Vulkan, because it is how both get checked.
 
 - [x] `RHI.Vulkan` (8,945 code, 822 tests). The backend: instance and adapters, the logical
       device and its queues, every resource, the descriptor layer, five kinds of pipeline, the
@@ -2313,7 +2313,26 @@ deferred backends.
 
 - [ ] `RHI.DX12` (8,593, and no tests of its own), once Vulkan has proven the abstraction and
       `RHI.Validation` can check it
-- [ ] `RHI.WebGPU` (6,718, 2,790 tests), with `Shell.Web` and `Runtime.Web` when the web target is real
+- [ ] `RHI.WebGPU` (6,718, 2,790 tests). IN PROGRESS from 2026-12-08, no longer waiting on
+      `Shell.Web` and `Runtime.Web`: a headless device needs no surface, and 44 of its 45
+      cases never make one. 40 Beef sources and 17 suites. It does NOT layer the way `Render`
+      did: 16 of the 17 suites name `WebGpuBackend`, which reaches the whole module, so the
+      split is the one `RHI.Vulkan` took, which is what can be checked without a device and
+      then the backend.
+  - [x] THE PROJECT AND THE CONVERSION TABLES. `WebGpuBackendInfo` (the version word, which
+        is a wgpu-native extension and absent from a browser) and `WebGpuConversions` (27
+        mappings, the register space shift table and the blit allowlist). 12 cases over two
+        suites: `BindingTests`, the Beef's own 3, which call the real library rather than
+        inspecting declarations; and `ConversionTests`, 9 the Beef NEVER HAD, because every
+        one of its WebGPU cases needs a live adapter and so a wrong mapping showed up as a
+        failed creation downstream. They sweep each mapping over every declared value AND one
+        outside the enumeration, which is what the C# `_` arms exist for and the Beef's
+        exhaustive switches did not need. Three divergences. `NativeVersionString` RETURNS a
+        string where Beef appended into the caller's; `ToWgpuStringView` takes UTF-8 bytes the
+        caller owns, a Beef `StringView` already being UTF-8 where a C# string is UTF-16; and
+        the Android exclusion is on the PROJECT rather than `#if !BF_PLATFORM_ANDROID` in
+        each of the 40 files.
+  - [ ] The backend: the remaining 38 sources and 42 cases over 15 suites.
 - [ ] **The content migration.** Every stored payload in the tree (`Data/`, the sample projects,
       each package's `Plugin.xml`) names its type as the Beef engine did, and this build refuses
       those by design (open question 5). They are re-written once the pipeline is ported: whatever

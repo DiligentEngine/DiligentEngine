@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The WebGPU backend. The binding it calls is Dependencies/wgpu-Net, generated from the
+       vendored wgpu-native v29.0.1.1 headers by retargeting the Beef's own generator; see that
+       folder's PROVENANCE.md, and PORT_STATUS decision 23.
+
+       DESKTOP AND WEB, never Android: the Beef wrapped every file in
+       `#if !BF_PLATFORM_ANDROID`, there being no wgpu-native for it. Here the whole project is
+       left out of an Android build rather than each file carrying a guard, which is the same
+       exclusion in one place instead of forty. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.RHI.WebGPU</RootNamespace>
+    <Description>The WebGPU RHI backend, over wgpu-native.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, which a backend
+         implements all of. An unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\..\..\Dependencies\wgpu-Net\wgpu.Net.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The RHI's own handle aliases, not a second copy. -->
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>
