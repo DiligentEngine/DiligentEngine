@@ -12,9 +12,9 @@ namespace Diligent.Render;
 /// It owns its draw list. Pooled, so binding it for a new use keeps that list's storage rather than
 /// freeing and reallocating it every frame.
 ///
-/// The Beef's SetMeshScene and MeshSceneToDraw are NOT here yet: they borrow a MeshScene, which is
-/// not ported, and nothing in this layer or its cases touches them. They arrive with MeshScene, and
-/// the Beef file stays until then.
+/// The Beef's SetMeshScene and MeshSceneToDraw are NOT here yet. MeshScene is ported now, but the
+/// only case that reads either of them is in RenderFrameTests, so they arrive with RenderFrame
+/// rather than ahead of their cases; the Beef file stays until then.
 public sealed class RenderView
 {
     private readonly List<DrawItem> m_drawList = [];

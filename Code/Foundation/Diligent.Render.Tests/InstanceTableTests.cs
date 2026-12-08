@@ -13,6 +13,11 @@ namespace Diligent.Render.Tests;
 ///
 /// The Beef suite has three more cases, which drive a whole frame through a MeshRenderer. They land
 /// with that renderer.
+///
+/// IN THE GLOBAL JOB SYSTEM'S COLLECTION: ManyChangesStagedInPiecesEachReachTheirSlot brackets that
+/// process-wide pool, and a class in that collection runs alone, so no other suite's Shutdown takes
+/// the pool from under its jobs.
+[Collection(GlobalJobs.Name)]
 public sealed class InstanceTableTests
 {
     private const ulong SceneA = 11;

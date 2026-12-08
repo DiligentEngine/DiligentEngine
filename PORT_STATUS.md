@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,005 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,026 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 94 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2601 under `Code/` |
+| `.bf` files left to translate | 2594 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1833,6 +1833,34 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
         ICommandEncoder itself, every member but the buffer copy doing nothing. TransitionBuffer
         and TransitionTexture are the interface's own default implementations over Barrier, so a
         no-op Barrier covers them.
+  - [x] the retained mesh scene: `MeshScene` with `MeshObjectHandle`, `MeshObjectDescription`,
+        `MeshPose`, `MeshBatchView` and `MeshPlacement`, plus DrawItemSorter's four member key
+        helpers (MemberKey, MemberDepthBits, SortMemberKeys, SplitByWeight), which completes that
+        file, so its `.bf` goes too. 21 cases, the Beef's 21 of the 23 its suite holds; the other
+        two drive a whole frame through a MeshRenderer and land with it.
+        Five divergences.
+        NOT DISPOSABLE, where the Beef had a destructor. All that destructor freed was the copied
+        names of the kept material overrides; a C# string carries its own lifetime, so the copy is
+        the array alone, FreeOverrides disappears and nothing has to be given back.
+        A description's materials and overrides are `ReadOnlyMemory<T>` where the Beef held spans,
+        as every other borrowed array in this port is, and a batch keeps its materials in an array
+        of its own (made when the batch is) rather than the Beef's reused list, since that is what
+        a batch view can carry.
+        `MeshPose` holds its two palettes the same way, so an EMPTY palette stands where the Beef
+        read a null `Float4x4*`.
+        `SetTransforms` cannot hand its placements SPAN to a job, as GpuInstanceBuffer's staging
+        cannot, so the pointer and length travel instead. Its parallel half writes each object's
+        sphere, box, caster flag, record and changed mark through SPANS rather than the list
+        indexer: that setter also bumps a version counter the whole list shares, which Beef's List
+        had nothing of, and two jobs would race on it. Each job still writes its own slot alone.
+        `MemberDepthBits` reads the depth's bits with SingleToUInt32Bits where the Beef cast a
+        pointer: the same reinterpretation without the unsafe block.
+        The two suites that bracket the global job system (this one and InstanceTableTests) now
+        share an xunit COLLECTION, so they run one after another: that pool is one per process,
+        and otherwise one class's Shutdown could take it from under the other's jobs.
+        Renderer's three MeshScene methods and RenderView's two members still wait, their notes
+        amended: MeshScene no longer blocks them, but the only cases that read them need
+        MeshRenderer and RenderFrame.
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
 - [ ] `GUI.Code` (5,816 code, 2,235 tests)
 - [ ] `Profiler.GUI` (3,708 code, 1,033 tests)

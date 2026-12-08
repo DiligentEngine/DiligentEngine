@@ -14,9 +14,9 @@ namespace Diligent.Render;
 /// would invalidate the draws already resolved against it.
 ///
 /// INCOMPLETE BY DESIGN for now: the Beef also declares UploadMeshScenes, ResolveMeshScene and
-/// ResolveMeshSceneDepth, all three taking a MeshScene, which is not ported yet. They are virtual
-/// no-ops with no caller in this layer and no case of their own here, so they arrive with MeshScene
-/// rather than ahead of it; the Beef file stays until then.
+/// ResolveMeshSceneDepth, all three taking a MeshScene. MeshScene is ported now, but all three are
+/// virtual no-ops whose only cases drive them through a MeshRenderer, so they arrive with that
+/// renderer rather than ahead of their cases; the Beef file stays until then.
 public abstract class Renderer
 {
     /// This renderer's dispatch id, which is its index in the registry.
