@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,052 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,055 tests pass and 2 Linux-only skip. ALL 30 RHI samples are ported, and all 30 run clean on a real GPU with no validation errors |
 | modules ported | 94 of 139 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2570 under `Code/` |
+| `.bf` files left to translate | 2567 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1926,6 +1926,26 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
         Both ShaderStage enums are in scope (the RHI's and the shader system's), so each use is
         qualified, as PipelineStateCache already does. PipelineEntry stays behind still: the
         sprite cache has its own entry type, and the passes are PipelineEntry's callers.
+  - [x] the IMAGE BASED LIGHTING system, `IBLSystem` and its per scene `IblContext`. 3 cases,
+        the suite WHOLE. It needs only the fixture and itself, so it lands before RenderFrame;
+        the cases really compile the nine environment shaders and count the prefilter passes a
+        frame declares, which is how the bake-once behaviour is pinned.
+        Four divergences.
+        DISPOSABLE where the Beef had a destructor, as everything owning device resources in
+        this port is.
+        `ShBytes` and `MaxLod` are STATIC where the Beef had them on the instance: neither
+        reads a field, and an instance member that could be static is a build error here.
+        The context's two per level arrays are `[InlineArray]` structs, as the Beef's
+        `T[cEnvMips]` fixed arrays were; a handle zeroed as an element is invalid, which is the
+        Beef's `.Invalid` default, and an element is still passed by `ref` to the destroys.
+        The two programmatic sources copy through a SPAN of exactly the floats or bytes wanted
+        where the Beef memcpied a byte count: the copy is then bounds checked at both ends.
+        The graph type is written `Diligent.RenderGraph.RenderGraph`, as PickSystem and
+        PickingTests already write it: inside `Diligent.Render` the bare name finds the
+        namespace rather than the class.
+        The suite's steady state case disposes each of its thirty two frame graphs as its
+        iteration ends, where the Beef's `scope::` held them all to the end of the method:
+        none is compiled, so nothing turns on it.
 - [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
 - [ ] `GUI.Code` (5,816 code, 2,235 tests)
 - [ ] `Profiler.GUI` (3,708 code, 1,033 tests)
