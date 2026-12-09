@@ -1974,6 +1974,32 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       Accessibility (305, after Text). GuiReflect's 870 stand outside too but wait on the
       generator's stage two. The other twenty, StyleApplier and StyleManager and Tween among them,
       each name something in the cycle and follow it.
+      THE DRAWING SEAM is the next three out of the 29: DrawContext, Drawable and the
+      disclosure chevron, 243 Beef lines for 237 C# and 442 of tests, 14 cases, and the three .bf
+      deleted. DrawContext is the renderer seam, every GUI draw routing through a VGContext rather
+      than a global batch, with the clip, transform and opacity stacking, the culling test and the
+      counting a frame reports. None of their Beef suites is portable (DrawingTests, CullingTests,
+      ImageDrawableTests, ExpanderTests and TreeViewTests each build a scene or a widget), so the
+      arithmetic a node's draw depends on every frame is checked directly instead: the 32 pixel
+      visible margin, the clip grown by it, culling off making every node draw, a rect's device
+      bounds under a scale and under a translation, and the device scale as the root of the area
+      scale.
+      ANOTHER SITE RETIRING RefCounted, the Beef having made a Drawable reference counted so each
+      holder kept a reference and whoever made one released its own. The collector keeps what
+      anyone holds, so the base class goes with the retain and release at every call site. Inside
+      Drawable the type name Color has to be written in full, because its own property is called
+      Color and that is what an unqualified one finds, which Core's GradientColorStop says of its
+      field as well. Disclosure.bf was a `static {}` block holding one free function,
+      DrawDisclosure, and is Disclosure.Draw: the same name said once instead of twice.
+      WHAT THE CHEVRON'S SUITE LEARNED, which is worth more than the chevron. Its first write read
+      the batch's vertices as the path's three points and compared them with the numbers the
+      function computes. They do not match and should not: a filled path is tessellated with an
+      anti-aliasing skirt, so a point at 6 comes back at 5.2197. The skirt is not what is under
+      test, so the suite asserts what the chevron MEANS in relations that hold whatever the
+      tessellator adds: which way it is longer, that it is centred on the axis it is symmetric
+      about, that right to left mirrors it about the area's centre, and that it grows with the
+      area up to its cap. A second expectation was wrong there too and the code was right: the cap
+      binds from an area 10 ACROSS, not 20, because 10 times 0.4 is already the 4 it stops at.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
