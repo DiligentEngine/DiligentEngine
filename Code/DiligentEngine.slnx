@@ -117,7 +117,9 @@
     <Project Path="Foundation/Diligent.Shell.Null.Tests/Diligent.Shell.Null.Tests.csproj" />
     <Project Path="Foundation/Diligent.Graphics/Diligent.Graphics.csproj" />
     <Project Path="Foundation/Diligent.Graphics.Null/Diligent.Graphics.Null.csproj" />
+    <Project Path="Foundation/Diligent.Graphics.Gpu/Diligent.Graphics.Gpu.csproj" />
     <Project Path="Foundation/Diligent.Graphics.Tests/Diligent.Graphics.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Graphics.Gpu.Tests/Diligent.Graphics.Gpu.Tests.csproj" />
     <Project Path="Foundation/Diligent.Geometry/Diligent.Geometry.csproj" />
     <Project Path="Foundation/Diligent.Geometry.Tests/Diligent.Geometry.Tests.csproj" />
     <Project Path="Foundation/Diligent.Models/Diligent.Models.csproj" />

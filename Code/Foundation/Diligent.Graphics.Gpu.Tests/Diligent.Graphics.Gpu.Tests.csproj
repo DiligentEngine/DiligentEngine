@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- xunit v3 test projects are executables: the runner is linked into the test assembly. -->
+
+  <!-- The module's whole job is SELECTION, so that is what these cover: each named backend
+       actually producing a device, and each refusal refusing. Three of the four arms want real
+       hardware, so those rows skip where the backend is not there rather than passing silently;
+       the Null arm runs anywhere. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Graphics.Gpu.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

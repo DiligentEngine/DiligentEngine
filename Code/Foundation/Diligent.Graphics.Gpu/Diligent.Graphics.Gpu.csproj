@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Turning a GraphicsDeviceDesc into a live device on a real backend: the one place that
+       names every backend at once, which is why it is a module of its own rather than a function
+       in Graphics. A headless consumer links Diligent.Graphics.Null instead of this and changes
+       nothing else. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Graphics.Gpu</RootNamespace>
+    <Description>Creating a graphics device on a real RHI backend.</Description>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, of which this module
+         names none directly; an unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Diligent.Graphics.Gpu.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Graphics\Diligent.Graphics.csproj" />
+    <ProjectReference Include="..\Diligent.Graphics.Null\Diligent.Graphics.Null.csproj" />
+    <ProjectReference Include="..\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.Validation\Diligent.RHI.Validation.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.Vulkan\Diligent.RHI.Vulkan.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.DX12\Diligent.RHI.DX12.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.WebGPU\Diligent.RHI.WebGPU.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

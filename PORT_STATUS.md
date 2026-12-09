@@ -14,7 +14,7 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,296 tests pass and 2 Linux-only skip, with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 97 of 139 rows, plus the descriptor generator and the samples |
+| modules ported | 98 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2504 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
@@ -2354,17 +2354,38 @@ Not Foundation or Pipeline, but the five Engine modules that close them: `Render
       the scene facet by value and handed out a POINTER into itself, safe only because a domain
       module lives for the process. The facet is now the module or null.
 
-### Wave 13: 0 of 3 (1,031 code, 845 tests)
+### Wave 13: 1 of 3 (1,031 code, 845 tests)
 
 Unblocked by wave 12.
 
 - [ ] `Scene.Pipeline` (612 code, 636 tests)
 - [ ] `Render.Pipeline` (343 code, 209 tests)
-- [ ] `Graphics.Gpu` (measured 76 code, 0 tests). Turning a `GraphicsDeviceDesc` into a live
-      device on a real backend: the one place that names every backend at once, which is why it is
-      a module of its own rather than a function in `Graphics`.
+- [x] `Graphics.Gpu` (measured 76 code, 0 tests; measured 106 code and 188 test lines). Turning
+      a `GraphicsDeviceDesc` into a live device on a real backend: the one place that names every
+      backend at once, which is why it is a module of its own rather than a function in
+      `Graphics`. 9 cases, none of them the Beef's, which had no suite; 8 pass here and 1 skips.
       It selects between the backends, which is why it waited for them; ALL THREE landed
-      2026-12-08, so nothing blocks it now.
+      2026-12-08.
+
+      THE PLATFORM SPLITS ARE AT RUN TIME, which is the divergence. Beef compiled whole backends
+      out with `#if BF_PLATFORM_WINDOWS` and `#if !BF_PLATFORM_ANDROID`, so those namespaces did
+      not exist off those platforms. Here every backend is one assembly that is always
+      referenced, and the refusal is a check: `RHI.DX12` carries an assembly wide
+      `SupportedOSPlatform("windows10.0.17763.0")`, so its arm is guarded by the matching
+      `OperatingSystem` call, which is also what satisfies CA1416. The messages say what the
+      compiled out arms said. A browser is NOT refused on the WebGPU arm, only Android, because a
+      browser reaches WebGPU through emdawnwebgpu rather than through wgpu-native.
+
+      An unknown `BackendType` now names the value it was given, where the Beef fell through to a
+      bare error: the enum can grow, and the next value added arrives here first.
+
+      VERIFIED BY SELECTION, not by inspection: the suite asks each named backend for a device and
+      asserts one comes back, which is the whole contract (everything above this talks to
+      `GraphicsDevice` and never to Vulkan). On this machine Vulkan, DX12 and WebGPU all produced
+      devices through it, and the validated arms disposed twice without a double free, which is
+      what a borrowed inner backend gets wrong. The one skip is the DX12 off Windows refusal,
+      which cannot be provoked on a machine that meets the floor; a backend present but without a
+      driver skips with its error code rather than passing.
       THIS ROW DID NOT EXIST before 2026-12-07 either: the sweep that found `Runtime.SDL3` had no
       row found this one too, and these were the only two. The nine script modules also have no
       rows, which is correct, since the no scripting decision drops them rather than porting them.
