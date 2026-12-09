@@ -2405,6 +2405,33 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       the question is not that codes are unique but that NAMES are, that every name reads back, and
       that whichever spelling a binding uses, Return is shown and written one way. 58 names, two
       Returns.
+      ACTION AND ACTIONS: 175 Beef lines for 182 C#, with 8 cases of mine, 247 lines. ActionManager
+      (135 lines) did NOT come, and it is the clearest blocked file the member test has found: it
+      reads Node's WasOutOfView and brackets BeginQuietInvalidation and EndQuietInvalidation around
+      an action's update, three members of an unported file. So it waits on Node, and with it all
+      six ActionTests cases and the one EventsTests action case, every one of which drives an
+      ActionManager. EventsTests.bf therefore still holds its last case.
+      THE WEAK HOLD SURVIVED THE COLLECTOR, and deciding that was the work in this file. The Beef's
+      reason for WeakTarget was that an action whose target is gone must be "dropped rather than run
+      on freed memory", which sounds exactly like something a GC retires. It is not: that is only
+      half of what the hold does. The slot and generation in an element table answer whether the
+      node is still IN THE GUI, which is a question about IDENTITY, and a live reference cannot
+      answer it. An action kept past its GUI reads its target as gone, as it did before. What went
+      is the AddRef and ReleaseRef on the table around it.
+      WHICH IS ALSO WHY THIS FILE COULD PRECEDE NODE. Every use of ElementTable in Action.bf was
+      either the type itself, which the skeleton declares, or an AddRef or ReleaseRef that the
+      collector deletes. Nothing reached a member. The member-level test gives a sharper answer
+      once the retired machinery is subtracted first, which is worth remembering for the files
+      still to come: READ THE MEMBER ACCESSES THROUGH THE DECISIONS, not as the Beef wrote them.
+      A BEEF `function` BECAME A NAMED DELEGATE. WeakTarget.Resolve was `function Node(WeakTarget)`,
+      a raw pointer that cannot capture, chosen so the hold allocates nothing. WeakTargetResolver
+      says the same thing and stays verifiable; a function pointer would have needed unsafe code
+      for no benefit here, since the hold is made once per action.
+      THREE OF THE BEEF'S ASSERTIONS HAD NO COUNTERPART, all reading RefCount: that the manager
+      raises it to 2, that Clear drops it to 1, and that an action the manager alone holds sits at
+      1. They asserted the ownership protocol the collector removed, so they are not ported and not
+      replaced; the behaviour they guarded, an action outliving or not outliving its manager, is
+      the collector's now.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
