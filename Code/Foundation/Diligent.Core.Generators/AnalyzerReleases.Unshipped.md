@@ -12,4 +12,5 @@ DLG0003 | Diligent.Serialization | Warning  | An auto-property on a serialized t
 DLG0004 | Diligent.Serialization | Warning  | A serialized value type cannot be registered by id
 DLG0005 | Diligent.Serialization | Error    | A serializable registry must be partial
 DLG0006 | Diligent.Reflection    | Error    | A reflect catalog must be partial
+DLG0007 | Diligent.GUI           | Error    | A [GuiReflect] type must be partial
 DLG1001 | Diligent.Performance  | Warning  | A no-alloc body allocates

@@ -1707,8 +1707,14 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       and member with a body that throws, which compiles, and then the bodies filled file by
       file, each landing with its Beef suite as the types it needs become real. That keeps the
       build green and lets the suites come back in the order the cluster allows rather than all
-      at the end. Measured rather than guessed this time, that pass writes 461 types and about
-      4,770 members before the first cluster suite can run.
+      at the end. Measured rather than guessed this time, that pass writes 374 types and roughly
+      5,150 members before the first cluster suite can run. BOTH FIGURES WERE WRONG ONCE AND ARE
+      CORRECTED HERE: 461 counted a Beef `delegate void(Float2) Follow` as a type declaration,
+      when the word after `delegate` is the delegate's RETURN type and the whole line declares
+      a FIELD, so 87 members were being counted as types; and 4,770 counted member lines one
+      tab in, which missed every nested type's own, of which there are 70. The member figure is
+      still a floor, being a count of line shapes that does not see a member written with no
+      access modifier at all.
       GUIREFLECT COMES BEFORE IT and is not part of it. `[GuiReflect]` is Beef COMPTIME, an
       IComptimeTypeApply attribute that generates a type's property table from its declaration at
       compile time, and 46 files in the module carry it or [GuiProperty]. It is not a scripting
@@ -1761,6 +1767,66 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       so it can only come back with the generator; building the same tables by hand checks the
       records and says exactly what the generator has to emit, which makes the suite the
       generator's specification as well as the records' test.
+      LAYER 5 is the TABLE GENERATOR, stage one: GuiTableGenerator in
+      Diligent.Core.Generators, 428 lines, with 9 cases over its emitted text in
+      Diligent.Core.Generators.Tests (361 lines) and 6 over the tables it really builds in
+      Diligent.GUI.Tests (240 lines), 5 of those 6 the Beef's. It emits, for each [GuiReflect] type, a lazily built StaticGuiType
+      chained to the nearest reflected base's, an override of GuiType where an ancestor declares
+      that virtual (Node is the root of that arrangement), a creator where one was asked for, and
+      per [GuiProperty] property its names, type, flags, accessibility name, a get thunk and a set
+      thunk, with what an inspector reads of it.
+      STAGE ONE IS THE TABLE AND ITS PROPERTIES, and the line is drawn where the evidence put it
+      rather than by guess: `Cases`, `Fields` and `ListInfo`, which are an enum's cases, a value
+      struct's marked fields and a list's thunks, are read by nothing in Sedulous.GUI at all. The
+      only readers in the whole tree are GUI.Toolkit's PropertySource and ReflectedSource, the
+      inspector's two sources, and that module is not ported. What the module itself reads is
+      FindCss, which the style applier and the markup loader call, and Find, and those work now.
+      So the VALUE DESCRIPTION is stage two, landing with GUI.Toolkit; it is additive to
+      GuiValueInfo and changes nothing emitted now. GuiReflect.bf and GuiReflectTests.bf are both
+      KEPT for it, as CalcTests.bf is kept for its third case: five of that suite's ten cases are
+      ported and the other five read the value description.
+      THE PARTIAL REQUIREMENT is the one thing the Beef did not need. Its comptime injected a body
+      into the type itself; a Roslyn generator can only add a declaration beside it, so a
+      [GuiReflect] type must be partial, and DLG0007 says so when one is not. That is 25 types to
+      mark across GUI and Toolkit when they land. A reflected type is also a top level, non
+      generic class, which the emitted partial takes for granted; all 25 are, so there is no
+      machinery for the other cases and one of them would fail to compile rather than be quietly
+      skipped.
+      [GuiReference] NEEDED NO NAME RESOLUTION. The Beef resolved the type name where the
+      reflected type holding it is declared, so a name no type has fails the build. Writing
+      `typeof(TheName)` into a generated file whose namespace is that type's namespace IS that,
+      for nothing: the C# compiler does the resolving and an unresolvable name is an ordinary
+      CS0246. No lookup code and no second diagnostic.
+      THE TESTS SIT IN TWO PLACES on purpose. The generator's own suite reads the emitted TEXT, one
+      case asserting a whole file verbatim as ReflectCatalogGeneratorTests does, because that is
+      the only way to see a generator's output as a reviewer does. The BEHAVIOUR is checked in
+      Diligent.GUI.Tests, which carries the generator as an analyzer of its own (an analyzer
+      reference does not travel along a project reference) and declares [GuiReflect] types, so the
+      tables under test are the ones really generated. Diligent.Core.Generators.Tests gained a
+      reference to Diligent.GUI for its probe source; that is a TEST project pointing at a module
+      above it, which is the only way it can run, and the alternative, a probe declaring its own
+      copies of the attributes and records, would let the emitted code drift from the real
+      GuiTypeInfo constructor with no test noticing, which is the one thing a generator exists to
+      prevent. The generator itself still references nothing of the engine's.
+      TWO THINGS THE TESTS CAUGHT. An attribute's enum argument arrives boxed as the enum's
+      UNDERLYING type, so GuiPropertyFlags written `: byte` hands back a byte; reading it as one
+      particular integer type made every flag come out as none, silently, and two ported cases
+      failed on it. And the emitted text now uses line feeds rather than the host's newline,
+      because every project here is built Deterministic and a generator whose output differs
+      between a Windows build and a Linux one is not.
+      HOW THE DECLARATION PASS WILL ACTUALLY GO, refined now that the shape of it has been
+      measured. One commit of 47,000 lines is not reviewable and is not needed. The types and the
+      members come apart: a SHELL is enough for a signature elsewhere to compile. So the pass is
+      a shells file first, holding all 374 types as empty partials, with the 66 enums and the 7
+      interfaces written whole because an enum cannot be partial and an interface shell is its
+      whole declaration; 70 of the types are nested and go inside their container's shell, and one
+      is generic (ElementTypes' `Element<T> where T : Node`), whose constraint a shell may omit
+      because only one part of a partial need carry it. That file compiles on its own and is a
+      few hundred lines. Then ONE COMMIT PER BEEF FILE adds that file's member signatures with bodies
+      that throw, which compiles because every type it names already exists and no body resolves
+      anything. The shells file shrinks as it goes and is deleted when the last signature lands.
+      Then the bodies, file by file, each with its Beef suite as the types it needs become real.
+      Always green, reviewable a file at a time, and the same destination.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings

@@ -1,444 +1,240 @@
-using System.Collections.Generic;
+using System;
+using Diligent.Core;
 using Xunit;
 
 namespace Diligent.GUI.Tests;
 
-/// A reflected type's table: finding a property by either of its names, the walk up to a base's
-/// table, reading and writing through the thunks, a value struct's fields written through a copy,
-/// and a list's elements.
-///
-/// THESE TABLES ARE BUILT BY HAND, and that is the point of them for now. The Beef's
-/// GuiReflectTests declares types carrying [GuiReflect] and checks what its comptime emitted; the
-/// generator that will do that job in C# does not exist yet, so this suite checks the records it
-/// will build and in doing so says exactly what it has to emit. The Beef suite itself is kept and
-/// comes back with the generator.
+// The compile time GUI table: a property written down once serves sheets, markup and bindings.
+// Ported from the Beef's GuiReflectTests, which declared types carrying [GuiReflect] and checked
+// what its comptime emitted. These declare the same types and check what the generator emitted,
+// which is why the table generator is attached to this project as well as to the module.
+//
+// FIVE OF THE BEEF'S TEN CASES ARE HERE. The other five read the VALUE DESCRIPTION, which is an
+// enum's cases, a value struct's marked fields and a list's thunks, and the generator does not
+// emit those yet: they are read only by GUI.Toolkit's inspector sources, and that module is not
+// ported. GuiReflectTests.bf is kept for them, as CalcTests.bf is being kept for its third case.
+// What the records themselves do with a value description is checked in GuiRecordsTests, which
+// builds them by hand.
+
+/// A reflected root, as Node is: it declares the virtual its reflected descendants override.
+[GuiReflect(true)]
+public partial class ReflectedKnob
+{
+    [GuiProperty("page")]
+    public float Page { get; set; }
+
+    [GuiProperty("label", GuiPropertyFlags.Translatable)]
+    public string Label { get; set; } = string.Empty;
+
+    [GuiProperty("", GuiPropertyFlags.TwoWay, "value")]
+    public int Clicks { get; set; }
+
+    private readonly int m_turns = 3;
+
+    /// Reflected but read only. Over a field, so that it reads as instance data: a property
+    /// returning a constant would be asked to be static.
+    [GuiProperty("turns")]
+    public int Turns => m_turns;
+
+    /// Not reflected: no [GuiProperty].
+    public float Hidden { get; set; }
+
+    public virtual GuiTypeInfo GuiType => StaticGuiType;
+}
+
+[GuiReflect(true, "fancy-knob")]
+public partial class FancyKnob : ReflectedKnob
+{
+    [GuiProperty("tint-strength")]
+    public double TintStrength { get; set; }
+}
+
+/// A reflected type markup may not build.
+[GuiReflect]
+public partial class PlainKnob : ReflectedKnob
+{
+    public PlainKnob(int turnsAtStart)
+    {
+        Clicks = turnsAtStart;
+    }
+}
+
+/// A reflected type carrying what an inspector reads of its members.
+[GuiReflect(true)]
+[DisplayName("Annotated knob")]
+public partial class AnnotatedKnob
+{
+    [GuiProperty]
+    [DisplayName("Turning")]
+    [Description("How far a step goes")]
+    [VisibleWhen("Steps=1")]
+    [Range(1.0f, 10.0f, 1.0f)]
+    public float Span { get; set; }
+
+    [GuiProperty("", GuiPropertyFlags.BitFlags | GuiPropertyFlags.HdrColor)]
+    public int Steps { get; set; }
+
+    /// Nothing beyond its type.
+    [GuiProperty]
+    public float Plain { get; set; }
+
+    /// The id of a knob kept elsewhere: what it points at, by its type's name.
+    [GuiProperty]
+    [GuiReference("FancyKnob")]
+    public Guid Twin { get; set; }
+
+    /// An object property, which is assigned as it is rather than converted.
+    [GuiProperty]
+    public ReflectedKnob? Partner { get; set; }
+}
+
 public class GuiReflectTests
 {
-    private enum Size
-    {
-        Small,
-        Large,
-        Huge,
-    }
-
-    private sealed class Knob
-    {
-        public float Page { get; set; }
-
-        public string Label { get; set; } = string.Empty;
-
-        public int Clicks { get; set; }
-
-        /// Reflected but read only, as the Beef's Turns is. Over a field, so that it reads as
-        /// instance data: a property returning a constant would be asked to be static.
-        private readonly int m_turns = 3;
-
-        public int Turns => m_turns;
-    }
-
-    private sealed class FancyKnob
-    {
-        public float Tint { get; set; }
-    }
-
-    private struct Padding
-    {
-        public float Left;
-
-        public float Right;
-    }
-
-    /// What the generator will emit for Knob: a property per [GuiProperty], in declared order.
-    private static GuiTypeInfo KnobTable() => new GuiTypeInfo(
-        typeof(Knob),
-        "knob",
-        baseInfo: null,
-        properties:
-        [
-            new GuiPropertyInfo("Page", "page", typeof(float), GuiPropertyFlags.None, string.Empty,
-                target => ((Knob)target).Page,
-                (target, value) =>
-                {
-                    if (!GuiValue.TryCoerce(value, typeof(float), out object? coerced))
-                    {
-                        return false;
-                    }
-
-                    ((Knob)target).Page = (float)coerced!;
-                    return true;
-                },
-                marks: new GuiMemberMarks(displayName: "Page size", hasRange: true, min: 0.0f,
-                    max: 10.0f, step: 0.5f)),
-            new GuiPropertyInfo("Label", string.Empty, typeof(string),
-                GuiPropertyFlags.Translatable, "name",
-                target => ((Knob)target).Label,
-                (target, value) =>
-                {
-                    if (!GuiValue.TryCoerce(value, typeof(string), out object? coerced))
-                    {
-                        return false;
-                    }
-
-                    ((Knob)target).Label = (string)coerced!;
-                    return true;
-                }),
-            new GuiPropertyInfo("Clicks", string.Empty, typeof(int), GuiPropertyFlags.TwoWay,
-                "value",
-                target => ((Knob)target).Clicks,
-                (target, value) =>
-                {
-                    if (!GuiValue.TryCoerce(value, typeof(int), out object? coerced))
-                    {
-                        return false;
-                    }
-
-                    ((Knob)target).Clicks = (int)coerced!;
-                    return true;
-                }),
-
-            // No setter: the Beef's generator writes null where the property declares no set.
-            new GuiPropertyInfo("Turns", "turns", typeof(int), GuiPropertyFlags.None, string.Empty,
-                target => ((Knob)target).Turns),
-        ],
-        create: () => new Knob(),
-        displayName: "A knob");
-
-    /// And for a type derived from a reflected one: its own property, chained to the base's table.
-    private static GuiTypeInfo FancyTable(GuiTypeInfo baseInfo) => new GuiTypeInfo(
-        typeof(FancyKnob),
-        "fancy-knob",
-        baseInfo,
-        properties:
-        [
-            new GuiPropertyInfo("Tint", "tint-strength", typeof(float), GuiPropertyFlags.None,
-                string.Empty,
-                target => ((FancyKnob)target).Tint,
-                (target, value) =>
-                {
-                    if (!GuiValue.TryCoerce(value, typeof(float), out object? coerced))
-                    {
-                        return false;
-                    }
-
-                    ((FancyKnob)target).Tint = (float)coerced!;
-                    return true;
-                }),
-        ]);
-
     [Fact]
-    public void ATableCarriesWhatTheTypeDeclares()
+    public void ATypesTableListsItsMarkedPropertiesWithTheirNamesAndFlags()
     {
-        GuiTypeInfo table = KnobTable();
+        GuiTypeInfo info = ReflectedKnob.StaticGuiType;
+        Assert.Equal(typeof(ReflectedKnob), info.Type);
+        Assert.Equal("ReflectedKnob", info.Tag);
+        Assert.Null(info.Base);
+        Assert.Equal(4, info.OwnProperties.Count);
 
-        Assert.Equal(typeof(Knob), table.Type);
-        Assert.Equal("knob", table.Tag);
-        Assert.Equal("A knob", table.DisplayName);
-        Assert.Null(table.Base);
-        Assert.Equal(4, table.OwnProperties.Count);
-
-        // In the order they were declared, which is the order an inspector shows them in.
-        Assert.Equal("Page", table.OwnProperties[0].Name);
-        Assert.Equal("Turns", table.OwnProperties[3].Name);
-    }
-
-    [Fact]
-    public void APropertyIsFoundByEitherOfItsNames()
-    {
-        GuiTypeInfo table = KnobTable();
-
-        // Its CSS name exactly, which is what a sheet writes.
-        Assert.Equal("Page", table.Find("page")?.Name);
-        Assert.Equal("Page", table.FindCss("page")?.Name);
-
-        // And its own name in any case, so markup's `clicks` and a binding's `Clicks` both land.
-        Assert.Equal("Clicks", table.Find("Clicks")?.Name);
-        Assert.Equal("Clicks", table.Find("clicks")?.Name);
-        Assert.Equal("Label", table.Find("LABEL")?.Name);
-
-        // FindCss answers only to a CSS name: Clicks has none, so a sheet cannot set it.
-        Assert.Null(table.FindCss("Clicks"));
-        Assert.Null(table.FindCss("clicks"));
-        Assert.Null(table.Find("nothing"));
-    }
-
-    [Fact]
-    public void FindWalksUpToTheBasesTable()
-    {
-        GuiTypeInfo bottom = KnobTable();
-        GuiTypeInfo table = FancyTable(bottom);
-
-        Assert.Single(table.OwnProperties);
-        Assert.Equal("Tint", table.Find("tint-strength")?.Name);
-
-        // The base's are reachable through it, and OwnProperties stays its own.
-        Assert.Equal("Page", table.Find("page")?.Name);
-        Assert.Equal("Page", table.FindCss("page")?.Name);
-        Assert.Same(bottom, table.Base);
-
-        // Derivation: a table is itself and its bases, and not the other way round.
-        Assert.True(table.Is(table));
-        Assert.True(table.Is(bottom));
-        Assert.False(bottom.Is(table));
-    }
-
-    [Fact]
-    public void APropertyReadsAndWritesThroughItsThunks()
-    {
-        GuiTypeInfo table = KnobTable();
-        Knob knob = new Knob();
-
-        GuiPropertyInfo page = table.Find("page")!;
+        GuiPropertyInfo? page = info.FindCss("page");
+        Assert.NotNull(page);
+        Assert.Equal("Page", page.Name);
+        Assert.Equal(typeof(float), page.ValueType);
         Assert.True(page.CanWrite);
-        Assert.Equal(0.0f, page.Get(knob));
 
-        Assert.True(page.Set(knob, 2.5f));
-        Assert.Equal(2.5f, knob.Page);
-        Assert.Equal(2.5f, page.Get(knob));
-
-        // Through the coercion, so a sheet's text sets a float.
-        Assert.True(page.Set(knob, "0.5"));
-        Assert.Equal(0.5f, knob.Page);
-
-        // And a value that does not convert leaves it as it was.
-        Assert.False(page.Set(knob, "a word"));
-        Assert.Equal(0.5f, knob.Page);
-    }
-
-    [Fact]
-    public void AReadOnlyPropertyIsNotWritten()
-    {
-        GuiTypeInfo table = KnobTable();
-        Knob knob = new Knob();
-
-        GuiPropertyInfo turns = table.Find("turns")!;
-        Assert.False(turns.CanWrite);
-        Assert.Equal(3, turns.Get(knob));
-        Assert.False(turns.Set(knob, 9));
-        Assert.Equal(3, turns.Get(knob));
-    }
-
-    [Fact]
-    public void AMembersFlagsAndMarksAreReadFromIt()
-    {
-        GuiTypeInfo table = KnobTable();
-
-        GuiPropertyInfo label = table.Find("Label")!;
+        GuiPropertyInfo label = info.Find("label")!;
         Assert.True(label.IsTranslatable);
         Assert.False(label.IsTwoWay);
-        Assert.Equal("name", label.Access);
-        Assert.Empty(label.Css);
 
-        GuiPropertyInfo clicks = table.Find("Clicks")!;
+        GuiPropertyInfo? clicks = info.Find("clicks");
+        Assert.NotNull(clicks);
+        Assert.Empty(clicks.Css);
         Assert.True(clicks.IsTwoWay);
-        Assert.False(clicks.IsTranslatable);
+        Assert.Equal("value", clicks.Access);
+        Assert.Null(info.FindCss("clicks"));
 
-        GuiPropertyInfo page = table.Find("page")!;
-        Assert.Equal("Page size", page.Marks.DisplayName);
-        Assert.True(page.Marks.HasRange);
-        Assert.Equal(0.0f, page.Marks.Min);
-        Assert.Equal(10.0f, page.Marks.Max);
-        Assert.Equal(0.5f, page.Marks.Step);
-
-        // A property carrying no marks reads as empty rather than as null, which is what the
-        // generated code spells `default`.
-        Assert.Equal(default, clicks.Marks);
-        Assert.Equal(string.Empty, clicks.Marks.DisplayName);
-        Assert.Equal(string.Empty, clicks.Marks.Description);
-        Assert.Equal(string.Empty, clicks.Marks.VisibleWhen);
-        Assert.False(clicks.Marks.HasRange);
-        Assert.Null(clicks.Marks.ReferenceType);
+        Assert.False(info.Find("turns")!.CanWrite);
+        Assert.Null(info.Find("hidden"));
     }
 
     [Fact]
-    public void MarkupBuildsOneOnlyWhereThereIsACreator()
+    public void APropertyIsReadAndWrittenThroughItsThunksConverted()
     {
-        GuiTypeInfo withCreator = KnobTable();
-        Assert.True(withCreator.CanCreate);
-        Assert.IsType<Knob>(withCreator.Create());
+        ReflectedKnob knob = new ReflectedKnob();
+        GuiTypeInfo info = knob.GuiType;
 
-        GuiTypeInfo without = FancyTable(withCreator);
-        Assert.False(without.CanCreate);
-        Assert.Null(without.Create());
+        Assert.True(info.Find("page")!.Set(knob, 4));
+        Assert.Equal(4.0f, knob.Page);
+
+        Assert.True(info.Find("page")!.Set(knob, " 2.5 "));
+        Assert.Equal(2.5f, knob.Page);
+
+        Assert.False(info.Find("page")!.Set(knob, "many"));
+        Assert.Equal(2.5f, knob.Page);
+
+        Assert.True(info.Find("label")!.Set(knob, 7));
+        Assert.Equal("7", knob.Label);
+
+        // Where the Beef had to say a read is its own copy, because its getter handed out a view
+        // of the node's own String and the next write would move it underneath the reader. A
+        // string cannot change, so a read stays what it was with nothing done about it.
+        object? read = info.Find("label")!.Get(knob);
+        knob.Label = "changed";
+        Assert.Equal("7", read);
+
+        Assert.Equal(2.5f, info.Find("page")!.Get(knob));
+        Assert.False(info.Find("turns")!.Set(knob, 9));
     }
 
     [Fact]
-    public void AnEnumsCasesAreListedInTheirDeclaredOrder()
+    public void ADerivedTypeChainsToItsBaseAndAnswersForItself()
     {
-        GuiValueInfo value = new GuiValueInfo(
-            typeof(Size),
-            cases:
-            [
-                new GuiEnumCase("Small", 0),
-                new GuiEnumCase("Large", 1),
-                new GuiEnumCase("Huge", 2),
-            ]);
+        FancyKnob fancy = new FancyKnob();
+        ReflectedKnob asBase = fancy;
+        Assert.Same(FancyKnob.StaticGuiType, asBase.GuiType);
 
-        Assert.Equal(typeof(Size), value.Type);
-        Assert.Equal(3, value.Cases.Count);
-        Assert.Equal("Small", value.Cases[0].Name);
-        Assert.Equal(2, value.Cases[2].Value);
-        Assert.False(value.IsStruct);
-        Assert.Empty(value.Fields);
-        Assert.Null(value.ListInfo);
+        GuiTypeInfo info = FancyKnob.StaticGuiType;
+        Assert.Equal("fancy-knob", info.Tag);
+        Assert.Same(ReflectedKnob.StaticGuiType, info.Base);
+        Assert.True(info.Is(ReflectedKnob.StaticGuiType));
+        Assert.False(ReflectedKnob.StaticGuiType.Is(info));
+        Assert.Single(info.OwnProperties);
+        Assert.NotNull(info.FindCss("page"));
+        Assert.NotNull(info.Find("clicks"));
+
+        Assert.True(info.FindCss("tint-strength")!.Set(fancy, 0.75f));
+        Assert.Equal(0.75, fancy.TintStrength);
     }
 
     [Fact]
-    public void AValueStructsFieldIsWrittenThroughACopyOfTheStruct()
+    public void MarkupBuildsOnlyATypeWithACreator()
     {
-        GuiValueInfo value = new GuiValueInfo(
-            typeof(Padding),
-            fields:
-            [
-                new GuiFieldInfo("Left", typeof(float), GuiPropertyFlags.None,
-                    data => ((Padding)data).Left,
-                    (ref object data, object? given) =>
-                    {
-                        if (!GuiValue.TryCoerce(given, typeof(float), out object? coerced))
-                        {
-                            return false;
-                        }
+        Assert.True(FancyKnob.StaticGuiType.CanCreate);
+        Assert.IsType<FancyKnob>(FancyKnob.StaticGuiType.Create());
 
-                        Padding copy = (Padding)data;
-                        copy.Left = (float)coerced!;
-                        data = copy;
-                        return true;
-                    }),
-
-                // No setter, as a list a struct holds would have none.
-                new GuiFieldInfo("Right", typeof(float), GuiPropertyFlags.None,
-                    data => ((Padding)data).Right),
-            ]);
-
-        Assert.True(value.IsStruct);
-        Assert.Equal(2, value.Fields.Count);
-        Assert.Equal("Left", value.FindField("left")?.Name);
-        Assert.Equal("Right", value.FindField("RIGHT")?.Name);
-        Assert.Null(value.FindField("Top"));
-
-        object boxed = new Padding { Left = 1.0f, Right = 2.0f };
-        GuiFieldInfo left = value.FindField("Left")!;
-        Assert.True(left.CanWrite);
-        Assert.Equal(1.0f, left.Get(boxed));
-
-        // The box is REPLACED, because unboxing copies: a setter taking it by value would set a
-        // field on a copy and throw the result away. Whatever holds the struct writes the whole
-        // thing back through its own setter after this.
-        Assert.True(left.TrySet(ref boxed, "4.5"));
-        Assert.Equal(4.5f, ((Padding)boxed).Left);
-        Assert.Equal(2.0f, ((Padding)boxed).Right);
-
-        GuiFieldInfo right = value.FindField("Right")!;
-        Assert.False(right.CanWrite);
-        Assert.False(right.TrySet(ref boxed, 9.0f));
-        Assert.Equal(2.0f, ((Padding)boxed).Right);
+        // PlainKnob's only constructor takes an argument, so the generator writes no creator.
+        Assert.False(PlainKnob.StaticGuiType.CanCreate);
+        Assert.Null(PlainKnob.StaticGuiType.Create());
     }
 
     [Fact]
-    public void AListsElementsAreCountedReadWrittenAndMoved()
+    public void AMembersAttributesRideInItsRecord()
     {
-        GuiListInfo info = new GuiListInfo(
-            typeof(float),
-            maxCount: 3,
-            count: list => ((List<float>)list).Count,
-            getAt: (list, index) => ((List<float>)list)[index],
-            removeAt: (list, index) => ((List<float>)list).RemoveAt(index),
-            move: (list, from, to) =>
-            {
-                List<float> values = (List<float>)list;
-                float moved = values[from];
-                values.RemoveAt(from);
-                values.Insert(to, moved);
-            },
-            setAt: (list, index, value) =>
-            {
-                if (!GuiValue.TryCoerce(value, typeof(float), out object? coerced))
-                {
-                    return false;
-                }
+        GuiTypeInfo info = AnnotatedKnob.StaticGuiType;
+        Assert.Equal("Annotated knob", info.DisplayName);
+        Assert.Empty(ReflectedKnob.StaticGuiType.DisplayName);
 
-                ((List<float>)list)[index] = (float)coerced!;
-                return true;
-            },
-            insert: (list, index) =>
-            {
-                ((List<float>)list).Insert(index, default);
-                return true;
-            });
+        GuiPropertyInfo span = info.Find("Span")!;
+        Assert.Equal("Turning", span.Marks.DisplayName);
+        Assert.Equal("How far a step goes", span.Marks.Description);
+        Assert.Equal("Steps=1", span.Marks.VisibleWhen);
+        Assert.True(span.Marks.HasRange);
+        Assert.Equal(1.0f, span.Marks.Min);
+        Assert.Equal(10.0f, span.Marks.Max);
+        Assert.Equal(1.0f, span.Marks.Step);
 
-        Assert.Equal(typeof(float), info.ElementType);
-        Assert.Equal(3, info.MaxCount);
-        Assert.False(info.HoldsObjects);
-
-        List<float> values = [1.0f, 2.0f];
-        Assert.Equal(2, info.Count(values));
-        Assert.Equal(2.0f, info.GetAt(values, 1));
-
-        Assert.True(info.SetAt(values, 1, "7"));
-        Assert.Equal(7.0f, values[1]);
-
-        Assert.True(info.Insert(values, 0));
-        Assert.Equal(0.0f, values[0]);
-        Assert.Equal(3, values.Count);
-
-        // Full at its most, and nothing more goes in.
-        Assert.True(info.IsFull(values));
-        Assert.False(info.Insert(values, 0));
-        Assert.Equal(3, values.Count);
-
-        info.Move(values, 0, 2);
-        Assert.Equal([1.0f, 7.0f, 0.0f], values);
-
-        info.RemoveAt(values, 0);
-        Assert.Equal([7.0f, 0.0f], values);
-        Assert.False(info.IsFull(values));
+        GuiPropertyInfo steps = info.Find("Steps")!;
+        Assert.True((steps.Flags & GuiPropertyFlags.BitFlags) != 0);
+        Assert.True((steps.Flags & GuiPropertyFlags.HdrColor) != 0);
+        Assert.True((steps.Flags & GuiPropertyFlags.NoAlpha) == 0);
+        Assert.Equal(default, steps.Marks);
     }
 
     [Fact]
-    public void AListOfObjectsKnowsTheTypesAnAddMakes()
+    public void AGuidMembersReferenceTypeRidesInItsRecordResolvedWhereItIsDeclared()
     {
-        GuiTypeInfo knob = KnobTable();
-        GuiTypeInfo fancy = FancyTable(knob);
+        GuiTypeInfo info = AnnotatedKnob.StaticGuiType;
 
-        GuiListInfo info = new GuiListInfo(
-            typeof(Knob),
-            maxCount: 0,
-            count: list => ((List<Knob>)list).Count,
-            getAt: (list, index) => ((List<Knob>)list)[index],
-            removeAt: (list, index) => ((List<Knob>)list).RemoveAt(index),
-            move: (list, from, to) => { },
-            insertObject: (list, index, made) =>
-            {
-                if (made is not Knob one)
-                {
-                    return false;
-                }
+        GuiPropertyInfo twin = info.Find("Twin")!;
+        Assert.Equal(typeof(Guid), twin.ValueType);
 
-                ((List<Knob>)list).Insert(index, one);
-                return true;
-            },
-            elementTable: () => knob,
-            types: [() => knob, () => fancy]);
+        // The name is written into the generated file as `typeof(FancyKnob)`, in the declaring
+        // type's own namespace, which is what the Beef meant by resolving it where the type that
+        // holds it is declared: a name no type has fails the build rather than reading as null.
+        Assert.Equal(typeof(FancyKnob), twin.Marks.ReferenceType);
+        Assert.Null(info.Find("Plain")!.Marks.ReferenceType);
+    }
 
-        Assert.True(info.HoldsObjects);
-        Assert.Same(knob, info.ElementTable);
+    [Fact]
+    public void AnObjectPropertyIsAssignedAsItIsRatherThanConverted()
+    {
+        // Not a case of the Beef's own, but the one branch of the emitted setter its suite never
+        // reaches: the Beef checked the variant held a subtype and assigned it, where a value or
+        // a string goes through the conversion.
+        AnnotatedKnob knob = new AnnotatedKnob();
+        GuiPropertyInfo partner = AnnotatedKnob.StaticGuiType.Find("Partner")!;
 
-        List<GuiTypeInfo> made = [];
-        info.GetTypes(made);
-        Assert.Equal([knob, fancy], made);
+        FancyKnob fancy = new FancyKnob();
+        Assert.True(partner.Set(knob, fancy));
+        Assert.Same(fancy, knob.Partner);
+        Assert.Same(fancy, partner.Get(knob));
 
-        // No limit, so it never reads as full.
-        List<Knob> knobs = [];
-        Assert.False(info.IsFull(knobs));
-        Assert.True(info.InsertObject(knobs, 0, new Knob()));
-        Assert.Single(knobs);
-
-        // And an object of another type does not go in.
-        Assert.False(info.InsertObject(knobs, 0, new FancyKnob()));
-        Assert.Single(knobs);
-
-        // A list of objects has no value insert and no element write: an object is added by the
-        // caller and never replaced in place.
-        Assert.False(info.Insert(knobs, 0));
-        Assert.False(info.SetAt(knobs, 0, new Knob()));
+        // Something that is not one of them does not go in, and nothing is formatted into it.
+        Assert.False(partner.Set(knob, 7));
+        Assert.False(partner.Set(knob, "a knob"));
+        Assert.Same(fancy, knob.Partner);
     }
 }

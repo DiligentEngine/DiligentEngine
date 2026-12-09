@@ -34,6 +34,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The table generator, which emits a StaticGuiType for every [GuiReflect] type declared
+         here. It takes the place of the Beef's comptime attribute; a generator sees only its own
+         project's syntax, so each project declaring reflected types carries this reference. -->
+    <ProjectReference Include="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The Beef module's dependencies, less scripting, which the no scripting decision drops:
          three files there name it and they lose that surface rather than the module gaining a
          script host. -->

@@ -15,6 +15,14 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.GUI\Diligent.GUI.csproj" />
+
+    <!-- The table generator, attached here as well as to the module itself, because an analyzer
+         reference does not travel along a project reference. It is what lets this suite declare
+         [GuiReflect] types of its own and check the tables that were REALLY generated for them
+         rather than tables written by hand, which is what the Beef's GuiReflectTests did against
+         its comptime. -->
+    <ProjectReference Include="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>
