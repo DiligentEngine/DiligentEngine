@@ -2562,6 +2562,40 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       the Beef could not check: that a two-byte character survives both the percent and the base64
       path as ONE character. A test that had been "fixed" by expecting 0xFFFD would have hidden
       that.
+      THE KNOT, MEASURED, and a staging plan for it. Everything left of the module is the widget
+      tree and the four files at its centre, so before writing anything the knot was measured
+      rather than guessed at, and it is far looser than its size says.
+      THE SIZES: Node.bf 3,838, EventDispatcher.bf 3,702, StyleManager.bf 1,316, SceneRoot.bf 983,
+      UINode.bf 498, UIWidget.bf 453, ActionManager.bf 135. That is 10,925 lines, which is not one
+      commit.
+      WHAT NODE ACTUALLY NEEDS FROM THE OTHERS IS SIX CALL SITES. A first grep said fifteen
+      SceneRoot members, eleven EventDispatcher members and eight StyleManager members, and every
+      one of those counts was wrong: it matched Node's OWN members of the same name, since Context,
+      Id, Kind, Clear, Set, Slot, Count and Position all belong to both sides. Reading the sites
+      gives: root.Context.Commands.NotifyChanged, manager.AddAction, dispatcher.FocusNode,
+      dispatcher.RequestFocusAfterStyle, dispatcher.NotifySubtreeRemoved. The two `root.Transform`
+      and `root.ConvertToNodeSpace` sites are NODE'S OWN members, reached by walking mParent to the
+      top, and were nearly miscounted as SceneRoot's.
+      WHY IT IS THAT LOOSE: Node declares ActionManager, GUIContext and EventDispatcher as VIRTUAL
+      PROPERTIES that delegate to the parent and answer null at the top, which SceneRoot overrides.
+      Node names the three types everywhere and calls into them almost nowhere. Its fields are
+      primitives, Float2, Rect, Thickness, String, List<Node>, Observable, LengthValue and
+      StyleSlotSet: all ported.
+      WHAT STILL BLOCKS A ONE-COMMIT NODE: of the three dispatcher members, RequestFocusAfterStyle
+      is one assignment, but NotifySubtreeRemoved reaches the popup stack, the hover path, the
+      press path, the tip provider and the down node, so a "minimal" partial dispatcher would be
+      most of a dispatcher. That is the real reason the knot stages rather than lands.
+      ELEMENTTABLE IS THE FIRST STAGE OF NODE.BF: 72 Beef lines, with 5 cases of mine. It is the
+      one type in that file that NAMES Node without reaching a member of it, so it came before the
+      node. Its Close is kept though the collector took the reference counting, for the same reason
+      Action's weak hold was kept: a handle into a GUI that has gone must read as GONE rather than
+      resolve to a node still alive elsewhere, which is identity and not memory. A slot's
+      generation starts at 1 so a zeroed reference never resolves, which makes Slot the seventh
+      struct that must be made rather than defaulted; and Take writes a struct inside a List, which
+      needed CollectionsMarshal.AsSpan, as TextRuns did.
+      THE CASES WORK WITH THE NULL NODE, since no Node can be made yet, and that is not a gap: a
+      slot does not hold its node for liveness, and what the table decides is whether a slot and
+      generation still NAME what took them, which is answered without dereferencing anything.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings

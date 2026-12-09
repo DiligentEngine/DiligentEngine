@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+
 namespace Diligent.GUI;
 
 /// What a focus scope does when navigation reaches its edge: not a scope; pass to the neighbours
@@ -17,10 +21,93 @@ public enum NavScope : byte
 /// hold a reference to the table: when its GUI goes, the table is closed and every handle into it
 /// reads as gone, never as freed memory. A slot does not hold its node: a node frees its slot as
 /// it is destroyed.
+/// THE FIRST STAGE OF Node.bf, which is 3,838 lines and comes over in pieces. ElementTable is the
+/// one type in that file that stands alone: it NAMES Node without reaching a single member of it,
+/// so it could come before the node itself. Node.bf stays until the rest follows, as GuiReflect.bf
+/// and StyleValue.bf did before it.
+///
+/// The Beef's reference counting goes with the collector; CLOSE STAYS, because a closed table is
+/// not about memory. A handle into a GUI that has gone must read as gone rather than resolve to a
+/// node still alive somewhere else, and that is a decision about identity which no collector
+/// makes. It is the same reasoning that kept Action's weak target.
 public partial class ElementTable
 {
+    private readonly List<Slot> m_slots = [];
+    private readonly List<uint> m_free = [];
+    private bool m_closed;
+
+    public bool IsClosed => m_closed;
+
+    /// A slot for `node`, counted from 1, reusing a freed one under a new generation.
+    public uint Take(Node node)
+    {
+        uint slot;
+        if (m_free.Count != 0)
+        {
+            slot = m_free[^1];
+            m_free.RemoveAt(m_free.Count - 1);
+        }
+        else
+        {
+            m_slots.Add(new Slot());
+            slot = (uint)m_slots.Count;
+        }
+
+        // A struct in a List cannot be changed through the indexer in C#, where the Beef wrote
+        // `mSlots[i].Node = node` in place; the span is the same memory.
+        CollectionsMarshal.AsSpan(m_slots)[(int)slot - 1].Node = node;
+        return slot;
+    }
+
+    /// The node is gone: its handles stop resolving and the slot is free for another.
+    public void Free(uint slot)
+    {
+        if ((slot == 0) || (slot > (uint)m_slots.Count))
+        {
+            return;
+        }
+
+        Span<Slot> slots = CollectionsMarshal.AsSpan(m_slots);
+        slots[(int)slot - 1].Node = null;
+        slots[(int)slot - 1].Generation++;
+        if (!m_closed)
+        {
+            m_free.Add(slot);
+        }
+    }
+
+    /// The node in `slot` if `generation` is still its, else null.
+    public Node? Resolve(uint slot, uint generation)
+    {
+        if (m_closed || (slot == 0) || (slot > (uint)m_slots.Count))
+        {
+            return null;
+        }
+
+        Slot entry = m_slots[(int)slot - 1];
+        return (entry.Generation == generation) ? entry.Node : null;
+    }
+
+    public object? ResolveWeak(uint slot, uint generation) => Resolve(slot, generation);
+
+    public uint Generation(uint slot) =>
+        ((slot != 0) && (slot <= (uint)m_slots.Count)) ? m_slots[(int)slot - 1].Generation : 0;
+
+    /// The owning GUI is going: every handle into this table reads as gone from now on.
+    public void Close() => m_closed = true;
+
     private partial struct Slot
     {
+        /// A generation starts at 1, so a handle made from a zeroed reference, whose generation is
+        /// 0, never resolves. This struct must be MADE rather than defaulted for that reason, and
+        /// Take makes one.
+        public Slot()
+        {
+        }
+
+        public Node? Node { get; set; }
+
+        public uint Generation { get; set; } = 1;
     }
 }
 
