@@ -14,7 +14,7 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,296 tests pass and 2 Linux-only skip, with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 96 of 139 rows, plus the descriptor generator and the samples |
+| modules ported | 97 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2504 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
@@ -1570,7 +1570,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       are struct PROPERTIES, so the test assigns the whole value where the Beef wrote one field
       through the getter, which here would change a copy and nothing else.
 
-### Wave 7: 5 of 18 (65,718 code, 42,641 tests)
+### Wave 7: 6 of 18 (65,718 code, 42,641 tests)
 
 - [ ] `GUI` (50,835 code, 30,812 tests)
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
@@ -1768,7 +1768,30 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [ ] `Image.Pipeline` (204 code, 171 tests)
 - [ ] `VG.Pipeline` (196 code, 140 tests)
 - [ ] `Input.Pipeline` (180 code, 63 tests)
-- [ ] `Runtime.Web` (97 code, 0 tests)
+- [x] `Runtime.Web` (97 code, 0 tests; measured 122 code and 118 test lines). The browser
+      execution model: one frame per requestAnimationFrame, driven by the page. Sibling of
+      `Runtime.Desktop` rather than a flag on it, because the loop is the thing that differs: a
+      browser cannot own a blocking loop, since it has to return to the event loop to paint, to
+      run timers, and to resolve the promises WebGPU is built on. 6 cases, none of them the
+      Beef's, which had no suite.
+
+      IT REFUSES BEFORE IT STARTS ANYTHING, which is the one divergence. The Beef started the
+      application host and then checked the platform, so an off browser call there built a host
+      and a graphics device before failing. Here the check comes first, so the refusal leaves
+      nothing half started, and `PlatformNotSupportedException` carries the Beef's own message
+      naming `DesktopRunner` as the fix. Two of the six cases exist for exactly that: one asks
+      the application whether it was ever reached, which is the only way to see the difference,
+      and one checks that a null argument is still reported as a null argument rather than as the
+      wrong platform.
+
+      WHAT THE SUITE CANNOT REACH is the loop, because the browser drives it: off browser there
+      is nothing to drive, where `Runtime.Desktop`'s suite can count frames because its loop is
+      its own. The loop is exercised by the WebTriangle sample.
+
+      The two emscripten entry points live in `Shell.Web`'s `WebFrameLoop`, beside the shell's
+      other twenty three imports, because that is where the header is bound; the POLICY of what a
+      frame does is here. `Stopwatch.StartNew` for the Beef's `Stopwatch(true)`, and the host is
+      disposed rather than deleted.
 - [ ] `Runtime.Desktop` (61 code, 0 tests)
 
 ### Wave 8: 5 of 14 (58,892 code, 21,744 tests)

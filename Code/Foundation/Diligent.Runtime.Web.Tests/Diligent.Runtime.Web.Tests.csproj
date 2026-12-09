@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- xunit v3 test projects are executables: the runner is linked into the test assembly. -->
+
+  <!-- WHAT THESE CAN REACH, which is the refusal and not the loop. The frame loop is driven by
+       the browser, and off browser WebRunner refuses before it starts anything, so there is no
+       loop to drive here; the desktop runner's suite can count frames because its loop is its
+       own. What is covered is that the refusal happens, that it happens EARLY enough to leave
+       nothing started, and that the arguments are checked. The loop itself needs a browser and is
+       exercised by the WebTriangle sample. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Runtime.Web.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Runtime.Web\Diligent.Runtime.Web.csproj" />
+    <ProjectReference Include="..\Diligent.Shell.Web\Diligent.Shell.Web.csproj" />
+  </ItemGroup>
+
+</Project>
