@@ -14,7 +14,7 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,296 tests pass and 2 Linux-only skip, with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 98 of 139 rows, plus the descriptor generator and the samples |
+| modules ported | 98 of 138 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2504 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
@@ -263,7 +263,12 @@ landed before `GUI`, which is what remains.
 The survey also MISSED TWO MODULES. `Runtime.SDL3`, 57 lines, had no row at all, and was found
 when its dependency landed and nothing in the ledger named it; the sweep that followed found
 `Graphics.Gpu`, 76 lines, missing too. Both are rows now, the first as `Runtime.Desktop`, which
-is why the total is 139 and not 137. The nine script modules have no rows either, and that is
+is why the total is 138 and not 137.
+      THE SWEEP ALSO LEFT A DUPLICATE, found 2026-12-08 while picking the next module: adding
+      `Runtime.SDL3` under its new name gave `Runtime.Desktop` TWO rows, the ported one in wave 6
+      and an unticked survey row in wave 7, so a finished module was counted twice and the
+      denominator read 139. The stale row is gone and the total is 138. It was the only name with
+      two rows, checked across every row in this file rather than spotted by eye. The nine script modules have no rows either, and that is
 correct: the no scripting decision drops them rather than porting them.
 
 ### Wave 1: 1 of 1 (0 code, 0 tests)
@@ -1570,7 +1575,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       are struct PROPERTIES, so the test assigns the whole value where the Beef wrote one field
       through the getter, which here would change a copy and nothing else.
 
-### Wave 7: 6 of 18 (65,718 code, 42,641 tests)
+### Wave 7: 6 of 17 (65,718 code, 42,641 tests)
 
 - [ ] `GUI` (50,835 code, 30,812 tests)
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
@@ -1792,7 +1797,6 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       other twenty three imports, because that is where the header is bound; the POLICY of what a
       frame does is here. `Stopwatch.StartNew` for the Beef's `Stopwatch(true)`, and the host is
       disposed rather than deleted.
-- [ ] `Runtime.Desktop` (61 code, 0 tests)
 
 ### Wave 8: 5 of 14 (58,892 code, 21,744 tests)
 
