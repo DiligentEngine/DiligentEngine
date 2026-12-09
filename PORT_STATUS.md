@@ -1652,6 +1652,29 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       when something asked for it, a long way from the change that caused it.
       TheSlotNameTableCoversEverySlot is that check moved from the compiler into the suite, and
       the same reasoning will apply to every other table the Beef sized by an enum.
+      LAYER 2 is the two files the core DEPENDS ON from outside it (PopupPlacement.bf and
+      ModelIndex.bf, 252 Beef lines; 337 C# lines with 225 test lines), 13 cases. Where a popup
+      goes against an anchor, and the address of a cell in a model. Their tests are not ported
+      either: the Beef checks placement through PopupTests, which builds a scene and real menus,
+      and EventsTests calls PlacePopup but wants fourteen other cluster types. Placement is pure
+      geometry and that is where a flip or a clamp goes wrong, so the flip, the shrink, the
+      clamp, the gap, and the logical sides read in both directions are checked directly.
+      WHAT IS LEFT, measured rather than guessed, and it decides how the rest can be done.
+      Tarjan over the file graph puts 88 of the remaining 100 files, 49,192 of 53,213 lines, in
+      ONE strongly connected component holding Node. That is not a choice about ordering: Event
+      has `Node Target` fields and Node's own signatures take MouseEvent, so neither compiles
+      without the other, and every file in a cycle with Node is in the same position. Layer 2 was
+      the whole of what feeds that component from outside; ten files and 3,769 lines hang off it
+      and can follow it (LayoutImpl, AccessibilityImpl, GUIClusterImpl, Bindings,
+      DebugOverlayImpl, SvgDrawable, TextEditingKeys, StyleCheck, ImageDrawable, Disclosure).
+      So there is no green build to be had between the first file of that component and the
+      last, which rules out the file at a time approach the rest of this port has used. The way
+      through is a DECLARATION PASS: every type and member of the 88 files with bodies that
+      throw, which compiles, and then the bodies filled file by file, each landing with its Beef
+      suite as the types it needs become real. That keeps the build green and lets the suites
+      come back in the order the cluster allows, rather than all at the end. It is roughly 5,000
+      member signatures before the first of those suites can run, which is the price the module's
+      shape sets.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
