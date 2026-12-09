@@ -1635,6 +1635,23 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       Theme's stylesheet was lifted out of the Beef mechanically rather than retyped, its uniform
       leading indentation removed and nothing else, because 178 lines of CSS copied by hand is
       how a stray character gets into a sheet nobody reads closely.
+      LAYER 1 is the LAYOUT RECORD (LayoutStyle.bf, 611 Beef lines and 106 members; 983 C# lines in
+      four files, with 240 test lines), 8 cases. What a node asks of layout: the lengths and their units, the
+      grid tracks and placements, the constraints a container measures a child with, the record
+      itself, and the slot set that records which properties code has pinned against the sheet.
+      The Beef held all of it in one file; the enums, the value types, the record and the slot
+      machinery are four here and nothing else about them changed. cUnbounded and IsUnbounded sit
+      on LayoutConstraints, which is the type that takes them, and the slot helpers under a
+      StyleSlots class, since C# has no free functions; ChangedLayoutSlots became
+      LayoutStyle.ChangedSlots, which reads two records and belongs with them.
+      ITS TESTS ARE NOT PORTED, because the Beef has none for this file: every layout case there
+      goes through a node and a scene, which are inside the cycle. These 8 check what answers on
+      its own, and one of them exists because of a divergence that would otherwise go unnoticed.
+      The Beef sized its slot name table BY THE SLOT COUNT, so its compiler refused a slot
+      without a name; a C# array carries no such bound, and a slot added without one would throw
+      when something asked for it, a long way from the change that caused it.
+      TheSlotNameTableCoversEverySlot is that check moved from the compiler into the suite, and
+      the same reasoning will apply to every other table the Beef sized by an enum.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
