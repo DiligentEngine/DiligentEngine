@@ -2344,6 +2344,34 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       [Scriptable] sites and its script delegate, as it does everywhere, not the tweening.
       THE REMAINING COUNT IS 75 SOURCES AND 119 SUITES, down from 77 and 121: the second number
       that moved for a reason other than a translation.
+      THE SWEEP THAT COUNT DESERVED, run before adding more work: no other whole file in the GUI
+      is script-only. One source still imports Sedulous.Script, Tween.bf, and it stays, losing its
+      [Scriptable] sites and its script delegate as everything does. Across the 119 suites the
+      1,745 apparent script and reference-counting references are 1,737 ReleaseRef() and 8
+      AddRef(), the node-lifetime idiom the collector removes rather than script surface, so those
+      suites come over with their widgets. Only 5 are real script API, all TakeScriptWeak, in
+      ElementTests; those assertions and Node.TakeScriptWeak itself go by the decision when those
+      two files land. 75 and 119 is honest.
+      MEDIAQUERY: 390 Beef lines for 572 C#, with 7 cases, 6 of them the Beef's. Four are
+      MediaQueryTests' own and two are the EventsTests cases that were waiting on this file, so
+      EventsTests.bf is down to five held cases and MediaQueryTests.bf to six, which need a
+      StyleSheet, a CSSParser or a widget to resolve against.
+      MEDIACONTEXT IS THE SECOND STRUCT THAT MUST BE MADE, NOT DEFAULTED, and the first one found
+      by looking rather than by failing: Dpi is 96 and DarkScheme is true, so `default` describes a
+      0 dpi light viewport no host has, and a prefers-color-scheme query would read the wrong way
+      round. The seventh case is mine and pins exactly that, made against defaulted, so the trap
+      the model layer fell into is now asserted somewhere rather than only written down.
+      A LOCAL FUNCTION MAY NOT CAPTURE A SPAN. ParseResolution's two helpers closed over `text` in
+      the Beef; C# refuses a captured parameter of ref-like type (CS9108), so each takes the span
+      and both are `static`, which says nothing is captured at all. This is a near relative of the
+      rule already recorded for delegates, and the first time it has bitten a local function.
+      MY CANDIDATE CLASSIFIER WAS OPTIMISTIC TWICE, and both times reading the file corrected it.
+      It scores a suite by the cycle TYPES it names, so it passed two MediaQueryTests cases that
+      need StyleSheet and CSSParser, and earlier passed an EventsTests case needing
+      KeyContextLayer. The list of types it checks is not the set of unported files, and keeping
+      the two in step by hand does not work. What it is good for is ranking candidates; what
+      settles them is reading the case, then the compiler. The same lesson the cycle graph taught,
+      arriving again at the suite level.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
