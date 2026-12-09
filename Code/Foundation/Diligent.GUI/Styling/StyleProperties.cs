@@ -24,6 +24,12 @@ public enum StyleValueKind : byte
     Filters,
 }
 
+/// A declaration's value once parsed. A class, not a struct: it owns its keyword and its lists
+/// (the background layers among them). Set copies another one deeply.
+public partial class StyleValue
+{
+}
+
 /// How a property's value parses.
 public enum StyleGrammar : byte
 {
@@ -36,12 +42,27 @@ public enum StyleGrammar : byte
     Origin,
     Layers,
     Filters,
-    /// A width then an optional colour, a Shadows value with the width as the spread.
+    // `<width> [color]`, a Shadows value (the width as the spread).
     TextOutline,
-    /// A radius then an optional colour, a Shadows value with the radius as the blur.
+    // `<radius> [color]`, a Shadows value (the radius as the blur).
     TextGlow,
     /// Kept as written (font-family, transition, animation).
     Text,
     /// A length or percentage, or auto, fit-content, min-content, max-content, none (a Keyword).
     Size,
+}
+
+/// A row of the property table. Its text is literals', never owned.
+public partial struct StylePropertySpec
+{
+}
+
+/// One longhand a declaration sets. A class: it owns its two strings.
+public partial class StyleLonghand
+{
+}
+
+/// What StyleProperties.bf keeps out of the public surface: the table and the shorthands' pieces.
+internal static partial class StylePropertiesDetail
+{
 }

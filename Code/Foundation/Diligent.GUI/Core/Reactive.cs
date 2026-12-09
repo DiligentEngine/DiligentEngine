@@ -123,7 +123,12 @@ public abstract class Observer
         }
     }
 
-    public static void Untracked(Action fn)
+    // System.Action IN FULL, here and below. This module declares an Action of its own,
+    // the undoable action of Scene/Action.bf, and inside the Diligent.GUI namespace that
+    // name finds the class rather than the delegate. Written out as the port writes
+    // System.Math beside Diligent.Core.Math, which also says to a reader that the short
+    // name here would mean something else.
+    public static void Untracked(System.Action fn)
     {
         ArgumentNullException.ThrowIfNull(fn);
 
@@ -161,7 +166,7 @@ public abstract class Observer
         }
     }
 
-    protected void Evaluate(Action fn)
+    protected void Evaluate(System.Action fn)
     {
         ArgumentNullException.ThrowIfNull(fn);
 
@@ -418,7 +423,7 @@ public sealed class Effect : Observer, IDisposable
     /// How many times a body may ask to run again before it is cut off.
     private const int MaxRounds = 16;
 
-    private readonly Action m_body;
+    private readonly System.Action m_body;
     private readonly Func<EffectScheduler?>? m_scheduler;
     private uint m_runs;
 
@@ -431,7 +436,7 @@ public sealed class Effect : Observer, IDisposable
     /// `scheduler` names where it waits; asked at each change, so an effect owned by a node finds
     /// the scheduler of the scene the node is in now. The Beef took OWNERSHIP of both delegates;
     /// here they are just held.
-    public Effect(Action body, Func<EffectScheduler?>? scheduler = null)
+    public Effect(System.Action body, Func<EffectScheduler?>? scheduler = null)
     {
         ArgumentNullException.ThrowIfNull(body);
         m_body = body;

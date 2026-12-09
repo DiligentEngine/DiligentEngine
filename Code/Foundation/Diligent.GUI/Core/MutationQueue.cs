@@ -14,11 +14,16 @@ namespace Diligent.GUI;
 /// this port to drop an explicit ownership transfer and need nothing in its place.
 public sealed class MutationQueue
 {
-    private readonly List<Action> m_ops = [];
+    // System.Action IN FULL, here and below. This module declares an Action of its own,
+    // the undoable action of Scene/Action.bf, and inside the Diligent.GUI namespace that
+    // name finds the class rather than the delegate. Written out as the port writes
+    // System.Math beside Diligent.Core.Math, which also says to a reader that the short
+    // name here would mean something else.
+    private readonly List<System.Action> m_ops = [];
 
     public bool IsEmpty => m_ops.Count == 0;
 
-    public void Enqueue(Action op)
+    public void Enqueue(System.Action op)
     {
         ArgumentNullException.ThrowIfNull(op);
         m_ops.Add(op);
@@ -30,9 +35,9 @@ public sealed class MutationQueue
     {
         // The batch is taken before anything runs, so an operation that enqueues another does not
         // extend the walk it is in the middle of.
-        Action[] batch = [.. m_ops];
+        System.Action[] batch = [.. m_ops];
         m_ops.Clear();
-        foreach (Action op in batch)
+        foreach (System.Action op in batch)
         {
             op();
         }

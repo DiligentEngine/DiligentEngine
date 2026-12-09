@@ -58,3 +58,27 @@ public enum AnnouncePriority : byte
     Polite,
     Assertive,
 }
+
+internal static partial class AccessibilityDetail
+{
+}
+
+/// One node of the tree, as the bridge sees it.
+public partial class AccessNode
+{
+}
+
+/// What changed in one root's tree since the last update.
+public partial class AccessTreeUpdate
+{
+}
+
+/// An action a platform asks of a node (a screen reader's "press", a value typed into it).
+public partial class AccessActionRequest
+{
+}
+
+/// The host's side: a platform adapter, or a stand-in (GUISandbox's --narrate).
+public interface IAccessibilityBridge
+{
+}

@@ -1859,10 +1859,57 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       enum already called NavOverride; C# scopes a case under its type, so the prefix said it
       twice and CA1712 refuses it, leaving Up, Down, Left, Right, Next, Previous and Count. Two
       doc comments in StyleProperties named a CSS grammar with angle brackets, which a C# doc
-      comment reads as XML, and are prose now, as the same problem was handled earlier in the
-      port. And TextEffectPart is NOT marked [Flags] although its values are bits: the Beef keeps
+      comment reads as XML; layer 7 handles that whole class of comment mechanically, so they are
+      the Beef's words as a plain comment rather than reworded. And TextEffectPart is NOT marked [Flags] although its values are bits: the Beef keeps
       the mask in a separate byte field and casts the enum to it, so no combined value of the enum
       type ever exists.
+      LAYER 7 is THE TYPE SKELETON: all 308 class, struct and interface declarations of the
+      cycle, with empty bodies, in the same permanent files layer 6 put the enums in. No
+      scaffolding file was written and none has to be unpicked, because a Beef file's types all
+      belong in its one C# file, so the declaration a shell opens is the one its members will be
+      added to. NO TESTS, and there is nothing to test: a declaration with an empty body has no
+      behaviour. What stands in for them is two checkers, described below, and they check against
+      the Beef rather than against a second reading of it by the same author.
+      EVERY CLASS AND STRUCT IS `partial`, because 25 of them carry [GuiReflect] and the table
+      generator emits the table as another part of the type. Interfaces are not: nothing is
+      generated into one.
+      NO BASE LISTS, deliberately. A shell derives from nothing, and each type's real base arrives
+      with its members. Writing the bases now would compile today and stop compiling the moment a
+      base gained its first abstract member while its derived types were still empty, which is
+      exactly the order the signature pass runs in.
+      THE MODIFIERS ARE MEASURED, not assumed: 210 top level types with no modifier, which this
+      module makes public as the rest of the port does; 28 `internal static`; 7 `abstract`; 3
+      `static`; 39 nested `private`, 20 nested `public`, 1 nested `protected`; no bare nested
+      type; and one generic, `Element<T> where T : Node`.
+      WHAT THE CHECKERS CAUGHT, which is the argument for writing them. The declarations are read
+      out of the .bf and out of the .cs by readers sharing no code and compared on path, kind AND
+      modifiers: 308 match. Two things failed first. Three enums that are `private` in the Beef
+      (TextEditModel's RunKind, ContextPredicate's Op and Tween's Route) had been lifted as
+      `public` in layer 6, which widens the module's surface without changing a line of
+      behaviour, so nothing else would ever have noticed; the emitter reads the Beef's modifiers
+      now and reproduces them. And the one generic lost its constraint, coming out as
+      `Element<T> where T`, because the declaration was split at its first colon and a `where`
+      clause contains one too.
+      THE ACTION COLLISION, which is the find of this layer. Scene/Action.bf declares a class
+      called Action, the undoable one, and inside the Diligent.GUI namespace that name now finds
+      the class rather than System.Action's delegate: two already ported files stopped compiling,
+      MutationQueue and Reactive, on `op()` and `fn()`. Eight uses are written out as
+      System.Action, which is what the port already does with System.Math beside
+      Diligent.Core.Math, and which also tells a reader that the short name here means something
+      else. Checked rather than left to chance: Action is the ONLY name among the module's 467
+      types that collides with a System one. One more is ahead, Diligent.GUI.Image against
+      Diligent.Imaging.Image, which will want the same treatment when that widget lands.
+      A DOC COMMENT WITH `<` OR `&` IN IT is emitted as a plain comment rather than a `///` one.
+      A `///` comment is XML, and the Beef's quote a CSS grammar, a shortcut and a path; rewording
+      each is not something a lift can do, and escaping to &lt; would leave the source harder to
+      read than the Beef's. This way the words survive exactly and the only loss is that the line
+      is not XML documentation. A bare `>` is ordinary XML text and keeps its `///`.
+      THE BATTERY WAS SCOPED, and the scope was measured. Nothing outside Diligent.GUI changed
+      here, and exactly two projects consume it: Diligent.GUI.Tests and, since layer 5,
+      Diligent.Core.Generators.Tests. Both are green (126 and 60) and that is the whole of what
+      this change can reach. Layer 5 was the opposite case and did want the full run: adding a
+      generator to Diligent.Core.Generators puts it inside the compilation of the 34 projects that
+      load that project as an analyzer.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings

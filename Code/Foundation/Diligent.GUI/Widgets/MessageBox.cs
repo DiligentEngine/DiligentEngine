@@ -72,3 +72,7 @@ public partial class MessageBox
         No,
     }
 }
+
+internal static partial class MessageBoxDetail
+{
+}

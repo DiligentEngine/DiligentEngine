@@ -43,3 +43,12 @@ public enum StepPosition : byte
     JumpNone,
     JumpBoth,
 }
+
+public partial struct Easing
+{
+}
+
+/// What Easing.bf keeps out of the public surface: the named curves' words.
+internal static partial class EasingDetail
+{
+}

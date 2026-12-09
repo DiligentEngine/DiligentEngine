@@ -21,3 +21,32 @@ public enum TabListDisplay : byte
     /// Always (a strip whose button does more than list: docking's).
     Always,
 }
+
+public partial class TabCloseButton
+{
+}
+
+public partial class Tab
+{
+}
+
+public partial class TabStrip
+{
+}
+
+public partial class TabListButton
+{
+}
+
+public partial class TabCloseAllButton
+{
+}
+
+public partial class TabBar
+{
+}
+
+/// What TabBar.bf keeps out of the public surface.
+internal static partial class TabBarDetail
+{
+}

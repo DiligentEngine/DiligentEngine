@@ -8,3 +8,14 @@ public enum SplitterAxis : byte
     /// One above another.
     Vertical,
 }
+
+public partial class SplitterHandle
+{
+}
+
+public partial class Splitter
+{
+    private partial struct PaneState
+    {
+    }
+}
