@@ -2272,6 +2272,60 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       DRAGREQUEST.PREVIEW LOST ITS REFERENCE COUNTING, the Beef's setter having added a reference to
       the node it took and released the one before. That is the collector's job, as everywhere else
       in this port.
+      THE MODEL LAYER, the first fruit of the member-level finding: Model, ListModel,
+      StringListModel, TableModel and TreeModel, 1,011 Beef lines for 1,234 C#, with 12 of
+      ModelTests' 20 cases, 471 lines. Six .bf go. The member test said yes to all five before a
+      line was written: every member access in the group is on ModelDrop, declared in Model.bf
+      itself, or on TreeModel's OWN private nested Node, which the first cycle graph mistook for
+      the widget. SortingProxyModel stays, its source portable but its suite needing TableView.
+      `default` IS NOT THE BEEF'S `.()`, AND IT COST TEN FAILING TESTS. This is the sharpest
+      language difference found since the port began, and it is worth stating exactly. A Beef
+      struct's `.()` ALWAYS runs the constructor, so field initializers apply. C#'s `default`
+      NEVER runs one: it zeroes the memory. ModelIndex declares `Row = -1` with an explicit
+      parameterless constructor, so `default(ModelIndex)` has Row 0 and reads as VALID where the
+      Beef's `ModelIndex()` is invalid. I wrote `default` at eleven places across the four model
+      files, and ten of ModelTests' twelve cases failed at once: RowCount came back 0, because
+      `RowCount(default)` asked for the rows under a VALID parent rather than the top level.
+      THE SECOND HALF OF THE SAME MISTAKE was subtler and failed one case after the other ten were
+      fixed: ModelDrop.Index had no initializer, where the Beef wrote `= .()`. A drop with no index
+      means the end of the list; mine meant row 0, so a copied row landed in the wrong place. The
+      field now says `= new ModelIndex()` and carries the reason.
+      THE WHOLE MODULE WAS THEN AUDITED for the same error, since it is systematic rather than
+      local. 28 structs declare an explicit parameterless constructor, which is the signal that
+      `default` and `new T()` differ; of those, the ones with genuinely non-zero defaults include
+      Transform2D (the IDENTITY matrix, so `default` would be all zeros), LayoutConstraints (Max is
+      Unbounded), RangeValue (Max is 1), PopupPlacement (Shrink is true), LengthContext (16px
+      roots), Easing, LaidOutBox (Color.White) and BorderShorthand. NOT ONE other site in
+      Diligent.GUI or its tests pairs any of them with `default`, and no field of such a type is
+      declared without an initializer. The error was confined to the five files written in this
+      commit, and it is fixed.
+      WHAT THE TESTS EARNED HERE. All ten of those failures were caught by the Beef's own
+      assertions, written years before this port, on the first run of the suite. Nothing about the
+      code looked wrong: it compiled clean, read naturally, and `default` is what a C# author would
+      write. This is the clearest case so far for the rule that no code lands ahead of its tests.
+      TWO MODEL CASES WERE ALREADY COVERED, as with EventsTests: ModelTests' eight Variant and
+      ModelIndex cases are answered by VariantTests, which has fifteen where the Beef had six, and
+      ModelIndexTests, which has two where it had one. So the file goes with twelve ported rather
+      than twenty, and nothing in it is left behind.
+      LISTMODEL'S SCRIPT SURFACE GOES BY THE NO-SCRIPTING DECISION, which is the whole of it: nine
+      [Scriptable] sites (the type, the constructor, Add, Insert, Remove, Set, Get, Count and
+      Clear) among the 605 that decision deletes engine-wide as they are met, and the RefCounted
+      IScriptCounted base, ScriptCounted having left Core with ScriptableAttribute itself. NOTHING
+      HERE IS PENDING: there is no Script module coming. I first wrote this up as a gap to be
+      filled when one landed, which was wrong, and the user corrected it; the file's comment and
+      this entry now say what the decision says. THE CLASS STAYS, because the decision removes the
+      script surface and not the types that carried it: markup builds one by its tag through the
+      GuiReflect table, which the ported case checks, and a view shows its Model like any other.
+      WHAT THE COLLECTOR TOOK HERE: ListModel's RefCounted and IScriptCounted base, TableModel's
+      per-cell Dispose and its DeleteRow, Variant.View in Cell, and StringListModel's two
+      copy-before-free orderings. Variant.COPY STAYS in TableModel and is not ceremony: a cell may
+      hold a ColorGradient, which is a class, so copying is what keeps two rows from sharing one
+      gradient. One test that existed only because of views was kept anyway, a table cell set from
+      its own value, because the behaviour it asserts is unchanged.
+      MODELDROP IS A REF STRUCT, since its Ids is a borrowed span and C# allows a span field only
+      there. That matches what the Beef said it was, a parameter object alive for the length of the
+      ask, which is why it could borrow everything. If a widget ever needs to keep one past the
+      call, that is the line to change.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
