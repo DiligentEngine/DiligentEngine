@@ -2492,6 +2492,22 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       ParseStyleValue handed background layers over to outValue.Layers. The collector takes both,
       and StyleValue.Set still copies each layer rather than the list, because the layers are
       classes and a shared one would be a live aliasing bug rather than an ownership one.
+      STYLEINTERPOLATION, and STYLEVALUESTESTS.BF IS RETIRED: 353 Beef lines for 540 C#, with the
+      last of that suite's 13 cases. The accounting over three commits: 9 ported, 4 already
+      answered by LayoutStyleTests and MotionTests, 0 left. The first GUI SUITE to be fully
+      accounted for rather than partly ported.
+      A PROPERTY CANNOT BE AN `out` ARGUMENT, which is this file's one real friction. The Beef
+      passed struct fields straight in as `out outValue.Length` and `out mixed.OffsetX`; the ported
+      values carry properties, so eight of those read into a local and assign it back. Nothing
+      changes but the names.
+      ONE SHORT-CIRCUIT HAD TO GO. The origin case read `MixLength(X) && MixLength(Y)`, so a
+      failing X left Y uncomputed, which C# refuses for an `out` local. Both are mixed now and the
+      verdict is taken after; it makes no difference, since a false verdict replaces the whole
+      value with the discrete one anyway. Worth recording because it is the first place the Beef's
+      evaluation order could NOT be kept, and reasoning about why it did not matter was the work.
+      LENGTHUNITCOUNT LIVES ON LENGTHVALUE here, not at namespace scope: an earlier commit had
+      already moved the Beef's free constant onto the type, so this file calls it there. A small
+      thing, but it is the kind of place where a port drifts if each file guesses.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings

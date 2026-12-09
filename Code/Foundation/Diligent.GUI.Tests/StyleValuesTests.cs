@@ -774,4 +774,104 @@ public class StyleValuesTests
         }
     }
 
+
+    /// From the Beef's StyleValuesTests: the LAST of its thirteen cases to come over, which
+    /// retires that file.
+    [Fact]
+    public void InterpolationMixesWhatItCanAndSwitchesTheRestAtHalfway()
+    {
+        StyleValue a = new StyleValue();
+        StyleValue b = new StyleValue();
+        StyleValue mid = new StyleValue();
+
+        StyleProperties.ParseStyleValue(StyleGrammar.Number, "0", a);
+        StyleProperties.ParseStyleValue(StyleGrammar.Number, "1", b);
+        StyleInterpolation.InterpolateStyleValue(a, b, 0.25f, mid);
+        Assert.Equal(StyleValueKind.Number, mid.Kind);
+        Assert.Equal(0.25f, mid.Number);
+
+        StyleProperties.ParseStyleValue(StyleGrammar.Color, "black", a);
+        StyleProperties.ParseStyleValue(StyleGrammar.Color, "white", b);
+        StyleInterpolation.InterpolateStyleValue(a, b, 0.5f, mid);
+        Assert.Equal(new Color(0.5f, 0.5f, 0.5f, 1.0f), mid.ColorValue);
+
+        StyleProperties.ParseStyleValue(StyleGrammar.Length, "10px", a);
+        StyleProperties.ParseStyleValue(StyleGrammar.Length, "20px", b);
+        StyleInterpolation.InterpolateStyleValue(a, b, 0.5f, mid);
+        Assert.Equal(new LengthValue(15.0f, LengthUnit.Px), mid.Length);
+
+        // Different units: discrete without a context, in pixels with one.
+        StyleProperties.ParseStyleValue(StyleGrammar.Length, "1em", a);
+        StyleProperties.ParseStyleValue(StyleGrammar.Length, "10px", b);
+        StyleInterpolation.InterpolateStyleValue(a, b, 0.4f, mid);
+        Assert.Equal(new LengthValue(1.0f, LengthUnit.Em), mid.Length);
+
+        StyleInterpolationContext ctx = new StyleInterpolationContext();
+        LengthContext lengths = ctx.Lengths;
+        lengths.ElementFontSize = 20.0f;
+        ctx.Lengths = lengths;
+        StyleInterpolation.InterpolateStyleValue(a, b, 0.5f, mid, ctx);
+        Assert.Equal(new LengthValue(15.0f, LengthUnit.Px), mid.Length);
+
+        // Keywords switch at halfway.
+        StyleProperties.ParseStyleValue(StyleGrammar.Keyword, "left", a);
+        StyleProperties.ParseStyleValue(StyleGrammar.Keyword, "right", b);
+        StyleInterpolation.InterpolateStyleValue(a, b, 0.4f, mid);
+        Assert.Equal("left", mid.Keyword);
+        StyleInterpolation.InterpolateStyleValue(a, b, 0.6f, mid);
+        Assert.Equal("right", mid.Keyword);
+
+        // none against a shadow: padded with a transparent one of the same colour.
+        StyleProperties.ParseStyleValue(StyleGrammar.Shadows, "none", a);
+        StyleProperties.ParseStyleValue(StyleGrammar.Shadows, "4px 8px black", b);
+        StyleInterpolation.InterpolateStyleValue(a, b, 0.5f, mid);
+        ShadowValue padded = Assert.Single(mid.Shadows);
+        Assert.Equal(new LengthValue(2.0f, LengthUnit.Px), padded.OffsetX);
+        Assert.Equal(new LengthValue(4.0f, LengthUnit.Px), padded.OffsetY);
+        Assert.Equal(new Color(0.0f, 0.0f, 0.0f, 0.5f), padded.ShadowColor);
+
+        // none against a rotation turns from 0.
+        StyleProperties.ParseStyleValue(StyleGrammar.Transforms, "none", a);
+        StyleProperties.ParseStyleValue(StyleGrammar.Transforms, "rotate(90deg)", b);
+        StyleInterpolation.InterpolateStyleValue(a, b, 0.5f, mid);
+        TransformFunction turned = Assert.Single(mid.Transforms);
+        Assert.Equal(TransformKind.Rotate, turned.Kind);
+        Assert.True(Near(turned.Angle, MathF.PI / 4.0f));
+
+        // Different functions go through their matrices.
+        StyleProperties.ParseStyleValue(StyleGrammar.Transforms, "translateX(10px)", a);
+        StyleProperties.ParseStyleValue(StyleGrammar.Transforms, "scale(3)", b);
+        StyleInterpolation.InterpolateStyleValue(a, b, 0.5f, mid);
+        TransformFunction decomposed = Assert.Single(mid.Transforms);
+        Assert.Equal(TransformKind.Matrix, decomposed.Kind);
+        Assert.True(Near(decomposed.M[0], 2.0f));
+        Assert.True(Near(decomposed.M[1], 0.0f));
+        Assert.True(Near(decomposed.M[3], 2.0f));
+        Assert.True(Near(decomposed.M[4], 5.0f));
+        Assert.True(Near(decomposed.M[5], 0.0f));
+
+        // Origins move in their percentages, a zero taking the other's unit.
+        StyleProperties.ParseStyleValue(StyleGrammar.Origin, "left top", a);
+        StyleProperties.ParseStyleValue(StyleGrammar.Origin, "right bottom", b);
+        StyleInterpolation.InterpolateStyleValue(a, b, 0.5f, mid);
+        Assert.Equal(new LengthValue(50.0f, LengthUnit.Percent), mid.OriginX);
+        Assert.Equal(new LengthValue(50.0f, LengthUnit.Percent), mid.OriginY);
+
+        // Gradients of one shape mix stop by stop.
+        StyleProperties.ParseStyleValue(StyleGrammar.Layers, "linear-gradient(red, blue)", a);
+        StyleProperties.ParseStyleValue(StyleGrammar.Layers, "linear-gradient(blue, red)", b);
+        StyleInterpolation.InterpolateStyleValue(a, b, 0.5f, mid);
+        BackgroundLayer layer = Assert.Single(mid.Layers);
+        Assert.Equal(2, layer.Gradient.Stops.Count);
+        Assert.Equal(new Color(0.5f, 0.0f, 0.5f, 1.0f), layer.Gradient.Stops[0].StopColor);
+        Assert.Equal(0.0f, layer.Gradient.Stops[0].Position);
+        Assert.Equal(1.0f, layer.Gradient.Stops[1].Position);
+
+        // Different kinds switch.
+        StyleProperties.ParseStyleValue(StyleGrammar.Number, "3", a);
+        StyleInterpolation.InterpolateStyleValue(a, b, 0.4f, mid);
+        Assert.Equal(StyleValueKind.Number, mid.Kind);
+        Assert.Equal(3.0f, mid.Number);
+    }
+
 }
