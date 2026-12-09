@@ -2178,6 +2178,37 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       suites need them; Load, Shown, ShownInOrder and OneRun load a real font and come with the bidi
       suite, the first thing that needs one. TextFixtures.bf stays until then, and its two ported
       members must not be ported again.
+      THE FONT FIXTURES AND THE BIDI SUITE. TextFixtures is whole now (82 Beef lines for 118) and
+      BidiTextTests is over (363 for 494, 12 cases), so both .bf go and the half-port recorded just
+      above is closed. Diligent.GUI.Tests now references Fonts.TrueType, Fonts.HarfBuzz, Fonts.Bidi
+      and VFS: the MODULE depends on none of them, asking Fonts for an interface, and these are a
+      host's choices that a test host makes too.
+      EVERY OFFSET IN THE SUITE WAS RE-DERIVED, which is the UTF-16 rule reaching into the tests
+      themselves rather than the code. The Beef's Arabic word spans eight UTF-8 bytes and four code
+      units here, so its "bytes 0 to 8, a space, 9 to 17" became "0 to 4, a space, 5 to 9", and so
+      on through all twelve cases. The STEP COUNTS did not move: a line's caret places are counted
+      in places, not bytes, so seven stayed seven. That is the distinction worth keeping: the
+      encoding changed what an offset means, never how many glyphs or letters there are.
+      WHAT IT VALIDATES, all twelve passing on the first run, over DejaVu Sans Mono shaped by
+      HarfBuzz with SheenBidi resolving levels: a right-to-left paragraph running from the right
+      with its first word rightmost and each glyph read right to left; Latin inside it reading left
+      to right to the Arabic's left; an Arabic word inside a left-to-right paragraph keeping its
+      place; Start and End alignment following the paragraph, each wrapped right-to-left line
+      starting on the right; a caret at a glyph's leading edge and a point finding the nearest edge
+      the right way round; a right-to-left paragraph keeping its order with NO resolver installed;
+      left-to-right text laying out glyph for glyph identically whether the resolver is installed or
+      not; Right stepping through every caret place of a mixed line exactly once with x strictly
+      increasing; a point's caret drawing where it was found at every glyph edge in the line; a
+      range across directions coming back in two boxes and a whole one in a single box; the model
+      moving across a view's caret places; and a clamped right-to-left paragraph putting its
+      ellipsis at the LEFT, because that is where such a line ends.
+      THAT LAST GROUP IS WHY THIS MATTERED. ResolveBidi, OrderLine, PlacePiece, the caret functions
+      and Ellipsize were 2,757 lines written from the Beef with no way to run them; the mock-font
+      suites could not reach any of it, since a mock font shapes nothing and reads one way. These
+      twelve cases are the first to exercise them, and they found nothing to fix.
+      FIVE FIXTURE MEMBERS SIT UNUSED for now: Roboto, RobotoBold, Shown, ShownInOrder and OneRun,
+      which only TextLayoutTests.bf calls. It waits on Label and EventDispatcher, both in the cycle.
+      They came over with the file because the fixture is one unit, and they are the Beef's.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings

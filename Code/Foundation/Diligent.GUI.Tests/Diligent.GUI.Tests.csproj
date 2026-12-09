@@ -16,6 +16,17 @@
   <ItemGroup>
     <ProjectReference Include="..\Diligent.GUI\Diligent.GUI.csproj" />
 
+    <!-- The real font stack, for the text suites that need a font file rather than a mock: a
+         TrueType service to load the bundled faces, HarfBuzz to shape them (the GUI's text is
+         shaped by HarfBuzz in every host) and SheenBidi to resolve a paragraph's levels. The
+         module itself depends on none of the three, asking Fonts for an interface instead; these
+         are a host's choices, and a test host makes them too. VFS comes for the data root the
+         font files are found under. -->
+    <ProjectReference Include="..\Diligent.Fonts.TrueType\Diligent.Fonts.TrueType.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts.HarfBuzz\Diligent.Fonts.HarfBuzz.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts.Bidi\Diligent.Fonts.Bidi.csproj" />
+    <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
+
     <!-- The table generator, attached here as well as to the module itself, because an analyzer
          reference does not travel along a project reference. It is what lets this suite declare
          [GuiReflect] types of its own and check the tables that were REALLY generated for them
