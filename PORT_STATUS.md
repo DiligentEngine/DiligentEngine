@@ -2533,6 +2533,35 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       checks the scale is applied had to set the VG TRANSFORM rather than the context's scale: C#
       made it a read-only property derived from the transform, as the Beef computed it on demand.
       Worth noting because a test that wanted to set it would otherwise look like a missing setter.
+      NODEBOX, AND THE DRAWING FOLDER IS EMPTY: 943 Beef lines for 1,350 C#, with all 15 of
+      DrawingTests' cases, 726 lines. Sedulous.GUI/src/Drawing holds nothing now, the first
+      DIRECTORY of the module to be finished.
+      PUBLIC FIELDS, NOT PROPERTIES, and this file is where that had to be faced. A C# property
+      returning a struct hands back a COPY, so `box.Skin.Image = img` and
+      `box.TextEffects.OutlineWidth = 3` do not compile against properties, and both are what the
+      Beef's own tests write. The data members of NodeBox and BorderImage are therefore public
+      fields, as the Beef had them; CA1051 is already in the module's NoWarn, and in-place
+      mutation of a nested value is part of this type's surface rather than an accident of it.
+      Everywhere else in the port properties were right and the friction was absorbed with locals;
+      here the callers decide.
+      TWO MORE INLINE ARRAYS, for the same reason the transform matrix needed one: BorderLines is
+      indexed by callers (`box.BorderLines[0] = Dashed`) and SideFloats carries a skin's slices and
+      widths, and in both cases a `float[]` would have put a heap array inside a value type and had
+      two copies share it. That is now four inline arrays in the port, each one a Beef value array.
+      EVERY `delete path` WENT, which is most of what changed in the drawing itself: the Beef built
+      each path through a PathBuilder, took a Path and deleted it after the draw. Path is a plain
+      class here. The arithmetic is the Beef's line for line, which is why 943 lines of box
+      drawing passed its 15 cases with one failure, and that failure was not arithmetic.
+      THE ONE FAILURE WAS AN ENCODING, and the right answer was already written down. The Beef's
+      case decodes base64 "+/+/" and reads back the bytes 0xFB, 0xFF and 0xBF, because its String
+      IS a byte sequence. The ported ResourceProvider decodes to bytes and reads them as UTF-8, and
+      its comment says why: a byte-per-character port would mangle every non-ASCII character in
+      real markup. Those three bytes are not valid UTF-8, so they come back as one replacement
+      character. Asserting on them would have been asserting the BEEF'S representation, so the
+      ported case keeps what the case is for, that the two base64 alphabets agree, and adds what
+      the Beef could not check: that a two-byte character survives both the percent and the base64
+      path as ONE character. A test that had been "fixed" by expecting 0xFFFD would have hidden
+      that.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
