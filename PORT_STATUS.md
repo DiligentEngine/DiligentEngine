@@ -2465,6 +2465,33 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       `SideParser<T>` where T is a struct. Func<ReadOnlySpan<char>, T?> is not expressible, a ref
       struct being no valid generic argument, and this is the third place that rule has shaped a
       signature.
+      STYLEPROPERTIES: 708 Beef lines for 952 C#, with 5 cases, 4 of them the Beef's, which leaves
+      StyleValuesTests.bf holding ONE, for StyleInterpolation. Of its 13 cases, 8 are now ported, 4
+      were already answered by LayoutStyleTests and MotionTests, and that one waits.
+      FINDSTYLEPROPERTY RETURNS A VALUE, NOT A POINTER. The Beef handed back a StylePropertySpec*
+      into the static table so a caller could read its fields without copying; here it is a
+      StylePropertySpec?, which copies four fields, two of them string references. The table is
+      immutable, so nothing is lost but the aliasing, and the alternative was unsafe code in a path
+      that runs once per declaration. The ported case reads it as a nullable, which is the only
+      visible change.
+      THE GENERIC OVER A VIEW COULD NOT COME. The Beef expanded a side list of raw text by calling
+      `ParseSides<StringView>` with an identity parser, which C# cannot express twice over: a ref
+      struct is no valid generic argument, and `StringView?` has no counterpart either. So the text
+      case is its own function, StylePropertiesDetail.SideTexts, and StyleValues.ParseSides stays
+      generic for the typed ones. This is the FOURTH place the ref-struct rule has shaped a
+      signature, and the first where it split one function into two.
+      A FIFTH SIZED-BY-HAND TABLE, 114 longhands, and its test asks more than the others have. The
+      Beef's own case checks the count and four rows; mine adds that no two rows share a name, that
+      no shorthand is also a longhand, and that EVERY SHORTHAND'S EXPANSION LANDS ON ROWS THE TABLE
+      NAMES. That last one is the interesting half: a shorthand expanding onto a name the table
+      does not carry would put a longhand into the cascade that nothing could ever apply, and
+      neither the Beef's compiler nor its tests would have said so. All 22 shorthands expand onto
+      real rows.
+      THE LONGHAND LISTS NO LONGER OWN THEIR ITEMS, which the Beef said twice in its comments:
+      ExpandStyleShorthand added `new StyleLonghand`s to a list the caller then had to delete, and
+      ParseStyleValue handed background layers over to outValue.Layers. The collector takes both,
+      and StyleValue.Set still copies each layer rather than the list, because the layers are
+      classes and a shared one would be a live aliasing bug rather than an ownership one.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings

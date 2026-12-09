@@ -483,4 +483,295 @@ public class StyleValuesTests
             Assert.Empty(fails);
         }
     }
+
+    /// Checks the longhand at `index`.
+    private static void CheckLonghand(List<StyleLonghand> list, int index, string name,
+        string text)
+    {
+        Assert.True(index < list.Count, $"no longhand {index} ({name})");
+        Assert.Equal(name, list[index].Name);
+        Assert.Equal(text, list[index].Text);
+    }
+
+    /// From the Beef's StyleValuesTests, which could not reach StyleProperties until now.
+    [Fact]
+    public void StyleValuesParseByTheirGrammar()
+    {
+        StyleValue v = new StyleValue();
+
+        Assert.True(StyleProperties.ParseStyleValue(StyleGrammar.Number, "50%", v));
+        Assert.Equal(StyleValueKind.Number, v.Kind);
+        Assert.True(Near(v.Number, 0.5f));
+        Assert.True(StyleProperties.ParseStyleValue(StyleGrammar.Number, "0.25", v));
+        Assert.Equal(0.25f, v.Number);
+        Assert.False(StyleProperties.ParseStyleValue(StyleGrammar.Number, "2px", v));
+
+        Assert.True(StyleProperties.ParseStyleValue(StyleGrammar.Size, "fit-content", v));
+        Assert.Equal(StyleValueKind.Keyword, v.Kind);
+        Assert.Equal("fit-content", v.Keyword);
+        Assert.True(StyleProperties.ParseStyleValue(StyleGrammar.Size, "40%", v));
+        Assert.Equal(StyleValueKind.Length, v.Kind);
+        Assert.Equal(new LengthValue(40.0f, LengthUnit.Percent), v.Length);
+        Assert.False(StyleProperties.ParseStyleValue(StyleGrammar.Size, "wide", v));
+
+        Assert.True(StyleProperties.ParseStyleValue(StyleGrammar.Color, "#00ff00", v));
+        Assert.Equal(StyleValueKind.ColorValue, v.Kind);
+        Assert.Equal(Color.Green, v.ColorValue);
+
+        Assert.True(StyleProperties.ParseStyleValue(StyleGrammar.Shadows, "inset 2px 3px 4px red",
+            v));
+        Assert.Equal(StyleValueKind.Shadows, v.Kind);
+        ShadowValue shadow = Assert.Single(v.Shadows);
+        Assert.True(shadow.Inset);
+        Assert.Equal(new LengthValue(2.0f, LengthUnit.Px), shadow.OffsetX);
+        Assert.Equal(new LengthValue(3.0f, LengthUnit.Px), shadow.OffsetY);
+        Assert.Equal(new LengthValue(4.0f, LengthUnit.Px), shadow.Blur);
+        Assert.Equal(new LengthValue(), shadow.Spread);
+        Assert.Equal(Color.Red, shadow.ShadowColor);
+
+        // One offset is not a shadow.
+        Assert.False(StyleProperties.ParseStyleValue(StyleGrammar.Shadows, "2px", v));
+
+        Assert.True(StyleProperties.ParseStyleValue(StyleGrammar.Transforms,
+            "translate(10px, 50%) rotate(90deg)", v));
+        Assert.Equal(2, v.Transforms.Count);
+        Assert.Equal(TransformKind.Translate, v.Transforms[0].Kind);
+        Assert.Equal(new LengthValue(10.0f, LengthUnit.Px), v.Transforms[0].A);
+        Assert.Equal(new LengthValue(50.0f, LengthUnit.Percent), v.Transforms[0].B);
+        Assert.Equal(TransformKind.Rotate, v.Transforms[1].Kind);
+        Assert.True(Near(v.Transforms[1].Angle, MathF.PI / 2.0f));
+
+        // Composed for a 200 by 100 box: the translation's percentage is of the height.
+        Transform2D m = StyleValues.ComposeTransforms(v.Transforms, new Float2(200.0f, 100.0f));
+        Assert.True(Near(m.Tx, 10.0f));
+        Assert.True(Near(m.Ty, 50.0f));
+        Assert.True(Near(m.A, 0.0f));
+        Assert.True(Near(m.B, 1.0f));
+        Assert.False(StyleProperties.ParseStyleValue(StyleGrammar.Transforms, "wobble(1)", v));
+
+        Assert.True(StyleProperties.ParseStyleValue(StyleGrammar.Layers,
+            "linear-gradient(to right, red, blue 80%), url('a.png')", v));
+        Assert.Equal(2, v.Layers.Count);
+
+        BackgroundLayer gradient = v.Layers[0];
+        Assert.Equal(BackgroundKind.Gradient, gradient.Kind);
+        Assert.Equal(GradientKind.Linear, gradient.Gradient.Kind);
+        Assert.True(Near(gradient.Gradient.Angle, MathF.PI / 2.0f));
+        Assert.Equal(2, gradient.Gradient.Stops.Count);
+        Assert.True(gradient.Gradient.Stops[0].Position < 0.0f);
+        Assert.True(Near(gradient.Gradient.Stops[1].Position, 0.8f));
+        Assert.Equal(BackgroundKind.Image, v.Layers[1].Kind);
+        Assert.Equal("a.png", v.Layers[1].Image);
+
+        List<GradientStopValue> settled = [];
+        StyleValues.SettleStops(gradient.Gradient.Stops, settled);
+        Assert.Equal(0.0f, settled[0].Position);
+        Assert.True(Near(settled[1].Position, 0.8f));
+
+        Assert.True(StyleProperties.ParseStyleValue(StyleGrammar.Origin, "right top", v));
+        Assert.Equal(new LengthValue(100.0f, LengthUnit.Percent), v.OriginX);
+        Assert.Equal(new LengthValue(0.0f, LengthUnit.Percent), v.OriginY);
+
+        Assert.True(StyleProperties.ParseStyleValue(StyleGrammar.Filters, "blur(3px)", v));
+        Assert.Equal(new LengthValue(3.0f, LengthUnit.Px), Assert.Single(v.Filters).Amount);
+        Assert.False(StyleProperties.ParseStyleValue(StyleGrammar.Filters, "brightness(2)", v));
+    }
+
+    /// From the Beef's StyleValuesTests, as above.
+    [Fact]
+    public void TransitionAndAnimationExpandIntoTheirLonghands()
+    {
+        List<StyleLonghand> list = [];
+        Assert.True(StyleProperties.ExpandStyleShorthand("transition",
+            "opacity 0.3s ease-in 100ms", list));
+        Assert.Equal(4, list.Count);
+        CheckLonghand(list, 0, "transition-property", "opacity");
+        CheckLonghand(list, 1, "transition-duration", "0.3s");
+        CheckLonghand(list, 2, "transition-timing-function", "cubic-bezier(0.42, 0, 1, 1)");
+        CheckLonghand(list, 3, "transition-delay", "0.1s");
+
+        list.Clear();
+        Assert.True(StyleProperties.ExpandStyleShorthand("transition",
+            "opacity 1s, color 2s steps(3, jump-start)", list));
+        CheckLonghand(list, 0, "transition-property", "opacity, color");
+        CheckLonghand(list, 1, "transition-duration", "1s, 2s");
+        CheckLonghand(list, 2, "transition-timing-function",
+            "cubic-bezier(0.25, 0.1, 0.25, 1), steps(3, jump-start)");
+        CheckLonghand(list, 3, "transition-delay", "0s, 0s");
+
+        list.Clear();
+        Assert.True(StyleProperties.ExpandStyleShorthand("transition", "none", list));
+        CheckLonghand(list, 0, "transition-property", "none");
+        CheckLonghand(list, 1, "transition-duration", "0s");
+
+        list.Clear();
+        Assert.True(StyleProperties.ExpandStyleShorthand("animation",
+            "spin 2s linear infinite alternate", list));
+        Assert.Equal(8, list.Count);
+        CheckLonghand(list, 0, "animation-name", "spin");
+        CheckLonghand(list, 1, "animation-duration", "2s");
+        CheckLonghand(list, 2, "animation-timing-function", "linear");
+        CheckLonghand(list, 3, "animation-delay", "0s");
+        CheckLonghand(list, 4, "animation-iteration-count", "infinite");
+        CheckLonghand(list, 5, "animation-direction", "alternate");
+        CheckLonghand(list, 6, "animation-fill-mode", "none");
+        CheckLonghand(list, 7, "animation-play-state", "running");
+
+        list.Clear();
+        Assert.True(StyleProperties.ExpandStyleShorthand("animation",
+            "pulse 0.5s 2.5 ease-out-bounce both paused", list));
+        CheckLonghand(list, 0, "animation-name", "pulse");
+        CheckLonghand(list, 2, "animation-timing-function", "ease-out-bounce");
+        CheckLonghand(list, 4, "animation-iteration-count", "2.5");
+        CheckLonghand(list, 6, "animation-fill-mode", "both");
+        CheckLonghand(list, 7, "animation-play-state", "paused");
+    }
+
+    /// From the Beef's StyleValuesTests, as above.
+    [Fact]
+    public void BoxShorthandsExpandInCssOrder()
+    {
+        List<StyleLonghand> list = [];
+        Assert.True(StyleProperties.ExpandStyleShorthand("margin", "1px 2px", list));
+        Assert.Equal(4, list.Count);
+        CheckLonghand(list, 0, "margin-top", "1px");
+        CheckLonghand(list, 1, "margin-right", "2px");
+        CheckLonghand(list, 2, "margin-bottom", "1px");
+        CheckLonghand(list, 3, "margin-left", "2px");
+
+        list.Clear();
+        Assert.True(StyleProperties.ExpandStyleShorthand("border", "2px solid red", list));
+        Assert.Equal(12, list.Count);
+        CheckLonghand(list, 0, "border-top-width", "2px");
+        CheckLonghand(list, 1, "border-top-style", "solid");
+        CheckLonghand(list, 2, "border-top-color", "red");
+        CheckLonghand(list, 11, "border-left-color", "red");
+
+        list.Clear();
+        Assert.True(StyleProperties.ExpandStyleShorthand("border-bottom", "dashed", list));
+        Assert.Equal(3, list.Count);
+        CheckLonghand(list, 0, "border-bottom-width", "3px");
+        CheckLonghand(list, 2, "border-bottom-color", "#000000");
+        Assert.False(StyleProperties.ExpandStyleShorthand("border", "bogus", list));
+
+        list.Clear();
+        Assert.True(StyleProperties.ExpandStyleShorthand("border-radius", "4px 8px 12px", list));
+        CheckLonghand(list, 0, "border-top-left-radius", "4px");
+        CheckLonghand(list, 1, "border-top-right-radius", "8px");
+        CheckLonghand(list, 2, "border-bottom-right-radius", "12px");
+        CheckLonghand(list, 3, "border-bottom-left-radius", "8px");
+
+        list.Clear();
+        Assert.True(StyleProperties.ExpandStyleShorthand("flex", "1", list));
+        CheckLonghand(list, 0, "flex-grow", "1");
+        CheckLonghand(list, 1, "flex-shrink", "1");
+        CheckLonghand(list, 2, "flex-basis", "0px");
+
+        list.Clear();
+        Assert.True(StyleProperties.ExpandStyleShorthand("background", "url(a.png), red", list));
+        CheckLonghand(list, 0, "background-color", "red");
+        CheckLonghand(list, 1, "background-image", "url(a.png)");
+
+        list.Clear();
+        Assert.True(StyleProperties.ExpandStyleShorthand("padding-inline", "3px 5px", list));
+        CheckLonghand(list, 0, "padding-inline-start", "3px");
+        CheckLonghand(list, 1, "padding-inline-end", "5px");
+
+        // A longhand expands to itself, trimmed.
+        list.Clear();
+        Assert.True(StyleProperties.ExpandStyleShorthand("opacity", " 0.5 ", list));
+        CheckLonghand(list, 0, "opacity", "0.5");
+        Assert.Single(list);
+    }
+
+    /// From the Beef's StyleValuesTests, as above.
+    [Fact]
+    public void ThePropertyTableNamesEachLonghandOnce()
+    {
+        Assert.Equal(114, StyleProperties.AllStyleProperties().Length);
+
+        StylePropertySpec? color = StyleProperties.FindStyleProperty("color");
+        Assert.NotNull(color);
+        Assert.Equal(StyleGrammar.Color, color!.Value.Grammar);
+        Assert.True(color.Value.Inherited);
+        Assert.Null(color.Value.Initial);
+
+        StylePropertySpec? opacity = StyleProperties.FindStyleProperty("opacity");
+        Assert.NotNull(opacity);
+        Assert.Equal("1", opacity!.Value.Initial);
+        Assert.False(opacity.Value.Inherited);
+
+        // A shorthand, not a longhand.
+        Assert.Null(StyleProperties.FindStyleProperty("margin"));
+
+        Assert.True(StyleProperties.IsPaintOnlyStyleProperty("opacity"));
+        Assert.False(StyleProperties.IsPaintOnlyStyleProperty("width"));
+    }
+
+    /// Not the Beef's. Its table was sized by hand at 114, so nothing would have caught a row
+    /// added without one, and two rows with the same name would have made the second unreachable.
+    /// This also checks the table against the shorthands: every longhand a shorthand expands to
+    /// has to be a row, or the cascade would carry a name nothing can apply.
+    [Fact]
+    public void EveryShorthandExpandsOntoRowsOfTheTable()
+    {
+        HashSet<string> names = [];
+        foreach (StylePropertySpec spec in StyleProperties.AllStyleProperties())
+        {
+            Assert.False(string.IsNullOrEmpty(spec.Name));
+            Assert.True(names.Add(spec.Name), $"two rows share the name {spec.Name}");
+        }
+
+        // A shorthand is never also a longhand, and every one of them says so.
+        foreach (string shorthand in StyleProperties.StyleShorthands)
+        {
+            Assert.True(StyleProperties.IsStyleShorthand(shorthand), shorthand);
+            Assert.Null(StyleProperties.FindStyleProperty(shorthand));
+        }
+
+        // Each shorthand's expansion lands on rows the table has. Values that parse for every
+        // shorthand, so the expansion is reached rather than refused.
+        Dictionary<string, string> samples = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["border"] = "2px solid red",
+            ["border-top"] = "2px solid red",
+            ["border-right"] = "2px solid red",
+            ["border-bottom"] = "2px solid red",
+            ["border-left"] = "2px solid red",
+            ["border-width"] = "1px",
+            ["border-color"] = "red",
+            ["border-style"] = "solid",
+            ["border-radius"] = "4px",
+            ["padding"] = "1px",
+            ["padding-inline"] = "1px",
+            ["margin"] = "1px",
+            ["margin-inline"] = "1px",
+            ["inset"] = "1px",
+            ["inset-inline"] = "1px",
+            ["overflow"] = "hidden",
+            ["gap"] = "2px",
+            ["flex"] = "1",
+            ["flex-flow"] = "row wrap",
+            ["transition"] = "opacity 1s",
+            ["animation"] = "spin 1s",
+            ["background"] = "red",
+        };
+
+        foreach (string shorthand in StyleProperties.StyleShorthands)
+        {
+            Assert.True(samples.ContainsKey(shorthand), $"no sample value for {shorthand}");
+
+            List<StyleLonghand> expanded = [];
+            Assert.True(StyleProperties.ExpandStyleShorthand(shorthand, samples[shorthand],
+                expanded), shorthand);
+            Assert.NotEmpty(expanded);
+
+            foreach (StyleLonghand longhand in expanded)
+            {
+                Assert.True(names.Contains(longhand.Name),
+                    $"{shorthand} expands onto {longhand.Name}, which the table does not name");
+            }
+        }
+    }
+
 }
