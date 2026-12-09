@@ -203,4 +203,45 @@ public static class GuiValue
 
         return true;
     }
+
+    /// The node a value holds, which is a Node.ElementRef as a script's handle stores one, or
+    /// null: when it holds none, or the node is gone.
+    ///
+    /// The last of DataModel.bf's free functions to be lifted here, with AreEqual. It waited on
+    /// Node.ElementRef, which arrived with Node's second stage.
+    public static Node? NodeOf(object? value) =>
+        (value is Node.ElementRef held) ? held.Resolve() : null;
+
+    /// Whether two values are the same, across the numeric types and across text, so writing back
+    /// what was just read is no change. Two node handles are the same when they name the same
+    /// slot and generation of the same table.
+    ///
+    /// The Beef called this VariantsEqual; the name follows the others lifted here, which dropped
+    /// `Variant` because this module has a Variant of its own that these functions have nothing
+    /// to do with.
+    public static bool AreEqual(object? a, object? b)
+    {
+        if ((a == null) || (b == null))
+        {
+            return (a == null) && (b == null);
+        }
+
+        if (TryNumber(a, out double x) && TryNumber(b, out double y))
+        {
+            return x == y;
+        }
+
+        if ((a is string first) && (b is string second))
+        {
+            return string.Equals(first, second, StringComparison.Ordinal);
+        }
+
+        if ((a is Node.ElementRef one) && (b is Node.ElementRef two))
+        {
+            return ReferenceEquals(one.Table, two.Table) && (one.Slot == two.Slot)
+                && (one.Generation == two.Generation);
+        }
+
+        return false;
+    }
 }

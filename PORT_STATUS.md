@@ -2641,6 +2641,33 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       gained most: that a handle to the node which held a slot before does not resolve to the one
       holding it now can only be stated with two real nodes, and that is the case the generation
       exists for.
+      DATAMODEL, AND ITS LIFT IS CLOSED: 283 Beef lines, with 6 cases, 5 of them the Beef's. The
+      file was partly ported three commits into the GUI, when Variant's helpers were lifted into
+      GuiValue to unblock other work; NodeOf and VariantsEqual stayed behind because they needed
+      Node.ElementRef, which Node's second stage has now landed. So GuiValue takes those two,
+      DataModel.bf is fully translated and goes, and the oldest open partial in the module is
+      closed.
+      MOST OF THE FILE'S COMMENT WENT WITH THE VARIANT. The Beef had to explain that a Variant is
+      a bitwise value, so a copy shares an owned buffer; that text is COPIED into the model; that a
+      read hands out a BORROWED VIEW; that a conversion returns one the caller disposes; and that a
+      value wider than a pointer is a buffer whoever creates it disposes. None of it applies to an
+      object reference: a string and a boxed value are immutable, so a read IS the value. Four
+      paragraphs became one, and the class lost LetGoOf, Dispose, CopyVariant and an AddRef with it.
+      TWO CASES WERE ADAPTED, AND BOTH WOULD OTHERWISE HAVE TESTED NOTHING. TheModelKeepsItsOwnCopy
+      OfText made an owned String, gave it to the model, DISPOSED it and read the model again:
+      there is nothing to dispose here, so what survives is the half that still means something,
+      that text compares by value and setting the same text again is no change.
+      ACopyOfAReadHoldsTheValueItself copied what Get returned because Get returned a view, and a
+      wide value such as a Float4 would otherwise have been read through a pointer into storage the
+      next Set overwrote; a read here IS the value, so the case asserts the behaviour it was
+      protecting for the new reason: a value read before a Set still reads the same after it. This
+      is the third time a Beef case has had to be adapted rather than copied because its mechanism
+      retired, after the proxy's destructor and the data URL's bytes, and the rule is the same each
+      time: a case that still passes for a reason that no longer exists reads as cover.
+      TWO OF THE SEVEN WERE ALREADY COVERED, formatting and converting, by GuiValueTests, which has
+      seven cases over those two functions where the Beef had two. The sixth case here is mine: a
+      node value reading as no node once its node has gone, which the Beef tested only through a
+      script handle and through bindings, and which the model's own half of is reachable now.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
