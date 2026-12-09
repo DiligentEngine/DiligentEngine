@@ -2035,6 +2035,28 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       sampled at 51 points along its own parametric curve and all thirty named curves checked at
       both ends. A port that gets that right on the first run is a port of the arithmetic, not a
       transcription of it.
+      MOTION, which the splitters unblocked as intended: 419 Beef lines for 490 C# and 389 test
+      lines, 13 cases. What `transition` and `animation` declare, the four and eight longhands
+      each expands into so that every one cascades on its own, and the specs composed back out of
+      those longhands with a shorter list repeating to the length of the property or name list.
+      Motion.bf is deleted, and so is EASINGTESTS.BF: the check held back one commit ago reads a
+      sheet's transition through ParseTransitionList, which is Motion's, so that suite is now
+      ported whole, every case and every line of it.
+      THE SPECS KEEP THEIR CLASSES AND LOSE THEIR OWNERSHIP. The Beef said a spec owns its text so
+      it is a class, and a list of them owns its items, which the parsers add and the caller
+      deletes. A spec is still a class, being a thing a style run holds on to, but nothing owns
+      anything: a list of specs is a list of specs, and the nameless animation the Beef deleted at
+      the end of ParseAnimationList is simply never added.
+      THE FREE FUNCTIONS TOOK THE FILE'S NAME, which Easing's could not: no type in Motion.bf is
+      called Motion, so the `static {}` block became `static class Motion` and reads as
+      Motion.ParseTransitionList. Easing's had to be Easings, the struct having taken the name.
+      ITS OWN SUITE IS NOT PORTABLE: TransitionTests' fourteen cases build a UIWidget against a
+      StyleSheet and a StyleManager under a SceneRoot, four types in the cycle. What is checked
+      instead is the text, which is where this goes wrong if it does: the parts taken in any order
+      past the property, `all` and `ease` as the defaults a bare duration gets, the longhand text
+      an easing writes back as (a steps function as `steps(4, jump-both)`, ease-out as
+      `cubic-bezier(0, 0, 0.58, 1)`, a named curve by its name), the cycling of a short list, and
+      an unparsable longhand item falling back to its initial value.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings

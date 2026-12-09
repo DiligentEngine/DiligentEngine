@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using Xunit;
 
@@ -8,10 +9,9 @@ namespace Diligent.GUI.Tests;
 /// parametric points (x(s), y(s)); steps() against CSS's definitions of each jump position; the
 /// names against their CSS curves.
 ///
-/// Ported from the Beef's EasingTests, all six of its cases. ONE CHECK IS HELD BACK: the last
-/// three lines of the named curves case read a sheet's `transition` through ParseTransitionList,
-/// which lives in Motion.bf, so EasingTests.bf is kept until that lands, as CalcTests.bf is kept
-/// for its third case.
+/// Ported from the Beef's EasingTests, all six of its cases and every check in them, the last
+/// three lines of the named curves case included: those read a sheet's transition through
+/// ParseTransitionList, which is Motion's, and Motion landed with this.
 public class EasingTests
 {
     /// Within a relative epsilon, scaled by one plus the larger magnitude, as the Beef's Near
@@ -159,6 +159,13 @@ public class EasingTests
         Assert.Null(Easings.Parse("ease-out-wobble"));
         Assert.Null(Easings.Parse("ease-out-"));
         Assert.Equal(EasingKind.CubicBezier, Easings.Parse("ease-out")!.Value.Kind);
+
+        // A sheet's transition takes them too.
+        List<TransitionSpec> list = [];
+        Motion.ParseTransitionList("opacity 0.3s ease-out-elastic", list);
+        TransitionSpec spec = Assert.Single(list);
+        Assert.Equal(EasingKind.Named, spec.Timing.Kind);
+        Assert.Equal(EaseFamily.Elastic, spec.Timing.Family);
     }
 
     [Fact]
