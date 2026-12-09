@@ -2372,6 +2372,39 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       the two in step by hand does not work. What it is good for is ranking candidates; what
       settles them is reading the case, then the compiler. The same lesson the cycle graph taught,
       arriving again at the suite level.
+      KEYMAP AND TEXTEDITINGKEYS: 1,022 Beef lines for 1,358 C#, with 10 cases, 9 of them the
+      Beef's, 382 lines. Keymap is the largest file the member-level test has picked so far, and it
+      passed clean: its only mention of Node is a comment, and the `node.A`, `node.Left` and
+      `node.Kind` the member scan found are its OWN private PNode, the predicate parse tree. The
+      first cycle graph counted this file too.
+      TEXTEDITINGKEYS HAD NO SKELETON, and that was correct. The layer 7 pass walked the types each
+      Beef file declares; this one declares none of its own beyond a detail struct, its surface
+      being a free function and a constant in a static block. So it is the one GUI file written
+      here from nothing rather than filled in.
+      WHAT CAME WITH IT: 5 of KeymapTests' 17 cases and 4 of the 5 EventsTests cases still held, so
+      EventsTests.bf is down to ONE, for ActionManager. The other 12 KeymapTests cases need its
+      KeymapBed, a real scene of SceneRoot, UIWidget and Button.
+      THE CLASSIFIER WAS OPTIMISTIC A THIRD TIME, and this is the last time I will note it as news
+      rather than as the known property it now is: it passed 5 KeymapTests cases that reach a scene
+      only through the KeymapBed fixture, naming none of the cycle types themselves. Scoring a case
+      by the identifiers in its own body cannot see a fixture; the fix was to score against the
+      FIXTURE NAME as well, which took the count from 10 to 5. Read the case.
+      A PRIVATE NESTED ENUM CAME OUT TO NAMESPACE SCOPE. ContextPredicate.Op is used in the
+      signatures of the class's own private methods, and CA1034 asks that nested types not be
+      public while a private nested enum in those signatures reads worse than one beside the class.
+      It is ContextPredicateOp, internal, and this is a shape worth watching for: the Beef nests
+      freely where C# analysis pushes outward.
+      THE TOKENS ARE RANGES, NOT VIEWS. The Beef's ContextPredicate held a List<StringView> into
+      the text it was parsing and said so, valid only while Parse ran; here they are List<Range>
+      and the text is passed down the parse functions. The same borrowing with nothing held.
+      ANOTHER LOCAL FUNCTION HAD TO GO STATIC, Tokenize's two-character lookahead, which closed
+      over the text span; and the ContextPredicate doc comment had to be demoted to plain comment
+      lines, since `p && q` is not legal XML text. Both are already recorded rules, met again.
+      THE KEY NAME TABLE'S TEST IS THE ONE I WROTE, and it asks something different from the other
+      sized-array tests: Return is in the table TWICE on purpose, as "enter" and as "return", so
+      the question is not that codes are unique but that NAMES are, that every name reads back, and
+      that whichever spelling a binding uses, Return is shown and written one way. 58 names, two
+      Returns.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
