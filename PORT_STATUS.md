@@ -2000,6 +2000,41 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       about, that right to left mirrors it about the area's centre, and that it grows with the
       area up to its cap. A second expectation was wrong there too and the code was right: the cap
       binds from an area 10 ACROSS, not 20, because 10 times 0.4 is already the 4 it stops at.
+      EASING, with the two splitters it needed taken out of StyleValue.bf: 335 Beef lines into
+      Easing.cs and 118 into ParseUtil, with 291 test lines, 12 cases, 6 of them the Beef's whole
+      EasingTests. Easing.bf is deleted; EasingTests.bf is KEPT, its last three lines reading a
+      sheet's transition through ParseTransitionList, which is Motion's. StyleValue.bf is kept too
+      and is now partly ported: SplitTopLevel and SplitFunction are not to be ported again with
+      it.
+      WHY THE SPLITTERS MOVED, which is the GuiValue move again: everything that parses a CSS
+      value goes through them, they depend on nothing but ParseUtil's own trimming, and they live
+      in a file inside the cycle. They take RANGES rather than the Beef's List<StringView> and out
+      StringViews, for the reason CSSValues gives about its argument list: a span cannot be the
+      element of a generic collection, and one handed back through `out` could outlive what it
+      points at, so what comes back is WHERE each part is and the caller slices it.
+      THE GRAPH WAS MISSING A WHOLE CLASS OF DEPENDENCY, which Easing found. A Beef `static {}`
+      block holds functions that are visible across the namespace and are members of no type, so a
+      call to one names no type at all: Easing calls SplitFunction and SplitTopLevel and read as
+      free of the cycle while depending on a file inside it. The graph counts free function calls
+      now, and that took three further corrections of its own, each a real fault:
+        - a type's own method called without `this.` looks exactly like a free function call, so
+          UndoStack's own Push made an edge to StyleProperties, which declares a free Push, and
+          Accessibility's own Find made one to ElementTypes;
+        - a free function name declared in TWO files resolved to whichever was found first, so
+          Motion's call to its own AppendNumber read as a call into Keymap, which declares another;
+        - a name declared in several files cannot be resolved by name at all, so that edge is left
+          out rather than guessed.
+      WHERE THE MEASUREMENT STANDS, and this is the last time a single figure gets quoted as
+      though it were settled: 69 files with the rule as it now is, against 88, 82, 12 and 65
+      before it. The first estimate was the closest. A regex over the sources is a CANDIDATE
+      GENERATOR and not an oracle, and what it is good for is saying which file to try next; the
+      compiler says whether the try was right. Easing is the case in point, the graph still
+      showing its edge into StyleValue while the C# builds, because the splitters it wanted are
+      out of there now.
+      WHAT THE PORT GAINS BESIDES A FILE: all six Beef cases pass unchanged, including the Bezier
+      sampled at 51 points along its own parametric curve and all thirty named curves checked at
+      both ends. A port that gets that right on the first run is a port of the arithmetic, not a
+      transcription of it.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings

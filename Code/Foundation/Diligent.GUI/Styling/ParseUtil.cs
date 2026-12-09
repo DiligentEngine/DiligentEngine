@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Diligent.GUI;
 
@@ -71,5 +72,118 @@ internal static class ParseUtil
         }
 
         return s[start..i];
+    }
+
+    // SPLITTING. These two are the Beef's SplitTopLevel and SplitFunction, free functions in a
+    // `static {}` block in StyleValue.bf. They are here because they depend on nothing but the
+    // trimming above, and StyleValue is inside the module's cycle: Easing and Motion both parse
+    // through them and would otherwise have to wait for it. Same move, and the same reason, as
+    // the three helpers GuiValue took out of DataModel.
+    //
+    // RANGES rather than the Beef's List<StringView> and out StringViews, for the reason
+    // CSSValues gives about its own argument list: a span cannot be the element of a generic
+    // collection, and one handed back through `out` could outlive what it points at. What comes
+    // back is WHERE each part is in `value`, and the caller slices it.
+
+    /// The parts of `value` separated by `separator` at the top level, meaning outside
+    /// parentheses and quotes, each trimmed, with empty parts dropped, appended to `outParts`. A
+    /// space separator splits at any run of whitespace.
+    public static void SplitTopLevel(ReadOnlySpan<char> value, char separator,
+        List<Range> outParts)
+    {
+        ArgumentNullException.ThrowIfNull(outParts);
+
+        int depth = 0;
+        char quote = '\0';
+        int start = 0;
+        for (int i = 0; i <= value.Length; i++)
+        {
+            bool end = i == value.Length;
+            char c = end ? '\0' : value[i];
+
+            if (!end && (quote != '\0'))
+            {
+                if (c == quote)
+                {
+                    quote = '\0';
+                }
+
+                continue;
+            }
+
+            if (!end && ((c == '"') || (c == '\'')))
+            {
+                quote = c;
+                continue;
+            }
+
+            if (!end && (c == '('))
+            {
+                depth++;
+                continue;
+            }
+
+            if (!end && (c == ')'))
+            {
+                depth--;
+                continue;
+            }
+
+            bool isSeparator = (separator == ' ') ? IsWhiteSpace(c) : (c == separator);
+            if (end || ((depth == 0) && isSeparator))
+            {
+                Range part = Trimmed(value, start, i);
+                if (part.End.Value > part.Start.Value)
+                {
+                    outParts.Add(part);
+                }
+
+                start = i + 1;
+            }
+        }
+    }
+
+    /// `name(arguments)`: true, with where the name is in `value` and where what stands between
+    /// the parentheses is.
+    public static bool SplitFunction(ReadOnlySpan<char> value, out Range name,
+        out Range arguments)
+    {
+        name = default;
+        arguments = default;
+
+        Range whole = Trimmed(value, 0, value.Length);
+        int lo = whole.Start.Value;
+        int hi = whole.End.Value;
+
+        int open = lo;
+        while ((open < hi) && (value[open] != '('))
+        {
+            open++;
+        }
+
+        if ((open == lo) || (open >= hi) || (value[hi - 1] != ')'))
+        {
+            return false;
+        }
+
+        name = Trimmed(value, lo, open);
+        arguments = Trimmed(value, open + 1, hi - 1);
+        return true;
+    }
+
+    /// Where `s[start..end]` is once its surrounding whitespace is off, as a range into `s`.
+    private static Range Trimmed(ReadOnlySpan<char> s, int start, int end)
+    {
+        while ((start < end) && IsWhiteSpace(s[start]))
+        {
+            start++;
+        }
+
+        while ((end > start) && IsWhiteSpace(s[end - 1]))
+        {
+            end--;
+        }
+
+        return start..end;
     }
 }
