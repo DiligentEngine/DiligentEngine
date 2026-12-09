@@ -2326,6 +2326,24 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       there. That matches what the Beef said it was, a parameter object alive for the length of the
       ask, which is why it could borrow everything. If a widget ever needs to keep one past the
       call, that is the line to change.
+      THE NO-SCRIPTING DECISION, EXECUTED INSIDE THE GUI, which should have happened when the
+      module's file list was first counted rather than now. The decision table already says GUI
+      loses its Script edge; what was still sitting in the unported list was the code itself.
+      GuiScript.bf (383 lines, the GUI's script surface: GuiEvent and the node verbs that take a
+      script's functions) and GuiFacade.bf (283, the `Gui` facade a host sets on a script runtime)
+      are dropped, with ScriptVerbTests.bf (300) and TweenScriptTests.bf (136), both of which test
+      script verbs through a fake delegate and the reference counting that went with the collector.
+      Neither source could ever have compiled here: both open with `using Sedulous.Script`, and
+      there is no such module in this tree.
+      TWO DEAD C# SKELETONS WENT WITH THEM, GuiScript.cs and GuiFacade.cs, left by the layer 7
+      declaration pass before this was noticed: GuiEvent, GuiScriptDetail, GuiFacade,
+      GuiFacadeDetail and its KeyCapture, 25 lines declaring five types nothing referenced. The
+      skeleton pass declared every type in the module by rule, which was right, and these are the
+      ones the rule should not have reached.
+      TWEEN STAYS, and so do its tests that are not about scripts. The decision takes its
+      [Scriptable] sites and its script delegate, as it does everywhere, not the tweening.
+      THE REMAINING COUNT IS 75 SOURCES AND 119 SUITES, down from 77 and 121: the second number
+      that moved for a reason other than a translation.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
