@@ -7,12 +7,15 @@
        ONE ASSEMBLY, and it has to be. The Beef module shares a single `Sedulous.GUI` namespace
        across ten folders, and those folders form a COMPLETE CYCLE: Widgets names Core types 198
        times, Scene names them 105 times, and Core names Scene and Widgets back. Condensed at
-       file level it is one strongly connected cluster of roughly a hundred files and fifty
-       thousand lines, with about a dozen files outside it. ROUGHLY, because the measurement is a
-       regex over the sources and a member may share a name with a type: Transformable reads as
-       needing Node, which it names only in a comment, and as needing LayoutStyle, whose
-       `Position` enum shares a name with Transformable's own property, when in truth it needs
-       neither. The shape is not in doubt even so: this is not separable into projects without
+       file level it is one strongly connected cluster of 82 files and 47,427 lines, with 13 files
+       outside it: GuiReflect before it, and twelve that hang off it and follow.
+       MEASURED, and the figure here was wrong once. The graph is a regex over the sources, and
+       the first one read every capitalised word as a reference to the type of that name, which
+       overcounts wherever a member shares a name with a type: in `public EasingKind Kind` the
+       word `Kind` collides with ColorPicker's `Kind` type, and `String Text` collided with
+       Text.bf. Reading a word as a type only where it is neither a declarator's name nor a member
+       access brings the cluster down from 88 files to 82 and lifts four files clear of it.
+       The shape is not in doubt either way: this is not separable into projects without
        extracting interfaces the Beef does not have, which would be a redesign rather than a
        port. See PORT_STATUS for the order the work takes instead. -->
 

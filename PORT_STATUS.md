@@ -1659,22 +1659,71 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       and EventsTests calls PlacePopup but wants fourteen other cluster types. Placement is pure
       geometry and that is where a flip or a clamp goes wrong, so the flip, the shrink, the
       clamp, the gap, and the logical sides read in both directions are checked directly.
-      WHAT IS LEFT, measured rather than guessed, and it decides how the rest can be done.
-      Tarjan over the file graph puts 88 of the remaining 100 files, 49,192 of 53,213 lines, in
-      ONE strongly connected component holding Node. That is not a choice about ordering: Event
-      has `Node Target` fields and Node's own signatures take MouseEvent, so neither compiles
-      without the other, and every file in a cycle with Node is in the same position. Layer 2 was
-      the whole of what feeds that component from outside; ten files and 3,769 lines hang off it
-      and can follow it (LayoutImpl, AccessibilityImpl, GUIClusterImpl, Bindings,
-      DebugOverlayImpl, SvgDrawable, TextEditingKeys, StyleCheck, ImageDrawable, Disclosure).
-      So there is no green build to be had between the first file of that component and the
-      last, which rules out the file at a time approach the rest of this port has used. The way
-      through is a DECLARATION PASS: every type and member of the 88 files with bodies that
-      throw, which compiles, and then the bodies filled file by file, each landing with its Beef
-      suite as the types it needs become real. That keeps the build green and lets the suites
-      come back in the order the cluster allows, rather than all at the end. It is roughly 5,000
-      member signatures before the first of those suites can run, which is the price the module's
-      shape sets.
+      LAYER 3 is the three files that stand clear of the core once the graph is read properly
+      (Variant.bf, Commands.bf and ResourceProvider.bf, 655 Beef lines; 960 C# lines with 538
+      test lines), 25 cases, 2 of them the Beef's. A cell's value and the order two of them sort
+      in, a GUI's commands by id, and the seam a sheet loads an asset through. Only
+      CommandSetTests was portable: the Beef reaches Variant through ModelTests and the provider
+      through SheetsTests and StyleEngineTests, which build models and scenes and so sit in the
+      cycle, so Variant's reading, rendering and comparison, and the provider's data: URL
+      decoding, are checked directly instead.
+      THREE DIVERGENCES HERE. The collector takes half of Variant away. Its text, keys and
+      gradient were either BORROWED from the caller or OWNED by it; an `Object mOwned` recorded
+      which; Dispose freed what it owned; and View() handed out a copy owning nothing, because a
+      plain assignment of an owning Variant would otherwise make two owners of one string. A
+      string is immutable here and the keys and the gradient are references the collector keeps,
+      so IsOwner, View and Dispose are gone. Copy() STAYS, because it was never only about
+      ownership: it is a snapshot, for a caller keeping a value past the next change of the model
+      that gave it, and a Variant built from an array still aliases that array exactly as the
+      Beef's borrowed one did. FromCurve takes the ARRAY rather than the Beef's span, because a
+      span cannot be a field of a struct that lives in a model's list, and holding the caller's
+      array is the same borrowing by another spelling.
+      Second, a data: URL's payload is BYTES. The Beef percent decoded and base64 decoded
+      straight into a String, which is a sequence of UTF-8 bytes there, so inline SVG markup came
+      out correct with nothing said about it; the same code over a UTF-16 string would turn each
+      byte into a character and mangle every non-ASCII one in the markup. So the decoding produces
+      bytes and reads them as UTF-8 once at the end, which is what the Beef was doing implicitly,
+      and a test covers it with an e acute written as %C3%A9 and a clef written as four bytes.
+      Third, `IResourceProvider` is `ResourceProvider`. The Beef had to say in a comment that it
+      is an abstract class and not an interface, because it keeps the inline SVGs it has parsed;
+      in C# an I prefix would make that comment necessary at every encounter.
+      THE MEASUREMENT CORRECTED, and it was mine to correct. I reported 88 files and 49,192 lines
+      in the component holding Node, from a graph that read every capitalised word in a file as a
+      reference to the type of that name. That overcounts in one systematic way: in
+      `public EasingKind Kind = .Linear;` the word `Kind` names the MEMBER and collides with
+      ColorPicker's `Kind` type, so Easing read as needing ColorPicker, and `String Text` made
+      UndoStack need Text.bf. Counting a word as a type only where it is neither a declarator's
+      name nor a member access, and tokenising the punctuation so that `(Foo a, Bar b)` keeps
+      Bar, puts the component at 82 files and 47,427 lines of the 98 that were left, and lifts
+      four files clear of it: the three of layer 3, and GuiReflect, which needs Variant. Twelve
+      files and 3,911 lines still hang off the component and follow it (LayoutImpl,
+      AccessibilityImpl, GUIClusterImpl, Bindings, DebugOverlayImpl, SvgDrawable,
+      TextEditingKeys, StyleCheck, ImageDrawable, DragPreview, Tooltip, Disclosure).
+      THE CONCLUSION DOES NOT CHANGE, only its size. Event has `Node Target` fields and Node's
+      own signatures take MouseEvent, so neither compiles without the other, and every file in a
+      cycle with Node is in the same position: there is no green build to be had between the
+      first file of the component and the last, which rules out the file at a time approach the
+      rest of this port has used. The way through is a DECLARATION PASS over the 82: every type
+      and member with a body that throws, which compiles, and then the bodies filled file by
+      file, each landing with its Beef suite as the types it needs become real. That keeps the
+      build green and lets the suites come back in the order the cluster allows rather than all
+      at the end. Measured rather than guessed this time, that pass writes 461 types and about
+      4,770 members before the first cluster suite can run.
+      GUIREFLECT COMES BEFORE IT and is not part of it. `[GuiReflect]` is Beef COMPTIME, an
+      IComptimeTypeApply attribute that generates a type's property table from its declaration at
+      compile time, and 46 files in the module carry it or [GuiProperty]. It is not a scripting
+      facility, whatever GuiScript's comment about [Scriptable] suggests: the tables are read by
+      ElementTypes (the tag to type registry markup builds an element from), MarkupLoader,
+      StyleApplier, Bindings, Tween, StyleSelector, AccessibilityImpl and Node, so the no
+      scripting decision does not drop it. C# has no comptime, so it is a ROSLYN SOURCE
+      GENERATOR, which is the user's decision and the one the engine is already built for:
+      Diligent.Core.Generators holds ReflectCatalogGenerator, which does the same job for Core's
+      own [Reflect] types, for the same reason the player's trimmer gives (generated code is code
+      like any other, and the trimmer keeps what it names, where Assembly.GetTypes answers with
+      whatever survived). Its scoping carries over too: a generator sees only its own project's
+      syntax, so the GUI's table is per project, as SerializableRegistryGenerator's registry is,
+      and Toolkit, Docking, Profiler.GUI, Code and Gamekit each get their own; a type's chain to
+      the nearest reflected base still crosses assemblies, the base's table being a public static.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
