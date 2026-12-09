@@ -1724,6 +1724,43 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       syntax, so the GUI's table is per project, as SerializableRegistryGenerator's registry is,
       and Toolkit, Docking, Profiler.GUI, Code and Gamekit each get their own; a type's chain to
       the nearest reflected base still crosses assemblies, the base's table being a public static.
+      LAYER 4 is GuiReflect's RECORDS and the loose value helpers the generated code needs
+      (the hand written half of GuiReflect.bf, 870 Beef lines of which this is the part that is
+      not comptime, plus three functions lifted out of DataModel.bf; 855 C# lines with 616 test
+      lines), 18 cases. GuiReflect.bf is NOT deleted with this: its comptime half becomes the
+      generator, and the file goes when that lands, as CalcTests.bf is being held for the same
+      reason. DataModel.bf keeps VariantsEqual, the one of its helper group that needs Node.
+      WHY THE HELPERS MOVED. Every generated setter converts what it is given to the property's
+      type first, through the Beef's ConvertVariant, which lives in DataModel.bf inside the cycle.
+      The generated setters cannot wait for the cycle, so NumberOf, FormatVariant and
+      ConvertVariant come out of it and sit beside the tables as GuiValue.TryNumber, Format and
+      TryCoerce. They are NOT named after a variant on purpose: the Beef's took a System.Variant,
+      its any-value, and this module also has a Variant of its own, the value a model hands a view
+      for a cell. They are not the same thing, so the Beef's names would say the wrong one. A
+      loose value is an `object?` here, a boxed value or a reference, with none of the Beef's
+      ownership.
+      THE RECORDS ARE IMMUTABLE, which is the one structural change. The Beef built a table by
+      mutation: GuiTypeInfo kept a private Add, GuiMemberInfo a protected Describe and SetRange,
+      and the generated code reached them through [System.Friend]. C# has no friend access, and
+      the generated code for Toolkit or Docking is in another assembly, so a mutating builder
+      would have to be public and the records would then be writable by anyone. They take
+      everything by constructor instead, which is what Core's TypeDescriptor does for the same
+      reason, and is the right shape for a table many threads read; the generator emits one
+      constructor call per type with its properties as a collection expression. GuiMemberMarks
+      gathers the optional inspector metadata into one value so that a member carrying none of it
+      is spelt `default`, and it reads its three strings through null coalescing getters because
+      `default` runs no constructor.
+      TWO SMALLER ONES. A value struct's field was read and written through a `void*` at the
+      reader's own copy; unboxing copies in C#, so a setter taking the box by value would set a
+      field on a copy and throw the result away, and GuiFieldSetter takes it by reference and puts
+      the changed struct back. And GuiListInfo.ReleaseElement is gone with the rest of the
+      ownership: an element a list lets go of is collected, where the Beef released a counted one
+      and deleted any other.
+      THE TABLES IN THE SUITE ARE BUILT BY HAND, and that is deliberate for now. The Beef's
+      GuiReflectTests declares types carrying [GuiReflect] and checks what the comptime emitted,
+      so it can only come back with the generator; building the same tables by hand checks the
+      records and says exactly what the generator has to emit, which makes the suite the
+      generator's specification as well as the records' test.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
