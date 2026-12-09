@@ -2083,6 +2083,44 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       than a delegate, is still the right one, sparing an allocation and an indirection per part
       where its two callers wanted exactly two readings, but it is a choice and the comment now
       says so.
+      TEXT LAYOUT, the module's largest file: 1,939 Beef lines for 2,757 C# and 439 of tests, 17
+      cases. The inline formatter, the caret and selection geometry, CSS's face matching, the bidi
+      resolution and reordering, the three ellipses and the line builder. TextLayout.bf is KEPT:
+      its own suites load Roboto through a TrueType font service and shape it with HarfBuzz, and
+      TextLayoutTests also builds a Label and an EventDispatcher, so they come back with the
+      fixtures that load a font. Nothing else covers what is here, so 17 cases cover what needs no
+      font: the caret and selection geometry, which reads a layout's glyph runs whatever put them
+      there and so is exercised exactly by layouts built by hand, and the weight and face matching,
+      which is CSS's table lookup.
+      FOUR PLACES WHERE THE BEEF COUNTED UTF-8 BYTES, each of which a transcription would have got
+      wrong silently:
+        - an icon stands for 3 in the plain text, which is U+FFFC's length in UTF-8 bytes and is
+          ONE code unit. It is a named constant now, IconTextLength, because it is written in two
+          places and every offset after an icon depends on it;
+        - CodepointCount counted the bytes that are not UTF-8 continuation bytes; the same count
+          over UTF-16 is the chars that are not the low half of a surrogate pair;
+        - CodepointOffsets found a codepoint's start the same way, and finds it the same new way;
+        - the bidi scan tested `(uint8)Text[i] >= 0xD6`, a UTF-8 LEAD BYTE of U+0590 or above, and
+          UTF-16 says `Text[i] >= 0x0590` directly.
+      AND ONE THAT WOULD HAVE BEEN WRONG THE OTHER WAY. A glyph's cluster is a CODEPOINT index,
+      which was checked rather than assumed: ScaledFontView advances its cluster counter once per
+      codepoint, separately from its walk over code units. So the Beef's codepoint offset table is
+      still exactly what maps a cluster to a text offset, and only what it holds changes from bytes
+      to code units. Had clusters been code unit indices, keeping that table would have mis-mapped
+      every glyph past the basic plane.
+      FIVE C# SHAPES. A piece holds its run's STRING and a range into it, where the Beef borrowed a
+      StringView, because a piece lives in a list and a span cannot, and a string is a reference so
+      it borrows as much as the Beef did. The Beef's `IFont[1 + cMaxFallbacks]` on the stack is a
+      thread static buffer: C# cannot stackalloc an array of a managed type, and measuring runs per
+      piece per line, so allocating one each time would make the layout litter. ResolvedRunFont's
+      sized array of faces is an [InlineArray], as the rest of the port writes one. ForEachFaceStretch
+      and ForEachFamily took a delegate per item and hand back lists, one of them because its caller
+      accumulated into a variable a lambda cannot capture by reference. And a struct inside a List
+      is written through CollectionsMarshal.AsSpan: the Beef's list indexer handed back a reference
+      and C#'s hands back a copy, so `run.Glyphs[g].X += dx` moves nothing at all.
+      TWO EXPECTATIONS OF MINE WERE WRONG, both in the suite and both the code being right: LineOf
+      at a wrap gives the line the offset STARTS, not the one it ends, and stepping right from the
+      start of a wrapped line stays on that line because it is already past the wrap.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
