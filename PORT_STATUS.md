@@ -2145,6 +2145,39 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       framework's folding covers far more of Unicode, so swapping it in would change which item a
       keystroke finds, in scripts nothing has been tested against. Widening it is a decision of
       its own.
+      THE EDITING MODEL: UndoStack (101 Beef lines for 126 C#) and TextEditModel (574 for 769),
+      with EditingTests (9 cases) and TextEditingTests (9, plus one of mine), 466 lines of tests.
+      Four .bf go: both sources and both suites. TextEditModelTests.bf stays, needing TextArea.
+      OFFSETS ARE CODE UNITS here too, and Snap is where it shows: the Beef backed off a UTF-8
+      continuation byte before testing the grapheme boundary, and this backs off the low half of a
+      surrogate pair. The same rule in the other encoding, never stopping where a character cannot
+      begin.
+      THE NAME TABLE LOST ITS COMPILER. The Beef declared it `String[(int)TextEditCommand.Count]`,
+      so a command added without a name did not compile. A C# collection expression carries no such
+      bound: the same mistake would read past the end when something asked for that command's name.
+      EveryCommandHasAName is that check moved from the compiler to the tests, and it asks more than
+      the Beef's bound did: every command names itself, each name begins "text.", no two share a
+      name, each finds its way back through FindCommand, and a name that is not the model's finds
+      nothing. This is the SECOND time a sized-by-count Beef array has had to become a test, the
+      style slot table being the first; it is a pattern of this port, not an incident.
+      THE FILTER IS NO LONGER OWNED. The Beef's setter deleted the filter it held and took the new
+      one; here the old one is simply let go of, and null still means a fresh permissive filter
+      rather than none, as it did.
+      WHAT THE SUITES VALIDATED beyond the model, all eighteen cases passing on the first run:
+      Mnemonics over its hand-written case table (Latin-1, Latin Extended-A both parities, Greek,
+      Cyrillic, and the three exceptions), StartsWithIgnoringCase, EachFamily's quoted and spaced
+      family list, alike runs merging and spaces collapsing ACROSS runs, a mnemonic's underline
+      becoming a run of its own with its decoration placed 0.12 of the pixel height below the
+      baseline, LinkAt over a rich text and empty over a plain one, a font without a shaper taking
+      no ellipsis while its glyphs still place carets, and a view's ITextLines driving page moves,
+      Home and End and a goal column kept across two vertical moves.
+      EACHFAMILY TAKES A LIST where the Beef called a delegate per family. The same families in the
+      same order, without a closure per call; the ported case reads the list instead of appending
+      in a callback.
+      TEXTFIXTURES IS HALF PORTED, deliberately. Near and TestClipboard come over now, because these
+      suites need them; Load, Shown, ShownInOrder and OneRun load a real font and come with the bidi
+      suite, the first thing that needs one. TextFixtures.bf stays until then, and its two ported
+      members must not be ported again.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
