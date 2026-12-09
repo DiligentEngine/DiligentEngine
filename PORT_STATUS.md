@@ -2596,6 +2596,25 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       THE CASES WORK WITH THE NULL NODE, since no Node can be made yet, and that is not a gap: a
       slot does not hold its node for liveness, and what the table decides is whether a slot and
       generation still NAME what took them, which is answered without dereferencing anything.
+      SORTINGPROXYMODEL: 166 Beef lines for 182 C#, with 7 of its 8 cases. The eighth wires a
+      table view's header click to ToggleSort and waits on TableView. The model group is now
+      complete: Model, ListModel, StringListModel, TableModel, TreeModel and the proxy.
+      A DESTRUCTOR WENT, AND THE RETENTION TURNED ROUND. The Beef removed the proxy from its
+      source's client list as it was destroyed, so the source never called into freed memory.
+      Nothing dangles here, but the holding runs the other way: the SOURCE holds the proxy in its
+      client list, so a proxy outlives its last view for as long as its source lives. Setting
+      Source to null unhooks it, which is what the destructor amounted to. No IDisposable, since
+      unhooking is already reachable and nothing else is held.
+      AND ITS TEST WAS ADAPTED RATHER THAN COPIED, which is the part worth recording. The Beef's
+      case scoped a proxy, let it die, then changed the source: without the destructor that would
+      have reached freed memory. Ported literally the case would PASS WITHOUT TESTING ANYTHING,
+      since nothing is destroyed. So it asserts the reachable equivalent instead: Source set to
+      null resets the proxy's own views once, empties it, and the source's next change reaches its
+      own client and not the proxy. A case that still passes for a reason that no longer exists is
+      worse than no case, because it reads as cover.
+      THE STABLE INSERTION SORT IS KEPT as the Beef wrote it rather than handed to List.Sort, which
+      is NOT stable. Equal rows must keep their source order, and that is what makes a second sort
+      on another column predictable.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
