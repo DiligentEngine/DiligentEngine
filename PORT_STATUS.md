@@ -2057,6 +2057,32 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       an easing writes back as (a steps function as `steps(4, jump-both)`, ease-out as
       `cubic-bezier(0, 0, 0.58, 1)`, a named curve by its name), the cycling of a short list, and
       an unparsable longhand item falling back to its initial value.
+      TEXT RUNS, which turned out not to be part of a trio at all: 520 Beef lines for 715 C# and
+      198 of tests, 9 cases, all nine the Beef's TextRunsTests, and both .bf deleted. Rich text as
+      styled spans and inline icons, and the small markup that writes them, where a tag that is
+      malformed or unknown is kept as text and reported rather than dropped.
+      THE TRIO WAS TWO FILES AND A PHANTOM. The graph put Text, TextLayout and TextRuns in one
+      cycle, so all three would have had to land together, 3,193 lines before anything could be
+      checked. TextRuns' edge to Text was `Text.Set(other.Text)`, its own FIELD being called Text
+      and Text.bf declaring a type of that name: a word followed by a dot counts as a type under
+      the rule that catches `Sedulous.GUI.Action`, and a member access reads the same way. The
+      compiler settled it: TextRuns builds alone. So it landed alone, with its suite, instead of
+      waiting for 2,673 lines of its supposed neighbours.
+      THE OFFSET IN A DIAGNOSTIC was in BYTES in the Beef and is in code units here, which is the
+      UTF-16 rule Fonts set and TextSegmentation already follows. For markup that is all ASCII it
+      is the same number, and either way it is an index the caller can slice the markup with.
+      A RUN KEEPS ITS CLASS AND LOSES ITS OWNERSHIP, as Motion's specs did: the Beef said a run
+      owns its strings and so needs a deep Set, and a document owns its runs and its diagnostics.
+      Set is an assignment of fields now, and a document that lets go of its runs lets go of them.
+      Effects is a VALUE, so where the Beef wrote through `style.Effects.OutlineWidth = ...` into
+      the field, the changed copy has to go back.
+      AND A COMMENT OF MINE WAS WRONG, which this file is what found. CSSValuesDetail's ReadFour
+      said a delegate cannot take a span in C#, and that is not so: a NAMED delegate type may, and
+      TextRuns' TextMarkupColorResolver is one. What cannot is a Func over a span, a ref struct
+      being no valid generic argument. ReadFour's shape, taking `resolve` and a context rather
+      than a delegate, is still the right one, sparing an allocation and an indirection per part
+      where its two callers wanted exactly two readings, but it is a choice and the comment now
+      says so.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings

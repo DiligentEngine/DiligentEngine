@@ -93,9 +93,14 @@ internal static class CSSValuesDetail
     /// Up to four whitespace-separated parts of `s`, each read as a length; the count, or -1 when
     /// one does not read or there are more than four.
     ///
-    /// The Beef passed a `delegate float?(StringView)` to choose between parsing and resolving.
-    /// A delegate cannot take a span in C#, so the choice arrives as `resolve` and the context
-    /// instead: the two callers wanted exactly those two readings.
+    /// The Beef passed a `delegate float?(StringView)` to choose between parsing and resolving;
+    /// the choice arrives as `resolve` and the context instead, the two callers wanting exactly
+    /// those two readings, and that spares an allocation and an indirection per part.
+    ///
+    /// AN EARLIER VERSION OF THIS COMMENT SAID that a delegate cannot take a span in C#, which is
+    /// not so: a NAMED delegate type may, and TextRuns' TextMarkupColorResolver does. What cannot
+    /// is a Func over a span, a ref struct being no valid generic argument. The shape here is a
+    /// choice, then, and not a constraint.
     public static int ReadFour(ReadOnlySpan<char> s, ref PartArray parts, LengthContext ctx,
         float percentBase, bool resolve)
     {
