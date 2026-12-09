@@ -2419,6 +2419,74 @@ pixels (50%), Sample024's occlusion query reports 55296 pixels for the clear qua
 hidden one, Sample017 confirms a dedicated compute queue, and Sample019 shows its async upload
 fence completing.
 
+### The browser sample
+
+- [x] `Samples.WebTriangle` (239 code, 0 tests; measured 303 code lines plus a 110 line page, a
+      74 line boot script and a 27 line module anchor). The only sample that is not one of the thirty: a canvas shell, a
+      WebGPU device on it, and one WGSL triangle, built as a BROWSER APP rather than a console
+      one. It is the integration test for the web tier, since it is the only thing that puts
+      `Shell.Web`, `RHI.WebGPU` and the emdawnwebgpu port together.
+
+      WHAT IS PROVEN: it builds, it links with 54 wgpu entry points in the generated P/Invoke
+      table, it publishes to a 1.77 MB brotli site (7.71 MB raw, 16 files, of which the engine's
+      own four assemblies and the wgpu binding are about 150 KB; the rest is the AOT'd Mono
+      runtime and CoreLib), it serves with the right MIME types, and the page and its 6.3 MB
+      module load from another device over the LAN.
+
+      WHAT IS NOT PROVEN: that a triangle appears. It has never been run in a browser that
+      exposes WebGPU. `navigator.gpu` is declared `[SecureContext]`, so it exists only on https
+      or a loopback origin, and every attempt so far has been over http to a LAN address from a
+      phone, where it is correctly absent. The row is ticked for the port of the sample, NOT for
+      a verified frame; a screenshot on a loopback origin is what would settle it, and that is
+      the user's to take.
+
+      THE wgpu_native.c ANCHOR IS THE FINDING HERE, and nothing about it is guessable. wgpu.Net
+      declares every entry point as `[LibraryImport("wgpu_native")]`, which resolves to
+      wgpu-native's shared library on a desktop; a browser has no such library, because WebGPU
+      comes from navigator.gpu through emdawnwebgpu, LINKED INTO the module. Mono's wasm build
+      decides which P/Invoke modules to put in its table from the FILE NAMES of the native files
+      being linked (`_WasmPInvokeModules` is `%(_WasmNativeFileForLinking.FileName)`, in
+      WasmApp.Common.targets' _GenerateManagedToNative). With no native file called wgpu_native,
+      no such module is tabled, every wgpu import is dropped, and the published bundle contains
+      NO wgpu symbol at all: the backend would fail at its first call with nothing in the build
+      to say why. So the sample carries a C file that exists to be NAMED, contributing nothing,
+      and the port satisfies the symbols its name admits. It belongs with the binding rather than
+      with one sample, once a second web host wants it.
+
+      THE PUBLISH CONFIGURATION is three more things that had to be found; decision 25 has them
+      and the csproj repeats each beside the property it explains. `UseMonoRuntime` because .NET
+      11's browser-wasm defaults to a CoreCLR flavour that cannot relink at all;
+      `RunAOTCompilation` because the shell's listener registrations pass a function pointer and
+      Mono's interpreter has no trampoline for that signature; and the emcc port flags as
+      PROPERTIES rather than items, which MSBuild drops silently.
+
+      A DEBUG WEB BUILD DOES NOT EXIST. The WebAssembly SDK refuses outright with "AOT is not
+      supported in debug configuration (Configuration=Release required)", and AOT is not optional
+      here, so the two constraints collide. `RunAOTCompilation` is left unconditional on purpose:
+      a Debug publish then fails immediately with that message, rather than producing a site that
+      loads and dies inside the first listener registration with no managed exception to catch.
+      Do not "fix" it by conditioning AOT on Release.
+
+      THE EMSCRIPTEN CACHE IS NOT UNDER Bin with the rest of the output, and that is deliberate.
+      It has to be writable, because fetching the port writes into cache/ports and the SDK ships
+      its cache under Program Files; and it has to be ON THE SAME DRIVE AS THE SDK, because
+      building a port calls `os.path.relpath` between emscripten's own sources and the port's
+      build directory, which on Windows raises "path is on mount 'C:', start on mount 'D:'" for a
+      checkout on any drive but the system one. It points at LOCALAPPDATA, which is on the system
+      drive where Program Files is.
+
+      NOT REGISTERED IN THE SOLUTION, alone among the thirty three samples, and on purpose. It is
+      a browser-wasm project, so a solution that names it cannot be built at all without the
+      `wasm-tools` workload and its emscripten, and `WasmBuildNative` relinks natively on an
+      ordinary build rather than only on publish. Putting it in would make every full build and
+      every battery of the engine depend on roughly a gigabyte of extra tooling to compile one
+      sample. It is built and published by name instead. The inconsistency is deliberate; it is
+      recorded here so it is not read as an oversight and quietly "fixed".
+
+      The frame loop is `WebFrameLoop` in `Shell.Web`, a stand in for `Runtime.Web`, which is not
+      ported. The Beef sample reached `EmscriptenHtml5` directly, which is public there; here that
+      class is internal and a host gets those two entry points instead of twenty five raw ones.
+
 ### The two backend arms, to port later
 
 `SampleApp.CreateBackend` has three arms in the Beef: Vulkan, D3D12 (Windows only) and WebGPU
