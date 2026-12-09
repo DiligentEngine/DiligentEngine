@@ -2231,6 +2231,47 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       THE FREE FUNCTIONS went into a static class named Accessibility, the file's own name being
       free, as Easings and Motion went before them. cAccessItemIdBit became
       Accessibility.AccessItemIdBit.
+      THE CYCLE IS NOT A CYCLE OF FILES. IT IS A CYCLE OF MEMBERS. This is the most useful thing
+      measured since the cycle was first counted, and it changes the order of everything left.
+      Event.bf names Node twenty times and the graph therefore put it inside the cycle, with the
+      other sixty-odd files. But every one of those twenty is a FIELD OR PARAMETER TYPE: grepping
+      for member access through a Node-typed expression in Event.bf returns nothing at all. The
+      layer 7 skeleton pass already declared all 308 types, so `public partial class Node` exists
+      and empty, which satisfies a type reference completely. Event.bf therefore compiled against
+      it on the first build, 847 Beef lines for 1,055 C#, with Node still unported.
+      WHAT THIS MEANS for the remaining 82: a file is portable when every member it CALLS is
+      ported, not when every type it NAMES is. The skeletons broke every type-level edge months of
+      work ago; what is left are member-level edges, which are far sparser. The cycle will come
+      apart in many small pieces rather than one 69-file commit, and the test for each candidate is
+      cheap: grep for member access through the cycle-typed expressions, then let the compiler
+      rule.
+      COPYVARIANT IS RETIRED, and the collector did it rather than a decision of mine. Its contract
+      was "text copied, a value type copied, an object other than text shared by reference", which
+      is exactly what assigning an object does in C#: a string and a boxed value are immutable, so
+      sharing one IS owning a copy, and anything else was shared there too. DragPayload.Set
+      assigns and means precisely what the Beef's deep copy meant, which the ported case proves by
+      reassigning the source's Type afterwards. IsText and TextOf go the same way, `is string`
+      being the whole of what they did, so neither was lifted out of DataModel.bf.
+      WHAT THE BEEF CARRIED AS A VIEW, THIS CARRIES AS A STRING. An event lived for the length of a
+      dispatch and its text was a StringView of the dispatcher's buffer, so a handler could not
+      keep it. A C# string is immutable and the event holds a reference, so nothing here is valid
+      only for the call. That is a widening of what a handler may do, not a narrowing, and it is
+      recorded because a handler written against the Beef's rule will still be correct.
+      THE SUITE CAME OVER IN PART, 5 of the Beef's 15 EventsTests cases. Three of the other ten are
+      already covered: its two popup cases by PopupPlacementTests, which has thirteen of its own,
+      and its model index case by ModelIndexTests, which asserts everything that one did. Seven
+      wait on files still in Beef: four on Keymap, for KeyContextLayer, ContextPredicate and the
+      chords, two on MediaQuery, and one on ActionManager. EventsTests.bf stays, and the five that
+      came must not be ported again.
+      A FOURTH NAME TABLE, and the weakest of them: sCursorNames was sized by a LITERAL 20 rather
+      than by Cursor's count, so even the Beef's compiler would not have caught a cursor added
+      without a name, and CursorName would have read past the end. The case I added covers every
+      cursor both ways. The event name table is deliberately partial, PositionChanged having no
+      scripting name, so what is asked of it is that no two entries collide and that every name it
+      does carry goes both ways; the Beef's thirty-nine are still thirty-nine.
+      DRAGREQUEST.PREVIEW LOST ITS REFERENCE COUNTING, the Beef's setter having added a reference to
+      the node it took and released the one before. That is the collector's job, as everywhere else
+      in this port.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
