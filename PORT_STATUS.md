@@ -2432,6 +2432,39 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       1. They asserted the ownership protocol the collector removed, so they are not ported and not
       replaced; the behaviour they guarded, an action outliving or not outliving its manager, is
       the collector's now.
+      STYLEVALUE, which closes the partial recorded when Easing took its two splitters: 917 Beef
+      lines for 1,312 C#, with 15 cases, 486 lines. THE PARTIAL IS CLOSED CORRECTLY: SplitTopLevel
+      and SplitFunction are NOT re-ported; they live in ParseUtil, and every call site here indexes
+      the value with the Range the lifted pair fills, where the Beef's filled a StringView list.
+      ONLY FOUR OF THE 15 CASES ARE THE BEEF'S, and the reason is worth recording. Its own
+      StyleValuesTests reaches these parsers through ParseStyleValue, which lives in
+      StyleProperties.bf, or through BoxStyleTests, which builds a widget and a sheet; so of its 13
+      cases, 4 came (three colour ones and the variables one), 4 are ALREADY covered here by
+      LayoutStyleTests and MotionTests, and 5 wait on StyleProperties. Landing 917 lines of parser
+      on four cases that touch one of its functions would not have been porting it, so the other
+      11 are mine: angles in every unit, shadows in any token order, filters, text effect sizes
+      riding as spread or blur, every transform function and its composition, the transform origin,
+      stops settling to CSS positions, gradients' direction and shape, background layers, and side
+      lists filling in the CSS way. All 15 passed on the first run.
+      THREE COLOUR CASES WERE A REAL GAP, not a new file's tests: CSSValues.ParseColor landed long
+      ago and its three Beef cases had never been ported, because the suite they sit in could not
+      be reached then. Measuring before porting found them, and the same check found that four
+      other cases were already answered more closely elsewhere. BOTH HALVES OF THAT ARE THE POINT:
+      the question "which of this suite's cases are portable" has to be asked against what is
+      ALREADY COVERED as well as against what is missing.
+      THE `float[6]` BECAME AN INLINE ARRAY. TransformFunction.M was a Beef value array, so it sat
+      in the struct; a C# `float[]` would have put a heap array in every transform function and
+      made two of them share it on a copy. [InlineArray(6)] keeps it a value, which is what the
+      Beef meant.
+      A FOURTH, FIFTH AND SIXTH STRUCT THAT MUST BE MADE, NOT DEFAULTED, and this time they were
+      caught by looking before writing rather than by failing: TransformFunction's M is the
+      IDENTITY matrix, TransformOriginValue is 50% by 50%, and ShadowValue's colour is half-black.
+      One of my cases asserts the first of those directly, made against defaulted, since a
+      defaulted transform would compose to a zero matrix and collapse everything it touched.
+      PARSESIDES IS GENERIC OVER A SPAN-TAKING DELEGATE, which took a named generic delegate:
+      `SideParser<T>` where T is a struct. Func<ReadOnlySpan<char>, T?> is not expressible, a ref
+      struct being no valid generic argument, and this is the third place that rule has shaped a
+      signature.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
