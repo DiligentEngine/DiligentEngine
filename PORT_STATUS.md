@@ -2668,6 +2668,32 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       seven cases over those two functions where the Beef had two. The sixth case here is mine: a
       node value reading as no node once its node has gone, which the Beef tested only through a
       script handle and through bindings, and which the model's own half of is reachable now.
+      NODE'S THIRD STAGE AND THE ACTION MANAGER: the parent link, the drawn frame and quiet
+      invalidation, then ActionManager's 135 lines over them, with 11 cases of mine.
+      A PRIVATE SETTER RATHER THAN A FIELD PLUS A SUPPRESSION. Two of the stage's three values have
+      no writer yet: a parent is set by AddChild and RemoveChild, which wait on the stage that can
+      tell a dispatcher a subtree is leaving, and the frame number is written by the draw pass. As
+      the Beef's plain fields they were four build ERRORS here, CS0649 and IDE0044, and the analyzer
+      was right that nothing assigned them. A property with a private setter is the C# shape for a
+      value its own class writes, so it says what a field plus a pragma would have said, with no
+      pragma to remember to remove. The Beef read mParent directly all over the class; the port
+      reads Parent.
+      A SECOND TEMPORARY SEAM, on the same terms as the first. What the quiet counter decides is
+      read by the invalidation path, which has not landed, so nothing public can see that a bracket
+      took effect; Node carries an internal QuietInvalidations for the suite, and it goes when that
+      path arrives. The manager's quiet write is the behaviour that depends on it, and it is
+      testable through it: an action that cannot bring an out-of-view target into view reads 1 from
+      inside its own Update, and 0 once the tick is over.
+      NO BEEF CASE REACHES THE MANAGER DIRECTLY. All seven of its references go through
+      root.ActionManager, so they build a scene and come with SceneRoot; these 11 are mine, and
+      ActionTests' own note, which said the manager was the one file of its group that could not
+      come, was corrected in the same commit rather than left to read as still true.
+      A CASE OF MINE WAS WRONG AND THE CODE WAS RIGHT, which is worth recording because it is the
+      first time this way round in the module. The sub-millisecond case gave an action no target
+      and expected a scaled tick; the scale is asked FOR A NODE, so an action with no target is
+      never scaled and the full tick arrived. The Beef reads the same way. The fix gave the case a
+      target and added the rule it uncovered as a case of its own: a pause meant to stop everything
+      leaves a targetless action running, and the manager never even asks for the scale.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings

@@ -42,12 +42,14 @@ internal sealed class ProbeAction : Action
 /// Actions on a GUI's clock: TickAction's lifecycle, and the base class's target, tag, id, done
 /// callback and weak hold.
 ///
-/// NOT THE BEEF'S CASES. All six of its ActionTests cases tween a plain node through an
-/// ActionManager, and its one TickAction case, in EventsTests, builds an ActionManager too;
-/// ActionManager is the one file of this group that could not come, since it reads Node's
-/// WasOutOfView and brackets a quiet invalidation around it. So those seven wait on Node, and what
-/// is here covers what landed. Three of the Beef's TickAction assertions had no counterpart at
-/// all: they read RefCount, which the collector removed.
+/// NOT THE BEEF'S CASES. All six of its ActionTests cases tween a plain node through a SceneRoot,
+/// and its one TickAction case, in EventsTests, builds one too, so those seven wait on the root.
+/// Three of the Beef's TickAction assertions had no counterpart at all: they read RefCount, which
+/// the collector removed.
+///
+/// THE MANAGER ITSELF HAS LANDED since this was written, with Node's third stage, and has its own
+/// suite in ActionManagerTests. What waits on the root is the SCENE those seven cases build, not
+/// the manager.
 public class ActionTests
 {
     private static TimeSpan Sec(double s) => TimeSpan.FromSeconds(s);

@@ -257,6 +257,57 @@ public partial class Node
     /// property being pinned instead.
     internal bool IsStyleWriting => m_styleWriting;
 
+    /// How many quiet invalidations are open: inside them, a change that only repaints the node
+    /// marks it alone and asks for no frame.
+    private byte m_quietInvalidations;
+
+    /// Its parent, or null when it is in no tree.
+    ///
+    /// A PROPERTY WITH A PRIVATE SETTER, where the Beef had an mParent field read directly all
+    /// over the class. Two of this stage's three values have no writer yet: the tree that sets a
+    /// parent is AddChild and RemoveChild, which come with the stage that can tell a dispatcher a
+    /// subtree is leaving, and the frame number is written by the draw pass. As fields they were
+    /// four build ERRORS, since this port treats IDE0044 and CS0649 as errors and the analyzer was
+    /// right that nothing assigned them. A private setter is the C# shape for a value its own
+    /// class writes, so it says what a field plus a suppression would have said, without the
+    /// suppression to remember to remove.
+    ///
+    /// Until the tree lands a node's parent is always null, which is what a node in no tree has,
+    /// and the members below that walk upward answer correctly for that case.
+    public Node? Parent { get; private set; }
+
+    /// The host's frame it was last drawn in; 0 means not yet. One hidden or culled keeps an
+    /// older one.
+    public uint DrawnFrame { get; private set; }
+
+    /// The host's last drawn frame, as its root counts them; 0 outside a GUI or before one.
+    public virtual uint LastDrawnFrame => (Parent != null) ? Parent.LastDrawnFrame : 0;
+
+    /// Not drawn in the host's last frame: hidden, culled, or under something culled.
+    public bool WasOutOfView
+    {
+        get
+        {
+            uint last = LastDrawnFrame;
+            return (last != 0) && (DrawnFrame != last);
+        }
+    }
+
+    /// Open quiet invalidations, for the suite to read.
+    ///
+    /// THE SECOND TEMPORARY SEAM, for the same reason as the first: what this counter decides is
+    /// read by the invalidation path, which has not landed, so nothing public can see that a
+    /// bracket took effect. The action manager's quiet write is the behaviour that depends on it
+    /// and is testable through this. It goes when the invalidation path arrives.
+    internal int QuietInvalidations => m_quietInvalidations;
+
+    /// Between these, its invalidations mark it alone, as a hidden node's do: a change that only
+    /// paints it differently, made while it is out of view, asks for no frame, since it shows when
+    /// something brings it into view, which redraws on its own.
+    public void BeginQuietInvalidation() => m_quietInvalidations++;
+
+    public void EndQuietInvalidation() => m_quietInvalidations--;
+
     protected partial class Listener
     {
     }
