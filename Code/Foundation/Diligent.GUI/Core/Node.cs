@@ -114,8 +114,36 @@ public partial class ElementTable
 public partial class Node
 {
     /// Where a weak reference to a node resolves: its GUI's table, a slot and a generation.
+    ///
+    /// A DEFAULTED ONE NAMES NOTHING, which is the point of it: its generation is 0 and a table
+    /// hands out generations from 1, so a reference left zeroed never resolves to a node. That is
+    /// why this one does NOT need to be made rather than defaulted, unlike the table's own Slot:
+    /// here zero is the meaningful answer.
     public partial struct ElementRef
     {
+        public ElementRef()
+        {
+        }
+
+        public ElementRef(ElementTable? table, uint slot, uint generation)
+        {
+            Table = table;
+            Slot = slot;
+            Generation = generation;
+        }
+
+        public ElementTable? Table { get; set; }
+
+        public uint Slot { get; set; }
+
+        public uint Generation { get; set; }
+
+        /// The node it names, or null once that node is gone, its GUI has gone, or it names
+        /// nothing at all.
+        public readonly Node? Resolve() => Table?.Resolve(Slot, Generation);
+
+        /// Whether it names anything: a table and a generation it handed out.
+        public readonly bool IsEmpty => (Table == null) || (Generation == 0);
     }
 
     // Overrides where the geometry is wrong (`nav-up`, `nav-down`, `nav-left`, `nav-right`,
@@ -159,20 +187,75 @@ public partial class Node
     /// style.
     public partial class UnstyledValues
     {
+        public bool Captured { get; set; }
+
+        public float Alpha { get; set; } = 1.0f;
+
+        public Thickness Padding { get; set; }
+
+        public LayoutStyle Layout { get; } = new LayoutStyle();
+
+        public bool Visible { get; set; } = true;
+
+        public bool Enabled { get; set; } = true;
+
+        public bool ClipChildren { get; set; }
     }
 
     /// While one is open, the node's setters write without pinning: what a sheet applies, and a
     /// widget's defaults (set in its constructor, the values a sheet returns to). Held by `using`,
     /// so it ends with its block.
-    public partial struct StyleWriteScope
+    ///
+    /// IDISPOSABLE STAYS HERE, where it went everywhere else in this port: the Beef's `~this`
+    /// pattern was usually about freeing memory, and this one is not. Disposing restores the flag
+    /// it found, so the scopes NEST, and a collector cannot do that at the right moment. A scope
+    /// made without `using` would leave the node pinning nothing for the rest of its life.
+    public partial struct StyleWriteScope : IDisposable
     {
+        private readonly Node m_node;
+        private readonly bool m_was;
+
+        public StyleWriteScope(Node node)
+        {
+            ArgumentNullException.ThrowIfNull(node);
+
+            m_node = node;
+            m_was = node.m_styleWriting;
+            node.m_styleWriting = true;
+        }
+
+        public void Dispose() => m_node.m_styleWriting = m_was;
     }
 
-    /// One argument of a translated text: a literal, or a value of the GUI's data by name. A
-    /// class: it owns its text.
+    /// One argument of a translated text: a literal, or a value of the GUI's data by name.
     public partial class TranslationArgument
     {
+        public string Text { get; set; } = string.Empty;
+
+        public bool IsName { get; set; }
+
+        public void Set(TranslationArgument other)
+        {
+            ArgumentNullException.ThrowIfNull(other);
+
+            Text = other.Text;
+            IsName = other.IsName;
+        }
     }
+
+    /// Whether the node's setters are writing on the sheet's behalf rather than code's, which is
+    /// what StyleWriteScope turns on. The rest of Node, and the pinning this decides, comes with
+    /// the stages still to land.
+    private bool m_styleWriting;
+
+    /// What a scope turned on, for the suite to read.
+    ///
+    /// A SEAM, AND A TEMPORARY ONE. The Beef's scope is observable through the node's setters,
+    /// since a pinned property is one a sheet then leaves alone; none of those setters has landed
+    /// yet, so nothing public can see whether a scope took effect. Rather than land the scope
+    /// untested, this says so out loud. It goes when the setters arrive and the suite can watch a
+    /// property being pinned instead.
+    internal bool IsStyleWriting => m_styleWriting;
 
     protected partial class Listener
     {

@@ -2615,6 +2615,32 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       THE STABLE INSERTION SORT IS KEPT as the Beef wrote it rather than handed to List.Sort, which
       is NOT stable. Equal rows must keep their source order, and that is what makes a second sort
       on another column predictable.
+      NODE'S NESTED VALUES, the second stage of Node.bf: ElementRef, UnstyledValues,
+      TranslationArgument and StyleWriteScope, with 5 cases of mine. Everything else left in the
+      module now depends on Node, which was measured first: every remaining small file is a widget
+      over UIWidget or ButtonBase, and those wait on Node too. So the knot is the only way on, and
+      it is being taken in stages rather than in one commit of 7,700 Beef lines.
+      ZERO IS THE MEANINGFUL ANSWER for an ElementRef, which is why it is NOT an eighth
+      made-rather-than-defaulted struct: a table hands out generations from 1, so a reference left
+      zeroed names nothing, and that is exactly what a defaulted one should mean. The table's own
+      Slot is the opposite case and must be made. Worth writing down together, because the two
+      structs sit ten lines apart and the rule is reversed between them.
+      IDISPOSABLE STAYS ON STYLEWRITESCOPE, where the Beef's destructors went everywhere else. Its
+      Dispose restores the flag it FOUND rather than clearing it, so the scopes nest, and a
+      collector cannot do that at the right moment. This is the distinction the port has been
+      drawing all along: a Beef destructor that freed memory goes, one that restores state stays.
+      A TEMPORARY SEAM, SAID OUT LOUD. A scope's effect is observable through the node's setters,
+      since a pinned property is one a sheet then leaves alone, and not one of those setters has
+      landed. Rather than land the scope untested, Node carries an internal IsStyleWriting for the
+      suite to read, with a comment that it goes when the setters arrive and the suite can watch a
+      property being pinned instead. The alternative was an untested type or a case that asserts
+      nothing.
+      THE TABLE'S CASES WERE STRENGTHENED, not churned. ElementTableTests was written against the
+      null node, since Node.bf had not started; this stage makes Node instantiable, so the cases
+      now assert IDENTITY where they could only assert null. The reused-slot case is the one that
+      gained most: that a handle to the node which held a slot before does not resolve to the one
+      holding it now can only be stated with two real nodes, and that is the case the generation
+      exists for.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings

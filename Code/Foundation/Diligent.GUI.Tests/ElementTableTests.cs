@@ -8,19 +8,24 @@ namespace Diligent.GUI.Tests;
 /// cases build a scene out of SceneRoot and the widget tree, so they come with those. This is the
 /// first stage of Node.bf, so what is asserted here is the whole of what landed.
 ///
-/// A NODE CANNOT BE MADE YET, the rest of Node.bf being unported, so every case works with the
-/// null node. That is not a gap in the cases: a slot does not hold its node for liveness, and
-/// what the table decides is whether a slot and generation still NAME the thing that took them,
-/// which is answered without ever dereferencing it.
+/// THESE CASES NOW HOLD REAL NODES. They were written against the null node, since Node.bf had
+/// not started; its second stage makes the type instantiable, so what a slot resolves to can be
+/// checked by identity rather than only for null. A slot still does not hold its node for
+/// liveness: what the table decides is whether a slot and generation still NAME the thing that
+/// took them.
 public class ElementTableTests
 {
     [Fact]
     public void ASlotIsCountedFromOneSoAZeroedHandleNeverResolves()
     {
         ElementTable table = new ElementTable();
+        Node node = new Node();
 
-        uint slot = table.Take(null!);
+        uint slot = table.Take(node);
         Assert.Equal(1u, slot);
+
+        // The slot and the generation it was handed name the node that took them.
+        Assert.Same(node, table.Resolve(slot, table.Generation(slot)));
 
         // A generation starts at 1, so a reference left at zero names nothing.
         Assert.Equal(1u, table.Generation(slot));
@@ -37,8 +42,10 @@ public class ElementTableTests
     public void FreeingASlotRaisesItsGenerationSoOldHandlesStopResolving()
     {
         ElementTable table = new ElementTable();
-        uint slot = table.Take(null!);
+        Node node = new Node();
+        uint slot = table.Take(node);
         uint generation = table.Generation(slot);
+        Assert.Same(node, table.Resolve(slot, generation));
 
         table.Free(slot);
 
@@ -56,30 +63,38 @@ public class ElementTableTests
     public void AFreedSlotIsReusedUnderANewGenerationRatherThanGrowingTheTable()
     {
         ElementTable table = new ElementTable();
-        uint first = table.Take(null!);
-        uint second = table.Take(null!);
+        Node one = new Node();
+        Node two = new Node();
+        uint first = table.Take(one);
+        uint second = table.Take(two);
         Assert.Equal(1u, first);
         Assert.Equal(2u, second);
 
         table.Free(first);
-        uint reused = table.Take(null!);
+        Node three = new Node();
+        uint reused = table.Take(three);
 
-        // The same slot comes back, and its generation has moved on, so a handle to the node that
-        // held it before does not resolve to the one that holds it now.
+        // The same slot comes back under a new generation, so a handle to the node that held it
+        // before does not resolve to the one that holds it now. This is the case the generation
+        // exists for, and it can only be stated with two real nodes.
         Assert.Equal(first, reused);
         Assert.Equal(2u, table.Generation(reused));
         Assert.Null(table.Resolve(reused, 1));
+        Assert.Same(three, table.Resolve(reused, 2));
 
         // The other slot was untouched by any of it.
         Assert.Equal(1u, table.Generation(second));
+        Assert.Same(two, table.Resolve(second, 1));
     }
 
     [Fact]
     public void ClosingTheTableStopsEveryHandleAndKeepsTheSlotsOutOfTheFreeList()
     {
         ElementTable table = new ElementTable();
-        uint slot = table.Take(null!);
+        Node node = new Node();
+        uint slot = table.Take(node);
         Assert.False(table.IsClosed);
+        Assert.Same(node, table.Resolve(slot, 1));
 
         table.Close();
         Assert.True(table.IsClosed);
@@ -94,7 +109,7 @@ public class ElementTableTests
         // A slot freed after the close is NOT offered again, so a table being torn down does not
         // hand the same slot to a node made during the teardown.
         table.Free(slot);
-        uint next = table.Take(null!);
+        uint next = table.Take(new Node());
         Assert.Equal(2u, next);
     }
 
@@ -102,12 +117,13 @@ public class ElementTableTests
     public void ResolveWeakIsResolveThroughTheUntypedSeam()
     {
         ElementTable table = new ElementTable();
-        uint slot = table.Take(null!);
+        Node node = new Node();
+        uint slot = table.Take(node);
 
         // The Beef had this for IScriptWeakTable, which the no-scripting decision dropped; the
         // method stays because it is the table's own untyped answer, and it must agree with
         // Resolve in every case.
-        Assert.Null(table.ResolveWeak(slot, table.Generation(slot)));
+        Assert.Same(node, table.ResolveWeak(slot, table.Generation(slot)));
         Assert.Null(table.ResolveWeak(slot, 0));
 
         table.Close();
