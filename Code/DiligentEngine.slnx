@@ -20,6 +20,7 @@
     <Project Path="Foundation/Diligent.VG.Backend.Tests/Diligent.VG.Backend.Tests.csproj" />
     <Project Path="Foundation/Diligent.VG.Resource/Diligent.VG.Resource.csproj" />
     <Project Path="Foundation/Diligent.VG.SVG/Diligent.VG.SVG.csproj" />
+    <Project Path="Foundation/Diligent.GUI/Diligent.GUI.csproj" />
     <Project Path="Foundation/Diligent.VG.SVG.Tests/Diligent.VG.SVG.Tests.csproj" />
     <Project Path="Foundation/Diligent.VG.Resource.Tests/Diligent.VG.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Textures/Diligent.Textures.csproj" />
@@ -197,6 +198,7 @@
     <Project Path="Foundation/Diligent.Geometry.Resource.Tests/Diligent.Geometry.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.PropertyAnimation.Tests/Diligent.PropertyAnimation.Tests.csproj" />
     <Project Path="Foundation/Diligent.GUI.Resources.Tests/Diligent.GUI.Resources.Tests.csproj" />
+    <Project Path="Foundation/Diligent.GUI.Tests/Diligent.GUI.Tests.csproj" />
     <Project Path="Foundation/Diligent.Net.Replication.Tests/Diligent.Net.Replication.Tests.csproj" />
     <Project Path="Foundation/Diligent.Net.Tls.MbedTls.Tests/Diligent.Net.Tls.MbedTls.Tests.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Bidi.Tests/Diligent.Fonts.Bidi.Tests.csproj" />

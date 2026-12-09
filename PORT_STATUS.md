@@ -1578,6 +1578,63 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 ### Wave 7: 6 of 17 (65,718 code, 42,641 tests)
 
 - [ ] `GUI` (50,835 code, 30,812 tests)
+      IN PROGRESS, layer 0 of the module: the 16 Beef files that depend on nothing else inside
+      it, as 17 C# files and 3,668 lines, with 50 cases from 6 of the Beef's suites. ONE
+      ASSEMBLY, and it has to be: the module shares a single namespace across ten folders and
+      those folders form a complete cycle, so what remains is one strongly connected cluster of
+      roughly a hundred files. The csproj carries the argument.
+      HOW THE ORDER WAS FOUND, and what the finding is worth. A regex over the sources, with
+      comments and string literals stripped, condensed to a file graph and run to a fixed point:
+      it says a dozen files compile before the cluster. It is a LOWER BOUND, not an answer,
+      because a member may share a name with a type and no regex can tell them apart:
+      Transformable reads as needing Node, which it names only in a comment, and as needing
+      LayoutStyle, whose `Position` enum shares a name with Transformable's own property, when it
+      needs neither. Three of the files in this layer (Rect, Transform2D, Transformable) were
+      reported as blocked and are not, and the compiler, not the graph, is what found them: it
+      asked for Transform2D, which asked for Rect. The graph settled the SHAPE, which is not in
+      doubt; the build order came from building.
+      The layer: Diagnostic, DebugOverlay, Thickness, Rect, Transform2D, Transformable,
+      Reactive, MutationQueue, Clipboard, FrameStats, TextSegmentation, ParseUtil, CSSValues
+      (which splits in two, its calc() grammar and colour helpers under CSSValuesDetail), Theme,
+      InputFilter and RangeValue.
+      Six divergences, each forced. TEXT IS UTF-16, so TextSegmentation's grapheme and word
+      boundaries walk code units where the Beef walked UTF-8 bytes, and the place a caret may not
+      stand is between a high and a low surrogate rather than on a continuation byte; this was
+      not a choice but the rule `Fonts` already set, and it reuses TextUtil.DecodeCodepoint so
+      GUI's offsets and Fonts' agree. InputFilter's predicate takes an `int` code point, because
+      a C# `char` would hand a filter half a surrogate pair. Transform2D's composers return
+      nothing where the Beef returned `ref this` to chain, as its own tests did: a struct method
+      cannot return a reference to itself, and returning a Transform2D by value would have kept
+      the chain's spelling and broken its meaning, so a chain became successive statements, which
+      applies the same mutations in the same order. ColorArguments returns RANGES rather than the
+      Beef's four StringViews, since a span's element may not be a ref struct, and ReadFour lost
+      its delegate, since a C# delegate cannot take a span. Rect KEEPS the Beef's name beside
+      Core's Rectangle, because they are not the same type: this one carries the edge accessors,
+      the mirroring helpers and a union, and FromRectangle and ToRectangle are the seam. CA1716
+      is off for the assembly, as it is for Fonts, RHI and VFS: `Property` is reserved because VB
+      spells a keyword that way, and Property<T> read beside StringProperty, Computed and Effect
+      is worth more than a renamed one.
+      THE FOUR DESTRUCTORS, which is the decision with teeth. Reactive gave Observable, Observer,
+      Effect and EffectScheduler a `~this`, because Beef links are raw pointers and a deleted
+      object must unlink or leave a dangling one. The collector takes cycles, so most of that
+      work has nothing to do here, and the port keeps exactly the two pieces that are NOT about
+      memory: an Effect must leave its scheduler's queue, or a scheduler holding the last
+      reference to a retired effect still runs it, and a retired EffectScheduler must release
+      what is queued on it, or each effect keeps pointing at a scheduler that will never flush
+      and IsQueued stays true, which stops the effect responding to changes at all. Both are
+      IDisposable. Observable, Observer and Property are not: nothing runs them, and an observer
+      that keeps a property alive is keeping something it may yet read. DetachAll stays public,
+      and the Beef test that deleted a property to prove an effect kept no dangling source now
+      asks for that unlink directly, which is the same event by the only means C# has. The
+      fifth retirement of an ownership transfer in this port and the fifth to need nothing in its
+      place; MutationQueue's Enqueue is the sixth.
+      ONE CASE HELD BACK, named rather than dropped: CalcTests' third, that a transition between
+      a calc() and a plain length blends each unit, needs StyleInterpolationDetail.MixLength from
+      inside the cluster. CalcTests.bf stays on disk until it lands. The other six suites are
+      ported whole and their Beef files are gone with them.
+      Theme's stylesheet was lifted out of the Beef mechanically rather than retyped, its uniform
+      leading indentation removed and nothing else, because 178 lines of CSS copied by hand is
+      how a stray character gets into a sheet nobody reads closely.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
