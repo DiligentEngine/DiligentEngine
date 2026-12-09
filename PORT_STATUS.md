@@ -2121,6 +2121,30 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       TWO EXPECTATIONS OF MINE WERE WRONG, both in the suite and both the code being right: LineOf
       at a wrap gives the line the offset STARTS, not the one it ends, and stepping right from the
       start of a wrapped line stays on that line because it is already past the wrap.
+      TEXT, what a widget measures and draws with: 734 Beef lines for 967 C# and 265 of tests, 11
+      cases, all eleven the Beef's TextTests. Text.bf and TextTests.bf are deleted, and so is
+      TEXTLAYOUT.BF, which should have gone with the last commit: its source was fully translated
+      there, and the rule is that a .bf goes when its SOURCE does. Keeping one is for a file only
+      PARTLY ported, as GuiReflect.bf and StyleValue.bf are; TextLayout's suites lagging is not
+      that. Its two suites stay as .bf of their own, waiting on the fixtures.
+      THE BEEF'S OWN ASSERTIONS VALIDATE TEXTLAYOUT, which is the point of this commit beyond the
+      file. TextTests needs no font file at all: it declares a MockFont of six pixels per code unit
+      and twelve of line height, so it came over whole, and its eleven cases drive LayOutText end
+      to end. Wrapping at spaces with the broken space kept on the line, a word longer than its
+      line taking its own, min-content at no width, CSS's half-leading from a set line height,
+      letter spacing widening a measure, the clamp keeping the first lines and reporting itself,
+      alignment within bounds both ways, white-space Pre keeping breaks where NoWrap collapses
+      them, and the draw guards producing no geometry without a font. All eleven passed on the
+      first run, over 2,757 lines of formatter written from the Beef without being able to run any
+      of it.
+      WHAT THE MOCK SHOWS about the C# Fonts surface: CachedFont declares its atlas non-nullable
+      while the code that reads one checks it for null, FontDraws taking a font with no atlas at
+      its word. A font with no atlas is a real state, so the declaration is what is out of step;
+      the suite passes `null!` and says why rather than inventing an atlas.
+      SIMPLELOWERCASE IS THE BEEF'S TABLE, not char.ToLowerInvariant, and that is deliberate: the
+      framework's folding covers far more of Unicode, so swapping it in would change which item a
+      keystroke finds, in scripts nothing has been tested against. Widening it is a decision of
+      its own.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
