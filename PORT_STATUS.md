@@ -1827,6 +1827,42 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       anything. The shells file shrinks as it goes and is deleted when the last signature lands.
       Then the bodies, file by file, each with its Beef suite as the types it needs become real.
       Always green, reviewable a file at a time, and the same destination.
+      LAYER 6 is THE CYCLE'S ENUMS, 66 of them holding 527 cases, 992 C# lines into 28 files
+      that are the start of their Beef file rather than a translation of it, so no .bf is
+      deleted here; 101 test lines, 5 cases. It needed no shells after all, which is the thing worth recording: an enum's cases
+      name nothing but the enum, so an enum compiles with none of the cycle around it, and a
+      NESTED enum goes inside `partial class Container` in the container's OWN permanent file,
+      where its members will go later. Nothing has to be moved afterwards and no scaffolding file
+      was written. Shells are needed when member signatures start, not before.
+      LIFTED BY SCRIPT, for the reason port_theme.py lifted 178 lines of CSS: 527 cases whose
+      position is their value, where a slip is a wrong key code or a wrong style kind that nothing
+      would notice until something behaved oddly. 65 came over mechanically; DialogRole did not,
+      being the only one of the 66 that is more than its cases. A Beef enum may declare methods
+      and a C# enum may not, so its Name and Named sit beside it in a static class, Name as an
+      extension so `role.Name()` still reads about the way `role.Name` did.
+      HOW THE LIFT WAS CHECKED, which matters more than the lift. A count written into a test
+      cannot catch a case the lifter dropped, because the count would be wrong the same way and
+      would agree with it. So the cases were read back out of the .bf and out of the .cs by two
+      readers sharing no code and compared name for name in order: 65 enums, 527 cases, no
+      difference. The checker earned its place at once by reporting KeyCode as 21 cases against
+      the Beef's 118, and the investigation found the CHECKER at fault, not the lift: it read one
+      case per line where the Beef writes the keyboard several to a line. The emitted file had all
+      118. A failing check says something disagrees, not which side is wrong.
+      WHAT THE COUNTS IN THE SUITE ARE FOR, then: the next edit, not this one. They say how many
+      cases the six longest enums are supposed to have, those being where a case is most easily
+      lost. The rest of the suite is the behaviour: DialogRole's round trip, the pinned values
+      (TextEffectPart's 1, 2 and 4, which TextRuns masks a byte with, and KeyCode's Unknown at 0
+      with the Shell bridge mapping platform codes onto the order after it), and NavOverride's
+      Count sentinel, which the Beef sized an array by and which therefore has to be the number of
+      real overrides.
+      THREE SMALL DIVERGENCES. NavOverride's cases were spelt NavOverrideUp and so on inside an
+      enum already called NavOverride; C# scopes a case under its type, so the prefix said it
+      twice and CA1712 refuses it, leaving Up, Down, Left, Right, Next, Previous and Count. Two
+      doc comments in StyleProperties named a CSS grammar with angle brackets, which a C# doc
+      comment reads as XML, and are prose now, as the same problem was handled earlier in the
+      port. And TextEffectPart is NOT marked [Flags] although its values are bits: the Beef keeps
+      the mask in a separate byte field and casts the enum to it, so no combined value of the enum
+      type ever exists.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
