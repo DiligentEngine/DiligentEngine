@@ -1945,6 +1945,35 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       shape: the 128 pixel limit the Beef pinned, a region carrying its page and rectangle, and a
       baker written against the interface answering nothing while it waits and out of its atlas
       once it has baked.
+      LAYER 8'S FIGURE WAS WRONG TOO, and this is the fourth measurement of the same thing. The
+      cycle is 65 FILES AND 36,611 LINES, with 29 files and 15,543 lines outside it. The run of
+      figures is 88, 82, 12 and now 65, and each move has a cause worth keeping, because the
+      lesson is about the method and not the number:
+        - 88 counted every capitalised word, so a member sharing a name with a type made an edge;
+        - 82 dropped a word after another identifier, which fixed the DECLARATION and not the USE;
+        - 12 required a type POSITION, which fixed the use and then threw away every
+          NAMESPACE QUALIFIED name: `Sedulous.GUI.Action` puts a dot before Action, and the rule
+          skipped anything after a dot as a member access. The Beef writes 24 references to Action
+          that way, 32 to ItemId, 22 to StyleSheet. Those are real edges and they were all gone.
+        - 65 keeps the type position rule and follows a dotted chain back to its root, counting
+          the name when the root is a namespace and not when it is a value.
+      WHAT IS STILL MISSING, so the figure is read as a FLOOR: a cast, `(Node)x`, has the same
+      shape as passing a member, `f(Kind)`, and a nested type reached through its owner,
+      `Node.ElementRef`, roots at a type rather than a namespace. Both are invisible to the rule,
+      so the cycle is at least 65 files.
+      WHAT DOES NOT CHANGE, and the reason the work so far stands: the method is the topological
+      order as a source of CANDIDATES and the compiler as the judge. PictureBaker was ported out
+      of what 88 and 82 both called the cycle and the compiler agreed it needed nothing, which is
+      the check that matters. The shells matter more under this figure, not less: 65 files cannot
+      be ported one at a time, and every type already existing is what will let their signatures
+      be written at all.
+      WHAT IS PORTABLE NOW, measured and listed rather than estimated: DrawContext (164, nothing),
+      Easing (335, nothing), Drawable (41, after DrawContext), Disclosure (38, after DrawContext),
+      Motion (419, after Easing), the Text trio (3 files, 3,193, mutually cyclic, after
+      DrawContext), UndoStack (101, after Text), TextEditModel (574, after UndoStack) and
+      Accessibility (305, after Text). GuiReflect's 870 stand outside too but wait on the
+      generator's stage two. The other twenty, StyleApplier and StyleManager and Tween among them,
+      each name something in the cycle and follow it.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
