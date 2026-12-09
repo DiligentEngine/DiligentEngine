@@ -2508,6 +2508,31 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       LENGTHUNITCOUNT LIVES ON LENGTHVALUE here, not at namespace scope: an earlier commit had
       already moved the Beef's free constant onto the type, so this file calls it there. A small
       thing, but it is the kind of place where a port drifts if each file guesses.
+      THE TWO PICTURE DRAWABLES: ImageDrawable (49 Beef lines for 62 C#) and SvgDrawable (132 for
+      132), with 11 cases, 3 of them the Beef's. Its SvgDrawableTests has eleven cases that each
+      reach MarkupFixtures, NodeFixtures, SceneFixtures or WidgetFixtures, so all eleven wait on
+      the widget tree and the other eight here are mine.
+      A ONE-PASS RANKING OF THE REMAINING 67 FILES was run first, by which unported types each one
+      names, and it is worth recording that IT OVERSTATES COUPLING. Names like Kind, Source, Slot,
+      Element and Image are nested types or fields in several files at once, so a file gets
+      charged for naming a type it never touches: ImageDrawable was charged for `Image` when its
+      Image is ImageData from the imaging module, and NodeBox for three such names while its only
+      member access is on a VG stroke style. The ranking is a cheap first sort; the member test and
+      then the compiler decide. That is the same lesson a third time, now at the whole-module
+      level.
+      THE OWNERSHIP FLAG WENT OUT OF SVGDRAWABLE. The Beef took its document either borrowed, from
+      the resource provider, or owned, parsed from text, with an `owns` argument and a destructor
+      that deleted the owned one; SVGDocument is a plain class with nothing native behind it, so
+      the collector settles both cases and the flag had nothing left to say. FromText stays,
+      because parsing is still a question.
+      IMAGEDRAWABLE CARRIES ITS OWN TINT BESIDE THE BASE'S COLOUR, which the Beef's three cases
+      never touch: Drawable has Color and Alpha, ImageDrawable adds Tint, and only Tint reaches
+      what it draws. One of my cases pins which is which, because a widget reading the wrong one
+      would be a quiet bug rather than a loud one.
+      DEVICESCALE IS READ, NOT SET. The baker asks for a picture in DEVICE pixels, so the test that
+      checks the scale is applied had to set the VG TRANSFORM rather than the context's scale: C#
+      made it a read-only property derived from the transform, as the Beef computed it on demand.
+      Worth noting because a test that wanted to set it would otherwise look like a missing setter.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
