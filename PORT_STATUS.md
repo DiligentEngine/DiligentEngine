@@ -2209,6 +2209,28 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       FIVE FIXTURE MEMBERS SIT UNUSED for now: Roboto, RobotoBold, Shown, ShownInOrder and OneRun,
       which only TextLayoutTests.bf calls. It waits on Label and EventDispatcher, both in the cycle.
       They came over with the file because the fixture is one unit, and they are the Beef's.
+      THE ACCESSIBILITY MODEL: 305 Beef lines for 369 C#, with 286 of tests, 8 cases, NONE of them
+      the Beef's. Its AccessibilityTests and ItemAccessibilityTests, twelve cases between them,
+      build a real scene out of Button, Label, SceneRoot, StyleManager, EventDispatcher and
+      ItemView, every one in the cycle, so neither could come over. What landed is the half of the
+      file that stands alone, and the suite covers exactly that half: the roles and their names,
+      the leaf roles read whole, the action and state bits, an item's id against an element handle,
+      and the deep copies a node, an update and a request make. The Beef's two suites come with the
+      widgets they need.
+      A THIRD SIZED-BY-COUNT ARRAY. sRoleNames was declared `String[(int)AccessRole.Count]`, so the
+      Beef's compiler refused a role without a name; EveryRoleHasAName is that check moved to the
+      tests, after the style slots and the text editing commands. It asks more than the bound did:
+      every role names itself, each name is lower case, no two share a name, each finds its way
+      back through AccessRoleNamed, and a name that is no role comes back None. THREE of these in
+      one module is the clearest single cost of the language change in this port, and the pattern
+      is now settled: a Beef array sized by an enum's Count becomes a test of the same name shape.
+      THE DEEP COPIES ARE TESTED AS COPIES, not just as equal values. A node's four id lists and an
+      update's node list are checked by moving the SOURCE on afterwards and reading the copy again,
+      which is the property the Beef's `Set` existed for and the one a shallow assignment would
+      quietly break. Set from itself is checked to change nothing, since the Beef guarded that.
+      THE FREE FUNCTIONS went into a static class named Accessibility, the file's own name being
+      free, as Easings and Motion went before them. cAccessItemIdBit became
+      Accessibility.AccessItemIdBit.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
