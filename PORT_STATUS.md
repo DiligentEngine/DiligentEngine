@@ -1910,6 +1910,41 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       this change can reach. Layer 5 was the opposite case and did want the full run: adding a
       generator to Diligent.Core.Generators puts it inside the compilation of the 34 projects that
       load that project as an analyzer.
+      LAYER 8 CORRECTS THE MEASUREMENT A THIRD TIME, and this time it changes what the rest of
+      the module costs. THE CYCLE IS 12 FILES AND 14,543 LINES, not 82 and 47,427. I had reported
+      it twice too large, and the reason is the same both times: the graph counted a word as a
+      reference to a type of that name wherever it appeared.
+      Dropping a word that FOLLOWS another identifier fixed `public EasingKind Kind`, the
+      declaration. It did nothing for `Kind == .Linear`, the USE, and a member read as an
+      expression looks exactly like a type named the same. Easing stayed in the cycle on that one
+      edge and nothing else. So a word counts now only where the code around it can mean nothing
+      but a type: the next token is a dot, an identifier, a generic bracket, `[` or `?`, or the
+      previous token is new, scope, as, is, typeof, append or a colon. A bare word followed by an
+      operator, a comma or a semicolon is a VALUE, and that is the class the earlier rules let
+      through. A CAST is the one type position this cannot see, `(Node)x` being the same shape as
+      `f(Kind)`, so the rule now errs toward MISSING an edge, and the compiler is the judge of any
+      file it calls free.
+      WHAT THE MODULE ACTUALLY LOOKS LIKE, of the 95 files and 52,208 lines left:
+        - the cycle holding Node, 12 files and 14,543 lines: Event, Node, EventDispatcher, Keymap,
+          Navigation, StyleProperties, StyleValue, Image, Label, Menu, UINode, UIWidget;
+        - four smaller cycles: Text with TextLayout and TextRuns (3 files, 3,193); MarkupLoader
+          with ElementTypes, ItemView, ListView, TableView and TreeView (6 files, 4,153);
+          CSSParser with StyleSheet (2 files, 1,944); Tween with TweenImpl (2 files, 1,168);
+        - and 70 SINGLE FILE groups, 27,207 lines, in a topological order, each of which can be
+          ported on its own with its Beef suite, which is how every other module in this port was
+          done.
+      So more than half of what is left is ordinary work, and the declaration pass is wanted only
+      for five bounded groups, the largest of them 12 files. The shells of layer 7 are what make
+      even those tractable, and they were not wasted: every type existing is what lets a file be
+      ported without its neighbours.
+      THE FIRST ONE OUT, as proof rather than argument: Drawing/PictureBaker.bf, 54 Beef lines for
+      58 C# and 104 of tests, 4 cases, and the .bf deleted. It is a struct and an interface over
+      ImageData, Rectangle and SVGDocument, all of them already ported, and the compiler agreed it
+      needed nothing of the cycle. Its own Beef suites are not portable (DrawingTests,
+      BorderImageTests and SvgDrawableTests each build a scene), so what is checked is the seam's
+      shape: the 128 pixel limit the Beef pinned, a region carrying its page and rectangle, and a
+      baker written against the interface answering nothing while it waits and out of its atlas
+      once it has baked.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
