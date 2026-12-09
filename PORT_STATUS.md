@@ -3398,6 +3398,28 @@ Dated, with the reason, so none of them gets re-litigated from memory.
       `--experimental-wasm-exnref`: the module is built with `-wasm-use-legacy-eh=0`, so it
       uses the new exception handling proposal.
 
+26. **2026-12-08. Render.Tests is serialised, because its shared collection covered a third of
+    what needed it.** Found by the battery rather than by reading: one run in six failed
+    `FrameBytesTests.AFramePublishesTheBytesItWroteForTheGpuWhileTheProfilerRecords` with
+    "Expected: 0, Actual: -1", and the same case passed five times out of five alone. The -1 is
+    that suite's own Counter helper reporting a counter ABSENT rather than zero, so
+    `profiler.LatestFrame` had handed back a frame belonging to another class's renderer.
+
+    THE EXISTING GUARD WAS RIGHT AND TOO SMALL. `SharedGlobals` was built for exactly this, and
+    its comment says why: the profiler is process wide and a frame's record takes the LAST value
+    set for a counter. Five classes joined it. But FIFTEEN classes in the suite construct a
+    `MeshRenderer` or a `RenderFrame`, so ten could still render beside an armed profiler.
+
+    Serialising the assembly is the fix rather than adding ten more `[Collection]` attributes:
+    that would serialise almost the whole suite anyway and would be one more thing to remember
+    the next time a class renders a frame. `RHI.DX12.Tests` and `Render.Backend.Tests` already
+    carry the same line. Verified over eight consecutive runs, still two seconds.
+
+    WHAT THIS SAYS ABOUT THE EARLIER BATTERIES: the single unidentified failure in the first
+    battery of 2026-12-08, the one whose line a `tail` cut off and which did not reproduce on the
+    rerun, was almost certainly this. An intermittent that clears on a rerun is the kind a clean
+    battery hides, which is why it is recorded rather than only fixed.
+
 ## Open questions
 
 Still open, from `PortPlan.md`, and each one blocks something eventually:
