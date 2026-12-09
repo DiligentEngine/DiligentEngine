@@ -14,7 +14,7 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,296 tests pass and 2 Linux-only skip, with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 95 of 139 rows, plus the descriptor generator and the samples |
+| modules ported | 96 of 139 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 2504 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
@@ -601,7 +601,7 @@ Started, in file order rather than as one commit:
 - [x] `Messaging` (215 code, 161 tests)
 - [x] `Lod` (85 code, 60 tests)
 
-### Wave 4: 24 of 26 (44,696 code, 18,114 tests)
+### Wave 4: 25 of 26 (44,696 code, 18,114 tests)
 
 Vulkan first, and the wave holds 28 modules. `RHI.DX12` (8,593 code, and NO tests of its own)
 and `RHI.WebGPU` (6,718 code, 2,790 tests) were DEFERRED and are now in hand, their bindings
@@ -814,7 +814,71 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
       including an include edit that rebuilds everything, and the dist root whose only Shaders
       content is the pack entering pack mode while a stage file beside it goes back to
       development
-- [ ] `Shell.Web` (1,230 code, 0 tests)
+- [x] `Shell.Web` (1,230 code, 0 tests; measured 2,187 code and 827 test lines). The browser
+      shell: one HTML canvas as the window, and the DOM's own events behind the Shell
+      interfaces, over emscripten's html5.h. 134 cases, NONE of them the Beef's, which had no
+      suite at all; see the note on what they can reach.
+
+      THE STRUCTS WERE CHECKED AGAINST THE EMSDK'S OWN html5.h, not transcribed from the Beef,
+      because the browser writes them and hands over a pointer: every field, and
+      EM_HTML5_SHORT/MEDIUM/LONG_STRING_LEN_BYTES at 32, 64 and 128, matches field for field,
+      the deprecated `canvasX`/`canvasY`/`padding` of the mouse event included.
+
+      EVERY C `bool` IS A `byte`. html5.h declares them as C's one byte `bool` and C#'s is not
+      blittable: it marshals as a four byte Win32 BOOL by default, and `[UnmanagedCallersOnly]`
+      refuses it outright, which is what all nine listeners are. `EM_BOOL` returns and the
+      `useCapture` arguments go the same way, at the cost of `!= 0` at the read sites.
+
+      THE LISTENERS REACH THE MANAGER THROUGH A GCHANDLE. The Beef passed
+      `Internal.UnsafeCastToPtr(this)` as userData, which a tracing collector cannot be given:
+      the browser keeps that pointer for the life of the listener, across any number of
+      collections. One `GCHandle.Alloc` per manager, its IntPtr as the userData, and the handle
+      is what Dispose frees, which is why the manager and the shell are `IDisposable` where the
+      Beef had destructors.
+
+      THE SELECTOR IS PINNED UNMANAGED MEMORY. `NativeWindow.Window` is the canvas CSS selector
+      and the WebGPU backend keeps it, so a managed string's address will not do: the window
+      copies it once into `NativeMemory` and every caller gets that same pointer, freed on
+      Dispose.
+
+      ONE DEFECT FIXED RATHER THAN CARRIED, and it would have killed the sample. `PollGamepads`
+      now gates on `emscripten_sample_gamepad_data`'s own result. `emscripten_get_num_gamepads`
+      reads `JSEvents.lastGamepadState`, which sampling creates; where sampling FAILS (a browser
+      with no Gamepad API, or any host without `navigator.getGamepads`) that field stays
+      undefined and the getter throws a JS TypeError that takes the WHOLE MODULE down. The Beef
+      discarded the sample result and trusted the negative return its own comment documents,
+      which emscripten does not give. Measured, under node: the module died with "Cannot read
+      properties of undefined (reading 'length')".
+
+      WHAT THE 134 CASES CAN REACH, and it is half the module. Every emscripten call is behind an
+      `OperatingSystem.IsBrowser()` guard, the run time split this port uses in place of
+      `#if BF_PLATFORM_WASM`, so a desktop run reaches none of them. What is covered is the pure
+      logic: the DOM code to KeyCode table (the largest single piece, and the one where a
+      mistake is SILENT), the per frame latches and their edges, the standard mapping's button
+      and axis tables, the window bookkeeping, the refusals and the clipboard. What is NOT
+      covered is every listener and poll, and the sample is what exercises those.
+
+      A LINK CHECK STOOD IN for what tests cannot reach, and it found the constraint below. A
+      throwaway browser-wasm app referencing this shell was published and run under node: 21 of
+      the 25 declared entry points reached the generated pinvoke table and resolved, the four
+      absent being the two the frame loop uses (they belong to `Runtime.Web`, which is not
+      ported, so this shell declares but never calls them), `emscripten_set_canvas_element_size`
+      behind an uncalled setter, and `emscripten_set_focus_callback_on_thread`, which the Beef
+      declares and never registers either.
+
+      A WEB BUILD MUST BE AOT COMPILED, which is the finding that matters most here and was not
+      guessable. The listener registrations pass a FUNCTION POINTER, and Mono's interpreter has
+      no interp-to-native trampoline for that signature: an interpreted build aborts inside the
+      first registration with `aot-runtime-wasm.c <disabled>` and no managed exception to catch.
+      With `-p:RunAOTCompilation=true` the same call is made and answers. Bisected shape by
+      shape: a double return, an enum return with pointer arguments and double pointer arguments
+      all work interpreted; the function pointer argument is the one that does not. The spike of
+      decision 25 proved reverse P/Invoke with a two argument shape and so did not catch this.
+
+      NODE CANNOT GO FURTHER THAN THAT. The registrations that remain read the DOM
+      (`emscripten_set_pointerlockchange_callback_on_thread` reaches `document.body`), and node
+      has neither `document` nor `window`, so it throws for the host rather than for anything the
+      shell did. The DOM half wants a browser, which is what the sample is for.
 - [x] `Image.DDS` (1,061 code, 500 tests). The DDS container under both header forms, the
       legacy FourCC one and the DX10 extension that NAMES the DXGI format: parsed as it stands
       keeping the payload bytes layer major, any level decoded to an Image through bcdec, and the

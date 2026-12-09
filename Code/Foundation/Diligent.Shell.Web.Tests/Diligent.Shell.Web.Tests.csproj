@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- xunit v3 test projects are executables: the runner is linked into the test assembly. -->
+
+  <!-- WHAT THESE CAN AND CANNOT REACH. The Beef suite for this module does not exist, so these
+       are not parity with anything. They cover the half of the shell that is pure logic and runs
+       anywhere: the DOM code to KeyCode table, the per frame latches, the standard mapping's
+       button table, and the services that answer without a browser. Nothing here touches an
+       emscripten entry point, because off browser the shell's own guards refuse every one of
+       them; that half needs a browser and is checked by the sample. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Shell.Web.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Shell.Web\Diligent.Shell.Web.csproj" />
+  </ItemGroup>
+
+</Project>
