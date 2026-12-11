@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 113 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1813 under `Code/` |
+| modules ported | 114 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1802 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -995,7 +995,7 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
       `SupportsExtension` takes a span, which is what GetExtension now answers with, and the
       parameter is `extension` rather than the Beef's `@extension`: it is not a C# keyword.
 
-### Wave 5: 15 of 16 (18,731 code, 13,134 tests)
+### Wave 5: 16 of 16, COMPLETE (18,731 code, 13,134 tests)
 
 - [x] `VG` (6,426 code, 3,552 tests). Ported in four layers rather than as one commit, as
       `Core` was: the module is 44 files and 6,380 lines of Sedulous with 5,739 of tests, which is
@@ -1141,7 +1141,21 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
       implementations dispose and the read loop's `out string` do not sit in one body. The
       RETIRED stream list goes too: it existed so deleting a stream could not free the delegate
       that was running, and dropping the reference is all that is needed.
-- [ ] `Pipeline.Core` (675 code, 0 tests)
+- [x] `Pipeline.Core` (675 code, 0 tests; measured 619 code lines, 707 in C#). COMPLETE, and the
+      Beef had no suite for it: every type here is a declaration or a two line accessor, and what
+      exercises them is the importer's and the cook's own suites.
+      The cook pipeline's vocabulary: an authoring `Asset` (its source file, typed as a
+      `SourcePath`), what a build consumes beyond it (`AssetDependencies`), the context a builder
+      cooks against, the export target and its capability flags, `IAssetBuilder` itself, the
+      creator a File > New runs, and the two registries a host fills.
+      THREE DIVERGENCES, all the collector's doing.
+      THE REGISTRIES DO NOT DELETE what an unregister takes out: dropping the reference is all
+      that is needed, and a builder holding anything disposable disposes it itself. Same for the
+      creator's `Run`, which the Beef owned and deleted.
+      `AssetSource.ReadText` ANSWERS the text where the Beef appended to a String the caller
+      owned, since a C# string is immutable and every caller made a fresh one anyway.
+      A `CookTarget`'s id is a `string` where the Beef held a borrowed `StringView` over a literal
+      that outlived the cook.
 - [x] `Net.Tls.MbedTLS` (measured 353 code, 485 tests; 609 and 591 in C#). COMPLETE, 12 cases,
       the Beef's 12. `Net.Tls.MbedTls` in C#, since the rest of the port writes an acronym past
       two letters as a word. The Mbed TLS backend of the TLS seam: TLS 1.2 and 1.3, the client
