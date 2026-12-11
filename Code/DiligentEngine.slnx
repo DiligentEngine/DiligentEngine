@@ -172,6 +172,8 @@
     <Project Path="Pipeline/Diligent.Pipeline.Core/Diligent.Pipeline.Core.csproj" />
     <Project Path="Pipeline/Diligent.Pipeline.Importer/Diligent.Pipeline.Importer.csproj" />
     <Project Path="Pipeline/Diligent.Pipeline.Importer.Tests/Diligent.Pipeline.Importer.Tests.csproj" />
+    <Project Path="Pipeline/Diligent.Pipeline.Cook/Diligent.Pipeline.Cook.csproj" />
+    <Project Path="Pipeline/Diligent.Pipeline.Cook.Tests/Diligent.Pipeline.Cook.Tests.csproj" />
     <Project Path="Foundation/Diligent.Vfs.Pak/Diligent.Vfs.Pak.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Resource/Diligent.Scenes.Resource.csproj" />
     <Project Path="Foundation/Diligent.Heightfield.Resource/Diligent.Heightfield.Resource.csproj" />

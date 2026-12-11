@@ -1,0 +1,209 @@
+using System;
+using System.Text;
+using Diligent.Content;
+using Xunit;
+
+namespace Diligent.Pipeline.Cook.Tests;
+
+/// What a plan decides needs cooking, and what a cook leaves behind.
+[Collection(CookCollection.Name)]
+public sealed class CookPlanTests
+{
+    [Fact]
+    public void AFullCookThenACleanPlan()
+    {
+        using CookFixture fixture = new CookFixture("scratch_cook_full");
+        fixture.WriteSourceFile("a.txt", "12345");
+        Guid a = fixture.AddWidget("A", 10, "a.txt");
+        Guid b = fixture.AddWidget("B", 20);
+
+        CookDriver driver = fixture.MakeDriver();
+
+        CookPlan plan = new CookPlan();
+        driver.Plan(plan);
+        Assert.Equal(2, plan.Dirty.Count);
+        Assert.Equal(0, plan.UpToDate);
+
+        CookStats stats = new CookStats();
+        driver.Execute(plan, stats);
+        Assert.Equal(2, stats.Cooked);
+        Assert.Equal(0, stats.Failed);
+
+        // The hot reload handoff lists exactly what was rebuilt.
+        Assert.Equal(2, stats.CookedProducts.Count);
+        Assert.Contains(a, stats.CookedProducts);
+        Assert.Contains(b, stats.CookedProducts);
+
+        // A product carries its SOURCE's identity and the builder's product type, and its content
+        // is what the bake produced.
+        Instance? productA = fixture.CookedDb.GetInstance(a);
+        Assert.NotNull(productA);
+        Assert.Equal("Diligent.Pipeline.Cook.Tests.CookWidgetProduct", productA.TypeName);
+        Assert.Equal(15, fixture.CookedValue(a));
+        Assert.Equal(20, fixture.CookedValue(b));
+
+        // And the next plan finds nothing to do.
+        CookPlan again = new CookPlan();
+        driver.Plan(again);
+        Assert.Empty(again.Dirty);
+        Assert.Equal(2, again.UpToDate);
+    }
+
+    [Fact]
+    public void AnEditDirtiesExactlyItsConsumer()
+    {
+        using CookFixture fixture = new CookFixture("scratch_cook_edit");
+        fixture.WriteSourceFile("a.txt", "12345");
+        Guid a = fixture.AddWidget("A", 10, "a.txt");
+        _ = fixture.AddWidget("B", 20);
+
+        CookDriver driver = fixture.MakeDriver();
+        {
+            CookPlan plan = new CookPlan();
+            driver.Plan(plan);
+            driver.Execute(plan, new CookStats());
+        }
+
+        Assert.Equal(0, CookFixture.PlanDirty(driver));
+
+        // The FILE changes. A different size, so the stat memo cannot answer for it.
+        fixture.WriteSourceFile("a.txt", "1234567");
+        {
+            CookPlan plan = new CookPlan();
+            driver.Plan(plan);
+            Assert.Single(plan.Dirty);
+            Assert.Equal(a, plan.Dirty[0].Source);
+            driver.Execute(plan, new CookStats());
+        }
+
+        Assert.Equal(17, fixture.CookedValue(a));
+
+        // The SETTINGS change, which moves the envelope's hash rather than a file's.
+        {
+            Instance instance = fixture.SourceDb.GetInstance(a)!;
+            CookWidgetAsset asset = new CookWidgetAsset
+            {
+                Quality = 11,
+            };
+            asset.FileName.Set("a.txt");
+            Assert.True(instance.WriteObject(asset).IsOk);
+        }
+
+        {
+            CookPlan plan = new CookPlan();
+            driver.Plan(plan);
+            Assert.Single(plan.Dirty);
+            driver.Execute(plan, new CookStats());
+        }
+
+        Assert.Equal(18, fixture.CookedValue(a));
+
+        // And a BUILDER version bump re-cooks every product of that builder, which is what makes a
+        // cook logic change safe to ship. The two switches stay set until the case ENDS, as the
+        // Beef's defer kept them: the clean check below has to see the recipe they cooked against.
+        try
+        {
+            CookWidgetBuilder.CurrentVersion = 2;
+            {
+                CookPlan plan = new CookPlan();
+                driver.Plan(plan);
+                Assert.Equal(2, plan.Dirty.Count);
+                driver.Execute(plan, new CookStats());
+            }
+
+            // So does a change of what the builder compiles against (a script cook's surface).
+            CookWidgetBuilder.CurrentEnvironment = 0x5EED;
+            {
+                CookPlan plan = new CookPlan();
+                driver.Plan(plan);
+                Assert.Equal(2, plan.Dirty.Count);
+                driver.Execute(plan, new CookStats());
+            }
+
+            {
+                CookPlan plan = new CookPlan();
+                driver.Plan(plan);
+                Assert.Empty(plan.Dirty);
+            }
+        }
+        finally
+        {
+            CookWidgetBuilder.CurrentVersion = 1;
+            CookWidgetBuilder.CurrentEnvironment = 0;
+        }
+    }
+
+    [Fact]
+    public void AReadChainsAndAReferenceDoesNot()
+    {
+        using CookFixture fixture = new CookFixture("scratch_cook_chain");
+        fixture.WriteSourceFile("tex.bin", "xx");
+        Guid texture = fixture.AddWidget("Texture", 1, "tex.bin");
+
+        // One asset READS the texture and another only REFERENCES it.
+        Guid material = fixture.AddChain("Material", texture);
+        Guid scene = fixture.AddChain("Scene", Guid.Empty, texture);
+
+        CookDriver driver = fixture.MakeDriver();
+
+        CookPlan plan = new CookPlan();
+        driver.Plan(plan);
+        Assert.Equal(3, plan.Dirty.Count);
+
+        // Dependency ORDER: what is read cooks before what reads it.
+        int textureIndex = -1;
+        int materialIndex = -1;
+        for (int i = 0; i < plan.Dirty.Count; i++)
+        {
+            if (plan.Dirty[i].Source == texture)
+            {
+                textureIndex = i;
+            }
+
+            if (plan.Dirty[i].Source == material)
+            {
+                materialIndex = i;
+            }
+        }
+
+        Assert.True((textureIndex >= 0) && (materialIndex >= 0));
+        Assert.True(textureIndex < materialIndex);
+
+        driver.Execute(plan, new CookStats());
+        Assert.Equal(0, CookFixture.PlanDirty(driver));
+
+        // Editing the texture's file dirties the texture and what READS it, and leaves what only
+        // refers to it alone: a reference orders the cook and says nothing about content.
+        fixture.WriteSourceFile("tex.bin", "xxxx");
+        CookPlan after = new CookPlan();
+        driver.Plan(after);
+        Assert.Equal(2, after.Dirty.Count);
+        foreach (CookItem item in after.Dirty)
+        {
+            Assert.NotEqual(scene, item.Source);
+        }
+    }
+
+    /// A source no builder takes is unbuildable (scenes and prefabs are staged); one with a builder
+    /// that does not read is unreadable, and would never cook.
+    [Fact]
+    public void ASourceWithNoBuilderIsUnbuildableOneThatDoesNotReadIsUnreadable()
+    {
+        using CookFixture fixture = new CookFixture("scratch_cook_unreadable");
+        _ = fixture.AddWidget("good", 1);
+        _ = fixture.AddWidget("bad", 1);
+        Assert.True(fixture.ContentFs.Save("bad.xasset",
+            Encoding.UTF8.GetBytes("this is no widget")).IsOk);
+        Instance? loose = fixture.SourceDb.RootGroup.CreateInstance("loose",
+            typeof(CookWidgetProduct).FullName!);
+        Assert.NotNull(loose);
+        Assert.True(loose.WriteObject(new CookWidgetProduct()).IsOk);
+
+        CookDriver driver = fixture.MakeDriver();
+        CookPlan plan = new CookPlan();
+        driver.Plan(plan);
+        Assert.Single(plan.Dirty);
+        Assert.Equal(1, plan.Unreadable);
+        Assert.Equal(1, plan.Unbuildable);
+    }
+}

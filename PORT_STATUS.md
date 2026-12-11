@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 115 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1779 under `Code/` |
+| modules ported | 116 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1753 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1289,7 +1289,7 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
       reason: 0xFE and 0xFD mean "take the direction from the first strong character", which is a
       different answer from a plain 0 or 1, and an enum makes passing the wrong one harder.
 
-### Wave 6: 24 of 25 (20,718 code, 10,610 tests)
+### Wave 6: 25 of 25, COMPLETE (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
@@ -1430,7 +1430,28 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       collection: its read counter is a static, and a case asserting "no asset was read" saw the
       other class's reads under xunit's parallel classes. The battery caught that, not the suite
       run on its own.
-- [ ] `Pipeline.Cook` (1,150 code, 779 tests)
+- [x] `Pipeline.Cook` (1,150 code, 779 tests; measured 1,322 code and 1,075 test lines, 1,554 and
+      1,177 in C#). COMPLETE, 14 cases, the Beef's 14. The cook driver: the plan (what each source
+      would cook to, from its recipe; the memos that keep a plan cheap, a file whose size and time
+      have not moved keeping its hash unread, and a builder that says so keeping its scan), the
+      ordered recipe fold, the dependency depth a level cooks at, the execution in its two halves
+      (the main thread pre-creating products and sweeping orphans, the workers building), the
+      persisted records, and the copy forward that carries an invariant product between targets.
+      FOUR DIVERGENCES.
+      THE DRIVER IS ONE PARTIAL CLASS across four files, where the Beef declared one class and
+      three `extension`s of it, its scan dictionary among them.
+      THE RECORD LISTS HOLD REFERENCES: the plan's pending memos move into a record by reference
+      and the collector takes what is dropped, where the Beef deleted each list and its items.
+      `CookOne` DROPS its asset object rather than deleting it, which is the same property: the
+      item lets go as soon as its build finishes, so a large scene's cook does not hold every
+      deserialised asset at once.
+      ITS SUITE SHARES ONE NON PARALLEL COLLECTION. The stand in builders carry their switches as
+      statics (a version to bump, a failure to arm, a scan count to read), because an IAssetBuilder
+      is registered once; under xunit's parallel classes one case armed a failure another was
+      measuring. The Beef's runner took one case at a time.
+      And the write time a case pins to make a rewrite look untouched is set through .NET on EVERY
+      platform, where the Beef called `utimes` and left Windows out, so the memo's second rule is
+      measured everywhere now.
 - [x] `Model.GLTF` (1,149 code, 264 tests; measured 959 code and 657 test lines). The whole
       loader over cgltf: materials with KHR unlit, specular-glossiness, emissive strength and
       transmission, MSFT_texture_dds preference, textures from a data URI, a file beside the

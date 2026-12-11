@@ -1,0 +1,33 @@
+using System;
+using System.Collections.Generic;
+
+namespace Diligent.Pipeline.Cook;
+
+/// What a cook is about to do.
+public sealed class CookPlan
+{
+    /// In dependency order, so a read cooks before whatever consumes it.
+    public List<CookItem> Dirty { get; } = [];
+
+    /// Records whose source is gone, and whose products are swept.
+    public List<Guid> Orphans { get; } = [];
+
+    public int OrphansSweptCount;
+
+    public int UpToDate;
+
+    /// Instances with no registered builder, which is information rather than a problem: a project
+    /// holds plenty of things nothing cooks (scenes and prefabs are staged, not built).
+    public int Unbuildable;
+
+    /// Instances with a builder whose source did not read (an unknown type, another data version,
+    /// not an asset): they cannot cook, and an export would ship without them.
+    public int Unreadable;
+
+    /// A SCOPED plan only: the roots and their whole dependency closure, every visited identity
+    /// whether clean or dirty and whether buildable or not.
+    ///
+    /// That set is what an export prunes against, so it has to include what was already clean. A
+    /// whole project plan leaves it empty.
+    public List<Guid> Reachable { get; } = [];
+}

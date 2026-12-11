@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The cook driver: the plan (what each source would cook to, from its recipe and the memos
+       that keep a plan cheap), the execution in its main thread and worker halves, the persisted
+       records, and the copy forward that carries an invariant product between targets. Tooling
+       only. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Pipeline.Cook</RootNamespace>
+    <AssemblyName>Diligent.Pipeline.Cook</AssemblyName>
+    <Description>The cook driver: planning, recipes, execution and the pipeline database.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

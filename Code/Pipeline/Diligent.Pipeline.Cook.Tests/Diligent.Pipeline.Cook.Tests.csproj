@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The cook driver's suite: what a plan decides, how a read chains and a reference does not,
+       the scans and memos that keep a plan cheap, the per target variant axis and its copy
+       forward, and what persists, fails, skips or corrupts. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Pipeline.Cook.Tests</RootNamespace>
+    <AssemblyName>Diligent.Pipeline.Cook.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Pipeline.Cook\Diligent.Pipeline.Cook.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>
