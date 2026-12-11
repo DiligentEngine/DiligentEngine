@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 132 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1617 under `Code/` |
+| modules ported | 133 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1599 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1677,7 +1677,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       are struct PROPERTIES, so the test assigns the whole value where the Beef wrote one field
       through the getter, which here would change a copy and nothing else.
 
-### Wave 7: 16 of 17 (65,718 code, 42,641 tests)
+### Wave 7: 17 of 17 (65,718 code, 42,641 tests)
 
 - [x] `GUI` (50,835 code, 30,812 tests)
       COMPLETE as of 2026-12-10: every file of the module is ported, `Sedulous.GUI` is gone, and
@@ -2973,7 +2973,27 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       `PrefabSpawnSystem.Spawn`'s rotation default is an OVERLOAD, not a parameter. The Beef
       defaulted it to the identity quaternion; a C# optional parameter takes a compile time
       constant and a struct is not one.
-- [ ] `Texture.Pipeline` (1,898 code, 1,761 tests)
+- [x] `Texture.Pipeline` (1,898 code, 1,761 tests; measured 1,626 code and 1,263 test lines, 1,947
+      and 1,381 in C#), as `Diligent.Textures.Pipeline` under the segment rename. COMPLETE, 25
+      cases, the Beef's 25. The texture's authoring side, and the largest pipeline module: the
+      asset with its six profiles (each setting sampler, shape, usage and colour space together);
+      the MIP CHAIN, which averages an sRGB image's colour in LINEAR space through per chain
+      tables (a half black, half white checker averages to 188, not 128) and, for an alpha tested
+      texture, weights colour by alpha, fills each clear texel from the level above, stops at four
+      texels across and scales every level's alpha to keep level nought's coverage of the cutoff;
+      the compression dispatch over the policy; the builder at version 7, with its image, DDS pass
+      through (lossless when the format fits the usage and the file has the chain asked for),
+      cubemap and embedded paths, and PlatformVariant so one source cooks BC for the desktop and
+      ASTC for the mobile web; the render texture asset, which has no file at all; the importer,
+      which presets by intent (an .hdr is an environment, a DDS names its own facts from its
+      header alone, a face name with its five siblings beside it becomes ONE cube); and the usage
+      inference over the texture packs' name tokens.
+      THREE DIVERGENCES. `SourceUsage` is a using ALIAS where the Beef had a typealias, needed in
+      every file that sees both this usage and the RHI's bind flags of the same name; the
+      coverage histogram is a static method handed the span rather than the Beef's nested
+      function, a span not being capturable; and `Imaging.Image` is written out in full wherever
+      `Diligent.Image.DDS` or `.IO` is in scope, since those namespaces shadow the type.
+      `[Scriptable]` on the render texture's format is gone with the script surface.
 - [x] `Net.Replication` (1,707 code, 1,121 tests; measured 1,769 code and 1,117 test lines).
       COMPLETE, 21 cases, the Beef's 21. Server authoritative state replication: the full
       snapshot, the per peer delta against a baseline of what that peer was last sent, relevancy

@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The texture's authoring side: the asset with its profiles, the mip chain (linear averaging,
+       alpha-weighted for an alpha-tested texture, its coverage kept per level), the compression
+       dispatch over the policy, the builder (image, DDS pass-through, cubemap and embedded paths),
+       the render texture asset, the importer and the usage inference. Tooling only. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Textures.Pipeline</RootNamespace>
+    <AssemblyName>Diligent.Textures.Pipeline</AssemblyName>
+    <Description>The texture assets, their cooks and the texture importer.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Image.DDS\Diligent.Image.DDS.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Textures\Diligent.Textures.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
+    <ProjectReference Include="..\Diligent.Textures.Compression\Diligent.Textures.Compression.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

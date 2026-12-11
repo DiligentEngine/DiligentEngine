@@ -206,6 +206,8 @@
     <Project Path="Pipeline/Diligent.GUI.Pipeline.Tests/Diligent.GUI.Pipeline.Tests.csproj" />
     <Project Path="Pipeline/Diligent.Textures.Compression/Diligent.Textures.Compression.csproj" />
     <Project Path="Pipeline/Diligent.Textures.Compression.Tests/Diligent.Textures.Compression.Tests.csproj" />
+    <Project Path="Pipeline/Diligent.Textures.Pipeline/Diligent.Textures.Pipeline.csproj" />
+    <Project Path="Pipeline/Diligent.Textures.Pipeline.Tests/Diligent.Textures.Pipeline.Tests.csproj" />
     <Project Path="Foundation/Diligent.Vfs.Pak/Diligent.Vfs.Pak.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Resource/Diligent.Scenes.Resource.csproj" />
     <Project Path="Foundation/Diligent.Heightfield.Resource/Diligent.Heightfield.Resource.csproj" />
