@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The toolkit: the bars, the property grid and its sources, the time axis and its views, the
+       node graph and the breadcrumb bar. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.GUI.ToolkitTests</RootNamespace>
+    <AssemblyName>Diligent.GUI.Toolkit.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.GUI.Toolkit\Diligent.GUI.Toolkit.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts\Diligent.Fonts.csproj" />
+    <ProjectReference Include="..\Diligent.VG.Renderer\Diligent.VG.Renderer.csproj" />
+    <ProjectReference Include="..\Diligent.Graphics.Null\Diligent.Graphics.Null.csproj" />
+    <ProjectReference Include="..\Diligent.Shell.Null\Diligent.Shell.Null.csproj" />
+
+    <!-- The table generator, attached here as well as to the module, because an analyzer reference
+         does not travel along a project reference. The reflected source's suite declares
+         [GuiReflect] types of its own (the lamps, emitters and sockets an application would have)
+         and reads them through the tables that were really generated for them. -->
+    <ProjectReference Include="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>
