@@ -181,6 +181,8 @@
     <Project Path="Engine/Diligent.Engine.Sequencing.Tests/Diligent.Engine.Sequencing.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Project/Diligent.Engine.Project.csproj" />
     <Project Path="Engine/Diligent.Engine.Project.Tests/Diligent.Engine.Project.Tests.csproj" />
+    <Project Path="Engine/Diligent.Engine.Run/Diligent.Engine.Run.csproj" />
+    <Project Path="Engine/Diligent.Engine.Run.Tests/Diligent.Engine.Run.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Spline/Diligent.Engine.Spline.csproj" />
     <Project Path="Engine/Diligent.Engine.Spline.Tests/Diligent.Engine.Spline.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Physics/Diligent.Engine.Physics.csproj" />

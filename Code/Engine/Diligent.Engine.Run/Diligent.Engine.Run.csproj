@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- One running game as an object: its scenes, its input, its networking, its saves, its time
+       scale, and the run behaviour that orchestrates them. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.Run</RootNamespace>
+    <AssemblyName>Diligent.Engine.Run</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Engine.Behavior\Diligent.Engine.Behavior.csproj" />
+    <ProjectReference Include="..\Diligent.Engine.Input\Diligent.Engine.Input.csproj" />
+    <ProjectReference Include="..\Diligent.Engine.Net\Diligent.Engine.Net.csproj" />
+    <ProjectReference Include="..\Diligent.Engine.Scenes\Diligent.Engine.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Http.Client\Diligent.Http.Client.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Net.Tls.MbedTls\Diligent.Net.Tls.MbedTls.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Net.WebSocket\Diligent.Net.WebSocket.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Net\Diligent.Net.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

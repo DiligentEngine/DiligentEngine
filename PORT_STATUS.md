@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,374 tests pass over 173 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution, each suite run from its own output directory (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 144 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1435 under `Code/` |
+| modules ported | 145 of 155 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1416 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4538,7 +4538,43 @@ module by decision 34, and its row below says what that means.
       which this engine does not have, and the table stays because what asks it is the editor's
       project open, which still has the question. Data version 16 is kept for the same reason: a
       project written at 16 must still read here.
-- [ ] `Engine.Run` (2,876 code, 1,771 tests)
+- [x] `Engine.Run` (2,876 code, 1,771 tests; measured 2,876 code and 1,771 test lines, 2,642 and
+      1,893 in C#). COMPLETE, 46 cases, the Beef's 46. ONE RUNNING GAME as an object: its scene
+      group and that group's event bus, its own action runtime and the source it reads (which is
+      what isolates input across surfaces), its saves, its networking, its HTTP, its time scale,
+      and the run behaviour that orchestrates boot and level flow. It IS its run, through
+      `RunBase`, so everything it owns is reached through the run and its scenes share one bus
+      object rather than relaying.
+      The load orchestration is the part worth naming: a synchronous load, a streaming one whose
+      scene stays INACTIVE until it is whole, and a ticket registry over them where a successful
+      activation RETIRES its entry (an unknown ticket then reads terminal safe, so a caller
+      polling in a loop cannot hang), a level load replaces the scene it lands over, and a load in
+      flight is dropped before its scene can be destroyed under it.
+      THE FACADES ARE GONE OR RENAMED, by decision 35, which is the shape this module introduced:
+      `SavesFacade` folded into `RunSaves` as the store accessors, `NetFacade` into
+      `NetworkController` (the handler table, the join and leave handlers and the relevance radius
+      belong to the object that outlives endpoints), `HttpFacade` arrives as `RunHttp`, and the
+      run's two option mediators are `QualityLevels` and `DisplayOptions`. The Beef's `NetFacade`
+      cases now read against the controller and measure the same behaviour, which is the fold
+      working rather than a rewrite.
+      FOUR DIVERGENCES. The run behaviour is a `RunBehavior` from the greenfield behaviour module
+      (decision 34), so its hooks are overrides and its bus events are deliveries to what it
+      subscribed to; the script DEBUGGER goes with the scripting, so every `IsDebugPaused` gate
+      goes and a host that wants to hold a run holds it with the run's own pause. `SaveStore` holds
+      its saves through a `WeakReference` where the Beef went through the script weak table, for
+      the reason that table existed: a store handed to something that outlives the run must not
+      keep the run's saves alive. The teardown moved from a destructor into `Dispose`, before the
+      base's, so the services registered on the run are still there while the behaviour stops. And
+      `RunSaves.Flush` keeps the Beef's answer for a run with no folder (nothing to write, so
+      true); the facade's extra guard reads `HasSaves && Flush()`.
+      TWO FAULTS THE PORTED CASES CAUGHT, both mine. `new ReliableConfig()` is ALL ZEROS, where the
+      Beef's default constructed config carried its field initialisers: a zero timeout and a zero
+      packet budget meant no handshake ever completed, and the type's own comment says `Create` is
+      where the defaults live, so the calls pass null and the transport fills them in. And the
+      three cases that open real sockets failed TOGETHER while each passed alone: they wait for a
+      peer in bounded millisecond loops, and xunit runs classes in parallel, so they starved each
+      other. They share a non-parallel collection now, and the suite went from 32 seconds with
+      three failures to 0.6 seconds with none.
 - [x] `Engine.Sequence` (726 code, 367 tests; measured 726 code and 367 test lines, 756 and 379 in
       C#), as `Diligent.Engine.Sequencing` under the `Sequence` to `Sequencing` rename. COMPLETE,
       9 cases, the Beef's 9. A scene's player of sequences: every play running in the scene,

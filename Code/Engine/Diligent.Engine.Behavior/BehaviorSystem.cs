@@ -198,7 +198,7 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
             return;
         }
 
-        bus.Publish(new StringHash(eventName), new BusPayload(eventName, payload));
+        bus.Publish(new StringHash(eventName), new BehaviorEvent(eventName, payload));
     }
 
     public override void OnUpdate(ScenePhase phase, float deltaTime)
@@ -688,7 +688,7 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
     /// handler may spawn or destroy.
     private void BroadcastEvent(object? payload)
     {
-        if (payload is not BusPayload published)
+        if (payload is not BehaviorEvent published)
         {
             // Something else published under a name a behaviour listens for: the engine's own
             // events carry their own payload types, and a behaviour's subscription is by name
@@ -886,22 +886,4 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
         public BehaviorValue Payload { get; }
     }
 
-    /// What Emit publishes: the name, so a subscriber dispatching by name knows which event
-    /// arrived, and the value.
-    ///
-    /// The Beef put a `SequenceNotice`-shaped payload on the bus and read the handler name from
-    /// the subscription's closure. One payload type carrying its own name is the same information
-    /// with nothing to keep in step.
-    private readonly struct BusPayload
-    {
-        public BusPayload(string name, BehaviorValue payload)
-        {
-            Name = name;
-            Payload = payload;
-        }
-
-        public string Name { get; }
-
-        public BehaviorValue Payload { get; }
-    }
 }

@@ -14,6 +14,7 @@
     <!-- The engine wires a fresh object: its scene, its entity, its services and its message sink.
          A game never calls those, so they are internal, as the Beef wrote them `using internal`. -->
     <InternalsVisibleTo Include="Diligent.Engine.Behavior" />
+    <InternalsVisibleTo Include="Diligent.Engine.Run" />
     <InternalsVisibleTo Include="Diligent.Behavior.Tests" />
     <InternalsVisibleTo Include="Diligent.Engine.Behavior.Tests" />
   </ItemGroup>
