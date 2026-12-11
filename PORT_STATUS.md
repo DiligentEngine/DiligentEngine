@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 4,296 tests pass and 2 Linux-only skip, with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 98 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 2504 under `Code/` |
+| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
+| modules ported | 109 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1975 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -191,8 +191,8 @@ turned up only three other suites, all genuinely blocked rather than missed: `Re
 on `Render`, `GUI.Fuzz.Tests` on `GUI`, and `VG.Backend.Tests` on the font bakers, `RHI.DX12` and
 `RHI.WebGPU`. MEASURE a row's suite before ticking it, rather than reading the figure beside it.
 
-OF THE THREE, TWO ARE DONE; the third is still genuinely blocked. An unblocked blocked suite is
-the only kind that can rot quietly, so each is named here with its state.
+ALL THREE ARE NOW DONE, the last of them on 2026-12-10. An unblocked blocked suite is the only
+kind that can rot quietly, so each is named here with its state.
 - [x] `Render.Backend.Tests` DONE 2026-12-08. 42 cases, the Beef's 42 name for name, which
   xunit runs as 102 ROWS: a case that looped over the three backends is a theory with a row
   each. 30 files and 9,291 lines against the Beef's 29 files and 7,275. All 102 pass on this
@@ -253,7 +253,32 @@ the only kind that can rot quietly, so each is named here with its state.
     local function cannot be shared between cases; and the scene recorder is an
     `Action<VGContext>` rather than a Beef delegate, with no `defer delete` on the paths it
     builds.
-- `GUI.Fuzz.Tests` is the one still genuinely blocked, on `GUI`; see decision 21.
+- [x] `GUI.Fuzz.Tests` DONE 2026-12-10. 10 cases, the Beef's 10, as 859 lines against the Beef's
+  688. The five fuzz targets (the CSS parser and cascade, the markup loader, the keymap, the string
+  table reader, and a page under a stream of input), the sandbox's own pages and string table as
+  seeds, the fuzzer's finds under `Data/Tests/GUI/Fuzz/`, and the deterministic xorshift64* mutator
+  whose numbers the suite pins exactly, so a failing mutation is replayed from its seed.
+  GUI_FUZZ_RUNS still sets the mutations per seed (40 by default; the input target takes an eighth
+  of that).
+  - IT FUZZES CODE UNITS, NOT BYTES, and that is the divergence that matters. The Beef's text was
+    a `String` of `char8`, so the mutator flipped bits in UTF-8 bytes and its token lists carried
+    broken sequences by hand (`"ð"`, a lead byte with no tail; `"Ã"`, a stray one).
+    Text is UTF-16 everywhere in this port, so the mutator works on code units and those tokens
+    are LONE SURROGATES, which is what a broken sequence is in UTF-16. What the targets are asked
+    to survive is unchanged: text no one would write, in the encoding the engine really reads.
+  - A SEED FILE IS THE BEEF'S OWN ARTEFACT, AND ITS TYPE ID SAYS SO. A versioned payload carries
+    the FNV hash of its type's QUALIFIED NAME, and the sandbox's string table and the fuzzer's
+    find were written as `Sedulous.I18N.StringTable`, which is not what
+    `Diligent.I18N.StringTable` hashes to: the envelope refuses them before the table is read at
+    all, and the string table target would have stopped there for its every mutation. The suite
+    RE-STAMPS the stored id as it reads a seed (`FuzzTargets.Restamp`), which is what the content
+    migration will do to the files themselves and exactly what `PluginManifest`'s suite already
+    does for the engine's own packages. Nothing registers a `SerializableRenames` entry: open
+    question 5 decided a clean break. These two tables are the only files under `Data/` outside
+    `SampleProjects/` that carry an envelope at all, which is why no earlier suite met this.
+  - The mutator takes a `StringBuilder` where the Beef mutated a `String` in place, and the targets
+    take the `string` it hands back; `ReadText` returns the file's text rather than appending its
+    bytes to a caller's `String`, so a seed is decoded as the UTF-8 it is.
 
 Neither of the first two was a "then" item that could wait for its own wave: they are the only
 coverage of what a backend does under the RENDER and VG layers rather than on its own, and they
@@ -1575,10 +1600,15 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       are struct PROPERTIES, so the test assigns the whole value where the Beef wrote one field
       through the getter, which here would change a copy and nothing else.
 
-### Wave 7: 6 of 17 (65,718 code, 42,641 tests)
+### Wave 7: 7 of 17 (65,718 code, 42,641 tests)
 
-- [ ] `GUI` (50,835 code, 30,812 tests)
-      IN PROGRESS, layer 0 of the module: the 16 Beef files that depend on nothing else inside
+- [x] `GUI` (50,835 code, 30,812 tests)
+      COMPLETE as of 2026-12-10: every file of the module is ported, `Sedulous.GUI` is gone, and
+      `Diligent.GUI.Tests` runs 1,517 cases green, which is all 567 of the Beef suite's and the
+      port's own. The layer by layer account below is how it was done and stays as the record;
+      the entries on the GUI test ledger, a node's end of life and the value description carry
+      what came last.
+      IT BEGAN with layer 0 of the module: the 16 Beef files that depend on nothing else inside
       it, as 17 C# files and 3,668 lines, with 50 cases from 6 of the Beef's suites. ONE
       ASSEMBLY, and it has to be: the module shares a single namespace across ten folders and
       those folders form a complete cycle, so what remains is one strongly connected cluster of
@@ -1767,10 +1797,11 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       so it can only come back with the generator; building the same tables by hand checks the
       records and says exactly what the generator has to emit, which makes the suite the
       generator's specification as well as the records' test.
-      LAYER 5 is the TABLE GENERATOR, stage one: GuiTableGenerator in
-      Diligent.Core.Generators, 428 lines, with 9 cases over its emitted text in
-      Diligent.Core.Generators.Tests (361 lines) and 6 over the tables it really builds in
-      Diligent.GUI.Tests (240 lines), 5 of those 6 the Beef's. It emits, for each [GuiReflect] type, a lazily built StaticGuiType
+      LAYER 5 is the TABLE GENERATOR: GuiTableGenerator in
+      Diligent.Core.Generators, 848 lines, with 13 cases over its emitted text in
+      Diligent.Core.Generators.Tests (544 lines) and 11 over the tables it really builds in
+      Diligent.GUI.Tests (417 lines), 10 of those 11 the Beef's. It emits, for each [GuiReflect]
+      type, a lazily built StaticGuiType
       chained to the nearest reflected base's, an override of GuiType where an ancestor declares
       that virtual (Node is the root of that arrangement), a creator where one was asked for, and
       per [GuiProperty] property its names, type, flags, accessibility name, a get thunk and a set
@@ -1781,10 +1812,12 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       only readers in the whole tree are GUI.Toolkit's PropertySource and ReflectedSource, the
       inspector's two sources, and that module is not ported. What the module itself reads is
       FindCss, which the style applier and the markup loader call, and Find, and those work now.
-      So the VALUE DESCRIPTION is stage two, landing with GUI.Toolkit; it is additive to
-      GuiValueInfo and changes nothing emitted now. GuiReflect.bf and GuiReflectTests.bf are both
-      KEPT for it, as CalcTests.bf is kept for its third case: five of that suite's ten cases are
-      ported and the other five read the value description.
+      So the VALUE DESCRIPTION was stage two. It LANDED on 2026-12-10, ahead of GUI.Toolkit,
+      because all the GUI satellites but scripting are being ported and the inspector needs it:
+      the generator emits an enum's cases, a value struct's [GuiProperty] fields and a List's
+      thunks, each recursive into what it holds to the Beef's depth of 6, and GuiReflect.bf and
+      GuiReflectTests.bf are both retired. All ten of that suite's cases are ported, and one more
+      the Beef did not have.
       THE PARTIAL REQUIREMENT is the one thing the Beef did not need. Its comptime injected a body
       into the type itself; a Roslyn generator can only add a declaration beside it, so a
       [GuiReflect] type must be partial, and DLG0007 says so when one is not. That is 25 types to
@@ -2694,6 +2727,99 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       never scaled and the full tick arrived. The Beef reads the same way. The fix gave the case a
       target and added the rule it uncovered as a case of its own: a pause meant to stop everything
       leaves a targetless action running, and the manager never even asks for the scale.
+      THE CLUSTER CLOSES AND THE MODULE BUILDS, which is the first time Diligent.GUI has been
+      green: 0 errors and 0 warnings at 53,804 C# lines, with TreatWarningsAsErrors on. What came
+      in to close it, in dependency order as the compiler asked for it: ItemView whole (2,717 C#
+      lines against the Beef's 2,237, in eight partials) with ItemRow and TemplateRowContent;
+      TextEditBase in five partials and TextField; MarkupLoader with Inflate; AccessibilityImpl;
+      Image, TreeView and TableView, which AccessibilityImpl demanded and which nothing else
+      wanted yet; SceneRoot's frame, draw, scale and viewport; DebugOverlayImpl and
+      Node.DrawLayoutOverlay; the resolved-style half of StyleSheet and the whole of StyleApplier
+      in seven stages; Node's data bindings; and EventDispatcher's touch, gesture, pan, fling and
+      pointer paths, which closed that file at 154 members.
+      GUIREFLECT STAGE TWO WAS THE GATE, and it was far smaller than it looked. Node.GuiType is
+      needed by four files at once (Bindings, MarkupLoader's style tier, StyleApplier and
+      AccessibilityImpl), so nothing in the cluster could finish without it, and the count of
+      [GuiProperty] sites across the module is 204. But the GENERATOR was already ported and had
+      simply never been handed a type: annotating Node's 29 properties made it emit a 545-line
+      table and that was the whole gate. The other 175 sites are per-widget work each widget
+      brings with it. One member had to be hand-written, for a structural reason: the generator
+      emits StaticGuiType for every reflected type but an OVERRIDE of GuiType only where a type
+      has a reflected base to chain to, and Node is the root of that chain, so the virtual those
+      overrides attach to is declared by hand, exactly as the Beef declares it at Node.bf:3813.
+      TWO BUFFERS THE PORT DOES NOT KEEP, and they are the only divergences this stage added.
+      Image.mPositionText and ItemView.mItemsText existed so that ObjectPositionName and ItemsText
+      could return a StringView into a buffer the widget owned; a C# getter returns a string, so
+      both build a local StringBuilder and return its contents, and the fields have no reason to
+      exist. Nothing else reads either one. They are named here because the ledger's excision
+      surfaced them as the last two members of two otherwise fully translated files, which is
+      precisely what that pass is for.
+      ONE PIECE OF REFERENCE COUNTING SURVIVES, and it survives because it is LOGIC rather than
+      lifetime. CustomProperties is shared down the tree and copied on write: a sheet puts hundreds
+      of tokens on :root and every element below inherits them, so copying that set per element
+      would cost more than the whole cascade. The Beef made it a RefCounted and asked
+      `RefCount > 1` to decide whether a write had to copy first. The collector removes the
+      lifetime half, but the question "is anyone else looking at this set?" still has to be
+      answered or a write would reach elements that never declared the property. So the count
+      stays as a plain tally of sharers that frees nothing, named IsShared, Shared and Unshared
+      for what it actually is. Every other AddRef and ReleaseRef in the module retired.
+      A NULLABLE ANNOTATION THAT COULD NOT BE TRUE. TextEditModel.Filter was declared
+      `InputFilter?` though its setter installs a fresh permissive filter for null, so the getter
+      can never return one; every reader would have had to test for a case that cannot happen. C#
+      cannot give a property a nullable setter and a non-nullable getter, so the property is
+      InputFilter and null goes through a new SetFilter. SceneRoot.EventDispatcher was the same
+      shape the other way: Node declares it nullable because a node reaches its dispatcher through
+      its parent, but a ROOT owns one for its whole life, so the override narrows it.
+      THE MODULE DELIBERATELY SHADOWS THREE NAMES, and each costs a qualification at its uses:
+      Diligent.Core.Math beside System.Math (it carries the int and float overloads the Beef's
+      bare Math.Min meant), Diligent.GUI.Image beside Diligent.Imaging.Image, and
+      Diligent.GUI.Action, the animation action, beside System.Action. A file that needs System
+      for Action, ArgumentNullException or ReadOnlySpan must qualify Math; and going the other way,
+      writing System.ReadOnlySpan<char> to avoid a using does NOT bring in MemoryExtensions, so a
+      span's Equals(string, StringComparison) silently binds to object.Equals instead.
+      THE LEDGER WAS BROUGHT BACK INTO LINE, and this is a process note rather than a divergence.
+      The rule is that a .bf goes in the same commit as its translation and a partial port keeps
+      its file; across this stage that slipped, and 61 files claimed 39,187 unported lines while
+      most of their members were done. Fifteen files are now retired whole and the ported members
+      are excised from the 46 that remain, which stand at 12,333 lines: that is the honest figure
+      for what is left. The excision found four faults in its own measurement before it was
+      trusted, each of which would have corrupted the ledger one way or the other: a
+      constructor-only file such as Panel.bf reported zero members and looked ported when its C#
+      side was a five-line skeleton; a field whose type contains a space, as
+      Dictionary<ItemId, uint32> does, was not matched at all; Beef's `delegate void() mFoo` field
+      syntax parsed as the name `void`; and the naming conventions differ mechanically, mFoo to
+      m_foo, cFoo to Foo, sFoo to s_foo OR Foo, so comparing raw names reported 1,714 members
+      outstanding when the true figure was a third of that.
+      A FILE THAT DOES NOT BUILD IS NOT PORTED, said here because the ledger pass tested it.
+      StyleSelectorRule was written and its members excised from StyleSelector.bf before the file
+      compiled; its own Parse and the StyleSelector it calls are unwritten. The file is parked and
+      StyleSelector.bf restored to 627 lines rather than 457, because a ledger that claims as done
+      something that does not compile is worse than one that is merely behind.
+      SELECTOR MATCHING, 1,296 Beef lines into five C# files. StyleSelector.bf held six types and
+      they split by what they are: the pseudo-class flags, the an+b pattern and the attribute test
+      into StyleSelector.Values.cs; the specificity buckets, the pseudo-class names and the parsing
+      and reading of a compound's parts into StyleSelector.Detail.cs; the compound itself into
+      StyleSelectorRule.cs; the chain and its matching into StyleSelectorChain.cs; and the
+      ancestor filter into AncestorFilter.cs.
+      THE STATE PSEUDO-CLASSES ARE NODE'S STATE BITS, which the Beef already did and which is
+      worth saying because it looks like a coincidence: `:hover` tests the same bit the node sets,
+      so matching a state costs one mask and a new state cannot drift between two sets. The
+      structural ones take the bits Node leaves free, 12 to 17 and 21, which is why their shifts
+      look arbitrary and why both sets fit one uint32. That sharing is also why specificity counts
+      the compound's pseudo-classes and its part's states SEPARATELY: summed together, a
+      `::thumb:hover` that also asks `:hover` of the widget would be under-counted.
+      THE FLAGS ARE REGROUPED, the one rename of the stage. The Beef's 25 free constants
+      PseudoHover, PseudoFirstChild and the rest are members of a `Pseudo` static class here, so
+      the call sites read Pseudo.Hover; cDynamicPseudoClasses is Pseudo.DynamicPseudoClasses. All
+      25 were checked present under the new spelling before StyleSelector.bf was retired, because
+      a rename is the one case where the ledger's own check cannot tell a port from a gap.
+      A LOCAL FUNCTION MAY NOT CAPTURE A SPAN, which forced two helpers out of the method that
+      used them: the compound parser's Enclosed and its Selectors take the fragment and the cursor
+      as parameters where the Beef closed over them. Nothing about the parse changed; the state it
+      reads is now passed rather than captured.
+      SYSTEM'S Math.Max FOR A SPECIFICITY, not the engine's. Diligent.Core.Math carries int and
+      float overloads and a specificity is a long, so the engine's would have narrowed it to float
+      and lost the low bits of a selector with an id and several classes.
 - [x] `Scene.Resource` (4,406 code, 3,346 tests; measured 5,630 code and 4,599 test lines).
       COMPLETE, 108 cases, the Beef's 108, in FOUR layers rather than the three first planned:
       the override machinery and the prefab resource came apart cleanly, and the resource brings
@@ -2914,7 +3040,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       frame does is here. `Stopwatch.StartNew` for the Beef's `Stopwatch(true)`, and the host is
       disposed rather than deleted.
 
-### Wave 8: 5 of 14 (58,892 code, 21,744 tests)
+### Wave 8: 11 of 14 (58,892 code, 21,744 tests)
 
 - [x] `Render` (27,224 code, 6,655 tests). DONE, ported in layers from the leaves up:
       141 Beef sources and 38 suites, too much for one pass, and the suites cut ACROSS the
@@ -3316,9 +3442,121 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
         Three `stackalloc`s sit OUTSIDE their loops (the cascade slices and margins, the
         debug quad's corners): a Beef stack array in a loop body reuses one slot, where a C#
         stackalloc allocates again each turn, which the analyser rejects outright.
-- [ ] `GUI.Toolkit` (15,299 code, 7,378 tests)
-- [ ] `GUI.Code` (5,816 code, 2,235 tests)
-- [ ] `Profiler.GUI` (3,708 code, 1,033 tests)
+- [x] `GUI.Toolkit` (15,299 code, 7,378 tests; measured 17,186 code and 8,359 test lines).
+      COMPLETE, 183 cases, the Beef's 183, as 21,899 code and 9,559 test lines. The editor
+      widgets whole: the toolkit SHEET, and the tool button, tool bar and status bar over it; the
+      PROPERTY SOURCE seam with the in-memory bag behind it; the EDITORS, one per kind and hint
+      (bool, number, slider, string, enum, flags, a Float2/3/4's fields, a colour with its popup,
+      an HDR colour's colour and its stops, and a list); the PROPERTY GRID itself, a source's
+      paths as rows with categories, groups, a filter, a split handle, its context menu and every
+      edit going back through the source; the TIME AXIS the timeline views share, the CURVE source
+      and view, the GRADIENT view, the DOPESHEET, and the curve and gradient property editors; the
+      GRAPH source and the graph VIEW, 2,852 Beef lines of it in four halves (its parts, its
+      layout, its input and its drawing) with the node picker beside it; the BREADCRUMB BAR; and
+      the REFLECTED SOURCE, 2,528 Beef lines reading a `[GuiReflect]` type's generated table as
+      rows, in three halves (its rows, its values, and the source itself).
+      A POINTER INTO A LIST BECAME A LIST AND AN INDEX. The Beef's `PropertyBag.Slot` handed back
+      a `Variant*` into one of its lists, which C# cannot do for a List, so a Slot here is the
+      list and the index: reading and writing go through it exactly where the Beef dereferenced.
+      It is the one place in the module where the shape of a private helper changed.
+      THREE NAMES CHANGED, each because C# keeps the word or hides the member.
+      `IPropertyReferenceShape.Is` is `IsReference`; `IGraphSource.Relink`'s `to` parameter is
+      `moved`; and `GraphNodePicker`'s `cWidth` is `PickerWidth`, because a `Width` of its own
+      would hide `Node.Width`. A fourth name went away: `PropertyGridDetail.ReadValue` existed in
+      the Beef only to reach the free `ReadPropertyValue` past the grid's own member of that name,
+      and the free function is `Toolkit.ReadPropertyValue` here, which no member hides.
+      `CurveHitKind` stands beside `CurveHit` rather than inside it: C# cannot name a nested enum
+      before the struct is complete.
+      `ItemView.CreateContent` NOW RETURNS `Node?`, which is a change in GUI, not here. The grid's
+      rows come from its factory alone, so it has no default content to make, and the pool already
+      assigned the result to a `Node?`. The alternative was a row carrying a content node the grid
+      would throw away at once.
+      TIME AXIS COUNTS NO REFERENCES. It was `RefCounted` in the Beef and each view took a
+      reference of its own; here it is an ordinary object the views join and leave, and whoever
+      made it keeps it alive.
+      A STRING PROPERTY GOES THROUGH ITS SETTER. The Beef's reflected source wrote text into the
+      `String` object a property already held, because a setter would have taken the variant's own
+      instance; a C# string is immutable, so the text is written like any other value.
+      ONE CHECK IS LEFT OUT, and it is the only one in the suite. The Beef's breadcrumb bar kept
+      its segments while the path field's own context menu was open, by asking the field for it;
+      the GUI's text editing has no context menu ported yet (`TextEditBase` says so), so focus
+      leaving the field always ends the edit. The check comes back with that menu.
+      THE SUITE RUNS SEQUENTIALLY, as the GUI's own does: `ElementTypes` is process-wide and every
+      markup case registers the GUI's and the toolkit's elements before inflating one, so
+      `AssemblyInfo.cs` sets `CollectionPerAssembly`. A race found this, not a reading: the status
+      bar's markup case passed alone and failed once the time axis suite ran beside it.
+      THE TABLE GENERATOR IS ATTACHED TO THE TEST PROJECT TOO, as it is to `GUI.Tests`, because an
+      analyzer reference does not travel along a project reference and the reflected source's suite
+      declares `[GuiReflect]` types of its own. Its `TestReferenceShape` takes a BOX where the Beef
+      took a `void*`: one cast served both `TestRef<T>` instantiations there because they are laid
+      out alike, and a C# box is typed, so it unboxes each in turn.
+- [x] `GUI.Code` (5,816 code, 2,235 tests; measured 6,617 code and 2,222 test lines). COMPLETE,
+      77 cases, the Beef's 77, as 8,934 code and 2,756 test lines. The code editor whole: a
+      DOCUMENT of lines each with its hash, positions on characters' boundaries, anchors carried
+      through every edit by their bias, and undo as transactions of edits with the selections
+      before and after, typing merged within 300 ms on a clock its host advances; a LANGUAGE as a
+      value its owners supply or read from XML (contexts of rules, words, pairs, long brackets,
+      what indents and what outdents, how it folds), with the line-at-a-time tokenizer whose state
+      carries a comment or a long bracket on; the default SHEET over the theme's tokens; the FIND
+      BAR; the language SERVICE seam and the fuzzy-matched completion list; and the EDITOR itself,
+      4,150 Beef lines of it: lines shaped and kept, several carets, the keymap's text commands at
+      each, auto-closed pairs, comments toggled, lines moved and duplicated, occurrences, folding
+      by brackets or indentation or regions or the host's ranges, soft wrap, whitespace by VS
+      Code's choices, the gutter's numbers, markers and chevrons, diagnostics with their waves and
+      tooltips, and a context menu that shows each command's keys.
+      SEVENTH OF THIS RUN, and the biggest single file the port has met. Six divergences.
+      COLUMNS ARE UTF-16 CODE UNITS, not the Beef's UTF-8 bytes. Fonts settled that for the whole
+      GUI and TextSegmentation already walks surrogate pairs where the Beef walked continuation
+      bytes; the document, the tokenizer and the editor follow it, `IsNameByte` is `IsNameChar`,
+      and `ByteColumn` is `ColumnOfShown`. The one case that MEASURED the encoding, the Beef's `é`
+      as two bytes, is written with an emoji here, two UTF-16 code units, which asks the same
+      question of the same boundaries.
+      `FOLDRANGES` IS A READ-ONLY LIST WITH `SetFoldRanges` BESIDE IT, where the Beef had a single
+      property whose getter and setter were both `Span`; C# cannot write that.
+      THE EDIT AND MOVE CALLBACKS ARE NAMED DELEGATES (`EditAt`, `MoveAt`), and the Beef's comment
+      about passing the selection `in` to work around its own codegen went with them: C# needs no
+      such care and takes it by value.
+      The free functions and constants are the `Coding` static class (`CodeTokenName`,
+      `CodeFuzzyMatch`, `CodeSheetCSS`, `BindCodeEditorKeys`, `RegisterCodeElements`, the command
+      names), and the test namespace is `Diligent.GUI.CodeTests`, as Docking's is `DockingTests`.
+      The language suite's shared builders (`CLike`, `Runs`, `CheckRuns`) live in a
+      `LanguageFixtures` class rather than on the test class, because xUnit refuses a public
+      method there that is not a case; the unit suite calls them as the Beef did.
+      Every case passed on its first run. The five SANDBOX DEFINITIONS (AngelScript, Luau, HLSL,
+      XML, CSS) and the dialogue plugin's read from `Data/Editor/Code` and tokenize to the Beef's
+      exact expected runs, which checks the tokenizer, the optional-field reader and the XML
+      backend together.
+- [x] `Profiler.GUI` (3,708 code, 1,033 tests; measured 3,799 code and 1,083 test lines).
+      COMPLETE, 26 cases, the Beef's 26, as 4,985 code and 1,259 test lines, ported as
+      `Diligent.Profiling.GUI` (decision 19 again: the child keeps the parent's name, as
+      `Profiler.Capture` did). The profiler's views: the FOCUS a page holds once (the source, the
+      frames chosen, the name chosen, the span marked) with the questions its views ask of the
+      frames; the WIDGET base they share (the focus joined while set, a name's hue of eight so a
+      scope keeps its colour across frames and lanes); the FRAME STRIP and the counters' plots on
+      one frame axis, with the columns that share a pixel showing the longest frame in them; the
+      TIMELINE, a lane per thread and the GPU's with their scopes by depth, the narrow ones gathered
+      into hatched blocks that keep their count; the SCOPE TABLE, the call tree of the frames chosen
+      or a flat list sorted by any heading, cut to a marked span; the SCOPE DETAIL, the name chosen
+      apart with its callers, its children and its calls' spread; the in-game OVERLAY, one
+      translucent panel in a corner that takes no pointer; and the views' SHEET over the theme's
+      tokens.
+      THE REFCOUNTED SHARED STATE IS ORDINARY. `ProfileFocus` and `FrameAxis` were both `RefCounted`
+      and each view took a reference of its own; here they are objects the views join and leave, as
+      the toolkit's `TimeAxis` is, and whoever made them keeps them alive. Nothing else about the
+      sharing changed: a view still leaves when its focus or axis is replaced.
+      TWO CONSTANTS WERE RENAMED, for the reason `GraphNodePicker.PickerWidth` was: the overlay's
+      `cPadding` and `cMargin` are `PanelPadding` and `PanelMargin`, because `Padding` and `Margin`
+      of its own would hide `Node`'s. Its `cPanelWidth` keeps its name, which hides nothing. The
+      Beef's `static { }` block is `ProfilerViews` (the sheet and the element registration), not
+      `Profiling`, which is the namespace the store lives in; and `ScopeDetail.Summary.Bins` is
+      `BinCounts`, since `Bins` is the count of them on the view.
+      THE TEXT IS RETURNED, NOT APPENDED. `DescribeFrame`, `CellText`, `RangeText` and the
+      overlay's stat lines took a `String` the caller owned and appended to it; each hands its text
+      back here, as the port does throughout, and the timeline's `mTip` field went with that change.
+      A LIST ELEMENT IS READ, ADDED INTO AND WRITTEN BACK in the scope table's flat rows, where the
+      Beef took the address of the element with `&mRows[found]`.
+      The suite needs no `CollectionPerAssembly`: no case here registers an element type, so the
+      five suites run beside each other as xunit's default has them.
 - [x] `Sequence` (measured 1,279 code, 944 tests; 1,744 and 1,070 in C#). COMPLETE, 26 cases,
       the Beef's 26. `Sequencing` under decision 19's rename, since the namespace would otherwise
       collide with the `Sequence` type in it. A timeline that drives several entities at once:
@@ -3352,7 +3590,37 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       FIELDS because `PropertyBindingResolver` walks `FieldInfo`, so a block of properties is a
       block with nothing to key. Found by four failing cases, and worth stating: a settings block
       a game writes with properties will not animate.
-- [ ] `GUI.Inspector` (1,169 code, 317 tests)
+- [x] `GUI.Inspector` (1,169 code, 317 tests; measured 1,404 code and 549 test lines, the row's
+      figures predating the accessibility pane and the style editing). COMPLETE, 22 cases, the
+      Beef's 22, as 1,887 code and 618 test lines. Two halves: the QUERIES, what the inspector asks
+      of a GUI over the core's public API alone (the tree in document order with depths and labels,
+      a node described down to its reflected properties, commands and listeners, the nodes a
+      selector matches, a property set through the path markup uses, what a screen reader is told
+      and what in a GUI it would trip on), and the INSPECTOR itself, built from the GUI's own
+      widgets in a root of its own on the inspected GUI's context: the tree live, the details with
+      states that can be forced, the box, the styles grouped by rule with sheet and line and
+      editable in place, the reflected properties edited as markup sets them, the accessibility
+      pane, picking that walks out through what holds the node under the pointer, and the frames
+      graph.
+      FOURTH OF THIS RUN, and the one GUI.Testing waits behind.
+      Four divergences.
+      The free functions are a STATIC CLASS, `Queries`, where the Beef wrote a `static {}` block,
+      as every other Beef free function in this port became one; its records hold strings where
+      the Beef's owned `String` fields, and each keeps its `Set`, which a caller reusing one still
+      wants.
+      THE TREE'S SIGNATURE HASHES AN IDENTITY HASH, not an address. The Beef hashed
+      `Internal.UnsafeCastToPtr(node)` with each node's children generation to tell whether the
+      shape moved; a managed runtime has `RuntimeHelpers.GetHashCode`, which answers the same
+      question for the same reason (a different node is a different number) and needs no pointer.
+      The inspector is IDisposable, and what it disposes is its ROOT. The Beef's destructor emptied
+      the root first so the list views went before the model they read, then released the root and
+      deleted the model; here the root holds what belongs to the GUI (its element slots, its
+      bindings) and the model goes with the collector, so the order nobody has to keep is gone.
+      `GetRootRef` goes with the reference counting, and the node selected is held through its
+      element reference alone with no table reference counted. The case that watched a selected
+      node go disposes it, as the element lifetime cases do.
+      A reflected property's text comes from `GuiValue.TryCoerce` rather than ConvertVariant, which
+      answers "has it text" and "what is it" in one call where the Beef asked twice.
 - [x] `Net.Manager` (measured 539 code, 655 tests; 649 and 675 in C#). COMPLETE but for one TLS
       case. The networked ENDPOINT a running game holds: a live session and RPC table over a
       datagram socket, with the replication of one scene attached, driven as two halves on their
@@ -3387,7 +3655,45 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       borrowed the socket; only the socket holds anything the collector cannot take back, so it
       is all that is released, and it goes after DisconnectAll for the same reason the Beef's
       did. `SetPlayerEvents` likewise takes no ownership, so one handler may serve two endpoints.
-- [ ] `GUI.Shell` (800 code, 851 tests)
+- [x] `GUI.Shell` (800 code, 851 tests; measured 802 code and 1,061 test lines, the row's test
+      figure being short by the fixtures). COMPLETE, 31 cases, the Beef's 30 and one more. The
+      platform input bridge, which is the ONE place that knows both the GUI's abstract Inject*
+      API and the platform input layer: shell events translated into dispatcher injections, the
+      enums mapped explicitly rather than by value, window positions carried into content space
+      through a ContentFit, a polled InputSurface driven each frame, the cursor and the platform
+      text input reconciled after every dispatch, OS file drops grouped by where they landed, the
+      pad's buttons and sticks, and the keymap filled from the game's own input map. With it
+      `ShellClipboard`, the adapter that gives the GUI core's IClipboard seam the OS clipboard.
+      FIRST SATELLITE OF THE GUI MODULE after Gamekit and VFS, and the one the other eight wait
+      behind: Hosting depends on it, Docking and Viewport on Hosting.
+      Five divergences.
+      The five `Compiler.Assert` statements are gone, and the facts are a TEST. The Beef asserted
+      inside the key mapper that each run of keys (F13 to F24, the punctuation, the locks, the
+      keypad, the modifier keys) is as long on both sides, so a key added to one enum broke the
+      BUILD rather than the map. C# has no comptime assert, so the same five facts are checked in
+      BridgeTests, as Core's layout facts are, which is the divergence already recorded for
+      `Core/Math`'s compile-time assertions.
+      An event's text is DECODED. It arrives as null terminated UTF-8 bytes in a fixed buffer
+      (`Diligent.Shell.EventText`), which the Beef handed on as a StringView because its GUI read
+      bytes throughout; the port's GUI reads chars, so the bridge decodes into a span on the
+      stack, and a keystroke allocates nothing.
+      What the window was last told about the text input area is a TUPLE, where the Beef kept five
+      ints and compared them in a loop: C# compares a tuple by value, so the loop goes.
+      `DispatchFileDrops` takes an `IReadOnlyList<DroppedFile>` where the Beef took a
+      `Span<DroppedFile>`, because the C# `DroppedFile` is a class and `IShell.DrainDroppedFiles`
+      fills a `List<DroppedFile>`; and `InputMapCommand` holds strings where the Beef held views,
+      a C# struct being unable to hold a span. The Beef's note that the caller must keep the text
+      alive goes with it.
+      `BindFromInputMap` is `Keymaps.BindFromInputMap`, the Beef's `static {}` block having no
+      counterpart, as every other free function in this port became a static class. The mock input
+      manager in the tests answers an empty touch device where the Beef's answered null, the C#
+      interface not being nullable there, which polls as no fingers do.
+      ONE CASE IS RENAMED, and it is the only one: the Beef's
+      `TouchEventsTapAButtonPlacedWithTheWindowsSizeSDLsMouseCopiesAreDropped` says SDL, which
+      was its only shell. The port has three (SDL3, Web, Null) and the Web one synthesises the
+      same mouse copies, so the case and the bridge's comments say THE PLATFORM, and the case is
+      `TouchEventsTapAButtonPlacedWithTheWindowsSizeTheMouseCopiesAreDropped`. The other
+      twenty nine keep their names exactly.
 - [ ] `GUI.Gamekit` (647 code, 656 tests)
 - [ ] `Materials.Pipeline` (474 code, 448 tests)
 - [ ] `Physics.Pipeline` (433 code, 303 tests)
@@ -3419,13 +3725,78 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       layers' are. And a test that sets a key's tangent mode goes through
       `CollectionsMarshal.AsSpan`: `Keys[0].TangentMode = x` over a C# list writes to a copy and
       is lost, the same trap the scene's transform writes hit.
-- [ ] `GUI.VFS` (128 code, 97 tests)
+- [x] `GUI.VFS` (128 code, 97 tests). COMPLETE, 8 cases, the Beef's 8. The GUI's resource
+      provider over a VFS filesystem, so the module itself depends on no filesystem. The entry
+      "GUI.VFS: the first satellite" below holds its three divergences; the row went unticked when
+      it landed and is ticked here.
 
-### Wave 9: 1 of 6 (7,551 code, 5,612 tests)
+### Wave 9: 3 of 6 (7,551 code, 5,612 tests)
 
 - [ ] `ModelImporter` (3,654 code, 3,200 tests)
-- [ ] `GUI.Hosting` (2,453 code, 1,297 tests)
-- [ ] `GUI.Testing` (581 code, 319 tests)
+- [x] `GUI.Hosting` (2,453 code, 1,297 tests; measured 2,652 code and 1,607 test lines, the
+      row's figures predating the hosted content and the atlas). COMPLETE, 31 cases, the Beef's
+      31, as 3,658 code and 1,946 test lines. The GUI on the runtime's multi window graphics host:
+      one GUIContext and one style manager for the application, a SceneRoot per RenderWindow with
+      that window's VG context, renderer and multisampled pass targets stashed on the window as
+      its payload, and panes, further roots over regions of a window each with an input surface
+      and bridge of its own. With it four more pieces: the GPU picture baker (a picture asked for
+      is queued, baked on the frame's encoder, registered with every window's renderer, and small
+      ones go into an atlas of shelf packed pages), the shelf packer itself, a root drawn offscreen
+      into a picture read back in the call, and a root drawn into a pass its caller opened (an
+      engine's overlays, a renderer per kind of pass).
+      SECOND OF THIS RUN OF SATELLITES, after Shell, and the one Docking and Viewport wait
+      behind.
+      Six divergences.
+      The window payload is IDisposable, which is how the window frees it. The Beef's RenderWindow
+      OWNED the payload and deleted it after the GPU was done; the C# RenderWindow disposes a
+      payload that is disposable, so the canvas, the renderer and the pass targets still go with
+      the window and in that order, and a payload replaced while frames are in flight still keeps
+      its GPU objects until the device is done with them.
+      Everything with a device object behind it became IDisposable rather than destructored: the
+      host, the baker, the pass renderer, the offscreen target and the shader library. The host's
+      Dispose does what its destructor did, in the same order (contents unbound, windows
+      forgotten, the baker released), and the routers go with it.
+      THE DELEGATES ARE NOT OWNED. The Beef deleted the pointer filter, the overlay, the drop
+      observer, each window listener and the window opener's two closures as they were replaced or
+      as the host went; a C# delegate replaced is simply dropped, so every Set* is an assignment
+      and the listener list holds no delete.
+      A pane holds its root, not a reference count. The Beef's pane took a reference in AddPane and
+      released it as the pane went, and the detach case counted that release; here the pane holds
+      the root and the case asks the sentence instead, that the host no longer holds it, with the
+      renderer forgetting its bakes as the other half.
+      `new WindowSettings()` is `WindowSettings.Create()` in the tests, and `RenderWindowDesc` the
+      same: the Beef's `.()` ran its field initializers and C#'s defaulted struct is the zero,
+      which is a window of no size. The port had already recorded that divergence for the shell;
+      this is where a test first fell over it, a second window whose frame was never valid.
+      `GuiOffscreen` reaches the host as the ASSEMBLY'S OWN rather than as a friend: the Beef's
+      `internal` fields (the device, the shaders, the fonts, the baker's readiness, the clear
+      colour) are internal properties on GuiHost, which is the same visibility written in C#'s
+      terms.
+- [x] `GUI.Testing` (581 code, 319 tests; measured 677 code and 465 test lines). COMPLETE, 15
+      cases, the Beef's 15, as 848 code and 499 test lines. What a game's own tests drive a GUI
+      with: FINDERS that name nodes by selector or by the text they show, within another finder's
+      match, hidden ones only when asked, each naming itself in a failure; a TESTER that drives one
+      root as a user would on a fixed clock, a frame after every action (click, right click, double
+      click, hover, leave, wheel, tap, swipe, pinch, rotate, two finger pan, drag, type, a key
+      chord, a held direction, a pad button, files dropped), aiming at the middle of what it found
+      and failing when something lies over it, with the tree dumped into the message; and
+      COMPAREIMAGES, the image tests' match, every channel within a tolerance on all but a small
+      share of the pixels, with a picture of where they differ.
+      FIFTH OF THIS RUN, and it closes the pair Inspector began: the finders go through the
+      inspector's Query and its Label, which is why it waited.
+      Four divergences.
+      A FINDER HOLDS STRINGS, where the Beef's held views of the patterns it was made from and
+      said so ("the text it was made from must outlive it"). A C# struct cannot hold a span, so
+      the promise is no longer the caller's to keep; the steps live in an array the struct carries,
+      and `Within` and `IncludingHidden` copy it rather than mutating, which is what a readonly
+      struct gives for nothing.
+      The free functions are static classes: `Aiming` (TextOf and AimAt) and `Pictures`
+      (CompareImages), where the Beef wrote two `static {}` blocks.
+      `Diligent.Imaging.Image` is written out in the comparison's signature, as the Beef wrote
+      `Sedulous.Image.Image`: the GUI has an Image widget of its own and this namespace sits inside
+      the GUI's. The compiler found it, as the Beef's author did.
+      The failure handler and the capture are not owned, a C# delegate replaced being simply
+      dropped where the Beef deleted the last.
 - [ ] `GUI.Pipeline` (393 code, 338 tests)
 - [x] `Sequence.Resource` (measured 255 code, 251 tests; 320 and 297 in C#). COMPLETE, 6 cases,
       the Beef's 6. `Sequencing.Resource`, under its library's rename. The cooked sequence, its
@@ -3451,10 +3822,73 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       and the source is given a fresh one, so nothing reads a moved sequence.
 - [ ] `PropertyAnimation.Pipeline` (146 code, 193 tests)
 
-### Wave 10: 0 of 3 (4,837 code, 3,346 tests)
+### Wave 10: 2 of 3 (4,837 code, 3,346 tests)
 
-- [ ] `GUI.Docking` (4,283 code, 2,867 tests)
-- [ ] `GUI.Viewport` (427 code, 243 tests)
+- [x] `GUI.Docking` (4,283 code, 2,867 tests; measured 4,893 code and 3,282 test lines). COMPLETE,
+      77 cases, the Beef's 77, as 6,517 code and 3,975 test lines. Docking whole: the LAYOUT as
+      plain data (surfaces, splits with a share each, stacks of panels by id, a central stack kept
+      when empty, a closed panel's place remembered) with every operation either doing what it says
+      or refusing with its reason and changing nothing, normalized after each; the DOCUMENT that
+      reads and writes it under a version; the CONTROLLER that holds the layout and the registered
+      panels, makes each panel's content once and keeps it, closes by policy (Hide, Rebuild,
+      Destroy), asks a panel before closing it, and follows the active panel; the DOCKSPACE that
+      shows one surface as Splitters and TabViews kept by node id, with the drops (a strip's tab
+      place, a stack's middle, its edge band, the surface's edge), the preview run on a copy, the
+      torn tab, the Move to menu, the directional keys and docking's sheet and commands; the
+      DOCKAREA that puts the floating surfaces over the main one as windows in the page or, given
+      an IDockWindows, as OS windows; and DOCKHOSTWINDOWS, that host on GUI.Hosting.
+      SIXTH OF THIS RUN, and the largest satellite so far. Six divergences.
+      THE PANEL ID COPIES ARE GONE, and they ran through every operation of the layout: the Beef
+      copied each StringView it was handed before changing anything, because the caller's view
+      could be of a string the layout was about to delete. A C# string cannot be let go under its
+      holder, so those copies and the comments explaining them went with them.
+      A WIDGET THE SPACE LETS GO IS DROPPED, NOT DISPOSED. The Beef released a reference, and a
+      panel's CONTENT, which the controller owns and lends to a page, survived because the
+      controller held one too. Dispose here cascades into children, so disposing a page would end
+      content the controller still owns; the space removes the widget from its parent and drops its
+      reference, which is this GUI's own rule that removal is not death.
+      DOCKSPACE.STOPSHOWING IS NEW, and it is what the Beef's destructor did. A float whose surface
+      goes had its space destroyed there and then, which took it out of the controller's views; the
+      area now says so explicitly. It KEEPS its controller, because a move that empties a float
+      asks the space it has just taken out of the views where the panel landed, and the Beef's
+      space, alive until the edit returned, could still answer. The port found this the hard way:
+      nulling the controller there took two area cases down with a null reference.
+      THE ADDREF GUARDS ARE GONE. The Beef took a reference to itself around every edit that could
+      empty the floating surface a space or area shows and so end it mid-call; a C# local reference
+      already keeps it alive for the call.
+      REGISTER NO LONGER TAKES OWNERSHIP of a description it refuses (the Beef deleted it), and the
+      free functions and consts of two `static {}` blocks are the `Docking` static class:
+      `NoDock`, the stack flags, `AxisOf`, `IsBefore`, `ApplyDrop`, `PanelsOf`, `DockingSheetCSS`,
+      `DefineDockingCommands` and the two drag types. Its test namespace is `DockingTests` rather
+      than `Docking.Tests`, since a namespace of that name would shadow the class.
+      TABBAR.DRAGGEDTAB IS REACHED AS AN INTERNAL, through `InternalsVisibleTo` on Diligent.GUI
+      for this project, which is what the Beef's `using internal Sedulous.GUI` said.
+      The suite's text assertions on the saved layout (`<u32 name="version">1</u32>`, the node
+      counter at 8) hold unchanged, so the XML the document writes is the Beef's byte for byte.
+- [x] `GUI.Viewport` (427 code, 243 tests; measured 439 code and 375 test lines). COMPLETE, 12
+      cases, the Beef's 12, as 613 code and 446 test lines. The Viewport widget: content drawn
+      into a colour target and depth of its own, hosted through GUI.Hosting's IHostedContent, so
+      the host binds it to the renderer of whichever window its node is in, sizes its targets to
+      the node's device pixels (or a fixed resolution), records its drawing on that window's frame
+      before the GUI samples the colour target, and places its input surface over the node. With
+      what a game in a panel needs: the colour target's sRGB twin view, the resolution the content
+      draws at inside the targets with the pointer mapped into it, hosted text input, and a clear
+      once drawing from outside stops.
+      THIRD OF THIS RUN, and the first thing to use the hosted content seam Hosting brought over,
+      which is why it went before the larger satellites.
+      Three divergences.
+      The Beef's destructor is an OVERRIDE OF THE NODE'S OWN DISPOSAL, not a Dispose of its own.
+      Node became disposable when the port answered a node's end of life; a viewport's targets are
+      the one thing here the collector cannot take back, so `Dispose(bool)` leaves the host and
+      releases them, and a viewport disposed by hand or by the tree it hangs in does both. The
+      case that watched a released viewport leave its host (ASan read a freed one in the Beef)
+      disposes it instead.
+      The two handlers are NOT OWNED. The Beef's OnRender and OnResized setters deleted the last
+      delegate unless it was the same one; a C# delegate replaced is simply dropped, so both are
+      plain properties and the "same one: kept, not deleted" guard goes with the ownership.
+      `TextureViewHandle` has no null, so where the Beef said a missing twin view was null the port
+      says invalid, and `ColorAlternateView` is documented that way: the alternate view's absence
+      is the invalid handle, which is what the test asserts.
 - [ ] `Sequence.Pipeline` (127 code, 236 tests)
 
 ### Wave 11: 0 of 1 (276 code, 276 tests)
@@ -3671,9 +4105,11 @@ before someone passes `--screenshot` to a sample and waits for a file.
 
 ## After the first pass
 
-142 modules and 226k lines, in three groups, each with its own order to work out when it comes
-up: the rest of `Engine`, then `Editor` and `Tools`, then the plugins and samples. Plus the two
-deferred backends.
+142 modules and 226k lines. DECISION 28 FIXES THE ORDER: the rest of `Engine` and then
+`Tools`, which closes the run up to the editor and makes the upstream pass eligible, then
+`Editor`, then the plugins, then `Integration`, and the samples last. Plus the two deferred
+backends, both done. `Engine.Behavior` is HELD OUT of all of it by decision 30, and the four
+in-scope modules that reach into it land without that seam.
 
 - [x] `RHI.DX12` (8,593, and NO TESTS of its own). DONE 2026-12-08, Vulkan having proven the
       abstraction and `RHI.Validation` being able to check it. 40 Beef sources, all of them
@@ -4145,6 +4581,7 @@ here gets rediscovered as a bug.
 | The screenshot destructor is gone | `RHI.Capture/ScreenshotCapture.cs` | the Beef's `~this` only cleared its recorded flag, because there is no device in a destructor to release the readback buffer with, and it said so in a comment. The owning application calls `Release(device)` in its shutdown either way, so the destructor told a reader nothing and has no C# counterpart worth writing. `Release` carries the comment instead |
 | The log goes through GlobalLogger's interpolated handler | `RHI.Capture/ScreenshotCapture.cs` | the Beef wrote `GlobalLog(.Error, scope $"...")`, which formats the string and then decides whether anything wanted it. `GlobalLogger.Log` takes an `[InterpolatedStringHandlerArgument]`, so nothing in the message is evaluated when no logger is installed or the level is filtered. Strictly better than the Beef at the same call shape, and the reason no call here uses `string.Create` |
 | A consumer of the RHI's handles links `Aliases.cs` and suppresses IDE0005 | `RHI.Capture/*.csproj` | a `global using` is per project, so the handle aliases do not reach a consumer through a ProjectReference. RenderGraph and RHI.Validation already link the one file that declares them and suppress IDE0005, because it declares fifteen handles and no consumer uses all of them. Matched rather than restated: a second declaration of the same alias is the thing most likely to drift |
+| THE GUI SANDBOX'S 20 IMAGE TESTS ALL DIFFER, and the cause is PLACEMENT, still being found | `Samples.GUISandbox`, `Data/Tests/GUI/Images` | OPEN, 2026-12-10, and the references are NOT to be re-approved while it is. Measured on this machine: all 20 pictures differ from the Beef's references by 7,964 to 10,799 of 691,200 pixels. It is NOT the backend (the port's DX12 and Vulkan pictures are byte identical, 0 pixels and a largest channel difference of 0), NOT the blend or the glyph coverage (the sidebar's total ink matches within 0.3%, so the ink is displaced rather than lost), and NOT the distance field path (the Lilita page titles differ by 0 pixels). The Beef REPRODUCES its own references: run on a Linux box at the same commit, all 20 of its image tests pass, each at most 156 pixels past the tolerance, so the difference is this port's. Two faults, both vertical: the header's children sit exactly 1 px high, and shifting the reference down one row makes the header match PIXEL FOR PIXEL, both its fonts; and every sidebar nav row with `vertical-align: middle` sits exactly 0.5 px high, while the `bottom` aligned headings match exactly. The port's own numbers at 960x720, scale 1: the nav label's box is 14 tall for a 15 px line, so `Text.Origin`'s middle term is -0.5 and the baseline lands on a half pixel; the header takes its 1 px bottom border off a 60 px panel and then places a 58 px child at 0.000 rather than centring it. `Origin`, the per line height, `FontMetrics`, `ScaledFontView`, `TrueTypeGlyphPacker`, the atlas region to quad maths, the flex cross sizing and the blend state are all line for line identical to the Beef, so the divergence is a VALUE upstream: a box one pixel shorter. WHAT IS OUTSTANDING: the Beef's own geometry for the same widgets, asked of the Linux session (its nav label's `size.Y`, its header's `Chrome.Bottom`, its `.app-title` label's `screenY`), which says which box is right. The probe that produced the port's numbers was temporary and is reverted |
 | `AudioEngine.Forget` walks another engine's voice lists unlocked | `Audio/AudioEngine.cs` | FOUND BY THE BATTERY 2026-12-08, while landing `VG.Backend.Tests`, and NOT caused by it: an `ArgumentOutOfRangeException` out of `Forget` at the backwards walk over `m_dyingVoices`, reached from `AudioClip.Dispose`. The mechanism is plain from the code rather than guessed: `Engines` is a STATIC list every engine registers in, and `AudioEngine.ForgetClip` is static too and calls `Forget` on EVERY engine in the process, which mutates that engine's `m_voices` and `m_dyingVoices` with no per engine lock (the only lock in the file guards the engine LIST). xunit runs test classes in parallel, so one class disposing a clip reaches into another class's live engine and indexes a list that class is shrinking. It is intermittent, and the VG suite only changed the interleaving by adding 58 GPU rows that take 40 seconds. NOT A PORT DIVERGENCE: the Beef has the same static registry and the same unlocked `Forget`. It is also not confined to tests, which is why it is recorded rather than worked around: any application with two engines, or one engine and a clip released on a loader thread, hits it. The fix is a per engine lock taken by `Forget` and by the engine's own mutators of those two lists, which is a locking decision in shipped audio code and so the user's to take rather than a line to slip into a VG commit |
 | A point list sample cannot build its pipeline on WebGPU | `Data/Samples/RHI/Sample004_Compute/Render.hlsl`, `Sample017_MultiQueue` | these two are the only samples drawing `PointList`, and their vertex shader declares `[[vk::builtin("PointSize")]]`, which VULKAN REQUIRES for a point list and WGSL has no equivalent for at all: a WebGPU point is always one pixel. naga refuses the builtin ("Unsupported builtin PointSize"), so `wgpuDeviceCreateRenderPipeline` hands back a pipeline that is INVALID rather than null, the backend cannot tell, and the failure surfaces two calls later as a wgpu PANIC out of submit. The other 28 samples run clean on WebGPU, and the six needing ray tracing, mesh shaders, bindless, wireframe or border sampling skip gracefully by naming the capability. NOT a port defect: the Beef has no PointSize handling in its WebGPU backend either, and this turned up only because the samples were run on WebGPU, which the Beef's own verification never did. Two separate fixes, and WHERE the first belongs is a decision, not a detail: the builtin has to go from the shader, the cooker or the ingestion path; and a pipeline wgpu reports invalid should fail at creation rather than panicking later, which is the same misattribution `SkyDrawTests` documents |
 | The samples' Android data branch has no counterpart yet | `Samples.Framework/SampleApp.cs` | the Beef's `Run` had a `BF_PLATFORM_ANDROID` branch mounting the app's APK in place (`--apk`, through a `ZipFileSystem` over `assets/Data`) instead of resolving a data root. There is no Android host in this tree, so the branch has nothing to compile against; `VFS.Zip` is ported and ready for it, and the comment in `Run` says what the branch did |
@@ -4189,6 +4626,381 @@ here gets rediscovered as a bug.
 | `[Scriptable]` is dropped | `Model/Enums.cs` | the Beef's `[Scriptable(.AllPublic)]` on TextureWrap opted the type into its reflection tables. C# reflection is not opt in, so there is nothing to annotate and nothing to replace it with. Diligent.Input's InteractionKind recorded the same for `[Reflect]` |
 | The Model enums live in one file | `Model/Enums.cs` | the Beef gave each of its fourteen small enums its own `.bf`, which is its convention. One file of enums reads as one table of what the importer can say, and a reader looking for AlphaMode does not have to know it is its own file. The types and their values are unchanged, and the values are STORED, so none was reordered |
 | An importer's measured test count was out by ten times | `PORT_STATUS.md` | the ledger said Model had 62 test lines against 1,572 of code, which read as a module barely covered. It is 691 test lines against 1,061, and 33 cases. Worth a row because the number was the one an estimate of remaining work leaned on |
+### The styling cluster: the sheet, the parser, and an audit of the ledger itself
+
+`StyleRule`, `StyleSelector`, `StyleSheet` and `CSSParser` are ported and their `.bf` files
+retired, which closes everything in the styling cluster below `StyleManager`.
+
+**The sheet.** A rule is filed in the index under its subject compound's key: its id, else its
+FIRST class, else its tag, and a subject with none of those is tried on every element. The first
+class rather than all of them is deliberate: `.a.b` is filed once, under `a`, so an element
+carrying only `b` never sees it, which is correct because the rule needs both. The index is built
+lazily and invalidated by anything that touches the rules, which is why `AddRule`, `MutableRule`,
+`ResolveSprites` and `PrependImported` all clear the flag rather than trying to patch it.
+
+The cascade runs low to high and simply overwrites, so `!important` is enforced by
+`ResolvedStyle`'s setter rather than by the cascade: the sort puts the winner last, and the setter
+refuses to let a later normal value overwrite an earlier important one. Custom properties go
+first, all of them, before any declaration is read, because a `var()` anywhere may name a token
+declared by a lower-specificity rule or inherited from an ancestor. `currentColor` settles between
+those two passes: it needs this cascade's winning `color`, and every other declaration may read
+it. The match sort is an insertion sort and must stay stable, since two rules of equal origin and
+specificity are ordered by their place in the sheet and a sort that reordered equals would stop a
+sheet's last word winning. `PrependImported` moves rather than copies, because an `@import` comes
+first in source order and the importing sheet now owns those rules.
+
+**The parser.** Parts travel as `Range` values into the whole source rather than as detached
+views. The Beef passed `StringView` slices and recovered a part's position by subtracting its
+pointer from the whole source's, to report the line a skipped rule sat on; a C# span cannot be
+located inside its parent, so every part is a range into `Source.Whole` and all indices are
+absolute. That removes the relative-to-absolute step the Beef needed rather than adding one.
+
+Comments are blanked, not removed, and their line breaks kept, so a rule's place in the cleaned
+text is its place in the file and the line an inspector reports is the real one. A quoted string
+is whole and a `;` inside parentheses does not end a declaration, both for one real case:
+`url(data:image/svg+xml;base64,...)`. A stray closing brace is consumed and the rules after it are
+still read, rather than dropping the rest of the file, and a selector that can match nothing is
+still added and only reported, because it is a typo rather than a syntax error and dropping it
+would stop an inspector showing the author the rule they wrote. A keyframe offset is always read
+as a percentage: `from` and `to` by name, everything else divided by a hundred whether it carried
+a `%` or not.
+
+`FindChar` is not ported, being the Beef's hand-rolled search where C# has `IndexOf`, and
+`StyleSheet.DeleteEntries` goes with the rest of the reference counting.
+
+**The command cluster.** `Node.Command`, `HasCommand`, `OnBoundCommandState`,
+`OnBoundCommandText`, `RunBoundCommand`, `ActivateAsClick`, `MotionSettled`, `AdvanceEntrance` and
+`BindCommand` land together, since all of them turn on `BindCommand`. A bound control follows its
+command through two effects rather than one: the first follows the command's state (the id, the
+GUI, where focus is, the enabled and checked flags), the second what the control shows (label,
+icon, and the keys that run it). They are split because the second reads the keymap and the
+context stack, which the first has no reason to re-run for, and an effect re-runs whole. The
+bindings are made once, on the first command set, and then follow the id through its own signal;
+re-binding per id would leak an effect per assignment. Availability is asked of the root's context
+rather than of the command, because it means whether a handler sits on the focus path. Both
+callbacks run untracked, since they reach a subclass that may read anything and a read inside the
+effect would make that a dependency.
+
+An entrance takes its next step through the mutation queue, not in place, because `MotionSettled`
+is called from inside the style pass's walk or an animation's tick, and advancing there would
+restyle a node mid-walk; the phase is re-checked when the step runs. That deferred step is the one
+place in the file where the Beef's reference counting survives, the node being destroyable between
+the enqueue and the drain. `MotionSettled` does nothing while the style is dirty, because a
+transition of the state before this one may have ended first, so the pass has not yet shown the
+state whose motion would settle it.
+
+**The ledger audit, and four faults in my own excision.** Porting that cluster turned up
+`Node.Command` missing from both the port and the ledger: the excision had taken it out on a
+global name match, `Command` being a name that occurs in the module many times over. That is a
+silent loss of work, so the ledger was audited whole, every surviving `.bf` compared against the
+reference tree for members excised although nothing ported them. The audit found, and this commit
+restores:
+
+- six `StyleManager` fields (`mRootFontSize`, `mOwners`, `mAnimations`, `mSweepAt`,
+  `mImportsExpanded`, `mFontFacesLoaded`), two `Tween` fields (`mDataType`, `mWhole`), and
+  `Window`'s `LetGo`, in files whose C# side is still a skeleton;
+- five whole nested types, `StyleManager.AncestorStateRead`, `MenuBar.BarEntry`,
+  `Splitter.PaneState`, `ToastHost.Incoming` and `TextArea.ShownLines`, dropped not member by
+  member but as a cascade: the tool removes a type once it has no members left, and every one of
+  their fields had been wrongly excised first.
+
+So the tool had four faults, each of which the ledger now shows: a global name match where the
+check had to be per file; no reading of Beef's delegate-field syntax; the empty-type cascade on
+top of the first fault; and no structural check after the edit. The repair is `verify.py`, which
+compares one `.bf` against the named `.cs` files that ported it, and a string-aware brace balance
+over the whole ledger, which now reports all 42 files sound.
+
+Five of the audit's remaining findings are deliberate and stay excised: `Node.PinWhileLive` and
+`EventDispatcherDetail.Hold`, being reference counting a garbage collector makes unnecessary;
+`EventDispatcherDetail.ClearVariants`, with the rest of the `System.Variant` plumbing that
+`GuiValue` replaces; `Node.mDrawnFrame`, whose `DrawnFrame` is ported over a different backing;
+and `EventDispatcher.mGestureIds`, a `uint64[2]` that became the named pair `m_gestureIdA` and
+`m_gestureIdB`. The rest were locals inside excised bodies, which the audit's parser cannot tell
+from members and which are correctly gone.
+
+One lesson about the audit itself: it reported three delegate fields as lost that were present all
+along, because its parser reads no better than the excision tool's did. Restoring them made
+duplicates, caught by reading the files rather than the tool's summary. A tool's report is
+evidence, not a result.
+
+### StyleManager, and a gap it uncovered: nothing frees a node's element slot
+
+`StyleManager` is ported and `StyleManager.bf` retired, which closes the styling cluster. The one
+structural change is in how it keys its caches, and it removes machinery rather than adding it.
+
+**The caches are keyed by the node, where the Beef keyed by its address.** A raw address may be
+reused by a later widget, so the Beef kept an `Owner` record per address (a serial, plus the
+widget's slot and generation in its GUI's element table) and checked it on every touch; `IsOwn` and
+`Claim` existed for that, and `ApplyMotion` began by asking whether the entries at this address
+were even its own. A reference cannot be reused, so `Owner`, `KeyOf`, `IsOwn` and `Claim` are all
+gone and that question cannot arise. Four of the verifier's five unported members are exactly that
+record's fields, and the fifth is `ReleaseRef`.
+
+The sweep stays, for the other reason it existed: bounded growth. A dictionary keyed by node holds
+its widgets alive, so entries for destroyed widgets must still be dropped, and the handle that says
+whether a widget is gone is `Element<Node>`, which the port keeps for precisely this kind of
+identity question.
+
+**And that is where the gap is. Nothing in the port ever calls `ElementTable.Free`.** The Beef
+freed the slot in `Node`'s destructor, along with releasing the table and detaching the children; C#
+has no deterministic destructor, and no explicit teardown has been ported to stand in for it. The
+consequence is not a leak of memory but a loss of an ANSWER: `Node.Weak.cs` says a weak hold "reads
+as gone once the node is destroyed", and at present it never does. Everything built on that reads a
+removed node as still present:
+
+- `StyleManager.SweepGone` can never drop an entry, so the per-widget caches grow for the life of
+  the manager. The Beef's own suite has a case for this, two thousand rows made, styled and
+  destroyed with nobody calling `Forget`, asserting the cache stays under 600.
+- `Element<T>` and an action's weak target cannot report their node gone, which is the whole
+  purpose of the slot and generation.
+- `StyleAnimation` holds its widget through `Element<UINode>` so that a destroyed widget ends the
+  animation; it would instead run on.
+
+This is a decision for the `Node` port rather than this cluster, since what should free the slot is
+an explicit teardown the Beef did not need, and where it is called from is a question about the
+tree's ownership. It is recorded here rather than worked around, and `Forget` remains the one way a
+caller can drop a widget's entries today.
+
+The three suites that depend on a node being destroyed keep their `.bf` for it:
+`TransitionTests.bf` keeps `AWidgetDestroyedMidMoveEndsItsAnimation` and
+`DestroyedWidgetsEntriesDoNotPileUp`. That second case also has a half that has no meaning in the
+port at all, a widget landing at a destroyed one's address, and it should not be ported when the
+rest of it is.
+
+**CLOSED**, in the entry below on a node's end of life: the table holds its nodes weakly and
+`Node.Dispose` frees the slot, so `SweepGone` sweeps, `Element<T>` reports a node gone, and all
+three suites' cases are ported. The address halves stayed unported, as this said they should, each
+asking instead the sentence that half was guarding.
+
+**What the restyle pass costs is the point of most of the file**, and the comments name what each
+guard cost before it existed. A state read through an ancestor reaches the subtree only where a rule
+reads it that way: a hover moves through every ancestor of the pointer, so restyling each one's
+subtree for any rule's ancestor hover restyled whole pages at every mouse move. A rearrangement
+restyles the children, not their subtrees, unless a rule reads siblings through a compound with a
+step below it: restyling every child's subtree made each popup or tooltip joining the root restyle
+the whole page, which measured a second in Debug. `LearnRelations` is what makes those guards
+possible, asking the sheets once which states any rule reads through an ancestor or a sibling;
+without it each guard would have to assume the worst.
+
+Two smaller notes. `InlineStyleSpan` was added to `UINode` because the cascade and the trace take a
+span and `InlineStyle` is an `IReadOnlyList`; a restyle reaches it per widget per frame, so it goes
+through `CollectionsMarshal` rather than copying. And `MarkViewportReaders` is static here, which
+the analyzer asked for and which is correct: it reads the node, not the manager.
+
+### The styling cluster's tests
+
+The Beef's test ledger is itself a ledger, and its cases are ported rather than invented, because
+they test what I would not have thought to check. Sixty-eight cases are in and passing, in nine
+files: `CSSParserTests` (10), `StyleSelectorTests` (15 of 19), `CssCascadeTests` (8),
+`StyleSheetTests` (8), `AtRuleTests` (4, gathered from three suites), `KeyframesTests` (9 of 11, as
+ten tests), `TransitionTests` (12 of 14), with `StyleFixtures` and `SceneFixtures` under them.
+
+Several are regression tests with the bug in the name, and all of them passed first run: `@media`
+nested a hundred thousand deep and `:not()` nested as deep, both of which ran the stack out;
+`:nth-child(4294967297)` wrapping to 1 and matching the first child; a part's `:hover` sharing
+specificity bits with `:first-of-type`; a rotation through matrices going the short way round, 170
+degrees to -170 passing 180 rather than 0.
+
+Two of them pin reasoning this port had to do on its own.
+`RulesFoundThroughDifferentKeysStillTieBySourceOrder` has the element list `.b` before `.a`, so
+`.b`'s rule is FOUND first while `.a` came first in the sheet, which is exactly the stable-sort
+property `SortMatches` was written for. `EachKeyKindFindsItsRulesAndARuleAddedAfterAResolveIsSeen`
+covers all four index key kinds and then adds a rule after a resolve, pinning the lazy index
+invalidation.
+
+Both fixtures lost something in the port, in the same way: the Beef's `StyleFixtures.Widget` handed
+back a widget the caller had to release, `Row` released its parent and every child in a destructor,
+and `SceneFixtures.NewScene` released its own reference to the context because the root's kept it.
+The collector does all of that, so every `defer ReleaseRef()` disappeared from the suites.
+
+### Tween, and the Styling directory emptied
+
+Tween and TweenImpl are ported and both .bf files retired, which leaves no .bf at all under
+Styling. Eighteen of TweenTests' twenty-one cases came with them and pass.
+
+TWEEN TAKES ONE OF THREE ROUTES AND DECIDES WHICH AT ITS FIRST FRAME, not when it is made, because
+the answer depends on the node it resolves to and on what the sheets know. A property a sheet names
+on a node a sheet styles goes through the animated layer, as CSS animation origin composes over the
+cascade; any other name is a reflected property through its accessors; a data value has no node at
+all. The case worth naming is the fourth: a property CODE set is not the style route even where a
+sheet names it, because code value is the node own, which the style pass leaves alone, so the tween
+moves it as code would and going through the layer would write a value the pass then ignored.
+
+THE OWNER MARK IS WHAT MAKES CANCEL AND REPLACE SAFE. Every tween takes a number no other has had,
+writes it beside its value in the layer or the data model, and checks on every frame that the mark
+is still its own; one whose property was taken stops rather than fighting for it. Cancel removes
+the mark so the sheet has the property back, Replace only stops so the tween that took it starts
+from the value showing. The counter is per library, so two binaries cannot hand out the same mark.
+
+THE OVERRUN IS WHAT MAKES A SEQUENCE EXACT. A step that ends mid-frame reports the time it did not
+need and the next step starts with that, so ten short tweens in a row do not drift by ten frames.
+A parallel group reports the LEAST of its steps overruns, the time past the end of the step that
+finished last. The repeat loop is guarded at 64 turns, since a group of zero-length steps repeating
+without end would otherwise spin inside one frame.
+
+What the port drops: the System.Variant plumbing, which GuiValue replaces, so Mix and Distance
+switch on the boxed value type and CopyVariant has no counterpart at all; and the script half,
+EaseScript, OnFinishedScript, AddScript, AddGroupScript and CallScript, each the native verb with
+a ScriptDelegate in place of a callback. The reference counting goes with the collector, and with
+it the comments about who releases what; what survives is the ORDER, a tween shaped before it runs
+and RunAction starting it, which is when it takes its property.
+
+The four cases left behind are blocked on two things already recorded: a node being DESTROYED,
+which nothing can do while no element slot is ever freed, and Slider, still a skeleton.
+TweenTests.bf keeps APausedGUIsTweensStandStillADestroyedNodeTakesItsTweensWithIt, whose pause half
+is ported under its own name, ATweenKeptPastItsGUIFindsNoTargetAndTouchesNoFreedTable,
+AReflectedPropertyMovesThroughItsAccessorsAsCodes and ASpringMovesAReflectedPropertyAndRunsAsAGroupsStep.
+
+One repair to the ledger belongs here too. The member restore of the previous entry put three
+things back twice: it restored five nested types whole and then restored fields into them that the
+types already carried, so AncestorStateRead.Compound, MenuBar.BarEntry two fields, Splitter.Pane
+and TextArea.mArea each appeared once too often. A count of every declaration against the
+reference now runs over the whole ledger, since the excision only ever removes and a ledger count
+above the reference can only be a fault in a tool that put something back. It reports no
+over-counts, and the three duplicates are gone.
+
+### The button family, the dispatcher's keyboard half, and three container widgets
+
+Nine more files retired: Panel, ListView and ScrollView (constructors only), the whole button
+family (ButtonBase, Button, CheckBox, Radio, ToggleSwitch), and EventDispatcher. Eighteen test
+cases came with them.
+
+**One widget with flags, not a widget per kind.** An icon button has an icon, a toggle button
+`toggle`, a repeat button `repeat`, and CheckBox, Radio and ToggleSwitch are the same core with an
+indicator part. A sheet's `button { ... }` therefore reaches all of them, which separate classes
+would not. The parts are tagged `text` and `icon` rather than `label` and `image` for the same
+reason in reverse: a sheet's labels are not a button's text.
+
+**ApplyChecked is the quiet path and ChangeCheckedByUser is the loud one**, and every entry point
+picks one deliberately: a change the user makes reports `change` and the toggled callback, a state
+set from code reports nothing but to bindings. KeepsChecked is what makes a radio a radio, and it
+is true when the group forbids none, when SetKeepsChecked says so, or simply when the button has a
+group `name`, so a named button is exclusive with no group object existing at all. A choice from
+indeterminate goes to CHECKED rather than toggling, which is what a tri-state check box does.
+
+A detail the drawing had to keep: **checked draws a tick, not a filled square**, so checked never
+reads as the mixed state's bar, and the test pins it by asserting the two states draw DIFFERENT
+vertex counts rather than merely more than the empty box. The switch's knob sits at the inline end
+rather than the right, so a right-to-left GUI moves it the other way.
+
+**The dispatcher's keyboard half is an order, and the order is the whole of the file.** A key
+capture outranks everything, because a shortcut editor must see the raw key. A modifier pressed
+during a capture is REMEMBERED and becomes the stroke only if released before another key goes
+down, which is how `Shift` alone binds while `Shift+S` still binds as a pair. Then a drag, reading
+Escape as cancel and, for a pointer drag, watching only the MODIFIERS, since those turn a copy into
+a move. Then a focus that captures every key, so a game in an editor's panel gets its WASD and only
+Shift+F1 frees it. Then the focused widget and its ancestors, so a field's Ctrl+A beats a global
+one. Then Tab, negotiated rather than claimed: a widget that captures Tab keeps a bare Tab and
+Ctrl+Tab traverses instead, and a captured Tab reports handled even when the widget did nothing, so
+it never falls through to navigation. Then the keymap, with the modifier key's own code stripped
+from the stroke so Left Shift is `leftshift` and not `shift+leftshift`. Then access keys, searched
+inside the open menu rather than the whole GUI. Navigation is last, and only with no modifiers.
+
+A pad's buttons enter as keys: South activates as Return does, and East becomes Escape so a
+widget's own Escape handling works rather than being read as a `back` command.
+
+Two of EventDispatcher's last members are pure reference counting, SetGestureTarget and
+SetDragPreview, each an AddRef, a ReleaseRef and an assignment. The port already assigns both
+fields directly, so the collector leaves nothing of them.
+
+**Two more members had been wrongly excised**, both caught by the compiler rather than by a check:
+ListView.CreateContent and ListView.BindContent, taken out on a global name match because TableView
+declares the same two. That is the fault already recorded, and it is worth noting that the compiler
+catches this class of loss whenever the member is an override of an abstract one, and catches
+nothing when it is not. The per-file verifier remains the only check that does not depend on luck.
+
+One tooling note: the member verifier reported sixty-four of EventDispatcher's members missing when
+handed only the files I guessed at, and ten when handed every EventDispatcher*.cs. Eight of those
+ten live on Node rather than on the dispatcher. The lesson is the same one as before, which is that
+a tool's report is evidence rather than a result, and that this verifier's answer is only as good as
+the file list it is given.
+
+### The ledger was wrong about most of the remaining widgets, and why both audits missed it
+
+Porting TextArea turned up eight of its members gone from the ledger with nothing of TextArea in
+the port at all. That prompted a third audit, and the answer is much worse than the two before it
+found: roughly four thousand lines of Beef had been excised from widgets the port has not begun.
+Every one of those files has been restored from the reference tree, and the ledger has gone from
+5,660 lines to 8,654 as a result. The figure went UP because the earlier figures were lying.
+
+**Why the first audit missed it.** It asked whether an excised member's name appears anywhere in
+the port. `MeasureContent`, `BaselineAt`, `OnDraw`, `OnKeyDown` and `CollectStyleParts` appear on
+most widgets, so every widget's copy of them vouched for every other widget's. That is the same
+global-name fault as the excision itself, reproduced in the tool written to find it.
+
+**Why the second audit was no better.** Pairing each `.bf` with the `.cs` files named after it
+fixed that, and promptly condemned thirteen members of `GUIClusterImpl` which are ported perfectly
+well into `Node.Context.cs`, `Node.Routing.cs` and `Node.Cluster.cs`. The convention it relied on,
+that `X.bf` is ported by `X*.cs`, does not hold for a file that is an extension of another type.
+
+**The question that settles it.** Does the port declare ANY member of this type? A widget whose
+`.cs` is a bare `public partial class X { }` has nothing ported, so every member missing from its
+ledger file is missing, full stop, and the file is restored whole. Seventeen files answered that
+way: ColorPicker, ComboBox, EditableLabel, Expander, NumberField, ProgressBar, RangeWidget,
+ScrollBar, Separator, Slider, Splitter, TabBar, TabView, Toast, Window and StyleCheck, with
+ListBox and MessageBox restored after inspection since their ports hold only static helpers.
+Neither earlier audit asked it, because both were built to compare members rather than to ask
+whether the work had been done.
+
+Seven members remain excised and every one is a recorded divergence: `Node`'s AddRef, ReleaseRef,
+RefCount and PinWhileLive, which are reference counting; `Node.mDrawnFrame`, whose `DrawnFrame` is
+ported over a different backing; and `GuiReflect`'s mTag and mType, backing fields that became
+properties.
+
+`GUIClusterImpl.bf` was retired rather than restored, its seventeen members having been ported into
+`Node.Context.cs`, `Node.Routing.cs`, `Node.Cluster.cs`, `Node.Misc.cs` and `UINode.cs`, with its
+detail class's one static becoming `UINodeDetail.NoPartStyle`.
+
+Two files now over-report slightly, ListBox by its two static split and join helpers and MessageBox
+by its enums and role helpers, all of which are genuinely ported. That is the safe direction: a
+ledger that claims more is left than there is will be corrected by the per-file verifier when the
+file is ported, where one that claims less loses work silently.
+
+**What this says about the process.** The excision tool and three audits have now each been wrong
+in the same way, by trusting a name to identify a member. The only check that has never given a
+false answer is reading the file. The per-file verifier remains the gate before retiring anything,
+and the honest summary of the whole episode is that a ledger is a claim about work, and a claim
+about work cannot be checked by matching strings.
+
+### Menu, the button family, and the widgets they unblocked
+
+Menu is ported, and with it MenuBar, UIWidget's context menu, TextEditBase's edit menu and
+TextArea. Menu.bf was 991 lines and its 146 members all verified.
+
+**A submenu is a popup of its item, and that one decision gives the whole chain for free.** Open,
+it is the item's child, so the menus holding it are its ancestors and the popup stack's nesting
+rules do the rest: a press inside any open menu closes only the menus deeper than it, opening
+another item's submenu closes the open one, and closing a menu closes what it holds. Nothing in
+Menu tracks a chain.
+
+**The safe area is why a submenu does not flicker shut.** Heading for an open submenu, the pointer
+crosses other rows, and each of those hovers would close it; so a hover is deferred while the
+pointer is inside the triangle from where it was to the submenu's near edge, and if it rests there
+instead, the row under it takes over. The apex is where the menu LAST saw the pointer, because the
+hover arrives before the move does.
+
+**A row is lit by focus, and the pointer moves the focus.** The keys and the pointer therefore
+share one highlight; two rows lit at once was ambiguous about what Return would do. A row that
+cannot take focus gives it back to the menu, which lights nothing.
+
+A menu sizes itself through `Arrange` rather than `Size`, because a popup that fits its content
+measures again every pass and setting `Size` would pin it, holding a stale height when a font
+arrives. Its keys are bindings in the menu key context rather than hard-coded, and an open menu
+PROPAGATES the inline arrows up to a menu bar, which is how Left and Right move between menus.
+
+On the button side, one widget with flags rather than a widget per kind: a sheet's `button { ... }`
+reaches the toggle, the icon button and the repeat button alike, and CheckBox, Radio and
+ToggleSwitch are the same core with an indicator. `ApplyChecked` is the quiet path and
+`ChangeCheckedByUser` the loud one, and `KeepsChecked` is what makes a radio a radio: true when its
+group forbids none, when SetKeepsChecked says so, or simply when the button has a group `name`, so
+a named button is exclusive with no group object existing.
+
+Menu's `Activate` needed no hold on its ancestors, where the Beef took a reference to every one.
+The ORDER still matters, the action running before the event routes through them, but the Beef had
+to hold them because closing the menu deleted them and the route would have walked freed memory;
+here the collector frees nothing the route can reach, and a node taken out of the tree simply has a
+null parent, so the route is shorter rather than unsafe.
+
 ## Decisions taken
 
 Dated, with the reason, so none of them gets re-litigated from memory.
@@ -4652,6 +5464,133 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     rerun, was almost certainly this. An intermittent that clears on a rerun is the kind a clean
     battery hides, which is why it is recorded rather than only fixed.
 
+27. **2026-12-10. `Engine.Behavior` stays out for now, the user's call.** SUPERSEDED THE SAME
+    DAY by decision 29, which puts it back in scope, native only. Kept for the measurements.
+    The original call: The module and its
+    suite are held: 16 files and 2,690 code lines, 16 files and 2,673 test lines, left on disk as
+    decision 12's SIMD files are, so the hold is reversible and the row is simply not taken.
+
+    WHAT IT COSTS, measured rather than assumed. Sixteen projects name
+    `Sedulous.Engine.Behavior`. Four of them are in the scope that now runs up to the editor, and
+    each lands with its behavior facing seam left out, the way the no-scripting decision leaves
+    its attribute sites out: `Engine.Composition` (2 references in 1 file), `Engine.DefaultApp`
+    (7 in 1), `Engine.Run` (32 in 1) and `Engine.Integration.Tests` (38 in 3). The types they
+    reach for are `Behavior`, `BehaviorFault`, `BehaviorSystem`, `BehaviorRunHost`,
+    `BehaviorClass`, `BehaviorSubsystem`, `BehaviorRunning` and `BehaviorProperty`. A file whose
+    behavior half is held keeps a trimmed `.bf` beside its translation, as `CodePage.bf` does for
+    the script half of the GUI sandbox's code page.
+
+    The other twelve are in later phases and cost nothing now: `Editor.Mcp`, `Editor.Play`,
+    `Editor.Scene` and its tests, `Engine.GameScript.Tests`, `Engine.Script.Facades`,
+    `Integration.Composition`, `Integration.Plugins` and the Dialogue plugin's engine half.
+
+    SO THE RUN UP TO THE EDITOR IS 83,004 LINES in 640 files rather than 88,367 in 672.
+
+28. **2026-12-10. The order of the rest, the user's call: everything up to the editor, then the
+    editor, then the plugins, and the samples last.** The upstream integration pass waits until
+    the run up to the editor is done rather than being taken when convenient.
+
+    THE ORDER, with what is left in each block measured on disk and the scripting satellites and
+    `Engine.Behavior` (decision 27) excluded:
+
+    | # | block | lines | files |
+    |---|---|---|---|
+    | 1 | `Engine`, less `Engine.Behavior` (decision 30), wave 12 first, then the rest | 52,506 | 348 |
+    | 2 | `Pipeline`: the cook spine, the per-asset pipelines, `ModelImporter`, `Registration`, and wave 13's two rows, which needed `Engine` anyway | 28,304 | 277 |
+    | 3 | the content migration (open question 5), once `Registration` cooks | - | - |
+    | 4 | `Tools` | 1,607 | 8 |
+    | 5 | the upstream integration pass, eligible from here | - | - |
+    | 6 | `Editor` | 149,014 | 690 |
+    | 7 | `Plugins`: Terrain 23,958, Particles 10,676, Navigation 6,730, Dialogue 7,902 | 49,266 | 335 |
+    | 8 | `Integration`, which crosses the collections and so follows what it checks | 7,777 | 31 |
+    | 9 | `Samples` | 12,779 | 60 |
+
+    `Integration` is not the user's word but follows from the blocks: `Integration.Mcp` (4,916)
+    needs the editor's MCP host, `Integration.Plugins` (2,755) needs the plugin packages, and
+    `Integration.Composition` (106) is held with `Engine.Behavior`, so the collection lands after
+    the plugins and before the samples. SAY SO rather than assume it if the user's order meant
+    otherwise.
+
+    `Foundation`'s remaining 587 lines are decision 12's five SIMD files and two test files, so
+    the foundation is closed but for that hold and is not a block of its own.
+
+29. **2026-12-10. `Engine.Behavior` IS in scope, native only, no scripting, the user's call,
+    superseding decision 27 the same day.** SUPERSEDED IN TURN by decision 30, once the measuring
+    below showed what the suite stands on. Kept because decision 30 rests on those measurements.
+    The call it recorded: Native behaviours are a game writing its logic in the
+    engine's own language; the script half of the module is not ported.
+
+    WHAT COMES IN. Twelve of the module's sixteen files, 2,171 of its 2,690 lines. Out: 519 lines
+    in `ScriptBehaviorClasses` (359), `ScriptProperties` (63), `ScriptPayloads` (58) and
+    `PendingScriptMessage` (39). The seam is NOT at file boundaries, so the rest is ported with
+    its script paths excised, as the no-scripting decision excises its attribute sites:
+    `BehaviorSystem` carries 80 script references in 849 lines, `BehaviorRunHost` 33 in 148,
+    `NativeBehaviors` 19 in 453, `BehaviorSubsystem` 15 in 163.
+
+    THE NATIVE PATH IS EXPRESSED IN THE SCRIPT OBJECT MODEL, which is why this is not a simple
+    subtraction. A native behaviour answers the system through the same interface a script backend
+    would: `Invoke(name, Span<ScriptValue>, ref ScriptValue)`, `GetProperty` and `SetProperty`
+    over `ScriptValue`, and `ToNative`/`FromNative` marshalling to typed slots.
+    `NativeBehaviors.bf`'s own comment is that this works "with no runtime". So the VALUE AND
+    OBJECT CONTRACT comes with the module, and only that: `ScriptValue` (256 lines),
+    `ScriptValueKind` (41) and `NativeBehaviorTypes` (105) from `Sedulous.Script`, 402 lines, plus
+    `BehaviorClass` from `Script.Resource` (39 use sites). No runtime, no backend, no binding.
+    `IScriptDebugger` (61 lines, 5 use sites) is ported as an interface or the debug hook is cut.
+
+    WEAK REFERENCES COME BACK AS THE BCL'S. The no-scripting decision removed `ScriptWeakTable`,
+    `ScriptWeak` and the rest of that Core surface; a native behaviour holds its scene and entity
+    through `ScriptWeakRef` (2 sites) and `Scene.TakeScriptWeak`. C# has `WeakReference<T>`, which
+    is what that table existed to provide, so the port uses it rather than restoring the table.
+
+    THE TEST HALF IS A PROBLEM, STATED HERE RATHER THAN SOLVED. The Beef's suite is sixteen files
+    and 2,673 lines, and it is written against the SCRIPT path: its fixture `ScriptPlayScene`
+    (223 lines) calls `AngelScriptBackend.Register()` and `EnsureRuntime`, and every suite but one
+    goes through it. `BehaviorLifecycleTests` alone is 648 lines with 88 script references.
+    `NativeBehaviorTests` (152 lines) is the only one shaped natively. So of 2,673 test lines, 152
+    translate as they stand, 799 are script suites that are out with the scripting decision, and
+    1,722 are cases about native behaviour reached only through an AngelScript fixture. Porting
+    the null backend does not help: `NullScriptRuntime` binds a surface and writes it out as text,
+    it does not make classes. The standing rule is that test cases are ported from the Beef and
+    never invented, and this is the first row where that rule and the scope collide. AWAITING THE
+    USER'S CALL; decision 24 is the precedent for writing a suite rather than translating one.
+
+30. **2026-12-10. `Engine.Behavior` is EXCLUDED, the user's call, superseding decision 29 the
+    same day.** The reason is the test half decision 29 measured: the Beef's suite stands on the
+    AngelScript backend, which is out of scope, so a native-only port of the module could not land
+    with ported tests. This port does not land code ahead of its tests and does not invent cases,
+    so excluding the module keeps both rules rather than bending one.
+
+    WHAT IT COSTS, unchanged from 27: 16 files and 2,690 code lines, 16 files and 2,673 test
+    lines, left on disk so the hold is reversible. The four in-scope modules that reach into it
+    land without that seam, each keeping a trimmed `.bf` where a file's behaviour half is held:
+    `Engine.Run` (32 references in 1 file), `Engine.Integration.Tests` (38 in 3),
+    `Engine.DefaultApp` (7 in 1) and `Engine.Composition` (2 in 1). The twelve other dependents
+    are out of scope already or in later phases. The run up to the editor is 83,004 lines in 640
+    files.
+
+    WHAT WOULD REOPEN IT: a scripting backend in the port, since the suite's fixture needs one to
+    make classes, or a ruling that the behaviour suite may be WRITTEN rather than translated, as
+    decision 24 allowed for the DX12 suites where no Beef suite existed. Neither is on the table
+    now, and this entry exists so the question is not re-derived from scratch later.
+
+31. **2026-12-10. `Engine` before `Pipeline`, the user's call, amending decision 28.** Checked
+    before accepting it: NOTHING in `Engine` depends on an unported pipeline module. The only
+    pipeline-looking dependency in all of `Code/Engine` is `Engine.Render`'s on
+    `Materials.PipelineCache`, which is a Foundation module and is already ported. So the swap is
+    dependency clean.
+
+    TWO CONSEQUENCES, both improvements. Wave 13's `Scene.Pipeline` and `Render.Pipeline` depend
+    on `Engine.Render`, `Engine.Animation` and `Engine.Physics`, which is why they sat last in the
+    wave order; with `Engine` first they are no longer blocked and join the pipeline block. And
+    wave 12 exists to unblock them (decision 4), so the collection that decision closed now lands
+    in one run rather than across two blocks.
+
+    WHAT IT COSTS: the content migration moves BEHIND `Engine`, because it needs the cookers. So
+    an `Engine` suite that reads a payload the Beef wrote re-stamps a copy in memory and says so,
+    as `Runtime.Tests`, `GUI.Fuzz.Tests` and the GUI sandbox already do for the same reason (open
+    question 5). Eleven test files under `Code/Engine` read stored content, which bounds how far
+    the shim spreads before the migration retires all of it at once.
+
 ## Open questions
 
 Still open, from `PortPlan.md`, and each one blocks something eventually:
@@ -4680,6 +5619,11 @@ Still open, from `PortPlan.md`, and each one blocks something eventually:
    pipeline is ported, and nothing registers a rename. What that leaves is the migration item
    below; the field layout question (whether a re-cooked file is byte-for-byte what Raptor
    writes) is still only answerable by comparing cooked output.
+   WHAT THE DECISION COSTS, SO FAR: two suites re-stamp a stored id in memory to read the Beef's
+   own files, `Runtime.Tests` for the engine's packages' `Plugin.xml` and `GUI.Fuzz.Tests` for the
+   sandbox's string table, and each says in its case that the migration will do it to the file.
+   Everything else under `Data/` that carries an envelope is a sample project's, and no ported
+   code reads one yet.
 6. **Runtime reflection under NativeAOT: the accessors.** NARROWED, 2026-12-06. The generator
    this called for EXISTS now, as `ReflectCatalogGenerator`, and the agent tools no longer
    reflect at all. What is left is the half that needs more than names. `ReferenceIds` walks a
@@ -4733,3 +5677,952 @@ Still open, from `PortPlan.md`, and each one blocks something eventually:
    `Diligent.Resource.Tests/ResourceHoldTests.cs` is the mechanism's own suite, and
    `Materials.Resource`'s case now asserts the Beef's whole behaviour: the texture released once
    neither the material nor its copy draws with it.
+
+### The range family: RangeWidget, Separator, ProgressBar, ScrollBar and Slider
+
+The five smallest remaining widgets are ported, and they went in the order their inheritance
+forced: RangeWidget first, since a progress bar, a scroll bar, a slider and a number field are all
+one of them, then the three controls over it, with Separator alongside because it belongs to the
+same spacing vocabulary. `RangeValue` was already ported, so the work was the widget half.
+
+**A value set from code reports nothing; the user's changes report twice.** `Apply` is the quiet
+path and `ChangeByUser` the loud one, exactly as the button family's `ApplyChecked` and
+`ChangeCheckedByUser` are, and every entry point picks one deliberately. The user's change reports
+`input` as it goes and `change` when it is committed, which for a drag is the release, so a drag of
+a hundred pixels reports a hundred inputs and one change. `Commit` compares against the value last
+committed rather than against a flag, so a drag that ends where it began reports nothing at all.
+
+**The page is protected, and each control decides whether to expose it.** A scroll bar means its
+visible part by it, so it publishes `page` and turns `PageShown` on, which is what makes the value
+stop short of the maximum by a page; a slider and a number field mean a page key's step by it and
+publish it without that; a progress bar has one and hides it. One field, three meanings, and the
+base class is not the place that chooses.
+
+**Beef mutated a copy of the range and assigned it back, and C# must too.** `RangeValue` is a
+struct, so `var r = mRange; r.Min = value; Edit(r)` is the Beef's idiom and `m_range.Min = value`
+would be the mistake: `Edit` is what constrains the value against the new bounds and decides
+whether the value moved, and writing the field directly skips all of it. The port keeps the copy.
+
+**A separator takes its orientation from its parent, not from a property.** `SeparatorDetail.InRow`
+reads the parent's flex direction, so one element is a vertical rule in a toolbar and a horizontal
+one in a menu, and `AlignSelf = Stretch` with `Shrink = 0` is what makes it run the whole way
+across even in a row that centres its items. It draws nothing when a sheet gave it a background,
+because then the background IS the line.
+
+**The slider's focus ring is round the thumb, not round the track.** The part that moves is the
+part that is marked, which is why `focus` is a part of its own with a ring and a glow built from
+the ring's colour; a border round the whole control would say nothing about where the value is.
+Its `HandleRadius` takes the sheet's `slider::thumb { width }` when there is one and the slider's
+own thickness otherwise, and never more than the slider is across, so a sheet cannot make a thumb
+that hangs outside its track.
+
+**The scroll bar's thumb drags from where it was grabbed.** `mGrabOffset` is the distance from the
+thumb's start to the press, and the drag keeps that point under the cursor, so a grab near the
+thumb's bottom edge does not jerk the thumb's centre to the pointer. A press anywhere else on the
+track pages toward it by one page instead and starts no drag at all.
+
+Both controls answer `OwnsPressDrag` with true, which is what keeps a drag inside them rather than
+offering it to whatever holds them, and both commit on `OnPointerCancel` as well as on the release,
+so a drag the dispatcher takes away still reports the value it reached.
+
+### The scrolling suite, which is also the scroll bar's
+
+ScrollTests was the suite the scrolling machinery landed without, and it is ported whole: all
+thirty two cases. Twenty six of them are about any node that scrolls, which was ported earlier, and
+six are the scroll bar's; they live together because the Beef put them together, and the scroll
+view's own bars are not ScrollBar widgets but the node's, drawn and hit-tested by Node.Scroll.
+
+Three of its cases are worth naming. **A widget that takes every press still lets its bars be
+dragged**, which was a real bug: the bars were handled only when the widget left the event
+unhandled, so a code editor placing its caret on every press left its own scrollbars undraggable,
+their hover unlit and the text cursor sitting over them. **The pan slop is in DIPs, not pixels**, so
+the same twelve pixel wobble of a finger is a tap on a display of scale two and a pan at scale one.
+**A fling is caught by a new finger** rather than fought with, and the catch neither clicks the row
+under it nor leaves the fling running.
+
+`WidgetFixtures` is ported with it, which is where `UseSheet`, `DrawnVertices`, `DrawnGeometry`,
+`MakeImage` and `CountingDrawable` live; the slider and progress bar suites use its `DrawnVertices`
+rather than each keeping a copy, as the Beef had it.
+
+SeparatorTests keeps one case of its three: the one that sets a thickness and a size from markup,
+which waits on the markup loader. Its other two, both slider cases, both progress bar cases and the
+whole scrolling suite are ported, and those four files are retired.
+
+### Expander, EditableLabel, ListBox, ComboBox, NumberField and Splitter
+
+Six more widgets, with 40 test cases ported between them and 4 held back on the markup loader.
+
+**A List indexer setter bumps the list's version, and that was a real bug in Menu.** EditableLabel's
+context-menu case failed on the first run with `Collection was modified; enumeration operation may
+not execute`, from `Menu.OnChildrenChanged`. The Beef compacts its rows in place with
+`for (let row in mRows) { ... mRows[kept++] = row; }`, which is legal there; in C# the indexer
+setter increments `_version`, so the very next step of the foreach throws. The loop is an index loop
+now, with a comment saying why. Nothing else in the module compacts a list under a foreach, which I
+checked rather than assumed. **This is what the test cases are for**: the menu had been ported,
+reviewed and left passing 470 tests, and the bug sat in a path no case reached until the editable
+label pressed the right button over its field.
+
+**PaneState had to become a class.** The Beef's `List<T>` indexer gives back a REFERENCE, so
+`mPanes[i].Weight = w` writes into the list; C#'s gives a copy, and the same line would compile and
+do nothing. Splitter's share arithmetic is written that way throughout, so the state is a class and
+the Beef's lines say what they said. This is the second place the port has met that difference and
+the first where silence would have been the wrong answer.
+
+**ExpressionParser is a ref struct.** The Beef holds the text as a StringView field, a borrow of the
+caller's string; a C# struct may not hold a span unless it is a ref struct, which is the same
+promise said in the type system. The number field's arithmetic (numbers, the four operators, unary
+minus, parentheses) then parses the caller's span with nothing copied, and its depth cap at 64
+still refuses a million nested parentheses rather than overflowing the stack.
+
+**A pane's minimum is its sheet's, never its content's**, which is the decision that makes the
+splitter predictable: a tab whose label grows wraps or clips where it stands rather than shoving its
+neighbours, because only the user moves a handle. When even the minimums do not fit, each pane takes
+its own and what passes the end is clipped (`overflow: hidden` on the splitter), never squeezed.
+
+**A handle is a widget, read as a separator.** Its `value` is the share of the room before it, 0 to
+100, which is what a screen reader announces and what a key or a drag changes; `Min` and `Max` are
+reflected instance properties for the same reason, which is why they carry a CA1822 suppression
+rather than becoming static: a static property is not a reflected member, and making them static to
+please the analyzer would quietly empty the accessibility report.
+
+**The combo box's dropdown is a ListBox opened as a popup**, the combo box's own child while open,
+so the popup stack's rules give dismissal (an outside press, Escape), focus (the list takes it, the
+box gets it back) and placement (below, or above where there is more room) with nothing of its own.
+`FitContent` is what keeps it measured each pass rather than pinned, so its rows plus a sheet's
+padding and border are its height and it never scrolls when it does not need to.
+
+**An expander is exclusive by NAME, within one GUI.** `CloseNamed` walks the root node's tree, so
+two windows' `faq` groups never meet, and a content factory runs on the first open alone, which is
+how a heavy panel stays unbuilt until it is wanted.
+
+**EditableLabel's field reaches past the label's box.** Its content box lies on the label's, its
+padding and border outside, because a field placed over the whole box would leave a label one line
+tall no room for what is typed. Multiline, it edits in a TextArea and the label's box follows the
+lines as they are typed, since `MeasureContent` asks the area how tall its text is while it edits.
+
+`WidgetFixtures` came over with the scrolling suite and the rest of this batch uses it: `UseSheet`,
+`DrawnVertices`, `DrawnGeometry`, `MakeImage` and `CountingDrawable`, so no suite keeps a copy.
+
+The ledger is 10 files and 5,091 lines, down from 8,654: `TabBar` and `TabView`, `Toast`, `Window`,
+`MessageBox`, `ColorPicker`, `GuiReflect`, `Node`, `StyleCheck` and `ElementTypes`.
+
+### Twenty three ported types had lost [GuiReflect], and a localization test found it
+
+The message box's localization case failed: after the language changed to one its table has, the OK
+button still read "OK". The cause was not the message box. `ButtonBase.Text` carries
+`[GuiProperty("", Translatable, "name")]`, but ButtonBase itself had lost its `[GuiReflect]`, so the
+source generator emitted no GUI table for it, so `GuiType.Find("text")` found nothing and
+`BindTranslation` returned false, silently, as its contract says it may.
+
+**A missing attribute compiles, and almost everything passes.** The type simply has no reflected
+properties: a sheet cannot set them, markup cannot bind an attribute to them, a data binding cannot
+find them, the inspector shows none, and every call that looks one up answers "no such property"
+rather than failing. Nothing in the module asserts that a type HAS a table, so 607 tests went green
+over it.
+
+A check written for the question (`reflectcheck.py`: every `[GuiReflect]` type of the reference
+against its ported class) found **twenty six** of the fifty nine missing it, and three of those are
+still stubs (ColorPicker, ColorSwatch, ToastHost) whose attribute goes on with their port. The
+remaining twenty three are restored with the reference's own argument, `(true)` where the type has a
+creator markup may instantiate: UINode, UIWidget, MarkupChildHost, Panel, Label, RichText,
+ButtonBase, ButtonIndicator, Button, CheckBox, RadioButton, ToggleSwitch, TextEditBase, TextField,
+TextArea, ScrollView, ItemView, ListView, Menu, MenuItem, MenuSeparator, MenuBar and DragPreview.
+
+UINode and UIWidget are the two that matter most, since between them they hold the text style, the
+box, the classes and the identity every sheet selector and every markup attribute reaches. Every
+widget ported in this session carries the attribute because each was written against the reference
+line by line; the gap is in the widgets ported earlier, where the class declaration was written from
+the ledger's member list rather than from the file's head.
+
+**What this says about the process.** `verify.py` compares MEMBERS, and an attribute on the type is
+not a member, so the per-file verifier cleared every one of these files honestly and wrongly. The
+lesson is the same one the ledger audit taught in a different shape: a check answers the question it
+asks, and "are all the members there" is not "is the type the same type". The new check is kept in
+the scratchpad and run after each widget.
+
+### Window, MessageBox, TabBar and TabView
+
+Four more widgets, 49 test cases ported, one held back on the markup loader and one trimmed to its
+non-markup part.
+
+**A tab's drag is a tab's, and a tab reorder is a press.** A strip with no `group` reorders by the
+widget's own press (`OwnsPressDrag` true, a midpoint test per move); a strip WITH a group hands the
+press to the dispatcher, so the same gesture becomes a real `gui/tab` drag that another strip of the
+group can take. One tab, two code paths, chosen by whether the bar has a group, and the tests cover
+both.
+
+**A dragged tab is a weak reference, not a pointer.** The payload carries the tab's `ElementRef`,
+which resolves while the tab lives and answers null once it does not, so a drag whose source went
+away mid-flight cannot be dropped onto anything.
+
+**EventDispatcher had lost its DragPreview accessor**, which the Beef has and the tab suite reads to
+check that a torn tab's ghost is its own size and held where the press took it. Added back.
+
+**A window's move is incremental deltas, not an absolute offset.** DragHandle reports each move's
+delta in world space and the window adds it, which is what keeps a drag that leaves the handle
+tracking, and it is why the handle keeps its own dragging flag rather than reading the node's
+pressed state. Its `OnReleased` fires once, at the release, and only when something moved, so a
+press that moves nothing reports no rearrangement.
+
+**A modal window is a popup, and that is the whole of its modality.** `OpenModal` opens it as a
+manual modal popup, so the inertness below it, the backdrop, the focus trap and the focus coming
+back are the popup stack's, not the window's. A window asked to open inside itself walks its
+would-be owner's ancestors and refuses, which is the test that keeps the tree from looping.
+
+**MessageBox's roles are what make Return safe.** Each button has a role and a class of its name:
+the primary one takes focus when the dialog opens, the cancel one is what `back` and the close
+button answer, and a destructive one is never focused on its own, so Return alone cannot delete
+anything. With no primary, the focus goes to the last button that destroys nothing; with no cancel,
+`back` answers as the first.
+
+A dialog refused by the dispatcher's modal interceptor (an unattended run) never shows and answers
+as its cancel would, so a script waiting on an answer gets one either way.
+
+### The widgets are all ported, and the module's ledger is one file
+
+ColorPicker, Toast, ElementTypes' RegisterGuiElements, StyleCheck and Node close the module. The
+ledger is down to `Core/GuiReflect.bf` alone, and the GUI suite stands at 628 cases.
+
+**ToHsv, FromHsv and FormatHexColor are ColorHsvs's**, as DrawCross is TabBarDetail's and
+DialogRole's Name is DialogRoles': a Beef `static { }` block of free functions becomes a static
+class named for what the functions are about. The picker keeps the hue through a grey, which is the
+one piece of state the conversion needs: a black or a grey has no hue to read back, so dragging into
+the corner and out again would otherwise come back red.
+
+**A toast host's clock asks for no frames.** Its tick runs for as long as the host does, so a
+`TickAction` that asked for frames would make the window redraw forever with nothing on it; what the
+host DOES (a card shown, a card removed) invalidates as any change does. The suite checks exactly
+that: four frames with nothing posted ask for no frame, a post from another thread asks for one, and
+once the card has gone the asking stops.
+
+**Posts cross threads and widgets do not.** A post from another thread leaves a copy of the request
+under a lock and waits for the host's own frame; a widget for its content comes from a function the
+host calls THERE, on the GUI's thread, which the test pins by comparing thread ids. ToastHostDetail
+went with reference counting (its one member swapped a reference in a field), and ToastRequest's own
+script counting went with scripting, along with the two `[Scriptable]` post aliases that only gave a
+script a shorter way to call Post.
+
+**Node.bf is retired with four members deliberately absent**: AddRef, ReleaseRef, ReleaseLastRef and
+PinWhileLive, the reference counting the collector replaces. Everything else in that file is ported,
+which the per-file verifier says over all thirty one `Node.*.cs` halves at once, and the three
+script-only members (ElementChildCount, Destroy, Off) were argued out in `Node.ByName.cs`'s own
+header rather than here.
+
+**GuiReflect.bf stays, and it is the only file left.** Its runtime records are ported; its comptime
+EMITTER is ported into `Diligent.Core.Generators/GuiTableGenerator.cs`, which is a mechanism
+translation rather than a port of lines. What remains in the ledger is the value description: an
+enum's cases, a value struct's fields and a list's count, element and change thunks. Those three are
+read by GUI.Toolkit's inspector sources alone, and that module is not ported, so they wait for it.
+The generator's own header says the same thing, and the two should go on agreeing. (It waited until
+2026-12-10, when the satellites made it needed: the entry on the value description below retires
+the file.)
+
+### A flaky test, found by running the suite rather than by reading it
+
+`ElementTests` passed alone and failed in the full run, once. ElementTypes is a PROCESS-WIDE
+registry; xunit runs test classes in parallel; so one suite registering and unregistering a widget
+while another walks the registry is a race. The Beef's tests ran in sequence and could not meet it.
+
+Both suites that touch the registry now share one xunit collection, which serialises them, and the
+suite ran five times over to confirm it. The finding is worth recording for its shape rather than
+its size: **the port inherits the Beef's test cases but not the Beef's test runner**, and a case
+that was deterministic there can be a race here without a line of its logic changing. Anything else
+the port grows that reads or writes process-wide state wants the same treatment.
+
+### A correction: the markup loader was ported all along
+
+Nine cases ported earlier in this session say they are "held back on the markup loader". That is
+wrong, and the entries above are wrong where they say it. `Markup/MarkupLoader.bf` was ported long
+ago, into `MarkupLoader.cs` and `MarkupLoader.Inflate.cs`, and its ledger file was retired with it.
+What was missing was `MarkupFixtures`, the TEST fixture those cases call: four small helpers, one of
+which wraps the loader in two lines.
+
+I did not check. The suites I was porting each ended with a case calling `MarkupFixtures.Load`, that
+name was not in the port, and I wrote down the loader rather than the fixture. It is the same
+mistake in shape as the ledger audit's: **a name that is absent is not a feature that is absent**,
+and the question "what exactly is missing" has to be asked of the thing itself.
+
+The fixture is ported, and with it the nine cases: a separator's and a spacer's attributes, an
+expander's, a number field's range and form, a splitter read from markup and its handle read out of
+the access tree, a tab view's and a tab bar's attributes, a page's tab classes, a toast host placed
+in a panel, and the markup loader's own diagnostics (an unparsable document is an error with its
+line; an unknown element and an unknown attribute are warnings, each naming its own line). The
+shorthand case has its markup tail back too. Eight ledger test files are retired with them.
+
+One case is split in two where the Beef had one. `APagesClassesForItsTab...` sets classes on a page
+with no markup and then reads the same from markup; in C# the second half needs the registry and a
+loader of its own, and running both halves in one method made the first half's assertions depend on
+what the second half registered. Two cases, both named for what they check.
+
+### The whole GUI suite now runs sequentially
+
+The per-class collection added an entry above lasted one commit. Once seven more suites began
+loading markup, every one of them called `RegisterGuiElements`, and a diagnostics case that walks
+the registry failed in the full run and passed alone: the same race, one suite wider.
+
+`[assembly: CollectionBehavior(CollectionBehavior.CollectionPerAssembly)]` replaces it. The list of
+suites that touch process-wide state would have had to grow with every markup case ported, and a
+case that forgot the attribute would have put the flake back with nothing to warn anyone. One
+collection for the assembly cannot be forgotten. The suite went from one second to two.
+
+### GUI.VFS: the first satellite
+
+`Sedulous.GUI.VFS` is ported as `Diligent.GUI.VFS`, a library of its own as the Beef had it, so the
+GUI module still depends on no filesystem: an application links it and hands the provider to a
+StyleManager. All eight of its cases came with it, and two new projects joined the solution.
+
+**A lookup that failed is not remembered**, for an image or an SVG alike. That is the Beef's
+behaviour and it is deliberate: a file may arrive after a sheet first asked for it (a cook writing
+it, a hot reload), so asking again tries again, and only a success is kept. Two of the eight cases
+pin exactly that, one per kind.
+
+**Its two little record classes became dictionaries.** The Beef kept a list of `Entry` (a path and
+an image) and one of `SvgEntry`, walking each comparing paths; a dictionary keyed by the path is the
+same lookup by the same exact match and does not slow down as a sheet names more assets. The types
+go with the lists.
+
+**LoadText reads UTF-8 bytes as UTF-8.** The Beef appended the file's bytes straight into a String,
+whose contents are UTF-8 there, so a sheet with a non-ASCII character in it came out right without
+anything being said. A C# string is UTF-16, so the same code would mangle every such character; the
+decoding is explicit here. This is the fourth place the UTF-16 rule has done real work.
+
+### Thirty five reflected properties had lost [GuiProperty], and a gamekit case found it
+
+The gamekit's `{{name}}` would not bind to a label. The gamekit was not the problem: **Label carried
+none of its five `[GuiProperty]` marks**, so `GuiType.Find("text")` found nothing and the loader
+wrote the template through as literal text.
+
+This is the `[GuiReflect]` finding one level down, and it reads the same way to every caller: a type
+may be reflected and still have no reflected PROPERTIES, in which case a sheet cannot set them,
+markup cannot reach them, a binding cannot find them, the inspector shows none, and every lookup
+answers "no such property" rather than failing. A check at member level (`propcheck.py`) found
+**35 missing across five types**:
+
+| type | missing |
+| --- | --- |
+| UIWidget | 15 of 15: Id, Tooltip, every aria name, every drag attribute, context-menu |
+| ItemView | 9 of 9: items, selected, row-height, cell-width and the rest |
+| Label | 5 of 5: text, rich, text-overflow, line-clamp, color |
+| TextEditBase | 5 of 5: text, placeholder, read-only, max-length, input-filter |
+| TextField | 1 of 1: password |
+
+All 35 are restored with the reference's own CSS names and flags, and the check reports clean.
+
+**The checker made the same mistake it exists to catch.** Its first version cleared a member when
+the name appeared on ANY type, so `Label.Text` was vouched for by `ButtonBase.Text` and came back
+clean. Per type only now, and the comment in the file says why. That is three times this session
+that a name has been mistaken for a thing: the ledger's members, the markup loader, and this.
+
+**What let it sit:** the suites that would have caught it are not ported. TextFieldTests (35 cases),
+WidgetBaseTests (33), MenuTests (30) and ItemViewTests (22) all set these properties from markup or
+a sheet. The GUI module's own test ledger is 87 files and about 880 cases, against 636 ported, and
+that gap is where bugs like this live. The next work is those suites, before any more satellites.
+
+### GUI.Gamekit: screens and prompts
+
+`Sedulous.GUI.Gamekit` is ported as `Diligent.GUI.Gamekit`, with 26 of its 27 cases.
+
+**A screen's stack is set through an internal**, where the Beef reached in with `[Friend]`: which
+stack a screen is on, whether it is covered, and the three flags the stack reads while it settles
+are the stack's business and not a screen's public surface.
+
+**Settle walks a pinned copy and stops when the stack changes under it**, which is the Beef's and is
+load bearing: a `screenhidden` handler may pop screens, and the regression case pops three from
+under the walk. The Beef held a reference to each screen in the copy; here the copy keeps them
+reachable, so only the stop condition is needed.
+
+**The one case held back drops a stack's last reference** and reads its screens off it. It is not a
+translation gap: every other path is ported, and the Beef did that work in the list's destructor.
+It is the family PORT_STATUS already records with the element-slot gap, and here the premise cannot
+occur at all, because a pushed screen's `Parent` IS a reference to its stack: while the test holds
+the screen, the stack is reachable, so "its last reference went" never happens. The deterministic
+half of what the case wants is `Clear()`, which takes every screen off and leaves each on no stack
+at once.
+
+**InputKind is two types**, Diligent.GUI's and Diligent.Input's, and the prompt sits in the GUI's
+namespace, so a kind read off a BINDING is written out in full. The fifth name this port has had to
+disambiguate, after Math, Image, Action and Position.
+
+**A prompt shows its binding to the SHEET, not a glyph table in code**: `binding` ("pad-south") and
+`kind` ("pad") are reflected properties a selector reads, so a game's sheet draws its own glyphs and
+the text label is the fallback. One of the seven cases is exactly that, through
+`prompt[binding="pad-south"]`, and it only passes because the attribute selector reads a reflected
+property, which is the surface the finding above had broken.
+
+### The test suites first, and the first five found three missing overrides
+
+The GUI module built, passed and reported clean against every check I had. Then the ported suites
+went in, and the item view turned out to be missing **three overrides**:
+
+| override | what was gone |
+| --- | --- |
+| `OnContextMenu` | a right-press over a row no longer selected that row before the menu opened |
+| `OnActivate` | Return or the pad's South over the current row did nothing |
+| `OnDragRequested` | a drag off a row carried no payload at all, so no row could be dragged out |
+
+All three are in now, translated from the Beef, and the suite passes. `OnDragRequested` is the one
+to sit with: the view's whole drag-out path was absent, and every other drag test in the module
+passed, because they drag from other widgets. **A missing override fails silently and completely:**
+the base class answers, the compiler is content, and nothing reads as wrong until something asks
+the widget to do that one thing.
+
+**My own checker had vouched for one of them.** `verify.py` asked whether each reference member's
+name appeared in the port, as a SUBSTRING, so `OnActivate` was cleared by `OnActivated` and
+`ActivateItem` sitting nearby. It matches whole identifiers now, and a module-wide sweep of every
+reference file against every identifier in the ported module (`sweep.py`) reports nothing else of
+the kind: what it lists is the deliberate absences (reference counting, the script bridge, the UTF-8
+helpers) and the renames this port made on purpose (`WidgetStateChecked` to `WidgetStates.Checked`,
+`ParseMnemonic` to `Mnemonic.Parse`, `DrawTabCross` to `TabBarDetail.DrawCross`).
+
+**Five suites are ported, 184 cases**, each from the Beef and none invented: TextField (35),
+LayoutEngine (41), WidgetBase (33), Menu (30), ItemView (22), StyleManager (23 of 24). The GUI
+module's test ledger is down from 921 cases to 737, and `Diligent.GUI.Tests` runs 820 cases green.
+
+**Three of the five needed no engine change at all.** The layout engine's 41 cases, the widget
+base's 33 and the menu's 30 passed first time, which is the evidence that those layers were ported
+faithfully. The value of the suites is not that everything is broken; it is that nothing else can
+tell you which parts are not.
+
+**Offsets are code units, and three TextField cases say so.** The module's header already recorded
+the UTF-16 rule; these are the first cases to carry a number that changes with it, so each says in
+its comment what the Beef read and why this reads differently: `"a" + e acute` leaves the caret at
+2 where the Beef said 3, stepping over `e acute` and the euro sign reaches 2 rather than 5, and a
+password's bullet is one code unit wide, so 6px a character where the Beef's UTF-8 bullet was three
+bytes and so 18. The behaviour under test (whole characters, grapheme boundaries, a caret that never
+splits a cluster) is unchanged.
+
+**The dispatcher's text input surface was missing too**, found by two of the TextField cases:
+`WantsTextInput`, `IsTextInputSecret` and `GetTextInputArea`, which is what a host asks to place an
+IME's candidates and to know whether to mask what it shows. The EventDispatcher ledger was retired
+long ago as complete; this is the second time a member of it has turned up missing (`DragPreview`
+was the first), and both times a ported case was what noticed.
+
+**One case is held back, with its reason.** The style manager's twenty fourth puts a new widget at a
+freed widget's ADDRESS and checks it inherits none of the old one's style entries. The port keys
+those entries by the node object (`Dictionary<Node, ...>`), so a live node is never the same key as
+a collected one and the bug the case guards against cannot be written here. That is the third of
+this family, beside the element-slot gap and the screen stack's last reference.
+
+**`PoolOf` and `Pool` are internal**, where the Beef's test reached in with `[Friend]`: a case reads
+a row pool to say whether a recycled row went back to it.
+
+### `default` is not a struct's constructor, and a tree view showed the wrong tree
+
+The drag and drop suite failed six of its twenty eight cases. Four of them had one cause, and it is
+the sharpest thing the suites have found:
+
+```csharp
+FlattenLevel(default, 0);           // the port, and wrong
+FlattenLevel(new ModelIndex(), 0);  // the Beef's `ModelIndex()`
+```
+
+`ModelIndex` is a struct whose fields say `Row = -1` and `InternalId = -1`, and `IsValid` is
+`Row >= 0`. **A `default` struct skips its field initializers**, so `default(ModelIndex)` is row 0
+with internal id 0 and reads as VALID. The tree view flattened its rows from that index, which the
+model read as its FIRST NODE, so **every TreeView showed the first node's children as the whole
+tree**, and a drag resting on a closed node found nothing to open. Four sites had it: the flatten
+walk, the editing index, and twice in the drop path, where a drop with no item read as a drop onto
+row 0.
+
+**The port already knew.** `ModelDrop`'s own comment says, in the file this bug sat in:
+
+> Invalid by default, which is the end of the top level. The Beef wrote `= .()` here, and that runs
+> ModelIndex's constructor: without this, C# would zero the row and the drop would read as landing
+> on row 0.
+
+and twenty lines later the code wrote `ModelDrop drop = default;`, which skipped that constructor.
+Knowing a trap and writing the comment is not the same as being caught by it. **A test is.**
+
+This is a whole CLASS of C# porting error, not one slip: any Beef `.()` on a struct with field
+initializers becomes `new T()` and never `default`. The module holds no other instance (I checked
+every `default` against the struct's initializers), and the sites now say why in a comment.
+
+### Two more, found the same way
+
+**A source that follows the drag itself got a preview anyway.** The Beef:
+
+```beef
+if ((mDragPreview == null) && (mDragFollow == null))
+    mDragPreview = source.CreateDragPreview(mDragPayload);
+```
+
+the port: `m_dragPreview ??= source.CreateDragPreview(m_dragPayload);`. The `??=` is a faithful
+translation of the first half of that condition and a silent loss of the second, so a dock panel
+dragging itself showed a ghost of itself beside the pointer.
+
+**A file drop delivered no paths.** The dispatcher filled the payload with `List<string>`, which is
+what a C# host has, and `DroppedPaths` asked `payload.Value is not List<object?>`, which is what the
+Beef's `List<Variant>` became. The two halves of one path, each reasonable, and nothing between them
+to notice: every OS file drop reached a target with an empty list. `DroppedPaths` reads both now.
+
+### The suites since
+
+Five more, all from the Beef and none invented: **DragDrop (28), TreeView (14), TableView (13),
+Popup (20 of 21), Keyboard (21), Sheets (18)**. With the earlier six that is eleven suites and about
+300 cases; `Diligent.GUI.Tests` runs **934 green**, and the ledger is down from 921 cases to 623.
+
+**Where a Beef case drops a reference to make something go, the port removes it from its tree**, and
+says so in the case: that is the event the dispatcher listens for either way. Two drag cases do it
+(a root gone mid-drag goes through `GUIContext.RemoveRoot`, which is what calls `ForgetRoot`), and
+both pass.
+
+**Two more cases are held back**, each recorded with the element-slot gap: the style manager's
+address-reuse case (entries are keyed by the node object here, so a freed widget's address cannot be
+inherited) and the popup suite's cycle case (a popup that returns home to its own root, which a
+collector frees whether or not the reference is strong).
+
+**A verified absence:** the popup suite's last case also asked this of a script's `Popup`. The port
+has no scripting, so the case keeps its code half and says in its own comment what it no longer
+asks.
+
+### Three more, and the same C# trap a second time
+
+**`Close()` did nothing.** The Beef's `Node.Close()` enqueues the node's removal on the GUI's
+mutation queue, so a node can ask to leave its tree from inside a handler; with no queue it leaves
+at once. The port's was `public void Close() => m_closed = true;` and **nothing anywhere read
+`m_closed`**. A flag, a doc comment that described a removal, and no removal. The node-tree suite's
+queue case is what asked.
+
+**Four behaviours were missing from `RouteKeystroke`**, the path every unhandled keystroke takes:
+
+| missing | what it costs |
+| --- | --- |
+| the chord break-off | `ctrl-k` then an unrelated key ran NOTHING, where the Beef runs `ctrl-k`'s own binding and then the second key |
+| the empty-command check | a key unbound in this context read as a match, so it stopped rather than going on to navigation |
+| the focus-path handler walk | a `menu.*` key on a bar with no menu open was swallowed instead of passing on |
+| the disabled-command rule | a disabled command with a handler no longer took its key |
+
+The whole tail of the Beef's method was absent and the port's read as a complete, tidy function. Two
+keymap cases found the first; the rest came with reading the reference beside it.
+
+**`CommandEvent`'s field initializers never ran**, which is `default(ModelIndex)` again in another
+shape. A C# struct runs its field initializers only from a constructor it declares, and
+`CommandEvent` declared only `CommandEvent(string)`, so `new CommandEvent { Id = "go" }` left
+`Phase` at zero, which is Capture. **Every bubble command handler sat out an event made that way.**
+The engine's own `RunCommand` sets every field by hand and so never noticed; a NodeTests case did on
+its first run. It declares `public CommandEvent()` now.
+
+**A sweep for the rest of that class of bug** (`structinit.py`: every struct in the module with
+field initializers, and whether it declares `public T()`) reports these two and nothing else. Both
+are fixed, and the rule is in each one's comment: **a Beef `.()` on a struct with field initializers
+is `new T()` in C#, never `default`, and the struct must declare `public T()` for either to mean
+anything.**
+
+### Seven more suites
+
+**Keymap (12 of 17, the other five already ported), Navigation (17), Routing (17), EventDispatcher
+(16), StyleApplier (17), IncrementalFrame (17), Sheets (18), Node (17 of 18), NodeTree (19 of 21).**
+With the earlier eleven that is eighteen suites and about 480 cases ported this session;
+`Diligent.GUI.Tests` runs **1066 green**, and the GUI test ledger is down from 921 cases to 486.
+
+**Four cases are held back now**, each for the element-lifetime family: the style manager's
+address reuse, the popup's return-home cycle, the node suite's freed parent, and the node tree's
+reference count. A fifth, the node tree's weak-reference case, is held for the element-slot gap
+itself.
+
+**One case keeps its divergence in its own body rather than being held.** The node tree's action
+case ends by taking a node out of its tree: the Beef's node was then freed and its action went with
+it, while here an action's weak target still resolves, because nothing frees a table slot. The case
+says that in a comment and then checks what the port does promise, which is that
+`RemoveAllActionsFromTarget` drops it. A held-back case records a question the port cannot answer;
+this one the port answers differently, and the difference is worth having in the test rather than in
+a list.
+
+### Direction, theme and the six suites after them
+
+**Direction (15), Theme (15), TextEditModel (13), Effects (12), PopupWidgets (12), TextArea (5),
+TextWidgets (12).** The GUI test ledger is down to 419 cases of 567, and `Diligent.GUI.Tests` runs
+**1150 green**.
+
+**Two more missing overrides, found by the direction suite.** A right-to-left locale mirrored
+nothing, because `SceneRoot` never overrode `ContextRightToLeft`: the base returns false, so every
+node below it laid out left to right whatever the localization said. And a menu bar's buttons stayed
+left-aligned in an RTL locale, because `MenuBar` had neither `OnLayout` (which mirrors the bar's
+buttons) nor `OnSizeChange` (which relays out after a resize). Both are the same shape as the three
+`ItemView` overrides: a missing `override` compiles, runs and answers wrongly through the base, and
+nothing but a test for the behaviour itself can see it. `sweep.py` now reports a Beef override whose
+C# counterpart is absent for a whole module at a time, and it reports none left in Diligent.GUI.
+
+**Where the mock font's pixels move.** The font in these suites measures a CHARACTER at 6px where
+the Beef's measured a UTF-8 BYTE. For ASCII text nothing changes, and most cases carry the Beef's
+numbers unaltered. Three places are not ASCII: the password mask (a bullet, three bytes in the Beef
+and so 18px wide, one code unit and 6px here), an `e` acute in a field being clicked past, and the
+caret offsets the text-edit model reports. Each such number is recomputed in code units with a
+comment saying what the Beef read and that the behaviour under test is unchanged. This is the same
+rule the `TextEditModel.cs` header states, reaching the tests.
+
+### The GUI test ledger closed, but for two roots
+
+**Thirty-nine more suites.** PopupWidgets (12), TextWidgets (12), TextArea (5), Command (7), Dispatch
+(11), SimpleWidgets (11), Tooltip (11), TextLayout (15), MediaQuery (6 appended), TweenAction (7),
+ListView (10), Leave (9), Enter (8), Mirror (9), StyleEngine (9), Binding (8), SceneRoot (8),
+SortingProxyModel (1 appended), StyleCore (8), NodeDraw (7), BoxStyle (7), Buttons (11), Markup (11),
+ImageWidget (10), MenuBar (10), ItemViews (8), Translation (8), MarkupLoader (8), BorderImage (7),
+Culling (7), Widget (6), LabelButton (6), Context (6), Back (6), FontSelection (6), FontFallback (5),
+Gesture (6), OverflowWrap (6), ColorFunction (3), BackgroundLayer (3), Damage (3), Calc (1 appended),
+InputKind (5), AutoDirection (4), FrameStats (4), Inheritance (5), PopupKeyboard (4), Import (1),
+Service (1), NamedEvent (1), Inert (2), FontFace (2), StyleSelector (4 appended), Tween (3 appended),
+Button (1 appended), DebugOverlay (6), AccessibilityTree (6), ItemAccessibility (6), MarkupCoverage
+(5), Element (2 appended).
+
+`Diligent.GUI.Tests` runs **1501 green**, and the ledger is down from 567 cases to **sixteen**, all
+of them held for one of two roots:
+
+- **The element-slot gap**, which nothing in the port closes: a node is never freed, so a weak
+  reference still resolves, a slot is never reused under a new generation, and nothing counts
+  references. Twelve cases wait on it: ElementTests' four, NodeTree's two, Transition's two, and one
+  each in NodeTests, PopupTests, StyleManagerTests and TweenTests.
+- **The value description the table generator does not emit**: an enum's cases, a value struct's
+  marked fields and a list's thunks, read only by GUI.Toolkit's inspector. GuiReflectTests' four
+  wait on it.
+
+**Where a case met that gap in its tail rather than its whole point, the divergence is in the case.**
+Five do now, each saying what the Beef read and what the port promises instead: the tween action's
+target leaving the tree, a queued binding whose node is detached, a tween of a node out of its tree,
+a part-built widget's reference count, and a menu bar's hold over its cleared menus. A held-back case
+records a question the port cannot answer; these the port answers differently, and the difference is
+worth having in the test.
+
+**A twelfth real engine bug, and the fourth missing override.** `SceneRoot` never overrode
+`FrameStats`, so `Node.FrameStats` walked to a root and got `Parent?.FrameStats`, which is null
+there: every style pass under every root wrote its `StyleMs` and `Restyled` into nothing, silently.
+The frame-stats suite's first case found it on its first run. The Beef's SceneRoot has
+`public override FrameStats => mFrameStats`; the port has it now.
+
+**Two suites were renamed to tell the truth.** `TextLayoutTests.cs` and `AccessibilityTests.cs` held
+hand-written cases standing in for Beef suites that could not come over yet. Both of those suites
+are ported now, so the stand-ins became `TextGeometryTests` (the caret and selection arithmetic over
+layouts built by hand) and kept `AccessibilityTests` for the model alone, with the Beef's two
+accessibility suites landing as `AccessibilityTreeTests` and `ItemAccessibilityTests`. Each file says
+which is which, so neither set is ever ported twice.
+
+**What the markup cases were waiting for was a fixture, not the loader.** Several suites said a case
+was "held back on the markup loader"; the loader was ported all along and `MarkupFixtures` was not.
+With it in place, eleven suites' markup cases came over with no engine change at all.
+### A node's end of life, the value description, and the last sixteen GUI cases
+
+The two roots the GUI ledger was held on are closed, and `Diligent.GUI.Tests` runs **1517 green**
+with **nothing held back**: every one of the Beef GUI suite's 567 cases is ported, and
+`Code/Foundation/Sedulous.GUI.Tests` is gone. `Sedulous.GUI` itself is gone with it:
+`GuiReflect.bf` was the last file kept in the module, held for the value description, and nothing
+of it is unported now.
+
+**A node's end of life, which the port had never answered.** The Beef freed a node when its last
+reference went, and `Node.~this()` freed its element slot. The port retired reference counting,
+and nothing took that job over: `ElementTable.Free` was **dead code**, the slots held their nodes
+**strongly**, and so
+
+- `Element<T>` could never report a node gone, nor an `ElementRef` resolve to null,
+- a slot was never reused, so a generation never advanced,
+- `StyleManager.SweepGone` swept nothing, and its cache grew with every widget ever styled,
+- every node that ever took a reference was pinned for the life of its GUI.
+
+The type's own header said the slots were weak. They were not. Twelve cases waited on this.
+
+**Identity is answered by the collector, and the deterministic end by `IDisposable`.** Two halves,
+because they are two questions:
+
+- `ElementTable` holds each node in a `WeakReference`, and `Take` reclaims the slots of nodes the
+  collector has taken before it grows the table (`ReclaimCollected`, which nulls the dead target,
+  bumps the generation and pushes the slot on the free list). A node nobody holds reads as gone
+  without anyone saying so, which is what a collected language promises and what the comment
+  claimed.
+- `Node.Dispose` is the deterministic end, in `Core/Node.Lifetime.cs`: it detaches from its parent
+  (so the dispatcher drops hover, press, focus and popups), disposes its children, clears its
+  bindings (the scheduler holds those, not the node), drops its actions from the manager and frees
+  its element slot. `SceneRoot` adds its dispatcher and leaves its context; `GUIContext.Dispose`
+  disposes its roots, then closes the table; `EventDispatcher` became disposable for the one Node
+  it owns, the drag layer, which it also disposes at the end of a drag.
+
+**Removal is not death, and Dispose is not wired into `RemoveChild` or `Close`.** Reparenting and a
+combo box reopening its dropdown both depend on a node surviving its removal, which the Beef got
+from the refcount staying above zero. The caller says which it means, and the node-tree case says
+both halves of that sentence.
+
+**Three of the five in-case divergences are gone**, now that the port has the verb they were
+missing: the tween action's target, the queued binding and the pausing tween all assert what the
+Beef asserted, through `Dispose` where it dropped the last reference. Two remain, both about a
+count the port does not keep: a part-built widget's reference count, and a menu bar's hold over its
+cleared menus.
+
+**Where a case turned on a widget landing at a freed widget's ADDRESS** (StyleManager's twenty
+fourth, half of Transition's sweep case), the premise cannot arise: entries are keyed by the node
+itself, and a reference is not reusable. Each asks instead the sentence that half was guarding, and
+says so in the case. The popup case is the same shape from the other side: it guarded against a
+cycle through the root, and a cycle is collected here, so it asks what the weak record still buys,
+which is the identity of a home that has gone.
+
+**The table generator's value description.** `GuiTableGenerator` emitted the table and its
+properties and nothing of what a value is beyond its type. It emits all three now, recursive to
+the Beef's `cMostDepth` of 6:
+
+- an **enum's** cases, by name and value, in declared order;
+- a **value struct's** `[GuiProperty]` fields, with their marks and their own value description;
+- a **List's** count, element read and write, insert, remove and move thunks, its most, its
+  element's own description, its element table for a list of reflected objects, and the tables of
+  the types a `[GuiList]` names.
+
+One difference runs through all of it: the Beef passed `System.Variant` and read a struct through a
+`void*` to a copy, so a field setter wrote through the pointer. Here a value is `object?` and a
+struct arrives **boxed**, so a field setter unboxes, writes the field and boxes back into the same
+`ref object` (which is why `GuiFieldSetter` takes one), and a list of values coerces through
+`GuiValue.TryCoerce`. A string field needs no special case: the Beef's `String` was mutable and had
+to be written in place, and C#'s is not. `new T()` and `default(T)` are distinguished as the Beef
+distinguished them, so a struct DECLARING a constructor taking nothing has its field initializers
+run when a list makes an element.
+
+The generator's own suite gained four cases over the emitted text, which is where the port's own
+decisions are checked rather than the Beef's: an enum's cases and nothing at all for a value that
+is only its type, a struct field written through its box and an object field not written at all, a
+list's most beside its element type with `default(T)` or `new T()` as the element's type is made,
+and a list of objects taking what an add made with the tables it can make.
+
+With it emitted, `GuiReflectTests`' last four cases came over, the `AnnotatedKnob` fixture went back
+to the Beef's shape (`KnobMode`, `KnobDetent`, `Stops`, `Children`, `Detent`, `Detents`, `Modes`,
+where the port had stood a plain `float Span`), and `AMembersAttributesRideInItsRecord` got back the
+line it had dropped: a value that is only its type carries nothing more.
+### The first two GUI satellites after VFS and Gamekit: Shell and Hosting
+
+With the GUI module itself complete, the satellites go in dependency order, and these two are the
+bottom of it: `GUI.Shell` is the platform input bridge, `GUI.Hosting` the host on the graphics
+device, and Hosting depends on Shell as Docking and Viewport depend on Hosting. Both are ported
+whole, their `.bf` gone, their suites green (31 cases each, the Beef's 30 and 31), and the two new
+projects and their two test projects are in the solution.
+
+**Nothing in the engine turned out to be broken this time.** The GUI module's port found twelve
+real bugs, each silent to the compiler; these two found none. Every case passed on its first run
+once it compiled, which is what a faithful translation of a layer whose dependencies are all
+already ported and tested should look like, and it is worth recording that the number is
+sometimes nought.
+
+**What the port did trip over was its own earlier divergence.** `new WindowSettings()` is not the
+Beef's `WindowSettings()`: a C# struct's field initializers do not run for a defaulted value, so
+the port had added `WindowSettings.Create()` and recorded it. A hosting case asked for a second
+window with `new WindowSettings()`, got a window of no size, and failed on a frame that was never
+valid. The lesson is in the row: a defaulted struct is the zero, and a port of Beef test code must
+read every `.()` as a call to `Create()` where the struct declares one.
+
+**And one ambiguity the engine already knew about.** `ShaderStage` is two different enums, the
+RHI's and the shader system's, so `VgShaderLibrary` writes out the one `GetVariant` takes. The
+shader system's own header says the same thing about the same pair; the fifth name this port has
+had to disambiguate is now a sixth place that spells one out.
+
+**The hosting module is five pieces, not one.** The Beef's eight files became nine C# ones: the
+window host (split into the host, its windows, its frame and its input, as the engine splits a
+type that large), the window payload, the GPU picture baker, the shelf packer it places pictures
+with, the offscreen target, the pass renderer, the hosted content seam and the shader set. The
+atlas, the retired multisampled targets and the hosted contents are the parts with the most
+behaviour per line, and the suites cover each: a full atlas packed anew round the pictures asked
+for lately, targets that follow the backbuffer rather than the window and are freed only when the
+frames in flight are done, and content bound to the renderer of whichever window its node is in.
+### The GUI sandbox, begun: the parts that need no unported satellite
+
+`Samples.GUISandbox` is the GUI's own sandbox, 7,147 Beef lines across 13 files, and it names eight
+of the nine GUI satellites. Three of its files need none of what is still Beef, so they are ported
+now and the rest of the sample waits:
+
+- **NarrateBridge** (85 lines): the bridge the narrate flag speaks through, a screen reader read
+  aloud to the console, with the sweep's counting logger beside it.
+- **SpinningCube** (290): a cube drawn through RAW RHI into a viewport's offscreen targets, which
+  is the one contract it exists to exercise: a UI panel hands out a colour target, a depth target
+  and an encoder, and something outside the UI draws into them.
+- **StressPage** (288): the worst case the GUI's performance work is measured on, built at a load
+  from 1 to 20: four hundred rows a load, text in four sizes with rich runs, every box effect, a
+  hundred and fifty animations, a list and a table of 100,000 rows, five hundred levels of nesting,
+  and the generated rules the cascade matches against.
+
+`Diligent.Samples.GUISandbox` was a LIBRARY at this point, not the program: the spine
+(`GUISandboxApp`, `Program`, `SandboxChecks`, `SandboxHosts`) waited on GUI.Docking, GUI.Code and
+GUI.Toolkit, and on the scripting satellites that are out of scope. (It became the executable on
+2026-12-10, without the scripts: the entry at the end of this log.)
+
+**The editor mock is not wanted**, so `MockTypes` stays in Beef with the Docking and Toolkit panes
+it feeds, as do `EditorMock`, `LampSource`, `ReflectedCamera`, `SandboxToolkit` and `CodePage`.
+
+Two divergences in what came over. `SweepLog` takes a FINISHED MESSAGE: the Beef's `ILogger.Log`
+took a format and its arguments, and the port's `Write` takes the text, which is all a logger that
+only counts ever needed. And the stress page's models are not deleted by hand: the Beef's
+destructor deleted the list and table models after the views that read them, and here the collector
+takes them once those views have gone, so the comment about the order is all that remains of it.
+
+### GUI.Docking, the largest satellite, and the one place a C# lifetime rule bit
+
+`GUI.Docking` is 4,893 Beef code lines and 3,282 test lines across seven files and eight test
+files, and it is docking WHOLE: the layout as data, its serialized document, the controller over
+it, the widget that shows one surface, the area that puts the floating surfaces over the main one,
+and the bridge that opens those floats as OS windows on the GUI's host. It is ported whole, its
+`.bf` gone, and all 77 cases of the Beef suite pass.
+
+**The order was the module's own note, and it paid.** DockLayout first, with its 13 cases (one of
+them 4,000 random operations against the invariants under five seeds, twenty thousand operations in
+all): a layer of pure data, verified before a single widget existed. Then the document, whose six
+cases passed on the first run INCLUDING their assertions on the saved text itself
+(`<u32 name="version">1</u32>`, and the node counter reading 8), which says the XML this port
+writes is the Beef's byte for byte and that the layout numbers its nodes in the same order. Then
+the controller, the space with its 14 cases, the drops with 13, the keyboard with 7, the area with
+21 and the host windows with 3.
+
+**One failure, and it was the port's own lifetime model.** The Beef destroyed a float's dock space
+the moment its surface went, and that destructor took the space out of the controller's views. C#
+has no such moment, and disposing the space instead would cascade Dispose into its pages and end
+the panel CONTENT the controller owns and lends out, so the area calls a new `StopShowing()`. The
+first version of that call also cleared the space's controller, which looked tidy and took two area
+cases down with a null reference: a move that empties a float asks the space it has just removed
+from the views where the panel landed. The Beef's space, alive until the edit returned, could
+answer; so this one keeps its controller and only leaves the views. The rule the whole satellite
+settled on is in the row: a widget the space lets go is removed from its parent and dropped, never
+disposed, because removal is not death in this GUI.
+
+**Nothing in the engine was broken by it.** As with Shell and Hosting, every case passed on its
+first run but the one above, which was a divergence of the port rather than a bug in the engine or
+the Beef. The GUI's widget layer carried the whole satellite without a change: splitters, tab
+bars with their torn tabs and list grips, menus with their sub-menus and disabled rows, drag
+payloads, keyboard drags and the CSS tokens the bands read all behaved as the Beef's tests expect.
+
+**The visibility the Beef had to ask for, C# had to be told.** `TabBar.DraggedTab` is internal to
+the GUI module, which the Beef reached with `using internal Sedulous.GUI`; here Diligent.GUI gained
+an `InternalsVisibleTo` for Diligent.GUI.Docking, which is the same statement in C#'s terms. And
+the test namespace is `DockingTests`, not `Docking.Tests`, because the module's free functions and
+constants live in a static class called `Docking` and a namespace of that name would shadow it.
+
+### GUI.Code: the code editor, and the encoding question it settles
+
+`GUI.Code` is 6,617 Beef code lines and 2,222 test lines, and one of its seven files, `CodeEditor`,
+is 4,150 lines on its own: the largest single file this port has translated. It is ported whole,
+its `.bf` gone, and all 77 cases of the Beef suite pass, every one on its first run.
+
+**The encoding is the interesting part.** The Beef's document counts columns in UTF-8 BYTES, and
+the code is full of that: `(b & 0xC0) == 0x80` to step off a continuation byte, `IsNameByte`,
+`ByteColumn`, a comment that `é` is two bytes. This port decided long ago, when Fonts came over,
+that text is UTF-16 and TextSegmentation's offsets are code units; the document, the tokenizer and
+the editor now say the same thing in that unit, and the one case that measured the encoding is
+written with an emoji, which is two UTF-16 code units where `é` is one. Nothing else in the suite
+noticed, which is the point: every other case asks about boundaries, not about bytes.
+
+**The sandbox's language definitions are the strongest check in the satellite.** Five of them
+(AngelScript, Luau, HLSL, XML, CSS) plus the dialogue plugin's are read from `Data/Editor/Code` by
+the engine's XML serializer and tokenized against the Beef's exact expected runs, down to
+`punctuation:); punctuation:}` in a CSS `var()` call. That one case exercises the optional-field
+reader, the rule matcher, the context stack, the long-bracket levels and the word tables at once,
+and it passed without a change.
+
+**Nothing in the engine was broken by it.** As with Shell, Hosting and Docking, the failures were
+all mine and all at compile time: a `Placement` struct returned by value, a popup callback, a
+`uint.MaxValue` cast that C# refuses as a constant, and a document search half I had simply not
+written yet. The GUI carried the rest: rich text markup for the token colours, the tab-stop
+layout, the keymap's text commands, popups that keep the focus where it was, and the clipboard.
+
+### GUI.Toolkit: the inspector, the timeline and the node graph, and `default` a third time
+
+`GUI.Toolkit` is 17,186 Beef code lines and 8,359 test lines, the largest satellite by both
+measures, and it came over whole: twenty source files to twenty eight, sixteen test suites to
+sixteen, and all 183 cases of the Beef suite green. Two of its files are of the size the code
+editor was: `GraphView` at 2,852 Beef lines and `ReflectedSource` at 2,528, and each is split here,
+the graph view into its parts, layout, input and drawing and the reflected source into its rows,
+its values and the source itself.
+
+**The registration cycle decided the order.** The property grid registers the default editors in
+its constructor, and those defaults include the curve and the gradient editors, which stand on the
+curve view, the gradient view and the time axis. So the curve family was ported before the grid was
+closed, with one missing symbol as the only error between them, rather than stubbing an editor and
+coming back to it.
+
+**The reflected source is the module's point, and the generator had already done its half.** The
+value description landed days before this, and the suite that reads it is this one: an application's
+reflected type as rows, each of its kind with the attributes an inspector reads, a Quaternion shown
+as Euler degrees, a value struct and a node a property holds as groups of their own rows, lists of
+values and of objects with an add by type, an HDR colour as a colour and its stops, references by
+their Guid through a shape the application supplies, and every commit told as one change its text
+format writes and `Restore` reads back. All 23 of its cases passed on their first run, which is the
+strongest word yet on the generated tables.
+
+**`default` is not a struct's constructor, a third time, and the graph view is where it bit.** The
+layout asked each node widget to measure itself with `widget.Measure(default)`, which looks like the
+Beef's `LayoutConstraints()` and is not: `LayoutConstraints` carries its `Unbounded` maximum and its
+negative percent base as FIELD INITIALISERS, and a C# default struct runs none of them, so every
+node measured into no room at all. Four cases found it, all in the graph view and all of them
+geometric: a right-to-left node's output column eight pixels past its own right edge, a box
+selection that selected nothing, and a link and a relink that were never made. One word fixed all
+four, and the same `default` in the breadcrumb bar's path measurement went with it, before a
+case had reached it. The trap is recorded twice above already; it is worth saying that it does not announce itself
+as a layout bug.
+
+**The breadcrumb bar leaves one check behind**, the only one in the module: the Beef kept the
+segments while the path field's own context menu was open, and the GUI's text editing has no context
+menu ported yet. Everything else that looked like a gap was mine, and all at compile time: a slider
+field read by its own callbacks before it was built, an `OnDrawAbove` that was not public, and a
+handful of names the GUI had moved since the Beef (`TextHAlign`, `PartStyle`, `ModelIndex.Make`,
+`Events.KeyModCtrl`, `CoreMath.ToYawPitchRoll`).
+
+### Profiling.GUI: the profiler's views, and a module that needed nothing fixed
+
+`Profiler.GUI` is 3,799 Beef code lines and 1,083 test lines, and it came over as
+`Diligent.Profiling.GUI`: nine source files to nine, five test files to five, all 26 cases of the
+Beef suite green, and every one of them green on its first run of the suite. Nothing in the GUI, in
+`Diligent.Profiling` or in the generator had to change to take it, which is the first satellite
+that can be said of.
+
+**What the port had to decide was shared state, again.** `ProfileFocus` and `FrameAxis` were
+`RefCounted` and each view took a reference of its own. The toolkit's `TimeAxis` had already
+settled this: they are ordinary objects the views join and leave. The views are unchanged in how
+they use them, and the suites, which make a focus and an axis and hand them to several views, read
+the same as the Beef's.
+
+**The `Padding` trap caught the overlay.** `ProfilerOverlay` declared `cPadding` and `cMargin`, and
+a C# constant of either name on a `Node` hides the layout property of that name rather than
+colliding with it, so the compiler reports it and the port renames them `PanelPadding` and
+`PanelMargin`. The same reading had already renamed the node picker's width in the toolkit. A
+constant whose name a base class also uses is worth looking for when a widget comes over.
+
+**The histogram's `Bins` had to give up its name.** `ScopeDetail.Summary` held `Bins` (the counts)
+beside a `cBins` constant (how many), which C# cannot have in one type: the counts are `BinCounts`
+and the constant keeps `Bins`, which is what the view and its test case talk about.
+
+### The GUI sandbox, finished without scripting: a window to look at the GUI in
+
+`Samples.GUISandbox`'s spine is ported, so the port has its first windowed C# application: the
+seven files that came over whole are 5,240 Beef lines (`GUISandboxApp` 1,371, `SandboxToolkit`
+1,018, `LampSource` 1,095, `SandboxChecks` 693, `SandboxHosts` 602, `ReflectedCamera` 296 and
+`Program` 165), and `CodePage`'s editor half came with them; the sample is 7,926 C# lines over
+twelve files, the three that came over earlier included. It builds, it runs, and its own checks run with it. Until now every
+line of the GUI, the toolkit, docking, the code editor and the inspector had been proved by xunit
+alone, which asserts geometry and state and never opens a window.
+
+**WHAT IT LEAVES OUT, which is the user's own decision carried through.** The pages' AngelScript
+(`pages/<id>.as`) does not run, the game menu (`Data/Samples/UI/showcase`, a script's screen
+through the gamekit) is not built, and the editor mock stays in Beef. So `--showcase`,
+`--menu-call`, `--editor-mock` and its `--mock-*` flags are gone, the sweep ends with the pages
+rather than opening the menu, and the game-menu page's button answers with a toast that says where
+its screen went. `CodePage.bf` keeps its script half, trimmed, as the Gamekit's one held-back case
+does: the check that compiles the script, the compiler's messages as diagnostics, and the
+completion and hover over the API a backend binds. Everything else is here, the checks included.
+
+**THE TWO CHECKS THAT ANSWER WITHOUT A HUMAN BOTH PASS.** `--mirror-audit` lays every page out left
+to right and then right to left and asks where each widget stands: 1,155 widgets, 0 misplaced.
+`--sweep` shows each page, hovers, clicks and right-clicks every widget of it and walks each page
+by Tab, the arrows and the pad, with a logger beside the application's that fails the run on any
+warning: 701 steps, exit 0. That is the whole GUI, the toolkit's grids, graphs, clip and bars, the
+dock space, the code editors and the inspector, driven by real input in a real window on DX12 with
+the debug layer on.
+
+**THE IMAGE TESTS DRAW, AND ALL TWENTY DIFFER FROM THE BEEF'S PICTURES.** Every page drew offscreen
+at 960x720 on a fixed clock and was compared with its reference in `Data/Tests/GUI/Images`: 20
+pictures, 20 failures, each differing in 1.2% to 1.6% of its pixels (7,964 to 10,799 of 691,200)
+with a largest channel difference of about 204. The differences are not spread evenly: in the
+viewport page's diff, 3,149 of 7,976 red pixels lie in the top 40 rows and 5,331 in the left 160
+columns, which is the shell's header and its sidebar, and the rest sit on text. Both are on every
+page, which is why every page differs by about the same amount. So this reads as TEXT being
+rasterised a little differently from the Beef's run rather than as any page being wrong, and the
+pictures are at `build/gui-images/` with a diff beside each one. The references are pictures the
+Beef engine drew: whether they are re-approved (`--approve-images`) is the user's call after
+looking, and nothing here has been re-approved.
+
+**NOTHING IN THE ENGINE HAD TO CHANGE TO RUN IT**, which is the stronger half of the result. The
+failures were all mine and all at compile time: `Action` and `MouseButton` and `KeyCode` each
+ambiguous between two namespaces the sandbox uses at once, a command handler that takes `ref
+CommandEvent`, `Image` being a namespace as well as a widget, `Node.GetChildAt` handing back a
+`Node?`, and a helper of mine that an over-eager regex made call itself. Two findings came out of
+running it: the string table under `Data/` is the Beef's own artefact, so the sandbox re-stamps its
+type id as it reads, exactly as GUI.Fuzz.Tests does and for the reason open question 5 gives; and
+`Samples.Common`'s `FlyCamera` is not ported, so the sandbox carries its own copy for the Viewport
+page, which is the one piece of that library it uses.
