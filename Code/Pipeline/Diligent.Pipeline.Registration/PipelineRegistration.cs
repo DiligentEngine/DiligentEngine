@@ -5,6 +5,7 @@ using Diligent.Audio.Pipeline;
 using Diligent.Audio.Resource;
 using Diligent.Content;
 using Diligent.Engine.Animation;
+using Diligent.Engine.Audio;
 using Diligent.Engine.Render;
 using Diligent.Fonts.Pipeline;
 using Diligent.Fonts.Resource;
@@ -101,6 +102,7 @@ public static class PipelineRegistration
         RenderProfileResources.RegisterAll();
         RenderSequenceTracks.Register();
         AnimationSequenceTracks.Register();
+        AudioSequenceTracks.Register();
         SceneResources.RegisterAll();
         ShaderResources.RegisterAll();
         TextureResources.RegisterAll();

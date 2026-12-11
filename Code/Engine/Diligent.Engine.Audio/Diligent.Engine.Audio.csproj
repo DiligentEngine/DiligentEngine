@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The application level audio: the scene's source, listener and reverb zone components with
+       their per scene runtime, the sound sequence track, the user's mixer state, and the subsystem
+       that owns the one engine and the run groups. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.Audio</RootNamespace>
+    <AssemblyName>Diligent.Engine.Audio</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Engine.Domain\Diligent.Engine.Domain.csproj" />
+    <ProjectReference Include="..\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+    <ProjectReference Include="..\Diligent.Engine.Scenes\Diligent.Engine.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Audio\Diligent.Audio.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Audio.Resource\Diligent.Audio.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Profiling\Diligent.Profiling.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Run\Diligent.Run.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Sequencing\Diligent.Sequencing.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

@@ -20,6 +20,10 @@
          a heap address, a tagged top byte made a signed read overflow and the clip never
          opened. -->
     <InternalsVisibleTo Include="Diligent.Audio.Tests" />
+
+    <!-- A cue's InstanceId keys the engine audio's one shot state, as the Beef's
+         `using internal Sedulous.Audio` reached it. -->
+    <InternalsVisibleTo Include="Diligent.Engine.Audio" />
   </ItemGroup>
 
   <ItemGroup>

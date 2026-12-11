@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | THE PIPELINE BLOCK IS CLOSED but for `Pipeline.Registration`'s one held line (the audio sequence tracks, which wait for `Engine.Audio`): waves 7 to 13 are done, wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,093 tests pass over 159 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution. ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 135 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1535 under `Code/` |
+| modules ported | 137 of 155 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1513 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4179,12 +4179,13 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       registration's `GlobalSerializableRegistry` reads `.Current`, and `BeginVersionedPayload`
       and its close are `VersionedPayload.Begin` and `.End`.
 
-### Wave 11: 0 of 1 (276 code, 276 tests)
+### Wave 11: 1 of 1, COMPLETE (276 code, 276 tests)
 
-- [ ] `Pipeline.Registration` (276 code, 276 tests): LANDED as
-      `Diligent.Pipeline.Registration`, 7 cases, the Beef's 7, all passing; the row stays open on
-      ONE line, `AudioSequenceTracks.Register()`, which waits for `Engine.Audio`. The section
-      below says what else changed.
+- [x] `Pipeline.Registration` (276 code, 276 tests; measured 276 code and 276 test lines, 206 and
+      188 in C#). COMPLETE, 7 cases, the Beef's 7. The pipeline's one fan in point, and the held
+      line went in with `Engine.Audio` the same day: every builder, importer, New Asset creator and
+      type registration the engine ships, with the audio's sequence tracks among them. The section
+      below says what the no-scripting decision took out and what it did to the counts.
 
 ### Wave 12: 5 of 5, COMPLETE (14,610 code, 9,578 tests)
 
@@ -4383,6 +4384,52 @@ Unblocked by wave 12.
       row found this one too, and these were the only two. The nine script modules also have no
       rows, which is correct, since the no scripting decision drops them rather than porting them.
       Put in wave 13 because that is where its blockers leave it, not because the survey said so.
+
+### Wave 14: the rest of the Engine collection
+
+Decision 28's block 1, the part of it waves 12 and 13 did not need. The rows are measured on disk
+(`.bf` lines, code and the sibling suite), and they are listed unticked so the counters show the
+block rather than hiding it: a row appears here when the survey finds it, as wave 13's did.
+
+`Engine.Script.Facades` (560) and `Engine.ScriptSurface.AngelScript` have NO rows, by the no
+scripting decision, and `Engine.GameScript.Tests` goes with them. `Engine.Behavior` comes in native
+only, by decision 30.
+
+- [x] `Engine.Audio` (2,275 code, 1,265 tests; measured 2,275 code and 1,265 test lines, 2,727 and
+      1,374 in C#). COMPLETE, 31 cases, the Beef's 31. The application level audio: the scene's
+      source, listener and reverb zone components with the per scene runtime that owns the scene's
+      VOICE GROUP (so pausing or stopping one scene's sound falls out of the engine's own graph
+      rather than a list of voices), the sound sequence track, the user's mixer state, and the
+      subsystem that owns the ONE engine, pushes the winning listeners, groups what each RUN plays
+      and carries the engine global one shots. Its own suite runs a REAL headless engine, so the
+      whole voice state machine is measured rather than mocked.
+      THREE DIVERGENCES. The script facade is a PLAIN SERVICE: the Beef declared `AudioFacade`
+      `[ServiceFacade("Audio")]` with every member `[Scriptable]`, and since the host language IS
+      the script language the same surface is registered through the subsystem's service table,
+      which is what its five run cases drive. A component is a struct with `ref` access
+      (decision 21), so the source manager no longer creates and frees a bus NAME per component
+      (the Beef did, a struct in a packed pool owning no heap data); it is a `string`. And
+      `SoundCue.InstanceId`, which keys the cue one shot state, is reached through an
+      `InternalsVisibleTo` on `Diligent.Audio`, where the Beef wrote `using internal`.
+      ONE FIX THE PORTED SUITE FOUND: `SetClip` guarded its rebind with "only when there is a
+      manager", which left a direct override in place, and the Beef's unconditional `Rebind` clears
+      it. `SetClipSwapsTheIdentityAndLeavesThePlayingVoiceAlone` failed on exactly that.
+- [ ] `Engine.Behavior` (2,690 code, 2,673 tests), native only (decision 30)
+- [ ] `Engine.Composition` (518 code, 725 tests)
+- [ ] `Engine.DefaultApp` (1,678 code, 1,237 tests)
+- [ ] `Engine.GUI` (3,789 code, 2,470 tests)
+- [ ] `Engine.Input` (509 code, 523 tests)
+- [ ] `Engine.Model` (136 code, 0 tests)
+- [ ] `Engine.Net` (118 code, 252 tests)
+- [ ] `Engine.Player` (776 code, 0 tests)
+- [ ] `Engine.Player.Android` (94 code, 0 tests)
+- [ ] `Engine.Player.Desktop` (19 code, 0 tests)
+- [ ] `Engine.Player.DesktopMain` (237 code, 0 tests)
+- [ ] `Engine.Player.Web` (326 code, 0 tests)
+- [ ] `Engine.Project` (1,057 code, 1,297 tests)
+- [ ] `Engine.Run` (2,876 code, 1,771 tests)
+- [ ] `Engine.Sequence` (726 code, 367 tests)
+- [ ] `Engine.Spline` (390 code, 213 tests)
 
 ## The RHI samples
 
@@ -6520,7 +6567,15 @@ creators come from the runtime's built-in shadings, one each, so the literal cou
 `Register(new AssetCreator(...))` calls in the tree is two short of what registers. The suite found
 it: 29 against an asserted 27.
 
-**ONE REGISTRATION IS MISSING AND THE ROW STAYS OPEN FOR IT.** The Beef registered three sequence
+**THE ONE MISSING REGISTRATION WENT IN THE SAME DAY.** The Beef registered three sequence track
+families, the renderer's, the animation module's and the audio module's, and `Engine.Audio` was not
+ported when this module landed, so `AudioSequenceTracks.Register()` had nothing to call and a cooked
+sequence holding a sound track would have failed on that one track. `Engine.Audio` landed hours
+later and the line is in, with the module's own project reference beside it; the suite's seven cases
+pass unchanged.
+
+THE OLD NOTE, kept because the counts it explains are still the counts: the Beef registered three
+sequence
 track families, the renderer's, the animation module's and the audio module's; `Engine.Audio` is
 not ported, so `AudioSequenceTracks.Register()` has nothing to call. A cooked sequence holding a
 sound track would read every other track and fail on that one. The line goes in, and this row

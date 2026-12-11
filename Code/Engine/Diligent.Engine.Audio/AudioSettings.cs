@@ -1,6 +1,6 @@
-using Sedulous.Core.Serialization;
+using Diligent.Core.Serialization;
 
-namespace Sedulous.Engine.Audio;
+namespace Diligent.Engine.Audio;
 
 /// Registration for the audio settings sections.
 ///
@@ -8,6 +8,6 @@ namespace Sedulous.Engine.Audio;
 /// abandoned, so without this call a reload looks like an empty mixer rather than a missing
 /// registration.
 [SerializableRegistry]
-static class AudioSettings
+public static partial class AudioSettings
 {
 }
