@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The composition root's tripwires: one list of domains answering the scene and resource
+       facets, a plugin's domain joining and leaving, and what a plugin's Engine part adds through
+       the services. The Beef's script surface and thunk cases go with the scripting. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.Composition.Tests</RootNamespace>
+    <AssemblyName>Diligent.Engine.Composition.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Engine.Composition\Diligent.Engine.Composition.csproj" />
+  </ItemGroup>
+
+</Project>

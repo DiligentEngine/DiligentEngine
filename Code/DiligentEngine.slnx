@@ -160,6 +160,8 @@
     <Project Path="Foundation/Diligent.Physics/Diligent.Physics.csproj" />
     <Project Path="Foundation/Diligent.Physics.Resource/Diligent.Physics.Resource.csproj" />
     <Project Path="Foundation/Diligent.PropertyAnimation.Resource/Diligent.PropertyAnimation.Resource.csproj" />
+    <Project Path="Engine/Diligent.Engine.Composition/Diligent.Engine.Composition.csproj" />
+    <Project Path="Engine/Diligent.Engine.Composition.Tests/Diligent.Engine.Composition.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Domain/Diligent.Engine.Domain.csproj" />
     <Project Path="Engine/Diligent.Engine.Scenes/Diligent.Engine.Scenes.csproj" />
     <Project Path="Engine/Diligent.Engine.Scenes.Tests/Diligent.Engine.Scenes.Tests.csproj" />

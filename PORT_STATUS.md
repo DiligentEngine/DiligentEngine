@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,374 tests pass over 173 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution, each suite run from its own output directory (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 146 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1371 under `Code/` |
+| modules ported | 147 of 155 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1360 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4459,7 +4459,32 @@ module by decision 34, and its row below says what that means.
       the module out, and the hold is what ended; what the greenfield module does not carry (the
       script half, the coroutines, the debugger hooks) is readable in the Sedulous tree at the
       imported commit, which is where anything not yet carried is read from.
-- [ ] `Engine.Composition` (518 code, 725 tests)
+- [x] `Engine.Composition` (518 code, 725 tests; measured 518 code and 725 test lines, 540 and 492
+      in C#). COMPLETE, 7 cases of the Beef's 13; the six that go are the script surface's and the
+      thunk's. THE ONE LIST OF DOMAINS in the tree, and every facet answered from it: the scene
+      content (the SceneComposition and the headless AddAllSceneManagers), the resource modules
+      deduplicated with their factory descriptions and type registration, and the factories a
+      host's services allow. Plus what a plugin's Engine part adds through it (a domain, a scene
+      manager, a run service) and the export support every exporting host needs.
+      THE THIRD FACET IS GONE: the Beef generated `EngineScriptSurface` here, the comptime closure
+      of this root, and a host that ran game scripts populated from it; `EnginePluginServices` also
+      put a plugin's own script types on every surface the process binds against. A native
+      behaviour calls the engine, so neither remains. `EngineThunkTests` drove a scene entirely
+      through that surface, which is why it goes too.
+      THE COUNTS, MEASURED rather than carried over: 11 domains (10 with scene content), 22
+      resource modules and 28 factory descriptions, of which 26 are created for a host that
+      provides nothing. The Beef had 22 modules and 29 descriptions: the module count is the same
+      because `behavior` stands where the scripting's module stood, and the description count is
+      one lower because the script project assembly's factory went with it.
+      ONE REAL DEFECT THE TRIPWIRE CAUGHT, in another module: `NetworkComponent` and
+      `NetworkedTransform` had lost their `[Description]` in the Net.Replication port, so the Add
+      Component picker would have shown two components with nothing under them. The Beef's own
+      sentences are back on both, which is what the case exists to notice.
+      Two smaller divergences. `FactoryDescriptions` hands back the descriptions themselves where
+      the Beef handed back POINTERS into the modules: a description is a class here, so the list
+      carries the same objects and a caller can still compare identity. And `AddSceneManager` is
+      static, since it reaches only the global contributions; a plugin's part still calls it
+      through the service it found.
 - [ ] `Engine.DefaultApp` (1,678 code, 1,237 tests)
 - [x] `Engine.GUI` (3,789 code, 2,470 tests; measured 3,789 code and 2,470 test lines, 4,027 and
       2,357 in C#). COMPLETE, 43 cases of the Beef's 47; the four that go are the script surface's.

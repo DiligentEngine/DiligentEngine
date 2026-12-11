@@ -68,6 +68,7 @@ public sealed class ReplicatedAttribute : Attribute
 /// fields are IDENTITY, not replicated state: none carries [Replicated], so the field codec never
 /// touches them.
 [SerializableComponent("net.Network")]
+[Description("Marks the entity as networked, giving it a network id and an owner, server or client.")]
 public struct NetworkComponent : ISerializable
 {
     public NetworkId Id;
@@ -110,6 +111,7 @@ public struct NetworkComponent : ISerializable
 /// server copies the entity transform INTO this component before sending, and the client applies
 /// this component, interpolated, BACK onto the entity transform after receiving.
 [SerializableComponent("net.Transform")]
+[Description("Sends the entity's position, rotation and scale over the network, smoothed on clients.")]
 public struct NetworkedTransform : ISerializable
 {
     [Replicated]
