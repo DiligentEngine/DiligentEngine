@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The GUI's inspector: what it asks of a GUI over the core's public API alone (the tree, a
+       node described, a selector query, a property set as markup sets it, what a screen reader is
+       told), and the inspector itself, built from the GUI's own widgets in a root of its own. A
+       library of its own, as the Beef had it, so no application pays for it unless it links it. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.GUI.Inspector</RootNamespace>
+    <AssemblyName>Diligent.GUI.Inspector</AssemblyName>
+    <Description>The GUI's inspector: its queries and its panes.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts\Diligent.Fonts.csproj" />
+    <ProjectReference Include="..\Diligent.GUI\Diligent.GUI.csproj" />
+    <ProjectReference Include="..\Diligent.VG\Diligent.VG.csproj" />
+  </ItemGroup>
+
+</Project>
