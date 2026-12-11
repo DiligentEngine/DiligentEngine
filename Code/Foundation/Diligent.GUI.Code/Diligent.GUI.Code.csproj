@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The code editor: a document of lines, multi-cursor editing, incremental highlighting from
+       language definitions its owners supply, diagnostics, completion through a language service.
+       A satellite of the GUI: it knows no language; a language's definition and its service are
+       its owners'. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.GUI</RootNamespace>
+    <AssemblyName>Diligent.GUI.Code</AssemblyName>
+    <Description>The GUI's code editor: documents, languages, highlighting and completion.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.GUI\Diligent.GUI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

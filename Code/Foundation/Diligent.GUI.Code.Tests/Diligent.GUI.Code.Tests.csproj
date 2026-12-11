@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The code editor: its document, its languages, its editing, folding, completion and the view
+       itself. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.GUI.CodeTests</RootNamespace>
+    <AssemblyName>Diligent.GUI.Code.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <!-- The linked Aliases.cs is the module's own alias file; an alias it does not use here is
+         not an unused using of this project's. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- A document's anchors are numbered, as the module itself has them. -->
+    <Compile Include="..\Diligent.GUI.Code\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.GUI.Code\Diligent.GUI.Code.csproj" />
+    <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\Diligent.VG\Diligent.VG.csproj" />
+    <ProjectReference Include="..\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
+  </ItemGroup>
+
+</Project>
