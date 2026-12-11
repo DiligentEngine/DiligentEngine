@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 128 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1664 under `Code/` |
+| modules ported | 129 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1644 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1659,7 +1659,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       are struct PROPERTIES, so the test assigns the whole value where the Beef wrote one field
       through the getter, which here would change a copy and nothing else.
 
-### Wave 7: 14 of 17 (65,718 code, 42,641 tests)
+### Wave 7: 15 of 17 (65,718 code, 42,641 tests)
 
 - [x] `GUI` (50,835 code, 30,812 tests)
       COMPLETE as of 2026-12-10: every file of the module is ported, `Sedulous.GUI` is gone, and
@@ -2986,7 +2986,20 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       The `Mood` test fixture's walk copies the component out rather than keeping a `Mood*` across
       it, a `ref` not being storable.
 - [ ] `Shaders.Pipeline` (1,076 code, 958 tests)
-- [ ] `Audio.Pipeline` (974 code, 1,005 tests)
+- [x] `Audio.Pipeline` (974 code, 1,005 tests; measured 848 code and 602 test lines, 1,007 and 720
+      in C#). COMPLETE, 10 cases, the Beef's 10. The audio domain's authoring side: the clip, bus
+      layout and sound cue assets; the clip cook, which passes the ORIGINAL container through
+      untouched and re-encodes as a wave only when a destructive option asks (a downmix, a trimmed
+      tail, a normalised peak), the numbers for both coming from AudioEdits so the import window's
+      note and the cook agree; the mixer fold, which turns the flat authored fields into the wire's
+      ordered effect chain and FAILS a parent cycle while an unknown parent only warns at apply;
+      the cue's variant table, where an empty cue cooks to a valid empty product rather than
+      poisoning a cook; and the importer, which probes before it stages and reads a wave's own
+      sampler loop.
+      No divergence beyond the port's own idioms: the lists reach the codec as spans of themselves,
+      the trim shortens the sample list by RemoveRange where the Beef set its Count, and the
+      importer's notes are composed with `string.Format` under the invariant culture, which is what
+      makes "Cuts 0.49 s from the end" the same text on every machine.
 - [x] `PropertyAnimation` (958 code, 739 tests; measured 1,291 code and 847 test lines).
       COMPLETE, 37 cases, the Beef's 37. A clip of property tracks, the dot joined path resolved
       against a reflected type, and the target sources that find what a track names on a scene.

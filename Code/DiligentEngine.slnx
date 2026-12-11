@@ -198,6 +198,12 @@
     <Project Path="Pipeline/Diligent.Geometry.Pipeline.Tests/Diligent.Geometry.Pipeline.Tests.csproj" />
     <Project Path="Pipeline/Diligent.Physics.Pipeline/Diligent.Physics.Pipeline.csproj" />
     <Project Path="Pipeline/Diligent.Physics.Pipeline.Tests/Diligent.Physics.Pipeline.Tests.csproj" />
+    <Project Path="Pipeline/Diligent.Audio.Pipeline/Diligent.Audio.Pipeline.csproj" />
+    <Project Path="Pipeline/Diligent.Audio.Pipeline.Tests/Diligent.Audio.Pipeline.Tests.csproj" />
+    <Project Path="Pipeline/Diligent.Shaders.Pipeline/Diligent.Shaders.Pipeline.csproj" />
+    <Project Path="Pipeline/Diligent.Shaders.Pipeline.Tests/Diligent.Shaders.Pipeline.Tests.csproj" />
+    <Project Path="Pipeline/Diligent.GUI.Pipeline/Diligent.GUI.Pipeline.csproj" />
+    <Project Path="Pipeline/Diligent.GUI.Pipeline.Tests/Diligent.GUI.Pipeline.Tests.csproj" />
     <Project Path="Foundation/Diligent.Vfs.Pak/Diligent.Vfs.Pak.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Resource/Diligent.Scenes.Resource.csproj" />
     <Project Path="Foundation/Diligent.Heightfield.Resource/Diligent.Heightfield.Resource.csproj" />

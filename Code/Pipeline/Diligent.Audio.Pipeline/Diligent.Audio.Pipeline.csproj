@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The audio domain's authoring side: the clip, bus layout and sound cue assets, the clip cook
+       (which re-encodes only when a destructive option asks and otherwise passes the container
+       through), the mixer fold into the wire's effect chain, the cue's variant table, and the
+       importer with the notes its window shows. Tooling only. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Audio.Pipeline</RootNamespace>
+    <AssemblyName>Diligent.Audio.Pipeline</AssemblyName>
+    <Description>The audio assets, their cooks and the audio importer.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Audio\Diligent.Audio.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Audio.Resource\Diligent.Audio.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>
