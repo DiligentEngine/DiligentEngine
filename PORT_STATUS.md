@@ -13,7 +13,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
+| current wave | THE PIPELINE BLOCK IS CLOSED but for `Pipeline.Registration`'s one held line (the audio sequence tracks, which wait for `Engine.Audio`): waves 7 to 13 are done, wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,093 tests pass over 159 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution. ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 135 of 138 rows, plus the descriptor generator and the samples |
 | `.bf` files left to translate | 1535 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
