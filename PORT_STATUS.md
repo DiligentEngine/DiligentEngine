@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 109 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1975 under `Code/` |
+| modules ported | 110 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1961 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -3895,14 +3895,49 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 
 - [ ] `Pipeline.Registration` (276 code, 276 tests)
 
-### Wave 12: 1 of 5 (14,610 code, 9,578 tests)
+### Wave 12: 2 of 5 (14,610 code, 9,578 tests)
 
 Not Foundation or Pipeline, but the five Engine modules that close them: `Render.Pipeline` and `Scene.Pipeline` reach up into these, and inverting that edge would be a redesign of the domain split rather than a port.
 
 - [ ] `Engine.Render` (7,154 code, 4,634 tests)
 - [ ] `Engine.Animation` (3,850 code, 2,680 tests)
 - [ ] `Engine.Physics` (3,177 code, 2,035 tests)
-- [ ] `Engine.Scene` (228 code, 229 tests)
+- [x] `Engine.Scene` (228 code, 229 tests; measured 198 code and 236 test lines), as
+      `Diligent.Engine.Scenes` by decision 19. COMPLETE, 5 cases, the Beef's 5. The application
+      level scene driver: it owns the registry, fans the composition and the three observer
+      stages into every registered manager, and bridges the subsystem manager's plain floats to
+      the scene's FrameTime, which is what keeps Scenes free of Runtime. It owns no scenes: an
+      owner registers its own manager. With it `SceneContributionRecorder`, which takes a
+      plugin's scene contributions back out on unload.
+      FIVE DIVERGENCES, four of them forced.
+      THE LIVE INSTALL HOOK IS THE HOST'S, which is the one that is a choice (the user's call,
+      2026-12-11). The Beef wired `SceneResolve.ResolveAllUnresolvedRecords` into the
+      contribution registry here; that resolve remaps a prefab override's entity references by
+      reflection and carries `[RequiresUnreferencedCode]`, which cannot be propagated onto
+      `OnRegister` because `OnRegister` is an override, and this tree holds every library the
+      NativeAOT player can reach to the trim analyzer. So `SceneSubsystem` exposes
+      `LiveInstallHook` and carries it down while registered, settable in either order as the
+      composition is, and the composition root supplies the reflecting call. A HOST THAT LEAVES
+      IT NULL gets no record resolution for a contribution installed into a LIVE scene, which is
+      the cost; `Engine.Composition` and `Engine.DefaultApp` are where it gets wired when they
+      land. The two rejected answers were turning the trim analyzer off for this library and
+      suppressing IL2026, the second of which would have asserted a safety that is not there.
+      THE RECORDER MINTS ITS OWN IDS. `IRegistrationRecorder` round trips `ulong` ids it treats
+      as opaque, while this port keys a contribution by `Type` (the divergence recorded under the
+      `Scene` row, since `Scene.RemoveSystem` takes the same). So the recorder keeps a
+      `Dictionary<ulong, Type>` and a counter, where the Beef passed the registry's own hash
+      straight back to `Remove`. Runtime never looks inside the number, so what it means is the
+      recorder's business.
+      `new FrameTime()`, NEVER `default`. FrameTime sets its three scales and its fixed step in a
+      constructor, and a C# default struct runs no field initialiser, so a defaulted frame time
+      would freeze every scene at a zero scale with no step. The fourth time this trap has been
+      recorded in the port, after LayoutConstraints, FrameRange and VertexSkinning.
+      THE FIXTURE'S COUNTERS ARE `ReadyCount` AND `DestroyedCount`, where the Beef has `Ready`
+      and `Destroyed`: `Subsystem.Ready()` is the method that calls `OnReady`, so a member named
+      `Ready` hides it (CS0108).
+      FOUR OWNED DELEGATE FIELDS BECOME CLOSURES, the installer, the uninstaller, the live scene
+      sink and the recorder's observer: a manager and the registry borrow what they are handed,
+      and a C# closure is the collector's, so the Beef's `~ delete _` on each has nothing to do.
 - [x] `Engine.Domain` (201 code, 0 tests; measured 40 code lines). COMPLETE. One divergence,
       and it is `SceneModule` becoming a class (recorded under `Scene`) paying off: the Beef kept
       the scene facet by value and handed out a POINTER into itself, safe only because a domain

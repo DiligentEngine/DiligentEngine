@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The application level scene driver: it owns the registry and ticks every manager in it,
+       and the recorder that takes a plugin's scene contributions back out on unload. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.Scenes</RootNamespace>
+    <AssemblyName>Diligent.Engine.Scenes</AssemblyName>
+    <Description>The scene subsystem: the registry, the per scene fixed step, and the contribution recorder.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+  </ItemGroup>
+
+</Project>
