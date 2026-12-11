@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Helpers for tests of GUIs built with the GUI: finders that name nodes, a tester that drives
+       one root as a user would on a fixed clock, and the image tests' comparison. A library of its
+       own, as the Beef had it, so a game's tests link it and nothing else pays for it. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.GUI.Testing</RootNamespace>
+    <AssemblyName>Diligent.GUI.Testing</AssemblyName>
+    <Description>Finders, a tester and an image comparison for tests of a GUI.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.GUI\Diligent.GUI.csproj" />
+    <ProjectReference Include="..\Diligent.GUI.Inspector\Diligent.GUI.Inspector.csproj" />
+    <ProjectReference Include="..\Diligent.Imaging\Diligent.Imaging.csproj" />
+  </ItemGroup>
+
+</Project>
