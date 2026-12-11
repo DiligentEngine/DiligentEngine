@@ -30,6 +30,7 @@ public partial class MenuScrollArrow
 {
 }
 
+[GuiReflect(true)]
 public partial class Menu
 {
     // Its width, its items' height, and the height it keeps: taller than the window holds (less

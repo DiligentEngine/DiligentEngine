@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
 
@@ -9,12 +10,10 @@ namespace Diligent.GUI.Tests;
 // what its comptime emitted. These declare the same types and check what the generator emitted,
 // which is why the table generator is attached to this project as well as to the module.
 //
-// FIVE OF THE BEEF'S TEN CASES ARE HERE. The other five read the VALUE DESCRIPTION, which is an
-// enum's cases, a value struct's marked fields and a list's thunks, and the generator does not
-// emit those yet: they are read only by GUI.Toolkit's inspector sources, and that module is not
-// ported. GuiReflectTests.bf is kept for them, as CalcTests.bf is being kept for its third case.
+// ALL TEN OF THE BEEF'S CASES ARE HERE, and one more: an object property is assigned as it is
+// rather than converted, which is a thunk the generator emits and the Beef's comptime did not.
 // What the records themselves do with a value description is checked in GuiRecordsTests, which
-// builds them by hand.
+// builds them by hand; these check what the generator emitted into them.
 
 /// A reflected root, as Node is: it declares the virtual its reflected descendants override.
 [GuiReflect(true)]
@@ -59,7 +58,41 @@ public partial class PlainKnob : ReflectedKnob
     }
 }
 
-/// A reflected type carrying what an inspector reads of its members.
+/// How a knob turns: an enum whose cases the table carries.
+public enum KnobMode : byte
+{
+    Coarse,
+    Fine = 4,
+}
+
+/// Where a knob clicks: a value struct, its marked fields a group. It declares the constructor
+/// taking nothing SO THAT ITS INITIALIZERS RUN: `new KnobDetent()` and `default(KnobDetent)` are
+/// not the same value in C# without it, and a list making a new element asks for the first.
+public struct KnobDetent
+{
+    [GuiProperty]
+    [Range(0.0f, 1.0f, 0.25f)]
+    [Description("Where it clicks")]
+    public float At = 0.5f;
+
+    [GuiProperty("", GuiPropertyFlags.NoAlpha)]
+    public Color Mark = new Color(1.0f, 1.0f, 1.0f, 1.0f);
+
+    /// The id of the knob it belongs to, naming the type by name.
+    [GuiProperty]
+    [GuiReference("PlainKnob")]
+    public Guid Owner;
+
+    /// Not reflected: no [GuiProperty].
+    public float Unmarked;
+
+    public KnobDetent()
+    {
+    }
+}
+
+/// A reflected type carrying what an inspector reads of its members: a property's attributes, an
+/// enum, lists of values, of structs and of objects, and a value struct.
 [GuiReflect(true)]
 [DisplayName("Annotated knob")]
 public partial class AnnotatedKnob
@@ -69,10 +102,27 @@ public partial class AnnotatedKnob
     [Description("How far a step goes")]
     [VisibleWhen("Steps=1")]
     [Range(1.0f, 10.0f, 1.0f)]
-    public float Span { get; set; }
+    public KnobMode Mode { get; set; }
 
     [GuiProperty("", GuiPropertyFlags.BitFlags | GuiPropertyFlags.HdrColor)]
     public int Steps { get; set; }
+
+    [GuiProperty]
+    [GuiList(5)]
+    public List<float> Stops { get; } = [];
+
+    [GuiProperty]
+    [GuiList(0, "FancyKnob")]
+    public List<ReflectedKnob> Children { get; } = [];
+
+    [GuiProperty]
+    public KnobDetent Detent { get; set; }
+
+    [GuiProperty]
+    public List<KnobDetent> Detents { get; } = [];
+
+    [GuiProperty]
+    public List<KnobMode> Modes { get; } = [];
 
     /// Nothing beyond its type.
     [GuiProperty]
@@ -187,20 +237,23 @@ public class GuiReflectTests
         Assert.Equal("Annotated knob", info.DisplayName);
         Assert.Empty(ReflectedKnob.StaticGuiType.DisplayName);
 
-        GuiPropertyInfo span = info.Find("Span")!;
-        Assert.Equal("Turning", span.Marks.DisplayName);
-        Assert.Equal("How far a step goes", span.Marks.Description);
-        Assert.Equal("Steps=1", span.Marks.VisibleWhen);
-        Assert.True(span.Marks.HasRange);
-        Assert.Equal(1.0f, span.Marks.Min);
-        Assert.Equal(10.0f, span.Marks.Max);
-        Assert.Equal(1.0f, span.Marks.Step);
+        GuiPropertyInfo mode = info.Find("Mode")!;
+        Assert.Equal("Turning", mode.Marks.DisplayName);
+        Assert.Equal("How far a step goes", mode.Marks.Description);
+        Assert.Equal("Steps=1", mode.Marks.VisibleWhen);
+        Assert.True(mode.Marks.HasRange);
+        Assert.Equal(1.0f, mode.Marks.Min);
+        Assert.Equal(10.0f, mode.Marks.Max);
+        Assert.Equal(1.0f, mode.Marks.Step);
 
         GuiPropertyInfo steps = info.Find("Steps")!;
         Assert.True((steps.Flags & GuiPropertyFlags.BitFlags) != 0);
         Assert.True((steps.Flags & GuiPropertyFlags.HdrColor) != 0);
         Assert.True((steps.Flags & GuiPropertyFlags.NoAlpha) == 0);
         Assert.Equal(default, steps.Marks);
+
+        // A value that is only its type carries nothing more.
+        Assert.Null(info.Find("Plain")!.Value);
     }
 
     [Fact]
@@ -236,5 +289,129 @@ public class GuiReflectTests
         Assert.False(partner.Set(knob, 7));
         Assert.False(partner.Set(knob, "a knob"));
         Assert.Same(fancy, knob.Partner);
+    }
+
+    [Fact]
+    public void AnEnumsCasesAsDeclared()
+    {
+        GuiValueInfo mode = AnnotatedKnob.StaticGuiType.Find("mode")!.Value!;
+        Assert.Equal(2, mode.Cases.Count);
+        Assert.Equal("Coarse", mode.Cases[0].Name);
+        Assert.Equal(0L, mode.Cases[0].Value);
+        Assert.Equal("Fine", mode.Cases[1].Name);
+        Assert.Equal(4L, mode.Cases[1].Value);
+
+        GuiListInfo modes = AnnotatedKnob.StaticGuiType.Find("modes")!.Value!.ListInfo!;
+        Assert.Equal(typeof(KnobMode), modes.ElementType);
+
+        // A list's elements carry their enum's cases.
+        Assert.Equal(2, modes.Element!.Cases.Count);
+    }
+
+    [Fact]
+    public void AListOfValuesThroughItsThunksAtMostItsMost()
+    {
+        AnnotatedKnob knob = new AnnotatedKnob();
+        GuiListInfo list = AnnotatedKnob.StaticGuiType.Find("stops")!.Value!.ListInfo!;
+        Assert.Equal(typeof(float), list.ElementType);
+        Assert.Equal(5, list.MaxCount);
+        Assert.False(list.HoldsObjects);
+        Assert.Null(list.Element);
+        for (int i = 0; i < 5; i++)
+        {
+            Assert.True(list.Insert(knob.Stops, list.Count(knob.Stops)));
+        }
+
+        Assert.True(list.IsFull(knob.Stops));
+
+        // Full.
+        Assert.False(list.Insert(knob.Stops, 0));
+
+        // A double for a float, as a sheet's text is for one: through the coercion.
+        Assert.True(list.SetAt(knob.Stops, 1, 2.5));
+        Assert.Equal(2.5f, knob.Stops[1]);
+        Assert.Equal(2.5f, (float)list.GetAt(knob.Stops, 1)!);
+        list.Move(knob.Stops, 1, 0);
+        Assert.Equal(2.5f, knob.Stops[0]);
+        list.RemoveAt(knob.Stops, 0);
+        Assert.Equal(4, knob.Stops.Count);
+        Assert.Equal(0.0f, knob.Stops[0]);
+    }
+
+    [Fact]
+    public void AListOfObjectsMakesTheTypesItNamesAndLetsGoOfOneRemoved()
+    {
+        AnnotatedKnob knob = new AnnotatedKnob();
+        GuiListInfo list = AnnotatedKnob.StaticGuiType.Find("children")!.Value!.ListInfo!;
+        Assert.True(list.HoldsObjects);
+        Assert.Same(ReflectedKnob.StaticGuiType, list.ElementTable);
+        List<GuiTypeInfo> types = [];
+        list.GetTypes(types);
+        GuiTypeInfo made = Assert.Single(types);
+        Assert.Same(FancyKnob.StaticGuiType, made);
+
+        // An object is made by a type, not by a default.
+        Assert.False(list.Insert(knob.Children, 0));
+        Assert.True(list.InsertObject(knob.Children, 0, made.Create()!));
+        Assert.IsType<FancyKnob>(knob.Children[0]);
+
+        // Not of the list's type.
+        Assert.False(list.InsertObject(knob.Children, 0, new object()));
+
+        // By reference.
+        Assert.Same(knob.Children[0], list.GetAt(knob.Children, 0));
+
+        // An object is never replaced: a list of them has no setter at all, where a list of
+        // values has one.
+        Assert.False(list.SetAt(knob.Children, 0, knob));
+
+        // WHERE THE BEEF DELETED THE ELEMENT HERE, and its leak check said so, the port simply
+        // lets go of it.
+        list.RemoveAt(knob.Children, 0);
+        Assert.Empty(knob.Children);
+    }
+
+    [Fact]
+    public void AValueStructsMarkedFieldsThroughTheBoxItArrivesIn()
+    {
+        GuiValueInfo detent = AnnotatedKnob.StaticGuiType.Find("detent")!.Value!;
+        Assert.True(detent.IsStruct);
+
+        // The unmarked one is left out.
+        Assert.Equal(3, detent.Fields.Count);
+
+        // By its name in any case.
+        GuiFieldInfo at = detent.FindField("at")!;
+        Assert.NotNull(at);
+        Assert.Equal(typeof(float), at.ValueType);
+        Assert.True(at.Marks.HasRange);
+        Assert.Equal(1.0f, at.Marks.Max);
+        Assert.Equal(0.25f, at.Marks.Step);
+        Assert.Equal("Where it clicks", at.Marks.Description);
+        Assert.True(detent.FindField("Mark")!.Flags.HasFlag(GuiPropertyFlags.NoAlpha));
+
+        AnnotatedKnob knob = new AnnotatedKnob();
+
+        // WHERE THE BEEF PASSED A POINTER TO A COPY of the struct, the port passes it BOXED: the
+        // setter writes the field and boxes it back, and whatever holds the struct writes the
+        // changed copy home, which is the same two steps.
+        object copy = new KnobDetent
+        {
+            At = 0.5f,
+        };
+
+        Assert.Equal(0.5f, (float)at.Get(copy)!);
+        Assert.True(at.TrySet(ref copy, 0.75f));
+        Assert.Equal(0.75f, ((KnobDetent)copy).At);
+        knob.Detent = (KnobDetent)copy;
+        Assert.Equal(0.75f, knob.Detent.At);
+
+        // A list's struct elements carry their fields.
+        GuiListInfo detents = AnnotatedKnob.StaticGuiType.Find("detents")!.Value!.ListInfo!;
+        Assert.True(detents.Element!.IsStruct);
+        Assert.True(detents.Insert(knob.Detents, 0));
+
+        // A new element is made by its constructor, so its initializers run.
+        Assert.Equal(0.5f, knob.Detents[0].At);
     }
 }

@@ -6,12 +6,11 @@ namespace Diligent.GUI.Tests;
 /// Events without a scene: the names events, cursors and touch actions go by, the keys that type
 /// text, a drop's effect and a drag payload's paths.
 ///
-/// FIVE OF THE BEEF'S FIFTEEN EventsTests cases. Of the other ten, three are already covered here
-/// by other files: its two popup cases by PopupPlacementTests, which has thirteen of its own, and
-/// its model index case by ModelIndexTests, which asserts everything that one did. The remaining
-/// seven wait on the files they test, all still Beef: four on Keymap, for KeyContextLayer,
-/// ContextPredicate and the chords, two on MediaQuery, and one on ActionManager. EventsTests.bf
-/// stays until those land, and these five must not be ported again.
+/// FIVE OF THE BEEF'S FIFTEEN EventsTests cases, and the other ten are ported too, each where it
+/// belongs: its two popup cases in PopupPlacementTests and its model index case in ModelIndexTests,
+/// which assert everything those did; four keymap cases, for KeyContextLayer, ContextPredicate and
+/// the chords, in KeymapTests; two media query cases in MediaQueryTests; and the TickAction and
+/// manager one in TweenActionTests. EventsTests.bf is retired.
 public class EventsTests
 {
     [Fact]

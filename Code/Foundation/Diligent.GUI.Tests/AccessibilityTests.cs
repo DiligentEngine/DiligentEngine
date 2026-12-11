@@ -8,10 +8,9 @@ namespace Diligent.GUI.Tests;
 /// the deep copies a node and an update make.
 ///
 /// NOT THE BEEF'S CASES. Its AccessibilityTests and ItemAccessibilityTests, twelve between them,
-/// build a real scene out of Button, Label, SceneRoot, StyleManager, EventDispatcher and ItemView,
-/// every one of them in the cycle, so neither can come over yet. What is here is the half of the
-/// file that stands alone: the model, its tables and its copying, which is what landed. The Beef's
-/// two suites come with the widgets they need.
+/// build a real scene out of Button, Label, SceneRoot, StyleManager, EventDispatcher and ItemView;
+/// those are ported now, in AccessibilityTreeTests and ItemAccessibilityTests. What is here is the
+/// half of the file that stands alone: the model, its tables and its copying.
 public class AccessibilityTests
 {
     /// The roles whose parts are no nodes of their own, exactly as the Beef listed them.

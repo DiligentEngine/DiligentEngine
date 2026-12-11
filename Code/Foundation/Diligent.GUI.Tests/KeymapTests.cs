@@ -9,9 +9,9 @@ namespace Diligent.GUI.Tests;
 /// rebinding, and a command's keys as a menu shows them.
 ///
 /// NINE CASES FROM TWO BEEF SUITES. Five are KeymapTests' own; the other four are the EventsTests
-/// cases that were waiting on this file. Twelve of KeymapTests' seventeen stay, every one of them
-/// needing its KeymapBed, which builds a real scene out of SceneRoot, UIWidget and Button; and
-/// EventsTests.bf is down to one held case, for ActionManager.
+/// cases that were waiting on this file, and EventsTests.bf is retired. KeymapTests' other twelve,
+/// every one of them needing its KeymapBed, which builds a real scene out of SceneRoot, UIWidget
+/// and Button, are ported in KeymapScopeTests.
 public class KeymapTests
 {
     private static bool ShortcutIs(Keymap keymap, ReadOnlySpan<char> command, string expected)

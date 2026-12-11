@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using Diligent.Core;
 
 namespace Diligent.GUI;
 
@@ -30,6 +31,16 @@ public enum NavScope : byte
 /// not about memory. A handle into a GUI that has gone must read as gone rather than resolve to a
 /// node still alive somewhere else, and that is a decision about identity which no collector
 /// makes. It is the same reasoning that kept Action's weak target.
+///
+/// A SLOT HOLDS ITS NODE WEAKLY, which is what makes the sentence above true. The Beef's slot held
+/// a plain pointer and the node's destructor freed the slot, so a slot never kept a node alive; a
+/// strong reference here would, and three things that ask "is it gone?" would never hear yes:
+/// Element&lt;T&gt;, an action's weak target, and StyleManager's sweep. So the question is answered
+/// twice over, as the Beef answered it twice over: Node.Dispose frees the slot there and then,
+/// which is the deterministic half the Beef got from the last ReleaseRef, and the collector
+/// reclaiming an unreachable node is the other half, which the Beef got from a refcount reaching
+/// zero on its own. Either way a handle reads gone, and the slot goes back for another node under
+/// a new generation.
 public partial class ElementTable
 {
     private readonly List<Slot> m_slots = [];
@@ -41,6 +52,14 @@ public partial class ElementTable
     /// A slot for `node`, counted from 1, reusing a freed one under a new generation.
     public uint Take(Node node)
     {
+        if (m_free.Count == 0)
+        {
+            // Nothing freed by hand: the collector may have taken nodes whose slots nobody freed,
+            // and those slots are free too. Reclaiming them is what keeps the table bounded in a
+            // GUI that builds and drops widgets without disposing them.
+            ReclaimCollected();
+        }
+
         uint slot;
         if (m_free.Count != 0)
         {
@@ -55,7 +74,7 @@ public partial class ElementTable
 
         // A struct in a List cannot be changed through the indexer in C#, where the Beef wrote
         // `mSlots[i].Node = node` in place; the span is the same memory.
-        CollectionsMarshal.AsSpan(m_slots)[(int)slot - 1].Node = node;
+        CollectionsMarshal.AsSpan(m_slots)[(int)slot - 1].Node = new WeakReference<Node>(node);
         return slot;
     }
 
@@ -85,7 +104,12 @@ public partial class ElementTable
         }
 
         Slot entry = m_slots[(int)slot - 1];
-        return (entry.Generation == generation) ? entry.Node : null;
+        if (entry.Generation != generation)
+        {
+            return null;
+        }
+
+        return ((entry.Node != null) && entry.Node.TryGetTarget(out Node? node)) ? node : null;
     }
 
     public object? ResolveWeak(uint slot, uint generation) => Resolve(slot, generation);
@@ -96,6 +120,28 @@ public partial class ElementTable
     /// The owning GUI is going: every handle into this table reads as gone from now on.
     public void Close() => m_closed = true;
 
+    /// Frees every slot whose node the collector has taken, each under a new generation: a node
+    /// nobody disposed and nobody holds is gone by any measure, and its slot is free.
+    private void ReclaimCollected()
+    {
+        Span<Slot> slots = CollectionsMarshal.AsSpan(m_slots);
+        for (int i = 0; i < slots.Length; i++)
+        {
+            WeakReference<Node>? held = slots[i].Node;
+            if ((held == null) || held.TryGetTarget(out Node? _))
+            {
+                continue;
+            }
+
+            slots[i].Node = null;
+            slots[i].Generation++;
+            if (!m_closed)
+            {
+                m_free.Add((uint)(i + 1));
+            }
+        }
+    }
+
     private partial struct Slot
     {
         /// A generation starts at 1, so a handle made from a zeroed reference, whose generation is
@@ -105,14 +151,36 @@ public partial class ElementTable
         {
         }
 
-        public Node? Node { get; set; }
+        /// Weak: see the type's comment. Null for a slot nothing holds.
+        public WeakReference<Node>? Node { get; set; }
 
         public uint Generation { get; set; } = 1;
     }
 }
 
-public partial class Node
+// IRefCounted AND IScriptWeaklyHeld BOTH GO. The Beef declared Node as
+// `class Node : Transformable, IRefCounted, IScriptWeaklyHeld`: the first of those interfaces was
+// manual reference counting, which is what a collector is, and the second was the script layer's
+// weak handle, which the no-scripting decision dropped. Transformable is the one that carries
+// behaviour, and it stays.
+//
+// [GuiReflect] WITH NO CREATOR, as the Beef had it. Node is abstract in all but name: markup
+// builds widgets, never a bare node, so there is no tag for a constructor to answer. What the
+// attribute is here for is the TABLE: a sheet, a markup attribute and a binding all reach a
+// widget's properties by name through GuiType, and a derived type's table chains to this one, so
+// every widget's `visible` or `tab-index` resolves to the property declared here rather than
+// being redeclared for each widget.
+[GuiReflect]
+public partial class Node : Transformable
 {
+    /// Its own reflected table; an instance answers for its most derived reflected type.
+    ///
+    /// HAND-WRITTEN, WHERE EVERY DERIVED TYPE HAS THIS GENERATED. The generator emits an override
+    /// of it only for a type with a reflected BASE to chain to, and Node is the root of that
+    /// chain, so the virtual those overrides attach to has to be declared here. The Beef declared
+    /// it by hand in Node.bf for the same reason.
+    public virtual GuiTypeInfo GuiType => StaticGuiType;
+
     /// Where a weak reference to a node resolves: its GUI's table, a slot and a generation.
     ///
     /// A DEFAULTED ONE NAMES NOTHING, which is the point of it: its generation is 0 and a table
@@ -308,37 +376,144 @@ public partial class Node
 
     public void EndQuietInvalidation() => m_quietInvalidations--;
 
+    /// One registered event listener. A class, so marking it Removed from inside its own callback
+    /// is seen by the loop running it.
     protected partial class Listener
     {
+        public uint Id { get; set; }
+
+        public EventType Type { get; set; }
+
+        public EventCallback Callback { get; set; } = static _ => { };
+
+        public bool Capture { get; set; }
+
+        /// Removed while listeners run; it goes once they return.
+        public bool Removed { get; set; }
     }
 
     // Where each child's drawing reaches, in this node's children's space, ordered along the axis
     // they spread on, with the farthest reach so far at each place.
+    /// Where each child's drawing reaches, in this node's children's space, ordered along the
+    /// axis they spread on, with the farthest reach so far at each place.
+    ///
+    /// Order and Reach are settable because the merge sort that builds Order swaps the two lists
+    /// it works between on each pass, as the Beef's Swap! did.
     private partial class ChildIndex
     {
+        /// By child.
+        public List<Rect> Rects { get; } = [];
+
+        /// Children by where they start along the axis.
+        public List<uint> Order { get; set; } = [];
+
+        /// The farthest end along the axis of Order[0 to i].
+        public List<float> Reach { get; set; } = [];
+
+        /// Around every child's reach.
+        public Rect Bounds { get; set; }
+
+        public bool Vertical { get; set; } = true;
+
+        public bool Built { get; set; }
     }
 
+    /// One registered command handler, by id and phase.
     private partial class CommandHandlerEntry
     {
+        public string Id { get; set; } = string.Empty;
+
+        public CommandPhase Phase { get; set; }
+
+        public CommandHandler Handler { get; set; } = static (ref CommandEvent _) => { };
+
+        public uint Token { get; set; }
+
+        /// Removed while handlers run; it goes once they return.
+        public bool Removed { get; set; }
     }
 
+    /// Which binding is a given reflected property's, so binding it again can replace it.
     private partial struct PropertyBinding
     {
+        public PropertyBinding(GuiPropertyInfo property, bool back, Effect bound)
+        {
+            Property = property;
+            Back = back;
+            Bound = bound;
+        }
+
+        /// The property bound, which is its table's record.
+        public GuiPropertyInfo Property { get; }
+
+        /// The write-back from it.
+        public bool Back { get; }
+
+        /// One of m_bindings.
+        public Effect Bound { get; }
     }
 
+    /// A property a translation binding bound, and the key it resolves.
     private partial class TranslatedProperty
     {
+        public string Property { get; set; } = string.Empty;
+
+        public string Key { get; set; } = string.Empty;
     }
 
     // The last few measures, by the constraints each was for. One slot is not enough: a flex item
     // is measured for its base size and again at its resolved size, and with one slot each level of
     // nesting would measure what it holds twice (2^depth).
-    private partial struct MeasureEntry
+    /// One cached measure: the question and its answer.
+    private readonly partial struct MeasureEntry
     {
+        public MeasureEntry(LayoutConstraints key, Float2 size)
+        {
+            Key = key;
+            Size = size;
+        }
+
+        public LayoutConstraints Key { get; }
+
+        public Float2 Size { get; }
     }
 }
 
 /// What Node.bf keeps out of the public surface.
+/// What Node keeps out of its public surface.
+///
+/// THE SCROLL CONSTANTS CAME FROM THE BEEF'S LAYOUTIMPLDETAIL, not from its NodeDetail. They sit
+/// here because the members that read them are Node's, and the rest of LayoutImpl stays behind as
+/// a partial port; keeping one detail class per TYPE rather than per Beef file is what the module
+/// has done throughout.
 internal static partial class NodeDetail
 {
+    /// A thumb is never shorter than this, however long its content.
+    public const float MinThumb = 20.0f;
+
+    /// Seconds an overlay's bars stay after they were last wanted, before fading.
+    public const float OverlayLinger = 0.8f;
+
+    /// Seconds an overlay's bars take to fade out.
+    public const float OverlayFade = 0.3f;
+
+    /// The time constant a smooth scroll eases on, in seconds.
+    public const float SmoothTau = 0.06f;
+
+    /// touch-action's text for each of the bits' combinations.
+    public static readonly string[] TouchActionNames =
+    [
+        "none", "pan-x", "pan-y", "pan-x pan-y",
+        "pinch-zoom", "pan-x pinch-zoom", "pan-y pinch-zoom", "auto",
+    ];
+
+    public static bool Scrolls(Overflow o) => (o == Overflow.Scroll) || (o == Overflow.Auto);
+
+    /// Whether an axis shows a bar: always when it scrolls, and when auto has somewhere to go.
+    public static bool ShowsBar(Overflow o, float range) =>
+        (o == Overflow.Scroll) || ((o == Overflow.Auto) && (range > 0.0f));
+
+    /// A bar's thickness in logical units, which is `scrollbar-width`; none shows no bars.
+    public static float BarThickness(ScrollbarWidth width) =>
+        (width == ScrollbarWidth.None) ? 0.0f : ((width == ScrollbarWidth.Thin) ? 5.0f : 8.0f);
 }

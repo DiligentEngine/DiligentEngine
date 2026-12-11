@@ -94,6 +94,15 @@ public struct CommandEvent
     /// runs then.
     public bool Stop = false;
 
+    /// Declared so the initializers above RUN: a C# struct's field initializers are skipped by
+    /// `default(T)` and by `new T()` when the struct declares no parameterless constructor, which
+    /// would leave Phase as Capture (zero) where the Beef's `CommandEvent()` left it Bubble. A
+    /// NodeTests case found every bubble handler sitting out an event made that way.
+    public CommandEvent()
+    {
+        Id = string.Empty;
+    }
+
     public CommandEvent(string id)
     {
         ArgumentNullException.ThrowIfNull(id);

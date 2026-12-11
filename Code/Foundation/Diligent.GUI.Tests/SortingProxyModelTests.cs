@@ -7,9 +7,8 @@ namespace Diligent.GUI.Tests;
 /// lexically), toggling ascending and descending, mapping proxy rows to source, and re-sorting
 /// and notifying on source changes.
 ///
-/// SEVEN OF THE BEEF'S EIGHT CASES. The eighth wires a table view's header click to ToggleSort and
-/// waits on TableView and an EventDispatcher. The seventh is adapted rather than copied, for a
-/// reason given on it.
+/// ALL EIGHT CASES OF THE BEEF SUITE. The seventh is adapted rather than copied, for a reason
+/// given on it.
 public class SortingProxyModelTests
 {
     /// Rows: (name, value) of (b, 2), (a, 10), (c, 1).
@@ -186,5 +185,32 @@ public class SortingProxyModelTests
         Assert.Equal(1, onProxy.Updates);
         Assert.Equal(4, source.RowCount());
         Assert.Equal(0, proxy.RowCount());
+    }
+
+    [Fact]
+    public void ATableViewsHeaderClickWiredToToggleSortResortsTheView()
+    {
+        TableModel source = new TableModel();
+        FillBAC(source);
+        SortingProxyModel proxy = new SortingProxyModel(source);
+        SceneRoot root = SceneFixtures.NewScene(400.0f, 400.0f);
+        TableView table = new TableView
+        {
+            Size = new Diligent.Core.Float2(300.0f, 200.0f),
+            HeaderHeight = 26.0f,
+        };
+
+        root.AddChild(table);
+        table.Model = proxy;
+        _ = root.UpdateLayout();
+        table.SetOnColumnHeaderClicked(column => proxy.ToggleSort(column));
+
+        // Click the "Value" header (column 1, x in [150, 300)).
+        SceneFixtures.Click(root.EventDispatcher, new Diligent.Core.Float2(200.0f, 13.0f));
+        Assert.Equal(1, proxy.SortColumn);
+        Assert.Equal(SortOrder.Ascending, proxy.SortOrder);
+
+        // Ascending: smallest first.
+        Assert.Equal(1, proxy.Data(ModelIndex.Make(0, 1)).AsInt);
     }
 }

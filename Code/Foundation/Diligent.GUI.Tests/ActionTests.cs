@@ -43,9 +43,9 @@ internal sealed class ProbeAction : Action
 /// callback and weak hold.
 ///
 /// NOT THE BEEF'S CASES. All six of its ActionTests cases tween a plain node through a SceneRoot,
-/// and its one TickAction case, in EventsTests, builds one too, so those seven wait on the root.
-/// Three of the Beef's TickAction assertions had no counterpart at all: they read RefCount, which
-/// the collector removed.
+/// and its one TickAction case, in EventsTests, builds one too; those seven are ported now, in
+/// TweenActionTests. Three of the Beef's TickAction assertions had no counterpart at all: they read
+/// RefCount, which the collector removed.
 ///
 /// THE MANAGER ITSELF HAS LANDED since this was written, with Node's third stage, and has its own
 /// suite in ActionManagerTests. What waits on the root is the SCENE those seven cases build, not

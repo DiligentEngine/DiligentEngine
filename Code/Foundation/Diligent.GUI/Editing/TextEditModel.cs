@@ -218,22 +218,30 @@ public partial class TextEditModel
         set => m_maxLength = value;
     }
 
-    /// What it lets in; null means everything.
+    /// What it lets in. Never null to read: a model always has a filter, and setting null gives
+    /// it a fresh permissive one, so `Filter.Mode` needs no null check.
+    ///
+    /// SETTABLE FROM NULL BUT NOT NULLABLE TO READ, which one C# type cannot say, so null goes
+    /// through SetFilter instead. Annotating the property nullable, as this did at first, made
+    /// every reader test for a null the getter can never return.
     ///
     /// The Beef said the model TAKES AND OWNS the filter, deleting the one it had. Nothing is
     /// owned here: the old filter is simply let go of.
-    public InputFilter? Filter
+    public InputFilter Filter
     {
         get => m_filter;
-        set
-        {
-            if (ReferenceEquals(value, m_filter))
-            {
-                return;
-            }
+        set => SetFilter(value);
+    }
 
-            m_filter = value ?? new InputFilter();
+    /// The filter it uses, or a fresh permissive one for null.
+    public void SetFilter(InputFilter? filter)
+    {
+        if (ReferenceEquals(filter, m_filter))
+        {
+            return;
         }
+
+        m_filter = filter ?? new InputFilter();
     }
 
     /// Whether the text may leave through copy and cut; a password's may not.

@@ -424,7 +424,11 @@ public sealed class LayoutStyle
         DockSide = other.DockSide;
     }
 
-    private static bool SameTracks(List<GridTrack> a, List<GridTrack> b)
+    /// Whether two track lists say the same thing.
+    ///
+    /// INTERNAL, NOT PRIVATE: the Beef put it on LayoutStyleDetail, an internal static class, and
+    /// the style applier asks it too, to avoid rebuilding a grid whose sheet said the same sizes.
+    internal static bool SameTracks(List<GridTrack> a, List<GridTrack> b)
     {
         if (a.Count != b.Count)
         {

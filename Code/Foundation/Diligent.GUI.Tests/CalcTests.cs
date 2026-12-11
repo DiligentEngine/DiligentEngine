@@ -3,12 +3,11 @@ using Xunit;
 namespace Diligent.GUI.Tests;
 
 /// calc(): a length as a sum of units, + and - between terms, * and / by plain numbers,
-/// parentheses and nested calc(); resolved where its units are.
+/// parentheses and nested calc(); resolved where its units are, and a transition between a calc()
+/// and a plain length blending each unit.
 ///
-/// The Beef suite had a third case, that a transition between a calc() and a plain length blends
-/// each unit. It needs StyleInterpolationDetail.MixLength, which is inside the cluster and not
-/// ported yet, so it is NOT here: it lands with StyleInterpolation rather than being quietly
-/// dropped.
+/// ALL THREE CASES OF THE BEEF SUITE. The third, that a transition between a calc() and a plain
+/// length blends each unit, waited on StyleInterpolationDetail.MixLength and lands with it.
 public class CalcTests
 {
     [Fact]
@@ -69,4 +68,15 @@ public class CalcTests
     private static bool Near(float a, float b, float epsilon = 1.2e-5f) =>
         System.Math.Abs(a - b)
             < epsilon * (1.0f + System.Math.Max(System.Math.Abs(a), System.Math.Abs(b)));
+
+    [Fact]
+    public void ATransitionBetweenACalcAndAPlainLengthBlendsEachUnit()
+    {
+        LengthValue from = CSSValues.ParseLengthValue("calc(100% - 40px)")!.Value;
+        LengthValue to = CSSValues.ParseLengthValue("20px")!.Value;
+        Assert.True(StyleInterpolationDetail.MixLength(from, to, 0.5f, out LengthValue mid));
+        Assert.Equal(LengthUnit.Calc, mid.Unit);
+        Assert.True(Near(Term(mid, LengthUnit.Percent), 50.0f));
+        Assert.True(Near(Term(mid, LengthUnit.Px), -10.0f));
+    }
 }

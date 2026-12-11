@@ -31,6 +31,11 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Diligent.GUI.Tests" />
+    <!-- Docking is a satellite of this module and reaches its internals as the Beef's
+         `using internal Sedulous.GUI` did: TabBar.DraggedTab, which says what tab a drag
+         carries. The toolkit is another, for ParseUtil's trimming. -->
+    <InternalsVisibleTo Include="Diligent.GUI.Docking" />
+    <InternalsVisibleTo Include="Diligent.GUI.Toolkit" />
   </ItemGroup>
 
   <ItemGroup>

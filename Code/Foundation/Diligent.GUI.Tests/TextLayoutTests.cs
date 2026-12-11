@@ -1,439 +1,500 @@
-using System;
-using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Fonts;
-using Diligent.Imaging;
+using Diligent.Fonts.TrueType;
 using Xunit;
 
 namespace Diligent.GUI.Tests;
 
-/// The inline formatter's arithmetic, over layouts built by hand: where a caret stands, which
-/// offset a point takes, how a selection falls into boxes, and the face matching a run's font goes
-/// through.
+/// The inline formatter over the bundled Roboto faces: mixed sizes share a baseline, a paragraph of
+/// three colours wraps inside its width, an icon sits on the baseline, breaks and alignment, and
+/// bold and italic take a face or synthesize one. Then the GUI's additions: ellipses, the clamp,
+/// line height and spacing on shaped text, carets.
 ///
-/// NOT PORTED FROM A BEEF SUITE, and the reason is worth stating. The Beef checks this through
-/// TextLayoutTests and BidiTextTests, which load Roboto through a TrueType font service and shape
-/// it with HarfBuzz; TextLayoutTests also builds a Label and an EventDispatcher, both inside the
-/// module's cycle. Those suites are the real test of laying text out and they come back when the
-/// fixtures that load a font do.
-///
-/// What is here needs no font: the caret and selection geometry reads a layout's glyph runs,
-/// whatever put them there, so a layout built by hand exercises it exactly as a laid out one
-/// would, and the weight and face matching is CSS's table lookup. Both are where this code is
-/// wrong if it is wrong, and neither is covered by anything else yet.
+/// ALL FIFTEEN CASES OF THE BEEF SUITE. The arithmetic these exercise through real shaped text is
+/// also checked over layouts built by hand in [TextGeometryTests], which needs no font.
 public class TextLayoutTests
 {
-    /// A service with a fixed set of family names and no fonts behind them, which is all the face
-    /// matching asks of one.
-    private sealed class NamedFamilies : IFontService
+    private static bool Near(float a, float b) => TextFixtures.Near(a, b);
+
+    /// Roboto, and Roboto Bold as its own family (as a project loads a bold face).
+    private static TrueTypeFontService Roboto()
     {
-        private readonly HashSet<string> m_families;
+        TrueTypeFontService service = new TrueTypeFontService();
+        TextFixtures.Load(service, "Roboto", TextFixtures.Roboto);
+        TextFixtures.Load(service, "Roboto Bold", TextFixtures.RobotoBold);
+        return service;
+    }
 
-        public NamedFamilies(params string[] families) =>
-            m_families = new HashSet<string>(families, StringComparer.Ordinal);
-
-        public string DefaultFontFamily => "Roboto";
-
-        public bool HasFamily(string familyName) => m_families.Contains(familyName);
-
-        public CachedFont? GetFont(float pixelHeight) => null;
-
-        public CachedFont? GetFont(string familyName, float pixelHeight) => null;
-
-        public ImageData? GetAtlasTexture(CachedFont? font) => null;
-
-        public ImageData? GetAtlasTexture(string familyName, float pixelHeight) => null;
-
-        public void ReleaseFont(CachedFont? font)
+    /// The label's font (Roboto 16), the service for runs that set their own.
+    private static TextLayoutStyle Style(TrueTypeFontService fonts, float maxWidth = 0.0f) =>
+        new TextLayoutStyle
         {
-        }
-    }
-
-    /// One glyph run on a line, each glyph one code unit wide unless `span` says otherwise.
-    private static LaidOutGlyphs Run(int line, int textStart, float x, float advance, int count,
-        bool rightToLeft = false, int span = 1)
-    {
-        LaidOutGlyphs run = new LaidOutGlyphs
-        {
-            Line = line,
-            Run = 0,
-            X = x,
-            Baseline = 10.0f,
-            Width = advance * count,
-            TextStart = textStart,
-            TextEnd = textStart + (count * span),
-        };
-
-        for (int g = 0; g < count; g++)
-        {
-            // Right to left, the first glyph of the text sits furthest right.
-            float at = rightToLeft ? (x + (advance * (count - 1 - g))) : (x + (advance * g));
-            run.Glyphs.Add(new GlyphPosition
-            {
-                Cluster = g,
-                X = at,
-                Y = 10.0f,
-                Advance = advance,
-                RightToLeft = rightToLeft,
-            });
-            run.GlyphStart.Add(textStart + (g * span));
-            run.GlyphEnd.Add(textStart + ((g + 1) * span));
-        }
-
-        return run;
-    }
-
-    private static LaidOutLine Line(int start, int end, float width, float top = 0.0f,
-        bool rightToLeft = false) => new LaidOutLine
-        {
-            Top = top,
-            Height = 20.0f,
-            Baseline = top + 15.0f,
-            Left = 0.0f,
-            Width = width,
-            Start = start,
-            End = end,
-            RightToLeft = rightToLeft,
-        };
-
-    [Fact]
-    public void ACaretStandsAtAGlyphsLeadingEdge()
-    {
-        // "abcd", four glyphs ten wide from x = 0.
-        TextLayout layout = new TextLayout { Text = "abcd" };
-        layout.Lines.Add(Line(0, 4, 40.0f));
-        layout.GlyphRuns.Add(Run(0, 0, 0.0f, 10.0f, 4));
-
-        Assert.Equal(0.0f, layout.CaretX(0));
-        Assert.Equal(10.0f, layout.CaretX(1));
-        Assert.Equal(30.0f, layout.CaretX(3));
-
-        // Past the last glyph the caret is at its trailing edge.
-        Assert.Equal(40.0f, layout.CaretX(4));
-    }
-
-    [Fact]
-    public void ACaretInsideALigatureTakesItsShareOfTheAdvance()
-    {
-        // One glyph twenty wide standing for two code units, as "fi" does.
-        TextLayout layout = new TextLayout { Text = "fi" };
-        layout.Lines.Add(Line(0, 2, 20.0f));
-        layout.GlyphRuns.Add(Run(0, 0, 0.0f, 20.0f, 1, span: 2));
-
-        Assert.Equal(0.0f, layout.CaretX(0));
-
-        // Halfway through the two units it is halfway across the glyph.
-        Assert.Equal(10.0f, layout.CaretX(1));
-        Assert.Equal(20.0f, layout.CaretX(2));
-    }
-
-    [Fact]
-    public void ARightToLeftGlyphsStartIsOnItsRight()
-    {
-        TextLayout layout = new TextLayout { Text = "abc" };
-        layout.Lines.Add(Line(0, 3, 30.0f, rightToLeft: true));
-        layout.GlyphRuns.Add(Run(0, 0, 0.0f, 10.0f, 3, rightToLeft: true));
-
-        // The first character is at the right edge, and reading on moves left.
-        Assert.Equal(30.0f, layout.CaretX(0));
-        Assert.Equal(20.0f, layout.CaretX(1));
-        Assert.Equal(0.0f, layout.CaretX(3));
-    }
-
-    [Fact]
-    public void APointTakesTheNearestGlyphEdge()
-    {
-        TextLayout layout = new TextLayout { Text = "abcd" };
-        layout.Lines.Add(Line(0, 4, 40.0f));
-        layout.GlyphRuns.Add(Run(0, 0, 0.0f, 10.0f, 4));
-
-        Assert.Equal(0, layout.OffsetOnLine(0, -5.0f));
-        Assert.Equal(0, layout.OffsetOnLine(0, 2.0f));
-
-        // Past the middle of a glyph the nearer edge is its trailing one.
-        Assert.Equal(1, layout.OffsetOnLine(0, 8.0f));
-        Assert.Equal(2, layout.OffsetOnLine(0, 19.0f));
-        Assert.Equal(4, layout.OffsetOnLine(0, 100.0f));
-    }
-
-    [Fact]
-    public void ThePointPicksTheLineUnderItsY()
-    {
-        TextLayout layout = new TextLayout { Text = "abcd" };
-        layout.Lines.Add(Line(0, 2, 20.0f));
-        layout.Lines.Add(Line(2, 4, 20.0f, top: 20.0f));
-        layout.GlyphRuns.Add(Run(0, 0, 0.0f, 10.0f, 2));
-        layout.GlyphRuns.Add(Run(1, 2, 0.0f, 10.0f, 2));
-
-        Assert.Equal(0, layout.OffsetAt(new Float2(0.0f, 5.0f)));
-        Assert.Equal(2, layout.OffsetAt(new Float2(0.0f, 25.0f)));
-
-        // Below everything is the last line, above everything the first.
-        Assert.Equal(4, layout.OffsetAt(new Float2(100.0f, 500.0f)));
-        Assert.Equal(0, layout.OffsetAt(new Float2(0.0f, -50.0f)));
-
-        Assert.Equal(0, layout.LineOf(0));
-        Assert.Equal(1, layout.LineOf(3));
-
-        // AT A WRAP the line is the one the offset STARTS, which is the second: offset 2 is both
-        // the end of the first line and the start of the second, and a caret there belongs to the
-        // line it begins. The first write of this case expected the first line.
-        Assert.Equal(1, layout.LineOf(2));
-    }
-
-    [Fact]
-    public void ASelectionFallsIntoBoxesAndTouchingOnesMerge()
-    {
-        TextLayout layout = new TextLayout { Text = "abcdef" };
-        layout.Lines.Add(Line(0, 6, 60.0f));
-
-        // Two runs side by side: their boxes touch and come back as one.
-        layout.GlyphRuns.Add(Run(0, 0, 0.0f, 10.0f, 3));
-        layout.GlyphRuns.Add(Run(0, 3, 30.0f, 10.0f, 3));
-
-        List<Float2> ranges = [];
-        layout.RangeOnLine(0, 6, 0, ranges);
-        Float2 whole = Assert.Single(ranges);
-        Assert.Equal(0.0f, whole.X);
-        Assert.Equal(60.0f, whole.Y);
-
-        // Part of one glyph is its share of the advance.
-        layout.RangeOnLine(0, 1, 0, ranges);
-        Float2 one = Assert.Single(ranges);
-        Assert.Equal(0.0f, one.X);
-        Assert.Equal(10.0f, one.Y);
-
-        // Nothing selected is no boxes at all.
-        layout.RangeOnLine(2, 2, 0, ranges);
-        Assert.Empty(ranges);
-    }
-
-    [Fact]
-    public void ALinkIsFoundUnderAPoint()
-    {
-        TextLayout layout = new TextLayout();
-        layout.Lines.Add(Line(0, 4, 40.0f));
-        layout.Links.Add(new LaidOutBox
-        {
-            Rect = new Rectangle(10.0f, 0.0f, 20.0f, 20.0f),
-            Run = 7,
-            Line = 0,
-        });
-
-        Assert.Equal(7, layout.LinkAt(new Float2(15.0f, 10.0f)));
-
-        // Its right and bottom edges are outside it, as a half open rectangle's are.
-        Assert.Equal(-1, layout.LinkAt(new Float2(30.0f, 10.0f)));
-        Assert.Equal(-1, layout.LinkAt(new Float2(5.0f, 10.0f)));
-        Assert.Equal(-1, layout.LinkAt(new Float2(15.0f, 25.0f)));
-    }
-
-    [Fact]
-    public void TheCaretMovesVisuallyAcrossALineAndOnToTheNext()
-    {
-        TextLayout layout = new TextLayout { Text = "abcd" };
-        layout.Lines.Add(Line(0, 2, 20.0f));
-        layout.Lines.Add(Line(2, 4, 20.0f, top: 20.0f));
-        layout.GlyphRuns.Add(Run(0, 0, 0.0f, 10.0f, 2));
-        layout.GlyphRuns.Add(Run(1, 2, 0.0f, 10.0f, 2));
-
-        Assert.True(layout.OffsetVisually(0, false, 1, out int right, out _));
-        Assert.Equal(1, right);
-
-        Assert.True(layout.OffsetVisually(1, false, -1, out int left, out _));
-        Assert.Equal(0, left);
-
-        // Offset 2 begins the second line, so stepping right from it stays on that line rather
-        // than wrapping: it is already past the wrap.
-        Assert.True(layout.OffsetVisually(2, false, 1, out int onward, out _));
-        Assert.Equal(3, onward);
-
-        // Stepping LEFT from the start of the second line crosses to the end of the first, and
-        // says upstream, which is what puts the caret after the text before it rather than
-        // before the text after it.
-        Assert.True(layout.OffsetVisually(2, false, -1, out int back, out bool backUp));
-        Assert.Equal(2, back);
-        Assert.True(backUp);
-
-        // And past the last line's end there is nowhere further to go.
-        Assert.False(layout.OffsetVisually(4, false, 1, out _, out _));
-
-        // And there is nowhere to go before the first line's start.
-        Assert.False(layout.OffsetVisually(0, false, -1, out int stuck, out bool stuckUp));
-        Assert.Equal(0, stuck);
-        Assert.False(stuckUp);
-    }
-
-    [Fact]
-    public void TheWeightOrderIsCssFontsFour()
-    {
-        Span<ushort> order = stackalloc ushort[9];
-
-        // 400 tries 400 then 500, then down, then above 500.
-        TextLayoutDetail.WeightOrder(400, order);
-        Assert.Equal([400, 500, 300, 200, 100, 600, 700, 800, 900], order.ToArray());
-
-        // Below 400 goes down first, then up.
-        TextLayoutDetail.WeightOrder(300, order);
-        Assert.Equal([300, 200, 100, 400, 500, 600, 700, 800, 900], order.ToArray());
-
-        // Above 500 goes up first, then down.
-        TextLayoutDetail.WeightOrder(700, order);
-        Assert.Equal([700, 800, 900, 600, 500, 400, 300, 200, 100], order.ToArray());
-    }
-
-    [Fact]
-    public void BolderAndLighterAreCssOwn()
-    {
-        Assert.Equal(400, TextLayoutDetail.Bolder(100));
-        Assert.Equal(700, TextLayoutDetail.Bolder(400));
-        Assert.Equal(900, TextLayoutDetail.Bolder(700));
-
-        Assert.Equal(100, TextLayoutDetail.Lighter(400));
-        Assert.Equal(400, TextLayoutDetail.Lighter(700));
-        Assert.Equal(700, TextLayoutDetail.Lighter(900));
-
-        // The suffix is the weight's common name, as a font file names its face.
-        Assert.Equal(string.Empty, TextLayoutDetail.WeightSuffix(400));
-        Assert.Equal(" Bold", TextLayoutDetail.WeightSuffix(700));
-        Assert.Equal(" Light", TextLayoutDetail.WeightSuffix(300));
-    }
-
-    [Fact]
-    public void AFaceIsChosenByStyleThenWeightAndWhatIsMissingIsSynthesized()
-    {
-        TextLayoutDetail.FaceChoice choice = new TextLayoutDetail.FaceChoice();
-
-        // The exact face: no synthesis.
-        TextLayoutDetail.ChooseFace(new NamedFamilies("Roboto", "Roboto Bold"), "Roboto", 700,
-            false, choice);
-        Assert.Equal("Roboto Bold", choice.Face);
-        Assert.False(choice.SyntheticBold);
-        Assert.False(choice.SyntheticItalic);
-
-        // Bold asked for with only a regular face: the regular, drawn twice.
-        TextLayoutDetail.ChooseFace(new NamedFamilies("Roboto"), "Roboto", 700, false, choice);
-        Assert.Equal("Roboto", choice.Face);
-        Assert.True(choice.SyntheticBold);
-        Assert.False(choice.SyntheticItalic);
-
-        // Italic with no italic face: slanted.
-        TextLayoutDetail.ChooseFace(new NamedFamilies("Roboto"), "Roboto", 400, true, choice);
-        Assert.Equal("Roboto", choice.Face);
-        Assert.True(choice.SyntheticItalic);
-
-        // An italic face of ANY weight comes before an upright one of the right weight, which is
-        // what CSS asks for.
-        TextLayoutDetail.ChooseFace(new NamedFamilies("Roboto", "Roboto Italic", "Roboto Bold"),
-            "Roboto", 700, true, choice);
-        Assert.Equal("Roboto Italic", choice.Face);
-        Assert.True(choice.SyntheticBold);
-        Assert.False(choice.SyntheticItalic);
-
-        // A family the service does not have at all is asked for as it is.
-        TextLayoutDetail.ChooseFace(new NamedFamilies(), "Nothing", 700, true, choice);
-        Assert.Equal("Nothing", choice.Face);
-        Assert.True(choice.SyntheticBold);
-        Assert.True(choice.SyntheticItalic);
-    }
-
-    [Fact]
-    public void CodepointsAreCountedAndIndexedInCodeUnits()
-    {
-        // The Beef counted UTF-8 lead bytes; this counts the chars that are not a low surrogate.
-        Assert.Equal(3, TextLayoutDetail.CodepointCount("abc"));
-        Assert.Equal(0, TextLayoutDetail.CodepointCount(string.Empty));
-
-        // A clef is one codepoint and two code units.
-        Assert.Equal(1, TextLayoutDetail.CodepointCount("\U0001D11E"));
-        Assert.Equal(3, TextLayoutDetail.CodepointCount("a\U0001D11Eb"));
-
-        List<int> offsets = [];
-        TextLayoutDetail.CodepointOffsets("abc", 0, offsets);
-        Assert.Equal([0, 1, 2, 3], offsets);
-
-        // One more entry than codepoints, the last being the end, and a surrogate pair counts
-        // once but advances two.
-        TextLayoutDetail.CodepointOffsets("a\U0001D11Eb", 100, offsets);
-        Assert.Equal([100, 101, 103, 104], offsets);
-    }
-
-    [Fact]
-    public void AParagraphsDirectionIsItsFirstStrongCharacters()
-    {
-        // Latin letters read left to right.
-        Assert.Equal(0, TextLayoutDetail.FirstStrongDirection(['a', 'b']));
-
-        // Hebrew and Arabic read right to left.
-        Assert.Equal(1, TextLayoutDetail.FirstStrongDirection([0x05D0]));
-        Assert.Equal(1, TextLayoutDetail.FirstStrongDirection([0x0627]));
-
-        // Digits, spaces and punctuation are not strong, so the first letter after them decides.
-        Assert.Equal(1, TextLayoutDetail.FirstStrongDirection(['1', ' ', '!', 0x05D0]));
-        Assert.Equal(0, TextLayoutDetail.FirstStrongDirection(['1', ' ', 'a', 0x05D0]));
-
-        // Nothing strong at all: the node's way decides instead, which is what -1 says.
-        Assert.Equal(-1, TextLayoutDetail.FirstStrongDirection(['1', '2', ' ']));
-        Assert.Equal(-1, TextLayoutDetail.FirstStrongDirection([]));
-    }
-
-    [Fact]
-    public void AStyleCopiesDeeplyAndALayoutCopiesItsRuns()
-    {
-        TextLayoutStyle style = new TextLayoutStyle
-        {
+            Font = fonts.GetFont("Roboto", 16.0f),
+            Fonts = fonts,
             Family = "Roboto",
-            Size = 24.0f,
-            MaxWidth = 100.0f,
-            Overflow = TextOverflow.EllipsisMiddle,
+            Size = 16.0f,
+            MaxWidth = maxWidth,
         };
-        style.Selection.FallbackFamilies = "Noto Sans";
-        style.Selection.Weight = 700;
 
-        TextLayoutStyle copy = new TextLayoutStyle();
-        copy.Set(style);
-        Assert.Equal("Roboto", copy.Family);
-        Assert.Equal(24.0f, copy.Size);
-        Assert.Equal(TextOverflow.EllipsisMiddle, copy.Overflow);
+    private static TextDocument Markup(string markup)
+    {
+        TextDocument document = new TextDocument();
+        TextMarkup.Parse(markup, document);
+        return document;
+    }
 
-        // The selection is copied into, not shared: it is the style's own object.
-        Assert.Equal("Noto Sans", copy.Selection.FallbackFamilies);
-        Assert.Equal(700, copy.Selection.Weight);
-        Assert.NotSame(style.Selection, copy.Selection);
+    private static TextDocument Plain(string text) =>
+        TextDocument.Plain(text, new TextDocument());
 
-        TextLayout layout = new TextLayout { Text = "ab", Width = 20.0f };
-        layout.Lines.Add(Line(0, 2, 20.0f));
-        layout.GlyphRuns.Add(Run(0, 0, 0.0f, 10.0f, 2));
+    private static TextLayout Lay(TextDocument document, TextLayoutStyle style) =>
+        TextLayout.LayOutText(document, style, new TextLayout());
 
-        TextLayout layoutCopy = new TextLayout();
-        layoutCopy.Set(layout);
-        Assert.Equal("ab", layoutCopy.Text);
-        Assert.Equal(20.0f, layoutCopy.Width);
-        Assert.Single(layoutCopy.Lines);
+    [Fact]
+    public void RunsOfTwoSizesShareOneBaselineTheLineAsTallAsTheLarger()
+    {
+        TrueTypeFontService fonts = Roboto();
+        TextLayout layout = Lay(Markup("small [size=32]BIG[/size] small"), Style(fonts));
+        Assert.Single(layout.Lines);
+        Assert.True(layout.GlyphRuns.Count >= 3);
+        float baseline = layout.Lines[0].Baseline;
+        foreach (LaidOutGlyphs run in layout.GlyphRuns)
+        {
+            Assert.True(Near(run.Baseline, baseline));
+            foreach (GlyphPosition g in run.Glyphs)
+            {
+                Assert.True(Near(g.Y, baseline));
+            }
+        }
 
-        // Its glyph runs are copies, so changing one does not reach the other.
-        LaidOutGlyphs copied = Assert.Single(layoutCopy.GlyphRuns);
-        Assert.NotSame(layout.GlyphRuns[0], copied);
-        Assert.Equal(2, copied.Glyphs.Count);
-        copied.X = 99.0f;
-        Assert.Equal(0.0f, layout.GlyphRuns[0].X);
+        CachedFont? big = fonts.GetFont("Roboto", 32.0f);
+        CachedFont? small = fonts.GetFont("Roboto", 16.0f);
+        Assert.NotNull(big);
+        Assert.NotNull(small);
+        Assert.True(Near(baseline, big.Font.Metrics.Ascent));
+        Assert.True(layout.Height > small.Font.Metrics.LineHeight * 1.5f);
+
+        // Runs follow on: each starts where the one before it ended.
+        for (int r = 1; r < layout.GlyphRuns.Count; r++)
+        {
+            Assert.True(layout.GlyphRuns[r].Glyphs[0].X > layout.GlyphRuns[r - 1].Glyphs[0].X);
+        }
     }
 
     [Fact]
-    public void AFontSelectionKnowsWhenItChoosesNothing()
+    public void AParagraphOfThreeColoursWrapsInsideItsWidthAndKeepsItsColours()
     {
-        FontSelection plain = new FontSelection();
-        Assert.True(plain.IsDefault);
+        TrueTypeFontService fonts = Roboto();
+        TextDocument doc = Markup(
+            "The [color=#ff0000]guests in red[/color] dance while"
+            + " [color=#00ff00]the ones in green[/color] watch and"
+            + " [color=#0000ff]the band in blue[/color] plays on into the night");
 
-        Assert.False(new FontSelection { Weight = 700 }.IsDefault);
-        Assert.False(new FontSelection { Italic = true }.IsDefault);
-        Assert.False(new FontSelection { FallbackFamilies = "Noto" }.IsDefault);
+        TextLayout layout = Lay(doc, Style(fonts, 160.0f));
+        Assert.True(layout.Lines.Count >= 3);
+        float total = 0.0f;
+        foreach (LaidOutLine line in layout.Lines)
+        {
+            Assert.True(line.Width <= 160.0f + 0.01f);
+            Assert.True(Near(line.Top, total));
+            total += line.Height;
+        }
 
-        // Two that choose the same things are equal, and one that differs is not.
-        FontSelection a = new FontSelection { FallbackFamilies = "Noto", Weight = 700 };
-        FontSelection b = new FontSelection { FallbackFamilies = "Noto", Weight = 700 };
-        Assert.Equal(a, b);
-        Assert.Equal(a.GetHashCode(), b.GetHashCode());
-        Assert.NotEqual(a, new FontSelection { FallbackFamilies = "Noto", Weight = 400 });
+        Assert.True(Near(layout.Height, total));
+        bool red = false;
+        bool green = false;
+        bool blue = false;
+        foreach (LaidOutGlyphs run in layout.GlyphRuns)
+        {
+            red = red || (run.TextColor.R == 1.0f);
+            green = green || (run.TextColor.G == 1.0f);
+            blue = blue || (run.TextColor.B == 1.0f);
+            foreach (GlyphPosition g in run.Glyphs)
+            {
+                // Within the width (a space may hang over).
+                Assert.True(g.X + g.Advance <= 160.0f + 4.0f);
+            }
+        }
+
+        Assert.True(red && green && blue);
+    }
+
+    [Fact]
+    public void AnIconSitsOnTheBaselineAsTallAsItsTextIsBig()
+    {
+        TrueTypeFontService fonts = Roboto();
+        TextLayout layout = Lay(
+            Markup("a [size=20][icon=Icons/rose.png][/size] b"), Style(fonts));
+
+        Assert.Single(layout.Icons);
+        Rectangle icon = layout.Icons[0].Rect;
+        Assert.True(Near(icon.Width, 20.0f));
+        Assert.True(Near(icon.Y + icon.Height, layout.Lines[0].Baseline));
+        Assert.Equal(1, layout.Icons[0].Run);
+
+        // The text after it starts after it.
+        Assert.True(layout.GlyphRuns[^1].Glyphs[0].X >= icon.X + icon.Width);
+    }
+
+    [Fact]
+    public void LineBreaksAnEmptyLastLineAndCentring()
+    {
+        TrueTypeFontService fonts = Roboto();
+        Assert.Equal(2, Lay(Markup("a\nb"), Style(fonts)).Lines.Count);
+        TextLayout trailing = Lay(Markup("a\n"), Style(fonts));
+        Assert.Equal(2, trailing.Lines.Count);
+        Assert.True(trailing.Lines[1].Height > 0.0f);
+
+        TextLayoutStyle centred = Style(fonts, 200.0f);
+        centred.Align = TextHAlign.Center;
+        TextLayout layout = Lay(Markup("middle"), centred);
+        Assert.Single(layout.Lines);
+        Assert.True(Near(layout.Lines[0].Left, (200.0f - layout.Lines[0].Width) * 0.5f));
+        Assert.True(Near(layout.GlyphRuns[0].Glyphs[0].X, layout.Lines[0].Left));
+    }
+
+    [Fact]
+    public void BoldTakesTheBoldFaceItalicWithoutOneIsSynthesized()
+    {
+        TrueTypeFontService fonts = Roboto();
+        TextLayoutStyle style = Style(fonts);
+        TextRun bold = new TextRun
+        {
+            Bold = true,
+        };
+
+        ResolvedRunFont b = TextLayout.ResolveRunFont(bold, style);
+        Assert.NotNull(b.Font);
+        Assert.False(b.SyntheticBold);
+        Assert.NotSame(fonts.GetFont("Roboto", 16.0f), b.Font);
+        TextRun italic = new TextRun
+        {
+            Italic = true,
+        };
+
+        ResolvedRunFont i = TextLayout.ResolveRunFont(italic, style);
+        Assert.True(i.SyntheticItalic);
+        Assert.False(i.SyntheticBold);
+        TextRun both = new TextRun
+        {
+            Bold = true,
+            Italic = true,
+        };
+
+        ResolvedRunFont bi = TextLayout.ResolveRunFont(both, style);
+
+        // The bold face, slanted.
+        Assert.False(bi.SyntheticBold);
+        Assert.True(bi.SyntheticItalic);
+    }
+
+    [Fact]
+    public void UnderlinesAndLinksCoverTheirRuns()
+    {
+        TrueTypeFontService fonts = Roboto();
+        TextLayout layout = Lay(
+            Markup("see [u][link=hint]the hint[/link][/u] here"), Style(fonts));
+
+        // "the " and "hint".
+        Assert.Equal(2, layout.Links.Count);
+        Assert.Equal(2, layout.Underlines.Count);
+        Rectangle first = layout.Links[0].Rect;
+        Assert.Equal(
+            1, layout.LinkAt(new Float2(first.X + 1.0f, first.Y + (first.Height * 0.5f))));
+
+        // "see".
+        Assert.Equal(-1, layout.LinkAt(new Float2(0.5f, first.Y + (first.Height * 0.5f))));
+
+        // Below the baseline.
+        Assert.True(layout.Underlines[0].Rect.Y > layout.Lines[0].Baseline);
+
+        // The underline runs on under the space between the words, and stops at the last letter.
+        Assert.True(Near(
+            layout.Underlines[0].Rect.X + layout.Underlines[0].Rect.Width,
+            layout.Underlines[1].Rect.X));
+    }
+
+    [Fact]
+    public void PlainRunsDrawInTheLabelsFontWithNoServiceABoldRunIsSynthesizedInIt()
+    {
+        TrueTypeFontService fonts = Roboto();
+        TextLayoutStyle style = Style(fonts);
+        TextLayout plain = Lay(Plain("plain"), style);
+        Assert.Single(plain.GlyphRuns);
+        Assert.Same(style.Font, plain.GlyphRuns[0].Font);
+        style.Fonts = null;
+        TextRun bold = new TextRun
+        {
+            Bold = true,
+        };
+
+        ResolvedRunFont b = TextLayout.ResolveRunFont(bold, style);
+        Assert.Same(style.Font, b.Font);
+        Assert.True(b.SyntheticBold);
+
+        // A size of its own needs the service: without one the run keeps the label's.
+        TextRun big = new TextRun
+        {
+            Size = 32.0f,
+        };
+
+        Assert.Same(style.Font, TextLayout.ResolveRunFont(big, style).Font);
+        Assert.True(Near(TextLayout.ResolveRunFont(big, style).Size, 16.0f));
+    }
+
+    // The GUI's additions: ellipses, the clamp, line height and spacing on shaped text, carets.
+
+    [Fact]
+    public void AnOverflowingLineEndsInAnEllipsisAtItsEndStartOrMiddleInsideTheWidth()
+    {
+        TrueTypeFontService fonts = Roboto();
+        string path = "/home/player/saves/slot-three/profile.dat";
+        TextDocument doc = Plain(path);
+        TextLayoutStyle style = Style(fonts, 150.0f);
+        style.Wrap = false;
+        TextLayout full = Lay(doc, style);
+
+        // Clipped: as wide as the text.
+        Assert.True(full.Width > 150.0f);
+        Assert.False(full.Lines[0].Ellipsized);
+
+        style.Overflow = TextOverflow.Ellipsis;
+        TextLayout end = Lay(doc, style);
+        Assert.True(end.Lines[0].Ellipsized);
+        Assert.True(end.Width <= 150.0f + 0.01f);
+        string endShown = TextFixtures.ShownInOrder(end, path, 0);
+        Assert.Equal("/home/", endShown[..6]);
+        Assert.Equal("~", endShown[^1..]);
+
+        style.Overflow = TextOverflow.EllipsisStart;
+        TextLayout start = Lay(doc, style);
+        Assert.True(start.Width <= 150.0f + 0.01f);
+        string startShown = TextFixtures.ShownInOrder(start, path, 0);
+        Assert.Equal("~", startShown[..1]);
+        Assert.Equal(".dat", startShown[^4..]);
+        foreach (LaidOutGlyphs run in start.GlyphRuns)
+        {
+            foreach (GlyphPosition g in run.Glyphs)
+            {
+                Assert.True(g.X >= -0.01f);
+            }
+        }
+
+        style.Overflow = TextOverflow.EllipsisMiddle;
+        TextLayout middle = Lay(doc, style);
+        Assert.True(middle.Width <= 150.0f + 0.01f);
+        string middleShown = TextFixtures.ShownInOrder(middle, path, 0);
+        Assert.Equal("/home/", middleShown[..6]);
+        Assert.Equal(".dat", middleShown[^4..]);
+        bool ellipsisInside = false;
+        for (int i = 1; i + 1 < middleShown.Length; i++)
+        {
+            ellipsisInside = ellipsisInside || (middleShown[i] == '~');
+        }
+
+        Assert.True(ellipsisInside);
+
+        // Centred, the shortened line centres.
+        style.Overflow = TextOverflow.Ellipsis;
+        style.Align = TextHAlign.Center;
+        TextLayout centred = Lay(doc, style);
+        Assert.True(Near(centred.Lines[0].Left, (150.0f - centred.Lines[0].Width) * 0.5f));
+    }
+
+    [Fact]
+    public void AClampKeepsItsLinesAndEndsTheLastInAnEllipsis()
+    {
+        TrueTypeFontService fonts = Roboto();
+        TextLayoutStyle style = Style(fonts, 120.0f);
+        style.MaxLines = 2;
+        style.Overflow = TextOverflow.Ellipsis;
+        TextLayout layout = Lay(
+            Plain("The guests dance while the band plays on into the night and the masks turn"),
+            style);
+
+        Assert.Equal(2, layout.Lines.Count);
+        Assert.True(layout.Clamped);
+        Assert.True(layout.Lines[1].Ellipsized);
+        Assert.False(layout.Lines[0].Ellipsized);
+        Assert.True(Near(layout.Height, layout.Lines[1].Top + layout.Lines[1].Height));
+        foreach (LaidOutGlyphs run in layout.GlyphRuns)
+        {
+            Assert.True(run.Line < 2);
+        }
+    }
+
+    [Fact]
+    public void LineHeightSpacesShapedLinesLetterSpacingWidensEachGlyphsStep()
+    {
+        TrueTypeFontService fonts = Roboto();
+        TextLayoutStyle style = Style(fonts, 60.0f);
+        style.LineHeight = 40.0f;
+        TextLayout tall = Lay(Plain("one two three"), style);
+        Assert.True(tall.Lines.Count >= 2);
+        Assert.True(Near(tall.Lines[1].Top, 40.0f));
+        Assert.True(Near(tall.Lines[1].Baseline - tall.Lines[0].Baseline, 40.0f));
+
+        TextLayoutStyle plain = Style(fonts);
+        TextLayout narrow = Lay(Plain("abc"), plain);
+        plain.LetterSpacing = 3.0f;
+        TextLayout wide = Lay(Plain("abc"), plain);
+        Assert.True(Near(wide.Width, narrow.Width + 9.0f));
+        Assert.Equal(3, wide.GlyphRuns[0].Glyphs.Count);
+        Assert.True(Near(wide.GlyphRuns[0].Glyphs[2].X - narrow.GlyphRuns[0].Glyphs[2].X, 6.0f));
+    }
+
+    [Fact]
+    public void ACaretsXFollowsItsOffsetAndAPointFindsTheNearestOffsetOnItsLine()
+    {
+        TrueTypeFontService fonts = Roboto();
+        string text = "ab cd\nefg";
+        TextLayout layout = Lay(Plain(text), Style(fonts));
+        Assert.Equal(2, layout.Lines.Count);
+        Assert.Equal(0, layout.Lines[0].Start);
+        Assert.Equal(5, layout.Lines[0].End);
+        Assert.Equal(6, layout.Lines[1].Start);
+        Assert.Equal(9, layout.Lines[1].End);
+        Assert.Equal(0, layout.LineOf(5));
+        Assert.Equal(1, layout.LineOf(6));
+        float last = -1.0f;
+        for (int offset = 0; offset <= 5; offset++)
+        {
+            float x = layout.CaretX(offset);
+            Assert.True(x > last);
+            last = x;
+            Assert.Equal(offset, layout.OffsetAt(new Float2(x + 0.5f, layout.Lines[0].Baseline)));
+        }
+
+        Assert.True(Near(layout.CaretX(6), 0.0f));
+        Assert.Equal(9, layout.OffsetAt(new Float2(1000.0f, layout.Lines[1].Baseline)));
+        Assert.Equal(0, layout.OffsetAt(new Float2(-5.0f, -5.0f)));
+    }
+
+    [Fact]
+    public void AWrappedLinesCaretEndStaysOnIt()
+    {
+        TrueTypeFontService fonts = Roboto();
+        TextLayout layout = Lay(Plain("alpha beta"), Style(fonts, 50.0f));
+        Assert.Equal(2, layout.Lines.Count);
+        Assert.Equal(layout.Lines[1].Start, layout.Lines[0].End);
+        int end = layout.OffsetAt(new Float2(49.0f, layout.Lines[0].Baseline));
+        Assert.Equal(0, layout.LineOf(end));
+    }
+
+    [Fact]
+    public void AnEllipsisTheFontsAtlasLacksFallsBackToFullStops()
+    {
+        // Baked over Latin-1: no U+2026.
+        TrueTypeFontService fonts = Roboto();
+        CachedFont? roboto = fonts.GetFont("Roboto", 16.0f);
+        Assert.False(TextLayout.FontDraws(roboto, "…"));
+        Assert.True(TextLayout.FontDraws(roboto, "abc"));
+        Assert.Equal("...", TextLayout.EllipsisFor(roboto));
+        TextLayoutStyle style = Style(fonts, 60.0f);
+        style.Wrap = false;
+        style.Overflow = TextOverflow.Ellipsis;
+        TextLayout layout = Lay(Plain("a long line of text"), style);
+        int ellipsisGlyphs = 0;
+        foreach (LaidOutGlyphs run in layout.GlyphRuns)
+        {
+            if (run.Run < 0)
+            {
+                ellipsisGlyphs += run.Glyphs.Count;
+            }
+        }
+
+        Assert.Equal(3, ellipsisGlyphs);
+        Assert.True(layout.Width <= 60.0f + 0.01f);
+    }
+
+    [Fact]
+    public void ALabelMeasuresShapedTextAndARichLabelReportsAClickedLink()
+    {
+        TrueTypeFontService fonts = Roboto();
+        SceneRoot root = SceneFixtures.NewScene(400.0f, 200.0f);
+        root.Context.FontService = fonts;
+        CachedFont? roboto = fonts.GetFont("Roboto", 16.0f);
+
+        Label label = new Label
+        {
+            Font = roboto,
+            Text = "Shaped width",
+        };
+
+        Assert.True(Near(
+            label.MeasureContent(
+                new Float2(LayoutConstraints.Unbounded, LayoutConstraints.Unbounded)).X,
+            Lay(Plain("Shaped width"), Style(fonts)).Width));
+
+        RichText rich = new RichText
+        {
+            Font = roboto,
+            Text = "go [link=door]open the door[/link] now",
+            Position = new Float2(0.0f, 0.0f),
+            Size = new Float2(400.0f, 40.0f),
+        };
+
+        root.AddChild(rich);
+        string heard = string.Empty;
+        _ = rich.AddEventListener(EventType.Link, e => heard = ((LinkEvent)e).Link);
+        Rect bounds = rich.ContentBounds;
+        TextLayout layout = rich.GetTextLayout().LayoutFor(bounds);
+        Assert.NotEmpty(layout.Links);
+        Float2 origin = rich.GetTextLayout().Origin(bounds);
+        Float2 onLink = new Float2(
+            origin.X + layout.Links[0].Rect.X + 2.0f,
+            origin.Y + layout.Links[0].Rect.Y + (layout.Links[0].Rect.Height * 0.5f));
+
+        EventDispatcher d = root.EventDispatcher;
+        _ = d.InjectMouseDown(onLink, MouseButton.Left);
+        _ = d.InjectMouseUp(onLink, MouseButton.Left);
+        Assert.Equal("door", heard);
+        heard = string.Empty;
+
+        // On "go".
+        _ = d.InjectMouseDown(new Float2(origin.X + 1.0f, onLink.Y), MouseButton.Left);
+        _ = d.InjectMouseUp(new Float2(origin.X + 1.0f, onLink.Y), MouseButton.Left);
+        Assert.Equal(0, heard.Length);
+    }
+
+    [Fact]
+    public void ThePointerShowsTheHandOverARichTextsLinkAndOnlyThere()
+    {
+        TrueTypeFontService fonts = Roboto();
+        SceneRoot root = SceneFixtures.NewScene(400.0f, 200.0f);
+        root.Context.FontService = fonts;
+        RichText rich = new RichText
+        {
+            Font = fonts.GetFont("Roboto", 16.0f),
+            Text = "go [link=door]open the door[/link] now",
+            Size = new Float2(400.0f, 40.0f),
+        };
+
+        root.AddChild(rich);
+        Rect bounds = rich.ContentBounds;
+        TextLayout layout = rich.GetTextLayout().LayoutFor(bounds);
+        Assert.NotEmpty(layout.Links);
+        Float2 origin = rich.GetTextLayout().Origin(bounds);
+        Float2 onLink = new Float2(
+            origin.X + layout.Links[0].Rect.X + 2.0f,
+            origin.Y + layout.Links[0].Rect.Y + (layout.Links[0].Rect.Height * 0.5f));
+
+        EventDispatcher d = root.EventDispatcher;
+
+        // On "go".
+        _ = d.InjectMouseMove(new Float2(origin.X + 1.0f, onLink.Y));
+        Assert.Equal(Cursor.Default, d.Cursor);
+        _ = d.InjectMouseMove(onLink);
+        Assert.Equal(Cursor.Pointer, d.Cursor);
+
+        // Off the label.
+        _ = d.InjectMouseMove(new Float2(390.0f, 190.0f));
+        Assert.Equal(Cursor.Default, d.Cursor);
+
+        // Its own look elsewhere; the hand still over the link.
+        rich.Cursor = Cursor.Text;
+        _ = d.InjectMouseMove(new Float2(origin.X + 1.0f, onLink.Y));
+        Assert.Equal(Cursor.Text, d.Cursor);
+        _ = d.InjectMouseMove(onLink);
+        Assert.Equal(Cursor.Pointer, d.Cursor);
     }
 }

@@ -424,7 +424,21 @@ public static class Events
         ArgumentNullException.ThrowIfNull(payload);
         ArgumentNullException.ThrowIfNull(outPaths);
 
-        if (payload.Value is not List<object?> list)
+        // The dispatcher's own file drop carries the paths AS STRINGS (List<string>), which is
+        // what a C# host has; a payload a game filled itself may carry a list of objects, as the
+        // Beef's list of Variants did. Both read here, and a suite case that read none is how the
+        // first was missed.
+        if (payload.Value is IReadOnlyList<string> paths)
+        {
+            foreach (string path in paths)
+            {
+                outPaths.Add(path);
+            }
+
+            return;
+        }
+
+        if (payload.Value is not IReadOnlyList<object?> list)
         {
             return;
         }
