@@ -191,6 +191,8 @@
     <Project Path="Pipeline/Diligent.Render.Pipeline/Diligent.Render.Pipeline.csproj" />
     <Project Path="Pipeline/Diligent.Render.Pipeline.Tests/Diligent.Render.Pipeline.Tests.csproj" />
     <Project Path="Pipeline/Diligent.Materials.Pipeline/Diligent.Materials.Pipeline.csproj" />
+    <Project Path="Pipeline/Diligent.ModelImporter/Diligent.ModelImporter.csproj" />
+    <Project Path="Pipeline/Diligent.ModelImporter.Tests/Diligent.ModelImporter.Tests.csproj" />
     <Project Path="Pipeline/Diligent.Materials.Pipeline.Tests/Diligent.Materials.Pipeline.Tests.csproj" />
     <Project Path="Pipeline/Diligent.Fonts.Pipeline/Diligent.Fonts.Pipeline.csproj" />
     <Project Path="Pipeline/Diligent.Fonts.Pipeline.Tests/Diligent.Fonts.Pipeline.Tests.csproj" />

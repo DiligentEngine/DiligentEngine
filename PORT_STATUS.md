@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 133 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1599 under `Code/` |
+| modules ported | 134 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1541 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -3958,9 +3958,38 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       "GUI.VFS: the first satellite" below holds its three divergences; the row went unticked when
       it landed and is ticked here.
 
-### Wave 9: 5 of 6 (7,551 code, 5,612 tests)
+### Wave 9: 6 of 6 (7,551 code, 5,612 tests)
 
-- [ ] `ModelImporter` (3,654 code, 3,200 tests)
+- [x] `ModelImporter` (3,654 code, 3,200 tests; measured 3,552 code and 3,447 test lines, 4,452 and
+      3,788 in C#). COMPLETE, 63 cases, the Beef's 63. The largest pipeline module there is: a
+      dropped model file fans out as its own asset per mesh, material, texture, skeleton and clip,
+      in a subgroup named after the file, with a MANIFEST naming them all and the node hierarchy
+      the file described (hierarchy preserving: a node becomes an entity rather than everything
+      merged into one mesh). Beside it the DIRECT cook (ModelCook), the same fan out straight into
+      a database for a tool or a test, cancellable between textures, clips and meshes.
+      What has reasoning in it: re-import REUSES a same named instance of the same type, so
+      identities survive and placed references follow the new content; a folded level of detail
+      (`Foo_LOD1` into `Foo`) still HOLDS its manifest slot, since a node names its mesh by model
+      index; the authored level chain is appended into one blob and one index buffer, a mismatched
+      level refused whole; tangents are generated for a mesh whose loader declared the element and
+      filled it with the default; the skeleton's joints are the skin's, then the bones they hang
+      from, then the nodes between a joint and the skeleton, then the node an unskinned mesh hangs
+      under, each appended so no vertex's joint index moves; a base colour tested at several
+      cutoffs becomes an asset per cutoff over one file; a separate metal and rough pair bakes
+      once per pair; a DDS stays on disk as a file backed asset so its blocks pass through the
+      cook; and a .gltf's sidecars are copied with their relative paths, one that climbs out of
+      the model's folder refused.
+      FOUR DIVERGENCES. `Models.Model` is written out in full throughout, since `Diligent.Model`
+      (the GLTF and FBX loaders' segment) shadows the type exactly as `Diligent.Image` shadows
+      `Imaging.Image`. The Beef's `CancelToken` is the framework's `CancellationToken`, as decision
+      11 settled, and the cases that meant no cancellation pass the test's own token (xUnit asks
+      for it). A deferred texture write PRODUCES its pixels on the worker where the Beef pointed a
+      view at the prepared model's bytes, a span not being holdable in a field; nothing is copied
+      while the fan out runs either way. `ClipImportSettings` is a plain class, its `RefCounted`
+      base gone with the collector, and the review entry simply holds it.
+      ONE FIX IN A PORTED MODULE: `AnimationChannel.Keyframes` is a `Span` again, as the Beef's
+      was. The C# port had narrowed it to `ReadOnlySpan`, and the import frame scales and turns a
+      root channel's keys IN PLACE.
 - [x] `GUI.Hosting` (2,453 code, 1,297 tests; measured 2,652 code and 1,607 test lines, the
       row's figures predating the hosted content and the atlas). COMPLETE, 31 cases, the Beef's
       31, as 3,658 code and 1,946 test lines. The GUI on the runtime's multi window graphics host:

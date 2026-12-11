@@ -17,7 +17,9 @@ public sealed class AnimationChannel
     public AnimationPath Path = AnimationPath.Translation;
     public AnimationInterpolation Interpolation = AnimationInterpolation.Linear;
 
-    public ReadOnlySpan<AnimationKeyframe> Keyframes => CollectionsMarshal.AsSpan(m_keyframes);
+    /// MUTABLE, as the Beef's was: an import frame scales and turns a root channel's keys in
+    /// place, and a root motion bake rewrites them.
+    public Span<AnimationKeyframe> Keyframes => CollectionsMarshal.AsSpan(m_keyframes);
 
     public int KeyframeCount => m_keyframes.Count;
 

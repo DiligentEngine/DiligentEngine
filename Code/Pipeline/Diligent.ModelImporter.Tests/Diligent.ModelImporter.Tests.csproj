@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The model import's suite: the fan out into the model's own folder, the names it gives what it
+       creates, the review plan and its decisions, the authored level chains, the skeleton the joints
+       hang from, root motion, the material wiring, the DDS pass-through, the sidecar copies, and the
+       direct cook back out through the resource system. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.ModelImporter.Tests</RootNamespace>
+    <AssemblyName>Diligent.ModelImporter.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.ModelImporter\Diligent.ModelImporter.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Cook\Diligent.Pipeline.Cook.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Geometry.Resource\Diligent.Geometry.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Animation.Resource\Diligent.Animation.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Image.DDS\Diligent.Image.DDS.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+</Project>
