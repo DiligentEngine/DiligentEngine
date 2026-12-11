@@ -5585,11 +5585,22 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     wave 12 exists to unblock them (decision 4), so the collection that decision closed now lands
     in one run rather than across two blocks.
 
-    WHAT IT COSTS: the content migration moves BEHIND `Engine`, because it needs the cookers. So
-    an `Engine` suite that reads a payload the Beef wrote re-stamps a copy in memory and says so,
-    as `Runtime.Tests`, `GUI.Fuzz.Tests` and the GUI sandbox already do for the same reason (open
-    question 5). Eleven test files under `Code/Engine` read stored content, which bounds how far
-    the shim spreads before the migration retires all of it at once.
+    WHAT IT COSTS: NOTHING, which was measured on 2026-12-11 after the decision and corrects
+    what this entry first said. It claimed that an `Engine` suite reading a payload the Beef wrote
+    would re-stamp a copy as `Runtime.Tests`, `GUI.Fuzz.Tests` and the sandbox do, and bounded that
+    at eleven test files. Checked instead of assumed: NOT ONE test file under `Code/Engine` reads
+    shipped content (nothing names `Data/` or `SampleProjects`). Every Engine suite builds its own
+    stack per fixture, a scratch `NativeFileSystem` mount with a `ContentDatabase` and a
+    `ResourceManager` over it, and writes its payloads with the CURRENT serializer, so they carry
+    this build's type ids already. `Engine.Render.Tests` is the pattern: its `CookStatic` is
+    `instance.WriteObject(source)` over a `StaticMeshSource` built in memory, and its sixteen
+    dependencies include `RHI.Null` and no pipeline at all.
+
+    NOR DOES ANY ENGINE MODULE NEED A PIPELINE. The only `Pipeline` string in all of `Code/Engine`
+    is `Engine.Render`'s dependency on `Materials.PipelineCache`, which is a Foundation module and
+    was ported in wave 6. So the content migration is free to stay behind `Engine`, and the eleven
+    files the first version of this entry pointed at were counted by a grep that matched the word
+    `Cooked` in a comment and `Data/` inside unrelated paths.
 
 ## Open questions
 
