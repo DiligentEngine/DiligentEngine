@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 131 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1626 under `Code/` |
+| modules ported | 132 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1617 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -631,7 +631,7 @@ Started, in file order rather than as one commit:
 - [x] `Messaging` (215 code, 161 tests)
 - [x] `Lod` (85 code, 60 tests)
 
-### Wave 4: 25 of 26 (44,696 code, 18,114 tests)
+### Wave 4: 26 of 26 (44,696 code, 18,114 tests)
 
 Vulkan first, and the wave holds 28 modules. `RHI.DX12` (8,593 code, and NO tests of its own)
 and `RHI.WebGPU` (6,718 code, 2,790 tests) were DEFERRED and are now in hand, their bindings
@@ -921,7 +921,25 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
       index, and a queue that completes work as it is submitted. 44 cases, the Beef's own. Brought
       forward out of order because EVERY GPU side module's tests need it: VG.Renderer's three
       suites are written against it, and the backends, the validation layer and Render's will be
-- [ ] `Texture.Compression` (864 code, 428 tests)
+- [x] `Texture.Compression` (864 code, 428 tests; measured 757 code and 559 test lines, 936 and 665
+      in C#). COMPLETE, 12 cases, the Beef's 12. The format POLICY (what a source is for plus what
+      the target can decode gives a cooked format, with the small texture and authored None escapes,
+      a normal map on BC7 rather than channel dropping BC5, and a packed mask kept off BC4 by the
+      channel sniff) and the encoder dispatch: BC1 to BC7 through bc7enc block by block, with the
+      block ROWS optionally fanned over the job system, ASTC through astcenc as a whole image, and
+      BC6H through the engine's OWN mode 11 encoder, since nothing vendorable writes one.
+      THREE DIVERGENCES. The BC6H encoder's fixed arrays are `[InlineArray]` structs and its bit
+      writer takes the output span per write, where the Beef held a pointer; the block rows encode
+      into an ARRAY that is copied into the output list once, because a List's storage cannot be
+      written by several workers at a time through CollectionsMarshal and keep the Beef's guarantee
+      that the fan out is byte identical; and the ASTC paths copy the source span into a pinned
+      array, a ReadOnlySpan having no address to hand to the codec's slice pointer table.
+      `[Scriptable]` and the static field reflection on the two enums are gone with the script
+      surface, `Enum.GetNames` being what an import setting reads now.
+      The module is `Diligent.Textures.Compression` under the `Texture` to `Textures` segment
+      rename: it was first written as `Diligent.Texture.Compression`, which put the forbidden
+      `Diligent.Texture` namespace back and would have shadowed the `Texture` type for everything
+      under it. Renamed before the next module needed that type.
 - [x] `Xml.Serialization` (802 code, 571 tests). The XML backend for Core's serializer contract,
       the first text one: typed tags, keyed fields, hex blobs and the unknown-section passthrough
       that lets a payload this build cannot instantiate survive a load and save. 23 cases, the

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The compression suite: the format policy's table on each target profile, the block sizes, the
+       BC1, BC7 and ASTC round trips through independent decoders, the row fan-out being byte
+       identical, and the engine's own BC6H encoder against the reference decoder. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Textures.Compression.Tests</RootNamespace>
+    <AssemblyName>Diligent.Textures.Compression.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Textures.Compression\Diligent.Textures.Compression.csproj" />
+    <ProjectReference Include="..\..\..\Dependencies\bcdec-Net\bcdec.Net.csproj" />
+  </ItemGroup>
+
+</Project>

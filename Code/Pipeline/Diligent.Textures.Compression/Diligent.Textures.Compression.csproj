@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The texture format policy and the encoder dispatch: what a source is for plus what the target
+       can decode gives a cooked format, and one mip level encodes into it through bc7enc, astcenc or
+       the engine's own BC6H encoder. Cook and import time only. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Textures.Compression</RootNamespace>
+    <AssemblyName>Diligent.Textures.Compression</AssemblyName>
+    <Description>The compressed texture format policy and the block encoders.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\..\..\Dependencies\astcenc-Net\astcenc.Net.csproj" />
+    <ProjectReference Include="..\..\..\Dependencies\bc7enc-Net\bc7enc.Net.csproj" />
+  </ItemGroup>
+
+</Project>
