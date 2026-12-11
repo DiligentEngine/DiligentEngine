@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The custom shader's authoring side: the asset, the check (one definition of what a shader
+       must satisfy, shared by the cook, the editor page and the MCP tools), the builder that
+       compiles every variant before it writes a product, the importer and the New Asset starters.
+       Tooling only. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Shaders.Pipeline</RootNamespace>
+    <AssemblyName>Diligent.Shaders.Pipeline</AssemblyName>
+    <Description>The shader asset, its check and its cook.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shaders\Diligent.Shaders.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shaders.Resource\Diligent.Shaders.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

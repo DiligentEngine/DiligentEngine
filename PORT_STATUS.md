@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 129 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1644 under `Code/` |
+| modules ported | 130 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1633 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1659,7 +1659,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       are struct PROPERTIES, so the test assigns the whole value where the Beef wrote one field
       through the getter, which here would change a copy and nothing else.
 
-### Wave 7: 15 of 17 (65,718 code, 42,641 tests)
+### Wave 7: 16 of 17 (65,718 code, 42,641 tests)
 
 - [x] `GUI` (50,835 code, 30,812 tests)
       COMPLETE as of 2026-12-10: every file of the module is ported, `Sedulous.GUI` is gone, and
@@ -2985,7 +2985,21 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       delegate each replaced.
       The `Mood` test fixture's walk copies the component out rather than keeping a `Mood*` across
       it, a `ref` not being storable.
-- [ ] `Shaders.Pipeline` (1,076 code, 958 tests)
+- [x] `Shaders.Pipeline` (1,076 code, 958 tests; measured 830 code and 752 test lines, 1,084 and
+      977 in C#). COMPLETE, 23 cases, the Beef's 23. The custom shader's authoring side: the asset
+      (one `.hlsl` holding both stages, each stage's entry point named), the CHECK, which is one
+      definition of what a shader must satisfy and is shared by the cook, the editor's page and the
+      MCP tools (the properties block expanded to its set-2 declarations with `#line` keeping the
+      author's numbers, each stage's variant lattice read, a flag tested but undeclared refused,
+      every variant compiled through DXC, and a surface shader assembled from the engine's
+      templates into its forward, depth and pick programs); the builder at version 6, which refuses
+      an engine shader's name and writes the expanded source, both lattices and the property table;
+      the importer; and the three New Asset starters, lifted VERBATIM from the Beef.
+      TWO DIVERGENCES. A diagnostic's `Format` RETURNS its text, where the Beef appended into a
+      caller's String, and the check's expanded source is a string built once rather than a String
+      written through.
+      ITS SUITE TAKES A NON PARALLEL COLLECTION: the cook cases install a logger to read what the
+      cook reported, and the global logger is process wide.
 - [x] `Audio.Pipeline` (974 code, 1,005 tests; measured 848 code and 602 test lines, 1,007 and 720
       in C#). COMPLETE, 10 cases, the Beef's 10. The audio domain's authoring side: the clip, bus
       layout and sound cue assets; the clip cook, which passes the ORIGINAL container through
