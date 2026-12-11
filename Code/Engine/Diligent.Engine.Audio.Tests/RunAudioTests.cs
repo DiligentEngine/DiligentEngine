@@ -29,25 +29,25 @@ public sealed class RunAudioTests
         runs.Add(first);
         using SubsystemManager context = new SubsystemManager();
         using AudioSubsystem audio = MakeAudio(context, runs);
-        Assert.Same(audio.ServiceFacade, context.FindService(typeof(AudioFacade)));
-        object? firsts = first.FindService(typeof(AudioFacade));
+        Assert.Same(audio.ServiceAudio, context.FindService(typeof(RunAudio)));
+        object? firsts = first.FindService(typeof(RunAudio));
         Assert.NotNull(firsts);
-        Assert.NotSame(audio.ServiceFacade, firsts);
+        Assert.NotSame(audio.ServiceAudio, firsts);
         runs.Add(second);
-        object? seconds = second.FindService(typeof(AudioFacade));
+        object? seconds = second.FindService(typeof(RunAudio));
         Assert.NotNull(seconds);
         Assert.NotSame(firsts, seconds);
-        Assert.Equal(2, audio.RunFacadeCount);
+        Assert.Equal(2, audio.RunAudioCount);
 
         // The run's end reaches the subsystem.
         second.Dispose();
-        Assert.True(audio.RunFacadeCount == 1, "gone with its run");
-        Assert.Null(second.FindService(typeof(AudioFacade)));
+        Assert.True(audio.RunAudioCount == 1, "gone with its run");
+        Assert.Null(second.FindService(typeof(RunAudio)));
 
         context.Shutdown();
-        Assert.True(first.FindService(typeof(AudioFacade)) == null,
+        Assert.True(first.FindService(typeof(RunAudio)) == null,
             "taken back as the subsystem goes");
-        Assert.Equal(0, audio.RunFacadeCount);
+        Assert.Equal(0, audio.RunAudioCount);
     }
 
     [Fact]

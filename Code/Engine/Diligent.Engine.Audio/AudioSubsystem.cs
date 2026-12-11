@@ -39,7 +39,7 @@ public sealed class AudioSubsystem : Subsystem, ISceneObserver, IRunListener, ID
     private readonly List<EndingRun> m_endingRuns = [];
 
     /// `Audio` on the application's services, and one per run among the run's.
-    private readonly List<(RunId Run, AudioFacade Facade)> m_runFacades = [];
+    private readonly List<(RunId Run, RunAudio Audio)> m_runAudio = [];
 
     private readonly AudioEngineSettings? m_engineSettings;
 
@@ -60,12 +60,12 @@ public sealed class AudioSubsystem : Subsystem, ISceneObserver, IRunListener, ID
     private readonly Func<IRun, ulong> m_runGroupResolver;
 
     /// `Audio` outside every run, on the application's services.
-    private readonly AudioFacade m_serviceFacade;
+    private readonly RunAudio m_serviceAudio;
 
     public AudioSubsystem(AudioEngineSettings? engineSettings = null)
     {
         m_engineSettings = engineSettings;
-        m_serviceFacade = new AudioFacade(this, ResolveServiceResources);
+        m_serviceAudio = new RunAudio(this, ResolveServiceResources);
         m_runGroupResolver = RunGroupFor;
     }
 
@@ -79,11 +79,11 @@ public sealed class AudioSubsystem : Subsystem, ISceneObserver, IRunListener, ID
     /// here the engine reaps, pumps and takes the listener.
     public override int UpdateOrder => -100;
 
-    /// The facades offered: the shared one on the application's services, each run's among the
+    /// The run surfaces offered: the shared one on the application's services, each run's among the
     /// run's.
-    public AudioFacade ServiceFacade => m_serviceFacade;
+    public RunAudio ServiceAudio => m_serviceAudio;
 
-    public int RunFacadeCount => m_runFacades.Count;
+    public int RunAudioCount => m_runAudio.Count;
 
     public bool HearAllRuns => m_hearAllRuns;
 
@@ -303,7 +303,7 @@ public sealed class AudioSubsystem : Subsystem, ISceneObserver, IRunListener, ID
     public ulong FindRunGroup(IRun? run) => (run != null) ? FindRunGroup(run.Id) : 0;
 
     // IRunListener: the run manager's announcements.
-    public void OnRunCreated(IRun run) => OfferRunFacade(run);
+    public void OnRunCreated(IRun run) => OfferRunAudio(run);
 
     public void OnRunStopping(IRun run)
     {
@@ -319,14 +319,14 @@ public sealed class AudioSubsystem : Subsystem, ISceneObserver, IRunListener, ID
         EndRunGroup(run.Id, RunFadeSeconds);
 
         // Its services are gone with it (the run disposed them first): its Audio goes too.
-        for (int i = 0; i < m_runFacades.Count; i++)
+        for (int i = 0; i < m_runAudio.Count; i++)
         {
-            if (m_runFacades[i].Run != run.Id)
+            if (m_runAudio[i].Run != run.Id)
             {
                 continue;
             }
 
-            m_runFacades.RemoveAt(i);
+            m_runAudio.RemoveAt(i);
             break;
         }
     }
@@ -363,12 +363,12 @@ public sealed class AudioSubsystem : Subsystem, ISceneObserver, IRunListener, ID
         ArgumentNullException.ThrowIfNull(manager);
 
         base.OnRegister(manager);
-        manager.RegisterService(m_serviceFacade);
+        manager.RegisterService(m_serviceAudio);
     }
 
     public override void OnUnregister()
     {
-        Manager?.UnregisterService<AudioFacade>();
+        Manager?.UnregisterService<RunAudio>();
         base.OnUnregister();
     }
 
@@ -538,13 +538,13 @@ public sealed class AudioSubsystem : Subsystem, ISceneObserver, IRunListener, ID
             OnFocusChanged(m_runManager.Focused);
 
             // The runs made before this was ready get their `Audio` too.
-            m_runManager.ForEachRun(OfferRunFacade);
+            m_runManager.ForEachRun(OfferRunAudio);
         }
     }
 
     protected override void OnShutdown()
     {
-        WithdrawRunFacades();
+        WithdrawRunAudio();
         if (m_runManager != null)
         {
             m_runManager.Unsubscribe(this);
@@ -604,14 +604,14 @@ public sealed class AudioSubsystem : Subsystem, ISceneObserver, IRunListener, ID
 
     /// `run`'s own `Audio` among its services, carrying the run, so what it plays goes into it and
     /// its bus volumes are its own. Once per run.
-    private void OfferRunFacade(IRun run)
+    private void OfferRunAudio(IRun run)
     {
         if (run is not RunBase held)
         {
             return;
         }
 
-        foreach ((RunId Run, AudioFacade Facade) entry in m_runFacades)
+        foreach ((RunId Run, RunAudio Audio) entry in m_runAudio)
         {
             if (entry.Run == run.Id)
             {
@@ -619,13 +619,13 @@ public sealed class AudioSubsystem : Subsystem, ISceneObserver, IRunListener, ID
             }
         }
 
-        AudioFacade facade = new AudioFacade(this, ResolveServiceResources, run);
-        m_runFacades.Add((run.Id, facade));
-        held.Register<AudioFacade>(facade);
+        RunAudio audio = new RunAudio(this, ResolveServiceResources, run);
+        m_runAudio.Add((run.Id, audio));
+        held.Register<RunAudio>(audio);
     }
 
     /// The runs still alive let go of their `Audio`, which goes with this subsystem.
-    private void WithdrawRunFacades()
+    private void WithdrawRunAudio()
     {
         m_runManager?.ForEachRun(run =>
         {
@@ -634,18 +634,18 @@ public sealed class AudioSubsystem : Subsystem, ISceneObserver, IRunListener, ID
                 return;
             }
 
-            object? offered = held.FindService(typeof(AudioFacade));
-            foreach ((RunId Run, AudioFacade Facade) entry in m_runFacades)
+            object? offered = held.FindService(typeof(RunAudio));
+            foreach ((RunId Run, RunAudio Audio) entry in m_runAudio)
             {
-                if (ReferenceEquals(entry.Facade, offered))
+                if (ReferenceEquals(entry.Audio, offered))
                 {
-                    held.Remove<AudioFacade>();
+                    held.Remove<RunAudio>();
                     break;
                 }
             }
         });
 
-        m_runFacades.Clear();
+        m_runAudio.Clear();
     }
 
     private ulong FindRunGroup(RunId run)

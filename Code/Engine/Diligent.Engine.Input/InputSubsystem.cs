@@ -27,7 +27,7 @@ public sealed class InputSubsystem : Subsystem, IRunListener
     public InputSubsystem(IInputManager? input)
     {
         m_shellSource = new ShellInputSource(input);
-        ServiceFacade.InputKinds = InputKinds;
+        ServiceInput.InputKinds = InputKinds;
     }
 
     public ActionRuntime Runtime { get; } = new ActionRuntime();
@@ -39,7 +39,7 @@ public sealed class InputSubsystem : Subsystem, IRunListener
     /// The idle `Input` offered on the application's services: every action released and at rest
     /// rather than a fault on a missing service, for code outside every run (the editor's
     /// Simulate). A run's own, over its action runtime, comes first for that run. OWNED.
-    public InputFacade ServiceFacade { get; } = new InputFacade(null);
+    public RunInput ServiceInput { get; } = new RunInput(null);
 
     /// The raw shell devices as a source, for a host with no gated viewport to point at.
     public IInputSourceProvider ShellSource => m_shellSource;
@@ -68,7 +68,7 @@ public sealed class InputSubsystem : Subsystem, IRunListener
     {
         base.OnRegister(manager);
         ArgumentNullException.ThrowIfNull(manager);
-        manager.RegisterService(ServiceFacade);
+        manager.RegisterService(ServiceInput);
         manager.RegisterService(InputKinds);
     }
 
@@ -76,7 +76,7 @@ public sealed class InputSubsystem : Subsystem, IRunListener
     {
         if (Manager != null)
         {
-            Manager.UnregisterService<InputFacade>();
+            Manager.UnregisterService<RunInput>();
             Manager.UnregisterService<InputKindTracker>();
         }
 
@@ -183,10 +183,10 @@ public sealed class InputSubsystem : Subsystem, IRunListener
     /// Points `run`'s own `Input` (an application run's) at `kinds`; null: none.
     private static void PointRunInput(IRun run, InputKindTracker? kinds)
     {
-        InputFacade? facade = RunServices.Get<InputFacade>(run);
-        if (facade != null)
+        RunInput? input = RunServices.Get<RunInput>(run);
+        if (input != null)
         {
-            facade.InputKinds = kinds;
+            input.InputKinds = kinds;
         }
     }
 }

@@ -18,10 +18,10 @@ public sealed class InputSubsystemTests
         using SubsystemManager context = new SubsystemManager();
         InputSubsystem input = new InputSubsystem(null);
         _ = context.RegisterSubsystem(input);
-        Assert.Same(input.ServiceFacade, context.FindService(typeof(InputFacade)));
-        Assert.True(!input.ServiceFacade.IsDown("jump"), "idle: every action released");
+        Assert.Same(input.ServiceInput, context.FindService(typeof(RunInput)));
+        Assert.True(!input.ServiceInput.IsDown("jump"), "idle: every action released");
         context.RemoveSubsystem<InputSubsystem>();
-        Assert.True(context.FindService(typeof(InputFacade)) == null, "gone as it leaves");
+        Assert.True(context.FindService(typeof(RunInput)) == null, "gone as it leaves");
     }
 
     /// The binding rides the override rather than being set on its own, so a source and the scene
@@ -186,7 +186,7 @@ public sealed class InputSubsystemTests
         runtime.SetMap(JumpAndConfirm());
         runtime.DisableSet("Menu");
         InputKindTracker kinds = new InputKindTracker();
-        InputFacade facade = new InputFacade(runtime);
+        RunInput facade = new RunInput(runtime);
         Assert.True(facade.Describe("Jump") == "Space", "no tracker: the keyboard's");
         facade.InputKinds = kinds;
         Assert.True(facade.Describe("Jump") == "Space", "the pointer: the keyboard's");
@@ -206,7 +206,7 @@ public sealed class InputSubsystemTests
         Assert.Equal("Space", facade.Describe("Confirm", "Menu"));
 
         // The idle one, over no runtime: nothing to name, never a fault.
-        InputFacade idle = new InputFacade(null) { InputKinds = kinds };
+        RunInput idle = new RunInput(null) { InputKinds = kinds };
         Assert.Empty(idle.Describe("Jump"));
     }
 
@@ -215,14 +215,14 @@ public sealed class InputSubsystemTests
     [Fact]
     public void EveryRunsInputFollowsTheSubsystemsInputKind()
     {
-        InputFacade earlyInput = new InputFacade(null);
-        InputFacade lateInput = new InputFacade(null);
+        RunInput earlyInput = new RunInput(null);
+        RunInput lateInput = new RunInput(null);
         using RunRegistry runs = new RunRegistry();
         using TestRun early = new TestRun();
-        _ = early.Register<InputFacade>(earlyInput);
+        _ = early.Register<RunInput>(earlyInput);
         runs.Add(early);
         InputSubsystem input = new InputSubsystem(null);
-        Assert.Same(input.InputKinds, input.ServiceFacade.InputKinds);
+        Assert.Same(input.InputKinds, input.ServiceInput.InputKinds);
         using SubsystemManager context = new SubsystemManager();
         _ = context.RegisterSubsystem(input);
         context.SetRunManager(runs);
@@ -230,7 +230,7 @@ public sealed class InputSubsystemTests
         Assert.Same(input.InputKinds, earlyInput.InputKinds);
 
         using TestRun late = new TestRun();
-        _ = late.Register<InputFacade>(lateInput);
+        _ = late.Register<RunInput>(lateInput);
         runs.Add(late);
         Assert.Same(input.InputKinds, lateInput.InputKinds);
 
@@ -245,12 +245,12 @@ public sealed class InputSubsystemTests
     public void LockPointerAsksTheRunsRuntimeAndTheIdleOneIsANoOp()
     {
         ActionRuntime runtime = new ActionRuntime();
-        InputFacade facade = new InputFacade(runtime);
+        RunInput facade = new RunInput(runtime);
         facade.LockPointer(true);
         Assert.True(!facade.PointerLocked(), "asked, not yet applied");
         Assert.False(runtime.PointerLockApplied);
 
-        InputFacade idle = new InputFacade(null);
+        RunInput idle = new RunInput(null);
         idle.LockPointer(true);
         Assert.False(idle.PointerLocked());
     }

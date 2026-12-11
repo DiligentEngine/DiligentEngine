@@ -8,10 +8,12 @@ namespace Diligent.Engine.Input;
 /// these among its services (an application run's), so instance A's code never sees B's keys; the
 /// subsystem offers an idle one, over no runtime, outside every run.
 ///
-/// A PLAIN SERVICE here. The Beef declared it `[ServiceFacade("Input")]` with every member
-/// `[Scriptable]`; the host language is the script language, so the same surface is what a game
-/// calls directly.
-public sealed class InputFacade
+/// WHY THIS TYPE STILL EXISTS, now that nothing scripts. The Beef declared it
+/// `[ServiceFacade("Input")]` with every member `[Scriptable]`, and a facade that only presented a
+/// scriptable surface would go with the scripting (decision 35). This one BINDS CONTEXT: the run's
+/// action runtime, that run's player bindings and the subsystem's input kind tracker, so a game
+/// asks `IsDown("jump")` and `Describe("jump")` names the control for the device in hand.
+public sealed class RunInput
 {
     /// BORROWED: the run's runtime.
     private readonly ActionRuntime? m_runtime;
@@ -19,7 +21,7 @@ public sealed class InputFacade
     /// BORROWED: the run's player bindings, which the rebinding goes through; null outside a run.
     private readonly PlayerBindings? m_bindings;
 
-    public InputFacade(ActionRuntime? runtime, PlayerBindings? bindings = null)
+    public RunInput(ActionRuntime? runtime, PlayerBindings? bindings = null)
     {
         m_runtime = runtime;
         m_bindings = bindings;
@@ -126,7 +128,7 @@ public sealed class InputFacade
     /// highest-priority enabled set with the action, after the player's rebinding; "" when it has
     /// no binding (or there is no runtime).
     ///
-    /// Returns the STRING rather than the Beef's view into a buffer the facade kept: a C# string is
+    /// Returns the STRING rather than the Beef's view into a buffer this kept: a C# string is
     /// the caller's and needs no "until its next call" rule.
     public string Describe(string action) => Describe(action, string.Empty);
 

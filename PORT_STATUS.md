@@ -4406,7 +4406,9 @@ module by decision 34, and its row below says what that means.
       THREE DIVERGENCES. The script facade is a PLAIN SERVICE: the Beef declared `AudioFacade`
       `[ServiceFacade("Audio")]` with every member `[Scriptable]`, and since the host language IS
       the script language the same surface is registered through the subsystem's service table,
-      which is what its five run cases drive. A component is a struct with `ref` access
+      which is what its five run cases drive. RENAMED `RunAudio` by decision 35, with the
+      subsystem's `ServiceAudio` and `RunAudioCount`: it stays because it BINDS the run and the
+      resource manager, not because anything scripts. A component is a struct with `ref` access
       (decision 21), so the source manager no longer creates and frees a bus NAME per component
       (the Beef did, a struct in a packed pool owning no heap data); it is a `string`. And
       `SoundCue.InstanceId`, which keys the cue one shot state, is reached through an
@@ -4474,8 +4476,9 @@ module by decision 34, and its row below says what that means.
       frame, and the fit's bars map outside the image rather than swallowing the point.
       TWO DIVERGENCES. The facade is a PLAIN SERVICE, as `Engine.Audio`'s is: `[ServiceFacade]` and
       `[Scriptable]` go, since the host language is the script language, and `Describe` returns a
-      STRING rather than a view into a buffer the facade kept, so its "valid until the next call"
-      rule goes with it. And the scene binding is an `object`, where the Beef compared an opaque
+      STRING rather than a view into a buffer it kept, so its "valid until the next call" rule goes
+      with it. RENAMED `RunInput` by decision 35, with the subsystem's `ServiceInput`: it stays
+      because it BINDS the run's runtime, that run's bindings and the input kind tracker. And the scene binding is an `object`, where the Beef compared an opaque
       `void*`: a reference compares the same way and keeps the module free of `Scene` just as
       well.
 - [x] `Engine.Model` (136 code, 0 tests; measured 136 code lines and no suite, 184 code and 437
@@ -6301,6 +6304,40 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     find out whether C# gameplay lagged, and the lag turned out to be the GUI restyling after every
     click, fixed upstream. The fix arrives with the upstream pass, and the sample does not need to
     be ported to carry its answer. Every other sample game is in scope.
+
+35. **2026-12-11. The FACADES go, except where one binds context or owns state, the user's
+    call.** A facade existed to present a stable SCRIPTABLE surface: `[ServiceFacade("Audio")]`
+    with every member `[Scriptable]`. With the scripting gone that reason is gone, so each one has
+    to justify itself on other grounds, and the test applied is whether it OWNS STATE, BINDS
+    CONTEXT, or NARROWS a surface a game should not have whole. Pure forwarding does not survive
+    it.
+
+    WHAT WENT. `SavesFacade` forwarded `Global()` and `OpenSlot(name)` to `RunSaves`, which is
+    already the object a game wants; it folds in. `NetFacade` held the message handler table "so
+    every endpoint the controller opens gets them", the join and leave handlers and the relevance
+    radius, and the thing that genuinely outlives endpoints is `NetworkController`, which already
+    has the endpoint opened event: that state folds into the controller, so the type does not come.
+
+    WHAT STAYED, renamed for what it is rather than for what a script called it:
+    `AudioFacade` is `RunAudio`, `InputFacade` is `RunInput`, `HttpFacade` is `RunHttp`,
+    `DisplayFacade` is `DisplayOptions`, `RenderQualityFacade` is `QualityLevels`.
+    The first three BIND CONTEXT: `RunAudio` carries the run and the resource manager, so a game
+    plays a clip by asset id and the voice lands in its own run's group rather than reading
+    `audio.PlayOneShot(clip, bus, audio.RunGroupFor(myRun))`; `RunInput` carries the run's action
+    runtime, that run's player bindings and the subsystem's input kind tracker, which is what makes
+    `Describe` name the control for the device in hand. The last two OWN STATE and are not wrappers
+    at all: the offered present modes or quality levels, the current choice, and the host's callback
+    for what choosing does.
+
+    The subsystems' members are renamed with them (`AudioSubsystem.ServiceAudio` and
+    `RunAudioCount`, `InputSubsystem.ServiceInput`), and the per run SERVICE REGISTRATION is
+    untouched: finding a run's own surface by type is what keeps instance A's input and bus volumes
+    out of instance B, and that was never a scripting concern.
+
+    DONE AS ONE PASS, deliberately. Two of the renamed types were in closed rows (`Engine.Audio`,
+    `Engine.Input`) whose suites drive them by name, and the alternative was a mixed convention
+    where new modules named one thing and landed ones another. The cases' substance is unchanged:
+    43 of them still pass, 31 audio and 12 input.
 
 ## Open questions
 

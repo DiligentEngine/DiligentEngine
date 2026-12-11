@@ -13,25 +13,27 @@ namespace Diligent.Engine.Audio;
 ///
 /// One per run: a run's own carries the run, so what it plays goes into the run (the run's stop,
 /// pause and mute reach it) and its bus volumes are the run's own (a game's options sliders never
-/// move the editor's buses or another run's). A facade with no run plays outside every run, on the
+/// move the editor's buses or another run's). One with no run plays outside every run, on the
 /// engine's buses.
 ///
-/// The Beef declared this a SCRIPT facade (`[ServiceFacade("Audio")]`, every member `[Scriptable]`),
-/// which is how a script reached it. The host language is the script language here, so it is a plain
-/// service: the same surface, registered by name through the subsystem's service table, and a game's
-/// own C# asks for it exactly as a script did.
-public sealed class AudioFacade
+/// WHY THIS TYPE STILL EXISTS, now that nothing scripts. The Beef declared it
+/// `[ServiceFacade("Audio")]` with every member `[Scriptable]`, and a facade whose only job was to
+/// present a scriptable surface would go with the scripting (decision 35). This one BINDS CONTEXT:
+/// it carries the run and the resource manager, so a game plays a clip by asset id and the voice
+/// lands in its own run's group. Without it every call would read
+/// `audio.PlayOneShot(clip, bus, audio.RunGroupFor(myRun))` with the game resolving the id itself.
+public sealed class RunAudio
 {
     /// BORROWED: the subsystem. The resources come through a getter, read per call, since an
-    /// application's manager may be handed over after the facade is made.
+    /// application's manager may be handed over after this is made.
     private readonly AudioSubsystem? m_audio;
 
     private readonly Func<ResourceManager?>? m_resources;
 
-    /// BORROWED: the run this facade plays into; null is outside every run.
+    /// BORROWED: the run this plays into; null is outside every run.
     private readonly IRun? m_run;
 
-    public AudioFacade(AudioSubsystem? audio, Func<ResourceManager?>? resources,
+    public RunAudio(AudioSubsystem? audio, Func<ResourceManager?>? resources,
         IRun? run = null)
     {
         m_audio = audio;
