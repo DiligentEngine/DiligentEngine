@@ -119,7 +119,9 @@ public sealed partial class RenderFrame : IDisposable
     private DebugDrawPass? m_debugPass;
     private DebugDraw? m_debugGlobal;
     private DebugDraw? m_debugScreen;
-    private List<ISceneOverlay>? m_sceneOverlays;
+    /// An IReadOnlyList, which is what OverlayRegistry.LiveItems hands out: the Beef's registry
+    /// handed out its List itself.
+    private IReadOnlyList<ISceneOverlay>? m_sceneOverlays;
     private PickSystem? m_pick;
 
     private ICommandEncoder? m_encoder;
@@ -258,7 +260,8 @@ public sealed partial class RenderFrame : IDisposable
     }
 
     /// The scene tier overlay sources, borrowed. Null or empty means no overlay pass.
-    public void SetSceneOverlays(List<ISceneOverlay>? overlays) => m_sceneOverlays = overlays;
+    public void SetSceneOverlays(IReadOnlyList<ISceneOverlay>? overlays) =>
+        m_sceneOverlays = overlays;
 
     public void SetDecal(DecalPass? pass) => m_decalPass = pass;
 

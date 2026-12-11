@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 110 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1961 under `Code/` |
+| modules ported | 111 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1885 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -3895,11 +3895,38 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 
 - [ ] `Pipeline.Registration` (276 code, 276 tests)
 
-### Wave 12: 2 of 5 (14,610 code, 9,578 tests)
+### Wave 12: 3 of 5 (14,610 code, 9,578 tests)
 
 Not Foundation or Pipeline, but the five Engine modules that close them: `Render.Pipeline` and `Scene.Pipeline` reach up into these, and inverting that edge would be a redesign of the domain split rather than a port.
 
-- [ ] `Engine.Render` (7,154 code, 4,634 tests)
+- [x] `Engine.Render` (7,154 code, 4,634 tests; measured 6,067 code and 5,492 test lines),
+      COMPLETE, 121 cases, the Beef's 121. The application level renderer: the scene's render
+      components (mesh, instanced mesh and its members, camera, light, decal, sprite,
+      reflection probe), the environment and post settings blocks with their profiles and the
+      quality levels, extraction into the renderer's snapshot, the retained mesh scene's feeder,
+      the camera cut and fade sequence tracks, and the subsystem that owns the frame, the
+      renderer registry, the per scene snapshots, the pick system and the two overlay tiers.
+      SEVEN DIVERGENCES, all forced by the language except where it says otherwise.
+      THE SETTINGS BLOCKS ARE CLASSES (decision 32), and copying one is `CopyTo` where the Beef
+      assigned a struct.
+      THE BORROWED ARRAYS ARE `ReadOnlyMemory<T>` (decision 33): a pose pool, a material cache,
+      the composed transforms, tints and clips. `ComponentFieldsTests` asks the same question it
+      asked of the Beef's pointers.
+      THE ARENA'S TYPED HALF IS GONE, so the parallel extract makes each item with `new` and the
+      worker's list holds it until the merge; nothing is freed individually either way, which is
+      the property the arena was there for. Recorded when `Render` landed, and this is the first
+      consumer of it.
+      THE VIEW'S HISTORY KEY MIXES THE HANDLE'S `Key`, not its hash code: a C# handle hashes to
+      its key truncated to 32 bits, so the FIRST view a pool hands out hashed to nought and keyed
+      its history as the window's target does. The Beef's own test (`ATargetViewKeysItsHistory`)
+      is what found it, which is the argument for porting the tests with the code.
+      `ShadowSystem.Initialize` IS STATIC in the port, so the bring up calls it on the type; the
+      call stays where the Beef had it so the shape of `OnInit` reads as it did.
+      `RenderFrame.SetSceneOverlays` NOW TAKES AN `IReadOnlyList`, which is what
+      `OverlayRegistry.LiveItems` hands out; the Beef's registry handed out its `List` itself.
+      One line of `Diligent.Render`, in this commit.
+      THE SUBSYSTEM IS `IDisposable`: it owns the frame, the passes and the shader host, and the
+      Beef freed them in a destructor. Shutdown does the ordered teardown either way.
 - [ ] `Engine.Animation` (3,850 code, 2,680 tests)
 - [ ] `Engine.Physics` (3,177 code, 2,035 tests)
 - [x] `Engine.Scene` (228 code, 229 tests; measured 198 code and 236 test lines), as
@@ -5637,6 +5664,35 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     files the first version of this entry pointed at were counted by a grep that matched the word
     `Cooked` in a comment and `Data/` inside unrelated paths.
 
+32. **2026-12-11. A scene's settings BLOCK is a class, not a struct.** The Beef held the
+    environment and post process blocks as structs and handed out `&mEnvironment`, which is what
+    an inspector wrote a field through and what `Effective` answered with (the scene's own block,
+    or its profile's). The C# settings seam is `object? Settings`, settled when `Scenes` landed:
+    a struct there would box, and a write would land in the box and be dropped. So the blocks are
+    classes, `Effective` answers the object, and copying one is `CopyTo`, which is what assigning
+    the Beef's struct did. `RenderQualitySettings` was already a class in the Beef, with a
+    `CopyTo` of its own, so the three now read alike.
+
+    The precedent is not new: the scene port's own fixture and `Sequencing`'s settings track
+    fixture both made this call for the same reason. This entry is where it becomes the rule for
+    every settings block the port meets, `Engine.Animation`'s and `Engine.Physics`' included.
+
+33. **2026-12-11. A component's BORROWED array is `ReadOnlyMemory<T>`, and a list it mutates
+    keeps a version gated array beside it.** The Beef's render components held `Float4x4*` pose
+    pools and handed the renderer `list.Ptr` for the material cache, the composed transforms, the
+    tints, the pose indices and the clips. The renderer's own data already took the port's
+    decision here: every borrowed array on `MeshRenderData` and `MultiMeshRenderData` is a
+    `ReadOnlyMemory<T>`, because a C# struct cannot hold a `Span` and a `List` cannot produce one
+    without copying.
+
+    So, in the components: a cache the extract rebuilds anyway IS an array (the material cache,
+    the composed world transforms and linear tints, the draw lists), remade only when its length
+    changes, which costs nothing in the steady state; the two AUTHORED lists the renderer borrows
+    directly (the pose indices and the instance clips) are arrays too, serialized through a
+    scratch list so the stored shape is the Beef's; and the one list that must stay a list,
+    because its mutators add and remove (the material property overrides), keeps an array beside
+    it rebuilt when `MaterialOverrideVersion` moves, which every mutator bumps. Nothing in the
+    hot path allocates per frame, which is what the Beef's pointers bought.
 ## Open questions
 
 Still open, from `PortPlan.md`, and each one blocks something eventually:

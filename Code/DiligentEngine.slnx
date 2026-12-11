@@ -163,6 +163,8 @@
     <Project Path="Engine/Diligent.Engine.Domain/Diligent.Engine.Domain.csproj" />
     <Project Path="Engine/Diligent.Engine.Scenes/Diligent.Engine.Scenes.csproj" />
     <Project Path="Engine/Diligent.Engine.Scenes.Tests/Diligent.Engine.Scenes.Tests.csproj" />
+    <Project Path="Engine/Diligent.Engine.Render/Diligent.Engine.Render.csproj" />
+    <Project Path="Engine/Diligent.Engine.Render.Tests/Diligent.Engine.Render.Tests.csproj" />
     <Project Path="Foundation/Diligent.Vfs.Pak/Diligent.Vfs.Pak.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Resource/Diligent.Scenes.Resource.csproj" />
     <Project Path="Foundation/Diligent.Heightfield.Resource/Diligent.Heightfield.Resource.csproj" />

@@ -723,7 +723,7 @@ public sealed partial class RenderFrame
                 new RGTextureDesc(m_overlayStencilFormat, view.Width, view.Height));
         }
 
-        List<ISceneOverlay> overlays = m_sceneOverlays;
+        IReadOnlyList<ISceneOverlay> overlays = m_sceneOverlays;
 
         _ = m_graph.AddRenderPass("scene.overlay", builder =>
         {
