@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The vector image's authoring side: the asset that links an `.svg` under Sources/, the builder
+       that loads the document on the way through, the file importer that stages a dropped file, and
+       the read another cook (a UI theme's `@icon`) goes through. Tooling only. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.VG.Pipeline</RootNamespace>
+    <AssemblyName>Diligent.VG.Pipeline</AssemblyName>
+    <Description>The vector image asset, its builder and its importer.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VG.Resource\Diligent.VG.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VG.SVG\Diligent.VG.SVG.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

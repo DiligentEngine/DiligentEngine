@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 119 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1739 under `Code/` |
+| modules ported | 120 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1734 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1659,7 +1659,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       are struct PROPERTIES, so the test assigns the whole value where the Beef wrote one field
       through the getter, which here would change a copy and nothing else.
 
-### Wave 7: 8 of 17 (65,718 code, 42,641 tests)
+### Wave 7: 9 of 17 (65,718 code, 42,641 tests)
 
 - [x] `GUI` (50,835 code, 30,812 tests)
       COMPLETE as of 2026-12-10: every file of the module is ported, `Sedulous.GUI` is gone, and
@@ -3072,7 +3072,16 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [ ] `Heightfield.Pipeline` (368 code, 312 tests)
 - [ ] `Animation.Pipeline` (320 code, 157 tests)
 - [ ] `Image.Pipeline` (204 code, 171 tests)
-- [ ] `VG.Pipeline` (196 code, 140 tests)
+- [x] `VG.Pipeline` (196 code, 140 tests; measured 150 code and 128 test lines, 163 and 139 in
+      C#). COMPLETE, 3 cases, the Beef's 3. The vector image's authoring side: the asset, which
+      LINKS an `.svg` under Sources/ as a UI document or a script does; the builder, which loads
+      the document on the way through so a file the renderer could not read fails the cook; the
+      importer that stages a dropped file; and `ReadVectorImage`, what another cook (a UI theme's
+      `@icon`) reads the SVG through, from the cooked product or, before the cook has run, the
+      linked source.
+      ONE DIVERGENCE. `ReadVectorImage` RETURNS the text as `Result<string>` where the Beef
+      appended into a caller's `String`, which is what every other engine function that answers
+      with text now does.
 - [x] `Input.Pipeline` (180 code, 63 tests; measured 108 code and 37 test lines, 124 and 39 in
       C#). COMPLETE, 1 case, the Beef's 1. The input map's authoring side: the asset with the
       starter content a fresh map carries (one Gameplay set with Move, Look, Jump and Fire, their
