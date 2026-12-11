@@ -1,0 +1,21 @@
+using Diligent.Core;
+using Diligent.Core.Serialization;
+using Diligent.Pipeline.Core;
+
+namespace Diligent.Geometry.Pipeline;
+
+/// An authored static mesh.
+///
+/// The geometry ALWAYS travels in a sidecar stream, never in the envelope, which holds only the file
+/// name. A reader calls MeshAssetStorage.EnsureStaticLoaded after reading the envelope.
+///
+/// The incident behind that: an imported scene produced a 170 MB text envelope, vertex arrays and
+/// all, and every project open parsed the whole thing to read three header fields. Text is for
+/// AUTHORED data; machine generated bulk follows the texture pixels into a binary stream.
+[DisplayName("Static Mesh")]
+[Serialized]
+public sealed partial class StaticMeshAsset : Asset
+{
+    [NotSerialized]
+    public StaticMeshSource Source = new StaticMeshSource();
+}

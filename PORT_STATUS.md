@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 126 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1687 under `Code/` |
+| modules ported | 127 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1672 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1659,7 +1659,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       are struct PROPERTIES, so the test assigns the whole value where the Beef wrote one field
       through the getter, which here would change a copy and nothing else.
 
-### Wave 7: 13 of 17 (65,718 code, 42,641 tests)
+### Wave 7: 14 of 17 (65,718 code, 42,641 tests)
 
 - [x] `GUI` (50,835 code, 30,812 tests)
       COMPLETE as of 2026-12-10: every file of the module is ported, `Sedulous.GUI` is gone, and
@@ -3012,7 +3012,21 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       The test fixtures' settings block becomes a CLASS, as the scene port's own fixture did, and
       its profile copy copies values rather than taking the object, which a reference could
       otherwise let a later write reach back through.
-- [ ] `Geometry.Pipeline` (739 code, 841 tests)
+- [x] `Geometry.Pipeline` (739 code, 841 tests; measured 630 code and 784 test lines, 812 and 854
+      in C#). COMPLETE, 12 cases, the Beef's 12. The mesh's authoring side: the static and skinned
+      assets, whose geometry ALWAYS travels in a binary sidecar (an imported scene once wrote a
+      170 MB text envelope, and every project open parsed it to read three header fields); the
+      storage that writes and checks envelope and sidecar together under the source type's own
+      version scope; the cook time passes over meshoptimizer, a pure reorder plus dead vertex
+      compaction and a generated halving chain; the two builders, which declare the sidecar as a
+      source stream so a geometry only edit dirties the cook; and the primitive creators.
+      TWO DIVERGENCES, both C# pointer handling. The reorder takes the vertex blob, the index
+      buffer and the remap through `fixed` blocks over spans of the lists, where the Beef passed
+      `.Ptr` directly, and the simplifier writes into an array that is then appended to the level's
+      list, since a C# list cannot be resized to be written through.
+      The suite compares a triangle as a `Float3[]` where the Beef used a `Float3[3]` fixed array,
+      and a mismatched skinning stream is made by SETTING three binds rather than by resizing a
+      list's count.
 - [x] `Materials.Resource` (measured 630 code, 1052 tests; 764 and 1146 in C#). COMPLETE: the
       authored material record, the forward shader's contract, and the factory that builds a
       cooked source into a runtime material, resolving its shader and its texture slots and

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The mesh's authoring side: the static and skinned assets, whose geometry always travels in a
+       binary sidecar, the storage that keeps envelope and sidecar in step, the cook time reorder and
+       level of detail generation over meshoptimizer, the builders and the primitive creators.
+       Tooling only. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Geometry.Pipeline</RootNamespace>
+    <AssemblyName>Diligent.Geometry.Pipeline</AssemblyName>
+    <Description>The mesh assets, their sidecar storage and the cook time mesh passes.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Geometry\Diligent.Geometry.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Geometry.Resource\Diligent.Geometry.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+    <ProjectReference Include="..\..\..\Dependencies\meshoptimizer-Net\meshoptimizer.Net.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

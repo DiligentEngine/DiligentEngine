@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The geometry pipeline's suite: the cook time reorder (triangles kept, cache rate improved,
+       dead vertices compacted, a line range left in order, malformed input untouched, a skinning
+       stream following the permutation), the generated halving chain, the static and skinned cooks,
+       the envelope and sidecar split, and the chain from the record to the runtime mesh. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Geometry.Pipeline.Tests</RootNamespace>
+    <AssemblyName>Diligent.Geometry.Pipeline.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Geometry.Pipeline\Diligent.Geometry.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
+  </ItemGroup>
+
+</Project>
