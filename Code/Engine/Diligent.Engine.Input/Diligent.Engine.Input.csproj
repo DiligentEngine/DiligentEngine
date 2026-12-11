@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The runtime hookup for input: the action runtime and the device source seam, evaluated as
+       each frame begins, plus the fitted source that maps a window's pointer and touches into a
+       game's render space. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.Input</RootNamespace>
+    <AssemblyName>Diligent.Engine.Input</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Engine.Domain\Diligent.Engine.Domain.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Input\Diligent.Input.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Input.Resource\Diligent.Input.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+  </ItemGroup>
+
+</Project>

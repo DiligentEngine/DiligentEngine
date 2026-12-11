@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | THE PIPELINE BLOCK IS CLOSED but for `Pipeline.Registration`'s one held line (the audio sequence tracks, which wait for `Engine.Audio`): waves 7 to 13 are done, wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,093 tests pass over 159 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution. ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 140 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1498 under `Code/` |
+| modules ported | 141 of 155 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1489 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4418,7 +4418,24 @@ only, by decision 30.
 - [ ] `Engine.Composition` (518 code, 725 tests)
 - [ ] `Engine.DefaultApp` (1,678 code, 1,237 tests)
 - [ ] `Engine.GUI` (3,789 code, 2,470 tests)
-- [ ] `Engine.Input` (509 code, 523 tests)
+- [x] `Engine.Input` (509 code, 523 tests; measured 509 code and 523 test lines, 530 and 580 in
+      C#). COMPLETE, 12 cases, the Beef's 12. The runtime hookup: the subsystem owns the action
+      runtime, the input kind tracker and the DEVICE SOURCE SEAM, and evaluates its own actions and
+      every run's as the frame BEGINS (order -620: after the GUI marks what it takes, before
+      physics and the scenes, whose fixed steps run in their own BeginFrame), so what a scene reads
+      is this frame's input. The seam is the play in editor story: the player hands over the
+      shell's devices and an editor's game tab its viewport's gated facades, so the same map
+      evaluates either way, with a per surface SCENE BINDING that rides the override (clearing the
+      provider clears it) and a guarded clear so a closing tab cannot drop a different still open
+      tab's source. Plus the fitted source, which maps a window's mouse and fingers into a game's
+      render space, turn included, so a letterboxed or turned present reads in the game's own
+      frame, and the fit's bars map outside the image rather than swallowing the point.
+      TWO DIVERGENCES. The facade is a PLAIN SERVICE, as `Engine.Audio`'s is: `[ServiceFacade]` and
+      `[Scriptable]` go, since the host language is the script language, and `Describe` returns a
+      STRING rather than a view into a buffer the facade kept, so its "valid until the next call"
+      rule goes with it. And the scene binding is an `object`, where the Beef compared an opaque
+      `void*`: a reference compares the same way and keeps the module free of `Scene` just as
+      well.
 - [x] `Engine.Model` (136 code, 0 tests; measured 136 code lines and no suite, 184 code and 437
       test lines in C#), as `Diligent.Engine.Models` under the `Model` to `Models` rename.
       COMPLETE, 8 cases, NONE of them the Beef's, which shipped no suite for this module. A cooked
