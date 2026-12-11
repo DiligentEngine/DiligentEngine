@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The scene's player of sequences: every play running in a scene, stepped in the order they
+       started, what a play reports (to its owner as entity events, else out on the run's bus), and
+       the component that plays one from an entity with a cast picked in the inspector. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.Sequencing</RootNamespace>
+    <AssemblyName>Diligent.Engine.Sequencing</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Engine.Domain\Diligent.Engine.Domain.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Sequencing.Resource\Diligent.Sequencing.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Messaging\Diligent.Messaging.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | THE PIPELINE BLOCK IS CLOSED but for `Pipeline.Registration`'s one held line (the audio sequence tracks, which wait for `Engine.Audio`): waves 7 to 13 are done, wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,093 tests pass over 159 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution. ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 141 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1489 under `Code/` |
+| modules ported | 142 of 155 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1483 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4476,7 +4476,27 @@ only, by decision 30.
 - [ ] `Engine.Player.Web` (326 code, 0 tests)
 - [ ] `Engine.Project` (1,057 code, 1,297 tests)
 - [ ] `Engine.Run` (2,876 code, 1,771 tests)
-- [ ] `Engine.Sequence` (726 code, 367 tests)
+- [x] `Engine.Sequence` (726 code, 367 tests; measured 726 code and 367 test lines, 756 and 379 in
+      C#), as `Diligent.Engine.Sequencing` under the `Sequence` to `Sequencing` rename. COMPLETE,
+      9 cases, the Beef's 9. A scene's player of sequences: every play running in the scene,
+      stepped in the order they started right after the behaviors (order -99), each holding its
+      sequence loaded while it runs; what a play reports goes to its OWNER as entity events, or,
+      with no owner, out on the RUN'S BUS as a notice naming its play (so every scene in the run
+      can hear it), and an event track bound to an actor posts to that actor. Plus the play handle
+      a caller keeps, the component that plays a sequence from an entity with the cast picked in
+      the inspector (started and stepped in the same frame, stopped when its entity is disabled or
+      destroyed, forgotten again when the scene stops so the next run autoplays), and the finish
+      named for a caller.
+      THREE DIVERGENCES. The notice carries plain STRINGS: the Beef interned its name and value
+      for the life of the process because they were views a script might keep past its handler, and
+      a C# string is already the keeper's, so the whole `SequenceText` table goes. The play handle
+      holds a WEAK REFERENCE to the scene where the Beef went through the script weak table, which
+      the no-scripting decision takes; it is the same guarantee, and the handle stays a value a
+      caller can keep. And the Beef abandoned its plays in the system's DESTRUCTOR, which the port
+      has not got: the system is `IDisposable` and the scene disposes its systems at its own
+      teardown, which is where that work belongs. Everything that reaches a sequence track carries
+      `RequiresUnreferencedCode` or, on an override whose base has none, a suppression, as the
+      property animator already did.
 - [x] `Engine.Spline` (390 code, 213 tests; measured 390 code and 213 test lines, 388 and 215 in
       C#). COMPLETE, 5 cases, the Beef's 5. An authorable curve as scene DATA with no subsystem
       behind it, the queries that answer in WORLD space (sample at a parameter, at a DISTANCE
