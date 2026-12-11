@@ -33,7 +33,7 @@ public sealed class CollisionShapeFactory : IResourceFactory
         }
 
         CollisionShape shape = new CollisionShape { Convex = source.Convex };
-        shape.Blob.AddRange(source.ShapeBlob);
+        shape.Blob = source.ShapeBlob.ToArray();
 
         // The outline is stored flat and read back in threes; a trailing partial vertex is dropped
         // rather than read past.

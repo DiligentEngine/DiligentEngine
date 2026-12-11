@@ -65,7 +65,7 @@ public sealed class PhysicsResourceTests
         drop.Shapes.Add(new ShapeDesc
         {
             Kind = ShapeKind.Cooked,
-            Cooked = shape.Get.Blob.ToArray(),
+            Cooked = shape.Get!.Blob,
         });
 
         BodyId body = world.CreateBody(drop);

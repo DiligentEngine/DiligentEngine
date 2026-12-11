@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 112 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1849 under `Code/` |
+| modules ported | 113 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1813 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -3895,7 +3895,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 
 - [ ] `Pipeline.Registration` (276 code, 276 tests)
 
-### Wave 12: 4 of 5 (14,610 code, 9,578 tests)
+### Wave 12: 5 of 5, COMPLETE (14,610 code, 9,578 tests)
 
 Not Foundation or Pipeline, but the five Engine modules that close them: `Render.Pipeline` and `Scene.Pipeline` reach up into these, and inverting that edge would be a redesign of the domain split rather than a port.
 
@@ -3957,7 +3957,34 @@ Not Foundation or Pipeline, but the five Engine modules that close them: `Render
       neither of which the port has (that pair went with their subjects when `Core` landed). The
       shape it checks, a list whose element is a bound reference to a clip and an element's id, is
       the same and is what a reader of this component goes through.
-- [ ] `Engine.Physics` (3,177 code, 2,035 tests)
+- [x] `Engine.Physics` (3,177 code, 2,035 tests; measured 2,779 code and 2,355 test lines),
+      COMPLETE, 58 cases, the Beef's 58. Physics as the scene sees it: the rigid body, collider,
+      joint and character components, the per scene world that builds them at the scene's start and
+      reconciles them against the active edges, the fixed step (the teleport check, the kinematic
+      follow, the held forces, the live motors, the character recipe), the render frame's
+      interpolation, the queries a game asks of space, the static capsules a vegetation system
+      contributes, the static geometry the navigation bake reads, the contacts posted as entity
+      events, the body wireframes, and the subsystem that drives each scene's interpolation.
+      FIVE DIVERGENCES, two of them in `Diligent.Physics.Resource`.
+      A COOKED SHAPE'S BLOB IS AN ARRAY, so a body's `ShapeDesc.Cooked` BORROWS it
+      (`ReadOnlyMemory`, decision 33) instead of copying the blob every time a body is described;
+      the factory assigns it once. `CollisionShape.Blob` and its factory, in this commit, and the
+      resource suite's one line that took a copy.
+      THE BODY BUFFERS HOLD ARRAYS for the same reason: a heightfield's world heights and a holed
+      field's cooked rim are what a `ShapeDesc` points at while the body is made.
+      THE SETTINGS BLOCK IS A CLASS (decision 32) and serializes its two lists through Core's own
+      list serializers, which have the wire shape the Beef hand wrote. The system's typed accessor
+      for it is `PhysicsSettings`, since `Settings` is the base's own `object` seam.
+      THE SYSTEM IS `IDisposable`: it owns the world, and the Beef freed it in a destructor. A stop
+      still drops the world before then, and a scene disposes every system that is.
+      THE SUITE SHARES ONE NON PARALLEL COLLECTION, as the foundation's physics suite does: Jolt's
+      allocator is process wide, and two worlds standing up at once free its temp allocator out of
+      order, which ABORTS the process rather than failing a case.
+      And one trap worth naming, caught by the ported tests. `BodyId`'s invalid value is all ones,
+      so `default(BodyId)` is BODY NOUGHT, not "no body": a joint with no target resolved to
+      whichever body held slot nought, and `= default` on a removed component's handle left it
+      naming a live body. Only `new BodyId()` is the invalid handle. `JointId` and `CharacterId`
+      are generation based, where `default` IS invalid, which is what made the slip easy.
 - [x] `Engine.Scene` (228 code, 229 tests; measured 198 code and 236 test lines), as
       `Diligent.Engine.Scenes` by decision 19. COMPLETE, 5 cases, the Beef's 5. The application
       level scene driver: it owns the registry, fans the composition and the three observer
