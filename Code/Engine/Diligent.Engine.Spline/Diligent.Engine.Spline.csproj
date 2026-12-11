@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Authorable curves as scene data, and the follower that moves along one: no tick of its own
+       beyond advancing the followers, and no subsystem. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.Spline</RootNamespace>
+    <AssemblyName>Diligent.Engine.Spline</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Engine.Domain\Diligent.Engine.Domain.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Spline\Diligent.Spline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

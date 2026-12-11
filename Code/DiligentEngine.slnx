@@ -171,6 +171,8 @@
     <Project Path="Engine/Diligent.Engine.Audio.Tests/Diligent.Engine.Audio.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Models/Diligent.Engine.Models.csproj" />
     <Project Path="Engine/Diligent.Engine.Models.Tests/Diligent.Engine.Models.Tests.csproj" />
+    <Project Path="Engine/Diligent.Engine.Spline/Diligent.Engine.Spline.csproj" />
+    <Project Path="Engine/Diligent.Engine.Spline.Tests/Diligent.Engine.Spline.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Physics/Diligent.Engine.Physics.csproj" />
     <Project Path="Engine/Diligent.Engine.Physics.Tests/Diligent.Engine.Physics.Tests.csproj" />
     <Project Path="Pipeline/Diligent.Pipeline.Core/Diligent.Pipeline.Core.csproj" />

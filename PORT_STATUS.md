@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | THE PIPELINE BLOCK IS CLOSED but for `Pipeline.Registration`'s one held line (the audio sequence tracks, which wait for `Engine.Audio`): waves 7 to 13 are done, wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,093 tests pass over 159 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution. ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 138 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1512 under `Code/` |
+| modules ported | 139 of 155 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1504 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4446,7 +4446,19 @@ only, by decision 30.
 - [ ] `Engine.Project` (1,057 code, 1,297 tests)
 - [ ] `Engine.Run` (2,876 code, 1,771 tests)
 - [ ] `Engine.Sequence` (726 code, 367 tests)
-- [ ] `Engine.Spline` (390 code, 213 tests)
+- [x] `Engine.Spline` (390 code, 213 tests; measured 390 code and 213 test lines, 388 and 215 in
+      C#). COMPLETE, 5 cases, the Beef's 5. An authorable curve as scene DATA with no subsystem
+      behind it, the queries that answer in WORLD space (sample at a parameter, at a DISTANCE
+      through the arc length table, and the closest point to a world position, the query point
+      going into curve space and the sample coming back out), the bare component's seed at its
+      first Initialize, and the follower that advances along another entity's spline at a constant
+      speed, aligning to the tangent, stopping at an open end and wrapping on a loop or a closed
+      curve.
+      ONE DIVERGENCE: the component's curve is a plain managed reference. The Beef's manager made
+      the curve AND deleted it, because a component is a struct in a packed pool that cannot own
+      heap data and the pool copies it on every swap remove; a managed reference rides those copies,
+      so the create hook still makes the curve (a component without one is no spline) and the
+      destroy hook only lets it go.
 
 ## The RHI samples
 
