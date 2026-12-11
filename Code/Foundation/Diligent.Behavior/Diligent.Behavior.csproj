@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The behaviour contract: what a game's own classes derive from, what they listen for and
+       expose, and the registry a host makes them through. Both hosts link this and the game's own
+       assembly references it, so NOTHING here loads an assembly: that call cannot exist in an
+       assembly the NativeAOT player links. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Behavior</RootNamespace>
+    <AssemblyName>Diligent.Behavior</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The engine wires a fresh object: its scene, its entity, its services and its message sink.
+         A game never calls those, so they are internal, as the Beef wrote them `using internal`. -->
+    <InternalsVisibleTo Include="Diligent.Engine.Behavior" />
+    <InternalsVisibleTo Include="Diligent.Behavior.Tests" />
+    <InternalsVisibleTo Include="Diligent.Engine.Behavior.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

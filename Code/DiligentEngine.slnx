@@ -167,6 +167,8 @@
     <Project Path="Engine/Diligent.Engine.Render.Tests/Diligent.Engine.Render.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Animation/Diligent.Engine.Animation.csproj" />
     <Project Path="Engine/Diligent.Engine.Animation.Tests/Diligent.Engine.Animation.Tests.csproj" />
+    <Project Path="Engine/Diligent.Engine.Behavior/Diligent.Engine.Behavior.csproj" />
+    <Project Path="Engine/Diligent.Engine.Behavior.Tests/Diligent.Engine.Behavior.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Audio/Diligent.Engine.Audio.csproj" />
     <Project Path="Engine/Diligent.Engine.Audio.Tests/Diligent.Engine.Audio.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Models/Diligent.Engine.Models.csproj" />
@@ -235,6 +237,9 @@
     <Project Path="Foundation/Diligent.Models.IO/Diligent.Models.IO.csproj" />
     <Project Path="Foundation/Diligent.Model.GLTF/Diligent.Model.GLTF.csproj" />
     <Project Path="Foundation/Diligent.Model.FBX/Diligent.Model.FBX.csproj" />
+    <Project Path="Foundation/Diligent.Behavior/Diligent.Behavior.csproj" />
+    <Project Path="Foundation/Diligent.Behavior.Resource/Diligent.Behavior.Resource.csproj" />
+    <Project Path="Foundation/Diligent.Behavior.Tests/Diligent.Behavior.Tests.csproj" />
     <Project Path="Foundation/Diligent.Audio/Diligent.Audio.csproj" />
     <Project Path="Foundation/Diligent.Audio.Resource/Diligent.Audio.Resource.csproj" />
     <Project Path="Foundation/Diligent.Render.Api/Diligent.Render.Api.csproj" />

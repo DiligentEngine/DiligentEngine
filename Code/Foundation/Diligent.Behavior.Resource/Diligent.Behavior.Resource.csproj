@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A behaviour class as an asset: the name of a class in the game's assembly, what it derives
+       from, and the author's side of its tunables. The editor and the cook read this without the
+       engine's behaviour system. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Behavior.Resource</RootNamespace>
+    <AssemblyName>Diligent.Behavior.Resource</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Behavior\Diligent.Behavior.csproj" />
+    <ProjectReference Include="..\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

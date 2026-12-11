@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | THE PIPELINE BLOCK IS CLOSED but for `Pipeline.Registration`'s one held line (the audio sequence tracks, which wait for `Engine.Audio`): waves 7 to 13 are done, wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,093 tests pass over 159 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution. ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 143 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1467 under `Code/` |
+| current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,374 tests pass over 173 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution, each suite run from its own output directory (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
+| modules ported | 144 of 155 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1435 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4392,8 +4392,8 @@ Decision 28's block 1, the part of it waves 12 and 13 did not need. The rows are
 block rather than hiding it: a row appears here when the survey finds it, as wave 13's did.
 
 `Engine.Script.Facades` (560) and `Engine.ScriptSurface.AngelScript` have NO rows, by the no
-scripting decision, and `Engine.GameScript.Tests` goes with them. `Engine.Behavior` comes in native
-only, by decision 30.
+scripting decision, and `Engine.GameScript.Tests` goes with them. `Engine.Behavior` came back as a GREENFIELD
+module by decision 34, and its row below says what that means.
 
 - [x] `Engine.Audio` (2,275 code, 1,265 tests; measured 2,275 code and 1,265 test lines, 2,727 and
       1,374 in C#). COMPLETE, 31 cases, the Beef's 31. The application level audio: the scene's
@@ -4414,7 +4414,49 @@ only, by decision 30.
       ONE FIX THE PORTED SUITE FOUND: `SetClip` guarded its rebind with "only when there is a
       manager", which left a direct override in place, and the Beef's unconditional `Rebind` clears
       it. `SetClipSwapsTheIdentityAndLeavesThePlayingVoiceAlone` failed on exactly that.
-- [ ] `Engine.Behavior` (2,690 code, 2,673 tests), native only (decision 30)
+- [x] `Engine.Behavior` (2,690 code, 2,673 tests): NOT A TRANSLATION. Decision 30 excluded the
+      module and decision 34 replaced it with a GREENFIELD one, the user's call, because the sample
+      games need behaviours and the Beef's suite stands on a script backend this port does not
+      have. What landed is three projects and 43 cases, all written (the Beef's `NativeBehaviorTests`
+      is the seed its lifecycle cases grew from):
+      `Diligent.Behavior` (Foundation, 7 cases) is the contract a game's own assembly references:
+      the three bases, the fault, the service lookup, the declared messages and properties, the
+      value they carry, and the class REGISTRY a host makes an object through. Nothing in it loads
+      an assembly, because the hot reload spike measured that `LoadFromAssemblyPath` is
+      `[RequiresUnreferencedCode]` and throws under NativeAOT, so that call cannot sit in an
+      assembly the player links.
+      `Diligent.Behavior.Resource` (Foundation) is the class ASSET: the name of a class in the
+      game's assembly, what it derives from, and the author's side of its tunables. Its data
+      version is 1 and the port's own: the Beef's record carried script text, includes, harvested
+      handler names, a coroutine flag and a language id, none of which exists here, so a project's
+      behaviour assets are reproduced rather than migrated.
+      `Diligent.Engine.Behavior` (36 cases) is the runtime: an entity's ordered behaviours and the
+      scene's Level, the host they share, the deferred messages, the bus events, and the replicated
+      properties that travel with a networked entity. The Beef's SEMANTICS are kept, which is what
+      makes this a port of a design rather than a new one: the throttled update banking the
+      accumulated delta, the enable and disable edges, an inactive entity freezing its behaviours
+      without starting them again, a fault disabling exactly one behaviour, the drain capped
+      against a send loop, and a host torn down when nothing pins it so every play starts fresh.
+      WHAT THE PORT DROPPED, all of it the script object model: `Invoke(name, Span<ScriptValue>)`
+      dispatch (a hook is an override), the `ScriptValue` marshalling and `NativeBehaviorTypes`
+      (402 lines decision 29 had measured as having to come), the harvested handler list (a
+      behaviour SUBSCRIBES, so the gate the Beef got from the cook is had by construction), the
+      coroutine machinery (a game uses the language's own and stops it in its destroy), and the
+      language dimension (there is one language).
+      ONE HOOK IS NEW, and the written suite is what found it: properties are declared by the
+      object, so there is nowhere to put an authored value until it has spoken. `OnConfigure` runs
+      as the object is made, before the values are applied, and `OnStart` then sees them in place,
+      which is the order the Beef had for free. The same suite caught the run host handing back its
+      random generator BY VALUE, a struct, so every draw read the same number.
+      LAYER B IS NOT HERE and is not blocking: the cook that produces a class asset from a game's
+      code, and the editor's collectible context that loads its assembly, land with the tooling
+      block. Until then a game's classes are registered by hand or by a project reference, which is
+      what the NativeAOT player will require at export anyway.
+      THE BEEF MODULE'S `.bf` FILES ARE GONE with this commit, as every other ported row's are, so
+      the counters need no exception read into them. They were kept on disk while decision 30 held
+      the module out, and the hold is what ended; what the greenfield module does not carry (the
+      script half, the coroutines, the debugger hooks) is readable in the Sedulous tree at the
+      imported commit, which is where anything not yet carried is read from.
 - [ ] `Engine.Composition` (518 code, 725 tests)
 - [ ] `Engine.DefaultApp` (1,678 code, 1,237 tests)
 - [ ] `Engine.GUI` (3,789 code, 2,470 tests)
@@ -6215,6 +6257,51 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     because its mutators add and remove (the material property overrides), keeps an array beside
     it rebuilt when `MaterialOverrideVersion` moves, which every mutator bumps. Nothing in the
     hot path allocates per frame, which is what the Beef's pointers bought.
+34. **2026-12-11. `Engine.Behavior` comes back as a GREENFIELD, native only module, with a
+    WRITTEN suite, the user's call, superseding decision 30.** The reason is the samples: a game's
+    logic has nowhere to live without it, and delaying it would have landed `Engine.Run`,
+    `Engine.Composition` and `Engine.DefaultApp` with a held seam each and reopened all three
+    later.
+
+    WHAT THE USER GRANTED, which no other row has: the suite may be WRITTEN rather than translated.
+    Decision 24 is the precedent (the DX12 suites, where no Beef suite existed), and the reason is
+    decision 29's measurement: of 2,673 Beef test lines, 152 are natively shaped and the rest reach
+    native behaviour through an AngelScript fixture. `NativeBehaviorTests` is the seed the
+    lifecycle cases grew from, and every other case is the port's own. The rule that still holds is
+    the one that matters: no code landed ahead of its tests.
+
+    THE SPLIT IS FORCED, not chosen. The hot reload spike (stage 0) measured that
+    `LoadFromAssemblyPath` is `[RequiresUnreferencedCode]` and throws `PlatformNotSupportedException`
+    under NativeAOT, which under this engine's warnings-as-errors cannot sit in an assembly the
+    player links. So the CONTRACT is Foundation (`Diligent.Behavior`), which the player, the editor
+    and the game's own assembly all reference, and the LOADER belongs to an editor side assembly
+    that does not exist yet. The class asset is `Diligent.Behavior.Resource`, by the port's own
+    `Diligent.X` / `Diligent.X.Resource` convention, so the cook and the editor read a class
+    without the engine's behaviour system.
+
+    THE THREE DESIGN CALLS, each because the host language is the script language:
+
+    - A hook is an OVERRIDE, not a named handler. The Beef dispatched through the script object
+      model because a script backend and a native class had to answer the same calls.
+    - What a behaviour listens for is DECLARED, not harvested. The Beef's cook read the source for
+      `on<Name>` handlers and the engine gated delivery on that list; the native path matched
+      method names by reflection, which the player cannot do at all. A subscription gives the same
+      gate by construction and costs a game nothing it was not writing anyway.
+    - A tunable is DECLARED too, with a getter and a setter, for the same reason: the inspector,
+      the authored overrides and the replication all read one list and none of them reflects.
+      `[BehaviorProperty]` as generated sugar can come later without changing the contract.
+
+    WHAT IS STILL OWED (Layer B, with the tooling block): the cook that produces a class asset from
+    a game's project, `dotnet build` over that project with its errors reported at their source
+    line, and the editor's collectible context so a rebuild reloads. Raptor's own C# plugin is the
+    worked precedent for all three, and the player's half is static linking, which the
+    `PluginRegistry` pattern already does.
+
+    WHY `HoldoutAS` STILL DOES NOT JOIN, which this decision does not change: it was written to
+    find out whether C# gameplay lagged, and the lag turned out to be the GUI restyling after every
+    click, fixed upstream. The fix arrives with the upstream pass, and the sample does not need to
+    be ported to carry its answer. Every other sample game is in scope.
+
 ## Open questions
 
 Still open, from `PortPlan.md`, and each one blocks something eventually:

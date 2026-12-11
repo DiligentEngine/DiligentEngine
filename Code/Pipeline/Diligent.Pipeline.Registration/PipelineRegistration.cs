@@ -3,6 +3,7 @@ using Diligent.Animation.Pipeline;
 using Diligent.Animation.Resource;
 using Diligent.Audio.Pipeline;
 using Diligent.Audio.Resource;
+using Diligent.Behavior.Resource;
 using Diligent.Content;
 using Diligent.Engine.Animation;
 using Diligent.Engine.Audio;
@@ -89,6 +90,7 @@ public static class PipelineRegistration
         // The resource tier: every product a cooked file names.
         AnimationResources.RegisterAll();
         AudioResources.RegisterAll();
+        BehaviorResources.RegisterAll();
         FontResources.RegisterAll();
         GeometryResources.RegisterAll();
         HeightfieldResources.RegisterAll();
