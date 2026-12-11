@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A cooked model put into a scene as entities: the hierarchy, the per mesh material slots, a
+       skinned mesh in its skeleton's space with the root feeding it, and a rigid mesh following a
+       bone. The Beef shipped no suite for this module; these cases are the port's own. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.Models.Tests</RootNamespace>
+    <AssemblyName>Diligent.Engine.Models.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Engine.Models\Diligent.Engine.Models.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Animation.Resource\Diligent.Animation.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Geometry.Resource\Diligent.Geometry.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Materials.Resource\Diligent.Materials.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+</Project>

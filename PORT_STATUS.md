@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | THE PIPELINE BLOCK IS CLOSED but for `Pipeline.Registration`'s one held line (the audio sequence tracks, which wait for `Engine.Audio`): waves 7 to 13 are done, wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,093 tests pass over 159 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution. ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 137 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1513 under `Code/` |
+| modules ported | 138 of 155 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1512 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4419,7 +4419,24 @@ only, by decision 30.
 - [ ] `Engine.DefaultApp` (1,678 code, 1,237 tests)
 - [ ] `Engine.GUI` (3,789 code, 2,470 tests)
 - [ ] `Engine.Input` (509 code, 523 tests)
-- [ ] `Engine.Model` (136 code, 0 tests)
+- [x] `Engine.Model` (136 code, 0 tests; measured 136 code lines and no suite, 184 code and 437
+      test lines in C#), as `Diligent.Engine.Models` under the `Model` to `Models` rename.
+      COMPLETE, 8 cases, NONE of them the Beef's, which shipped no suite for this module. A cooked
+      model put into a scene as entities, outside any project's prefabs, which is what a host that
+      cooks a model file at run time does with it: the node hierarchy under one root, a mesh
+      component per meshed node binding only the materials its own submeshes index, a skinned mesh
+      reparented into its skeleton's space at identity, ONE skeletal animator on the root feeding
+      every skinned mesh (the first clip, or the rest pose when the caller asks for no animation),
+      and one bone attachment per bone for the unskinned meshes under it. The cases were written
+      against what the Beef file does, and they measure it through REAL resolved resources: the
+      stage cooks the meshes, the materials, the skeleton and the clip into a scratch database and
+      binds the manifest, because the behaviour here is a walk over a resolved model.
+      ONE DIVERGENCE IT FORCED, outside the module: `MeshComponent.SetMaterials` now takes a span
+      of NULLABLE materials. The Beef's `Span<Material>` held nulls happily, and this is the one
+      caller that passes them, for a slot the manifest names and nothing resolves; the slot binds
+      an empty reference rather than shifting the ones after it, so a submesh keeps its own slot.
+      The port had narrowed the signature to non-null elements, and nothing had caught it because
+      every other caller passes real materials.
 - [ ] `Engine.Net` (118 code, 252 tests)
 - [ ] `Engine.Player` (776 code, 0 tests)
 - [ ] `Engine.Player.Android` (94 code, 0 tests)

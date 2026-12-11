@@ -118,7 +118,10 @@ public struct MeshComponent : ISerializable, IComponentResources
         Materials.Add(reference);
     }
 
-    public void SetMaterials(ReadOnlySpan<Material> list)
+    /// NULLABLE elements, as the Beef's span of materials was: a model whose mesh names a material
+    /// slot nothing resolves passes a null there, and that slot binds an EMPTY reference rather
+    /// than shifting the ones after it (Diligent.Engine.Models does exactly this).
+    public void SetMaterials(ReadOnlySpan<Material?> list)
     {
         if (Materials == null)
         {
@@ -126,7 +129,7 @@ public struct MeshComponent : ISerializable, IComponentResources
         }
 
         Materials.Clear();
-        foreach (Material material in list)
+        foreach (Material? material in list)
         {
             Ref<Material> reference = new Ref<Material>(Guid.Empty);
             reference.SetDirect(material);
