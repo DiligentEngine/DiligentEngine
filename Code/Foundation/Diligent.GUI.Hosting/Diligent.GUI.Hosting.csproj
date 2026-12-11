@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The GUI on the runtime's multi window graphics host: one GUI, a root per window with that
+       window's VG context, renderer and pass targets, the picture baker serving every window, a
+       root drawn offscreen into a picture, and a root drawn into a pass its caller owns (an
+       engine's overlays). A library of its own, as the Beef had it, so the GUI module itself
+       depends on no device. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.GUI</RootNamespace>
+    <AssemblyName>Diligent.GUI.Hosting</AssemblyName>
+    <Description>The GUI hosted on the graphics device: windows, panes, bakes and passes.</Description>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, of which this module
+         names a few; an unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The RHI's handle vocabulary, as every module that names a device object links it. -->
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts\Diligent.Fonts.csproj" />
+    <ProjectReference Include="..\Diligent.Graphics\Diligent.Graphics.csproj" />
+    <ProjectReference Include="..\Diligent.GUI\Diligent.GUI.csproj" />
+    <ProjectReference Include="..\Diligent.GUI.Shell\Diligent.GUI.Shell.csproj" />
+    <ProjectReference Include="..\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\Diligent.Input\Diligent.Input.csproj" />
+    <ProjectReference Include="..\Diligent.Profiling\Diligent.Profiling.csproj" />
+    <ProjectReference Include="..\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.Capture\Diligent.RHI.Capture.csproj" />
+    <ProjectReference Include="..\Diligent.Shaders\Diligent.Shaders.csproj" />
+    <ProjectReference Include="..\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
+    <ProjectReference Include="..\Diligent.Shell\Diligent.Shell.csproj" />
+    <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\Diligent.VG\Diligent.VG.csproj" />
+    <ProjectReference Include="..\Diligent.VG.Renderer\Diligent.VG.Renderer.csproj" />
+    <ProjectReference Include="..\Diligent.VG.SVG\Diligent.VG.SVG.csproj" />
+  </ItemGroup>
+
+</Project>

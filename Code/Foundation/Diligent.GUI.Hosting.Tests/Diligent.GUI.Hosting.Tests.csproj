@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The GUI's host on the Null RHI backend and the null shell: the atlas packer's arithmetic,
+       the GPU picture baker, a root drawn into a caller's pass, and the window host itself. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.GUI.Hosting.Tests</RootNamespace>
+    <AssemblyName>Diligent.GUI.Hosting.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, of which these name a
+         few; an unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.GUI.Hosting\Diligent.GUI.Hosting.csproj" />
+    <ProjectReference Include="..\Diligent.Graphics.Null\Diligent.Graphics.Null.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
+    <ProjectReference Include="..\Diligent.Shell.Null\Diligent.Shell.Null.csproj" />
+  </ItemGroup>
+
+</Project>
