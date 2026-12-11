@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 130 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1633 under `Code/` |
+| modules ported | 131 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1626 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -3920,7 +3920,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       "GUI.VFS: the first satellite" below holds its three divergences; the row went unticked when
       it landed and is ticked here.
 
-### Wave 9: 4 of 6 (7,551 code, 5,612 tests)
+### Wave 9: 5 of 6 (7,551 code, 5,612 tests)
 
 - [ ] `ModelImporter` (3,654 code, 3,200 tests)
 - [x] `GUI.Hosting` (2,453 code, 1,297 tests; measured 2,652 code and 1,607 test lines, the
@@ -3987,7 +3987,20 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       the GUI's. The compiler found it, as the Beef's author did.
       The failure handler and the capture are not owned, a C# delegate replaced being simply
       dropped where the Beef deleted the last.
-- [ ] `GUI.Pipeline` (393 code, 338 tests)
+- [x] `GUI.Pipeline` (393 code, 338 tests; measured 370 code and 515 test lines, 435 and 576 in
+      C#). COMPLETE, 9 cases, the Beef's 9. The GUI's sources, cooked: the document (`.xml`) and
+      style sheet (`.css`) assets, each LINKING a file in the sources tree; the builders, which
+      VALIDATE before they write (a document through the markup loader with every element type the
+      tools register, a sheet through the CSS parser and its property name check), so markup that
+      does not parse fails the cook while an unknown element, attribute or property is a warning
+      with its line; the guids a source names, recorded as the product's runtime references when
+      they are assets and warned of when they are not; the importer; and the two starters.
+      ONE DIVERGENCE: the registration lock is a `lock` over an object where the Beef held a
+      Monitor, and the creators' helper takes an `Asset` rather than being generic over one, since
+      an Asset already is ISerializable here.
+      ITS SUITE TAKES A NON PARALLEL COLLECTION. The element types register once per process and
+      the concurrent case measures THAT first registration, which is why the Beef named its class
+      to sort first; a collection says the same thing without depending on a name.
 - [x] `Sequence.Resource` (measured 255 code, 251 tests; 320 and 297 in C#). COMPLETE, 6 cases,
       the Beef's 6. `Sequencing.Resource`, under its library's rename. The cooked sequence, its
       factory, and the NESTED track kind: another sequence played inside one over a section of its

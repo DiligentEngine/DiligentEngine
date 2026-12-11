@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The GUI's sources, cooked: the document and style sheet assets, each linking a file in the
+       sources tree, the builders that validate through the markup loader and the CSS parser before
+       they write, the guid references a cooked record carries, the importer and the New Asset
+       starters. Tooling only. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.GUI.Pipeline</RootNamespace>
+    <AssemblyName>Diligent.GUI.Pipeline</AssemblyName>
+    <Description>The GUI document and style sheet assets and their cooks.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI\Diligent.GUI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Code\Diligent.GUI.Code.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Gamekit\Diligent.GUI.Gamekit.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Resources\Diligent.GUI.Resources.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Toolkit\Diligent.GUI.Toolkit.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>
