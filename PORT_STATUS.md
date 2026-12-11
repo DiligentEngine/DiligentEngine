@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 116 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1753 under `Code/` |
+| modules ported | 117 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1750 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -3881,7 +3881,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       and the source is given a fresh one, so nothing reads a moved sequence.
 - [ ] `PropertyAnimation.Pipeline` (146 code, 193 tests)
 
-### Wave 10: 2 of 3 (4,837 code, 3,346 tests)
+### Wave 10: 3 of 3 (4,837 code, 3,346 tests)
 
 - [x] `GUI.Docking` (4,283 code, 2,867 tests; measured 4,893 code and 3,282 test lines). COMPLETE,
       77 cases, the Beef's 77, as 6,517 code and 3,975 test lines. Docking whole: the LAYOUT as
@@ -3948,7 +3948,14 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       `TextureViewHandle` has no null, so where the Beef said a missing twin view was null the port
       says invalid, and `ColorAlternateView` is documented that way: the alternate view's absence
       is the invalid handle, which is what the test asserts.
-- [ ] `Sequence.Pipeline` (127 code, 236 tests)
+- [x] `Sequence.Pipeline` (127 code, 236 tests; measured 96 code and 197 test lines, 115 and 220
+      in C#). COMPLETE, 4 cases, the Beef's 4. The sequence's authoring side: the asset, whose
+      source IS the cooked form and which describes ITSELF rather than carrying the generator's
+      mark, because its legacy reader has to tell a version 0 record (a property track's target
+      under `component`) by the missing envelope; the builder that writes the source through
+      unchanged; and the New Asset creator. No divergence beyond the port's own idioms: the
+      registration's `GlobalSerializableRegistry` reads `.Current`, and `BeginVersionedPayload`
+      and its close are `VersionedPayload.Begin` and `.End`.
 
 ### Wave 11: 0 of 1 (276 code, 276 tests)
 

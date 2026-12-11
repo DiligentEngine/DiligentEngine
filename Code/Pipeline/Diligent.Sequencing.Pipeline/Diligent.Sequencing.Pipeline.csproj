@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The sequence's authoring side: the asset (which describes itself, for its legacy reader), the
+       builder that writes its source through unchanged, and the New Asset creator. Tooling only. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Sequencing.Pipeline</RootNamespace>
+    <AssemblyName>Diligent.Sequencing.Pipeline</AssemblyName>
+    <Description>The sequence asset, its builder and its creator.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Sequencing\Diligent.Sequencing.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Sequencing.Resource\Diligent.Sequencing.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>
