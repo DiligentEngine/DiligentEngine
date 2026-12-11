@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 125 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1694 under `Code/` |
+| modules ported | 126 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1687 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1659,7 +1659,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       are struct PROPERTIES, so the test assigns the whole value where the Beef wrote one field
       through the getter, which here would change a copy and nothing else.
 
-### Wave 7: 12 of 17 (65,718 code, 42,641 tests)
+### Wave 7: 13 of 17 (65,718 code, 42,641 tests)
 
 - [x] `GUI` (50,835 code, 30,812 tests)
       COMPLETE as of 2026-12-10: every file of the module is ported, `Sedulous.GUI` is gone, and
@@ -3046,7 +3046,18 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       out of, so the Beef's `group.IsActive` over a material's own defaults is
       `group.IsActiveByDefault`. That was `Materials`' call, not this module's; it is noted
       because this module's tests are the first callers to meet it.
-- [ ] `Fonts.Pipeline` (533 code, 390 tests)
+- [x] `Fonts.Pipeline` (533 code, 390 tests; measured 424 code and 413 test lines, 499 and 489 in
+      C#). COMPLETE, 7 cases, the Beef's 7. The font's authoring side: the asset and its bake mode,
+      the importer, and the builder at version 10, which bakes either a coverage RAMP (one entry
+      per authored size, each with its own atlas) or ONE distance field atlas that scales, into the
+      cooked record's flat parallel arrays plus the concatenated pixels and the font file itself.
+      It installs HarfBuzz in its CONSTRUCTOR, not in Build, because the cook builds items on job
+      workers and installing from each raced another worker's shaper lookup.
+      TWO DIVERGENCES. The bake takes its font bytes as a SPAN of the list the read filled, where
+      the Beef handed the list over and the font took ownership of it, and the appended pixels are
+      copied byte by byte into the stream's list.
+      `[Scriptable]` on the bake mode is gone with the script surface, and its script domain is the
+      string `"pipeline"`, which is what TypeDomain takes here.
 - [x] `Render.Api` (452 code, 0 tests; measured 676 code lines). COMPLETE, and no tests, as
       the Beef has none: it is a SEAM of interfaces and value types, naming only core, RHI and
       scene types so a tool can drive scene rendering or register an overlay without linking the

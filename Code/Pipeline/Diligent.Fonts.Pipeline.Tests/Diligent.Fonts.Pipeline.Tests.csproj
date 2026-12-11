@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The font pipeline's suite: a coverage ramp cooked to an entry per size and bound through the
+       runtime factory, the single distance field entry with its cooked range, the glyphs HarfBuzz's
+       shaping reaches kept in a field bake, where HarfBuzz is installed, the appended range's round
+       trip, the importer's extensions and a missing source file. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Fonts.Pipeline.Tests</RootNamespace>
+    <AssemblyName>Diligent.Fonts.Pipeline.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Fonts.Pipeline\Diligent.Fonts.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
+  </ItemGroup>
+
+</Project>
