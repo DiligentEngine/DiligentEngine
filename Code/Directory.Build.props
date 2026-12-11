@@ -93,4 +93,25 @@
     <NoWarn>$(NoWarn);CA1859</NoWarn>
   </PropertyGroup>
 
+  <!-- THE BATTERY'S THREAD CAP, in every suite rather than on a command line.
+
+       xunit fans a suite's collections out at ONE THREAD PER CORE by default, which on a
+       twenty processor machine is twenty suites' worth of scenes, meshes and snapshots being
+       built at once inside a single test process. Four is what the engine's battery runs at: it
+       keeps the wall clock down without the memory spike that got a whole solution run killed on
+       2026-12-11.
+
+       As a FILE rather than a `xUnit.MaxParallelThreads=4` run setting on a `dotnet test`
+       command line, because a flag is remembered by whoever typed it last and this has to hold
+       for every run, every session and every host: `dotnet test`, the IDE, and the test executable run directly (a v3 suite IS an
+       executable, and it reads this from beside itself). The five suites that disable
+       parallelization outright keep doing so by attribute; this is the cap for the rest.
+
+       Tests only: the shipping projects have nothing to run. -->
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+    <Content Include="$(MSBuildThisFileDirectory)xunit.runner.json"
+             Link="xunit.runner.json"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
