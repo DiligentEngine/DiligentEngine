@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Docking: the layout as data, the controller over it, the widgets that show it, the drops a
+       user makes, and the floats the host opens as OS windows. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.GUI.DockingTests</RootNamespace>
+    <AssemblyName>Diligent.GUI.Docking.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <!-- The linked RHI Aliases.cs declares the whole handle vocabulary, of which these name a
+         few; an unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The docking ids, as the module itself has them: a node and a surface are both numbered,
+         and the RHI's handle vocabulary, which the host windows' bed names a few of. -->
+    <Compile Include="..\Diligent.GUI.Docking\Aliases.cs" Link="Aliases.cs" />
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="RhiAliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.GUI.Docking\Diligent.GUI.Docking.csproj" />
+    <ProjectReference Include="..\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
+    <ProjectReference Include="..\Diligent.VG.Renderer\Diligent.VG.Renderer.csproj" />
+    <ProjectReference Include="..\Diligent.Graphics.Null\Diligent.Graphics.Null.csproj" />
+    <ProjectReference Include="..\Diligent.Shell.Null\Diligent.Shell.Null.csproj" />
+  </ItemGroup>
+
+</Project>
