@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The animation pipeline's suite: a skeleton cooked and bound back with its hierarchy, and the
+       clip builder's root motion cook, with the appended fields round tripped through text. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Animation.Pipeline.Tests</RootNamespace>
+    <AssemblyName>Diligent.Animation.Pipeline.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Animation.Pipeline\Diligent.Animation.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
+  </ItemGroup>
+
+</Project>

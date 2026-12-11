@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The animation domain's authoring side: the skeleton, clip and graph assets with their
+       builders (the clip's bakes root motion), the graph's edit model, and the New Asset creator.
+       Tooling only. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Animation.Pipeline</RootNamespace>
+    <AssemblyName>Diligent.Animation.Pipeline</AssemblyName>
+    <Description>The animation assets, their builders and the graph edit model.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Animation\Diligent.Animation.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Animation.Resource\Diligent.Animation.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

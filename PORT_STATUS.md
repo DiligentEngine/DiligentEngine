@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 121 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1729 under `Code/` |
+| modules ported | 122 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1712 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1659,7 +1659,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       are struct PROPERTIES, so the test assigns the whole value where the Beef wrote one field
       through the getter, which here would change a copy and nothing else.
 
-### Wave 7: 10 of 17 (65,718 code, 42,641 tests)
+### Wave 7: 11 of 17 (65,718 code, 42,641 tests)
 
 - [x] `GUI` (50,835 code, 30,812 tests)
       COMPLETE as of 2026-12-10: every file of the module is ported, `Sedulous.GUI` is gone, and
@@ -3070,7 +3070,18 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       `OverlayRegistry` constrains its parameter to a reference type, so its identity compares
       are `ReferenceEquals` rather than the Beef's `===` on an interface.
 - [ ] `Heightfield.Pipeline` (368 code, 312 tests)
-- [ ] `Animation.Pipeline` (320 code, 157 tests)
+- [x] `Animation.Pipeline` (320 code, 157 tests; measured 759 code and 232 test lines, 914 and 258
+      in C#). COMPLETE, 3 cases, the Beef's 3. The animation domain's authoring side: the
+      skeleton, clip and graph assets with their builders, the clip's baking root motion out of
+      the pose and into its curve (resolving its root against the skeleton it names, read from the
+      SOURCE database and declared as a read so a changed skeleton re-cooks the clip); the
+      GraphDocument edit model, which loads the flat source into nested objects and stores it back
+      around every snapshot, so the flat form is always what is saved and undone; the canvas
+      layout, which rides on the ASSET so none of it reaches the runtime wire; and the New Asset
+      creator with its seeded graph.
+      ONE DIVERGENCE. DeleteState, RemoveLayer, RemoveParam and RemoveEntry drop what they remove
+      instead of deleting it, which is the same property stated by the collector: the edit model
+      owned its children in the Beef, and an index re-point is the whole of the operation here.
 - [x] `Image.Pipeline` (204 code, 171 tests; measured 137 code and 131 test lines, 148 and 146 in
       C#). COMPLETE, 2 cases, the Beef's 2, as `Diligent.Imaging.Pipeline` under the `Image` to
       `Imaging` segment rename. The CPU image's authoring side: the asset with the colour space
