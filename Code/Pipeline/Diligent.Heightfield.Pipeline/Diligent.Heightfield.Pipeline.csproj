@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The heightfield's authoring side: the asset, the builder that cooks its metadata plus the
+       heights and holes streams (resampling an imported heightmap, or reading the authored
+       sidecars), the importer and the New Asset creator. Tooling only. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Heightfield.Pipeline</RootNamespace>
+    <AssemblyName>Diligent.Heightfield.Pipeline</AssemblyName>
+    <Description>The heightfield asset, its builder and its importer.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Heightfield\Diligent.Heightfield.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Heightfield.Resource\Diligent.Heightfield.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>
