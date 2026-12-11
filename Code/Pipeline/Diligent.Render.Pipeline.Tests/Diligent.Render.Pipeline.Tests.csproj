@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The render pipeline's suite: each profile asset round tripped, cooked and loaded through its
+       runtime factory, the sky and grading references declared, a profile saved before the
+       antialiasing mode left it read past that key, and the engine's highest quality level as a new
+       one starts. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Render.Pipeline.Tests</RootNamespace>
+    <AssemblyName>Diligent.Render.Pipeline.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Render.Pipeline\Diligent.Render.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The render domain's authoring side: the environment and post process profile assets and the
+       quality level, each describing itself through the settings block's own serializer, their
+       builders, and the New Asset creators. Tooling only. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Render.Pipeline</RootNamespace>
+    <AssemblyName>Diligent.Render.Pipeline</AssemblyName>
+    <Description>The render profile assets, their builders and their creators.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

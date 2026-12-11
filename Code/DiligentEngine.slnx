@@ -188,6 +188,8 @@
     <Project Path="Pipeline/Diligent.Animation.Pipeline.Tests/Diligent.Animation.Pipeline.Tests.csproj" />
     <Project Path="Pipeline/Diligent.Heightfield.Pipeline/Diligent.Heightfield.Pipeline.csproj" />
     <Project Path="Pipeline/Diligent.Heightfield.Pipeline.Tests/Diligent.Heightfield.Pipeline.Tests.csproj" />
+    <Project Path="Pipeline/Diligent.Render.Pipeline/Diligent.Render.Pipeline.csproj" />
+    <Project Path="Pipeline/Diligent.Render.Pipeline.Tests/Diligent.Render.Pipeline.Tests.csproj" />
     <Project Path="Foundation/Diligent.Vfs.Pak/Diligent.Vfs.Pak.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Resource/Diligent.Scenes.Resource.csproj" />
     <Project Path="Foundation/Diligent.Heightfield.Resource/Diligent.Heightfield.Resource.csproj" />

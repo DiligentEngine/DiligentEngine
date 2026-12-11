@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 123 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1705 under `Code/` |
+| modules ported | 124 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1700 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4153,12 +4153,23 @@ Not Foundation or Pipeline, but the five Engine modules that close them: `Render
       the scene facet by value and handed out a POINTER into itself, safe only because a domain
       module lives for the process. The facet is now the module or null.
 
-### Wave 13: 1 of 3 (1,031 code, 845 tests)
+### Wave 13: 2 of 3 (1,031 code, 845 tests)
 
 Unblocked by wave 12.
 
 - [ ] `Scene.Pipeline` (612 code, 636 tests)
-- [ ] `Render.Pipeline` (343 code, 209 tests)
+- [x] `Render.Pipeline` (343 code, 209 tests; measured 251 code and 228 test lines, 310 and 234 in
+      C#). COMPLETE, 5 cases, the Beef's 5. The render domain's authoring side: the environment and
+      post process profile assets and the render quality level, each describing ITSELF so the
+      settings block's own serializer writes the values and a field added to a block reaches its
+      profile; the three builders, which cook to their records by a copy and declare the sky and
+      grading textures as RUNTIME references (their product must exist, but their edits never
+      re-cook the profile); and the New Asset creators, under Profiles/ and Quality/.
+      ONE DIVERGENCE, which is decision 32 landing on this module. The settings asset hands out its
+      values as the settings OBJECT (`ValuesObject`) where the Beef handed out their ADDRESS
+      (`ValuesAddress`, a `void*`), because a C# settings block is a class; `SetValues` and
+      `CopyValuesInto` take `object` and copy through the block's own CopyTo, so the source and
+      profile a block keeps are preserved exactly as the Beef's field by field restore did.
 - [x] `Graphics.Gpu` (measured 76 code, 0 tests; measured 106 code and 188 test lines). Turning
       a `GraphicsDeviceDesc` into a live device on a real backend: the one place that names every
       backend at once, which is why it is a module of its own rather than a function in
