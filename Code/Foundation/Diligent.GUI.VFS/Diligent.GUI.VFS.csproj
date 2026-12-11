@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The GUI's asset seam over a VFS filesystem: the concrete loader a sheet's
+       `background-image: url(path)` and `@import` resolve through. A library of its own, as the
+       Beef had it, so the GUI module itself depends on no filesystem: an application links this
+       and hands the provider to a StyleManager. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.GUI.VFS</RootNamespace>
+    <AssemblyName>Diligent.GUI.VFS</AssemblyName>
+    <Description>The GUI's resource provider over a VFS filesystem.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.GUI\Diligent.GUI.csproj" />
+    <ProjectReference Include="..\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+    <ProjectReference Include="..\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\Diligent.VG.SVG\Diligent.VG.SVG.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>
