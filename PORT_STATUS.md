@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 114 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1802 under `Code/` |
+| modules ported | 115 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1779 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1289,7 +1289,7 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
       reason: 0xFE and 0xFD mean "take the direction from the first strong character", which is a
       different answer from a plain 0 or 1, and an enum makes passing the wrong one harder.
 
-### Wave 6: 23 of 25 (20,718 code, 10,610 tests)
+### Wave 6: 24 of 25 (20,718 code, 10,610 tests)
 
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
@@ -1405,7 +1405,31 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       UTF-8 like ufbx's. And two Beef helpers have no counterpart: EqualsIgnoreCase is
       StringComparison.OrdinalIgnoreCase, and AppendCString was DEAD CODE in the Beef, defined and
       never called, which a method-by-method diff of the two is what established
-- [ ] `Pipeline.Importer` (1,438 code, 303 tests)
+- [x] `Pipeline.Importer` (1,438 code, 303 tests; measured 1,546 code and 787 test lines, 1,831
+      and 889 in C#). COMPLETE, 18 cases, the Beef's 18. The import side: `IFileImporter` and its
+      two phase prepare, the options a review dialog edits (their settings being the reflected
+      fields of the subclass), the plan and its per resource entries, the path and clash rules
+      every importer repeats (the lowercase extension it routes on, the copy into the sources
+      tree, the ledger that tells two files of one name apart, the Code/ folder), the deferred
+      bulk writes a worker flushes, the registries, and what a plugin's Pipeline part adds and
+      takes away.
+      FIVE DIVERGENCES.
+      A PART'S SETTINGS ARE A PLAIN REFERENCE, the RefCounted retired with the collector as
+      everywhere else; the plan's copies share one object and nothing counts.
+      THE OPTIONS READ AND WRITE THEIR SETTINGS THROUGH `FieldInfo`, where the Beef walked raw
+      member offsets, and `FindBoolSetting` hands back the FIELD rather than a `bool*` into the
+      object. Every member that reflects says so with `RequiresUnreferencedCode` (open question
+      6), and `HasSettings` is a METHOD because that attribute may not sit on a property.
+      THE PATH HELPERS TAKE AND ANSWER SPANS where a span will do and strings where the caller
+      keeps the answer, rather than the Beef's views into the caller's own buffer: `CopyIntoSources`
+      and `SourcesNameFor` ANSWER the name they chose, and `ClaimSingleAsset` takes an `out`.
+      THE DEFERRED WRITE holds its envelope object and its lazy payload by reference, where the
+      Beef owned both and freed them in a destructor.
+      ITS SUITE'S ASSET IS `[Serialized]` AND `partial`, the port's generator mark, where the Beef
+      wrote `[Serializable(0, true)]`, and the two classes that use it share a NON PARALLEL
+      collection: its read counter is a static, and a case asserting "no asset was read" saw the
+      other class's reads under xunit's parallel classes. The battery caught that, not the suite
+      run on its own.
 - [ ] `Pipeline.Cook` (1,150 code, 779 tests)
 - [x] `Model.GLTF` (1,149 code, 264 tests; measured 959 code and 657 test lines). The whole
       loader over cgltf: materials with KHR unlit, specular-glossiness, emissive strength and

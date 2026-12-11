@@ -169,6 +169,9 @@
     <Project Path="Engine/Diligent.Engine.Animation.Tests/Diligent.Engine.Animation.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Physics/Diligent.Engine.Physics.csproj" />
     <Project Path="Engine/Diligent.Engine.Physics.Tests/Diligent.Engine.Physics.Tests.csproj" />
+    <Project Path="Pipeline/Diligent.Pipeline.Core/Diligent.Pipeline.Core.csproj" />
+    <Project Path="Pipeline/Diligent.Pipeline.Importer/Diligent.Pipeline.Importer.csproj" />
+    <Project Path="Pipeline/Diligent.Pipeline.Importer.Tests/Diligent.Pipeline.Importer.Tests.csproj" />
     <Project Path="Foundation/Diligent.Vfs.Pak/Diligent.Vfs.Pak.csproj" />
     <Project Path="Foundation/Diligent.Scenes.Resource/Diligent.Scenes.Resource.csproj" />
     <Project Path="Foundation/Diligent.Heightfield.Resource/Diligent.Heightfield.Resource.csproj" />

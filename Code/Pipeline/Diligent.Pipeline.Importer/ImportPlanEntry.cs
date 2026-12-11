@@ -1,0 +1,55 @@
+using System;
+using Diligent.Core.Serialization;
+using static Diligent.Core.Serialization.Serializing;
+
+namespace Diligent.Pipeline.Importer;
+
+/// One resource an import WOULD create.
+public sealed class ImportPlanEntry : ISerializable
+{
+    public ImportResourceKind Kind = ImportResourceKind.Texture;
+
+    /// The importer's deterministic base name for the resource, which is the stable key a commit
+    /// matches on.
+    public string SourceName = string.Empty;
+
+    /// What the user wants it called, defaulting to the source name.
+    public string TargetName = string.Empty;
+
+    /// An unchecked entry is skipped.
+    public bool Enabled = true;
+
+    public ImportPlanEntry()
+    {
+    }
+
+    public ImportPlanEntry(ImportResourceKind kind, string sourceName, string targetName)
+    {
+        Kind = kind;
+        SourceName = sourceName;
+        TargetName = targetName;
+    }
+
+    /// The part's own settings (a clip's root motion), a reflected object its importer made
+    /// (IFileImporter.PartSettings), shared with the plan's copies; null while nobody asked, the
+    /// part then importing as it would have. Not stored with a previous import's selection: the
+    /// part's asset holds them.
+    ///
+    /// A PLAIN REFERENCE where the Beef held a RefCounted: the collector decides when the settings
+    /// go, as everywhere else the port retired reference counting.
+    public object? Settings { get; private set; }
+
+    /// Shares `settings` (null: none), letting go of what the entry had.
+    public void SetSettings(object? settings) => Settings = settings;
+
+    public void Serialize(ISerializer ar)
+    {
+        ArgumentNullException.ThrowIfNull(ar);
+
+        ar.Key("kind");
+        SerializeEnum(ar, ref Kind);
+        Serializing.Serialize(ar, "sourceName", ref SourceName);
+        Serializing.Serialize(ar, "targetName", ref TargetName);
+        SerializeValue(ar, "enabled", ref Enabled);
+    }
+}

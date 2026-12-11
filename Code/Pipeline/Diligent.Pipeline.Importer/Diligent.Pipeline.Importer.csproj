@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The import side of the pipeline: what an importer is, the options and the plan a review
+       dialog edits, the paths and clash rules every importer repeats, the deferred bulk writes a
+       worker flushes, and the registries a host and its plugins fill. Tooling only. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Pipeline.Importer</RootNamespace>
+    <AssemblyName>Diligent.Pipeline.Importer</AssemblyName>
+    <Description>File importers: their options, plans, paths and registries.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>
