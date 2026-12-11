@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The engine half of networking: the scene install that ships the replication managers with
+       their fixed lane driver, and the once per context subsystem that pumps each run's
+       transport. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.Net</RootNamespace>
+    <AssemblyName>Diligent.Engine.Net</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Engine.Domain\Diligent.Engine.Domain.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Net.Manager\Diligent.Net.Manager.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Net.Replication\Diligent.Net.Replication.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+  </ItemGroup>
+
+</Project>

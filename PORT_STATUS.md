@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | THE PIPELINE BLOCK IS CLOSED but for `Pipeline.Registration`'s one held line (the audio sequence tracks, which wait for `Engine.Audio`): waves 7 to 13 are done, wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,093 tests pass over 159 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution. ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 139 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1504 under `Code/` |
+| modules ported | 140 of 155 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1498 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4437,7 +4437,21 @@ only, by decision 30.
       an empty reference rather than shifting the ones after it, so a submesh keeps its own slot.
       The port had narrowed the signature to non-null elements, and nothing had caught it because
       every other caller passes real materials.
-- [ ] `Engine.Net` (118 code, 252 tests)
+- [x] `Engine.Net` (118 code, 252 tests; measured 118 code and 252 test lines, 143 and 310 in C#).
+      COMPLETE, 5 cases, the Beef's 5. The engine half of networking, which is deliberately two
+      halves: the scene module that ships foundation's replication managers WITH the fixed lane
+      driver, so the two cannot be installed apart, and the once per context subsystem that owns
+      the TRANSPORT PUMP and drives every run's endpoint through that run's network controller,
+      re-read each frame so no endpoint is held across frames. Replication rides the per scene
+      fixed lane, deterministic and in lockstep with physics; transport pumps per frame in
+      PostUpdate, so a server's sends flush on the same frame whatever order the subsystems sort
+      in. The cases prove the split both ways: a round trip driven by the fixed lane, and a live
+      connection that carries nothing while that lane is paused.
+      ONE DIVERGENCE: both ticks carry an `UnconditionalSuppressMessage` for IL2026. Replication
+      reads and writes components by REFLECTION, which is what the feature is (open question 6),
+      and neither `SceneSystem.OnFixedUpdate` nor `Subsystem.PostUpdate` is annotated, so the
+      trimming boundary stops at these two overrides and says why, as
+      `PropertyAnimatorComponentManager.OnUpdate` already did.
 - [ ] `Engine.Player` (776 code, 0 tests)
 - [ ] `Engine.Player.Android` (94 code, 0 tests)
 - [ ] `Engine.Player.Desktop` (19 code, 0 tests)

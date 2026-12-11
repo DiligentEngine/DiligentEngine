@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The engine half of networking: what the scene module installs, the transport pump over every
+       run's endpoint, and replication riding the per scene fixed lane while the transport pumps
+       per frame (including a paused scene that carries nothing over a live connection). -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.Net.Tests</RootNamespace>
+    <AssemblyName>Diligent.Engine.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Engine.Net\Diligent.Engine.Net.csproj" />
+  </ItemGroup>
+
+</Project>
