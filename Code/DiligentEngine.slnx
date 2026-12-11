@@ -175,6 +175,8 @@
     <Project Path="Engine/Diligent.Engine.Models.Tests/Diligent.Engine.Models.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Net/Diligent.Engine.Net.csproj" />
     <Project Path="Engine/Diligent.Engine.Net.Tests/Diligent.Engine.Net.Tests.csproj" />
+    <Project Path="Engine/Diligent.Engine.GUI/Diligent.Engine.GUI.csproj" />
+    <Project Path="Engine/Diligent.Engine.GUI.Tests/Diligent.Engine.GUI.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Input/Diligent.Engine.Input.csproj" />
     <Project Path="Engine/Diligent.Engine.Input.Tests/Diligent.Engine.Input.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Sequencing/Diligent.Engine.Sequencing.csproj" />

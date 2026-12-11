@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,374 tests pass over 173 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution, each suite run from its own output directory (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 145 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1416 under `Code/` |
+| modules ported | 146 of 155 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1371 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4461,7 +4461,51 @@ module by decision 34, and its row below says what that means.
       imported commit, which is where anything not yet carried is read from.
 - [ ] `Engine.Composition` (518 code, 725 tests)
 - [ ] `Engine.DefaultApp` (1,678 code, 1,237 tests)
-- [ ] `Engine.GUI` (3,789 code, 2,470 tests)
+- [x] `Engine.GUI` (3,789 code, 2,470 tests; measured 3,789 code and 2,470 test lines, 4,027 and
+      2,357 in C#). COMPLETE, 43 cases of the Beef's 47; the four that go are the script surface's.
+      EVERY GAME'S INTERFACE on `Diligent.GUI`: one context and style manager for the application,
+      the built-in theme under the game's sheets (each an @import of its guid, re-read when a cook
+      changes one), the fonts; a SCREEN TIER outside any scene, so it survives a scene swap, and a
+      SCENE TIER per scene drawn wherever that scene renders; the canvas, billboard and world panel
+      components kept in line with their trees every frame; the input into ONE root a frame; and
+      both tiers drawn through the engine's overlay passes.
+      The GAME'S SCREEN is the part with the most arithmetic and it came over whole: the tier lays
+      out at the game's render resolution and draws into the rectangle that size is fitted into,
+      inside the window's safe area, turned when the game's orientation is not the target's, and
+      turned AGAIN onto a target the window draws pre-rotated into, so the screens land upright on
+      a phone's display; the pointer is mapped back through the same fit. With run screens on (the
+      editor) each run has a tier of its own, drawn for its tab, and a tier goes with its run's
+      session.
+      THE REFERENCE COUNTING IS GONE, which is the biggest change by volume. The Beef's GUI counted
+      references, so a tier held its root, its stack and its billboard layer as counted references
+      released in reverse, a component held its own half of its tree, its host and its texture root,
+      and all three component pools overrode OnComponentDestroyed for the sole purpose of letting
+      that half go when a component was simply removed. The C# GUI counts nothing: the fields are
+      plain, the three overrides are gone with the comment that says why, and `Add` constructs a
+      fresh component rather than reusing a removed one's fields. What survives is the part that was
+      never about memory: the subsystem's sweep of the hosts and texture roots no component claims,
+      the screens cleared by hand so a screen's leaving hooks run while its tier is whole, and the
+      render state's teardown, which WAITS FOR THE GPU before destroying a texture the scene may
+      still be sampling. The input bridges needed deleting in the Beef because each borrows its
+      root's dispatcher; here they are dropped with their tier.
+      THE SCRIPT FACADES GO (decision 35, and the scripting exclusion). The Beef offered a
+      `GuiFacade` on the application's services and one per run, each resolving `Gui.Root()` to that
+      run's screen tier, and its components named their trees through a `Root()` method the script
+      surface could see. Native code asks the subsystem for the root or the stack it wants
+      (`ScreenRootFor`, `ScreensFor`, each taking the run), which is the same binding with no object
+      in between, and a component's `Root` field is simply a field. `EndRunScripts`,
+      `RunScriptFacadeCount`, `ScriptFacadeFor`, `OfferRunFacade` and `WithdrawRunFacades` go with
+      them; the per-run TIERS and their lifecycle stay.
+      ONE FIXTURE DIVERGENCE, and it is the port being stricter: the Beef's font cases made a
+      product whose entry carried a pixel height and NO TABLES, because its ResourceFontService
+      added whatever entry a product had. The C# service skips an entry with no font or atlas, so
+      the fixture bakes the built-in face under the asked for family. And the owners case counted
+      references on a SharedObject stand-in; a hold here is one object its handle counts, so the
+      same question is asked of `ResourceHandle.Holds`: it stands while the service lives and while
+      a retired service keeps it, and is given back when the GUI disposes both.
+      The suite shares one non-parallel collection: the GUI installs PROCESS WIDE state as it starts
+      (the element registries by tag, the HarfBuzz shaper, the bidi algorithm), and the Beef ran
+      serially.
 - [x] `Engine.Input` (509 code, 523 tests; measured 509 code and 523 test lines, 530 and 580 in
       C#). COMPLETE, 12 cases, the Beef's 12. The runtime hookup: the subsystem owns the action
       runtime, the input kind tracker and the DEVICE SOURCE SEAM, and evaluates its own actions and

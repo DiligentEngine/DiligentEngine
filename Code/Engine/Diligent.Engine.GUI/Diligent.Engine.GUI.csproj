@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The engine's GUI: every game's interface, on Diligent.GUI. One context and style manager for
+       the application, a screen tier outside any scene and a tier per scene, the canvas, billboard
+       and world panel components live, the input into one root a frame, and both tiers drawn
+       through the engine's overlay passes. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.GUI</RootNamespace>
+    <AssemblyName>Diligent.Engine.GUI</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The RHI's handle aliases, and a run's id. A global using belongs to its assembly, so a
+         consumer that wants the short names links the file, as Diligent.Render.Api does. -->
+    <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.RHI.cs" />
+    <Compile Include="..\..\Foundation\Diligent.Run\Aliases.cs" Link="Aliases.Run.cs" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- The linked RHI aliases declare every handle and this module uses two, so the rest read as
+         unnecessary usings. Suppressed as Diligent.Render.Api does. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Engine.Domain\Diligent.Engine.Domain.csproj" />
+    <ProjectReference Include="..\Diligent.Engine.Input\Diligent.Engine.Input.csproj" />
+    <ProjectReference Include="..\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+    <ProjectReference Include="..\Diligent.Engine.Scenes\Diligent.Engine.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.Bidi\Diligent.Fonts.Bidi.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.HarfBuzz\Diligent.Fonts.HarfBuzz.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.Resource\Diligent.Fonts.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.TrueType\Diligent.Fonts.TrueType.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI\Diligent.GUI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Run\Diligent.Run.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Gamekit\Diligent.GUI.Gamekit.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Hosting\Diligent.GUI.Hosting.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Resources\Diligent.GUI.Resources.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Shell\Diligent.GUI.Shell.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VG.Resource\Diligent.VG.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VG.Renderer\Diligent.VG.Renderer.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VG.SVG\Diligent.VG.SVG.csproj" />
+  </ItemGroup>
+
+</Project>
