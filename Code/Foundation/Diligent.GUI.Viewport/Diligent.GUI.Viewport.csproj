@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Viewport widget: content drawn into a colour target (and depth) of its own, a 3D scene
+       or a game in an editor's panel, hosted by GUI.Hosting so the host binds, places and records
+       it each frame. A library of its own, as the Beef had it. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.GUI</RootNamespace>
+    <AssemblyName>Diligent.GUI.Viewport</AssemblyName>
+    <Description>A widget showing content drawn into targets of its own.</Description>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, of which this module
+         names a few; an unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.GUI\Diligent.GUI.csproj" />
+    <ProjectReference Include="..\Diligent.GUI.Hosting\Diligent.GUI.Hosting.csproj" />
+    <ProjectReference Include="..\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\Diligent.Shell\Diligent.Shell.csproj" />
+    <ProjectReference Include="..\Diligent.VG\Diligent.VG.csproj" />
+    <ProjectReference Include="..\Diligent.VG.Renderer\Diligent.VG.Renderer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

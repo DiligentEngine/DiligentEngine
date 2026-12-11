@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Viewport widget hosted on GuiHost, over the Null RHI backend and the null shell. -->
+
+  <PropertyGroup>
+    <!-- NOT Diligent.GUI.Viewport.Tests: that would make Diligent.GUI.Viewport a namespace
+         beside the Viewport class it tests, which is the note the Beef's suite carries. -->
+    <RootNamespace>Diligent.GUI.ViewportTests</RootNamespace>
+    <AssemblyName>Diligent.GUI.Viewport.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, of which these name a
+         few; an unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.GUI.Viewport\Diligent.GUI.Viewport.csproj" />
+    <ProjectReference Include="..\Diligent.Graphics.Null\Diligent.Graphics.Null.csproj" />
+    <ProjectReference Include="..\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
+    <ProjectReference Include="..\Diligent.Shell.Null\Diligent.Shell.Null.csproj" />
+  </ItemGroup>
+
+</Project>
