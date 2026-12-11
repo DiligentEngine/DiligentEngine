@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The material's authoring side: the asset, whose source IS the runtime source, the builder
+       that lays a material on a custom shader out by that shader's cooked property table, and the
+       New Asset creators, one per built-in shading. Tooling only. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Materials.Pipeline</RootNamespace>
+    <AssemblyName>Diligent.Materials.Pipeline</AssemblyName>
+    <Description>The material asset, its builder and its creators.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Materials\Diligent.Materials.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Materials.Resource\Diligent.Materials.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shaders\Diligent.Shaders.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shaders.Resource\Diligent.Shaders.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

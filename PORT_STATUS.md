@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 124 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1700 under `Code/` |
+| modules ported | 125 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1694 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -3149,7 +3149,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       frame does is here. `Stopwatch.StartNew` for the Beef's `Stopwatch(true)`, and the host is
       disposed rather than deleted.
 
-### Wave 8: 11 of 14 (58,892 code, 21,744 tests)
+### Wave 8: 12 of 14 (58,892 code, 21,744 tests)
 
 - [x] `Render` (27,224 code, 6,655 tests). DONE, ported in layers from the leaves up:
       141 Beef sources and 38 suites, too much for one pass, and the suites cut ACROSS the
@@ -3804,7 +3804,22 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       `TouchEventsTapAButtonPlacedWithTheWindowsSizeTheMouseCopiesAreDropped`. The other
       twenty nine keep their names exactly.
 - [ ] `GUI.Gamekit` (647 code, 656 tests)
-- [ ] `Materials.Pipeline` (474 code, 448 tests)
+- [x] `Materials.Pipeline` (474 code, 448 tests; measured 336 code and 516 test lines, 448 and 631
+      in C#). COMPLETE, 9 cases, the Beef's 9. The material's authoring side: the asset, whose
+      source IS the runtime source so writing it out IS the cook; the builder, at version 4; the
+      New Asset creators, one per built-in shading; and `MaterialShaderLayout`, which lays a
+      material out by a custom shader's cooked property table (the shader's order, offsets and
+      defaults, the authored values carried over by name, type and size, what no longer fits
+      dropped with a warning), moves a material between shaders, and keeps the effect groups the
+      new shader's vertex variants still declare.
+      TWO DIVERGENCES, both the same thing: a packed uniform blob is a `List<byte>` and C# has no
+      `MemCpy` into it. A default is written through `BinaryPrimitives` into the list, a carried
+      value is copied byte by byte, and the suite's helper reads and writes a named uniform through
+      `MemoryMarshal` over a span of the list, where the Beef cast into its buffer.
+      The suite's stored sample material is READ AS TRACKED and its two type identifiers
+      substituted: the file names `Sedulous.Materials.Pipeline.MaterialAsset` and carries the
+      Beef's two envelope hashes, and the case replaces them with the port's own `StableTypeId`
+      values rather than rewriting content the migration will.
 - [ ] `Physics.Pipeline` (433 code, 303 tests)
 - [x] `Model.Resource` (384 code, 0 tests; measured 509 code and 361 test lines, the row's
       nought tests being wrong: Sedulous carries a 342 line suite for it). COMPLETE, 7 cases,
