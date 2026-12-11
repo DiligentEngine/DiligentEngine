@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 117 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1750 under `Code/` |
+| modules ported | 118 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1744 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -3789,7 +3789,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       "GUI.VFS: the first satellite" below holds its three divergences; the row went unticked when
       it landed and is ticked here.
 
-### Wave 9: 3 of 6 (7,551 code, 5,612 tests)
+### Wave 9: 4 of 6 (7,551 code, 5,612 tests)
 
 - [ ] `ModelImporter` (3,654 code, 3,200 tests)
 - [x] `GUI.Hosting` (2,453 code, 1,297 tests; measured 2,652 code and 1,607 test lines, the
@@ -3879,7 +3879,18 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       The factory HANDS THE SEQUENCE OVER rather than swapping it. Beef's `Swap!` left the source
       holding an empty sequence for its own destructor to delete; the product takes the reference
       and the source is given a fresh one, so nothing reads a moved sequence.
-- [ ] `PropertyAnimation.Pipeline` (146 code, 193 tests)
+- [x] `PropertyAnimation.Pipeline` (146 code, 193 tests; measured 118 code and 206 test lines, 135
+      and 239 in C#). COMPLETE, 3 cases, the Beef's 3. The property clip's authoring side: the
+      asset, whose source is the cooked wire and which describes ITSELF for its legacy reader
+      (version 0 kept every target under `trackComponent`, before a track's target had a source);
+      the builder, at version 4; and the New Asset creator.
+      ONE DIVERGENCE, in the suite. The version 0 FIXTURE is the Beef's own file, kept as its
+      bytes, and the case adapts the two fields that name the asset's type, as it already adapted
+      the stored instance id: the stored `typeName` and the envelope's type hash are the Beef's,
+      and a C# type's name hashes to something else. The fixture is also read from BESIDE THE
+      SUITE'S ASSEMBLY, which the build copies it to, where the Beef walked up from the working
+      directory looking for its project folder: a Beef suite ran from the workspace root, a C#
+      suite runs from its own output directory.
 
 ### Wave 10: 3 of 3 (4,837 code, 3,346 tests)
 

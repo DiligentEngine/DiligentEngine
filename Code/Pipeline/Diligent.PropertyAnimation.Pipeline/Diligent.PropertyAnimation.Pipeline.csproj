@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The property animation clip's authoring side: the asset (which describes itself, for its
+       legacy reader), the builder that writes its source through unchanged, and the New Asset
+       creator. Tooling only. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.PropertyAnimation.Pipeline</RootNamespace>
+    <AssemblyName>Diligent.PropertyAnimation.Pipeline</AssemblyName>
+    <Description>The property animation clip asset, its builder and its creator.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.PropertyAnimation\Diligent.PropertyAnimation.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.PropertyAnimation.Resource\Diligent.PropertyAnimation.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>
