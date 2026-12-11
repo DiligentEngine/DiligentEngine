@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The physics pipeline's suite: both cook kinds producing a shape a real Jolt body accepts, the
+       cook reading the mesh's product rather than its envelope, and a physical material cooked and
+       loaded. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Physics.Pipeline.Tests</RootNamespace>
+    <AssemblyName>Diligent.Physics.Pipeline.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Physics.Pipeline\Diligent.Physics.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+  </ItemGroup>
+
+</Project>

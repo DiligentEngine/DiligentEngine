@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The physics domain's authoring side: the physical material and collision shape assets, the
+       builder that cooks a mesh into a convex hull or a triangle mesh with a material slot per
+       face, and the New Asset creators. Tooling only. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Physics.Pipeline</RootNamespace>
+    <AssemblyName>Diligent.Physics.Pipeline</AssemblyName>
+    <Description>The physics assets, their builders and their creators.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Geometry\Diligent.Geometry.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Geometry.Resource\Diligent.Geometry.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Physics\Diligent.Physics.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Physics.Resource\Diligent.Physics.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Geometry.Pipeline\Diligent.Geometry.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

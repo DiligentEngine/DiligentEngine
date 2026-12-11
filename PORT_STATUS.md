@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 127 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1672 under `Code/` |
+| modules ported | 128 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1664 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -3174,7 +3174,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       frame does is here. `Stopwatch.StartNew` for the Beef's `Stopwatch(true)`, and the host is
       disposed rather than deleted.
 
-### Wave 8: 12 of 14 (58,892 code, 21,744 tests)
+### Wave 8: 13 of 14 (58,892 code, 21,744 tests)
 
 - [x] `Render` (27,224 code, 6,655 tests). DONE, ported in layers from the leaves up:
       141 Beef sources and 38 suites, too much for one pass, and the suites cut ACROSS the
@@ -3845,7 +3845,21 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       substituted: the file names `Sedulous.Materials.Pipeline.MaterialAsset` and carries the
       Beef's two envelope hashes, and the case replaces them with the port's own `StableTypeId`
       values rather than rewriting content the migration will.
-- [ ] `Physics.Pipeline` (433 code, 303 tests)
+- [x] `Physics.Pipeline` (433 code, 303 tests; measured 297 code and 215 test lines, 335 and 259
+      in C#). COMPLETE, 3 cases, the Beef's 3. The physics domain's authoring side: the physical
+      material and collision shape assets, the material's builder, the shape's, which cooks a mesh
+      into a convex hull or into a triangle mesh carrying a material slot per face and pulls the
+      debug outline back OUT of the cooked blob (so it describes what the engine has, not what went
+      in), and the New Asset creators. The shape names its mesh by identity as a hash chained read,
+      and accepts either the mesh's cooked product or the asset that embeds the same source,
+      because which one a database resolves to is what differs between an editor cook and a
+      headless one.
+      TWO DIVERGENCES. The positions are read as a span of vertices over the blob rather than
+      memcpy'd one field at a time, and `[Scriptable]` on the cook kind is gone with the script
+      surface, its domain now the string TypeDomain takes.
+      ITS SUITE TAKES A NON PARALLEL COLLECTION of its own, because a case creates a real Jolt
+      world and Jolt's allocator and registries are process wide. That is the fourth suite in this
+      port to need one.
 - [x] `Model.Resource` (384 code, 0 tests; measured 509 code and 361 test lines, the row's
       nought tests being wrong: Sedulous carries a 342 line suite for it). COMPLETE, 7 cases,
       the Beef's 7. The cooked manifest, which owns NOTHING: every mesh, material, texture,
