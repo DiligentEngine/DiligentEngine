@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The platform input bridge: the one place that knows both the GUI's abstract Inject* API and
+       the platform input layer. A library of its own, as the Beef had it, so the GUI module itself
+       depends on no platform: an application links this and hands the bridge its windows, its
+       devices and its shell. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.GUI</RootNamespace>
+    <AssemblyName>Diligent.GUI.Shell</AssemblyName>
+    <Description>Platform input, cursors, text input and the clipboard, bridged to the GUI.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.GUI\Diligent.GUI.csproj" />
+    <ProjectReference Include="..\Diligent.Input\Diligent.Input.csproj" />
+    <ProjectReference Include="..\Diligent.Shell\Diligent.Shell.csproj" />
+  </ItemGroup>
+
+</Project>
