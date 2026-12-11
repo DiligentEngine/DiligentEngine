@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
 | modules ported | 135 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1537 under `Code/` |
+| `.bf` files left to translate | 1535 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4181,7 +4181,10 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 
 ### Wave 11: 0 of 1 (276 code, 276 tests)
 
-- [ ] `Pipeline.Registration` (276 code, 276 tests)
+- [ ] `Pipeline.Registration` (276 code, 276 tests): LANDED as
+      `Diligent.Pipeline.Registration`, 7 cases, the Beef's 7, all passing; the row stays open on
+      ONE line, `AudioSequenceTracks.Register()`, which waits for `Engine.Audio`. The section
+      below says what else changed.
 
 ### Wave 12: 5 of 5, COMPLETE (14,610 code, 9,578 tests)
 
@@ -6493,6 +6496,35 @@ that a name has been mistaken for a thing: the ledger's members, the markup load
 WidgetBaseTests (33), MenuTests (30) and ItemViewTests (22) all set these properties from markup or
 a sheet. The GUI module's own test ledger is 87 files and about 880 cases, against 636 ported, and
 that gap is where bugs like this live. The next work is those suites, before any more satellites.
+
+### Pipeline.Registration: the composition root, with the audio tracks pending
+
+`Sedulous.Pipeline.Registration` is ported as `Diligent.Pipeline.Registration`, with all 7 of its
+cases. The module is the pipeline's one fan in point: every builder, importer, New Asset creator
+and type registration the engine ships, in one library, so the cooker, the export packager, the
+editor and the headless host keep no list of their own. Its constants are tripwires the suite
+asserts against, and they are MEASURED here rather than carried over, because the port changes what
+there is to register.
+
+**The script half is gone**, by the port's own decision (the "No scripting" row): the host language
+IS the script language, so there is no `ScriptSurface` to make, publish and tear down, no per
+language cook to stand up, and no script asset to build, import or create. That is what moves the
+counts: builders 30 to 27 (the script assembly, script class and native behavior builders go),
+importers 11 to 9 (the script file and script assembly importers go), and creators from "28 plus
+the GUI's two plus three per language plus a project creator each" to a fixed 29. `Teardown` goes
+with the surface it released, and the case that asserted the cooks stood behind it keeps its other
+half under the name `RegisterPipelineTypesRunsTheWholeSet`.
+
+**The creator count is 27 plus the GUI's two, and the materials domain is why it is not 25.** Its
+creators come from the runtime's built-in shadings, one each, so the literal count of
+`Register(new AssetCreator(...))` calls in the tree is two short of what registers. The suite found
+it: 29 against an asserted 27.
+
+**ONE REGISTRATION IS MISSING AND THE ROW STAYS OPEN FOR IT.** The Beef registered three sequence
+track families, the renderer's, the animation module's and the audio module's; `Engine.Audio` is
+not ported, so `AudioSequenceTracks.Register()` has nothing to call. A cooked sequence holding a
+sound track would read every other track and fail on that one. The line goes in, and this row
+ticks, when `Engine.Audio` lands.
 
 ### GUI.Gamekit: screens and prompts
 

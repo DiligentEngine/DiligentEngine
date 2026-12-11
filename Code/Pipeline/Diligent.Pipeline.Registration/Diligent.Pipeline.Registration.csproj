@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The pipeline's composition root: every builder, importer, creator and type registration the
+       engine ships, in one place, so a host keeps no list of its own. It links every pipeline
+       module, which is its whole job. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Pipeline.Registration</RootNamespace>
+    <AssemblyName>Diligent.Pipeline.Registration</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Animation.Pipeline\Diligent.Animation.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Audio.Pipeline\Diligent.Audio.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Fonts.Pipeline\Diligent.Fonts.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Geometry.Pipeline\Diligent.Geometry.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.GUI.Pipeline\Diligent.GUI.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Heightfield.Pipeline\Diligent.Heightfield.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Imaging.Pipeline\Diligent.Imaging.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Input.Pipeline\Diligent.Input.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Materials.Pipeline\Diligent.Materials.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.ModelImporter\Diligent.ModelImporter.csproj" />
+    <ProjectReference Include="..\Diligent.Physics.Pipeline\Diligent.Physics.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
+    <ProjectReference Include="..\Diligent.PropertyAnimation.Pipeline\Diligent.PropertyAnimation.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Render.Pipeline\Diligent.Render.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Scenes.Pipeline\Diligent.Scenes.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Sequencing.Pipeline\Diligent.Sequencing.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Shaders.Pipeline\Diligent.Shaders.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.Textures.Pipeline\Diligent.Textures.Pipeline.csproj" />
+    <ProjectReference Include="..\Diligent.VG.Pipeline\Diligent.VG.Pipeline.csproj" />
+  </ItemGroup>
+
+</Project>
