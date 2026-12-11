@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | THE PIPELINE BLOCK IS CLOSED but for `Pipeline.Registration`'s one held line (the audio sequence tracks, which wait for `Engine.Audio`): waves 7 to 13 are done, wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,093 tests pass over 159 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution. ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 142 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1483 under `Code/` |
+| modules ported | 143 of 155 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1467 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4474,7 +4474,25 @@ only, by decision 30.
 - [ ] `Engine.Player.Desktop` (19 code, 0 tests)
 - [ ] `Engine.Player.DesktopMain` (237 code, 0 tests)
 - [ ] `Engine.Player.Web` (326 code, 0 tests)
-- [ ] `Engine.Project` (1,057 code, 1,297 tests)
+- [x] `Engine.Project` (1,057 code, 1,297 tests; measured 1,057 code and 1,297 test lines, 1,186
+      and 1,235 in C#). COMPLETE, 30 cases against the Beef's 31: its `ZzCleanup`, a test named to
+      sort last so the scratch directory did not survive the run, is a FIXTURE here, since xunit
+      orders nothing. The shared, committed part of a project: the Project.xml payload, which is
+      also the distribution manifest under another name, its wire shape pinned field by field
+      (every version from 9 still reads, with the old UI's theme and loading document, a native
+      module path, and a startup script that is now the run behavior all passed by), the folder
+      layout, the plugin entries a project enables or keeps while they are off, what a project
+      could enable, and what a settings editor and the MCP tools read off the settings.
+      THREE DIVERGENCES. The engine's own IDENTITY is this tree's: the product name is
+      `DiligentEngine` and the release repository `jayrulez/DiligentEngine`, because the constant
+      says which engine authored a project and where its releases are, and this is not that engine.
+      `SettingFields.Address`, which handed out a pointer into a record from a field's offset, does
+      NOT come: `GetValue` and `SetValue` are the same read and write without the arithmetic, and
+      the case that wrote a width through the address writes the field. And the languages table
+      (`LanguagesBecamePlugins`) is EMPTY rather than removed: the Beef's one entry was AngelScript,
+      which this engine does not have, and the table stays because what asks it is the editor's
+      project open, which still has the question. Data version 16 is kept for the same reason: a
+      project written at 16 must still read here.
 - [ ] `Engine.Run` (2,876 code, 1,771 tests)
 - [x] `Engine.Sequence` (726 code, 367 tests; measured 726 code and 367 test lines, 756 and 379 in
       C#), as `Diligent.Engine.Sequencing` under the `Sequence` to `Sequencing` rename. COMPLETE,
