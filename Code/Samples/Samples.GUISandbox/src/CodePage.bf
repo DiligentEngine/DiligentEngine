@@ -1,41 +1,37 @@
 using System;
 using System.Collections;
-using Sedulous.Script;
-using Sedulous.Xml;
-using Sedulous.Xml.Serialization;
+using Sedulous.Core;
 using Sedulous.GUI;
+using Sedulous.Script;
 
 namespace Samples.GUISandbox;
 
-/// The Code page: GUI.Code's editor as a host uses it. A
-/// script in the sandbox's own AngelScript, checked by the engine's compiler a moment after each
-/// edit without running it (ScriptRuntime.Check), its errors the editor's diagnostics; a click in
-/// the gutter sets a breakpoint; completion and hover from the surface the script backend bound
-/// (DescribeBoundApi) and the language's words; and a shader beside it. The languages are the
-/// editor's too (Data/Editor/Code), read through the XML serialization.
-///
-/// Outlives the page's editors (the host deletes it after the GUI), so it never reaches into them
-/// as it goes: its change listener is the script document's, and goes with it.
-class CodePage : ICodeLanguageService
+/// WHAT THE PORT HELD BACK OF THE CODE PAGE: the half that stands on the script runtime, which is
+/// out of scope with the rest of the scripting satellites. The page itself is ported, in
+/// Diligent.Samples.GUISandbox/CodePage.cs: the editors, their language definitions read from
+/// Data/Editor/Code, the gutter's breakpoints, and completion from the language's words and the
+/// document's own. What is here is what needs a backend, kept so that it comes back with one:
+///   - Check: the script compiled as it stands with nothing of it run (ScriptRuntime.Check), the
+///     compiler's messages turned into the editor's diagnostics, and the status line it writes.
+///   - ParseProblem and RangeOf: a message `code.as(12,4): error: ...` read back into a line, a
+///     column and a range over the word there.
+///   - The API half of the service: the types and members the backend bound (DescribeBoundApi), a
+///     qualifier resolved to a type (`Node@ card` declared in the script), the members offered
+///     after `x.` or `x::`, and the hover over a type or a member.
+/// The ported page's `Check` says there is no backend, which is what the Beef's said when it was
+/// built without one.
+class CodePageScripting
 {
-	/// How long the script rests after an edit before it is checked, in seconds.
-	public const float cCheckDelay = 0.3f;
-
 	/// The section a check compiles the script as: its messages are told from the backend's own.
 	private const String cChunk = "code.as";
 
 	/// Borrowed: the host's runtime, which outlives the page (null: no backend).
 	private ScriptRuntime mScripts = null;
 	private List<ScriptApiType> mApi = new .() ~ DeleteContainerAndItems!(_);
-	/// The editors borrow them: they go before the page does.
-	private CodeLanguage mScriptLanguage = new .() ~ delete _;
-	private CodeLanguage mShaderLanguage = new .() ~ delete _;
 	/// Borrowed, both: the page's tree holds them.
 	private CodeEditor mScript = null;
 	private Sedulous.GUI.Label mStatus = null;
-	private float mCheckIn = 0.0f;
 	private uint32 mChecks = 0;
-	private List<uint32> mBreakpoints = new .() ~ delete _;
 
 	/// One error a check reported in the script.
 	private struct Found
@@ -54,55 +50,12 @@ class CodePage : ICodeLanguageService
 			mScripts.DescribeBoundApi(mApi);
 	}
 
-	/// Reads a language definition (the XML of one of Data/Editor/Code's files) into
-	/// `outLanguage`, prepared.
-	public bool ReadLanguage(StringView text, CodeLanguage outLanguage)
-	{
-		let doc = scope XmlDocument();
-		if (doc.Parse(text) != .Ok)
-			return false;
-		let reader = scope XmlSerializer(doc);
-		outLanguage.Serialize(reader); // prepares it once read
-		return reader.IsOk && !outLanguage.Contexts.IsEmpty;
-	}
-
-	/// The script's editor, with its language's definition and text, and the label that says how
-	/// its last check went (null: none). Checked at once, so the page opens with its diagnostics.
-	public void AttachScript(CodeEditor editor, StringView languageXml, StringView source, Sedulous.GUI.Label status)
-	{
-		mScript = editor;
-		mStatus = status;
-		if (ReadLanguage(languageXml, mScriptLanguage))
-			editor.SetLanguage(mScriptLanguage);
-		editor.SetText(source);
-		editor.LanguageService = this;
-		editor.SetOnGutterClick(new (line) => { ToggleBreakpoint(line); });
-		editor.Document.AddChangeListener(new (change) => { mCheckIn = cCheckDelay; });
-		Check();
-	}
-
-	/// The shader's editor: highlighting, folding and its regions; no service.
-	public void AttachShader(CodeEditor editor, StringView languageXml, StringView source)
-	{
-		if (ReadLanguage(languageXml, mShaderLanguage))
-			editor.SetLanguage(mShaderLanguage);
-		editor.SetText(source);
-	}
-
-	/// Counts down to the check an edit asked for.
-	public void Update(float deltaTime)
-	{
-		if (mCheckIn <= 0.0f)
-			return;
-		mCheckIn -= deltaTime;
-		if (mCheckIn <= 0.0f)
-			Check();
-	}
+	/// How many times the script has been checked, for a test.
+	public uint32 CheckCount => mChecks;
 
 	/// Compiles the script as it stands, nothing of it run, and shows what the compiler said.
 	public void Check()
 	{
-		mCheckIn = 0.0f;
 		if (mScript == null)
 			return;
 		let diagnostics = scope List<CodeDiagnostic>();
@@ -147,93 +100,6 @@ class CodePage : ICodeLanguageService
 		}
 	}
 
-	/// How many times the script has been checked, for a test.
-	public uint32 CheckCount => mChecks;
-
-	/// Sets a breakpoint on `line`, or takes away the one there.
-	public void ToggleBreakpoint(uint32 line)
-	{
-		if (mScript == null)
-			return;
-		for (int i < mBreakpoints.Count)
-		{
-			if (mScript.MarkerLine(mBreakpoints[i]) == line)
-			{
-				mScript.RemoveMarker(mBreakpoints[i]);
-				mBreakpoints.RemoveAt(i);
-				return;
-			}
-		}
-		mBreakpoints.Add(mScript.AddMarker(line, "breakpoint"));
-	}
-
-	// === ICodeLanguageService ===
-
-	public StringView CompletionTriggers => ".:";
-
-	public void Complete(CodeDocument document, CodeCompletionRequest request, List<CodeCompletionItem> @out)
-	{
-		let line = document.LineText(request.WordStart.Line);
-		let start = request.WordStart.Column;
-		// After `x.` or `x::`, the members of what x is; else the words a script may begin with.
-		bool statics = false;
-		let qualifier = QualifierBefore(line, start, ref statics);
-		if (!qualifier.IsEmpty)
-		{
-			if (let type = Resolve(document, qualifier))
-				AddMembers(type, statics, @out);
-			return;
-		}
-		if ((start > 0) && (line[start - 1] == '.'))
-			return; // a member of something we cannot name
-		AddLanguageWords(@out);
-		for (let type in mApi)
-			@out.Add(Item(type.ScriptName, type.IsNamespace ? CodeCompletionKind.Module : CodeCompletionKind.Type, type.IsNamespace ? "namespace" : "type"));
-		AddDocumentWords(document, request, @out);
-	}
-
-	public bool Hover(CodeDocument document, CodePosition at, String @out)
-	{
-		if (at.Line >= document.LineCount)
-			return false;
-		let line = document.LineText(at.Line);
-		uint32 begin = Math.Min(at.Column, (uint32)line.Length);
-		uint32 end = begin;
-		while ((begin > 0) && IsWordByte(line[begin - 1]))
-			--begin;
-		while ((end < line.Length) && IsWordByte(line[end]))
-			++end;
-		if (begin == end)
-			return false;
-		let word = line.Substring(begin, end - begin);
-		bool statics = false;
-		let qualifier = QualifierBefore(line, begin, ref statics);
-		if (!qualifier.IsEmpty)
-		{
-			let type = Resolve(document, qualifier);
-			if (type == null)
-				return false;
-			int shown = 0;
-			for (let member in type.Members)
-			{
-				if ((member.Name != word) || (shown >= 3))
-					continue;
-				if (shown++ > 0)
-					@out.Append('\n');
-				@out.AppendF("{}.{}", type.ScriptName, member.Signature.IsEmpty ? member.Name : member.Signature);
-			}
-			return shown > 0;
-		}
-		if (let type = FindType(word))
-		{
-			@out.AppendF("{} {} ({} members)", type.IsNamespace ? "namespace" : "type", type.ScriptName, type.Members.Count);
-			return true;
-		}
-		return false;
-	}
-
-	// === Its parts ===
-
 	/// One of the runtime's problems, `section(row,col): kind: message`, when it is an error in the
 	/// script (the backend's own sections are not the page's).
 	private static bool ParseProblem(StringView text, out Found found)
@@ -264,15 +130,6 @@ class CodePage : ICodeLanguageService
 	private static bool IsWordByte(char8 c)
 	{
 		return ((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z')) || ((c >= '0') && (c <= '9')) || (c == '_') || ((uint8)c >= 0x80);
-	}
-
-	private static CodeCompletionItem Item(StringView label, CodeCompletionKind kind, StringView detail = default)
-	{
-		let item = new CodeCompletionItem();
-		item.Label.Set(label);
-		item.Kind = kind;
-		item.Detail.Set(detail);
-		return item;
 	}
 
 	/// What the compiler's (1-based) line and column point at: the word there, or one character;
@@ -382,63 +239,65 @@ class CodePage : ICodeLanguageService
 				kind = .Constant;
 			else if (type.IsNamespace || member.IsStatic)
 				kind = .Function;
-			@out.Add(Item(member.Name, kind, member.Signature));
+			let item = new CodeCompletionItem();
+			item.Label.Set(member.Name);
+			item.Kind = kind;
+			item.Detail.Set(member.Signature);
+			@out.Add(item);
 		}
 	}
 
-	private void AddLanguageWords(List<CodeCompletionItem> @out)
+	/// The members after `x.` or `x::`, which the ported page cannot offer without the API.
+	public void CompleteMembers(CodeDocument document, CodeCompletionRequest request, List<CodeCompletionItem> @out)
 	{
-		for (let words in mScriptLanguage.Words)
-		{
-			CodeCompletionKind kind = .Keyword;
-			if (words.Token == .Type)
-				kind = .Type;
-			else if (words.Token == .Constant)
-				kind = .Constant;
-			StringView list = words.List;
-			int begin = 0;
-			for (int i = 0; i <= list.Length; i++)
-			{
-				if ((i == list.Length) || (list[i] == ' '))
-				{
-					if (i > begin)
-						@out.Add(Item(list.Substring(begin, i - begin), kind));
-					begin = i + 1;
-				}
-			}
-		}
+		let line = document.LineText(request.WordStart.Line);
+		let start = request.WordStart.Column;
+		bool statics = false;
+		let qualifier = QualifierBefore(line, start, ref statics);
+		if (qualifier.IsEmpty)
+			return;
+		if (let type = Resolve(document, qualifier))
+			AddMembers(type, statics, @out);
 	}
 
-	/// The script's own names (its functions, variables), as an editor offers the words of the file:
-	/// each once, not the word being typed, not what the list holds already.
-	private static void AddDocumentWords(CodeDocument document, CodeCompletionRequest request, List<CodeCompletionItem> @out)
+	/// What to say of what is at `at`: a type, or the members of a qualifier's type by that name.
+	public bool Hover(CodeDocument document, CodePosition at, String @out)
 	{
-		for (uint32 l = 0; l < document.LineCount; l++)
+		if (at.Line >= document.LineCount)
+			return false;
+		let line = document.LineText(at.Line);
+		uint32 begin = Math.Min(at.Column, (uint32)line.Length);
+		uint32 end = begin;
+		while ((begin > 0) && IsWordByte(line[begin - 1]))
+			--begin;
+		while ((end < line.Length) && IsWordByte(line[end]))
+			++end;
+		if (begin == end)
+			return false;
+		let word = line.Substring(begin, end - begin);
+		bool statics = false;
+		let qualifier = QualifierBefore(line, begin, ref statics);
+		if (!qualifier.IsEmpty)
 		{
-			let text = document.LineText(l);
-			int at = 0;
-			while (at < text.Length)
+			let type = Resolve(document, qualifier);
+			if (type == null)
+				return false;
+			int shown = 0;
+			for (let member in type.Members)
 			{
-				if (!IsWordByte(text[at]))
-				{
-					++at;
+				if ((member.Name != word) || (shown >= 3))
 					continue;
-				}
-				int end = at;
-				while ((end < text.Length) && IsWordByte(text[end]))
-					++end;
-				let typing = (l == request.WordStart.Line) && (at == request.WordStart.Column);
-				if ((end - at >= 3) && !typing && !((text[at] >= '0') && (text[at] <= '9')))
-				{
-					let word = text.Substring(at, end - at);
-					bool seen = false;
-					for (let item in @out)
-						seen = seen || (item.Label == word);
-					if (!seen)
-						@out.Add(Item(word, .Text));
-				}
-				at = end;
+				if (shown++ > 0)
+					@out.Append('\n');
+				@out.AppendF("{}.{}", type.ScriptName, member.Signature.IsEmpty ? member.Name : member.Signature);
 			}
+			return shown > 0;
 		}
+		if (let type = FindType(word))
+		{
+			@out.AppendF("{} {} ({} members)", type.IsNamespace ? "namespace" : "type", type.ScriptName, type.Members.Count);
+			return true;
+		}
+		return false;
 	}
 }

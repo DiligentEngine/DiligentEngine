@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The GUI sandbox: the GUI's demo, built from the GUI itself, and the checks it is measured
+       with (the sweep, the mirror audit, the image tests, the bench, the soak).
+       WITHOUT SCRIPTING, which the user has excluded: no page runs its .as script, and the game
+       menu (a script's screen through the gamekit) is not built, so the showcase and menu-call
+       flags are gone. GUISandboxApp.cs's header says exactly what that leaves out.
+       THE EDITOR MOCK IS NOT WANTED either, so its reflected mock types stay in Beef with the
+       panes they feed. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Samples.GUISandbox</RootNamespace>
+    <AssemblyName>Diligent.Samples.GUISandbox</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, of which these name a
+         few; an unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Samples.Framework\Diligent.Samples.Framework.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI\Diligent.GUI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Hosting\Diligent.GUI.Hosting.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Viewport\Diligent.GUI.Viewport.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Toolkit\Diligent.GUI.Toolkit.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Docking\Diligent.GUI.Docking.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Gamekit\Diligent.GUI.Gamekit.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Code\Diligent.GUI.Code.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Inspector\Diligent.GUI.Inspector.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Testing\Diligent.GUI.Testing.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.VFS\Diligent.GUI.VFS.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.I18N\Diligent.I18N.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.TrueType\Diligent.Fonts.TrueType.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.HarfBuzz\Diligent.Fonts.HarfBuzz.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.Bidi\Diligent.Fonts.Bidi.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.DistanceField\Diligent.Fonts.DistanceField.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.DistanceField.Baker\Diligent.Fonts.DistanceField.Baker.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Client\Diligent.Runtime.Client.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Desktop\Diligent.Runtime.Desktop.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Xml\Diligent.Xml.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>
