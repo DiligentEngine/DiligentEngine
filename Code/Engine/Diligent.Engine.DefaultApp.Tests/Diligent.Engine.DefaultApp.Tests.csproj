@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The application base: its data mount, its runs, the GUI and profiler it owns, the factory set
+       it registers from the composition, a plugin's factories following its domain, the user
+       settings a run starts from, and the measure run. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.DefaultApp.Tests</RootNamespace>
+    <AssemblyName>Diligent.Engine.DefaultApp.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Physics.Resource\Diligent.Physics.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Heightfield\Diligent.Heightfield.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,374 tests pass over 173 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution, each suite run from its own output directory (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 147 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1360 under `Code/` |
+| modules ported | 148 of 155 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1338 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4485,7 +4485,40 @@ module by decision 34, and its row below says what that means.
       carries the same objects and a caller can still compare identity. And `AddSceneManager` is
       static, since it reaches only the global contributions; a plugin's part still calls it
       through the service it found.
-- [ ] `Engine.DefaultApp` (1,678 code, 1,237 tests)
+- [x] `Engine.DefaultApp` (1,678 code, 1,237 tests; measured 1,678 code and 1,237 test lines, 1,986
+      and 1,347 in C#). COMPLETE, 24 cases, the Beef's 24. THE BATTERIES INCLUDED APPLICATION: it
+      registers every standard subsystem, resolves and mounts the data root once, owns the primary
+      run and any extra ones, makes the resource manager and registers the factory set the
+      composition describes, hosts the process's plugins, draws each run's scenes into the window's
+      safe area (fitted, turned and pre-rotated as the game asks) and the window space overlays
+      over them, and carries the profiler, the screenshots and `--measure`.
+      THE SCRIPT LIFECYCLE IT OWNED IS GONE. The Beef populated the runtime script surface here,
+      registered it with the process's surfaces so plugins could add to it, handed every new script
+      runtime a bind of it and logged what would not bind, offered a `SavesFacade` for scripts
+      outside every run, and pointed `DebugFacade.Renderer` at the render subsystem. What remains
+      is the wiring that was never about a language: each run's scene loader, its exit request, its
+      profiler overlay request and its activation policy, and the behaviour tick. The behaviour
+      subsystem finds a run's host itself, so there is no per-runtime configurator to install.
+      THREE RENAMES. `QualityLevels` the helper is `QualityChoice`, because the run's object it
+      fills is `QualityLevels` now (the Beef's `RenderQualityFacade`) and two types of one name,
+      one holding the levels and one settling the choice, would read as the same thing.
+      `WireInstanceScripting` is `WireInstanceRun`. And the Beef's two user settings registrars,
+      one per section, are one for the library: a Beef comptime registrar walked the namespace it
+      was declared in, so grouping them was impossible there.
+      FOUR DIVERGENCES of the port's usual kinds. `ProfilerOverlayHost` is `IDisposable` where the
+      Beef had a destructor, and the app disposes it in `OnShutdown` for the reason the Beef's
+      comment gives: its widgets hold the GUI's element tables, and the app's own teardown would
+      release tables the GUI had already freed. `Configure` and `OnStartup` carry an IL2026
+      SUPPRESSION rather than the annotation, since `IApplication` declares none (open question 6).
+      The measure report's numbers are formatted through the invariant culture, so a report written
+      on a machine with a comma decimal separator still compares line against line. And the
+      `--measure` guard that compiled itself out of a ShippingRelease build goes: the C# tree has
+      no such configuration, and the profiler being absent is what makes a measure do nothing.
+      ONE TEST FIXTURE DIVERGENCE: the cases that measured the FACTORY SET built their manager as
+      `ResourceManager(null)`, and the C# manager refuses a null database, so they bring the
+      smallest honest one, a directory with nothing in it (`EmptyProject`). The probe product a
+      plugin's factory makes counts its disposal rather than its destructor, which is the same
+      observation made deterministically.
 - [x] `Engine.GUI` (3,789 code, 2,470 tests; measured 3,789 code and 2,470 test lines, 4,027 and
       2,357 in C#). COMPLETE, 43 cases of the Beef's 47; the four that go are the script surface's.
       EVERY GAME'S INTERFACE on `Diligent.GUI`: one context and style manager for the application,

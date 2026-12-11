@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- An opinionated application base that registers the standard engine subsystems: a game
+       wanting the batteries included engine derives from this, and a game wanting only its own
+       implements the application interface and links none of it. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.DefaultApp</RootNamespace>
+    <AssemblyName>Diligent.Engine.DefaultApp</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.RHI.cs" />
+    <Compile Include="..\..\Foundation\Diligent.Run\Aliases.cs" Link="Aliases.Run.cs" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The serialization generator, for the user settings sections. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Engine.Composition\Diligent.Engine.Composition.csproj" />
+    <ProjectReference Include="..\Diligent.Engine.Project\Diligent.Engine.Project.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Profiling.Capture\Diligent.Profiling.Capture.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Profiling.GUI\Diligent.Profiling.GUI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI.Capture\Diligent.RHI.Capture.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Client\Diligent.Runtime.Client.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shaders\Diligent.Shaders.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+</Project>
