@@ -21,10 +21,14 @@ public sealed class AnimationPlayer
     /// modifier never compounds on its own last result.
     private readonly List<BoneTransform> m_finalPoses = [];
 
-    private readonly List<Float4x4> m_skinningMatrices = [];
+    /// ARRAYS, not lists: a consumer that holds the matrices past the call needs
+    /// `ReadOnlyMemory` (a scene's skinning palette is two of them, which is what drawing
+    /// borrows), and a List cannot produce one without copying. The length is the skeleton's
+    /// bone count and never changes, so an array is the honest shape anyway.
+    private readonly Float4x4[] m_skinningMatrices;
 
     /// Last frame's, which is what a motion vector is the difference of.
-    private readonly List<Float4x4> m_prevSkinningMatrices = [];
+    private readonly Float4x4[] m_prevSkinningMatrices;
 
     /// BORROWED.
     private AnimationClip? m_currentClip;
@@ -57,12 +61,14 @@ public sealed class AnimationPlayer
         m_skeleton = skeleton;
 
         int boneCount = skeleton.BoneCount;
+        m_skinningMatrices = new Float4x4[boneCount];
+        m_prevSkinningMatrices = new Float4x4[boneCount];
         for (int i = 0; i < boneCount; i++)
         {
             m_localPoses.Add(default);
             m_finalPoses.Add(default);
-            m_skinningMatrices.Add(Float4x4.Identity());
-            m_prevSkinningMatrices.Add(Float4x4.Identity());
+            m_skinningMatrices[i] = Float4x4.Identity();
+            m_prevSkinningMatrices[i] = Float4x4.Identity();
         }
 
         ResetToBind();
@@ -87,8 +93,15 @@ public sealed class AnimationPlayer
 
     /// The matrices as last evaluated, without evaluating again: what drawing reads, so a reader
     /// never steps the modifiers (foot IK's ground probes) or races another reader.
-    public Span<Float4x4> EvaluatedSkinningMatrices =>
-        CollectionsMarshal.AsSpan(m_skinningMatrices);
+    public Span<Float4x4> EvaluatedSkinningMatrices => m_skinningMatrices;
+
+    /// The same matrices as MEMORY, for a consumer that holds them past the call: a scene's
+    /// skinning palette (SkinningPalette.Current), which drawing borrows for the frame. The Beef
+    /// handed out the list's pointer for this.
+    public ReadOnlyMemory<Float4x4> EvaluatedSkinningMemory => m_skinningMatrices;
+
+    /// Last frame's, as memory (SkinningPalette.Previous).
+    public ReadOnlyMemory<Float4x4> PrevSkinningMemory => m_prevSkinningMatrices;
 
     /// Scrubbing marks the matrices dirty rather than recomputing them, so a drag through a
     /// timeline costs one evaluation at the end and not one per mouse move.
@@ -188,7 +201,7 @@ public sealed class AnimationPlayer
 
         // This frame's matrices become last frame's BEFORE the clock moves, which is what makes a
         // motion vector the difference between two drawn frames.
-        for (int i = 0; i < m_skinningMatrices.Count; i++)
+        for (int i = 0; i < m_skinningMatrices.Length; i++)
         {
             m_prevSkinningMatrices[i] = m_skinningMatrices[i];
         }
@@ -268,7 +281,7 @@ public sealed class AnimationPlayer
             AnimationSampler.SampleClip(m_currentClip, m_skeleton, m_currentTime, local);
         }
 
-        Span<Float4x4> matrices = CollectionsMarshal.AsSpan(m_skinningMatrices);
+        Span<Float4x4> matrices = m_skinningMatrices;
         m_usingFinal = modifying || overlaid;
         if (m_usingFinal)
         {
@@ -308,24 +321,23 @@ public sealed class AnimationPlayer
     public Span<Float4x4> GetSkinningMatrices()
     {
         Evaluate();
-        return CollectionsMarshal.AsSpan(m_skinningMatrices);
+        return m_skinningMatrices;
     }
 
-    public Span<Float4x4> GetPrevSkinningMatrices() =>
-        CollectionsMarshal.AsSpan(m_prevSkinningMatrices);
+    public Span<Float4x4> GetPrevSkinningMatrices() => m_prevSkinningMatrices;
 
     /// Pushes matrices computed elsewhere, which is how a graph drives a player's output without
     /// the player sampling anything itself.
     public void OverrideSkinningMatrices(ReadOnlySpan<Float4x4> current,
         ReadOnlySpan<Float4x4> prev)
     {
-        int currentCount = int.Min(current.Length, m_skinningMatrices.Count);
+        int currentCount = int.Min(current.Length, m_skinningMatrices.Length);
         for (int i = 0; i < currentCount; i++)
         {
             m_skinningMatrices[i] = current[i];
         }
 
-        int prevCount = int.Min(prev.Length, m_prevSkinningMatrices.Count);
+        int prevCount = int.Min(prev.Length, m_prevSkinningMatrices.Length);
         for (int i = 0; i < prevCount; i++)
         {
             m_prevSkinningMatrices[i] = prev[i];

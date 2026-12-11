@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 111 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1885 under `Code/` |
+| modules ported | 112 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1849 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -3895,7 +3895,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 
 - [ ] `Pipeline.Registration` (276 code, 276 tests)
 
-### Wave 12: 3 of 5 (14,610 code, 9,578 tests)
+### Wave 12: 4 of 5 (14,610 code, 9,578 tests)
 
 Not Foundation or Pipeline, but the five Engine modules that close them: `Render.Pipeline` and `Scene.Pipeline` reach up into these, and inverting that edge would be a redesign of the domain split rather than a port.
 
@@ -3927,7 +3927,36 @@ Not Foundation or Pipeline, but the five Engine modules that close them: `Render
       One line of `Diligent.Render`, in this commit.
       THE SUBSYSTEM IS `IDisposable`: it owns the frame, the passes and the shader host, and the
       Beef freed them in a destructor. Shutdown does the ordered teardown either way.
-- [ ] `Engine.Animation` (3,850 code, 2,680 tests)
+- [x] `Engine.Animation` (3,850 code, 2,680 tests; measured 3,713 code and 2,931 test lines),
+      COMPLETE, 62 cases, the Beef's 62. Animation as the scene sees it: the skeletal animation
+      and animation graph components with their players, one-shots and clip events, root motion in
+      its four modes, instanced skinning's pose pools, bone attachment, the property animator, the
+      three inverse kinematics kinds and the shared manager behind them, the posed meshes drawing
+      borrows, the clip sequence track, and the subsystem that posts the animation's entity events
+      and draws the IK solves.
+      SIX DIVERGENCES, all forced by the language except the last two.
+      THE PLAYERS' SKINNING MATRICES BECAME ARRAYS, in `Diligent.Animation`: a scene's
+      `SkinningPalette` borrows `ReadOnlyMemory<Float4x4>` (decision 33) and a `List` cannot be
+      borrowed that way, so `AnimationPlayer` and `AnimationGraphPlayer` hold `Float4x4[]` and
+      expose `EvaluatedSkinningMemory` and `PrevSkinningMemory` beside the spans they already
+      handed out. The producer half of the decision; two files of `Diligent.Animation`, in this
+      commit, their suites green.
+      A COMPONENT'S OWN `Serialize` HIDES THE STATIC ONE, so the component bodies call
+      `Serializing.Serialize(ar, "key", ref field)` by name, as the render components do.
+      THE IK LOOKUP HANDS BACK A STRING, where the Beef appended to a `String` the caller owned:
+      `Resolve` says what failed through an `out string`.
+      THE MANAGERS USE THE BASE'S `Scene`, which `SceneSystem` already holds and sets before
+      `OnSceneCreate`; the Beef kept a field of its own in each manager and the port's base says
+      a system need not.
+      THE PROPERTY ANIMATOR'S FRAME PATH SUPPRESSES IL2026 at one boundary. Writing a reflected
+      property IS what the feature does (open question 6), and `Tick` and `BuildBindings` say so
+      with `RequiresUnreferencedCode`; `OnUpdate` cannot, since the base's `OnUpdate` carries no
+      such attribute, so the suppression sits there with the reason.
+      ITS SUITE'S LAST CASE READS THE FIELD, not a reflected list: the Beef's
+      `ItsClipsReflectAsAListOfClipReferences` went through `IReflectedList` and a member offset,
+      neither of which the port has (that pair went with their subjects when `Core` landed). The
+      shape it checks, a list whose element is a bound reference to a clip and an element's id, is
+      the same and is what a reader of this component goes through.
 - [ ] `Engine.Physics` (3,177 code, 2,035 tests)
 - [x] `Engine.Scene` (228 code, 229 tests; measured 198 code and 236 test lines), as
       `Diligent.Engine.Scenes` by decision 19. COMPLETE, 5 cases, the Beef's 5. The application

@@ -19,8 +19,11 @@ public sealed class AnimationGraphPlayer
     private readonly List<AnimationGraphParameter> m_parameters = [];
 
     private readonly List<BoneTransform> m_finalPoses = [];
-    private readonly List<Float4x4> m_skinningMatrices = [];
-    private readonly List<Float4x4> m_prevSkinningMatrices = [];
+
+    /// ARRAYS, for the reason AnimationPlayer's are: a consumer holds them as
+    /// `ReadOnlyMemory` (a scene's skinning palette), and the length is the bone count.
+    private readonly Float4x4[] m_skinningMatrices;
+    private readonly Float4x4[] m_prevSkinningMatrices;
 
     private readonly List<Link1D> m_links1D = [];
     private readonly List<Link2D> m_links2D = [];
@@ -44,13 +47,15 @@ public sealed class AnimationGraphPlayer
         m_skeleton = skeleton;
 
         int boneCount = skeleton.BoneCount;
+        m_skinningMatrices = new Float4x4[boneCount];
+        m_prevSkinningMatrices = new Float4x4[boneCount];
         for (int i = 0; i < boneCount; i++)
         {
             // Before the first Update the pose is the rig's rest pose, as a clip player's is.
             Bone? bone = skeleton.GetBone(i);
             m_finalPoses.Add((bone != null) ? bone.LocalBindPose : new BoneTransform());
-            m_skinningMatrices.Add(Float4x4.Identity());
-            m_prevSkinningMatrices.Add(Float4x4.Identity());
+            m_skinningMatrices[i] = Float4x4.Identity();
+            m_prevSkinningMatrices[i] = Float4x4.Identity();
         }
 
         // Each player's OWN parameter values, index aligned with the graph's so a condition's
@@ -107,8 +112,14 @@ public sealed class AnimationGraphPlayer
     public PoseModifierStack Modifiers { get; } = new PoseModifierStack();
 
     /// The matrices as last computed, without computing them: what drawing reads.
-    public Span<Float4x4> EvaluatedSkinningMatrices =>
-        CollectionsMarshal.AsSpan(m_skinningMatrices);
+    public Span<Float4x4> EvaluatedSkinningMatrices => m_skinningMatrices;
+
+    /// The same matrices as MEMORY, for a consumer that holds them past the call: a scene's
+    /// skinning palette (SkinningPalette.Current), as a clip player's.
+    public ReadOnlyMemory<Float4x4> EvaluatedSkinningMemory => m_skinningMatrices;
+
+    /// Last frame's, as memory (SkinningPalette.Previous).
+    public ReadOnlyMemory<Float4x4> PrevSkinningMemory => m_prevSkinningMatrices;
 
     // ==================== parameters ====================
 
@@ -168,7 +179,7 @@ public sealed class AnimationGraphPlayer
     public void Update(float deltaTime)
     {
         // This frame's matrices become last frame's before anything moves.
-        for (int i = 0; i < m_skinningMatrices.Count; i++)
+        for (int i = 0; i < m_skinningMatrices.Length; i++)
         {
             m_prevSkinningMatrices[i] = m_skinningMatrices[i];
         }
@@ -211,15 +222,14 @@ public sealed class AnimationGraphPlayer
         if (m_matricesDirty)
         {
             m_skeleton.ComputeSkinningMatrices(CollectionsMarshal.AsSpan(m_finalPoses),
-                CollectionsMarshal.AsSpan(m_skinningMatrices));
+                m_skinningMatrices);
             m_matricesDirty = false;
         }
 
-        return CollectionsMarshal.AsSpan(m_skinningMatrices);
+        return m_skinningMatrices;
     }
 
-    public Span<Float4x4> GetPrevSkinningMatrices() =>
-        CollectionsMarshal.AsSpan(m_prevSkinningMatrices);
+    public Span<Float4x4> GetPrevSkinningMatrices() => m_prevSkinningMatrices;
 
     public Span<BoneTransform> GetLocalPoses() => CollectionsMarshal.AsSpan(m_finalPoses);
 
