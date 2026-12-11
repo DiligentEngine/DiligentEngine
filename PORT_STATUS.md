@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 120 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1734 under `Code/` |
+| modules ported | 121 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1729 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1659,7 +1659,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       are struct PROPERTIES, so the test assigns the whole value where the Beef wrote one field
       through the getter, which here would change a copy and nothing else.
 
-### Wave 7: 9 of 17 (65,718 code, 42,641 tests)
+### Wave 7: 10 of 17 (65,718 code, 42,641 tests)
 
 - [x] `GUI` (50,835 code, 30,812 tests)
       COMPLETE as of 2026-12-10: every file of the module is ported, `Sedulous.GUI` is gone, and
@@ -3071,7 +3071,15 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       are `ReferenceEquals` rather than the Beef's `===` on an interface.
 - [ ] `Heightfield.Pipeline` (368 code, 312 tests)
 - [ ] `Animation.Pipeline` (320 code, 157 tests)
-- [ ] `Image.Pipeline` (204 code, 171 tests)
+- [x] `Image.Pipeline` (204 code, 171 tests; measured 137 code and 131 test lines, 148 and 146 in
+      C#). COMPLETE, 2 cases, the Beef's 2, as `Diligent.Imaging.Pipeline` under the `Image` to
+      `Imaging` segment rename. The CPU image's authoring side: the asset with the colour space
+      that says how to read its file, the builder that decodes the source into a header plus a
+      pixel stream of its own (a decoded image being bulk by definition), and the importer, which
+      claims the texture importer's extensions deliberately so the chooser can ask, and reads a
+      radiance file as LINEAR.
+      No divergence beyond the port's own idioms: the decoded bytes reach the loader as a span
+      over the list rather than as a pointer and a count.
 - [x] `VG.Pipeline` (196 code, 140 tests; measured 150 code and 128 test lines, 163 and 139 in
       C#). COMPLETE, 3 cases, the Beef's 3. The vector image's authoring side: the asset, which
       LINKS an `.svg` under Sources/ as a UI document or a script does; the builder, which loads
