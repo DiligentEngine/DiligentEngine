@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The scene domain's authoring suite: a model manifest becoming a spawnable prefab or a
+       standalone scene beside it, the animator it gets, where a skinned mesh and a weapon under a
+       bone land, and which materials a mesh binds. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Scenes.Pipeline.Tests</RootNamespace>
+    <AssemblyName>Diligent.Scenes.Pipeline.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Scenes.Pipeline\Diligent.Scenes.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+</Project>

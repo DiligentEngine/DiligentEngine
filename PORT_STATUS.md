@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | 3 done (Physics was its last row); 4 to 6 in hand. Builds clean, 6,596 tests pass over 133 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), with one KNOWN FLAKE recorded as a gap (AudioEngine.Forget, found by the battery and not a port divergence). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap |
-| modules ported | 134 of 138 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1541 under `Code/` |
+| modules ported | 135 of 138 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1537 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4314,11 +4314,30 @@ Not Foundation or Pipeline, but the five Engine modules that close them: `Render
       the scene facet by value and handed out a POINTER into itself, safe only because a domain
       module lives for the process. The facet is now the module or null.
 
-### Wave 13: 2 of 3 (1,031 code, 845 tests)
+### Wave 13: 3 of 3 (1,031 code, 845 tests)
 
 Unblocked by wave 12.
 
-- [ ] `Scene.Pipeline` (612 code, 636 tests)
+- [x] `Scene.Pipeline` (612 code, 636 tests; measured 429 code and 562 test lines, 563 and 648 in
+      C#), as `Diligent.Scenes.Pipeline` under the `Scene` to `Scenes` rename. COMPLETE, 8 cases,
+      the Beef's 8. A model manifest as a PREFAB or a standalone SCENE beside it: the node tree
+      under one root, a mesh component per meshed node binding only the materials its own
+      submeshes index, a cooked collider where the import made one with a static body on the root
+      to hang them off, and, for a rigged model, ONE skeletal animator on the root feeding every
+      skinned mesh (its idle clip by name, else its first, else none, which plays the rig's rest
+      pose). A skinned mesh moves to the skeleton's parent node at identity, since a skin draws in
+      its skeleton's space and the format says to ignore the mesh node's own transform; an
+      unskinned mesh under a bone (a weapon in a hand) gets a bone attachment on the nearest bone
+      node above it. Plus the New Asset creators: a scene seeded with a directional sun strong
+      enough to cast a visible shadow, and a prefab with one root entity.
+      TWO DIVERGENCES, both from the component model. A component is a STRUCT with `ref` access
+      (decision 21), so every `Add` here is `ref`, and `Materials` and `MeshEntities` are
+      nullable lists the caller seeds with `??= []`; the Beef's `Get(...) == null` test for an
+      attachment is `Has(...)`. The Beef's `ModelPrefabResult` had an explicit constructor to
+      zero itself, which `default` does here.
+      THE SUITE MOVES: the Beef kept `ModelPrefabTests` in `Editor.Scene.Tests`, which is where
+      the ledger counted its 636 lines; it is this module's own suite here, since nothing in it
+      is the editor's.
 - [x] `Render.Pipeline` (343 code, 209 tests; measured 251 code and 228 test lines, 310 and 234 in
       C#). COMPLETE, 5 cases, the Beef's 5. The render domain's authoring side: the environment and
       post process profile assets and the render quality level, each describing ITSELF so the
