@@ -358,4 +358,187 @@ public class GuiTableGeneratorTests
 
         return found;
     }
+    [Fact]
+    public void AnEnumPropertyCarriesItsCasesAndAPlainOneCarriesNoDescription()
+    {
+        GeneratorRun run = Run("""
+            public enum Turn : byte
+            {
+                Coarse,
+                Fine = 4,
+            }
+
+            [GuiReflect]
+            public partial class Dial
+            {
+                [GuiProperty]
+                public Turn Mode { get; set; }
+
+                [GuiProperty]
+                public float Plain { get; set; }
+            }
+            """);
+
+        Assert.Empty(run.Errors);
+        string emitted = Lines(run.Only());
+
+        Assert.Contains("value: new global::Diligent.GUI.GuiValueInfo(", emitted,
+            System.StringComparison.Ordinal);
+        Assert.Matches(
+            @"GuiValueInfo\(\s*\n\s*typeof\(global::Probe\.Turn\),\s*\n\s*cases:", emitted);
+        Assert.Contains("""new global::Diligent.GUI.GuiEnumCase("Coarse", 0L),""", emitted,
+            System.StringComparison.Ordinal);
+        Assert.Contains("""new global::Diligent.GUI.GuiEnumCase("Fine", 4L),""", emitted,
+            System.StringComparison.Ordinal);
+
+        // A value that is only its type carries nothing more, so the argument is left off and
+        // GuiPropertyInfo's own default stands: ONE description in the whole table, the enum's.
+        Assert.Contains(
+            "static target => ((global::Probe.Dial)target).Plain,", emitted,
+            System.StringComparison.Ordinal);
+        Assert.Single(
+            emitted.Split("value: new global::Diligent.GUI.GuiValueInfo(")[1..]);
+    }
+
+    [Fact]
+    public void AValueStructsFieldsAreWrittenThroughTheBoxAndAnObjectFieldNotAtAll()
+    {
+        GeneratorRun run = Run("""
+            public struct Detent
+            {
+                [GuiProperty]
+                [Description("Where it clicks")]
+                public float At;
+
+                [GuiProperty]
+                public System.Collections.Generic.List<float> Steps;
+
+                public float Unmarked;
+            }
+
+            [GuiReflect]
+            public partial class Dial
+            {
+                [GuiProperty]
+                public Detent Click { get; set; }
+            }
+            """);
+
+        Assert.Empty(run.Errors);
+        string emitted = Lines(run.Only());
+
+        // Read out of the box, written into a copy and boxed back: whatever holds the struct
+        // writes the changed copy home.
+        Assert.Contains("static data => ((global::Probe.Detent)data).At,", emitted,
+            System.StringComparison.Ordinal);
+        Assert.Contains("global::Probe.Detent copy = (global::Probe.Detent)data;", emitted,
+            System.StringComparison.Ordinal);
+        Assert.Contains("copy.At = (float)coerced!;", emitted, System.StringComparison.Ordinal);
+        Assert.Contains("data = copy;", emitted, System.StringComparison.Ordinal);
+
+        // An object the struct holds is changed in place and never replaced, so it gets no setter
+        // at all, and a field carrying no [GuiProperty] is left out.
+        Assert.Contains("\"Steps\",", emitted, System.StringComparison.Ordinal);
+        Assert.DoesNotContain("copy.Steps", emitted, System.StringComparison.Ordinal);
+        Assert.DoesNotContain("Unmarked", emitted, System.StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AListsThunksCarryItsMostAndMakeAnElementTheWayItsTypeIsMade()
+    {
+        GeneratorRun run = Run("""
+            public struct Plain
+            {
+                [GuiProperty]
+                public float At;
+            }
+
+            public struct Made
+            {
+                [GuiProperty]
+                public float At = 0.5f;
+
+                public Made()
+                {
+                }
+            }
+
+            [GuiReflect]
+            public partial class Dial
+            {
+                [GuiProperty]
+                [GuiList(5)]
+                public System.Collections.Generic.List<Plain> Plains { get; } = [];
+
+                [GuiProperty]
+                public System.Collections.Generic.List<Made> Mades { get; } = [];
+            }
+            """);
+
+        Assert.Empty(run.Errors);
+        string emitted = Lines(run.Only());
+
+        Assert.Contains("list: new global::Diligent.GUI.GuiListInfo(", emitted,
+            System.StringComparison.Ordinal);
+
+        // Its most rides with its element type, which is where GuiListInfo takes it.
+        Assert.Matches(@"GuiListInfo\(\s*\n\s*typeof\(global::Probe\.Plain\),\s*\n\s*5,",
+            emitted);
+        Assert.Matches(@"GuiListInfo\(\s*\n\s*typeof\(global::Probe\.Made\),\s*\n\s*0,",
+            emitted);
+
+        // A struct declaring no constructor taking nothing has no initializers to run, so its
+        // default is the zeroed value; one that declares it is made by it, which is the line the
+        // Beef drew and the one place `new T()` and `default(T)` differ in C#.
+        Assert.Contains(".Insert(index, default(global::Probe.Plain));", emitted,
+            System.StringComparison.Ordinal);
+        Assert.Contains(".Insert(index, new global::Probe.Made());", emitted,
+            System.StringComparison.Ordinal);
+
+        // The element's own description rides under the list.
+        Assert.Contains("element: new global::Diligent.GUI.GuiValueInfo(", emitted,
+            System.StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AListOfObjectsTakesWhatAnAddMadeAndNamesTheTablesItCanMake()
+    {
+        GeneratorRun run = Run("""
+            [GuiReflect(true)]
+            public partial class Knob
+            {
+                [GuiProperty]
+                public float Page { get; set; }
+            }
+
+            [GuiReflect(true, "fancy-knob")]
+            public partial class FancyKnob : Knob
+            {
+            }
+
+            [GuiReflect]
+            public partial class Dial
+            {
+                [GuiProperty]
+                [GuiList(0, "FancyKnob")]
+                public System.Collections.Generic.List<Knob> Knobs { get; } = [];
+            }
+            """);
+
+        Assert.Empty(run.Errors);
+        string emitted = Lines(run.Sources["Probe.Dial.GuiTable.g.cs"]);
+
+        // An object is put in by type, never made from a default and never replaced.
+        Assert.Contains("if (made is not global::Probe.Knob typed)", emitted,
+            System.StringComparison.Ordinal);
+        Assert.DoesNotContain("setAt:", emitted, System.StringComparison.Ordinal);
+        Assert.DoesNotContain("insert:", emitted, System.StringComparison.Ordinal);
+
+        // Its element type's table, and the tables of the types an add makes, by the names the
+        // attribute gave.
+        Assert.Contains("elementTable: static () => global::Probe.Knob.StaticGuiType", emitted,
+            System.StringComparison.Ordinal);
+        Assert.Contains("static () => FancyKnob.StaticGuiType,", emitted,
+            System.StringComparison.Ordinal);
+    }
 }
