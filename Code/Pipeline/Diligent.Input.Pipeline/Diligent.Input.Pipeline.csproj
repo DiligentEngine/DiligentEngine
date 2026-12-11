@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The input map's authoring side: the asset and its starter content, the builder that validates
+       before it cooks, and the New Asset creator. Tooling only. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Input.Pipeline</RootNamespace>
+    <AssemblyName>Diligent.Input.Pipeline</AssemblyName>
+    <Description>The input map asset, its builder and its creator.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Input\Diligent.Input.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Input.Resource\Diligent.Input.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>
