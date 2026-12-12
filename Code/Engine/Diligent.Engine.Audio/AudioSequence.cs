@@ -81,7 +81,7 @@ public sealed class SoundSequenceTrack : SequenceTrack
 
     /// By start.
     [DisplayName("Sounds")]
-    public List<SoundSection> Sections { get; } = [];
+    public List<SoundSection> Sections = [];
 
     public override float Duration
     {

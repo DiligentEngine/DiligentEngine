@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The sequence document and preview, the source the dopesheet and curve view read, and the
+       panel over its markup. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Sequence.Tests</RootNamespace>
+    <AssemblyName>Diligent.Editor.Sequence.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Editor.Sequence\Diligent.Editor.Sequence.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Project\Diligent.Editor.Project.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The sequence panel the scene page hosts: a sequence document with its own history, the
+       sequence as the dopesheet and curve view see it, and the preview that poses the scene. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Sequence</RootNamespace>
+    <AssemblyName>Diligent.Editor.Sequence</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.PropertyAnimation\Diligent.Editor.PropertyAnimation.csproj" />
+    <!-- The sequence, its asset and the toolkit's timeline and curve views. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.Sequencing.Pipeline\Diligent.Sequencing.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Sequencing\Diligent.Sequencing.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Sequencing.Resource\Diligent.Sequencing.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Toolkit\Diligent.GUI.Toolkit.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+  </ItemGroup>
+
+</Project>

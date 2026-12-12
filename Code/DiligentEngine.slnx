@@ -433,6 +433,14 @@
     <Project Path="Editor/Diligent.Editor.Fonts.Tests/Diligent.Editor.Fonts.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Input/Diligent.Editor.Input.csproj" />
     <Project Path="Editor/Diligent.Editor.Input.Tests/Diligent.Editor.Input.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.Materials/Diligent.Editor.Materials.csproj" />
+    <Project Path="Editor/Diligent.Editor.Materials.Tests/Diligent.Editor.Materials.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.PropertyAnimation/Diligent.Editor.PropertyAnimation.csproj" />
+    <Project Path="Editor/Diligent.Editor.PropertyAnimation.Tests/Diligent.Editor.PropertyAnimation.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.Sequence/Diligent.Editor.Sequence.csproj" />
+    <Project Path="Editor/Diligent.Editor.Sequence.Tests/Diligent.Editor.Sequence.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.Audio/Diligent.Editor.Audio.csproj" />
+    <Project Path="Editor/Diligent.Editor.Audio.Tests/Diligent.Editor.Audio.Tests.csproj" />
   </Folder>
   <Folder Name="/Plugins/" />
   <Folder Name="/Integration/" />

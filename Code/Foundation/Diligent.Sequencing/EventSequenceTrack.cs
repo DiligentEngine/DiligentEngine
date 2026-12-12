@@ -25,13 +25,13 @@ public sealed class SequenceEventKey
     }
 
     [DisplayName("Time")]
-    public float Time { get; set; }
+    public float Time;
 
     [DisplayName("Name")]
-    public string Name { get; set; } = string.Empty;
+    public string Name = string.Empty;
 
     [DisplayName("Value")]
-    public string Value { get; set; } = string.Empty;
+    public string Value = string.Empty;
 }
 
 /// Events at times, reported to the play's listener with the track's entity when it is bound.
@@ -42,7 +42,7 @@ public sealed class EventSequenceTrack : SequenceTrack
 {
     /// By time.
     [DisplayName("Events")]
-    public List<SequenceEventKey> Keys { get; } = [];
+    public List<SequenceEventKey> Keys = [];
 
     public override float Duration
     {

@@ -21,13 +21,13 @@ public sealed class NestedSequenceTrack : SequenceTrack
     [DisplayName("Sequence")]
     public Ref<SequenceResource> Nested = new Ref<SequenceResource>(default);
 
-    public float Start { get; set; }
+    public float Start;
 
     /// 0: the nested sequence's own duration.
-    public float Length { get; set; }
+    public float Length;
 
     /// Repeat it over the section; otherwise it stays at its end.
-    public bool Loop { get; set; }
+    public bool Loop;
 
     public override float Duration => Start + SectionLength;
 

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The material asset's page: the material on a preview shape beside its rows, laid out from its
+       shader's table, every edit a whole-source snapshot step. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Materials</RootNamespace>
+    <AssemblyName>Diligent.Editor.Materials</AssemblyName>
+    <!-- The linked Aliases.cs carries the whole RHI handle vocabulary; this project names one. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The linked Aliases.cs declares the RHI's handle vocabulary, of which the preview's captured
+         texture views are one. -->
+    <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The preview preferences' [Serialized] bodies. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Preview\Diligent.Editor.Preview.csproj" />
+    <!-- The asset it opens, the layout its rows follow, the shader table it reads, and the shapes
+         its preview builds. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.Materials.Pipeline\Diligent.Materials.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Materials.Resource\Diligent.Materials.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shaders.Resource\Diligent.Shaders.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Geometry\Diligent.Geometry.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -86,7 +86,7 @@ public sealed class ClipSequenceTrack : SequenceTrack
 
     /// By start.
     [DisplayName("Clips")]
-    public List<ClipSection> Sections { get; } = [];
+    public List<ClipSection> Sections = [];
 
     public override float Duration
     {

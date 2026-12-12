@@ -224,16 +224,19 @@ public static class SequenceKeys
 [Reflect]
 public abstract class SequenceTrack : ISerializable
 {
+    // FIELDS, not properties: the editor's sequence inspector lists a track's rows by
+    // reflecting them (FieldPropertySource reads fields), as the Beef's declarations were.
+
     /// Shown in the editor.
     [DisplayName("Name")]
-    public string Name { get; set; } = string.Empty;
+    public string Name = string.Empty;
 
     /// Index into the sequence's bindings; -1: bound to no one.
     [Hidden]
-    public int Binding { get; set; } = -1;
+    public int Binding = -1;
 
     [DisplayName("Muted")]
-    public bool Muted { get; set; }
+    public bool Muted;
 
     /// The time of the track's last key or the end of its last section.
     public abstract float Duration { get; }

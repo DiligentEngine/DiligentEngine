@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The property animation panel the scene page hosts: a clip document with its own history, the
+       clip as the dopesheet and curve view see it, and the preview that poses an entity. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.PropertyAnimation</RootNamespace>
+    <AssemblyName>Diligent.Editor.PropertyAnimation</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Editor.Core\Diligent.Editor.Core.csproj" />
+    <!-- The clip, its asset and the toolkit's timeline and curve views. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.PropertyAnimation.Pipeline\Diligent.PropertyAnimation.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.PropertyAnimation\Diligent.PropertyAnimation.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.PropertyAnimation.Resource\Diligent.PropertyAnimation.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Toolkit\Diligent.GUI.Toolkit.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+  </ItemGroup>
+
+</Project>

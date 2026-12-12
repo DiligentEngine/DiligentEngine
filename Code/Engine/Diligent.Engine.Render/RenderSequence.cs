@@ -43,7 +43,7 @@ public sealed class CameraCutSequenceTrack : SequenceTrack
 
     /// By start.
     [DisplayName("Shots")]
-    public List<CameraCutSection> Sections { get; } = [];
+    public List<CameraCutSection> Sections = [];
 
     public override float Duration
     {
@@ -234,7 +234,7 @@ public sealed class FadeSequenceTrack : SequenceTrack
     /// Its keys edited in the panel's curve view (KeyCurve): a Curve is an object, not a value the
     /// inspector's curve editor takes.
     [Hidden]
-    public Curve Amount { get; } = new Curve();
+    public Curve Amount = new Curve();
 
     /// As authored (display values).
     [DisplayName("Color")]

@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,043 tests pass over 181 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows) with NOTHING failing, measured 2026-12-12 over the whole solution with `Editor.App` and its 430-case suite in it, every suite in the one run. The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 154 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1036 under `Code/` |
+| `.bf` files left to translate | 845 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4969,7 +4969,7 @@ a contribution races on that list, which showed as a LOST ADD (the service missi
 was alive before the contribution). The suite is serial assembly wide now, which also covers its
 socket cases and its scratch folders, and it passed five runs out of five including under load.
 
-## Block 6, the Editor: 18 of 56 rows (150,043 lines over 703 files)
+## Block 6, the Editor: 22 of 56 rows (150,043 lines over 703 files)
 
 The Editor collection, measured 2026-12-11: 56 directories, 703 `.bf` files, 150,043 lines. The
 first row is the one everything else in the collection depends on, and the one that unblocked three
@@ -4981,12 +4981,11 @@ with it (its thumbnail generator, its preview factory): they depend on `Editor.A
 and their own pipeline module, all of which are in, so the order among them is free.
 
 WHAT THE REMAINING ROWS WAIT ON, measured by reading every `using Sedulous.Editor.*` in the Beef
-sources (2026-12-12). Free of the collection's unported rows: `PropertyAnimation` (1,841),
-`Materials` (1,638), `Sequence` (1,825, over PropertyAnimation), `Audio` (2,284), `Animation`
-(3,960), `Geometry` (1,589, over Animation and ModelPreview). Waiting on `Editor.Scene` (18,979,
-the collection's largest): `Render` (640, for `SceneLoading.LoadEditorScene` and
-`SceneWorldBounds`), `Play` (3,287) and `Main` (318, which links all of them). `Editor.Scene`
-itself waits on `PropertyAnimation` and `Sequence`, its two panels.
+sources (2026-12-12). `PropertyAnimation`, `Materials`, `Sequence` and `Audio` are now in, which
+clears `Editor.Scene`'s two panels. Free of the collection's unported rows: `Animation` (3,960),
+`Geometry` (1,589, over Animation and ModelPreview). Waiting on `Editor.Scene` (18,979, the
+collection's largest): `Render` (640, for `SceneLoading.LoadEditorScene` and `SceneWorldBounds`),
+`Play` (3,287) and `Main` (318, which links all of them).
 
 `Editor.Script` (936) IS DROPPED, not deferred: it is the script asset's page, its API browser and
 its language service, all of them against `Sedulous.Script` and `Script.Pipeline`, which the no
@@ -5464,7 +5463,74 @@ scripting decision does not port. The script MCP tools and the script creators w
       Beef's order, which is the order the rows are shown in (`InputAction`'s own comment says so).
       `Input`'s 92 cases pass unchanged, since a field and a property read and write the same in
       C# source.
+- [x] `Editor.Materials` (1,638 code, 817 tests; measured 1,638 code lines over 14 files and 817
+      test lines, 2,117 over 11 C# files and 864 over 5, 19 cases). COMPLETE. The material's page:
+      the material on a preview shape lit by a sun, beside rows laid out from its shader's table
+      (the built-in or the shader asset, the pipeline state, each declared value by its type, each
+      texture slot, then a section per effect group the material carries). Every edit is a WHOLE
+      SOURCE SNAPSHOT step: the serialized source before and after, which is small and makes undo
+      exact whatever the layout, with consecutive edits of one row merged; a gesture's previews are
+      written live so the viewport reads them, and become one step when it commits.
 
+      ONE DIVERGENCE: a uniform is read and written through `CollectionsMarshal.AsSpan` over the
+      source's value list, because a `List<T>` of structs hands out COPIES in C# and the Beef's
+      `ref` into the list has no plain equivalent. The callers read the same; nothing else changed.
+- [x] `Editor.PropertyAnimation` (1,841 code, 668 tests; measured 1,841 code lines over 9 files and
+      668 test lines, 2,370 over 9 C# files and 761 over 3, 10 cases). COMPLETE. The panel the scene
+      page hosts: a clip document with its own history and unsaved mark (a clip is its own asset,
+      not the scene's), the clip as the toolkit's dopesheet and curve view see it, the preview that
+      poses an entity and puts back every value it wrote, and the transport's clock. Its keys are
+      the clip's while it holds the focus, so an undo there never reaches the scene.
+
+      ONE DIVERGENCE: the Beef added `CopyTo` and `Clone` to the runtime's clip and track with an
+      `extension` from the editor's assembly. C# has no such thing across assemblies, so they are
+      EXTENSION METHODS in the runtime's namespace: every call site reads the same, and nothing in
+      the runtime grew a member for the editor's sake.
+- [x] `Editor.Sequence` (1,825 code, 670 tests; measured 1,825 code lines over 4 files and 670 test
+      lines, 2,319 over 4 C# files and 781 over 3, 14 cases). COMPLETE. The sequence panel: a
+      document whose every undo step is the sequence as BYTES (its tracks are objects it owns, so a
+      step holding them would watch them change under it), the sequence as the dopesheet and curve
+      view see it whatever its track kinds (each kind says what it holds, so a kind a plugin adds
+      edits with no change here), the markers on the ruler, the inspector over the chosen track's
+      fields, and the preview that poses the scene through the game's own play.
+
+      THE SUITE FOUND THE SAME DEFECT CLASS AS `Editor.Input`'s, now across `Sequencing`, and it is
+      fixed in the same commit. `SequenceTrack`'s Name, Binding and Muted, `NestedSequenceTrack`'s
+      Start, Length and Loop, `EventSequenceTrack`'s Keys with `SequenceEventKey`'s Time, Name and
+      Value, `PropertySequenceTrack`'s Property, and the Sections lists of the animation, audio and
+      render sequences with the render one's Amount had all been ported as PROPERTIES where the Beef
+      declared FIELDS. The inspector reflects fields (`FieldPropertySource`), so a chosen track
+      showed no rows and no edit of one could be made: no suite had inspected those types until this
+      one. They are fields again, and the cases of `Sequencing`, `Sequencing.Resource`,
+      `Engine.Animation`, `Engine.Audio` and `Engine.Render` pass unchanged.
+
+      ONE PORT-LOCAL NOTE: the namespace `Diligent.Editor.Sequence` shadows the type
+      `Diligent.Sequencing.Sequence` inside it, so these four files alias the type
+      (`using SequenceData = Diligent.Sequencing.Sequence;`). The namespace is the Beef's, kept.
+- [x] `Editor.Audio` (2,284 code, 990 tests; measured 2,284 code lines over 12 files and 990 test
+      lines, 2,996 over 9 C# files and 1,145 over 5, 21 cases). COMPLETE. Three pages and a
+      preview: the clip page (its peak waveform with the kit's transport, auditioned through an
+      audio engine so what is heard is what the game plays), the sound cue page (its variants a
+      list, each a clip and a weight, with how it picks and its ranges), the bus layout page (the
+      mixer's buses a tree, the rules that keep it one tree kept apart in `BusLayoutModel`, a pure
+      function of the asset, so its cases need no page), and the import window's sound preview (read
+      off the frame, the cook's settings shown on the waveform as they change). With them the clip
+      thumbnail generator. No audio engine stands in a test, so every page's suite checks that it
+      says so and plays nothing.
+
+      ONE RENAME, the port's own, already recorded under `Editor.Core`: `IPlaybackPage.Stop` is
+      `StopPlayback` here, because CA1716 refuses an interface member named for a reserved word of
+      another language and that rule is a build error in this solution. The transport's other calls
+      keep their names.
+
+      THE FULL BATTERY FOUND A SECOND PARALLEL TEST FAULT while these rows went in, of the same
+      shape as `Scenes.Tests`': `Editor.App.Tests`' two suites that read what was LOGGED each
+      install their own process-wide logger (`GlobalLogger.Init`), and run in parallel they steal
+      each other's lines, so a case asserts on a log it no longer owns (`APortInUseIsReported` and
+      `ReportResourceMemoryLogsTheContextsResourcesOrSaysThereAreNone`, measured failing together
+      in the whole-solution run and passing alone). The two now share one xunit collection
+      (`GlobalLoggerCollection`, `DisableParallelization`), which serialises those two and leaves
+      the assembly's other 428 cases running in parallel; all 430 pass.
 ## Block 4, the Tools
 
 Eight files and 1,607 lines by decision 28's table, and they were NOT all reachable before the

@@ -17,7 +17,7 @@ public sealed class PropertySequenceTrack : SequenceTrack
 {
     /// Edited in the panel (its keys, its curves), not the inspector.
     [Hidden]
-    public PropertyTrack Property { get; } = new PropertyTrack();
+    public PropertyTrack Property = new PropertyTrack();
 
     public override float Duration => Property.Duration;
 
