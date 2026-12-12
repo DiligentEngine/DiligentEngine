@@ -439,6 +439,8 @@
     <Project Path="Editor/Diligent.Editor.Materials.Tests/Diligent.Editor.Materials.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.PropertyAnimation/Diligent.Editor.PropertyAnimation.csproj" />
     <Project Path="Editor/Diligent.Editor.PropertyAnimation.Tests/Diligent.Editor.PropertyAnimation.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.Scene/Diligent.Editor.Scene.csproj" />
+    <Project Path="Editor/Diligent.Editor.Scene.Tests/Diligent.Editor.Scene.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Sequence/Diligent.Editor.Sequence.csproj" />
     <Project Path="Editor/Diligent.Editor.Sequence.Tests/Diligent.Editor.Sequence.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Animation/Diligent.Editor.Animation.csproj" />

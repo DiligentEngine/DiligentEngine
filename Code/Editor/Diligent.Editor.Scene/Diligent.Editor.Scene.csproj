@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The scene and prefab editor: every edit as an undoable command over the scene, the gizmos and
+       tools of its viewport, the hierarchy and the inspector, and the page that holds them. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Scene</RootNamespace>
+    <AssemblyName>Diligent.Editor.Scene</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The view state's [Serialized] body. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Mcp\Diligent.Editor.Mcp.csproj" />
+    <!-- The scene it edits, its prefabs and snapshots, and the render profiles a settings block
+         may take its values from. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Render.Pipeline\Diligent.Render.Pipeline.csproj" />
+  </ItemGroup>
+
+</Project>
