@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,043 tests pass over 181 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows) with NOTHING failing, measured 2026-12-12 over the whole solution with `Editor.App` and its 430-case suite in it, every suite in the one run. The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 154 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 648 under `Code/` |
+| current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,427 tests pass over 200 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows) with NOTHING failing, measured 2026-12-12 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
+| modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 610 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4969,7 +4969,7 @@ a contribution races on that list, which showed as a LOST ADD (the service missi
 was alive before the contribution). The suite is serial assembly wide now, which also covers its
 socket cases and its scratch folders, and it passed five runs out of five including under load.
 
-## Block 6, the Editor: 26 of 57 rows (150,043 lines over 703 files, plus the one greenfield row)
+## Block 6, the Editor: 28 of 57 rows (150,043 lines over 703 files, plus the one greenfield row)
 
 The Editor collection, measured 2026-12-11: 56 directories, 703 `.bf` files, 150,043 lines. The
 first row is the one everything else in the collection depends on, and the one that unblocked three
@@ -4983,8 +4983,9 @@ and their own pipeline module, all of which are in, so the order among them is f
 WHAT THE REMAINING ROWS WAIT ON, measured by reading every `using Sedulous.Editor.*` in the Beef
 sources (2026-12-12). Every row free of the collection's unported ones is now in, `Editor.Scene`'s
 two panels with them. `Editor.Scene` (18,979, the collection's largest) is in as well, so WHAT IS
-LEFT OF THE SCENE CLUSTER stands over it: `Render` (640) is in as well, leaving `Play` (3,287)
-and `Main` (318, which links all of them). Then `Tools.Editor`, the executable.
+THE SCENE CLUSTER IS IN: `Render` (640), `Play` (3,287) and `Main` (318, which links all of
+them), and with `Main` the executable, `Tools.Editor`. WHAT IS LEFT OF THIS BLOCK is the
+greenfield `Editor.Behavior` row below, the editor half of the behaviour contract.
 
 `Editor.Script` (936) IS DROPPED, not deferred: it is the script asset's page, its API browser and
 its language service, all of them against `Sedulous.Script` and `Script.Pipeline`, which the no
@@ -5625,6 +5626,71 @@ scripting decision does not port. The script MCP tools and the script creators w
       destructor: the grid lets go of the rows, the preview's entities let go of the page's meshes
       and materials, and the pane goes with its scene.
 
+- [x] `Editor.Play` (3,287 code, 1,583 tests; measured 3,287 code lines over 14 files and 1,583
+      test lines over 3, 3,871 over 11 C# files and 1,759 over 3, 21 cases). COMPLETE. Play in
+      editor: the Game tab, which plays the project's default scene through its OWN application
+      run inside the editor, with the run behavior, the default input map and bus layout, the
+      resolution it draws at and the quality level it plays at. The tab is the player's behaviour
+      in process: its viewport owns the game's input while it has the focus (the mouse on hover,
+      the keys and the event stream on focus, so a field elsewhere in the editor types without the
+      game reading it), Shift+F1 gives the keyboard back, the game's screen tier draws over the
+      scene through the viewport's encoded view as in the player, and the run's sound, screens and
+      pause follow the tab. Several tabs run side by side, each its own instance (a host and a
+      client), and the resolution dropdown offers the project's size, each export preset that
+      draws or is held differently, the user's preview sizes and the panel, with a phone preview
+      that turns a landscape game as a phone does.
+
+      And the PIE tools, which is how an agent plays the game: pie_start (the cook, then the first
+      frame), pie_stop, pie_state, pie_list, pie_resolution, pie_quality, pie_screenshot and
+      pie_run, the playtest primitive that plays a device level input timeline into one instance
+      for a stretch of run time and answers with its probe samples, its screenshots and whether an
+      `until` condition ended it early.
+
+      THREE FILES HAVE NO COUNTERPART, all of them the script debugger: `DebuggerPanel` (Continue,
+      Step Into, Step Over, Break, the call stack and the locals), `GameDebugListener` and
+      `GameEditorPageDebug` (the editor's breakpoints mirrored onto the run, a break freezing the
+      simulation, the hover probe reading a paused local). A behaviour is C# here and the debugger
+      is the one attached to the editor's own process, so there is nothing for them to drive. What
+      took their place is the declared tunable: pie_run's `runBehavior` and `sceneBehavior` probes
+      read one through the run (BehaviorProperties), where the Beef read a script value through the
+      script object model, and a `<ClassName>.<tunable>` entity probe matches the instance's type
+      name. The Beef's two debugger assertions in `GamePageTests` went with them, and so did the
+      resolution section's serializable rename and its case, as the profile page's two did.
+
+      TWO NAMES DIFFER FOR THE ANALYZERS: `IPieInstancePage.StopRun`, since CA1716 refuses a
+      virtual or interface member named `Stop` (the thumbnail stage's `StopPlayback` is the
+      precedent) while the page's own method keeps the name, and `SelectPhonePreview(bool shown)`.
+      A pie_run's state implements IDisposable where the Beef put that cleanup in a destructor: the
+      port's MCP server disposes a dropped call's state, so an abandoned run still hands the tab's
+      input back.
+
+- [x] `Editor.Main` (318 code, 118 tests; measured 318 code lines over 3 files and the Editor
+      collection's own 118 test lines over 3, 417 over 3 C# files and 129 over 3, 3 cases). The
+      editor's STARTUP and its ASSEMBLY POINT, which is why it is last: the shell, the splash, the
+      graphics device and EditorApplication, with every per subsystem editor module registered on
+      the app's context (the editor core and app libraries never link the engine subsystems, so
+      something has to tie them together, and this is it). A library rather than the executable's
+      own, so the stock editor and a project's own build run the same editor.
+
+      THE EMBEDDED SPLASH FACE IS READ, NOT BAKED: the Beef's `Compiler.ReadBinary` put the font in
+      the executable at compile time, which C# has no counterpart for, so the file is read from the
+      data root at startup and a splash that cannot find it comes up without text rather than with
+      a baked face.
+
+      THE SCRIPT PAGE'S REGISTRATION IS GONE with `Editor.Script`, and so is the script surface it
+      was given; everything else a domain registers is here in the Beef's order, with the model
+      file's import preview beside the mesh page's registration. The two thumbnail generator
+      tripwires (four from an image, seven staged in a scene) carry over as they were.
+
+      THE COLLECTION'S OWN SUITE comes with it (`Sedulous.Editor.Tests`, which had no module of its
+      own): the asset pipeline base the editor stands on, an asset's source path and settings round
+      tripping, its sources read through the VFS mount, and the builder registry routing by asset
+      type with the dependency hooks surfacing.
+
+      `Editor.Script` AND ITS SUITE ARE GONE FROM THE TREE with this row: 1,591 lines over 14
+      files, dropped rather than deferred (the row above says why), and leaving them on disk read
+      as work still owed.
+
 - [ ] `Editor.Behavior` (no Beef counterpart: GREENFIELD, the editor half of decision 34). NOT
       STARTED, and it is the port's own module rather than a translation: the Beef's editor side
       script module was `Editor.Script` (the script asset's page, its API browser, its language
@@ -5717,8 +5783,9 @@ waits on `Editor.Main`.
       `script_validate` and `script_create` beside it, have nothing to serve here. The Beef's
       `StderrLogger` overrode `LogMessage`; the port's `BaseLogger` calls its subclass through
       `WriteFormatted` with the line already built, so that is what this one overrides.
-- [ ] `Tools.Editor` (11 code, 0 tests). BLOCKED on `Editor.Main`: one call to it, as the player's
-      desktop entry is one call to its boot.
+- [x] `Tools.Editor` (11 code, 0 tests; measured 11 code lines in one file, 10 in one C# file).
+      COMPLETE: one call to `EditorMain.Run`, as the player's desktop entry is one call to its
+      boot, now that `Editor.Main` is in.
 
 ## After the first pass
 

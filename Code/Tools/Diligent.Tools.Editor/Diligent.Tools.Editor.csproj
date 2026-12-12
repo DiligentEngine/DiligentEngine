@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The stock editor executable: one call to EditorMain.Run, so a project's own build runs the
+       same editor with its packages linked in. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Tools.Editor</RootNamespace>
+    <AssemblyName>Diligent.Tools.Editor</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Editor\Diligent.Editor.Main\Diligent.Editor.Main.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The editor's startup and its assembly point: the shell, the device and the application, with
+       every per subsystem editor module registered on its context. A library, so the stock editor
+       and a project's own build run the same editor. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Main</RootNamespace>
+    <AssemblyName>Diligent.Editor.Main</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The startup: the shell, the device, the runner and the pipeline's composition root. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Desktop\Diligent.Runtime.Desktop.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Registration\Diligent.Pipeline.Registration.csproj" />
+    <!-- The application and every editor module it assembles. -->
+    <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Scene\Diligent.Editor.Scene.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Play\Diligent.Editor.Play.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Render\Diligent.Editor.Render.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Generic\Diligent.Editor.Generic.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Image\Diligent.Editor.Image.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Heightfield\Diligent.Editor.Heightfield.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Texture\Diligent.Editor.Texture.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Fonts\Diligent.Editor.Fonts.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Geometry\Diligent.Editor.Geometry.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Physics\Diligent.Editor.Physics.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Materials\Diligent.Editor.Materials.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Audio\Diligent.Editor.Audio.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Input\Diligent.Editor.Input.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Shaders\Diligent.Editor.Shaders.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.GUI\Diligent.Editor.GUI.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Spline\Diligent.Editor.Spline.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Animation\Diligent.Editor.Animation.csproj" />
+  </ItemGroup>
+
+</Project>
