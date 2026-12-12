@@ -164,6 +164,7 @@
     <Project Path="Engine/Diligent.Engine.Composition.Tests/Diligent.Engine.Composition.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.DefaultApp/Diligent.Engine.DefaultApp.csproj" />
     <Project Path="Engine/Diligent.Engine.DefaultApp.Tests/Diligent.Engine.DefaultApp.Tests.csproj" />
+    <Project Path="Engine/Diligent.Engine.DefaultApp.Integration.Tests/Diligent.Engine.DefaultApp.Integration.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Domain/Diligent.Engine.Domain.csproj" />
     <Project Path="Engine/Diligent.Engine.Scenes/Diligent.Engine.Scenes.csproj" />
     <Project Path="Engine/Diligent.Engine.Scenes.Tests/Diligent.Engine.Scenes.Tests.csproj" />
@@ -182,6 +183,7 @@
     <Project Path="Engine/Diligent.Engine.GUI/Diligent.Engine.GUI.csproj" />
     <Project Path="Engine/Diligent.Engine.GUI.Tests/Diligent.Engine.GUI.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Input/Diligent.Engine.Input.csproj" />
+    <Project Path="Engine/Diligent.Engine.Integration.Tests/Diligent.Engine.Integration.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Input.Tests/Diligent.Engine.Input.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Sequencing/Diligent.Engine.Sequencing.csproj" />
     <Project Path="Engine/Diligent.Engine.Sequencing.Tests/Diligent.Engine.Sequencing.Tests.csproj" />
@@ -400,6 +402,8 @@
   <Folder Name="/Plugins/" />
   <Folder Name="/Integration/" />
   <Folder Name="/Samples/" />
-  <Folder Name="/Tools/" />
+  <Folder Name="/Tools/">
+    <Project Path="Tools/Diligent.Tools.ShaderPack/Diligent.Tools.ShaderPack.csproj" />
+  </Folder>
 
 </Solution>

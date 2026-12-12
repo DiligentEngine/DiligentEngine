@@ -4922,6 +4922,36 @@ samples returns none. So the flags parse and arm and never fire here. Carried ac
 stands, because the framework is also the base for anything else built on it, but worth knowing
 before someone passes `--screenshot` to a sample and waits for a file.
 
+## Block 4, the Tools
+
+Eight files and 1,607 lines by decision 28's table, and they are NOT all reachable before the
+editor, which is that table's one mistake: FOUR of the seven tools open a project through
+`Editor.Project` (7,945 lines, 52 files, block 6), so only the two that need nothing of it can land
+here. Recorded rather than reordered: the blocks are the user's call.
+
+- [x] `Tools.ShaderPack` (119 code, 0 tests; measured 119 code lines, 135 in C#). COMPLETE. The
+      engine shader corpus cooked into a pack: a shader directory enumerated, every stage and
+      variant compiled to the requested backend blobs, the pack written, and a PARTIALLY filled one
+      refused, which is the behaviour a shipped build depends on. `--entries` cooks the RHI samples'
+      shaders, which name their entry points in their own comments. Its formats are an array rather
+      than a list, which is what `ShaderCookOptions` takes; nothing else changed.
+- [ ] `Tools.CullBench` (759 code, 0 tests). NOT TRANSLATED, and this is a judgement rather than a
+      block: the tool is a BEEF CODEGEN STUDY. Its twenty-four variants exist to localise what one
+      language's compiler charges for a thing (`[Inline]`, an `in` parameter against by value, an
+      operator against the arithmetic written out, Beef's `float4` against scalars, a 64 byte struct
+      into a call), and Beef's `float4` is decision 12's hold, so the SIMD half could not be
+      translated even in principle. A C# counterpart would ask C#'s own questions over
+      `Vector128`/`Vector256`, `in` and `readonly struct`, and would be new work measuring a new
+      compiler, not a translation. The cull scan itself is already covered by `Render`'s suites.
+      SAY SO if a C# cull benchmark is wanted: it is a small piece of new work, not a port.
+- [ ] `Tools.Cook` (163 code, 87 tests). BLOCKED on `Editor.Project`: it opens the project through
+      it, registers every builder and runs the incremental cook. Its suite needs it too.
+- [ ] `Tools.Export` (313 code, 0 tests). BLOCKED on `Editor.Project`.
+- [ ] `Tools.Mcp` (155 code, 0 tests). BLOCKED on `Editor.Project` and `Editor.Mcp`, and its script
+      tools go with the scripting.
+- [ ] `Tools.Editor` (11 code, 0 tests). BLOCKED on `Editor.Main`: one call to it, as the player's
+      desktop entry is one call to its boot.
+
 ## After the first pass
 
 142 modules and 226k lines. DECISION 28 FIXES THE ORDER: the rest of `Engine` and then
