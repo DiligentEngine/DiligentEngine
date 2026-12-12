@@ -7102,6 +7102,11 @@ ticks, when `Engine.Audio` lands.
 
 `Sedulous.GUI.Gamekit` is ported as `Diligent.GUI.Gamekit`, with 26 of its 27 cases.
 
+THE BEEF DIRECTORY IS GONE, swept with `GUI.VFS`'s and `GUI.VFS.Tests`'s on 2026-12-11: all three
+had lost their `.bf` files when they landed and kept a `BeefProj.toml` and an empty `src/`, which
+the order's own rule says goes with the sources. The row above stays unticked, since what holds it
+open is the one case below and not a file on disk.
+
 **A screen's stack is set through an internal**, where the Beef reached in with `[Friend]`: which
 stack a screen is on, whether it is covered, and the three flags the stack reads while it settles
 are the stack's business and not a screen's public surface.
