@@ -399,6 +399,8 @@
   <Folder Name="/Engine/" />
   <Folder Name="/Pipeline/" />
   <Folder Name="/Editor/">
+    <Project Path="Editor/Diligent.Editor.Camera/Diligent.Editor.Camera.csproj" />
+    <Project Path="Editor/Diligent.Editor.Camera.Tests/Diligent.Editor.Camera.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Core/Diligent.Editor.Core.csproj" />
     <Project Path="Editor/Diligent.Editor.Core.Tests/Diligent.Editor.Core.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Project/Diligent.Editor.Project.csproj" />

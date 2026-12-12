@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The scene page's fly camera: a position with yaw and pitch, the mouse and key bindings that
+       fly, orbit, pan and zoom it, the framing glide, and the axis views. It knows the shell's
+       mouse and keyboard and nothing of the editor, which is why it is its own library: a preview
+       stage and the scene page both drive one. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Camera</RootNamespace>
+    <AssemblyName>Diligent.Editor.Camera</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell\Diligent.Shell.csproj" />
+  </ItemGroup>
+
+</Project>
