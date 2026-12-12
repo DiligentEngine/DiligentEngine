@@ -2,65 +2,6 @@ using Diligent.Core;
 
 namespace Diligent.Editor.Scene;
 
-public enum GizmoMode : byte
-{
-    Translate,
-    Rotate,
-    Scale,
-}
-
-/// A gizmo handle: an axis, the plane perpendicular to one, or the view aligned centre.
-public enum GizmoAxis : byte
-{
-    None,
-    X,
-    Y,
-    Z,
-    PlaneX,
-    PlaneY,
-    PlaneZ,
-    View,
-}
-
-public enum GizmoSpace : byte
-{
-    World,
-    Local,
-}
-
-public struct GizmoRay
-{
-    public Float3 Origin = Float3.Zero;
-    public Float3 Direction = new Float3(0.0f, 0.0f, -1.0f);
-
-    public GizmoRay()
-    {
-    }
-
-    public GizmoRay(Float3 origin, Float3 direction)
-    {
-        Origin = origin;
-        Direction = direction;
-    }
-}
-
-/// A rotate drag's result: the world axis being turned about and the angle so far.
-public struct RotateDelta
-{
-    public Float3 Axis = Float3.Zero;
-    public float Angle;
-
-    public RotateDelta()
-    {
-    }
-
-    public RotateDelta(Float3 axis, float angle)
-    {
-        Axis = axis;
-        Angle = angle;
-    }
-}
-
 /// One frame of pointer and key state for the gizmo controller.
 public struct GizmoFrameInput
 {

@@ -1,10 +1,7 @@
 using System;
-using System.Collections.Generic;
 using Diligent.Core;
-using Diligent.Core.IO;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
-using Diligent.Scenes.Resource;
 using Xunit;
 
 namespace Diligent.Editor.Scene.Tests;
@@ -21,7 +18,7 @@ public class EditContextPrefabTests
         SceneEditContext edit = new SceneEditContext(scene, commands);
 
         Guid prefabId = new Guid(0xAB, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xCD);
-        Guid rootId = edit.SpawnPrefabInstance(prefabId, Payload("Barrel", 12));
+        Guid rootId = edit.SpawnPrefabInstance(prefabId, PrefabPayloads.Capture("Barrel", 12));
         Assert.NotEqual(Guid.Empty, rootId);
 
         EntityHandle live = edit.Resolve(rootId);
@@ -64,7 +61,7 @@ public class EditContextPrefabTests
 
         Guid prefabId = new Guid(0x99, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x11);
         Guid instanceRoot = edit.ReplaceWithPrefabInstance(original, prefabId,
-            Payload("Crate", null));
+            PrefabPayloads.Capture("Crate", null));
         Assert.NotEqual(Guid.Empty, instanceRoot);
 
         // The original is replaced, in the same parent, placement and slot.
@@ -95,7 +92,7 @@ public class EditContextPrefabTests
         EditorCommandStack commands = new EditorCommandStack();
         SceneEditContext edit = new SceneEditContext(scene, commands);
         Guid rootId = edit.SpawnPrefabInstance(new Guid(5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6),
-            Payload("Guard", 30));
+            PrefabPayloads.Capture("Guard", 30));
         Assert.NotEqual(Guid.Empty, rootId);
 
         EntityHandle live = edit.Resolve(rootId);
@@ -112,25 +109,5 @@ public class EditContextPrefabTests
         // A non member.
         EntityHandle plain = scene.CreateEntity("NotAMember");
         Assert.False(edit.RevertComponentToBaseline(scene.GetEntityId(plain), type));
-    }
-
-    /// A one entity template with an optional health amount as prefab bytes.
-    private static List<byte> Payload(string name, int? amount)
-    {
-        using Diligent.Scenes.Scene author = new Diligent.Scenes.Scene("author");
-        HealthManager health = author.AddSystem<HealthManager>();
-        EntityHandle root = author.CreateEntity(name);
-        if (amount.HasValue)
-        {
-            health.Add(root).Amount = amount.Value;
-        }
-
-        MemoryStream payload = new MemoryStream();
-        Assert.True(PrefabCapture.Capture(author, root, payload, SceneStreamEncoding.Binary)
-            .IsOk);
-
-        List<byte> bytes = [];
-        bytes.AddRange(payload.Bytes);
-        return bytes;
     }
 }

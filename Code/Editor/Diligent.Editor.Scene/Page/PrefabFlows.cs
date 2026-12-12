@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Content;
-using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;

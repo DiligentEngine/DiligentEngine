@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
@@ -9,38 +8,6 @@ using System.Runtime.InteropServices;
 using static Diligent.Core.Serialization.Serializing;
 
 namespace Diligent.Editor.Scene;
-
-/// One serializable component of a captured entity: its manager's stable id and the bytes its
-/// manager wrote, read back by whichever manager answers to that id.
-public sealed class SubtreeComponentRecord
-{
-    public string TypeId = string.Empty;
-    public List<byte> Blob { get; } = [];
-}
-
-/// One entity of a captured subtree, parents before children.
-///
-/// `Id` is the ORIGINAL guid: a paste mints fresh ids and uses it only to relink parents within the
-/// records, while a destroy's undo recreates the entity under it. `Parent` is nil for the subtree
-/// root in a clipboard capture, and the actual parent, which may lie outside the subtree, in a
-/// destroy record.
-public sealed class SubtreeRecord
-{
-    public Guid Id;
-    public Guid Parent;
-    public string Name = string.Empty;
-    public Transform Local = new Transform();
-    public bool Active = true;
-    public List<SubtreeComponentRecord> Components { get; } = [];
-}
-
-/// One reflected field's value, remembered so a removed component that has no serialized form can
-/// still come back with its values.
-public sealed class PropertySnapshot
-{
-    public string Name = string.Empty;
-    public object? Value;
-}
 
 /// Capturing an entity subtree as records, and the clipboard encoding of those records.
 public static class SubtreeRecords
