@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,585 tests pass over 179 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution, each suite run from its own output directory (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1162 under `Code/` |
+| `.bf` files left to translate | 1120 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4969,7 +4969,7 @@ a contribution races on that list, which showed as a LOST ADD (the service missi
 was alive before the contribution). The suite is serial assembly wide now, which also covers its
 socket cases and its scratch folders, and it passed five runs out of five including under load.
 
-## Block 6, the Editor: 7 of 56 rows (150,043 lines over 703 files)
+## Block 6, the Editor: 8 of 56 rows (150,043 lines over 703 files)
 
 The Editor collection, measured 2026-12-11: 56 directories, 703 `.bf` files, 150,043 lines. The
 first row is the one everything else in the collection depends on, and the one that unblocks three
@@ -5236,6 +5236,40 @@ of the Tools: `Editor.Core` names it in its own dependencies, and `Tools.Cook`, 
       component, since a C# body cannot keep a ref in a field and the curve is a reference anyway;
       the test rig reads the live points through that same curve. The four Beef files are one, as
       the viewport tools' nine were.
+
+- [x] `Editor.Mcp` (7,591 code, 0 tests; measured 7,591 code lines over 42 files, 9,150 over 27 C#
+      files). COMPLETE, no suite, as the Beef module had none: its tests are the
+      `Integration.Mcp` row, which checks the surface end to end and is still to come. THE ENGINE
+      TOOL SURFACE every MCP host serves, listed once in `EngineTools` so the headless host and the
+      editor host cannot drift: the asset tools (list, info, import, cook, uses, creators, create,
+      delete, rename, data read and write), the scene and prefab read, write and validate, the
+      sequence read and edit, project_info and project_settings_set, project_health,
+      project_export, the export presets, the plugin tools (list, enable, disable, settings,
+      scaffold), the play in editor saves (list, read, write, delete), gui_validate,
+      shader_validate, material_set_shader, behavior_list, the log tools, the `docs://` and
+      `project://` resources and the generated scene format reference (`docs://generated/*` and
+      component_schema), with `InlineProjectOperations` running the cook, import and export on the
+      calling thread for the headless host.
+      FIVE DIVERGENCES. **Four tools are gone with the no scripting decision**, so
+      `EngineToolCount` is 43 where the Beef's `cEngineToolCount` was 47: `script_api` and
+      `script_declarations` (the script surface, whose Beef module `Mcp.Script` is not ported),
+      `script_validate` and `script_create`. **`native_behavior_list` became `behavior_list`**: the
+      Beef harvested every `[NativeBehavior]` type, its `[BehaviorProperty]` fields and its
+      `On<Name>` handlers off the type table; by decision 34 a behaviour here is a C# class that
+      SAYS what it offers (`BehaviorRegistry` a factory, `BehaviorProperties` a getter and a setter
+      per tunable), because the player is NativeAOT and a type named only by a string does not
+      survive the trimmer, so the tool answers the registry's class names and the three kinds.
+      **`RawFieldAccess` is gone**: it reached a reflected field by address plus size, which is how
+      a Beef component lived; `ReflectedFields` and `SequenceTools.SetUnder` walk BOXED values
+      instead, taking a struct out of its field or list, changing it and putting it back, which is
+      what writing through an address gave for free. **`IProjectOperations`' call parameter is
+      `toolCall`**, since CA1716 refuses an interface member's parameter named for VB's `Call`, and
+      its `Cook`, `Import` and `Export` carry `[RequiresUnreferencedCode]`, which the Beef had no
+      need of: the trimming annotation propagates to the tools that call them rather than being
+      suppressed at the boundary. **`plugin_scaffold` writes the port's package**: the same
+      `GamePackage.Scaffold` call, whose parts carry a .csproj where the Beef's carried
+      `BeefProj.toml`. The 42 Beef files are 27 C# ones: the four validate tools are two
+      files, and the delete, rename and creation helpers sit beside the asset tools they belong to.
 
 ## Block 4, the Tools
 

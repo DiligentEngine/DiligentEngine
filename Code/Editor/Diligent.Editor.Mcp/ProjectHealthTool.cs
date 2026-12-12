@@ -1,0 +1,230 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using Diligent.Audio.Pipeline;
+using Diligent.Content;
+using Diligent.Editor.Project;
+using Diligent.Engine.Project;
+using Diligent.Json;
+using Diligent.Mcp;
+using Diligent.Pipeline.Cook;
+using Diligent.Pipeline.Core;
+using Diligent.VFS;
+
+namespace Diligent.Editor.Mcp;
+
+/// project_health: one call = "is this project sound". Sweeps the whole source database with the
+/// SAME live machinery the other tools trust: dangling references (every forward edge whose target
+/// no longer exists in the source database), broken sources (a buildable asset whose envelope no
+/// longer deserializes, a scene whose stream no longer loads), and the cook state (the plan's dirty
+/// split, orphaned products, sources with no builder, and records whose last cook FAILED). `sound`
+/// is true only when nothing is broken: dirty is normal workflow state and never unsounds a project.
+public static class ProjectHealthTool
+{
+    /// How many tools Register registers (part of EngineTools.EngineToolCount).
+    public const int ToolCount = 1;
+
+    [RequiresUnreferencedCode(
+        "The sweep scans scene references, which walks every manager's components.")]
+    public static void Register(McpServer server, ProjectSession session, BuilderRegistry builders)
+    {
+        ArgumentNullException.ThrowIfNull(server);
+        server.RegisterTool("project_health",
+            "Full project soundness sweep: dangling references (any asset/scene/settings edge whose target is missing from the source database), sources that no longer deserialize, scenes/prefabs that no longer load, plus the cook state (dirty vs up-to-date, orphaned products, sources with no builder, last-cook failures). Also warns (without flipping sound) on emptyCues: sound cues with no clip assigned. Returns sound=true only when nothing is broken; a dirty count alone is normal - run asset_cook to clear it. Call after destructive changes (delete/rename) or before an export to catch breakage early; fix dangling refs by re-pointing or restoring the missing asset (asset_uses on the missing guid's users shows impact).",
+            new SchemaBuilder().Build(), ToolAnnotations.ReadOnly,
+            (JsonValue arguments, JsonValue outResult, out string outError) =>
+                ToolOutcomes.From(Health(session, builders, outResult, out outError)));
+    }
+
+    [RequiresUnreferencedCode(
+        "The sweep scans scene references, which respawns prefab instances and walks every manager's components.")]
+    private static bool Health(ProjectSession session, BuilderRegistry builders,
+        JsonValue outResult, out string outError)
+    {
+        outError = string.Empty;
+        if (!session.IsOpen)
+        {
+            outError = McpTools.NoProject;
+            return false;
+        }
+
+        EditorProject project = session.Project!;
+        ContentDatabase db = project.SourceDb;
+        NativeFileSystem sourcesMount = new NativeFileSystem(project.SourcesRoot());
+        project.AddCodeFolder(sourcesMount);
+
+        Sweep sweep = new Sweep();
+        SweepGroup(db.RootGroup, db, builders, sourcesMount, sweep);
+
+        // Settings edges: manifest fields pointing at instances that no longer exist.
+        JsonValue settingsDangling = JsonValue.MakeArray();
+        SettingFields.ForEachAsset(project.Settings, (key, id) =>
+        {
+            if ((id != Guid.Empty) && (db.GetInstance(id) == null))
+            {
+                settingsDangling.Add(JsonValue.MakeString(key));
+            }
+        });
+
+        // Cook state: the plan only, no build, plus the persisted records' failure flags.
+        NativeFileSystem cacheMount = new NativeFileSystem(project.CacheRoot());
+        CookDriver driver = new CookDriver(db, project.CookedDb, builders, sourcesMount,
+            cacheMount);
+        CookPlan plan = new CookPlan();
+        driver.Plan(plan);
+        int failedCooks = 0;
+        driver.Db.ForEach(record =>
+        {
+            if (record.Failed)
+            {
+                failedCooks++;
+            }
+        });
+
+        JsonValue dangling = JsonValue.MakeArray();
+        foreach (Dangling d in sweep.DanglingRefs)
+        {
+            JsonValue entry = JsonValue.MakeObject();
+            entry.Set("from", McpTools.InstanceToJson(d.From!));
+            entry.Set("to", McpTools.GuidToJson(d.To));
+            entry.Set("edge", JsonValue.MakeString(d.Edge));
+            dangling.Add(entry);
+        }
+
+        bool sound = (sweep.DanglingRefs.Count == 0) && (sweep.Undeserializable.Count == 0)
+            && (sweep.UnreadableScenes.Count == 0) && (settingsDangling.Count == 0)
+            && (plan.Orphans.Count == 0) && (failedCooks == 0);
+
+        outResult.Set("sound", JsonValue.MakeBool(sound));
+        outResult.Set("danglingRefs", dangling);
+        outResult.Set("projectSettingsDangling", settingsDangling);
+        outResult.Set("undeserializable", Instances(sweep.Undeserializable));
+        outResult.Set("unreadableScenes", Instances(sweep.UnreadableScenes));
+        outResult.Set("emptyCues", Instances(sweep.EmptyCues));
+        outResult.Set("dirty", JsonValue.MakeNumber(plan.Dirty.Count));
+        outResult.Set("upToDate", JsonValue.MakeNumber(plan.UpToDate));
+        outResult.Set("orphans", JsonValue.MakeNumber(plan.Orphans.Count));
+        outResult.Set("unbuildable", JsonValue.MakeNumber(sweep.Unbuildable));
+        outResult.Set("failedCooks", JsonValue.MakeNumber(failedCooks));
+        return true;
+    }
+
+    private static JsonValue Instances(List<Instance> instances)
+    {
+        JsonValue array = JsonValue.MakeArray();
+        foreach (Instance instance in instances)
+        {
+            array.Add(McpTools.InstanceToJson(instance));
+        }
+
+        return array;
+    }
+
+    private static void AppendDangling(Instance from, List<Guid> targets, string edge,
+        ContentDatabase db, Sweep sweep)
+    {
+        foreach (Guid id in targets)
+        {
+            if ((id != Guid.Empty) && (db.GetInstance(id) == null))
+            {
+                sweep.DanglingRefs.Add(new Dangling { From = from, To = id, Edge = edge });
+            }
+        }
+    }
+
+    /// Depth first over every source instance's forward edges and deserializability.
+    [RequiresUnreferencedCode("SceneReferences.Collect walks every manager's components.")]
+    private static void SweepGroup(Group group, ContentDatabase db, BuilderRegistry builders,
+        IFileSystem sourcesMount, Sweep sweep)
+    {
+        foreach (Instance instance in group.Instances)
+        {
+            if (McpTools.IsSceneDocument(instance) || McpTools.IsPrefabDocument(instance))
+            {
+                List<Guid> resources = [];
+                List<Guid> prefabs = [];
+                if (!SceneReferences.Collect(instance, db, resources, prefabs))
+                {
+                    sweep.UnreadableScenes.Add(instance);
+                    continue;
+                }
+
+                AppendDangling(instance, resources, "scene-resource", db, sweep);
+                AppendDangling(instance, prefabs, "prefab-instance", db, sweep);
+                continue;
+            }
+
+            IAssetBuilder? builder = builders.FindByTypeName(instance.TypeName);
+            if (builder == null)
+            {
+                sweep.Unbuildable++;
+                continue;
+            }
+
+            Asset? asset = McpTools.AsAsset(instance.ReadObject());
+            if (asset == null)
+            {
+                sweep.Undeserializable.Add(instance);
+                continue;
+            }
+
+            // The empty cue audit, a warning: a forgot to assign mistake almost every time.
+            if (asset is SoundCueAsset cue)
+            {
+                bool anyClip = false;
+                foreach (SoundCueSlot slot in cue.Slots)
+                {
+                    if (slot.ClipId != Guid.Empty)
+                    {
+                        anyClip = true;
+                    }
+                }
+
+                if (!anyClip)
+                {
+                    sweep.EmptyCues.Add(instance);
+                }
+            }
+
+            AssetBuildContext scanContext = new AssetBuildContext
+            {
+                Sources = sourcesMount,
+                Database = db,
+            };
+            AssetDependencies deps = new AssetDependencies();
+            builder.ScanDependencies(asset, scanContext, deps);
+            AppendDangling(instance, deps.Reads, "reads", db, sweep);
+            AppendDangling(instance, deps.References, "references", db, sweep);
+        }
+
+        foreach (Group child in group.Groups)
+        {
+            SweepGroup(child, db, builders, sourcesMount, sweep);
+        }
+    }
+
+    /// One broken forward edge: `From` points at `To`, which is not in the source database.
+    private sealed class Dangling
+    {
+        public Instance? From;
+        public Guid To;
+        public string Edge = string.Empty;
+    }
+
+    private sealed class Sweep
+    {
+        public List<Dangling> DanglingRefs { get; } = [];
+
+        /// Buildable, but ReadObject fails.
+        public List<Instance> Undeserializable { get; } = [];
+
+        /// Scene or prefab whose stream does not load.
+        public List<Instance> UnreadableScenes { get; } = [];
+
+        /// A sound cue with no clip in any slot: a WARNING, it cooks to a valid silent product.
+        public List<Instance> EmptyCues { get; } = [];
+
+        /// No registered builder; scenes and prefabs excluded, they stage rather than cook.
+        public int Unbuildable;
+    }
+}

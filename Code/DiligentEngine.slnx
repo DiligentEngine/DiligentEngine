@@ -412,6 +412,7 @@
     <Project Path="Editor/Diligent.Editor.Spline.Tests/Diligent.Editor.Spline.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Project/Diligent.Editor.Project.csproj" />
     <Project Path="Editor/Diligent.Editor.Project.Tests/Diligent.Editor.Project.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.Mcp/Diligent.Editor.Mcp.csproj" />
   </Folder>
   <Folder Name="/Plugins/" />
   <Folder Name="/Integration/" />
