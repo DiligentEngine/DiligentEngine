@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using Diligent.Behavior;
+using Diligent.Behavior.Resource;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
@@ -1801,6 +1803,383 @@ public class ScenePageTests
         page.Commands.Undo();
         Assert.Equal(asked, page.Commands.UndoIndex);
         shown.Detach();
+        page.OnClose();
+    }
+
+    [Fact]
+    public void InspectorAComponentsExtrasUnderItsHeaderARigidBodysNoticeWhileItHasNoCollider()
+    {
+        BuiltinInspectorExtras.Register();
+
+        using Bed bed = new Bed("scratch_scene_page_extras");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneInspectorView inspector = page.Inspector!;
+        page.EditContext.EntitySelection.Set(bed.Crate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(inspector.AddComponent("RigidBodyComponent"));
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        // A box: it has its collider.
+        Assert.Equal(string.Empty, inspector.ExtraText("Rigid Body", "Collision"));
+
+        // Cooked with no shape: said, and gone again once it is a box (a value edit, not a
+        // rebuild).
+        RigidBodyComponentManager? bodies = page.LiveScene!.GetSystem<RigidBodyComponentManager>();
+        Assert.NotNull(bodies);
+
+        bodies.Get(page.LiveScene.FindEntity(bed.Crate)).Shape = Diligent.Physics.ShapeKind.Cooked;
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal(BuiltinInspectorExtras.NoColliderText,
+            inspector.ExtraText("Rigid Body", "Collision"));
+
+        bodies.Get(page.LiveScene.FindEntity(bed.Crate)).Shape = Diligent.Physics.ShapeKind.Box;
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal(string.Empty, inspector.ExtraText("Rigid Body", "Collision"));
+        page.OnClose();
+    }
+
+    [Fact]
+    public void BehaviorsAListOfBehavioursEachItsClassEnabledAndIntervalEveryEditOneUndoStepARevertItsDefault()
+    {
+        using Bed bed = new Bed("scratch_scene_page_behaviors");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneEditContext edit = page.EditContext;
+        edit.AddComponent(bed.Crate, typeof(BehaviorComponent));
+
+        BehaviorsSource source = new BehaviorsSource(edit, bed.Context, [bed.Crate]);
+        BehaviorComponentManager? manager = page.LiveScene!.GetSystem<BehaviorComponentManager>();
+        Assert.NotNull(manager);
+        ref BehaviorComponent Component() =>
+            ref manager.Get(page.LiveScene.FindEntity(bed.Crate));
+
+        List<Diligent.GUI.PropertyInfo> top = [];
+        source.GetProperties(string.Empty, top);
+        Assert.Equal(PropertyKind.List, Assert.Single(top).Kind);
+        Assert.Equal(0, source.GetValue("behaviors", 0).AsInt);
+
+        ListEdit insert = new ListEdit
+        {
+            Kind = ListEdit.ListOp.Insert,
+            Index = 0,
+        };
+
+        Assert.True(source.EditList("behaviors", insert));
+        Assert.Single(Component().Behaviors!);
+
+        List<Diligent.GUI.PropertyInfo> elements = [];
+        source.GetProperties("behaviors", elements);
+        Assert.Equal("Behavior 1", Assert.Single(elements).DisplayName);
+
+        List<Diligent.GUI.PropertyInfo> rows = [];
+        source.GetProperties("behaviors.0", rows);
+
+        // No class yet: its own rows only.
+        Assert.Equal(3, rows.Count);
+        Assert.Equal(PropertyKind.Reference, rows[0].Kind);
+        Assert.Equal(typeof(BehaviorClass), rows[0].ReferenceType);
+
+        // By its name, what the asset picker asks the builders for.
+        Assert.Equal("BehaviorClass", rows[0].ReferenceType!.Name);
+
+        source.CommitEdit("behaviors.0.enabled", new PropertyWrite(new Variant(false)));
+        Assert.False(Component().Behaviors![0].Enabled);
+        source.CommitEdit("behaviors.0.interval", new PropertyWrite(new Variant(0.5)));
+        Assert.Equal(0.5f, Component().Behaviors![0].UpdateInterval);
+
+        // The interval alone.
+        page.Commands.Undo();
+        Assert.Equal(0.0f, Component().Behaviors![0].UpdateInterval);
+        Assert.False(Component().Behaviors![0].Enabled);
+        Assert.True(source.Revert("behaviors.0.enabled"));
+        Assert.True(Component().Behaviors![0].Enabled);
+
+        // The revert, then the edit.
+        page.Commands.Undo();
+        page.Commands.Undo();
+        Assert.True(Component().Behaviors![0].Enabled);
+
+        // The insert.
+        page.Commands.Undo();
+        Assert.Empty(Component().Behaviors!);
+        page.OnClose();
+    }
+
+    [Fact]
+    public void InspectorTheSceneSelectedShowsItsSettingsABlockASectionAnEditLandsInTheScenesBlockOneUndoStep()
+    {
+        using Bed bed = new Bed("scratch_scene_page_scene_settings");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneInspectorView inspector = page.Inspector!;
+        Shown shown = new Shown(page);
+
+        // The scene's row.
+        shown.Click(page.Hierarchy!.Tree!, 0);
+        Assert.True(page.Hierarchy.SceneSelected);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Scene", inspector.Kind);
+        Assert.Equal("Level", FindId<TextField>(page.Content, "inspector-name")!.Text);
+
+        // No components to add.
+        Assert.False(FindId<Node>(page.Content, "inspector-add")!.Displayed);
+
+        SceneSettingsSource? environment = inspector.SettingsOf("Environment");
+        Assert.NotNull(environment);
+
+        SceneSystem? system = page.EditContext.FindSystemBySettingsType(typeof(EnvironmentSettings));
+        Assert.NotNull(system);
+        float Turbidity() =>
+            ((EnvironmentSettings)page.EditContext.SettingsEditTarget(typeof(EnvironmentSettings),
+                Guid.Empty)!).Turbidity;
+
+        float before = Turbidity();
+        environment.BeginEdit("Turbidity");
+        environment.CommitEdit("Turbidity", new PropertyWrite(new Variant(7.5)));
+        Assert.Equal(7.5f, Turbidity());
+        page.Commands.Undo();
+        Assert.Equal(before, Turbidity());
+        page.Commands.Redo();
+        Assert.Equal(7.5f, Turbidity());
+
+        // A block that can use a profile offers to make one while it uses its own values.
+        if (system.SettingsProfileType != null)
+        {
+            Assert.True(inspector.ShowsProfileAction("Environment", "Make Profile"));
+            Assert.False(inspector.ShowsProfileAction("Environment", "Open Profile"));
+        }
+
+        // An entity selected again: its inspector, not the scene's.
+        page.EditContext.EntitySelection.Set(bed.Crate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Entity", inspector.Kind);
+        shown.Detach();
+        page.OnClose();
+    }
+
+    [Fact]
+    public void InspectorThePhysicsBlocksCollisionGroupsDefaultFirstANewGroupCollidesWithAllAPairBothWaysOnlyTheLastRemoved()
+    {
+        // The groups block is an extra; run alone, nothing else registered it.
+        BuiltinInspectorExtras.Register();
+
+        using Bed bed = new Bed("scratch_scene_page_collision_groups");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneInspectorView inspector = page.Inspector!;
+        Shown shown = new Shown(page);
+
+        // The scene's row.
+        shown.Click(page.Hierarchy!.Tree!, 0);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        IPropertySource? groups = inspector.ExtraSource("Physics", 0);
+        Assert.NotNull(groups);
+        Assert.NotEqual(string.Empty, inspector.PathOf("Physics", "groups"));
+
+        PhysicsSceneSettings Settings() =>
+            (PhysicsSceneSettings)page.EditContext
+                .FindSystemBySettingsType(typeof(PhysicsSceneSettings))!.Settings!;
+        long IntOf(string path) => groups.GetValue(path, 0).AsInt;
+
+        // None stored: one, Default.
+        Assert.Equal(1, IntOf("groups"));
+        Assert.Equal("Default", groups.GetValue("groups.0.name", 0).AsString);
+
+        ListEdit add = new ListEdit
+        {
+            Kind = ListEdit.ListOp.Insert,
+
+            // At the end whatever the place.
+            Index = 0,
+        };
+
+        Assert.True(groups.EditList("groups", add));
+        Assert.Equal(2, Settings().GroupNames.Count);
+        Assert.Equal("Default", Settings().GroupNames[0]);
+        Assert.Equal("Group 1", Settings().GroupNames[1]);
+        Assert.Equal(3, IntOf("groups.1.collides"));
+
+        List<Diligent.GUI.PropertyInfo> rows = [];
+        groups.GetProperties("groups.1", rows);
+        Assert.Equal("name", Assert.Single(rows).Name);
+
+        rows.Clear();
+        groups.GetProperties(string.Empty, rows);
+        Assert.Equal(2, rows.Count);
+        Assert.Equal("CollisionMatrix", rows[1].Hint);
+        Assert.Equal(2, IntOf("matrix"));
+
+        // The grid: a row and a column a group, a box at each pair; a click is the pair's write.
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        string matrixPath = inspector.PathOf("Physics", "matrix");
+        Assert.NotEqual(string.Empty, matrixPath);
+
+        int matrixRow = inspector.Grid!.FindRow(matrixPath);
+        Assert.True(matrixRow >= 0);
+
+        // Under the fold.
+        inspector.Grid.ScrollToItem(matrixRow);
+        shown.Root.UpdateLayout();
+
+        CollisionMatrixEditor? matrix =
+            inspector.Grid.FindEditor(matrixPath) as CollisionMatrixEditor;
+        Assert.NotNull(matrix);
+        Assert.Equal(2, matrix.Count);
+
+        // Its grid row is as tall as the headers and a line per group, so the last line's boxes
+        // lie in the row, not over the rows below it.
+        Assert.NotNull(matrix.Parent);
+        Rect rowBounds = matrix.Parent.ScreenBounds;
+        Assert.True(rowBounds.Height >= (3.0f * CollisionMatrixEditor.Cell));
+        Assert.NotNull(matrix.BoxAt(1, 1));
+
+        Rect lastBox = matrix.BoxAt(1, 1)!.ScreenBounds;
+        Assert.True((lastBox.Y + lastBox.Height) <= (rowBounds.Y + rowBounds.Height + 0.5f));
+        Assert.NotNull(matrix.BoxAt(1, 0));
+        Assert.Null(matrix.BoxAt(0, 1));
+        Assert.True(matrix.BoxAt(1, 0)!.Checked);
+
+        // Off: both ways.
+        Assert.True(matrix.BoxAt(1, 0)!.HandleActivate());
+        Assert.Equal(0u, Settings().GroupCollides[1] & 1u);
+        Assert.Equal(0u, Settings().GroupCollides[0] & 2u);
+        page.Commands.Undo();
+        Assert.NotEqual(0u, Settings().GroupCollides[1] & 1u);
+
+        // Group 1 no longer collides with Default: both rows say so.
+        groups.CommitEdit("groups.1.collides", new PropertyWrite(new Variant((long)2), 1));
+        Assert.Equal(0u, Settings().GroupCollides[1] & 1u);
+        Assert.Equal(0u, Settings().GroupCollides[0] & 2u);
+        Assert.Equal(1, IntOf("groups.0.collides"));
+
+        groups.CommitEdit("groups.1.name", new PropertyWrite(new Variant("Players")));
+        Assert.Equal("Players", Settings().GroupNames[1]);
+
+        // The rename alone.
+        page.Commands.Undo();
+        Assert.Equal("Group 1", Settings().GroupNames[1]);
+        Assert.Equal(0u, Settings().GroupCollides[0] & 2u);
+
+        // Only the last: the others keep their bodies' indices.
+        ListEdit remove = new ListEdit
+        {
+            Kind = ListEdit.ListOp.Remove,
+            Index = 0,
+        };
+
+        Assert.False(groups.EditList("groups", remove));
+        remove.Index = 1;
+        Assert.True(groups.EditList("groups", remove));
+        Assert.Equal(1, IntOf("groups"));
+
+        // With one group fewer, the row is a line shorter.
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        inspector.Grid.ScrollToItem(inspector.Grid.FindRow(matrixPath));
+        shown.Root.UpdateLayout();
+
+        CollisionMatrixEditor? shorter =
+            inspector.Grid.FindEditor(matrixPath) as CollisionMatrixEditor;
+        Assert.NotNull(shorter);
+        Assert.Equal(1, shorter.Count);
+        Assert.True(shorter.Parent!.ScreenBounds.Height
+            < (rowBounds.Height - (CollisionMatrixEditor.Cell * 0.5f)));
+
+        // Default stays.
+        remove.Index = 0;
+        Assert.False(groups.EditList("groups", remove));
+
+        // The remove.
+        page.Commands.Undo();
+        Assert.Equal(2, IntOf("groups"));
+
+        // The physics world's cap: the list says its most, and an add past it is refused.
+        rows.Clear();
+        groups.GetProperties(string.Empty, rows);
+        Assert.Equal((uint)Diligent.Physics.PhysicsWorldSettings.CollisionGroupCount,
+            rows[0].MaxCount);
+        while (IntOf("groups") < Diligent.Physics.PhysicsWorldSettings.CollisionGroupCount)
+        {
+            Assert.True(groups.EditList("groups", add));
+        }
+
+        Assert.False(groups.EditList("groups", add));
+        Assert.Equal(Diligent.Physics.PhysicsWorldSettings.CollisionGroupCount, IntOf("groups"));
+        shown.Detach();
+        page.OnClose();
+    }
+
+    [Fact]
+    public void LevelBehaviorTheLevelClasssPropertiesAsRowsAnEditAnOverrideOnTheScenesBlockOneUndoStepARevertDropsIt()
+    {
+        using Bed bed = new Bed("scratch_scene_page_level_behavior");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneEditContext edit = page.EditContext;
+        SceneBehaviorSettings Settings() =>
+            (SceneBehaviorSettings)edit
+                .FindSystemBySettingsType(typeof(SceneBehaviorSettings))!.Settings!;
+
+        LevelScriptSource source = new LevelScriptSource(edit, bed.Context);
+        List<Diligent.GUI.PropertyInfo> none = [];
+        source.GetProperties(string.Empty, none);
+
+        // No Level class: nothing to author.
+        Assert.Empty(none);
+
+        BehaviorClass level = new BehaviorClass
+        {
+            ClassName = "Level",
+        };
+
+        level.Properties.Add(new BehaviorPropertyDescriptor
+        {
+            Name = "speed",
+            Hash = 41,
+            Kind = BehaviorValueKind.Float,
+            Default = BehaviorValue.FromFloat(2.0f),
+        });
+        level.Properties.Add(new BehaviorPropertyDescriptor
+        {
+            Name = "spawn",
+            Hash = 42,
+            Kind = BehaviorValueKind.Float3,
+            Default = BehaviorValue.FromFloat3(Float3.Zero),
+        });
+
+        Settings().BehaviorClass.SetDirect(level);
+        source.Refresh();
+
+        List<Diligent.GUI.PropertyInfo> rows = [];
+        source.GetProperties(string.Empty, rows);
+        Assert.Equal(2, rows.Count);
+        Assert.Equal("speed", rows[0].DisplayName);
+        Assert.Equal(PropertyKind.Float, rows[0].Kind);
+        Assert.Equal(PropertyKind.Group, rows[1].Kind);
+
+        List<Diligent.GUI.PropertyInfo> parts = [];
+        source.GetProperties(rows[1].Name, parts);
+        Assert.Equal(3, parts.Count);
+        Assert.Equal(2.0, source.GetValue("p41", 0).AsFloat);
+
+        source.CommitEdit("p41", new PropertyWrite(new Variant(5.0)));
+        Assert.NotNull(Settings().FindOverride(41));
+        Assert.Equal(5.0, source.GetValue("p41", 0).AsFloat);
+
+        source.CommitEdit("p42.y", new PropertyWrite(new Variant(3.0)));
+        Assert.NotNull(Settings().FindOverride(42));
+        Assert.Equal(3.0f, Settings().FindOverride(42)!.Value.AsFloat3().Y);
+
+        // The part alone.
+        page.Commands.Undo();
+        Assert.Null(Settings().FindOverride(42));
+        Assert.NotNull(Settings().FindOverride(41));
+        Assert.True(source.Revert("p41"));
+        Assert.Null(Settings().FindOverride(41));
+        Assert.Equal(2.0, source.GetValue("p41", 0).AsFloat);
+
+        // The revert.
+        page.Commands.Undo();
+        Assert.NotNull(Settings().FindOverride(41));
+
+        // The test's class goes before the scene.
+        Settings().BehaviorClass.SetDirect(null);
         page.OnClose();
     }
 
