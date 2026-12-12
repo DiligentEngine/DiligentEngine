@@ -11,6 +11,8 @@ using Diligent.Editor.PropertyAnimation;
 using Diligent.Engine.Animation;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Composition;
+using Diligent.Engine.Physics;
+using Diligent.Engine.Render;
 using Diligent.Engine.Scenes;
 using Diligent.Graphics;
 using Diligent.GUI;
@@ -757,6 +759,562 @@ public class ScenePageTests
         }
 
         internal ContentDatabase Database { get; }
+    }
+
+    /// The rows' own drag carries their entities (the payload an entity slot takes), not the
+    /// view: the hierarchy takes that as a move of its own rows. A drop handed to the model
+    /// directly passed while a real drag was refused.
+    [Fact]
+    public void ARowDraggedWithTheMouseGoesUnderTheRowItLandsOnBeforeOneAtItsEdgeOrToTheRoots()
+    {
+        using Bed bed = new Bed("scratch_scene_page_row_drag");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneHierarchyView? tree = page.Hierarchy;
+        Assert.NotNull(tree);
+
+        Guid barrel = page.EditContext.CreateEntity("Barrel");
+        Guid lid = page.EditContext.CreateEntity("Lid", bed.Crate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Level |   Crate |     Lid |   Barrel", Rows(tree));
+
+        Shown shown = new Shown(page);
+        TreeView view = tree.Tree!;
+        void Settle()
+        {
+            page.OnUpdate(bed.Host, 1.0f / 60.0f);
+            shown.Root.UpdateLayout();
+        }
+
+        // Onto Crate's middle: under it, after Lid.
+        shown.Drag(view, tree.ItemOf(barrel), tree.ItemOf(bed.Crate), 0.5f);
+        Assert.Equal(EntityDrag.PayloadType, shown.Root.EventDispatcher.DragPayload.Type);
+        Assert.Equal(DropEffect.Move, shown.Root.EventDispatcher.DropEffect);
+        shown.Release();
+        Settle();
+        Assert.Equal("Level |   Crate |     Lid |     Barrel", Rows(tree));
+
+        // At Lid's top edge: before it.
+        shown.Drag(view, tree.ItemOf(barrel), tree.ItemOf(lid), 0.1f);
+        shown.Release();
+        Settle();
+        Assert.Equal("Level |   Crate |     Barrel |     Lid", Rows(tree));
+
+        // Onto the scene's row: a root again.
+        shown.Drag(view, tree.ItemOf(barrel), 0, 0.5f);
+        shown.Release();
+        Settle();
+        Assert.Equal("Level |   Crate |     Lid |   Barrel", Rows(tree));
+
+        // Onto its own child: refused, nothing moves.
+        shown.Drag(view, tree.ItemOf(bed.Crate), tree.ItemOf(lid), 0.5f);
+        Assert.Equal(DropEffect.None, shown.Root.EventDispatcher.DropEffect);
+        shown.Release();
+        Settle();
+        Assert.Equal("Level |   Crate |     Lid |   Barrel", Rows(tree));
+        shown.Detach();
+        page.OnClose();
+    }
+
+    [Fact]
+    public void TheHierarchyShowsTheSceneOnTopItsEntitiesNestingAndSharesTheSelection()
+    {
+        using Bed bed = new Bed("scratch_scene_page_hierarchy");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneHierarchyView? tree = page.Hierarchy;
+        Assert.NotNull(tree);
+
+        Guid lid = page.EditContext.CreateEntity("Lid", bed.Crate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Level |   Crate |     Lid", Rows(tree));
+
+        Guid knob = page.EditContext.CreateEntity("Knob", lid);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Level |   Crate |     Lid |       Knob", Rows(tree));
+
+        // Closed by the user: it stays closed.
+        tree.Tree!.CollapseItem(tree.ItemOf(lid));
+        _ = page.EditContext.CreateEntity("Spring", lid);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Level |   Crate |     Lid", Rows(tree));
+        Assert.NotEqual(Guid.Empty, knob);
+
+        // The page's selection (a viewport pick) shows in the tree; a click on a row is the
+        // page's.
+        page.EditContext.EntitySelection.Set(bed.Crate);
+        Assert.True(tree.Tree.IsItemSelected(tree.ItemOf(bed.Crate)));
+
+        Shown shown = new Shown(page);
+        shown.Click(tree.Tree, tree.ItemOf(lid));
+        Assert.True(page.EditContext.EntitySelection.Contains(lid));
+        Assert.False(page.EditContext.EntitySelection.Contains(bed.Crate));
+
+        // Several.
+        shown.Click(tree.Tree, tree.ItemOf(bed.Crate), Events.KeyModCtrl);
+        Assert.Equal(2, page.EditContext.EntitySelection.Count);
+
+        // The scene's row: no entity.
+        shown.Click(tree.Tree, 0);
+        Assert.Equal(1, tree.Tree.SelectionCount);
+        Assert.True(tree.Tree.IsItemSelected(0));
+        Assert.True(page.EditContext.EntitySelection.IsEmpty);
+        shown.Detach();
+
+        // An entity that is not active dims; the model says so for its row.
+        page.EditContext.SetEntityActive(lid, false);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("inactive",
+            tree.Tree.Model!.Data(tree.IndexOf(lid), ModelRole.RowClass).AsString);
+        page.OnClose();
+    }
+
+    [Fact]
+    public void TheHierarchysSearchKeepsAMatchsWayAWholeGuidSelectsAndARenameIsOneUndo()
+    {
+        using Bed bed = new Bed("scratch_scene_page_search");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneHierarchyView? tree = page.Hierarchy;
+        Assert.NotNull(tree);
+
+        Guid lid = page.EditContext.CreateEntity("Lid", bed.Crate);
+        _ = page.EditContext.CreateEntity("Barrel");
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        tree.Search("lid");
+        Assert.Equal("Level |   Crate |     Lid", Rows(tree));
+        page.EditContext.EntitySelection.Clear();
+        tree.Search(lid.ToString("D"));
+        Assert.True(page.EditContext.EntitySelection.Contains(lid));
+        tree.Search(string.Empty);
+        Assert.Equal("Level |   Crate |     Lid |   Barrel", Rows(tree));
+
+        Assert.True(tree.Tree!.Model!.SetData(tree.IndexOf(lid), new Variant("Hatch")));
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Level |   Crate |     Hatch |   Barrel", Rows(tree));
+        page.Commands.Undo();
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Level |   Crate |     Lid |   Barrel", Rows(tree));
+        page.OnClose();
+    }
+
+    [Fact]
+    public void AHierarchyRowDroppedGoesUnderBetweenOrToTheRootsNeverInsideItself()
+    {
+        using Bed bed = new Bed("scratch_scene_page_row_drop");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneHierarchyView? tree = page.Hierarchy;
+        Assert.NotNull(tree);
+
+        Guid barrel = page.EditContext.CreateEntity("Barrel");
+        Guid lid = page.EditContext.CreateEntity("Lid", bed.Crate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        IModel model = tree.Tree!.Model!;
+        ulong[] moving = new ulong[1];
+        ModelDrop Drop(Guid moved, Guid onto, DropPlace place)
+        {
+            moving[0] = model.IdOf(tree.IndexOf(moved));
+            return new ModelDrop
+            {
+                Source = model,
+                Ids = moving,
+                Index = tree.IndexOf(onto),
+                Place = place,
+            };
+        }
+
+        Assert.True(tree.Take(Drop(barrel, bed.Crate, DropPlace.On)));
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Level |   Crate |     Lid |     Barrel", Rows(tree));
+
+        Assert.True(tree.Take(Drop(barrel, lid, DropPlace.Before)));
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Level |   Crate |     Barrel |     Lid", Rows(tree));
+
+        Assert.True(tree.Take(Drop(lid, Guid.Empty, DropPlace.On)), "onto the scene's row");
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Level |   Crate |     Barrel |   Lid", Rows(tree));
+
+        Assert.False(tree.CanTake(Drop(bed.Crate, barrel, DropPlace.On)), "inside itself");
+        Assert.False(tree.CanTake(Drop(Guid.Empty, barrel, DropPlace.On)), "the scene stays");
+
+        // A drag carries its entities, for an entity slot.
+        DragPayload payload = new DragPayload();
+        tree.DragOf([lid], payload);
+
+        List<Guid> carried = [];
+        Assert.True(EntityDrag.Read(payload, carried));
+        Assert.Equal(lid, Assert.Single(carried));
+        Assert.Equal("Lid", payload.Label);
+        page.OnClose();
+    }
+
+    [Fact]
+    public void APrefabDroppedIsSpawnedUnderTheRowAndTheMenusAndAddAreTheScenesActions()
+    {
+        using Bed bed = new Bed("scratch_scene_page_prefab_drop");
+        using (Diligent.Scenes.Scene authored = new Diligent.Scenes.Scene("barrel"))
+        {
+            // The prefab needs content: one root.
+            _ = authored.CreateEntity("Barrel");
+            Assert.True(SceneStorage.SavePrefab(authored, bed.Barrel).IsOk);
+        }
+
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneHierarchyView? tree = page.Hierarchy;
+        Assert.NotNull(tree);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        DragPayload asset = new DragPayload();
+        AssetDrag.Payload(bed.Barrel.Id, typeof(PrefabDocument).FullName!, "Barrel", asset);
+        ModelDrop drop = new ModelDrop
+        {
+            Payload = asset,
+            Index = tree.IndexOf(bed.Crate),
+            Place = DropPlace.On,
+        };
+
+        Assert.True(tree.Take(drop));
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Level |   Crate |     Barrel", Rows(tree));
+
+        DragPayload level = new DragPayload();
+        AssetDrag.Payload(bed.Level.Id, typeof(SceneDocument).FullName!, "Level", level);
+        drop.Payload = level;
+        Assert.False(tree.CanTake(drop), "only a prefab goes in");
+
+        // A row's menu: its actions over the page.
+        Shown shown = new Shown(page);
+        tree.ShowMenu(tree.ItemOf(bed.Crate), new Float2(10.0f, 10.0f));
+        Menu? menu = tree.OpenMenu;
+        Assert.NotNull(menu);
+        Assert.True(page.EditContext.EntitySelection.Contains(bed.Crate),
+            "the row it was asked over");
+        Assert.NotNull(ItemNamed(menu, "Delete"));
+        menu.Close();
+        shown.Detach();
+
+        ToolButton? add = FindId<ToolButton>(page.Content, "hierarchy-add");
+        Assert.NotNull(add);
+        Assert.True(add.Enabled);
+        Assert.StartsWith("Create Entity", add.TooltipText, StringComparison.Ordinal);
+
+        page.StartSimulation();
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.False(add.Enabled, "refused visibly while it simulates");
+        page.StopSimulation();
+        page.OnClose();
+    }
+
+    [Fact]
+    public void AHierarchyRowsCopyIdPutsTheEntitysGuidOnTheClipboardAndSaysSoWithNoClipboardItWarns()
+    {
+        using Bed bed = new Bed("scratch_scene_page_copy_id");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneHierarchyView? tree = page.Hierarchy;
+        Assert.NotNull(tree);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        NoticeKind kind = NoticeKind.Info;
+        string notice = string.Empty;
+        bed.Context.OnNotice = (k, message) =>
+        {
+            kind = k;
+            notice = message;
+        };
+
+        Shown shown = new Shown(page);
+        TestClipboard clipboard = new TestClipboard();
+        shown.Root.EventDispatcher.Clipboard = clipboard;
+
+        // The scene's row has no id to copy.
+        tree.ShowMenu(0, new Float2(10.0f, 10.0f));
+        Assert.NotNull(tree.OpenMenu);
+        Assert.Null(ItemNamed(tree.OpenMenu, "Copy ID"));
+        tree.OpenMenu.Close();
+
+        tree.ShowMenu(tree.ItemOf(bed.Crate), new Float2(10.0f, 10.0f));
+        Assert.NotNull(tree.OpenMenu);
+        MenuItem? copy = ItemNamed(tree.OpenMenu, "Copy ID");
+        Assert.NotNull(copy);
+        Assert.True(copy.HandleActivate());
+
+        // The guid as the scene file spells it.
+        Assert.Equal(bed.Crate.ToString("D"), clipboard.Stored);
+        Assert.Equal(36, clipboard.Stored.Length);
+        Assert.Equal(NoticeKind.Success, kind);
+        Assert.Equal("Copied entity ID", notice);
+
+        shown.Root.EventDispatcher.Clipboard = null;
+        tree.ShowMenu(tree.ItemOf(bed.Crate), new Float2(10.0f, 10.0f));
+        Assert.NotNull(tree.OpenMenu);
+        copy = ItemNamed(tree.OpenMenu, "Copy ID");
+        Assert.NotNull(copy);
+        _ = copy.HandleActivate();
+        Assert.Equal(NoticeKind.Warning, kind);
+        Assert.Equal("Could not copy entity ID to the clipboard", notice);
+        shown.Detach();
+        page.OnClose();
+    }
+
+    [Fact]
+    public void AHierarchyRowDoubleClickedFramesItsEntityEasedAndStartsNoRenameOneClickFramesNothing()
+    {
+        using Bed bed = new Bed("scratch_scene_page_double_click");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneHierarchyView? tree = page.Hierarchy;
+        Assert.NotNull(tree);
+
+        Guid lantern = page.EditContext.CreateEntity("Lantern");
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        EditorCamera? camera = page.ViewportCamera;
+        Assert.NotNull(camera);
+        Shown shown = new Shown(page);
+
+        // The scene's row: no entity, nothing framed.
+        shown.Click(tree.Tree!, 0);
+        shown.Click(tree.Tree!, 0);
+        Assert.False(camera.IsGliding);
+
+        int item = tree.ItemOf(lantern);
+        Assert.True(item >= 0);
+        shown.Click(tree.Tree!, item);
+        Assert.True(page.EditContext.EntitySelection.Contains(lantern));
+        Assert.False(camera.IsGliding, "one click selects");
+        shown.Click(tree.Tree!, item);
+        Assert.True(camera.IsGliding, "the second frames, eased");
+        Assert.False(tree.Tree!.IsEditing);
+
+        // Once the glide is done, the pivot is on the entity (at the origin).
+        camera.Advance(1.0f);
+        Float3 pivot = camera.Position + (camera.Forward * camera.FocusDistance);
+        Assert.True(Length(pivot) < 0.01f);
+        shown.Detach();
+        page.OnClose();
+    }
+
+    [Fact]
+    public void TheHierarchysArrowKeysMoveTheTreesSelectionTheScenesFollowsUpOntoTheScenesRowClearsIt()
+    {
+        using Bed bed = new Bed("scratch_scene_page_arrows");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneHierarchyView? tree = page.Hierarchy;
+        Assert.NotNull(tree);
+
+        Guid barrel = page.EditContext.CreateEntity("Barrel");
+        Guid lantern = page.EditContext.CreateEntity("Lantern");
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Level |   Crate |   Barrel |   Lantern", Rows(tree));
+
+        Shown shown = new Shown(page);
+
+        // The tree has the keys now.
+        shown.Click(tree.Tree!, tree.ItemOf(bed.Crate));
+        Assert.True(page.EditContext.EntitySelection.Contains(bed.Crate));
+        shown.Key(Diligent.GUI.KeyCode.Down);
+        Assert.True(page.EditContext.EntitySelection.Contains(barrel));
+        Assert.Equal(1, page.EditContext.EntitySelection.Count);
+        shown.Key(Diligent.GUI.KeyCode.Down);
+        Assert.True(page.EditContext.EntitySelection.Contains(lantern));
+        shown.Key(Diligent.GUI.KeyCode.Up);
+        shown.Key(Diligent.GUI.KeyCode.Up);
+        Assert.True(page.EditContext.EntitySelection.Contains(bed.Crate));
+        shown.Key(Diligent.GUI.KeyCode.Up);
+        Assert.True(page.EditContext.EntitySelection.IsEmpty, "the scene's row: no entity");
+        Assert.True(tree.SceneSelected);
+        shown.Detach();
+        page.OnClose();
+    }
+
+    [Fact]
+    public void InspectorASceneSettingsSectionIsTitledWithItsTypesDisplayNameElseItsNameLessSettings()
+    {
+        using Bed bed = new Bed("scratch_scene_page_settings_titles");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneInspectorView? inspector = page.Inspector;
+        Assert.NotNull(inspector);
+
+        Shown shown = new Shown(page);
+
+        // The scene's row.
+        shown.Click(page.Hierarchy!.Tree!, 0);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Scene", inspector.Kind);
+
+        SceneEditContext edit = page.EditContext;
+        Assert.NotNull(edit.FindSystemBySettingsType(typeof(EnvironmentSettings)));
+        Assert.NotNull(inspector.SettingsOf("Environment"));
+        Assert.NotNull(edit.FindSystemBySettingsType(typeof(PostProcessSettings)));
+        Assert.NotNull(inspector.SettingsOf("Post Processing"));
+        Assert.NotNull(edit.FindSystemBySettingsType(typeof(PhysicsSceneSettings)));
+        Assert.NotNull(inspector.SettingsOf("Physics"));
+        Assert.NotNull(edit.FindSystemBySettingsType(typeof(SceneBehaviorSettings)));
+        Assert.NotNull(inspector.SettingsOf("Scene Behavior"));
+
+        // No type name reads through.
+        string titles = inspector.SectionTitles();
+        Assert.DoesNotContain("PostProcess", titles, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("PhysicsScene", titles, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Settings", titles, StringComparison.OrdinalIgnoreCase);
+        shown.Detach();
+        page.OnClose();
+    }
+
+    [Fact]
+    public void AHierarchyOpensWithItsTopLevelShownWhatIsUnderAnEntityWaiting()
+    {
+        using Bed bed = new Bed("scratch_scene_page_hierarchy_open");
+        {
+            SceneEditorPage first = bed.Open(bed.Level);
+            _ = first.EditContext.CreateEntity("Lid", bed.Crate);
+            Assert.True(first.Save().IsOk);
+            first.OnClose();
+        }
+
+        SceneEditorPage page = bed.Open(bed.Level);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Level |   Crate", Rows(page.Hierarchy!));
+        page.OnClose();
+    }
+
+    /// The hierarchy's rows, by " | ", as the view spells them.
+    private static string Rows(SceneHierarchyView tree)
+    {
+        System.Text.StringBuilder text = new System.Text.StringBuilder();
+        tree.Rows(text);
+        return text.ToString();
+    }
+
+    /// The menu item with that text, at any depth under `menu`, or null.
+    private static MenuItem? ItemNamed(Node menu, string text)
+    {
+        for (int i = 0; i < menu.ChildCount; i++)
+        {
+            Node node = menu.GetChildAt(i)!;
+            if ((node is MenuItem item) && (item.Text == text))
+            {
+                return item;
+            }
+
+            MenuItem? found = ItemNamed(node, text);
+            if (found != null)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
+
+    /// The GUI's clipboard, in memory.
+    private sealed class TestClipboard : IClipboard
+    {
+        internal string Stored { get; private set; } = string.Empty;
+
+        public bool HasText => Stored.Length != 0;
+
+        public void GetText(System.Text.StringBuilder outText) => outText.Append(Stored);
+
+        public void SetText(ReadOnlySpan<char> text) => Stored = new string(text);
+    }
+
+    /// The page laid out in a GUI of its own under the editor's sheet, for its hierarchy's rows to
+    /// be pressed where they show.
+    private sealed class Shown
+    {
+        private readonly StyleManager m_styles;
+        private readonly Node m_content;
+        private Float2 m_held;
+
+        internal Shown(SceneEditorPage page)
+        {
+            string data = DataRoot.FindDataRoot();
+            Assert.NotEqual(string.Empty, data);
+
+            // The editor's folder alone, as the window watches.
+            EditorResources resources = new EditorResources(data, EditorWindow.EditorFolder);
+            System.Text.StringBuilder text = new System.Text.StringBuilder();
+            EditorWindow.SheetFor(resources, new EditorLook { Density = "default" }, text);
+
+            StyleSheet sheet = new StyleSheet();
+            CSSParser.Parse(text.ToString(), EditorWindow.SheetPath, sheet);
+            m_styles = new StyleManager(sheet)
+            {
+                ResourceProvider = resources,
+            };
+
+            Root = new SceneRoot(new GUIContext())
+            {
+                Size = new Float2(1200.0f, 700.0f),
+            };
+
+            m_content = page.Content;
+            Root.AddChild(m_content);
+            m_styles.ApplyTree(Root);
+            Root.UpdateLayout();
+        }
+
+        internal SceneRoot Root { get; }
+
+        /// The sheet over the tree again, for nodes added after it was applied.
+        internal void Restyle() => m_styles.ApplyTree(Root);
+
+        /// Gives the page its content back, so the page still owns what it made.
+        internal void Detach() => Root.RemoveChild(m_content);
+
+        /// A press and release in the middle of `node`.
+        internal void Click(Node node)
+        {
+            Root.UpdateLayout();
+            Float2 at = Middle(node.ScreenBounds, 0.5f);
+            _ = Root.EventDispatcher.InjectMouseMove(at);
+            _ = Root.EventDispatcher.InjectMouseDown(at, Diligent.GUI.MouseButton.Left);
+            _ = Root.EventDispatcher.InjectMouseUp(at, Diligent.GUI.MouseButton.Left);
+        }
+
+        /// A press and release in the middle of the row showing `item`.
+        internal void Click(TreeView tree, int item, uint modifiers = 0)
+        {
+            Root.UpdateLayout();
+            ItemRow? row = tree.RowForItem(item);
+            Assert.NotNull(row);
+
+            Float2 at = Middle(row.ScreenBounds, 0.5f);
+            _ = Root.EventDispatcher.InjectMouseMove(at);
+            _ = Root.EventDispatcher.InjectMouseDown(at, Diligent.GUI.MouseButton.Left, modifiers);
+            _ = Root.EventDispatcher.InjectMouseUp(at, Diligent.GUI.MouseButton.Left, modifiers);
+        }
+
+        /// A key pressed on what has the focus.
+        internal void Key(Diligent.GUI.KeyCode key) =>
+            Root.EventDispatcher.InjectKeyDown((uint)key);
+
+        /// Presses row `item`, drags it past the threshold and over row `onto` at `down` of its
+        /// height (0 its top edge, 0.5 its middle), and leaves it held there for the test to look
+        /// at before Release.
+        internal void Drag(TreeView tree, int item, int onto, float down)
+        {
+            Root.UpdateLayout();
+            ItemRow? from = tree.RowForItem(item);
+            ItemRow? to = tree.RowForItem(onto);
+            Assert.NotNull(from);
+            Assert.NotNull(to);
+
+            Float2 press = Middle(from.ScreenBounds, 0.5f);
+            m_held = Middle(to.ScreenBounds, down);
+            _ = Root.EventDispatcher.InjectMouseMove(press);
+            _ = Root.EventDispatcher.InjectMouseDown(press, Diligent.GUI.MouseButton.Left);
+            _ = Root.EventDispatcher.InjectMouseMove(new Float2(press.X + 12.0f,
+                press.Y + 4.0f));
+            _ = Root.EventDispatcher.InjectMouseMove(m_held);
+        }
+
+        internal void Release() =>
+            Root.EventDispatcher.InjectMouseUp(m_held, Diligent.GUI.MouseButton.Left);
+
+        /// The point across the middle of `bounds` and `down` of its height.
+        private static Float2 Middle(Rect bounds, float down) =>
+            new Float2(bounds.X + (bounds.Width * 0.5f), bounds.Y + (bounds.Height * down));
     }
 
     /// The node with that id under `node`, or null.
