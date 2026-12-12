@@ -4969,7 +4969,7 @@ a contribution races on that list, which showed as a LOST ADD (the service missi
 was alive before the contribution). The suite is serial assembly wide now, which also covers its
 socket cases and its scratch folders, and it passed five runs out of five including under load.
 
-## Block 6, the Editor: 26 of 56 rows (150,043 lines over 703 files)
+## Block 6, the Editor: 26 of 57 rows (150,043 lines over 703 files, plus the one greenfield row)
 
 The Editor collection, measured 2026-12-11: 56 directories, 703 `.bf` files, 150,043 lines. The
 first row is the one everything else in the collection depends on, and the one that unblocked three
@@ -5624,6 +5624,30 @@ scripting decision does not port. The script MCP tools and the script creators w
       values' address, and the page's teardown is Detach and OnClose where the Beef had a
       destructor: the grid lets go of the rows, the preview's entities let go of the page's meshes
       and materials, and the pane goes with its scene.
+
+- [ ] `Editor.Behavior` (no Beef counterpart: GREENFIELD, the editor half of decision 34). NOT
+      STARTED, and it is the port's own module rather than a translation: the Beef's editor side
+      script module was `Editor.Script` (the script asset's page, its API browser, its language
+      service), which is dropped with the scripting. What takes its place is the editor half of the
+      behaviour contract, which decision 34 named as owed and nothing has yet:
+
+      - The COOK that produces a class asset (`BehaviorClassSource`, read by
+        `Diligent.Behavior.Resource`) from a game's own C# project, so the inspector's behaviour
+        rows, `behavior_add` and the authored overrides have a cooked class to read. Nothing under
+        `Pipeline/` builds one today, which is why `behavior_add` refuses every class and the
+        editing tool's own text names an `asset_list` type (`BehaviorClassAsset`) that does not
+        exist yet.
+      - `dotnet build` over that project with its errors reported at their source line, as Raptor's
+        own C# plugin does it.
+      - The LOADER in a collectible context, so a rebuild reloads: decision 34 measured that
+        `LoadFromAssemblyPath` cannot sit in an assembly the player links, so it belongs here and
+        not in Foundation.
+
+      Until it lands, a game's behaviours are only reachable by building them into a host assembly
+      by hand, and the editor can attach a behaviour to an entity but cannot author its class. The
+      rest of the editor is ready for it: `Engine.Behavior` is in, the class asset and its factory
+      are in Foundation, and the scene editor's behaviour rows, its MCP editing tools and the
+      export's scan all read a cooked class already.
 
 ## Block 4, the Tools
 
