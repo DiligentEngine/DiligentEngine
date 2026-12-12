@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The ANDROID entry for the player: the game and the engine's data are read in place from the
+       app's APK, and the user's data and temporary files go to the app's own storage, which the
+       activity names. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.Player.Android</RootNamespace>
+    <AssemblyName>Diligent.Engine.Player.Android</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Engine.Player.DesktopMain\Diligent.Engine.Player.DesktopMain.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS.Zip\Diligent.VFS.Zip.csproj" />
+  </ItemGroup>
+
+</Project>

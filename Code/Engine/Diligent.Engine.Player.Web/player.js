@@ -6,8 +6,8 @@ addToLibrary({
   // IndexedDB, and what the page stored there before loaded into it. Module.userDataLoaded says
   // when; Module.userDataPersistent says the browser kept the mount (a private window that
   // refuses IndexedDB keeps the directory in memory for the page).
-  sedulous_mount_user_data__deps: ['$FS', '$IDBFS', '$UTF8ToString'],
-  sedulous_mount_user_data: function (path) {
+  diligent_mount_user_data__deps: ['$FS', '$IDBFS', '$UTF8ToString'],
+  diligent_mount_user_data: function (path) {
     var dir = UTF8ToString(path);
     Module.userDataLoaded = false;
     try {
@@ -26,12 +26,12 @@ addToLibrary({
       Module.userDataLoaded = true;
     });
   },
-  sedulous_user_data_loaded: function () { return Module.userDataLoaded ? 1 : 0; },
-  sedulous_user_data_persistent: function () { return Module.userDataPersistent ? 1 : 0; },
+  diligent_user_data_loaded: function () { return Module.userDataLoaded ? 1 : 0; },
+  diligent_user_data_persistent: function () { return Module.userDataPersistent ? 1 : 0; },
 
   // What changed under the mount, pushed to the page's storage; finishes in the background.
-  sedulous_persist_user_data__deps: ['$FS'],
-  sedulous_persist_user_data: function () {
+  diligent_persist_user_data__deps: ['$FS'],
+  diligent_persist_user_data: function () {
     if (Module.userDataPersistent) {
       FS.syncfs(false, function (error) {
         if (error) console.warn('user data was not saved to the browser storage: ' + error);
@@ -40,24 +40,24 @@ addToLibrary({
   },
 
   // `?trace` in the page's address: the input trace is wanted (shell.html shows it).
-  sedulous_page_wants_input_trace: function () {
+  diligent_page_wants_input_trace: function () {
     return new URLSearchParams(location.search).has('trace') ? 1 : 0;
   },
 
   // `?profile-overlay` in the page's address: the profiler overlay from the start, as the
   // desktop player's --profile-overlay (the browser has no command line); F3 toggles it.
-  sedulous_page_wants_profiler_overlay: function () {
+  diligent_page_wants_profiler_overlay: function () {
     return new URLSearchParams(location.search).has('profile-overlay') ? 1 : 0;
   },
 
   // The page's loading card (shell.html) stays up until the game runs; a page without one has
   // nothing to update.
-  sedulous_page_game_running: function () {
+  diligent_page_game_running: function () {
     if (typeof loading !== 'undefined' && loading.done) loading.done();
   },
   // `started`: whether the game ever ran (a quit), or stopped before its first update (it could
   // not start).
-  sedulous_page_game_ended: function (started) {
+  diligent_page_game_ended: function (started) {
     if (typeof loading !== 'undefined' && loading.ended) loading.ended(started != 0);
   }
 });

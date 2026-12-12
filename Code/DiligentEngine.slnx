@@ -191,6 +191,11 @@
     <Project Path="Engine/Diligent.Engine.Run.Tests/Diligent.Engine.Run.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Spline/Diligent.Engine.Spline.csproj" />
     <Project Path="Engine/Diligent.Engine.Spline.Tests/Diligent.Engine.Spline.Tests.csproj" />
+    <Project Path="Engine/Diligent.Engine.Player/Diligent.Engine.Player.csproj" />
+    <Project Path="Engine/Diligent.Engine.Player.Android/Diligent.Engine.Player.Android.csproj" />
+    <Project Path="Engine/Diligent.Engine.Player.Desktop/Diligent.Engine.Player.Desktop.csproj" />
+    <Project Path="Engine/Diligent.Engine.Player.DesktopMain/Diligent.Engine.Player.DesktopMain.csproj" />
+    <Project Path="Engine/Diligent.Engine.Player.Web/Diligent.Engine.Player.Web.csproj" />
     <Project Path="Engine/Diligent.Engine.Physics/Diligent.Engine.Physics.csproj" />
     <Project Path="Engine/Diligent.Engine.Physics.Tests/Diligent.Engine.Physics.Tests.csproj" />
     <Project Path="Pipeline/Diligent.Pipeline.Core/Diligent.Pipeline.Core.csproj" />

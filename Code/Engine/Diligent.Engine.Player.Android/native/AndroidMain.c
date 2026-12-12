@@ -1,5 +1,11 @@
 // The Android player's native entry. SDL's Java activity loads libmain.so and calls SDL_main, which
-// hands the activity's arguments to Beef's main (Sedulous.Engine.Player.Android's Program.Main).
+// hands the activity's arguments to the managed main (Diligent.Engine.Player.Android's
+// Program.Main).
+//
+// THE PORT KEEPS THIS AS IT STANDS, including the `BeefMain` symbol it still calls: what a .NET
+// Android build names its entry point depends on how that build is done (a NativeAOT shared
+// library exporting its own main, or the Android workload's own activity), and that is not
+// decided yet. The logcat forwarding below is the part worth keeping either way.
 // stdout and stderr go nowhere in an app, so each is piped to logcat (tag "Sedulous") first, stderr
 // at error priority: the player's log and every Console line arrive there, a line per entry.
 #include <SDL3/SDL.h>

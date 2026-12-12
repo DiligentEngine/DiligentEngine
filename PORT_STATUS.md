@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,374 tests pass over 173 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution, each suite run from its own output directory (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 148 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1338 under `Code/` |
+| modules ported | 153 of 155 rows, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 1327 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4616,11 +4616,63 @@ module by decision 34, and its row below says what that means.
       and neither `SceneSystem.OnFixedUpdate` nor `Subsystem.PostUpdate` is annotated, so the
       trimming boundary stops at these two overrides and says why, as
       `PropertyAnimatorComponentManager.OnUpdate` already did.
-- [ ] `Engine.Player` (776 code, 0 tests)
-- [ ] `Engine.Player.Android` (94 code, 0 tests)
-- [ ] `Engine.Player.Desktop` (19 code, 0 tests)
-- [ ] `Engine.Player.DesktopMain` (237 code, 0 tests)
-- [ ] `Engine.Player.Web` (326 code, 0 tests)
+- [x] `Engine.Player` (776 code, 0 tests; measured 776 code lines, 926 in C#). COMPLETE, no
+      suite either side. THE GENERIC GAME RUNNER, a project with no native game code at all: it
+      opens whichever layout the project directory is (a staged DISTRIBUTION wins where both are
+      present, because a staged one can sit inside the tree it was built from), binds everything the
+      project asked the engine for (its input map, its quality level, its present mode, its mixer
+      and the per user volumes, its GUI fonts and sheets, its render resolution and orientation),
+      launches the run behaviour BEFORE the scene so a game's own code can own boot, and shows the
+      boot splash with the scene loading behind it.
+      THE SCRIPT CLASS IS A BEHAVIOUR CLASS: the manifest's `RunBehaviorId` binds a cooked
+      `BehaviorClass` from the greenfield module, where the Beef bound a script class. Nothing else
+      about the launch changes.
+      THE LOGO IS AN EMBEDDED RESOURCE. The Beef read `Data/Branding/sedulous-logo.svg` at COMPTIME
+      with `Compiler.ReadText`, so a game needed no file of it; C# has no comptime read, so the file
+      is an embedded resource of this assembly, read out once on first use. Compiled in either way.
+      `QualityLevels` the helper is `QualityChoice` here, and the two user settings registrars are
+      one (both by DefaultApp's rename). The databases and the pak are let go by the collector
+      rather than by hand; the one deterministic release left is the MOUNT A HOST GAVE (an Android
+      app's over its APK), which the application disposes.
+- [x] `Engine.Player.Android` (94 code, 0 tests; measured 94 code lines, 119 in C#). COMPLETE.
+      The Android entry: `--apk`, `--files` and `--cache` from the activity, the game and the
+      engine's data read in place from the APK (the paks stored uncompressed, so a pak is a region
+      of the file rather than an inflate into memory), and the user's data and temporary files
+      pointed at the app's own storage, which an app has no HOME or XDG_DATA_HOME for.
+      THE APK SCAFFOLDING CAME ACROSS AS IT STANDS: the gradle app, the activity and the native
+      entry (`native/AndroidMain.c`) now sit in this project, and the native entry still calls
+      `BeefMain`. What a .NET Android build names its entry point depends on how that build is done
+      (a NativeAOT shared library exporting its own main, or the Android workload's own activity),
+      which is not decided, and the file says so where it is. The logcat forwarding in it is worth
+      keeping either way. OPEN: the Android build itself.
+- [x] `Engine.Player.Desktop` (19 code, 0 tests; measured 19 code lines, 18 in C#). COMPLETE.
+      The desktop executable: one call to the boot in DesktopMain, as the Beef's was. Its entry
+      point carries the IL2026 SUPPRESSION rather than propagating it, since nothing is above it:
+      open question 6 stops at a `Main`.
+- [x] `Engine.Player.DesktopMain` (237 code, 0 tests; measured 237 code lines, 288 in C#).
+      COMPLETE. The desktop BOOT, in a library so the stock player and a project's own build boot
+      the same way: `--version` and `--plugins` before any startup work, the command line, the
+      manifest read before the window exists so the window is made in the mode it starts in, the
+      shell and the device, and the run. Every number parsed through the invariant culture, so a
+      `--exit-after` or `--profile-capture` means the same thing on a machine whose decimal
+      separator is a comma.
+- [x] `Engine.Player.Web` (326 code, 0 tests; measured 326 code lines, 443 in C#). COMPLETE.
+      The browser entry: a canvas for the window, WebGPU for the device (the only backend a browser
+      has, its validation off because wgpu validates unconditionally there), the frame loop the
+      browser owns, and the DIST pulled in before the app boots, which is this module's real work.
+      A desktop player is launched inside a game's directory; a browser starts with an empty
+      filesystem, so player.xml, the content pak and the engine's data root are fetched into the
+      same layout a desktop dist stages, so the ONE discovery walk finds `Data/.dataroot` in a
+      browser exactly as it does on disk. The content variant probe stands: a throwaway backend
+      reads the adapter's texture compression families and the chosen pak is fetched AS
+      `Content.pak`, so the loader opens the name it always opens.
+      THE EMSCRIPTEN CALLS FOLLOW Shell.Web's CONVENTION: `[LibraryImport("*")]` for a symbol the
+      wasm module exports, and an `OperatingSystem.IsBrowser()` guard at every call site in place of
+      Beef's `#if BF_PLATFORM_WASM`, since .NET resolves an import at its first call.
+      THE JS LIBRARY AND THE PAGE CAME WITH IT: `player.js`, `shell.html` and `serve.py` are this
+      project's now, and the JS exports are renamed `diligent_*` to match the imports, with the
+      input trace variable renamed to match. The page's `sedulous-logo.svg` is an ASSET name in the
+      shared Data tree and is left alone.
 - [x] `Engine.Project` (1,057 code, 1,297 tests; measured 1,057 code and 1,297 test lines, 1,186
       and 1,235 in C#). COMPLETE, 30 cases against the Beef's 31: its `ZzCleanup`, a test named to
       sort last so the scratch directory did not survive the run, is a FIXTURE here, since xunit

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The DESKTOP entry for the player: one call to the boot in DesktopMain. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.Player.Desktop</RootNamespace>
+    <AssemblyName>Diligent.Engine.Player.Desktop</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Engine.Player.DesktopMain\Diligent.Engine.Player.DesktopMain.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The DESKTOP boot for the player: read the command line, find the project, bring up a shell
+       and a device, and run. A library rather than the executable's own, so the stock player and a
+       project's own build boot the same way. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.Player.DesktopMain</RootNamespace>
+    <AssemblyName>Diligent.Engine.Player.DesktopMain</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Engine.Player\Diligent.Engine.Player.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Desktop\Diligent.Runtime.Desktop.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />
+  </ItemGroup>
+
+</Project>
