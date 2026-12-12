@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The image asset's page: the decoded source in the inspector's picture beside the asset's
+       fields and what its source says. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Image</RootNamespace>
+    <AssemblyName>Diligent.Editor.Image</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <!-- The asset it opens, and the decoder the page shows it with. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.Imaging.Pipeline\Diligent.Imaging.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+  </ItemGroup>
+
+</Project>

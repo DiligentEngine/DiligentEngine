@@ -4969,12 +4969,16 @@ a contribution races on that list, which showed as a LOST ADD (the service missi
 was alive before the contribution). The suite is serial assembly wide now, which also covers its
 socket cases and its scratch folders, and it passed five runs out of five including under load.
 
-## Block 6, the Editor: 9 of 56 rows (150,043 lines over 703 files)
+## Block 6, the Editor: 12 of 56 rows (150,043 lines over 703 files)
 
 The Editor collection, measured 2026-12-11: 56 directories, 703 `.bf` files, 150,043 lines. The
-first row is the one everything else in the collection depends on, and the one that unblocks three
+first row is the one everything else in the collection depends on, and the one that unblocked three
 of the Tools: `Editor.Core` names it in its own dependencies, and `Tools.Cook`, `Tools.Export` and
-`Tools.Mcp` each open a project through it.
+`Tools.Mcp` each open a project through it (all three are in, out of the blocks' order).
+
+THE DOMAIN PAGES FOLLOW `Editor.App`, smallest first, each one asset type's page and what comes
+with it (its thumbnail generator, its preview factory): they depend on `Editor.App`, `Editor.Core`
+and their own pipeline module, all of which are in, so the order among them is free.
 
 - [x] `Editor.Project` (7,945 code, 0 tests; measured 7,945 code lines across 52 files, 10,012 in
       C#). COMPLETE as a library, its suites owed (see below). The editor's HEADLESS project half:
@@ -5354,6 +5358,42 @@ of the Tools: `Editor.Core` names it in its own dependencies, and `Tools.Cook`, 
       shared ones of their own (`GuiFixtures`, `MarkupFixtures`, `TestPaths`, `MenuRows`,
       `McpCalls`, `DockBeds`, `PagesBed`, `LauncherBed`, `EditorSheet`, `LoopbackFiles`,
       `TestClipboard`), where the Beef reached across its test files for them.
+- [x] `Editor.Generic` (864 code, 452 tests; measured 864 code lines over 8 files and 452 test
+      lines, 1,197 over 8 C# files and 470 over 3, 9 cases). COMPLETE. THE FALLBACK PAGE every
+      asset without a dedicated one opens in, and the reason the editor has no hard "No editor
+      registered" failure: it is registered against `object`, which the page registry's
+      nearest-base dispatch puts last. The form is SERIALIZE DRIVEN, because an asset's fields
+      exist only in its `Serialize`: a scanning serializer runs the object's own Serialize in write
+      mode and records every value as an ordinal field list, and an edit replays Serialize in read
+      mode feeding those values back with one field patched. A version-gated field scans and
+      replays naturally, since the envelope carries the version; a patch that flips a branch
+      changes the shape, which the re-scan sees and the grid rebuilds for.
+
+      The Beef's scan read through `void*` (its `Scalar(void*, ScalarKind)`); the port's serializer
+      surface passes the value's own bytes, so the widening and narrowing read and write a
+      `Span<byte>` through `MemoryMarshal`, exactly as `SchemaRecorder` does. The replay's blob
+      write copies through `CollectionsMarshal.AsSpan` where the Beef used `MemCpy`. Nothing else
+      changed: the labels, the "key[i]" naming inside an unkeyed array, the version envelope's
+      entries left structural, and the undo coalescing per field label and ordinal are the Beef's.
+- [x] `Editor.Image` (137 code, 217 tests; measured 137 code lines over 4 files and 217 test lines,
+      139 over 4 C# files and 224 over 1, 5 cases). COMPLETE. The image asset's page on the image
+      pages' markup: the decoded source in the inspector's picture, which zooms, pans, shows a
+      channel and reads the pixel under the pointer, beside the asset's own fields and what its
+      source says (its size, its format), read only. Everything an asset page does is
+      `AssetObjectPage`'s, already ported with `Editor.App`.
+- [x] `Editor.Heightfield` (344 code, 240 tests; measured 344 code lines over 4 files and 240 test
+      lines, 409 over 4 C# files and 251 over 2, 7 cases). COMPLETE. The heightfield's page on the
+      same markup, with the 16-bit source normalised from its own lowest sample to its highest, so
+      a low relief shows where the high byte alone was one flat grey, and the readout saying the
+      height under the pointer in metres by the asset's Y range; its facts follow an edit of that
+      range. With it the thumbnail generator, which box filters the source image or the embedded
+      `heights` stream to the tile and normalises the same way.
+
+      ONE SIGNATURE DIVERGENCE, which its suite reads: the Beef's `Metres` appended into a caller's
+      String, so a test could write `Metres(x, .. scope .())`. Here `Metres` takes the
+      `StringBuilder` it appends to and `MetresText` answers the string, because a C# caller that
+      wants the value wants a string back. The samples are read through
+      `MemoryMarshal.Cast<byte, ushort>` where the Beef cast the pixel pointer.
 
 ## Block 4, the Tools
 

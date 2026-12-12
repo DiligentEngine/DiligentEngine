@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The heightfield asset's page: the source heightmap in the inspector's picture, normalised to
+       its own range, and the thumbnail its tile shows. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Heightfield</RootNamespace>
+    <AssemblyName>Diligent.Editor.Heightfield</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <!-- The asset it opens, and the 16-bit decoder its picture and its thumbnail read. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.Heightfield.Pipeline\Diligent.Heightfield.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+  </ItemGroup>
+
+</Project>

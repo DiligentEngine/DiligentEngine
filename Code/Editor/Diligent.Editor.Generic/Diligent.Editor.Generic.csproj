@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The fallback asset page: the serialize-driven property form every asset without a dedicated
+       page opens in. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Generic</RootNamespace>
+    <AssemblyName>Diligent.Editor.Generic</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+  </ItemGroup>
+
+</Project>

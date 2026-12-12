@@ -415,6 +415,12 @@
     <Project Path="Editor/Diligent.Editor.Mcp/Diligent.Editor.Mcp.csproj" />
     <Project Path="Editor/Diligent.Editor.App/Diligent.Editor.App.csproj" />
     <Project Path="Editor/Diligent.Editor.App.Tests/Diligent.Editor.App.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.Generic/Diligent.Editor.Generic.csproj" />
+    <Project Path="Editor/Diligent.Editor.Generic.Tests/Diligent.Editor.Generic.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.Image/Diligent.Editor.Image.csproj" />
+    <Project Path="Editor/Diligent.Editor.Image.Tests/Diligent.Editor.Image.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.Heightfield/Diligent.Editor.Heightfield.csproj" />
+    <Project Path="Editor/Diligent.Editor.Heightfield.Tests/Diligent.Editor.Heightfield.Tests.csproj" />
   </Folder>
   <Folder Name="/Plugins/" />
   <Folder Name="/Integration/" />
