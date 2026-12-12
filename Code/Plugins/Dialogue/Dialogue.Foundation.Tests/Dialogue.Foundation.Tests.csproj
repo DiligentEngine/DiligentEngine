@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The compiled dialogue file, the cast and the plugin's settings: each reads back as written,
+       a resource finds a conversation and a line by id, and every setting has its label. -->
+
+  <PropertyGroup>
+    <RootNamespace>Dialogue.Tests</RootNamespace>
+    <AssemblyName>Dialogue.Foundation.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Dialogue.Foundation\Dialogue.Foundation.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The dialogue plugin's own types, shared by its every part: a conversation's compiled steps,
+       the cast its lines' speakers come from, and the plugin's project settings. The cook writes
+       these, the engine part plays them and the editor part authors them, so they live apart from
+       all three. -->
+
+  <!-- A PLUGIN'S ASSEMBLIES CARRY THE PLUGIN'S OWN NAME, not the engine's: a package is the
+       project's code beside the engine's, and its namespace is what a game's own code names. -->
+
+  <PropertyGroup>
+    <RootNamespace>Dialogue</RootNamespace>
+    <AssemblyName>Dialogue.Foundation</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

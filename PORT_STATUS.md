@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,427 tests pass over 200 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows) with NOTHING failing, measured 2026-12-12 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 610 under `Code/` |
+| `.bf` files left to translate | 605 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -5786,6 +5786,61 @@ waits on `Editor.Main`.
 - [x] `Tools.Editor` (11 code, 0 tests; measured 11 code lines in one file, 10 in one C# file).
       COMPLETE: one call to `EditorMain.Run`, as the player's desktop entry is one call to its
       boot, now that `Editor.Main` is in.
+
+## Block 7, the plugins: 1 of 21 rows (57,246 lines over 365 files; 5 rows blocked, 3 dropped)
+
+The packages beside the engine: a plugin is the PROJECT'S code, linked as its four parts (the
+foundation its every part shares, the engine part, the cook and the editor part), carrying its own
+`Plugin.xml`. The host they load into is in: `PluginRegistry`, `PluginPart`, `PluginHost` and
+`EnabledPlugin` landed with `Foundation.Runtime`, and `Integration.Plugins` checks a package reads
+and cooks, so a ported plugin has somewhere to be.
+
+A PLUGIN'S ASSEMBLIES KEEP THE PLUGIN'S NAME, not the engine's: `Dialogue.Foundation` with the
+namespace `Dialogue`, as the Beef's projects were named, because a package's namespace is what a
+game's own code names. The engine's `Diligent.` prefix would say the engine ships them.
+
+TWO PLUGINS ARE BLOCKED on a dependency the port has not taken:
+
+- `Navigation` (6,730 over 62 files) needs Recast and Detour, whose binding was never ported (the
+  native bindings section says so, and names DotRecast, the managed port, as the reason the native
+  library may not be wanted here at all). Its foundation IS the wrapper: the mesh, the builder, the
+  query and the crowd are Recast's. SAY WHICH before porting it: the native binding, the managed
+  library (a third party dependency to licence and to notice), or the plugin left out. The small
+  parts that touch neither (the bake parameters, the agent records, the zone's cooked form) would
+  land as a module with no backend under it, which is not worth splitting the row for.
+- `Imgui` (1,001 over 5 files) needs `cimgui`, not ported either, and it is the debug overlay rather
+  than anything a game ships.
+
+`AngelScript` (6,979 over 25 files) is NOT a hold but a DROP, with the scripting decision: it is
+the language plugin, and the port has no script surface for it to provide.
+
+THE THIRTEEN PORTABLE ROWS are Dialogue's five (7,902 over 23 files), Particles' four (10,676 over
+105) and Terrain's four (23,958 over 145), smallest plugin first; each row's own `.Tests` sibling
+counts with it, as every other block's does. The five blocked are Navigation's four and Imgui's one,
+and the three dropped are AngelScript's.
+
+- [x] `Dialogue.Foundation` (483 code, 237 tests; measured 483 code lines over 3 files and 237 test
+      lines over 2, 504 over 3 C# files and 321 over 2, 8 cases). COMPLETE. The dialogue plugin's
+      own types, shared by its every part: a conversation's compiled steps (fifteen kinds, a
+      command's arguments among them), the cast its lines' speakers come from (a speaker's moods,
+      portraits, clips, voice and the level entity that plays them), and the plugin's project
+      settings, twelve rows in Project Settings.
+
+      THE COOKED RECORDS ARE GENERATOR SERIALIZED, as every cooked record in the port is: the
+      Beef wrote each `Serialize` body by hand with its own keys, and here `[Serialized(1)]` over
+      fields has the generator write it. That is a DIFFERENT WIRE from the Beef's and deliberately
+      so, version 1 being the port's own as `BehaviorClassSource`'s is: a project's dialogue is
+      cooked from its text, so it is reproduced rather than migrated.
+
+      THE STEP'S KIND IS STILL CLAMPED ON READ. The Beef's hand written body did it inline, and
+      the port does it in `AfterRead`, with a case of its own: a step whose kind byte is not one of
+      ours reads as `End`, so a file from a newer cook stops rather than running a statement this
+      engine does not know.
+
+      A list that serializes is a FIELD, not an auto property: the generator walks fields, and its
+      DLG0003 says so rather than silently dropping the value. The settings keep their hand written
+      body, since a plugin's entry is read through `EnabledPlugin.ReadSettings` over `ISerializable`
+      and the Beef's keys are what a project file already holds.
 
 ## After the first pass
 

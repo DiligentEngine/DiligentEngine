@@ -454,7 +454,10 @@
     <Project Path="Editor/Diligent.Editor.Audio/Diligent.Editor.Audio.csproj" />
     <Project Path="Editor/Diligent.Editor.Audio.Tests/Diligent.Editor.Audio.Tests.csproj" />
   </Folder>
-  <Folder Name="/Plugins/" />
+  <Folder Name="/Plugins/">
+    <Project Path="Plugins/Dialogue/Dialogue.Foundation/Dialogue.Foundation.csproj" />
+    <Project Path="Plugins/Dialogue/Dialogue.Foundation.Tests/Dialogue.Foundation.Tests.csproj" />
+  </Folder>
   <Folder Name="/Integration/" />
   <Folder Name="/Samples/" />
   <Folder Name="/Tools/">
