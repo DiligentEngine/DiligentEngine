@@ -8,7 +8,10 @@ namespace Diligent.ModelImporter;
 ///
 /// An instance's name becomes a FILE NAME on disk, envelope and sidecars alike, so an authored name
 /// that a filesystem would refuse has to be sanitised rather than passed through.
-internal static class ImportedNames
+/// PUBLIC where the port first made it internal: the import window's model preview names a plan's
+/// parts by these same rules to find the part the user picked, so the names stay one function
+/// rather than two that must agree.
+public static class ImportedNames
 {
     /// The authored name with anything a path cannot carry replaced, or a fallback with the index
     /// when nothing is left.

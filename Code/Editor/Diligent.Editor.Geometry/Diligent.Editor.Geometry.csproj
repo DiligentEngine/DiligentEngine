@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The mesh assets' pages: the cooked mesh on a preview with its stats, and the import window's
+       preview of a model file (its clips, its skeleton and the parts of it shown alone). -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Geometry</RootNamespace>
+    <AssemblyName>Diligent.Editor.Geometry</AssemblyName>
+    <!-- The linked Aliases.cs files carry whole vocabularies (the RHI's handles, the pose's
+         transform); these pages name a few of each. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- TextureViewHandle, for the textures an import leaves out, and BoneTransform, the pose the
+         skeleton is drawn in: each a global using of its own assembly, which does not cross an
+         assembly boundary. -->
+    <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.RHI.cs" />
+    <Compile Include="..\..\Foundation\Diligent.Animation\Aliases.cs" Link="Aliases.Animation.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The preview preferences' [Serialized] bodies. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Preview\Diligent.Editor.Preview.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Camera\Diligent.Editor.Camera.csproj" />
+    <!-- The model previews' open, cook and clip playback, and the bone drawing the skeleton page
+         shares. -->
+    <ProjectReference Include="..\Diligent.Editor.ModelPreview\Diligent.Editor.ModelPreview.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Animation\Diligent.Editor.Animation.csproj" />
+    <!-- The assets it opens, the meshes and materials it draws, the model importer whose files it
+         previews, and the preview's settings store. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.Geometry.Pipeline\Diligent.Geometry.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.ModelImporter\Diligent.ModelImporter.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Geometry\Diligent.Geometry.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Materials\Diligent.Materials.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Materials.Resource\Diligent.Materials.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Models\Diligent.Engine.Models.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+  </ItemGroup>
+
+</Project>

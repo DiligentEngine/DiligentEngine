@@ -18,6 +18,7 @@ namespace Diligent.Editor.App.Tests;
 /// off without one. Each action runs its hook (or the context's cook request, or the resource
 /// report), over the subject page where it takes one, and its enabled and checked states follow
 /// what they read.
+[Collection("GlobalLogger")]
 public class EditorAppActionsTests
 {
     [Fact]

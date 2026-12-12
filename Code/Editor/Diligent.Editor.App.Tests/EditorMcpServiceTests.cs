@@ -31,6 +31,7 @@ namespace Diligent.Editor.App.Tests;
 /// listener on port 0, closed before the host takes it), so a running editor's 7405 is never
 /// touched; the user data directory is a scratch folder, so the user's own token is never touched
 /// either.
+[Collection("GlobalLogger")]
 public class EditorMcpServiceTests
 {
     private const string Token = "sekrit";

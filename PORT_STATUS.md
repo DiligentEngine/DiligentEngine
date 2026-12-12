@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,043 tests pass over 181 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows) with NOTHING failing, measured 2026-12-12 over the whole solution with `Editor.App` and its 430-case suite in it, every suite in the one run. The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 154 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 845 under `Code/` |
+| `.bf` files left to translate | 811 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4969,7 +4969,7 @@ a contribution races on that list, which showed as a LOST ADD (the service missi
 was alive before the contribution). The suite is serial assembly wide now, which also covers its
 socket cases and its scratch folders, and it passed five runs out of five including under load.
 
-## Block 6, the Editor: 22 of 56 rows (150,043 lines over 703 files)
+## Block 6, the Editor: 24 of 56 rows (150,043 lines over 703 files)
 
 The Editor collection, measured 2026-12-11: 56 directories, 703 `.bf` files, 150,043 lines. The
 first row is the one everything else in the collection depends on, and the one that unblocked three
@@ -4981,11 +4981,10 @@ with it (its thumbnail generator, its preview factory): they depend on `Editor.A
 and their own pipeline module, all of which are in, so the order among them is free.
 
 WHAT THE REMAINING ROWS WAIT ON, measured by reading every `using Sedulous.Editor.*` in the Beef
-sources (2026-12-12). `PropertyAnimation`, `Materials`, `Sequence` and `Audio` are now in, which
-clears `Editor.Scene`'s two panels. Free of the collection's unported rows: `Animation` (3,960),
-`Geometry` (1,589, over Animation and ModelPreview). Waiting on `Editor.Scene` (18,979, the
-collection's largest): `Render` (640, for `SceneLoading.LoadEditorScene` and `SceneWorldBounds`),
-`Play` (3,287) and `Main` (318, which links all of them).
+sources (2026-12-12). Every row free of the collection's unported ones is now in, `Editor.Scene`'s
+two panels with them. WHAT IS LEFT IS THE SCENE CLUSTER: `Editor.Scene` (18,979, the collection's
+largest) and, over it, `Render` (640, for `SceneLoading.LoadEditorScene` and `SceneWorldBounds`),
+`Play` (3,287) and `Main` (318, which links all of them). Then `Tools.Editor`, the executable.
 
 `Editor.Script` (936) IS DROPPED, not deferred: it is the script asset's page, its API browser and
 its language service, all of them against `Sedulous.Script` and `Script.Pipeline`, which the no
@@ -5531,6 +5530,42 @@ scripting decision does not port. The script MCP tools and the script creators w
       in the whole-solution run and passing alone). The two now share one xunit collection
       (`GlobalLoggerCollection`, `DisableParallelization`), which serialises those two and leaves
       the assembly's other 428 cases running in parallel; all 430 pass.
+- [x] `Editor.Animation` (3,960 code, 1,456 tests; measured 3,960 code lines over 18 files and
+      1,456 test lines, 5,235 over 8 C# files and 1,540 over 4, 26 cases). COMPLETE. Three pages
+      over one preview rig: the clip page (the cooked clip played on a skeleton with a skinned mesh
+      over it, both picked on the preview's bar and kept per clip with the project, its events the
+      ruler's markers and one dragged a single undo step), the graph page (the layers and parameters
+      lists, the chosen layer on the graph view with the state it plays lit, and the grid showing
+      whatever is chosen: a layer, a parameter, a state or a transition), and the skeleton page (a
+      viewer: its bones a tree with a search, its bind pose drawn, the chosen bone apart).
+      `AnimationGraphStates` is the graph view's source over one layer, and `AnimationGraphEdits`
+      the structural edits the page's lists share, each a pure function of the asset.
+
+      ONE DIVERGENCE: the rig's `AnimationPreviewPose` hands the renderer the skinning matrices as
+      an ARRAY, where the Beef gave a pointer into its list, because a `SkinningPalette` is a
+      `ReadOnlyMemory<Float4x4>` here and a span cannot be stored in one. The preview copies the
+      frame's palette into it; nothing else changed.
+
+      THE PREVIEW PREFERENCES' FOUR RENAMES ARE GONE, as the material page's two were: they rescued
+      a settings file written before these pages moved out of Editor.Scene, and decision 5's clean
+      break means no such payload reads here. The case that exercised them is gone with them.
+- [x] `Editor.Geometry` (1,589 code, 636 tests; measured 1,589 code lines over 9 files and 636 test
+      lines, 2,040 over 5 C# files and 730 over 3, 13 cases). COMPLETE. The mesh viewer (the cooked
+      product on a preview entity, following a re-cook by product identity, its stats read-only
+      rows, with the material it is shown in and the LOD level it draws on the preview's bar), and
+      the import window's preview of a model file: the model live in a viewport with its clips and
+      its skeleton, the facts the file gives, and a part of it shown alone (a mesh by itself, a
+      material on a sphere, a texture's picture in place of the model, a clip playing). It draws the
+      model AS THE IMPORT WILL MAKE IT: a material left out draws the default, and a texture left
+      out is dropped on a copy of each material that uses it, the bound materials untouched.
+
+      ONE PORT-LOCAL CHANGE OUTSIDE THE ROW: `ModelImporter.ImportedNames` is PUBLIC now, where the
+      port had made it internal. The preview names a plan's parts by those same rules to find the
+      part the user picked, so the names stay one function rather than two that must agree; the
+      Beef's was reachable from the editor too.
+
+      The mesh preference's two renames are gone for the same reason as the animation pages' four.
+
 ## Block 4, the Tools
 
 Eight files and 1,607 lines by decision 28's table, and they were NOT all reachable before the
