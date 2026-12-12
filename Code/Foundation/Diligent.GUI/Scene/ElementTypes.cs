@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using Diligent.Core.Logging;
 
 namespace Diligent.GUI;
@@ -26,18 +27,26 @@ public static partial class ElementTypes
     /// them.
     private static readonly List<GuiTypeInfo> s_elements = [];
 
+    /// Guards the table: a module registers its elements wherever it is first needed, so two
+    /// registrations, or one beside a lookup, can land at once. The Beef registered from one
+    /// thread and read from one thread; a C# host has no such guarantee, and a lookup walking
+    /// the list while another thread adds to it sees a torn table.
+    private static readonly Lock s_gate = new Lock();
+
     private static bool s_guiElementsRegistered;
 
     /// Registers the GUI's own widgets as element types, once (again: nothing), so markup and
     /// scripts can make them. A library registers its own beside this, at start-up.
     public static void RegisterGuiElements()
     {
-        if (s_guiElementsRegistered)
+        lock (s_gate)
         {
-            return;
+            if (s_guiElementsRegistered)
+            {
+                return;
+            }
         }
 
-        s_guiElementsRegistered = true;
         GuiTypeInfo[] elements =
         [
             Label.StaticGuiType, Button.StaticGuiType, CheckBox.StaticGuiType,
@@ -56,9 +65,22 @@ public static partial class ElementTypes
             TableItem.StaticGuiType,
         ];
 
-        foreach (GuiTypeInfo type in elements)
+        lock (s_gate)
         {
-            _ = Register(type);
+            if (s_guiElementsRegistered)
+            {
+                return;
+            }
+
+            foreach (GuiTypeInfo type in elements)
+            {
+                _ = RegisterLocked(type);
+            }
+
+            // AFTER the list is filled, not before: a thread that saw the flag early took an
+            // element set with half the widgets in it, and markup naming one of the rest made
+            // nothing (Editor.App.Tests found it).
+            s_guiElementsRegistered = true;
         }
     }
 
@@ -68,6 +90,67 @@ public static partial class ElementTypes
     {
         ArgumentNullException.ThrowIfNull(type);
 
+        lock (s_gate)
+        {
+            return RegisterLocked(type);
+        }
+    }
+
+    /// Takes `type` out, as a library unloading does: markup can no longer create it.
+    public static void Unregister(GuiTypeInfo type)
+    {
+        lock (s_gate)
+        {
+            _ = s_elements.Remove(type);
+        }
+    }
+
+    /// The element type under `tag`, or null.
+    public static GuiTypeInfo? Find(ReadOnlySpan<char> tag)
+    {
+        lock (s_gate)
+        {
+            foreach (GuiTypeInfo element in s_elements)
+            {
+                if (tag.Equals(element.Tag, StringComparison.Ordinal))
+                {
+                    return element;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// The tag `type` registers under: its reflected tag, else its type name.
+    public static string TagOf(GuiTypeInfo type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+
+        return type.Tag;
+    }
+
+    /// Every registered element type, in registration order.
+    public static void ForEach(ElementTypeVisitor visit)
+    {
+        ArgumentNullException.ThrowIfNull(visit);
+
+        // A copy, so a visitor that registers or unregisters does not walk the list it changes
+        // and does not deadlock on the gate.
+        GuiTypeInfo[] snapshot;
+        lock (s_gate)
+        {
+            snapshot = [.. s_elements];
+        }
+
+        foreach (GuiTypeInfo element in snapshot)
+        {
+            visit(element.Tag, element);
+        }
+    }
+
+    private static bool RegisterLocked(GuiTypeInfo type)
+    {
         string tag = TagOf(type);
         if (!typeof(Node).IsAssignableFrom(type.Type) || !type.CanCreate)
         {
@@ -99,41 +182,6 @@ public static partial class ElementTypes
         return true;
     }
 
-    /// Takes `type` out, as a library unloading does: markup can no longer create it.
-    public static void Unregister(GuiTypeInfo type) => s_elements.Remove(type);
-
-    /// The element type under `tag`, or null.
-    public static GuiTypeInfo? Find(ReadOnlySpan<char> tag)
-    {
-        foreach (GuiTypeInfo element in s_elements)
-        {
-            if (tag.Equals(element.Tag, StringComparison.Ordinal))
-            {
-                return element;
-            }
-        }
-
-        return null;
-    }
-
-    /// The tag `type` registers under: its reflected tag, else its type name.
-    public static string TagOf(GuiTypeInfo type)
-    {
-        ArgumentNullException.ThrowIfNull(type);
-
-        return type.Tag;
-    }
-
-    /// Every registered element type, in registration order.
-    public static void ForEach(ElementTypeVisitor visit)
-    {
-        ArgumentNullException.ThrowIfNull(visit);
-
-        foreach (GuiTypeInfo element in s_elements)
-        {
-            visit(element.Tag, element);
-        }
-    }
 }
 
 /// What ForEach is given for each registered element type.

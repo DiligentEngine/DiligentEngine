@@ -2071,9 +2071,15 @@ public sealed class FieldPropertySource : IPropertySource
                 return target.Write(WriteInteger(target.Type!, value.AsInt));
 
             case Shape.Float:
-                return target.Write((target.Type == typeof(float))
-                    ? (float)value.AsFloat
-                    : value.AsFloat);
+                // Boxed as the FIELD's own type: a float field refuses a boxed double, and a
+                // conditional over the two unifies to double, which is how this read as correct
+                // and was not (Editor.App.Tests found it).
+                if (target.Type == typeof(float))
+                {
+                    return target.Write((float)value.AsFloat);
+                }
+
+                return target.Write(value.AsFloat);
 
             case Shape.String:
                 return target.Write(value.AsString);

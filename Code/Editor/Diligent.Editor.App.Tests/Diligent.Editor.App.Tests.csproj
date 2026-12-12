@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The editor application's suites: the window and its dock, the pages and the panels, the
+       project manager and the session, the dialogs, the asset verbs, the property source every
+       inspector row is built from, and the editor's MCP host. Headless, on the null device, the
+       null shell and a loopback server, as the Beef's were. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.App.Tests</RootNamespace>
+    <AssemblyName>Diligent.Editor.App.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <!-- The linked dock aliases declare both ids; this module names one of them. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- As the library does: a global alias is not inherited by a consumer. -->
+    <Compile Include="..\..\Foundation\Diligent.GUI.Docking\Aliases.cs" Link="DockAliases.cs" />
+    <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <!-- A GUI host needs a device and a shell, and the suites run on the null ones. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Null\Diligent.Graphics.Null.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell.Null\Diligent.Shell.Null.csproj" />
+    <!-- The Samples tab's downloads, against a loopback file server. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Net\Diligent.Net.csproj" />
+    <!-- The dock's floats open in windows of their own over a GUI host, which draws with the
+         vector renderer's shaders. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.VG.Renderer\Diligent.VG.Renderer.csproj" />
+    <!-- A headless runtime host for the window. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Client\Diligent.Runtime.Client.csproj" />
+    <!-- Project Settings' own rows: MSAA's levels, and the source asset types a setting names
+         (a scene, a font). -->
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Fonts.Pipeline\Diligent.Fonts.Pipeline.csproj" />
+    <!-- The editor-wide actions' resource report, over a scratch project's cooked database. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.Geometry.Pipeline\Diligent.Geometry.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

@@ -17,6 +17,17 @@ namespace Diligent.Editor.Project;
 /// RecentProjects says how the manager shows the list.
 public static class ProjectRegistry
 {
+    /// A project's path as the LIST keys on it: its separators made '/' and its components
+    /// settled, so one spelling of a folder is one row.
+    ///
+    /// The Beef joined every path with its own PathJoin, which always wrote '/', so the list's
+    /// raw string comparison was enough. This port joins some paths with System.IO.Path (the
+    /// editor's project row does, where a path only goes to the file system), and on Windows
+    /// that writes '\': New Project's target and the same folder named by a drop or a sample
+    /// download then compared unequal and the project was listed TWICE
+    /// (Editor.App.Tests found it).
+    public static string RegistryKeyOf(string path) => Path.NormalizeLexically(path);
+
     /// Records `path` as the most recently opened project, opened now by the wall clock.
     public static void TouchRecentProject(SettingsStore store, string path, string name,
         string engineVersion) =>
@@ -30,10 +41,11 @@ public static class ProjectRegistry
     {
         ArgumentNullException.ThrowIfNull(store);
         RecentProjectsSettings registry = store.Section<RecentProjectsSettings>();
+        string key = RegistryKeyOf(path);
         bool favourite = false;
         for (int i = 0; i < registry.Entries.Count; i++)
         {
-            if (registry.Entries[i].Path == path)
+            if (RegistryKeyOf(registry.Entries[i].Path) == key)
             {
                 favourite = registry.Entries[i].Favourite;
                 registry.Entries.RemoveAt(i);
@@ -43,6 +55,8 @@ public static class ProjectRegistry
 
         registry.Entries.Insert(0, new RecentProjectEntry
         {
+            // The path AS GIVEN: only the identity is by key, so a caller reads back the
+            // spelling it passed.
             Path = path,
             Name = name,
             EngineVersion = engineVersion,
@@ -62,9 +76,10 @@ public static class ProjectRegistry
     {
         ArgumentNullException.ThrowIfNull(store);
         RecentProjectsSettings registry = store.Section<RecentProjectsSettings>();
+        string key = RegistryKeyOf(path);
         for (int i = 0; i < registry.Entries.Count; i++)
         {
-            if (registry.Entries[i].Path == path)
+            if (RegistryKeyOf(registry.Entries[i].Path) == key)
             {
                 registry.Entries.RemoveAt(i);
                 store.MarkChanged<RecentProjectsSettings>();

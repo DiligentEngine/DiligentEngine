@@ -20,7 +20,10 @@ public sealed class McpActivity
 
     private readonly List<InFlight> m_inFlight = [];
 
-    private ulong m_nextId;
+    // FROM ONE, as the Beef's did: the panel keeps the id of the entry its detail shows and
+    // takes 0 for "none shown yet", so an entry numbered 0 would never have its detail written
+    // (Editor.App.Tests found it).
+    private ulong m_nextId = 1;
 
     public enum Kind : byte
     {

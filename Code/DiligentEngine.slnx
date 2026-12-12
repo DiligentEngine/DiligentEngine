@@ -414,6 +414,7 @@
     <Project Path="Editor/Diligent.Editor.Project.Tests/Diligent.Editor.Project.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Mcp/Diligent.Editor.Mcp.csproj" />
     <Project Path="Editor/Diligent.Editor.App/Diligent.Editor.App.csproj" />
+    <Project Path="Editor/Diligent.Editor.App.Tests/Diligent.Editor.App.Tests.csproj" />
   </Folder>
   <Folder Name="/Plugins/" />
   <Folder Name="/Integration/" />

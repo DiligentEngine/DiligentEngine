@@ -202,9 +202,14 @@ public sealed partial class RecentProjectsSettings
 
     public RecentProjectEntry? Find(string path)
     {
+        // By the key the list is written with, not the raw string: a path joined with
+        // System.IO.Path spells its separators '\' on Windows where the engine's own join
+        // writes '/', and one folder must be one row either way (see
+        // ProjectRegistry.RegistryKeyOf).
+        string key = ProjectRegistry.RegistryKeyOf(path);
         foreach (RecentProjectEntry entry in Entries)
         {
-            if (entry.Path == path)
+            if (ProjectRegistry.RegistryKeyOf(entry.Path) == key)
             {
                 return entry;
             }
