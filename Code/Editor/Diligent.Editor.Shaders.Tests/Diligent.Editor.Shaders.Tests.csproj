@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The shader page over a shader in a project: the source checked against the engine's library,
+       a broken edit's problem, and one history for the code and the grid. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Shaders.Tests</RootNamespace>
+    <AssemblyName>Diligent.Editor.Shaders.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Editor.Shaders\Diligent.Editor.Shaders.csproj" />
+  </ItemGroup>
+
+</Project>

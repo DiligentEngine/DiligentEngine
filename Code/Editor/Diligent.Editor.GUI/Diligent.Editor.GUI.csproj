@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The engine GUI's asset pages: a document's markup or a sheet's CSS checked as the cook would
+       check it, with the runtime GUI's own preview beside the code. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.GUI</RootNamespace>
+    <AssemblyName>Diligent.Editor.GUI</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The sheet preview section's [Serialized] bodies. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <!-- The assets it opens and the validation it runs, and the runtime GUI that draws the
+         preview. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.GUI.Pipeline\Diligent.GUI.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.GUI\Diligent.Engine.GUI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Viewport\Diligent.GUI.Viewport.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
+  </ItemGroup>
+
+</Project>

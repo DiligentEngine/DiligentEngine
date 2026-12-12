@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The input map asset's page: its sets and actions a tree beside the grid, a binding's input
+       captured by pressing it. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Input</RootNamespace>
+    <AssemblyName>Diligent.Editor.Input</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <!-- The asset it opens, and the map, the names and the capture its rows read. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.Input.Pipeline\Diligent.Input.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Input\Diligent.Input.csproj" />
+  </ItemGroup>
+
+</Project>

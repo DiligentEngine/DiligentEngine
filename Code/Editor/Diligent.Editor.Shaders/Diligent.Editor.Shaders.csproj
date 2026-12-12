@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A custom shader's page: its HLSL checked as it is typed, with a sphere drawn under the code
+       being edited and a material laid out by its properties block. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Shaders</RootNamespace>
+    <AssemblyName>Diligent.Editor.Shaders</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Preview\Diligent.Editor.Preview.csproj" />
+    <!-- The asset it opens and the check it runs, the shader system the preview registers with,
+         and the layout its material goes through. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.Shaders.Pipeline\Diligent.Shaders.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Materials.Pipeline\Diligent.Materials.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shaders\Diligent.Shaders.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Materials.Resource\Diligent.Materials.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Geometry\Diligent.Geometry.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+  </ItemGroup>
+
+</Project>

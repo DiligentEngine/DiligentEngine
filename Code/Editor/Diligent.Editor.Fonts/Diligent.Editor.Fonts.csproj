@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The font asset's page: its atlas baked off the frame and shown in the inspector's picture,
+       the raster ramp's sizes as one validated row, and the thumbnail its tile shows. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Fonts</RootNamespace>
+    <AssemblyName>Diligent.Editor.Fonts</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <!-- The asset it opens, and the two bakers its preview and its thumbnail run. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.Fonts.Pipeline\Diligent.Fonts.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.Coverage.Baker\Diligent.Fonts.Coverage.Baker.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.DistanceField.Baker\Diligent.Fonts.DistanceField.Baker.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.TrueType\Diligent.Fonts.TrueType.csproj" />
+  </ItemGroup>
+
+</Project>

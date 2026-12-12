@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The texture asset's page: its source or embedded pixels in the inspector's picture, the import
+       settings beside it with presets on the bar, and the thumbnail its tile shows. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Texture</RootNamespace>
+    <AssemblyName>Diligent.Editor.Texture</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <!-- The asset it opens, the compression policy its "cooks to" reads, and the decoder its
+         picture and its thumbnail go through. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.Textures.Pipeline\Diligent.Textures.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Textures.Compression\Diligent.Textures.Compression.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+  </ItemGroup>
+
+</Project>

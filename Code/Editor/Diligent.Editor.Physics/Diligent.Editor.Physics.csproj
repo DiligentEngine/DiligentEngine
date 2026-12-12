@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The collision shape asset's page: the cooked collider's outline in the preview, and the
+       thumbnail its tile shows. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Physics</RootNamespace>
+    <AssemblyName>Diligent.Editor.Physics</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Preview\Diligent.Editor.Preview.csproj" />
+    <!-- The asset it opens, the cooked product it draws, and the mesh and material its thumbnail
+         stages. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.Physics.Pipeline\Diligent.Physics.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Physics.Resource\Diligent.Physics.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Geometry\Diligent.Geometry.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -421,6 +421,18 @@
     <Project Path="Editor/Diligent.Editor.Image.Tests/Diligent.Editor.Image.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Heightfield/Diligent.Editor.Heightfield.csproj" />
     <Project Path="Editor/Diligent.Editor.Heightfield.Tests/Diligent.Editor.Heightfield.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.Physics/Diligent.Editor.Physics.csproj" />
+    <Project Path="Editor/Diligent.Editor.Physics.Tests/Diligent.Editor.Physics.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.Shaders/Diligent.Editor.Shaders.csproj" />
+    <Project Path="Editor/Diligent.Editor.Shaders.Tests/Diligent.Editor.Shaders.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.GUI/Diligent.Editor.GUI.csproj" />
+    <Project Path="Editor/Diligent.Editor.GUI.Tests/Diligent.Editor.GUI.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.Texture/Diligent.Editor.Texture.csproj" />
+    <Project Path="Editor/Diligent.Editor.Texture.Tests/Diligent.Editor.Texture.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.Fonts/Diligent.Editor.Fonts.csproj" />
+    <Project Path="Editor/Diligent.Editor.Fonts.Tests/Diligent.Editor.Fonts.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.Input/Diligent.Editor.Input.csproj" />
+    <Project Path="Editor/Diligent.Editor.Input.Tests/Diligent.Editor.Input.Tests.csproj" />
   </Folder>
   <Folder Name="/Plugins/" />
   <Folder Name="/Integration/" />

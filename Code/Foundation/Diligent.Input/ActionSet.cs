@@ -9,9 +9,11 @@ namespace Diligent.Input;
 /// without either knowing about the other.
 public sealed class ActionSet
 {
-    public string Name { get; set; } = string.Empty;
+    // FIELDS, not properties: the editor's input map page lists a set's rows by reflecting them
+    // (FieldPropertySource reads fields), and their order is the order they are shown in.
+    public string Name = string.Empty;
 
-    public int Priority { get; set; }
+    public int Priority;
 
-    public List<InputAction> Actions { get; } = [];
+    public List<InputAction> Actions = [];
 }

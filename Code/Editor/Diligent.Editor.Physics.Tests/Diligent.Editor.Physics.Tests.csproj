@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The collision shape editor's registration, its outline mesh and thumbnail staging, and the
+       page over a shape in a project. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Physics.Tests</RootNamespace>
+    <AssemblyName>Diligent.Editor.Physics.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Editor.Physics\Diligent.Editor.Physics.csproj" />
+    <!-- The mesh source type the SourceMesh slot accepts. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Geometry.Resource\Diligent.Geometry.Resource.csproj" />
+  </ItemGroup>
+
+</Project>

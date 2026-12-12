@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The GUI asset pages over a document and a sheet in a project, and the document's preview in a
+       headless host's runtime GUI. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.GUI.Tests</RootNamespace>
+    <AssemblyName>Diligent.Editor.GUI.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Editor.GUI\Diligent.Editor.GUI.csproj" />
+  </ItemGroup>
+
+</Project>

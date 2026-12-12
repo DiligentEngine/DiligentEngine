@@ -4969,7 +4969,7 @@ a contribution races on that list, which showed as a LOST ADD (the service missi
 was alive before the contribution). The suite is serial assembly wide now, which also covers its
 socket cases and its scratch folders, and it passed five runs out of five including under load.
 
-## Block 6, the Editor: 12 of 56 rows (150,043 lines over 703 files)
+## Block 6, the Editor: 18 of 56 rows (150,043 lines over 703 files)
 
 The Editor collection, measured 2026-12-11: 56 directories, 703 `.bf` files, 150,043 lines. The
 first row is the one everything else in the collection depends on, and the one that unblocked three
@@ -4979,6 +4979,18 @@ of the Tools: `Editor.Core` names it in its own dependencies, and `Tools.Cook`, 
 THE DOMAIN PAGES FOLLOW `Editor.App`, smallest first, each one asset type's page and what comes
 with it (its thumbnail generator, its preview factory): they depend on `Editor.App`, `Editor.Core`
 and their own pipeline module, all of which are in, so the order among them is free.
+
+WHAT THE REMAINING ROWS WAIT ON, measured by reading every `using Sedulous.Editor.*` in the Beef
+sources (2026-12-12). Free of the collection's unported rows: `PropertyAnimation` (1,841),
+`Materials` (1,638), `Sequence` (1,825, over PropertyAnimation), `Audio` (2,284), `Animation`
+(3,960), `Geometry` (1,589, over Animation and ModelPreview). Waiting on `Editor.Scene` (18,979,
+the collection's largest): `Render` (640, for `SceneLoading.LoadEditorScene` and
+`SceneWorldBounds`), `Play` (3,287) and `Main` (318, which links all of them). `Editor.Scene`
+itself waits on `PropertyAnimation` and `Sequence`, its two panels.
+
+`Editor.Script` (936) IS DROPPED, not deferred: it is the script asset's page, its API browser and
+its language service, all of them against `Sedulous.Script` and `Script.Pipeline`, which the no
+scripting decision does not port. The script MCP tools and the script creators went the same way.
 
 - [x] `Editor.Project` (7,945 code, 0 tests; measured 7,945 code lines across 52 files, 10,012 in
       C#). COMPLETE as a library, its suites owed (see below). The editor's HEADLESS project half:
@@ -5394,6 +5406,64 @@ and their own pipeline module, all of which are in, so the order among them is f
       `StringBuilder` it appends to and `MetresText` answers the string, because a C# caller that
       wants the value wants a string back. The samples are read through
       `MemoryMarshal.Cast<byte, ushort>` where the Beef cast the pixel pointer.
+- [x] `Editor.Physics` (365 code, 198 tests; measured 365 code lines over 5 files and 198 test
+      lines, 441 over 5 C# files and 198 over 2, 6 cases). COMPLETE. The collision shape's page on
+      the preview pages' markup: the cooked collider's outline drawn as debug lines in the preview,
+      beside the asset's fields, with the thumbnail generator that stages that outline as a lit
+      mesh. The page lets its retained product go in OnClose where the Beef's destructor did, since
+      a C# page has no destructor to run before the shader system goes.
+- [x] `Editor.Shaders` (315 code, 167 tests; measured 315 code lines over 1 file and 167 test
+      lines, 397 over 2 C# files and 187 over 1, 2 cases). COMPLETE. A custom shader's HLSL on the
+      code pages' base, checked a moment after each edit through `ShaderCheck` against the engine's
+      Shaders/ folder, its errors on their lines; beside it a sphere drawn with the code being
+      edited, its material laid out by the properties block exactly as a cooked material is, under
+      a shader name private to the page so a scene keeps the last cooked shader. ITS SUITE RUNS THE
+      REAL COMPILER: dxcompiler.dll ships beside the tests, so the lesson shader
+      (SampleProjects/ShaderGallery/Sources/Shaders/01_UnlitColour.hlsl) compiles, reads as an
+      unlit surface shader with one property, and a broken edit leaves the preview stale, as the
+      Beef's case asked. The Beef split the page, its factory and its registration across one file;
+      here the page is its own file and the two small types share another.
+- [x] `Editor.GUI` (422 code, 271 tests; measured 422 code lines over 5 files and 271 test lines,
+      528 over 5 C# files and 293 over 2, 5 cases). COMPLETE. The engine GUI's document and sheet
+      pages: the markup or the CSS checked as the cook checks it (the loader's and the parser's
+      diagnostics, on their lines), with a live preview the RUNTIME GuiSubsystem draws into a
+      viewport of the page, so what shows is what the game will show. A sheet is previewed over
+      markup of the page's own, kept per sheet in the project's editor settings and never an edit
+      of the asset. A preview root is simply dropped here, where the Beef released a reference: the
+      GUI tree owns its nodes (wave 8's decision).
+- [x] `Editor.Texture` (560 code, 333 tests; measured 560 code lines over 6 files and 333 test
+      lines, 679 over 6 C# files and 397 over 2, 10 cases). COMPLETE. The texture's page: its
+      source or its embedded pixels in the picture, the import settings beside it with the seven
+      presets on the bar (each one undo step however many settings it moves), Usage setting the
+      colour space in the same step, and "cooks to" reading the real compression policy for desktop
+      and mobile. With it the thumbnail generator, which letterboxes and checkers what has alpha.
+      The Beef's preset was a struct holding a function pointer; here it is a small sealed class
+      holding an `Action<TextureAsset>`, since C# has no function pointer to a managed method.
+- [x] `Editor.Fonts` (638 code, 305 tests; measured 638 code lines over 9 files and 305 test
+      lines, 761 over 9 C# files and 336 over 2, 7 cases). COMPLETE. The font's page: the atlas
+      baked OFF the frame on the task pool's light lane (a distance field over the whole codepoint
+      range would hitch the editor), latest request winning and the old atlas on screen until its
+      replacement is ready, with the raster ramp's sizes as one validated row. With it the
+      thumbnail generator, which rasterises "Ag" at 72px.
+
+      ONE DIVERGENCE: THE BEEF'S IN PLACE BAKE IS GONE. It baked synchronously when the context had
+      no job service, which a test relied on; here `EditorContext` always owns its task pool, so
+      the page always submits and the suite drains the pool (`Tasks.Finish()`) before it looks.
+- [x] `Editor.Input` (1,148 code, 563 tests; measured 1,148 code lines over 6 files and 563 test
+      lines, 1,454 over 6 C# files and 719 over 1, 15 cases). COMPLETE. The input map's page: the
+      sets and their actions a tree beside the grid, the chosen set's rows reflected from its
+      fields and named by the page (`InputMapRows`, a pure function of the set, so its cases need
+      no page), a binding's input captured by pressing it, every edit one undo step, and a map the
+      game could not read said over the rows with Save refusing it.
+
+      THE SUITE FOUND A DEFECT IN `Input` ITSELF, and it is fixed in the same commit. `ActionSet`
+      and `InputAction` had been ported with their data as AUTO PROPERTIES, where the Beef declared
+      fields and `Binding`, `Interaction` and `ActionProcessors` were ported as fields. The grid
+      reflects FIELDS (`FieldPropertySource`), so every row of a set read empty and every edit went
+      nowhere: no page had exercised those two types until this one. They are fields again, in the
+      Beef's order, which is the order the rows are shown in (`InputAction`'s own comment says so).
+      `Input`'s 92 cases pass unchanged, since a field and a property read and write the same in
+      C# source.
 
 ## Block 4, the Tools
 
