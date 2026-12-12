@@ -5045,7 +5045,41 @@ of the Tools: `Editor.Core` names it in its own dependencies, and `Tools.Cook`, 
       the properties here would stop those templates building. They are renamed when that project
       is.
 
-      ITS SUITES ARE OWED, and they are not in this row because the Beef did not put them here:
+      ITS SUITES ARE COMING ACROSS AS `Editor.Project.Tests`, beside the library, and 95 cases of
+      them are in (measured 2026-12-11): `ProjectBuildTests` (11), `ProjectRegistryTests` (13),
+      `ExportTemplateTests` (21), `ContentWatcherTests` (7), `ProjectFilePlacementTests` (5),
+      `EditorProjectTests` (8), `EditorLogBufferTests` (8), `GamePackageTests` (3),
+      `CodeToolingTests` (3), `McpFoldersTests` (3), `EditorCookServiceTests` (3),
+      `ToolPluginsTests` (1) and the two that are what the script languages left behind. The Beef
+      kept every one of them in `Sedulous.Editor.Core.Tests`, which also holds the editor
+      context's; they live beside what they test now and Editor.Core keeps its own.
+
+      WHAT THE SUITES ASSERT DIFFERENTLY, each where it stands: the build's generated files are a
+      `.slnx` and two `.csproj` (`ProjectBuildTests`), a build directory is
+      `bin/<Project>/<config>` lowercase (`ExportTemplateTests`), a host template's sidecars are
+      the managed assemblies and the native libraries with the symbols and the documentation left
+      out, a scaffolded part is C# with an embedded manifest and a module initializer
+      (`GamePackageTests`), the cook service cooks a QUALITY asset where the Beef cooked an
+      AngelScript class, the file placement declares its own `CodeAsset` and code importer because
+      this engine has no script assets to use, and the Android export's stand-in Gradle wrapper is
+      a `.bat` on Windows (the Beef's case was Linux only, and the export runs on both).
+
+      SIX OF THE BEEF'S CASES ARE NOT TRANSLATED, each for a reason written at the place it was:
+      three are `EditorSettingsStore` and `EditorExportSettings`, Editor.Core's own, and they go
+      with that row; one is the editor's Android SDK and JDK standing in for the environment's,
+      which is `ExportToolEnvironment`, also Editor.Core's; one read `NativeSample`'s own
+      Plugin.xml and Project.xml, which the BEEF wrote and whose type ids this engine does not
+      know, so the read is refused (measured: `ok=False err=NotSupported`) until the samples' data
+      is rewritten, the last block of the port; and one cooked a script whose language plugin was
+      absent, which is how an asset came to be SKIPPED rather than failed, a state nothing in this
+      engine reaches yet. `EditorProjectLanguageTests`' three cases become two that pin the
+      question answering EMPTY, since `LanguagesBecamePlugins` is empty here.
+
+      ONE SUITE IS STILL OWED: `ExportDriverTests`, the Beef's largest at 1,268 lines over 29
+      cases (the whole export end to end, the pruning, the variants, the shader pack, a preset's
+      overrides, the plugins' hooks and the refusals). It is the next piece of work.
+
+      WHAT THE BEEF DID NOT PUT HERE, for the record:
       `Sedulous.Editor.Project` has no sibling test project, and the ~6,000 test lines that cover
       it live in `Sedulous.Editor.Core.Tests` (`ExportDriverTests` 1,268 lines, `ExportTemplateTests`
       947, `ProjectRegistryTests` 717, `ContentWatcherTests` 414, `ProjectFilePlacementTests` 374,

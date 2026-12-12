@@ -400,6 +400,7 @@
   <Folder Name="/Pipeline/" />
   <Folder Name="/Editor/">
     <Project Path="Editor/Diligent.Editor.Project/Diligent.Editor.Project.csproj" />
+    <Project Path="Editor/Diligent.Editor.Project.Tests/Diligent.Editor.Project.Tests.csproj" />
   </Folder>
   <Folder Name="/Plugins/" />
   <Folder Name="/Integration/" />
