@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The command line cooker: opens a project, registers every builder and runs the incremental
+       cook, the host database and optionally a per target one beside it. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Tools.Cook</RootNamespace>
+    <AssemblyName>Diligent.Tools.Cook</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The project it opens, and the plugins that project enables. -->
+    <ProjectReference Include="..\..\Editor\Diligent.Editor.Project\Diligent.Editor.Project.csproj" />
+    <!-- The composition root: every type, backend and builder a cook needs. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Registration\Diligent.Pipeline.Registration.csproj" />
+  </ItemGroup>
+
+</Project>

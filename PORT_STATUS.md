@@ -5357,10 +5357,13 @@ of the Tools: `Editor.Core` names it in its own dependencies, and `Tools.Cook`, 
 
 ## Block 4, the Tools
 
-Eight files and 1,607 lines by decision 28's table, and they are NOT all reachable before the
+Eight files and 1,607 lines by decision 28's table, and they were NOT all reachable before the
 editor, which is that table's one mistake: FOUR of the seven tools open a project through
-`Editor.Project` (7,945 lines, 52 files, block 6), so only the two that need nothing of it can land
-here. Recorded rather than reordered: the blocks are the user's call.
+`Editor.Project` (7,945 lines, 52 files, block 6), so only the two that need nothing of it could
+land in the block's own turn. Recorded rather than reordered: the blocks are the user's call. THREE
+OF THOSE FOUR ARE IN NOW, out of order, because `Editor.Project` and `Editor.Mcp` landed with the
+editor: the cooker, the exporter and the headless MCP host. `Tools.Editor` is the one left, and it
+waits on `Editor.Main`.
 
 - [x] `Tools.ShaderPack` (119 code, 0 tests; measured 119 code lines, 135 in C#). COMPLETE. The
       engine shader corpus cooked into a pack: a shader directory enumerated, every stage and
@@ -5377,11 +5380,49 @@ here. Recorded rather than reordered: the blocks are the user's call.
       `Vector128`/`Vector256`, `in` and `readonly struct`, and would be new work measuring a new
       compiler, not a translation. The cull scan itself is already covered by `Render`'s suites.
       SAY SO if a C# cull benchmark is wanted: it is a small piece of new work, not a port.
-- [ ] `Tools.Cook` (163 code, 87 tests). BLOCKED on `Editor.Project`: it opens the project through
-      it, registers every builder and runs the incremental cook. Its suite needs it too.
-- [ ] `Tools.Export` (313 code, 0 tests). BLOCKED on `Editor.Project`.
-- [ ] `Tools.Mcp` (155 code, 0 tests). BLOCKED on `Editor.Project` and `Editor.Mcp`, and its script
-      tools go with the scripting.
+- [x] `Tools.Cook` (163 code, 87 tests; measured 163 code lines, 220 in C#, and 87 test lines over
+      1 case, 109 in C#). COMPLETE, and the block above is gone: `Editor.Project` is in. The command
+      line cooker: the project opened, `PipelineRegistration` run for every type and builder, the
+      plugins the project enables loaded through `ToolPlugins`, then the host plan printed and
+      executed, and with `--target <id>` a per target database cooked into a SIBLING `Cooked-<id>/`
+      with the platform invariant products carried forward. `--dry-run` prints the plan alone.
+      MEASURED END TO END, not only by the case: run over a project the MCP host scaffolded and
+      seeded, it cooked all 8 assets with 0 failures and exited 0. Two divergences, both the port's
+      own: `PipelineRegistration.Teardown` does not exist (it released the Beef's script surface),
+      so the tool simply ends; and the `[RequiresUnreferencedCode]` the cook's surface asks of its
+      callers cannot sit on an entry point (IL2123), so it sits on the body `Main` calls and `Main`
+      carries the suppression with the reason, as `Tools.Export` and `Tools.Mcp` do.
+
+      ITS ONE CASE DROPS A GUI DOCUMENT where the Beef's dropped an AngelScript class: the Beef
+      imported `Mover.as`, cooked it and read a `BehaviorClassSource` back with its harvested
+      properties. Scripting is not ported, so there is no `.as` importer and no such product; a
+      `.xml` is the same shape of case (one importer claims the extension, the import stages and
+      links the file, the builder cooks it to a product the runtime loads) and the markup is
+      validated by the same cook path, so a tag the element set does not know fails the cook, which
+      is how the first draft of the case failed honestly before its markup was right.
+- [x] `Tools.Export` (313 code, 0 tests; measured 313 code lines, 413 in C#). COMPLETE. The command
+      line exporter, through the SAME `ExportDriver` entry point the editor's Export menu and the
+      MCP host use: a preset or `--all`, `--content-only --platform <name>` for an Android app's
+      assets, and the template subcommands (`--template list|import|create`, the created bundle
+      carrying its icon and the linked plugins' packages). MEASURED END TO END: over the seeded
+      scratch project it staged a Win64 dist from the host template, 11 assets packed, 140 files
+      staged and the 450-variant shader pack, and `--template list` found the host build. WHETHER
+      THE EXPORTED GAME RUNS IS THE USER'S CHECK, as every visual one is.
+- [x] `Tools.Mcp` (155 code, 0 tests; measured 155 code lines over 2 files, 204 in C# over 2).
+      COMPLETE. The headless MCP server over stdio: the log capture installed FIRST so `log_read`
+      sees the whole run, the stderr mirror beside it (stdout is the wire), the pipeline composition
+      root, the path policy (the standard folders, the folder it started in, the data root and each
+      `--allow-path`), then the engine surface from `EngineTools` plus this host's own
+      `project_create` and `project_open` and `host_info`. MEASURED ON THE WIRE, not by a suite, as
+      the Beef had none: an `initialize` answers as `engine-mcp 0.1.0-dev`, `tools/list` serves 46
+      tools (the 43 of `EngineToolCount`, `host_info`, and the two project tools), and a
+      `project_create` + `project_open` + `project_info` + `asset_list` run scaffolded a project,
+      opened it and listed its 8 seeded assets. A path outside the allowed folders is refused by
+      name, which is the gate `Editor.App.Tests` covers for the editor's host. THE SCRIPT TOOLS ARE
+      GONE with the scripting decision: `script_api` over the pipeline script surface, and
+      `script_validate` and `script_create` beside it, have nothing to serve here. The Beef's
+      `StderrLogger` overrode `LogMessage`; the port's `BaseLogger` calls its subclass through
+      `WriteFormatted` with the line already built, so that is what this one overrides.
 - [ ] `Tools.Editor` (11 code, 0 tests). BLOCKED on `Editor.Main`: one call to it, as the player's
       desktop entry is one call to its boot.
 

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The command line exporter: a project into a shippable dist through the one entry point the
+       editor's Export menu and the MCP host share, and the template subcommands. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Tools.Export</RootNamespace>
+    <AssemblyName>Diligent.Tools.Export</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The export driver, the templates and the project it opens. -->
+    <ProjectReference Include="..\..\Editor\Diligent.Editor.Project\Diligent.Editor.Project.csproj" />
+    <!-- The composition root: every builder the export's cook runs. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Registration\Diligent.Pipeline.Registration.csproj" />
+    <!-- The scene streams it pre-transcodes, and the scanner the pruning walks with. -->
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Composition\Diligent.Engine.Composition.csproj" />
+  </ItemGroup>
+
+</Project>

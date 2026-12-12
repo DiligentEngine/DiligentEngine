@@ -421,6 +421,10 @@
   <Folder Name="/Samples/" />
   <Folder Name="/Tools/">
     <Project Path="Tools/Diligent.Tools.ShaderPack/Diligent.Tools.ShaderPack.csproj" />
+    <Project Path="Tools/Diligent.Tools.Cook/Diligent.Tools.Cook.csproj" />
+    <Project Path="Tools/Diligent.Tools.Cook.Tests/Diligent.Tools.Cook.Tests.csproj" />
+    <Project Path="Tools/Diligent.Tools.Export/Diligent.Tools.Export.csproj" />
+    <Project Path="Tools/Diligent.Tools.Mcp/Diligent.Tools.Mcp.csproj" />
   </Folder>
 
 </Solution>

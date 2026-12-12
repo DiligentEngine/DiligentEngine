@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The headless MCP server: newline delimited JSON-RPC over stdin and stdout, so an agent gets
+       the engine's authoring surface with the editor closed. Stdout is the wire; the logs go to
+       stderr. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Tools.Mcp</RootNamespace>
+    <AssemblyName>Diligent.Tools.Mcp</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The engine tool surface every host serves, and the project this one owns. -->
+    <ProjectReference Include="..\..\Editor\Diligent.Editor.Mcp\Diligent.Editor.Mcp.csproj" />
+    <!-- The composition root: the types, builders, importers and creators the tools work through. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Registration\Diligent.Pipeline.Registration.csproj" />
+  </ItemGroup>
+
+</Project>
