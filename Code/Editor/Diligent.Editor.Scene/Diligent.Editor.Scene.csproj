@@ -17,6 +17,10 @@
     <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
     <ProjectReference Include="..\..\Foundation\Diligent.GUI.Viewport\Diligent.GUI.Viewport.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Graphics\Diligent.Graphics.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Client\Diligent.Runtime.Client.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Input\Diligent.Input.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.GUI\Diligent.Engine.GUI.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Scenes\Diligent.Engine.Scenes.csproj" />
   </ItemGroup>
 
   <ItemGroup>
