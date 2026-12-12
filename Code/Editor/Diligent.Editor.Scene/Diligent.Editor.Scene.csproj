@@ -9,8 +9,6 @@
     <!-- The linked Aliases.cs is a file of global usings; the ones this module does not name are
          not an unused using of its own. -->
     <NoWarn>$(NoWarn);IDE0005</NoWarn>
-    <!-- The linked Aliases.cs is a file of global usings; the ones this module does not name are
-         not an unused using of its own. -->
   </PropertyGroup>
 
   <ItemGroup>
