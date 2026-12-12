@@ -922,9 +922,12 @@ public static class PieRunTool
         public string Label = string.Empty;
     }
 
-    /// One pie_run in flight, the call's state: dropped when the call answers, and then the tab's
-    /// input goes back to the user.
-    private sealed class Run
+    /// One pie_run in flight, the call's state: dropped when the call answers or its caller leaves,
+    /// and then the tab's input goes back to the user.
+    ///
+    /// THE BEEF PUT THAT CLEANUP IN A DESTRUCTOR; the port's server disposes a dropped call's state,
+    /// so it is Dispose here, and the same work Finish does when the run ends normally.
+    private sealed class Run : IDisposable
     {
         /// BORROWED, as are the context and the list; the page is checked against the open pages
         /// before every use.
@@ -959,6 +962,16 @@ public static class PieRunTool
         public JsonValue? UntilHit;
         public int InputCount;
         public Stopwatch Clock { get; } = new Stopwatch();
+
+        public void Dispose()
+        {
+            Owner.Active.Remove(this);
+            if (Scripted && ListHasPage(Context.OpenPages, Page))
+            {
+                ((IPieInstancePage)Page).EndScriptedInput();
+                Scripted = false;
+            }
+        }
     }
 
     /// The runs in flight, one per instance. BORROWED: each run is its call's.
