@@ -11,6 +11,7 @@ using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.Editor.PropertyAnimation;
 using Diligent.Editor.Sequence;
+using Diligent.Editor.ViewportTools;
 using Diligent.Engine.Animation;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Composition;
@@ -2181,6 +2182,452 @@ public class ScenePageTests
         // The test's class goes before the scene.
         Settings().BehaviorClass.SetDirect(null);
         page.OnClose();
+    }
+
+    [Fact]
+    public void SceneBarTheEditingControlsAreThePagesActionsSelectTheSpacesIconSnapAndItsIncrements()
+    {
+        using Bed bed = new Bed("scratch_scene_page_bar");
+        SceneEditorPage page = bed.Open(bed.Level);
+        Shown shown = new Shown(page);
+        SceneBar? bar = page.Bar;
+        Assert.NotNull(bar);
+
+        // Save, undo, redo, discard, four transform, space, snap, vertex snap, Simulate's three,
+        // frame, the animation and sequence panels.
+        Assert.Equal(17, bar.Bound);
+
+        GizmoController? gizmos = page.Gizmos;
+        Assert.NotNull(gizmos);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        ButtonBase? select = FindId<ButtonBase>(page.Content, "scene-select");
+        ButtonBase? move = FindId<ButtonBase>(page.Content, "scene-move");
+        Assert.NotNull(select);
+        Assert.NotNull(move);
+        Assert.True(move.Checked);
+        Assert.False(select.Checked);
+        Assert.Equal("Select (Q)", select.TooltipText);
+
+        shown.Click(select);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.False(gizmos.HandlesShown);
+        Assert.True(select.Checked);
+        Assert.False(move.Checked);
+
+        shown.Click(move);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(gizmos.HandlesShown);
+        Assert.Equal(GizmoMode.Translate, gizmos.Mode);
+
+        // The space's icon is the space it is in.
+        ButtonBase? space = FindId<ButtonBase>(page.Content, "scene-space");
+        Assert.NotNull(space);
+        Assert.Equal("Editor/Icons/world.svg", space.Icon);
+        shown.Click(space);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal(GizmoSpace.Local, gizmos.Space);
+        Assert.Equal("Editor/Icons/local.svg", space.Icon);
+
+        // Snap, and its increments: a fixed step, then the grid's cell where the camera is.
+        ToolMenuButton? snap = FindId<ToolMenuButton>(page.Content, "scene-snap");
+        Assert.NotNull(snap);
+        Assert.False(gizmos.SnapMode);
+        Assert.True(bed.Context.Actions.Execute(SceneActionIds.GizmoSnap, page).IsOk);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(gizmos.SnapMode);
+        Assert.True(snap.Checked);
+
+        bar.PickIncrement(SceneBar.SnapKind.Rotate, 2);
+        Assert.Equal(45.0f, gizmos.Gizmo.RotateSnapDegrees);
+        bar.PickIncrement(SceneBar.SnapKind.Move, 1);
+        Assert.Equal(0.25f, gizmos.Gizmo.TranslateSnap);
+        Assert.False(gizmos.MoveSnapsToGrid);
+
+        // The grid's cell.
+        bar.PickIncrement(SceneBar.SnapKind.Move, 5);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(gizmos.MoveSnapsToGrid);
+        Assert.True(gizmos.Gizmo.TranslateSnap > 0.0f);
+        shown.Detach();
+        page.OnClose();
+    }
+
+    /// The Shading chip's Quality Level draws the viewport at one of the project's levels, listed
+    /// as the menu opens: the editor's own, checked, then the project's levels by name; a level the
+    /// project stops listing is no longer drawn at, nor offered.
+    [Fact]
+    public void SceneHudTheShadingChipsQualityLevelDrawsTheViewportAtOneOfTheProjectsLevels()
+    {
+        // A level in a database of its own, read through the resources as the editor's are.
+        string root = CorePath.Join(FileSystem.CurrentDirectory, "scratch_scene_page_quality_db");
+        _ = FileSystem.RemoveDirectoryRecursive(root);
+        Assert.True(FileSystem.CreateDirectory(root));
+        try
+        {
+            Diligent.Core.Serialization.SerializableRegistry serializables =
+                new Diligent.Core.Serialization.SerializableRegistry();
+            RenderProfileResources.RegisterAll(serializables);
+
+            NativeFileSystem mount = new NativeFileSystem(root);
+            ContentDatabase database = new ContentDatabase(mount,
+                (stream, mode) => new Diligent.Core.Serialization.BinarySerializerContext(stream, mode), "asset",
+                serializables);
+
+            RenderQualitySource low = new RenderQualitySource();
+            low.Values.Label = "Low";
+            low.Values.MsaaSamples = 1;
+            low.Values.AmbientOcclusion = QualityTier.Off;
+
+            Instance? lowInstance = database.RootGroup.CreateInstance("low",
+                "Diligent.Engine.Render.RenderQualitySource");
+            Assert.NotNull(lowInstance);
+            Assert.True(lowInstance.WriteObject(low).IsOk);
+            Guid lowId = lowInstance.Id;
+
+            using Diligent.Resource.ResourceManager manager =
+                new Diligent.Resource.ResourceManager(database);
+            manager.AddFactory(new RenderQualityFactory());
+
+            using Bed bed = new Bed("scratch_scene_page_quality");
+            bed.Context.Resources = manager;
+            try
+            {
+                bed.Project.Settings.QualityLevelIds.Add(lowId);
+                SceneEditorPage page = bed.Open(bed.Level);
+                SceneHud? hud = page.Hud;
+                Assert.NotNull(hud);
+
+                Menu? levels = hud.QualityMenu;
+                Assert.NotNull(levels);
+
+                // The editor's own level, checked, then the project's levels by name.
+                hud.ListQualityLevels();
+                Assert.Equal(3, levels.RowCount);
+                Assert.Equal(2, levels.ItemCount);
+                MenuItem? Row(int i) => levels.GetChildAt(i) as MenuItem;
+                Assert.NotNull(Row(0));
+                Assert.NotNull(Row(2));
+                Assert.Equal("Editor's Own", Row(0)!.Text);
+                Assert.True(Row(0)!.Checked);
+
+                // Its asset is not in the project's sources.
+                Assert.Equal(lowId.ToString("D"), Row(2)!.Text);
+                Assert.Null(page.PreviewedQuality);
+
+                // Picking a level draws the viewport at it; the next listing checks it.
+                Assert.True(Row(2)!.HandleActivate());
+                RenderQualitySettings? previewed = page.PreviewedQuality;
+                Assert.NotNull(previewed);
+                Assert.Equal("Low", previewed.Label);
+                Assert.Equal(QualityTier.Off, previewed.AmbientOcclusion);
+                hud.ListQualityLevels();
+                Assert.False(Row(0)!.Checked);
+                Assert.True(Row(2)!.Checked);
+
+                // A level the project stops listing is no longer drawn at, nor offered.
+                bed.Project.Settings.QualityLevelIds.Clear();
+                Assert.Null(page.PreviewedQuality);
+                hud.ListQualityLevels();
+                Assert.Equal(1, levels.RowCount);
+                Assert.True(Row(0)!.Checked, "the level the viewport is drawn at");
+
+                // The editor's own again.
+                bed.Project.Settings.QualityLevelIds.Add(lowId);
+                hud.SetQualityLevel(Guid.Empty);
+                Assert.Null(page.PreviewedQuality);
+                page.OnClose();
+            }
+            finally
+            {
+                bed.Context.Resources = null;
+            }
+        }
+        finally
+        {
+            _ = FileSystem.RemoveDirectoryRecursive(root);
+        }
+    }
+
+    [Fact]
+    public void SceneHudTheChipsSayWhatIsOnAndChangeItTheStatsTheViewGizmoTheZoomReadoutAndTheToolsStatus()
+    {
+        using Bed bed = new Bed("scratch_scene_page_hud");
+        SceneEditorPage page = bed.Open(bed.Level);
+        Shown shown = new Shown(page);
+        SceneHud? hud = page.Hud;
+        Assert.NotNull(hud);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        EditorCamera camera = page.ViewportCamera!;
+
+        // Projection: the chip names it, an axis view by its name, in the accent off perspective.
+        Assert.Equal("Perspective", hud.ChipText("chip-projection"));
+        Assert.False(hud.ChipOn("chip-projection"));
+        hud.SetProjection(SceneHud.Projection.Orthographic);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(camera.Orthographic);
+        Assert.Equal("Orthographic", hud.ChipText("chip-projection"));
+        Assert.True(hud.ChipOn("chip-projection"));
+        hud.LookAlong(new Float3(0, 1, 0));
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Top", hud.ChipText("chip-projection"));
+
+        // Shading: Unlit is the albedo term; a texture names itself; Lit is the default, not
+        // marked.
+        Assert.Equal("Lit", hud.ChipText("chip-shading"));
+        hud.SetShading(Diligent.Render.ViewDebugSemantic.Albedo);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Unlit", hud.ChipText("chip-shading"));
+        Assert.True(hud.ChipOn("chip-shading"));
+        hud.ShowTexture("ssgi.filtered");
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("ssgi.filtered", hud.ChipText("chip-shading"));
+        hud.SetShading(Diligent.Render.ViewDebugSemantic.Off);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Lit", hud.ChipText("chip-shading"));
+        Assert.False(hud.ChipOn("chip-shading"));
+
+        // The menus are built, their checks following the state.
+        Assert.NotNull(hud.ChipMenu("chip-overlays"));
+        Assert.False(hud.StatsShown);
+        page.Overlays.Settings.ShowFps = true;
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(hud.StatsShown);
+
+        // The view gizmo's centre switches the projection; a knob looks along its axis.
+        ViewGizmoView? gizmo = hud.Gizmo;
+        Assert.NotNull(gizmo);
+        shown.Root.UpdateLayout();
+        hud.SetProjection(SceneHud.Projection.Perspective);
+        camera.Yaw = 0.3f;
+        camera.Pitch = -0.3f;
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        shown.Root.UpdateLayout();
+        Assert.True(gizmo.PressAt(gizmo.Layout.Center));
+        Assert.True(camera.Orthographic);
+
+        ViewGizmoLayout layout = gizmo.Layout;
+        int plusX = -1;
+        for (int i = 0; i < 6; i++)
+        {
+            if (layout.Poles[i].Positive && (layout.Poles[i].Axis.X > 0.5f))
+            {
+                plusX = i;
+            }
+        }
+
+        Assert.True(plusX >= 0);
+        Assert.True(gizmo.PressAt(layout.Poles[plusX].Screen));
+
+        // Looking down -X, from +X.
+        Assert.True(Dot(camera.Forward, new Float3(-1, 0, 0)) > 0.999f);
+
+        // The zoom readout shows after a wheel zoom, then fades.
+        Assert.False(hud.ZoomShown);
+        hud.Zoomed();
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(hud.ZoomShown);
+        for (int i = 0; i < 4; i++)
+        {
+            page.OnUpdate(bed.Host, 1.0f);
+        }
+
+        Assert.False(hud.ZoomShown);
+
+        // The select tool's status in parts: its mode, space, snap and what is selected.
+        page.EditContext.EntitySelection.Set(bed.Crate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Move | World | Crate", hud.StatusText());
+        page.Gizmos!.SnapMode = true;
+        page.Gizmos.Gizmo.TranslateSnap = 0.5f;
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Move | World | Snap 0.5 m | Crate", hud.StatusText());
+        page.Gizmos.SetHandlesShown(false);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Select | Crate", hud.StatusText());
+        shown.Detach();
+        page.OnClose();
+    }
+
+    [Fact]
+    public void SceneToolsEachToolAnActionAndOnTheBarByCategoryItsPanelUnderTheChipsMovedKeptPutBack()
+    {
+        ViewportToolProviderRegistry.Register(s_brushes);
+        ViewportToolPanelRegistry.Global.Register(s_sculptPanel);
+
+        using Bed bed = new Bed("scratch_scene_page_tools");
+        SceneEditorPage page = bed.Open(bed.Level);
+        Shown shown = new Shown(page);
+        SceneTools? tools = page.ToolsView;
+        Assert.NotNull(tools);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        // The actions: Paint disabled, saying why.
+        EditorActionRegistry actions = bed.Context.Actions;
+        string sculpt = SceneTools.ActionOf("test.sculpt");
+        string paint = SceneTools.ActionOf("test.paint");
+        Assert.NotNull(actions.Find(sculpt));
+        Assert.Equal("Scene/Tools/Brushes/Sculpt", actions.Find(sculpt)!.MenuPath);
+        Assert.True(actions.IsEnabled(sculpt, page));
+        Assert.False(actions.IsEnabled(paint, page));
+        System.Text.StringBuilder why = new System.Text.StringBuilder();
+        actions.DisabledReason(paint, page, why);
+        Assert.Equal("Paint needs something to paint.", why.ToString());
+
+        // On the bar: the category one menu, its items as the actions are.
+        ToolMenuButton? category = tools.CategoryButton("Brushes");
+        Assert.NotNull(category);
+        Assert.Equal("Editor/Icons/cube.svg", category.Icon);
+        Assert.False(category.Checked);
+
+        // Sculpt on: the category lit, its panel under the chips in the tool's chrome.
+        Assert.True(actions.Execute(sculpt, page).IsOk);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(category.Checked);
+        Assert.True(actions.IsChecked(sculpt, page));
+        Assert.NotNull(tools.Panel);
+        Assert.Equal("Sculpt", tools.PanelTitle);
+        Assert.False(tools.Place.HasValue);
+
+        // Under the chips until moved; dragged by its head anywhere in the view, kept inside it.
+        // The panel came after the sheet was applied.
+        shown.Restyle();
+        shown.Root.UpdateLayout();
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        shown.Root.UpdateLayout();
+
+        Rect chips = FindId<Node>(page.Content, "hud-top-start")!.ScreenBounds;
+        Rect viewport = FindId<Node>(page.Content, "scene-viewport")!.ScreenBounds;
+        Float2 under = new Float2(tools.Panel!.ScreenBounds.X - viewport.X,
+            tools.Panel.ScreenBounds.Y - viewport.Y);
+
+        // Under the chips.
+        Assert.True(Abs(tools.Panel.ScreenBounds.Y - (chips.Y + chips.Height)) < 0.5f);
+
+        ToolPanelHead head = tools.Head;
+        Rect bounds = head.ScreenBounds;
+        Float2 grab = new Float2(bounds.X + 10.0f, bounds.Y + (bounds.Height * 0.5f));
+        EventDispatcher d = shown.Root.EventDispatcher;
+        _ = d.InjectMouseMove(grab);
+        _ = d.InjectMouseDown(grab, Diligent.GUI.MouseButton.Left);
+        _ = d.InjectMouseMove(grab + new Float2(120.0f, 80.0f));
+        _ = d.InjectMouseUp(grab + new Float2(120.0f, 80.0f), Diligent.GUI.MouseButton.Left);
+        Assert.True(tools.Place.HasValue);
+
+        Float2 place = tools.Place!.Value;
+        Assert.True(Abs(place.X - (under.X + 120.0f)) < 0.5f);
+        Assert.True(Abs(place.Y - (under.Y + 80.0f)) < 0.5f);
+
+        // Far outside: kept inside the view.
+        _ = d.InjectMouseDown(grab + new Float2(120.0f, 80.0f), Diligent.GUI.MouseButton.Left);
+        _ = d.InjectMouseMove(grab + new Float2(-5000.0f, 9000.0f));
+        _ = d.InjectMouseUp(grab + new Float2(-5000.0f, 9000.0f), Diligent.GUI.MouseButton.Left);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        shown.Root.UpdateLayout();
+        Assert.True(tools.Place.HasValue);
+        Assert.True(Abs(tools.Place!.Value.X) < 0.5f);
+
+        Float2 pane = FindId<Node>(page.Content, "scene-viewport")!.Size;
+        Assert.True(tools.Place!.Value.Y <= ((pane.Y - tools.Panel!.Size.Y) + 0.5f));
+
+        // Folded to its head, and back.
+        tools.SetFolded(true);
+        Assert.True(tools.Folded);
+        tools.SetFolded(false);
+
+        // Put back under the chips: no place.
+        tools.SetPlace(null);
+        Assert.False(tools.Place.HasValue);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        shown.Root.UpdateLayout();
+        Assert.True(Abs(tools.Panel!.ScreenBounds.X - viewport.X - under.X) < 0.5f);
+
+        // Sculpt again: back to Select, no panel. Paint refused while unavailable, then taken.
+        Assert.True(actions.Execute(sculpt, page).IsOk);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Null(tools.Panel);
+        Assert.False(category.Checked);
+
+        s_paintAvailable = true;
+        Assert.True(actions.Execute(paint, page).IsOk);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(actions.IsChecked(paint, page));
+
+        // Paint has no panel.
+        Assert.Null(tools.Panel);
+        s_paintAvailable = false;
+        shown.Detach();
+        page.OnClose();
+    }
+
+    /// Whether the Paint brush below has anything to paint; a case sets it.
+    private static bool s_paintAvailable;
+
+    private static readonly FakeBrushes s_brushes = new FakeBrushes();
+
+    private static readonly FakeSculptPanel s_sculptPanel = new FakeSculptPanel();
+
+    /// Two brushes of one category, one with a panel; the second available only when told.
+    private sealed class FakeBrush : IViewportTool
+    {
+        private readonly bool m_always;
+
+        internal FakeBrush(string id, string name, bool always)
+        {
+            Id = id;
+            DisplayName = name;
+            m_always = always;
+        }
+
+        public string Id { get; }
+
+        public string DisplayName { get; }
+
+        public string Category => "Brushes";
+
+        public string Icon => "Editor/Icons/cube.svg";
+
+        public bool IsAvailable => m_always || s_paintAvailable;
+
+        public string UnavailableReason => "Paint needs something to paint.";
+
+        public string StatusText => string.Empty;
+
+        public void OnActivate()
+        {
+        }
+
+        public void OnDeactivate()
+        {
+        }
+
+        public bool Update(in ViewportToolInput input) => false;
+
+        public void Draw(Diligent.Render.DebugDraw drawList)
+        {
+        }
+    }
+
+    private sealed class FakeBrushes : IViewportToolProvider
+    {
+        public void CreateTools(ViewportToolManager manager,
+            in ViewportToolHostContext context)
+        {
+            manager.Add(new FakeBrush("test.sculpt", "Sculpt", true));
+            manager.Add(new FakeBrush("test.paint", "Paint", false));
+        }
+    }
+
+    private sealed class FakeSculptPanel : IViewportToolPanelProvider
+    {
+        public string ToolId => "test.sculpt";
+
+        public Node CreatePanel(IViewportTool tool, in ViewportToolHostContext context)
+        {
+            Panel body = new Panel();
+            body.AddChild(new Label { Text = "Radius" });
+            return body;
+        }
     }
 
     /// One frame of the page, the sheet over what it changed.
