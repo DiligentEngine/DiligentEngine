@@ -67,11 +67,19 @@ public sealed class ReplicatedAttribute : Attribute
 /// mark an entity networked in the editor, so it rides SerializableComponentManager. Its own
 /// fields are IDENTITY, not replicated state: none carries [Replicated], so the field codec never
 /// touches them.
+///
+/// The editor READS the identity and writes nothing: Authority is the gate a behaviour needs (the
+/// owning side drives, the rest interpolate) and Id is for logging. Replication owns both, and
+/// neither is itself replicated, so an inspector or an agent assigning Authority would desync the
+/// two sides silently. Prefab is replication's bookkeeping.
 [SerializableComponent("net.Network")]
 [Description("Marks the entity as networked, giving it a network id and an owner, server or client.")]
 public struct NetworkComponent : ISerializable
 {
+    [ReadOnly]
     public NetworkId Id;
+
+    [ReadOnly]
     public NetworkAuthority Authority;
 
     /// The source prefab for a network spawn. Unset means a bare, non prefab networked entity.
@@ -80,6 +88,7 @@ public struct NetworkComponent : ISerializable
     /// The player it belongs to: nought is the host, else the client's PeerId on the server (the
     /// id the session's welcome tells that client). Set at spawn and sent in the spawn record, so
     /// every peer knows whose an entity is. Runtime state, not saved with the scene.
+    [ReadOnly]
     public uint Owner;
 
     public NetworkComponent()
