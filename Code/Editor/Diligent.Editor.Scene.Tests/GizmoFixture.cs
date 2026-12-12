@@ -37,6 +37,25 @@ internal static class GizmoFixture
             Snap = snap,
         };
 
+    internal static Diligent.Editor.ViewportTools.ViewportToolInput ToolFrame(Float3 through,
+        bool pressed, bool down, bool released, bool ctrl = false)
+    {
+        Diligent.Editor.ViewportTools.ViewportToolInput input =
+            new Diligent.Editor.ViewportTools.ViewportToolInput
+            {
+                CameraPosition = CamPos,
+                CameraForward = CamFwd,
+                LeftPressed = pressed,
+                LeftDown = down,
+                LeftReleased = released,
+                Ctrl = ctrl,
+            };
+
+        input.Ray.Origin = CamPos;
+        input.Ray.Direction = Normalized(through - CamPos);
+        return input;
+    }
+
     internal static bool Near(float a, float b, float eps = 0.01f) =>
         System.Math.Abs(a - b) <= eps;
 }
