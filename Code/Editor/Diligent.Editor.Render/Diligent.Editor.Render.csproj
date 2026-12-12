@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The previewed settings assets' page: a render profile or a quality level beside a preview it
+       is shown on, the built-in scene or one of the project's. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Render</RootNamespace>
+    <AssemblyName>Diligent.Editor.Render</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The preview preference's [Serialized] body. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Preview\Diligent.Editor.Preview.csproj" />
+    <!-- The scene the preview loads, and where its page left its camera. -->
+    <ProjectReference Include="..\Diligent.Editor.Scene\Diligent.Editor.Scene.csproj" />
+    <!-- The assets it opens and the blocks their values are. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.Render.Pipeline\Diligent.Render.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+    <!-- The built-in scene's shapes and materials. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Geometry\Diligent.Geometry.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Materials.Resource\Diligent.Materials.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
+  </ItemGroup>
+
+</Project>

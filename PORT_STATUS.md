@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,043 tests pass over 181 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows) with NOTHING failing, measured 2026-12-12 over the whole solution with `Editor.App` and its 430-case suite in it, every suite in the one run. The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 154 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 654 under `Code/` |
+| `.bf` files left to translate | 648 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4969,7 +4969,7 @@ a contribution races on that list, which showed as a LOST ADD (the service missi
 was alive before the contribution). The suite is serial assembly wide now, which also covers its
 socket cases and its scratch folders, and it passed five runs out of five including under load.
 
-## Block 6, the Editor: 25 of 56 rows (150,043 lines over 703 files)
+## Block 6, the Editor: 26 of 56 rows (150,043 lines over 703 files)
 
 The Editor collection, measured 2026-12-11: 56 directories, 703 `.bf` files, 150,043 lines. The
 first row is the one everything else in the collection depends on, and the one that unblocked three
@@ -4983,9 +4983,8 @@ and their own pipeline module, all of which are in, so the order among them is f
 WHAT THE REMAINING ROWS WAIT ON, measured by reading every `using Sedulous.Editor.*` in the Beef
 sources (2026-12-12). Every row free of the collection's unported ones is now in, `Editor.Scene`'s
 two panels with them. `Editor.Scene` (18,979, the collection's largest) is in as well, so WHAT IS
-LEFT OF THE SCENE CLUSTER stands over it: `Render` (640, for `SceneLoading.LoadEditorScene` and
-`SceneWorldBounds`), `Play` (3,287) and `Main` (318, which links all of them). Then
-`Tools.Editor`, the executable.
+LEFT OF THE SCENE CLUSTER stands over it: `Render` (640) is in as well, leaving `Play` (3,287)
+and `Main` (318, which links all of them). Then `Tools.Editor`, the executable.
 
 `Editor.Script` (936) IS DROPPED, not deferred: it is the script asset's page, its API browser and
 its language service, all of them against `Sedulous.Script` and `Script.Pipeline`, which the no
@@ -5603,6 +5602,28 @@ scripting decision does not port. The script MCP tools and the script creators w
       xunit runs a class's cases in parallel and two beds in one folder would be one project. A
       page is not disposable here, so `OnClose` both ends a Simulate session and closes the page's
       run, where the Beef ended the session at `OnClose` and dropped the run in its destructor.
+
+- [x] `Editor.Render` (640 code, 377 tests; measured 640 code lines over 5 files and 377 test
+      lines in one, 785 over 5 C# files and 353 in one, 8 cases). COMPLETE. The page every
+      previewed settings asset opens in: a render profile (an Environment Profile, a Post Process
+      Profile), whose values the preview scene's own block takes, or a quality level (a Render
+      Quality), which the preview is drawn at instead. Its rows are the values' fields with the
+      block's own left out ([SceneOnly]: its source and its profile reference, which are a
+      scene's), each edit the whole asset before and after as one undo step, and a gesture's
+      previews reach the preview as they go. The preview is the built-in scene (a ground, spheres
+      of a few materials, a cube and a sun, all built at run time and owned by the page) or one of
+      the project's scenes, loaded through Editor.Scene's own loader and seen from where that
+      scene's page left its camera; the choice is remembered per profile.
+
+      THE PREVIEW PREFERENCES' TWO RENAMES ARE GONE, as the material page's were: they rescued a
+      settings file written before this page moved out of Editor.Scene, and decision 5's clean
+      break means no such payload reads here. The case that exercised them is gone with them,
+      which is why the suite has eight cases against the Beef's nine.
+
+      The values source hands the inner field source a nullable object where the Beef handed the
+      values' address, and the page's teardown is Detach and OnClose where the Beef had a
+      destructor: the grid lets go of the rows, the preview's entities let go of the page's meshes
+      and materials, and the pane goes with its scene.
 
 ## Block 4, the Tools
 
