@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The editor's HEADLESS project half: what a project is to the editor, over and above the
+       Project.xml the engine reads. The registry of known projects, the manager's open decision,
+       the cook service and its badges, the content watcher, the build of a project's code, and the
+       whole export driver, from the reachable closure to the dist a player runs. No UI, so a tool
+       (the cooker, the exporter, the MCP host) drives the same code the editor's panels do. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Project</RootNamespace>
+    <AssemblyName>Diligent.Editor.Project</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Composition\Diligent.Engine.Composition.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Project\Diligent.Engine.Project.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Geometry\Diligent.Geometry.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shaders\Diligent.Shaders.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shaders.Resource\Diligent.Shaders.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Vfs.Pak\Diligent.Vfs.Pak.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Fonts.Pipeline\Diligent.Fonts.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Geometry.Pipeline\Diligent.Geometry.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Cook\Diligent.Pipeline.Cook.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Render.Pipeline\Diligent.Render.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Textures.Pipeline\Diligent.Textures.Pipeline.csproj" />
+  </ItemGroup>
+
+</Project>

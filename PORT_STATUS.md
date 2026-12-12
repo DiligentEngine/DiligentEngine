@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,374 tests pass over 173 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution, each suite run from its own output directory (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1319 under `Code/` |
+| `.bf` files left to translate | 1267 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4968,6 +4968,94 @@ xunit runs test CLASSES in parallel, and a class constructing an ApplicationRun 
 a contribution races on that list, which showed as a LOST ADD (the service missing from a run that
 was alive before the contribution). The suite is serial assembly wide now, which also covers its
 socket cases and its scratch folders, and it passed five runs out of five including under load.
+
+## Block 6, the Editor: 1 of 56 rows (150,043 lines over 703 files)
+
+The Editor collection, measured 2026-12-11: 56 directories, 703 `.bf` files, 150,043 lines. The
+first row is the one everything else in the collection depends on, and the one that unblocks three
+of the Tools: `Editor.Core` names it in its own dependencies, and `Tools.Cook`, `Tools.Export` and
+`Tools.Mcp` each open a project through it.
+
+- [x] `Editor.Project` (7,945 code, 0 tests; measured 7,945 code lines across 52 files, 10,012 in
+      C#). COMPLETE as a library, its suites owed (see below). The editor's HEADLESS project half:
+      what a project is to the editor over and above the Project.xml the engine reads. The registry
+      of known projects and the manager's open decision, the cook service with its badges and its
+      three phase worker, the Content/ watcher, the build of a project's own code, and the whole
+      export driver from the reachable closure to the dist a player runs. No UI, so a tool (the
+      cooker, the exporter, the MCP host) drives the same code the editor's panels do.
+
+      THE BUILD LAYOUT IS A REWRITE, not a translation, and it is the largest single divergence in
+      the row. The Beef built into `Code/build/<Config>_<Platform>/<Project>/`, one directory per
+      executable with the shared libraries placed beside it; this engine builds through the SDK's
+      artifacts layout, `Bin/bin/<Project>/<config>/`, with the config LOWERCASE and the platform
+      absent from the path unless a runtime identifier is published. So `ParseBuildDirectory` reads
+      the config off the LEAF and the platform off the runtime identifier, where the Beef split the
+      parent's name at an underscore, and `PackagesRootOf` walks two folders fewer, `Bin` being a
+      sibling of `Code` rather than a folder inside it. WHAT A PLAYER IS also changed:
+      `CollectSharedLibraries` answers everything the player needs at runtime (its managed
+      assemblies, its runtime configuration, the native libraries) where the Beef collected the
+      shared libraries alone, because a Beef executable carried its own managed half and a .NET one
+      does not. The symbols and the XML documentation are left out by name.
+
+      THE PROJECT'S OWN BUILD IS THE .NET TOOLCHAIN, end to end. `dotnet build` in place of
+      BeefBuild, found on PATH the same way; a generated `.slnx` and two `.csproj` in place of a
+      generated `BeefSpace.toml` and two `BeefProj.toml`; and the engine REFERENCED BY PROJECT
+      rather than restated. The Beef's workspace had to copy the engine's whole `[Projects]` table
+      with absolute paths and every `[Configs.*]` section, then filter those configs so a sample's
+      package was not left out of a shipping build; a .NET solution names only what it builds
+      directly and each project's references bring the rest, so `WorkspaceText`'s filtering has
+      nothing to filter and is gone with it. WHAT DID NOT CHANGE is the premise: a game's own code
+      is COMPILED IN, which the Beef explained by its runtime and which holds here for the player
+      because NativeAOT cannot load an assembly at all (the hot reload spike measured exactly
+      that). What the editor does about reloading one is open question 3 and no business of this
+      row's.
+
+      WHAT A SCAFFOLDED PACKAGE LOOKS LIKE follows from the language. `GamePackage` writes a
+      `.csproj` and a `.cs` where the Beef wrote a `BeefProj.toml` and a `.bf`; the package's
+      Plugin.xml is an EMBEDDED RESOURCE the part reads out on first use, where the Beef read it at
+      comptime with `Compiler.ReadText`; and the part registers itself from a `[ModuleInitializer]`
+      where the Beef used `static this()` with `[AlwaysInclude]`. `PluginPart.ManifestXml` and
+      `PluginRegistry` both carry comments prescribing those two, from their own rows.
+
+      THE SCRIPTING TOOK THREE THINGS WITH IT, each recorded where it was. `EditorProject`'s
+      `EnableLanguagesInUse` keeps its loop over `ProjectSettings.LanguagesBecamePlugins`, which is
+      EMPTY in this engine, and drops the scan of every source instance for a `ScriptClassAsset`
+      and its `Language`; there is no such asset here and no language field to read.
+      `ExportPlugins` loses `AbsentPluginTypes` and `CheckScriptsOn`, which asked every script
+      surface which types a plugin contributed and then re-checked every script with them hidden: a
+      behaviour is C# and names a plugin's types at compile time, so its assembly would not build
+      without the plugin and the question is the compiler's. `CodeTooling` loses the per language
+      declarations (AngelScript's `as.predefined`, generated from the API its checks used) and keeps
+      its write-when-it-differs, leave-what-the-user-edited ledger, which is language neutral; its
+      VS Code pair now recommends the C# extension, since that is what a game is written in.
+
+      SIX SMALLER ONES. The Beef's `extension EditorProject` is another PART of the class
+      (`EditorProject.Files.cs`), C# having no retroactive extension; `ContentWatcher`'s
+      `RemovedRecord.Former` is a live reference where the Beef kept a FREED pointer for identity
+      comparison; the cook service's worker is a `Task` rather than a thread object it owns, with
+      the same `Interlocked` hand off flags; `ExportHook` and `LogReferenceRecognizer` are
+      delegates of their own rather than typealiases nested in their services; `ExportPreset`'s
+      Android package FIELD is `AndroidPackaging`, because C# resolves a member's name before a
+      type's and a field named for its enum hides it; and three of `ProjectManagerController`'s
+      members are static, CA1822 being right that they read no store.
+
+      THE TEMPLATE ID PREFIX IS `diligent` and the compiler name `.NET`, renamed with the tree. The
+      Gradle properties an Android export passes KEEP their `-Psedulous` names: the app project that
+      reads them is a file in `Data`, carried by every template already built from it, and renaming
+      the properties here would stop those templates building. They are renamed when that project
+      is.
+
+      ITS SUITES ARE OWED, and they are not in this row because the Beef did not put them here:
+      `Sedulous.Editor.Project` has no sibling test project, and the ~6,000 test lines that cover
+      it live in `Sedulous.Editor.Core.Tests` (`ExportDriverTests` 1,268 lines, `ExportTemplateTests`
+      947, `ProjectRegistryTests` 717, `ContentWatcherTests` 414, `ProjectFilePlacementTests` 374,
+      `ProjectBuildTests` 351, `ExportAndroidTests` 349, and the CodeTooling, McpFolders,
+      GamePackage, EditorProject, EditorProjectLanguage, EditorCookService, EditorLogBuffer and
+      ToolPlugins tests). They come across as `Diligent.Editor.Project.Tests`, the next piece of
+      work, leaving `Editor.Core`'s own (the context, the actions, the command stack, the resources,
+      the search filter, the thumbnails and the settings) for that row. The Beef directory is
+      deleted with this commit, as the order requires, since the library itself is wholly
+      translated.
 
 ## Block 4, the Tools
 

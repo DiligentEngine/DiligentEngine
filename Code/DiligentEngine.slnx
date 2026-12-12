@@ -398,7 +398,9 @@
 
   <Folder Name="/Engine/" />
   <Folder Name="/Pipeline/" />
-  <Folder Name="/Editor/" />
+  <Folder Name="/Editor/">
+    <Project Path="Editor/Diligent.Editor.Project/Diligent.Editor.Project.csproj" />
+  </Folder>
   <Folder Name="/Plugins/" />
   <Folder Name="/Integration/" />
   <Folder Name="/Samples/" />
