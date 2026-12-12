@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Xunit;
@@ -161,6 +163,86 @@ public class VersionedPayloadTests
             Assert.True(SerializableRenames.TryCurrentName(Former, out string? current));
             Assert.Equal(Current, current);
             Assert.False(SerializableRenames.TryCurrentName(Current, out string? _));
+        }
+        finally
+        {
+            SerializableRenames.Clear();
+        }
+    }
+
+    /// The renames go in FROM SEVERAL THREADS AT ONCE, which the table has to take for the same
+    /// reason the registry does: what declares a rename is a module, and a module's startup runs
+    /// wherever it is first needed. Each writer registers names no other writer has, so every
+    /// call is a real insert into both tables and they resize under all of them; a reader asks
+    /// for a name throughout, on the lock-free path a load takes. Every rename must read back
+    /// from BOTH tables afterwards, by name and by id: a torn table loses one half or does not
+    /// come back at all.
+    ///
+    /// In this class rather than one of its own because the table is process wide and this class
+    /// clears it: the cases of one class run one at a time, so neither can clear what the other
+    /// is asserting on.
+    [Fact]
+    public async Task RenamesRegisteredFromManyThreadsAllReadBack()
+    {
+        const int PerWriter = 2000;
+
+        int writerCount = Math.Max(4, Environment.ProcessorCount);
+        try
+        {
+            bool registering = true;
+            Task reader = Task.Run(
+                () =>
+                {
+                    while (Volatile.Read(ref registering))
+                    {
+                        _ = SerializableRenames.TryCurrentName(FormerOf(0, 0), out string? _);
+                        _ = SerializableRenames.IsFormerId(
+                            TypeId.Of(FormerOf(0, 0)), TypeId.Of(CurrentOf(0, 0)));
+                    }
+                },
+                TestContext.Current.CancellationToken);
+
+            using Barrier together = new Barrier(writerCount);
+            Thread[] writers = new Thread[writerCount];
+            for (int w = 0; w < writerCount; w++)
+            {
+                int mine = w;
+                writers[w] = new Thread(() =>
+                {
+                    together.SignalAndWait();
+                    for (int i = 0; i < PerWriter; i++)
+                    {
+                        SerializableRenames.Register(FormerOf(mine, i), CurrentOf(mine, i));
+                    }
+                })
+                { IsBackground = true };
+            }
+
+            foreach (Thread writer in writers)
+            {
+                writer.Start();
+            }
+
+            foreach (Thread writer in writers)
+            {
+                writer.Join();
+            }
+
+            Volatile.Write(ref registering, false);
+            await reader;
+
+            for (int w = 0; w < writerCount; w++)
+            {
+                for (int i = 0; i < PerWriter; i++)
+                {
+                    string former = FormerOf(w, i);
+                    string current = CurrentOf(w, i);
+                    Assert.True(SerializableRenames.TryCurrentName(former, out string? found));
+                    Assert.Equal(current, found);
+                    Assert.True(
+                        SerializableRenames.IsFormerId(TypeId.Of(former), TypeId.Of(current)));
+                }
+            }
         }
         finally
         {
@@ -627,6 +709,12 @@ public class VersionedPayloadTests
 
     /// A keyed backend over binary that says whether the envelope's key is there, as the text
     /// format can: a payload stored before its type was versioned has none.
+    private static string FormerOf(int writer, int index) =>
+        string.Create(null, $"Diligent.Core.Tests.Renames.Former{writer}_{index}");
+
+    private static string CurrentOf(int writer, int index) =>
+        string.Create(null, $"Diligent.Core.Tests.Renames.Current{writer}_{index}");
+
     private sealed class EnvelopeKeySerializer : Serializer
     {
         private readonly BinarySerializer m_inner;
