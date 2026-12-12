@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The modal tool framework of a 3D viewport: the tool interface, one frame of viewport input,
+       the manager that owns a host's tools and routes to the active one, the palette grouping, and
+       the provider registry a domain editor contributes through. UI free, so the hosting page draws
+       the palette and the tools live in the domain libraries. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.ViewportTools</RootNamespace>
+    <AssemblyName>Diligent.Editor.ViewportTools</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Render\Diligent.Render.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell\Diligent.Shell.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Core\Diligent.Editor.Core.csproj" />
+  </ItemGroup>
+
+</Project>
