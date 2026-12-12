@@ -9,6 +9,8 @@
     <!-- The linked Aliases.cs is a file of global usings; the ones this module does not name are
          not an unused using of its own. -->
     <NoWarn>$(NoWarn);IDE0005</NoWarn>
+    <!-- The linked Aliases.cs is a file of global usings; the ones this module does not name are
+         not an unused using of its own. -->
   </PropertyGroup>
 
   <ItemGroup>
@@ -21,6 +23,13 @@
     <ProjectReference Include="..\..\Foundation\Diligent.Input\Diligent.Input.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.GUI\Diligent.Engine.GUI.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Scenes\Diligent.Engine.Scenes.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.PropertyAnimation\Diligent.Editor.PropertyAnimation.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Sequence\Diligent.Editor.Sequence.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.PropertyAnimation.Pipeline\Diligent.PropertyAnimation.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Sequencing.Pipeline\Diligent.Sequencing.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Profiling\Diligent.Profiling.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Mcp\Diligent.Mcp.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Behavior.Resource\Diligent.Behavior.Resource.csproj" />
   </ItemGroup>
 
   <ItemGroup>
