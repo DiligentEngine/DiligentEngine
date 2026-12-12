@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The editor facing half's suites. The Beef kept one Sedulous.Editor.Core.Tests for both
+       halves; the headless project half's cases live in Editor.Project.Tests now, and these are
+       the context's, the actions', the undo stack's, the resources', the thumbnails' and the
+       settings sections'. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Core.Tests</RootNamespace>
+    <AssemblyName>Diligent.Editor.Core.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Editor.Core\Diligent.Editor.Core.csproj" />
+    <!-- The icon case asks the engine's own types (a light component, a mesh asset) for the icons
+         Data/Editor/Icons/Types holds, which is the pairing it checks. -->
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+    <!-- The authored record cases load and evict a real prefab resource. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Geometry.Pipeline\Diligent.Geometry.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

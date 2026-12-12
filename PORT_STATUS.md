@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,374 tests pass over 173 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution, each suite run from its own output directory (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
+| current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,585 tests pass over 179 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution, each suite run from its own output directory (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1267 under `Code/` |
+| `.bf` files left to translate | 1190 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4969,7 +4969,7 @@ a contribution races on that list, which showed as a LOST ADD (the service missi
 was alive before the contribution). The suite is serial assembly wide now, which also covers its
 socket cases and its scratch folders, and it passed five runs out of five including under load.
 
-## Block 6, the Editor: 1 of 56 rows (150,043 lines over 703 files)
+## Block 6, the Editor: 2 of 56 rows (150,043 lines over 703 files)
 
 The Editor collection, measured 2026-12-11: 56 directories, 703 `.bf` files, 150,043 lines. The
 first row is the one everything else in the collection depends on, and the one that unblocks three
@@ -5110,6 +5110,62 @@ of the Tools: `Editor.Core` names it in its own dependencies, and `Tools.Cook`, 
       the search filter, the thumbnails and the settings) for that row. The Beef directory is
       deleted with this commit, as the order requires, since the library itself is wholly
       translated.
+- [x] `Editor.Core` (4,490 code, 2,972 tests; measured 4,490 code lines across 40 files, 5,013 in
+      C# over 14, and 2,972 test lines in C# over 11 files at 3,776). COMPLETE, 89 cases: the 85
+      the Beef kept for this half plus the 4 the `Editor.Project` row held back for it. The editor
+      FACING half, the one every page, panel and plugin is handed: the context with its open pages
+      and its seams, the page and import preview registries with their nearest type dispatch, the
+      action registry and the shortcuts, the undo stack, the editor's own resources and the type
+      icons, the thumbnail service with its CPU and GPU lanes, and the user level settings
+      sections. No widgets, which is why a headless host can hold a context and run its actions.
+
+      FOUR TYPES ARE GONE, each because the collector is the thing they existed for.
+      `OwnedThumbnailDrawable` was an `ImageDrawable` subclass whose only job was to own its
+      pixels, so the service could drop a map entry while the UI still drew it; `ImageDrawable`
+      here holds its `ImageData` by reference and is sealed, so a drawable handed out keeps its
+      image alive by itself. `EditorResources`' two SET ASIDE lists kept a replaced image or SVG
+      allocated while the GUI still borrowed it; dropping it from the map is the whole of the set
+      aside now. The thumbnail service keeps its RETIRED generator lists, which are not about
+      memory: a load still running must not publish what a generator a plugin took away drew.
+
+      THE OTHER DIVERGENCES. `Selection<T>` is constrained `notnull` and compares through the
+      default equality comparer, not `IEquatable<T>`: that reading of the Beef's `where bool :
+      operator T == T` would rule out the content `Instance`, which is the type the editor's own
+      asset selection holds. `IEditorPageFactory.PrimaryType` is NULLABLE, as the Beef's was, so
+      the registry can refuse a composition root's mistake. `EditorPageRegistry.FindTypeByFullName`
+      asks each loaded assembly for the name instead of walking the Beef's whole type table (and
+      carries `[RequiresUnreferencedCode]`, as do the three lookups that call it and
+      `EditorIcons.ForTypeName`). `IPlaybackPage.Stop` is `StopPlayback`, CA1716 refusing a virtual
+      member named for another language's reserved word. `ExportToolEnvironment.Apply` puts a
+      variable back to UNSET with a null rather than the Beef's empty string, which it passed
+      because its setenv faulted on a null; an empty ANDROID_HOME is not the same as none.
+      `EditorSerializables` drops the Beef's six RENAMES, which rescued payloads written before
+      those types moved from Editor.Core to the project half: decision 5 means no payload of the
+      Beef's reads here at all, so a rename would be carrying a lie. `ShortcutOverrideEntry` DOES
+      keep its version 1 reader (the old UI module's key code and modifier bits), as the other
+      rows' legacy readers were kept, and a case writes that layout by hand through the real store
+      to prove it reads.
+
+      THE SUITE IS `Editor.Core.Tests`, 89 cases over 11 files and under a second:
+      `EditorCommandStackTests` (22), `EditorContextTests` (22), `ThumbnailServiceTests` (16),
+      `EditorActionsTests` (9), `EditorResourcesTests` (8), `SettingsSectionTests` (5),
+      `EditorSettingsStoreTests` (4), `AuthoredResourceNotifyTests` (2) and `SearchFilterTests`
+      (1). It runs SERIAL assembly wide: one case registers a section type in the global
+      serializable registry and takes it out again, as a plugin's load and unload do.
+
+      WHAT THE CASES ASSERT DIFFERENTLY. The commands hold the number they add to rather than an
+      `int32*` into a local, which is the same aliasing without a pointer; the thumbnail fixture
+      makes its known record through `Group.CreateInstanceWithId` rather than constructing an
+      `Instance`, whose constructor is internal here, and hands the database the XML factory where
+      the Beef passed null; the fixture does NOT sweep its cache folder, since two fixtures over
+      one folder are how the disk cache's second session is checked; and the removed generator case
+      asserts the behaviour that mattered (the load runs to the end, nothing is published, the type
+      falls back to its icon) rather than watching a destructor set a flag. The four cases the
+      `Editor.Project` row held back are `EditorSettingsStoreTests`, over this half's types.
+
+      The Beef `Sedulous.Editor.Core` and `Sedulous.Editor.Core.Tests` directories are both deleted
+      with this commit: every file in each is translated, the project half's suites having landed
+      in the two commits before it.
 
 ## Block 4, the Tools
 
