@@ -5045,8 +5045,8 @@ of the Tools: `Editor.Core` names it in its own dependencies, and `Tools.Cook`, 
       the properties here would stop those templates building. They are renamed when that project
       is.
 
-      ITS SUITES ARE COMING ACROSS AS `Editor.Project.Tests`, beside the library, and 95 cases of
-      them are in (measured 2026-12-11): `ProjectBuildTests` (11), `ProjectRegistryTests` (13),
+      ITS SUITES ARE ACROSS AS `Editor.Project.Tests`, beside the library, all 121 cases of them
+      (measured 2026-12-11): `ProjectBuildTests` (11), `ProjectRegistryTests` (13),
       `ExportTemplateTests` (21), `ContentWatcherTests` (7), `ProjectFilePlacementTests` (5),
       `EditorProjectTests` (8), `EditorLogBufferTests` (8), `GamePackageTests` (3),
       `CodeToolingTests` (3), `McpFoldersTests` (3), `EditorCookServiceTests` (3),
@@ -5075,9 +5075,29 @@ of the Tools: `Editor.Core` names it in its own dependencies, and `Tools.Cook`, 
       engine reaches yet. `EditorProjectLanguageTests`' three cases become two that pin the
       question answering EMPTY, since `LanguagesBecamePlugins` is empty here.
 
-      ONE SUITE IS STILL OWED: `ExportDriverTests`, the Beef's largest at 1,268 lines over 29
-      cases (the whole export end to end, the pruning, the variants, the shader pack, a preset's
-      overrides, the plugins' hooks and the refusals). It is the next piece of work.
+      `ExportDriverTests` IS IN, the Beef's largest at 1,268 lines: 27 of its 29 cases, split
+      into the driver's own (`ExportDriverTests`, 20) and the three that cook shaders
+      (`ExportDriverShaderTests`), which is where the row's time goes. The whole export runs end
+      to end in them: a dist pak the player loads back with its scene and mesh resolving through
+      the factories, the closure pruned and reported, a scene to prefab to asset chain kept, the
+      desktop pak byte identical with a sibling target database present, the variants per
+      platform, the plugins' hooks over the staged dist, a preset's display and quality
+      overrides, the web path with its two paks and a WGSL only pack, and a surface shader's
+      depth and pick programs shipped as bytecode with no HLSL in the pak.
+
+      TWO OF ITS CASES ARE THE SCRIPTING'S: a script in a language the project does not enable on
+      the platform being refused (the check `ExportPlugins` lost), and a startup SCRIPT asset
+      cooking into the dist pak, which has no counterpart because a run behaviour is a
+      `BehaviorClass` here and nothing in the pipeline builds one.
+
+      THE WEB CASE FOUND A DEPLOYMENT FACT worth writing down: the WGSL cook runs the vendored
+      naga and tint, and `ShaderPackCooker.ConfigureTools` looks for them BESIDE THE RUNNING
+      BINARY. The editor's and the export tool's builds copy them in; a test binary has to do the
+      same, so the case vendors them beside itself before exporting, where the Beef's printed SKIP
+      and returned. It is the same requirement for `Tools.Export` when that row lands.
+
+      THE SUITE IS 121 CASES over 14 files, and 250 seconds, almost all of it the shader corpus
+      cooked once per export.
 
       WHAT THE BEEF DID NOT PUT HERE, for the record:
       `Sedulous.Editor.Project` has no sibling test project, and the ~6,000 test lines that cover

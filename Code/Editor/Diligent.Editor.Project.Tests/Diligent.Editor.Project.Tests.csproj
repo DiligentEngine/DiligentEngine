@@ -18,6 +18,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Editor.Project\Diligent.Editor.Project.csproj" />
+    <!-- The shader cases import and cook a project shader, which the library itself never does. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.Shaders.Pipeline\Diligent.Shaders.Pipeline.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
