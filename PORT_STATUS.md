@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,585 tests pass over 179 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution, each suite run from its own output directory (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1167 under `Code/` |
+| `.bf` files left to translate | 1162 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4969,7 +4969,7 @@ a contribution races on that list, which showed as a LOST ADD (the service missi
 was alive before the contribution). The suite is serial assembly wide now, which also covers its
 socket cases and its scratch folders, and it passed five runs out of five including under load.
 
-## Block 6, the Editor: 6 of 56 rows (150,043 lines over 703 files)
+## Block 6, the Editor: 7 of 56 rows (150,043 lines over 703 files)
 
 The Editor collection, measured 2026-12-11: 56 directories, 703 `.bf` files, 150,043 lines. The
 first row is the one everything else in the collection depends on, and the one that unblocks three
@@ -5225,6 +5225,17 @@ of the Tools: `Editor.Core` names it in its own dependencies, and `Tools.Cook`, 
       service never reads a failed result's pixels and its parameter says the published path always
       has them. And both types are `IDisposable`, each owning a `SceneManager`, where the Beef's
       destructors called Shutdown.
+- [x] `Editor.Spline` (483 code, 209 tests; measured 483 code lines over 4 files, 569 in one C#
+      file, and 209 test lines, 225 in C#). COMPLETE, 5 cases, the Beef's 5. The spline viewport
+      tool: a point or, on the selected point, a tangent handle dragged (Shift breaks the pair),
+      Ctrl-click on a segment to insert, Ctrl-click off a curve with no segment to place the first
+      points on the camera-facing plane, Delete or X over a point to remove, each edit one command
+      holding the whole point table, and the provider that adds it to every viewport.
+      ONE DIVERGENCE OF SUBSTANCE: the component is reached by `ref` with `Unsafe.IsNullRef` where
+      the Beef held a `SplineComponent*`, and the tool's lookup answers the CURVE rather than the
+      component, since a C# body cannot keep a ref in a field and the curve is a reference anyway;
+      the test rig reads the live points through that same curve. The four Beef files are one, as
+      the viewport tools' nine were.
 
 ## Block 4, the Tools
 

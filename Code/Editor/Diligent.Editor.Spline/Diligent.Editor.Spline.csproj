@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The spline editor: the viewport tool that drags a spline's points and tangent handles,
+       inserts on a segment, places the first points of an empty curve and removes one, each edit
+       one undo step holding the whole point table, and the provider that adds it to every
+       viewport. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Spline</RootNamespace>
+    <AssemblyName>Diligent.Editor.Spline</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Spline\Diligent.Engine.Spline.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Render\Diligent.Render.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell\Diligent.Shell.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Spline\Diligent.Spline.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Core\Diligent.Editor.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.ViewportTools\Diligent.Editor.ViewportTools.csproj" />
+  </ItemGroup>
+
+</Project>
