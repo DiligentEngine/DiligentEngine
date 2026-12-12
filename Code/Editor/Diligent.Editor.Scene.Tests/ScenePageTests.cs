@@ -8,12 +8,14 @@ using Diligent.Editor.Camera;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.Editor.PropertyAnimation;
+using Diligent.Editor.Sequence;
 using Diligent.Engine.Animation;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Composition;
 using Diligent.Engine.Physics;
 using Diligent.Engine.Render;
 using Diligent.Engine.Scenes;
+using Diligent.Engine.Sequencing;
 using Diligent.Graphics;
 using Diligent.GUI;
 using Diligent.PropertyAnimation.Pipeline;
@@ -22,6 +24,8 @@ using Diligent.Runtime;
 using Diligent.Runtime.Client;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
+using Diligent.Sequencing.Pipeline;
+using Diligent.Sequencing.Resource;
 using Diligent.Shell;
 using Diligent.VFS;
 using Xunit;
@@ -1442,6 +1446,360 @@ public class ScenePageTests
         Assert.Equal(bed.Crate, MemberOf(page, bed.Crate).InstancedMesh.Id);
         slot.Assign(Guid.Empty);
         Assert.True(MemberOf(page, bed.Crate).InstancedMesh.IsNil);
+        shown.Detach();
+        page.OnClose();
+    }
+
+    [Fact]
+    public void InspectorABoneNamePicksFromTheSkeletonOfTheAnimatorAboveANameItLacksSaidSoWithNoneText()
+    {
+        // Before the page: the scene borrows it until the page goes.
+        Diligent.Animation.Skeleton skeleton = new Diligent.Animation.Skeleton(3);
+        string[] names = ["Thigh", "Shin", "Foot"];
+        for (int i = 0; i < 3; i++)
+        {
+            skeleton.Bones[i].Index = i;
+            skeleton.Bones[i].Name = names[i];
+            skeleton.Bones[i].ParentIndex = i - 1;
+        }
+
+        skeleton.BuildNameMap();
+
+        using Bed bed = new Bed("scratch_scene_page_bone_names");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneInspectorView inspector = page.Inspector!;
+        SceneEditContext edit = page.EditContext;
+        Diligent.Scenes.Scene scene = page.LiveScene!;
+
+        Guid rider = edit.CreateEntity("Rider");
+        Guid leg = edit.CreateEntity("LegIk", rider);
+        SkeletalAnimationComponentManager? clips =
+            scene.GetSystem<SkeletalAnimationComponentManager>();
+        TwoBoneIkComponentManager? legs = scene.GetSystem<TwoBoneIkComponentManager>();
+        Assert.NotNull(clips);
+        Assert.NotNull(legs);
+
+        clips.Add(scene.FindEntity(rider)).Skeleton.SetDirect(skeleton);
+        legs.Add(scene.FindEntity(leg)).MidBone = "Knee";
+        ref TwoBoneIkComponent Live() => ref legs.Get(scene.FindEntity(leg));
+
+        edit.EntitySelection.Set(leg);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Shown shown = new Shown(page);
+
+        string startPath = inspector.PathOf("Two Bone IK", "StartBone");
+        Assert.NotEqual(string.Empty, startPath);
+
+        BoneNameEditor? start = inspector.Grid!.FindEditor(startPath) as BoneNameEditor;
+        Assert.NotNull(start);
+        Assert.True(start.ListsBones);
+
+        ComboBox choices = start.ComboBox;
+        Assert.Equal(4, choices.ItemCount);
+        Assert.Equal("(none)|Thigh|Shin|Foot", choices.ItemsText);
+        Assert.Equal(0, choices.SelectedIndex);
+
+        int before = page.Commands.UndoIndex;
+        choices.SelectByUser(1);
+        Assert.Equal("Thigh", Live().StartBone);
+
+        // One step (the index counts a group's markers too).
+        Assert.True(page.Commands.UndoIndex > before);
+        page.Commands.Undo();
+        Assert.Equal(before, page.Commands.UndoIndex);
+        Assert.Equal(string.Empty, Live().StartBone);
+
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        shown.Root.UpdateLayout();
+
+        BoneNameEditor? mid =
+            inspector.Grid.FindEditor(inspector.PathOf("Two Bone IK", "MidBone"))
+                as BoneNameEditor;
+        Assert.NotNull(mid);
+        Assert.Equal(5, mid.ComboBox.ItemCount);
+        Assert.EndsWith("|Knee (not in the skeleton)", mid.ComboBox.ItemsText,
+            StringComparison.Ordinal);
+        Assert.Equal(4, mid.ComboBox.SelectedIndex);
+
+        // With no animator above, the text field.
+        Guid stray = edit.CreateEntity("Stray");
+        _ = legs.Add(scene.FindEntity(stray));
+        edit.EntitySelection.Set(stray);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        shown.Root.UpdateLayout();
+
+        BoneNameEditor? text =
+            inspector.Grid.FindEditor(inspector.PathOf("Two Bone IK", "StartBone"))
+                as BoneNameEditor;
+        Assert.NotNull(text);
+        Assert.False(text.ListsBones);
+        shown.Detach();
+        page.OnClose();
+    }
+
+    [Fact]
+    public void SceneBarTheAnimationPanelsToggleShowsItCheckedWhileItShows()
+    {
+        using Bed bed = new Bed("scratch_scene_page_panel_toggles");
+        SceneEditorPage page = bed.Open(bed.Level);
+        Shown shown = new Shown(page);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        ButtonBase? animation = FindId<ButtonBase>(page.Content, "scene-animation-panel");
+        Assert.NotNull(animation);
+        Assert.False(animation.Checked);
+        shown.Click(animation);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(page.AnimationPanelShown);
+        Assert.True(animation.Checked);
+        shown.Click(animation);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.False(page.AnimationPanelShown);
+
+        // So does the sequence panel's; selecting an entity never shows it.
+        ButtonBase? sequence = FindId<ButtonBase>(page.Content, "scene-sequence-panel");
+        Assert.NotNull(sequence);
+        page.EditContext.EntitySelection.Set(bed.Crate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.False(page.SequencePanelShown);
+        shown.Click(sequence);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(page.SequencePanelShown);
+        Assert.True(sequence.Checked);
+        shown.Click(sequence);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.False(page.SequencePanelShown);
+        shown.Detach();
+        page.OnClose();
+    }
+
+    /// The sequence panel beside the animation panel, its cast filled from a sequence component's,
+    /// the scene saved as it is and not as the panel posed it.
+    [Fact]
+    public void TheSequencePanelBesideTheAnimationPanelCastFromAComponentTheSceneSavedAsItIs()
+    {
+        using Bed bed = new Bed("scratch_scene_page_sequence_panel");
+
+        // The track kinds, as the editor's composition registers them.
+        SequenceResources.RegisterAll();
+        SequencePipeline.RegisterAll();
+
+        Instance? asset = SequenceCreators.CreateSequence(bed.Project.SourceDb.RootGroup,
+            "Arrival");
+        Assert.NotNull(asset);
+
+        SceneEditorPage page = bed.Open(bed.Level);
+        SequencePanel? panel = page.SequencePanelView;
+        Assert.NotNull(panel);
+
+        Splitter? center = FindId<Splitter>(page.Content, "scene-center");
+        Assert.NotNull(center);
+        page.SetAnimationPanelShown(true);
+        page.SetSequencePanelShown(true);
+        Assert.Equal(3, center.PaneCount);
+        page.SetAnimationPanelShown(false);
+        Assert.Equal(2, center.PaneCount);
+
+        // A sequence component's Edit Sequence: its sequence opened, its cast filled from the
+        // component (the crate plays "Hero" as the component's own entity).
+        page.EditContext.AddComponent(bed.Crate, typeof(SequenceComponent));
+        SequenceComponentManager? components =
+            page.LiveScene!.GetSystem<SequenceComponentManager>();
+        Assert.NotNull(components);
+
+        ref SequenceComponent component = ref components.Get(page.LiveScene.FindEntity(bed.Crate));
+        component.Cast ??= [];
+        component.Cast.Add(new SequenceCastEntry { Name = "Hero", Self = true });
+
+        page.EditSequence(asset.Id, bed.Crate);
+        Assert.True(page.SequencePanelShown);
+        Assert.Equal(asset.Id, panel.Document.SequenceId);
+        Assert.Equal(bed.Crate, panel.CastEntity("Hero"));
+
+        // A part and a track posing the crate at x 5: the sequence unsaved, never the scene.
+        page.EditContext.EntitySelection.Set(bed.Crate);
+        Assert.Equal(0, panel.AddPartForSelected());
+
+        List<SequenceTrackOffer> offers = [];
+        panel.OfferedTracks(offers);
+        SequenceTrackOffer? position = null;
+        foreach (SequenceTrackOffer offer in offers)
+        {
+            if (offer.Property && (offer.Target!.PropertyPath == "Position"))
+            {
+                position = offer;
+            }
+        }
+
+        Assert.NotNull(position);
+        panel.AddTrack(position);
+        panel.Document.Edit("test", s =>
+        {
+            Curve curve = s.Tracks[0].KeyCurve(0)!;
+            CurveKey key = curve.Keys[0];
+            key.Value = 5.0f;
+            curve.Keys[0] = key;
+        });
+
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        EntityHandle crate = page.LiveScene.FindEntity(bed.Crate);
+        Assert.True(Abs(page.LiveScene.GetLocalTransform(crate).Position.X - 5.0f) < 1e-3f);
+
+        List<string> besides = [];
+        page.ListUnsavedBesides(besides);
+        Assert.Equal("The sequence 'Arrival'", Assert.Single(besides));
+
+        // Saved: the scene as it is (x 0), the crate posed again after.
+        _ = page.EditContext.CreateEntity("Barrel");
+        Assert.True(page.Save().IsOk);
+        Assert.True(Abs(page.LiveScene.GetLocalTransform(crate).Position.X - 5.0f) < 1e-3f);
+        using (Diligent.Scenes.Scene stored = new Diligent.Scenes.Scene("stored"))
+        {
+            Assert.True(SceneStorage.LoadScene(bed.Level, stored).IsOk);
+            Assert.True(Abs(stored.GetLocalTransform(stored.FindEntity(bed.Crate)).Position.X)
+                < 1e-3f);
+        }
+
+        Assert.True(page.SaveBesides().IsOk);
+        Assert.False(page.HasUnsavedBesides);
+
+        // An agent's look (sequence_preview): the panel poses the sequence at a time with the cast
+        // it is given; a sequence that is not there is refused. x 5 at 0 and 9 at 1: the look lands
+        // on the time asked for.
+        panel.Document.Edit("test", s =>
+        {
+            int at = s.Tracks[0].InsertKey(0, 1.0f);
+            Curve curve = s.Tracks[0].KeyCurve(0)!;
+            CurveKey key = curve.Keys[at];
+            key.Value = 9.0f;
+            curve.Keys[at] = key;
+        });
+
+        _ = panel.Document.Save();
+        Assert.True(page.PreviewSequence(asset.Id, ["Hero"], [bed.Crate], 1.0f,
+            new System.Text.StringBuilder()));
+        Assert.True(Abs(page.LiveScene.GetLocalTransform(crate).Position.X - 9.0f) < 1e-3f);
+
+        System.Text.StringBuilder reason = new System.Text.StringBuilder();
+        Assert.False(page.PreviewSequence(Guid.NewGuid(), [], [], 0.0f, reason));
+        Assert.NotEqual(string.Empty, reason.ToString());
+
+        // Hidden from its own Close: what it posed goes back.
+        Assert.NotNull(panel.RequestClose);
+        panel.RequestClose();
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.False(page.SequencePanelShown);
+        Assert.True(Abs(page.LiveScene.GetLocalTransform(crate).Position.X) < 1e-3f);
+        page.OnClose();
+    }
+
+    [Fact]
+    public void TheAnimationPanelBindsAnEntityPickedFromTheSceneAClipOpenedWhileThePageShowsGoesIntoIt()
+    {
+        using Bed bed = new Bed("scratch_scene_page_clip_binding");
+        PropertyAnimationPipeline.RegisterAll();
+        Instance? clip = PropertyAnimationCreators.CreateClip(bed.Project.SourceDb.RootGroup,
+            "Swing");
+        Assert.NotNull(clip);
+
+        SceneEditorPage page = bed.Open(bed.Level);
+        PropertyAnimationPanel? panel = page.AnimationPanel;
+        Assert.NotNull(panel);
+        Guid door = page.EditContext.CreateEntity("Door");
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        // Off screen, a clip's open is not the page's: it opens as an asset would.
+        Assert.False(page.IsOnScreen);
+        Assert.False(bed.Context.TryInterceptOpenAsset(clip));
+
+        Shown shown = new Shown(page);
+        Assert.True(page.IsOnScreen);
+        page.EditContext.EntitySelection.Set(bed.Crate);
+        Assert.True(bed.Context.TryInterceptOpenAsset(clip));
+        Assert.True(page.AnimationPanelShown);
+        Assert.Equal(clip.Id, panel.Document.ClipId);
+
+        // The selection, as Edit Clip binds it.
+        Assert.Equal(bed.Crate, panel.BoundEntity);
+
+        // A prefab is not a clip.
+        Assert.False(bed.Context.TryInterceptOpenAsset(bed.Barrel));
+
+        // Pick: the entity picker, the bound entity lit; a pick binds, None keeps it.
+        panel.PickEntity();
+        EntityPickerWindow? picker = page.EntityPicker;
+        Assert.NotNull(picker);
+        Assert.True(picker.IsOpen);
+        Assert.Equal("Crate", LitName(picker));
+        picker.Search("door");
+        picker.PickLit();
+        Assert.Equal(door, panel.BoundEntity);
+        shown.Detach();
+        page.OnClose();
+
+        // Closed: it let go.
+        Assert.False(bed.Context.TryInterceptOpenAsset(clip));
+    }
+
+    [Fact]
+    public void InspectorPasteComponentPutsTheCopiedComponentOnTheSelectionOneUndoOverOneItHasItAsksFirst()
+    {
+        using Bed bed = new Bed("scratch_scene_page_paste_component");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneInspectorView inspector = page.Inspector!;
+        SceneEditContext edit = page.EditContext;
+        Guid lamp = edit.CreateEntity("Lamp");
+        edit.EntitySelection.Set(bed.Crate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(inspector.AddComponent("InstanceMemberComponent"));
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        Shown shown = new Shown(page);
+
+        // Nothing copied.
+        Assert.False(inspector.CanPasteComponent);
+
+        List<byte> blob = [];
+        edit.CopyComponent(bed.Crate, typeof(InstanceMemberComponent), blob);
+        Assert.NotEmpty(blob);
+        bed.Context.CopyToEditorClipboard("component", [.. blob], "component");
+
+        // Onto an entity without one: pasted at once, one step.
+        edit.EntitySelection.Set(lamp);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(inspector.CanPasteComponent);
+
+        Diligent.Scenes.Scene scene = page.LiveScene!;
+        ComponentManagerBase? manager = edit.FindManager(typeof(InstanceMemberComponent));
+        Assert.NotNull(manager);
+        Assert.False(manager.HasComponent(scene.FindEntity(lamp)));
+
+        int before = page.Commands.UndoIndex;
+        Assert.True(inspector.PasteComponent());
+        Assert.Null(inspector.PasteConfirm);
+        Assert.True(manager.HasComponent(scene.FindEntity(lamp)));
+
+        // One step (the index counts a group's markers too).
+        page.Commands.Undo();
+        Assert.Equal(before, page.Commands.UndoIndex);
+        Assert.False(manager.HasComponent(scene.FindEntity(lamp)));
+
+        // Onto one that has it: asked; Cancel leaves it, Overwrite pastes.
+        edit.EntitySelection.Set(bed.Crate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        int asked = page.Commands.UndoIndex;
+        Assert.True(inspector.PasteComponent());
+        Assert.NotNull(inspector.PasteConfirm);
+
+        // Nothing yet.
+        Assert.Equal(asked, page.Commands.UndoIndex);
+        inspector.PasteConfirm.Close();
+        Assert.True(inspector.PasteComponentNow());
+        Assert.True(page.Commands.UndoIndex > asked);
+
+        // One step.
+        page.Commands.Undo();
+        Assert.Equal(asked, page.Commands.UndoIndex);
         shown.Detach();
         page.OnClose();
     }
