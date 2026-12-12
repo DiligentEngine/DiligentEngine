@@ -443,6 +443,8 @@
     <Project Path="Editor/Diligent.Editor.Scene.Tests/Diligent.Editor.Scene.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Render/Diligent.Editor.Render.csproj" />
     <Project Path="Editor/Diligent.Editor.Render.Tests/Diligent.Editor.Render.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.Play/Diligent.Editor.Play.csproj" />
+    <Project Path="Editor/Diligent.Editor.Play.Tests/Diligent.Editor.Play.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Sequence/Diligent.Editor.Sequence.csproj" />
     <Project Path="Editor/Diligent.Editor.Sequence.Tests/Diligent.Editor.Sequence.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Animation/Diligent.Editor.Animation.csproj" />

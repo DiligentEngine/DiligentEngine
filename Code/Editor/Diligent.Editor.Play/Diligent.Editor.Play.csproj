@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Play in editor: the Game tab, which plays the project through its own application run inside
+       the editor, and the PIE tools an agent drives it with. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Play</RootNamespace>
+    <AssemblyName>Diligent.Editor.Play</AssemblyName>
+    <!-- The linked Aliases.cs is a file of global usings; the ones this module does not name are
+         not an unused using of its own. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The linked Aliases.cs declares TextureHandle, which the viewport's capture names. -->
+    <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The resolution choice's [Serialized] body. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <!-- The viewport capture, the Game tab's scene page interface and the MCP helpers it shares
+         with the scene tools. -->
+    <ProjectReference Include="..\Diligent.Editor.Scene\Diligent.Editor.Scene.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Mcp\Diligent.Editor.Mcp.csproj" />
+    <!-- The run it plays the game in, and what the game draws with. -->
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Run\Diligent.Engine.Run.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Behavior\Diligent.Engine.Behavior.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Input\Diligent.Engine.Input.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Viewport\Diligent.GUI.Viewport.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Input\Diligent.Input.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Mcp\Diligent.Mcp.csproj" />
+  </ItemGroup>
+
+</Project>
