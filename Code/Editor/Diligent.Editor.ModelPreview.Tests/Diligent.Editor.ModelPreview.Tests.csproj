@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.ModelPreview.Tests</RootNamespace>
+    <AssemblyName>Diligent.Editor.ModelPreview.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Editor.ModelPreview\Diligent.Editor.ModelPreview.csproj" />
+    <!-- The scene cases put the bound model into a scene and animate it. -->
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Models\Diligent.Engine.Models.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+    <!-- The loose texture case writes the images beside the model. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Geometry\Diligent.Geometry.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Materials\Diligent.Materials.csproj" />
+  </ItemGroup>
+
+</Project>

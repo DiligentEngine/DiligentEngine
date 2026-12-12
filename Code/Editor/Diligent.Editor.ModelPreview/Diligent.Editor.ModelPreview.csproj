@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A model file opened for viewing WITHOUT a project, which is what the import window shows: the
+       file read through the model loaders, its stats counted, cooked into its own content database
+       in a cache folder named by the file's path, size and time, bound through a resource manager
+       with the engine's factories, and its clips driven by the animation bar. No UI and no project.
+       -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.ModelPreview</RootNamespace>
+    <AssemblyName>Diligent.Editor.ModelPreview</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Animation\Diligent.Engine.Animation.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Composition\Diligent.Engine.Composition.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Animation\Diligent.Animation.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Model.FBX\Diligent.Model.FBX.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Model.GLTF\Diligent.Model.GLTF.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Models.IO\Diligent.Models.IO.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Models\Diligent.Models.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Models.Resource\Diligent.Models.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.ModelImporter\Diligent.ModelImporter.csproj" />
+  </ItemGroup>
+
+</Project>

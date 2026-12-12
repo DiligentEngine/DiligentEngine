@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,585 tests pass over 179 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution, each suite run from its own output directory (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1173 under `Code/` |
+| `.bf` files left to translate | 1170 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4969,7 +4969,7 @@ a contribution races on that list, which showed as a LOST ADD (the service missi
 was alive before the contribution). The suite is serial assembly wide now, which also covers its
 socket cases and its scratch folders, and it passed five runs out of five including under load.
 
-## Block 6, the Editor: 4 of 56 rows (150,043 lines over 703 files)
+## Block 6, the Editor: 5 of 56 rows (150,043 lines over 703 files)
 
 The Editor collection, measured 2026-12-11: 56 directories, 703 `.bf` files, 150,043 lines. The
 first row is the one everything else in the collection depends on, and the one that unblocks three
@@ -5190,6 +5190,24 @@ of the Tools: `Editor.Core` names it in its own dependencies, and `Tools.Cook`, 
       each held an interface or a small struct and C# needs no file per type; and the tool
       interface's optional members (`Category`, `Icon`, `UnavailableReason`) are default interface
       implementations where the Beef used its default property bodies, which is the same contract.
+- [x] `Editor.ModelPreview` (1,005 code, 421 tests; measured 1,005 code lines over 2 files, 1,314
+      in C# over 3, and 421 test lines, 513 in C#). COMPLETE, 9 cases, the Beef's 9. A model file
+      opened for viewing WITHOUT a project, which is what the import window shows: the file read
+      through the glTF and FBX loaders, its stats counted (meshes, vertices, triangles, bones,
+      clips, and every material with its texture slots), the loose texture rule that gives a
+      material with no colour texture an image beside the model named like it or like the model, the
+      cook into its own content database in a folder named by the file's path, size, time and the
+      cache version, the record beside those files, the bind through a resource manager with the
+      engine's factories (over frames on a task pool, or at once), the part lookup by the name the
+      import's plan gives it, and the animation bar's clip playback.
+      FOUR DIVERGENCES. `ModelCache` IS NOT REFERENCE COUNTED: the Beef counted it so a cook running
+      on a worker kept it alive when the OpenModel that made it went first, and the worker's own
+      reference does that here. `OpenModel` is `IDisposable`, since it owns the resource manager and
+      the factory set and CA1001 is right to say so; `Dispose` is the Beef's destructor, which
+      called `Close`. `ClipPlayback` takes the animator as a `ref` with `Unsafe.IsNullRef` where the
+      Beef held a `SkeletalAnimationComponent*` and compared it with null. And the cook-cancelled
+      case holds the cache in a local where the Beef took a reference on it, which is the same
+      thing said in C#.
 
 ## Block 4, the Tools
 

@@ -405,6 +405,8 @@
     <Project Path="Editor/Diligent.Editor.Core.Tests/Diligent.Editor.Core.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.ViewportTools/Diligent.Editor.ViewportTools.csproj" />
     <Project Path="Editor/Diligent.Editor.ViewportTools.Tests/Diligent.Editor.ViewportTools.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.ModelPreview/Diligent.Editor.ModelPreview.csproj" />
+    <Project Path="Editor/Diligent.Editor.ModelPreview.Tests/Diligent.Editor.ModelPreview.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Project/Diligent.Editor.Project.csproj" />
     <Project Path="Editor/Diligent.Editor.Project.Tests/Diligent.Editor.Project.Tests.csproj" />
   </Folder>
