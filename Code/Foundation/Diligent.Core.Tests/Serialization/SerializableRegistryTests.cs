@@ -1,4 +1,7 @@
+using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using Diligent.Core.Serialization;
 using Xunit;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
@@ -44,6 +47,102 @@ public class SerializableRegistryTests
         registry.Register(OtherId, () => new StaleVersionSample());
         Assert.Equal(1, heard);
         Assert.Equal(2, registry.Count);
+    }
+
+    /// TWO MODULES' RegisterAll AT ONCE, which is how the global table is really used: a module
+    /// registers wherever it is first needed, so a loader thread and the main thread, or two test
+    /// classes a runner started in parallel, insert at the same moment. A plain dictionary
+    /// corrupted its buckets when they did, and the throw landed in whichever suite's case
+    /// happened to be paired with the other.
+    ///
+    /// Written to actually CONTEND, since a gentler version of it passed on the broken registry:
+    /// each writer is a thread of its own, they are let go together, and each inserts ids NO
+    /// OTHER writer has, so every call is a real insert and the table resizes under all of them
+    /// at once, which is the step that tore. A shared block after it contends the other path, the
+    /// one where a held id keeps the constructor it has. The table must end with one entry per id,
+    /// the observer must have heard each exactly once (it is called under the registry's gate,
+    /// which is why its list here needs no lock of its own), and a reader on the lock-free path a
+    /// deserialization takes must never see it broken. On the broken table this case does not
+    /// come back AT ALL rather than failing: the reader spins in a bucket chain that now points
+    /// at itself. A hang here is the table, not the test.
+    [Fact]
+    public async Task ManyThreadsRegisteringAtOnceLeaveOneEntryPerId()
+    {
+        const int Shared = 200;
+        const int PerWriter = 4000;
+        const int Rounds = 4;
+
+        int writerCount = Math.Max(4, Environment.ProcessorCount);
+        for (int round = 0; round < Rounds; round++)
+        {
+            SerializableRegistry registry = new SerializableRegistry();
+            List<ulong> heard = [];
+            registry.SetRegistrationObserver(heard.Add);
+
+            bool registering = true;
+            Task reader = Task.Run(
+                () =>
+                {
+                    while (Volatile.Read(ref registering))
+                    {
+                        for (int i = 1; i <= Shared; i++)
+                        {
+                            _ = registry.IsRegistered((ulong)i);
+                            _ = registry.Create((ulong)i);
+                        }
+                    }
+                },
+                TestContext.Current.CancellationToken);
+
+            // Threads, not a Parallel.For: the barrier needs every writer to be running at once,
+            // and a pool decides for itself how many of its iterations are.
+            using Barrier together = new Barrier(writerCount);
+            Thread[] writers = new Thread[writerCount];
+            for (int w = 0; w < writerCount; w++)
+            {
+                int mine = w;
+                writers[w] = new Thread(() =>
+                {
+                    ulong first = (ulong)(Shared + (mine * PerWriter) + 1);
+                    together.SignalAndWait();
+                    for (int i = 0; i < PerWriter; i++)
+                    {
+                        registry.Register(first + (ulong)i, () => new HandWrittenSample());
+                    }
+
+                    // And the contended path: ids every writer has.
+                    for (int i = 1; i <= Shared; i++)
+                    {
+                        registry.Register((ulong)i, () => new HandWrittenSample());
+                    }
+                })
+                { IsBackground = true };
+            }
+
+            foreach (Thread writer in writers)
+            {
+                writer.Start();
+            }
+
+            foreach (Thread writer in writers)
+            {
+                writer.Join();
+            }
+
+            Volatile.Write(ref registering, false);
+            await reader;
+
+            int expected = Shared + (writerCount * PerWriter);
+            Assert.Equal(expected, registry.Count);
+            Assert.Equal(expected, heard.Count);
+            Assert.Equal(expected, new HashSet<ulong>(heard).Count);
+
+            List<ulong> ids = [];
+            registry.CopyIds(ids);
+            Assert.Equal(expected, ids.Count);
+            Assert.IsType<HandWrittenSample>(registry.Create(1));
+            Assert.IsType<HandWrittenSample>(registry.Create((ulong)expected));
+        }
     }
 
     /// A payload written by a build that had a type this one does not is the ordinary case, not an
