@@ -23,6 +23,8 @@
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Animation\Diligent.Engine.Animation.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
     <ProjectReference Include="..\..\Pipeline\Diligent.Render.Pipeline\Diligent.Render.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Behavior\Diligent.Engine.Behavior.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Sequencing\Diligent.Engine.Sequencing.csproj" />
   </ItemGroup>
 
 </Project>

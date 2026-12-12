@@ -1,0 +1,943 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using Diligent.Behavior;
+using Diligent.Behavior.Resource;
+using Diligent.Core;
+using Diligent.Resource;
+using Diligent.Editor.App;
+using Diligent.Editor.Core;
+using Diligent.Engine.Behavior;
+using Diligent.GUI;
+using Diligent.Scenes;
+using static Diligent.GUI.Toolkit;
+using PropertyInfo = Diligent.GUI.PropertyInfo;
+
+namespace Diligent.Editor.Scene;
+
+// A behavior component's behaviours as a property source, under its header in the inspector:
+// reflection does not show them (a behaviour's properties are its class's tunables, as the asset
+// records them), so this source does. A list of behaviours, each its class (an asset slot taking
+// behaviour classes), Enabled, its update interval and its class's properties by their kinds (a
+// vector its three parts, an entity a slot over the scene, an asset a slot of its type); a property
+// differs from its class's default while the behaviour overrides it, and a revert drops the
+// override. Every edit is each entity's component mutated (ComponentTarget), grouped: one undo step
+// for the selection. A behaviour whose asset is not cooked says so in its name; one with no class
+// shows only its own rows.
+public sealed class BehaviorsSource : IPropertySource
+{
+    private const string ListName = "behaviors";
+
+    private readonly SceneEditContext m_edit;
+
+    // Null in a host with no editor context: a behaviour's class is then only what it has bound.
+    private readonly EditorContext? m_context;
+
+    private readonly List<Guid> m_entities = [];
+
+    /// The components' values at the last look.
+    private readonly ShownState m_shown = new ShownState();
+
+    private ulong m_signature;
+    private ulong m_groups;
+
+    /// The behaviours of `entities`' behavior components; `edit` and `context` are borrowed and
+    /// outlive it.
+    public BehaviorsSource(SceneEditContext edit, EditorContext? context,
+        ReadOnlySpan<Guid> entities)
+    {
+        m_edit = edit;
+        m_context = context;
+        foreach (Guid id in entities)
+        {
+            m_entities.Add(id);
+        }
+
+        m_signature = Signature();
+    }
+
+    public override int ObjectCount => m_entities.Count;
+
+    /// Tells the grid when the behaviours changed outside it (an undo, a pick elsewhere): their
+    /// rows when the behaviours or their classes did, their values when only a value did.
+    public void Refresh()
+    {
+        // Called every frame while the entities are selected: the grid hears of it only when the
+        // components' values moved.
+        bool moved = m_shown.Take(ar =>
+        {
+            for (int o = 0; o < m_entities.Count; o++)
+            {
+                if (Component(o) is BehaviorComponent component)
+                {
+                    component.Serialize(ar);
+                }
+            }
+        });
+
+        ulong signature = Signature();
+        if (signature != m_signature)
+        {
+            m_signature = signature;
+            NotifyPropertiesChanged();
+        }
+        else if (moved)
+        {
+            NotifyValuesChanged();
+        }
+    }
+
+    public override void GetProperties(ReadOnlySpan<char> parent, List<PropertyInfo> outInfos)
+    {
+        ArgumentNullException.ThrowIfNull(outInfos);
+
+        if (parent.Length == 0)
+        {
+            outInfos.Add(new PropertyInfo
+            {
+                Name = ListName,
+                DisplayName = "Behaviors",
+                Kind = PropertyKind.List,
+                ListOps = PropertyListAdd | PropertyListRemove | PropertyListMove,
+            });
+
+            return;
+        }
+
+        Where place = Parse(parent);
+        List<AttachedBehavior>? first = BehaviorsOf(0);
+        if (place.List)
+        {
+            int count = BehaviorCount();
+            for (int i = 0; i < count; i++)
+            {
+                AttachedBehavior behavior = first![i];
+                BehaviorClass? type = ClassOf(behavior);
+                string shown;
+                if (behavior.BehaviorClass.Id == Guid.Empty)
+                {
+                    shown = $"Behavior {i + 1}";
+                }
+                else if (type != null)
+                {
+                    shown = $"Behavior {i + 1}: {type.ClassName}";
+                }
+                else
+                {
+                    shown = $"Behavior {i + 1}: (not cooked)";
+                }
+
+                outInfos.Add(new PropertyInfo
+                {
+                    Name = i.ToString(CultureInfo.InvariantCulture),
+                    Kind = PropertyKind.Group,
+                    DisplayName = shown,
+                });
+            }
+
+            return;
+        }
+
+        if ((place.Behavior < 0) || (first == null) || (place.Behavior >= first.Count))
+        {
+            return;
+        }
+
+        if (place.Row.Length > 0)
+        {
+            // A vector property's parts.
+            BehaviorPropertyDescriptor? property = PropertyOf(place.Behavior, place.Row);
+            if ((property != null) && (place.Part < 0))
+            {
+                BehaviorPropertyRows.Parts(property, outInfos);
+            }
+
+            return;
+        }
+
+        outInfos.Add(new PropertyInfo
+        {
+            Name = "class",
+            DisplayName = "Class",
+            Kind = PropertyKind.Reference,
+            ReferenceType = typeof(BehaviorClass),
+        });
+
+        outInfos.Add(new PropertyInfo
+        {
+            Name = "enabled",
+            DisplayName = "Enabled",
+            Kind = PropertyKind.Bool,
+        });
+
+        outInfos.Add(new PropertyInfo
+        {
+            Name = "interval",
+            DisplayName = "Update Interval",
+            Description = "Seconds between OnUpdate calls (0: every frame)",
+            Kind = PropertyKind.Float,
+            HasRange = true,
+            Min = 0.0,
+            Max = 3600.0,
+            Step = 0.05,
+        });
+
+        BehaviorClass? bound = ClassOf(first[place.Behavior]);
+        if (bound != null)
+        {
+            BehaviorPropertyRows.Describe(bound, outInfos);
+        }
+    }
+
+    public override Variant GetValue(ReadOnlySpan<char> path, int objectIndex)
+    {
+        Where place = Parse(path);
+        if (place.List)
+        {
+            return new Variant((long)BehaviorCount());
+        }
+
+        List<AttachedBehavior>? behaviors = BehaviorsOf(objectIndex);
+        if ((behaviors == null) || (place.Behavior < 0) || (place.Behavior >= behaviors.Count)
+            || (place.Row.Length == 0))
+        {
+            return new Variant();
+        }
+
+        AttachedBehavior behavior = behaviors[place.Behavior];
+        switch (place.Row)
+        {
+            case "class":
+                return BehaviorPropertyRows.GuidText(behavior.BehaviorClass.Id);
+
+            case "enabled":
+                return new Variant(behavior.Enabled);
+
+            case "interval":
+                return new Variant((double)behavior.UpdateInterval);
+
+            default:
+                break;
+        }
+
+        BehaviorPropertyDescriptor? property = PropertyOf(place.Behavior, place.Row);
+        if (property == null)
+        {
+            return new Variant();
+        }
+
+        BehaviorPropertyOverride? over = behavior.FindOverride(property.Hash);
+        return BehaviorPropertyRows.ToGrid((over != null) ? over.Value : property.Default,
+            property.Kind, place.Part);
+    }
+
+    public override void BeginEdit(ReadOnlySpan<char> path)
+    {
+    }
+
+    public override void PreviewEdit(ReadOnlySpan<char> path, PropertyWrite write)
+    {
+    }
+
+    public override void CancelEdit(ReadOnlySpan<char> path)
+    {
+    }
+
+    public override void CommitEdit(ReadOnlySpan<char> path, PropertyWrite write)
+    {
+        Where place = Parse(path);
+        if ((place.Behavior < 0) || (place.Row.Length == 0))
+        {
+            return;
+        }
+
+        int index = place.Behavior;
+        switch (place.Row)
+        {
+            case "class":
+            {
+                Guid id = Guid.Empty;
+                if (Guid.TryParse(write.Value.AsString.Trim(), out Guid parsed))
+                {
+                    id = parsed;
+                }
+
+                Mutate(behaviors =>
+                {
+                    if (index < behaviors.Count)
+                    {
+                        behaviors[index].BehaviorClass = new Ref<BehaviorClass>(id);
+
+                        // Another class's properties.
+                        behaviors[index].Overrides.Clear();
+                    }
+                });
+
+                return;
+            }
+
+            case "enabled":
+            {
+                bool enabled = write.Value.AsBool;
+                Mutate(behaviors =>
+                {
+                    if (index < behaviors.Count)
+                    {
+                        behaviors[index].Enabled = enabled;
+                    }
+                });
+
+                return;
+            }
+
+            case "interval":
+            {
+                float interval = (float)System.Math.Max(0.0, write.Value.AsFloat);
+                Mutate(behaviors =>
+                {
+                    if (index < behaviors.Count)
+                    {
+                        behaviors[index].UpdateInterval = interval;
+                    }
+                });
+
+                return;
+            }
+
+            default:
+                break;
+        }
+
+        BehaviorPropertyDescriptor? property = PropertyOf(index, place.Row);
+        if (property == null)
+        {
+            return;
+        }
+
+        ulong hash = property.Hash;
+        BehaviorValueKind kind = property.Kind;
+        BehaviorValue fallback = property.Default;
+        int part = place.Part;
+        Variant value = write.Value;
+        Mutate(behaviors =>
+        {
+            if (index >= behaviors.Count)
+            {
+                return;
+            }
+
+            AttachedBehavior behavior = behaviors[index];
+            BehaviorPropertyOverride? over = behavior.FindOverride(hash);
+            behavior.SetOverride(hash, BehaviorPropertyRows.FromGrid(
+                (over != null) ? over.Value : fallback, kind, part, value));
+        });
+    }
+
+    public override bool EditList(ReadOnlySpan<char> path, ListEdit edit)
+    {
+        ArgumentNullException.ThrowIfNull(edit);
+
+        if (!Parse(path).List)
+        {
+            return false;
+        }
+
+        ListEdit.ListOp kind = edit.Kind;
+        int at = edit.Index;
+        int to = edit.To;
+        Mutate(behaviors =>
+        {
+            switch (kind)
+            {
+                case ListEdit.ListOp.Insert:
+                    behaviors.Insert(System.Math.Clamp(at, 0, behaviors.Count),
+                        new AttachedBehavior());
+                    break;
+
+                case ListEdit.ListOp.Remove:
+                    if ((at >= 0) && (at < behaviors.Count))
+                    {
+                        behaviors.RemoveAt(at);
+                    }
+
+                    break;
+
+                case ListEdit.ListOp.Move:
+                    if ((at >= 0) && (at < behaviors.Count) && (to >= 0) && (to < behaviors.Count)
+                        && (at != to))
+                    {
+                        AttachedBehavior moved = behaviors[at];
+                        behaviors.RemoveAt(at);
+                        behaviors.Insert(to, moved);
+                    }
+
+                    break;
+
+                default:
+                    break;
+            }
+        });
+
+        return true;
+    }
+
+    public override Variant GetDefault(ReadOnlySpan<char> path, int objectIndex)
+    {
+        Where place = Parse(path);
+        if ((place.Behavior < 0) || (place.Row.Length == 0))
+        {
+            return new Variant();
+        }
+
+        switch (place.Row)
+        {
+            case "enabled":
+                return new Variant(true);
+
+            case "interval":
+                return new Variant(0.0);
+
+            case "class":
+                return new Variant();
+
+            default:
+                break;
+        }
+
+        BehaviorPropertyDescriptor? property = PropertyOf(place.Behavior, place.Row);
+        return (property != null)
+            ? BehaviorPropertyRows.ToGrid(property.Default, property.Kind, place.Part)
+            : new Variant();
+    }
+
+    public override bool Revert(ReadOnlySpan<char> path)
+    {
+        Where place = Parse(path);
+        if ((place.Behavior < 0) || (place.Row.Length == 0))
+        {
+            return false;
+        }
+
+        int index = place.Behavior;
+        BehaviorPropertyDescriptor? property = PropertyOf(index, place.Row);
+        if (property == null)
+        {
+            // Its own rows: their defaults.
+            if ((place.Row != "enabled") && (place.Row != "interval"))
+            {
+                return false;
+            }
+
+            bool enabled = place.Row == "enabled";
+            Mutate(behaviors =>
+            {
+                if (index >= behaviors.Count)
+                {
+                    return;
+                }
+
+                if (enabled)
+                {
+                    behaviors[index].Enabled = true;
+                }
+                else
+                {
+                    behaviors[index].UpdateInterval = 0.0f;
+                }
+            });
+
+            return true;
+        }
+
+        ulong hash = property.Hash;
+        Mutate(behaviors =>
+        {
+            if (index < behaviors.Count)
+            {
+                behaviors[index].RemoveOverride(hash);
+            }
+        });
+
+        return true;
+    }
+
+    public override string GetRevertText(ReadOnlySpan<char> path) =>
+        "Revert to the class's default";
+
+    public override string CopyValue(ReadOnlySpan<char> path) => string.Empty;
+
+    public override bool PasteValue(ReadOnlySpan<char> path, ReadOnlySpan<char> text,
+        out string reason)
+    {
+        reason = "A behaviour's value does not paste";
+        return false;
+    }
+
+    // === Its behaviours ===
+
+    /// Object `object`'s behaviour list, the LIVE one the component holds (a managed list, so the
+    /// box the manager hands out points at the same list); null when there is no component.
+    private List<AttachedBehavior>? BehaviorsOf(int objectIndex) =>
+        (Component(objectIndex) is BehaviorComponent component) ? component.Behaviors : null;
+
+    private object? Component(int objectIndex)
+    {
+        if ((objectIndex < 0) || (objectIndex >= m_entities.Count))
+        {
+            return null;
+        }
+
+        BehaviorComponentManager? manager = m_edit.Scene.GetSystem<BehaviorComponentManager>();
+        return ComponentFieldAccess.Box(manager, m_edit.Resolve(m_entities[objectIndex]));
+    }
+
+    // The fewest any entity has: a list shows what every object holds.
+    private int BehaviorCount()
+    {
+        int count = int.MaxValue;
+        for (int o = 0; o < m_entities.Count; o++)
+        {
+            count = System.Math.Min(count, BehaviorsOf(o)?.Count ?? 0);
+        }
+
+        return (count == int.MaxValue) ? 0 : count;
+    }
+
+    private BehaviorClass? ClassOf(AttachedBehavior behavior)
+    {
+        if (behavior.BehaviorClass.Get != null)
+        {
+            return behavior.BehaviorClass.Get;
+        }
+
+        if ((behavior.BehaviorClass.Id == Guid.Empty) || (m_context?.Resources == null))
+        {
+            return null;
+        }
+
+        return m_context.Resources.Bind<BehaviorClass>(behavior.BehaviorClass.Id).Get;
+    }
+
+    private BehaviorPropertyDescriptor? PropertyOf(int behavior, string row)
+    {
+        List<AttachedBehavior>? behaviors = BehaviorsOf(0);
+        if ((behaviors == null) || (behavior >= behaviors.Count))
+        {
+            return null;
+        }
+
+        BehaviorClass? type = ClassOf(behaviors[behavior]);
+        return (type != null) ? BehaviorPropertyRows.Find(type, row) : null;
+    }
+
+    private ulong Signature()
+    {
+        ulong hash = 14695981039346656037UL;
+        for (int o = 0; o < m_entities.Count; o++)
+        {
+            List<AttachedBehavior>? behaviors = BehaviorsOf(o);
+            if (behaviors == null)
+            {
+                continue;
+            }
+
+            hash = (hash ^ (ulong)behaviors.Count) * 1099511628211UL;
+            foreach (AttachedBehavior behavior in behaviors)
+            {
+                hash = (hash ^ (ulong)behavior.BehaviorClass.Id.GetHashCode()) * 1099511628211UL;
+                hash = (hash ^ ((ClassOf(behavior) != null) ? 1UL : 0UL)) * 1099511628211UL;
+            }
+        }
+
+        return hash;
+    }
+
+    // Every selected entity's component mutated as one undo step.
+    private void Mutate(Action<List<AttachedBehavior>> mutate)
+    {
+        // Never coalesced with the last.
+        m_edit.Commands.BeginGroup($"inspector.behaviors.{++m_groups}");
+        foreach (Guid entity in m_entities)
+        {
+            ComponentTarget target = new ComponentTarget(m_edit, entity,
+                typeof(BehaviorComponent));
+            target.Mutate(instance =>
+            {
+                if (((BehaviorComponent)instance).Behaviors is List<AttachedBehavior> behaviors)
+                {
+                    mutate(behaviors);
+                }
+            });
+        }
+
+        m_edit.Commands.EndGroup();
+        Refresh();
+    }
+
+    // === Paths and values ===
+
+    // `path` read: "behaviors", "behaviors.<i>", "behaviors.<i>.<row>", "behaviors.<i>.<row>.<part>".
+    private static Where Parse(ReadOnlySpan<char> path)
+    {
+        Where place = new Where();
+        if (!path.StartsWith(ListName, StringComparison.Ordinal))
+        {
+            return place;
+        }
+
+        ReadOnlySpan<char> rest = path[ListName.Length..];
+        if (rest.Length == 0)
+        {
+            place.List = true;
+            return place;
+        }
+
+        if (rest[0] != '.')
+        {
+            return place;
+        }
+
+        rest = rest[1..];
+
+        int at = 0;
+        int index = 0;
+        while ((at < rest.Length) && char.IsAsciiDigit(rest[at]))
+        {
+            index = (index * 10) + (rest[at++] - '0');
+        }
+
+        if (at == 0)
+        {
+            return place;
+        }
+
+        place.Behavior = index;
+        if (at == rest.Length)
+        {
+            return place;
+        }
+
+        BehaviorPropertyRows.ParseRow(rest[(at + 1)..], out place.Row, out place.Part);
+        return place;
+    }
+
+    // What a path names: the list, a behaviour, one of its rows, a property's part.
+    private struct Where
+    {
+        public bool List;
+        public int Behavior = -1;
+
+        /// "class", "enabled", "interval", "p&lt;hash&gt;"; empty: none.
+        public string Row = string.Empty;
+
+        /// A vector property's x, y or z.
+        public int Part = -1;
+
+        public Where()
+        {
+        }
+    }
+}
+
+/// A behaviour class's properties as a grid's rows (a behaviour's, a level's): each row named
+/// `p&lt;hash&gt;`, its kind from the property's, a vector its three parts; values to and from the
+/// grid's.
+///
+/// THE BEEF'S KINDS WERE THE SCRIPT RUNTIME'S (`BehaviorPropertyType`, with Vec3 and Color). Here a
+/// tunable carries a `BehaviorValueKind`: Float3 is the Beef's Vec3 (a group of three), and Float4
+/// is the Beef's Color (one colour row), which is what a four-vector tunable is for.
+public static class BehaviorPropertyRows
+{
+    private static readonly string[] Parts3 = ["x", "y", "z"];
+
+    // The product types behaviour properties name, by name (null: none of that name).
+    private static readonly Dictionary<string, Type?> AssetTypes = [];
+
+    /// The rows of `type`'s properties.
+    [UnconditionalSuppressMessage("Trimming", "IL2026",
+        Justification = "An asset property's product type is named by the behaviour's asset; the editor is not trimmed.")]
+    public static void Describe(BehaviorClass type, List<PropertyInfo> outInfos)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        ArgumentNullException.ThrowIfNull(outInfos);
+
+        foreach (BehaviorPropertyDescriptor property in type.Properties)
+        {
+            PropertyInfo info = new PropertyInfo();
+            switch (property.Kind)
+            {
+                case BehaviorValueKind.Float:
+                    info.Kind = PropertyKind.Float;
+                    break;
+
+                case BehaviorValueKind.Int:
+                    info.Kind = PropertyKind.Integer;
+                    break;
+
+                case BehaviorValueKind.Bool:
+                    info.Kind = PropertyKind.Bool;
+                    break;
+
+                case BehaviorValueKind.Text:
+                    info.Kind = PropertyKind.String;
+                    break;
+
+                case BehaviorValueKind.Float4:
+                    info.Kind = PropertyKind.Color;
+                    break;
+
+                case BehaviorValueKind.Float3:
+                    info.Kind = PropertyKind.Group;
+                    info.Hint = "Float3";
+                    break;
+
+                case BehaviorValueKind.Entity:
+                    info.Kind = PropertyKind.Reference;
+                    info.Hint = FieldPropertySource.EntityRefHint;
+                    info.ReferenceType = typeof(EntityRef);
+                    break;
+
+                case BehaviorValueKind.Asset:
+                    info.Kind = PropertyKind.Reference;
+                    info.ReferenceType = AssetType(property.AssetType);
+                    break;
+
+                default:
+                    continue;
+            }
+
+            info.Name = RowOf(property);
+            info.DisplayName = property.Name;
+            info.Description = property.Description;
+            outInfos.Add(info);
+        }
+    }
+
+    /// A vector property's parts (`x`, `y`, `z`), under its row; none for any other.
+    public static void Parts(BehaviorPropertyDescriptor property, List<PropertyInfo> outInfos)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        ArgumentNullException.ThrowIfNull(outInfos);
+
+        if (property.Kind != BehaviorValueKind.Float3)
+        {
+            return;
+        }
+
+        foreach (string part in Parts3)
+        {
+            outInfos.Add(new PropertyInfo
+            {
+                Name = part,
+                Kind = PropertyKind.Float,
+            });
+        }
+    }
+
+    /// The property a row names (`p&lt;hash&gt;`); null when none.
+    public static BehaviorPropertyDescriptor? Find(BehaviorClass type, string row)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+
+        foreach (BehaviorPropertyDescriptor property in type.Properties)
+        {
+            if (RowOf(property) == row)
+            {
+                return property;
+            }
+        }
+
+        return null;
+    }
+
+    /// A row's name (`p&lt;hash&gt;`) and a part's index (`x`: 0; else -1) parsed from what follows
+    /// a source's own path.
+    public static void ParseRow(ReadOnlySpan<char> rest, out string outRow, out int outPart)
+    {
+        int dot = rest.IndexOf('.');
+        if (dot < 0)
+        {
+            dot = rest.Length;
+        }
+
+        outRow = new string(rest[..dot]);
+        outPart = -1;
+        if (dot < rest.Length)
+        {
+            ReadOnlySpan<char> part = rest[(dot + 1)..];
+            for (int i = 0; i < 3; i++)
+            {
+                if (part.SequenceEqual(Parts3[i]))
+                {
+                    outPart = i;
+                }
+            }
+        }
+    }
+
+    /// A property's row name (`p&lt;hash&gt;`).
+    public static string RowOf(BehaviorPropertyDescriptor property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+
+        return string.Create(CultureInfo.InvariantCulture, $"p{property.Hash}");
+    }
+
+    /// A four-vector tunable as the colour row shows it, and back: a Float4 carries a tint's
+    /// channels in order.
+    private static Color ColorOf(Float4 v) => new Color(v.X, v.Y, v.Z, v.W);
+
+    private static Float4 Float4Of(Color c) => new Float4(c.R, c.G, c.B, c.A);
+
+    /// An id as a reference row shows it: empty for nil.
+    public static Variant GuidText(Guid id) =>
+        new Variant((id == Guid.Empty) ? string.Empty : id.ToString("D"));
+
+    /// A row's value: `value` as the property's kind (`part` a vector's, else -1).
+    public static Variant ToGrid(BehaviorValue value, BehaviorValueKind kind, int part)
+    {
+        switch (kind)
+        {
+            case BehaviorValueKind.Float:
+                return new Variant((double)value.AsFloat());
+
+            case BehaviorValueKind.Int:
+                return new Variant(value.AsInt());
+
+            case BehaviorValueKind.Bool:
+                return new Variant(value.AsBool());
+
+            case BehaviorValueKind.Text:
+                return new Variant(value.AsText());
+
+            case BehaviorValueKind.Float4:
+                return new Variant(ColorOf(value.AsFloat4()));
+
+            case BehaviorValueKind.Float3:
+            {
+                Float3 vector = value.AsFloat3();
+                return part switch
+                {
+                    0 => new Variant((double)vector.X),
+                    1 => new Variant((double)vector.Y),
+                    2 => new Variant((double)vector.Z),
+                    _ => new Variant(),
+                };
+            }
+
+            case BehaviorValueKind.Entity:
+                return GuidText(value.AsAsset());
+
+            case BehaviorValueKind.Asset:
+                return GuidText(value.AsAsset());
+
+            default:
+                return new Variant();
+        }
+    }
+
+    /// `write` over `old` as the property's kind.
+    public static BehaviorValue FromGrid(BehaviorValue old, BehaviorValueKind kind, int part,
+        Variant write)
+    {
+        switch (kind)
+        {
+            case BehaviorValueKind.Float:
+                return BehaviorValue.FromFloat((float)write.AsFloat);
+
+            case BehaviorValueKind.Int:
+                return BehaviorValue.FromInt(write.AsInt);
+
+            case BehaviorValueKind.Bool:
+                return BehaviorValue.FromBool(write.AsBool);
+
+            case BehaviorValueKind.Text:
+                return BehaviorValue.FromText(write.AsString);
+
+            case BehaviorValueKind.Float4:
+                return BehaviorValue.FromFloat4(Float4Of(write.AsColor));
+
+            case BehaviorValueKind.Float3:
+            {
+                Float3 vector = old.AsFloat3();
+                switch (part)
+                {
+                    case 0:
+                        vector.X = (float)write.AsFloat;
+                        break;
+
+                    case 1:
+                        vector.Y = (float)write.AsFloat;
+                        break;
+
+                    case 2:
+                        vector.Z = (float)write.AsFloat;
+                        break;
+
+                    default:
+                        break;
+                }
+
+                return BehaviorValue.FromFloat3(vector);
+            }
+
+            case BehaviorValueKind.Entity:
+            case BehaviorValueKind.Asset:
+            {
+                Guid id = Guid.Empty;
+                if (Guid.TryParse(write.AsString.Trim(), out Guid parsed))
+                {
+                    id = parsed;
+                }
+
+                return BehaviorValue.FromAsset(id);
+            }
+
+            default:
+                return old;
+        }
+    }
+
+    // The product type a behaviour's asset property names ("AudioClip"), found by its name.
+    [RequiresUnreferencedCode("Finds a product type by the name a behaviour property carries.")]
+    private static Type? AssetType(string name)
+    {
+        if (name.Length == 0)
+        {
+            return null;
+        }
+
+        if (AssetTypes.TryGetValue(name, out Type? known))
+        {
+            return known;
+        }
+
+        Type? type = null;
+        foreach (System.Reflection.Assembly assembly in
+            AppDomain.CurrentDomain.GetAssemblies())
+        {
+            foreach (Type candidate in assembly.GetTypes())
+            {
+                if (candidate.IsGenericTypeDefinition || (candidate.FullName == null))
+                {
+                    continue;
+                }
+
+                if (AssetTypeNames.Matches(candidate.FullName, name))
+                {
+                    type = candidate;
+                    break;
+                }
+            }
+
+            if (type != null)
+            {
+                break;
+            }
+        }
+
+        AssetTypes[name] = type;
+        return type;
+    }
+}
