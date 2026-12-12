@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,043 tests pass over 181 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows) with NOTHING failing, measured 2026-12-12 over the whole solution with `Editor.App` and its 430-case suite in it, every suite in the one run. The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 154 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 811 under `Code/` |
+| `.bf` files left to translate | 654 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4969,7 +4969,7 @@ a contribution races on that list, which showed as a LOST ADD (the service missi
 was alive before the contribution). The suite is serial assembly wide now, which also covers its
 socket cases and its scratch folders, and it passed five runs out of five including under load.
 
-## Block 6, the Editor: 24 of 56 rows (150,043 lines over 703 files)
+## Block 6, the Editor: 25 of 56 rows (150,043 lines over 703 files)
 
 The Editor collection, measured 2026-12-11: 56 directories, 703 `.bf` files, 150,043 lines. The
 first row is the one everything else in the collection depends on, and the one that unblocked three
@@ -4982,9 +4982,10 @@ and their own pipeline module, all of which are in, so the order among them is f
 
 WHAT THE REMAINING ROWS WAIT ON, measured by reading every `using Sedulous.Editor.*` in the Beef
 sources (2026-12-12). Every row free of the collection's unported ones is now in, `Editor.Scene`'s
-two panels with them. WHAT IS LEFT IS THE SCENE CLUSTER: `Editor.Scene` (18,979, the collection's
-largest) and, over it, `Render` (640, for `SceneLoading.LoadEditorScene` and `SceneWorldBounds`),
-`Play` (3,287) and `Main` (318, which links all of them). Then `Tools.Editor`, the executable.
+two panels with them. `Editor.Scene` (18,979, the collection's largest) is in as well, so WHAT IS
+LEFT OF THE SCENE CLUSTER stands over it: `Render` (640, for `SceneLoading.LoadEditorScene` and
+`SceneWorldBounds`), `Play` (3,287) and `Main` (318, which links all of them). Then
+`Tools.Editor`, the executable.
 
 `Editor.Script` (936) IS DROPPED, not deferred: it is the script asset's page, its API browser and
 its language service, all of them against `Sedulous.Script` and `Script.Pipeline`, which the no
@@ -5565,6 +5566,43 @@ scripting decision does not port. The script MCP tools and the script creators w
       Beef's was reachable from the editor too.
 
       The mesh preference's two renames are gone for the same reason as the animation pages' four.
+
+- [x] `Editor.Scene` (18,979 code, 9,452 tests; measured 18,979 code lines over 120 files and
+      9,452 test lines over 37, 24,406 over 118 C# files and 11,038 over 37, 185 cases).
+      COMPLETE, the collection's largest row. The scene and prefab editor: every edit an undoable
+      command over the scene (the entity verbs, the component and settings verbs, the clipboard and
+      the prefab instances), the viewport with its gizmos, its tools and its overlays, the
+      hierarchy, the inspector, the HUD, the bar, the two bottom panels, the camera preview, the
+      thumbnail generators, the scene actions, the export seams, and the page that holds them all.
+      With it the module's MCP surface: the live tools (the selection, Simulate, entity_inspect,
+      component_set, the viewport's camera, framing, screenshots and a playtest of the view) and
+      the eight editing tools an agent builds a level with, each call one locked undo step.
+
+      ADDRESSES ARE GONE, which is the port's one deep change here. The Beef read and wrote a
+      component through its address (`GetComponentAddress`, `RawFieldAccess`); the port boxes the
+      component, writes the field by reflection and stores it back (`ComponentFieldAccess`), or
+      takes it by reference from its manager. For the same reason a pointer to a page's field is
+      an accessor pair (`SceneHudServices.Post`/`SetPost`, `QualityLevel`/`SetQualityLevel`), a
+      viewport's debug list and picks are keyed by the widget object rather than its address, and
+      `LiveScene` is a nullable scene where the Beef held a `ScenePtr`.
+
+      FOUR FILES HAVE NO COUNTERPART, each a fold rather than a loss: `SetResourceRefCommand` into
+      `SetReferenceCommand` (the port's reference shape needs no generic argument),
+      `PropertyCondition` into the field source's own reading of a `[VisibleWhen]` spec, and
+      `SlotTarget` into that source's paths; `ComponentFieldAccess` is the one file with no Beef
+      original, standing where `RawFieldAccess` did. Behaviours are the port's own
+      `BehaviorValue`/`BehaviorPropertyDescriptor` rather than the Beef's script values, so the
+      inspector's behaviour rows and `entity_inspect` read what is authored, and the Beef's reads
+      of a running script's properties and its script-clock advance have no counterpart.
+
+      THE SUITE FOUND A PORT DEFECT OUTSIDE THE ROW: `NetworkComponent`'s Id, Authority and Owner
+      had lost their `[ReadOnly]`, so the inspector and `component_set` would have taken a write
+      replication owns. Fixed in `Net.Replication` in its own commit.
+
+      Each page case takes a scratch folder of its own, where the Beef's suite shared one name:
+      xunit runs a class's cases in parallel and two beds in one folder would be one project. A
+      page is not disposable here, so `OnClose` both ends a Simulate session and closes the page's
+      run, where the Beef ended the session at `OnClose` and dropped the run in its destructor.
 
 ## Block 4, the Tools
 

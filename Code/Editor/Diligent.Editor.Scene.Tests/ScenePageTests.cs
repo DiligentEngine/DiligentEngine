@@ -21,6 +21,7 @@ using Diligent.Engine.Scenes;
 using Diligent.Engine.Sequencing;
 using Diligent.Graphics;
 using Diligent.GUI;
+using Diligent.PropertyAnimation;
 using Diligent.PropertyAnimation.Pipeline;
 using Diligent.Run;
 using Diligent.Runtime;
@@ -1285,7 +1286,7 @@ public class ScenePageTests
         Assert.True(Waiting(shown), "the grid heard of it and shows it");
         shown.Root.UpdateLayout();
 
-        PropertyValue shownX = inspector.Grid!.ReadPropertyValue(
+        Diligent.GUI.PropertyValue shownX = inspector.Grid!.ReadPropertyValue(
             inspector.PathOf("Transform", "Position.x"), PropertyKind.Float);
         Assert.True(Abs(shownX.Value.AsFloat - 12.5f) < 1e-4f);
 
@@ -2628,6 +2629,637 @@ public class ScenePageTests
             body.AddChild(new Label { Text = "Radius" });
             return body;
         }
+    }
+
+    [Fact]
+    public void InspectorAReferenceSetInTheGridBindsAtOnceItsUndoLetsItGo()
+    {
+        using Bed bed = new Bed("scratch_scene_page_reference");
+        using Diligent.Resource.ResourceManager resources =
+            new Diligent.Resource.ResourceManager(bed.Project.SourceDb);
+        resources.AddFactory(new AnyMesh());
+        bed.Context.Resources = resources;
+        try
+        {
+            Instance? rock = bed.Project.SourceDb.RootGroup.CreateInstance("Rock",
+                typeof(SceneDocument).FullName!);
+            Assert.NotNull(rock);
+
+            SceneEditorPage page = bed.Open(bed.Level);
+            SceneInspectorView inspector = page.Inspector!;
+            page.EditContext.AddComponent(bed.Crate, typeof(MeshComponent));
+            page.EditContext.EntitySelection.Set(bed.Crate);
+            page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+            MeshComponentManager? meshes = page.LiveScene!.GetSystem<MeshComponentManager>();
+            Assert.NotNull(meshes);
+            ref MeshComponent Mesh() => ref meshes.Get(page.LiveScene.FindEntity(bed.Crate));
+            Assert.Null(Mesh().Mesh.Get);
+
+            string path = inspector.PathOf("Mesh", "Mesh");
+            Assert.NotEqual(string.Empty, path);
+            inspector.Sections.BeginEdit(path);
+            inspector.Sections.CommitEdit(path, new PropertyWrite(new Variant(rock.Id.ToString())));
+            Assert.Equal(rock.Id, Mesh().Mesh.Id);
+
+            // Bound now: it draws without a reopen.
+            Assert.NotNull(Mesh().Mesh.Get);
+            page.Commands.Undo();
+            Assert.Equal(Guid.Empty, Mesh().Mesh.Id);
+
+            // And let go on undo.
+            Assert.Null(Mesh().Mesh.Get);
+            page.OnClose();
+        }
+        finally
+        {
+            bed.Context.Resources = null;
+        }
+    }
+
+    [Fact]
+    public void InspectorAddComponentsPickerListsEachComponentByItsDisplayNameUnderItsCategoryTheCategoriesTogether()
+    {
+        using Bed bed = new Bed("scratch_scene_page_add_picker");
+        SceneEditorPage page = bed.Open(bed.Level);
+        page.EditContext.EntitySelection.Set(bed.Crate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        page.Inspector!.OpenAddComponent();
+
+        Assert.NotNull(bed.Picked);
+        Assert.NotEmpty(bed.Picked.Items);
+
+        PickerItem? light = null;
+        foreach (PickerItem item in bed.Picked.Items)
+        {
+            if (item.Key == "LightComponent")
+            {
+                light = item;
+            }
+        }
+
+        Assert.NotNull(light);
+
+        // Its display name, not its type's name; its category; its description for the foot while
+        // lit; and nothing on its row, where a sentence overran the name.
+        Assert.Equal("Light", light.Name);
+        Assert.Equal("Rendering", light.Section);
+        Assert.NotEqual(string.Empty, light.Description);
+        Assert.Equal(string.Empty, light.Detail);
+
+        // Each category's rows together, so a section shows once.
+        List<PickerItem> items = bed.Picked.Items;
+        for (int i = 2; i < items.Count; i++)
+        {
+            if (items[i].Section == items[i - 1].Section)
+            {
+                continue;
+            }
+
+            for (int j = 0; (j + 1) < i; j++)
+            {
+                Assert.NotEqual(items[j].Section, items[i].Section);
+            }
+        }
+
+        page.OnClose();
+    }
+
+    [Fact]
+    public void InspectorAValueTypedIntoTheGridStaysFramesOnNotPutBack()
+    {
+        using Bed bed = new Bed("scratch_scene_page_typed_value");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneInspectorView inspector = page.Inspector!;
+        Shown shown = new Shown(page);
+        page.EditContext.AddComponent(bed.Crate, typeof(LightComponent));
+        page.EditContext.EntitySelection.Set(bed.Crate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        shown.Restyle();
+        shown.Root.UpdateLayout();
+
+        PropertyGrid grid = inspector.Grid!;
+        string path = inspector.PathOf("Light", "Intensity");
+        int item = grid.FindRow(path);
+        Assert.True(item >= 0);
+        grid.ScrollToItem(item);
+        shown.Root.UpdateLayout();
+
+        ItemRow? row = grid.RowForItem(item);
+        Assert.NotNull(row);
+        NumberField? field = FirstOf<NumberField>(row);
+        Assert.NotNull(field);
+
+        // Typed: click into it, select all, type, Return; then frames go by.
+        EventDispatcher d = shown.Root.EventDispatcher;
+        Rect bounds = field.ScreenBounds;
+        Float2 at = new Float2(bounds.X + (bounds.Width * 0.5f),
+            bounds.Y + (bounds.Height * 0.5f));
+        _ = d.InjectMouseMove(at);
+        _ = d.InjectMouseDown(at, Diligent.GUI.MouseButton.Left);
+        _ = d.InjectMouseUp(at, Diligent.GUI.MouseButton.Left);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        _ = d.InjectKeyDown((uint)Diligent.GUI.KeyCode.A, Events.KeyModCtrl);
+        _ = d.InjectText("7.5");
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        _ = d.InjectKeyDown((uint)Diligent.GUI.KeyCode.Return);
+        for (int i = 0; i < 5; i++)
+        {
+            page.OnUpdate(bed.Host, 1.0f / 60.0f);
+            shown.Root.UpdateLayout();
+        }
+
+        Assert.Equal(7.5f, LightOf(page, bed.Crate).Intensity);
+        shown.Detach();
+        page.OnClose();
+    }
+
+    [Fact]
+    public void CameraPreviewTheSelectedCamerasViewTitledWithItsNameAtItsAspectAPinKeepsItAStalePinClears()
+    {
+        using Bed bed = new Bed("scratch_scene_page_camera_preview");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneCameraPreview? preview = page.CameraPreview;
+        Assert.NotNull(preview);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.False(preview.IsShown, "no camera selected");
+
+        // A camera selected: shown, titled with it, at its aspect.
+        Guid eye = page.EditContext.CreateEntity("Eye");
+        page.EditContext.EntitySelection.Set(eye);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(page.Inspector!.AddComponent("CameraComponent"));
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(preview.IsShown);
+        Assert.Equal(eye, preview.Target);
+        Assert.Equal("Eye", preview.Title);
+        Assert.Equal(SceneCameraPreview.PictureWidth, preview.PictureSize.X);
+        Assert.Equal(109.0f, preview.PictureSize.Y);
+
+        Diligent.Scenes.Scene scene = page.LiveScene!;
+        CameraComponentManager? cameras = scene.GetSystem<CameraComponentManager>();
+        Assert.NotNull(cameras);
+        cameras.Get(scene.FindEntity(eye)).Aspect = 1.0f;
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal(SceneCameraPreview.PictureWidth, preview.PictureSize.Y);
+
+        // Another entity selected: hidden, unless the camera is pinned.
+        page.EditContext.EntitySelection.Set(bed.Crate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.False(preview.IsShown);
+        page.EditContext.EntitySelection.Set(eye);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        preview.TogglePin();
+        Assert.Equal(eye, preview.Pinned);
+        page.EditContext.EntitySelection.Set(bed.Crate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(preview.IsShown);
+        Assert.Equal(eye, preview.Target);
+
+        // Unpinned: the selection's again.
+        preview.TogglePin();
+        Assert.Equal(Guid.Empty, preview.Pinned);
+        Assert.False(preview.IsShown);
+        page.EditContext.EntitySelection.Set(eye);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        preview.TogglePin();
+
+        // The pinned camera deleted: the pin clears and the preview goes.
+        page.EditContext.DestroyEntity(eye);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal(Guid.Empty, preview.Pinned);
+        Assert.False(preview.IsShown);
+        page.OnClose();
+    }
+
+    /// A scene page opened while a plugin's gizmo provider is registered draws its gizmos beside
+    /// the built-in ones; one opened after it is removed does not.
+    [Fact]
+    public void AScenePageDrawsTheGizmosAPluginProvides()
+    {
+        using Bed bed = new Bed("scratch_scene_page_plugin_gizmos");
+        GizmoRendererProviders.Register(AddPluginGizmo);
+        SceneEditorPage page = bed.Open(bed.Level);
+        GizmoRendererProviders.Unregister(AddPluginGizmo);
+        Assert.NotNull(page.ComponentGizmos.Find(typeof(PluginGizmo)));
+        Assert.NotNull(page.ComponentGizmos.Find(typeof(LightComponent)));
+        page.OnClose();
+
+        SceneEditorPage later = bed.Open(bed.Level);
+        Assert.Null(later.ComponentGizmos.Find(typeof(PluginGizmo)));
+        later.OnClose();
+    }
+
+    [Fact]
+    public void SceneBarSimulatePauseAndStopAreThePagesActionsItsStateNamedBesideThemWhileItRuns()
+    {
+        using Bed bed = new Bed("scratch_scene_page_simulate_bar");
+        SceneEditorPage page = bed.Open(bed.Level);
+        Shown shown = new Shown(page);
+        SceneBar? bar = page.Bar;
+        Assert.NotNull(bar);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        ButtonBase? simulate = FindId<ButtonBase>(page.Content, "scene-simulate");
+        ButtonBase? pause = FindId<ButtonBase>(page.Content, "scene-pause");
+        ButtonBase? stop = FindId<ButtonBase>(page.Content, "scene-stop");
+        Assert.NotNull(simulate);
+        Assert.NotNull(pause);
+        Assert.NotNull(stop);
+        Assert.StartsWith("Simulate", simulate.TooltipText, StringComparison.Ordinal);
+        Assert.True(simulate.Enabled);
+        Assert.False(pause.Enabled);
+        Assert.False(stop.Enabled);
+        Assert.Equal(string.Empty, bar.State);
+
+        // Stopped, the label says nothing and has no colour, but is never hidden: the toolbar sets
+        // its items' visibility itself, and would show a hidden one again on its next layout.
+        Label? state = FindId<Label>(page.Content, "scene-simulate-state");
+        Assert.NotNull(state);
+        Assert.True(state.Visible);
+        Assert.False(state.HasClass("playing"));
+
+        // The buttons are centred beside the state: it keeps its place and one width whatever it
+        // says, so they never move as the scene starts, pauses or stops.
+        float PauseAt()
+        {
+            shown.Root.UpdateLayout();
+            return pause.ScreenBounds.X;
+        }
+
+        float resting = PauseAt();
+
+        shown.Click(simulate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(page.IsSimulating);
+        Assert.Equal("Simulating", bar.State);
+        Assert.False(simulate.Enabled);
+        Assert.True(stop.Enabled);
+        Assert.True(Abs(PauseAt() - resting) < 1e-3f);
+
+        shown.Click(pause);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(page.IsPaused);
+        Assert.Equal("Paused", bar.State);
+        Assert.True(pause.Checked);
+        Assert.True(Abs(PauseAt() - resting) < 1e-3f);
+
+        shown.Click(stop);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.False(page.IsSimulating);
+        Assert.Equal(string.Empty, bar.State);
+        Assert.True(state.Visible);
+        Assert.False(state.HasClass("paused"));
+        Assert.False(state.HasClass("playing"));
+        Assert.True(Abs(PauseAt() - resting) < 1e-3f);
+        shown.Detach();
+        page.OnClose();
+    }
+
+    [Fact]
+    public void ShiftIsReadWithThePointerSoABrushsShiftWheelWorksWhileItsPanelHasTheKeys()
+    {
+        HeldKeys device = new HeldKeys
+        {
+            Held = Diligent.Shell.KeyCode.LeftShift,
+        };
+
+        // The view focused, Shift not held.
+        HeldKeys focusedUp = new HeldKeys();
+
+        // The view focused: its own keyboard says.
+        Assert.True(SceneViewport.ShiftHeldOver(device, device, false));
+        Assert.False(SceneViewport.ShiftHeldOver(focusedUp, device, true));
+
+        // Not focused (the brush's panel has the keys): the device's Shift while the pointer is
+        // over it.
+        Assert.True(SceneViewport.ShiftHeldOver(null, device, true));
+
+        // The pointer elsewhere.
+        Assert.False(SceneViewport.ShiftHeldOver(null, device, false));
+        device.Held = Diligent.Shell.KeyCode.RightShift;
+        Assert.True(SceneViewport.ShiftHeldOver(null, device, true));
+        Assert.False(SceneViewport.ShiftHeldOver(null, null, true));
+    }
+
+    /// The add groups were never locked, and consecutive groups of one type coalesce: add X then
+    /// add Y was one step, and Undo took both away.
+    [Fact]
+    public void TwoComponentsAddedOneAfterTheOtherAreTwoUndoSteps()
+    {
+        using Bed bed = new Bed("scratch_scene_page_two_adds");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneInspectorView inspector = page.Inspector!;
+        page.EditContext.EntitySelection.Set(bed.Crate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        List<string> names = [];
+        inspector.AddableComponents(names);
+        string? other = null;
+        foreach (string name in names)
+        {
+            if ((other == null) && (name != "LightComponent"))
+            {
+                other = name;
+            }
+        }
+
+        Assert.NotNull(other);
+        Assert.True(inspector.AddComponent("LightComponent"));
+        Assert.True(inspector.AddComponent(other));
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        string both = inspector.SectionTitles();
+        page.Commands.Undo();
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        string after = inspector.SectionTitles();
+        Assert.Contains("Light", after, StringComparison.Ordinal);
+        Assert.True(after.Length < both.Length, $"'{after}' after '{both}'");
+        page.OnClose();
+    }
+
+    /// Both wrote around the command stack: Revert could not be undone, and Apply left the page
+    /// clean though its scene had changed.
+    [Fact]
+    public void PrefabRevertAndApplyAreOneUndoStepEachAndApplyLeavesThePageDirty()
+    {
+        using Bed bed = new Bed("scratch_scene_page_prefab_flows");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneEditContext edit = page.EditContext;
+        Diligent.Scenes.Scene scene = page.LiveScene!;
+        Guid boxEntity = edit.CreateEntity("Box");
+        _ = edit.CreateEntity("Lid", boxEntity);
+
+        Guid level = bed.Level.Id;
+        PrefabFlows flows = new PrefabFlows(new PrefabFlowServices
+        {
+            Context = bed.Context,
+            Edit = edit,
+            PageAsset = () => level,
+            Later = work => work(),
+            Confirm = (title, text, verb, yes) => yes(),
+        });
+
+        flows.CreateFromEntity(boxEntity);
+        Guid root = Guid.Empty;
+        Guid prefabId = Guid.Empty;
+        scene.ForEachPrefabInstance(state =>
+        {
+            root = state.RootEntityId;
+            prefabId = state.PrefabId;
+        });
+
+        Assert.NotEqual(Guid.Empty, root);
+        Assert.True(Named(scene, "Lid").IsAssigned);
+
+        // An override: the lid moved.
+        float LidX() => scene.GetLocalTransform(Named(scene, "Lid")).Position.X;
+        Transform moved = scene.GetLocalTransform(Named(scene, "Lid"));
+        moved.Position = new Float3(5.0f, moved.Position.Y, moved.Position.Z);
+        edit.SetLocalTransform(scene.GetEntityId(Named(scene, "Lid")), moved);
+        Assert.True(Abs(LidX() - 5.0f) < 1e-4f);
+
+        flows.Revert(root);
+        Assert.True(Abs(LidX()) < 1e-4f);
+        page.Commands.Undo();
+        Assert.True(Abs(LidX() - 5.0f) < 1e-4f, "the override is back");
+        Assert.NotNull(scene.FindPrefabInstanceByRoot(root));
+        page.Commands.Redo();
+        Assert.True(Abs(LidX()) < 1e-4f);
+        page.Commands.Undo();
+
+        // Apply: the prefab takes the moved lid; Undo writes the prefab as it was.
+        Instance? prefab = bed.Project.SourceDb.GetInstance(prefabId);
+        Assert.NotNull(prefab);
+        string Payload()
+        {
+            IStream? stream = prefab.ReadData("scene");
+            Assert.NotNull(stream);
+            try
+            {
+                List<byte> bytes = [];
+                PrefabFlows.ReadAll(stream, bytes);
+                return System.Text.Encoding.UTF8.GetString([.. bytes]);
+            }
+            finally
+            {
+                (stream as IDisposable)?.Dispose();
+            }
+        }
+
+        string before = Payload();
+        Assert.True(page.Save().IsOk);
+        Assert.False(page.IsDirty);
+        flows.Apply(root);
+        Assert.NotEqual(before, Payload());
+        Assert.True(page.IsDirty);
+        Assert.True(Abs(LidX() - 5.0f) < 1e-4f);
+        page.Commands.Undo();
+        Assert.Equal(before, Payload());
+        Assert.True(Abs(LidX() - 5.0f) < 1e-4f,
+            "the scene as it was: the override over the old prefab");
+        Assert.False(page.IsDirty);
+        page.Commands.Redo();
+        Assert.NotEqual(before, Payload());
+        page.OnClose();
+    }
+
+    /// A sequence keys the scene's settings on no part: offered with no part cast and labelled for
+    /// the scene, keyed first with what the scene shows, posed, saved as it is, put back on close.
+    [Fact]
+    public void ASequenceKeysTheScenesSettingsOnNoPartPosedSavedAsItIsPutBackOnClose()
+    {
+        using Bed bed = new Bed("scratch_scene_page_sequence_settings");
+        SequenceResources.RegisterAll();
+        SequencePipeline.RegisterAll();
+        Instance? asset = SequenceCreators.CreateSequence(bed.Project.SourceDb.RootGroup, "Dusk");
+        Assert.NotNull(asset);
+
+        SceneEditorPage page = bed.Open(bed.Level);
+        SequencePanel? panel = page.SequencePanelView;
+        Assert.NotNull(panel);
+        page.SetSequencePanelShown(true);
+        page.EditSequence(asset.Id, Guid.Empty);
+        float before = Ambient(page.LiveScene!);
+
+        List<SequenceTrackOffer> offers = [];
+        panel.OfferedTracks(offers);
+        SequenceTrackOffer? ambient = null;
+        foreach (SequenceTrackOffer offer in offers)
+        {
+            if (offer.Property && (offer.Target!.Source == PropertyTargetSources.Settings)
+                && (offer.Target.Target == "environment")
+                && (offer.Target.PropertyPath == "AmbientIntensity"))
+            {
+                ambient = offer;
+            }
+        }
+
+        Assert.NotNull(ambient);
+        Assert.Equal(-1, ambient.Binding);
+        Assert.Equal("Scene: environment.AmbientIntensity", ambient.Label);
+        panel.AddTrack(ambient);
+
+        Assert.Single(panel.Document.Sequence.Tracks);
+        Assert.Equal(-1, panel.Document.Sequence.Tracks[0].Binding);
+
+        // Its first key is what the scene shows; moving it poses the scene.
+        Assert.True(Abs(panel.Document.Sequence.Tracks[0].KeyCurve(0)!.Keys[0].Value - before)
+            < 1e-3f);
+        panel.Document.Edit("test", s =>
+        {
+            Curve curve = s.Tracks[0].KeyCurve(0)!;
+            CurveKey key = curve.Keys[0];
+            key.Value = before + 2.0f;
+            curve.Keys[0] = key;
+        });
+
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(Abs(Ambient(page.LiveScene!) - (before + 2.0f)) < 1e-3f);
+
+        // Saving writes the scene's settings as they are, not as posed.
+        _ = page.EditContext.CreateEntity("Barrel");
+        Assert.True(page.Save().IsOk);
+        using (Diligent.Scenes.Scene stored = new Diligent.Scenes.Scene("stored"))
+        {
+            EngineSceneComposition.Build().Instantiate(stored);
+            Assert.True(SceneStorage.LoadScene(bed.Level, stored).IsOk);
+            Assert.True(Abs(Ambient(stored) - before) < 1e-3f);
+        }
+
+        // Closing the panel puts the light back.
+        Assert.NotNull(panel.RequestClose);
+        panel.RequestClose();
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(Abs(Ambient(page.LiveScene!) - before) < 1e-3f);
+        page.OnClose();
+    }
+
+    /// An entity's clip keys the scene's settings, posed and put back.
+    [Fact]
+    public void AnEntitysClipKeysTheScenesSettingsPosedAndPutBack()
+    {
+        using Bed bed = new Bed("scratch_scene_page_clip_settings");
+        PropertyAnimationPipeline.RegisterAll();
+        Instance? clip = PropertyAnimationCreators.CreateClip(bed.Project.SourceDb.RootGroup,
+            "Flicker");
+        Assert.NotNull(clip);
+
+        SceneEditorPage page = bed.Open(bed.Level);
+        PropertyAnimationPanel? panel = page.AnimationPanel;
+        Assert.NotNull(panel);
+        page.EditAnimationClip(clip.Id, bed.Crate);
+        float before = Ambient(page.LiveScene!);
+
+        List<AnimatablePropertyInfo> offered = [];
+        panel.OfferedTracks(offered);
+        AnimatablePropertyInfo? ambient = null;
+        foreach (AnimatablePropertyInfo seed in offered)
+        {
+            if ((seed.Source == PropertyTargetSources.Settings)
+                && (seed.Target == "environment")
+                && (seed.PropertyPath == "AmbientIntensity"))
+            {
+                ambient = seed;
+            }
+        }
+
+        Assert.NotNull(ambient);
+        panel.AddTrack(ambient);
+        panel.Document.Edit("test", c =>
+        {
+            Curve channel = c.Tracks[0].Channels[0];
+            CurveKey key = channel.Keys[0];
+            key.Value = before + 1.5f;
+            channel.Keys[0] = key;
+        });
+
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(Abs(Ambient(page.LiveScene!) - (before + 1.5f)) < 1e-3f);
+
+        // Hiding the panel ends its preview.
+        page.SetAnimationPanelShown(false);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(Abs(Ambient(page.LiveScene!) - before) < 1e-3f);
+        page.OnClose();
+    }
+
+    /// The scene's ambient as the page's scene has it.
+    private static float Ambient(Diligent.Scenes.Scene scene)
+    {
+        TrackTarget target = new TrackTarget();
+        TrackTargets.Resolve(scene, PropertyTargetSources.Settings, "environment",
+            "AmbientIntensity", target);
+        return TrackTargets.Read(scene, target, EntityHandle.Invalid).Scalar;
+    }
+
+    /// The entity of that name, or an unassigned handle.
+    private static EntityHandle Named(Diligent.Scenes.Scene scene, string name)
+    {
+        EntityHandle found = EntityHandle.Invalid;
+        scene.ForEachEntity(e =>
+        {
+            if (scene.GetEntityName(e) == name)
+            {
+                found = e;
+            }
+        });
+
+        return found;
+    }
+
+    /// The first `T` in `node`'s tree, itself first.
+    private static T? FirstOf<T>(Node node)
+        where T : Node
+    {
+        T? found = node as T;
+        for (int i = 0; (found == null) && (i < node.ChildCount); i++)
+        {
+            found = FirstOf<T>(node.GetChildAt(i)!);
+        }
+
+        return found;
+    }
+
+    /// Adds the gizmo below, as a plugin's provider would.
+    private static void AddPluginGizmo(GizmoRendererRegistry registry) =>
+        registry.Register(new PluginGizmo());
+
+    /// A mesh for any instance: what the inspector's mesh slot binds to.
+    private sealed class AnyMesh : Diligent.Resource.IResourceFactory
+    {
+        public ulong ProductTypeId =>
+            Diligent.Resource.ResourceManager.ProductTypeIdOf<Diligent.Geometry.StaticMesh>();
+
+        public Type CookedType => typeof(Diligent.Geometry.StaticMesh);
+
+        public object Create(Diligent.Resource.ResourceManager manager, Instance instance) =>
+            new Diligent.Geometry.StaticMesh();
+    }
+
+    /// A gizmo for a component a plugin owns.
+    private sealed class PluginGizmo : IGizmoRenderer
+    {
+        public Type ComponentType => typeof(PluginGizmo);
+
+        public void Draw(object component, EntityHandle owner, GizmoContext ctx)
+        {
+        }
+    }
+
+    /// A keyboard holding the key it is given.
+    private sealed class HeldKeys : IKeyboard
+    {
+        public Diligent.Shell.KeyCode Held = Diligent.Shell.KeyCode.Unknown;
+
+        public KeyModifiers Modifiers => KeyModifiers.None;
+
+        public bool IsKeyDown(Diligent.Shell.KeyCode key) => key == Held;
+
+        public bool IsKeyPressed(Diligent.Shell.KeyCode key) => false;
+
+        public bool IsKeyReleased(Diligent.Shell.KeyCode key) => false;
     }
 
     /// One frame of the page, the sheet over what it changed.
