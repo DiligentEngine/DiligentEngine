@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The shared 3D-preview substrate: the viewport an asset page hosts (its own scene with
+       simulation off, an editor camera flown as the scene view's is) and the thumbnail stage, the
+       GPU half of asset thumbnails that turns the service's queued scene jobs into 128x128 pixels
+       through a supersampled offscreen render and a frame-ring readback. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Preview</RootNamespace>
+    <AssemblyName>Diligent.Editor.Preview</AssemblyName>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, of which the stage names
+         a few; an unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Scenes\Diligent.Engine.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Graphics\Diligent.Graphics.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI\Diligent.GUI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Hosting\Diligent.GUI.Hosting.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Viewport\Diligent.GUI.Viewport.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Render\Diligent.Render.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Render.Api\Diligent.Render.Api.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Client\Diligent.Runtime.Client.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell\Diligent.Shell.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Camera\Diligent.Editor.Camera.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Core\Diligent.Editor.Core.csproj" />
+  </ItemGroup>
+
+</Project>
