@@ -6,7 +6,18 @@
   <PropertyGroup>
     <RootNamespace>Diligent.Editor.Scene</RootNamespace>
     <AssemblyName>Diligent.Editor.Scene</AssemblyName>
+    <!-- The linked Aliases.cs is a file of global usings; the ones this module does not name are
+         not an unused using of its own. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The linked Aliases.cs declares TextureHandle, which the viewport's capture names: a global
+         using of the RHI assembly, which does not cross an assembly boundary. -->
+    <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Viewport\Diligent.GUI.Viewport.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Graphics\Diligent.Graphics.csproj" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- The view state's [Serialized] body. -->
@@ -25,6 +36,10 @@
     <ProjectReference Include="..\..\Pipeline\Diligent.Render.Pipeline\Diligent.Render.Pipeline.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Behavior\Diligent.Engine.Behavior.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Sequencing\Diligent.Engine.Sequencing.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Run\Diligent.Run.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Json\Diligent.Json.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI.Capture\Diligent.RHI.Capture.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Render.Api\Diligent.Render.Api.csproj" />
   </ItemGroup>
 
 </Project>
