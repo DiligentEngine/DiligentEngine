@@ -1,0 +1,694 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Diagnostics.CodeAnalysis;
+using Diligent.Content;
+using Diligent.Core;
+using Diligent.Core.IO;
+using Diligent.Core.Logging;
+using Diligent.Editor.Core;
+using Diligent.Editor.Mcp;
+using Diligent.Editor.Preview;
+using Diligent.Editor.Project;
+using Diligent.Engine.DefaultApp;
+using Diligent.Engine.Project;
+using Diligent.Fonts.Resource;
+using Diligent.Pipeline.Core;
+using Diligent.Pipeline.Importer;
+using Diligent.Resource;
+using Diligent.Runtime;
+using Diligent.Runtime.Client;
+using Diligent.Scenes;
+using Diligent.Settings;
+
+using CorePath = Diligent.Core.IO.Path;
+using SettingsStore = Diligent.Settings.Settings;
+
+namespace Diligent.Editor.App;
+
+/// What an EditorSession works over. The services are borrowed for its life; the delegates are its
+/// own.
+public sealed class EditorSessionServices
+{
+    public EditorContext? Context;
+
+    public EditorCookService? Cook;
+
+    public BuilderRegistry? Builders;
+
+    public ThumbnailService? Thumbnails;
+
+    /// The per-user editor settings, saved after an open is recorded. Null: not saved.
+    public SettingsStore? UserSettings;
+
+    /// The user's project registry an open is recorded in. Null: not recorded.
+    public ProjectManagerController? Projects;
+
+    /// The embedded runtime the project's resources attach to; both null until the application
+    /// starts it (SetEmbedded), and a headless session runs without one.
+    public IApplicationHost? EmbeddedHost;
+
+    public DefaultApplication? EmbeddedApp;
+
+    /// The plugin parts a project may enable; null is the parts that registered in this binary
+    /// (PluginRegistry). BORROWED.
+    public List<PluginPart>? PluginParts;
+
+    /// What the project's plugins' Tooling parts add their MCP tools through (null: none).
+    /// BORROWED.
+    public McpPluginServices? PluginTools;
+
+    /// What a plugin's Editor part makes its asset pages with, as the editor's own pages are made
+    /// (null: none, and a plugin's pages are not made). BORROWED.
+    public AssetPageServicesSource? PageServices;
+
+    /// Seeds a new project's starter content (the executable composes it); null: none.
+    public Action<EditorContext, EditorProject>? SeedNewProject;
+
+    /// The project opened, its services up: the application brings its views up (the MCP host, the
+    /// pages, the project's layout, else the default).
+    public Action<EditorProject>? OnOpened;
+
+    /// The project is about to close, its services still up, its views' state already saved
+    /// (CaptureState): the views go first, what they add as they go written by the close after.
+    public Action? OnClosing;
+
+    /// The views' state into the store, each time it is written and before the project closes (the
+    /// dock's layout).
+    public Action<SettingsStore>? CaptureState;
+
+    /// A cook finished (its summary on the cook service), the products reloaded and the game UI
+    /// bound again: the views refresh, the user hears.
+    public Action? OnCookFinished;
+
+    /// The project's settings were saved, the game UI's defaults applied again: the views that show
+    /// the settings refresh (the Project page).
+    public Action? OnSettingsChanged;
+}
+
+/// What an Open may do besides open.
+public struct EditorSessionOpenOptions
+{
+    /// A folder with no project becomes one (the command line's fallback; the manager scaffolds only
+    /// through its New Project flow).
+    public bool Scaffold;
+
+    public string ScaffoldName;
+
+    /// The script languages a project this open makes enables (their plugin ids; null:
+    /// EditorProject.NewProjectLanguages).
+    public IReadOnlyList<string>? ScaffoldLanguages;
+
+    /// Seed the starter content into a project this open created.
+    public bool Seed;
+
+    public EditorSessionOpenOptions()
+    {
+        Scaffold = false;
+        ScaffoldName = "Untitled";
+        ScaffoldLanguages = null;
+        Seed = false;
+    }
+}
+
+/// The project the editor has open, out of the application. Opening one (or, from the command line,
+/// scaffolding a bare folder into one) sets up what lives as long as it does: the context's project,
+/// the per-project editor store (dock layout, favourites, open pages), the resources over its cooked
+/// database and its prefabs attached to the embedded runtime, the cook service and the hooks the
+/// context runs it through, the thumbnails, and the game UI's defaults; it records the open in the
+/// user's project registry and seeds a new project's starter content. Closing takes them down in the
+/// reverse order and saves the store. What the views do at those moments (the pages, the layout, the
+/// MCP host) goes through the hooks the application gives it, and their state goes into the store
+/// each time it is written.
+///
+/// The store's section types must be registered (EditorAppSerializables) before an open: a section
+/// it cannot make aborts the load, and a later save would drop what was left out.
+public sealed class EditorSession : IDisposable
+{
+    private readonly EditorSessionServices m_services;
+
+    private EditorProject? m_project;
+
+    /// What the projects' Pipeline parts add to the editor's registries, attached to each project's
+    /// plugin host, which goes before it.
+    private PipelinePluginServices? m_pipelinePlugins;
+
+    /// The export hooks the projects' Tooling parts add, attached to each project's plugin host.
+    private ExportPluginServices? m_exportHooks;
+
+    private SettingsStore? m_store;
+
+    /// Close is closing the views: a save writes, captures nothing.
+    private bool m_closingViews;
+
+    private ResourceManager? m_resources;
+
+    /// The thumbnails' GPU stage while a project is open over an embedded runtime.
+    private ThumbnailStage? m_thumbnailStage;
+
+    public EditorSession(EditorSessionServices services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        m_services = services;
+    }
+
+    /// Null with no project.
+    public EditorProject? Project => m_project;
+
+    /// The per-project editor store (dock layout, favourites, open pages); null with no project.
+    public SettingsStore? Store => m_store;
+
+    /// The resources over the project's cooked database and its authored records
+    /// (EditorProject.ResourceDb); null with no project.
+    public ResourceManager? Resources => m_resources;
+
+    /// The thumbnails' GPU stage while a project is open over an embedded runtime: the application
+    /// stages a job each frame and renders it in the scene renderer's bracket.
+    public ThumbnailStage? Stage => m_thumbnailStage;
+
+    /// Opens the project in `directory`, closing the one open first: false (said on the status line)
+    /// when there is none there and none may be made.
+    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    public bool Open(string directory) => Open(directory, new EditorSessionOpenOptions());
+
+    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    public bool Open(string directory, EditorSessionOpenOptions options)
+    {
+        EditorContext context = m_services.Context!;
+        if (string.IsNullOrEmpty(directory))
+        {
+            context.SetStatus("No project directory - pass one on the command line.");
+            return false;
+        }
+
+        Close();
+        bool seed = false;
+        m_project = EditorProject.Open(directory);
+        if ((m_project == null) && options.Scaffold)
+        {
+            if (EditorProject.Create(directory, options.ScaffoldName,
+                options.ScaffoldLanguages ?? EditorProject.NewProjectLanguages).IsOk)
+            {
+                m_project = EditorProject.Open(directory);
+                seed = (m_project != null) && options.Seed;
+            }
+        }
+
+        if (m_project == null)
+        {
+            context.SetStatus(string.Create(CultureInfo.InvariantCulture,
+                $"Failed to open project: {directory}"));
+            return false;
+        }
+
+        EditorProject project = m_project;
+        context.SetProject(project);
+        LoadPlugins(project, context);
+        ConfigureThumbnails();
+
+        // What the open-time header scans cost (the parse volume decides the partial-parse work).
+        ScanStats source = project.SourceDb.LastScanStats;
+        ScanStats cookedStats = project.CookedDb.LastScanStats;
+        GlobalLogger.Log(LogLevel.Information,
+            $"Editor: project open scan: sources {source.Envelopes} envelopes / {source.BytesOpened / 1024} KB parsed, cooked {cookedStats.Envelopes} envelopes / {cookedStats.BytesOpened / 1024} KB parsed");
+        OpenProjectStore();
+        AttachResources();
+
+        // The GPU half of the thumbnails, once the resources exist (the stage keeps them: a null one
+        // stalls every queued job), on the embedded host whose context holds the scene and render
+        // subsystems. It goes before the service resets, so a job in flight unstages.
+        if ((m_services.EmbeddedHost != null) && (m_services.Thumbnails != null))
+        {
+            m_thumbnailStage = new ThumbnailStage(m_services.EmbeddedHost,
+                m_services.Thumbnails, m_resources);
+        }
+
+        DefaultApplication? app = m_services.EmbeddedApp;
+
+        // Scripted scene loads read the sources.
+        app?.SetContentDatabase(project.SourceDb);
+        ReportPluginsNotLoaded(project, context);
+        ApplyGameUiDefaults();
+        if ((app?.Gui != null) && (project.Settings.DefaultUiFontId == Guid.Empty)
+            && HasFontAssets(project.SourceDb.RootGroup))
+        {
+            // A project with fonts and no default renders no game-UI text: the fix is named.
+            GlobalLogger.Log(LogLevel.Warning,
+                $"UI: game UI has no default font, set Project Settings > Default UI font (the project has fonts, but none is the default, so game-UI text will not render)");
+        }
+
+        context.OnProjectSettingsChanged = () =>
+        {
+            ApplyGameUiDefaults();
+            m_services.OnSettingsChanged?.Invoke();
+        };
+        StartCook();
+
+        m_services.OnOpened?.Invoke(project);
+        if (m_services.Projects != null)
+        {
+            // The open records in the per-user registry, most recent first.
+            m_services.Projects.NoteOpened(directory, project.Name,
+                project.Settings.EngineVersion);
+            if (m_services.UserSettings != null)
+            {
+                _ = EditorSettingsStore.SaveToUserData(m_services.UserSettings);
+            }
+        }
+
+        if (seed && (m_services.SeedNewProject != null))
+        {
+            // Once, before the first cook picks everything up; the assets view shows the new rows
+            // when that cook finishes (its hook).
+            m_services.SeedNewProject(context, project);
+
+            // The seed set the manifest's defaults.
+            _ = project.SaveSettings();
+            m_services.Cook!.RequestCook(false);
+            context.SetStatus("Project created with starter content.");
+        }
+
+        // The project's line follows the starter content's, always.
+        context.SetStatus(string.Create(CultureInfo.InvariantCulture,
+            $"Project: {project.Name}  ({project.Directory})"));
+        return true;
+    }
+
+    /// Closes the project: the views' state saved while they are up, the views (the hook), then the
+    /// cook, the thumbnails, the store written again, the resources, the store, the project last.
+    /// Nothing when none is open.
+    public void Close()
+    {
+        if (m_project == null)
+        {
+            return;
+        }
+
+        EditorContext context = m_services.Context!;
+
+        // The views' state, while they are up.
+        SaveStore();
+
+        // The pages close next, and a page saves its own state as it goes (a scene its view), which
+        // asks for a save: that writes what they add without capturing the views again, or the open
+        // pages would be written as they close, the last leaving none to reopen.
+        m_closingViews = true;
+        m_services.OnClosing?.Invoke();
+        m_closingViews = false;
+
+        // Joins a cook in flight before the databases go.
+        m_services.Cook!.Shutdown();
+
+        // The editor's long work reads the project (an export, an import's writes, a preview): what
+        // waits is dropped and what runs is told to stop and waited for, before the project goes.
+        context.Tasks.CancelAll();
+        context.Tasks.Finish();
+
+        // They reach this session.
+        m_services.Cook.OnCookFinished = null;
+        m_services.Cook.OnContentChanged = null;
+
+        // Unstages and drops its GPU objects while the renderer lives.
+        m_thumbnailStage?.Dispose();
+        m_thumbnailStage = null;
+
+        // In-flight slots outlive harmlessly; the entries drop.
+        m_services.Thumbnails!.Reset();
+
+        // What the views put in it as they closed (the open pages), the views not captured again:
+        // what they were is in it already, and what they are now is closing.
+        WriteStore();
+        context.OnCookRequested = null;
+        context.CookBusy = null;
+        context.AwaitsCook = null;
+        context.OnCookRequestedFor = null;
+        context.OnFavoritesChanged = null;
+        context.OnProjectSettingsChanged = null;
+        if (m_services.EmbeddedApp != null)
+        {
+            // The resources detach before they go; the runtime's consumers are null-tolerant
+            // between projects.
+            m_services.EmbeddedApp.AttachResourceManager(null, m_services.EmbeddedHost!);
+
+            // The sources go with the project.
+            m_services.EmbeddedApp.SetContentDatabase(null);
+        }
+
+        context.Resources = null;
+
+        // The view's predicate asks the manager, which goes next.
+        m_project.ResourceDb.SetFallthrough(null);
+        m_resources?.Dispose();
+        m_resources = null;
+
+        // The project's plugins after what may hold their types (the resources), before the project.
+        context.Plugins = null;
+        context.ExportHooks = null;
+        m_services.EmbeddedApp?.DestroyPluginHost();
+        context.ProjectEditorSettings = null;
+        context.OnProjectEditorSettingsSaveRequested = null;
+        m_store = null;
+        context.SetProject(null);
+        m_project.Dispose();
+        m_project = null;
+        context.SetStatus("Project closed.");
+    }
+
+    /// The embedded runtime's host and application, once they are up (the application starts them
+    /// after this is made).
+    public void SetEmbedded(IApplicationHost host, DefaultApplication app)
+    {
+        m_services.EmbeddedHost = host;
+        m_services.EmbeddedApp = app;
+    }
+
+    /// Writes the per-project store, the views' state captured into it first (not while they close:
+    /// what they were is already in it).
+    public void SaveStore()
+    {
+        if ((m_project == null) || (m_store == null))
+        {
+            return;
+        }
+
+        if ((m_services.CaptureState != null) && !m_closingViews)
+        {
+            m_services.CaptureState(m_store);
+        }
+
+        WriteStore();
+    }
+
+    /// Binds the project's fonts (the default and its others) and its sheets onto the embedded app's
+    /// engine GUI. Idempotent: at project open, after every finished cook (a fresh checkout's first
+    /// cook creates the products the open-time bind missed), and on settings save.
+    public void ApplyGameUiDefaults()
+    {
+        DefaultApplication? app = m_services.EmbeddedApp;
+        if ((m_project == null) || (m_resources == null) || (app == null))
+        {
+            return;
+        }
+
+        // Bound only once cooked: a new project's first open asks before its first cook has made
+        // them, and a bind of a product that is not there warns of a broken reference.
+        ContentDatabase cooked = m_project.CookedDb;
+        bool Ready(Guid id) => (id != Guid.Empty) && (cooked.GetInstance(id) != null);
+
+        Guid fontId = m_project.Settings.DefaultUiFontId;
+
+        // A hold per font bound: the GUI's font service points into each product.
+        List<ResourceHold?> owners = [];
+        try
+        {
+            Font? defaultFont = null;
+            if (Ready(fontId))
+            {
+                Proxy<Font> proxy = m_resources.Bind<Font>(fontId);
+                owners.Add(new ResourceHold(proxy.Handle));
+                defaultFont = proxy.Get;
+            }
+
+            // The other UI fonts, each a family beside the default; always set, so one taken off the
+            // list leaves the game GUI too.
+            List<Font?> extras = [];
+            foreach (Guid id in m_project.Settings.UiFontIds)
+            {
+                if (!Ready(id))
+                {
+                    continue;
+                }
+
+                Proxy<Font> proxy = m_resources.Bind<Font>(id);
+                if (proxy.Get is Font font)
+                {
+                    extras.Add(font);
+                    owners.Add(new ResourceHold(proxy.Handle));
+                }
+            }
+
+            // The engine GUI takes the fonts, and the project's sheets in order (a sheet not cooked
+            // yet resolves once it is: the cook finished callback lands here again).
+            if (app.Gui != null)
+            {
+                app.Gui.SetFonts(defaultFont, System.Runtime.InteropServices.CollectionsMarshal
+                    .AsSpan(extras), System.Runtime.InteropServices.CollectionsMarshal
+                    .AsSpan(owners));
+                app.Gui.SetStyleSheets([.. m_project.Settings.GuiStyleSheetIds]);
+            }
+        }
+        finally
+        {
+            foreach (ResourceHold? owner in owners)
+            {
+                owner?.Dispose();
+            }
+        }
+    }
+
+    /// The project closes with the session; the fields then have nothing left to free.
+    public void Dispose() => Close();
+
+    /// Tells the user which of the project's plugins did not load here (missing or refused), each
+    /// with why in the log; their entries and settings are kept as written.
+    private static void ReportPluginsNotLoaded(EditorProject project, EditorContext context)
+    {
+        List<string> names = [];
+        foreach (EnabledPlugin entry in project.Settings.Plugins)
+        {
+            PluginStatus status = new PluginStatus();
+            PluginStatus.Of(entry, context.Plugins, status);
+            if ((status.State != PluginState.Missing) && (status.State != PluginState.Refused))
+            {
+                continue;
+            }
+
+            if (context.Plugins == null)
+            {
+                // A host logged its own refusals as it loaded.
+                GlobalLogger.Log(LogLevel.Warning,
+                    $"Editor: {status.Reason}; its entry and settings are kept as written");
+            }
+
+            names.Add(entry.Id);
+        }
+
+        if (names.Count > 0)
+        {
+            context.Notify(NoticeKind.Warning, string.Create(CultureInfo.InvariantCulture,
+                $"Plugins not loaded: {string.Join(", ", names)} (the Console says why; their settings are kept)."));
+        }
+    }
+
+    /// Does the source database hold any FontAsset, recursively? Answers "the project has fonts but
+    /// none is the default", so the game UI can warn actionably.
+    private static bool HasFontAssets(Group? group)
+    {
+        if (group == null)
+        {
+            return false;
+        }
+
+        foreach (Instance instance in group.Instances)
+        {
+            if (instance.TypeName == "FontAsset")
+            {
+                return true;
+            }
+        }
+
+        foreach (Group child in group.Groups)
+        {
+            if (HasFontAssets(child))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// Enables the plugins the project enables, those this editor links, in the embedded runtime's
+    /// plugin host, before anything reads their types (the resources, the pages): their Engine,
+    /// Pipeline, Tooling and Editor parts, each part offered the editor's context. Without an
+    /// embedded runtime no plugin loads.
+    private void LoadPlugins(EditorProject project, EditorContext context)
+    {
+        DefaultApplication? app = m_services.EmbeddedApp;
+        PluginHost? plugins = app?.CreatePluginHost(HostRole.Editor);
+        if (plugins == null)
+        {
+            return;
+        }
+
+        _ = plugins.Provide(context);
+        if (m_services.PageServices != null)
+        {
+            _ = plugins.Provide(m_services.PageServices);
+        }
+
+        m_pipelinePlugins ??= new PipelinePluginServices(new PipelineRegistries(
+            m_services.Builders!, context.Importers, context.Creators));
+        m_pipelinePlugins.Attach(plugins);
+        m_services.PluginTools?.Attach(plugins);
+        m_exportHooks ??= new ExportPluginServices();
+        m_exportHooks.Attach(plugins);
+        context.ExportHooks = m_exportHooks;
+        ReadOnlySpan<PluginPart> parts = (m_services.PluginParts != null)
+            ? System.Runtime.InteropServices.CollectionsMarshal.AsSpan(m_services.PluginParts)
+            : PluginRegistry.Parts;
+        ProjectPlugins.Load(plugins, parts, project.Settings, new PluginLoadReport());
+        context.Plugins = plugins;
+    }
+
+    /// Writes the per-project store as it is.
+    private void WriteStore()
+    {
+        if ((m_project != null) && (m_store != null))
+        {
+            _ = ProjectEditorSettings.Save(m_store, m_project.EditorStateRoot());
+        }
+    }
+
+    /// The thumbnail cache under the project's gitignored .cache.
+    private void ConfigureThumbnails()
+    {
+        string thumbsDir = CorePath.Join(m_project!.CacheRoot(), "thumbs");
+        _ = FileSystem.CreateDirectory(thumbsDir);
+        EditorProject project = m_project;
+        EditorCookService cook = m_services.Cook!;
+        m_services.Thumbnails!.Configure(thumbsDir, id => project.SourceDb.GetInstance(id),
+            m_services.Context!.Tasks, m_services.Context.LightLane,
+            id => cook.RecipeHashFor(id), m_project.SourcesRoot());
+
+        // A scene's or a prefab's thumbnail is named by the recipe hashes of what it shows, which
+        // read nought while a cook runs: it waits for the cook rather than file under a passing name.
+        m_services.Thumbnails.SetCookBusy(() => cook.IsReady && !cook.IsIdle);
+    }
+
+    /// The per-project store: absent on a fresh project, its sections then read as defaults.
+    private void OpenProjectStore()
+    {
+        EditorContext context = m_services.Context!;
+        m_store = new SettingsStore();
+        Result loaded = ProjectEditorSettings.Load(m_store, m_project!.EditorStateRoot());
+        if (loaded.IsError && (loaded.Error != ErrorCode.NotFound))
+        {
+            // NotFound is fine; anything else means the store loaded partially, since the store
+            // aborts at the first section it cannot make, and a later save would rewrite the file
+            // from what is left, losing the layout, favourites or open pages.
+            GlobalLogger.Log(LogLevel.Error,
+                $"Editor: editor.project.settings.xml load FAILED (partial store), check for unregistered section types; later saves may drop sections");
+        }
+
+        context.ProjectEditorSettings = m_store;
+        context.OnProjectEditorSettingsSaveRequested = SaveStore;
+
+        // The per-user pinned assets; the browser and picker surface them first.
+        ProjectEditorSettings.ApplyFavorites(context, m_store);
+        context.OnFavoritesChanged = () =>
+        {
+            if ((m_project != null) && (m_store != null))
+            {
+                ProjectEditorSettings.CaptureFavorites(m_services.Context!, m_store);
+                m_services.Context!.RequestProjectEditorSettingsSave();
+            }
+        };
+    }
+
+    /// The project's resources, attached to the embedded runtime (which registers the engine's
+    /// factories into it), decoding on the editor's task pool. They read the project's cooked
+    /// products and, beneath them, the authored records a factory here declares (a prefab), which
+    /// only the sources hold: the manager answers which, from its factories at each lookup, and
+    /// Close takes that answer back before the manager goes.
+    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    private void AttachResources()
+    {
+        LayeredContentDatabase view = m_project!.ResourceDb;
+        m_resources = new ResourceManager(view, m_services.Context!.Tasks);
+
+        // What nothing has held for a while is released; the scenes (every page's and a run's) say
+        // what they use, and a page holds what it shows directly.
+        m_resources.SetUnusedFrames(ResourceManager.ApplicationUnusedFrames);
+        _ = Scene.HoldResources(m_resources);
+        ResourceManager resources = m_resources;
+        view.SetFallthrough(resources.ReadsAuthoredRecord);
+
+        // An asset with a source and no product yet (an uncooked project's first open) waits for the
+        // cook: the page that binds it says so once (EditorPages.CookMissing) instead of a warning
+        // per reference. A reference to no source at all still warns.
+        EditorProject project = m_project;
+        m_resources.SetAwaitsBuild(id => (project.CookedDb.GetInstance(id) == null)
+            && (project.SourceDb.GetInstance(id) != null));
+        m_services.Context.Resources = m_resources;
+        if (m_services.EmbeddedApp != null)
+        {
+            m_services.EmbeddedApp.AttachResourceManager(m_resources, m_services.EmbeddedHost!);
+        }
+    }
+
+    /// The cook over the project, and how the context reaches it.
+    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    private void StartCook()
+    {
+        EditorContext context = m_services.Context!;
+        EditorCookService cook = m_services.Cook!;
+        BuilderRegistry builders = m_services.Builders!;
+        cook.Initialize(m_project!, builders);
+
+        // New code under Code/ is imported as it appears.
+        cook.SetImporters(context.Importers);
+
+        // Pages request re-cooks after saving builder-backed assets.
+        context.OnCookRequested = cook.RequestCook;
+
+        // Cook-gated starts (play waits for the cook): anything in flight, or a request still
+        // waiting to re-issue.
+        context.CookBusy = () => cook.IsReady && !cook.IsIdle;
+
+        // A view drawn before the project was cooked (a scene's thumbnail) asks for what it shows,
+        // and waits while the cook has not made it. A cook that ran and failed is not waited on.
+        EditorProject project = m_project!;
+        context.AwaitsCook = id =>
+        {
+            if (!cook.IsReady || !cook.IsIdle)
+            {
+                return false;
+            }
+
+            Instance? source = project.SourceDb.GetInstance(id);
+            return (source != null) && (cook.BadgeFor(source) == CookBadge.Missing);
+        };
+        context.OnCookRequestedFor = roots => cook.RequestCookFor([.. roots], false);
+        context.SourceAssetTypesOf = (product, outAssets) =>
+            SceneReference.SourceAssetTypesFor(builders, product, outAssets);
+
+        // The build lane's work (an export, an import's writes) reads the databases: mutations and
+        // new cooks wait while it has any, as during a cook.
+        cook.ExternalMutationLock = () => context.Tasks.IsLaneBusy(context.BuildLane);
+        cook.OnCookFinished = CookFinished;
+
+        // What changed under Content/ outside the editor reaches the open pages, the thumbnails and
+        // the asset selection; the assets view follows the database's revision.
+        cook.OnContentChanged = context.ApplyContentChanges;
+    }
+
+    /// Rebuilt products swap in behind their handles (live scenes see them, no reopen), then the
+    /// game UI binds again (a fresh checkout's first cook makes what the open-time bind missed;
+    /// AFTER the reload, since the game UI borrows the font product itself).
+    private void CookFinished()
+    {
+        // Recipe hashes moved; unchanged ones load from disk.
+        m_services.Thumbnails!.InvalidateAll();
+        if (m_resources != null)
+        {
+            foreach (Guid product in m_services.Cook!.LastCookedProducts)
+            {
+                m_resources.Reload(product);
+            }
+        }
+
+        ApplyGameUiDefaults();
+        m_services.OnCookFinished?.Invoke();
+    }
+}

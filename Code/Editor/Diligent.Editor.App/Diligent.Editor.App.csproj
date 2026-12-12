@@ -1,0 +1,73 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The editor's APPLICATION: the window and its dock, the pages and panels every asset kind
+       shares (the asset browser, the console, the problems list, the profiler, the MCP panel), the
+       project manager and its home view, the dialogs (import, export, preferences, settings,
+       templates, pickers), the action bars and the command palette, the property source every
+       inspector row is built from, and the editor's own MCP host over HTTP. The per-domain editors
+       above this one (Scene, Materials, Animation, ...) plug their pages into it. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.App</RootNamespace>
+    <AssemblyName>Diligent.Editor.App</AssemblyName>
+    <!-- The linked dock aliases declare both ids; this module names one of them. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The dock ids are a global alias of the docking module, which a consumer does not inherit:
+         the file is linked in, as the RHI's handle aliases are elsewhere in this port. -->
+    <Compile Include="..\..\Foundation\Diligent.GUI.Docking\Aliases.cs" Link="DockAliases.cs" />
+    <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts\Diligent.Fonts.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.DistanceField\Diligent.Fonts.DistanceField.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.TrueType\Diligent.Fonts.TrueType.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI\Diligent.GUI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Code\Diligent.GUI.Code.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Docking\Diligent.GUI.Docking.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Inspector\Diligent.GUI.Inspector.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Testing\Diligent.GUI.Testing.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Toolkit\Diligent.GUI.Toolkit.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Http\Diligent.Http.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Http.Client\Diligent.Http.Client.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Zip\Diligent.Zip.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Json\Diligent.Json.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Mcp\Diligent.Mcp.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Mcp.Http\Diligent.Mcp.Http.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Profiling\Diligent.Profiling.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Profiling.Capture\Diligent.Profiling.Capture.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Profiling.GUI\Diligent.Profiling.GUI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI.Capture\Diligent.RHI.Capture.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell\Diligent.Shell.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Project\Diligent.Engine.Project.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.Resource\Diligent.Fonts.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Graphics\Diligent.Graphics.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Hosting\Diligent.GUI.Hosting.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.HarfBuzz\Diligent.Fonts.HarfBuzz.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.Bidi\Diligent.Fonts.Bidi.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Core\Diligent.Editor.Core.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Mcp\Diligent.Editor.Mcp.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Preview\Diligent.Editor.Preview.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Project\Diligent.Editor.Project.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.ViewportTools\Diligent.Editor.ViewportTools.csproj" />
+  </ItemGroup>
+
+</Project>
