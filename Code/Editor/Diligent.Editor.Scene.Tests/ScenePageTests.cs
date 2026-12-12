@@ -1177,6 +1177,343 @@ public class ScenePageTests
         page.OnClose();
     }
 
+    [Fact]
+    public void InspectorNothingSelectedSaysSoAnEntityShowsItsHeadEntityTransformAndEachComponentAddComponentAndItsUndo()
+    {
+        using Bed bed = new Bed("scratch_scene_page_inspector_head");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneInspectorView? inspector = page.Inspector;
+        Assert.NotNull(inspector);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        Node content = page.Content;
+        Assert.True(FindId<Node>(content, "inspector-state")!.Displayed);
+        Assert.False(inspector.Grid!.Displayed);
+
+        page.EditContext.EntitySelection.Set(bed.Crate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.False(FindId<Node>(content, "inspector-state")!.Displayed);
+        Assert.Equal("Crate", FindId<TextField>(content, "inspector-name")!.Text);
+        Assert.Equal("Entity", inspector.Kind);
+        Assert.Equal("Entity | Transform", inspector.SectionTitles());
+
+        List<string> addable = [];
+        inspector.AddableComponents(addable);
+        Assert.Contains("LightComponent", addable);
+
+        Assert.True(inspector.AddComponent("LightComponent"));
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Entity | Transform | Light", inspector.SectionTitles());
+
+        // One step.
+        page.Commands.Undo();
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Entity | Transform", inspector.SectionTitles());
+        page.OnClose();
+    }
+
+    [Fact]
+    public void InspectorATransformEditAndAComponentEditAreEachOneUndoStepTwoEditsOfOneRowAreTwo()
+    {
+        using Bed bed = new Bed("scratch_scene_page_inspector_edits");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneInspectorView inspector = page.Inspector!;
+        page.EditContext.EntitySelection.Set(bed.Crate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(inspector.AddComponent("LightComponent"));
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        Diligent.Scenes.Scene scene = page.LiveScene!;
+        Commit(page, bed, inspector.PathOf("Transform", "Position.x"), 4.0);
+        Assert.Equal(4.0f, scene.GetLocalTransform(scene.FindEntity(bed.Crate)).Position.X);
+
+        string intensity = inspector.PathOf("Light", "Intensity");
+        Commit(page, bed, intensity, 7.0);
+        Commit(page, bed, intensity, 9.0);
+        Assert.Equal(9.0f, LightOf(page, bed.Crate).Intensity);
+
+        page.Commands.Undo();
+
+        // The second edit alone.
+        Assert.Equal(7.0f, LightOf(page, bed.Crate).Intensity);
+        page.Commands.Undo();
+        Assert.NotEqual(7.0f, LightOf(page, bed.Crate).Intensity);
+        page.Commands.Redo();
+        Assert.Equal(7.0f, LightOf(page, bed.Crate).Intensity);
+        page.Commands.Undo();
+
+        // The transform.
+        page.Commands.Undo();
+        Assert.Equal(0.0f, scene.GetLocalTransform(scene.FindEntity(bed.Crate)).Position.X);
+        page.OnClose();
+    }
+
+    /// A frame where nothing moved costs the grid no layout; a value moved from outside reaches it.
+    [Fact]
+    public void InspectorAFrameWhereNothingMovedCostsTheGridNoLayoutAValueMovedFromOutsideReachesIt()
+    {
+        // The extras look every frame too.
+        BuiltinInspectorExtras.Register();
+
+        using Bed bed = new Bed("scratch_scene_page_inspector_idle");
+        SceneEditorPage page = bed.Open(bed.Level);
+        Shown shown = new Shown(page);
+        SceneInspectorView inspector = page.Inspector!;
+
+        // An entity selected: the inspector looks at it every frame.
+        page.EditContext.EntitySelection.Set(bed.Crate);
+        Settle(page, bed, shown);
+        Frame(page, bed, shown);
+        Assert.False(Waiting(shown),
+            "the inspector found nothing new, so nothing is laid out again");
+
+        Diligent.Scenes.Scene scene = page.LiveScene!;
+        EntityHandle crate = scene.FindEntity(bed.Crate);
+        Transform moved = scene.GetLocalTransform(crate);
+
+        // Moved from outside the inspector (a gizmo's drag, a simulation).
+        moved.Position = new Float3(12.5f, moved.Position.Y, moved.Position.Z);
+        scene.SetLocalTransform(crate, moved);
+        Frame(page, bed, shown);
+        Assert.True(Waiting(shown), "the grid heard of it and shows it");
+        shown.Root.UpdateLayout();
+
+        PropertyValue shownX = inspector.Grid!.ReadPropertyValue(
+            inspector.PathOf("Transform", "Position.x"), PropertyKind.Float);
+        Assert.True(Abs(shownX.Value.AsFloat - 12.5f) < 1e-4f);
+
+        // The scene selected: its settings, and their extras (the physics block's collision
+        // groups), are looked at every frame the same way.
+        shown.Click(page.Hierarchy!.Tree!, 0);
+        Settle(page, bed, shown);
+
+        List<Diligent.GUI.PropertyInfo> rows = [];
+        inspector.Sections.GetProperties(string.Empty, rows);
+        bool groups = false;
+        foreach (Diligent.GUI.PropertyInfo row in rows)
+        {
+            groups = groups || (row.DisplayName == "Collision Groups");
+        }
+
+        Assert.True(groups, "the extras show");
+        Frame(page, bed, shown);
+        Assert.False(Waiting(shown));
+        shown.Detach();
+        page.OnClose();
+    }
+
+    [Fact]
+    public void InspectorSeveralEntitiesEditedAtOnceAComponentsHeaderHasItsVerbsReadOnlyWhileThePageSimulates()
+    {
+        using Bed bed = new Bed("scratch_scene_page_inspector_several");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneInspectorView inspector = page.Inspector!;
+        Guid lamp = page.EditContext.CreateEntity("Lamp");
+        page.EditContext.EntitySelection.Set([bed.Crate, lamp]);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("2 entities", inspector.Kind);
+
+        // To both.
+        Assert.True(inspector.AddComponent("LightComponent"));
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Entity | Transform | Light", inspector.SectionTitles());
+
+        string intensity = inspector.PathOf("Light", "Intensity");
+        Commit(page, bed, intensity, 3.0);
+        Assert.Equal(3.0f, LightOf(page, lamp).Intensity);
+        Assert.Equal(3.0f, LightOf(page, bed.Crate).Intensity);
+
+        // The header's verbs: Remove Component takes it from both, one undo brings it back.
+        Shown shown = new Shown(page);
+        Assert.True(inspector.OpenHeaderMenu("#Light"));
+
+        Menu? menu = inspector.Grid!.RowMenu;
+        Assert.NotNull(menu);
+        MenuItem? remove = ItemNamed(menu, "Remove Component");
+        Assert.NotNull(remove);
+        _ = remove.HandleActivate();
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Entity | Transform", inspector.SectionTitles());
+        page.Commands.Undo();
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal("Entity | Transform | Light", inspector.SectionTitles());
+
+        // Simulating: read only, and said.
+        page.StartSimulation();
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(inspector.Sections.ReadOnly);
+        Assert.True(FindId<Node>(page.Content, "inspector-note")!.Displayed);
+
+        Diligent.GUI.Button? addComponent =
+            FindId<Diligent.GUI.Button>(page.Content, "inspector-add");
+        Assert.NotNull(addComponent);
+        Assert.False(addComponent.Enabled,
+            "Add Component is off too, not refused without a word");
+
+        inspector.Sections.BeginEdit(intensity);
+        inspector.Sections.CommitEdit(intensity, new PropertyWrite(new Variant(5.0)));
+        Assert.Equal(3.0f, LightOf(page, lamp).Intensity);
+
+        page.StopSimulation();
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.False(inspector.Sections.ReadOnly);
+        Assert.True(addComponent.Enabled);
+        shown.Detach();
+        page.OnClose();
+    }
+
+    [Fact]
+    public void InspectorAnEntityReferenceIsASlotOverTheScenesEntitiesItsNameAPickFromTheEntityPickerADraggedEntityOneUndoEach()
+    {
+        using Bed bed = new Bed("scratch_scene_page_entity_ref");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneInspectorView inspector = page.Inspector!;
+        Guid lamp = page.EditContext.CreateEntity("Lamp");
+        page.EditContext.EntitySelection.Set(bed.Crate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(inspector.AddComponent("InstanceMemberComponent"));
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+
+        Shown shown = new Shown(page);
+        string path = inspector.PathOf("Instance Member", "InstancedMesh");
+        Assert.NotEqual(string.Empty, path);
+
+        // The entity slot, not the asset one.
+        EntityRefEditor? slot = inspector.Grid!.FindEditor(path) as EntityRefEditor;
+        Assert.NotNull(slot);
+        Assert.Equal("Not set", slot.Slot.ShownName);
+
+        // The pick: the entity picker, the scene as the hierarchy shows it; a search keeps a
+        // match.
+        int before = page.Commands.UndoIndex;
+        Assert.True(page.PickEntity(slot.Request()));
+
+        EntityPickerWindow? picker = page.EntityPicker;
+        Assert.NotNull(picker);
+        Assert.True(picker.IsOpen);
+        Assert.Equal(Rows(page.Hierarchy!), PickerRows(picker));
+        Assert.Equal("Level |   Crate |   Lamp", PickerRows(picker));
+        Assert.Equal(string.Empty, LitName(picker));
+        Assert.Equal("Enter picks, Esc closes", picker.Hint);
+
+        // The scene's row: no pick.
+        picker.Step(-1);
+        picker.PickLit();
+        Assert.True(picker.IsOpen);
+
+        picker.Search("la");
+        Assert.Equal("Level |   Lamp", PickerRows(picker));
+        Assert.Equal("Lamp", LitName(picker));
+        picker.Search("nothing like it");
+        Assert.Equal("No entity matches \"nothing like it\".", picker.State);
+        picker.Search("la");
+        picker.PickLit();
+        Assert.False(picker.IsOpen);
+        Assert.True(page.Commands.UndoIndex > before);
+
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        shown.Root.UpdateLayout();
+        Assert.Equal(lamp, MemberOf(page, bed.Crate).InstancedMesh.Id);
+
+        slot = inspector.Grid.FindEditor(path) as EntityRefEditor;
+        Assert.NotNull(slot);
+        Assert.Equal("Lamp", slot.Slot.ShownName);
+
+        // Again: the current entity lit, the foot saying Esc keeps it; its close writes nothing
+        // (no None to slip onto: the slot's own clear sets nothing).
+        int picked = page.Commands.UndoIndex;
+        Assert.True(page.PickEntity(slot.Request()));
+        Assert.Equal("Lamp", LitName(picker));
+        Assert.Equal("Enter picks, Esc keeps Lamp", picker.Hint);
+        Assert.NotNull(picker.CloseButton);
+        Assert.True(picker.CloseButton.HandleActivate());
+        Assert.False(picker.IsOpen);
+        Assert.Equal(picked, page.Commands.UndoIndex);
+
+        // One step (the index counts a group's markers too).
+        page.Commands.Undo();
+        Assert.Equal(before, page.Commands.UndoIndex);
+        Assert.True(MemberOf(page, bed.Crate).InstancedMesh.IsNil);
+
+        // A dragged entity, as from the hierarchy; a clear.
+        DragPayload dragged = new DragPayload();
+        EntityDrag.Payload([bed.Crate], "Crate", dragged);
+        Assert.True(slot.Take(dragged));
+        Assert.Equal(bed.Crate, MemberOf(page, bed.Crate).InstancedMesh.Id);
+        slot.Assign(Guid.Empty);
+        Assert.True(MemberOf(page, bed.Crate).InstancedMesh.IsNil);
+        shown.Detach();
+        page.OnClose();
+    }
+
+    /// One frame of the page, the sheet over what it changed.
+    private static void Frame(SceneEditorPage page, Bed bed, Shown shown)
+    {
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        shown.Restyle();
+    }
+
+    /// A few frames, each laid out.
+    private static void Settle(SceneEditorPage page, Bed bed, Shown shown)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            Frame(page, bed, shown);
+            shown.Root.UpdateLayout();
+        }
+    }
+
+    /// Whether anything waits to be laid out again.
+    private static bool Waiting(Shown shown) =>
+        shown.Root.IsLayoutDirty || shown.Root.HasLayoutDirtyDescendant;
+
+    /// The scene's light on `entity`.
+    ///
+    /// THE BEEF TOOK ITS ADDRESS and read through the pointer; the port asks the manager for the
+    /// component by reference, which is the same read without an address.
+    private static ref LightComponent LightOf(SceneEditorPage page, Guid entity)
+    {
+        LightComponentManager? lights =
+            page.EditContext.FindManager(typeof(LightComponent)) as LightComponentManager;
+        Assert.NotNull(lights);
+        return ref lights.Get(page.LiveScene!.FindEntity(entity));
+    }
+
+    /// The scene's instance member on `entity`, by reference as LightOf is.
+    private static ref InstanceMemberComponent MemberOf(SceneEditorPage page, Guid entity)
+    {
+        InstanceMemberComponentManager? members =
+            page.EditContext.FindManager(typeof(InstanceMemberComponent))
+                as InstanceMemberComponentManager;
+        Assert.NotNull(members);
+        return ref members.Get(page.LiveScene!.FindEntity(entity));
+    }
+
+    /// An edit of `path` through the inspector's sections to `value`, as the grid makes one, and a
+    /// frame.
+    private static void Commit(SceneEditorPage page, Bed bed, string path, double value)
+    {
+        page.Inspector!.Sections.BeginEdit(path);
+        page.Inspector.Sections.CommitEdit(path, new PropertyWrite(new Variant(value)));
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+    }
+
+    /// The picker's rows, by " | ", as the window spells them.
+    private static string PickerRows(EntityPickerWindow picker)
+    {
+        System.Text.StringBuilder text = new System.Text.StringBuilder();
+        picker.Rows(text);
+        return text.ToString();
+    }
+
+    /// The name of the row the picker has lit, or empty.
+    private static string LitName(EntityPickerWindow picker)
+    {
+        System.Text.StringBuilder text = new System.Text.StringBuilder();
+        picker.LitName(text);
+        return text.ToString();
+    }
+
     /// The hierarchy's rows, by " | ", as the view spells them.
     private static string Rows(SceneHierarchyView tree)
     {
