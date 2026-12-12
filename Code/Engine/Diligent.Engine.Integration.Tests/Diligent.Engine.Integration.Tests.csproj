@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- What crosses two domains inside the Engine collection: a real animation's events and a real
+       Jolt contact reaching an entity's behaviours, with nothing between the domain and the
+       behaviour system, and root motion walking a real character. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.Integration.Tests</RootNamespace>
+    <AssemblyName>Diligent.Engine.Integration.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Engine.Animation\Diligent.Engine.Animation.csproj" />
+    <ProjectReference Include="..\Diligent.Engine.Behavior\Diligent.Engine.Behavior.csproj" />
+    <ProjectReference Include="..\Diligent.Engine.Physics\Diligent.Engine.Physics.csproj" />
+    <ProjectReference Include="..\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+    <ProjectReference Include="..\Diligent.Engine.Scenes\Diligent.Engine.Scenes.csproj" />
+  </ItemGroup>
+
+</Project>

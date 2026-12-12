@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 7,374 tests pass over 173 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows), measured 2026-12-11 over the whole solution, each suite run from its own output directory (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 rows, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 1327 under `Code/` |
+| `.bf` files left to translate | 1319 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4922,6 +4922,53 @@ samples returns none. So the flags parse and arm and never fire here. Carried ac
 stands, because the framework is also the base for anything else built on it, but worth knowing
 before someone passes `--screenshot` to a sample and waits for a file.
 
+## The Engine collection's integration suites
+
+Two test-only projects under `Engine/` that the wave rows never named, each one of the "unblocked
+blocked suite" cases the order's own note warns rots quietly: both libraries are ported now, so
+both suites are owed.
+
+- [x] `Engine.DefaultApp.Integration.Tests` (0 code, 279 tests; measured 279 test lines, 326 in
+      C#). COMPLETE, 8 cases, the Beef's 8. The net spawn resolver's BODY against a real content
+      database and the resource manager that loads its prefabs (a stored prefab resolving into a
+      live entity with its subtree, two spawns not aliasing, a prefab nothing has loaded arriving in
+      its own frame, and the three failure paths that must each produce NO entity), and which
+      databases a scene's spawns load through (the cooked over the sources, a database alone being
+      no source). Its fixture gains a `StorePrefab`, which the Beef repeated in both files.
+- [x] `Engine.Integration.Tests` (0 code, 577 tests; measured 577 test lines, 453 in C#). COMPLETE,
+      5 cases, the Beef's 5. What crosses two domains: a real animation's one-shot ending and a
+      clip's authored event reaching an entity's behaviours, a real Jolt collision and trigger
+      reaching them, and root motion walking a real character into a wall.
+      THE TWO FIXTURES ARE ONE. The Beef's `ContactWorld` and `AnimationWorld` each registered the
+      AngelScript backend, populated the script surface, handed every runtime a bind of it, then
+      COMPILED and HARVESTED a class per case and read the results back through
+      `runtime.GetProperty`; what differed between the two was only which domain's subsystem they
+      added. A behaviour is a type in this assembly now, so one fixture takes the domain as an
+      argument, registers the behaviour and reads its fields.
+      THE SUITE RUNS SERIAL, assembly wide: Jolt's allocator is process wide and two worlds
+      standing up at once free its temp allocator out of order, which ABORTS the process. Measured,
+      not assumed: the four domain event cases passed, and adding the root motion case in a second
+      class aborted the run with "TempAllocator: Freeing in the wrong order" before one result was
+      reported. The engine's own physics suites use a collection for the same reason.
+
+ONE GAP IN THE BEHAVIOUR MODULE, found by the contact case and closed with it (decision 36 below).
+A domain's entity event may carry SEVERAL values, and physics posts a contact with the other
+entity, the point, the normal and the speed; `BehaviorSystem.OnEntityEvent` delivered only the
+first, so a native behaviour could know THAT it was hit and nothing about how hard or where. The
+Beef's script path passed every argument, so this was a loss against the engine being ported rather
+than a simplification. `BehaviorArgs` carries them now, `SubscribeArgs` is the handler that wants
+them, and the one value `Subscribe` is unchanged and still the common form.
+
+ONE FLAKE FOUND AND FIXED in `Engine.Run.Tests`, which is worth the words because the mechanism is
+general. `AContributedServiceIsInEveryRun...` failed in the full battery and in a loaded run, and
+passed three runs out of three idle. `RunServiceContributions.Global` keeps the live runs in a plain
+list: a run adds itself as it is made, and `Add` walks that list to install a contribution into
+every run already alive. A real host does both on its main thread, so the engine needs no lock;
+xunit runs test CLASSES in parallel, and a class constructing an ApplicationRun while another adds
+a contribution races on that list, which showed as a LOST ADD (the service missing from a run that
+was alive before the contribution). The suite is serial assembly wide now, which also covers its
+socket cases and its scratch folders, and it passed five runs out of five including under load.
+
 ## Block 4, the Tools
 
 Eight files and 1,607 lines by decision 28's table, and they are NOT all reachable before the
@@ -6558,6 +6605,34 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     `Engine.Input`) whose suites drive them by name, and the alternative was a mixed convention
     where new modules named one thing and landed ones another. The cases' substance is unchanged:
     43 of them still pass, 31 audio and 12 input.
+
+36. **2026-12-11. A behaviour message carries EVERY value its event had, not only the first.**
+    Found by the contact case of `Engine.Integration.Tests` while translating it, and closed with
+    it rather than recorded as a gap.
+
+    `BehaviorSystem.OnEntityEvent` took a domain's entity event and queued it with
+    `ValueOf(entityEvent.Args[0])`: the first value and nothing else. Physics posts a contact with
+    FOUR (the other entity, the point, the normal and the speed), and the Beef's script path passed
+    all four into the handler, so a behaviour that heard only the first knew that it was hit and
+    nothing about how hard or where. That is a loss against the engine being ported, not a
+    simplification of it, and the suite exists to prove the four cross the boundary intact.
+
+    WHAT WAS ADDED, and it is additive: `BehaviorArgs`, a readonly struct over the values with a
+    `First`, a `Count` and an indexer that answers None past the end, so a handler reading an
+    argument a sender did not pass gets nothing rather than a fault; `BehaviorMessages.SubscribeArgs`
+    for a handler that wants them all; and `Deliver(name, BehaviorArgs)` beside the one value form,
+    which a `Send` still uses. The single value `Subscribe(name, Action<BehaviorValue>)` is
+    unchanged and remains the common form, since most messages carry one value.
+
+    NAMED APART RATHER THAN OVERLOADED, which the compiler decided: a lambda cannot choose between
+    `Action<BehaviorValue>` and `Action<BehaviorArgs>`, so an overload would have broken every
+    existing `Subscribe(name, v => ...)` on an ambiguity. Measured: it did, in both behaviour
+    suites, before the rename.
+
+    THE QUEUE CARRIES THE ARRAY. A pending message holds the values it was given and hands them to
+    the handler as `BehaviorArgs`; a send with one value allocates nothing, as before. The 43
+    behaviour cases and the 46 run cases pass unchanged, and the contact case reads all four
+    arguments through real Jolt contacts.
 
 ## Open questions
 

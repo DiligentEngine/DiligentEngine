@@ -9,7 +9,6 @@ namespace Diligent.Engine.Run.Tests;
 /// A run's saves: the global store and the slots in one folder. Slots apart from the global store,
 /// opened, read, listed by the time saved inside each, copied, deleted; names folded; the two write
 /// rules; unreadable files. Every time comes from a clock the test sets, so nothing sleeps.
-[Collection("RunSaves")]
 public sealed class RunSavesTests
 {
     private long m_now = 1000;

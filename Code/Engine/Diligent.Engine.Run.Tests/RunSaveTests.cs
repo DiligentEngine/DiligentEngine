@@ -7,7 +7,6 @@ using static Diligent.Core.IO.FileSystem;
 namespace Diligent.Engine.Run.Tests;
 
 /// One store of a run's saves: the values a game keeps between runs, in a file the host names.
-[Collection("RunSaves")]
 public sealed class RunSaveTests
 {
     [Fact]

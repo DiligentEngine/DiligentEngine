@@ -20,7 +20,6 @@ namespace Diligent.Engine.Run.Tests;
 /// These were the Beef's `NetFacade` cases. The facade is gone (decision 35) and its half lives on
 /// the controller, which is the object that outlives endpoints, so the cases read against the
 /// controller and measure the same behaviour.
-[Collection("RunNetworking")]
 public sealed class NetworkSpawnTests
 {
     [Fact]

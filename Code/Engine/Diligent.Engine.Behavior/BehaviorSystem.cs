@@ -171,10 +171,20 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
     /// the tick's top level, because the domain posts from inside its own step.
     public void OnEntityEvent(Scene scene, EntityEvent entityEvent)
     {
-        BehaviorValue payload = entityEvent.Args.IsEmpty
-            ? BehaviorValue.None
-            : ValueOf(entityEvent.Args[0]);
-        m_messages.Add(new PendingMessage(entityEvent.Target, entityEvent.Name, payload));
+        // EVERY argument, not only the first: physics posts a contact with the other entity, the
+        // point, the normal and the speed, and a behaviour that hears only the first knows that it
+        // was hit and nothing about how hard. The Beef's script path passed them all.
+        BehaviorValue[]? args = null;
+        if (!entityEvent.Args.IsEmpty)
+        {
+            args = new BehaviorValue[entityEvent.Args.Length];
+            for (int i = 0; i < entityEvent.Args.Length; i++)
+            {
+                args[i] = ValueOf(entityEvent.Args[i]);
+            }
+        }
+
+        m_messages.Add(new PendingMessage(entityEvent.Target, entityEvent.Name, args));
     }
 
     /// Sends `message` to `target`'s behaviours, delivered at the tick's top level rather than
@@ -640,7 +650,7 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
 
             PendingMessage message = pending;
             _ = Invoke(behavior, pending.Target,
-                b => b.Messages.Deliver(message.Name, message.Payload), message.Name);
+                b => b.Messages.Deliver(message.Name, message.Args), message.Name);
         }
     }
 
@@ -872,11 +882,24 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
     /// One queued message: who it is for, its name, and its value.
     private readonly struct PendingMessage
     {
+        private readonly BehaviorValue[]? m_args;
+
         public PendingMessage(EntityHandle target, string name, BehaviorValue payload)
         {
             Target = target;
             Name = name;
             Payload = payload;
+            m_args = null;
+        }
+
+        /// A message carrying SEVERAL values (a domain's entity event). `args` null is a message
+        /// with none.
+        public PendingMessage(EntityHandle target, string name, BehaviorValue[]? args)
+        {
+            Target = target;
+            Name = name;
+            Payload = ((args != null) && (args.Length != 0)) ? args[0] : BehaviorValue.None;
+            m_args = args;
         }
 
         public EntityHandle Target { get; }
@@ -884,6 +907,10 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
         public string Name { get; }
 
         public BehaviorValue Payload { get; }
+
+        /// What the handler is given: every value when the message carried several.
+        public BehaviorArgs Args =>
+            (m_args != null) ? new BehaviorArgs(m_args) : new BehaviorArgs(Payload);
     }
 
 }

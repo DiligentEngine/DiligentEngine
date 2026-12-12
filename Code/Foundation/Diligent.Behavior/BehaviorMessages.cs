@@ -18,8 +18,8 @@ namespace Diligent.Behavior;
 /// game nothing it was not already writing, since the handler has to exist either way.
 public sealed class BehaviorMessages
 {
-    private readonly Dictionary<string, Action<BehaviorValue>> m_handlers =
-        new Dictionary<string, Action<BehaviorValue>>(StringComparer.Ordinal);
+    private readonly Dictionary<string, Action<BehaviorArgs>> m_handlers =
+        new Dictionary<string, Action<BehaviorArgs>>(StringComparer.Ordinal);
 
     /// The names this behaviour listens for. Used by the scene's system to decide what to
     /// subscribe to, so the order is the order they were declared in.
@@ -29,10 +29,13 @@ public sealed class BehaviorMessages
 
     public int Count => m_names.Count;
 
-    /// Listens for `name`, replacing whatever listened for it before. A behaviour calls this in
-    /// its start (or its constructor), not mid handler: the engine reads the set while it
-    /// dispatches.
-    public void Subscribe(string name, Action<BehaviorValue> handler)
+    /// Listens for `name` with EVERY value the message carries, which is what a domain's entity
+    /// event may have several of (a contact's other entity, point, normal and speed).
+    ///
+    /// NAMED APART rather than an overload of Subscribe: a lambda cannot choose between
+    /// `Action&lt;BehaviorValue&gt;` and `Action&lt;BehaviorArgs&gt;`, so every existing
+    /// `Subscribe(name, v => ...)` would have stopped compiling on an ambiguity.
+    public void SubscribeArgs(string name, Action<BehaviorArgs> handler)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(handler);
@@ -45,11 +48,18 @@ public sealed class BehaviorMessages
         m_handlers[name] = handler;
     }
 
+    /// For a message the handler wants ONE value of, which is most of them.
+    public void Subscribe(string name, Action<BehaviorValue> handler)
+    {
+        ArgumentNullException.ThrowIfNull(handler);
+        SubscribeArgs(name, args => handler(args.First));
+    }
+
     /// For a message whose payload the handler does not want.
     public void Subscribe(string name, Action handler)
     {
         ArgumentNullException.ThrowIfNull(handler);
-        Subscribe(name, _ => handler());
+        SubscribeArgs(name, _ => handler());
     }
 
     public void Unsubscribe(string name)
@@ -64,16 +74,20 @@ public sealed class BehaviorMessages
 
     /// Runs the handler for `name`, if there is one. The caller owns the gating decisions (an
     /// inactive entity hears nothing, a faulted behaviour hears nothing); this only dispatches.
-    public bool Deliver(string name, BehaviorValue payload)
+    public bool Deliver(string name, BehaviorArgs args)
     {
-        if (!m_handlers.TryGetValue(name, out Action<BehaviorValue>? handler))
+        if (!m_handlers.TryGetValue(name, out Action<BehaviorArgs>? handler))
         {
             return false;
         }
 
-        handler(payload);
+        handler(args);
         return true;
     }
+
+    /// The one value form, which is what a send carries.
+    public bool Deliver(string name, BehaviorValue payload) =>
+        Deliver(name, new BehaviorArgs(payload));
 
     public void Clear()
     {
