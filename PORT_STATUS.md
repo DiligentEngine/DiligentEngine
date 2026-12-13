@@ -108,13 +108,24 @@ calling `emscripten_sleep` being the only way a WebGPU future resolves on the we
       move from Beef-to-wasm to .NET-to-wasm, not a regression in ported code, and it would have
       surfaced on whichever web sample ran first.
 
-      WHAT GETS IT RUNNING, the user's to choose: either an older SDK for the web samples (the
-      Beef era build worked, and 10.0.401 is on this machine), or the creation path stops blocking,
-      resolving the adapter and the device through async interop before managed rendering starts
-      and keeping every wait off the frame. The second is the durable one and retires the Beef
-      shaped synchronous PumpUntil; it is an engine change to the web tier rather than a port
-      translation, which is why it is not made here. The projects are left on ASYNCIFY with the
-      exception switch, that being the state the first of those two fixes needs.
+      WHAT GETS IT RUNNING, AND THERE IS A WORKING REFERENCE FOR IT. An older SDK is NOT the
+      answer: the artefact that did render a triangle was built with 11.0.1, the same pack as
+      here. It was a DIFFERENT PROJECT, the user's Assiduous experiment, and its browser backend
+      is built the other way round: `webgpu-shim.js` holds the WebGPU objects in index addressed
+      tables with C# holding indices, and its `initialize()` AWAITS `navigator.gpu.requestAdapter`
+      and `requestDevice` IN JAVASCRIPT, handing managed code a device that is already live. Its
+      README says as much, that "the browser backend binds navigator.gpu directly rather than
+      loading a WebGPU implementation". Nothing inside wasm ever waits there, so it needs no
+      asyncify, no JSPI and no emscripten_sleep, and a readback goes the same way (`fetchReadback`
+      is async on the JS side).
+
+      This port does the opposite: wgpu.Net and the emdawnwebgpu port put a C implementation
+      INSIDE the module and PumpUntil waits on its futures from managed code. So the fix is to
+      move the waiting to JavaScript: resolve the adapter and the device there during
+      initialisation, keep buffer map and work done async on that side too, and the synchronous
+      pump has nothing left to wait for. That is an engine change to the web tier rather than a
+      port translation, which is why it is not made here. The projects are left on ASYNCIFY with
+      the exception switch, which is the furthest the current architecture gets.
 
       TWO LOADER BUGS FIXED ALONG THE WAY, in all three browser samples' main.js: the .NET 11
       loader has no `withConsoleForwarding`, so the call threw before the runtime was ever asked
