@@ -63,7 +63,17 @@ if (!('gpu' in navigator)) {
   note('WebGPU is exposed, starting the runtime');
 
   try {
-    const { runMain } = await dotnet.withConsoleForwarding().create();
+    // PLAIN create(). The .NET 11 loader has no withConsoleForwarding: the builder exposes
+    // withConfig, withDiagnosticTracing, withRuntimeOptions and the rest, and nothing of that
+    // name, so calling it threw "dotnet.withConsoleForwarding is not a function" before the
+    // runtime was ever asked to start. Managed stdout reaches the browser console without it.
+    //
+    // THE PRELOADED PACKAGE IS FETCHED FROM THE SITE ROOT, not from _framework, and a
+    // withModuleConfig locateFile does NOT redirect it: .NET's loader builds its own module
+    // config and the generated loader ends up asking for the bare name, which resolves against
+    // the document. So the package is published at the root as well, and the project's copy
+    // target puts it there.
+    const { runMain } = await dotnet.create();
 
     // Main ENDS once the frame loop is handed over, so this returns while frames keep coming.
     const exit = await runMain();

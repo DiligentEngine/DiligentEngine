@@ -34,8 +34,21 @@
     <RunAOTCompilation>true</RunAOTCompilation>
     <InvariantGlobalization>true</InvariantGlobalization>
 
+    <!-- JS EXCEPTIONS, NOT WASM ONES, AND ASYNCIFY DEPENDS ON IT. .NET 11 defaults to the new
+         wasm exception handling, and binaryen's Flatten pass, which asyncify requires, does not
+         handle those instructions: the link dies in wasm-opt's asyncify pass with "unexpected expr
+         type / UNREACHABLE executed at src/passes/Flatten.cpp:231". This switch is the SDK's own
+         and drops the new EH everywhere, including the AOT compiler's own flag.
+
+         ASYNCIFY itself is not optional for anything that creates a device: every WebGPU future
+         resolves from a microtask, a microtask cannot run while wasm spins, and
+         WebGpuApi.YieldToEventLoop calls emscripten_sleep. Without it the page aborts inside
+         `_emscripten_sleep` as soon as the adapter is requested. See WebScene.Web's project for
+         the whole account, JSPI included. -->
+    <WasmEnableExceptionHandling>false</WasmEnableExceptionHandling>
+
     <EmccExtraCFlags>--use-port=emdawnwebgpu:cpp_bindings=false</EmccExtraCFlags>
-    <EmccExtraLDFlags>--use-port=emdawnwebgpu:cpp_bindings=false</EmccExtraLDFlags>
+    <EmccExtraLDFlags>--use-port=emdawnwebgpu:cpp_bindings=false -s ASYNCIFY -s ASYNCIFY_STACK_SIZE=1048576 -s STACK_SIZE=2097152</EmccExtraLDFlags>
 
     <!-- The emscripten cache has to be WRITABLE, because fetching the port writes into
          cache/ports and the SDK ships its cache under Program Files, where the build fails with

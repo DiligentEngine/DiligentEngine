@@ -74,9 +74,53 @@ calling `emscripten_sleep` being the only way a WebGPU future resolves on the we
         since fingerprinting it would break the name the loader asks for.
 
       Served from the publish folder it answers: index 200, the package 200 at 3,125,501 bytes
-      (the 2.97 MB pack, the 159 KB font and the marker), the module 200. WHAT IT DOES IN A
-      BROWSER IS THE USER'S TO SEE, and JSPI wants a Chrome new enough to ship promise
-      integration.
+      (the 2.97 MB pack, the 159 KB font and the marker), the module 200.
+
+      AND THEN IT DOES NOT RUN, neither this scene nor the triangle, and the reason is not in the
+      engine's code. The engine blocks on WebGPU futures (WebGpuApi.PumpUntil calls
+      YieldToEventLoop, which calls emscripten_sleep, because every future on the web resolves
+      from a microtask and a microtask cannot run while wasm spins), so the module needs a
+      SUSPEND MECHANISM. On .NET 11 all four states were measured in a browser, each failing for
+      its own reason:
+
+      - NO FLAG: links, and the page aborts inside `_emscripten_sleep` the moment the adapter is
+        requested. That is the stub emscripten links when nothing provides suspension.
+      - ASYNCIFY, defaults: does not link. .NET 11 compiles with the NEW wasm exception handling,
+        and binaryen's Flatten pass, which asyncify requires, does not handle those instructions:
+        wasm-opt dies "unexpected expr type / UNREACHABLE executed at src/passes/Flatten.cpp:231",
+        exit 0xC0000409. Reproduced by hand on a module built with nothing but the defaults.
+      - ASYNCIFY with `WasmEnableExceptionHandling=false`: LINKS, that switch dropping the new EH
+        and the AOT compiler's flag with it, and then Mono's own startup fails. Asyncify
+        instruments every wasm export with a JS wrapper (`instrumentWasmExports(wasmExports)` runs
+        before `assignWasmExports` in the generated loader), so .NET's cwrap reports "argument
+        count mismatch for mono_wasm_load_runtime" and `WebAssembly.Table.set()` then refuses a
+        JS function where a Wasm function object is required.
+      - JSPI: links, and throws "trying to suspend without WebAssembly.promising". emscripten
+        wraps only the exports matching /^(main|__main_argc_argv)$/ while .NET enters managed code
+        through `mono_wasm_invoke_jsexport`. Naming that in JSPI_EXPORTS would hand its
+        synchronous caller in dotnet.runtime.js a Promise and break the interop protocol, and
+        there is no JSPI support anywhere in .NET 11's wasm packs.
+
+      WHY THE BEEF'S WEB BUILD WORKED AND THIS ONE DOES NOT, which is the whole of it: the Beef
+      compiled straight to wasm with NO MANAGED RUNTIME in the module, so asyncify instrumenting
+      every export cost it nothing, nothing ever reading those exports back out. Mono does read
+      them back out, and installs them in function tables. This is a consequence of the port's
+      move from Beef-to-wasm to .NET-to-wasm, not a regression in ported code, and it would have
+      surfaced on whichever web sample ran first.
+
+      WHAT GETS IT RUNNING, the user's to choose: either an older SDK for the web samples (the
+      Beef era build worked, and 10.0.401 is on this machine), or the creation path stops blocking,
+      resolving the adapter and the device through async interop before managed rendering starts
+      and keeping every wait off the frame. The second is the durable one and retires the Beef
+      shaped synchronous PumpUntil; it is an engine change to the web tier rather than a port
+      translation, which is why it is not made here. The projects are left on ASYNCIFY with the
+      exception switch, that being the state the first of those two fixes needs.
+
+      THREE LOADER BUGS FIXED ALONG THE WAY, in all three browser samples' main.js: the .NET 11
+      loader has no `withConsoleForwarding` (the call threw before the runtime was asked to
+      start, and the API existed in earlier loaders, which is why the triangle ran once), and the
+      preloaded package is fetched from the DOCUMENT root rather than `_framework`, a
+      withModuleConfig locateFile not redirecting it, so it is published in both places.
 
       THE NEXT MOVE IS THE CONTENT MIGRATION AND THE BEHAVIOUR CLASS COOK, the two open questions,
       `Code/Samples` being done; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |

@@ -27,6 +27,20 @@
     <InvariantGlobalization>true</InvariantGlobalization>
 
     <WasmCachePath>$(LocalAppData)\DiligentEngine\emscripten-cache</WasmCachePath>
+
+    <!-- JS EXCEPTIONS, NOT WASM ONES, AND ASYNCIFY DEPENDS ON IT. .NET 11 defaults to the new
+         wasm exception handling (-fwasm-exceptions with WASM_LEGACY_EXCEPTIONS=0), and binaryen's
+         Flatten pass, which asyncify requires, does not handle those instructions: the link dies
+         in wasm-opt's asyncify pass with "unexpected expr type / UNREACHABLE executed at
+         src/passes/Flatten.cpp:231" and exit 0xC0000409. Reproduced by hand, running the bundled
+         wasm-opt over a module built with nothing but the defaults.
+
+         This switch is the SDK's own: it drops the wasm exceptions flag, links libmono-wasm-eh-js.a
+         rather than libmono-wasm-eh-wasm.a, and stops passing the wasm exceptions flag to the AOT
+         compiler, so no new EH instruction reaches binaryen and asyncify links as it did on
+         earlier SDKs. The cost is JS based exceptions, slower than the wasm ones and the default
+         until recently. Turn this back on only once binaryen's Flatten handles the new EH. -->
+    <WasmEnableExceptionHandling>false</WasmEnableExceptionHandling>
     <NoWarn>$(NoWarn);IDE0005</NoWarn>
   </PropertyGroup>
 
@@ -56,28 +70,30 @@
     <!-- emdawnwebgpu has to be on BOTH halves: it supplies webgpu.h at compile time and the
          navigator.gpu binding at link time.
 
-         JSPI RATHER THAN THE BEEF'S ASYNCIFY, and not by preference: `-s ASYNCIFY` CANNOT BE
-         LINKED on this toolchain. wasm-opt's asyncify pass crashes outright on a .NET Mono module,
-         exiting 3221226505 (0xC0000409, Windows fail fast on a stack cookie) with nothing said
-         about the module. Measured three ways: the triangle sample links clean, the SAME triangle
-         with `-s ASYNCIFY` as its only change crashes, and this sample crashes identically in both
-         Debug and Release, so neither the engine's code nor the module's size is implicated.
+         ASYNCIFY, as the Beef had it, and it needs the exception switch above to link at all.
+         Every WebGPU future on the web resolves from a MICROTASK, a microtask cannot run while
+         wasm spins, and WebGpuApi.YieldToEventLoop calls emscripten_sleep: without a suspend
+         mechanism the adapter request never completes, and a build with NO such flag aborts
+         inside `_emscripten_sleep` the moment device creation pumps.
 
-         Something of the kind is not optional, though: every WebGPU future on the web resolves
-         from a MICROTASK, a microtask cannot run while wasm spins, and WebGpuApi.YieldToEventLoop
-         calls emscripten_sleep, so without a suspend mechanism the adapter request never completes
-         and device creation reports a failure that never happened. JSPI is the other one,
-         deprecating ASYNCIFY=2 in emscripten 6.0.3 here: it suspends through the browser's promise
-         integration and runs NO whole module transform, which is exactly why it links. It wants a
-         Chrome new enough to ship promise integration.
+         NOT JSPI, which was tried: emscripten 6.0.3 deprecates ASYNCIFY=2 in its favour and it
+         links without any whole module transform, but it wraps only the exports matching
+         /^(main|__main_argc_argv)$/ with WebAssembly.promising while .NET enters managed code
+         through mono_wasm_invoke_jsexport, so the suspend has no promising frame and throws
+         "trying to suspend without WebAssembly.promising". Naming that export in JSPI_EXPORTS
+         would hand its synchronous caller in dotnet.runtime.js a Promise and break the interop
+         protocol instead, and there is no JSPI support anywhere in .NET 11's wasm packs.
 
-         The wasm stack is 2 MB because emscripten's 64 KB default is sized for tiny demos and
-         engine startup overflows it immediately, taking the tab down with no JS exception to read.
-         The asyncify stack argument is gone with asyncify itself.
+         The asyncify stack is not the default 4 KB because ASYNCIFY unwinds the WHOLE stack on
+         every sleep and the completion pump yields from deep inside a render frame, app through
+         the render subsystem and its passes into the RHI; the default overflows there and traps
+         as "unreachable". The wasm stack is 2 MB for the same reason: emscripten's 64 KB default
+         is sized for tiny demos and engine startup overflows it immediately, taking the tab down
+         with no JS exception to read.
 
          -lwebsocket.js because the engine's networking is in the graph whether or not this scene
          opens a socket, and the link would otherwise end on an undefined websocket symbol. -->
-    <EmccExtraLDFlags>--use-port=emdawnwebgpu:cpp_bindings=false -lwebsocket.js -s JSPI -s STACK_SIZE=2097152 -s ALLOW_MEMORY_GROWTH=1 --preload-file "$(WebSceneDataStage)/Data"@Data</EmccExtraLDFlags>
+    <EmccExtraLDFlags>--use-port=emdawnwebgpu:cpp_bindings=false -lwebsocket.js -s ASYNCIFY -s ASYNCIFY_STACK_SIZE=1048576 -s STACK_SIZE=2097152 -s ALLOW_MEMORY_GROWTH=1 --preload-file "$(WebSceneDataStage)/Data"@Data</EmccExtraLDFlags>
   </PropertyGroup>
 
   <ItemGroup>
@@ -126,22 +142,28 @@
 
   <!-- Puts the preloaded package where the loader asks for it, which the asset pipeline does not.
 
-       emcc emits `dotnet.native.data` beside the native module it instruments, and the generated
-       loader fetches it through `locateFile` under that EXACT name, so it has to arrive at
-       `_framework/dotnet.native.data`. The static web asset pipeline knows nothing about the file:
-       a publish without this copy serves a page that boots, finds no package, and then fails to
-       open Data/.dataroot. Fingerprinting it, as the pipeline does to every asset it owns, would
-       break the name the loader is asking for, which is the other reason this is a plain copy. -->
+       emcc emits `dotnet.native.data` beside the native module it instruments and the generated
+       loader asks for that EXACT name, which resolves against the DOCUMENT rather than the
+       runtime folder: measured, a copy in `_framework` alone still failed with "Network Error:
+       dotnet.native.data" and the root URL 404ed while the `_framework` one served. A
+       withModuleConfig locateFile does not redirect it either, .NET's loader building its own
+       module config. So the package goes to BOTH places, the root being the one the fetch uses.
+       The asset pipeline knows nothing about the file in any case, and fingerprinting it, as that
+       pipeline does to everything it owns, would break the very name the loader asks for. -->
   <Target Name="CopyWebScenePreloadPackageOnBuild" AfterTargets="Build"
           Condition="Exists('$(IntermediateOutputPath)wasm/for-build/dotnet.native.data')">
     <Copy SourceFiles="$(IntermediateOutputPath)wasm/for-build/dotnet.native.data"
           DestinationFolder="$(OutputPath)wwwroot/_framework" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(IntermediateOutputPath)wasm/for-build/dotnet.native.data"
+          DestinationFolder="$(OutputPath)wwwroot" SkipUnchangedFiles="true" />
   </Target>
 
   <Target Name="CopyWebScenePreloadPackageOnPublish" AfterTargets="Publish"
           Condition="Exists('$(IntermediateOutputPath)wasm/for-publish/dotnet.native.data')">
     <Copy SourceFiles="$(IntermediateOutputPath)wasm/for-publish/dotnet.native.data"
           DestinationFolder="$(PublishDir)wwwroot/_framework" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(IntermediateOutputPath)wasm/for-publish/dotnet.native.data"
+          DestinationFolder="$(PublishDir)wwwroot" SkipUnchangedFiles="true" />
   </Target>
 
 </Project>
