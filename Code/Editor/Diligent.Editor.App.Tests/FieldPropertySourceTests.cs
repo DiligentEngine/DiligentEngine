@@ -125,6 +125,36 @@ public sealed class FieldSourceCurves
     public FieldSourceGradient Tint = new FieldSourceGradient();
 }
 
+/// A curve and a gradient whose parts are INLINE BUFFERS rather than arrays, which is the form a
+/// value type keeps them in when it must copy with them (a particle curve inside a system's
+/// module). The source reads and writes these through IInlineBuffer.
+public struct FieldSourceBufferCurve
+{
+    public Buffer4<CurveKey> Keys;
+
+    public int KeyCount;
+}
+
+public struct FieldSourceBufferGradient
+{
+    public Buffer4<GradientColorStop> Colors;
+
+    public int ColorCount;
+
+    public Buffer2<GradientAlphaStop> Alphas;
+
+    public int AlphaCount;
+
+    public GradientInterpolation Interpolation;
+}
+
+public sealed class FieldSourceBufferCurves
+{
+    public FieldSourceBufferCurve Size;
+
+    public FieldSourceBufferGradient Tint;
+}
+
 /// A module of a list that owns its modules: an add chooses its type.
 public abstract class FieldSourceModule
 {
@@ -579,5 +609,73 @@ public class FieldPropertySourceTests
         public void OnPropertiesChanged() => Properties++;
 
         public void OnValuesChanged() => Values++;
+    }
+
+    /// The same two values with their parts kept INLINE, where reflection sees one element rather
+    /// than the whole: a value type that copies with its keys cannot hold them in an array, so the
+    /// source goes through the buffer, and the row reads, writes and bounds exactly as the array
+    /// form does. It is the shape a particle curve has.
+    [Fact]
+    public void ACurveAndAGradientKeptInlineReadAndWriteThroughTheirBuffers()
+    {
+        FieldPropertySource.RegisterCurveType(typeof(FieldSourceBufferCurve),
+            new FieldPropertySource.CurveParts("Keys", "KeyCount"));
+        FieldPropertySource.RegisterGradientType(typeof(FieldSourceBufferGradient),
+            new FieldPropertySource.GradientParts("Colors", "ColorCount", "Alphas", "AlphaCount",
+                "Interpolation"));
+
+        FieldSourceBufferCurves curves = new FieldSourceBufferCurves();
+        curves.Size.Keys[0] = new CurveKey(0.0f, 1.0f);
+        curves.Size.Keys[1] = new CurveKey(1.0f, 0.5f);
+        curves.Size.KeyCount = 2;
+
+        FieldPropertySource source = Over(typeof(FieldSourceBufferCurves), curves);
+
+        List<PropertyInfo> rows = [];
+        source.GetProperties(string.Empty, rows);
+        Assert.Equal(2, rows.Count);
+
+        // Its most keys the buffer's capacity, which is what the array's length gave.
+        Assert.Equal(PropertyKind.Curve, rows[0].Kind);
+        Assert.Equal(4u, rows[0].MaxCount);
+        Assert.Equal(PropertyKind.Gradient, rows[1].Kind);
+        Assert.Equal(2u, rows[1].MaxCount);
+
+        Variant size = source.GetValue("Size", 0);
+        Assert.Equal(2, size.AsCurve.Length);
+        Assert.Equal(0.5f, size.AsCurve[1].Value);
+
+        CurveKey[] five =
+        [
+            new CurveKey(0.0f, 0.0f),
+            new CurveKey(0.25f, 1.0f),
+            new CurveKey(0.5f, 2.0f),
+            new CurveKey(0.75f, 3.0f),
+            new CurveKey(1.0f, 4.0f),
+        ];
+
+        source.BeginEdit("Size");
+        source.CommitEdit("Size", new PropertyWrite(Variant.FromCurve(five)));
+
+        // Kept to the buffer, and the write landed in the value itself.
+        Assert.Equal(4, curves.Size.KeyCount);
+        Assert.Equal(3.0f, curves.Size.Keys[3].Value);
+
+        ColorGradient tint = new ColorGradient();
+        tint.Colors.Add(new GradientColorStop(0.0f, new Color(1.0f, 0.0f, 0.0f, 1.0f)));
+        tint.Colors.Add(new GradientColorStop(1.0f, new Color(0.0f, 0.0f, 1.0f, 1.0f)));
+        tint.Alphas.Add(new GradientAlphaStop(0.0f, 1.0f));
+        tint.Interpolation = GradientInterpolation.LinearLight;
+
+        source.BeginEdit("Tint");
+        source.CommitEdit("Tint", new PropertyWrite(new Variant(tint)));
+        Assert.Equal(2, curves.Tint.ColorCount);
+        Assert.Equal(1, curves.Tint.AlphaCount);
+        Assert.Equal(GradientInterpolation.LinearLight, curves.Tint.Interpolation);
+        Assert.Equal(1.0f, curves.Tint.Colors[1].Time);
+
+        Variant read = source.GetValue("Tint", 0);
+        Assert.Equal(2, read.AsGradient!.Colors.Count);
+        Assert.Single(read.AsGradient.Alphas);
     }
 }

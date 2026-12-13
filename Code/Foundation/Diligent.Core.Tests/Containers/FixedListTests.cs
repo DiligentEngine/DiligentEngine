@@ -222,4 +222,30 @@ public class FixedListTests
         Assert.Throws<ArgumentOutOfRangeException>(() => { _ = new Small()[0]; });
         Assert.Throws<InvalidOperationException>(() => new Small().PopBack());
     }
+
+    /// A buffer answers for the whole of its inline storage through IInlineBuffer, which is how
+    /// code holding only a BOXED value (the editor's field source, reading a curve by reflection)
+    /// reaches elements reflection cannot see: it finds one field, the first element.
+    [Fact]
+    public void ABufferReadsOutAndFillsThroughItsInterfaceWhileBoxed()
+    {
+        Buffer4<int> buffer = new Buffer4<int>();
+        buffer[0] = 7;
+        buffer[3] = 9;
+        Assert.Equal([7, 0, 0, 9], buffer.ToArray());
+        Assert.Equal(4, buffer.Capacity);
+        Assert.Equal(8, new Buffer8<int>().Capacity);
+        Assert.Equal(32, new Buffer32<int>().Capacity);
+
+        // Boxed, as reflection hands one back: the call reaches the box's own storage, so the
+        // caller puts the box back where it came from.
+        IInlineBuffer<int> boxed = new Buffer4<int>();
+        Assert.Equal(3, boxed.Fill(new[] { 1, 2, 3 }));
+        Assert.Equal([1, 2, 3, 0], boxed.ToArray());
+
+        // More than fits is kept to the capacity, and the box carries what landed.
+        Assert.Equal(4, boxed.Fill(new[] { 5, 6, 7, 8, 9 }));
+        Assert.Equal([5, 6, 7, 8], boxed.ToArray());
+        Assert.Equal([5, 6, 7, 8], ((Buffer4<int>)boxed).ToArray());
+    }
 }

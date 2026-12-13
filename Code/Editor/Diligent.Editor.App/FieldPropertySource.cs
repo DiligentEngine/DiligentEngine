@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using Diligent.Core;
 using Diligent.Editor.Mcp;
@@ -1034,12 +1035,49 @@ public sealed class FieldPropertySource : IPropertySource
     }
 
     // A part of a registered value type: the array it is, and the field counting those in use.
+    /// A curve's or a gradient's fixed-size part, copied out: a `T[]` field as it stands, or an
+    /// inline buffer (Buffer8 and its siblings) through IInlineBuffer, which is the form a value
+    /// type keeps its elements in when it must copy with them. Null when there is no such part.
+    ///
+    /// COPIED OUT, so a write goes back through WriteElementsPart rather than through the array
+    /// this hands back: only the array form shares storage with the value.
     [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
-    private static Array? ArrayPart(Type type, object value, string name)
+    private static T[]? ElementsPart<T>(Type type, object value, string name)
     {
         FieldInfo? field = type.GetField(name, BindingFlags.Public | BindingFlags.NonPublic
             | BindingFlags.Instance);
-        return field?.GetValue(value) as Array;
+        return field?.GetValue(value) switch
+        {
+            T[] array => array,
+            IInlineBuffer<T> buffer => buffer.ToArray(),
+            _ => null,
+        };
+    }
+
+    /// `values` into that part, as many as fit; how many landed, or -1 when there is no such part.
+    /// An inline buffer is filled and put back, a boxed value being a copy of the field.
+    [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
+    private static int WriteElementsPart<T>(Type type, object value, string name,
+        ReadOnlySpan<T> values)
+    {
+        FieldInfo? field = type.GetField(name, BindingFlags.Public | BindingFlags.NonPublic
+            | BindingFlags.Instance);
+        object? raw = field?.GetValue(value);
+        if (raw is T[] array)
+        {
+            int kept = System.Math.Min(values.Length, array.Length);
+            values[..kept].CopyTo(array);
+            return kept;
+        }
+
+        if (raw is IInlineBuffer<T> buffer)
+        {
+            int kept = buffer.Fill(values);
+            field!.SetValue(value, buffer);
+            return kept;
+        }
+
+        return -1;
     }
 
     [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
@@ -1072,7 +1110,7 @@ public sealed class FieldPropertySource : IPropertySource
         }
 
         object? value = MakeDefault(type);
-        return (value != null) ? (ArrayPart(type, value, parts.Keys)?.Length ?? 0) : 0;
+        return (value != null) ? (ElementsPart<CurveKey>(type, value, parts.Keys)?.Length ?? 0) : 0;
     }
 
     [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
@@ -1089,8 +1127,8 @@ public sealed class FieldPropertySource : IPropertySource
             return 0;
         }
 
-        int colors = ArrayPart(type, value, parts.Colors)?.Length ?? 0;
-        int alphas = ArrayPart(type, value, parts.Alphas)?.Length ?? 0;
+        int colors = ElementsPart<GradientColorStop>(type, value, parts.Colors)?.Length ?? 0;
+        int alphas = ElementsPart<GradientAlphaStop>(type, value, parts.Alphas)?.Length ?? 0;
         return System.Math.Min(colors, alphas);
     }
 
@@ -1102,7 +1140,8 @@ public sealed class FieldPropertySource : IPropertySource
             return default;
         }
 
-        if (ArrayPart(type, value, parts.Keys) is not CurveKey[] keys)
+        CurveKey[]? keys = ElementsPart<CurveKey>(type, value, parts.Keys);
+        if (keys == null)
         {
             return default;
         }
@@ -1119,15 +1158,10 @@ public sealed class FieldPropertySource : IPropertySource
             return false;
         }
 
-        if (ArrayPart(type, value, parts.Keys) is not CurveKey[] at)
+        int kept = WriteElementsPart(type, value, parts.Keys, keys);
+        if (kept < 0)
         {
             return false;
-        }
-
-        int kept = System.Math.Min(keys.Length, at.Length);
-        for (int i = 0; i < kept; i++)
-        {
-            at[i] = keys[i];
         }
 
         SetCountPart(type, value, parts.Count, kept);
@@ -1143,7 +1177,8 @@ public sealed class FieldPropertySource : IPropertySource
         }
 
         ColorGradient gradient = new ColorGradient();
-        if (ArrayPart(type, value, parts.Colors) is GradientColorStop[] colors)
+        if (ElementsPart<GradientColorStop>(type, value, parts.Colors) is
+            GradientColorStop[] colors)
         {
             int count = System.Math.Clamp(CountPart(type, value, parts.ColorCount), 0,
                 colors.Length);
@@ -1153,7 +1188,8 @@ public sealed class FieldPropertySource : IPropertySource
             }
         }
 
-        if (ArrayPart(type, value, parts.Alphas) is GradientAlphaStop[] alphas)
+        if (ElementsPart<GradientAlphaStop>(type, value, parts.Alphas) is
+            GradientAlphaStop[] alphas)
         {
             int count = System.Math.Clamp(CountPart(type, value, parts.AlphaCount), 0,
                 alphas.Length);
@@ -1181,25 +1217,16 @@ public sealed class FieldPropertySource : IPropertySource
             return false;
         }
 
-        if ((ArrayPart(type, value, parts.Colors) is not GradientColorStop[] colors)
-            || (ArrayPart(type, value, parts.Alphas) is not GradientAlphaStop[] alphas))
+        int keptColors = WriteElementsPart<GradientColorStop>(type, value, parts.Colors,
+            CollectionsMarshal.AsSpan(gradient.Colors));
+        int keptAlphas = WriteElementsPart<GradientAlphaStop>(type, value, parts.Alphas,
+            CollectionsMarshal.AsSpan(gradient.Alphas));
+        if ((keptColors < 0) || (keptAlphas < 0))
         {
             return false;
         }
 
-        int keptColors = System.Math.Min(gradient.Colors.Count, colors.Length);
-        for (int i = 0; i < keptColors; i++)
-        {
-            colors[i] = gradient.Colors[i];
-        }
-
         SetCountPart(type, value, parts.ColorCount, keptColors);
-        int keptAlphas = System.Math.Min(gradient.Alphas.Count, alphas.Length);
-        for (int i = 0; i < keptAlphas; i++)
-        {
-            alphas[i] = gradient.Alphas[i];
-        }
-
         SetCountPart(type, value, parts.AlphaCount, keptAlphas);
         FieldInfo? blend = type.GetField(parts.Interpolation, BindingFlags.Public
             | BindingFlags.NonPublic | BindingFlags.Instance);

@@ -6,6 +6,44 @@ using System.Runtime.InteropServices;
 
 namespace Diligent.Core;
 
+/// What an inline buffer shows code that has only a BOXED value to work from: its capacity, its
+/// elements copied out and elements copied in.
+///
+/// It exists for the editor's property source, which reaches a value type's fixed-size array part
+/// by reflection. A plain `T[]` field it reads and writes directly, but an inline buffer is laid
+/// out in the value itself, where reflection sees one element; the buffer answers for the whole of
+/// it instead. Nothing on a hot path calls through here: an interface call on a struct boxes.
+public interface IInlineBuffer<T>
+{
+    /// How many elements the buffer holds.
+    int Capacity { get; }
+
+    /// Its elements, copied out.
+    T[] ToArray();
+
+    /// Copies `values` in from the start, as many as fit; the rest keep what they held. How many
+    /// landed.
+    int Fill(ReadOnlySpan<T> values);
+}
+
+/// The buffers' shared bodies: the span over an inline buffer, which each size's two members pass
+/// its own capacity.
+internal static class InlineBuffer
+{
+    internal static T[] ToArray<TBuffer, T>(ref TBuffer buffer, int capacity)
+        where TBuffer : struct =>
+        MemoryMarshal.CreateSpan(ref Unsafe.As<TBuffer, T>(ref buffer), capacity).ToArray();
+
+    internal static int Fill<TBuffer, T>(ref TBuffer buffer, int capacity, ReadOnlySpan<T> values)
+        where TBuffer : struct
+    {
+        int kept = System.Math.Min(values.Length, capacity);
+        values[..kept].CopyTo(MemoryMarshal.CreateSpan(ref Unsafe.As<TBuffer, T>(ref buffer),
+            capacity));
+        return kept;
+    }
+}
+
 /// Inline storage for a fixed number of elements, the buffer a <see cref="FixedList{T, TBuffer}"/>
 /// keeps its elements in.
 ///
@@ -16,37 +54,72 @@ namespace Diligent.Core;
 /// `sizeof(TBuffer) / sizeof(T)`. Add a size here when one is wanted; both call sites in the
 /// engine name the list through an alias, so the longer type argument is written once.
 [InlineArray(2)]
-public struct Buffer2<T>
+public struct Buffer2<T> : IInlineBuffer<T>
 {
     private T m_element0;
+
+    public readonly int Capacity => 2;
+
+    public T[] ToArray() => InlineBuffer.ToArray<Buffer2<T>, T>(ref this, 2);
+
+    public int Fill(ReadOnlySpan<T> values) =>
+        InlineBuffer.Fill<Buffer2<T>, T>(ref this, 2, values);
 }
 
 /// <inheritdoc cref="Buffer2{T}"/>
 [InlineArray(4)]
-public struct Buffer4<T>
+public struct Buffer4<T> : IInlineBuffer<T>
 {
     private T m_element0;
+
+    public readonly int Capacity => 4;
+
+    public T[] ToArray() => InlineBuffer.ToArray<Buffer4<T>, T>(ref this, 4);
+
+    public int Fill(ReadOnlySpan<T> values) =>
+        InlineBuffer.Fill<Buffer4<T>, T>(ref this, 4, values);
 }
 
 /// <inheritdoc cref="Buffer2{T}"/>
 [InlineArray(8)]
-public struct Buffer8<T>
+public struct Buffer8<T> : IInlineBuffer<T>
 {
     private T m_element0;
+
+    public readonly int Capacity => 8;
+
+    public T[] ToArray() => InlineBuffer.ToArray<Buffer8<T>, T>(ref this, 8);
+
+    public int Fill(ReadOnlySpan<T> values) =>
+        InlineBuffer.Fill<Buffer8<T>, T>(ref this, 8, values);
 }
 
 /// <inheritdoc cref="Buffer2{T}"/>
 [InlineArray(16)]
-public struct Buffer16<T>
+public struct Buffer16<T> : IInlineBuffer<T>
 {
     private T m_element0;
+
+    public readonly int Capacity => 16;
+
+    public T[] ToArray() => InlineBuffer.ToArray<Buffer16<T>, T>(ref this, 16);
+
+    public int Fill(ReadOnlySpan<T> values) =>
+        InlineBuffer.Fill<Buffer16<T>, T>(ref this, 16, values);
 }
 
 /// <inheritdoc cref="Buffer2{T}"/>
 [InlineArray(32)]
-public struct Buffer32<T>
+public struct Buffer32<T> : IInlineBuffer<T>
 {
     private T m_element0;
+
+    public readonly int Capacity => 32;
+
+    public T[] ToArray() => InlineBuffer.ToArray<Buffer32<T>, T>(ref this, 32);
+
+    public int Fill(ReadOnlySpan<T> values) =>
+        InlineBuffer.Fill<Buffer32<T>, T>(ref this, 32, values);
 }
 
 /// A fixed capacity list stored INLINE, with a live count.
