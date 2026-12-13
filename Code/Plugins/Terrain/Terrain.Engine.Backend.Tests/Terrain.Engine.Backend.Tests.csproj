@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- xunit v3 test projects are executables: the runner is linked into the test assembly.
+
+       The TERRAIN plugin on a REAL device, across all three backends: the lit dome, the cast
+       cascade, the hole mask's rim, the splat material's blend, and the splat driven grass. -->
+
+  <PropertyGroup>
+    <RootNamespace>Terrain.Tests</RootNamespace>
+    <AssemblyName>Terrain.Engine.Backend.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, of which these tests
+         name a few. An unused alias there is not an unused using here to delete. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Terrain.Engine\Terrain.Engine.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Materials.PipelineCache\Diligent.Materials.PipelineCache.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.RHI.TestSupport\Diligent.RHI.TestSupport.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.RHI.Vulkan\Diligent.RHI.Vulkan.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.RHI.WebGPU\Diligent.RHI.WebGPU.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.RHI.DX12\Diligent.RHI.DX12.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- As the renderer and the RHI's own tests do: the binding's file, not a second copy. -->
+    <Compile Include="..\..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

@@ -6182,6 +6182,42 @@ The engine's official terrain package, and the largest plugin: 21,956 lines over
       Pipeline row's note is answered. The package's `Plugin.xml` IS REHASHED to the port's
       manifest type id with this row, as the Dialogue and Particles packages were with theirs.
 
+- [x] `Terrain.Engine.Backend.Tests` (2,170 tests; measured 2,170 test lines over 11 files, 2,606
+      over 11 C# files, 22 cases from the Beef's 16, the three backend loops split into theories).
+      COMPLETE. THE TERRAIN ON A REAL DEVICE, the sibling of `Render.Backend.Tests` and
+      `VG.Backend.Tests`: a lit dome covers the view and shades, the scene's own sun is what
+      shades it, a ridge casts a cascaded shadow onto the ground and receives it on every
+      backend, every backend matches the Vulkan reference, a cut at the dome's centre shows the
+      clear colour with the hole mask shaping its rim under Vulkan's validation layers, six
+      palette layers render as distinct stripes, painting the weights re-uploads and changes the
+      pixel, an unpainted terrain keeps its ramp rather than a white stand in, a base normal map
+      makes flat ground directional and plus green leans toward minus Z, a coverage mask reveals
+      the base and the layer painted beneath, height blending breaks a fifty fifty tie, and the
+      per layer array normal and ORM ride the chunk frame. The vegetation probe closes it: splat
+      driven grass draws on the painted half only, thins through the fade prefix and vanishes
+      beyond it.
+
+      THE DEFECT IT FOUND, AND IT IS THE REASON THIS SUITE EXISTS: THE TERRAIN WROTE NO COLOUR AT
+      ALL. `TerrainRenderer` built its colour targets as `new ColorTargetState[5]` and then
+      assigned each `Format`, which is what the Beef wrote; but a C# struct's field initializers
+      live in its PARAMETERLESS CONSTRUCTOR, and `new T[n]` never runs it. Every element came out
+      zeroed, so `WriteMask` was `None` rather than `All` and the terrain rasterized into all five
+      gbuffer targets while writing no channel of any of them: the depth prepass still ran, the
+      draws were still recorded, no backend complained, and the frame came back exactly the clear
+      colour. The pick pipeline's single target had the same hole, so a click would never have
+      picked terrain either. Both are constructed element by element now, and the array is a
+      collection expression of `new ColorTargetState { Format = ... }`. The null device suite
+      could not have caught it, which is the whole argument for these probes.
+
+      FOUR DIVERGENCES. The backend loops are `[Theory]` cases with one `InlineData` per backend,
+      so a box with two of the three reports which one failed rather than skipping inside one
+      case. The two fixtures and `ProbeTextures` are `IDisposable` held in `using`, where the
+      Beef had destructors. DX12 is refused at RUN TIME by `OperatingSystem.IsWindows...`, the
+      port's backend being one assembly with a platform floor rather than a namespace that does
+      not exist off Windows. And the Beef's last case, which checked that a `ProbeTextures` never
+      given a device still freed its lists (a Beef destructor that returned early skipped the
+      fields' deletes), stands here as a case that disposing an unused one twice is a no op.
+
 ## After the first pass
 
 142 modules and 226k lines. DECISION 28 FIXES THE ORDER: the rest of `Engine` and then

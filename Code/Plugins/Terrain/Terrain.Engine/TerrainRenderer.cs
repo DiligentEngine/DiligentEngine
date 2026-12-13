@@ -1142,12 +1142,19 @@ public sealed unsafe class TerrainRenderer : Renderer, IDisposable
         // Opaque terrain writes the whole gbuffer: the shaded colour, the view space normal,
         // the motion vector, the material terms and the diffuse albedo. The forward pass binds
         // all five, so the pipeline must declare all five.
-        ColorTargetState[] targets = new ColorTargetState[5];
-        targets[0].Format = colorFormat;
-        targets[1].Format = RenderFormats.GNormal;
-        targets[2].Format = RenderFormats.GVelocity;
-        targets[3].Format = RenderFormats.GMaterial;
-        targets[4].Format = RenderFormats.GAlbedo;
+        //
+        // Each one is CONSTRUCTED rather than left to the array's zeroes: a struct's field
+        // initializers live in its parameterless constructor, which `new ColorTargetState[5]`
+        // never runs, so the elements would carry a write mask of nought and the terrain would
+        // rasterize into every target while writing no channel of any of them.
+        ColorTargetState[] targets =
+        [
+            new ColorTargetState { Format = colorFormat },
+            new ColorTargetState { Format = RenderFormats.GNormal },
+            new ColorTargetState { Format = RenderFormats.GVelocity },
+            new ColorTargetState { Format = RenderFormats.GMaterial },
+            new ColorTargetState { Format = RenderFormats.GAlbedo },
+        ];
 
         RenderPipelineDesc desc = new RenderPipelineDesc
         {
@@ -1345,8 +1352,9 @@ public sealed unsafe class TerrainRenderer : Renderer, IDisposable
             Attributes = attributes,
         };
 
-        ColorTargetState[] targets = new ColorTargetState[1];
-        targets[0].Format = colorFormat;
+        // Constructed, for the reason the colour pipeline's targets are: an array's zeroed
+        // element writes no channel, so the ids would never reach the pick target.
+        ColorTargetState[] targets = [new ColorTargetState { Format = colorFormat }];
 
         RenderPipelineDesc desc = new RenderPipelineDesc
         {

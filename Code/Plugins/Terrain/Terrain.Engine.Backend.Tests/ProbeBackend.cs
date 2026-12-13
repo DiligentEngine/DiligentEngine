@@ -9,12 +9,14 @@ namespace Terrain.Tests;
 /// cook goes through a different frontend to reach it, so a divergence in the integer Load on
 /// the R16Uint height texture, in the GBuffer MRT layout, or in the normal and lit path shows
 /// up on a desktop test run instead of only in a browser.
-enum ProbeBackend
+public enum ProbeBackend
 {
-	Vulkan,
-	WebGpu,
-	/// DX12, which only exists on Windows. The fixture answers NOT READY for it elsewhere, so
-	/// every probe that iterates this list skips it on other platforms without a guard of its
-	/// own.
-	Dx12
+    Vulkan,
+
+    WebGpu,
+
+    /// DX12, which only exists on Windows. The fixture answers NOT READY for it elsewhere, so
+    /// every probe that iterates this list skips it on other platforms without a guard of its
+    /// own.
+    Dx12,
 }
