@@ -31,6 +31,9 @@
     <ProjectReference Include="..\..\Plugins\Dialogue\Dialogue.Engine\Dialogue.Engine.csproj" />
     <ProjectReference Include="..\..\Plugins\Dialogue\Dialogue.Pipeline\Dialogue.Pipeline.csproj" />
     <ProjectReference Include="..\..\Plugins\Dialogue\Dialogue.Tooling\Dialogue.Tooling.csproj" />
+    <ProjectReference Include="..\..\Plugins\Navigation\Navigation.Editor\Navigation.Editor.csproj" />
+    <ProjectReference Include="..\..\Plugins\Navigation\Navigation.Engine\Navigation.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Navigation\Navigation.Pipeline\Navigation.Pipeline.csproj" />
   </ItemGroup>
 
 </Project>

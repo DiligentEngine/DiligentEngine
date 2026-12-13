@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The navigation plugin's editor side: the Preferences toggle, the zone's gizmo, the
+       inspector's Bake Navigation action and the navigation_bake MCP tool. -->
+
+  <PropertyGroup>
+    <RootNamespace>Navigation</RootNamespace>
+    <AssemblyName>Navigation.Editor</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary: see ParticlesEnginePart. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="Navigation.Editor.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Navigation.Engine\Navigation.Engine.csproj" />
+    <ProjectReference Include="..\Navigation.Pipeline\Navigation.Pipeline.csproj" />
+    <ProjectReference Include="..\..\..\Editor\Diligent.Editor.Core\Diligent.Editor.Core.csproj" />
+    <ProjectReference Include="..\..\..\Editor\Diligent.Editor.Mcp\Diligent.Editor.Mcp.csproj" />
+    <ProjectReference Include="..\..\..\Editor\Diligent.Editor.Scene\Diligent.Editor.Scene.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The agent handle's alias, not a second copy: a `global using` stops at the assembly
+         that declares it, so every consumer links the file. -->
+    <Compile Include="..\Navigation.Foundation\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
-| `.bf` files left to translate | 230 under `Code/`: 164 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 11 the Navigation plugin's Editor row, whose foundation, runtime and authoring halves are now in and which is QUEUED rather than blocked, 38 the dev samples that drive their knobs through the Imgui overlay (also queued: the plugin is in), the WebScene trio over Navigation and the GUI sandbox's held script half, 10 the recorded holds and the cross collection suites that read a sample project or the Navigation plugin (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample and navigation files, Integration.Mcp's sample projects), and the CullBench study, which is a judgement rather than a port. THE NEXT MOVE IS NAVIGATION'S EDITOR ROW, the last of its four, then the nine playground samples its and the Imgui plugin's arrival unblocked; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
+| `.bf` files left to translate | 218 under `Code/`: 163 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 44 the dev samples under `Code/Samples`, which are QUEUED now that the Imgui overlay their knobs go through and the Navigation plugin the WebScene trio and AnimatedCrowd need are both in, the GUI sandbox's held script half among them, and 11 the recorded holds and the cross collection suites that read a sample project (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample, Integration.Mcp's sample projects) with the CullBench study, which is a judgement rather than a port. THE NEXT MOVE IS THE NINE PLAYGROUND SAMPLES the Navigation plugin's and the Imgui plugin's arrival unblocked; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -5817,8 +5817,8 @@ blocked any longer:
 
 - `Navigation` (6,730 over 62 files) is Recast and Detour's: the mesh, the builder, the query and
   the crowd are the wrapper's, and the binding they need exists now. ITS FOUNDATION IS IN (the
-  row below), and so are its Engine and Pipeline rows; its Editor row is queued, and it is the
-  largest thing left that is a translation rather than a question.
+  row below), and so are its Engine, Pipeline and Editor rows: the plugin is DONE, and the dev
+  samples and the WebScene trio that waited on it are queued.
 - `Imgui` (1,001 over 5 files) is DONE, with its binding: see the row below. It is the debug
   overlay rather than anything a game ships, and nine dev samples drive their knobs through it.
 
@@ -5827,9 +5827,8 @@ the language plugin, and the port has no script surface for it to provide.
 
 THE THIRTEEN PORTABLE ROWS are Dialogue's five (7,902 over 23 files), Particles' four (10,676 over
 105) and Terrain's four (23,958 over 145), smallest plugin first; each row's own `.Tests` sibling
-counts with it, as every other block's does. Imgui's one row is in as well, which makes fourteen;
-Navigation's Foundation, Engine and Pipeline rows are in and its Editor row is queued, and the
-three dropped are AngelScript's.
+counts with it, as every other block's does. Imgui's one row is in as well, which makes fourteen,
+and Navigation's four make eighteen; the three dropped are AngelScript's.
 
 - [x] `Navigation.Foundation` (1,654 code, 1,098 tests; measured 1,654 code lines over 18 files
       and 1,098 test lines over 7, 2,459 over 18 C# files and 1,357 over 7, 27 cases). COMPLETE,
@@ -5913,6 +5912,39 @@ three dropped are AngelScript's.
       landed; IMGUI'S WAS NOT, and nothing in its suite would have said so, so the navigation
       suite is what found it. Both ids are corrected here, and Imgui.Engine.Tests gains the one
       case the port adds over the Beef's six: its shipped manifest reads and names its parts.
+
+- [x] `Navigation.Editor` (509 code, 837 tests; measured 509 code lines over 8 files and 837 test
+      lines over 3, 720 over 8 C# files and 985 over 3, 15 cases). COMPLETE, and with it the
+      WHOLE navigation plugin: the Bake Navigation flow (the scene's static geometry inside a
+      zone's box, from every system that answers AsStaticGeometrySource and never a render mesh,
+      collected into zone local space, baked, and written into the zone asset's sidecar), the
+      partial rebake that patches only the tiles an edited region touches, the Preferences toggle
+      for the parallel bake, the zone's extents gizmo, the inspector's Bake Navigation action and
+      the `navigation_bake` MCP tool on a scene page.
+
+      TWO DIVERGENCES. `DescribeBake` RETURNS a string where the Beef appended into one the
+      caller owned, which is what the rest of the port does with text. And a component is read
+      through `Unsafe.IsNullRef` on the `ref` its manager answers with, where the Beef compared a
+      pointer against null: the editor paths ask for a zone by entity, and an entity that has no
+      zone is the case each of them turns on.
+
+      The 15 cases are the Beef's 15: ten over the bake (a slab collected and a loadable asset
+      written, a zone sharing a scaled entity with its ground, a bake that makes nothing keeping
+      the last navmesh, a ground wider than the zone bounded to the zone's box, only static solid
+      bodies baked while a car, a lift, a trigger and a bare mesh are not, terrain contributing
+      its surface, a ramp walked, a cliff splitting the mesh, the message asking for a cook, and a
+      zero cell size refused with the reason) and five over the editor surface (the gizmo, the
+      inspector action, the preference section, the Preferences tab, and the tool from no project
+      through no asset and a wrong entity to a baked zone and a refusal while the page
+      simulates). The Beef's headless scene page is copied into the suite as the Beef copied it:
+      a private harness is not a published type.
+
+      THE INTEGRATION CASE THIS ROW UNBLOCKED LANDS WITH IT: `Integration.Plugins`' navigation
+      editor session (120 Beef lines, 172 C# over 1 file, 1 case), where opening a project that
+      enables the plugin adds the Navigation tab, the gizmo, the Bake action, the tool and the
+      run's subsystem, and closing it takes each back. Its parts are linked by running their
+      module constructors, as the dialogue plugin's are: a C# part registers from a
+      `[ModuleInitializer]`, which has not run for an assembly nothing in the suite has touched.
 
 - [x] `Imgui.Engine` (918 code, 84 tests; measured 918 code lines over 4 files and 84 test lines
       over 1, 1,069 over 4 C# files and 132 over 2, 7 cases). COMPLETE, with decision 39's cimgui
@@ -6461,8 +6493,8 @@ driven from script, and there is no script host to drive it.
 
       WHAT IS LEFT is the rest of the row: `NativeSampleTests` and `NativeBehaviorCookTests`
       (1,105 lines, 2 cases) need the NativeSample sample project's own plugin package, which is a
-      sample's code and lands with the samples, and `NavigationEditorTests` (120 lines, 1 case)
-      waits on the blocked Navigation plugin.
+      sample's code and lands with the samples. `NavigationEditorTests` (120 lines, 1 case) is IN,
+      with the Navigation.Editor row that unblocked it.
 - [~] `Integration.Mcp` (0 code, 4,916 tests over 22 files, 61 cases). ALL BUT THE SAMPLE
       PROJECTS: 4,486 of those lines over 19 files, as 5,126 over 20 C# files, 53 cases from the
       Beef's 61, one skipping off Linux. The tools an agent drives, over real projects on disk:
@@ -6527,7 +6559,7 @@ NINE ROWS WAITED ON THE IMGUI PLUGIN, and it is in (decision 39, with its cimgui
 `PhysicsPlayground`, `RenderStressTest`, `Sandbox` and `TerrainPlayground` each drive their knobs
 through an `ImguiSubsystem` overlay their application loads as a plugin. The overlay is what each
 of them is FOR, so dropping it was never the answer; they are QUEUED now rather than blocked, and
-`AnimatedCrowd` waits on Navigation besides.
+the Navigation plugin `AnimatedCrowd` needs besides is in as well.
 
 - [x] `Samples.Common` (182 code, 0 tests; measured 182 code lines over 2 files, 217 over 2 C#
       files). COMPLETE: the free fly camera every 3D sample flies with, and the data root for the
@@ -6590,9 +6622,9 @@ of them is FOR, so dropping it was never the answer; they are QUEUED now rather 
       four ways, `build` and `publish` for both samples, all green; decision 38 has how the set
       of 25 was computed and why reading it off the link gives twenty.
 - [ ] `Samples.WebScene` (54), `Samples.WebScene.App` (885) and `Samples.WebScene.Web` (51).
-      BLOCKED on the Navigation plugin: the shared scene bakes a navmesh and walks six crowd
-      agents over it, which is one of the features it exists to show, so it waits with
-      Navigation. The web link it also waited on is fixed (above).
+      QUEUED: its shared scene bakes a navmesh and walks six crowd agents over it, which is one of
+      the features it exists to show, and the Navigation plugin it waited on is now in, as is the
+      web link (above).
 
 ## After the first pass
 

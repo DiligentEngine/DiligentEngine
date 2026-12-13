@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The navigation plugin's editor suites: the bake from a scene's static geometry into a
+       zone's asset, and what the Editor part adds to the scene editor. -->
+
+  <PropertyGroup>
+    <RootNamespace>Navigation.Tests</RootNamespace>
+    <AssemblyName>Navigation.Editor.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Navigation.Editor\Navigation.Editor.csproj" />
+    <ProjectReference Include="..\..\Terrain\Terrain.Engine\Terrain.Engine.csproj" />
+    <ProjectReference Include="..\..\..\Editor\Diligent.Editor.Project\Diligent.Editor.Project.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Physics\Diligent.Engine.Physics.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The agent handle's alias, not a second copy: a `global using` stops at the assembly
+         that declares it, so every consumer links the file. -->
+    <Compile Include="..\Navigation.Foundation\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

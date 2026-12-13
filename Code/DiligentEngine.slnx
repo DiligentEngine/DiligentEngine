@@ -497,6 +497,8 @@
     <Project Path="Plugins/Navigation/Navigation.Foundation.Tests/Navigation.Foundation.Tests.csproj" />
     <Project Path="Plugins/Navigation/Navigation.Engine/Navigation.Engine.csproj" />
     <Project Path="Plugins/Navigation/Navigation.Engine.Tests/Navigation.Engine.Tests.csproj" />
+    <Project Path="Plugins/Navigation/Navigation.Editor/Navigation.Editor.csproj" />
+    <Project Path="Plugins/Navigation/Navigation.Editor.Tests/Navigation.Editor.Tests.csproj" />
     <Project Path="Plugins/Navigation/Navigation.Pipeline/Navigation.Pipeline.csproj" />
     <Project Path="Plugins/Navigation/Navigation.Pipeline.Tests/Navigation.Pipeline.Tests.csproj" />
   </Folder>
