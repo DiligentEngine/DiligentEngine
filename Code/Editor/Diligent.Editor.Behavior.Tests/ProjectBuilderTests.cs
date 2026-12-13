@@ -1,0 +1,124 @@
+using System;
+using System.IO;
+using Xunit;
+
+namespace Diligent.Editor.Behavior.Tests;
+
+/// A REAL `dotnet build`, over a project this case writes.
+///
+/// Slow by nature, three of them in one case for that reason: a restore and a compile each, which
+/// is seconds rather than the milliseconds every other case here costs. Worth paying once, because
+/// the parser's cases prove only that MSBuild's words are read correctly and not that the build
+/// runs, finds its output, or reports a real compiler's real complaint.
+///
+/// SCRATCH UNDER THE TEST'S OWN FOLDER, removed first and last: the battery runs suites in
+/// parallel and a shared temporary path would have two of them building into one directory.
+[Collection("BehaviorProjectBuild")]
+public class ProjectBuilderTests
+{
+    private const string Scratch = "scratch_behavior_build";
+
+    [Fact]
+    public void AProjectThatCompilesBuildsAndItsAssemblyIsFound()
+    {
+        string root = Fresh("ok");
+        string project = WriteProject(root, "Game",
+            "public sealed class Turret { public float Spin = 2.0f; }");
+
+        BehaviorBuildResult result = BehaviorProjectBuilder.Build(project, "Debug",
+            Path.Combine(root, "out"));
+
+        Assert.True(result.Succeeded, result.Output);
+        Assert.False(result.HasErrors);
+
+        // The assembly, where the output directory asked for it: the cook's next step cannot open
+        // what the build will not name.
+        Assert.NotEqual(string.Empty, result.AssemblyPath);
+        Assert.True(File.Exists(result.AssemblyPath), result.AssemblyPath);
+        Assert.Equal("Game.dll", Path.GetFileName(result.AssemblyPath));
+    }
+
+    [Fact]
+    public void ACompilerErrorComesBackAtItsSourceLine()
+    {
+        string root = Fresh("bad");
+
+        // Line 3 column 44 by construction: the brace is missing, so the compiler reports where
+        // it expected one. What is asserted is the FILE and that a line was given, since a
+        // compiler is free to move a column between versions.
+        string project = WriteProject(root, "Game", string.Join('\n',
+        [
+            "public sealed class Turret",
+            "{",
+            "    public void Fire() { int x = nosuchthing; }",
+            "}",
+        ]));
+
+        BehaviorBuildResult result = BehaviorProjectBuilder.Build(project, "Debug",
+            Path.Combine(root, "out"));
+
+        Assert.False(result.Succeeded);
+        Assert.True(result.HasErrors, result.Output);
+        Assert.Equal(string.Empty, result.AssemblyPath);
+
+        BehaviorBuildDiagnostic error = result.Diagnostics[0];
+        Assert.Equal(BehaviorBuildSeverity.Error, error.Severity);
+        Assert.EndsWith("Behavior.cs", error.File, StringComparison.Ordinal);
+        Assert.True(error.Line > 0, error.ToString());
+        Assert.StartsWith("CS", error.Code, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AMissingProjectIsRefusedWithoutRunningABuild()
+    {
+        BehaviorBuildResult result = BehaviorProjectBuilder.Build(
+            Path.Combine(Fresh("absent"), "NotThere.csproj"));
+
+        Assert.False(result.Succeeded);
+        Assert.Single(result.Diagnostics);
+        Assert.Contains("no project at", result.Diagnostics[0].Message, StringComparison.Ordinal);
+
+        // A refusal that never started a process says so, rather than looking like a build that
+        // returned nothing.
+        Assert.Equal(-1, result.ExitCode);
+    }
+
+    /// A scratch directory of its own per case, emptied first.
+    private static string Fresh(string name)
+    {
+        string path = Path.Combine(Scratch, name);
+        if (Directory.Exists(path))
+        {
+            Directory.Delete(path, recursive: true);
+        }
+
+        Directory.CreateDirectory(path);
+        return path;
+    }
+
+    /// A game-shaped project: one source file, nothing referenced, the engine's own target
+    /// framework. NOT referencing Diligent.Behavior on purpose, since what is under test is the
+    /// build and not the contract; the description layer's cases are the ones that need a real
+    /// behaviour to reflect over.
+    private static string WriteProject(string root, string name, string source)
+    {
+        File.WriteAllText(Path.Combine(root, "Behavior.cs"), source);
+        string project = Path.Combine(root, name + ".csproj");
+        File.WriteAllText(project, string.Join('\n',
+        [
+            "<Project Sdk=\"Microsoft.NET.Sdk\">",
+            "  <PropertyGroup>",
+            "    <TargetFramework>net11.0</TargetFramework>",
+            "    <Nullable>enable</Nullable>",
+            "    <ImplicitUsings>enable</ImplicitUsings>",
+
+            // A game's project is its author's, so nothing here imposes the engine's analysers:
+            // a warning in a game must not fail its build.
+            "    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>",
+            "    <EnableDefaultItems>true</EnableDefaultItems>",
+            "  </PropertyGroup>",
+            "</Project>",
+        ]));
+        return project;
+    }
+}

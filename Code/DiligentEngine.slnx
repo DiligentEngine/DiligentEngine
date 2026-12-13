@@ -475,6 +475,8 @@
     <Project Path="Editor/Diligent.Editor.Animation.Tests/Diligent.Editor.Animation.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Audio/Diligent.Editor.Audio.csproj" />
     <Project Path="Editor/Diligent.Editor.Audio.Tests/Diligent.Editor.Audio.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.Behavior/Diligent.Editor.Behavior.csproj" />
+    <Project Path="Editor/Diligent.Editor.Behavior.Tests/Diligent.Editor.Behavior.Tests.csproj" />
   </Folder>
   <Folder Name="/Plugins/">
     <Project Path="Plugins/Dialogue/Dialogue.Foundation/Dialogue.Foundation.csproj" />
