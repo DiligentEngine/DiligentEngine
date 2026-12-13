@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
-| `.bf` files left to translate | 286 under `Code/`, and EVERY ONE of them is dropped, blocked or held rather than waiting its turn: 164 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 62 the Navigation plugin and 5 Imgui (each blocked on a native dependency nobody has decided on), 38 the dev samples that drive their knobs through the Imgui overlay, the WebScene trio over Navigation and the GUI sandbox's held script half, 10 the recorded holds and the cross collection suites that read a sample project or the Navigation plugin (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample and navigation files, Integration.Mcp's sample projects), and the CullBench study, which is a judgement rather than a port. THE NEXT MOVE IS A DECISION, not a translation: see the open questions |
+| `.bf` files left to translate | 286 under `Code/`, and EVERY ONE of them is dropped, blocked or held rather than waiting its turn: 164 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 62 the Navigation plugin and 5 Imgui (both DECIDED by decision 39, native Recast and native cimgui, and queued rather than blocked), 38 the dev samples that drive their knobs through the Imgui overlay, the WebScene trio over Navigation and the GUI sandbox's held script half, 10 the recorded holds and the cross collection suites that read a sample project or the Navigation plugin (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample and navigation files, Integration.Mcp's sample projects), and the CullBench study, which is a judgement rather than a port. THE NEXT MOVE IS THE TWO NATIVE BINDINGS of decision 39, `recastnavigation-Net` and `cimgui-Net`, which unblock the Navigation plugin, the Imgui overlays and the dev samples that drive their knobs through one; what remains after that is the content migration and the behaviour class cook, which are open questions rather than translations |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -8208,6 +8208,20 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     MEASURED, all four ways: `build` and `publish`, for `WebTriangle` and `WebLifetimeCheck`, all
     green. What is still NOT proven is a frame in a browser, which needs a loopback origin and is
     the user's to look at.
+
+39. **2026-12-13. Navigation binds NATIVE RECAST and the overlays bind NATIVE CIMGUI, the
+    user's call: "Native recast, like our other deps. Same for cimgui".** Both plugins were
+    blocked on a dependency nobody had decided on, which was the last thing in the way of the
+    remaining `.bf` under `Code/` that is not dropped or held.
+
+    SO THEY GO THE WAY THE OTHER TWENTY DEPENDENCIES GO. `Dependencies/recastnavigation-Beef` and
+    `Dependencies/cimgui-Beef` already vendor the sources, carry the C wrappers and build on every
+    target, and their shared libraries are built here (`recastnavigation-c.dll` combined, and
+    `cimgui.dll`), so what is owed is the C# half: `recastnavigation-Net` and `cimgui-Net` beside
+    the seventeen bindings that exist, each with its `PROVENANCE.md` and its suite against the
+    real library, then the plugins themselves. No DotRecast and no managed imgui: a managed
+    reimplementation of either would be a second thing to keep in step with the engine's own
+    C wrapper, and the whole point of the dependency table is that both trees read one dist.
 
 ## Open questions
 
