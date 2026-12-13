@@ -6124,6 +6124,52 @@ The engine's official terrain package, and the largest plugin: 21,956 lines over
       palette's default texels are `byte[]` read as spans rather than the Beef's `uint8[4]`
       values, since C# has no fixed-size array field to pass by value.
 
+- [x] `Terrain.Engine` (4,735 code, 2,473 tests; measured 4,735 code lines over 26 files and
+      2,473 test lines over 7, 6,060 over 27 C# files and 2,743 over 7, 44 cases, the Beef's 44
+      less its script surface case plus the Pipeline part's held one). COMPLETE. THE PLUGIN AT
+      RUNTIME: the terrain component and its manager, the chunked geo mipmap renderer, the four
+      GPU caches under it (height, holes, splat and palette) with the holed chunk mesh cache, the
+      vegetation layers with their scatter cache and their capsules, the two subsystems that
+      register the drawing, the two domains and the part.
+      The manager composes a terrain per frame and extracts the chunk grid, the quadtree nodes
+      and the holed meshes a view may need, hands physics the heightfield as static geometry, and
+      drops a terrain's GPU caches when its component goes. The renderer uploads ONE 65 by 65
+      grid and one index buffer per level, then places and height displaces every chunk in the
+      vertex shader from a per chunk uniform and the height texture: resolving holds the camera,
+      so it replays the foundation's own chunk extract (the same tested cull and coverage level
+      selection the CPU path uses) and emits one indexed draw per visible chunk, with a depth
+      prepass, the four shadow cascades and a pick pass sharing the view slot. The vegetation
+      manager grows a chunk's scatter under a build budget, keeps an invalidated set drawing what
+      it had until its rebuild's turn comes, scopes a regrow to the region or footprint a brush
+      reports, buckets an authored prop layer by position, and hands physics a capsule per solid
+      instance.
+
+      SIX DIVERGENCES, all mechanical. The extraction copies the chunks, the nodes and the holed
+      meshes into per frame pooled arrays handed over as `ReadOnlyMemory<T>` where the Beef put
+      them in the frame arena: the render data's borrowed-array seam, which keeps the Beef's
+      invariant that a resolve never reads the scene's own lists. The fixed-size array fields are
+      inline buffers, as everywhere else in the port: the holed mesh's three per level arrays
+      (`Buffer8`), the view block's four cascade matrices (`Buffer4<Float4x4>`) and the render
+      data's level thresholds (`Buffer8<float>`). `AddSceneManager` is static, so the part calls
+      `EnginePluginServices.AddSceneManager` through the service it found rather than on it. A
+      chunk set's instances and a layer cache's materials reach the render data through copying
+      `WorldMemory` and `MaterialsMemory` properties, since there is no `CollectionsMarshal.AsMemory`
+      to borrow a list as one. The renderer's two pipeline handles are `internal` with
+      `InternalsVisibleTo`, which is the port's answer to the Beef's `[Friend]` and what lets the
+      suite check that a draw bound a pipeline at all. And `TerrainReflection` is a new file, the
+      plugin's one `[ReflectCatalog]` partial, which is why 26 Beef files became 27.
+
+      THE SCRIPT SURFACE IS GONE with the scripting: `TerrainEnginePart.bf` also published the
+      terrain component to the process's script surfaces through a `TerrainScriptSurface`, and
+      that type and the case that checked it leave with the scripting. A behaviour reaches the
+      manager as a scene system instead.
+
+      THE PIPELINE PART'S HELD CASE LANDS HERE, in `TerrainEnginePartTests`, since a Cook host
+      loads the Engine part beside the Pipeline one: the three builders, the two importers and
+      File > New's three creators arrive and leave with the plugin in the one assembly, and the
+      Pipeline row's note is answered. The package's `Plugin.xml` IS REHASHED to the port's
+      manifest type id with this row, as the Dialogue and Particles packages were with theirs.
+
 ## After the first pass
 
 142 modules and 226k lines. DECISION 28 FIXES THE ORDER: the rest of `Engine` and then

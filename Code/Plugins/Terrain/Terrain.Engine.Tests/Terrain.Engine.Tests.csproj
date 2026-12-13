@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The terrain plugin's runtime suites: the terrain component through a scene round trip and
+       its GPU caches, the renderer's draws over a null device with the real shaders, the
+       vegetation layers' scatter cache and colliders, and what the plugin's parts bring. -->
+
+  <PropertyGroup>
+    <RootNamespace>Terrain.Tests</RootNamespace>
+    <AssemblyName>Terrain.Engine.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Terrain.Engine\Terrain.Engine.csproj" />
+    <ProjectReference Include="..\Terrain.Pipeline\Terrain.Pipeline.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>
