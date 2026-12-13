@@ -5711,8 +5711,8 @@ scripting decision does not port. The script MCP tools and the script creators w
       than back. All three things the decision owed are there: `dotnet build` over a game's project
       with its diagnostics at their source line, the classes described out of the built assembly in
       a collectible context whose unload is verified, and `BehaviorClassAsset` cooking to the
-      `BehaviorClassSource` that behavior_add reads. Registered centrally, 18 cases, three of them
-      cooking a real class out of a real project.
+      `BehaviorClassSource` that behavior_add reads. Registered centrally, 25 cases, three of them
+      cooking a real class out of a real project and three registering one into a live registry.
 
       FOUR THINGS SETTLED BY MEASUREMENT rather than by argument, each now a comment where it
       lives. A behaviour's tunables are DECLARED BY AN INSTANCE (decision 34 made them bindings
@@ -5728,37 +5728,57 @@ scripting decision does not port. The script MCP tools and the script creators w
       ORIGIN where a file goes when no file is to blame, so a diagnostic reading "MSBUILD : error
       MSB1009" must not have the editor offering to open a file called MSBUILD.
 
-      WHAT IS STILL OWED, and why the row is not closed. The EDITOR SIDE proper: a page for a class
-      asset, a creator in the New Asset menu, and a rebuild command calling
-      BehaviorProjectCache.Forget, so an author can make and refresh one of these without the MCP
-      tools. `DeclaredIn` is filled only when the asset carries it, nothing yet reading a project's
-      sources to learn which file declares a class, so a message names Turret.cs by convention
-      rather than by fact; Raptor's ListCSharpClasses is the precedent. And a tunable declared in
-      Start rather than in the constructor stays invisible to the inspector, Start wanting a scene
-      and an entity that describing a class does not have.
+      RUNNING ONE IS NOT COOKING ONE, which a running editor said and no amount of reading the
+      code had. With the class cooked and nothing loaded, the editor answered "no behavior class
+      'Turret' is registered in this build" and disabled the slot, and its behavior_list reported
+      zero classes. The describer loads an assembly, reads what its classes declare and UNLOADS,
+      because a cook only needs to know; running a behaviour needs the type to stay. So
+      `BehaviorAssemblyHost` keeps the assembly and registers a factory per class under one source
+      token, and the editor calls `BehaviorProjectHost` on project open: the single .csproj under
+      the project's Code folder built into the cook's own output directory, its classes registered
+      into the shared registry, taken back out when the project closes so a reopen registers the
+      next build's. A project with no code says nothing, that being the ordinary case; code that
+      does not compile reports every diagnostic at its source line and puts the fault in the status
+      bar. The registry needed no change at all, having been built for this: it documents Forget as
+      "the editor unloading a game's assembly" and a repeat registration as "what a rebuilt game
+      assembly does".
 
-      The row as the decision named it, for what the module replaced: the Beef's editor side
-      script module was `Editor.Script` (the script asset's page, its API browser, its language
-      service), which is dropped with the scripting. What takes its place is the editor half of the
-      behaviour contract, which decision 34 named as owed and nothing has yet:
+      AND THE ASSEMBLY LOADS FROM BYTES, which the authoring loop forced and which nothing but
+      using it would have found. Loading by path keeps the file open, so the editor locked a game's
+      Game.dll and the author's next `dotnet build` failed with MSB3021, "Unable to copy file ...
+      because it is being used by another process". The symbols load alongside when present, so a
+      stack from a game's behaviour names its file and line. A case opens the file for writing with
+      no sharing while the host holds it, which is what the compiler does when it replaces it.
 
-      - The COOK that produces a class asset (`BehaviorClassSource`, read by
-        `Diligent.Behavior.Resource`) from a game's own C# project, so the inspector's behaviour
-        rows, `behavior_add` and the authored overrides have a cooked class to read. Nothing under
-        `Pipeline/` builds one today, which is why `behavior_add` refuses every class and the
-        editing tool's own text names an `asset_list` type (`BehaviorClassAsset`) that does not
-        exist yet.
-      - `dotnet build` over that project with its errors reported at their source line, as Raptor's
-        own C# plugin does it.
-      - The LOADER in a collectible context, so a rebuild reloads: decision 34 measured that
-        `LoadFromAssemblyPath` cannot sit in an assembly the player links, so it belongs here and
-        not in Foundation.
+      Verified by running it rather than by reasoning about it: a game's own class, authored outside
+      the engine, built by the editor on open, registered, instantiated, and spinning the cube it
+      was attached to, with behavior_list over the editor's MCP answering count 1 where before the
+      wiring it answered zero.
 
-      Until it lands, a game's behaviours are only reachable by building them into a host assembly
-      by hand, and the editor can attach a behaviour to an entity but cannot author its class. The
-      rest of the editor is ready for it: `Engine.Behavior` is in, the class asset and its factory
-      are in Foundation, and the scene editor's behaviour rows, its MCP editing tools and the
-      export's scan all read a cooked class already.
+      WHAT IS STILL OWED, and why the row is not closed. A PAGE for a class asset, so its fields
+      are not merely the generic field grid, and a rebuild command calling
+      `BehaviorProjectCache.Forget` with the host's reload, so an author refreshes a class without
+      restarting the editor (the creator is in, and the New Asset menu offers one). `DeclaredIn` is
+      filled only when the asset carries it, nothing yet reading a project's sources to learn which
+      file declares a class, so a message names Turret.cs by convention rather than by fact;
+      Raptor's ListCSharpClasses is the precedent. A tunable declared in Start rather than in the
+      constructor stays invisible to the inspector, Start wanting a scene and an entity that
+      describing a class does not have. And there is NO GAME FACING REFERENCE SET: the verification
+      project had to name `Diligent.Core` and `Diligent.Scenes` by hand before a behaviour could
+      move a transform, where Raptor's games reference one runtime assembly. That is a decision to
+      take before games are written against this, not a defect in the module.
+
+      The row as the decision named it, for what the module replaced: the Beef's editor side script
+      module was `Editor.Script` (the script asset's page, its API browser, its language service),
+      which is dropped with the scripting. What takes its place is the editor half of the behaviour
+      contract, and all three things decision 34 named are now in, with a fourth the decision's text
+      implied and only running it exposed: the cook that produces a class asset from a game's own C#
+      project, `dotnet build` over that project with its errors at their source line, the loader in
+      a collectible context, and the REGISTRATION that makes a loaded class a makeable one. A game's
+      behaviours no longer have to be built into a host assembly by hand. The rest of the editor was
+      ready for it: `Engine.Behavior` is in, the class asset and its factory are in Foundation, and
+      the scene editor's behaviour rows, its MCP editing tools and the export's scan all read a
+      cooked class already.
 
 ## Block 4, the Tools
 
