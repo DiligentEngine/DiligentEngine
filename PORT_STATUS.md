@@ -116,11 +116,21 @@ calling `emscripten_sleep` being the only way a WebGPU future resolves on the we
       translation, which is why it is not made here. The projects are left on ASYNCIFY with the
       exception switch, that being the state the first of those two fixes needs.
 
-      THREE LOADER BUGS FIXED ALONG THE WAY, in all three browser samples' main.js: the .NET 11
-      loader has no `withConsoleForwarding` (the call threw before the runtime was asked to
-      start, and the API existed in earlier loaders, which is why the triangle ran once), and the
-      preloaded package is fetched from the DOCUMENT root rather than `_framework`, a
-      withModuleConfig locateFile not redirecting it, so it is published in both places.
+      TWO LOADER BUGS FIXED ALONG THE WAY, in all three browser samples' main.js: the .NET 11
+      loader has no `withConsoleForwarding`, so the call threw before the runtime was ever asked
+      to start, and the preloaded package is fetched from the DOCUMENT root rather than
+      `_framework`, a withModuleConfig locateFile not redirecting it, so it is published in both
+      places.
+
+      AND NONE OF THIS IS NEW BREAKAGE, which the triangle's own commit (bcf38072) settles: "it
+      has never run in a browser that exposes WebGPU, because navigator.gpu is [SecureContext] and
+      every attempt so far has been over http to a LAN address". `dotnet.create()` sits in the
+      ELSE branch of main.js's `if (!('gpu' in navigator))`, so over plain http to a LAN address
+      the page printed its diagnosis and never started the runtime: what was proven then was that
+      the page, the module and the MIME types are right, not that anything ran. The loader bug sat
+      in the branch that never executed, and the suspend wall behind it. Running from localhost,
+      which IS a secure context, is the first time this engine has started a runtime in a browser
+      at all, and it surfaced all three at once.
 
       THE NEXT MOVE IS THE CONTENT MIGRATION AND THE BEHAVIOUR CLASS COOK, the two open questions,
       `Code/Samples` being done; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
