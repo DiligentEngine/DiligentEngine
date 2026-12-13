@@ -1,4 +1,4 @@
-using Sedulous.Scene;
+using Diligent.Scenes;
 
 namespace Particles;
 
@@ -6,10 +6,12 @@ namespace Particles;
 ///
 /// Injected by the subsystem at runtime AND by a headless consumer that never has one. The
 /// renderer wiring, the dispatch id and the provider registration, stays with the subsystem.
-static class ParticleScene
+public static class ParticleScene
 {
-	public static void AddParticleSceneManagers(Scene scene)
-	{
-		scene.AddSystem<ParticleEffectComponentManager>();
-	}
+    public static void AddParticleSceneManagers(Scene scene)
+    {
+        System.ArgumentNullException.ThrowIfNull(scene);
+
+        _ = scene.AddSystem<ParticleEffectComponentManager>();
+    }
 }

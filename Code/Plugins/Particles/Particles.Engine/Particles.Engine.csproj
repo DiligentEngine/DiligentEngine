@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The particles plugin's runtime: the component and the manager that simulates every effect
+       and packs what is alive into render data, the renderer that draws the billboards and the
+       trail ribbons, and the subsystem that wires the two together. -->
+
+  <PropertyGroup>
+    <RootNamespace>Particles</RootNamespace>
+    <AssemblyName>Particles.Engine</AssemblyName>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="Particles.Engine.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Particles.Foundation\Particles.Foundation.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Composition\Diligent.Engine.Composition.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Scenes\Diligent.Engine.Scenes.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

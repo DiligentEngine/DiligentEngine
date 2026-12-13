@@ -1,4 +1,4 @@
-using Sedulous.RHI;
+using Diligent.RHI;
 
 namespace Particles;
 
@@ -6,11 +6,13 @@ namespace Particles;
 ///
 /// The format and the shader version are BOTH compared on a hit: a target format change and a
 /// hot reload each invalidate a pipeline, and neither is visible from the pipeline itself.
-struct ParticlePipelineEntry
+public struct ParticlePipelineEntry
 {
-	public RenderPipelineHandle Pso = .Invalid;
-	public TextureFormat Format = .Undefined;
-	public uint64 ShaderVersion = 0;
+    public RenderPipelineHandle Pso = RenderPipelineHandle.Invalid;
+    public TextureFormat Format = TextureFormat.Undefined;
+    public ulong ShaderVersion;
 
-	public this() {}
+    public ParticlePipelineEntry()
+    {
+    }
 }

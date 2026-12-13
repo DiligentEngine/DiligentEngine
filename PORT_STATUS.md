@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,427 tests pass over 200 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows) with NOTHING failing, measured 2026-12-12 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 507 under `Code/` |
+| `.bf` files left to translate | 488 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -6002,6 +6002,38 @@ and the three dropped are AngelScript's.
       load of the plugin is refused until that part is in the build. The ported case is held for
       the Engine row rather than committed red; what it checks (the builder and the creator
       arriving and leaving with the plugin) is unchanged.
+
+- [x] `Particles.Engine` (2,082 code, 592 tests; measured 2,082 code lines over 15 files and 592
+      test lines over 4, 2,486 over 14 C# files and 666 over 4, 13 cases, the Beef's 11 plus the
+      Pipeline part's held one and its own layout check). COMPLETE. THE PLUGIN AT RUNTIME: the
+      component and its manager, the renderer, the subsystem that registers it, the domain and
+      the part. The manager simulates each attached effect in `PostTransform` (so a prefab
+      spawned and placed this frame bursts where its entity IS, not at the origin), CLONES the
+      cooked effect per component rather than sharing live particle state, holds what it
+      attached until the component goes, drives playback per entity (play, stop, pause,
+      restart), takes its camera from the scene's primary one, and extracts billboards, trails,
+      meshes and a light per particle into the frame's `ExtractedScene`, decoding each authored
+      sRGB colour as it leaves the simulation. The renderer mirrors `SpriteRenderer`: three bind
+      group layouts (the view's dynamic block, texture and sampler, the scene depth for soft
+      particles, sampled `UnfilterableFloat`), a billboard pipeline over 3 groups and a trail
+      one over 2, a pipeline cache per blend mode, the quad and identity trail index buffers, a
+      generated soft dot for an effect naming no texture, and rings sized from the frame's own
+      SUM so a heavy frame grows them once.
+
+      FOUR DIVERGENCES, all mechanical. The manager's visitor takes `ref` and the owner where
+      the Beef took a pointer, so the suite reaches a component through its entity rather than
+      holding it. `AddSceneManager` is static (the composition's row records why), so the part
+      calls `EnginePluginServices.AddSceneManager` through the service it found rather than on
+      it. The scratch the extraction borrows comes from array pools and is handed over as
+      `ReadOnlyMemory<T>`, the seam the render data already took. And THE SCRIPT SURFACE IS GONE
+      with the scripting: the Beef published a `scene.Particles` facade and the component to
+      every script surface, and its case went with it; a behaviour reaches the manager as a
+      scene system instead. `ParticlesFacade.bf` is removed unported for that reason, which is
+      why 15 Beef files became 14.
+
+      THE PIPELINE PART'S HELD CASE LANDS HERE, in `ParticlesEnginePartTests`, since a Cook host
+      loads the Engine part beside the Pipeline one: both parts' arrive-and-leave cases now run
+      in the one assembly, and the Pipeline row's note is answered.
 
 ## After the first pass
 

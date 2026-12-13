@@ -1,0 +1,479 @@
+using System;
+using System.Collections.Generic;
+using Diligent.Core;
+using Diligent.Core.IO;
+using Diligent.Core.Serialization;
+using Diligent.Engine.Render;
+using Diligent.Render;
+using Diligent.Resource;
+using Diligent.Scenes;
+using Diligent.Scenes.Resource;
+using Xunit;
+using static Diligent.Core.Math;
+
+namespace Particles.Tests;
+
+/// A particle component's effect reference: it round trips by id, resolves through the
+/// manager's proxies, and the manager then CLONES the cooked effect into a live instance.
+public class ParticleEffectRefTests
+{
+    [Fact]
+    public void ASceneRoundTripResolvesTheEffectAndTheManagerAttachesIt()
+    {
+        using ParticleResourceFixture fixture =
+            new ParticleResourceFixture("scratch_engine_pfxref_db");
+        Guid effectId = fixture.CookEffect("Puff", 64);
+
+        // Author a scene referencing the effect BY ID only.
+        MemoryStream blob = new MemoryStream();
+        using (Scene authored = new Scene())
+        {
+            ParticleEffectComponentManager manager =
+                authored.AddSystem<ParticleEffectComponentManager>();
+            EntityHandle entity = authored.CreateEntity("Emitter");
+            ref ParticleEffectComponent added = ref manager.Add(entity);
+            added.EffectAsset.SetId(effectId);
+            added.LightRange = 7.0f;
+
+            BinarySerializer writer = new BinarySerializer(blob, SerializeMode.Write);
+            SceneSerializer.SerializeScene(writer, authored);
+            Assert.True(writer.IsOk);
+        }
+
+        using Scene loaded = new Scene();
+        ParticleEffectComponentManager loadedManager =
+            loaded.AddSystem<ParticleEffectComponentManager>();
+        _ = blob.Seek(0, System.IO.SeekOrigin.Begin);
+        BinarySerializer reader = new BinarySerializer(blob, SerializeMode.Read);
+        SceneSerializer.SerializeScene(reader, loaded);
+        Assert.True(reader.IsOk);
+
+        Assert.Equal(1u, loadedManager.ComponentCount);
+        EntityHandle owner = Sole(loadedManager);
+
+        // The identity and the tunable survived, and nothing is bound until the resolve.
+        Assert.Equal(effectId, loadedManager.Get(owner).EffectAsset.Id);
+        Assert.Null(loadedManager.Get(owner).EffectAsset.Get);
+        Assert.Equal(7.0f, loadedManager.Get(owner).LightRange, 1e-3f);
+
+        SceneResolve.ResolveSceneResources(loaded, fixture.Manager);
+        ParticleEffectResource? live = loadedManager.Get(owner).EffectAsset.Get;
+        Assert.NotNull(live);
+        Assert.Equal(1, live.Effect.SystemCount);
+
+        // The manager attaches on the NEXT tick, and what it attaches is this component's own
+        // CLONE rather than the shared cooked template: two entities running one effect must
+        // not share live particle state.
+        Assert.Null(loadedManager.Get(owner).Instance);
+        loaded.Update(1.0f / 60.0f);
+        Assert.NotNull(loadedManager.Get(owner).Instance);
+        Assert.NotNull(loadedManager.Get(owner).OwnedEffect);
+        Assert.NotSame(live.Effect, loadedManager.Get(owner).OwnedEffect);
+        Assert.Equal(1, loadedManager.Get(owner).OwnedEffect!.SystemCount);
+        Assert.Same(live, loadedManager.Get(owner).AttachedResource);
+    }
+
+    /// Attaching a bound resource by hand takes effect IMMEDIATELY rather than waiting for a
+    /// tick, which is the path a sample or a spawn takes.
+    [Fact]
+    public void AttachingAResourceByHandTakesEffectImmediately()
+    {
+        using ParticleResourceFixture fixture =
+            new ParticleResourceFixture("scratch_engine_pfxref_db2");
+        Guid effectId = fixture.CookEffect("Spark", 16, false);
+
+        using Scene scene = new Scene();
+        ParticleEffectComponentManager manager =
+            scene.AddSystem<ParticleEffectComponentManager>();
+        EntityHandle entity = scene.CreateEntity("Emitter");
+        ref ParticleEffectComponent component = ref manager.Add(entity);
+
+        component.EffectAsset.SetId(effectId);
+        component.EffectAsset.Bind(fixture.Manager);
+
+        ParticleEffectResource? resource = component.EffectAsset.Get;
+        Assert.NotNull(resource);
+
+        manager.AttachResource(ref component, resource);
+        Assert.NotNull(manager.Get(entity).Instance);
+        Assert.Same(resource, manager.Get(entity).AttachedResource);
+    }
+
+    /// An inactive entity never attaches and never emits, and deactivating FREEZES what is
+    /// already alive rather than letting it decay.
+    [Fact]
+    public void AnInactiveEntityNeverAttachesAndFreezesWhatIsAlive()
+    {
+        ParticleResources.RegisterAll();
+
+        using Scene scene = new Scene();
+        ParticleEffectComponentManager manager =
+            scene.AddSystem<ParticleEffectComponentManager>();
+        EntityHandle entity = scene.CreateEntity("Emitter");
+
+        ParticleEffectResource resource = new ParticleEffectResource();
+        ParticleSystem system = resource.Effect.AddSystem(64);
+        system.Emitter.IsEmitting = true;
+        system.Emitter.SpawnRate = 100.0f;
+
+        // Long lived, so the alive count is stable across the ticks below.
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(10.0f, 10.0f);
+
+        manager.Add(entity).EffectAsset.SetDirect(resource);
+
+        // Starts inactive: the manager never attaches, and nothing emits.
+        scene.SetActive(entity, false);
+        scene.Update(0.1f);
+        scene.Update(0.1f);
+        Assert.Null(manager.Get(entity).Instance);
+
+        // The activation edge attaches and simulates.
+        scene.SetActive(entity, true);
+        scene.Update(0.1f);
+        Assert.NotNull(manager.Get(entity).Instance);
+        scene.Update(0.2f);
+
+        int alive = manager.Get(entity).Instance!.Effect!.GetSystem(0)!.AliveCount;
+        Assert.True(alive > 0);
+
+        // Deactivating FREEZES the live particles: no simulation, no emission and no decay.
+        scene.SetActive(entity, false);
+        scene.Update(0.5f);
+        Assert.Equal(alive, manager.Get(entity).Instance!.Effect!.GetSystem(0)!.AliveCount);
+    }
+
+    /// An effect on an entity made and placed this frame, the way a spawned prefab is, fires
+    /// its one-shot burst where the entity IS: the simulation runs once the transforms are
+    /// final, not before, when a new entity's world position still reads the origin.
+    [Fact]
+    public void ASpawnedOneShotBurstsWhereItsEntityIs()
+    {
+        ParticleResources.RegisterAll();
+
+        using Scene scene = new Scene();
+        ParticleEffectComponentManager manager =
+            scene.AddSystem<ParticleEffectComponentManager>();
+
+        ParticleEffectResource resource = new ParticleEffectResource();
+        ParticleSystem system = resource.Effect.AddSystem(32);
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(5.0f, 5.0f);
+        system.Emitter.Mode = EmissionMode.Burst;
+        system.Emitter.BurstCount = 6;
+
+        // A scene already running.
+        scene.Update(0.016f);
+        EntityHandle entity = scene.CreateEntity("Burst");
+        scene.SetLocalPosition(entity, new Float3(12, 3, -40));
+        manager.Add(entity).EffectAsset.SetDirect(resource);
+        scene.Update(0.016f);
+
+        ParticleSystem live = manager.Get(entity).Instance!.Effect!.GetSystem(0)!;
+        Assert.Equal(6, live.AliveCount);
+        for (int i = 0; i < 6; i++)
+        {
+            Assert.True(
+                Length(live.Streams.Positions![i] - new Float3(12, 3, -40)) < 0.1f,
+                $"particle {i} at the entity, not the origin");
+        }
+    }
+
+    /// The manager's playback controls. Stop lets what is alive run out; SetPaused freezes it
+    /// where it stands.
+    [Fact]
+    public void TheManagerDrivesPlaybackPerEntity()
+    {
+        ParticleResources.RegisterAll();
+
+        using Scene scene = new Scene();
+        ParticleEffectComponentManager manager =
+            scene.AddSystem<ParticleEffectComponentManager>();
+        EntityHandle entity = scene.CreateEntity("Emitter");
+
+        ParticleEffectResource resource = new ParticleEffectResource();
+        ParticleSystem system = resource.Effect.AddSystem(64);
+        system.Emitter.IsEmitting = true;
+        system.Emitter.SpawnRate = 100.0f;
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(10.0f, 10.0f);
+
+        // An entity with no effect yet takes every control as a clean no-op.
+        _ = manager.Add(entity);
+        Assert.False(manager.IsPlaying(entity));
+        manager.Play(entity);
+        manager.Restart(entity);
+
+        manager.Edit(entity).EffectAsset.SetDirect(resource);
+        scene.Update(0.1f);
+        scene.Update(0.2f);
+        Assert.True(manager.IsPlaying(entity));
+
+        int alive = Alive(manager, entity);
+        Assert.True(alive > 0);
+
+        // Paused freezes the simulation outright, live particles included.
+        manager.SetPaused(entity, true);
+        scene.Update(0.5f);
+        Assert.Equal(alive, Alive(manager, entity));
+
+        manager.SetPaused(entity, false);
+        scene.Update(0.1f);
+        Assert.True(Alive(manager, entity) > alive, "resumed emitting");
+
+        // Restart empties it and begins again, so the count drops back toward one tick's worth.
+        int beforeRestart = Alive(manager, entity);
+        manager.Restart(entity);
+        Assert.Equal(0, Alive(manager, entity));
+        scene.Update(0.1f);
+        Assert.True(Alive(manager, entity) < beforeRestart);
+
+        // Stop ends emission; what is already alive is long lived and stays.
+        int atStop = Alive(manager, entity);
+        manager.Stop(entity);
+        scene.Update(0.3f);
+        Assert.Equal(atStop, Alive(manager, entity));
+    }
+
+    /// An effect's colours are authored sRGB like every colour: simulated as entered, and
+    /// decoded where they leave the simulation for the renderer.
+    [Fact]
+    public void TheSimulatedColourReachesBillboardsAndLightsDecodedToLinear()
+    {
+        ParticleResources.RegisterAll();
+
+        using Scene scene = new Scene();
+        ParticleEffectComponentManager manager =
+            scene.AddSystem<ParticleEffectComponentManager>();
+
+        ParticleEffectResource resource = new ParticleEffectResource();
+        ParticleSystem system = resource.Effect.AddSystem(8);
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(5.0f, 5.0f);
+        system.AddInitializer<ColorInitializer>().Color =
+            RangeColor.Constant(new Float4(0.5f, 0.25f, 1.0f, 1.0f));
+
+        // A light per particle, and its glow.
+        system.RenderMode = ParticleRenderMode.Light;
+        system.Emitter.Mode = EmissionMode.Burst;
+        system.Emitter.BurstCount = 2;
+
+        EntityHandle entity = scene.CreateEntity("Glow");
+        manager.Add(entity).EffectAsset.SetDirect(resource);
+        scene.Update(0.016f);
+        Assert.NotNull(manager.Get(entity).Instance);
+
+        ExtractedScene snapshot = new ExtractedScene();
+        manager.ExtractRenderData(snapshot);
+        Assert.Equal(2, snapshot.Lights.Length);
+        Assert.Equal(SrgbToLinear(0.5f), snapshot.Lights[0].Color.X, 1e-5f);
+        Assert.Equal(SrgbToLinear(0.25f), snapshot.Lights[0].Color.Y, 1e-5f);
+        Assert.Equal(1.0f, snapshot.Lights[0].Color.Z, 1e-5f);
+
+        Assert.Equal(1, snapshot.Size);
+        ParticleBillboardRenderData batch = (ParticleBillboardRenderData)snapshot.Items[0]!;
+        Assert.Equal(2u, batch.Count);
+        Assert.Equal(SrgbToLinear(0.5f), batch.Instances.Span[0].Color.X, 1e-5f);
+        Assert.Equal(1.0f, batch.Instances.Span[0].Color.W);
+
+        // The helper the four upload points share.
+        Float4 linear = ParticleBillboardInstance.ColorToLinear(
+            new Float4(0.5f, 0.0f, 1.0f, 0.25f));
+        Assert.Equal(SrgbToLinear(0.5f), linear.X, 1e-5f);
+        Assert.Equal(0.25f, linear.W);
+    }
+
+    /// A sorted alpha system's billboards come farthest first, on two frames running (the second
+    /// sorting the order the first left), at more particles than a small sort's threshold.
+    [Fact]
+    public void ASortedAlphaSystemsBillboardsComeFarthestFirstFrameAfterFrame()
+    {
+        ParticleResources.RegisterAll();
+
+        using Scene scene = new Scene();
+        ParticleEffectComponentManager manager =
+            scene.AddSystem<ParticleEffectComponentManager>();
+
+        ParticleEffectResource resource = new ParticleEffectResource();
+        ParticleSystem system = resource.Effect.AddSystem(200);
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(5.0f, 5.0f);
+        system.BlendMode = ParticleBlendMode.Alpha;
+        system.SortParticles = true;
+        system.Emitter.Mode = EmissionMode.Burst;
+        system.Emitter.BurstCount = 150;
+
+        EntityHandle entity = scene.CreateEntity("Smoke");
+        manager.Add(entity).EffectAsset.SetDirect(resource);
+        scene.Update(0.016f);
+        Assert.NotNull(manager.Get(entity).Instance);
+        ParticleSystem live = manager.Get(entity).Instance!.Effect!.GetSystem(0)!;
+        Assert.Equal(150, live.AliveCount);
+
+        for (int frame = 0; frame < 2; frame++)
+        {
+            // Spread them so their distances from the camera (the origin, there being none)
+            // differ.
+            uint seed = (uint)(31 + frame);
+            for (int i = 0; i < 150; i++)
+            {
+                unchecked
+                {
+                    seed = (seed * 1664525) + 1013904223;
+                }
+
+                live.Streams.Positions![i] = new Float3(seed >> 24, 0.0f, i % 7);
+            }
+
+            ExtractedScene snapshot = new ExtractedScene();
+            manager.ExtractRenderData(snapshot);
+            Assert.Equal(1, snapshot.Size);
+            ParticleBillboardRenderData batch = (ParticleBillboardRenderData)snapshot.Items[0]!;
+            Assert.Equal(150u, batch.Count);
+            ReadOnlySpan<ParticleBillboardInstance> instances = batch.Instances.Span;
+            for (int i = 1; i < (int)batch.Count; i++)
+            {
+                Float3 p = instances[i].Position;
+                Float3 q = instances[i - 1].Position;
+                Assert.True((p.X * p.X) + (p.Z * p.Z) <= (q.X * q.X) + (q.Z * q.Z),
+                    "farthest first");
+            }
+        }
+    }
+
+    /// The alpha sort and the trail ribbons work from the scene's primary camera: it used to
+    /// stay at the origin for the life of the scene (read in three places, written in none).
+    [Fact]
+    public void TheManagerTakesItsCameraPositionFromTheScenesPrimaryCamera()
+    {
+        using Scene scene = new Scene();
+        ParticleEffectComponentManager manager =
+            scene.AddSystem<ParticleEffectComponentManager>();
+        CameraComponentManager cameras = scene.AddSystem<CameraComponentManager>();
+
+        scene.Update(0.1f);
+        Assert.Equal(0.0f, manager.CameraPosition.X, 1e-3f);
+
+        EntityHandle cameraEntity = scene.CreateEntity("Camera");
+        scene.SetLocalPosition(cameraEntity, new Float3(3, 4, 5));
+        cameras.Add(cameraEntity).Primary = true;
+        scene.Update(0.1f);
+        scene.Update(0.1f);
+        Float3 at = manager.CameraPosition;
+        Assert.Equal(3.0f, at.X, 1e-3f);
+        Assert.Equal(4.0f, at.Y, 1e-3f);
+        Assert.Equal(5.0f, at.Z, 1e-3f);
+
+        // It follows the camera.
+        scene.SetLocalPosition(cameraEntity, new Float3(-1, 0, 2));
+        scene.Update(0.1f);
+        scene.Update(0.1f);
+        Assert.Equal(-1.0f, manager.CameraPosition.X, 1e-3f);
+        Assert.Equal(2.0f, manager.CameraPosition.Z, 1e-3f);
+
+        // An inactive primary is skipped: nothing else to pick, so the last known point stands.
+        scene.SetActive(cameraEntity, false);
+        scene.Update(0.1f);
+        scene.Update(0.1f);
+        Assert.Equal(-1.0f, manager.CameraPosition.X, 1e-3f);
+    }
+
+    /// The attached effect is held: a reference re-pointed at nothing (an asset still loading)
+    /// leaves the component drawing the effect it attached, which stays loaded however long
+    /// nothing else names it, and goes once the component does.
+    [Fact]
+    public void TheAttachedEffectIsHeldUntilTheComponentGoes()
+    {
+        using ParticleResourceFixture fixture =
+            new ParticleResourceFixture("scratch_engine_particles_hold");
+        Guid effectId = fixture.CookEffect("Sparks", 32);
+        fixture.Manager.SetUnusedFrames(2);
+
+        Scene scene = new Scene();
+        ParticleEffectComponentManager manager =
+            scene.AddSystem<ParticleEffectComponentManager>();
+        EntityHandle entity = scene.CreateEntity("Emitter");
+        manager.Add(entity).EffectAsset.SetId(effectId);
+        SceneResolve.ResolveSceneResources(scene, fixture.Manager);
+        scene.Update(1.0f / 60.0f);
+        ParticleEffectResource? live = manager.Get(entity).EffectAsset.Get;
+        Assert.NotNull(live);
+        Assert.Same(live, manager.Get(entity).AttachedResource);
+        ResourceHandle? handle = fixture.Manager.FindHandle(effectId);
+        Assert.NotNull(handle);
+
+        manager.Edit(entity).EffectAsset.SetId(Guid.NewGuid());
+        manager.Edit(entity).EffectAsset.Rebind(fixture.Manager);
+        for (int i = 0; i < 6; i++)
+        {
+            scene.Update(1.0f / 60.0f);
+            fixture.Manager.CollectGarbage();
+        }
+
+        Assert.Same(live, handle.Product);
+        Assert.Same(live, manager.Get(entity).AttachedResource);
+
+        scene.Dispose();
+        for (int i = 0; i < 4; i++)
+        {
+            fixture.Manager.CollectGarbage();
+        }
+
+        Assert.Null(handle.Product);
+    }
+
+    /// A mesh system whose component names no mesh or material draws with what the effect's own
+    /// system references: its mesh, its whole-mesh material in slot nought, and each submesh's.
+    [Fact]
+    public void AMeshSystemDrawsWithItsOwnReferencesWhenTheComponentNamesNone()
+    {
+        ParticleResources.RegisterAll();
+
+        using Scene scene = new Scene();
+        ParticleEffectComponentManager manager =
+            scene.AddSystem<ParticleEffectComponentManager>();
+
+        Diligent.Geometry.StaticMesh mesh = new Diligent.Geometry.StaticMesh();
+        Diligent.Materials.Material whole = new Diligent.Materials.Material();
+        Diligent.Materials.Material second = new Diligent.Materials.Material();
+
+        ParticleEffectResource resource = new ParticleEffectResource();
+        ParticleSystem system = resource.Effect.AddSystem(8);
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(5.0f, 5.0f);
+        system.RenderMode = ParticleRenderMode.Mesh;
+        system.Emitter.Mode = EmissionMode.Burst;
+        system.Emitter.BurstCount = 2;
+        system.MeshRef.SetDirect(mesh);
+        foreach (Diligent.Materials.Material material in new[] { whole, second })
+        {
+            Ref<Diligent.Materials.Material> reference =
+                new Ref<Diligent.Materials.Material>(Guid.Empty);
+            reference.SetDirect(material);
+            system.MaterialRefs.Add(reference);
+        }
+
+        EntityHandle entity = scene.CreateEntity("Debris");
+        manager.Add(entity).EffectAsset.SetDirect(resource);
+        scene.Update(0.016f);
+        Assert.Same(resource, manager.Get(entity).AttachedResource);
+
+        ExtractedScene snapshot = new ExtractedScene();
+        manager.ExtractRenderData(snapshot);
+        Assert.Equal(1, snapshot.Size);
+        MultiMeshRenderData? batch = snapshot.Items[0] as MultiMeshRenderData;
+        Assert.NotNull(batch);
+        Assert.Equal(2u, batch.InstanceCount);
+        Assert.Same(mesh, batch.Mesh);
+        Assert.Same(whole, batch.Material);
+        Assert.Equal(2, batch.SubmeshMaterials.Length);
+        Assert.Same(second, batch.SubmeshMaterials.Span[1]);
+    }
+
+    private static int Alive(ParticleEffectComponentManager manager, EntityHandle entity) =>
+        manager.Get(entity).Instance!.Effect!.GetSystem(0)!.AliveCount;
+
+    /// The one component's owner, which is what stands in for the Beef's pointer to it: a ref
+    /// cannot be captured out of the visitor, and the handle reaches the component again.
+    private static EntityHandle Sole(ParticleEffectComponentManager manager)
+    {
+        EntityHandle found = EntityHandle.Invalid;
+        manager.ForEach((ref ParticleEffectComponent component, EntityHandle owner) =>
+            found = owner);
+        return found;
+    }
+}
