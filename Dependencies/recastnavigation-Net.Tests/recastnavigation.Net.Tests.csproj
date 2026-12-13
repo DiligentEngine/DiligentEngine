@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Recast and Detour binding against the real library: a navmesh built from a floor and
+       a path walked across it. -->
+
+  <PropertyGroup>
+    <RootNamespace>RecastNavigation.Tests</RootNamespace>
+    <AssemblyName>recastnavigation.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\recastnavigation-Net\recastnavigation.Net.csproj" />
+  </ItemGroup>
+
+</Project>
