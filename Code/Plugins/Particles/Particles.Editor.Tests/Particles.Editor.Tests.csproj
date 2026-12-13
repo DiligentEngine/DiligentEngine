@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The particle effect page over its markup and a scratch project: the tree, the chosen
+       system's rows, its modules and sub-emitters, the undo steps, and the effect's creator. -->
+
+  <PropertyGroup>
+    <RootNamespace>Particles.Tests</RootNamespace>
+    <AssemblyName>Particles.Editor.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Particles.Editor\Particles.Editor.csproj" />
+    <ProjectReference Include="..\..\..\Editor\Diligent.Editor.Project\Diligent.Editor.Project.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

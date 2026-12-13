@@ -151,14 +151,17 @@ public sealed class ParticleSystem
     [DisplayName("Materials")]
     [VisibleWhen("RenderMode=4")]
     [Description("By the mesh's material slots; the first the whole mesh's")]
-    public List<Ref<Material>> MaterialRefs { get; } = [];
+    //
+    // A FIELD, not a get-only property, as every row the inspector shows must be: the editor's
+    // field source walks a type's fields, so a list behind a property has no row and no add.
+    public List<Ref<Material>> MaterialRefs = [];
 
-    public ParticleEmitter Emitter { get; } = new ParticleEmitter();
+    public ParticleEmitter Emitter = new ParticleEmitter();
 
     /// Sub-emitters: on this system's particles' births or deaths, each spawns into the effect's
     /// system it names (a spark that leaves smoke, a shell that bursts).
     [DisplayName("Sub-emitters")]
-    public List<SubEmitterLink> SubEmitters { get; } = [];
+    public List<SubEmitterLink> SubEmitters = [];
 
     public ulong Seed => m_seed;
 

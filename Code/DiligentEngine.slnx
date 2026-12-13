@@ -469,6 +469,8 @@
     <Project Path="Plugins/Particles/Particles.Pipeline.Tests/Particles.Pipeline.Tests.csproj" />
     <Project Path="Plugins/Particles/Particles.Engine/Particles.Engine.csproj" />
     <Project Path="Plugins/Particles/Particles.Engine.Tests/Particles.Engine.Tests.csproj" />
+    <Project Path="Plugins/Particles/Particles.Editor/Particles.Editor.csproj" />
+    <Project Path="Plugins/Particles/Particles.Editor.Tests/Particles.Editor.Tests.csproj" />
   </Folder>
   <Folder Name="/Integration/" />
   <Folder Name="/Samples/" />

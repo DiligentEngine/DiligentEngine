@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The particles plugin's editor: the particle effect page (the systems a tree, the chosen
+       system's rows from its fields, the live preview beside them) and the effect's thumbnails. -->
+
+  <PropertyGroup>
+    <RootNamespace>Particles</RootNamespace>
+    <AssemblyName>Particles.Editor</AssemblyName>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary: see ParticlesEnginePart. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="Particles.Editor.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Particles.Engine\Particles.Engine.csproj" />
+    <ProjectReference Include="..\Particles.Pipeline\Particles.Pipeline.csproj" />
+    <ProjectReference Include="..\..\..\Editor\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <ProjectReference Include="..\..\..\Editor\Diligent.Editor.Preview\Diligent.Editor.Preview.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

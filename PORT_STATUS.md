@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,427 tests pass over 200 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows) with NOTHING failing, measured 2026-12-12 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 488 under `Code/` |
+| `.bf` files left to translate | 482 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -6034,6 +6034,40 @@ and the three dropped are AngelScript's.
       THE PIPELINE PART'S HELD CASE LANDS HERE, in `ParticlesEnginePartTests`, since a Cook host
       loads the Engine part beside the Pipeline one: both parts' arrive-and-leave cases now run
       in the one assembly, and the Pipeline row's note is answered.
+
+- [x] `Particles.Editor` (1,263 code, 529 tests; measured 1,263 code lines over 5 files and 529
+      test lines over 1, 1,663 over 5 C# files and 546 over 1, 11 cases, the Beef's 11). COMPLETE,
+      and the particles plugin with it. THE EFFECT'S PAGE: the systems a tree (each its emitter,
+      its initializers, its behaviours and its sub-emitters), the chosen system's rows read off
+      its fields, the live preview beside them, and the thumbnails. A row's value is its own undo
+      step so the running preview keeps going, while a list's change or a system added or removed
+      is the whole asset's; the preview simulates the authored effect itself, starts again only
+      when the modules or the systems change (the count the suite measures), and binds a clone of
+      the references for drawing alone. The part adds the page and the thumbnail generator where
+      the editor offers its services, and takes both out again.
+
+      TWO REAL DEFECTS THIS ROW FOUND AND FIXED, both in work already landed.
+      A PARTICLE CURVE HAD NO WORKING ROW AT ALL. `FieldPropertySource` reads a curve's or a
+      gradient's fixed-size part as a `T[]` field (its own suite says so), which is what the
+      Beef's `CurveKey[8]` became in the ported editor's test types. But a particle curve is a
+      VALUE that must copy with its keys, so `ParticleCurveFloat` keeps them in a `Buffer8`
+      inline array, where reflection sees one field: the first element. Reading gave no keys,
+      MaxCount came back nought and a write did nothing. The buffers now answer for the whole of
+      their storage through `IInlineBuffer<T>` (Capacity, ToArray, Fill, worked on a BOXED value,
+      which is all reflection hands back), and the field source reads and writes a part through
+      an array or a buffer, whichever it finds. Cases for both: `FixedListTests` for the buffers,
+      and the field source's own suite over a curve and a gradient kept inline.
+      AND THREE OF A SYSTEM'S AUTHORED MEMBERS HAD NO ROW. `Emitter`, `MaterialRefs` and
+      `SubEmitters` were ported as get-only properties where the Beef had fields; the field source
+      walks fields, so the emitter's rows, the material slots and the sub-emitter list were all
+      missing from the page (the page's paths name them). They are fields again, which is what the
+      Beef had, and the Foundation's reflection case now checks all three rather than reading
+      MaterialRefs as a property.
+
+      THE SOURCE FOLDER IS FLATTENED: the Beef kept three of these five files under
+      `src/Particles/` and two beside it, the subfolder being the namespace the project already
+      has, so all five sit at the project's root here. And `Stop` is `StopPlayback`, as every
+      other playback page's is (CA1716 refuses the Beef's name on an interface member).
 
 ## After the first pass
 

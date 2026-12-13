@@ -62,9 +62,13 @@ public class ParticleEffectTests
         FieldInfo? mesh = typeof(ParticleSystem).GetField("MeshRef");
         Assert.NotNull(mesh);
         Assert.Equal(typeof(Diligent.Geometry.StaticMesh), ReferenceShape.Target(mesh.FieldType));
-        PropertyInfo? materials = typeof(ParticleSystem).GetProperty("MaterialRefs");
+        // A FIELD, as the inspector's rows must be: the editor's field source walks fields, so a
+        // list behind a get-only property has no row and no add.
+        FieldInfo? materials = typeof(ParticleSystem).GetField("MaterialRefs");
         Assert.NotNull(materials);
-        Assert.Equal(typeof(List<Ref<Diligent.Materials.Material>>), materials.PropertyType);
+        Assert.Equal(typeof(List<Ref<Diligent.Materials.Material>>), materials.FieldType);
+        Assert.NotNull(typeof(ParticleSystem).GetField("SubEmitters"));
+        Assert.NotNull(typeof(ParticleSystem).GetField("Emitter"));
         Assert.Equal("RenderMode=5",
             FieldAttribute<VisibleWhenAttribute>(typeof(ParticleSystem), "Trail")!.Condition);
         Assert.Equal("RenderMode=0,1,2,3",
