@@ -44,6 +44,10 @@
     <ProjectReference Include="..\..\Foundation\Diligent.VG.Resource\Diligent.VG.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.VG.Renderer\Diligent.VG.Renderer.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.VG.SVG\Diligent.VG.SVG.csproj" />
+
+    <!-- The reflect catalog is GENERATED, and a generator is not transitive through a
+         project reference: without this the [Reflect] on the three components does nothing. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>

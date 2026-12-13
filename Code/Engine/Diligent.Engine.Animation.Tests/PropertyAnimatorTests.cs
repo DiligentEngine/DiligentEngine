@@ -1,6 +1,5 @@
 using System;
 using Diligent.Core;
-using Diligent.Core.Reflection;
 using Diligent.PropertyAnimation;
 using Diligent.Scenes;
 using Xunit;
@@ -391,7 +390,6 @@ public sealed class PropertyAnimatorTests
 ///
 /// A CLASS where the Beef had a struct: the settings seam hands the block over as an object
 /// (decision 32), and a property write goes into the live one.
-[Reflect]
 public sealed class AnimFog
 {
     public float Density;

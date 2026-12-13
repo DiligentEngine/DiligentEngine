@@ -2,10 +2,13 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Behavior;
 using Diligent.Editor.Project;
+using Diligent.Engine.Composition;
+using Diligent.Engine.Project;
 using Diligent.Mcp;
 using Diligent.Mcp.Reflection;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
+using Diligent.Pipeline.Registration;
 
 namespace Diligent.Editor.Mcp;
 
@@ -46,6 +49,20 @@ public static class EngineTools
         EngineToolPaths paths, IProjectOperations operations, BehaviorRegistry? behaviors = null)
     {
         ArgumentNullException.ThrowIfNull(paths);
+
+        // THE CATALOGS BEFORE THE TOOLS THAT READ THEM, and this is the composition the
+        // reflection tools were missing: a catalog is generated per project and opt in, so until
+        // someone calls the RegisterAlls, type_list answers with an empty array and type_info
+        // says "no such type" about every type in the engine. Here rather than in each host,
+        // because both hosts come through this list and a surface restated twice drifts.
+        //
+        // The engine's catalogs ride on its domains, the pipeline's on the pipeline root, and
+        // Engine.Project's project settings types belong to neither. A plugin's register as its
+        // domain joins, which is why a plugin loaded after this call is still described.
+        EngineComposition.RegisterReflectionCatalogs();
+        PipelineRegistration.RegisterReflectionCatalogs();
+        ProjectReflection.RegisterAll();
+
         ReflectionTools.Register(server);
         ProjectInfoTool.Register(server, session, builders);
         PluginTools.Register(server, session, builders);

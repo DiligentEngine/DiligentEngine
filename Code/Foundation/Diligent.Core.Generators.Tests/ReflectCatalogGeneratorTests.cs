@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Xunit;
@@ -336,6 +337,96 @@ public class ReflectCatalogGeneratorTests
         Assert.Empty(run.Diagnostics);
         Assert.Contains("public static void RegisterAll", run.Only(),
             StringComparison.Ordinal);
+    }
+
+    /// A [Reflect] type in a project with no catalog is described NOWHERE, and silently: the
+    /// attribute is a marker this generator reads, and with no catalog there is nothing to emit
+    /// into. Eight of the engine's projects were in that state when this check was written, the
+    /// import options among them, so the diagnostic is the thing that keeps it from happening
+    /// again rather than a nicety.
+    [Fact]
+    public void AReflectedTypeWithNoCatalogInItsProjectIsReported()
+    {
+        GeneratorRun run = Run("""
+            [Reflect]
+            internal sealed class Widget
+            {
+                public int Width;
+            }
+            """);
+
+        Assert.Empty(run.Errors);
+        Assert.True(run.HasDiagnostic("DLG0008"));
+        Assert.Contains("Widget",
+            run.Diagnostics.Single(diagnostic => diagnostic.Id == "DLG0008").GetMessage(),
+            StringComparison.Ordinal);
+    }
+
+    /// EVERY uncatalogued type is named, not just the first: a project in this state usually has
+    /// several, and a report that stops after one makes the rest a second trip.
+    [Fact]
+    public void EveryUncataloguedTypeIsReported()
+    {
+        GeneratorRun run = Run("""
+            [Reflect]
+            internal sealed class Widget
+            {
+                public int Width;
+            }
+
+            [Reflect]
+            internal enum Side
+            {
+                Left,
+            }
+            """);
+
+        Assert.Equal(2, run.Diagnostics.Count(diagnostic => diagnostic.Id == "DLG0008"));
+    }
+
+    /// ONE catalog is enough, whatever it is called and wherever in the project it sits, because
+    /// the catalog collects the project's reflected types, all of them.
+    [Fact]
+    public void ACatalogInTheProjectSilencesTheReport()
+    {
+        GeneratorRun run = Run("""
+            [Reflect]
+            internal sealed class Widget
+            {
+                public int Width;
+            }
+
+            [ReflectCatalog]
+            internal static partial class Catalog
+            {
+            }
+            """);
+
+        Assert.Empty(run.Errors);
+        Assert.False(run.HasDiagnostic("DLG0008"));
+    }
+
+    /// A catalog that is not partial is reported as not partial (DLG0006) and NOT as a missing
+    /// catalog: the project has one, and it is broken rather than absent. Two diagnostics for one
+    /// mistake would send a reader to the wrong fix.
+    [Fact]
+    public void ANonPartialCatalogIsNotAlsoReportedAsMissing()
+    {
+        GeneratorRun run = Run("""
+            [Reflect]
+            internal sealed class Widget
+            {
+                public int Width;
+            }
+
+            [ReflectCatalog]
+            internal static class Catalog
+            {
+            }
+            """);
+
+        Assert.True(run.HasDiagnostic("DLG0006"));
+        Assert.False(run.HasDiagnostic("DLG0008"));
     }
 
     private static GeneratorRun Run(string source) =>

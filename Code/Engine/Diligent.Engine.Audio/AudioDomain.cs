@@ -3,8 +3,9 @@ using Diligent.Engine.Domain;
 
 namespace Diligent.Engine.Audio;
 
-/// The audio domain's declaration for the engine composition: its scene content and the resource
-/// libraries it brings. Built on first use, so no static initialisation order matters.
+/// The audio domain's declaration for the engine composition: its scene content, the resource
+/// libraries it brings, and the catalog that describes its types. Built on first use, so no static
+/// initialisation order matters.
 public static class AudioDomain
 {
     private static DomainModule? s_module;
@@ -15,5 +16,6 @@ public static class AudioDomain
         [
             AudioResources.Module,
             AudioSequenceTracks.Module,
-        ]);
+        ],
+        AudioReflection.RegisterAll);
 }

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Reflection;
 using Diligent.Core;
-using Diligent.Core.Reflection;
 using Xunit;
 
 namespace Diligent.Pipeline.Importer.Tests;
@@ -51,7 +50,6 @@ public sealed class ImportSettingsTests
         Assert.True(to.CopySettingsFrom(to));
     }
 
-    [Reflect]
     private sealed class CrateOptions : ImportOptions
     {
         [DisplayName("Hollow")]

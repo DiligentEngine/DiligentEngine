@@ -42,6 +42,31 @@ public sealed class TypeCatalog
         m_types.Add(type);
     }
 
+    /// Takes a description back out, true if it was there.
+    ///
+    /// EXISTS FOR PLUGINS, and for nothing else: an engine module's catalog is registered for the
+    /// life of the process, but a plugin's goes with the plugin, and a tool that still answers
+    /// type_info about a disabled plugin's types is lying about the surface. The engine
+    /// composition removes what a plugin's domain added as that domain goes.
+    public bool Remove(string fullName)
+    {
+        if (!m_byFullName.Remove(fullName))
+        {
+            return false;
+        }
+
+        for (int i = 0; i < m_types.Count; i++)
+        {
+            if (string.Equals(m_types[i].FullName, fullName, StringComparison.Ordinal))
+            {
+                m_types.RemoveAt(i);
+                break;
+            }
+        }
+
+        return true;
+    }
+
     /// The type with this fully qualified name, or null.
     public TypeDescriptor? Find(string fullName) =>
         m_byFullName.TryGetValue(fullName, out TypeDescriptor? type) ? type : null;

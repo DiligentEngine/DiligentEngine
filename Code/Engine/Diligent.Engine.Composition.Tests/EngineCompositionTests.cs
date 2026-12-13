@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Domain;
 using Diligent.Resource;
@@ -132,6 +133,80 @@ public sealed class EngineCompositionTests
         DomainModule withScene = new DomainModule("plugin_scene", InstallPluginScene);
         Assert.Equal(0u, EngineComposition.AddPluginDomain(withScene));
         Assert.Equal(modules, EngineComposition.Modules.Count);
+    }
+
+    /// THE REFLECT CATALOGS ARE A FACET, and this is the case that would have caught their
+    /// absence: nothing in the tree composed them, so a live editor or MCP host answered type_list
+    /// with an empty array while every [Reflect] in the engine sat there described by nobody.
+    ///
+    /// Into a catalog OF ITS OWN rather than the process wide one, which is what the argument is
+    /// for: the assertions are then about what the composition registers and not about whatever
+    /// else the process has done.
+    [Fact]
+    public void TheDomainsComposeTheirReflectCatalogs()
+    {
+        TypeCatalog catalog = new TypeCatalog();
+        EngineComposition.RegisterReflectionCatalogs(catalog);
+
+        // Nine of the eleven domains describe types; net and spline have none to describe.
+        int withReflection = 0;
+        foreach (DomainModule domain in EngineComposition.Modules)
+        {
+            if (domain.HasReflection)
+            {
+                withReflection++;
+            }
+        }
+
+        Assert.Equal(9, withReflection);
+
+        // One type from each of them, because a facet that composes eight of nine libraries
+        // looks exactly like one that composes all nine until something names them. The prefabs
+        // domain's two come from Foundation, which is the case a per module list gets wrong.
+        Assert.NotNull(catalog.Find("Diligent.Scenes.EntityRef"));
+        Assert.NotNull(catalog.Find("Diligent.Scenes.Resource.SceneRef"));
+        Assert.NotNull(catalog.Find("Diligent.Engine.Behavior.SceneBehaviorSettings"));
+        Assert.NotNull(catalog.Find("Diligent.Engine.Render.CameraComponent"));
+        Assert.NotNull(catalog.Find("Diligent.Engine.Animation.AnimationGraphComponent"));
+        Assert.NotNull(catalog.Find("Diligent.Engine.Physics.ColliderComponent"));
+        Assert.NotNull(catalog.Find("Diligent.Engine.Audio.SoundSequenceTrack"));
+        Assert.NotNull(catalog.Find("Diligent.Engine.GUI.GuiCanvasComponent"));
+
+        // The sequence domain answers for THREE projects, since only one of them has a domain.
+        Assert.NotNull(catalog.Find("Diligent.Sequencing.EventSequenceTrack"));
+        Assert.NotNull(catalog.Find("Diligent.Sequencing.Resource.NestedSequenceTrack"));
+
+        // And the input domain for the shell's codes, which an input map stores as numbers.
+        Assert.NotNull(catalog.Find("Diligent.Shell.KeyCode"));
+        Assert.NotNull(catalog.Find("Diligent.Input.BindingSource"));
+
+        // Composing twice changes nothing: a name the catalog holds keeps the description it
+        // holds, so the order a host does its startup in cannot matter.
+        int once = catalog.Count;
+        EngineComposition.RegisterReflectionCatalogs(catalog);
+        Assert.Equal(once, catalog.Count);
+    }
+
+    /// A PLUGIN's types are described from the moment its domain joins and not before, and they
+    /// go when it does. A host cannot name a plugin's catalog, having been built before the
+    /// plugin existed, which is the whole reason the facet rides on the domain.
+    [Fact]
+    public void APluginDomainBringsItsDescriptionsAndTakesThemAway()
+    {
+        TypeDescriptor described = new TypeDescriptor("ProbeEffect", "Plugin.Probe", null, [], [],
+            []);
+        Assert.Null(GlobalTypeCatalog.Current.Find("Plugin.Probe.ProbeEffect"));
+
+        DomainModule domain = new DomainModule("plugin_reflect", null, null,
+            catalog => catalog.Add(described));
+        ulong token = EngineComposition.AddPluginDomain(domain);
+        Assert.NotEqual(0u, token);
+        Assert.Same(described, GlobalTypeCatalog.Current.Find("Plugin.Probe.ProbeEffect"));
+
+        // Gone with the plugin: a tool still answering type_info here would be describing a
+        // surface the host no longer has.
+        EngineComposition.RemovePluginDomain(token);
+        Assert.Null(GlobalTypeCatalog.Current.Find("Plugin.Probe.ProbeEffect"));
     }
 
     [Fact]

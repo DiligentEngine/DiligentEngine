@@ -6,6 +6,7 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Editor.Mcp;
 using Diligent.Editor.Project;
+using Diligent.Engine.Composition;
 using Diligent.Engine.Project;
 using Diligent.Json;
 using Diligent.Mcp;
@@ -782,10 +783,12 @@ public class ProjectFlowTests
 
         // The suite's scratch folder, as a host allows its own.
         AllowScratch(server);
-        // The catalogs these codes live in, as a host composes them: the generated catalog is
-        // opt in, and a process that registers none has no types to describe.
-        Diligent.Shell.ShellReflection.RegisterAll();
-        Diligent.Input.InputReflection.RegisterAll();
+
+        // The catalogs these codes live in, composed THE WAY A HOST COMPOSES THEM rather than by
+        // naming the two: the codes ride on the input domain, and the engine composition root is
+        // what a host calls. Naming them here is what hid the gap, since the test passed while
+        // no host composed anything.
+        EngineComposition.RegisterReflectionCatalogs();
         ReflectionTools.Register(server);
         (string Type, string Namespace, string SomeCase)[] expected =
         [
@@ -806,6 +809,54 @@ public class ProjectFlowTests
             Assert.True(cases != null, $"{entry.Namespace}.{entry.Type} lists no cases");
             Assert.True(Named(cases!, "name", entry.SomeCase) != null,
                 $"{entry.Type} has no case '{entry.SomeCase}'");
+        }
+    }
+
+    /// THE TOOL SURFACE DESCRIBES THE ENGINE, which is what registering the engine tools has to
+    /// leave true and did not: nothing composed the generated catalogs, so a live editor or
+    /// headless host answered type_list with an empty array and type_info with "no such type"
+    /// about every type in the tree.
+    ///
+    /// Through EngineTools.Register, the one list both hosts come through, so this is the
+    /// surface a connected agent actually gets.
+    [Fact]
+    public void TheEngineToolsDescribeTheEngineSTypes()
+    {
+        McpServer server = new McpServer();
+        AllowScratch(server);
+        ProjectSession session = new ProjectSession();
+        BuilderRegistry builders = new BuilderRegistry();
+        ImporterRegistry importers = new ImporterRegistry();
+        InlineProjectOperations operations = new InlineProjectOperations(session, builders,
+            string.Empty, string.Empty);
+        EngineTools.Register(server, session, builders, importers, new AssetCreatorRegistry(),
+            new EditorLogBuffer(), new EngineToolPaths(), operations);
+
+        JsonValue listed = CallOk(server, "type_list", Obj());
+        JsonValue types = listed.Get("types")!;
+        Assert.True(types.Count > 50, $"{types.Count} types described");
+
+        // A spread across the tiers, because each comes a different way: an engine domain's own
+        // catalog, a Foundation library a domain answers for, the shell's codes under input, and
+        // the pipeline's import options, which no domain owns and the pipeline root registers.
+        (string Type, string Namespace, string Member)[] expected =
+        [
+            ("CameraComponent", "Diligent.Engine.Render", "Projection"),
+            ("GuiCanvasComponent", "Diligent.Engine.GUI", "Document"),
+            ("EntityRef", "Diligent.Scenes", "Id"),
+            ("ModelImportOptions", "Diligent.ModelImporter", "Scale"),
+            ("TextureImportOptions", "Diligent.Textures.Pipeline", "Compression"),
+            ("AudioImportOptions", "Diligent.Audio.Pipeline", "Stream"),
+        ];
+
+        foreach ((string Type, string Namespace, string Member) entry in expected)
+        {
+            JsonValue info = CallOk(server, "type_info",
+                With(With(Obj(), "type", entry.Type), "namespace", entry.Namespace));
+            JsonValue? properties = info.Get("properties");
+            Assert.True(properties != null, $"{entry.Namespace}.{entry.Type} has no properties");
+            Assert.True(Named(properties!, "name", entry.Member) != null,
+                $"{entry.Type} has no member '{entry.Member}'");
         }
     }
 

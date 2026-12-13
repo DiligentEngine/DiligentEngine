@@ -53,6 +53,26 @@ public sealed class ReflectCatalogGenerator : IIncrementalGenerator
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
+    /// A [Reflect] type in a project with no [ReflectCatalog] IS DESCRIBED NOWHERE, and this
+    /// exists because that failed silently. The attribute is a marker this generator reads, and
+    /// the generator emits into a catalog: with no catalog in the project there is nothing to
+    /// emit into, so the attribute does nothing at all and no one finds out until a tool answers
+    /// "no such type" about a type that is plainly written down.
+    ///
+    /// It was eight projects' worth when this was added, ten types among them the model, texture
+    /// and audio import options and the GUI's three scene components: everything an agent would
+    /// reach for first. A warning rather than an error, because it reports a mistake rather than
+    /// an impossibility, and this tree turns its warnings into errors itself.
+    private static readonly DiagnosticDescriptor ReflectedTypeHasNoCatalog =
+        new DiagnosticDescriptor(
+            "DLG0008",
+            "A reflected type has no catalog to be described in",
+            "'{0}' carries [Reflect] but this project declares no [ReflectCatalog] class, so "
+                + "nothing describes it: add one, or drop the attribute",
+            "Diligent.Reflection",
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true);
+
     /// The display form the descriptions carry: the name an agent would WRITE.
     ///
     /// Keywords rather than framework names (`int`, not `Int32`), generic arguments spelled out,
@@ -82,6 +102,21 @@ public sealed class ReflectCatalogGenerator : IIncrementalGenerator
         context.RegisterSourceOutput(
             hosts.Combine(reflected.Collect()),
             static (spc, pair) => Emit(spc, pair.Left, pair.Right));
+
+        // The output above runs ONCE PER CATALOG, so a project with reflected types and no
+        // catalog runs it not at all, which is precisely the case nobody hears about. This one
+        // collects both sides and runs once either way.
+        IncrementalValuesProvider<Marked?> marked = context.SyntaxProvider
+            .ForAttributeWithMetadataName(
+                ReflectAttribute,
+                static (node, _) => node is TypeDeclarationSyntax or EnumDeclarationSyntax,
+                static (ctx, _) => (ctx.TargetSymbol is INamedTypeSymbol type)
+                    ? new Marked(type.Name, type.Locations.FirstOrDefault())
+                    : null);
+
+        context.RegisterSourceOutput(
+            marked.Collect().Combine(hosts.Collect()),
+            static (spc, pair) => ReportUncatalogued(spc, pair.Left, pair.Right));
     }
 
     // ---- Reading the declarations ------------------------------------------------------------
@@ -190,6 +225,32 @@ public sealed class ReflectCatalogGenerator : IIncrementalGenerator
     }
 
     // ---- Emitting ---------------------------------------------------------------------------
+
+    /// Reports every [Reflect] type in a project that declares no catalog at all.
+    ///
+    /// ONE CATALOG IS ENOUGH to silence this, and it is not this generator's business which
+    /// types a project's catalog collects: the catalog collects the project's reflected types,
+    /// all of them, so a project with a catalog cannot have an uncollected one.
+    private static void ReportUncatalogued(SourceProductionContext context,
+        ImmutableArray<Marked?> marked, ImmutableArray<CatalogHost?> hosts)
+    {
+        foreach (CatalogHost? host in hosts)
+        {
+            if (host != null)
+            {
+                return;
+            }
+        }
+
+        foreach (Marked? type in marked)
+        {
+            if (type != null)
+            {
+                context.ReportDiagnostic(Diagnostic.Create(ReflectedTypeHasNoCatalog,
+                    type.Location, type.Name));
+            }
+        }
+    }
 
     private static void Emit(SourceProductionContext context, CatalogHost? host,
         ImmutableArray<Described?> described)
@@ -330,4 +391,9 @@ public sealed class ReflectCatalogGenerator : IIncrementalGenerator
 
     private sealed record CatalogHost(string Namespace, string Name, bool IsStatic,
         bool IsPartial, Location? Location);
+
+    /// A [Reflect] type as the no-catalog check needs it: the name to report and where to point.
+    /// Described carries neither, and does not want to: it is what the catalog is built from, and
+    /// a location in it would be a field the emitter never reads.
+    private sealed record Marked(string Name, Location? Location);
 }

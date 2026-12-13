@@ -1263,9 +1263,11 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
       C# keyword and a generic is spelled out, rather than from a keyword table of the
       generator's own that would have to be kept in step with the language. Scoped to the project
       as SerializableRegistryGenerator is, so a program's surface is the union of its projects'
-      catalogs, which is also what lets a plugin contribute its own. DLG0006 when the catalog
-      class is not partial. 11 generator cases, one of them asserting the emitted file verbatim,
-      and 5 catalog cases.
+      catalogs, which is also what lets a plugin contribute its own, and composed through the
+      domains by decision 37. DLG0006 when the catalog class is not partial, and DLG0008 when a
+      project has reflected types and NO catalog, which is a silent nothing: the attribute is a
+      marker for a generator that emits into a catalog, and eight projects were in that state.
+      15 generator cases, one of them asserting the emitted file verbatim, and 5 catalog cases.
       This is the generator decision 19 and open question 6 both point at. STAGE ONE IS NAMES AND
       TYPES, which is all the agent tools need. What it does not yet emit is ACCESSORS, the get
       and set per member that would let ReferenceIds walk a component's reference fields and
@@ -6390,11 +6392,14 @@ driven from script, and there is no script host to drive it.
       numbers against: the Beef carried `[Reflect(.StaticFields)]` on these very enums for that
       reason, and the port's note that C# reflection needs no attribute is wrong for a catalog
       that is opt in. They carry it now, with a `ShellReflection` and an `InputReflection` catalog
-      for them. The second is still open: NOTHING COMPOSES THE CATALOGS IN A HOST. Each module has
-      its `[ReflectCatalog]` partial and each says "a host registers this alongside every other
-      module's", and no editor, player or tool does, so `type_list` and `type_info` answer empty
-      on a live host. This suite registers the two it asks about, as a host would; the wiring
-      itself is owed.
+      for them. The second was that NOTHING COMPOSED THE CATALOGS IN A HOST, and it is FIXED
+      (2026-12-13): each module had its `[ReflectCatalog]` partial saying "a host registers this
+      alongside every other module's", no editor, player or tool did, and `type_list` answered
+      with an empty array on a live host while `type_info` said "no such type" about every type
+      in the tree. A host now describes 70 types, measured through `EngineTools.Register` by
+      `TheEngineToolsDescribeTheEngineSTypes`, and this suite's input code case composes them
+      the way a host does rather than naming the two catalogs it asks about, which is what hid
+      the gap in the first place. Decision 37 has the design and what else it turned up.
 
       WHAT IS LEFT is `SampleProjectTests` (215 lines, 3 cases): it reads PaperKid, the Shader
       Gallery and Masquerade at the current data versions and cooks them, and every one of those
@@ -8117,6 +8122,52 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     the handler as `BehaviorArgs`; a send with one value allocates nothing, as before. The 43
     behaviour cases and the 46 run cases pass unchanged, and the contact case reads all four
     arguments through real Jolt contacts.
+
+37. **2026-12-13. A reflect catalog is a DOMAIN FACET, so the composition root composes it and a
+    plugin brings its own.** The open finding was that nothing composed the generated catalogs in
+    any host: every module declared its `[ReflectCatalog]` partial, every one of them said "a
+    host registers this alongside every other module's", and no host did, so a connected agent
+    asking `type_list` got an empty array and `type_info` said "no such type" about every type in
+    the engine.
+
+    WHY THE DOMAIN AND NOT THE HOST. `DomainModule` said "Reflection is the runtime's, so a domain
+    declares no reflection registrar", which was true of Beef and is false here: there reflection
+    was a language feature over a process wide table, and here a catalog is generated per project
+    and someone has to call its `RegisterAll`, because the player is NativeAOT and
+    `Assembly.GetTypes` answers with the trimmer's survivors rather than with what was written. So
+    the facet joins the two a domain already declares (scene content, resource libraries), and the
+    root composes it like the others: `EngineComposition.RegisterReflectionCatalogs`, which the
+    MCP tool surface calls in `EngineTools.Register`, the one list both hosts come through. A list
+    in each host would have had to name every module's catalog and could not have named a
+    PLUGIN's at all, a plugin arriving after the host was built; on the domain, a plugin's types
+    are described from the moment its domain joins (`AddPluginDomain`) in whatever host loaded it.
+
+    AND THEY GO WHEN IT GOES. `TypeCatalog.Remove` is new, and the root notes the full names a
+    plugin domain's catalog ADDED (the delta off the catalog, so a name another module had already
+    described is not in the list) and removes exactly those as the domain comes out. A tool still
+    answering `type_info` about a disabled plugin's types would be describing a surface the host
+    no longer has, which is the comfortable lie the reflection module exists to avoid.
+
+    WHAT IT TURNED UP, and this is the larger half: EIGHT PROJECTS carried `[Reflect]` types with
+    NO CATALOG IN THE PROJECT, so the attribute did nothing at all and ten types were described
+    nowhere, however composed. `ModelImportOptions`, `TextureImportOptions`, `AudioImportOptions`
+    and `ImportOptions` itself, the `Asset` envelope every authored thing is stored in, the GUI's
+    three scene components, the audio sequence track and section, and the nested sequence track:
+    the import options alone are what an agent reads before writing an importer setting. A
+    generator sees one project, and these eight declared no catalog for it to emit into. They have
+    one now, and `Engine.GUI` also gained the generator reference without which its catalog could
+    not be generated at all (a generator is not transitive through a project reference, which is
+    the trap `Core.Generators` has been caught by twice).
+
+    SO THE GAP IS A TRIPWIRE NOW: DLG0008, a warning on a `[Reflect]` type in a project with no
+    `[ReflectCatalog]`, naming every one of them rather than the first, and silent when the
+    project has a catalog or when its catalog is broken in the way DLG0006 already reports. Two
+    test fixtures carried the attribute with no catalog and no need of one (`AnimFog` and
+    `CrateOptions`); theirs is dropped, being decoration.
+
+    MEASURED: a host describes 70 types where it described none, over 9 of the 11 domains (net
+    and spline have no reflected types), the pipeline's five catalogs, and `Engine.Project`'s,
+    which belongs to no domain and the tool surface registers itself.
 
 38. **2026-12-13. The wgpu binding carries the browser's missing extensions, and the web link was
     never broken in the way it was written down.** The recorded finding said the web link had

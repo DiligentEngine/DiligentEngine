@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Diligent.Core.Reflection;
 using Diligent.Engine.Animation;
 using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
@@ -12,6 +13,7 @@ using Diligent.Engine.Render;
 using Diligent.Engine.Sequencing;
 using Diligent.Engine.Spline;
 using Diligent.Resource;
+using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 
 namespace Diligent.Engine.Composition;
@@ -23,7 +25,9 @@ namespace Diligent.Engine.Composition;
 ///
 /// - the scene content, EngineSceneComposition (the SceneComposition and AddAllSceneManagers);
 /// - the resource modules, deduplicated, their factory descriptions, the type registration and the
-///   factories a host's services allow (CreateFactories).
+///   factories a host's services allow (CreateFactories);
+/// - the reflect catalogs, which describe the engine's authored types to the MCP reflection tools
+///   and to anything else that asks what a type is made of (RegisterReflectionCatalogs).
 ///
 /// THE RUNTIME SCRIPT SURFACE was the third facet and it is gone with the scripting: the Beef
 /// generated `EngineScriptSurface` here, the comptime closure of this root, and a host that ran
@@ -51,6 +55,11 @@ public static class EngineComposition
     private static List<ulong>? s_pluginTokens;
     private static ulong s_nextToken = 1;
 
+    /// What each plugin domain's catalog ADDED to the process wide one, by full name, so removing
+    /// the domain removes exactly those descriptions and nothing a module or another plugin
+    /// contributed. Parallel to s_pluginTokens.
+    private static List<List<string>>? s_pluginReflected;
+
     /// Every domain: the engine's in scene construction order, then the ones plugins added. Built
     /// on first use.
     public static List<DomainModule> Modules
@@ -60,7 +69,8 @@ public static class EngineComposition
             if (s_modules == null)
             {
                 s_prefabs = new DomainModule("prefabs",
-                    PrefabSpawnScene.AddPrefabSpawnSceneManagers, [SceneResources.Module]);
+                    PrefabSpawnScene.AddPrefabSpawnSceneManagers, [SceneResources.Module],
+                    RegisterPrefabReflection);
                 s_modules =
                 [
                     s_prefabs,
@@ -109,7 +119,34 @@ public static class EngineComposition
             resources.RegisterTypes();
         }
 
+        // And its types are described from here on, for the same reason its resource types are
+        // registered here: the host composed the catalogs before this plugin existed. The
+        // PROCESS WIDE catalog, which is the one a host's tools read. What it adds is noted so
+        // that removing the domain can take exactly that back out.
+        s_pluginReflected ??= [];
+        s_pluginReflected.Add(AddReflectionAndNote(module, GlobalTypeCatalog.Current));
+
         return token;
+    }
+
+    /// Registers a plugin domain's catalogs and returns the full names that were NEW.
+    ///
+    /// The delta is read off the catalog rather than asked of the registrar, because a generated
+    /// RegisterAll does not report what it added and should not have to: it adds, and a name the
+    /// catalog already holds keeps the description it holds. A type another module had already
+    /// described is therefore NOT in this list, which is what makes removal safe.
+    private static List<string> AddReflectionAndNote(DomainModule module, TypeCatalog catalog)
+    {
+        int before = catalog.Count;
+        module.RegisterReflection(catalog);
+
+        List<string> added = [];
+        for (int i = before; i < catalog.Count; i++)
+        {
+            added.Add(catalog.Types[i].FullName);
+        }
+
+        return added;
     }
 
     /// Takes a plugin's domain back out. An unknown token does nothing.
@@ -129,6 +166,45 @@ public static class EngineComposition
         s_pluginTokens.RemoveAt(index);
         s_pluginModules!.RemoveAt(index);
         Rebuild();
+
+        // Its descriptions go with it: a tool answering type_info about a disabled plugin's types
+        // would be describing a surface the host no longer has.
+        if ((s_pluginReflected != null) && (index < s_pluginReflected.Count))
+        {
+            foreach (string fullName in s_pluginReflected[index])
+            {
+                _ = GlobalTypeCatalog.Current.Remove(fullName);
+            }
+
+            s_pluginReflected.RemoveAt(index);
+        }
+    }
+
+    /// Every domain's reflect catalogs, into the catalog given or the process wide one.
+    ///
+    /// WHAT A HOST CALLS, and until something does, type_list and type_info answer EMPTY: the
+    /// catalogs are generated per project and opt in, so a process that registers none has
+    /// nothing to describe. The MCP tool surface (EngineTools.Register) calls this, which covers
+    /// the editor and the headless host both.
+    ///
+    /// Idempotent, and live: a catalog keeps the description it holds for a name it has, and a
+    /// plugin domain added later registers its own as it joins (AddPluginDomain), so the order a
+    /// host does things in does not matter.
+    public static void RegisterReflectionCatalogs(TypeCatalog? catalog = null)
+    {
+        TypeCatalog target = catalog ?? GlobalTypeCatalog.Current;
+        foreach (DomainModule domain in Modules)
+        {
+            domain.RegisterReflection(target);
+        }
+    }
+
+    /// The prefabs domain's catalogs: the scene types no engine library owns (Diligent.Scenes'
+    /// EntityRef, which an inspector renders a picker for, and Scenes.Resource's SceneRef).
+    private static void RegisterPrefabReflection(TypeCatalog catalog)
+    {
+        SceneReflection.RegisterAll(catalog);
+        SceneResourceReflection.RegisterAll(catalog);
     }
 
     /// Every domain's resource modules, each id once, in domain order.
