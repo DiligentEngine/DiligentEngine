@@ -14,7 +14,7 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
+| modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block, its one greenfield row now partly in (the behaviour cook landed as Behavior.Pipeline; the editor side of it is what remains), the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
 | `.bf` files left to translate | 11 under `Code/`, and they are the recorded holds: Core's SIMD math and its suite, GUI.Gamekit's screen stack case, the two Integration suites that read a sample project, Integration.Mcp's sample projects case, and the CullBench study, which is a judgement rather than a port. THE SCRIPTING TREE AND THE ANGELSCRIPT PLUGIN ARE GONE, 163 files deleted rather than carried: the scripting decision dropped them and a ledger that still listed them read as work owed. The GUI sandbox's three went with them, its code page being the script half and the other two the editor mock. |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
@@ -5703,8 +5703,41 @@ scripting decision does not port. The script MCP tools and the script creators w
       files, dropped rather than deferred (the row above says why), and leaving them on disk read
       as work still owed.
 
-- [ ] `Editor.Behavior` (no Beef counterpart: GREENFIELD, the editor half of decision 34). NOT
-      STARTED, and it is the port's own module rather than a translation: the Beef's editor side
+- [~] `Editor.Behavior` (no Beef counterpart: GREENFIELD, the editor half of decision 34). THE
+      COOK IS IN, as `Pipeline/Diligent.Behavior.Pipeline` rather than under `Editor/`: the
+      constraint decision 34 measured is that LoadFromAssemblyPath cannot sit in an assembly the
+      PLAYER links, and the player links no pipeline assembly either, while cooking must work
+      headlessly through Tools.Cook and asset_cook and the layering runs editor to pipeline rather
+      than back. All three things the decision owed are there: `dotnet build` over a game's project
+      with its diagnostics at their source line, the classes described out of the built assembly in
+      a collectible context whose unload is verified, and `BehaviorClassAsset` cooking to the
+      `BehaviorClassSource` that behavior_add reads. Registered centrally, 18 cases, three of them
+      cooking a real class out of a real project.
+
+      FOUR THINGS SETTLED BY MEASUREMENT rather than by argument, each now a comment where it
+      lives. A behaviour's tunables are DECLARED BY AN INSTANCE (decision 34 made them bindings
+      with a getter and a setter so the player never reflects), so there is no metadata to read and
+      the describer constructs each class and asks it; a default is simply what a fresh instance's
+      getter answers. The engine's assemblies must be SHARED with the game's context, or a game's
+      EntityBehavior is a different type from the editor's, every kind answers None and the
+      describer reports an assembly with no behaviours rather than an error. The recipe CANNOT BE
+      FILE DEPENDENCIES, SourcePath being mount relative by construction (an absolute path
+      normalises to empty, ".." is rejected) while a game's Code folder is a sibling of the Sources
+      mount: a scan that tried produced two dependencies with empty names, so the staleness travels
+      in EnvironmentHash, which IAssetBuilder documents for exactly this. And MSBuild puts the
+      ORIGIN where a file goes when no file is to blame, so a diagnostic reading "MSBUILD : error
+      MSB1009" must not have the editor offering to open a file called MSBUILD.
+
+      WHAT IS STILL OWED, and why the row is not closed. The EDITOR SIDE proper: a page for a class
+      asset, a creator in the New Asset menu, and a rebuild command calling
+      BehaviorProjectCache.Forget, so an author can make and refresh one of these without the MCP
+      tools. `DeclaredIn` is filled only when the asset carries it, nothing yet reading a project's
+      sources to learn which file declares a class, so a message names Turret.cs by convention
+      rather than by fact; Raptor's ListCSharpClasses is the precedent. And a tunable declared in
+      Start rather than in the constructor stays invisible to the inspector, Start wanting a scene
+      and an entity that describing a class does not have.
+
+      The row as the decision named it, for what the module replaced: the Beef's editor side
       script module was `Editor.Script` (the script asset's page, its API browser, its language
       service), which is dropped with the scripting. What takes its place is the editor half of the
       behaviour contract, which decision 34 named as owed and nothing has yet:
