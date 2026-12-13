@@ -132,9 +132,10 @@ public class PluginManifestTests
             TypeId.Of("Sedulous.Runtime.PluginManifest"));
     }
 
-    /// Every manifest the Beef engine wrote, the engine's own packages' Plugin.xml among them,
-    /// carries the hash of `Sedulous.Runtime.PluginManifest`, so this build REFUSES it rather
-    /// than guessing at its layout.
+    /// A manifest the Beef engine wrote carries the hash of `Sedulous.Runtime.PluginManifest`,
+    /// so this build REFUSES it rather than guessing at its layout. The engine's own packages'
+    /// files are re-stamped as each plugin's rows land (the case below); what this covers is a
+    /// file from outside the tree, a plugin a game shipped against the Beef engine.
     ///
     /// That is the port's decision, not an oversight: a clean break, with the content re-cooked
     /// once the pipeline is ported, over carrying a rename table for every type that moved. Core
@@ -154,30 +155,26 @@ public class PluginManifestTests
         Assert.Equal("probe", read.Id);
     }
 
-    /// The engine's own packages' Plugin.xml files are still the ones the Beef engine wrote, so
-    /// this build refuses them until the content migration re-stamps their envelope. Their
-    /// CONTENT is checked here all the same, through the same fields read off a re-stamped copy,
-    /// so a package whose manifest stops being well formed still fails a test.
+    /// The engine's own packages' Plugin.xml files are RE-STAMPED with this build's envelope id
+    /// as each plugin's rows land, so they read as they stand. A file still carrying the Beef's
+    /// id is refused, and a host then answers Internal before any part of that plugin runs, which
+    /// is what this guards: IMGUI'S WAS MISSED and the navigation rows found it, so Imgui's is the
+    /// one embedded here.
     ///
     /// Beef read the file at COMPILE time (`Compiler.ReadText`), so a missing or moved file was a
     /// build error. The csproj embeds it as a resource, which fails the build the same way.
     [Fact]
-    public void TheEnginesPackagesManifestsAreTheBeefsUntilTheContentMigration()
+    public void TheEnginesPackagesManifestsReadAsTheyStand()
     {
         string onDisk = EmbeddedManifest("Imgui");
 
-        // As it stands on disk: written under the former type name, so refused.
-        PluginManifest refused = new PluginManifest();
-        Assert.True(PluginManifest.Read(onDisk, refused).IsError);
-
-        // Re-stamped, which is what the migration will do to the file itself.
-        string migrated = onDisk.Replace(
+        // The Beef's envelope id is gone from the file, which is what makes it readable.
+        Assert.DoesNotContain(
             TypeId.Of("Sedulous.Runtime.PluginManifest").ToString(CultureInfo.InvariantCulture),
-            PluginManifest.StableTypeId.ToString(CultureInfo.InvariantCulture),
-            StringComparison.Ordinal);
+            onDisk, StringComparison.Ordinal);
 
         PluginManifest imgui = new PluginManifest();
-        Assert.True(PluginManifest.Read(migrated, imgui).IsOk);
+        Assert.True(PluginManifest.Read(onDisk, imgui).IsOk);
         Assert.Equal("imgui", imgui.Id);
         Assert.True(imgui.HasPart(PluginPartKind.Engine));
         Assert.NotNull(imgui.FindPlatform("Linux64"));
