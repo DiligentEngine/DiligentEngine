@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The dialogue plugin's agent tools: dialogue_validate runs the cook's checks over one file or
+       every one without cooking, and dialogue_read gives a file's conversations as the cook reads
+       them. Every MCP host that loads the plugin serves both. -->
+
+  <PropertyGroup>
+    <RootNamespace>Dialogue</RootNamespace>
+    <AssemblyName>Dialogue.Tooling</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary: see DialoguePipelinePart. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="Dialogue.Tooling.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Dialogue.Pipeline\Dialogue.Pipeline.csproj" />
+    <ProjectReference Include="..\..\..\Editor\Diligent.Editor.Mcp\Diligent.Editor.Mcp.csproj" />
+    <ProjectReference Include="..\..\..\Editor\Diligent.Editor.Project\Diligent.Editor.Project.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+  </ItemGroup>
+
+</Project>
