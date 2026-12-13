@@ -1,5 +1,6 @@
 using System;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
 
@@ -9,6 +10,7 @@ namespace Particles;
 ///
 /// The source tree carried the vertex fields for this and never populated them, so this is the
 /// half that was missing rather than a new idea.
+[Reflect]
 public struct FlipbookSettings
 {
     public bool Enabled;

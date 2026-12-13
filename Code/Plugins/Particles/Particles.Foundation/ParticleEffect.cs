@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Diligent.Core.Reflection;
 
 namespace Particles;
 
@@ -6,6 +7,7 @@ namespace Particles;
 ///
 /// An effect holds the DEFINITION and, today, the running state too, since a system carries
 /// its own streams. An instance drives one effect.
+[Reflect]
 public sealed class ParticleEffect
 {
     private readonly List<ParticleSystem> m_systems = [];

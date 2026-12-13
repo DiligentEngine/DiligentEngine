@@ -1,6 +1,9 @@
+using Diligent.Core.Reflection;
+
 namespace Particles;
 
 /// Where a system's update runs.
+[Reflect]
 public enum SimulationMode : byte
 {
     CPU,

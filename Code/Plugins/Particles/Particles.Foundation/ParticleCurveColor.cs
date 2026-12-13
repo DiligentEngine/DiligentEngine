@@ -1,5 +1,6 @@
 using System;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
@@ -13,6 +14,7 @@ namespace Particles;
 /// default blend is the sRGB values straight, which is what the curve always did.
 ///
 /// THE STOPS ARE INLINE ARRAYS, as ParticleCurveFloat's keys are.
+[Reflect]
 public struct ParticleCurveColor
 {
     public Buffer8<GradientColorStop> Colors;

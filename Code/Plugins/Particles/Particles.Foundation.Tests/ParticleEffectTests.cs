@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Resource;
 using Xunit;
 using static Diligent.Core.Math;
@@ -85,6 +87,45 @@ public class ParticleEffectTests
             FieldAttribute<VisibleWhenAttribute>(typeof(EmissionShape), "Extents")!.Condition);
         Assert.Equal("Mode=0,2",
             FieldAttribute<VisibleWhenAttribute>(typeof(ParticleEmitter), "SpawnRate")!.Condition);
+    }
+
+    /// The types the Beef marked [Reflect] reach the plugin's generated catalog: the editor's
+    /// rows and the agent tools read a type surface described at compile time, not the runtime's
+    /// metadata, since the player's trimmer answers for only what some code names.
+    [Fact]
+    public void TheMarkedTypesReachTheGeneratedCatalog()
+    {
+        string[] marked =
+        [
+            "CollisionBehavior", "EmissionMode", "EmissionShape", "EmissionShapeType",
+            "FlipbookSettings", "ParticleBlendMode", "ParticleCurveColor", "ParticleCurveFloat",
+            "ParticleEffect", "ParticleEmitter", "ParticleEventType", "ParticleRenderMode",
+            "ParticleSpace", "ParticleSystem", "RangeColor", "SimulationMode", "SubEmitterLink",
+            "TrailSettings",
+        ];
+
+        TypeCatalog catalog = new TypeCatalog();
+        ParticlesReflection.RegisterAll(catalog);
+        foreach (string name in marked)
+        {
+            Assert.NotNull(catalog.FindByName(name, "Particles"));
+        }
+
+        // A system's authored members, which are the inspector's rows.
+        TypeDescriptor system = catalog.FindByName("ParticleSystem", "Particles")!;
+        foreach (string member in new[] { "Emitter", "MaterialRefs", "SubEmitters", "RenderMode" })
+        {
+            Assert.Contains(member, system.Properties.Select(property => property.Name));
+        }
+
+        // The Beef asked for its methods as well, which a script surface and the tools read.
+        Assert.NotEmpty(system.Methods);
+
+        // A mode's cases, by name, for a row to offer.
+        TypeDescriptor render = catalog.FindByName("ParticleRenderMode", "Particles")!;
+        Assert.True(render.IsEnum);
+        Assert.Equal(Enum.GetValues<ParticleRenderMode>().Length, render.EnumValues.Count);
+        Assert.Contains("Billboard", render.EnumValues.Select(value => value.Name));
     }
 
     [Fact]

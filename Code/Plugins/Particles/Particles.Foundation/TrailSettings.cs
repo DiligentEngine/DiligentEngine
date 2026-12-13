@@ -1,11 +1,13 @@
 using System;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
 
 namespace Particles;
 
 /// How a trail system records and draws its ribbons.
+[Reflect]
 public struct TrailSettings
 {
     public bool Enabled;

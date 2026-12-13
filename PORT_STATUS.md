@@ -5950,7 +5950,7 @@ and the three dropped are AngelScript's.
       recorded in its rows: the script facade and the script surface.
 
 - [x] `Particles.Foundation` (3,675 code, 1,916 tests; measured 3,675 code lines over 64 files
-      and 1,916 test lines over 9, 4,281 over 64 C# files and 2,109 over 9, 78 cases). COMPLETE.
+      and 1,916 test lines over 9, 4,342 over 65 C# files and 2,154 over 9, 79 cases). COMPLETE.
       The particles plugin's own types: the value types (ranges sampled by ONE factor, the eight
       key curves over Core's keys and gradients, the emission shapes, the flipbook grid, the trail
       settings and the sub-emitter link), the structure of arrays the state lives in, the modules
@@ -5979,6 +5979,18 @@ and the three dropped are AngelScript's.
       The lists the trail state needs are grown by a `Resize` helper, since C#'s List has none,
       and the module registry names `CollisionBehavior` by hand for the same reason the Beef did:
       it describes itself rather than carrying the attribute the generator reads.
+
+      A DEFECT FOUND LATER AND FIXED: THE 18 `[Reflect]` TYPES HAD NO MARKING AT ALL. The Beef
+      marked the effect, its systems, the emitter and its shape, the curves and the ranges, the
+      sub-emitter link and the seven modes, and the port dropped every one of those attributes,
+      so none of them reached a generated catalog and the plugin had none to collect them. The
+      editor's rows and the agent tools read the compile time surface, not the runtime's
+      metadata, because the player is NativeAOT and its trimmer answers only for what some code
+      names: a particles plugin in a player would have described nothing. The attributes are back
+      on all 18, `ParticlesReflection` is the plugin's `[ReflectCatalog]` (which is why 64 C#
+      files became 65), and the Foundation's suite checks that every marked type reaches the
+      catalog, that a system's authored members and its methods come with it, and that a mode's
+      cases arrive by name.
 
 - [x] `Particles.Pipeline` (263 code, 356 tests; measured 263 code lines over 5 files and 356
       test lines over 2, 340 over 5 C# files and 372 over 1, 6 cases). COMPLETE but for its part's

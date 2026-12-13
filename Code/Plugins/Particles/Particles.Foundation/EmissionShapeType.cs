@@ -1,5 +1,8 @@
+using Diligent.Core.Reflection;
+
 namespace Particles;
 
+[Reflect]
 public enum EmissionShapeType : byte
 {
     Point,

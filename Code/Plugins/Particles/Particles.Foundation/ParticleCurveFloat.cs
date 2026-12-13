@@ -1,5 +1,6 @@
 using System;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
@@ -15,6 +16,7 @@ namespace Particles;
 /// THE KEYS ARE AN INLINE ARRAY (`Buffer8&lt;CurveKey&gt;`), where the Beef wrote a fixed sized array
 /// field: the curve stays a value, as the comment on ParticleCurve says it must, and the keys
 /// travel as a span rather than through a pointer to the field.
+[Reflect]
 public struct ParticleCurveFloat
 {
     public Buffer8<CurveKey> Keys;

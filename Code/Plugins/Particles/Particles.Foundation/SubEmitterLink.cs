@@ -1,5 +1,6 @@
 using System;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
 
@@ -8,6 +9,7 @@ namespace Particles;
 /// A system's sub-emitter: on its particles' births or deaths, it spawns into another system of
 /// the effect (a spark that leaves smoke, a shell that bursts).
 [DisplayName("Sub-emitter")]
+[Reflect]
 public struct SubEmitterLink
 {
     [Description("When this system's particles spawn it: as they are born, or as they die")]

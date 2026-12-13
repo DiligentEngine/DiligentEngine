@@ -1,9 +1,12 @@
+using Diligent.Core.Reflection;
+
 namespace Particles;
 
 /// How a system's particles are drawn.
 ///
 /// A TAG the render extractor branches on rather than a polymorphic module, because the
 /// branch happens once per system and a virtual call would happen once per particle.
+[Reflect]
 public enum ParticleRenderMode : byte
 {
     Billboard,

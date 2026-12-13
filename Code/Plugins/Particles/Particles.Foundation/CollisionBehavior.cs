@@ -1,5 +1,6 @@
 using System;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
@@ -20,6 +21,7 @@ namespace Particles;
 /// and an inline array of shape structs is not something the value dispatcher can write. The
 /// hand written body is count bound instead, which is the shape the record wants anyway.
 [DisplayName("Collision")]
+[Reflect]
 public sealed class CollisionBehavior : ParticleBehavior, ISerializable
 {
     public const int MaxPlanes = 4;

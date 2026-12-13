@@ -1,5 +1,6 @@
 using System;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Math;
 using static Diligent.Core.Serialization.Serializing;
@@ -8,6 +9,7 @@ namespace Particles;
 
 /// The volume a system spawns into: a tagged shape that answers a position and an outward
 /// direction for one particle.
+[Reflect]
 public struct EmissionShape
 {
     // Each measure where its shape uses it (VisibleWhen of the type's raw value: 0 a point, 1 a

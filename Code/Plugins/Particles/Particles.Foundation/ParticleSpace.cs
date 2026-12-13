@@ -1,6 +1,9 @@
+using Diligent.Core.Reflection;
+
 namespace Particles;
 
 /// The space a system simulates in.
+[Reflect]
 public enum ParticleSpace : byte
 {
     /// Particles are independent of the emitter once spawned, so moving it leaves a trail

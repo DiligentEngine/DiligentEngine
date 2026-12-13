@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Resource;
@@ -14,6 +15,7 @@ namespace Particles;
 ///
 /// The system owns its modules and its streams. Module order MATTERS in both lists, so an
 /// editor reordering them changes the result.
+[Reflect]
 public sealed class ParticleSystem
 {
     // Every authored field reflected, each row where it does something (VisibleWhen of the render

@@ -1,11 +1,13 @@
 using System;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using static Diligent.Core.Serialization.Serializing;
 
 namespace Particles;
 
 /// A pair of colours, sampled by ONE shared factor. See RangeFloat.
+[Reflect]
 public struct RangeColor
 {
     [AsColor]
