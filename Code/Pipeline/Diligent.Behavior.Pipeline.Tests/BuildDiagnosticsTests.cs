@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace Diligent.Editor.Behavior.Tests;
+namespace Diligent.Behavior.Pipeline.Tests;
 
 /// Reading MSBuild's verdict back out of its output.
 ///

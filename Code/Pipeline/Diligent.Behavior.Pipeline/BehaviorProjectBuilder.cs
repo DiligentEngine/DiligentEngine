@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using Diligent.Core.Logging;
 
-namespace Diligent.Editor.Behavior;
+namespace Diligent.Behavior.Pipeline;
 
 /// Builds a game's own C# project with `dotnet build`.
 ///

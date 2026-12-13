@@ -2,10 +2,9 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using Diligent.Behavior;
 using Xunit;
 
-namespace Diligent.Editor.Behavior.Tests;
+namespace Diligent.Behavior.Pipeline.Tests;
 
 /// Describing a game's assembly: the classes, their kinds, their declared tunables with the
 /// defaults a fresh instance holds, and the subscriptions they take out.

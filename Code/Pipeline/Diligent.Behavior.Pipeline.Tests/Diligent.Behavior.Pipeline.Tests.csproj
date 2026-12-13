@@ -1,11 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The build half of the editor's behaviour module: the diagnostics a build prints, read back
-       at their source line, and one real `dotnet build` over a fixture project. -->
+  <!-- The behaviour cook's build and describe halves: the diagnostics a build prints read back at
+       their source line, a real `dotnet build` over a fixture project, and a fixture game's classes
+       described out of the assembly it produced. -->
 
   <PropertyGroup>
-    <RootNamespace>Diligent.Editor.Behavior.Tests</RootNamespace>
-    <AssemblyName>Diligent.Editor.Behavior.Tests</AssemblyName>
+    <RootNamespace>Diligent.Behavior.Pipeline.Tests</RootNamespace>
+    <AssemblyName>Diligent.Behavior.Pipeline.Tests</AssemblyName>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
 
@@ -16,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Diligent.Editor.Behavior\Diligent.Editor.Behavior.csproj" />
+    <ProjectReference Include="..\Diligent.Behavior.Pipeline\Diligent.Behavior.Pipeline.csproj" />
     <!-- The fixture projects reference this assembly's own copy of the contract, which is what
          makes the shared-identity case real: a game must derive from the SAME EntityBehavior the
          editor knows. -->

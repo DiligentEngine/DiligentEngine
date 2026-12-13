@@ -4,10 +4,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using Diligent.Behavior;
 using Diligent.Core.Logging;
 
-namespace Diligent.Editor.Behavior;
+namespace Diligent.Behavior.Pipeline;
 
 /// Describes the behaviour classes in a game's built assembly.
 ///

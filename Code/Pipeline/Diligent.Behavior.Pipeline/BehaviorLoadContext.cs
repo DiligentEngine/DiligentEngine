@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.Loader;
 
-namespace Diligent.Editor.Behavior;
+namespace Diligent.Behavior.Pipeline;
 
 /// A collectible context for a game's own assembly.
 ///

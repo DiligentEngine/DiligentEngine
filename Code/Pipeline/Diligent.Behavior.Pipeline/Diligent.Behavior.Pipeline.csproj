@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The behaviour cook: a game's own C# project built with `dotnet build`, the classes it
+       produced described, and a class asset cooked from that description. Decision 34 named all
+       three as owed, and the Beef's editor side script module is not the counterpart; that went
+       with the scripting.
+
+       NOT IN AN ASSEMBLY THE PLAYER LINKS, which is the constraint the hot reload spike measured:
+       LoadFromAssemblyPath is [RequiresUnreferencedCode] and throws
+       PlatformNotSupportedException under NativeAOT. A pipeline assembly satisfies that as an
+       editor one would, and is the right home for a different reason: COOKING MUST WORK
+       HEADLESSLY, through Tools.Cook and asset_cook, and the editor references pipeline projects
+       rather than the other way about. The contract itself stays in Foundation's
+       Diligent.Behavior, which the player, the editor and the game all reference. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Behavior.Pipeline</RootNamespace>
+    <AssemblyName>Diligent.Behavior.Pipeline</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The contract and the class asset: what a description is read into and what a cook writes.
+         NOT the editor's app or project, which this does not need and which would make a headless
+         cook depend on a window. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Behavior\Diligent.Behavior.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Behavior.Resource\Diligent.Behavior.Resource.csproj" />
+  </ItemGroup>
+
+</Project>

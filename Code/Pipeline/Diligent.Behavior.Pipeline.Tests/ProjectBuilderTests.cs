@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using Xunit;
 
-namespace Diligent.Editor.Behavior.Tests;
+namespace Diligent.Behavior.Pipeline.Tests;
 
 /// A REAL `dotnet build`, over a project this case writes.
 ///

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
-using Diligent.Behavior;
 
-namespace Diligent.Editor.Behavior;
+namespace Diligent.Behavior.Pipeline;
 
 /// One tunable, as the describer found it on a constructed instance.
 public sealed class BehaviorPropertyDescription

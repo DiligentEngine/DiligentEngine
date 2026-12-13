@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Diligent.Editor.Behavior;
+namespace Diligent.Behavior.Pipeline;
 
 /// What a build of a game's behaviour project answers.
 ///

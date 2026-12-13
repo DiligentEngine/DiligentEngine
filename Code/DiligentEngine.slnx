@@ -255,6 +255,8 @@
     <Project Path="Pipeline/Diligent.Physics.Pipeline.Tests/Diligent.Physics.Pipeline.Tests.csproj" />
     <Project Path="Pipeline/Diligent.Audio.Pipeline/Diligent.Audio.Pipeline.csproj" />
     <Project Path="Pipeline/Diligent.Audio.Pipeline.Tests/Diligent.Audio.Pipeline.Tests.csproj" />
+    <Project Path="Pipeline/Diligent.Behavior.Pipeline/Diligent.Behavior.Pipeline.csproj" />
+    <Project Path="Pipeline/Diligent.Behavior.Pipeline.Tests/Diligent.Behavior.Pipeline.Tests.csproj" />
     <Project Path="Pipeline/Diligent.Shaders.Pipeline/Diligent.Shaders.Pipeline.csproj" />
     <Project Path="Pipeline/Diligent.Shaders.Pipeline.Tests/Diligent.Shaders.Pipeline.Tests.csproj" />
     <Project Path="Pipeline/Diligent.GUI.Pipeline/Diligent.GUI.Pipeline.csproj" />
@@ -475,8 +477,6 @@
     <Project Path="Editor/Diligent.Editor.Animation.Tests/Diligent.Editor.Animation.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Audio/Diligent.Editor.Audio.csproj" />
     <Project Path="Editor/Diligent.Editor.Audio.Tests/Diligent.Editor.Audio.Tests.csproj" />
-    <Project Path="Editor/Diligent.Editor.Behavior/Diligent.Editor.Behavior.csproj" />
-    <Project Path="Editor/Diligent.Editor.Behavior.Tests/Diligent.Editor.Behavior.Tests.csproj" />
   </Folder>
   <Folder Name="/Plugins/">
     <Project Path="Plugins/Dialogue/Dialogue.Foundation/Dialogue.Foundation.csproj" />

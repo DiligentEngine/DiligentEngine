@@ -1,5 +1,5 @@
 
-namespace Diligent.Editor.Behavior;
+namespace Diligent.Behavior.Pipeline;
 
 /// How much a diagnostic matters. MSBuild says "error" or "warning"; anything else a build prints
 /// is not a diagnostic and does not land here.
