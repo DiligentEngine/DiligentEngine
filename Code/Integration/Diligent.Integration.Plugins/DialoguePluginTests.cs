@@ -96,12 +96,13 @@ public class DialoguePluginTests
 
         // Every run gets a runner. Its flags go in the store the game gives it, under the
         // settings' prefix, and nowhere else: before it is given one they last the run only.
-        using (ApplicationRun run = new ApplicationRun())
+        const string SavesFolder = "scratch_dialogue_saves";
+        FileSystem.RemoveDirectoryRecursive(SavesFolder);
+        try
         {
-            string folder = "scratch_dialogue_saves";
-            FileSystem.RemoveDirectoryRecursive(folder);
-            try
+            using (ApplicationRun run = new ApplicationRun())
             {
+                string folder = SavesFolder;
                 run.SetSavesFolder(folder);
                 RunSaves saves = run.Saves;
                 DialogueRunService? runner = run.Get<DialogueRunService>();
@@ -139,10 +140,12 @@ public class DialoguePluginTests
                 Assert.False(runner.Resume(), "nothing saved to resume");
                 Assert.False(runner.Play(default, "gate"), "no such file: refused");
             }
-            finally
-            {
-                FileSystem.RemoveDirectoryRecursive(folder);
-            }
+        }
+        finally
+        {
+            // AFTER the run is disposed, which is what writes the global save out: the Beef's
+            // own case left the file behind for the same reason.
+            FileSystem.RemoveDirectoryRecursive(SavesFolder);
         }
 
         using (ApplicationRun live = new ApplicationRun())

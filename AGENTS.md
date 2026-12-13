@@ -7,12 +7,16 @@ not the rules: the rules are here.
 
 ## What is in the tree
 
-The Beef engine, imported to be translated in place. Nothing is ported yet.
+The Beef engine, imported to be translated in place, and the C# engine it is becoming. What is
+left in Beef is the LEDGER of what is not ported: a file goes in the commit that ports it.
 
-- `Code/` is Sedulous's workspace as it stood at the import commit: 4,691 `.bf` files across 458
-  projects in Foundation, Engine, Pipeline, Editor, Plugins, Samples, Tools and Integration,
-  beside the C# solution (`DiligentEngine.slnx`, `Directory.Build.props`,
-  `Directory.Packages.props`).
+- `Code/` holds both. The C# projects are the engine (Foundation, Engine, Pipeline, Editor,
+  Plugins, Samples, Tools and Integration, in `DiligentEngine.slnx` beside
+  `Directory.Build.props` and `Directory.Packages.props`), and 286 `.bf` files remain of the
+  4,691 the import brought: the scripting tree and the AngelScript plugin, which are dropped; the
+  Navigation and Imgui plugins and the samples that need them, which are blocked on native
+  dependencies nobody has decided on; and the recorded holds. `PORT_STATUS.md` says which is
+  which, row by row.
 - `Dependencies/` is the 27 Beef bindings over the native libraries, 212,397 lines, with each
   library's C sources and build scripts beside them.
 - `Data/` is the engine data and the sample projects.

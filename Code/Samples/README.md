@@ -1,9 +1,18 @@
 # Samples
 
-Low-level Beef samples: each one exercises a part of the engine directly, without a project or
-the editor. Games made the usual way, as projects in the editor, are under
-`Data/SampleProjects/`. Every sample is a project in the `Code/` workspace
-(`BeefBuild -project=Samples.<Name>`) and lands in `Code/build/<Config>_<Platform>/<Project>/`.
+Low-level samples: each one exercises a part of the engine directly, without a project or the
+editor. Games made the usual way, as projects in the editor, are under `Data/SampleProjects/`.
+Every sample is a project in `Code/DiligentEngine.slnx`
+(`dotnet build Code/Samples/Diligent.Samples.<Name>`) and lands in
+`Bin/bin/Diligent.Samples.<Name>/<config>/`. The browser ones are not in the solution: they build
+through the WebAssembly SDK and publish a site.
+
+WHAT IS NOT PORTED YET, so the table below names programs that only exist in Beef: the nine that
+drive their knobs through the Imgui overlay (`Sandbox`, `RenderStressTest`, `AnimStressTest`,
+`AnimatedCrowd`, `ParticleFX`, `PhysicsPlayground`, `AudioPlayground`, `InputActions`,
+`TerrainPlayground`) wait on the Imgui plugin, which waits on cimgui; the `WebScene` trio waits on
+the Navigation plugin its scene walks a crowd over; and `UISandbox` is the GUI sandbox, which IS
+ported, as `Diligent.Samples.GUISandbox`.
 
 ## Engine
 
@@ -27,6 +36,7 @@ the editor. Games made the usual way, as projects in the editor, are under
 
 | Sample | What it shows |
 |---|---|
+| `WebLifetimeCheck` | Whether a browser keeps a GPU resource alive for work that was already submitted: a frame's texture, view, sampler, buffer and bind group destroyed before or after the submit, every frame, with a full screen draw that samples them. |
 | `WebTriangle` | The smallest proof the browser stack is wired: a canvas shell, a WebGPU device, a swap chain and one WGSL triangle, made without the content pipeline so it tells "WGSL does not reach the browser" from "the shader pack does not load". |
 | `WebScene` | One procedurally built scene touching every renderer feature (an analytic sky baked to IBL, shadowed sun, spot and point lights, a material sphere grid, SSR, TAA, a parallax reflection probe, instancing, decals and sprites), for comparing Vulkan, desktop WebGPU and the browser side by side. The scene is `WebScene.App`; `WebScene` is the desktop entry (`--webgpu` for WebGPU) and `WebScene.Web` the browser's. From before the editor could export a web build, when it was the way to test the web. |
 
