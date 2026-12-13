@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The terrain plugin's model: the cooked and runtime terrain, the chunk grid and its
+       quadtree, the shared chunk mesh, the splat weights and their brushes, the vegetation mask
+       and its brushes, and the deterministic scatter. -->
+
+  <PropertyGroup>
+    <RootNamespace>Terrain</RootNamespace>
+    <AssemblyName>Terrain.Foundation</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Heightfield\Diligent.Heightfield.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Lod\Diligent.Lod.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

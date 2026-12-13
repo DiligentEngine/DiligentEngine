@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The terrain model: the chunk grid and its quadtree, the shared mesh and the holed
+       chunk's own indices, the splat weights and their brushes, the vegetation mask, the
+       deterministic scatter, and the cooked terrain's resolve through a real manager. -->
+
+  <PropertyGroup>
+    <RootNamespace>Terrain.Tests</RootNamespace>
+    <AssemblyName>Terrain.Foundation.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Terrain.Foundation\Terrain.Foundation.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Heightfield.Resource\Diligent.Heightfield.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

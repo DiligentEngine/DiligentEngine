@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,427 tests pass over 200 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows) with NOTHING failing, measured 2026-12-12 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 482 under `Code/` |
+| `.bf` files left to translate | 449 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -6068,6 +6068,35 @@ and the three dropped are AngelScript's.
       `src/Particles/` and two beside it, the subfolder being the namespace the project already
       has, so all five sit at the project's root here. And `Stop` is `StopPlayback`, as every
       other playback page's is (CA1716 refuses the Beef's name on an interface member).
+
+### Block 8: `Plugins/Terrain`
+
+The engine's official terrain package, and the largest plugin: 21,956 lines over 145 files.
+
+- [x] `Terrain.Foundation` (2,657 code, 2,471 tests; measured 2,657 code lines over 24 files and
+      2,471 test lines over 9, 3,142 over 24 C# files and 2,591 over 9, 80 cases, the Beef's 80).
+      COMPLETE. THE MODEL, all of it pure: the cooked terrain and the runtime one, with the
+      factory that resolves a terrain's heightfield, splat weights and textures through the SAME
+      manager so a reload cascades and an uncooked sub resource leaves its reference unbound
+      rather than failing the terrain; the chunk grid over a heightfield, 64 quads a chunk with
+      the edges shared, each chunk's own Y range and its hole flags; the quadtree over that grid,
+      which culls identically through a bare node span so the renderer works from a frame arena
+      copy; the shared 65 by 65 chunk mesh with its skirt twin and a strided index buffer per
+      level, plus the holed chunk's own indices under the two hole rules; the top four splat
+      weights and their paint, erase and smooth brushes; the painted vegetation mask and its
+      brushes; and the deterministic per chunk scatter with the distance fade, the prop stamp and
+      the chunk touch mapping.
+
+      FIVE DIVERGENCES, all mechanical. The quadtree node's four child slots are a `Buffer4`
+      inline array, which keeps the node the plain VALUE its own comment requires: a C# array
+      field would put them on the heap and share them between copies. The tree reads each node
+      back out of its list after recursing, since a node is a value in that list and the child's
+      build appends to it. The brushes' kernel is a VALUE a caller loops over, `BrushKernel`,
+      where the Beef's VisitBrush took a callback: a brush body holds spans into the raster, and
+      a span cannot be captured by a lambda; the mask's brushes use that same kernel, which the
+      Beef's own comment said they were built on. `EraseInstancesInDisc` trims with RemoveRange
+      where the Beef set `instances.Count`. And a cooked record's identity is `StableTypeId`, the
+      generator's, rather than a hand written `TypeId`.
 
 ## After the first pass
 
