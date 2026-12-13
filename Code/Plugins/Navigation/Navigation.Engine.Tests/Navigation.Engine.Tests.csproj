@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The navigation plugin's runtime suites: a baked zone and its agents inside a live scene,
+       the subsystem that watches the scenes for the overlay, and what the plugin's parts bring. -->
+
+  <PropertyGroup>
+    <RootNamespace>Navigation.Tests</RootNamespace>
+    <AssemblyName>Navigation.Engine.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Navigation.Engine\Navigation.Engine.csproj" />
+    <ProjectReference Include="..\Navigation.Pipeline\Navigation.Pipeline.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The agent handle's alias, not a second copy: a `global using` stops at the assembly
+         that declares it, so every consumer links the file. -->
+    <Compile Include="..\Navigation.Foundation\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

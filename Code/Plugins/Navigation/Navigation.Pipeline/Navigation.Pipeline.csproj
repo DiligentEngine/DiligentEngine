@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The navigation plugin's authoring side: the zone asset, its baked navmesh sidecar, the
+       cook that turns the two into a product, and File > New's zone. -->
+
+  <PropertyGroup>
+    <RootNamespace>Navigation</RootNamespace>
+    <AssemblyName>Navigation.Pipeline</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary: see ParticlesEnginePart. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="Navigation.Pipeline.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Navigation.Foundation\Navigation.Foundation.csproj" />
+    <ProjectReference Include="..\..\..\Pipeline\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+    <ProjectReference Include="..\..\..\Pipeline\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The navigation plugin's authoring side: the zone's registration, and the whole chain from
+       a bake through the cook to a path across the bound mesh. -->
+
+  <PropertyGroup>
+    <RootNamespace>Navigation.Tests</RootNamespace>
+    <AssemblyName>Navigation.Pipeline.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Navigation.Pipeline\Navigation.Pipeline.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The agent handle's alias, not a second copy: a `global using` stops at the assembly
+         that declares it, so every consumer links the file. -->
+    <Compile Include="..\Navigation.Foundation\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

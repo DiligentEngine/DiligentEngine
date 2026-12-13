@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
-| `.bf` files left to translate | 256 under `Code/`: 164 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 37 the Navigation plugin's Engine, Pipeline and Editor rows, whose foundation is now in and which are QUEUED rather than blocked, 38 the dev samples that drive their knobs through the Imgui overlay (also queued: the plugin is in), the WebScene trio over Navigation and the GUI sandbox's held script half, 10 the recorded holds and the cross collection suites that read a sample project or the Navigation plugin (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample and navigation files, Integration.Mcp's sample projects), and the CullBench study, which is a judgement rather than a port. THE NEXT MOVE IS NAVIGATION, the largest thing left that is a translation, then the nine playground samples its and the Imgui plugin's arrival unblocked; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
+| `.bf` files left to translate | 230 under `Code/`: 164 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 11 the Navigation plugin's Editor row, whose foundation, runtime and authoring halves are now in and which is QUEUED rather than blocked, 38 the dev samples that drive their knobs through the Imgui overlay (also queued: the plugin is in), the WebScene trio over Navigation and the GUI sandbox's held script half, 10 the recorded holds and the cross collection suites that read a sample project or the Navigation plugin (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample and navigation files, Integration.Mcp's sample projects), and the CullBench study, which is a judgement rather than a port. THE NEXT MOVE IS NAVIGATION'S EDITOR ROW, the last of its four, then the nine playground samples its and the Imgui plugin's arrival unblocked; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -5817,8 +5817,8 @@ blocked any longer:
 
 - `Navigation` (6,730 over 62 files) is Recast and Detour's: the mesh, the builder, the query and
   the crowd are the wrapper's, and the binding they need exists now. ITS FOUNDATION IS IN (the
-  row below); the Engine, Pipeline and Editor rows are queued, and they are the largest thing
-  left that is a translation rather than a question.
+  row below), and so are its Engine and Pipeline rows; its Editor row is queued, and it is the
+  largest thing left that is a translation rather than a question.
 - `Imgui` (1,001 over 5 files) is DONE, with its binding: see the row below. It is the debug
   overlay rather than anything a game ships, and nine dev samples drive their knobs through it.
 
@@ -5828,7 +5828,8 @@ the language plugin, and the port has no script surface for it to provide.
 THE THIRTEEN PORTABLE ROWS are Dialogue's five (7,902 over 23 files), Particles' four (10,676 over
 105) and Terrain's four (23,958 over 145), smallest plugin first; each row's own `.Tests` sibling
 counts with it, as every other block's does. Imgui's one row is in as well, which makes fourteen;
-Navigation's four are queued, and the three dropped are AngelScript's.
+Navigation's Foundation, Engine and Pipeline rows are in and its Editor row is queued, and the
+three dropped are AngelScript's.
 
 - [x] `Navigation.Foundation` (1,654 code, 1,098 tests; measured 1,654 code lines over 18 files
       and 1,098 test lines over 7, 2,459 over 18 C# files and 1,357 over 7, 27 cases). COMPLETE,
@@ -5857,8 +5858,64 @@ Navigation's four are queued, and the three dropped are AngelScript's.
       answers queries. Bounds clip the grid to the region baked, which is what keeps a level's
       2000 unit ground plane from making a grid a hundred tiles a side.
 
+- [x] `Navigation.Engine` (1,250 code, 995 tests; measured 1,250 code lines over 13 files and 995
+      test lines over 5, 1,433 over 14 C# files and 1,123 over 4, 17 cases). COMPLETE: the
+      runtime half. A zone component (its bake profile and the cooked navmesh it loads), an agent
+      component whose order methods write INTENT the tick consumes, the per scene system that
+      builds one crowd and one query per zone and steers every agent through it, the debug
+      overlay over the LIVE navmesh, and the subsystem that watches the scenes for it.
+
+      FOUR DIVERGENCES. The scene settings block is a CLASS, by decision 32, so the settings seam
+      hands it over as an object and a property write lands in the live one; the Beef's
+      `[Reflect(.Type | .NonStaticFields)]` is a plain `[Reflect]`, the generated catalog
+      describing every public member. The catalog itself is a FILE THE PORT ADDS
+      (`NavigationReflection.cs`, the fourteenth C# file against thirteen Beef ones), carried into
+      whatever host loaded the plugin by the domain's reflection facet (decision 37), which a host
+      cannot do for itself since it was built before the plugin. The script surface is GONE with
+      the scripting, as every other plugin's is, and so is its 46 line suite: the four remaining
+      test files are the Beef's four others. And the subsystem's watched scene count is reached
+      through `InternalsVisibleTo` where the Beef said `using internal Navigation`.
+
+      A component is reached by `ref` through its manager rather than held as a pointer across
+      updates, which is what the suite's helpers do (`Agents(scene).Edit(entity)` to write,
+      `.Get(entity)` to read). ONE BUG THE PORT INTRODUCED AND THE SUITE CAUGHT: the run helper
+      took `EntityHandle until = default` for "no agent to watch", and `default` on a struct skips
+      its parameterless constructor, so the sentinel read as entity nought and eight cases threw
+      on a component that was not there; it is nullable now.
+
+      The 17 cases are the Beef's: a crossing, a re-bake reloaded mid run (the use after free
+      ASan reported without the rebuild), a scaled zone placed rigidly, live speed and an arrival
+      ring, the warnings an agent or zone that cannot navigate writes, a zone's agent limit, two
+      legacy records, a warp, a velocity drive, avoidance on and off and turned off live, a late
+      agent joining the crowd a destroyed one left, a freed slot before a rebuild, and a target
+      off the navmesh that finishes as failed. The Pipeline part's load case lives here too,
+      following terrain's: a Cook host loads a plugin's Engine part beside its Pipeline one.
+
+- [x] `Navigation.Pipeline` (194 code, 182 tests; measured 194 code lines over 6 files and 182
+      test lines over 2, 282 over 6 C# files and 162 over 2, 3 cases). COMPLETE: the authoring
+      half. The zone asset, whose baked navmesh travels in a `navmesh` SIDECAR rather than inline
+      (the envelope can be text, and a navmesh in it would be megabytes every project open
+      parses), the storage that keeps envelope and sidecar in step, the cook that turns the two
+      into the product the runtime binds, and File > New's zone, which is written through the
+      storage so a zone cooked before it is ever baked has the stream the builder's scan names.
+
+      ONE DIVERGENCE: a sidecar stream is released by hand in a `finally` rather than with
+      `using`, because `IStream` answers where `System.IO.Stream` throws and so is not an
+      `IDisposable` itself. The 3 cases are the Beef's 3, the chain case among them: a bake into
+      an asset, cooked into a product, bound through the factory and pathed across, in one case on
+      purpose, since a blob that survives the cook but arrives unreadable is a zone nothing can
+      walk and only the query at the end says which.
+
+      ONE FINDING, and it was the plugin's manifest rather than any of this: `Plugin.xml` carried
+      the BEEF's stable id for the manifest type in its `dataVersions`, the port's own id being a
+      hash of the port's name, so `PluginManifest.Read` refused it and a host answered Internal
+      before any part of the plugin ran. The ported plugins' manifests were all corrected as they
+      landed; IMGUI'S WAS NOT, and nothing in its suite would have said so, so the navigation
+      suite is what found it. Both ids are corrected here, and Imgui.Engine.Tests gains the one
+      case the port adds over the Beef's six: its shipped manifest reads and names its parts.
+
 - [x] `Imgui.Engine` (918 code, 84 tests; measured 918 code lines over 4 files and 84 test lines
-      over 1, 1,069 over 4 C# files and 112 over 1, 6 cases). COMPLETE, with decision 39's cimgui
+      over 1, 1,069 over 4 C# files and 132 over 2, 7 cases). COMPLETE, with decision 39's cimgui
       binding under it: the debug interface as a subsystem, and a Dear ImGui renderer on the
       engine's own RHI rather than one of the stock backends. Where the application has a render
       subsystem the interface is one of its screen overlays, drawn over the game's screens and
@@ -5875,11 +5932,12 @@ Navigation's four are queued, and the three dropped are AngelScript's.
       nullable where the Beef's field could not say that a device loss had taken it.
 
       A C bool is a BYTE through the binding (cimgui.Net's own divergence), so the input feed hands
-      each held key and button over as 0 or 1. The 6 cases are the Beef's 6, and they are the half
-      of the renderer that needs no GPU: the projection a window pixel takes to clip space under
-      each of the four turns, and the scissor a clip rectangle becomes on a target it may hang off
-      the edge of. What a device would add is the upload and the pipeline, which the nine
-      playground samples exercise.
+      each held key and button over as 0 or 1. Six of the 7 cases are the Beef's 6, and they are
+      the half of the renderer that needs no GPU: the projection a window pixel takes to clip
+      space under each of the four turns, and the scissor a clip rectangle becomes on a target it
+      may hang off the edge of. What a device would add is the upload and the pipeline, which the
+      nine playground samples exercise. The seventh is the port's own, over the manifest this
+      package ships: see the Navigation.Pipeline row's finding.
 
 - [x] `Dialogue.Foundation` (483 code, 237 tests; measured 483 code lines over 3 files and 237 test
       lines over 2, 504 over 3 C# files and 321 over 2, 8 cases). COMPLETE. The dialogue plugin's
