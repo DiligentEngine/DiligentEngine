@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The whole vector graphics stack end to end, in the style of NanoVG's demo: a scene drawn
+       into a VGContext, through the VGRenderer, into a four sample pass with a stencil. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Samples.VGSandbox</RootNamespace>
+    <AssemblyName>VGSandbox</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, of which this names a
+         few; an unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Samples.Common\Diligent.Samples.Common.csproj" />
+    <ProjectReference Include="..\Diligent.Samples.Framework\Diligent.Samples.Framework.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.DistanceField.Baker\Diligent.Fonts.DistanceField.Baker.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.TrueType\Diligent.Fonts.TrueType.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VG\Diligent.VG.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VG.Renderer\Diligent.VG.Renderer.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VG.SVG\Diligent.VG.SVG.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

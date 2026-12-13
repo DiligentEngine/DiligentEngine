@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the four `Integration` suites that need no plugin package, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 302 under `Code/` |
+| modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
+| `.bf` files left to translate | 290 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -6393,6 +6393,55 @@ driven from script, and there is no script host to drive it.
       content migration and on the behaviour cook.
 - [-] `Integration.GuiScript` (929 over 4 files, 11 cases). DROPPED with the scripting, as above.
 
+## Block 10, the dev samples: 6 of 21 rows (12,779 lines over 60 files; 9 rows blocked)
+
+The programs a developer runs to look at one part of the engine working: a window, a frame loop
+and content. The RHI's own 30 samples and their framework are in already (the RHI samples section
+above), and so is the GUI sandbox; these are the rest of `Code/Samples`.
+
+NINE ROWS WAIT ON THE IMGUI PLUGIN, which waits on cimgui: `Samples.AnimStressTest`,
+`AnimatedCrowd`, `AudioPlayground`, `InputActions`, `ParticleFX`, `PhysicsPlayground`,
+`RenderStressTest`, `Sandbox` and `TerrainPlayground` each drive their knobs through an
+`ImguiSubsystem` overlay their application loads as a plugin. Porting them would mean either the
+plugin (and its native binding) or dropping the overlay, which is what each sample is FOR: say
+which before starting them.
+
+- [x] `Samples.Common` (182 code, 0 tests; measured 182 code lines over 2 files, 217 over 2 C#
+      files). COMPLETE: the free fly camera every 3D sample flies with, and the data root for the
+      few samples that run outside an application. The camera is the GUI sandbox's own copy moved
+      here, which is where the Beef had it, and the sandbox reads it from the library now.
+- [x] `Samples.HelloWindow` (78 code, 0 tests; measured 78 code lines over 2 files, 76 over 2 C#
+      files). COMPLETE: the smallest application there is, a window and a cleared backbuffer,
+      which is the PATH rather than any feature.
+- [x] `Samples.MultiWindow` (86 code, 0 tests; measured 86 code lines over 2 files, 92 over 2 C#
+      files). COMPLETE: two OS windows on ONE device, each clearing to its own colour, which is
+      the host's per window render loop and the runtime window creation a detached panel uses.
+- [x] `Samples.NetEcho` (95 code, 0 tests; measured 95 code lines in one file, 100 in one C#
+      file). COMPLETE: the network stack over REAL localhost sockets, a reliable client and server
+      echoing three lines. It says so itself and answers with an exit code; run here, all three
+      round tripped.
+- [x] `Samples.RHI.Smoketest` (624 code, 0 tests; measured 624 code lines in one file, 770 in one
+      C# file). COMPLETE: one of everything the RHI offers, created, printed and destroyed, on
+      every backend. ONE DIVERGENCE: DX12 is linked everywhere and refused at run time off
+      Windows (and below Windows 10 1809, which the platform analyzer makes a caller state), where
+      the Beef compiled the backend out. Run here it is clean on all four: Vulkan with its
+      validation layers on and not one message, WebGPU on wgpu-native 29.0.1.1 with SPIR-V
+      ingestion, DX12 with the debug layer on, and the null backend.
+- [x] `Samples.VGSandbox` (1,218 code, 0 tests; measured 1,218 code lines over 4 files, 1,324
+      over 4 C# files). COMPLETE: the whole vector graphics stack end to end in the style of
+      NanoVG's demo, a scene drawn into a VGContext, through the VGRenderer, into a four sample
+      pass with a stencil that resolves into the swap chain. TWO DIVERGENCES. A sample that wants
+      a window of its own size says so through the framework's new `SetWindowSize` (the Beef
+      assigned `mWidth` in its constructor, which a property with a private setter cannot take).
+      And its content walk is the shared library's `SampleContent`, since that already finds the
+      data root the way every sample does, so the sandbox adds only the font's path to it.
+- [ ] `Samples.CustomShader` (547 code over 3 files). IN PROGRESS: a low-level custom shader end
+      to end, a toon shader registered with the render subsystem and materials built in code. It
+      needs no Imgui and is written; it is the next row to build and run.
+- [ ] `Samples.WebLifetimeCheck` (353 code in one file), `Samples.WebScene` (54),
+      `Samples.WebScene.App` (885) and `Samples.WebScene.Web` (51). NOT STARTED: the browser
+      programs, which build through the WebAssembly SDK as `Samples.WebTriangle` does.
+
 ## After the first pass
 
 142 modules and 226k lines. DECISION 28 FIXES THE ORDER: the rest of `Engine` and then
@@ -9106,5 +9155,5 @@ CommandEvent`, `Image` being a namespace as well as a widget, `Node.GetChildAt` 
 `Node?`, and a helper of mine that an over-eager regex made call itself. Two findings came out of
 running it: the string table under `Data/` is the Beef's own artefact, so the sandbox re-stamps its
 type id as it reads, exactly as GUI.Fuzz.Tests does and for the reason open question 5 gives; and
-`Samples.Common`'s `FlyCamera` is not ported, so the sandbox carries its own copy for the Viewport
-page, which is the one piece of that library it uses.
+`Samples.Common`'s `FlyCamera` was not ported at the time, so the sandbox carried its own copy
+for the Viewport page; the library is in now (Block 10) and the sandbox reads the camera from it.

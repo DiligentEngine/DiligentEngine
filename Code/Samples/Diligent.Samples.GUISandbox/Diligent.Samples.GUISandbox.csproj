@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Samples.Framework\Diligent.Samples.Framework.csproj" />
+    <ProjectReference Include="..\Diligent.Samples.Common\Diligent.Samples.Common.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.GUI\Diligent.GUI.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.GUI.Hosting\Diligent.GUI.Hosting.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.GUI.Viewport\Diligent.GUI.Viewport.csproj" />

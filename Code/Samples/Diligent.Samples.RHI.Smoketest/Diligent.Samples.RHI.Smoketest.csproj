@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- One of everything the RHI offers, created, printed and destroyed, on every backend: what
+       gets run first on a new machine, or after a backend change. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Samples.RHI.Smoketest</RootNamespace>
+    <AssemblyName>RHI.Smoketest</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The linked Aliases.cs declares the RHI's whole handle vocabulary, of which this names a
+         few; an unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI.DX12\Diligent.RHI.DX12.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI.Validation\Diligent.RHI.Validation.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI.Vulkan\Diligent.RHI.Vulkan.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI.WebGPU\Diligent.RHI.WebGPU.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shaders\Diligent.Shaders.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

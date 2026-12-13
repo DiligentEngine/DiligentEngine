@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The network stack end to end, with no graphics anywhere: a reliable server and client over
+       real localhost sockets, the server echoing each line back. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Samples.NetEcho</RootNamespace>
+    <AssemblyName>Diligent.Samples.NetEcho</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Net\Diligent.Net.csproj" />
+  </ItemGroup>
+
+</Project>

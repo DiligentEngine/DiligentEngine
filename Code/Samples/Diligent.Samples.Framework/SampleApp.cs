@@ -82,6 +82,15 @@ public abstract class SampleApp : IDisposable
 
     protected uint Height { get; private set; } = 720;
 
+    /// The window's size before it opens, for a sample that wants another: the Beef's samples
+    /// assigned mWidth and mHeight in their constructors, which a property with a private setter
+    /// cannot take, so one that wants a different window states it here and Initialize reads it.
+    protected void SetWindowSize(uint width, uint height)
+    {
+        Width = width;
+        Height = height;
+    }
+
     protected bool Running { get; private set; }
 
     protected float DeltaTime { get; private set; }

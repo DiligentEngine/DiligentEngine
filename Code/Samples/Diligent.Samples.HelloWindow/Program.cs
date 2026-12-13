@@ -1,0 +1,43 @@
+using System;
+using Diligent.Core;
+using Diligent.Graphics;
+using Diligent.Graphics.Gpu;
+using Diligent.Runtime.Desktop;
+using Diligent.Shell;
+using Diligent.Shell.SDL3;
+
+namespace Diligent.Samples.HelloWindow;
+
+/// The composition root: the shell, the graphics device, the runner.
+public static class Program
+{
+    public static int Main(string[] args)
+    {
+        WindowSettings windowSettings = new WindowSettings
+        {
+            Title = "Hello Window",
+            Width = 1280,
+            Height = 720,
+        };
+
+        using SDL3Shell shell = new SDL3Shell(windowSettings);
+        if (shell.MainWindow == null)
+        {
+            Console.Error.WriteLine("HelloWindow: the shell has no main window");
+            return 1;
+        }
+
+        // The backend comes from the command line, so ONE built binary runs against whichever one
+        // a machine has.
+        Result<GraphicsDevice> graphics = GpuGraphics.CreateDevice(
+            GraphicsDeviceDesc.FromArguments(args));
+        if (!graphics.IsOk)
+        {
+            Console.Error.WriteLine("HelloWindow: the graphics device could not be created");
+            return 1;
+        }
+
+        using GraphicsDevice device = graphics.Value;
+        return DesktopRunner.RunApplication(new HelloWindowApp(), shell, device);
+    }
+}

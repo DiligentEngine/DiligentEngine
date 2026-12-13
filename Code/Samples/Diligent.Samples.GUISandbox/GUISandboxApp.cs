@@ -16,6 +16,7 @@ using Diligent.I18N;
 using Diligent.RHI;
 using Diligent.RHI.Capture;
 using Diligent.Runtime.Client;
+using Diligent.Samples.Common;
 using Diligent.Shaders;
 using Diligent.Shell;
 using Diligent.VFS;

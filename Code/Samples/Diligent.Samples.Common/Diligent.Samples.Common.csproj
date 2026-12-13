@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- What the dev samples share: the free fly camera every 3D sample flies with, and the data
+       root for the few that run outside an application. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Samples.Common</RootNamespace>
+    <AssemblyName>Diligent.Samples.Common</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell\Diligent.Shell.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+</Project>
