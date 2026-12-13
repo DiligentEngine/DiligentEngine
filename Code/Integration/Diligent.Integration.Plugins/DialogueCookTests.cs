@@ -31,7 +31,7 @@ namespace Diligent.Integration.Plugins;
 /// without cooking (dialogue_validate) and read one's conversations (dialogue_read).
 /// Conversation ids are a file's own: two files may share one, and a jump into another file names
 /// it by its dialogue asset.
-[Collection("DialoguePlugin")]
+[Collection("ProcessPlugins")]
 public class DialogueCookTests
 {
     [Fact]

@@ -21,6 +21,11 @@ namespace Diligent.Integration.Plugins;
 /// The navigation plugin's Editor part in an editor session. Opening a project that enables the
 /// plugin adds the Navigation preferences, the zone's gizmo, its Bake Navigation action and the
 /// navigation_bake tool on a served MCP server; closing the project takes each back.
+///
+/// IN THE PLUGIN COLLECTION, with the dialogue cases: this walks the global scene contributions
+/// while building its composition, and a case loading another plugin beside it modifies that
+/// list mid walk.
+[Collection("ProcessPlugins")]
 public class NavigationEditorTests
 {
     [Fact]

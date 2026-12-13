@@ -24,7 +24,7 @@ namespace Diligent.Integration.Plugins;
 /// found and removed, a dialogue assets list opens in its, and a dialogue file opens in the text
 /// page with its problems as the cook finds them and its conversations in the outline; closing the
 /// project removes the pages again.
-[Collection("DialoguePlugin")]
+[Collection("ProcessPlugins")]
 public class DialogueEditorTests
 {
     [Fact]

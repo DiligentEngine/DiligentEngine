@@ -1,13 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The dev harness's parts, A LIBRARY FOR NOW as the GUI sandbox's were at this stage: the
-       content stack it cooks through, the clip cycling graph, the masked cutout, the offscreen
-       targets and the content paths. `SandboxApp` and its program follow, and make it an
-       executable. -->
+  <!-- The running dev harness: as much of the renderer as fits in one scene, drawn split
+       screen through an offscreen target, with the content it cooks at startup. -->
 
   <PropertyGroup>
     <RootNamespace>Diligent.Samples.Sandbox</RootNamespace>
-    <AssemblyName>Diligent.Samples.Sandbox</AssemblyName>
+    <AssemblyName>Sandbox</AssemblyName>
+    <OutputType>Exe</OutputType>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
     <!-- The linked RHI aliases carry usings this project does not need, as the suites that
@@ -20,6 +19,15 @@
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Composition\Diligent.Engine.Composition.csproj" />
     <ProjectReference Include="..\..\Pipeline\Diligent.ModelImporter\Diligent.ModelImporter.csproj" />
     <ProjectReference Include="..\..\Pipeline\Diligent.Textures.Pipeline\Diligent.Textures.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Desktop\Diligent.Runtime.Desktop.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />
+
+    <!-- The two plugins this harness enables at run time. -->
+    <ProjectReference Include="..\..\Plugins\Imgui\Imgui.Engine\Imgui.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Particles\Particles.Engine\Particles.Engine.csproj" />
   </ItemGroup>
 
   <ItemGroup>

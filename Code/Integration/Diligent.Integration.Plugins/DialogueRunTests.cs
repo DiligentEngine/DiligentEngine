@@ -26,7 +26,7 @@ namespace Diligent.Integration.Plugins;
 /// THE SCRIPT HALF IS GONE with the scripting: the Beef's `DialogueScriptTests` drove the same
 /// runner from an AngelScript behaviour through the `Dialogue` script service, and there is no
 /// script host to drive it. Its conversation text stays, since two of these cases play it.
-[Collection("DialoguePlugin")]
+[Collection("ProcessPlugins")]
 public class DialogueRunTests
 {
     /// A conversation that reads a flag, shows a line, walks the keeper, offers a choice and, on

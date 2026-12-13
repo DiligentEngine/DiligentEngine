@@ -1,6 +1,7 @@
 using System;
 using System.Text;
 using CImGui;
+using Diligent.Core;
 using static CImGui.CImGuiNative;
 
 namespace Imgui;
@@ -108,6 +109,52 @@ public static class ImguiUi
     }
 
     public static void Separator() => igSeparator();
+
+    /// A separator with a caption on it, which is how a long panel's sections are titled.
+    public static unsafe void SeparatorText(string label)
+    {
+        Span<byte> stack = stackalloc byte[StackLimit];
+        byte[]? heap = null;
+        Span<byte> utf8 = Encode(label, stack, ref heap);
+        fixed (byte* p = utf8)
+        {
+            igSeparatorText(p);
+        }
+    }
+
+    /// An RGB colour swatch and its editor; true on the frames it changed, with `color`
+    /// written. The ALPHA is left as it was: the three channel editor does not touch it.
+    public static unsafe bool ColorEdit(string label, ref Color color)
+    {
+        Span<byte> stack = stackalloc byte[StackLimit];
+        byte[]? heap = null;
+        Span<byte> utf8 = Encode(label, stack, ref heap);
+        Span<float> rgb = [color.R, color.G, color.B];
+        bool changed;
+        fixed (byte* p = utf8)
+        fixed (float* values = rgb)
+        {
+            changed = igColorEdit3(p, values, 0) != 0;
+        }
+
+        if (changed)
+        {
+            color = new Color(rgb[0], rgb[1], rgb[2], color.A);
+        }
+
+        return changed;
+    }
+
+    /// Whether a context exists, which is what tells a host the plugin's subsystem is up.
+    public static unsafe bool HasContext() => igGetCurrentContext() != null;
+
+    /// What the interface is using this frame, so a host does not also act on it.
+    public static unsafe void ReadCapture(out bool mouse, out bool keyboard)
+    {
+        ImGuiIO* io = igGetIO_Nil();
+        mouse = io->WantCaptureMouse != 0;
+        keyboard = io->WantCaptureKeyboard != 0;
+    }
 
     public static void SameLine() => igSameLine(0.0f, -1.0f);
 

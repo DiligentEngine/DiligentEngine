@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
-| `.bf` files left to translate | 182 under `Code/`: 163 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 8 the dev samples under `Code/Samples` still to come (eight are in, and the sandbox's five parts with them), QUEUED now that the Imgui overlay their knobs go through and the Navigation plugin the WebScene trio and AnimatedCrowd need are both in, with the GUI sandbox's three held files among them (its script half and the editor mock, both the user's own decision), and 11 the recorded holds and the cross collection suites that read a sample project (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample, Integration.Mcp's sample projects) with the CullBench study, which is a judgement rather than a port. THE NEXT MOVE IS `SandboxApp` and its program, then the WebScene trio; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
+| `.bf` files left to translate | 180 under `Code/`: 163 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 6 the dev samples under `Code/Samples` still to come, being the WebScene trio and the GUI sandbox's three held files (its script half and the editor mock, both the user's own decision), and 11 the recorded holds and the cross collection suites that read a sample project (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample, Integration.Mcp's sample projects) with the CullBench study, which is a judgement rather than a port. THE NEXT MOVE IS THE WEBSCENE TRIO, the last of `Code/Samples`; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -6561,9 +6561,8 @@ NINE ROWS WAITED ON THE IMGUI PLUGIN, and it is in (decision 39, with its cimgui
 `Samples.AnimStressTest`, `AnimatedCrowd`, `AudioPlayground`, `InputActions`, `ParticleFX`,
 `PhysicsPlayground`, `RenderStressTest`, `Sandbox` and `TerrainPlayground` each drive their knobs
 through an `ImguiSubsystem` overlay their application loads as a plugin. The overlay is what each
-of them is FOR, so dropping it was never the answer. EIGHT ARE IN (the rows below), and the ninth,
-`Sandbox`, is in as far as its parts; the Navigation plugin `AnimatedCrowd` needed besides is in as
-well.
+of them is FOR, so dropping it was never the answer. ALL NINE ARE IN (the rows below), the
+Navigation plugin `AnimatedCrowd` needed besides with them.
 
 THE PANELS GO THROUGH `ImguiUi`, A FILE THE PORT ADDS to `Imgui.Engine`: the binding is the C API
 as it stands, so every label is a NUL terminated `byte*`, which Beef passed a `StringView` to and
@@ -6630,18 +6629,31 @@ written without its terminator.
       `PoseIndices` is an ARRAY where the Beef held a list, which is what the render data borrows,
       and its `Tints` list is created on demand, the port's component having it nullable.
 
-- [~] `Samples.Sandbox` (1,636 code, 0 tests). ITS PARTS, AS A LIBRARY, which is the staging the
-      GUI sandbox went through: 315 of its lines over 5 files, as 435 over 5 C# files, being the
-      cook and bind stack it loads content through (a database over a scratch directory, a
-      manager, and every factory the host allows), the clip cycling graph built from whatever
-      clips a model carries, the checkerboard cutout that drives the masked material's alpha
-      test, the three offscreen colour targets (one per frame in flight, so frame N plus one does
-      not render into the target frame N's blit is still reading), and the content paths.
+- [x] `Samples.Sandbox` (1,636 code, 0 tests; measured 1,636 code lines over 7 files, 2,054 over
+      7 C# files). COMPLETE, and with it every dev sample but the WebScene trio: the running dev
+      harness, as much of the renderer as fits in one scene and drawn SPLIT SCREEN through an
+      offscreen target (two views into one texture, each into its own viewport slice, blitted to
+      the backbuffer, which is the shape an editor viewport has). Two cube grids that spin, one
+      sharing a material so it collapses to one instanced draw and one with a material each; a
+      metallic roughness row for the probe reflections; blended, masked and cooked content; a
+      light field for the clustered culling with a shadow casting spot and point beside it; two
+      overlapping reflection probes; three models cooked at startup, one running an animation
+      graph built from its own clips; sprites in every orientation, a floor decal, a campfire,
+      and a panel over the post chain, the sky modes, the key light and the probes.
 
-      WHAT IS LEFT is `SandboxApp` (1,321 lines) and its program: the split screen harness
-      itself, two views into one offscreen texture blitted to the backbuffer, the input router
-      gating each camera to its own half, the probes, the sky modes and the particle demo. The
-      project becomes an executable with them.
+      THREE DIVERGENCES. The input router's two surfaces take the capture flags through
+      `ImguiUi.HasContext`/`ReadCapture` rather than reading `igGetIO_Nil` in the sample, which
+      keeps the one unsafe pointer read in the facade. `Image` is qualified (`Imaging.Image`),
+      the port's namespace and class sharing the name as the heightfield's do. And the content
+      stack is `IDisposable`, disposing the manager whose products the scene points at, where the
+      Beef's destructors ran in declaration order.
+
+      ONE FINDING, from the integration suite rather than the sample: `Integration.Plugins`'
+      navigation editor case walked the GLOBAL scene contributions while building its
+      composition, and the dialogue cases load and unload a plugin in parallel with it, so the
+      list was modified mid walk ("Collection was modified"). Every case that loads a plugin now
+      shares one xunit collection, which is what the dialogue cases' own comment said their
+      collection was for.
 
 - [x] `Samples.Common` (182 code, 0 tests; measured 182 code lines over 2 files, 217 over 2 C#
       files). COMPLETE: the free fly camera every 3D sample flies with, and the data root for the

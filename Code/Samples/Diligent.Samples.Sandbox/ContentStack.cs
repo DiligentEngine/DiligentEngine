@@ -9,7 +9,6 @@ using Diligent.ModelImporter;
 using Diligent.Pipeline.Core;
 using Diligent.Resource;
 using Diligent.RHI;
-using Diligent.Textures;
 using Diligent.Textures.Pipeline;
 using Diligent.Textures.Resource;
 using Diligent.VFS;

@@ -19,10 +19,11 @@ namespace Diligent.Integration.Plugins;
 /// engine's composition (the factories for a cooked dialogue file and cast), a runner in every run
 /// whose flags live in the run's save, and all of it taken out again when it unloads.
 ///
-/// A COLLECTION of its own, since the plugin registry and the composition are global: these cases
-/// load and unload the same plugin, and a case of another class loading it at the same time would
-/// see the other's domain.
-[Collection("DialoguePlugin")]
+/// ONE COLLECTION FOR EVERY CASE THAT LOADS A PLUGIN, since the plugin registry, the scene
+/// contributions and the composition are all global: a case of another class loading one at the
+/// same time would see the other's domain, and the navigation row found the sharper form of it,
+/// a contribution list modified while a composition walked it.
+[Collection("ProcessPlugins")]
 public class DialoguePluginTests
 {
     private const string Id = "dialogue";
