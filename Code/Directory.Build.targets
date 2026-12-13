@@ -1,0 +1,78 @@
+<Project>
+
+  <!-- WHICH NATIVE LIBRARIES A BROWSER HOST LINKS, decided by its reference graph.
+
+       wasm has no dlopen. A desktop host resolves each native dependency at RUN TIME, so a plugin
+       brings its own .dll or .so along and a host that never loads the plugin never loads the
+       library; a browser host has to have every native it might call INSIDE the module, chosen at
+       link time. A P/Invoke into one that is not there throws DllNotFoundException with the bare
+       module name, which is what "Error: miniaudio" was.
+
+       SO THE CHOICE FOLLOWS THE REFERENCES, rather than a list kept by hand. A module that calls
+       native code declares its own archives:
+
+           <ItemGroup>
+             <WasmNativeArchive Include="$(DiligentWasmArchives)\recastnavigation-Net\...\libRecast-c.a" />
+           </ItemGroup>
+
+       and a browser host collects the closure of them from everything it references, directly or
+       transitively, and hands them to the wasm SDK as NativeFileReference. A host that references
+       Navigation.Engine links Recast and Detour; one that does not, does not, and no project lists
+       another project's libraries.
+
+       The SDK does none of this itself: `_PrepareForBrowserWasmBuildNative` reads
+       @(NativeFileReference) from the project being built and nothing flows across a
+       ProjectReference, which is why the collection below is explicit. -->
+
+  <PropertyGroup>
+    <DiligentWasmArchives>$(MSBuildThisFileDirectory)..\Dependencies</DiligentWasmArchives>
+  </PropertyGroup>
+
+  <!-- Every project answers this, with its own archives and those of everything it references. The
+       recursion is here rather than in each project so a module declares only what IT calls.
+
+       SkipNonexistentTargets covers a reference that predates this file, and Returns is what makes
+       the MSBuild task hand the items back up the chain. -->
+  <Target Name="GetWasmNativeArchives" Returns="@(_WasmNativeArchiveClosure)">
+    <MSBuild Projects="@(ProjectReference)"
+             Targets="GetWasmNativeArchives"
+             SkipNonexistentTargets="true"
+             BuildInParallel="$(BuildInParallel)"
+             Condition="'@(ProjectReference)' != ''">
+      <Output TaskParameter="TargetOutputs" ItemName="_WasmNativeArchiveFromReferences" />
+    </MSBuild>
+
+    <ItemGroup>
+      <!-- RemoveDuplicates by identity: the diamond in the reference graph is normal, and the same
+           archive arriving twice would be a duplicate symbol at link. -->
+      <_WasmNativeArchiveClosure Include="@(WasmNativeArchive);@(_WasmNativeArchiveFromReferences)" />
+      <_WasmNativeArchiveClosure Remove="@(_WasmNativeArchiveClosure)" Condition="'%(Identity)' == ''" />
+    </ItemGroup>
+  </Target>
+
+  <!-- The host's half: collect the closure and give it to the SDK before the step that reads it.
+       Only a project that actually builds native code needs this, which on this tree means a
+       browser host; a library is built for the host, not on its own. -->
+  <Target Name="DiligentCollectWasmNativeArchives"
+          BeforeTargets="_PrepareForBrowserWasmBuildNative"
+          Condition="'$(WasmBuildNative)' == 'true'">
+    <MSBuild Projects="@(ProjectReference)"
+             Targets="GetWasmNativeArchives"
+             SkipNonexistentTargets="true"
+             Condition="'@(ProjectReference)' != ''">
+      <Output TaskParameter="TargetOutputs" ItemName="_DiligentWasmArchiveClosure" />
+    </MSBuild>
+
+    <RemoveDuplicates Inputs="@(_DiligentWasmArchiveClosure)">
+      <Output TaskParameter="Filtered" ItemName="_DiligentWasmArchiveUnique" />
+    </RemoveDuplicates>
+
+    <ItemGroup>
+      <NativeFileReference Include="@(_DiligentWasmArchiveUnique)" />
+    </ItemGroup>
+
+    <Message Importance="high"
+             Text="Diligent: linking @(_DiligentWasmArchiveUnique->Count()) native archive(s) from the reference graph: @(_DiligentWasmArchiveUnique->'%(Filename)', ', ')" />
+  </Target>
+
+</Project>

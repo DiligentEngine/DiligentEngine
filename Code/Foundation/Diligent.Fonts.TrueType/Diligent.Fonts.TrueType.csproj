@@ -20,4 +20,12 @@
     <ProjectReference Include="..\..\..\Dependencies\stb_truetype-Net\stb_truetype.Net.csproj" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <!-- THE NATIVE HALF for a browser host that references this module: stb_truetype.
+         wasm has no dlopen, so it is linked in rather than loaded, and a host that does
+         not reference this module does not carry it. Code/Directory.Build.targets
+         collects the closure from the reference graph. -->
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\stb_truetype-Net\dist\Release-wasm32\libstb_truetype.a" />
+  </ItemGroup>
 </Project>

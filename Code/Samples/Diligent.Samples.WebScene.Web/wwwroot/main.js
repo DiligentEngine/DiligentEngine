@@ -78,7 +78,21 @@ if (!('gpu' in navigator)) {
     // config and the generated loader ends up asking for the bare name, which resolves against
     // the document. So the package is published at the root as well, and the project's copy
     // target puts it there.
-    const { runMain } = await dotnet.create();
+    // THE PAGE AWAITS THE DEVICE, and the engine adopts it: requesting one from inside wasm
+    // cannot complete, every WebGPU future resolving from a microtask that cannot run while
+    // wasm spins. See RHI.WebGPU's WebGpuApi.TryGetPreinitializedDevice.
+    const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+    if (!adapter) { throw new Error('requestAdapter returned null'); }
+    const device = await adapter.requestDevice();
+
+    // An adopted device carries these from the page: both belong to a device's creation, and
+    // this one was created here rather than by the backend.
+    device.lost.then((info) => console.error(`device lost: ${info.reason} ${info.message}`));
+    device.onuncapturederror = (e) => console.error(`uncaptured: ${e.error.message}`);
+
+    const { runMain } = await dotnet
+      .withModuleConfig({ preinitializedWebGPUDevice: device })
+      .create();
 
     // Main ENDS once the frame loop is handed over, so this returns while frames keep coming.
     const exit = await runMain();

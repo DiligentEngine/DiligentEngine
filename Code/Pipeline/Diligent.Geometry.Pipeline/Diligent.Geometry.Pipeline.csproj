@@ -26,4 +26,12 @@
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <!-- THE NATIVE HALF for a browser host that references this module: meshoptimizer.
+         wasm has no dlopen, so it is linked in rather than loaded, and a host that does
+         not reference this module does not carry it. Code/Directory.Build.targets
+         collects the closure from the reference graph. -->
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\meshoptimizer-Net\dist\Release-wasm32\libmeshoptimizer.a" />
+  </ItemGroup>
 </Project>

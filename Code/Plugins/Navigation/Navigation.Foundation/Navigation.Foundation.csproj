@@ -25,4 +25,16 @@
     <ProjectReference Include="..\..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <!-- THE NATIVE HALF, for a browser host that references this module: Recast, the three Detour libraries and the debug utilities a bake draws with.
+         wasm has no dlopen, so these are linked into the host rather than loaded; a host
+         that never references this module never links them. Code/Directory.Build.targets
+         collects the closure. -->
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\recastnavigation-Net\dist\Release-wasm32\libRecast-c.a" />
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\recastnavigation-Net\dist\Release-wasm32\libDetour-c.a" />
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\recastnavigation-Net\dist\Release-wasm32\libDetourCrowd-c.a" />
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\recastnavigation-Net\dist\Release-wasm32\libDetourTileCache-c.a" />
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\recastnavigation-Net\dist\Release-wasm32\libDebugUtils-c.a" />
+  </ItemGroup>
 </Project>

@@ -17,4 +17,12 @@
     <ProjectReference Include="..\..\..\Dependencies\mbedtls-Net\mbedtls.Net.csproj" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <!-- THE NATIVE HALF for a browser host that references this module: mbedtls.
+         wasm has no dlopen, so it is linked in rather than loaded, and a host that does
+         not reference this module does not carry it. Code/Directory.Build.targets
+         collects the closure from the reference graph. -->
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\mbedtls-Net\dist\Release-wasm32\libmbedtls-c.a" />
+  </ItemGroup>
 </Project>

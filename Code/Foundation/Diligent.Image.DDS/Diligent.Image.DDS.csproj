@@ -16,4 +16,12 @@
     <ProjectReference Include="..\..\..\Dependencies\bcdec-Net\bcdec.Net.csproj" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <!-- THE NATIVE HALF for a browser host that references this module: bcdec, the block decoder.
+         wasm has no dlopen, so it is linked in rather than loaded, and a host that does
+         not reference this module does not carry it. Code/Directory.Build.targets
+         collects the closure from the reference graph. -->
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\bcdec-Net\dist\Release-wasm32\libbcdec-c.a" />
+  </ItemGroup>
 </Project>

@@ -17,4 +17,12 @@
     <ProjectReference Include="..\..\..\Dependencies\stb_image-Net\stb_image.Net.csproj" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <!-- THE NATIVE HALF for a browser host that references this module: stb_image.
+         wasm has no dlopen, so it is linked in rather than loaded, and a host that does
+         not reference this module does not carry it. Code/Directory.Build.targets
+         collects the closure from the reference graph. -->
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\stb_image-Net\dist\Release-wasm32\libstb_image.a" />
+  </ItemGroup>
 </Project>

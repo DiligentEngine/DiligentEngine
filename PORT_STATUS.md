@@ -15,195 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
-| `.bf` files left to translate | 177 under `Code/`: 163 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 3 the dev samples under `Code/Samples` still to come, being the GUI sandbox's three held files (its script half and the editor mock, both the user's own decision), and 11 the recorded holds and the cross collection suites that read a sample project (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample, Integration.Mcp's sample projects) with the CullBench study, which is a judgement rather than a port. A RACE THE BATTERY FOUND IN THE EDITOR'S PROPERTY SOURCE, and it is the port's own: the two
-LAZY caches behind a property read, `Creatable` and `TypesByName`, were plain Dictionaries
-written during the read by whichever thread built a grid. Two suites building pages at once
-corrupted one, and the throw landed in an unrelated page's constructor
-(`Diligent.Editor.Audio.Tests.SoundCuePageTests`, "Operations that change non-concurrent
-collections must have exclusive access"). Both are now ConcurrentDictionary; the three
-registries beside them stay plain, being filled once at startup by the thread that registers.
-A case reads one cold type from eight threads behind a barrier, so they all miss and insert
-together: with the fix reverted it throws that same exception at that same line on every run.
-
-ASYNCIFY OVER MONO IS ANSWERED, AND THE ANSWER IS NO, not with the toolchain as it stands.
-The browser entry compiles and links: every object, the emdawnwebgpu port and the whole Mono
-runtime reach the link, and it dies in the step AFTER, where emcc hands the module to
-binaryen. `wasm-opt --asyncify --pass-arg=asyncify-asserts` over `dotnet.native.wasm` exits
-3221226505, which is 0xC0000409, Windows fail fast on a stack cookie: wasm-opt itself crashes
-instrumenting a module that size, rather than reporting anything about the module. Nothing in
-the engine's code is implicated, and the flag is not optional either, `YieldToEventLoop`
-calling `emscripten_sleep` being the only way a WebGPU future resolves on the web.
-
-      The ways out, none of them tried yet beyond the first: a Release link, whose rsp drops the
-      asserts pass and so gives binaryen much less to do; `-sJSPI` (emscripten 6.0.3 here, where
-      ASYNCIFY=2 is deprecated in its favour), which suspends through the browser's promise
-      integration and runs no whole module transform at all, but wants its suspending exports
-      named and a Chrome new enough to ship it; or `ASYNCIFY_ONLY`, naming the frames that can be
-      on the stack at a yield, which is the engine's whole app to RHI depth and so the last
-      resort. The WGSL pack itself is fine and the staging target works.
-
-      A DEV TREE GAP FOUND COOKING THAT PACK: `ShaderPackCooker.ConfigureTools` looks for naga and
-      tint BESIDE THE EXECUTABLE, which an export stages and a `dotnet run` does not, so the cook
-      failed on all 95 files with "no naga binary was configured". Copying the vendored
-      `Bin/Naga/bin/win-x64/naga.exe` and `Bin/Tint/bin/win-x64/tint.exe` next to the tool's
-      output cooked it: 225 variants, 2.9 MB, header DSPK version 4. Worth a fallback to the
-      vendored paths when nothing sits beside the executable.
-
-      AND THE TREE DID NOT BUILD IN RELEASE AT ALL, which is what the first of those found:
-      `RenderSubsystem.RetainedMeshes.Syncs` and `.Warned` are debug diagnostics whose only writes
-      sit under `#if DEBUG`, while the fields themselves were declared unconditionally, so a
-      Release build has two fields nothing assigns and this tree compiles warnings as errors. The
-      fields and the checker that reads them now live under the same guard as the call site, and
-      that ONE site was the whole blocker: the solution builds clean in Release now, and Debug is
-      untouched (Engine.Render.Tests 121 pass).
-
-      THE BROWSER ENTRY LINKS AND ITS SITE SERVES. Three more things had to be found to get
-      there, none of them guessable and each now in the project's own comments:
-
-      - `-sJSPI`, NOT the Beef's ASYNCIFY, and the Beef's `ASYNCIFY_STACK_SIZE` with it.
-      - AOT HAPPENS ON PUBLISH, AND PUBLISH REFUSES DEBUG ("AOT is not supported in debug
-        configuration"). RunAOTCompilation is load bearing here (decision 25: the interpreter has
-        no trampoline for the function pointers Shell.Web hands the browser), so a Debug build
-        links but cannot run, and `dotnet publish -c Release` is the only usable artefact for any
-        of the browser samples.
-      - THE PRELOADED PACKAGE IS NOT A STATIC WEB ASSET. emcc emits `dotnet.native.data` beside
-        the module and the generated loader fetches it through `locateFile` under that exact name,
-        while the asset pipeline knows nothing about the file: the first publish served a page
-        that would boot, find no package and fail to open `Data/.dataroot`. Two copy targets put
-        it at `_framework/dotnet.native.data` for build and for publish, and a plain copy at that,
-        since fingerprinting it would break the name the loader asks for.
-
-      Served from the publish folder it answers: index 200, the package 200 at 3,125,501 bytes
-      (the 2.97 MB pack, the 159 KB font and the marker), the module 200.
-
-      AND THEN IT DOES NOT RUN, neither this scene nor the triangle, and the reason is not in the
-      engine's code. The engine blocks on WebGPU futures (WebGpuApi.PumpUntil calls
-      YieldToEventLoop, which calls emscripten_sleep, because every future on the web resolves
-      from a microtask and a microtask cannot run while wasm spins), so the module needs a
-      SUSPEND MECHANISM. On .NET 11 all four states were measured in a browser, each failing for
-      its own reason:
-
-      - NO FLAG: links, and the page aborts inside `_emscripten_sleep` the moment the adapter is
-        requested. That is the stub emscripten links when nothing provides suspension.
-      - ASYNCIFY, defaults: does not link. .NET 11 compiles with the NEW wasm exception handling,
-        and binaryen's Flatten pass, which asyncify requires, does not handle those instructions:
-        wasm-opt dies "unexpected expr type / UNREACHABLE executed at src/passes/Flatten.cpp:231",
-        exit 0xC0000409. Reproduced by hand on a module built with nothing but the defaults.
-      - ASYNCIFY with `WasmEnableExceptionHandling=false`: LINKS, that switch dropping the new EH
-        and the AOT compiler's flag with it, and then Mono's own startup fails. Asyncify
-        instruments every wasm export with a JS wrapper (`instrumentWasmExports(wasmExports)` runs
-        before `assignWasmExports` in the generated loader), so .NET's cwrap reports "argument
-        count mismatch for mono_wasm_load_runtime" and `WebAssembly.Table.set()` then refuses a
-        JS function where a Wasm function object is required.
-      - JSPI: links, and throws "trying to suspend without WebAssembly.promising". emscripten
-        wraps only the exports matching /^(main|__main_argc_argv)$/ while .NET enters managed code
-        through `mono_wasm_invoke_jsexport`. Naming that in JSPI_EXPORTS would hand its
-        synchronous caller in dotnet.runtime.js a Promise and break the interop protocol, and
-        there is no JSPI support anywhere in .NET 11's wasm packs.
-
-      WHY THE BEEF'S WEB BUILD WORKED AND THIS ONE DOES NOT, which is the whole of it: the Beef
-      compiled straight to wasm with NO MANAGED RUNTIME in the module, so asyncify instrumenting
-      every export cost it nothing, nothing ever reading those exports back out. Mono does read
-      them back out, and installs them in function tables. This is a consequence of the port's
-      move from Beef-to-wasm to .NET-to-wasm, not a regression in ported code, and it would have
-      surfaced on whichever web sample ran first.
-
-      THE DECEMBER ARTEFACT ITSELF ABORTS, which is what finally settles it. That build was made
-      HERE and copied to the Linux box, which only ever served it; re-served from it over HTTPS, a
-      secure context, with its loader patched by hand, it aborts in `_emscripten_sleep`, the same
-      native loader file by content hash as a no-flag build here. So the triangle has NEVER
-      rendered: the build was always going to abort once it reached the runtime, and in December
-      it never did, main.js's navigator.gpu guard turning it back because the only way it was ever
-      viewed was plain http to a LAN address. The abort is the no-suspend stub rather than the
-      binaryen Flatten crash, so it is a property of the build and not of the machine serving it.
-
-      AND A SPIKE HAS NOW PROVED THE WAY OUT, `Spikes/WebTriangleJsDevice`: a triangle renders in
-      Chrome, from localhost, on this same 11.0.1 pack, with NO ASYNCIFY, NO JSPI and no
-      emscripten_sleep anywhere in the module (`instrumentWasmExports` appears zero times in its
-      native loader). JavaScript awaits requestAdapter and requestDevice and passes the device as
-      `Module.preinitializedWebGPUDevice`; managed code takes it through emdawnwebgpu's own
-      `emscripten_webgpu_get_device()`, which imports that JS object into the C handle space. There
-      is no future to wait on, so suspension never arises.
-
-      AND THE PER FRAME PATH HOLDS TOO, which was the half still in doubt: the spike now runs a
-      frame per animation frame, past 1,300 frames, re-acquiring the canvas texture and submitting
-      against it each time, with no abort and no "Destroyed texture used in a submit". Its loop is
-      driven from JAVASCRIPT through [JSExport]s rather than by handing the browser a function
-      pointer, which is the other thing worth taking: `emscripten_set_main_loop` is why every web
-      host in this tree must AOT, the interpreter having no trampoline for that signature, and
-      generated JSExport marshalling needs none, so the spike runs interpreted. It never calls
-      runMain either, so no managed Main runs, nothing takes .NET's exit path, and the
-      runtimeKeepalivePop assert below cannot arise.
-
-      RELEASING WAS TESTED SEPARATELY, and the answer is narrower than it looks: with all six
-      objects released on the frame boundary, the surface texture among them, it ran past 1,800
-      frames with no "Destroyed texture used in a submit". That does NOT retire WebGpuSwapChain's
-      work done release. The engine's comment names what that protects, "the startup race that
-      silently killed the one shot IBL env bake, and every resize's reconfigure", and the spike
-      submits one plain draw per frame and does neither. A simple frame survives naive release; a
-      frame carrying one shot work or a reconfigure is the untested case.
-
-      Two faults found along the way were the spike's own and both are recorded in it: exiting
-      from Main with async work outstanding trips `runtimeKeepalivePop` under ASSERTIONS, and
-      `wgpuSurfacePresent` ABORTS on the web rather than no-opping, which the engine's
-      WebGpuSwapChain already knew and skips. The release run was also nearly read off a stale
-      build, exactly as decision 25 warns: four fingerprinted assemblies had accumulated in the
-      publish folder and the first grep checked the wrong one. It was redone from a wiped tree
-      with the release imports verified in the single served assembly first.
-
-      THE FIRST LAYER OF THE FIX IS IN, RHI.WebGPU only: `WebGpuApi.TryGetPreinitializedDevice`
-      asks emdawnwebgpu for the device the page made, `WebGpuAdapter` grows an ADOPTED mode that
-      stands in front of such a device (no WGPUAdapter object exists for one, so its info, limits
-      and features come from `wgpuDeviceGetAdapterInfo`, `wgpuDeviceGetLimits` and
-      `wgpuDeviceGetFeatures`), and `CreateDevice` hands that device over instead of requesting
-      one, which is what removes the pump. The backend adopts on web when a device is there and
-      says plainly what the page must do when it is not, rather than leaving the abort to speak.
-      The host side and the frame loop are the layers after it. A desktop suite can only check the
-      off-browser half, which two cases do; the browser half is what the spike proves.
-
-      TWO THINGS LEFT OPEN BY THAT LAYER, both recorded where they live: an adopted device
-      installs no device lost route and no uncaptured error callback, both being set at creation
-      and this one created in JavaScript, so the page sets them on the GPUDevice it awaited; and
-      the adapter handle is null, so `WebGpuSwapChain.PreferredBaseFormat` cannot query surface
-      capabilities and falls back to the engine default. The right answer for the second is to ask
-      the page for `navigator.gpu.getPreferredCanvasFormat()`.
-
-      WHAT GETS IT RUNNING, AND THERE IS A WORKING REFERENCE FOR IT. An older SDK is NOT the
-      answer: 11.0.1 is the pack on both machines. It was a DIFFERENT PROJECT, the user's Assiduous experiment, and its browser backend
-      is built the other way round: `webgpu-shim.js` holds the WebGPU objects in index addressed
-      tables with C# holding indices, and its `initialize()` AWAITS `navigator.gpu.requestAdapter`
-      and `requestDevice` IN JAVASCRIPT, handing managed code a device that is already live. Its
-      README says as much, that "the browser backend binds navigator.gpu directly rather than
-      loading a WebGPU implementation". Nothing inside wasm ever waits there, so it needs no
-      asyncify, no JSPI and no emscripten_sleep, and a readback goes the same way (`fetchReadback`
-      is async on the JS side).
-
-      This port does the opposite: wgpu.Net and the emdawnwebgpu port put a C implementation
-      INSIDE the module and PumpUntil waits on its futures from managed code. So the fix is to
-      move the waiting to JavaScript: resolve the adapter and the device there during
-      initialisation, keep buffer map and work done async on that side too, and the synchronous
-      pump has nothing left to wait for. That is an engine change to the web tier rather than a
-      port translation, which is why it is not made here. The projects are left on ASYNCIFY with
-      the exception switch, which is the furthest the current architecture gets.
-
-      TWO LOADER BUGS FIXED ALONG THE WAY, in all three browser samples' main.js: the .NET 11
-      loader has no `withConsoleForwarding`, so the call threw before the runtime was ever asked
-      to start, and the preloaded package is fetched from the DOCUMENT root rather than
-      `_framework`, a withModuleConfig locateFile not redirecting it, so it is published in both
-      places.
-
-      AND NONE OF THIS IS NEW BREAKAGE, which the triangle's own commit (bcf38072) settles: "it
-      has never run in a browser that exposes WebGPU, because navigator.gpu is [SecureContext] and
-      every attempt so far has been over http to a LAN address". `dotnet.create()` sits in the
-      ELSE branch of main.js's `if (!('gpu' in navigator))`, so over plain http to a LAN address
-      the page printed its diagnosis and never started the runtime: what was proven then was that
-      the page, the module and the MIME types are right, not that anything ran. The loader bug sat
-      in the branch that never executed, and the suspend wall behind it. Running from localhost,
-      which IS a secure context, is the first time this engine has started a runtime in a browser
-      at all, and it surfaced all three at once.
-
-      THE NEXT MOVE IS THE CONTENT MIGRATION AND THE BEHAVIOUR CLASS COOK, the two open questions,
-      `Code/Samples` being done; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
+| `.bf` files left to translate | 11 under `Code/`, and they are the recorded holds: Core's SIMD math and its suite, GUI.Gamekit's screen stack case, the two Integration suites that read a sample project, Integration.Mcp's sample projects case, and the CullBench study, which is a judgement rather than a port. THE SCRIPTING TREE AND THE ANGELSCRIPT PLUGIN ARE GONE, 163 files deleted rather than carried: the scripting decision dropped them and a ledger that still listed them read as work owed. The GUI sandbox's three went with them, its code page being the script half and the other two the editor mock. |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -6904,7 +6716,7 @@ written without its terminator.
       four ways, `build` and `publish` for both samples, all green; decision 38 has how the set
       of 25 was computed and why reading it off the link gives twenty.
 - [x] `Samples.WebScene` (54), `Samples.WebScene.App` (885) and `Samples.WebScene.Web` (51) are IN,
-      as 62, 1,035 and 60 C# lines. `Code/Samples` IS DONE but for the GUI sandbox's three held files. The shared scene is the
+      as 62, 1,035 and 60 C# lines. `Code/Samples` IS DONE, the GUI sandbox's three held files having been deleted with the scripting tree. The shared scene is the
       full renderer exercise: an analytic sky baked to IBL, a sun with cascades beside a cached
       spot and an orbiting point, a roughness by metallic grid, a glossy floor for SSR, a spinning
       cube for TAA, a chrome sphere in a parallax probe, a 256 instance ring, a decal and three
@@ -8698,6 +8510,55 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     reimplementation of either would be a second thing to keep in step with the engine's own
     C wrapper, and the whole point of the dependency table is that both trees read one dist.
 
+40. **2026-12-13. ONE FOLDER PER NATIVE DEPENDENCY, and wasm archives are tracked. The user's
+    call: "We have both the beef and net bindings, and net consumes artifacts from the beef
+    bindings. we want only the net bindings now", then "What about just tracking the wasm ones?"**
+    Both halves of every dependency lived apart: `X-Beef` held the vendored sources, the CMake, the
+    build scripts and the `dist` output, while `X-Net` held the C# binding and reached across for a
+    `.dll`. Twenty one pairs, and the csproj comments said as much: "One copy in the repo while both
+    trees are here."
+
+    SO THE NATIVE HALF MOVED IN AND THE BEEF BINDINGS WENT: 6,306 files moved, 340 Beef-only files
+    deleted (`BeefProj.toml`, `BeefSpace.toml`, `src/*.bf`, the Beef test projects), all 24 `-Beef`
+    folders gone, 19 projects repointed from `..\X-Beef\dist\` to their own `dist\`, and
+    `build-all-native`, `build-shared` and `Code/Tools/android-app.sh` pointed at `*-Net`. Three
+    orphans went with them: AngelScript (dropped with the scripting) and dr_libs and stb_vorbis,
+    untracked leftovers nothing referenced. Dxc's provenance described a prebuilt distribution
+    rather than a binding, so it merged into the binding's own; wgpu's licences were identical
+    copies and its `generate.py` generated Beef, so that pair went with the folder.
+
+    WASM ARCHIVES ARE TRACKED, EVERY OTHER PLATFORM IS NOT, which reverses the rule in `.gitignore`
+    for one platform and says why there. A desktop or Android artifact is built by the machine that
+    needs it and loaded at run time; a wasm archive is LINKED INTO a browser host, there is no
+    loader in a browser to find one with, and producing one wants the emscripten toolchain rather
+    than a C compiler. 22 archives and 16MB against 544MB for every platform (168MB of that is
+    .pdb), and a fresh clone can now link a web host without rebuilding any dependency. It also
+    gives `build-all-native.sh status` something true to read for wasm, that subcommand having been
+    written to compare committed archives against the commit that last touched a library's sources.
+
+41. **2026-12-13. A BROWSER HOST LINKS THE NATIVES ITS REFERENCES IMPLY, the user's question:
+    "how would native linking work in plugin scenarios? we don't want to link native plugins into
+    apps that don't need it", then "can building Navigation.Engine not cause it's consuming app to
+    link the native libs?"** The first cut was one props file listing all 22 archives, imported by
+    every web host, which is the plugin problem exactly: a host with no navigation carried Detour.
+
+    SO THE DECLARATION SITS WITH THE CALLER AND THE CLOSURE IS COLLECTED. Sixteen modules declare
+    their own `WasmNativeArchive` items, each naming only what it P/Invokes, and
+    `Code/Directory.Build.targets` walks a host's `ProjectReference` graph with a `Returns` target
+    to gather the transitive set into `NativeFileReference` before
+    `_PrepareForBrowserWasmBuildNative` reads it. No host lists another module's libraries, and a
+    host that never references Navigation.Engine links no Recast. The SDK does none of this:
+    `@(NativeFileReference)` is read from the project being built and nothing flows across a
+    project reference, which is why the collection is explicit.
+
+    WHAT IS STILL OWED is a tripwire. Referencing a module without its natives still BUILDS and
+    fails as a DllNotFoundException inside a browser, which is what "Error: miniaudio" was; a test
+    that walks each web host's reference graph against the declarations would catch it in the
+    battery instead. The zlib duplicate rule travels with its archive now: Mono's runtime pack
+    links its own libz.a and ours is pulled in by the generated pinvoke table, both defining
+    zlib's internal `z_errmsg`, so `-Wl,--allow-multiple-definition` is declared beside
+    Diligent.Zip's archive with the reasoning, rather than centrally.
+
 ## Open questions
 
 Still open, from `PortPlan.md`, and each one blocks something eventually:
@@ -9775,3 +9636,222 @@ running it: the string table under `Data/` is the Beef's own artefact, so the sa
 type id as it reads, exactly as GUI.Fuzz.Tests does and for the reason open question 5 gives; and
 `Samples.Common`'s `FlyCamera` was not ported at the time, so the sandbox carried its own copy
 for the Viewport page; the library is in now (Block 10) and the sandbox reads the camera from it.
+
+
+## Two engine faults a browser found
+
+Neither is the web's fault and neither was the port's translation: both had been waiting for a
+host that exercised them.
+
+**ConsoleLogger could not write in a browser.** `WriteFormatted` reads and sets
+`Console.ForegroundColor`, which throws PlatformNotSupportedException on browser-wasm, so the
+FIRST log line any web host wrote took down whatever was logging. It surfaced as
+"Arg_PlatformNotSupported" out of `WebGpuBackend.EnumerateNow`, which made it look like a graphics
+fault. The browser samples had never installed a logger before, so `Current` was null and nothing
+wrote; the moment WebScene installed one, the engine could not report anything at all, including
+the line that would have said the device was adopted. Colour is skipped in a browser now, whose
+devtools console colours by level itself.
+
+**A missing native library aborted startup.** `AudioEngine` already degrades to headless when
+there is no playback DEVICE, but a browser build with no miniaudio linked has no BACKEND: the
+first call throws DllNotFoundException("miniaudio"), which headless does not help with, since it
+still creates a native engine. `AudioSubsystem.OnInit` let it escape and the host died. The
+engine now treats no backend as its own state: logged once, silent, handles valid, which is what
+the headless path already promises callers. The library itself is linked now (decision 41), so
+this is the guard rather than the fix, and it covers every other dependency a host forgets.
+
+## The browser hosts, and what it took to run one
+
+Moved here from the summary table, where a run of replacements had appended it to a
+cell. The order is the order it was found in.
+
+A RACE THE BATTERY FOUND IN THE EDITOR'S PROPERTY SOURCE, and it is the port's own: the two
+LAZY caches behind a property read, `Creatable` and `TypesByName`, were plain Dictionaries
+written during the read by whichever thread built a grid. Two suites building pages at once
+corrupted one, and the throw landed in an unrelated page's constructor
+(`Diligent.Editor.Audio.Tests.SoundCuePageTests`, "Operations that change non-concurrent
+collections must have exclusive access"). Both are now ConcurrentDictionary; the three
+registries beside them stay plain, being filled once at startup by the thread that registers.
+A case reads one cold type from eight threads behind a barrier, so they all miss and insert
+together: with the fix reverted it throws that same exception at that same line on every run.
+
+ASYNCIFY OVER MONO IS ANSWERED, AND THE ANSWER IS NO, not with the toolchain as it stands.
+The browser entry compiles and links: every object, the emdawnwebgpu port and the whole Mono
+runtime reach the link, and it dies in the step AFTER, where emcc hands the module to
+binaryen. `wasm-opt --asyncify --pass-arg=asyncify-asserts` over `dotnet.native.wasm` exits
+3221226505, which is 0xC0000409, Windows fail fast on a stack cookie: wasm-opt itself crashes
+instrumenting a module that size, rather than reporting anything about the module. Nothing in
+the engine's code is implicated, and the flag is not optional either, `YieldToEventLoop`
+calling `emscripten_sleep` being the only way a WebGPU future resolves on the web.
+
+      The ways out, none of them tried yet beyond the first: a Release link, whose rsp drops the
+      asserts pass and so gives binaryen much less to do; `-sJSPI` (emscripten 6.0.3 here, where
+      ASYNCIFY=2 is deprecated in its favour), which suspends through the browser's promise
+      integration and runs no whole module transform at all, but wants its suspending exports
+      named and a Chrome new enough to ship it; or `ASYNCIFY_ONLY`, naming the frames that can be
+      on the stack at a yield, which is the engine's whole app to RHI depth and so the last
+      resort. The WGSL pack itself is fine and the staging target works.
+
+      A DEV TREE GAP FOUND COOKING THAT PACK: `ShaderPackCooker.ConfigureTools` looks for naga and
+      tint BESIDE THE EXECUTABLE, which an export stages and a `dotnet run` does not, so the cook
+      failed on all 95 files with "no naga binary was configured". Copying the vendored
+      `Bin/Naga/bin/win-x64/naga.exe` and `Bin/Tint/bin/win-x64/tint.exe` next to the tool's
+      output cooked it: 225 variants, 2.9 MB, header DSPK version 4. Worth a fallback to the
+      vendored paths when nothing sits beside the executable.
+
+      AND THE TREE DID NOT BUILD IN RELEASE AT ALL, which is what the first of those found:
+      `RenderSubsystem.RetainedMeshes.Syncs` and `.Warned` are debug diagnostics whose only writes
+      sit under `#if DEBUG`, while the fields themselves were declared unconditionally, so a
+      Release build has two fields nothing assigns and this tree compiles warnings as errors. The
+      fields and the checker that reads them now live under the same guard as the call site, and
+      that ONE site was the whole blocker: the solution builds clean in Release now, and Debug is
+      untouched (Engine.Render.Tests 121 pass).
+
+      THE BROWSER ENTRY LINKS AND ITS SITE SERVES. Three more things had to be found to get
+      there, none of them guessable and each now in the project's own comments:
+
+      - `-sJSPI`, NOT the Beef's ASYNCIFY, and the Beef's `ASYNCIFY_STACK_SIZE` with it.
+      - AOT HAPPENS ON PUBLISH, AND PUBLISH REFUSES DEBUG ("AOT is not supported in debug
+        configuration"). RunAOTCompilation is load bearing here (decision 25: the interpreter has
+        no trampoline for the function pointers Shell.Web hands the browser), so a Debug build
+        links but cannot run, and `dotnet publish -c Release` is the only usable artefact for any
+        of the browser samples.
+      - THE PRELOADED PACKAGE IS NOT A STATIC WEB ASSET. emcc emits `dotnet.native.data` beside
+        the module and the generated loader fetches it through `locateFile` under that exact name,
+        while the asset pipeline knows nothing about the file: the first publish served a page
+        that would boot, find no package and fail to open `Data/.dataroot`. Two copy targets put
+        it at `_framework/dotnet.native.data` for build and for publish, and a plain copy at that,
+        since fingerprinting it would break the name the loader asks for.
+
+      Served from the publish folder it answers: index 200, the package 200 at 3,125,501 bytes
+      (the 2.97 MB pack, the 159 KB font and the marker), the module 200.
+
+      AND THEN IT DOES NOT RUN, neither this scene nor the triangle, and the reason is not in the
+      engine's code. The engine blocks on WebGPU futures (WebGpuApi.PumpUntil calls
+      YieldToEventLoop, which calls emscripten_sleep, because every future on the web resolves
+      from a microtask and a microtask cannot run while wasm spins), so the module needs a
+      SUSPEND MECHANISM. On .NET 11 all four states were measured in a browser, each failing for
+      its own reason:
+
+      - NO FLAG: links, and the page aborts inside `_emscripten_sleep` the moment the adapter is
+        requested. That is the stub emscripten links when nothing provides suspension.
+      - ASYNCIFY, defaults: does not link. .NET 11 compiles with the NEW wasm exception handling,
+        and binaryen's Flatten pass, which asyncify requires, does not handle those instructions:
+        wasm-opt dies "unexpected expr type / UNREACHABLE executed at src/passes/Flatten.cpp:231",
+        exit 0xC0000409. Reproduced by hand on a module built with nothing but the defaults.
+      - ASYNCIFY with `WasmEnableExceptionHandling=false`: LINKS, that switch dropping the new EH
+        and the AOT compiler's flag with it, and then Mono's own startup fails. Asyncify
+        instruments every wasm export with a JS wrapper (`instrumentWasmExports(wasmExports)` runs
+        before `assignWasmExports` in the generated loader), so .NET's cwrap reports "argument
+        count mismatch for mono_wasm_load_runtime" and `WebAssembly.Table.set()` then refuses a
+        JS function where a Wasm function object is required.
+      - JSPI: links, and throws "trying to suspend without WebAssembly.promising". emscripten
+        wraps only the exports matching /^(main|__main_argc_argv)$/ while .NET enters managed code
+        through `mono_wasm_invoke_jsexport`. Naming that in JSPI_EXPORTS would hand its
+        synchronous caller in dotnet.runtime.js a Promise and break the interop protocol, and
+        there is no JSPI support anywhere in .NET 11's wasm packs.
+
+      WHY THE BEEF'S WEB BUILD WORKED AND THIS ONE DOES NOT, which is the whole of it: the Beef
+      compiled straight to wasm with NO MANAGED RUNTIME in the module, so asyncify instrumenting
+      every export cost it nothing, nothing ever reading those exports back out. Mono does read
+      them back out, and installs them in function tables. This is a consequence of the port's
+      move from Beef-to-wasm to .NET-to-wasm, not a regression in ported code, and it would have
+      surfaced on whichever web sample ran first.
+
+      THE DECEMBER ARTEFACT ITSELF ABORTS, which is what finally settles it. That build was made
+      HERE and copied to the Linux box, which only ever served it; re-served from it over HTTPS, a
+      secure context, with its loader patched by hand, it aborts in `_emscripten_sleep`, the same
+      native loader file by content hash as a no-flag build here. So the triangle has NEVER
+      rendered: the build was always going to abort once it reached the runtime, and in December
+      it never did, main.js's navigator.gpu guard turning it back because the only way it was ever
+      viewed was plain http to a LAN address. The abort is the no-suspend stub rather than the
+      binaryen Flatten crash, so it is a property of the build and not of the machine serving it.
+
+      AND A SPIKE HAS NOW PROVED THE WAY OUT, `Spikes/WebTriangleJsDevice`: a triangle renders in
+      Chrome, from localhost, on this same 11.0.1 pack, with NO ASYNCIFY, NO JSPI and no
+      emscripten_sleep anywhere in the module (`instrumentWasmExports` appears zero times in its
+      native loader). JavaScript awaits requestAdapter and requestDevice and passes the device as
+      `Module.preinitializedWebGPUDevice`; managed code takes it through emdawnwebgpu's own
+      `emscripten_webgpu_get_device()`, which imports that JS object into the C handle space. There
+      is no future to wait on, so suspension never arises.
+
+      AND THE PER FRAME PATH HOLDS TOO, which was the half still in doubt: the spike now runs a
+      frame per animation frame, past 1,300 frames, re-acquiring the canvas texture and submitting
+      against it each time, with no abort and no "Destroyed texture used in a submit". Its loop is
+      driven from JAVASCRIPT through [JSExport]s rather than by handing the browser a function
+      pointer, which is the other thing worth taking: `emscripten_set_main_loop` is why every web
+      host in this tree must AOT, the interpreter having no trampoline for that signature, and
+      generated JSExport marshalling needs none, so the spike runs interpreted. It never calls
+      runMain either, so no managed Main runs, nothing takes .NET's exit path, and the
+      runtimeKeepalivePop assert below cannot arise.
+
+      RELEASING WAS TESTED SEPARATELY, and the answer is narrower than it looks: with all six
+      objects released on the frame boundary, the surface texture among them, it ran past 1,800
+      frames with no "Destroyed texture used in a submit". That does NOT retire WebGpuSwapChain's
+      work done release. The engine's comment names what that protects, "the startup race that
+      silently killed the one shot IBL env bake, and every resize's reconfigure", and the spike
+      submits one plain draw per frame and does neither. A simple frame survives naive release; a
+      frame carrying one shot work or a reconfigure is the untested case.
+
+      Two faults found along the way were the spike's own and both are recorded in it: exiting
+      from Main with async work outstanding trips `runtimeKeepalivePop` under ASSERTIONS, and
+      `wgpuSurfacePresent` ABORTS on the web rather than no-opping, which the engine's
+      WebGpuSwapChain already knew and skips. The release run was also nearly read off a stale
+      build, exactly as decision 25 warns: four fingerprinted assemblies had accumulated in the
+      publish folder and the first grep checked the wrong one. It was redone from a wiped tree
+      with the release imports verified in the single served assembly first.
+
+      THE FIRST LAYER OF THE FIX IS IN, RHI.WebGPU only: `WebGpuApi.TryGetPreinitializedDevice`
+      asks emdawnwebgpu for the device the page made, `WebGpuAdapter` grows an ADOPTED mode that
+      stands in front of such a device (no WGPUAdapter object exists for one, so its info, limits
+      and features come from `wgpuDeviceGetAdapterInfo`, `wgpuDeviceGetLimits` and
+      `wgpuDeviceGetFeatures`), and `CreateDevice` hands that device over instead of requesting
+      one, which is what removes the pump. The backend adopts on web when a device is there and
+      says plainly what the page must do when it is not, rather than leaving the abort to speak.
+      The host side and the frame loop are the layers after it. A desktop suite can only check the
+      off-browser half, which two cases do; the browser half is what the spike proves.
+
+      TWO THINGS LEFT OPEN BY THAT LAYER, both recorded where they live: an adopted device
+      installs no device lost route and no uncaptured error callback, both being set at creation
+      and this one created in JavaScript, so the page sets them on the GPUDevice it awaited; and
+      the adapter handle is null, so `WebGpuSwapChain.PreferredBaseFormat` cannot query surface
+      capabilities and falls back to the engine default. The right answer for the second is to ask
+      the page for `navigator.gpu.getPreferredCanvasFormat()`.
+
+      WHAT GETS IT RUNNING, AND THERE IS A WORKING REFERENCE FOR IT. An older SDK is NOT the
+      answer: 11.0.1 is the pack on both machines. It was a DIFFERENT PROJECT, the user's Assiduous experiment, and its browser backend
+      is built the other way round: `webgpu-shim.js` holds the WebGPU objects in index addressed
+      tables with C# holding indices, and its `initialize()` AWAITS `navigator.gpu.requestAdapter`
+      and `requestDevice` IN JAVASCRIPT, handing managed code a device that is already live. Its
+      README says as much, that "the browser backend binds navigator.gpu directly rather than
+      loading a WebGPU implementation". Nothing inside wasm ever waits there, so it needs no
+      asyncify, no JSPI and no emscripten_sleep, and a readback goes the same way (`fetchReadback`
+      is async on the JS side).
+
+      This port does the opposite: wgpu.Net and the emdawnwebgpu port put a C implementation
+      INSIDE the module and PumpUntil waits on its futures from managed code. So the fix is to
+      move the waiting to JavaScript: resolve the adapter and the device there during
+      initialisation, keep buffer map and work done async on that side too, and the synchronous
+      pump has nothing left to wait for. That is an engine change to the web tier rather than a
+      port translation, which is why it is not made here. The projects are left on ASYNCIFY with
+      the exception switch, which is the furthest the current architecture gets.
+
+      TWO LOADER BUGS FIXED ALONG THE WAY, in all three browser samples' main.js: the .NET 11
+      loader has no `withConsoleForwarding`, so the call threw before the runtime was ever asked
+      to start, and the preloaded package is fetched from the DOCUMENT root rather than
+      `_framework`, a withModuleConfig locateFile not redirecting it, so it is published in both
+      places.
+
+      AND NONE OF THIS IS NEW BREAKAGE, which the triangle's own commit (bcf38072) settles: "it
+      has never run in a browser that exposes WebGPU, because navigator.gpu is [SecureContext] and
+      every attempt so far has been over http to a LAN address". `dotnet.create()` sits in the
+      ELSE branch of main.js's `if (!('gpu' in navigator))`, so over plain http to a LAN address
+      the page printed its diagnosis and never started the runtime: what was proven then was that
+      the page, the module and the MIME types are right, not that anything ran. The loader bug sat
+      in the branch that never executed, and the suspend wall behind it. Running from localhost,
+      which IS a secure context, is the first time this engine has started a runtime in a browser
+      at all, and it surfaced all three at once.
+
+      THE NEXT MOVE IS THE CONTENT MIGRATION AND THE BEHAVIOUR CLASS COOK, which are the two open
+      questions rather than translations: `Code/Samples` is done, the scripting tree is deleted, and
+      what is left under `Code/` is the eleven recorded holds.

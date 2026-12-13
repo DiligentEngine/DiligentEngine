@@ -23,4 +23,12 @@
     <ProjectReference Include="..\..\..\Dependencies\ufbx-Net\ufbx.Net.csproj" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <!-- THE NATIVE HALF for a browser host that references this module: ufbx.
+         wasm has no dlopen, so it is linked in rather than loaded, and a host that does
+         not reference this module does not carry it. Code/Directory.Build.targets
+         collects the closure from the reference graph. -->
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\ufbx-Net\dist\Release-wasm32\libufbx.a" />
+  </ItemGroup>
 </Project>

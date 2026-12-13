@@ -60,9 +60,24 @@ if (!('gpu' in navigator)) {
       + 'A recent desktop Chrome or Edge is needed; mobile support is patchier.');
   }
 } else {
-  note('WebGPU is exposed, starting the runtime');
+  note('WebGPU is exposed, resolving the adapter and the device');
 
   try {
+    // THE PAGE AWAITS THE DEVICE, and the engine adopts it. Requesting one from inside wasm
+    // cannot complete: every WebGPU future resolves from a microtask, a microtask cannot run
+    // while wasm spins, and no suspend mechanism on this toolchain unwinds a Mono stack to let
+    // one run, so the request aborts inside _emscripten_sleep. See RHI.WebGPU's
+    // WebGpuApi.TryGetPreinitializedDevice, and PORT_STATUS for the four measurements.
+    const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+    if (!adapter) { throw new Error('requestAdapter returned null'); }
+    const device = await adapter.requestDevice();
+
+    // SET HERE, NOT IN THE ENGINE. Both of these belong to a device's creation, and this one
+    // was created above rather than by the backend, so an adopted device has no other place to
+    // carry them.
+    device.lost.then((info) => console.error(`device lost: ${info.reason} ${info.message}`));
+    device.onuncapturederror = (e) => console.error(`uncaptured: ${e.error.message}`);
+    note('adapter and device resolved, starting the runtime');
     // PLAIN create(). The .NET 11 loader has no withConsoleForwarding: the builder exposes
     // withConfig, withDiagnosticTracing, withRuntimeOptions and the rest, and nothing of that
     // name, so calling it threw "dotnet.withConsoleForwarding is not a function" before the
@@ -73,7 +88,11 @@ if (!('gpu' in navigator)) {
     // config and the generated loader ends up asking for the bare name, which resolves against
     // the document. So the package is published at the root as well, and the project's copy
     // target puts it there.
-    const { runMain } = await dotnet.create();
+    // The device goes to emscripten's Module, where emdawnwebgpu's
+    // emscripten_webgpu_get_device() imports it into the C handle space.
+    const { runMain } = await dotnet
+      .withModuleConfig({ preinitializedWebGPUDevice: device })
+      .create();
 
     // Main ENDS once the frame loop is handed over, so this returns while frames keep coming.
     const exit = await runMain();

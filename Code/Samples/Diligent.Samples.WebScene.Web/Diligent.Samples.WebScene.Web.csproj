@@ -12,7 +12,7 @@
        mount.
 
        WHAT THIS ONE ADDS, and all of it the full engine rather than the triangle:
-       the data preload, ASYNCIFY and the two stacks. -->
+       the data preload and the wasm stack. -->
 
   <PropertyGroup>
     <RootNamespace>Diligent.Samples.WebScene.Web</RootNamespace>
@@ -28,20 +28,7 @@
 
     <WasmCachePath>$(LocalAppData)\DiligentEngine\emscripten-cache</WasmCachePath>
 
-    <!-- JS EXCEPTIONS, NOT WASM ONES, AND ASYNCIFY DEPENDS ON IT. .NET 11 defaults to the new
-         wasm exception handling (-fwasm-exceptions with WASM_LEGACY_EXCEPTIONS=0), and binaryen's
-         Flatten pass, which asyncify requires, does not handle those instructions: the link dies
-         in wasm-opt's asyncify pass with "unexpected expr type / UNREACHABLE executed at
-         src/passes/Flatten.cpp:231" and exit 0xC0000409. Reproduced by hand, running the bundled
-         wasm-opt over a module built with nothing but the defaults.
-
-         This switch is the SDK's own: it drops the wasm exceptions flag, links libmono-wasm-eh-js.a
-         rather than libmono-wasm-eh-wasm.a, and stops passing the wasm exceptions flag to the AOT
-         compiler, so no new EH instruction reaches binaryen and asyncify links as it did on
-         earlier SDKs. The cost is JS based exceptions, slower than the wasm ones and the default
-         until recently. Turn this back on only once binaryen's Flatten handles the new EH. -->
-    <WasmEnableExceptionHandling>false</WasmEnableExceptionHandling>
-    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+<NoWarn>$(NoWarn);IDE0005</NoWarn>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -70,30 +57,23 @@
     <!-- emdawnwebgpu has to be on BOTH halves: it supplies webgpu.h at compile time and the
          navigator.gpu binding at link time.
 
-         ASYNCIFY, as the Beef had it, and it needs the exception switch above to link at all.
-         Every WebGPU future on the web resolves from a MICROTASK, a microtask cannot run while
-         wasm spins, and WebGpuApi.YieldToEventLoop calls emscripten_sleep: without a suspend
-         mechanism the adapter request never completes, and a build with NO such flag aborts
-         inside `_emscripten_sleep` the moment device creation pumps.
+         NO SUSPEND MECHANISM AT ALL, which is the point of the device adoption this page does.
+         Every WebGPU future on the web resolves from a MICROTASK that cannot run while wasm
+         spins, so the engine used to need its stack unwound to request a device, and nothing on
+         this toolchain can unwind a Mono one: `-s ASYNCIFY` will not link against .NET 11's new
+         wasm exception handling, links with that off and then breaks Mono's startup by wrapping
+         its exports in JS, and `-s JSPI` promises only main while .NET enters through
+         mono_wasm_invoke_jsexport. PORT_STATUS has all four measurements. The page awaits the
+         adapter and device instead and hands the device over, the backend adopts it, and nothing
+         inside wasm waits on anything.
 
-         NOT JSPI, which was tried: emscripten 6.0.3 deprecates ASYNCIFY=2 in its favour and it
-         links without any whole module transform, but it wraps only the exports matching
-         /^(main|__main_argc_argv)$/ with WebAssembly.promising while .NET enters managed code
-         through mono_wasm_invoke_jsexport, so the suspend has no promising frame and throws
-         "trying to suspend without WebAssembly.promising". Naming that export in JSPI_EXPORTS
-         would hand its synchronous caller in dotnet.runtime.js a Promise and break the interop
-         protocol instead, and there is no JSPI support anywhere in .NET 11's wasm packs.
-
-         The asyncify stack is not the default 4 KB because ASYNCIFY unwinds the WHOLE stack on
-         every sleep and the completion pump yields from deep inside a render frame, app through
-         the render subsystem and its passes into the RHI; the default overflows there and traps
-         as "unreachable". The wasm stack is 2 MB for the same reason: emscripten's 64 KB default
-         is sized for tiny demos and engine startup overflows it immediately, taking the tab down
-         with no JS exception to read.
+         The wasm stack is 2 MB because emscripten's 64 KB default is sized for tiny demos and
+         engine startup overflows it immediately, taking the tab down with no JS exception to
+         read.
 
          -lwebsocket.js because the engine's networking is in the graph whether or not this scene
          opens a socket, and the link would otherwise end on an undefined websocket symbol. -->
-    <EmccExtraLDFlags>--use-port=emdawnwebgpu:cpp_bindings=false -lwebsocket.js -s ASYNCIFY -s ASYNCIFY_STACK_SIZE=1048576 -s STACK_SIZE=2097152 -s ALLOW_MEMORY_GROWTH=1 --preload-file "$(WebSceneDataStage)/Data"@Data</EmccExtraLDFlags>
+    <EmccExtraLDFlags>--use-port=emdawnwebgpu:cpp_bindings=false -lwebsocket.js -s STACK_SIZE=2097152 -s ALLOW_MEMORY_GROWTH=1 --preload-file "$(WebSceneDataStage)/Data"@Data</EmccExtraLDFlags>
   </PropertyGroup>
 
   <ItemGroup>

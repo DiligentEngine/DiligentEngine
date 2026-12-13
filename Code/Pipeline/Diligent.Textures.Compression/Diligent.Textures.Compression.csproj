@@ -18,4 +18,13 @@
     <ProjectReference Include="..\..\..\Dependencies\bc7enc-Net\bc7enc.Net.csproj" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <!-- THE NATIVE HALF for a browser host that references this module: bc7enc and astcenc, the two compressors.
+         wasm has no dlopen, so it is linked in rather than loaded, and a host that does
+         not reference this module does not carry it. Code/Directory.Build.targets
+         collects the closure from the reference graph. -->
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\bc7enc-Net\dist\Release-wasm32\libbc7enc-c.a" />
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\astcenc-Net\dist\Release-wasm32\libastcenc.a" />
+  </ItemGroup>
 </Project>

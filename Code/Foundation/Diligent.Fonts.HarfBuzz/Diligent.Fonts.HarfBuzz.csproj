@@ -19,4 +19,12 @@
     <ProjectReference Include="..\..\..\Dependencies\harfbuzz-Net\harfbuzz.Net.csproj" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <!-- THE NATIVE HALF for a browser host that references this module: harfbuzz, the shaper.
+         wasm has no dlopen, so it is linked in rather than loaded, and a host that does
+         not reference this module does not carry it. Code/Directory.Build.targets
+         collects the closure from the reference graph. -->
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\harfbuzz-Net\dist\Release-wasm32\libharfbuzz.a" />
+  </ItemGroup>
 </Project>

@@ -16,4 +16,12 @@
     <ProjectReference Include="..\..\..\Dependencies\sheenbidi-Net\sheenbidi.Net.csproj" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <!-- THE NATIVE HALF for a browser host that references this module: SheenBidi.
+         wasm has no dlopen, so it is linked in rather than loaded, and a host that does
+         not reference this module does not carry it. Code/Directory.Build.targets
+         collects the closure from the reference graph. -->
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\sheenbidi-Net\dist\Release-wasm32\libsheenbidi.a" />
+  </ItemGroup>
 </Project>

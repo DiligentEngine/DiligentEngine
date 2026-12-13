@@ -14,4 +14,12 @@
     <ProjectReference Include="..\..\..\Dependencies\zlib-Net\zlib.Net.csproj" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <!-- THE NATIVE HALF for a browser host that references this module: zlib.
+         wasm has no dlopen, so it is linked in rather than loaded, and a host that does
+         not reference this module does not carry it. Code/Directory.Build.targets
+         collects the closure from the reference graph. -->
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\zlib-Net\dist\Release-wasm32\libzlib-c.a" />
+  </ItemGroup>
 </Project>

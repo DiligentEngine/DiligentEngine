@@ -21,4 +21,13 @@
     <ProjectReference Include="..\..\..\Dependencies\stb_truetype-Net\stb_truetype.Net.csproj" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <!-- THE NATIVE HALF for a browser host that references this module: msdfgen and its core.
+         wasm has no dlopen, so it is linked in rather than loaded, and a host that does
+         not reference this module does not carry it. Code/Directory.Build.targets
+         collects the closure from the reference graph. -->
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\msdfgen-Net\dist\Release-wasm32\libmsdfgen-c.a" />
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\msdfgen-Net\dist\Release-wasm32\libmsdfgen-core.a" />
+  </ItemGroup>
 </Project>

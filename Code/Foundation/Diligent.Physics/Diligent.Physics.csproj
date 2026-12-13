@@ -27,4 +27,13 @@
   <!-- A plugin or satellite that speaks JointId and CharacterId links this file; the aliases are
        global per ASSEMBLY, so a referencing project does not inherit them. -->
 
+
+  <ItemGroup>
+    <!-- THE NATIVE HALF, for a browser host that references this module: Jolt and the C shim over it.
+         wasm has no dlopen, so these are linked into the host rather than loaded; a host
+         that never references this module never links them. Code/Directory.Build.targets
+         collects the closure. -->
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\joltc-Net\dist\Release-wasm32\libjoltc.a" />
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\joltc-Net\dist\Release-wasm32\libJolt.a" />
+  </ItemGroup>
 </Project>
