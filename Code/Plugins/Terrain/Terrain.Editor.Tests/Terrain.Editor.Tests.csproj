@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The terrain plugin's editor suites: the five brushes over headless scenes with their undo
+       and their saves, the brush panels, the Terrain and Vegetation Mask pages over a scratch
+       project, the splatmap thumbnails, and what the Editor part registers. -->
+
+  <PropertyGroup>
+    <RootNamespace>Terrain.Tests</RootNamespace>
+    <AssemblyName>Terrain.Editor.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Terrain.Editor\Terrain.Editor.csproj" />
+    <ProjectReference Include="..\..\..\Editor\Diligent.Editor.Project\Diligent.Editor.Project.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Heightfield.Resource\Diligent.Heightfield.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

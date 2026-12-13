@@ -478,6 +478,8 @@
     <Project Path="Plugins/Terrain/Terrain.Engine/Terrain.Engine.csproj" />
     <Project Path="Plugins/Terrain/Terrain.Engine.Tests/Terrain.Engine.Tests.csproj" />
     <Project Path="Plugins/Terrain/Terrain.Engine.Backend.Tests/Terrain.Engine.Backend.Tests.csproj" />
+    <Project Path="Plugins/Terrain/Terrain.Editor/Terrain.Editor.csproj" />
+    <Project Path="Plugins/Terrain/Terrain.Editor.Tests/Terrain.Editor.Tests.csproj" />
   </Folder>
   <Folder Name="/Integration/" />
   <Folder Name="/Samples/" />

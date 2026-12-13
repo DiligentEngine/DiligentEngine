@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The terrain plugin's editor: the scene view's brushes (sculpt, paint layers, cut holes,
+       paint vegetation, paint props) with their panels and stroke commands, the Terrain asset
+       page, the vegetation mask page, and the splatmap thumbnails. -->
+
+  <PropertyGroup>
+    <RootNamespace>Terrain</RootNamespace>
+    <AssemblyName>Terrain.Editor</AssemblyName>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary: see TerrainEnginePart. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="Terrain.Editor.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Terrain.Engine\Terrain.Engine.csproj" />
+    <ProjectReference Include="..\Terrain.Pipeline\Terrain.Pipeline.csproj" />
+    <ProjectReference Include="..\..\..\Editor\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <ProjectReference Include="..\..\..\Editor\Diligent.Editor.Preview\Diligent.Editor.Preview.csproj" />
+    <ProjectReference Include="..\..\..\Editor\Diligent.Editor.ViewportTools\Diligent.Editor.ViewportTools.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Physics\Diligent.Engine.Physics.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Heightfield.Resource\Diligent.Heightfield.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

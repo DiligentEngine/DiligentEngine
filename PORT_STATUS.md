@@ -6081,9 +6081,10 @@ and the three dropped are AngelScript's.
       has, so all five sit at the project's root here. And `Stop` is `StopPlayback`, as every
       other playback page's is (CA1716 refuses the Beef's name on an interface member).
 
-### Block 8: `Plugins/Terrain`
+### Block 8: `Plugins/Terrain` - COMPLETE
 
-The engine's official terrain package, and the largest plugin: 21,956 lines over 145 files.
+The engine's official terrain package, and the largest plugin: 21,956 lines over 145 files. Every
+row of it is ported, the Foundation through the Editor, and no Beef source of it is left.
 
 - [x] `Terrain.Foundation` (2,657 code, 2,471 tests; measured 2,657 code lines over 24 files and
       2,471 test lines over 9, 3,142 over 24 C# files and 2,591 over 9, 80 cases, the Beef's 80).
@@ -6217,6 +6218,43 @@ The engine's official terrain package, and the largest plugin: 21,956 lines over
       not exist off Windows. And the Beef's last case, which checked that a `ProbeTextures` never
       given a device still freed its lists (a Beef destructor that returned early skipped the
       fields' deletes), stands here as a case that disposing an unused one twice is a no op.
+
+- [x] `Terrain.Editor` (4,445 code, 2,711 tests; measured 4,445 code lines over 32 files and 2,711
+      test lines over 15, 5,628 over 32 C# files and 3,138 over 15, 60 cases, the Beef's 60).
+      COMPLETE, AND THE TERRAIN PLUGIN WITH IT. THE AUTHORING TOOLS: five viewport brushes with
+      their panels, two asset pages and the splatmap's thumbnails. Sculpt raises, lowers, smooths
+      or flattens the shared heightfield (Ctrl+click picks the flatten height); Paint Layers
+      stamps a palette layer into the top four weights, erases back to the base or smooths a
+      seam, spacing its stamps along the drag unless airbrushing; Cut Holes cuts and fills a hard
+      edged disc over the hole plane, its pick taking a cut as surface so a fill lands inside one;
+      Paint Vegetation paints a mask plane and tells the manager the footprint it touched, so only
+      the chunks under the brush regrow; Paint Props stamps the pure scatter's instances through
+      the scene's physics world and erases what stands under the disc, cut ground included. Each
+      stroke is ONE undo step over the touched region and ONE registered asset edit, which the
+      page's save writes back: an imported heightfield, splatmap or mask becomes embedded (the
+      file name cleared, the sidecars the truth) and its dimensions follow the painted raster.
+      The Terrain page reads the asset's parallel palette lists as rows of its own, a layer's
+      place being its weight channel (added and removed, never reordered; a removal remaps the
+      live weights), and offers New Splat Weights at three sizes beside the terrain; the
+      Vegetation Mask page, which no Beef editor had before it, shows one density plane at a time
+      with the pointer's density read out.
+
+      SEVEN DIVERGENCES. A `VegetationPick` keeps the MANAGER AND THE OWNER where the Beef kept a
+      borrowed `TerrainVegetationComponent*`, and a user asks for the component again through
+      them, to read with `Get` or to write with `Edit`: that is the port's answer for a component
+      that is a value its manager owns, and it is what the Beef's own comment about not holding
+      the pointer across frames was asking for. The stroke commands HOLD their reference without
+      retaining it: a Beef command forgot its retain in a destructor, a C# command has no
+      deterministic teardown, and the collector keeps what the reference points at reachable while
+      the command sits on the stack. A brush's blocked query and a stroke's regrow notice are
+      `Func` and `Action` rather than owned delegates. The two pick helpers take the hole rule as
+      a flag through one `QueryRay` helper, since the analyzer asks for an `out` to be inlined and
+      a ternary over two calls cannot be. The mask page carries `[SuppressMessage(CA1001)]`, as
+      the ported animation graph page does for the same reason: its plane choice is a GUI node the
+      bar owns, and a page is closed through OnClose rather than disposed. The page reads the
+      asset through reflection, so the suites that open one carry
+      `[RequiresUnreferencedCode]`, which the editor is never trimmed under. And the test fixtures
+      are `IDisposable` held in `using`, as every other ported bed is.
 
 ## After the first pass
 
