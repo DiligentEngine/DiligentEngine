@@ -24,6 +24,14 @@
          cook depend on a window. -->
     <ProjectReference Include="..\..\Foundation\Diligent.Behavior\Diligent.Behavior.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Behavior.Resource\Diligent.Behavior.Resource.csproj" />
+    <!-- The asset base, the build context and the dependency scan. -->
+    <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+
+    <!-- The serialization generator, which writes StableTypeId and the Serialize body for
+         a [Serialized] type. An analyzer reference rather than an assembly one: it runs at
+         compile time and nothing links it. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>

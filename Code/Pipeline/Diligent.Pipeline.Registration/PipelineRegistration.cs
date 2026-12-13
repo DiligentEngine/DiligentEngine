@@ -3,6 +3,7 @@ using Diligent.Animation.Pipeline;
 using Diligent.Animation.Resource;
 using Diligent.Audio.Pipeline;
 using Diligent.Audio.Resource;
+using Diligent.Behavior.Pipeline;
 using Diligent.Behavior.Resource;
 using Diligent.Content;
 using Diligent.Core.Reflection;
@@ -92,6 +93,7 @@ public static class PipelineRegistration
         AnimationResources.RegisterAll();
         AudioResources.RegisterAll();
         BehaviorResources.RegisterAll();
+        BehaviorPipeline.RegisterAll();
         FontResources.RegisterAll();
         GeometryResources.RegisterAll();
         HeightfieldResources.RegisterAll();
@@ -187,6 +189,10 @@ public static class PipelineRegistration
         _ = registry.Register(new AudioClipAssetBuilder());
         _ = registry.Register(new AudioBusLayoutAssetBuilder());
         _ = registry.Register(new SoundCueAssetBuilder());
+
+        // The behaviour class cook: a game's own C# project built, described and written
+        // as the class an entity's slot names (decision 34's third part).
+        _ = registry.Register(new BehaviorClassAssetBuilder());
     }
 
     /// What the pipeline makes once an import has landed, beyond what the importer itself made: a

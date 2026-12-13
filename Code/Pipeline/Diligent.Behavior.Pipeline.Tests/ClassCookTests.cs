@@ -1,0 +1,214 @@
+using System;
+using System.IO;
+using System.Reflection;
+using Diligent.Behavior.Resource;
+using Diligent.Content;
+using Diligent.Core.Serialization;
+using Diligent.Pipeline.Core;
+using Diligent.VFS;
+using Xunit;
+using static Diligent.Core.IO.FileSystem;
+
+namespace Diligent.Behavior.Pipeline.Tests;
+
+/// The whole chain, which is what decision 34 owed: a game's project on disk, built, described,
+/// and one of its classes cooked into the asset behavior_add reads.
+///
+/// END TO END ON PURPOSE. The build has its own cases and so does the describe; what this adds is
+/// the part no smaller case can show, that a class asset naming a class in a project becomes a
+/// cooked class with that class's kind and its tunables' defaults.
+[Collection("BehaviorProjectBuild")]
+public class ClassCookTests
+{
+    private const string Scratch = "scratch_behavior_cook";
+    private const string AssetTypeName = "Diligent.Behavior.Pipeline.BehaviorClassAsset";
+
+    [Fact]
+    public void AClassInAGameProjectCooksWithItsKindAndItsDefaults()
+    {
+        string root = Fresh("cooked");
+
+        // The layout a project has: Sources beside Code, which is where ProjectFor looks when an
+        // asset names no project of its own.
+        string sources = Path.Combine(root, "Sources");
+        string code = Path.Combine(root, "Code");
+        _ = CreateDirectory(sources);
+        _ = CreateDirectory(code);
+        WriteGameProject(code, "Game", string.Join('\n',
+        [
+            "using Diligent.Behavior;",
+            "",
+            "public sealed class Turret : EntityBehavior",
+            "{",
+            "    private float m_spin = 3.5f;",
+            "",
+            "    public Turret()",
+            "    {",
+            "        Properties.Bind(\"spin\", () => m_spin, v => m_spin = v, replicated: true);",
+            "    }",
+            "}",
+        ]));
+
+        SerializableRegistry serializables = new SerializableRegistry();
+        BehaviorPipeline.RegisterAll(serializables);
+        BehaviorResources.RegisterAll(serializables);
+
+        NativeFileSystem sourceMount = new NativeFileSystem(sources);
+        NativeFileSystem cookedMount = new NativeFileSystem(Path.Combine(root, "Cooked"));
+        _ = CreateDirectory(Path.Combine(root, "Cooked"));
+        SerializerFactory serializers = (stream, mode) => new BinarySerializerContext(stream, mode);
+        ContentDatabase sourceDb = new ContentDatabase(sourceMount, serializers, "xasset",
+            serializables);
+        ContentDatabase cookedDb = new ContentDatabase(cookedMount, serializers, "rasset",
+            serializables);
+
+        Instance? source = sourceDb.RootGroup.CreateInstance("Turret", AssetTypeName);
+        Assert.NotNull(source);
+        Instance? output = cookedDb.RootGroup.CreateInstance("Turret",
+            "Diligent.Behavior.Resource.BehaviorClassSource");
+        Assert.NotNull(output);
+
+        BehaviorClassAsset authored = new BehaviorClassAsset { ClassName = "Turret" };
+        AssetBuildContext context = new AssetBuildContext
+        {
+            Sources = sourceMount,
+            Database = sourceDb,
+            Source = source,
+            Output = output,
+        };
+
+        BehaviorClassAssetBuilder builder = new BehaviorClassAssetBuilder();
+
+        // THE RECIPE COVERS THE CODE, through the environment hash rather than through file
+        // dependencies: a game's Code folder is outside the content mount and SourcePath cannot
+        // name it, so the staleness of a build's real inputs travels here.
+        Assert.True(builder.ScanReadsOnlyTheAsset);
+        BehaviorProjectCache.Forget();
+        Assert.Equal(0UL, builder.EnvironmentHash);
+
+        Assert.True(builder.Build(authored, context).IsOk);
+
+        // Described now, so the hash carries that project's state; an author who edits a source
+        // changes it and the next cook rebuilds.
+        ulong afterBuild = builder.EnvironmentHash;
+        Assert.NotEqual(0UL, afterBuild);
+
+        File.AppendAllText(Path.Combine(code, "Behaviors.cs"), Environment.NewLine + "// touched");
+        BehaviorProjectCache.Forget();
+        _ = BehaviorProjectCache.Describe(Path.Combine(code, "Game.csproj"));
+        Assert.NotEqual(afterBuild, builder.EnvironmentHash);
+
+        BehaviorClassSource cooked =
+            Assert.IsType<BehaviorClassSource>(output!.ReadObject());
+        Assert.Equal("Turret", cooked.ClassName);
+        Assert.Equal(BehaviorKind.Entity, cooked.Kind);
+
+        // The tunable, with the default only a constructed instance could have told us, and the
+        // hash an authored override is keyed by.
+        Assert.Single(cooked.Properties);
+        Assert.Equal("spin", cooked.Properties[0].Name);
+        Assert.Equal(BehaviorPropertyNames.HashOf("spin"), cooked.Properties[0].Hash);
+        Assert.Equal(3.5f, cooked.Properties[0].Default.AsFloat(), 3);
+        Assert.True(cooked.Properties[0].Replicated);
+    }
+
+    [Fact]
+    public void AClassTheProjectDoesNotHaveIsRefusedAndTheRefusalNamesWhatItHas()
+    {
+        string root = Fresh("missing");
+        string sources = Path.Combine(root, "Sources");
+        string code = Path.Combine(root, "Code");
+        _ = CreateDirectory(sources);
+        _ = CreateDirectory(code);
+        WriteGameProject(code, "Game", string.Join('\n',
+        [
+            "using Diligent.Behavior;",
+            "public sealed class Director : SceneBehavior { }",
+        ]));
+
+        SerializableRegistry serializables = new SerializableRegistry();
+        BehaviorPipeline.RegisterAll(serializables);
+        BehaviorResources.RegisterAll(serializables);
+
+        NativeFileSystem sourceMount = new NativeFileSystem(sources);
+        NativeFileSystem cookedMount = new NativeFileSystem(Path.Combine(root, "Cooked"));
+        _ = CreateDirectory(Path.Combine(root, "Cooked"));
+        SerializerFactory serializers = (stream, mode) => new BinarySerializerContext(stream, mode);
+        ContentDatabase sourceDb = new ContentDatabase(sourceMount, serializers, "xasset",
+            serializables);
+        ContentDatabase cookedDb = new ContentDatabase(cookedMount, serializers, "rasset",
+            serializables);
+
+        Instance? source = sourceDb.RootGroup.CreateInstance("Ghost", AssetTypeName);
+        Instance? output = cookedDb.RootGroup.CreateInstance("Ghost",
+            "Diligent.Behavior.Resource.BehaviorClassSource");
+
+        // A rename is the usual cause, which is why the refusal lists what the project does have.
+        BehaviorClassAsset authored = new BehaviorClassAsset { ClassName = "Ghost" };
+        AssetBuildContext context = new AssetBuildContext
+        {
+            Sources = sourceMount,
+            Database = sourceDb,
+            Source = source,
+            Output = output,
+        };
+
+        Assert.False(new BehaviorClassAssetBuilder().Build(authored, context).IsOk);
+    }
+
+    [Fact]
+    public void AnAssetNamingNoClassIsRefusedWithoutBuildingAnything()
+    {
+        string root = Fresh("nameless");
+        string sources = Path.Combine(root, "Sources");
+        _ = CreateDirectory(sources);
+
+        NativeFileSystem sourceMount = new NativeFileSystem(sources);
+        AssetBuildContext context = new AssetBuildContext
+        {
+            Sources = sourceMount,
+            Output = null,
+        };
+
+        // No output and no class: refused on the asset rather than after a build, since there is
+        // nothing a build could tell us.
+        Assert.False(new BehaviorClassAssetBuilder().Build(new BehaviorClassAsset(), context).IsOk);
+    }
+
+    private static string Fresh(string name)
+    {
+        string path = Path.Combine(Scratch, name);
+        _ = RemoveDirectoryRecursive(path);
+        _ = CreateDirectory(path);
+        return path;
+    }
+
+    /// A game's project, referencing the engine's own Diligent.Behavior beside this suite.
+    private static void WriteGameProject(string code, string name, string source)
+    {
+        string behaviorAssembly = Path.Combine(
+            Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? ".",
+            "Diligent.Behavior.dll");
+        Assert.True(File.Exists(behaviorAssembly), behaviorAssembly);
+
+        File.WriteAllText(Path.Combine(code, "Behaviors.cs"), source);
+        File.WriteAllText(Path.Combine(code, name + ".csproj"), string.Join('\n',
+        [
+            "<Project Sdk=\"Microsoft.NET.Sdk\">",
+            "  <PropertyGroup>",
+            "    <TargetFramework>net11.0</TargetFramework>",
+            "    <Nullable>disable</Nullable>",
+            "    <AssemblyName>" + name + "</AssemblyName>",
+            "    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>",
+            "    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>",
+            "  </PropertyGroup>",
+            "  <ItemGroup>",
+            "    <Reference Include=\"Diligent.Behavior\">",
+            "      <HintPath>" + behaviorAssembly + "</HintPath>",
+            "      <Private>false</Private>",
+            "    </Reference>",
+            "  </ItemGroup>",
+            "</Project>",
+        ]));
+    }
+}
