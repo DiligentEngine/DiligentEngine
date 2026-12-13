@@ -493,6 +493,8 @@
     <Project Path="Plugins/Terrain/Terrain.Editor.Tests/Terrain.Editor.Tests.csproj" />
     <Project Path="Plugins/Imgui/Imgui.Engine/Imgui.Engine.csproj" />
     <Project Path="Plugins/Imgui/Imgui.Engine.Tests/Imgui.Engine.Tests.csproj" />
+    <Project Path="Plugins/Navigation/Navigation.Foundation/Navigation.Foundation.csproj" />
+    <Project Path="Plugins/Navigation/Navigation.Foundation.Tests/Navigation.Foundation.Tests.csproj" />
   </Folder>
   <Folder Name="/Integration/">
     <Project Path="Integration/Diligent.Integration.Composition/Diligent.Integration.Composition.csproj" />

@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
-| `.bf` files left to translate | 281 under `Code/`: 164 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 62 the Navigation plugin, which decision 39 unblocked and which is now QUEUED rather than blocked, 38 the dev samples that drive their knobs through the Imgui overlay (also queued: the plugin is in), the WebScene trio over Navigation and the GUI sandbox's held script half, 10 the recorded holds and the cross collection suites that read a sample project or the Navigation plugin (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample and navigation files, Integration.Mcp's sample projects), and the CullBench study, which is a judgement rather than a port. THE NEXT MOVE IS NAVIGATION, the largest thing left that is a translation, then the nine playground samples its and the Imgui plugin's arrival unblocked; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
+| `.bf` files left to translate | 256 under `Code/`: 164 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 37 the Navigation plugin's Engine, Pipeline and Editor rows, whose foundation is now in and which are QUEUED rather than blocked, 38 the dev samples that drive their knobs through the Imgui overlay (also queued: the plugin is in), the WebScene trio over Navigation and the GUI sandbox's held script half, 10 the recorded holds and the cross collection suites that read a sample project or the Navigation plugin (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample and navigation files, Integration.Mcp's sample projects), and the CullBench study, which is a judgement rather than a port. THE NEXT MOVE IS NAVIGATION, the largest thing left that is a translation, then the nine playground samples its and the Imgui plugin's arrival unblocked; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -5816,8 +5816,9 @@ native Recast and native cimgui, bound as the other twenty dependencies are. Bot
 blocked any longer:
 
 - `Navigation` (6,730 over 62 files) is Recast and Detour's: the mesh, the builder, the query and
-  the crowd are the wrapper's, and the binding they need exists now. QUEUED, and the largest
-  thing left that is a translation rather than a question.
+  the crowd are the wrapper's, and the binding they need exists now. ITS FOUNDATION IS IN (the
+  row below); the Engine, Pipeline and Editor rows are queued, and they are the largest thing
+  left that is a translation rather than a question.
 - `Imgui` (1,001 over 5 files) is DONE, with its binding: see the row below. It is the debug
   overlay rather than anything a game ships, and nine dev samples drive their knobs through it.
 
@@ -5828,6 +5829,33 @@ THE THIRTEEN PORTABLE ROWS are Dialogue's five (7,902 over 23 files), Particles'
 105) and Terrain's four (23,958 over 145), smallest plugin first; each row's own `.Tests` sibling
 counts with it, as every other block's does. Imgui's one row is in as well, which makes fourteen;
 Navigation's four are queued, and the three dropped are AngelScript's.
+
+- [x] `Navigation.Foundation` (1,654 code, 1,098 tests; measured 1,654 code lines over 18 files
+      and 1,098 test lines over 7, 2,459 over 18 C# files and 1,357 over 7, 27 cases). COMPLETE,
+      with decision 39's Recast binding under it: THE PART THAT IS THE WRAPPER. The bake (a
+      triangle soup and an agent profile in, a tiled navmesh blob out), the blob format with its
+      row major tile records, the loaded mesh, the queries over it, and the crowd that steers on
+      it.
+
+      FOUR DIVERGENCES, each forced by the language. The spans cannot cross a lambda, a `ref
+      struct` not being capturable, so the parallel tiled bake PINS the geometry once and hands
+      its workers pointers into it, which is sound because the input is read only to every tile
+      and is what keeps the per tile determinism the suite checks. `Result<void, ErrorCode>` is
+      the port's plain `Result`, as in the swap chain. The agent handle's `typealias` is a
+      `global using` in an `Aliases.cs` the consumers LINK, since a global using stops at the
+      assembly that declares it, exactly as the RHI's handles do. And the cooked zone's blob is
+      a FIELD rather than an auto property, which DLG0003 says out loud: a generated serializer
+      body walks fields, and a property's value would quietly not be stored.
+
+      The 27 cases are the Beef's, and the heavy ones are heavy on purpose: the bake is byte
+      identical across runs AND across the parallel flag, one tile regenerated alone is byte
+      identical to the one the full bake produced, a patched blob equals a full rebake of the
+      same edited geometry, a 17 by 17 grid (289 tiles, more than the 256 a fixed 14 poly bits
+      allowed) loads and paths, a tile claiming more polys than its grid's refs address is
+      refused by both a load and a partial rebake, two agents crossing head on both arrive
+      without passing through each other, and a cooked zone binds through a real manager and
+      answers queries. Bounds clip the grid to the region baked, which is what keeps a level's
+      2000 unit ground plane from making a grid a hundred tiles a side.
 
 - [x] `Imgui.Engine` (918 code, 84 tests; measured 918 code lines over 4 files and 84 test lines
       over 1, 1,069 over 4 C# files and 112 over 1, 6 cases). COMPLETE, with decision 39's cimgui

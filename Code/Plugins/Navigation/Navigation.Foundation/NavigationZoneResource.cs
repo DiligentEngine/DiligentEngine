@@ -1,3 +1,5 @@
+using System;
+
 namespace Navigation;
 
 /// The runtime product a zone binds: the loaded navmesh.
@@ -5,9 +7,11 @@ namespace Navigation;
 /// NOT VALID when the blob was empty or would not load, and the subsystem then simply has no
 /// navmesh for that zone. The product still exists either way, so the bind resolves and the
 /// zone is skipped rather than the whole load failing.
-class NavigationZoneResource
+public sealed class NavigationZoneResource : IDisposable
 {
-	public NavigationMesh Mesh = new .() ~ delete _;
+    public NavigationMesh Mesh { get; } = new NavigationMesh();
 
-	public bool IsValid => Mesh.IsValid;
+    public bool IsValid => Mesh.IsValid;
+
+    public void Dispose() => Mesh.Dispose();
 }

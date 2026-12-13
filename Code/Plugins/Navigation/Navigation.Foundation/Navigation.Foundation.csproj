@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The navigation plugin's model, which IS the Recast and Detour wrapper: the bake (a
+       triangle soup and an agent profile in, a tiled navmesh blob out), the blob format, the
+       loaded mesh, the queries over it and the crowd that steers on it. -->
+
+  <PropertyGroup>
+    <RootNamespace>Navigation</RootNamespace>
+    <AssemblyName>Navigation.Foundation</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The mesh's native handle, which a query and a crowd are built on. -->
+    <InternalsVisibleTo Include="Navigation.Foundation.Tests" />
+    <InternalsVisibleTo Include="Navigation.Engine" />
+    <InternalsVisibleTo Include="Navigation.Engine.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Dependencies\recastnavigation-Net\recastnavigation.Net.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

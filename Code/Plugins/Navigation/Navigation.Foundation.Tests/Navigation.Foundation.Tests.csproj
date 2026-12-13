@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The navigation model against the real Recast and Detour: the bake's determinism and its
+       parameters, the tiled grid and its seams, the queries, the crowd, the partial rebake's
+       byte parity with a full one, and the cooked zone's bind through a real manager. -->
+
+  <PropertyGroup>
+    <RootNamespace>Navigation.Tests</RootNamespace>
+    <AssemblyName>Navigation.Foundation.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Navigation.Foundation\Navigation.Foundation.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The agent handle's alias, not a second copy: a `global using` stops at the
+         assembly that declares it, so every consumer links the file. -->
+    <Compile Include="..\Navigation.Foundation\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

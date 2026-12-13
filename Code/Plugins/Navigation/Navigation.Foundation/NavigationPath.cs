@@ -1,6 +1,5 @@
-using System;
-using System.Collections;
-using Sedulous.Core;
+using System.Collections.Generic;
+using Diligent.Core;
 
 namespace Navigation;
 
@@ -9,14 +8,15 @@ namespace Navigation;
 /// Not COMPLETE when the destination could not be reached, in which case the corners lead to
 /// the nearest reachable point instead. That is reported rather than failing: an agent
 /// walking as far as it can is almost always what a caller wants.
-class NavigationPath
+public sealed class NavigationPath
 {
-	public List<Float3> Corners = new .() ~ delete _;
-	public bool Complete = false;
+    public List<Float3> Corners { get; } = [];
 
-	public void Clear()
-	{
-		Corners.Clear();
-		Complete = false;
-	}
+    public bool Complete { get; set; }
+
+    public void Clear()
+    {
+        Corners.Clear();
+        Complete = false;
+    }
 }
