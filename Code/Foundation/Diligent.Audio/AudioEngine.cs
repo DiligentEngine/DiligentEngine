@@ -130,6 +130,10 @@ public sealed unsafe partial class AudioEngine : IDisposable
             Console.Error.WriteLine("Audio: no playback device available, so the engine runs "
                 + "headless: the voices advance silently and the handles stay valid");
             m_headless = true;
+
+            // May ALSO answer false, when there is no backend to run headless on either: see
+            // InitializeEngine. The engine is then silent and every call below guards on
+            // m_initialized, which is what keeps a host's startup alive.
             _ = InitializeEngine(true);
         }
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using Diligent.Core.Logging;
 using MiniAudio;
 
 using static Diligent.Core.Math;
@@ -145,6 +146,50 @@ public sealed unsafe partial class AudioEngine
     }
 
     private bool InitializeEngine(bool withoutDevice)
+    {
+        // NO BACKEND AT ALL IS A STATE, distinct from no playback device. A browser build links
+        // only the native code its host asked for, and miniaudio is not in that set, so the first
+        // call below throws DllNotFoundException("miniaudio") rather than answering. Headless does
+        // not help there: it still creates a native engine. Caught here so the engine comes up
+        // SILENT with its handles valid, which is what the headless path already promises
+        // callers, rather than taking the whole subsystem's startup down with it.
+        try
+        {
+            return InitializeEngineCore(withoutDevice);
+        }
+        catch (DllNotFoundException)
+        {
+            ReportNoBackend();
+            return false;
+        }
+        catch (EntryPointNotFoundException)
+        {
+            // A library that IS there but is missing a symbol, which is the same outcome for a
+            // caller and worth saying separately when someone comes to read a log.
+            ReportNoBackend();
+            return false;
+        }
+    }
+
+    /// Said ONCE per engine: a silent engine logs on the way up, not on every voice.
+    private void ReportNoBackend()
+    {
+        m_initialized = false;
+        if (m_reportedNoBackend)
+        {
+            return;
+        }
+
+        m_reportedNoBackend = true;
+        GlobalLogger.Log(LogLevel.Warning,
+            $"Audio: no miniaudio backend in this build, so the engine is silent: voices "
+            + $"advance, handles stay valid and nothing is heard. A host that wants sound has "
+            + $"to link the library (NativeFileReference on web).");
+    }
+
+    private bool m_reportedNoBackend;
+
+    private bool InitializeEngineCore(bool withoutDevice)
     {
         if (m_vfsCallbacks is null)
         {
