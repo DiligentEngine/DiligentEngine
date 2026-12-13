@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,427 tests pass over 200 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows) with NOTHING failing, measured 2026-12-12 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 597 under `Code/` |
+| `.bf` files left to translate | 590 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -5787,7 +5787,7 @@ waits on `Editor.Main`.
       COMPLETE: one call to `EditorMain.Run`, as the player's desktop entry is one call to its
       boot, now that `Editor.Main` is in.
 
-## Block 7, the plugins: 2 of 21 rows (57,246 lines over 365 files; 5 rows blocked, 3 dropped)
+## Block 7, the plugins: 3 of 21 rows (57,246 lines over 365 files; 5 rows blocked, 3 dropped)
 
 The packages beside the engine: a plugin is the PROJECT'S code, linked as its four parts (the
 foundation its every part shares, the engine part, the cook and the editor part), carrying its own
@@ -5876,6 +5876,44 @@ and the three dropped are AngelScript's.
       Beef because the parser it compiles its conversations with is here, but what it tests is the
       engine part's runner. It is left in the tree against the `Dialogue.Engine` row rather than
       ported into a project that cannot run it.
+
+- [x] `Dialogue.Engine` (2,171 code, 496 tests; measured 2,171 code lines over 6 files and the
+      runner's 496 test lines, 2,690 over 5 C# files and 526 in one, 9 cases). COMPLETE. The
+      plugin's RUNTIME: the runner that plays one conversation at a time (a line until it is
+      advanced, a choice until an answer is chosen, a `wait` for its time, staging and commands
+      told to wait, a command that leaves ending it with its place kept), the run's own host for it
+      (the files and casts loaded and held, the flags and the resume record in the run's save, the
+      staging in the scene, `{Action}` filled from the player's bindings, and the notices on the
+      run's bus), the plugin's stock dialogue box, and the sequence track that shows lines on a
+      timeline.
+
+      THE SCRIPT FACADE IS DROPPED, and with it the whole script surface this part published:
+      `DialogueFacade` (75 lines, the `Dialogue` service a script called), the idle facade a script
+      outside every run found, and `AddScriptTypes`. A behaviour reaches the runner as a run
+      service (`run.Get<DialogueRunService>()`), so there is nothing to wrap. The notices are plain
+      classes: no `[ScriptPayload]`, no weak slot, and the bus no longer owns and frees the payload
+      it delivered, since the collector does.
+
+      THE STAGING GOES STRAIGHT TO WHAT THE FACADES WRAPPED, which is this row's one real piece of
+      new code: `AnimationFacade` and `AudioFacade` are gone with the scripting, so a one-shot goes
+      through the scene's animation managers (the graph's when the entity has a graph, else the
+      skeletal animator's, which is the dispatch the facade did, kept in one `OneShots` helper) and
+      a sound through the run's `RunAudio`. A weak reference to a scene is a
+      `WeakReference<Scene>`, where the Beef took a script weak handle.
+
+      The box's typing counts CODE POINTS, which in UTF-16 means every char that is not a low
+      surrogate, where the Beef counted UTF-8 lead bytes; `DialogueStockBox.Request` is the top
+      level `DialogueBoxRequest`, since a public nested type is what CA1034 refuses. The host's
+      destructor becomes `Detach`, called when the run stops, and it releases the resource holds
+      the run took as well.
+
+      THE RUNNER'S SUITE CAME ACROSS WITH THIS ROW, out of the Beef's Pipeline.Tests project and
+      into `Dialogue.Engine.Tests` where what it tests lives, referencing the cook for the parser
+      alone: nine cases over the lines, choices, branches, flags under the settings' prefix, the
+      waits and staging, a command that waits and one that leaves, jumps within a file and into
+      another, resume after a load and after a patch to the conversation, a second play refused, a
+      stop, a host that answers at once, a line shown on its own, and a file replaced mid
+      conversation.
 
 ## After the first pass
 

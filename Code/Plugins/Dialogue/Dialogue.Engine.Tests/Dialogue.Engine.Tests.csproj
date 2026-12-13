@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The runner playing conversations against a stand-in host: lines, choices, branches, flags,
+       waits, staging, commands, jumps and resume. The Beef kept these cases in the Pipeline suite
+       because the parser that compiles their conversations is there; they are the engine part's,
+       so they live with it and reference the cook for the parser alone. -->
+
+  <PropertyGroup>
+    <RootNamespace>Dialogue.Tests</RootNamespace>
+    <AssemblyName>Dialogue.Engine.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Dialogue.Engine\Dialogue.Engine.csproj" />
+    <ProjectReference Include="..\Dialogue.Pipeline\Dialogue.Pipeline.csproj" />
+  </ItemGroup>
+
+</Project>

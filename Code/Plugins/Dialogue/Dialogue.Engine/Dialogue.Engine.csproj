@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The dialogue plugin's runtime: the runner that plays a conversation, the run's own host for
+       it (resources, the save store, the staging in the scene, the run's bus), the plugin's stock
+       dialogue box, and the sequence track that shows lines on a timeline. -->
+
+  <PropertyGroup>
+    <RootNamespace>Dialogue</RootNamespace>
+    <AssemblyName>Dialogue.Engine</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary: see DialoguePipelinePart. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="Dialogue.Engine.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Dialogue.Foundation\Dialogue.Foundation.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Composition\Diligent.Engine.Composition.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Behavior\Diligent.Engine.Behavior.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Animation\Diligent.Engine.Animation.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Audio\Diligent.Engine.Audio.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Sequencing\Diligent.Engine.Sequencing.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.GUI\Diligent.Engine.GUI.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>
