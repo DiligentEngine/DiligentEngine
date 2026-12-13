@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The dialogue format and the cook's checks: a command's form, a file's text into
+       conversations with every problem at its line, the checks against a stand-in project, and the
+       levels read from a saved scene.
+
+       THE RUNNER'S CASES STAY WITH Dialogue.Engine: the Beef kept DialogueRunnerTests here because
+       the parser it compiles its conversations with is here, and it tests the engine part's runner.
+       They come with that row. -->
+
+  <PropertyGroup>
+    <RootNamespace>Dialogue.Tests</RootNamespace>
+    <AssemblyName>Dialogue.Pipeline.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Dialogue.Pipeline\Dialogue.Pipeline.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+</Project>

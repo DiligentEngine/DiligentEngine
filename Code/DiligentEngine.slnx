@@ -457,6 +457,8 @@
   <Folder Name="/Plugins/">
     <Project Path="Plugins/Dialogue/Dialogue.Foundation/Dialogue.Foundation.csproj" />
     <Project Path="Plugins/Dialogue/Dialogue.Foundation.Tests/Dialogue.Foundation.Tests.csproj" />
+    <Project Path="Plugins/Dialogue/Dialogue.Pipeline/Dialogue.Pipeline.csproj" />
+    <Project Path="Plugins/Dialogue/Dialogue.Pipeline.Tests/Dialogue.Pipeline.Tests.csproj" />
   </Folder>
   <Folder Name="/Integration/" />
   <Folder Name="/Samples/" />

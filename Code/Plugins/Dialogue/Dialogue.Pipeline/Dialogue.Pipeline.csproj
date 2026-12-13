@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The dialogue plugin's cook: the dialogue format's parser, the checks over what it parsed
+       (every speaker, flag, asset and entity a conversation names), and the asset types the
+       project authors, with the builders that cook them. -->
+
+  <PropertyGroup>
+    <RootNamespace>Dialogue</RootNamespace>
+    <AssemblyName>Dialogue.Pipeline</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary: Beef read the file at compile time, which
+         C# has no counterpart for, so the part carries it as a resource of its own. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="Dialogue.Pipeline.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Dialogue.Foundation\Dialogue.Foundation.csproj" />
+    <ProjectReference Include="..\..\..\Pipeline\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+    <ProjectReference Include="..\..\..\Pipeline\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
+    <ProjectReference Include="..\..\..\Pipeline\Diligent.Input.Pipeline\Diligent.Input.Pipeline.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Composition\Diligent.Engine.Composition.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

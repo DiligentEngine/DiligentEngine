@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,427 tests pass over 200 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows) with NOTHING failing, measured 2026-12-12 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 605 under `Code/` |
+| `.bf` files left to translate | 597 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -5787,7 +5787,7 @@ waits on `Editor.Main`.
       COMPLETE: one call to `EditorMain.Run`, as the player's desktop entry is one call to its
       boot, now that `Editor.Main` is in.
 
-## Block 7, the plugins: 1 of 21 rows (57,246 lines over 365 files; 5 rows blocked, 3 dropped)
+## Block 7, the plugins: 2 of 21 rows (57,246 lines over 365 files; 5 rows blocked, 3 dropped)
 
 The packages beside the engine: a plugin is the PROJECT'S code, linked as its four parts (the
 foundation its every part shares, the engine part, the cook and the editor part), carrying its own
@@ -5841,6 +5841,41 @@ and the three dropped are AngelScript's.
       DLG0003 says so rather than silently dropping the value. The settings keep their hand written
       body, since a plugin's entry is read through `EnabledPlugin.ReadSettings` over `ISerializable`
       and the Beef's keys are what a project file already holds.
+
+- [x] `Dialogue.Pipeline` (2,416 code, 1,452 tests; measured 2,416 code lines over 4 files and
+      1,452 test lines over 5, 3,206 over 4 C# files and 1,038 over 4, 26 cases). COMPLETE but for
+      the runner's cases, which are Dialogue.Engine's (below). THE DIALOGUE FORMAT AND THE COOK:
+      the parser (a conversation's lines, choices and ifs compiled to a flat step list with its
+      jumps resolved, the built-in statements, and a declared command matched against its form),
+      the checks the parser cannot make (every speaker, mood, clip, flag, asset, action, entity and
+      jump against the project), the three asset types the project authors with their builders, the
+      `.dialogue` importer, File > New's creators, and the part that registers all of it.
+
+      THE FORM MATCHER IS THE HEART of it: an argument takes the FEWEST words that let the rest of
+      the form match, so `give item Apple 3` reads the count and `give item Brass Key` does not, and
+      a quoted word is never a form's literal word. Ported as it was, backtracking and all.
+
+      A PARSE ERROR IS A STRING OUT, not a `String` filled in: `ParseCommandForm(text, form, out
+      string error)` where the Beef took a caller's buffer, and `IDialogueAssets` answers a name
+      and a type instead of appending to one, since a C# string is a value and the buffer bought
+      nothing. The level reader keeps its identity contract: the SAME list object for a level it has
+      already loaded, which a case checks, because that is how the cook knows it loaded once.
+
+      `IDialogueAssets.TypeOf` IS `AssetTypeOf` here: CA1716 refuses an interface member named for
+      a reserved word, since a caller in another language cannot spell the override. The reader
+      delegate answers `Result<string>` rather than a bool and a buffer.
+
+      THE MANIFEST IS AN EMBEDDED RESOURCE. The Beef read `../Plugin.xml` at compile time
+      (`Compiler.ReadText`), which C# has no counterpart for, so the part embeds the package's own
+      file and reads it on first use: one file still, the package's, rather than a copy of its text
+      in the code. The naming follows what the game package generator already emits,
+      `<Plugin>.<Kind>.Plugin.xml`. The part registers from a `[ModuleInitializer]`, as every C#
+      part does, with CA2255 suppressed where `PluginRegistry` says why.
+
+      THE RUNNER'S SUITE STAYS BEHIND: `DialogueRunnerTests` (496 lines) is in this project in the
+      Beef because the parser it compiles its conversations with is here, but what it tests is the
+      engine part's runner. It is left in the tree against the `Dialogue.Engine` row rather than
+      ported into a project that cannot run it.
 
 ## After the first pass
 
