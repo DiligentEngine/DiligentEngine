@@ -25,7 +25,39 @@ registries beside them stay plain, being filled once at startup by the thread th
 A case reads one cold type from eight threads behind a barrier, so they all miss and insert
 together: with the fix reverted it throws that same exception at that same line on every run.
 
-THE NEXT MOVE IS THE WEBSCENE BROWSER ENTRY: it is written, and what it needs is a cooked WGSL pack and a build; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
+ASYNCIFY OVER MONO IS ANSWERED, AND THE ANSWER IS NO, not with the toolchain as it stands.
+The browser entry compiles and links: every object, the emdawnwebgpu port and the whole Mono
+runtime reach the link, and it dies in the step AFTER, where emcc hands the module to
+binaryen. `wasm-opt --asyncify --pass-arg=asyncify-asserts` over `dotnet.native.wasm` exits
+3221226505, which is 0xC0000409, Windows fail fast on a stack cookie: wasm-opt itself crashes
+instrumenting a module that size, rather than reporting anything about the module. Nothing in
+the engine's code is implicated, and the flag is not optional either, `YieldToEventLoop`
+calling `emscripten_sleep` being the only way a WebGPU future resolves on the web.
+
+      The ways out, none of them tried yet beyond the first: a Release link, whose rsp drops the
+      asserts pass and so gives binaryen much less to do; `-sJSPI` (emscripten 6.0.3 here, where
+      ASYNCIFY=2 is deprecated in its favour), which suspends through the browser's promise
+      integration and runs no whole module transform at all, but wants its suspending exports
+      named and a Chrome new enough to ship it; or `ASYNCIFY_ONLY`, naming the frames that can be
+      on the stack at a yield, which is the engine's whole app to RHI depth and so the last
+      resort. The WGSL pack itself is fine and the staging target works.
+
+      A DEV TREE GAP FOUND COOKING THAT PACK: `ShaderPackCooker.ConfigureTools` looks for naga and
+      tint BESIDE THE EXECUTABLE, which an export stages and a `dotnet run` does not, so the cook
+      failed on all 95 files with "no naga binary was configured". Copying the vendored
+      `Bin/Naga/bin/win-x64/naga.exe` and `Bin/Tint/bin/win-x64/tint.exe` next to the tool's
+      output cooked it: 225 variants, 2.9 MB, header DSPK version 4. Worth a fallback to the
+      vendored paths when nothing sits beside the executable.
+
+      AND THE TREE DID NOT BUILD IN RELEASE AT ALL, which is what the first of those found:
+      `RenderSubsystem.RetainedMeshes.Syncs` and `.Warned` are debug diagnostics whose only writes
+      sit under `#if DEBUG`, while the fields themselves were declared unconditionally, so a
+      Release build has two fields nothing assigns and this tree compiles warnings as errors. The
+      fields and the checker that reads them now live under the same guard as the call site, and
+      that ONE site was the whole blocker: the solution builds clean in Release now, and Debug is
+      untouched (Engine.Render.Tests 121 pass).
+
+      THE NEXT MOVE IS THE WEBSCENE BROWSER ENTRY'S LINK, the entry itself being written; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 

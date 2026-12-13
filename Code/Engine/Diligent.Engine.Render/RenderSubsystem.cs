@@ -1685,8 +1685,12 @@ public sealed class RenderSubsystem : Subsystem, ISceneObserver, ISceneRenderer,
             QualityApply.ProbeResolutionFor(m_quality.EnvironmentResolution));
     }
 
+#if DEBUG
     /// A change the feeder missed is a stale mesh: extracts the scene as the item path would and
     /// compares. Said once per scene, the first difference named.
+    ///
+    /// DEBUG ONLY, as its call site above is: it reads the two fields that live there, and a
+    /// Release build has no caller for it.
     private static void CheckMeshScene(Scene scene, RetainedMeshes retained)
     {
         using (ProfileScope("Render.MeshSceneCheck"))
@@ -1702,6 +1706,7 @@ public sealed class RenderSubsystem : Subsystem, ISceneObserver, ISceneRenderer,
             }
         }
     }
+#endif
 
     /// Lets every scene's retained meshes go, each feeder letting go of its scene's lists.
     private void ForgetMeshScenes()
@@ -1844,11 +1849,17 @@ public sealed class RenderSubsystem : Subsystem, ISceneObserver, ISceneRenderer,
         /// The feeder's. BORROWED.
         public ResourceManager? Resources { get; set; }
 
+#if DEBUG
         /// Debug: every MeshSceneCheckInterval-th sync is compared with extraction.
+        ///
+        /// UNDER THE SAME GUARD AS ITS ONLY WRITE, which is the check's call site. Declared
+        /// unconditionally it is a field nothing assigns in a Release build, and this tree
+        /// compiles warnings as errors, so the configuration does not build at all.
         public uint Syncs;
 
         /// Debug: a difference is said once per scene.
         public bool Warned;
+#endif
 
         /// The feeder first: it lets go of the scene's lists and borrows the meshes.
         public void Dispose() => Feeder.Dispose();
