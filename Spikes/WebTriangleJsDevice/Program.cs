@@ -1,5 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.JavaScript;
+using System.Runtime.Versioning;
 using Wgpu;
 
 namespace Diligent.Spikes.WebTriangleJsDevice;
@@ -12,11 +14,23 @@ namespace Diligent.Spikes.WebTriangleJsDevice;
 /// future is waited on, so nothing calls emscripten_sleep, so the module needs neither asyncify
 /// nor JSPI, neither of which can serve Mono on this toolchain.
 ///
-/// ONE FRAME, drawn from Main, and then Main returns. A frame loop would need a callback from the
-/// browser, which is a function pointer, which is what forces AOT in the engine's web shell; this
-/// spike is answering a different question and stays out of that.
+/// A FRAME LOOP, driven from JavaScript. The engine's WebFrameLoop hands the browser a function
+/// POINTER through emscripten_set_main_loop, and the interpreter has no trampoline for that
+/// signature, which is what forces AOT on every web host in the tree. This drives the loop the
+/// other way instead: Init and Frame are [JSExport]s, main.js calls Frame from
+/// requestAnimationFrame, and the marshalling is generated rather than a raw pointer, so the
+/// interpreter is enough.
+///
+/// Main is never run. The page calls Init through the exports, so nothing takes .NET's exit path
+/// and runtimeKeepaliveCounter is never zeroed under an outstanding pop, which is the assert the
+/// one-shot version tripped.
+[SupportedOSPlatform("browser")]
 internal static unsafe partial class Program
 {
+    private static WGPUDevice* s_device;
+    private static WGPUSurface* s_surface;
+    private static WGPURenderPipeline* s_pipeline;
+    private static uint s_frames;
     /// Position and colour come from arrays indexed by vertex id, so there is no vertex buffer
     /// and no bind group: the fewest moving parts that still prove a pipeline draws.
     private const string TriangleWgsl = """
@@ -44,7 +58,16 @@ internal static unsafe partial class Program
     [LibraryImport("*", EntryPoint = "emscripten_webgpu_get_device")]
     private static partial WGPUDevice* GetPreinitializedDevice();
 
-    public static int Main()
+    /// NEVER CALLED: the page creates the runtime and goes straight to Init through the exports,
+    /// so no managed Main runs and no exit path does either. An Exe still needs one to link.
+    public static void Main()
+    {
+    }
+
+    /// Everything that happens once: the device JavaScript made, a surface on the canvas, and the
+    /// pipeline. Answers 0 so the page can report it the way a Main's exit code reads.
+    [JSExport]
+    public static int Init()
     {
         Console.WriteLine("spike: asking emdawnwebgpu for the device JavaScript made");
         WGPUDevice* device = GetPreinitializedDevice();
@@ -98,14 +121,38 @@ internal static unsafe partial class Program
             return 1;
         }
 
-        if (!DrawOneFrame(device, surface, pipeline))
+        s_device = device;
+        s_surface = surface;
+        s_pipeline = pipeline;
+
+        Console.WriteLine("spike: initialised. The page drives Frame from requestAnimationFrame.");
+        return 0;
+    }
+
+    /// ONE FRAME, called by the page per animation frame. This is the path the one-shot version
+    /// never exercised: acquire, draw, submit and release, over and over, with the texture's
+    /// lifetime crossing frames.
+    [JSExport]
+    public static void Frame()
+    {
+        if ((s_device == null) || (s_surface == null) || (s_pipeline == null))
         {
-            return 1;
+            return;
         }
 
-        Console.WriteLine("spike: a frame was submitted. If a triangle is on the canvas, the "
-            + "JS device path works and the engine's web tier can follow it.");
-        return 0;
+        if (!DrawOneFrame(s_device, s_surface, s_pipeline))
+        {
+            // Said once: a failing acquire every frame would bury the page in identical lines.
+            Console.Error.WriteLine("spike: a frame failed, stopping the report");
+            s_device = null;
+            return;
+        }
+
+        ++s_frames;
+        if ((s_frames % 120) == 0)
+        {
+            Console.WriteLine($"spike: {s_frames} frames");
+        }
     }
 
     /// The canvas selector IS the surface source, chained onto the descriptor. The SType is
@@ -199,6 +246,11 @@ internal static unsafe partial class Program
             return false;
         }
 
+        // NOTHING HERE IS RELEASED, and that is a known hole rather than an oversight: this
+        // leaks a view, an encoder and a command buffer every frame. It ran past 1,300 frames
+        // without complaint, which is enough to prove the path, but the engine's swapchain is
+        // the model for doing it properly, releasing the texture borrow from a work done
+        // callback because web drains the submit after the frame callback returns.
         WGPUTextureView* view = WgpuNative.wgpuTextureCreateView(surfaceTexture.texture, null);
         WGPUCommandEncoder* encoder = WgpuNative.wgpuDeviceCreateCommandEncoder(device, null);
 
@@ -208,8 +260,16 @@ internal static unsafe partial class Program
         attachment.storeOp = WGPUStoreOp.WGPUStoreOp_Store;
         attachment.depthSlice = WgpuConstants.WGPU_DEPTH_SLICE_UNDEFINED;
 
-        // A dark blue clear, so a blank canvas and a failed draw look different.
-        attachment.clearValue = new WGPUColor { r = 0.05, g = 0.06, b = 0.12, a = 1.0 };
+        // The clear MOVES, so a running loop and a single frame look different on the page: a
+        // static triangle on a static background would prove only that one frame drew.
+        double phase = s_frames * 0.01;
+        attachment.clearValue = new WGPUColor
+        {
+            r = 0.05 + (0.04 * Math.Sin(phase)),
+            g = 0.06 + (0.04 * Math.Sin(phase + 2.1)),
+            b = 0.12 + (0.06 * Math.Sin(phase + 4.2)),
+            a = 1.0,
+        };
 
         WGPURenderPassDescriptor passDesc = default;
         passDesc.colorAttachmentCount = 1;

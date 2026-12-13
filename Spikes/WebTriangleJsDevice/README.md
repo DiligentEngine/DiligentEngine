@@ -1,7 +1,12 @@
 # Spike: a WebGPU device made in JavaScript
 
-**Result: the triangle renders.** With no ASYNCIFY, no JSPI and no `emscripten_sleep`, on
-.NET 11.0.1 and emscripten 6.0.3, in Chrome from localhost.
+**Result: the triangle renders, and keeps rendering.** With no ASYNCIFY, no JSPI and no
+`emscripten_sleep`, on .NET 11.0.1 and emscripten 6.0.3, in Chrome from localhost: a frame per
+animation frame, past 1,300 frames with no abort and no "Destroyed texture used in a submit".
+
+So BOTH halves hold, and the second was the one still in doubt: creation time futures are not the
+only thing the engine waits on, and the per frame path re-acquires the canvas texture and submits
+against it every frame.
 
 ## What it answers
 
@@ -43,10 +48,26 @@ Then open `http://localhost:8096/`. WebGPU needs a secure context, so localhost 
 - **AOT**, so Debug works and builds are minutes shorter. The engine's web shell needs AOT because
   it hands the browser function pointers the interpreter has no trampoline for; this registers no
   listeners.
-- **A frame loop.** One frame is drawn from `Main`, which then returns. A loop needs a callback,
-  which is a function pointer, which is the AOT question again.
+- **Per frame resource release.** `Frame` releases nothing: not the view, the encoder, the command
+  buffer, nor the surface texture. It leaks every frame and ran 1,300 of them without complaint,
+  which is enough for an architecture proof and is NOT a template for the renderer. The engine's
+  WebGpuSwapChain is: it hands the texture borrow to the queue and releases it from a work done
+  callback, provably after the submit has been consumed, because on web the submit is drained
+  after the animation frame callback returns.
 - **Surface capability queries.** `BGRA8Unorm` is taken as read, and the canvas size is fixed at
   800x600 on both sides.
+
+## How the loop is driven, and why it matters
+
+`Init` and `Frame` are `[JSExport]`s, and `main.js` calls `Frame` from `requestAnimationFrame`.
+The engine's `WebFrameLoop` goes the other way: it hands the browser a function POINTER through
+`emscripten_set_main_loop`, and Mono's interpreter has no trampoline for that signature, which is
+what forces AOT on every web host in this tree. Generated JSExport marshalling needs no pointer,
+so this spike runs interpreted.
+
+`runMain` is never called either, so no managed Main runs and nothing takes .NET's exit path. That
+is what removes the `runtimeKeepalivePop` assert at its source rather than by turning assertions
+off: the counter is never zeroed while an async pop is outstanding.
 
 ## What it implies for the engine
 

@@ -123,10 +123,24 @@ calling `emscripten_sleep` being the only way a WebGPU future resolves on the we
       native loader). JavaScript awaits requestAdapter and requestDevice and passes the device as
       `Module.preinitializedWebGPUDevice`; managed code takes it through emdawnwebgpu's own
       `emscripten_webgpu_get_device()`, which imports that JS object into the C handle space. There
-      is no future to wait on, so suspension never arises. Two faults found along the way were the
-      spike's own and both are recorded in it: exiting from Main with async work outstanding trips
-      `runtimeKeepalivePop` under ASSERTIONS, and `wgpuSurfacePresent` ABORTS on the web rather
-      than no-opping, which the engine's WebGpuSwapChain already knew and skips.
+      is no future to wait on, so suspension never arises.
+
+      AND THE PER FRAME PATH HOLDS TOO, which was the half still in doubt: the spike now runs a
+      frame per animation frame, past 1,300 frames, re-acquiring the canvas texture and submitting
+      against it each time, with no abort and no "Destroyed texture used in a submit". Its loop is
+      driven from JAVASCRIPT through [JSExport]s rather than by handing the browser a function
+      pointer, which is the other thing worth taking: `emscripten_set_main_loop` is why every web
+      host in this tree must AOT, the interpreter having no trampoline for that signature, and
+      generated JSExport marshalling needs none, so the spike runs interpreted. It never calls
+      runMain either, so no managed Main runs, nothing takes .NET's exit path, and the
+      runtimeKeepalivePop assert below cannot arise.
+
+      Three faults found along the way were the spike's own and all are recorded in it: exiting
+      from Main with async work outstanding trips `runtimeKeepalivePop` under ASSERTIONS;
+      `wgpuSurfacePresent` ABORTS on the web rather than no-opping, which the engine's
+      WebGpuSwapChain already knew and skips; and its Frame releases nothing, leaking a view, an
+      encoder and a command buffer per frame, which is enough for an architecture proof and is
+      explicitly not a model for the renderer.
 
       WHAT GETS IT RUNNING, AND THERE IS A WORKING REFERENCE FOR IT. An older SDK is NOT the
       answer: 11.0.1 is the pack on both machines. It was a DIFFERENT PROJECT, the user's Assiduous experiment, and its browser backend

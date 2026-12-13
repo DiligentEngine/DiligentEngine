@@ -34,12 +34,30 @@ if (!('gpu' in navigator)) {
     device.lost.then((info) => log('err', `device lost: ${info.reason} ${info.message}`));
     device.onuncapturederror = (e) => log('err', `uncaptured: ${e.error.message}`);
 
-    const { runMain } = await dotnet
+    // NO runMain. The managed entry does nothing; the page calls the exports instead, so
+    // nothing takes .NET's exit path and the runtime stays alive for the loop below.
+    const { getAssemblyExports, getConfig } = await dotnet
       .withModuleConfig({ preinitializedWebGPUDevice: device })
       .create();
 
-    const exit = await runMain();
-    log(exit === 0 ? 'good' : 'err', `managed Main returned ${exit}`);
+    const exports = await getAssemblyExports(getConfig().mainAssemblyName);
+    const spike = exports.Diligent.Spikes.WebTriangleJsDevice.Program;
+
+    const status = spike.Init();
+    if (status !== 0) {
+      log('err', `Init returned ${status}`);
+    } else {
+      log('good', 'initialised, driving Frame from requestAnimationFrame');
+
+      // THE PATH THE ONE SHOT VERSION SKIPPED: a frame per animation frame, each one acquiring
+      // the canvas texture again and submitting against it. The browser composites when this
+      // callback returns, which is why nothing presents explicitly.
+      const tick = () => {
+        spike.Frame();
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
   } catch (e) {
     log('err', 'spike failed: ' + (e && (e.stack || e.message) ? (e.stack || e.message) : String(e)));
   }
