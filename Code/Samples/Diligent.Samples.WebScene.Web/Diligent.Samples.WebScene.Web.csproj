@@ -1,0 +1,147 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!-- The BROWSER entry for WebScene, over the same shared app the desktop entry runs.
+
+       Every load bearing property here is WebTriangle's, and PORT_STATUS decision 25 records how
+       each was found: UseMonoRuntime because .NET 11's browser-wasm defaults to a CoreCLR flavour
+       emscripten cannot relink; RunAOTCompilation because Shell.Web hands the browser a function
+       pointer per listener and the interpreter has no trampoline for that signature;
+       EmccExtraCFlags and EmccExtraLDFlags as PROPERTIES, since as items MSBuild drops them
+       silently; and WasmCachePath on the system drive, where a port fetch can write and where
+       emscripten's own relpath between its sources and the port build directory does not cross a
+       mount.
+
+       WHAT THIS ONE ADDS, and all of it the full engine rather than the triangle:
+       the data preload, ASYNCIFY and the two stacks. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Samples.WebScene.Web</RootNamespace>
+    <AssemblyName>Diligent.Samples.WebScene.Web</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+
+    <UseMonoRuntime>true</UseMonoRuntime>
+    <WasmBuildNative>true</WasmBuildNative>
+    <RunAOTCompilation>true</RunAOTCompilation>
+    <InvariantGlobalization>true</InvariantGlobalization>
+
+    <WasmCachePath>$(LocalAppData)\DiligentEngine\emscripten-cache</WasmCachePath>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- The minimal data tree this package carries, staged by the target below. A SAMPLE bakes
+         its data in with emcc's preload, because it knows at link time exactly what it needs;
+         the player fetches instead, being one generic binary that runs whichever game is served
+         beside it (see WebDist). Both land the same layout, so the engine's one discovery walk
+         finds Data/.dataroot in a browser exactly as it does on disk. -->
+    <!-- OFF ArtifactsPath, which this tree sets in Directory.Build.props and which is therefore
+         set while this project body evaluates. IntermediateOutputPath is NOT: the common targets
+         derive it later, so a property group reading it here gets nothing and the stage path comes
+         out relative, which put the staged tree inside the source folder where git saw it. One
+         tree for every configuration, its three files being identical in all of them. -->
+    <WebSceneDataStage>$(ArtifactsPath)/obj/$(MSBuildProjectName)/webdata</WebSceneDataStage>
+
+    <!-- The cooked WGSL pack. Nothing compiles shaders at run time in a browser and no browser
+         has DXC, naga or tint, so the pack is a DESKTOP product: build it with
+         Diligent.Tools.ShaderPack (the target below says the exact line) and point this at it to
+         use one built elsewhere. WGSL only on purpose, SPIR-V being dead weight here. -->
+    <WebSceneShaderPack Condition="'$(WebSceneShaderPack)' == ''">$(MSBuildProjectDirectory)\..\..\..\Data\Engine\Shaders\shaders.wgsl.dpak</WebSceneShaderPack>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <EmccExtraCFlags>--use-port=emdawnwebgpu:cpp_bindings=false</EmccExtraCFlags>
+
+    <!-- emdawnwebgpu has to be on BOTH halves: it supplies webgpu.h at compile time and the
+         navigator.gpu binding at link time.
+
+         JSPI RATHER THAN THE BEEF'S ASYNCIFY, and not by preference: `-s ASYNCIFY` CANNOT BE
+         LINKED on this toolchain. wasm-opt's asyncify pass crashes outright on a .NET Mono module,
+         exiting 3221226505 (0xC0000409, Windows fail fast on a stack cookie) with nothing said
+         about the module. Measured three ways: the triangle sample links clean, the SAME triangle
+         with `-s ASYNCIFY` as its only change crashes, and this sample crashes identically in both
+         Debug and Release, so neither the engine's code nor the module's size is implicated.
+
+         Something of the kind is not optional, though: every WebGPU future on the web resolves
+         from a MICROTASK, a microtask cannot run while wasm spins, and WebGpuApi.YieldToEventLoop
+         calls emscripten_sleep, so without a suspend mechanism the adapter request never completes
+         and device creation reports a failure that never happened. JSPI is the other one,
+         deprecating ASYNCIFY=2 in emscripten 6.0.3 here: it suspends through the browser's promise
+         integration and runs NO whole module transform, which is exactly why it links. It wants a
+         Chrome new enough to ship promise integration.
+
+         The wasm stack is 2 MB because emscripten's 64 KB default is sized for tiny demos and
+         engine startup overflows it immediately, taking the tab down with no JS exception to read.
+         The asyncify stack argument is gone with asyncify itself.
+
+         -lwebsocket.js because the engine's networking is in the graph whether or not this scene
+         opens a socket, and the link would otherwise end on an undefined websocket symbol. -->
+    <EmccExtraLDFlags>--use-port=emdawnwebgpu:cpp_bindings=false -lwebsocket.js -s JSPI -s STACK_SIZE=2097152 -s ALLOW_MEMORY_GROWTH=1 --preload-file "$(WebSceneDataStage)/Data"@Data</EmccExtraLDFlags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The binding's own file, not a copy: it names the P/Invoke module wgpu.Net imports and
+         defines the wgpu-native extensions a browser has none of. See its comment. -->
+    <NativeFileReference Include="..\..\..\Dependencies\wgpu-Net\native\wgpu_native.c" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Samples.WebScene.App\Diligent.Samples.WebScene.App.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI.WebGPU\Diligent.RHI.WebGPU.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Web\Diligent.Runtime.Web.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell.Web\Diligent.Shell.Web.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <StaticWebAssetFingerprintPattern Include="JS" Pattern="*.js" Expression="#[.{fingerprint}]!" />
+  </ItemGroup>
+
+  <!-- Stages the three files the package preloads, BEFORE the link reads them.
+
+       The marker and the font are copied from the engine's data root, so they are the engine's
+       own rather than a second copy living in this sample; the pack is the one product a browser
+       cannot make for itself. -->
+  <Target Name="StageWebSceneData" BeforeTargets="_BrowserWasmWriteRspForLinking">
+    <Error Condition="!Exists('$(WebSceneShaderPack)')"
+           Text="WebScene.Web needs a cooked WGSL shader pack at '$(WebSceneShaderPack)'. Build one with: dotnet run --project Code/Tools/Diligent.Tools.ShaderPack -- Data/Engine/Shaders Data/Engine/Shaders/shaders.wgsl.dpak wgsl   (or point -p:WebSceneShaderPack=&lt;path&gt; at one built elsewhere)." />
+
+    <ItemGroup>
+      <_WebSceneDataFile Include="..\..\..\Data\.dataroot">
+        <StagePath>Data\.dataroot</StagePath>
+      </_WebSceneDataFile>
+      <_WebSceneDataFile Include="..\..\..\Data\Engine\Fonts\roboto\Roboto-Regular.ttf">
+        <StagePath>Data\Engine\Fonts\roboto\Roboto-Regular.ttf</StagePath>
+      </_WebSceneDataFile>
+      <_WebSceneDataFile Include="$(WebSceneShaderPack)">
+        <StagePath>Data\Engine\Shaders\shaders.dpak</StagePath>
+      </_WebSceneDataFile>
+    </ItemGroup>
+
+    <Copy SourceFiles="@(_WebSceneDataFile)"
+          DestinationFiles="@(_WebSceneDataFile->'$(WebSceneDataStage)\%(StagePath)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- Puts the preloaded package where the loader asks for it, which the asset pipeline does not.
+
+       emcc emits `dotnet.native.data` beside the native module it instruments, and the generated
+       loader fetches it through `locateFile` under that EXACT name, so it has to arrive at
+       `_framework/dotnet.native.data`. The static web asset pipeline knows nothing about the file:
+       a publish without this copy serves a page that boots, finds no package, and then fails to
+       open Data/.dataroot. Fingerprinting it, as the pipeline does to every asset it owns, would
+       break the name the loader is asking for, which is the other reason this is a plain copy. -->
+  <Target Name="CopyWebScenePreloadPackageOnBuild" AfterTargets="Build"
+          Condition="Exists('$(IntermediateOutputPath)wasm/for-build/dotnet.native.data')">
+    <Copy SourceFiles="$(IntermediateOutputPath)wasm/for-build/dotnet.native.data"
+          DestinationFolder="$(OutputPath)wwwroot/_framework" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="CopyWebScenePreloadPackageOnPublish" AfterTargets="Publish"
+          Condition="Exists('$(IntermediateOutputPath)wasm/for-publish/dotnet.native.data')">
+    <Copy SourceFiles="$(IntermediateOutputPath)wasm/for-publish/dotnet.native.data"
+          DestinationFolder="$(PublishDir)wwwroot/_framework" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

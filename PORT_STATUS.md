@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
-| `.bf` files left to translate | 178 under `Code/`: 163 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 4 the dev samples under `Code/Samples` still to come, being the WebScene browser entry (which needs the data mount question answered first) and the GUI sandbox's three held files (its script half and the editor mock, both the user's own decision), and 11 the recorded holds and the cross collection suites that read a sample project (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample, Integration.Mcp's sample projects) with the CullBench study, which is a judgement rather than a port. A RACE THE BATTERY FOUND IN THE EDITOR'S PROPERTY SOURCE, and it is the port's own: the two
+| `.bf` files left to translate | 177 under `Code/`: 163 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 3 the dev samples under `Code/Samples` still to come, being the GUI sandbox's three held files (its script half and the editor mock, both the user's own decision), and 11 the recorded holds and the cross collection suites that read a sample project (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample, Integration.Mcp's sample projects) with the CullBench study, which is a judgement rather than a port. A RACE THE BATTERY FOUND IN THE EDITOR'S PROPERTY SOURCE, and it is the port's own: the two
 LAZY caches behind a property read, `Creatable` and `TypesByName`, were plain Dictionaries
 written during the read by whichever thread built a grid. Two suites building pages at once
 corrupted one, and the throw landed in an unrelated page's constructor
@@ -57,7 +57,29 @@ calling `emscripten_sleep` being the only way a WebGPU future resolves on the we
       that ONE site was the whole blocker: the solution builds clean in Release now, and Debug is
       untouched (Engine.Render.Tests 121 pass).
 
-      THE NEXT MOVE IS THE WEBSCENE BROWSER ENTRY'S LINK, the entry itself being written; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
+      THE BROWSER ENTRY LINKS AND ITS SITE SERVES. Three more things had to be found to get
+      there, none of them guessable and each now in the project's own comments:
+
+      - `-sJSPI`, NOT the Beef's ASYNCIFY, and the Beef's `ASYNCIFY_STACK_SIZE` with it.
+      - AOT HAPPENS ON PUBLISH, AND PUBLISH REFUSES DEBUG ("AOT is not supported in debug
+        configuration"). RunAOTCompilation is load bearing here (decision 25: the interpreter has
+        no trampoline for the function pointers Shell.Web hands the browser), so a Debug build
+        links but cannot run, and `dotnet publish -c Release` is the only usable artefact for any
+        of the browser samples.
+      - THE PRELOADED PACKAGE IS NOT A STATIC WEB ASSET. emcc emits `dotnet.native.data` beside
+        the module and the generated loader fetches it through `locateFile` under that exact name,
+        while the asset pipeline knows nothing about the file: the first publish served a page
+        that would boot, find no package and fail to open `Data/.dataroot`. Two copy targets put
+        it at `_framework/dotnet.native.data` for build and for publish, and a plain copy at that,
+        since fingerprinting it would break the name the loader asks for.
+
+      Served from the publish folder it answers: index 200, the package 200 at 3,125,501 bytes
+      (the 2.97 MB pack, the 159 KB font and the marker), the module 200. WHAT IT DOES IN A
+      BROWSER IS THE USER'S TO SEE, and JSPI wants a Chrome new enough to ship promise
+      integration.
+
+      THE NEXT MOVE IS THE CONTENT MIGRATION AND THE BEHAVIOUR CLASS COOK, the two open questions,
+      `Code/Samples` being done; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -6757,8 +6779,8 @@ written without its terminator.
       samples reference, each stub aborting under its own name rather than answering. Measured
       four ways, `build` and `publish` for both samples, all green; decision 38 has how the set
       of 25 was computed and why reading it off the link gives twenty.
-- [~] `Samples.WebScene` (54) and `Samples.WebScene.App` (885) are IN, as 63 and 1,035 C# lines;
-      `Samples.WebScene.Web` (51) is the one piece left of `Code/Samples`. The shared scene is the
+- [x] `Samples.WebScene` (54), `Samples.WebScene.App` (885) and `Samples.WebScene.Web` (51) are IN,
+      as 62, 1,035 and 60 C# lines. `Code/Samples` IS DONE but for the GUI sandbox's three held files. The shared scene is the
       full renderer exercise: an analytic sky baked to IBL, a sun with cascades beside a cached
       spot and an orbiting point, a roughness by metallic grid, a glossy floor for SSR, a spinning
       cube for TAA, a chrome sphere in a parallax probe, a 256 instance ring, a decal and three

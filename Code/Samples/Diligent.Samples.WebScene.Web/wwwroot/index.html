@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diligent WebScene</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #14151a; color: #d8dae0;
+                 font: 14px/1.5 system-ui, sans-serif; overflow: hidden; }
+    #canvas { display: block; width: 100vw; height: 100vh; outline: none; }
+
+    /* The on screen console. A phone has no devtools, so anything that goes wrong has to be
+       readable on the device itself, which means a scrollable panel rather than one status
+       line: the first error is usually the one that matters and a single line loses it. */
+    #log { position: fixed; left: 0; right: 0; bottom: 0; max-height: 45vh; margin: 0;
+           padding: 8px 10px; overflow: auto; background: rgba(8, 9, 12, 0.92);
+           border-top: 1px solid #2b2e36; font: 12px/1.45 ui-monospace, Menlo, Consolas,
+           monospace; white-space: pre-wrap; word-break: break-word; }
+    #log .err { color: #ff8080; }
+    #log .warn { color: #ffcc66; }
+    #log .note { color: #7fd1ff; }
+    #log .good { color: #86e08a; }
+    #bar { position: fixed; right: 8px; bottom: calc(45vh + 8px); display: flex; gap: 6px; }
+    #bar button { background: #22252d; color: #d8dae0; border: 1px solid #343843;
+                  border-radius: 6px; padding: 6px 10px; font: 12px system-ui, sans-serif; }
+  </style>
+  <link rel="preload" id="webassembly" />
+  <script type="importmap"></script>
+
+  <!-- INLINE AND FIRST, before the module below is even fetched: a module that fails to load or
+       parse reports through window.onerror, and a failed dynamic import through
+       unhandledrejection, both of which happen before any code in main.js runs. Installing the
+       capture there would miss exactly the failures that need reporting most. -->
+  <script>
+    (function () {
+      var logEl = null;
+      var pending = [];
+
+      function render(kind, text) {
+        if (!logEl) { pending.push([kind, text]); return; }
+        var line = document.createElement('span');
+        line.className = kind;
+        line.textContent = text + '\n';
+        logEl.appendChild(line);
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      window.__log = function (kind, text) { render(kind, text); };
+
+      document.addEventListener('DOMContentLoaded', function () {
+        logEl = document.getElementById('log');
+        for (var i = 0; i < pending.length; i++) { render(pending[i][0], pending[i][1]); }
+        pending = [];
+
+        document.getElementById('copy').addEventListener('click', function () {
+          var text = logEl.innerText;
+          if (navigator.clipboard) { navigator.clipboard.writeText(text); }
+          else { window.prompt('Copy this', text); }
+        });
+        document.getElementById('hide').addEventListener('click', function () {
+          var shown = logEl.style.display !== 'none';
+          logEl.style.display = shown ? 'none' : 'block';
+          this.textContent = shown ? 'log' : 'hide';
+        });
+      });
+
+      // Everything the console is told goes to the panel as well, so a message printed by the
+      // runtime or by the sample is visible without devtools.
+      ['log', 'info', 'warn', 'error'].forEach(function (name) {
+        var original = console[name].bind(console);
+        console[name] = function () {
+          var parts = [];
+          for (var i = 0; i < arguments.length; i++) {
+            var a = arguments[i];
+            parts.push(typeof a === 'string' ? a
+              : (a instanceof Error ? (a.stack || (a.name + ': ' + a.message))
+                : (function () { try { return JSON.stringify(a); } catch (e) { return String(a); } })()));
+          }
+          render(name === 'error' ? 'err' : (name === 'warn' ? 'warn' : ''), parts.join(' '));
+          original.apply(console, arguments);
+        };
+      });
+
+      window.addEventListener('error', function (e) {
+        if (e.message) { render('err', 'uncaught: ' + e.message + (e.filename ? '\n  at ' + e.filename + ':' + e.lineno : '')); }
+        else { render('err', 'failed to load: ' + ((e.target && (e.target.src || e.target.href)) || 'unknown')); }
+      }, true);
+
+      window.addEventListener('unhandledrejection', function (e) {
+        var r = e.reason;
+        render('err', 'unhandled rejection: ' + (r && (r.stack || r.message) ? (r.stack || r.message) : String(r)));
+      });
+    })();
+  </script>
+
+  <script type="module" src="main#[.{fingerprint}].js"></script>
+</head>
+
+<body>
+  <!-- tabindex makes the canvas focusable, which is what lets it receive key events at all. -->
+  <canvas id="canvas" tabindex="0"></canvas>
+  <div id="bar">
+    <button id="copy" type="button">copy</button>
+    <button id="hide" type="button">hide</button>
+  </div>
+  <pre id="log"></pre>
+</body>
+
+</html>
