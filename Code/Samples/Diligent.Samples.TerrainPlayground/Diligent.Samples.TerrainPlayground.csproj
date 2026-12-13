@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The terrain showcase: a heightfield built in code, drawn by the chunked terrain renderer,
+       with a cut hole, a moving shadow caster and procedural grass on a painted half. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Samples.TerrainPlayground</RootNamespace>
+    <AssemblyName>TerrainPlayground</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Samples.Common\Diligent.Samples.Common.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Desktop\Diligent.Runtime.Desktop.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />
+
+    <!-- The two plugins this sample enables at run time: the terrain it draws and the overlay
+         its knobs live in. -->
+    <ProjectReference Include="..\..\Plugins\Imgui\Imgui.Engine\Imgui.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Terrain\Terrain.Engine\Terrain.Engine.csproj" />
+  </ItemGroup>
+
+</Project>

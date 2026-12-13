@@ -31,6 +31,16 @@ public static class ImguiUi
         igSetNextWindowPos(new ImVec2 { x = x, y = y }, (int)condition, default);
     }
 
+    /// The next window's size the FIRST time it is seen; nought on an axis leaves that one to
+    /// the content.
+    public static void SetNextWindowSize(float width, float height, bool firstUseEver = true)
+    {
+        ImGuiCond condition = firstUseEver
+            ? ImGuiCond.ImGuiCond_FirstUseEver
+            : ImGuiCond.ImGuiCond_Always;
+        igSetNextWindowSize(new ImVec2 { x = width, y = height }, (int)condition);
+    }
+
     /// Opens a window. End closes it whether this answered true or false, as the C API asks.
     public static unsafe bool Begin(string title)
     {
@@ -138,6 +148,63 @@ public static class ImguiUi
         fixed (int* v = &value)
         {
             return igSliderInt(l, v, min, max, f, 0) != 0;
+        }
+    }
+
+    /// An angle slider: the value is RADIANS and the slider is degrees, which is what the C API
+    /// does with it.
+    public static unsafe bool SliderAngle(string label, ref float radians, float degreesMin,
+        float degreesMax, string format = "%.0f deg")
+    {
+        Span<byte> labelStack = stackalloc byte[StackLimit];
+        byte[]? labelHeap = null;
+        Span<byte> labelUtf8 = Encode(label, labelStack, ref labelHeap);
+        Span<byte> formatStack = stackalloc byte[64];
+        byte[]? formatHeap = null;
+        Span<byte> formatUtf8 = Encode(format, formatStack, ref formatHeap);
+        fixed (byte* l = labelUtf8)
+        fixed (byte* f = formatUtf8)
+        fixed (float* v = &radians)
+        {
+            return igSliderAngle(l, v, degreesMin, degreesMax, f, 0) != 0;
+        }
+    }
+
+    /// A drop down over `items`; true on the frames the choice changed, with `index` written.
+    ///
+    /// The items are encoded into ONE buffer with a pointer each, since the C API takes an
+    /// array of NUL terminated strings and nothing in the port keeps labels in that shape.
+    public static unsafe bool Combo(string label, ref int index, ReadOnlySpan<string> items)
+    {
+        int bytes = 0;
+        foreach (string item in items)
+        {
+            bytes += Encoding.UTF8.GetByteCount(item) + 1;
+        }
+
+        byte[] text = new byte[bytes];
+        nint[] offsets = new nint[items.Length];
+        int at = 0;
+        for (int i = 0; i < items.Length; ++i)
+        {
+            offsets[i] = at;
+            at += WriteUtf8(items[i], text.AsSpan(at));
+        }
+
+        Span<byte> labelStack = stackalloc byte[StackLimit];
+        byte[]? labelHeap = null;
+        Span<byte> labelUtf8 = Encode(label, labelStack, ref labelHeap);
+        fixed (byte* start = text)
+        fixed (byte* l = labelUtf8)
+        fixed (int* v = &index)
+        {
+            byte** pointers = stackalloc byte*[items.Length];
+            for (int i = 0; i < items.Length; ++i)
+            {
+                pointers[i] = start + offsets[i];
+            }
+
+            return igCombo_Str_arr(l, v, pointers, items.Length, -1) != 0;
         }
     }
 

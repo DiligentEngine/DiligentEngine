@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The particle showcase: sixteen systems on a 4x4 grid, one per cell, plus the authoring
+       pipeline (author, bake, bind) running live in front of it. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Samples.ParticleFX</RootNamespace>
+    <AssemblyName>ParticleFX</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- The linked RHI aliases carry usings this project does not need, as the suites that
+         link them do. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Samples.Common\Diligent.Samples.Common.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Desktop\Diligent.Runtime.Desktop.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />
+
+    <!-- The two plugins this sample enables at run time, the particles' own pipeline with them:
+         the cooked demo bakes an asset in process. -->
+    <ProjectReference Include="..\..\Plugins\Imgui\Imgui.Engine\Imgui.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Particles\Particles.Engine\Particles.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Particles\Particles.Pipeline\Particles.Pipeline.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The RHI handles' aliases, which the blast atlas names: a `global using` stops at
+         the assembly that declares it, so every consumer links the file. -->
+    <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

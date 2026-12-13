@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
-| `.bf` files left to translate | 205 under `Code/`: 163 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 31 the dev samples under `Code/Samples` still to come (four are in), QUEUED now that the Imgui overlay their knobs go through and the Navigation plugin the WebScene trio and AnimatedCrowd need are both in, with the GUI sandbox's three held files among them (its script half and the editor mock, both the user's own decision), and 11 the recorded holds and the cross collection suites that read a sample project (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample, Integration.Mcp's sample projects) with the CullBench study, which is a judgement rather than a port. THE NEXT MOVE IS THE FIVE PLAYGROUND SAMPLES LEFT (ParticleFX, PhysicsPlayground, TerrainPlayground, AnimatedCrowd and Sandbox) and the WebScene trio; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
+| `.bf` files left to translate | 187 under `Code/`: 163 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 13 the dev samples under `Code/Samples` still to come (eight are in), QUEUED now that the Imgui overlay their knobs go through and the Navigation plugin the WebScene trio and AnimatedCrowd need are both in, with the GUI sandbox's three held files among them (its script half and the editor mock, both the user's own decision), and 11 the recorded holds and the cross collection suites that read a sample project (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample, Integration.Mcp's sample projects) with the CullBench study, which is a judgement rather than a port. THE NEXT MOVE IS `Samples.Sandbox` (seven files) and the WebScene trio; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -6561,9 +6561,8 @@ NINE ROWS WAITED ON THE IMGUI PLUGIN, and it is in (decision 39, with its cimgui
 `Samples.AnimStressTest`, `AnimatedCrowd`, `AudioPlayground`, `InputActions`, `ParticleFX`,
 `PhysicsPlayground`, `RenderStressTest`, `Sandbox` and `TerrainPlayground` each drive their knobs
 through an `ImguiSubsystem` overlay their application loads as a plugin. The overlay is what each
-of them is FOR, so dropping it was never the answer. FOUR ARE IN (the rows below:
-`AudioPlayground`, `RenderStressTest`, `AnimStressTest` and `InputActions`), and the other five
-are queued, the Navigation plugin `AnimatedCrowd` needs besides being in as well.
+of them is FOR, so dropping it was never the answer. EIGHT ARE IN (the rows below), and the one
+left is `Sandbox`; the Navigation plugin `AnimatedCrowd` needed besides is in as well.
 
 THE PANELS GO THROUGH `ImguiUi`, A FILE THE PORT ADDS to `Imgui.Engine`: the binding is the C API
 as it stands, so every label is a NUL terminated `byte*`, which Beef passed a `StringView` to and
@@ -6598,6 +6597,37 @@ written without its terminator.
       suppresses gameplay, the smoothing processors, the engine time scale, and rebinding captured
       from the next input and saved as an overlay in the user settings file. The touch regions are
       drawn through the C API's own foreground draw list, which takes no strings.
+
+- [x] `Samples.PhysicsPlayground` (696 code, 0 tests; measured 696 code lines over 4 files, 824
+      over 4 C# files). COMPLETE: the physics stack with a scene on it, a crate wall, a cooked
+      ramp whose per triangle material slots a crosshair ray reports, a hull boulder (the only
+      cooked shape allowed to move), a kinematic sweeper, a motorised hinge, a character, a
+      trigger and raycast shoving, with all three GUI tiers riding along so that a click the UI
+      consumed is shown not to reach the world.
+
+- [x] `Samples.TerrainPlayground` (487 code, 0 tests; measured 487 code lines over 4 files, 589
+      over 4 C# files). COMPLETE: a heightfield built in code and wrapped in a resource with no
+      cook behind it, drawn by the chunked terrain renderer, with four generated shapes, a cut
+      hole, an orbiting shadow caster and procedural grass on the splat painted half. Its
+      heightfield type is aliased (`HeightfieldGrid`), the port's namespace and class sharing the
+      name `Heightfield`.
+
+- [x] `Samples.ParticleFX` (1,223 code, 0 tests; measured 1,223 code lines over 4 files, 1,420
+      over 4 C# files). COMPLETE: sixteen systems on a 4x4 grid, each cell a mode (billboard,
+      mesh twice over for the material comparison, light, trail, collision, local space, flipbook,
+      stretched and horizontal billboards, sub emitters), the generated blast atlas, and the
+      authoring pipeline running live in front of it (an asset authored in code, baked into a
+      database and bound back through a manager). The `Place` helper's tune takes the ENTITY where
+      the Beef passed the component's address: a `ref` to a pooled component cannot cross a
+      lambda.
+
+- [x] `Samples.AnimatedCrowd` (977 code, 0 tests; measured 977 code lines over 6 files, 1,170
+      over 6 C# files). COMPLETE: the crowd as INSTANCED SETS rather than entities, one set per
+      clip group over one shared pose pool, with the five pose policies (hashed, wave, columns,
+      clusters and a ring scheme authored in the sample), per instance tints colour coding the
+      clips, and the parts optionally merged into one mesh so a character is one set. Its
+      `PoseIndices` is an ARRAY where the Beef held a list, which is what the render data borrows,
+      and its `Tints` list is created on demand, the port's component having it nullable.
 
 - [x] `Samples.Common` (182 code, 0 tests; measured 182 code lines over 2 files, 217 over 2 C#
       files). COMPLETE: the free fly camera every 3D sample flies with, and the data root for the
