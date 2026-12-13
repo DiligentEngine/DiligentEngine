@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -84,9 +85,14 @@ public sealed class FieldPropertySource : IPropertySource
     // The process's hint attributes: a field carrying one is hinted with its name.
     private static readonly List<(Func<FieldInfo, bool> Carries, string Hint)> HintAttributes = [];
 
-    private static readonly Dictionary<Type, List<Type>> Creatable = [];
+    // THE TWO LAZY CACHES ARE CONCURRENT, where the three registries above are not. A registry
+    // is filled once at startup by the thread that registers; these two are filled DURING a
+    // property read, by whichever thread builds a grid, and a plain Dictionary written from two of
+    // them at once corrupts its own state. Both hold a pure function of the key, so a racing pair
+    // computing the same answer twice is waste and nothing worse.
+    private static readonly ConcurrentDictionary<Type, List<Type>> Creatable = new();
 
-    private static readonly Dictionary<string, Type?> TypesByName = [];
+    private static readonly ConcurrentDictionary<string, Type?> TypesByName = new();
 
     private readonly Type m_type;
 

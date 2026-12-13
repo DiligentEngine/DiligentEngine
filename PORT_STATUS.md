@@ -15,7 +15,17 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
-| `.bf` files left to translate | 178 under `Code/`: 163 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 4 the dev samples under `Code/Samples` still to come, being the WebScene browser entry (which needs the data mount question answered first) and the GUI sandbox's three held files (its script half and the editor mock, both the user's own decision), and 11 the recorded holds and the cross collection suites that read a sample project (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample, Integration.Mcp's sample projects) with the CullBench study, which is a judgement rather than a port. THE NEXT MOVE IS THE WEBSCENE BROWSER ENTRY, once its data mount is decided; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
+| `.bf` files left to translate | 178 under `Code/`: 163 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 4 the dev samples under `Code/Samples` still to come, being the WebScene browser entry (which needs the data mount question answered first) and the GUI sandbox's three held files (its script half and the editor mock, both the user's own decision), and 11 the recorded holds and the cross collection suites that read a sample project (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample, Integration.Mcp's sample projects) with the CullBench study, which is a judgement rather than a port. A RACE THE BATTERY FOUND IN THE EDITOR'S PROPERTY SOURCE, and it is the port's own: the two
+LAZY caches behind a property read, `Creatable` and `TypesByName`, were plain Dictionaries
+written during the read by whichever thread built a grid. Two suites building pages at once
+corrupted one, and the throw landed in an unrelated page's constructor
+(`Diligent.Editor.Audio.Tests.SoundCuePageTests`, "Operations that change non-concurrent
+collections must have exclusive access"). Both are now ConcurrentDictionary; the three
+registries beside them stay plain, being filled once at startup by the thread that registers.
+A case reads one cold type from eight threads behind a barrier, so they all miss and insert
+together: with the fix reverted it throws that same exception at that same line on every run.
+
+THE NEXT MOVE IS THE WEBSCENE BROWSER ENTRY: it is written, and what it needs is a cooked WGSL pack and a build; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -6730,12 +6740,21 @@ written without its terminator.
       last ReleaseRef gave). And the floor's metallic and roughness are constants, since the Beef
       drove them from a panel this scene does not have.
 
-      WHAT THE BROWSER ENTRY NEEDS FIRST, and it is a question rather than a translation: the
-      scene uses the full renderer, so the browser has to have the engine's DATA (the shader pack
-      above all) in its virtual filesystem. The Beef carried a `webdata/Data` folder beside its
-      `shell.html`; the port's two browser samples are raw RHI and need none, so nothing in it
-      answers how a web host mounts engine data yet. The entry itself is 51 lines over the same
-      shared app, and lands once that is decided.
+      HOW THE BROWSER ENTRY GETS THE ENGINE'S DATA, since the scene uses the full renderer and
+      a browser has no filesystem to walk: emcc's `--preload-file <staged>@Data`, through
+      `EmccExtraLDFlags`, which `BrowserWasmApp.targets` appends verbatim to the link. That is the
+      Beef's own mechanism and the rule the port already wrote down, in WebDist's comment: a
+      SAMPLE bakes its data in because it knows at link time exactly what it needs, while the
+      player fetches instead, being one generic binary that runs whichever game is served beside
+      it. Both land the same layout, so the one data root walk finds `Data/.dataroot` in a browser
+      exactly as it does on disk.
+
+      The package carries three files, staged by a target in the project before the link reads
+      them: the marker and Roboto-Regular copied from the engine's data root, and the cooked WGSL
+      pack. The pack is a DESKTOP product by necessity, `Diligent.Tools.ShaderPack` needing DXC,
+      naga and tint, and it is WGSL only, nothing compiling shaders at run time in a browser and
+      SPIR-V being dead weight there. The Beef's committed `webdata/Data/Shaders/shaders.dpak` is
+      NOT reusable: it is pack version 2 and the port reads version 4.
 
 ## After the first pass
 

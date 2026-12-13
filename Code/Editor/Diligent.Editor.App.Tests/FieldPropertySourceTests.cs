@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using Diligent.Core;
 using Diligent.Editor.Mcp;
 using Diligent.GUI;
@@ -208,6 +210,28 @@ public sealed class FieldSourceBudget
 /// the value lived. The resolver answers the OBJECT here, and a value type comes back as the box
 /// its owner keeps and writes back; for these cases the owner is a class, so the box is the
 /// object itself.
+/// THIS CASE'S OWN element type, derived from nothing the other cases touch. The race it proves is
+/// a race to FILL the creatable types cache, so the entry has to be cold when the case runs, and a
+/// type any other case has already listed would be warm.
+public abstract class FieldSourceRaceModule
+{
+}
+
+public sealed class FieldSourceRaceSpin : FieldSourceRaceModule
+{
+    public float Speed;
+}
+
+public sealed class FieldSourceRaceGlow : FieldSourceRaceModule
+{
+    public float Strength;
+}
+
+public sealed class FieldSourceRaceOwner
+{
+    public List<FieldSourceRaceModule> Modules = [];
+}
+
 public class FieldPropertySourceTests
 {
     [Fact]
@@ -576,6 +600,48 @@ public class FieldPropertySourceTests
 
     /// One object of `type`, resolved and committed as itself: `owner` is a class, so the box the
     /// source walks IS the object, and a write into it lands where the value lives.
+    /// EIGHT THREADS READING THE SAME COLD TYPE AT ONCE, which is how a parallel suite reaches the
+    /// property source and how this bit: the two lazy caches behind a read are process wide, and a
+    /// plain Dictionary written from two threads at once corrupts its own state and throws
+    /// "Operations that change non-concurrent collections must have exclusive access" out of an
+    /// unrelated page's constructor.
+    ///
+    /// The barrier is the point. Without it the first thread fills the cache and the rest hit it,
+    /// and the case proves nothing; with it every thread misses and they all insert together.
+    [Fact]
+    public async Task ReadingOneColdTypeFromManyThreadsAtOnceFillsTheCachesWithoutCorruptingThem()
+    {
+        const int Threads = 8;
+        using Barrier start = new Barrier(Threads);
+
+        Task<List<string>>[] readers = new Task<List<string>>[Threads];
+        for (int i = 0; i < Threads; ++i)
+        {
+            readers[i] = Task.Run(() =>
+            {
+                FieldPropertySource source =
+                    Over(typeof(FieldSourceRaceOwner), new FieldSourceRaceOwner());
+
+                // Every thread arrives before any of them reads.
+                start.SignalAndWait();
+
+                List<PropertyInfo> rows = [];
+                source.GetProperties(string.Empty, rows);
+                return new List<string>(rows[0].ElementTypes);
+            });
+        }
+
+        List<string>[] answers = await Task.WhenAll(readers);
+
+        // Every thread saw the same answer, and the right one: both concrete types by their shown
+        // names, there being no DisplayName on either to shorten them. A torn cache answers some
+        // callers with a half built list instead.
+        foreach (List<string> answer in answers)
+        {
+            Assert.Equal(["FieldSourceRaceGlow", "FieldSourceRaceSpin"], answer);
+        }
+    }
+
     private static FieldPropertySource Over(Type type, object owner) =>
         new FieldPropertySource(type, 1, _ => owner, apply => apply(0, owner));
 
