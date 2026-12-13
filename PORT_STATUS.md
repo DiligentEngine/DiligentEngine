@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
-| `.bf` files left to translate | 290 under `Code/` |
+| `.bf` files left to translate | 287 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -6393,7 +6393,7 @@ driven from script, and there is no script host to drive it.
       content migration and on the behaviour cook.
 - [-] `Integration.GuiScript` (929 over 4 files, 11 cases). DROPPED with the scripting, as above.
 
-## Block 10, the dev samples: 6 of 21 rows (12,779 lines over 60 files; 9 rows blocked)
+## Block 10, the dev samples: 7 of 21 rows (12,779 lines over 60 files; 9 rows blocked)
 
 The programs a developer runs to look at one part of the engine working: a window, a frame loop
 and content. The RHI's own 30 samples and their framework are in already (the RHI samples section
@@ -6435,9 +6435,14 @@ which before starting them.
       assigned `mWidth` in its constructor, which a property with a private setter cannot take).
       And its content walk is the shared library's `SampleContent`, since that already finds the
       data root the way every sample does, so the sandbox adds only the font's path to it.
-- [ ] `Samples.CustomShader` (547 code over 3 files). IN PROGRESS: a low-level custom shader end
-      to end, a toon shader registered with the render subsystem and materials built in code. It
-      needs no Imgui and is written; it is the next row to build and run.
+- [x] `Samples.CustomShader` (547 code, 0 tests; measured 547 code lines over 3 files, 600 over
+      3 C# files). COMPLETE: a LOW-LEVEL custom shader end to end, a toon shader (one file, VSMain
+      and PSMain) registered with the render subsystem's shader system and materials built in code
+      whose properties lay out its set-2 block, with the instanced ring, the masked cube, the
+      sun's cascades and a point light's cube shadow, TAA over the moving pieces, the engine's PBR
+      beside it, and the glTF Fox cooked at startup and drawn skinned in toon. Run here with
+      `--screenshot`: the frame carries the five toon spheres, the instanced ring, the torus, the
+      PBR sphere, the masked cube and the Fox, and the picture is for the user to look at.
 - [ ] `Samples.WebLifetimeCheck` (353 code in one file), `Samples.WebScene` (54),
       `Samples.WebScene.App` (885) and `Samples.WebScene.Web` (51). NOT STARTED: the browser
       programs, which build through the WebAssembly SDK as `Samples.WebTriangle` does.

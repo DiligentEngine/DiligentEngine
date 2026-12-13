@@ -38,6 +38,7 @@
     <Project Path="Foundation/Diligent.RHI.Capture.Tests/Diligent.RHI.Capture.Tests.csproj" />
     <Project Path="Samples/Diligent.Samples.Framework/Diligent.Samples.Framework.csproj" />
     <Project Path="Samples/Diligent.Samples.Common/Diligent.Samples.Common.csproj" />
+    <Project Path="Samples/Diligent.Samples.CustomShader/Diligent.Samples.CustomShader.csproj" />
     <Project Path="Samples/Diligent.Samples.GUISandbox/Diligent.Samples.GUISandbox.csproj" />
     <Project Path="Samples/Diligent.Samples.HelloWindow/Diligent.Samples.HelloWindow.csproj" />
     <Project Path="Samples/Diligent.Samples.MultiWindow/Diligent.Samples.MultiWindow.csproj" />

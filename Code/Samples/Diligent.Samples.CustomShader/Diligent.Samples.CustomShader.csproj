@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A low-level custom shader end to end: a toon shader registered with the render subsystem's
+       shader system, and materials built in code whose properties lay out its set-2 block. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Samples.CustomShader</RootNamespace>
+    <AssemblyName>CustomShader</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Samples.Common\Diligent.Samples.Common.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Desktop\Diligent.Runtime.Desktop.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.ModelImporter\Diligent.ModelImporter.csproj" />
+  </ItemGroup>
+
+</Project>
