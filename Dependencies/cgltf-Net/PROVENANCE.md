@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | upstream | [cgltf](https://github.com/jkuhlmann/cgltf), a single file glTF 2.0 parser |
-| licence | MIT (`../cgltf-Beef/cgltf/LICENSE`) |
-| native half | NOT ported. `../cgltf-Beef` is the one translation unit that defines the implementation, and builds `cgltf` for every target |
-| translated from | `../cgltf-Beef/src/cgltf.bf`, declaration for declaration |
+| licence | MIT (`cgltf/LICENSE`) |
+| native half | HERE, moved in when the Beef binding was deleted. `cgltf-Beef (deleted; see git history)` is the one translation unit that defines the implementation, and builds `cgltf` for every target |
+| translated from | `cgltf-Beef/src/cgltf.bf`, in git history, declaration for declaration |
 
 cgltf is a C API already, so this binds it directly: 37 functions, 49 structs and 17 enums, each
 checked present and in field order against the Beef before the first build.

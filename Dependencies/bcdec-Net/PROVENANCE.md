@@ -5,9 +5,9 @@ What this binds, where it came from, and why a second BCn decoder exists at all.
 | | |
 |---|---|
 | upstream | [bcdec](https://github.com/iOrange/bcdec), single header |
-| licence | MIT or Unlicense, the caller's choice; the text beside the sources in `../bcdec-Beef/bcdec/LICENSE` |
-| native half | NOT ported. `../bcdec-Beef/bcdec-c` is the one translation unit that defines `BCDEC_IMPLEMENTATION`, and builds `bcdec-c` for every target. |
-| translated from | `../bcdec-Beef/src/Bcdec.bf`, declaration for declaration |
+| licence | MIT or Unlicense, the caller's choice; the text beside the sources in `bcdec/LICENSE` |
+| native half | HERE, moved in when the Beef binding was deleted. `bcdec-c` is the one translation unit that defines `BCDEC_IMPLEMENTATION`, and builds `bcdec-c` for every target. |
+| translated from | `bcdec-Beef/src/Bcdec.bf`, in git history, declaration for declaration |
 
 ## Why a second decoder
 

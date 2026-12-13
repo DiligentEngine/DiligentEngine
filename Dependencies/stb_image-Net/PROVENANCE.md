@@ -5,9 +5,9 @@ What this binds, where it came from, and the two things worth knowing before usi
 | | |
 |---|---|
 | upstream | [stb_image](http://nothings.org/stb) v2.30 and stb_image_write v1.16, single header each |
-| licence | public domain (or MIT); the text beside the sources in `../stb_image-Beef/stb_image/LICENSE` |
-| native half | NOT ported. `../stb_image-Beef/stb_image_stub.c` is the one translation unit that defines `STB_IMAGE_IMPLEMENTATION` and `STB_IMAGE_WRITE_IMPLEMENTATION`, and builds `stb_image` for every target. |
-| translated from | `../stb_image-Beef/src/stb_image.bf` and `stb_image_write.bf`, declaration for declaration |
+| licence | public domain (or MIT); the text beside the sources in `stb_image/LICENSE` |
+| native half | HERE, moved in when the Beef binding was deleted. `stb_image_stub.c` is the one translation unit that defines `STB_IMAGE_IMPLEMENTATION` and `STB_IMAGE_WRITE_IMPLEMENTATION`, and builds `stb_image` for every target. |
+| translated from | `stb_image-Beef/src/stb_image.bf`, in git history and `stb_image_write.bf`, declaration for declaration |
 
 ## The surface
 

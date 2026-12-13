@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
-    <Content Include="..\cgltf-Beef\dist\Release-Win64\cgltf.dll"
+    <Content Include="dist\Release-Win64\cgltf.dll"
              Link="cgltf.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 

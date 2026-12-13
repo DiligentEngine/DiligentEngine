@@ -5,9 +5,9 @@ What this binds, where it came from, and why none of Mbed TLS's own types appear
 | | |
 |---|---|
 | upstream | [Mbed TLS](https://github.com/Mbed-TLS/mbedtls), release `mbedtls-4.2.0` |
-| licence | Apache-2.0 OR GPL-2.0-or-later, taken under Apache-2.0; the text beside the sources in `../mbedtls-Beef/mbedtls/LICENSE` and `../mbedtls-Beef/mbedtls/tf-psa-crypto/LICENSE` |
-| native half | NOT ported. `../mbedtls-Beef/mbedtls-c` is the shim, and builds `mbedtls-c` for every target. |
-| translated from | `../mbedtls-Beef/src/MbedTls.bf`, declaration for declaration |
+| licence | Apache-2.0 OR GPL-2.0-or-later, taken under Apache-2.0; the text beside the sources in `mbedtls/LICENSE` and `mbedtls/tf-psa-crypto/LICENSE` |
+| native half | HERE, moved in when the Beef binding was deleted. `mbedtls-c` is the shim, and builds `mbedtls-c` for every target. |
+| translated from | `mbedtls-Beef/src/MbedTls.bf`, in git history, declaration for declaration |
 
 ## Why a C shim rather than a direct binding
 

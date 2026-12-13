@@ -8,7 +8,7 @@
 # 17.
 #
 # One shared library per dependency, named after the dependency, which is what a [LibraryImport]
-# names. Where a binding wraps several archives (AngelScript over upstream angelscript, msdfgen-c
+# names. Where a binding wraps several archives (msdfgen-c over upstream msdfgen,
 # over msdfgen-core, recastnavigation-c over five) the wrapper is the one shared library and the
 # upstream goes inside it statically, the way joltc already bundles Jolt.
 #
@@ -17,7 +17,7 @@
 # same files, so this is the one place the set of native libraries is written down.
 #
 #   ./build-shared.sh                 every dependency, Release
-#   ./build-shared.sh zlib-Beef       one of them
+#   ./build-shared.sh zlib-Net       one of them
 #   ./build-shared.sh --debug         Release and Debug both
 #   ./build-shared.sh --clean         remove the shared build trees
 #
@@ -29,23 +29,22 @@ cd "$(dirname "$0")"
 
 # dependency | cmake source dir | target | output base name | extra cmake flags
 BINDINGS=(
-  "AngelScript-Beef|.|angelscript_beef|angelscript_beef|"
-  "astcenc-Beef|.|astcenc|astcenc|"
-  "bc7enc-Beef|bc7enc-c|bc7enc-c|bc7enc-c|"
-  "bcdec-Beef|bcdec-c|bcdec-c|bcdec-c|"
-  "cgltf-Beef|.|cgltf_static|cgltf|"
-  "cimgui-Beef|.|cimgui|cimgui|"
-  "harfbuzz-Beef|.|harfbuzz_static|harfbuzz|"
-  "mbedtls-Beef|mbedtls-c|mbedtls-c|mbedtls-c|"
-  "meshoptimizer-Beef|.|meshoptimizer_static|meshoptimizer|"
-  "miniaudio-Beef|.|miniaudio_static|miniaudio|"
-  "msdfgen-Beef|msdfgen-c|msdfgen-c|msdfgen-c|"
-  "recastnavigation-Beef|recastnavigation-c|recastnavigation-c|recastnavigation-c|-DBUILD_COMBINED=ON;-DBUILD_SHARED_LIBS=ON"
-  "sheenbidi-Beef|.|sheenbidi_static|sheenbidi|"
-  "stb_image-Beef|.|stb_image_static|stb_image|"
-  "stb_truetype-Beef|.|stb_truetype_static|stb_truetype|"
-  "ufbx-Beef|.|ufbx_static|ufbx|"
-  "zlib-Beef|zlib-c|zlib-c|zlib-c|"
+  "astcenc-Net|.|astcenc|astcenc|"
+  "bc7enc-Net|bc7enc-c|bc7enc-c|bc7enc-c|"
+  "bcdec-Net|bcdec-c|bcdec-c|bcdec-c|"
+  "cgltf-Net|.|cgltf_static|cgltf|"
+  "cimgui-Net|.|cimgui|cimgui|"
+  "harfbuzz-Net|.|harfbuzz_static|harfbuzz|"
+  "mbedtls-Net|mbedtls-c|mbedtls-c|mbedtls-c|"
+  "meshoptimizer-Net|.|meshoptimizer_static|meshoptimizer|"
+  "miniaudio-Net|.|miniaudio_static|miniaudio|"
+  "msdfgen-Net|msdfgen-c|msdfgen-c|msdfgen-c|"
+  "recastnavigation-Net|recastnavigation-c|recastnavigation-c|recastnavigation-c|-DBUILD_COMBINED=ON;-DBUILD_SHARED_LIBS=ON"
+  "sheenbidi-Net|.|sheenbidi_static|sheenbidi|"
+  "stb_image-Net|.|stb_image_static|stb_image|"
+  "stb_truetype-Net|.|stb_truetype_static|stb_truetype|"
+  "ufbx-Net|.|ufbx_static|ufbx|"
+  "zlib-Net|zlib-c|zlib-c|zlib-c|"
 )
 
 only=""

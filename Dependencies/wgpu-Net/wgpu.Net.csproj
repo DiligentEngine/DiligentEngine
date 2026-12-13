@@ -32,14 +32,14 @@
   <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
     <!-- The wgpu-native the repository already vendors, beside whatever loads this. One
          copy while both trees are here: the Beef build and this one read the same dist,
-         as SDL3-Net reads SDL3-Beef's. Windows also needs the import library beside the
+         as SDL3-Net reads its own. Windows also needs the import library beside the
          DLL, which the wgpu-native release carries. -->
-    <Content Include="..\wgpu-Beef\dist\lib\x64\wgpu_native.dll"
+    <Content Include="dist\lib\x64\wgpu_native.dll"
              Link="wgpu_native.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(OS)' != 'Windows_NT'">
-    <Content Include="..\wgpu-Beef\dist\lib\linux-x64\libwgpu_native.so"
+    <Content Include="dist\lib\linux-x64\libwgpu_native.so"
              Link="libwgpu_native.so" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 

@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | upstream | [meshoptimizer](https://github.com/zeux/meshoptimizer) v1.2, `MESHOPTIMIZER_VERSION 1020`, by Arseny Kapoulkine |
-| licence | MIT (`../meshoptimizer-Beef/meshoptimizer/LICENSE.md`) |
-| native half | NOT ported. `../meshoptimizer-Beef` builds `meshoptimizer` for every target |
-| translated from | `../meshoptimizer-Beef/src/meshoptimizer.bf`, declaration for declaration |
+| licence | MIT (`meshoptimizer/LICENSE.md`) |
+| native half | HERE, moved in when the Beef binding was deleted. `build-native.sh` builds `meshoptimizer` for every target |
+| translated from | `meshoptimizer-Beef/src/meshoptimizer.bf`, in git history, declaration for declaration |
 
 ## TRIMMED VENDORING, and why that is the thing to know
 

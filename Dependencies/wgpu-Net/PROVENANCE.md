@@ -4,23 +4,23 @@ C# bindings for wgpu-native, generated from the headers this repository already 
 
 | | |
 |---|---|
-| wgpu-native version | v29.0.1.1, `../wgpu-Beef/dist/VERSION` |
-| headers | `../wgpu-Beef/dist/include/webgpu`, both of them |
-| library | `wgpu_native.dll` on Windows and `libwgpu_native.so` on Linux, from `../wgpu-Beef/dist/lib`; a player ships it beside the executable |
+| wgpu-native version | v29.0.1.1, `dist/VERSION` |
+| headers | `dist/include/webgpu`, both of them |
+| library | `wgpu_native.dll` on Windows and `libwgpu_native.so` on Linux, from `dist/lib`; a player ships it beside the executable |
 | licence | MIT OR Apache-2.0, `LICENSE.MIT` and `LICENSE.APACHE` beside this file; credited in `../THIRD-PARTY-NOTICES.txt` under MIT |
-| generator | `generate.py`, a retargeting of `../wgpu-Beef/generate.py`, whose docstring is the construct-by-construct table |
+| generator | `generate.py`, a retargeting of `generate.py`, whose docstring is the construct-by-construct table |
 | as generated | two files: 114 structures, 70 enumerations, 8 flag sets, 23 opaque handles, 228 entry points, 13 constants, 214 function-pointer typedefs inlined, 0 declarations skipped |
-| oracle | `../wgpu-Beef/src`, through `generate.py --audit` |
+| oracle | `src`, through `generate.py --audit` |
 
 ## Regenerating
 
 ```
 cd Dependencies/wgpu-Net
-python3 generate.py                 # ../wgpu-Beef/dist/include/webgpu -> src/
+python3 generate.py                 # dist/include/webgpu -> src/
 python3 generate.py --audit         # check what is committed against wgpu-Beef
 ```
 
-Nothing in `src/` is written by hand. A wgpu-native bump is new headers in `wgpu-Beef/dist` and
+Nothing in `src/` is written by hand. A wgpu-native bump is new headers in `dist` and
 a re-run. A generation audits itself afterwards and fails rather than publishing a binding with
 a declaration missing.
 
@@ -125,7 +125,7 @@ declares `LibraryName` once.
 
 ## What the audit proves, and what it cannot
 
-`generate.py --audit` holds the output against `wgpu-Beef/src`, a binding of the same headers by
+`generate.py --audit` holds the output against `src`, a binding of the same headers by
 the generator this one was retargeted from: every handle, enum, flag set, structure, entry point
 and constant it declares must be here under the same name. All of them are. That is the check
 `SDL3-Net` makes against `SDL3-Beef`, and `ufbx-Net` is why it exists at all: a struct body

@@ -5,9 +5,9 @@ What this binds, where it came from, and why no miniaudio type appears in it.
 | | |
 |---|---|
 | upstream | [miniaudio](https://github.com/mackron/miniaudio), single header, with `stb_vorbis` beside it for Ogg |
-| licence | MIT-0 or public domain, the caller's choice; the text beside the sources in `../miniaudio-Beef/miniaudio/LICENSE` |
-| native half | NOT ported. `../miniaudio-Beef/miniaudio_beef.c` is the handle surface, and builds `miniaudio` for every target. |
-| translated from | `../miniaudio-Beef/src/miniaudio.bf`, declaration for declaration |
+| licence | MIT-0 or public domain, the caller's choice; the text beside the sources in `miniaudio/LICENSE` |
+| native half | HERE, moved in when the Beef binding was deleted. `miniaudio_beef.c` is the handle surface, and builds `miniaudio` for every target. |
+| translated from | `miniaudio-Beef/src/miniaudio.bf`, in git history, declaration for declaration |
 
 ## Why a handle surface rather than a direct binding
 

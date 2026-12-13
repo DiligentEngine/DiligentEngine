@@ -26,7 +26,7 @@
   <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
     <!-- The stb_truetype the dependency's own build-shared script produced, beside whatever
          loads this. One copy in the repo while both trees are here. -->
-    <Content Include="..\stb_truetype-Beef\dist\Release-Win64\stb_truetype.dll"
+    <Content Include="dist\Release-Win64\stb_truetype.dll"
              Link="stb_truetype.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 

@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | upstream | [joltc](https://github.com/amerkoleci/joltc), the C API over [Jolt Physics](https://github.com/jrouwe/JoltPhysics) |
-| licence | MIT (`../joltc-Beef/joltc/LICENSE`) |
-| native half | NOT ported. `../joltc-Beef` builds `joltc` for every target |
-| translated from | `../joltc-Beef/src/JoltC.bf`, by `generate.py` beside this file |
+| licence | MIT (`joltc/LICENSE`) |
+| native half | HERE, moved in when the Beef binding was deleted. `build-native.sh` builds `joltc` for every target |
+| translated from | `joltc-Beef/src/JoltC.bf`, in git history, by `generate.py` beside this file |
 
 ## GENERATED, and why
 

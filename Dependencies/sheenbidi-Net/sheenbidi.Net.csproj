@@ -26,7 +26,7 @@
   <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
     <!-- The sheenbidi the dependency's own build-shared script produced, beside whatever loads
          this. One copy in the repo while both trees are here. -->
-    <Content Include="..\sheenbidi-Beef\dist\Release-Win64\sheenbidi.dll"
+    <Content Include="dist\Release-Win64\sheenbidi.dll"
              Link="sheenbidi.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 

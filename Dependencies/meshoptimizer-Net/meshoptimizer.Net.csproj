@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
-    <Content Include="..\meshoptimizer-Beef\dist\Release-Win64\meshoptimizer.dll"
+    <Content Include="dist\Release-Win64\meshoptimizer.dll"
              Link="meshoptimizer.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 

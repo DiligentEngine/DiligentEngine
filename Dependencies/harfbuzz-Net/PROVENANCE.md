@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | upstream | [HarfBuzz](https://github.com/harfbuzz/harfbuzz) 14.5.1 |
-| licence | "Old MIT" (`../harfbuzz-Beef/harfbuzz/COPYING`); the Universal Shaping Engine tables partly MIT (`harfbuzz/src/ms-use/COPYING`) |
-| native half | NOT ported. `../harfbuzz-Beef` builds `harfbuzz` for every target |
-| translated from | `../harfbuzz-Beef/src/harfbuzz.bf`, declaration for declaration |
+| licence | "Old MIT" (`harfbuzz/COPYING`); the Universal Shaping Engine tables partly MIT (`harfbuzz/src/ms-use/COPYING`) |
+| native half | HERE, moved in when the Beef binding was deleted. `build-native.sh` builds `harfbuzz` for every target |
+| translated from | `harfbuzz-Beef/src/harfbuzz.bf`, in git history, declaration for declaration |
 
 ## Scope
 

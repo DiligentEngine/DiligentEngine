@@ -6,9 +6,9 @@ the upstream header.
 | | |
 |---|---|
 | upstream | [stb_truetype](https://github.com/nothings/stb), v1.26, by Sean Barrett / RAD Game Tools |
-| licence | MIT or public domain, the caller's choice; the text at the end of `../stb_truetype-Beef/stb_truetype/stb_truetype.h` |
-| native half | NOT ported. `../stb_truetype-Beef` is the one translation unit that defines `STB_TRUETYPE_IMPLEMENTATION`, and builds `stb_truetype` for every target. |
-| translated from | `../stb_truetype-Beef/src/stb_truetype.bf`, declaration for declaration |
+| licence | MIT or public domain, the caller's choice; the text at the end of `stb_truetype/stb_truetype.h` |
+| native half | HERE, moved in when the Beef binding was deleted. `stb_truetype-Beef (deleted; see git history)` is the one translation unit that defines `STB_TRUETYPE_IMPLEMENTATION`, and builds `stb_truetype` for every target. |
+| translated from | `stb_truetype-Beef/src/stb_truetype.bf`, in git history, declaration for declaration |
 
 ## NO SECURITY GUARANTEE
 

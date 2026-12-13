@@ -5,9 +5,9 @@ C# bindings for SDL3, generated from the SDL3 headers this repository already ve
 | | |
 |---|---|
 | SDL version | 3.4.0 |
-| headers | `../SDL3-Beef/dist/SDL3-3.4.0/include/SDL3`, 52 of the 86 bound |
+| headers | `dist/SDL3-3.4.0/include/SDL3`, 52 of the 86 bound |
 | upstream commit | `a962f40bbba175e9716557a25d5d7965f134a3d3` |
-| library | `SDL3.dll` on Windows, from `../SDL3-Beef/dist/SDL3-3.4.0/lib/x64`; the system `libSDL3.so` on Linux |
+| library | `SDL3.dll` on Windows, from `dist/SDL3-3.4.0/lib/x64`; the system `libSDL3.so` on Linux |
 | licence | zlib, `LICENSE` beside this file: the generated code is derived from SDL's headers, so it carries SDL's licence, and each generated file keeps the notice its header had |
 | generator | `generate.py`, whose docstring is the construct-by-construct table |
 | as generated | 1,255 functions, 1,033 constants, every type in those 52 headers, 0 declarations skipped |

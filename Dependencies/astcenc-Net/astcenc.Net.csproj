@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
-    <Content Include="..\astcenc-Beef\dist\Release-Win64\astcenc.dll"
+    <Content Include="dist\Release-Win64\astcenc.dll"
              Link="astcenc.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 

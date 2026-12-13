@@ -3,15 +3,15 @@
 | | |
 |---|---|
 | upstream | [recastnavigation](https://github.com/recastnavigation/recastnavigation), by Mikko Mononen |
-| licence | zlib (`../recastnavigation-Beef/recastnavigation/License.txt`) |
-| native half | NOT ported. `../recastnavigation-Beef` holds the vendored sources, the C wrapper and the per target builds, and both trees read the one dist |
-| translated from | `../recastnavigation-Beef/src/{Recast,Detour,DetourCrowd,DetourTileCache,DebugUtils}.bf`, declaration for declaration, against the wrapper's own headers |
+| licence | zlib (`recastnavigation/License.txt`) |
+| native half | HERE, moved in when the Beef binding was deleted. `recastnavigation-Beef (deleted; see git history)` holds the vendored sources, the C wrapper and the per target builds, and both trees read the one dist |
+| translated from | `src/{Recast,Detour,DetourCrowd,DetourTileCache,DebugUtils}.bf`, declaration for declaration, against the wrapper's own headers |
 
 ## THE C WRAPPER IS THE BINDING SURFACE, and that is the thing to know first
 
 Recast and Detour are C++: `rcContext`, `dtNavMesh`, `dtNavMeshQuery`, `dtCrowd`, `dtTileCache`
 and `duDebugDraw` are classes, three of them with virtual methods a caller is meant to override.
-None of that crosses a P/Invoke. So `../recastnavigation-Beef/recastnavigation-c` wraps the four
+None of that crosses a P/Invoke. So `recastnavigation-c` wraps the four
 tiers in flat C, every function prefixed `C_`, and **that wrapper is what this binds**: the
 entry points here are the wrapper's, the structures are the wrapper's own, and the shapes below
 are consequences of the wrapper rather than of Recast.

@@ -5,9 +5,9 @@ What this binds and where it came from.
 | | |
 |---|---|
 | upstream | [SheenBidi](https://github.com/Tehreer/SheenBidi), version 3.0.0 |
-| licence | Apache-2.0; the text beside the sources in `../sheenbidi-Beef/sheenbidi/LICENSE`. The project ships no NOTICE file. |
-| native half | NOT ported. `../sheenbidi-Beef` builds `sheenbidi` for every target from the upstream sources. |
-| translated from | `../sheenbidi-Beef/src/SheenBidi.bf`, declaration for declaration |
+| licence | Apache-2.0; the text beside the sources in `sheenbidi/LICENSE`. The project ships no NOTICE file. |
+| native half | HERE, moved in when the Beef binding was deleted. `build-native.sh` builds `sheenbidi` for every target from the upstream sources. |
+| translated from | `sheenbidi-Beef/src/SheenBidi.bf`, in git history, declaration for declaration |
 
 ## Why a binding at all
 

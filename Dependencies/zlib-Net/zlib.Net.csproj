@@ -27,7 +27,7 @@
     <!-- The zlib-c the dependency's own build-shared script produced, beside whatever loads this.
          One copy in the repo while both trees are here: the Beef build and this one read the same
          dist. -->
-    <Content Include="..\zlib-Beef\dist\Release-Win64\zlib-c.dll"
+    <Content Include="dist\Release-Win64\zlib-c.dll"
              Link="zlib-c.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 

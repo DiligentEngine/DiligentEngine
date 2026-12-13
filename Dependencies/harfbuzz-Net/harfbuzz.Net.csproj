@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
-    <Content Include="..\harfbuzz-Beef\dist\Release-Win64\harfbuzz.dll"
+    <Content Include="dist\Release-Win64\harfbuzz.dll"
              Link="harfbuzz.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 

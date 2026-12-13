@@ -89,11 +89,12 @@ both languages speak, so there are three separate pieces of work in the word "de
   on a `static partial`; `[CRepr] struct` becomes `[StructLayout(LayoutKind.Sequential)]`; a
   `typealias` over `function` becomes `delegate* unmanaged<>`. The struct and enum bodies need a
   real pass for `uint32`, `char8*` and Beef's function and delegate split.
-- **Where a generator exists, port the generator, not its output.** `wgpu-Beef/generate.py` and
-  `cimgui-Beef/generate_bindings.py` read the vendored headers. `Bulkan/src/Generated` comes from
-  `SedulousWorks/Bulkan.Generator`, which is a fork of the C# generator `EvergineTeam/Vulkan.NET`,
-  so for Vulkan the C# output already exists upstream. `Win32-Beef/src/Generated` is output with
-  no generator found. A library bump should stay a re-run rather than a hand patch.
+- **Where a generator exists, port the generator, not its output.** `wgpu-Net/generate.py` and
+  `cimgui-Net/generate_bindings.py` read the vendored headers, and moved into those folders with
+  the rest of each dependency's native half when the Beef bindings were deleted. `Bulkan/src/Generated`
+  comes from `SedulousWorks/Bulkan.Generator`, a fork of the C# generator `EvergineTeam/Vulkan.NET`,
+  so for Vulkan the C# output already exists upstream. `Win32-Net/src/Generated` is output with no
+  generator found. A library bump should stay a re-run rather than a hand patch.
 
 **Bind on demand, in the module that needs it.** Every binding has exactly one production
 consumer in Foundation or Pipeline, waves 1 and 2 need none at all, and eleven of the eighteen

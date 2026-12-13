@@ -1,12 +1,12 @@
-# Every native dependency at once, on Windows: each <name>-Beef/build-native.ps1 in this folder,
+# Every native dependency at once, on Windows: each <name>-Net/build-native.ps1 in this folder,
 # in turn.
 #
 #   ./build-all-native.ps1 status [names...]  which committed archives are older than their sources
 #   ./build-all-native.ps1 build  [names...]  configure and build each one's Debug and Release (Win64)
 #
-# Names are folder names (joltc-Beef, or just joltc, in any case); none means all of them. A build
-# goes on past a failure and lists the failures at the end. Bulkan, Win32-Beef, SDL3-Beef, wgpu-Beef,
-# Dxc-Beef and gpui have no build script: they are bindings over a system or prebuilt library. The
+# Names are folder names (joltc-Net, or just joltc, in any case); none means all of them. A build
+# goes on past a failure and lists the failures at the end. Bulkan, Win32-Net, SDL3-Net, wgpu-Net,
+# Dxc-Net and gpui have no build script: they are bindings over a system or prebuilt library. The
 # wasm32 archives are built from bash (build-all-native.sh wasm).
 #
 # status reads git, not file times: a platform's archives are outdated when a commit touched the

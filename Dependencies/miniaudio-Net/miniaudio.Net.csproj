@@ -24,9 +24,10 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
-    <!-- The miniaudio the dependency's own build-shared script produced, beside whatever loads
-         this. One copy in the repo while both trees are here. -->
-    <Content Include="..\miniaudio-Beef\dist\Release-Win64\miniaudio.dll"
+    <!-- The miniaudio this project's own build script produced, beside whatever loads this. The
+         native half lives here now: the Beef binding it used to come from is gone, and
+         `build-native.sh` with the vendored sources moved in with it. -->
+    <Content Include="dist\Release-Win64\miniaudio.dll"
              Link="miniaudio.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 

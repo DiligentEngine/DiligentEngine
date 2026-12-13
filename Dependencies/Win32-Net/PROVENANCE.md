@@ -8,7 +8,7 @@ C# bindings for Win32 and Direct3D 12, generated from the Win32 metadata by CsWi
 | metadata | `Microsoft.Windows.SDK.Win32Metadata`, which CsWin32 brings; the Windows SDK licence, `LICENSE.WindowsSDK` beside this file |
 | asked for | `Generator/NativeMethods.txt`, 137 symbols: the 429 the Beef backend names, less the enum members, plus their closure |
 | as generated | 427 files, 74,922 lines, 0 warnings, 0 declarations skipped; 585 methods rewritten to return their HRESULT |
-| hand written | `src/Support.cs`, the counterpart of `Win32-Beef/src/Support.bf` |
+| hand written | `src/Support.cs`, the counterpart of `src/Support.bf` |
 | library | the system `d3d12.dll`, `dxgi.dll` and `kernel32.dll`; nothing is vendored and nothing ships |
 | consumer | `Diligent.RHI.DX12` alone, which is the only module in the tree that names Win32 at all |
 
@@ -24,7 +24,7 @@ Nothing in `src/Generated/` is written by hand. The generator refuses to publish
 answered any symbol with a warning, so a name that has gone from the metadata fails the
 regeneration rather than appearing as a missing name when the backend is next compiled.
 
-`src/Support.cs` IS written by hand, as `Win32-Beef/src/Support.bf` is, and the generator never
+`src/Support.cs` IS written by hand, as `src/Support.bf` is, and the generator never
 touches it.
 
 ## No documentation comments, and why that is the licence boundary

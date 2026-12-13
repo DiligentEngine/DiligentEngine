@@ -6,9 +6,9 @@ repository already vendors.
 | | |
 |---|---|
 | DXC version | v1.9.2602; the Linux library reports `LLVM 3.7-v1.9.2602-7-gd355aa836` |
-| declared from | `../Dxc-Beef/src/`, the Beef binding of the same dxcapi.h: it carries every IID and every vtable in order. dxcapi.h ITSELF is not vendored, only the built libraries, which is why the suite checks each interface against the real library rather than a reader checking it against a header |
-| library | `dxcompiler.dll` on Windows and `libdxcompiler.so` on Linux, both from `../Dxc-Beef/dist`, copied beside whatever loads this |
-| licence | the LLVM Release License (University of Illinois/NCSA), `../Dxc-Beef/LICENSE.TXT`, with `ThirdPartyNotices.txt` beside it: this binding is derived from dxcapi.h, so it carries DXC's licence. Both files already go into the third-party notices, and a game's player never carries DXC itself |
+| declared from | `src/`, the Beef binding of the same dxcapi.h: it carries every IID and every vtable in order. dxcapi.h ITSELF is not vendored, only the built libraries, which is why the suite checks each interface against the real library rather than a reader checking it against a header |
+| library | `dxcompiler.dll` on Windows and `libdxcompiler.so` on Linux, both from `dist`, copied beside whatever loads this |
+| licence | the LLVM Release License (University of Illinois/NCSA), `LICENSE.TXT`, with `ThirdPartyNotices.txt` beside it: this binding is derived from dxcapi.h, so it carries DXC's licence. Both files already go into the third-party notices, and a game's player never carries DXC itself |
 | written | by hand, 7 files. dxcapi.h is a COM header and nothing generates one |
 
 ## What is bound
@@ -98,3 +98,23 @@ reports and carries on from.
 dxcompiler loads `dxil.dll` by name, from its own folder, to sign a DXIL container. Without it a
 DXIL compile still succeeds but the container is unsigned, which a driver refuses; SPIR-V output
 does not involve it. Both are copied to the output on Windows.
+
+
+## The prebuilt distribution this binding calls
+
+Moved here with the binaries when the Beef binding was deleted: the native half of this
+dependency is a prebuilt distribution rather than a build, so its provenance is the
+distribution's.
+
+# DXC - prebuilt DirectX Shader Compiler
+
+Headers and runtime libraries of Microsoft's DirectX Shader Compiler
+(https://github.com/microsoft/DirectXShaderCompiler), release v1.9.2602: the Linux library reports
+`LLVM 3.7-v1.9.2602-7-gd355aa836`.
+
+## Licence
+
+`LICENSE.TXT` (the LLVM Release License, University of Illinois/NCSA) and
+`ThirdPartyNotices.txt` (the components DXC includes) are the files of the v1.9.2602 tag. Both go
+into the third-party notices (Code/Tools/third-party-notices.py); a game's player never carries
+DXC itself.

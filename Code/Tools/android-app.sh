@@ -87,14 +87,14 @@ fi
 
 echo "== linking libmain.so"
 mkdir -p "$staged"
-"$tools/${platform}-clang" -c -fPIC -I"$deps/SDL3-Beef/SDL/include" \
+"$tools/${platform}-clang" -c -fPIC -I"$deps/SDL3-Net/SDL/include" \
   "$code/Engine/Sedulous.Engine.Player.Android/native/AndroidMain.c" -o "$staged/AndroidMain.o"
 start="$out/$target/$target.a"
 [ -f "$start" ] || { echo "android-app: $start is not built" >&2; exit 1; }
 beef_archives=$(find "$out" -name '*.a' ! -path "$start" | sort)
-native_archives=$(find "$deps" -path '*/dist/Release-Android64/*.a' ! -path '*SDL3-Beef*' ! -path '*BeefRT-Android*' | sort)
+native_archives=$(find "$deps" -path '*/dist/Release-Android64/*.a' ! -path '*SDL3-Net*' ! -path '*BeefRT-Android*' | sort)
 "$tools/${platform}-clang++" -shared -o "$staged/libmain.so" "$staged/AndroidMain.o" \
-  -Wl,--whole-archive "$deps/SDL3-Beef/dist/Release-Android64/libSDL3.a" -Wl,--no-whole-archive \
+  -Wl,--whole-archive "$deps/SDL3-Net/dist/Release-Android64/libSDL3.a" -Wl,--no-whole-archive \
   "$start" -Wl,--start-group $beef_archives $native_archives \
   "$deps/BeefRT-Android/dist/Release-Android64/libBeefRT.a" -Wl,--end-group \
   -static-libstdc++ -landroid -llog -lm -ldl -lGLESv2 -lEGL -lOpenSLES -laaudio -pthread -Wl,--no-undefined
@@ -108,7 +108,7 @@ if [ "$template" = 1 ]; then
   # The Gradle project less Gradle's own state, and SDL's Java glue where its build.gradle looks first.
   (cd "$app" && find . -type f ! -path './.gradle/*' ! -path '*/build/*' ! -name local.properties \
     -exec cp --parents -p {} "$player_dir/android/" \;)
-  cp -r "$deps/SDL3-Beef/SDL/android-project/app/src/main/java/." "$player_dir/android/sdl-java/"
+  cp -r "$deps/SDL3-Net/SDL/android-project/app/src/main/java/." "$player_dir/android/sdl-java/"
   cp "$deps/THIRD-PARTY-NOTICES.txt" "$player_dir/"
   "$host_bin/Sedulous.Tools.Export/Sedulous.Tools.Export" --template create "$player_dir" --install
   exit 0
@@ -144,7 +144,7 @@ fi
 
 echo "== building the APK"
 (cd "$app" && echo "sdk.dir=$sdk" > local.properties && ./gradlew --no-daemon -q assembleDebug \
-  -PsedulousStaged="$staged" -PsdlJava="$deps/SDL3-Beef/SDL/android-project/app/src/main/java")
+  -PsedulousStaged="$staged" -PsdlJava="$deps/SDL3-Net/SDL/android-project/app/src/main/java")
 apk="$staged/gradle/app/outputs/apk/debug/app-debug.apk"
 echo "== $apk"
 

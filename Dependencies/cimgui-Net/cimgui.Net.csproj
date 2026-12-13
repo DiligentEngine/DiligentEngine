@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
-    <Content Include="..\cimgui-Beef\dist\Release-Win64\cimgui.dll"
+    <Content Include="dist\Release-Win64\cimgui.dll"
              Link="cimgui.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 

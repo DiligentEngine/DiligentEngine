@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | upstream | [msdfgen](https://github.com/Chlumsky/msdfgen) 1.12.0, by Viktor Chlumsky |
-| licence | MIT (`../msdfgen-Beef/msdfgen/LICENSE.txt`) |
-| native half | NOT ported. `../msdfgen-Beef/msdfgen-c/` is the C wrapper, and builds `msdfgen-c` for every target |
-| translated from | `../msdfgen-Beef/src/msdfgen.bf`, declaration for declaration |
+| licence | MIT (`msdfgen/LICENSE.txt`) |
+| native half | HERE, moved in when the Beef binding was deleted. `msdfgen-c/` is the C wrapper, and builds `msdfgen-c` for every target |
+| translated from | `msdfgen-Beef/src/msdfgen.bf`, in git history, declaration for declaration |
 
 ## Why there is a wrapper
 

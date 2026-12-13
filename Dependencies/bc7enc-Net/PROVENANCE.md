@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | upstream | [bc7enc_rdo](https://github.com/richgel999/bc7enc_rdo), by Rich Geldreich |
-| licence | see `../bc7enc-Beef/bc7enc/LICENSE`. Attribution is requested but not required |
-| native half | NOT ported. `../bc7enc-Beef/bc7enc-c/` is the C shim, and builds `bc7enc-c` for every target |
-| translated from | `../bc7enc-Beef/src/bc7enc.bf`, declaration for declaration |
+| licence | see `bc7enc/LICENSE`. Attribution is requested but not required |
+| native half | HERE, moved in when the Beef binding was deleted. `bc7enc-c/` is the C shim, and builds `bc7enc-c` for every target |
+| translated from | `bc7enc-Beef/src/bc7enc.bf`, in git history, declaration for declaration |
 
 ## Why there is a shim at all
 

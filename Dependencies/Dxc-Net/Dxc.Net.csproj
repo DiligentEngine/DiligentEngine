@@ -34,14 +34,14 @@
          dxil.dll signs a DXIL container, and DXC loads it by name from the same folder: without
          it a DXIL compile still succeeds but the container is unsigned, which a driver refuses.
          SPIR-V output does not involve it. -->
-    <Content Include="..\Dxc-Beef\dist\bin\x64\dxcompiler.dll"
+    <Content Include="dist\bin\x64\dxcompiler.dll"
              Link="dxcompiler.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
-    <Content Include="..\Dxc-Beef\dist\bin\x64\dxil.dll"
+    <Content Include="dist\bin\x64\dxil.dll"
              Link="dxil.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(OS)' != 'Windows_NT'">
-    <Content Include="..\Dxc-Beef\dist\lib\linux-x64\libdxcompiler.so"
+    <Content Include="dist\lib\linux-x64\libdxcompiler.so"
              Link="libdxcompiler.so" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 

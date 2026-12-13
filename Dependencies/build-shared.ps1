@@ -10,7 +10,7 @@
 # C# bindings name the same files.
 #
 #   .\build-shared.ps1                 every dependency, Release
-#   .\build-shared.ps1 zlib-Beef       one of them
+#   .\build-shared.ps1 zlib-Net       one of them
 #   .\build-shared.ps1 -WithDebug      Release and Debug both
 #   .\build-shared.ps1 -Clean          remove the shared build trees
 #
@@ -29,23 +29,22 @@ $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
 $bindings = @(
-    @{ Dependency = "AngelScript-Beef";      Source = ".";                  Target = "angelscript_beef";     Output = "angelscript_beef" }
-    @{ Dependency = "astcenc-Beef";          Source = ".";                  Target = "astcenc";              Output = "astcenc" }
-    @{ Dependency = "bc7enc-Beef";           Source = "bc7enc-c";           Target = "bc7enc-c";             Output = "bc7enc-c" }
-    @{ Dependency = "bcdec-Beef";            Source = "bcdec-c";            Target = "bcdec-c";              Output = "bcdec-c" }
-    @{ Dependency = "cgltf-Beef";            Source = ".";                  Target = "cgltf_static";         Output = "cgltf" }
-    @{ Dependency = "cimgui-Beef";           Source = ".";                  Target = "cimgui";               Output = "cimgui" }
-    @{ Dependency = "harfbuzz-Beef";         Source = ".";                  Target = "harfbuzz_static";      Output = "harfbuzz" }
-    @{ Dependency = "mbedtls-Beef";          Source = "mbedtls-c";          Target = "mbedtls-c";            Output = "mbedtls-c" }
-    @{ Dependency = "meshoptimizer-Beef";    Source = ".";                  Target = "meshoptimizer_static"; Output = "meshoptimizer" }
-    @{ Dependency = "miniaudio-Beef";        Source = ".";                  Target = "miniaudio_static";     Output = "miniaudio" }
-    @{ Dependency = "msdfgen-Beef";          Source = "msdfgen-c";          Target = "msdfgen-c";            Output = "msdfgen-c" }
-    @{ Dependency = "recastnavigation-Beef"; Source = "recastnavigation-c"; Target = "recastnavigation-c";   Output = "recastnavigation-c"; Flags = @("-DBUILD_COMBINED=ON", "-DBUILD_SHARED_LIBS=ON") }
-    @{ Dependency = "sheenbidi-Beef";        Source = ".";                  Target = "sheenbidi_static";     Output = "sheenbidi" }
-    @{ Dependency = "stb_image-Beef";        Source = ".";                  Target = "stb_image_static";     Output = "stb_image" }
-    @{ Dependency = "stb_truetype-Beef";     Source = ".";                  Target = "stb_truetype_static";  Output = "stb_truetype" }
-    @{ Dependency = "ufbx-Beef";             Source = ".";                  Target = "ufbx_static";          Output = "ufbx" }
-    @{ Dependency = "zlib-Beef";             Source = "zlib-c";             Target = "zlib-c";               Output = "zlib-c" }
+    @{ Dependency = "    @{ Dependency = "astcenc-Net";          Source = ".";                  Target = "astcenc";              Output = "astcenc" }
+    @{ Dependency = "bc7enc-Net";           Source = "bc7enc-c";           Target = "bc7enc-c";             Output = "bc7enc-c" }
+    @{ Dependency = "bcdec-Net";            Source = "bcdec-c";            Target = "bcdec-c";              Output = "bcdec-c" }
+    @{ Dependency = "cgltf-Net";            Source = ".";                  Target = "cgltf_static";         Output = "cgltf" }
+    @{ Dependency = "cimgui-Net";           Source = ".";                  Target = "cimgui";               Output = "cimgui" }
+    @{ Dependency = "harfbuzz-Net";         Source = ".";                  Target = "harfbuzz_static";      Output = "harfbuzz" }
+    @{ Dependency = "mbedtls-Net";          Source = "mbedtls-c";          Target = "mbedtls-c";            Output = "mbedtls-c" }
+    @{ Dependency = "meshoptimizer-Net";    Source = ".";                  Target = "meshoptimizer_static"; Output = "meshoptimizer" }
+    @{ Dependency = "miniaudio-Net";        Source = ".";                  Target = "miniaudio_static";     Output = "miniaudio" }
+    @{ Dependency = "msdfgen-Net";          Source = "msdfgen-c";          Target = "msdfgen-c";            Output = "msdfgen-c" }
+    @{ Dependency = "recastnavigation-Net"; Source = "recastnavigation-c"; Target = "recastnavigation-c";   Output = "recastnavigation-c"; Flags = @("-DBUILD_COMBINED=ON", "-DBUILD_SHARED_LIBS=ON") }
+    @{ Dependency = "sheenbidi-Net";        Source = ".";                  Target = "sheenbidi_static";     Output = "sheenbidi" }
+    @{ Dependency = "stb_image-Net";        Source = ".";                  Target = "stb_image_static";     Output = "stb_image" }
+    @{ Dependency = "stb_truetype-Net";     Source = ".";                  Target = "stb_truetype_static";  Output = "stb_truetype" }
+    @{ Dependency = "ufbx-Net";             Source = ".";                  Target = "ufbx_static";          Output = "ufbx" }
+    @{ Dependency = "zlib-Net";             Source = "zlib-c";             Target = "zlib-c";               Output = "zlib-c" }
 )
 
 $configs = @("Release")

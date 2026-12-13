@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | upstream | [ufbx](https://github.com/ufbx/ufbx), a single file FBX loader, by Samuli Raivio |
-| licence | MIT or public domain, the caller's choice (`../ufbx-Beef/ufbx/LICENSE`) |
-| native half | NOT ported. `../ufbx-Beef` is the one translation unit that compiles `ufbx.c`, and builds `ufbx` for every target |
-| translated from | `../ufbx-Beef/src/ufbx.bf`, by `generate.py` beside this file |
+| licence | MIT or public domain, the caller's choice (`ufbx/LICENSE`) |
+| native half | HERE, moved in when the Beef binding was deleted. `ufbx-Beef (deleted; see git history)` is the one translation unit that compiles `ufbx.c`, and builds `ufbx` for every target |
+| translated from | `ufbx-Beef/src/ufbx.bf`, in git history, by `generate.py` beside this file |
 
 ## GENERATED, as joltc-Net is
 

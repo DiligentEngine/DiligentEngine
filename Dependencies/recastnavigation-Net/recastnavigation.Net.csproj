@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- The Recast and Detour binding, over the C wrapper the Beef binds too
-       (../recastnavigation-Beef/recastnavigation-c). One file per tier, as the wrapper has
+       (recastnavigation-c, which moved here with the native half). One file per tier, as the wrapper has
        one library per tier; see PROVENANCE.md for what the shapes cost. -->
 
   <PropertyGroup>
@@ -23,7 +23,7 @@
     <!-- ONE shared library for all four tiers: the wrapper's CMake builds them combined
          (BUILD_COMBINED, see Dependencies/build-shared.ps1), so Recast, Detour, DetourCrowd and
          DebugUtils all resolve against this. -->
-    <Content Include="..\recastnavigation-Beef\dist\Release-Win64\recastnavigation-c.dll"
+    <Content Include="dist\Release-Win64\recastnavigation-c.dll"
              Link="recastnavigation-c.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 

@@ -5,9 +5,9 @@ What this binds, where it came from, and what it deliberately leaves out.
 | | |
 |---|---|
 | upstream | [zlib](https://github.com/madler/zlib) v1.3.2, <https://zlib.net> |
-| licence | zlib, the text beside the sources in `../zlib-Beef/zlib/LICENSE` |
-| native half | NOT ported. `../zlib-Beef` builds `zlib-c` from the same C sources for every target, and this binding loads that library. |
-| translated from | `../zlib-Beef/src/zlib.bf`, declaration for declaration |
+| licence | zlib, the text beside the sources in `zlib/LICENSE` |
+| native half | HERE, moved in when the Beef binding was deleted. `build-native.sh` builds `zlib-c` from the same C sources for every target, and this binding loads that library. |
+| translated from | `zlib-Beef/src/zlib.bf`, in git history, declaration for declaration |
 
 ## The surface
 

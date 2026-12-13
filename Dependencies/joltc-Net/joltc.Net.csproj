@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
-    <Content Include="..\joltc-Beef\dist\Release-Win64\joltc.dll"
+    <Content Include="dist\Release-Win64\joltc.dll"
              Link="joltc.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 

@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
-    <Content Include="..\ufbx-Beef\dist\Release-Win64\ufbx.dll"
+    <Content Include="dist\Release-Win64\ufbx.dll"
              Link="ufbx.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 

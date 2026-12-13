@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every native dependency at once: each <name>-Beef/build-native.sh in this folder, in turn.
+# Every native dependency at once: each <name>-Net/build-native.sh in this folder, in turn.
 #
 #   build-all-native.sh status [names...]  which committed archives are older than their sources
 #   build-all-native.sh build  [names...]  configure and build each one's Debug and Release (Linux64)
@@ -7,8 +7,8 @@
 #   build-all-native.sh android [names...] build each one's Android arm64 archive (those that have
 #                                          one; needs ANDROID_NDK_HOME)
 #
-# Names are folder names (joltc-Beef, or just joltc); none means all of them. A build goes on past a
-# failure and lists the failures at the end. Bulkan, Win32-Beef, SDL3-Beef, wgpu-Beef, Dxc-Beef and
+# Names are folder names (joltc-Net, or just joltc); none means all of them. A build goes on past a
+# failure and lists the failures at the end. Bulkan, Win32-Net, SDL3-Net, wgpu-Net, Dxc-Net and
 # gpui have no build script: they are bindings over a system or prebuilt library.
 #
 # status reads git, not file times: a platform's archives are outdated when a commit touched the
@@ -31,9 +31,9 @@ selected() {
     if [ "$#" -gt 0 ]; then
       local want="" match=0
       for want in "$@"; do
-        # Case does not matter: angelscript names AngelScript-Beef.
-        name="${want,,}"; name="${name%-beef}"
-        [ "${dir,,}" = "$name-beef" ] || [ "${dir,,}" = "$name" ] && match=1
+        # Case does not matter, and a name may be given with or without the suffix.
+        name="${want,,}"; name="${name%-net}"
+        [ "${dir,,}" = "$name-net" ] || [ "${dir,,}" = "$name" ] && match=1
       done
       [ "$match" = 1 ] || continue
     fi

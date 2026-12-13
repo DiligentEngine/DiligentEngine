@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
-    <Content Include="..\msdfgen-Beef\dist\Release-Win64\msdfgen-c.dll"
+    <Content Include="dist\Release-Win64\msdfgen-c.dll"
              Link="msdfgen-c.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 

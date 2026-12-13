@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- The Win32 binding. src/Generated is written by generate.py and by nothing else;
-       src/Support.cs is the hand written half, as Win32-Beef has its own src/Support.bf.
+       src/Support.cs is the hand written half, the rest being generated.
        See PORT_STATUS decision 22 and PROVENANCE.md.
 
        Note what is NOT here: Microsoft.Windows.CsWin32. It is a source generator that leaves
@@ -46,7 +46,7 @@
   <ItemGroup>
     <!-- CsWin32 emits every declaration INTERNAL. That is not a setting: it generates into the
          assembly that consumes it, where internal is right. This binding is an assembly of its
-         own, as Win32-Beef is a library of its own, so it names its consumers instead. The
+         own, being a library of its own, so it names its consumers instead. The
          alternative was rewriting 74,564 lines of machine output from internal to public on
          every regeneration, which is a patch to maintain against a tool that already does the
          job. -->

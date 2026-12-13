@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | upstream | [astc-encoder](https://github.com/ARM-software/astc-encoder), by ARM |
-| licence | Apache 2.0 (`../astcenc-Beef/astcenc/LICENSE.txt`) |
-| native half | NOT ported. `../astcenc-Beef` builds `astcenc` for every target |
-| translated from | `../astcenc-Beef/src/astcenc.bf`, declaration for declaration |
+| licence | Apache 2.0 (`astcenc/LICENSE.txt`) |
+| native half | HERE, moved in when the Beef binding was deleted. `build-native.sh` builds `astcenc` for every target |
+| translated from | `astcenc-Beef/src/astcenc.bf`, in git history, declaration for declaration |
 
 ## NO WRAPPER, unlike the others here
 

@@ -29,13 +29,26 @@ Cooked/
 # Shader packs are build output. A checkout compiles on demand without one.
 /Data/Engine/Shaders/*.dpak
 
-# The native dependencies' prebuilt archives. Sedulous commits these, 271 files and 548MB; this
-# repo does not. They are Beef-era static archives, the port never builds the Beef, and CoreCLR
-# loads shared libraries rather than static ones, so the C# side builds what it needs through
-# Dependencies/build-all-native.ps1. Remove these two rules to track them instead.
-Dependencies/*/dist/
-# Bulkan's VulkanMemoryAllocator archives sit one level deeper.
-Dependencies/*/*/dist/
+# The native dependencies' prebuilt artifacts, of which ONE PLATFORM IS TRACKED: wasm32.
+#
+# A desktop or Android artifact is produced by the machine that needs it, through
+# build-all-native or build-shared, and CoreCLR loads it at run time; a wasm archive is linked
+# INTO a browser host at build time (Code/Directory.Build.targets collects them from the reference
+# graph), there is no loader in a browser to find one with, and producing one needs the emscripten
+# toolchain rather than a C compiler. 22 archives, 16MB, against 544MB for every platform, which is
+# why this is the one worth carrying. It also makes build-all-native's `status` meaningful for
+# wasm: it reads git to tell a stale archive from a current one.
+#
+# Ignoring the CONTENTS rather than the folder, because git cannot re-include a path whose parent
+# directory is excluded.
+Dependencies/*/dist/**
+Dependencies/*/*/dist/**
+!Dependencies/*/dist/
+!Dependencies/*/dist/Release-wasm32/
+!Dependencies/*/dist/Release-wasm32/**
+!Dependencies/*/*/dist/
+!Dependencies/*/*/dist/Release-wasm32/
+!Dependencies/*/*/dist/Release-wasm32/**
 
 # Native dependency build trees, the intermediates under each library.
 Dependencies/*/build-debug/
