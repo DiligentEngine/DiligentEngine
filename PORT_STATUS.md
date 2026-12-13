@@ -108,9 +108,18 @@ calling `emscripten_sleep` being the only way a WebGPU future resolves on the we
       move from Beef-to-wasm to .NET-to-wasm, not a regression in ported code, and it would have
       surfaced on whichever web sample ran first.
 
+      CONFIRMED ON A SECOND MACHINE, which is what finally settles it. The December artefact was
+      re-tested on the Linux box over HTTPS, a secure context, with its loader patched by hand,
+      and it aborts in `_emscripten_sleep` exactly as this machine does. Its native loader is even
+      the same file, `dotnet.native.xipixso8r3.js`, fingerprints being content hashes. So the
+      triangle has NEVER rendered: in December it never passed main.js's navigator.gpu guard,
+      because the box served it over plain http to a LAN address, and a patched loader on a secure
+      origin now carries it to the real failure. That also rules out a Windows only binaryen
+      quirk, this abort being the stub rather than the Flatten crash, and any difference between
+      the two machines' toolchains.
+
       WHAT GETS IT RUNNING, AND THERE IS A WORKING REFERENCE FOR IT. An older SDK is NOT the
-      answer: the artefact that did render a triangle was built with 11.0.1, the same pack as
-      here. It was a DIFFERENT PROJECT, the user's Assiduous experiment, and its browser backend
+      answer: 11.0.1 is the pack on both machines. It was a DIFFERENT PROJECT, the user's Assiduous experiment, and its browser backend
       is built the other way round: `webgpu-shim.js` holds the WebGPU objects in index addressed
       tables with C# holding indices, and its `initialize()` AWAITS `navigator.gpu.requestAdapter`
       and `requestDevice` IN JAVASCRIPT, handing managed code a device that is already live. Its
