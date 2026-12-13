@@ -1,0 +1,87 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!-- The browser lifetime check: a canvas shell, a WebGPU device on it, and a frame's
+       resources destroyed before the commands that use them have run.
+       Unlike every other sample this is a BROWSER APP, not a console one, so it uses the
+       WebAssembly SDK and publishes a site rather than an executable.
+
+       THREE THINGS IN THIS FILE ARE LOAD BEARING and none is guessable; PORT_STATUS decision 25
+       records how each was found.
+
+       UseMonoRuntime: .NET 11's browser-wasm defaults to a CoreCLR flavour whose runtime pack
+       ships no native/src, so emscripten cannot relink it, and without relinking neither the
+       emdawnwebgpu port nor any native code can join the module.
+
+       RunAOTCompilation: REQUIRED, not an optimisation. Shell.Web hands the browser a function
+       pointer for every listener, and Mono's interpreter has no interp-to-native trampoline for
+       that signature: interpreted, the first registration aborts with no managed exception to
+       catch.
+
+       The emcc flags: emdawnwebgpu supplies webgpu.h at COMPILE time and the navigator.gpu
+       binding at LINK time, so the port has to be on both. They are PROPERTIES; declared as
+       items MSBuild drops them silently and the only symptom is an undefined wgpu symbol that
+       looks like the port being unavailable. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Samples.WebLifetimeCheck</RootNamespace>
+    <AssemblyName>Diligent.Samples.WebLifetimeCheck</AssemblyName>
+    <Description>The browser lifetime check: resources destroyed while submitted work still uses them.</Description>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+
+    <UseMonoRuntime>true</UseMonoRuntime>
+    <WasmBuildNative>true</WasmBuildNative>
+    <RunAOTCompilation>true</RunAOTCompilation>
+    <InvariantGlobalization>true</InvariantGlobalization>
+
+    <EmccExtraCFlags>--use-port=emdawnwebgpu:cpp_bindings=false</EmccExtraCFlags>
+    <EmccExtraLDFlags>--use-port=emdawnwebgpu:cpp_bindings=false</EmccExtraLDFlags>
+
+    <!-- The emscripten cache has to be WRITABLE, because fetching the port writes into
+         cache/ports and the SDK ships its cache under Program Files, where the build fails with
+         a PermissionError. Setting EM_CACHE does not help: the WebAssembly targets set EM_CACHE
+         from this property and override the environment. It also unfreezes the cache, which a
+         port fetch needs.
+
+         AND IT HAS TO BE ON THE SAME DRIVE AS THE EMSCRIPTEN SDK, which is why this is not
+         under Bin with the rest of the output. Building a port calls
+         `system_libs.get_base_cflags`, which does `os.path.relpath(source_dir, build_dir)`
+         between emscripten's own sources and the port's build directory inside this cache; on
+         Windows that raises "path is on mount 'C:', start on mount 'D:'" when the two are on
+         different drives, and a checkout on any drive but the system one hits it. LOCALAPPDATA
+         is on the system drive, where the SDK under Program Files also is, so the two agree.
+
+         The first build populates it, rebuilding emscripten's system libraries once, which is
+         slow and is then reused. -->
+    <WasmCachePath>$(LocalAppData)\DiligentEngine\emscripten-cache</WasmCachePath>
+
+    <!-- The linked Aliases.cs declares all fifteen RHI handles; this sample uses a few. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Named wgpu_native so Mono tables a P/Invoke module of that name for wgpu.Net's imports;
+         the file itself contributes nothing. See its own comment. -->
+    <NativeFileReference Include="wgpu_native.c" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI.WebGPU\Diligent.RHI.WebGPU.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell\Diligent.Shell.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell.Web\Diligent.Shell.Web.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The RHI's own handle aliases, not a second copy: a `global using` stops at the assembly
+         that declares it, so every consumer links the file. -->
+    <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <StaticWebAssetFingerprintPattern Include="JS" Pattern="*.js" Expression="#[.{fingerprint}]!" />
+  </ItemGroup>
+
+</Project>

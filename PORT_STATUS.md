@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
-| `.bf` files left to translate | 287 under `Code/` |
+| `.bf` files left to translate | 286 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -4850,6 +4850,10 @@ fence completing.
       runtime and CoreLib), it serves with the right MIME types, and the page and its 6.3 MB
       module load from another device over the LAN.
 
+      IT NO LONGER LINKS, measured 2026-12-13: `wasm-ld` refuses it with twenty undefined wgpu
+      symbols, all of them wgpu-native extensions emdawnwebgpu does not implement. The
+      `Samples.WebLifetimeCheck` row below lists them and says what is owed.
+
       WHAT IS NOT PROVEN: that a triangle appears. It has never been run in a browser that
       exposes WebGPU. `navigator.gpu` is declared `[SecureContext]`, so it exists only on https
       or a loopback origin, and every attempt so far has been over http to a LAN address from a
@@ -6393,7 +6397,7 @@ driven from script, and there is no script host to drive it.
       content migration and on the behaviour cook.
 - [-] `Integration.GuiScript` (929 over 4 files, 11 cases). DROPPED with the scripting, as above.
 
-## Block 10, the dev samples: 7 of 21 rows (12,779 lines over 60 files; 9 rows blocked)
+## Block 10, the dev samples: 8 of 21 rows (12,779 lines over 60 files; 9 rows blocked)
 
 The programs a developer runs to look at one part of the engine working: a window, a frame loop
 and content. The RHI's own 30 samples and their framework are in already (the RHI samples section
@@ -6443,9 +6447,32 @@ which before starting them.
       beside it, and the glTF Fox cooked at startup and drawn skinned in toon. Run here with
       `--screenshot`: the frame carries the five toon spheres, the instanced ring, the torus, the
       PBR sphere, the masked cube and the Fox, and the picture is for the user to look at.
-- [ ] `Samples.WebLifetimeCheck` (353 code in one file), `Samples.WebScene` (54),
-      `Samples.WebScene.App` (885) and `Samples.WebScene.Web` (51). NOT STARTED: the browser
-      programs, which build through the WebAssembly SDK as `Samples.WebTriangle` does.
+- [x] `Samples.WebLifetimeCheck` (353 code, 0 tests; measured 353 code lines in one file, 404 in
+      one C# file, plus the page and boot script the WebTriangle sample's are copied from).
+      COMPLETE AS A PORT, and it does not link: see the finding below. In a browser, GPU
+      resources destroyed while submitted work still uses them must stay alive for that work, and
+      this draws a full screen sample of a texture, view, sampler, uniform buffer and bind group
+      made each frame and destroyed either before the submit (even frames) or after it (odd),
+      reporting its frame count. ONE DIVERGENCE: the frame loop is the shell's own
+      `WebFrameLoop.Run`, where the Beef called `emscripten_set_main_loop_arg` itself; the port
+      declares those imports inside `Shell.Web` and hands a plain delegate out.
+
+      THE WEB LINK IS BROKEN FOR BOTH BROWSER SAMPLES, and it is not this port's doing:
+      `Samples.WebTriangle`, which the row above records as building and publishing, fails today
+      at `wasm-ld` with the SAME twenty undefined symbols this one does, every one of them a
+      WGPU-NATIVE EXTENSION that emdawnwebgpu does not implement (`wgpuDevicePoll`,
+      `wgpuInstanceEnumerateAdapters`, `wgpuGenerateReport`, `wgpuGetVersion`,
+      `wgpuQueueSubmitForIndex`, `wgpuQueueGetTimestampPeriod`, the pipeline statistics queries,
+      `wgpuRenderPassEncoderMultiDrawIndexedIndirectCount`, the immediates setters, the two
+      trusted and SPIR-V shader module creates, and the Metal getters). The managed side compiles
+      clean; the binding's surface and the browser port's have diverged since that row was
+      measured. WHAT IS OWED: either the binding declares those entry points weakly for the
+      browser, or the web build passes `WasmAllowUndefinedSymbols` and the backend keeps off
+      them, which is a decision about the web tier rather than about a sample.
+- [ ] `Samples.WebScene` (54), `Samples.WebScene.App` (885) and `Samples.WebScene.Web` (51).
+      BLOCKED on the Navigation plugin: the shared scene bakes a navmesh and walks six crowd
+      agents over it, which is one of the features it exists to show, so it waits with
+      Navigation (and on the web link above).
 
 ## After the first pass
 
