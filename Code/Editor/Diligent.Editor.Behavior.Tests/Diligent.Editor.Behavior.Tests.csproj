@@ -17,6 +17,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Editor.Behavior\Diligent.Editor.Behavior.csproj" />
+    <!-- The fixture projects reference this assembly's own copy of the contract, which is what
+         makes the shared-identity case real: a game must derive from the SAME EntityBehavior the
+         editor knows. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Behavior\Diligent.Behavior.csproj" />
   </ItemGroup>
 
 </Project>

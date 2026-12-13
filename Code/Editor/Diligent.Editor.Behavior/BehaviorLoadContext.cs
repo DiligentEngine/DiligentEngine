@@ -1,0 +1,72 @@
+using System;
+using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
+using System.Runtime.Loader;
+
+namespace Diligent.Editor.Behavior;
+
+/// A collectible context for a game's own assembly.
+///
+/// COLLECTIBLE BECAUSE A REBUILD REPLACES IT, which is the third thing decision 34 owed: an author
+/// edits a behaviour, the editor builds it again, and the previous assembly has to go for the new
+/// one to be the one that runs. A default-context load never unloads, so the second build would
+/// be ignored and the editor would show stale classes until it restarted.
+///
+/// EDITOR SIDE BY NECESSITY, not by preference: the hot reload spike measured that
+/// LoadFromAssemblyPath is [RequiresUnreferencedCode] and throws PlatformNotSupportedException
+/// under NativeAOT, so it cannot sit in an assembly the player links.
+///
+/// THE ENGINE'S ASSEMBLIES ARE SHARED, NOT RELOADED, and this is the part that is easy to get
+/// wrong. A game references Diligent.Behavior for its bases; if this context loaded its own copy,
+/// the `RunBehavior` a game derives from would be a DIFFERENT TYPE from the one the editor knows,
+/// every `is` check would answer false, and the describer would report an assembly with no
+/// behaviours in it. So Load answers null for anything the default context already has, which
+/// hands resolution back to the default context and keeps one identity per type.
+internal sealed class BehaviorLoadContext : AssemblyLoadContext
+{
+    private readonly AssemblyDependencyResolver m_resolver;
+
+    public BehaviorLoadContext(string assemblyPath)
+        : base(name: "Diligent.Behavior.Game", isCollectible: true)
+    {
+        // Reads the assembly's .deps.json, which is how a game's own package references resolve
+        // without the editor knowing what they are.
+        m_resolver = new AssemblyDependencyResolver(assemblyPath);
+    }
+
+    /// SUPPRESSED, NOT SOLVED, and the reason is the module's whole shape. LoadFromAssemblyPath
+    /// is [RequiresUnreferencedCode] because a trimmer cannot see what an assembly loaded at run
+    /// time needs; this assembly is the EDITOR'S and is never linked into a player, which is why
+    /// decision 34 put the loading here rather than in Foundation. An override cannot declare the
+    /// requirement its base does not, so the suppression carries the justification instead.
+    [UnconditionalSuppressMessage("SingleFile", "IL2026",
+        Justification = "Editor only: a game's assembly is loaded at run time by design, and this "
+            + "assembly is never linked into a trimmed or NativeAOT player.")]
+    protected override Assembly? Load(AssemblyName assemblyName)
+    {
+        if (assemblyName.Name == null)
+        {
+            return null;
+        }
+
+        // SHARED IF THE EDITOR ALREADY HAS IT. Checked by name against what is loaded rather than
+        // by a list of engine assemblies, so a game that references any part of the engine gets
+        // the editor's copy of it and the types match.
+        foreach (Assembly loaded in Default.Assemblies)
+        {
+            if (string.Equals(loaded.GetName().Name, assemblyName.Name, StringComparison.Ordinal))
+            {
+                return null;
+            }
+        }
+
+        string? path = m_resolver.ResolveAssemblyToPath(assemblyName);
+        return (path != null) ? LoadFromAssemblyPath(path) : null;
+    }
+
+    protected override IntPtr LoadUnmanagedDll(string unmanagedDllName)
+    {
+        string? path = m_resolver.ResolveUnmanagedDllToPath(unmanagedDllName);
+        return (path != null) ? LoadUnmanagedDllFromPath(path) : IntPtr.Zero;
+    }
+}
