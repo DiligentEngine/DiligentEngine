@@ -76,12 +76,13 @@ public static class PipelineRegistration
     /// The Beef had 11: the script file and script assembly importers go with the scripting.
     public const int ImporterCount = 9;
 
-    /// The creators every build has: 27 and the GUI's two, the materials domain contributing one
+    /// The creators every build has: 28 and the GUI's two, the behaviour class
+    /// joining when its cook landed, the materials domain contributing one
     /// per built-in shading rather than one creator. The Beef had 28 + the GUI's, plus three per
     /// script language and a project creator for each whose classes build together; the script
     /// creators go with the scripting, and so does the count that depended on how many languages
     /// were loaded.
-    public const int CreatorCount = 27 + GuiAssetKinds;
+    public const int CreatorCount = 28 + GuiAssetKinds;
 
     /// Registers every asset, product and resource type into the global serializable registry. A
     /// headless cook needs these because reading constructs a cooked product BY TYPE NAME. Once at
@@ -221,6 +222,7 @@ public static class PipelineRegistration
         ShaderCreators.Register(registry);
         HeightfieldCreators.Register(registry);
         TextureCreators.Register(registry);
+        BehaviorCreators.Register(registry);
     }
 
     /// Fills `registry` with every OS file importer the engine ships, the drag and drop and MCP
