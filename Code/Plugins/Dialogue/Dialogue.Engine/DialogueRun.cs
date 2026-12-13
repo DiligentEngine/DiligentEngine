@@ -838,7 +838,12 @@ internal static class OneShots
 }
 
 /// The runner a run holds, with the run's host (`run.Get&lt;DialogueRunService&gt;()`).
-public sealed class DialogueRunService : DialogueRunner
+/// DISPOSABLE, which the Beef's service was not: a Beef run DELETED a service it owned when it
+/// was removed, and the host's destructor let go of the scene's fade and the resources it held.
+/// A C# run disposes an owned service instead, so what that destructor did lives here; without it
+/// a plugin unloading mid conversation would leave the scene faded to black with no one to lift
+/// it.
+public sealed class DialogueRunService : DialogueRunner, IDisposable
 {
     private readonly DialogueRunHost m_runHost;
 
@@ -868,6 +873,11 @@ public sealed class DialogueRunService : DialogueRunner
         base.OnRunStopping(run);
         m_runHost.Detach();
     }
+
+    /// Removed from its run (a plugin unloading, or the run itself going): everything the host
+    /// holds let go of. The same call as a stop makes, which asking twice costs nothing, and a
+    /// run that stops and plays again stages and releases again as before.
+    public void Dispose() => m_runHost.Detach();
 }
 
 /// The contribution that gives every run its runner.

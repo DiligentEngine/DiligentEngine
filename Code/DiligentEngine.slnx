@@ -483,6 +483,7 @@
   </Folder>
   <Folder Name="/Integration/">
     <Project Path="Integration/Diligent.Integration.Composition/Diligent.Integration.Composition.csproj" />
+    <Project Path="Integration/Diligent.Integration.Plugins/Diligent.Integration.Plugins.csproj" />
     <Project Path="Integration/Diligent.Integration.ShaderBlocks/Diligent.Integration.ShaderBlocks.csproj" />
     <Project Path="Integration/Diligent.Integration.Shaders/Diligent.Integration.Shaders.csproj" />
     <Project Path="Integration/Diligent.Integration.TextureCompression/Diligent.Integration.TextureCompression.csproj" />

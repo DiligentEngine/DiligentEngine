@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,427 tests pass over 200 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows) with NOTHING failing, measured 2026-12-12 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
+| current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,837 tests pass over 218 suites and 3 skip (two Linux-only file permission cases and one GPU case) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the four `Integration` suites that need no plugin package, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 327 under `Code/` |
+| `.bf` files left to translate | 323 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -6256,7 +6256,7 @@ row of it is ported, the Foundation through the Editor, and no Beef source of it
       `[RequiresUnreferencedCode]`, which the editor is never trimmed under. And the test fixtures
       are `IDisposable` held in `using`, as every other ported bed is.
 
-## Block 9, `Integration`: 4 of 7 rows (9,719 lines over 39 files; 1 row dropped)
+## Block 9, `Integration`: 4 of 7 rows, and part of a fifth (9,719 lines over 39 files; 1 row dropped)
 
 The suites whose stories cross the collections, which is why they are here rather than in any one
 module's bed: each joins what two or more collections agree about, and neither side can see the
@@ -6306,8 +6306,43 @@ driven from script, and there is no script host to drive it.
       with two of them reports which one failed; that is why six cases stand for the Beef's two.
       And the fixture is the terrain probe bed's, which already answers for the three backends and
       skips with a reason where a device or the shader root is missing.
-- [ ] `Integration.Plugins` (0 code, 2,755 tests over 7 files, 31 cases). NOT STARTED: it needs
-      the plugin packages, which Block 7 is still filling.
+- [~] `Integration.Plugins` (0 code, 2,755 tests over 7 files, 31 cases). THE DIALOGUE HALF IS
+      IN: 1,530 of those lines over 4 files, as 1,636 over 6 C# files, 12 cases from the Beef's
+      14. The plugin linked as the engine's hosts link it, with its four parts and its manifest's
+      checks; a project that enables it loading it, its settings read into its type, its domain in
+      the composition, a runner in every run whose flags live in the run's save, and all of it
+      taken out again as it unloads; the runner staging a conversation in a run's scene (the fade
+      claimed and let go, a sequence bound to the cast's entity or to what the game bound, a
+      sequence's line track holding until it is advanced, the stock box on a real GUI); its assets
+      cooked through the standalone MCP host's tools, with its own `dialogue_validate` and
+      `dialogue_read`, its settings read and set over the wire, and File > New's three creators;
+      and its pages in an editor session, the cast's list editing, the text page's problems,
+      outline and preview.
+
+      FOUR DIVERGENCES, and a defect this suite found. A part registers from a
+      `[ModuleInitializer]`, which the runtime runs before the first use of its assembly, so a
+      suite that reads `PluginRegistry.Parts` asks for each part's module constructor by name
+      (`PluginParts.Link`) where a Beef part registered because the executable held the code. The
+      two beds and the four classes are one xunit COLLECTION, since the plugin registry, the
+      composition and the sequence track kinds are global and the Beef ran its cases one at a
+      time. `DialogueStore` takes its scratch folder from its caller, so classes running in
+      parallel do not read each other's files. The script halves are gone with the scripting: the
+      Beef's `DialogueScriptTests` (2 cases) drove the same runner from an AngelScript behaviour
+      through the `Dialogue` facade, and its conversation text is all that stays, since two of the
+      runner's cases play it.
+
+      THE DEFECT: `DialogueRunService` was not disposable, so a run that REMOVED it (a plugin
+      unloading mid conversation) left the host's claim on the scene's fade held and the screen
+      black with no one to lift it. A Beef run deleted an owned service and the host's destructor
+      let go; the C# run disposes one, so the service now implements `IDisposable` and disposes to
+      the same `Detach` a stop makes. `ProjectOwner` grew a `Close` beside its `Open` for the same
+      reason: the headless host's process ends with its project open, and a caller that outlives
+      one (this suite, which then removes the folder) had no way to let go.
+
+      WHAT IS LEFT is the rest of the row: `NativeSampleTests` and `NativeBehaviorCookTests`
+      (1,105 lines, 2 cases) need the NativeSample sample project's own plugin package, which is a
+      sample's code and lands with the samples, and `NavigationEditorTests` (120 lines, 1 case)
+      waits on the blocked Navigation plugin.
 - [ ] `Integration.Mcp` (0 code, 4,916 tests over 22 files, 61 cases). NOT STARTED: it needs the
       editor's MCP host and the sample projects it reads.
 - [-] `Integration.GuiScript` (929 over 4 files, 11 cases). DROPPED with the scripting, as above.

@@ -120,4 +120,22 @@ public sealed class ProjectOwner
         session.Plugins = Plugins.Host;
         session.ExportHooks = Plugins.ExportHooks;
     }
+
+    /// Lets go of what is open, in the order Open takes over in: the session cleared, then the
+    /// plugins, then the project. NOT NEEDED BY THE HOST, whose process ends with the project
+    /// open, and the counterpart a caller that outlives one needs (a suite that opens a scratch
+    /// project and then removes its folder). Idempotent.
+    public void Close(ProjectSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        session.Plugins = null;
+        session.ExportHooks = null;
+        session.Project = null;
+        session.PluginParts = null;
+        Plugins?.Dispose();
+        Plugins = null;
+        Project?.Dispose();
+        Project = null;
+    }
 }

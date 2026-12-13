@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- xunit v3 test projects are executables: the runner is linked into the test assembly.
+
+       A CROSS COLLECTION suite: a plugin package linked as the engine's hosts link it, loaded by
+       a project that enables it, cooked through the MCP tools and opened in editor pages. It
+       references a plugin's four parts the way an editor does, which no single collection may. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Integration.Plugins</RootNamespace>
+    <AssemblyName>Diligent.Integration.Plugins</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Editor\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <ProjectReference Include="..\..\Editor\Diligent.Editor.Mcp\Diligent.Editor.Mcp.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Composition\Diligent.Engine.Composition.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Run\Diligent.Engine.Run.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Sequence\Diligent.Engine.Sequence.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Registration\Diligent.Pipeline.Registration.csproj" />
+    <!-- The engine's official dialogue package, every part, as an editor links them. -->
+    <ProjectReference Include="..\..\Plugins\Dialogue\Dialogue.Editor\Dialogue.Editor.csproj" />
+    <ProjectReference Include="..\..\Plugins\Dialogue\Dialogue.Engine\Dialogue.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Dialogue\Dialogue.Pipeline\Dialogue.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Plugins\Dialogue\Dialogue.Tooling\Dialogue.Tooling.csproj" />
+  </ItemGroup>
+
+</Project>
