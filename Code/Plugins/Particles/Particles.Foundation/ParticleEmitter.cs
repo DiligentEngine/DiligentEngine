@@ -1,0 +1,146 @@
+using Diligent.Core;
+
+namespace Particles;
+
+/// Spawn TIMING only. It answers how many particles are due this frame and spawns none of
+/// them, which is what keeps the emission window, the bursts and the budget in one place.
+public sealed class ParticleEmitter
+{
+    public EmissionMode Mode = EmissionMode.Continuous;
+
+    // Each row where it does something: the spawn rate in the continuous modes, the bursts in the
+    // burst modes (VisibleWhen of the mode's raw value).
+
+    /// Particles per second, for the continuous modes.
+    [VisibleWhen("Mode=0,2")]
+    [Description("Particles a second")]
+    public float SpawnRate = 10.0f;
+
+    [VisibleWhen("Mode=1,2")]
+    public int BurstCount;
+
+    /// Seconds between bursts. Nought or less means ONE burst, on the first frame.
+    [VisibleWhen("Mode=1,2")]
+    [Description("Seconds between bursts; 0 bursts once")]
+    public float BurstInterval;
+
+    /// How many bursts before stopping. Nought is forever.
+    [VisibleWhen("Mode=1,2")]
+    [Description("Bursts in all; 0 bursts on and on")]
+    public int BurstCycles;
+
+    [DisplayName("Emits")]
+    [Description("Off: it emits only when another system's sub-emitter link spawns it")]
+    public bool IsEmitting = true;
+
+    /// The emission window in seconds. Nought emits forever.
+    [Description("Seconds it emits; 0 emits on and on")]
+    public float Duration;
+
+    /// Whether the window restarts when it runs out, rather than emitting once and stopping.
+    [Description("With a duration: emits for it again and again")]
+    public bool Looping = true;
+
+    private float m_cycleTime;
+    private float m_spawnAccumulator;
+    private float m_burstTimer;
+    private int m_burstCyclesCompleted;
+    private bool m_singleBurstDone;
+
+    /// A one-shot whose duration has run out (its cycle starts over on Reset).
+    public bool CycleDone => (Duration > 0.0f) && !Looping && (m_cycleTime >= Duration);
+
+    /// How many particles are due this frame.
+    ///
+    /// The continuous rate is ACCUMULATED rather than rounded per frame, so a rate below one
+    /// per frame still emits at the right average and a frame rate change does not change how
+    /// many particles come out. `rateScale` thins the emission (level of detail): applied to the
+    /// rate before it gathers, so a slow emitter at half detail still spawns, at half its rate.
+    public int CalculateSpawnCount(float deltaTime, float rateScale = 1.0f)
+    {
+        if (!IsEmitting)
+        {
+            return 0;
+        }
+
+        if (Duration > 0.0f)
+        {
+            m_cycleTime += deltaTime;
+            if (m_cycleTime >= Duration)
+            {
+                if (!Looping)
+                {
+                    // A one-shot done: the effect can finish.
+                    IsEmitting = false;
+                    return 0;
+                }
+
+                // A loop rather than a modulo, so a step longer than the whole window still
+                // lands inside it.
+                while (m_cycleTime >= Duration)
+                {
+                    m_cycleTime -= Duration;
+                }
+
+                // The new cycle re-arms the bursts, which is what makes a looping one-shot
+                // burst fire again.
+                m_singleBurstDone = false;
+                m_burstCyclesCompleted = 0;
+            }
+        }
+
+        int count = 0;
+
+        if ((Mode == EmissionMode.Continuous) || (Mode == EmissionMode.ContinuousAndBurst))
+        {
+            m_spawnAccumulator += SpawnRate * rateScale * deltaTime;
+            int whole = (int)m_spawnAccumulator;
+            count += whole;
+
+            // The fraction is KEPT, which is the whole point of the accumulator.
+            m_spawnAccumulator -= whole;
+        }
+
+        if ((Mode == EmissionMode.Burst) || (Mode == EmissionMode.ContinuousAndBurst))
+        {
+            if (BurstInterval <= 0.0f)
+            {
+                if (!m_singleBurstDone)
+                {
+                    count += ScaledBurst(rateScale);
+                    m_singleBurstDone = true;
+                }
+            }
+            else
+            {
+                m_burstTimer += deltaTime;
+
+                // A while rather than an if, so a long step fires every burst it covers.
+                while ((m_burstTimer >= BurstInterval)
+                    && ((BurstCycles == 0) || (m_burstCyclesCompleted < BurstCycles)))
+                {
+                    count += ScaledBurst(rateScale);
+                    m_burstTimer -= BurstInterval;
+                    m_burstCyclesCompleted++;
+                }
+            }
+        }
+
+        return count;
+    }
+
+    /// Forgets the timing state, leaving the configuration alone.
+    public void Reset()
+    {
+        m_spawnAccumulator = 0.0f;
+        m_burstTimer = 0.0f;
+        m_burstCyclesCompleted = 0;
+        m_singleBurstDone = false;
+        m_cycleTime = 0.0f;
+    }
+
+    /// A burst thinned by the level of detail, rounded: a burst of one at half detail still
+    /// fires.
+    private int ScaledBurst(float rateScale) =>
+        (rateScale >= 1.0f) ? BurstCount : (int)((BurstCount * rateScale) + 0.5f);
+}

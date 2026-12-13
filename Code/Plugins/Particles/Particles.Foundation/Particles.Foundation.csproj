@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The particles plugin's own types, shared by its every part: a particle system's settings
+       (its emitter, its modules, its curves and ranges), the streams its state lives in, and the
+       CPU simulator that steps them. -->
+
+  <PropertyGroup>
+    <RootNamespace>Particles</RootNamespace>
+    <AssemblyName>Particles.Foundation</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Geometry.Resource\Diligent.Geometry.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Materials.Resource\Diligent.Materials.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The particles' value types, their streams, the modules, the emitter's timing, a system's
+       loop and the cooked effect's wire. -->
+
+  <PropertyGroup>
+    <RootNamespace>Particles.Tests</RootNamespace>
+    <AssemblyName>Particles.Foundation.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Particles.Foundation\Particles.Foundation.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+</Project>

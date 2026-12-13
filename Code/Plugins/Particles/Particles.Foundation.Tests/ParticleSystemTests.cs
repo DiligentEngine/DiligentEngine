@@ -1,0 +1,351 @@
+using Diligent.Core;
+using Xunit;
+using static Diligent.Core.Math;
+
+namespace Particles.Tests;
+
+/// The per frame loop: emission, integration, ageing, the budget, level of detail and
+/// determinism.
+public class ParticleSystemTests
+{
+    [Fact]
+    public void ContinuousEmissionSpawnsIntegratesAndAgesOut()
+    {
+        ParticleSystem system = new ParticleSystem(10000);
+        BuildFountain(system, 100.0f);
+
+        // A tenth of a second at a hundred a second.
+        system.Update(0.1f);
+        Assert.True((system.AliveCount >= 9) && (system.AliveCount <= 11));
+
+        // The velocity carried them up, so position was integrated.
+        Assert.True(system.Streams.Positions![0].Y > 0.0f);
+
+        system.Emitter.IsEmitting = false;
+        for (int i = 0; i < 300; i++)
+        {
+            system.Update(0.016f);
+        }
+
+        Assert.Equal(0, system.AliveCount);
+    }
+
+    /// A moving emitter passes its velocity on: the displacement over one step divided by that
+    /// step's time, however long the system has run.
+    [Fact]
+    public void TheEmittersVelocityIsItsDisplacementOverTheStep()
+    {
+        ParticleSystem system = new ParticleSystem(100);
+        VelocityInitializer velocity = system.AddInitializer<VelocityInitializer>();
+        velocity.BaseVelocity = new Float3(0, 0, 0);
+        velocity.VelocityInheritance = 1.0f;
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(5.0f, 5.0f);
+        system.Emitter.Mode = EmissionMode.Continuous;
+        system.Emitter.SpawnRate = 0.0f;
+
+        // Run a while standing still, so the total time is far from one step's.
+        for (int i = 0; i < 50; i++)
+        {
+            system.Update(0.1f);
+        }
+
+        Assert.Equal(0, system.AliveCount);
+
+        // Move one unit along x during one tenth of a second that spawns: ten units a second.
+        system.Emitter.SpawnRate = 100.0f;
+        system.Position = new Float3(1, 0, 0);
+        system.Update(0.1f);
+        Assert.True(system.AliveCount > 0);
+        Float3 v = system.Streams.StartVelocities![0];
+        Assert.Equal(10.0f, v.X, 1e-3f);
+        Assert.Equal(0.0f, v.Y, 1e-3f);
+    }
+
+    [Fact]
+    public void TheBudgetIsAHardCap()
+    {
+        ParticleSystem system = new ParticleSystem(50);
+        BuildFountain(system, 100000.0f);
+        for (int i = 0; i < 10; i++)
+        {
+            system.Update(0.1f);
+        }
+
+        Assert.True(system.AliveCount <= 50);
+    }
+
+    [Fact]
+    public void ModulesCanBeAddedAndRemoved()
+    {
+        ParticleSystem system = new ParticleSystem(100);
+        BuildFountain(system);
+        Assert.Equal(4, system.InitializerCount);
+        Assert.Equal(1, system.BehaviorCount);
+
+        system.RemoveInitializer(0);
+        Assert.Equal(3, system.InitializerCount);
+        system.RemoveBehavior(0);
+        Assert.Equal(0, system.BehaviorCount);
+
+        // Out of range is a no-op, not a crash.
+        system.RemoveInitializer(99);
+        Assert.Equal(3, system.InitializerCount);
+    }
+
+    [Fact]
+    public void ReorderingPreservesIdentityAndRespectsBounds()
+    {
+        ParticleSystem system = new ParticleSystem(100);
+        GravityBehavior gravity = system.AddBehavior<GravityBehavior>();
+        DragBehavior drag = system.AddBehavior<DragBehavior>();
+        WindBehavior wind = system.AddBehavior<WindBehavior>();
+        Assert.Same(gravity, system.GetBehavior(0));
+        Assert.Same(wind, system.GetBehavior(2));
+
+        system.MoveBehavior(2, 0);
+        Assert.Same(wind, system.GetBehavior(0));
+        Assert.Same(gravity, system.GetBehavior(1));
+        Assert.Same(drag, system.GetBehavior(2));
+
+        system.MoveBehavior(0, 2);
+        Assert.Same(wind, system.GetBehavior(2));
+        Assert.Same(gravity, system.GetBehavior(0));
+
+        system.MoveBehavior(0, 5);
+        Assert.Same(gravity, system.GetBehavior(0));
+        Assert.Equal(3, system.BehaviorCount);
+    }
+
+    [Fact]
+    public void ResizingTheBudgetRedeclaresTheStreams()
+    {
+        ParticleSystem system = new ParticleSystem(50);
+        BuildFountain(system, 500.0f);
+        Assert.Equal(50, system.MaxParticles);
+        for (int i = 0; i < 30; i++)
+        {
+            system.Step(1.0f / 60.0f);
+        }
+
+        Assert.Equal(50, system.AliveCount);
+
+        system.SetMaxParticles(2000);
+        Assert.Equal(2000, system.MaxParticles);
+
+        // The resize restarts the alive set: the old streams are gone.
+        Assert.Equal(0, system.AliveCount);
+
+        for (int i = 0; i < 60; i++)
+        {
+            system.Step(1.0f / 60.0f);
+        }
+
+        Assert.True(system.AliveCount > 50);
+
+        // The same value changes nothing and does not restart it.
+        system.SetMaxParticles(2000);
+        Assert.Equal(2000, system.MaxParticles);
+        Assert.True(system.AliveCount > 50);
+    }
+
+    [Fact]
+    public void ABurstWithNoIntervalFiresOnce()
+    {
+        ParticleSystem system = new ParticleSystem(1000);
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(5.0f, 5.0f);
+        system.Emitter.Mode = EmissionMode.Burst;
+        system.Emitter.BurstCount = 20;
+        system.Emitter.BurstInterval = 0.0f;
+
+        system.Update(0.016f);
+        Assert.Equal(20, system.AliveCount);
+        system.Update(0.016f);
+        Assert.Equal(20, system.AliveCount);
+    }
+
+    [Fact]
+    public void AOneShotDurationStopsAndALoopingOneRearms()
+    {
+        ParticleEmitter oneShot = new ParticleEmitter
+        {
+            Mode = EmissionMode.Continuous,
+            SpawnRate = 100.0f,
+            Duration = 0.1f,
+            Looping = false,
+        };
+
+        Assert.Equal(5, oneShot.CalculateSpawnCount(0.05f));
+        Assert.Equal(0, oneShot.CalculateSpawnCount(0.10f));
+
+        ParticleEmitter looping = new ParticleEmitter
+        {
+            Mode = EmissionMode.Continuous,
+            SpawnRate = 100.0f,
+            Duration = 0.1f,
+            Looping = true,
+        };
+
+        Assert.Equal(5, looping.CalculateSpawnCount(0.05f));
+        Assert.True(looping.CalculateSpawnCount(0.10f) > 0);
+    }
+
+    [Fact]
+    public void TheSameSeedGivesTheSameParticles()
+    {
+        ParticleSystem a = new ParticleSystem(1000, 42);
+        ParticleSystem b = new ParticleSystem(1000, 42);
+        BuildFountain(a, 200.0f);
+        BuildFountain(b, 200.0f);
+        for (int i = 0; i < 20; i++)
+        {
+            a.Update(0.02f);
+            b.Update(0.02f);
+        }
+
+        Assert.Equal(b.AliveCount, a.AliveCount);
+        Assert.True(a.AliveCount > 0);
+        for (int i = 0; i < a.AliveCount; i++)
+        {
+            Assert.Equal(b.Streams.Positions![i].X, a.Streams.Positions![i].X, 0.001f);
+            Assert.Equal(b.Streams.Positions[i].Y, a.Streams.Positions[i].Y, 0.001f);
+        }
+    }
+
+    [Fact]
+    public void ResetReplaysFromTheSeed()
+    {
+        ParticleSystem system = new ParticleSystem(100, 12345);
+        system.AddInitializer<PositionInitializer>().Shape = EmissionShape.Sphere(3.0f);
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(5.0f, 5.0f);
+        system.Emitter.Mode = EmissionMode.Burst;
+        system.Emitter.BurstCount = 16;
+
+        system.Update(0.016f);
+        Assert.Equal(16, system.AliveCount);
+        Float3 first = system.Streams.Positions![3];
+
+        system.Reset();
+        system.Update(0.016f);
+        Assert.Equal(0.0f, Length(system.Streams.Positions[3] - first), 0.001f);
+    }
+
+    [Fact]
+    public void BeyondTheCullDistanceNothingSpawns()
+    {
+        ParticleSystem system = new ParticleSystem(1000);
+        BuildFountain(system, 100.0f);
+        system.LodStartDistance = 10.0f;
+        system.LodCullDistance = 20.0f;
+        system.Position = new Float3(0, 0, 0);
+
+        system.Update(0.1f, new Float3(100, 0, 0));
+        Assert.Equal(0.0f, system.LodRateMultiplier, 0.001f);
+        Assert.Equal(0, system.AliveCount);
+        Assert.True(system.IsLodCulled);
+    }
+
+    [Fact]
+    public void PrewarmPopulatesTheFirstFrame()
+    {
+        ParticleSystem system = new ParticleSystem(500);
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(10.0f, 10.0f);
+        system.Emitter.SpawnRate = 100.0f;
+
+        // A second of simulation before the first visible frame.
+        system.PrewarmTime = 1.0f;
+
+        system.Update(0.016f);
+        Assert.True(system.AliveCount > 50);
+    }
+
+    [Fact]
+    public void ACpuOnlyBehaviourKeepsTheSystemOnTheCpu()
+    {
+        ParticleSystem system = new ParticleSystem(4096)
+        {
+            DesiredMode = SimulationMode.Auto,
+        };
+
+        _ = system.AddBehavior<GravityBehavior>();
+        system.ResolveSimulationMode();
+        Assert.Equal(SimulationMode.GPU, system.ResolvedMode);
+
+        _ = system.AddBehavior<TurbulenceBehavior>();
+        system.ResolveSimulationMode();
+        Assert.Equal(SimulationMode.CPU, system.ResolvedMode);
+    }
+
+    [Fact]
+    public void ASmallSystemStaysOnTheCpuWhateverItSupports()
+    {
+        ParticleSystem system = new ParticleSystem(64)
+        {
+            DesiredMode = SimulationMode.Auto,
+        };
+
+        _ = system.AddBehavior<GravityBehavior>();
+        system.ResolveSimulationMode();
+
+        // The dispatch would cost more than the work.
+        Assert.Equal(SimulationMode.CPU, system.ResolvedMode);
+    }
+
+    /// The detail level scaled each step's whole spawn count: 30 a second at 60 steps a second
+    /// is 0 or 1 a step, and half of 1 truncated to 0, so a thinned slow emitter spawned
+    /// nothing.
+    [Fact]
+    public void ASlowEmitterAtHalfDetailStillSpawnsAtHalfItsRate()
+    {
+        ParticleSystem system = new ParticleSystem(1000);
+        BuildFountain(system, 30.0f);
+        system.LodStartDistance = 10.0f;
+        system.LodCullDistance = 30.0f;
+
+        // One second, the camera halfway through the fade.
+        for (int i = 0; i < 60; i++)
+        {
+            system.Update(1.0f / 60.0f, new Float3(20.0f, 0.0f, 0.0f));
+        }
+
+        // Halfway through the fade (with the minimum rate's floor, a little over a half).
+        float scale = system.LodRateMultiplier;
+        Assert.True((scale > 0.4f) && (scale < 0.7f), $"scale {scale}");
+
+        // A second at the thinned rate.
+        float expected = 30.0f * scale;
+        float alive = system.AliveCount;
+        Assert.True((alive >= expected - 2.0f) && (alive <= expected + 2.0f),
+            $"{alive} alive, {expected} expected");
+    }
+
+    /// The last position started at the origin: an emitter placed far away read the whole
+    /// distance as one step's motion, and its first particles flew off at it.
+    [Fact]
+    public void TheFirstStepInheritsNoVelocityFromTheEmittersPlace()
+    {
+        ParticleSystem system = new ParticleSystem(100);
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(1.0f, 1.0f);
+        VelocityInitializer velocity = system.AddInitializer<VelocityInitializer>();
+        velocity.BaseVelocity = new Float3(0, 0, 0);
+        velocity.VelocityInheritance = 1.0f;
+        system.Emitter.Mode = EmissionMode.Burst;
+        system.Emitter.BurstCount = 4;
+        system.Position = new Float3(500.0f, 0.0f, 0.0f);
+        system.Update(1.0f / 60.0f);
+        Assert.Equal(4, system.AliveCount);
+        float speed = Length(system.Streams.Velocities![0]);
+        Assert.True(speed < 0.01f, $"first particle at {speed} m/s");
+    }
+
+    /// An upward fountain: continuous emission, a two second life, and gravity.
+    private static void BuildFountain(ParticleSystem system, float rate = 100.0f)
+    {
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(2.0f, 2.0f);
+        system.AddInitializer<VelocityInitializer>().BaseVelocity = new Float3(0, 5, 0);
+        _ = system.AddInitializer<SizeInitializer>();
+        _ = system.AddInitializer<ColorInitializer>();
+        _ = system.AddBehavior<GravityBehavior>();
+        system.Emitter.Mode = EmissionMode.Continuous;
+        system.Emitter.SpawnRate = rate;
+    }
+}

@@ -463,6 +463,8 @@
     <Project Path="Plugins/Dialogue/Dialogue.Engine.Tests/Dialogue.Engine.Tests.csproj" />
     <Project Path="Plugins/Dialogue/Dialogue.Tooling/Dialogue.Tooling.csproj" />
     <Project Path="Plugins/Dialogue/Dialogue.Editor/Dialogue.Editor.csproj" />
+    <Project Path="Plugins/Particles/Particles.Foundation/Particles.Foundation.csproj" />
+    <Project Path="Plugins/Particles/Particles.Foundation.Tests/Particles.Foundation.Tests.csproj" />
   </Folder>
   <Folder Name="/Integration/" />
   <Folder Name="/Samples/" />

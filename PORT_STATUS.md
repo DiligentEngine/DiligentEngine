@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,427 tests pass over 200 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows) with NOTHING failing, measured 2026-12-12 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 587 under `Code/` |
+| `.bf` files left to translate | 514 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -5787,7 +5787,7 @@ waits on `Editor.Main`.
       COMPLETE: one call to `EditorMain.Run`, as the player's desktop entry is one call to its
       boot, now that `Editor.Main` is in.
 
-## Block 7, the plugins: 5 of 21 rows (57,246 lines over 365 files; 5 rows blocked, 3 dropped)
+## Block 7, the plugins: 6 of 21 rows (57,246 lines over 365 files; 5 rows blocked, 3 dropped)
 
 The packages beside the engine: a plugin is the PROJECT'S code, linked as its four parts (the
 foundation its every part shares, the engine part, the cook and the editor part), carrying its own
@@ -5948,6 +5948,37 @@ and the three dropped are AngelScript's.
       7,902 Beef lines over 23 files as 9,697 C# lines over 22 files, with 43 cases over the
       format, the checks, the levels and the runner. What the plugin DROPPED with the scripting is
       recorded in its rows: the script facade and the script surface.
+
+- [x] `Particles.Foundation` (3,675 code, 1,916 tests; measured 3,675 code lines over 64 files
+      and 1,916 test lines over 9, 4,281 over 64 C# files and 2,109 over 9, 78 cases). COMPLETE.
+      The particles plugin's own types: the value types (ranges sampled by ONE factor, the eight
+      key curves over Core's keys and gradients, the emission shapes, the flipbook grid, the trail
+      settings and the sub-emitter link), the structure of arrays the state lives in, the modules
+      (seven initializers, twelve behaviours and the analytic collision), the emitter's timing,
+      the system's per frame loop, an effect of systems with its instance, and the cooked effect
+      with its polymorphic wire.
+
+      A CURVE'S KEYS ARE AN INLINE ARRAY (`Buffer8<CurveKey>`, Core's own), where the Beef wrote a
+      fixed sized array field: the curve stays a VALUE, which is the reason its comment gives for
+      the fixed cap, and the keys travel as a span rather than through a pointer to the field. The
+      collision behaviour's shapes are `Buffer4<T>` the same way, and its constructor sets each
+      element to its own default, since an inline array leaves them zeroed and a zeroed plane has
+      no normal.
+
+      THE UPDATE CONTEXT IS A REF STRUCT WITH A REF FIELD, where the Beef held a `Random*`: every
+      module in one update draws from the system's one generator, so a system with a seed replays
+      exactly, and nothing copies it. The context is made per update and passed down, never
+      stored, which is what lets it be a ref struct at all; `HasRng` stands where the Beef could
+      read a null pointer.
+
+      A CPU STREAM HANDS OUT SPANS, not a pointer: `Data` for the whole array and `Slice(count)`
+      for the live prefix, with the indexer by reference as before. The sub-emitter's
+      deterministic probability gate reads the position's bits through `BitConverter`, where the
+      Beef took the address of a local float.
+
+      The lists the trail state needs are grown by a `Resize` helper, since C#'s List has none,
+      and the module registry names `CollisionBehavior` by hand for the same reason the Beef did:
+      it describes itself rather than carrying the attribute the generator reads.
 
 ## After the first pass
 
