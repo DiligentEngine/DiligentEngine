@@ -22,6 +22,8 @@ public sealed class TypeCatalog
     private readonly List<TypeDescriptor> m_types = [];
     private readonly Dictionary<string, TypeDescriptor> m_byFullName = [];
 
+    private Action<string>? m_observer;
+
     /// The types, in the order they were registered.
     public IReadOnlyList<TypeDescriptor> Types => m_types;
 
@@ -40,7 +42,19 @@ public sealed class TypeCatalog
         }
 
         m_types.Add(type);
+
+        // ONLY ON A REAL INSERT, which is what makes the observer usable for reversal: a name
+        // the catalog already held is still owned by whoever put it there first.
+        m_observer?.Invoke(type.FullName);
     }
+
+    /// Watches registrations as they happen. ONE at a time, replacing any previous.
+    ///
+    /// The plugin host's recording hook, and the same one SerializableRegistry offers for the
+    /// same reason: the loader needs what a plugin's load added in order to take it back, and
+    /// comparing snapshots either side of the load cannot tell a name the plugin added from one
+    /// that was already there. Pass null to stop watching.
+    public void SetRegistrationObserver(Action<string>? observer) => m_observer = observer;
 
     /// Takes a description back out, true if it was there.
     ///

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 
 namespace Diligent.Runtime.Tests;
@@ -25,6 +26,14 @@ internal sealed class TestPart : PluginPart
 
     public bool RegistersASerializable { get; set; }
 
+    /// Whether the load DESCRIBES a type, which is what a plugin's reflect catalog does: the
+    /// loader observes the catalog across the load exactly as it observes the serializable
+    /// registry, so a description comes back out with the part.
+    public bool DescribesAType { get; set; }
+
+    /// The full name of what DescribesAType adds.
+    public const string DescribedTypeName = "Plugin.Probe.DescribedType";
+
     /// Off for tests that only care about ordering. Two parts registering the SAME subsystem type
     /// is a genuine conflict, and not the thing under test here.
     public bool RegistersASubsystem { get; set; } = true;
@@ -47,6 +56,12 @@ internal sealed class TestPart : PluginPart
         {
             GlobalSerializableRegistry.Current.Register(PluginOwnedType.StableTypeId,
                 () => new PluginOwnedType());
+        }
+
+        if (DescribesAType)
+        {
+            GlobalTypeCatalog.Current.Add(new TypeDescriptor("DescribedType", "Plugin.Probe",
+                null, [], [], []));
         }
     }
 

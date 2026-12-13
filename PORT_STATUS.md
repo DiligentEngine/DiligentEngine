@@ -8195,11 +8195,35 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     PLUGIN's at all, a plugin arriving after the host was built; on the domain, a plugin's types
     are described from the moment its domain joins (`AddPluginDomain`) in whatever host loaded it.
 
-    AND THEY GO WHEN IT GOES. `TypeCatalog.Remove` is new, and the root notes the full names a
-    plugin domain's catalog ADDED (the delta off the catalog, so a name another module had already
-    described is not in the list) and removes exactly those as the domain comes out. A tool still
-    answering `type_info` about a disabled plugin's types would be describing a surface the host
-    no longer has, which is the comfortable lie the reflection module exists to avoid.
+    AND THEY GO WHEN THE PLUGIN GOES, through the mechanism the tree already had for this.
+    `TypeCatalog` gains a `Remove` and a REGISTRATION OBSERVER, the same pair
+    `SerializableRegistry` offers, and `PluginLoader` arms the catalog's observer across a part's
+    `Load` beside the registry's, records the full names, and reverses them in `ReverseRecorded`
+    with everything else the part did. A tool still answering `type_info` about a disabled
+    plugin's types would be describing a surface the host no longer has, which is the comfortable
+    lie the reflection module exists to avoid.
+
+    THE FIRST CUT DID THIS AT THE COMPOSITION ROOT, by noting the delta a plugin domain's catalog
+    added and removing it when the domain came out. It worked, and it was the wrong place twice
+    over: a second mechanism for a job `PluginLoader` already does for serializables, and a
+    narrower one, since it could only catch what a DOMAIN's catalog added rather than whatever
+    the part registered. The observer catches both and the root books nothing, so
+    `RemovePluginDomain` now leaves the descriptions alone, which is right while the plugin is
+    still loaded. Raptor does it the same way, and said so first: its `TypeRegistry` has an
+    `Unregister` and a `SetRegistrationObserver` that its own plugin loader installs, with the
+    reason written on it ("a registry entry pointing into an unloaded module is a dangling
+    read"); this port has no such pointer to dangle, but it has the same lie to avoid.
+
+    AND THE COMPOSITION IS RAPTOR'S, arrived at from this tree's own structure and then checked
+    against it. `Engine.Domain/Domain.cppm` carries `registerReflection` beside `installScene`,
+    `registerScriptFacade` and `resources`; `CompositionImpl.cpp`'s
+    `RegisterAllSceneComponentReflection` registers the one type no domain owns
+    (`scene::RegisterEntityRefReflection`) and then walks every domain's; and `AddPluginDomain`
+    calls a joining domain's registrar at once. All four are what this does. ONE DIFFERENCE,
+    deliberate: Raptor's registrar rides on the SCENE module (`SceneModule{id, installScene,
+    registerReflection}`, and `HasScene` is true if either is set), so a domain that only
+    reflects counts as a scene owner. Here it is a facet of its own with its own `HasReflection`,
+    because the input domain reflects the shell's key codes and has no scene content at all.
 
     WHAT IT TURNED UP, and this is the larger half: EIGHT PROJECTS carried `[Reflect]` types with
     NO CATALOG IN THE PROJECT, so the attribute did nothing at all and ten types were described

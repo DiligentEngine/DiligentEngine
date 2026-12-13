@@ -1,3 +1,4 @@
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Xunit;
 
@@ -87,6 +88,42 @@ public class PluginLoaderTests
         {
             GlobalSerializableRegistry.Current.Clear();
         }
+    }
+
+    /// The reflect catalog is observed the same way, and for the same reason: the MCP reflection
+    /// tools and an inspector read it, so a tool still describing a disabled plugin's types is
+    /// telling an agent about a surface the host no longer has.
+    ///
+    /// THE COMPOSITION DOES NOT BOOK THIS. A plugin's domain registers its catalog inside the
+    /// part's own Load, which is the window the loader observes, so there is one mechanism for
+    /// the job rather than two.
+    [Fact]
+    public void APluginsTypeDESCRIPTIONSAreTakenBackOnUnloadToo()
+    {
+        using SubsystemManager context = new SubsystemManager();
+        Trace.Clear();
+
+        // Something the HOST described, which must survive the plugin coming and going.
+        GlobalTypeCatalog.Current.Add(new TypeDescriptor("HostDescribed", "Host.Probe", null,
+            [], [], []));
+        int before = GlobalTypeCatalog.Current.Count;
+
+        TestPart plugin = new TestPart("describer") { DescribesAType = true };
+        using PluginLoader host = new PluginLoader();
+        host.AddPart(plugin, new PluginContext(HostRole.Player, context, plugin.PluginId));
+
+        Assert.NotNull(GlobalTypeCatalog.Current.Find(TestPart.DescribedTypeName));
+        Assert.Equal(before + 1, GlobalTypeCatalog.Current.Count);
+
+        host.UnloadAll();
+
+        Assert.Null(GlobalTypeCatalog.Current.Find(TestPart.DescribedTypeName));
+        Assert.NotNull(GlobalTypeCatalog.Current.Find("Host.Probe.HostDescribed"));
+        Assert.Equal(before, GlobalTypeCatalog.Current.Count);
+
+        // And the host's description stays for the next case to find, since the catalog is
+        // process wide and has no Clear: what this suite adds, it names apart.
+        _ = GlobalTypeCatalog.Current.Remove("Host.Probe.HostDescribed");
     }
 
     /// A plugin that registers nothing takes nothing away, which is the case that would otherwise

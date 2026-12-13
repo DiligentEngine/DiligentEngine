@@ -55,11 +55,6 @@ public static class EngineComposition
     private static List<ulong>? s_pluginTokens;
     private static ulong s_nextToken = 1;
 
-    /// What each plugin domain's catalog ADDED to the process wide one, by full name, so removing
-    /// the domain removes exactly those descriptions and nothing a module or another plugin
-    /// contributed. Parallel to s_pluginTokens.
-    private static List<List<string>>? s_pluginReflected;
-
     /// Every domain: the engine's in scene construction order, then the ones plugins added. Built
     /// on first use.
     public static List<DomainModule> Modules
@@ -121,32 +116,16 @@ public static class EngineComposition
 
         // And its types are described from here on, for the same reason its resource types are
         // registered here: the host composed the catalogs before this plugin existed. The
-        // PROCESS WIDE catalog, which is the one a host's tools read. What it adds is noted so
-        // that removing the domain can take exactly that back out.
-        s_pluginReflected ??= [];
-        s_pluginReflected.Add(AddReflectionAndNote(module, GlobalTypeCatalog.Current));
+        // PROCESS WIDE catalog, which is the one a host's tools read.
+        //
+        // NOTHING IS NOTED HERE about what was added. A plugin's part registers inside its own
+        // Load, and PluginLoader observes the catalog across that window exactly as it observes
+        // the serializable registry, so the loader takes the descriptions back out when the
+        // part unloads. Noting the delta here as well would be a second mechanism for one job,
+        // and a narrower one: it would catch only what a domain's catalog added.
+        module.RegisterReflection(GlobalTypeCatalog.Current);
 
         return token;
-    }
-
-    /// Registers a plugin domain's catalogs and returns the full names that were NEW.
-    ///
-    /// The delta is read off the catalog rather than asked of the registrar, because a generated
-    /// RegisterAll does not report what it added and should not have to: it adds, and a name the
-    /// catalog already holds keeps the description it holds. A type another module had already
-    /// described is therefore NOT in this list, which is what makes removal safe.
-    private static List<string> AddReflectionAndNote(DomainModule module, TypeCatalog catalog)
-    {
-        int before = catalog.Count;
-        module.RegisterReflection(catalog);
-
-        List<string> added = [];
-        for (int i = before; i < catalog.Count; i++)
-        {
-            added.Add(catalog.Types[i].FullName);
-        }
-
-        return added;
     }
 
     /// Takes a plugin's domain back out. An unknown token does nothing.
@@ -167,17 +146,10 @@ public static class EngineComposition
         s_pluginModules!.RemoveAt(index);
         Rebuild();
 
-        // Its descriptions go with it: a tool answering type_info about a disabled plugin's types
-        // would be describing a surface the host no longer has.
-        if ((s_pluginReflected != null) && (index < s_pluginReflected.Count))
-        {
-            foreach (string fullName in s_pluginReflected[index])
-            {
-                _ = GlobalTypeCatalog.Current.Remove(fullName);
-            }
-
-            s_pluginReflected.RemoveAt(index);
-        }
+        // Its DESCRIPTIONS are not removed here: PluginLoader recorded them as the part's load
+        // registered them and reverses them with everything else the part did. A domain taken out
+        // while its plugin stays loaded (nothing does that today) keeps its types described,
+        // which is correct: the plugin is still there.
     }
 
     /// Every domain's reflect catalogs, into the catalog given or the process wide one.

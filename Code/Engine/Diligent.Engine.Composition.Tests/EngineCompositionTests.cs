@@ -187,11 +187,16 @@ public sealed class EngineCompositionTests
         Assert.Equal(once, catalog.Count);
     }
 
-    /// A PLUGIN's types are described from the moment its domain joins and not before, and they
-    /// go when it does. A host cannot name a plugin's catalog, having been built before the
-    /// plugin existed, which is the whole reason the facet rides on the domain.
+    /// A PLUGIN's types are described from the moment its domain joins and not before. A host
+    /// cannot name a plugin's catalog, having been built before the plugin existed, which is the
+    /// whole reason the facet rides on the domain.
+    ///
+    /// TAKING THEM BACK IS THE LOADER'S, not this root's: a part registers its catalog inside
+    /// its own Load, and PluginLoader observes the catalog across that window exactly as it
+    /// observes the serializable registry. So removing the DOMAIN leaves the descriptions, which
+    /// is correct while the plugin is still loaded, and the loader's own case pins the reversal.
     [Fact]
-    public void APluginDomainBringsItsDescriptionsAndTakesThemAway()
+    public void APluginDomainBringsItsDescriptions()
     {
         TypeDescriptor described = new TypeDescriptor("ProbeEffect", "Plugin.Probe", null, [], [],
             []);
@@ -203,10 +208,12 @@ public sealed class EngineCompositionTests
         Assert.NotEqual(0u, token);
         Assert.Same(described, GlobalTypeCatalog.Current.Find("Plugin.Probe.ProbeEffect"));
 
-        // Gone with the plugin: a tool still answering type_info here would be describing a
-        // surface the host no longer has.
         EngineComposition.RemovePluginDomain(token);
-        Assert.Null(GlobalTypeCatalog.Current.Find("Plugin.Probe.ProbeEffect"));
+        Assert.Same(described, GlobalTypeCatalog.Current.Find("Plugin.Probe.ProbeEffect"));
+
+        // This suite's own, taken out so it does not leak into the process wide catalog the
+        // other cases read.
+        Assert.True(GlobalTypeCatalog.Current.Remove("Plugin.Probe.ProbeEffect"));
     }
 
     [Fact]

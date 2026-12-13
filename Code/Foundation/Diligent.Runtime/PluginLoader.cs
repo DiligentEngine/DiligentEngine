@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 
 namespace Diligent.Runtime;
@@ -15,6 +16,11 @@ internal sealed class PluginEntry
 
     /// Serializable ids its load added, so they can be taken back when it unloads.
     public List<ulong> RegisteredIds = [];
+
+    /// Reflected type names its load described, by full name, taken back the same way: a tool
+    /// answering type_info about a disabled plugin's types describes a surface the host no
+    /// longer has.
+    public List<string> RegisteredTypeNames = [];
 
     /// One list per extra recorder, in the host's recorder order, holding what that recorder saw
     /// the part add.
@@ -41,10 +47,14 @@ internal sealed class PluginEntry
 /// reversed although another party still owns it. The observer fires only on a real insert, which
 /// is exactly the set that has to come back out.
 ///
-/// There is no runtime type registry to reverse: ids are hashed from names rather than handed out
-/// by a loader. What the extension point does cover is anything a plugin registers in a layer
-/// ABOVE Runtime (a scene manager's contributions being the case that exists today), which plugs
-/// in through AddRecorder, so one unload still reverses everything the part did.
+/// TWO REGISTRIES ARE OBSERVED, for the same reason and in the same way: the serializable
+/// factories, without which a plugin's types stay constructible, and the reflect catalog, which
+/// is what the MCP reflection tools and an inspector read. Serializable ids are hashed from
+/// names rather than handed out by a loader, so there is nothing to reverse about the ids
+/// themselves; what has to come back out is the registration. What the extension point covers
+/// beyond those is anything a plugin registers in a layer ABOVE Runtime (a scene manager's
+/// contributions being the case that exists today), which plugs in through AddRecorder, so one
+/// unload still reverses everything the part did.
 public sealed class PluginLoader : IDisposable
 {
     private readonly List<PluginEntry> m_entries = [];
@@ -137,6 +147,7 @@ public sealed class PluginLoader : IDisposable
     private void LoadRecording(PluginEntry entry)
     {
         GlobalSerializableRegistry.Current.SetRegistrationObserver(entry.RegisteredIds.Add);
+        GlobalTypeCatalog.Current.SetRegistrationObserver(entry.RegisteredTypeNames.Add);
 
         // One sink per recorder, in recorder order, so ReverseRecorded can pair them up.
         entry.Recorded.Clear();
@@ -159,6 +170,7 @@ public sealed class PluginLoader : IDisposable
             m_recorders[i].Disarm();
         }
 
+        GlobalTypeCatalog.Current.SetRegistrationObserver(null);
         GlobalSerializableRegistry.Current.SetRegistrationObserver(null);
     }
 
@@ -188,5 +200,14 @@ public sealed class PluginLoader : IDisposable
         }
 
         entry.RegisteredIds.Clear();
+
+        // The descriptions LAST: they are data about types rather than a way of making one, so
+        // nothing above them is waiting on their removal.
+        for (int i = entry.RegisteredTypeNames.Count - 1; i >= 0; i--)
+        {
+            _ = GlobalTypeCatalog.Current.Remove(entry.RegisteredTypeNames[i]);
+        }
+
+        entry.RegisteredTypeNames.Clear();
     }
 }
