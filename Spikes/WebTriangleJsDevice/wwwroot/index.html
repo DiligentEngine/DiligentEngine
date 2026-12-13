@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebGPU device from JS, spike</title>
+  <!-- The asset pipeline fills these two in: the module preload and the importmap that maps
+       ./_framework/dotnet.js and ./main.js onto their fingerprinted names. -->
+  <link rel="preload" id="webassembly" />
+  <script type="importmap"></script>
+  <style>
+    html, body { margin: 0; background: #14151a; color: #d8dae0;
+                 font: 14px/1.5 system-ui, sans-serif; }
+    /* The BACKING size is set on the element below and the spike configures the same numbers. */
+    #canvas { display: block; margin: 16px auto; border: 1px solid #2b2e36; }
+    #log { margin: 0 16px 16px; padding: 8px 10px; background: rgba(8,9,12,.92);
+           border: 1px solid #2b2e36; font: 12px/1.45 ui-monospace, Consolas, monospace;
+           white-space: pre-wrap; }
+    #log .err { color: #ff8080; } #log .good { color: #86e08a; } #log .note { color: #7fd1ff; }
+  </style>
+</head>
+<body>
+  <canvas id="canvas" width="800" height="600"></canvas>
+  <div id="log"></div>
+  <script type="module" src="main#[.{fingerprint}].js"></script>
+</body>
+</html>

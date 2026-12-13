@@ -1,0 +1,83 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!-- SPIKE. Not part of the engine, not in the solution, deliberately crude.
+
+       THE ONE QUESTION IT ANSWERS: can this stack reach a drawn triangle in a browser WITHOUT a
+       suspend mechanism, by letting JAVASCRIPT await the adapter and the device and handing the
+       ready device to wasm? Every other route is measured and closed (PORT_STATUS, the WebScene
+       row): asyncify will not link against the new wasm exception handling, links with that off
+       and then breaks Mono's startup by wrapping its exports, and JSPI promises only main while
+       .NET enters elsewhere. A build with no suspension at all aborts inside _emscripten_sleep
+       the moment the engine pumps a creation time future, which is where both browser samples
+       stop today.
+
+       The bridge is emdawnwebgpu's own: its library_webgpu.js defines
+       `emscripten_webgpu_get_device()` as importJsDevice(Module['preinitializedWebGPUDevice']),
+       so JS does the awaiting and C gets a live WGPUDevice with no future to wait on.
+
+       THE SAME SDK AS THE SAMPLES, Microsoft.NET.Sdk.WebAssembly, which is also what .NET 11's
+       `wasmbrowser` template now generates: the older AppBundle shape (plain Microsoft.NET.Sdk,
+       a browser-wasm RID and WasmMainJSPath) no longer resolves a runtime pack on its own. The
+       fingerprinting and importmap that cost time in the samples only bit over the preloaded
+       data package, which this spike does not have.
+
+       NO AOT ON PURPOSE, which also means Debug works. AOT is required for the engine's web shell
+       because it hands the browser function pointers the interpreter has no trampoline for; this
+       spike registers no listeners and draws ONE frame from Main, so the interpreter is enough
+       and the build is minutes shorter. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Diligent.Spikes.WebTriangleJsDevice</RootNamespace>
+    <AssemblyName>WebTriangleJsDevice</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+
+    <UseMonoRuntime>true</UseMonoRuntime>
+    <WasmBuildNative>true</WasmBuildNative>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+
+    <!-- A spike answers one question; the tree's analysers are not that question. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <RunAnalyzers>false</RunAnalyzers>
+    <NoWarn>$(NoWarn);IDE0005;CA1707;CS8500</NoWarn>
+
+    <EmccExtraCFlags>--use-port=emdawnwebgpu:cpp_bindings=false</EmccExtraCFlags>
+
+    <!-- NOTHING ABOUT SUSPENSION HERE, which is the point: no ASYNCIFY, no JSPI. The stack is
+         2 MB because emscripten's 64 KB default is sized for demos.
+
+         ASSERTIONS IS OFF, and the reason is worth keeping. With it on, the triangle draws and
+         then the page reports "RuntimeError: unreachable" out of runtimeKeepalivePop: Main
+         returning takes .NET's exit path, which ZEROES runtimeKeepaliveCounter, and a pop left
+         over from the port's async bookkeeping then asserts against zero. It is an artefact of
+         this spike drawing one frame and exiting; an application with a frame loop never returns
+         from Main and never zeroes the counter under an outstanding pop. -->
+    <EmccExtraLDFlags>--use-port=emdawnwebgpu:cpp_bindings=false -s STACK_SIZE=2097152 -s ALLOW_MEMORY_GROWTH=1</EmccExtraLDFlags>
+
+    <WasmCachePath>$(LocalAppData)\DiligentEngine\emscripten-cache</WasmCachePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The asset pipeline fingerprints scripts; the page's placeholders are filled in for it. -->
+    <StaticWebAssetFingerprintPattern Include="JS" Pattern="*.js" Expression="#[.{fingerprint}]!" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Named wgpu_native so Mono tables a P/Invoke module of that name for the binding's
+         imports, and the definer of the wgpu-native extensions a browser has none of. The
+         binding's own file, as every web host in this tree uses. -->
+    <NativeFileReference Include="..\..\Dependencies\wgpu-Net\native\wgpu_native.c" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The BINDING ONLY, not the engine's RHI: the backend owns adapter and device creation and
+         pumps futures to get them, which is the thing under test. If the triangle appears, the
+         follow up is a path in WebGpuBackend that adopts a device instead of requesting one. -->
+    <ProjectReference Include="..\..\Dependencies\wgpu-Net\wgpu.Net.csproj" />
+  </ItemGroup>
+
+</Project>

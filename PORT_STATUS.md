@@ -117,6 +117,17 @@ calling `emscripten_sleep` being the only way a WebGPU future resolves on the we
       viewed was plain http to a LAN address. The abort is the no-suspend stub rather than the
       binaryen Flatten crash, so it is a property of the build and not of the machine serving it.
 
+      AND A SPIKE HAS NOW PROVED THE WAY OUT, `Spikes/WebTriangleJsDevice`: a triangle renders in
+      Chrome, from localhost, on this same 11.0.1 pack, with NO ASYNCIFY, NO JSPI and no
+      emscripten_sleep anywhere in the module (`instrumentWasmExports` appears zero times in its
+      native loader). JavaScript awaits requestAdapter and requestDevice and passes the device as
+      `Module.preinitializedWebGPUDevice`; managed code takes it through emdawnwebgpu's own
+      `emscripten_webgpu_get_device()`, which imports that JS object into the C handle space. There
+      is no future to wait on, so suspension never arises. Two faults found along the way were the
+      spike's own and both are recorded in it: exiting from Main with async work outstanding trips
+      `runtimeKeepalivePop` under ASSERTIONS, and `wgpuSurfacePresent` ABORTS on the web rather
+      than no-opping, which the engine's WebGpuSwapChain already knew and skips.
+
       WHAT GETS IT RUNNING, AND THERE IS A WORKING REFERENCE FOR IT. An older SDK is NOT the
       answer: 11.0.1 is the pack on both machines. It was a DIFFERENT PROJECT, the user's Assiduous experiment, and its browser backend
       is built the other way round: `webgpu-shim.js` holds the WebGPU objects in index addressed
