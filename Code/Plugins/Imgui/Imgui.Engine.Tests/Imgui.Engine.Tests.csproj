@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The overlay geometry: the projection and the scissors, which are the two things that go
+       wrong when a window is drawn turned into its target. -->
+
+  <PropertyGroup>
+    <RootNamespace>Imgui.Tests</RootNamespace>
+    <AssemblyName>Imgui.Engine.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Imgui.Engine\Imgui.Engine.csproj" />
+  </ItemGroup>
+
+</Project>

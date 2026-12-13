@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Imgui plugin's runtime: the debug interface as a subsystem, and a Dear ImGui renderer
+       on the engine's own RHI rather than one of the stock backends. Self contained, with its
+       own shader host, so that an overlay used to debug the renderer does not depend on it. -->
+
+  <PropertyGroup>
+    <RootNamespace>Imgui</RootNamespace>
+    <AssemblyName>Imgui.Engine</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The renderer's projection and scissor, which its suite reads where the Beef's test was
+         in the same workspace. -->
+    <InternalsVisibleTo Include="Imgui.Engine.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary: see ParticlesEnginePart. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="Imgui.Engine.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Dependencies\cimgui-Net\cimgui.Net.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Graphics\Diligent.Graphics.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime.Client\Diligent.Runtime.Client.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Shell\Diligent.Shell.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

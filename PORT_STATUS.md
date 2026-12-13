@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
-| `.bf` files left to translate | 286 under `Code/`, and EVERY ONE of them is dropped, blocked or held rather than waiting its turn: 164 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 62 the Navigation plugin and 5 Imgui (both DECIDED by decision 39, native Recast and native cimgui, and queued rather than blocked), 38 the dev samples that drive their knobs through the Imgui overlay, the WebScene trio over Navigation and the GUI sandbox's held script half, 10 the recorded holds and the cross collection suites that read a sample project or the Navigation plugin (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample and navigation files, Integration.Mcp's sample projects), and the CullBench study, which is a judgement rather than a port. THE NEXT MOVE IS THE TWO NATIVE BINDINGS of decision 39, `recastnavigation-Net` and `cimgui-Net`, which unblock the Navigation plugin, the Imgui overlays and the dev samples that drive their knobs through one; what remains after that is the content migration and the behaviour class cook, which are open questions rather than translations |
+| `.bf` files left to translate | 281 under `Code/`: 164 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 62 the Navigation plugin, which decision 39 unblocked and which is now QUEUED rather than blocked, 38 the dev samples that drive their knobs through the Imgui overlay (also queued: the plugin is in), the WebScene trio over Navigation and the GUI sandbox's held script half, 10 the recorded holds and the cross collection suites that read a sample project or the Navigation plugin (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample and navigation files, Integration.Mcp's sample projects), and the CullBench study, which is a judgement rather than a port. THE NEXT MOVE IS NAVIGATION, the largest thing left that is a translation, then the nine playground samples its and the Imgui plugin's arrival unblocked; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -5810,25 +5810,48 @@ A PLUGIN'S ASSEMBLIES KEEP THE PLUGIN'S NAME, not the engine's: `Dialogue.Founda
 namespace `Dialogue`, as the Beef's projects were named, because a package's namespace is what a
 game's own code names. The engine's `Diligent.` prefix would say the engine ships them.
 
-TWO PLUGINS ARE BLOCKED on a dependency the port has not taken:
+TWO PLUGINS WERE BLOCKED on a dependency the port had not taken, and DECISION 39 SETTLED BOTH:
+native Recast and native cimgui, bound as the other twenty dependencies are. Both bindings are in
+(`recastnavigation-Net` and `cimgui-Net`, in the native bindings table), so neither plugin is
+blocked any longer:
 
-- `Navigation` (6,730 over 62 files) needs Recast and Detour, whose binding was never ported (the
-  native bindings section says so, and names DotRecast, the managed port, as the reason the native
-  library may not be wanted here at all). Its foundation IS the wrapper: the mesh, the builder, the
-  query and the crowd are Recast's. SAY WHICH before porting it: the native binding, the managed
-  library (a third party dependency to licence and to notice), or the plugin left out. The small
-  parts that touch neither (the bake parameters, the agent records, the zone's cooked form) would
-  land as a module with no backend under it, which is not worth splitting the row for.
-- `Imgui` (1,001 over 5 files) needs `cimgui`, not ported either, and it is the debug overlay rather
-  than anything a game ships.
+- `Navigation` (6,730 over 62 files) is Recast and Detour's: the mesh, the builder, the query and
+  the crowd are the wrapper's, and the binding they need exists now. QUEUED, and the largest
+  thing left that is a translation rather than a question.
+- `Imgui` (1,001 over 5 files) is DONE, with its binding: see the row below. It is the debug
+  overlay rather than anything a game ships, and nine dev samples drive their knobs through it.
 
 `AngelScript` (6,979 over 25 files) is NOT a hold but a DROP, with the scripting decision: it is
 the language plugin, and the port has no script surface for it to provide.
 
 THE THIRTEEN PORTABLE ROWS are Dialogue's five (7,902 over 23 files), Particles' four (10,676 over
 105) and Terrain's four (23,958 over 145), smallest plugin first; each row's own `.Tests` sibling
-counts with it, as every other block's does. The five blocked are Navigation's four and Imgui's one,
-and the three dropped are AngelScript's.
+counts with it, as every other block's does. Imgui's one row is in as well, which makes fourteen;
+Navigation's four are queued, and the three dropped are AngelScript's.
+
+- [x] `Imgui.Engine` (918 code, 84 tests; measured 918 code lines over 4 files and 84 test lines
+      over 1, 1,069 over 4 C# files and 112 over 1, 6 cases). COMPLETE, with decision 39's cimgui
+      binding under it: the debug interface as a subsystem, and a Dear ImGui renderer on the
+      engine's own RHI rather than one of the stock backends. Where the application has a render
+      subsystem the interface is one of its screen overlays, drawn over the game's screens and
+      turned with the window on a pre-rotated swapchain; an application without one calls Render
+      after its scene, which draws onto the frame's target in a pass of its own that LOADS what is
+      already there. Self contained on purpose, with its own shader host, so that an overlay used
+      to debug the renderer does not depend on the renderer's shaders.
+
+      THREE DIVERGENCES, each forced rather than chosen. The web's re-record window for the font
+      copy is a RUN TIME `OperatingSystem.IsBrowser()` where the Beef had `#if BF_PLATFORM_WASM`,
+      as the rest of the port does. The part is `IDisposable` and disposes the subsystem it owns,
+      which is what CA1001 asks of a type holding one and what the Beef's destructor did. And
+      `frame.Window.Swap` is checked for null beside the window itself, the C# swap chain being
+      nullable where the Beef's field could not say that a device loss had taken it.
+
+      A C bool is a BYTE through the binding (cimgui.Net's own divergence), so the input feed hands
+      each held key and button over as 0 or 1. The 6 cases are the Beef's 6, and they are the half
+      of the renderer that needs no GPU: the projection a window pixel takes to clip space under
+      each of the four turns, and the scissor a clip rectangle becomes on a target it may hang off
+      the edge of. What a device would add is the upload and the pipeline, which the nine
+      playground samples exercise.
 
 - [x] `Dialogue.Foundation` (483 code, 237 tests; measured 483 code lines over 3 files and 237 test
       lines over 2, 504 over 3 C# files and 321 over 2, 8 cases). COMPLETE. The dialogue plugin's
@@ -6413,12 +6436,12 @@ The programs a developer runs to look at one part of the engine working: a windo
 and content. The RHI's own 30 samples and their framework are in already (the RHI samples section
 above), and so is the GUI sandbox; these are the rest of `Code/Samples`.
 
-NINE ROWS WAIT ON THE IMGUI PLUGIN, which waits on cimgui: `Samples.AnimStressTest`,
-`AnimatedCrowd`, `AudioPlayground`, `InputActions`, `ParticleFX`, `PhysicsPlayground`,
-`RenderStressTest`, `Sandbox` and `TerrainPlayground` each drive their knobs through an
-`ImguiSubsystem` overlay their application loads as a plugin. Porting them would mean either the
-plugin (and its native binding) or dropping the overlay, which is what each sample is FOR: say
-which before starting them.
+NINE ROWS WAITED ON THE IMGUI PLUGIN, and it is in (decision 39, with its cimgui binding):
+`Samples.AnimStressTest`, `AnimatedCrowd`, `AudioPlayground`, `InputActions`, `ParticleFX`,
+`PhysicsPlayground`, `RenderStressTest`, `Sandbox` and `TerrainPlayground` each drive their knobs
+through an `ImguiSubsystem` overlay their application loads as a plugin. The overlay is what each
+of them is FOR, so dropping it was never the answer; they are QUEUED now rather than blocked, and
+`AnimatedCrowd` waits on Navigation besides.
 
 - [x] `Samples.Common` (182 code, 0 tests; measured 182 code lines over 2 files, 217 over 2 C#
       files). COMPLETE: the free fly camera every 3D sample flies with, and the data root for the
@@ -6667,7 +6690,7 @@ the state.
 | `harfbuzz-Beef` | 219 | `Fonts.HarfBuzz` | 6 | DONE, by hand: `Dependencies/harfbuzz-Net`, 10 cases against the real library, shaping real text with a real font. The opaque handles are typed `readonly struct`s rather than `nint`, keeping what the Beef's empty `[CRepr] struct`s gave. The 319 this row read was the binding's 219 plus the dependency's own 100 line Beef test program, which is not ported: the C# binding has its own suite |
 | `meshoptimizer-Beef` | 301 | `Geometry.Pipeline` | 7 | DONE, by hand: `Dependencies/meshoptimizer-Net`, 8 cases against the real library on a generated grid mesh. Declares ONLY what the trimmed vendoring defines, since anything else links fine and fails on first call. The 366 this row read was the binding's 301 plus the dependency's own 65 line Beef test program, which is not ported: the C# binding has its own suite |
 | `recastnavigation-Beef` | 2,013 | `Navigation.Foundation` | plugins | DONE, by hand: `Dependencies/recastnavigation-Net`, decision 39. Five files for the wrapper's five tiers, 11 cases against the real library that BUILD a navigation mesh from a floor's two triangles, walk a path across it, steer a crowd agent along it and take an obstacle into a tile cache. Five divergences in PROVENANCE.md, and the one that matters is the bitfields: `rcSpan`, `rcCompactCell` and `rcCompactSpan` pack 13, 13 and 6 bits (and 24 and 8, twice) into one word, C# has no bitfields, and the suite proves the packing against the LIBRARY'S own view of it rather than against itself (`rcSetCon` writes, `rcGetCon` reads, the managed properties see the same bits). ONE FINDING, the wrapper's and not the port's: `rcContextC` overrides none of rcContext's virtual timing or logging methods, so every timer entry point is reachable and inert and `getAccumulatedTime` answers -1 whatever is done to it. The Beef binding has the same surface and never said so |
-| `cimgui-Beef` | 8,715 | `Imgui.Engine` | plugins | DONE, GENERATED: `Dependencies/cimgui-Net`, decision 39, by retargeting the Beef's own `generate_bindings.py` as decision 23 did for wgpu: same parsing, different emitters, because the parsing is where the knowledge of ImGui's templates, va_list functions and integer typedefs lives. 1,543 entry points, 77 enumerations and 230 structures in 9,069 lines, AUDITED against the Beef binding name for name: the entry point sets are IDENTICAL, the enumeration sets are identical, 195 structures are shared, one is renamed (`ImVector_char8` to `ImVector_char`, the element type being `char` either way) and 34 are the inline array helpers Beef needs none of. Two divergences worth knowing: a C `bool` is a `byte`, C# `bool` not being blittable across a P/Invoke, and a SIGNED bitfield member sign extends as C does, which the suite checks at both ends of its range. 8 cases, all about layout, reading values back ACROSS structures where two generated layouts and the library's have to agree. TWO THINGS A HOST MUST KNOW, both found by writing those cases and both waiting for the Imgui plugin: a frame NEVER COMES BACK unless the IO declares `ImGuiBackendFlags_RendererHasTextures`, because 1.92's legacy path locks the atlas and preloads every glyph range for a backend that will hand it one texture; and a window is HIDDEN on the frame it is created, having no size yet, so the first frame's draw data is empty and a host reading one frame reads it as nothing drawn |
+| `cimgui-Beef` | 8,715 | `Imgui.Engine` | plugins | DONE, GENERATED: `Dependencies/cimgui-Net`, decision 39, by retargeting the Beef's own `generate_bindings.py` as decision 23 did for wgpu: same parsing, different emitters, because the parsing is where the knowledge of ImGui's templates, va_list functions and integer typedefs lives. 1,543 entry points, 77 enumerations and 230 structures in 9,069 lines, AUDITED against the Beef binding name for name: the entry point sets are IDENTICAL, the enumeration sets are identical, 195 structures are shared, one is renamed (`ImVector_char8` to `ImVector_char`, the element type being `char` either way) and 34 are the inline array helpers Beef needs none of. Two divergences worth knowing: a C `bool` is a `byte`, C# `bool` not being blittable across a P/Invoke, and a SIGNED bitfield member sign extends as C does, which the suite checks at both ends of its range. 8 cases, all about layout, reading values back ACROSS structures where two generated layouts and the library's have to agree. TWO THINGS A HOST MUST KNOW, both found by writing those cases: a frame NEVER COMES BACK unless the IO declares `ImGuiBackendFlags_RendererHasTextures`, because 1.92's legacy path locks the atlas and preloads every glyph range for a backend that will hand it one texture (the Imgui plugin sets that flag deliberately and says why, so what is new here is that the legacy path HANGS rather than failing); and a window is HIDDEN on the frame it is created, having no size yet, so the first frame's draw data is empty and a host reading one frame reads it as nothing drawn |
 
 None are outstanding.
 
