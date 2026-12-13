@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- xunit v3 test projects are executables: the runner is linked into the test assembly.
+
+       A CROSS COLLECTION suite: every engine shader block read out of what DXC compiled, member
+       by member, against the C# mirror the renderers upload. It needs no GPU. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Integration.ShaderBlocks</RootNamespace>
+    <AssemblyName>Diligent.Integration.ShaderBlocks</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Render\Diligent.Render.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VG.Renderer\Diligent.VG.Renderer.csproj" />
+    <ProjectReference Include="..\..\Plugins\Particles\Particles.Engine\Particles.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Terrain\Terrain.Engine\Terrain.Engine.csproj" />
+  </ItemGroup>
+
+</Project>

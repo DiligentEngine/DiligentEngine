@@ -481,7 +481,12 @@
     <Project Path="Plugins/Terrain/Terrain.Editor/Terrain.Editor.csproj" />
     <Project Path="Plugins/Terrain/Terrain.Editor.Tests/Terrain.Editor.Tests.csproj" />
   </Folder>
-  <Folder Name="/Integration/" />
+  <Folder Name="/Integration/">
+    <Project Path="Integration/Diligent.Integration.Composition/Diligent.Integration.Composition.csproj" />
+    <Project Path="Integration/Diligent.Integration.ShaderBlocks/Diligent.Integration.ShaderBlocks.csproj" />
+    <Project Path="Integration/Diligent.Integration.Shaders/Diligent.Integration.Shaders.csproj" />
+    <Project Path="Integration/Diligent.Integration.TextureCompression/Diligent.Integration.TextureCompression.csproj" />
+  </Folder>
   <Folder Name="/Samples/" />
   <Folder Name="/Tools/">
     <Project Path="Tools/Diligent.Tools.ShaderPack/Diligent.Tools.ShaderPack.csproj" />

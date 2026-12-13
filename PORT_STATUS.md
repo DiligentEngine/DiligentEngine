@@ -14,8 +14,8 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,427 tests pass over 200 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows) with NOTHING failing, measured 2026-12-12 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 428 under `Code/` |
+| modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the four `Integration` suites that need no plugin package, plus the descriptor generator and the samples |
+| `.bf` files left to translate | 327 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -6255,6 +6255,62 @@ row of it is ported, the Foundation through the Editor, and no Beef source of it
       asset through reflection, so the suites that open one carry
       `[RequiresUnreferencedCode]`, which the editor is never trimmed under. And the test fixtures
       are `IDisposable` held in `using`, as every other ported bed is.
+
+## Block 9, `Integration`: 4 of 7 rows (9,719 lines over 39 files; 1 row dropped)
+
+The suites whose stories cross the collections, which is why they are here rather than in any one
+module's bed: each joins what two or more collections agree about, and neither side can see the
+join alone. They run last, after what they check.
+
+`Integration.GuiScript` (929 over 4 files, 11 cases) is DROPPED with the scripting: it is the GUI
+driven from script, and there is no script host to drive it.
+
+- [x] `Integration.Composition` (0 code, 106 tests; measured 106 test lines over 2 files, 134 over
+      2 C# files, 2 cases, the Beef's 2). COMPLETE. The engine's resource factories joined to the
+      pipeline's builders: every cooked form a factory description names is a registered
+      serializable that some builder produces, which is the runtime to asset link the scene
+      format's references ride on, and behaviours update before every system of a composed scene.
+      THREE DIVERGENCES. The counts are the port's, not the Beef's: 28 descriptions and 29 cooked
+      forms where the Beef had 29 and 30, the missing one being the script project assembly's,
+      which goes with the scripting. A description SAYS whether it reads an authored record
+      (`ResourceFactoryDesc.AuthoredRecord`), so nothing is constructed to find out, where the
+      Beef made every factory that needed no service and asked it. And ONE cooked form has no
+      builder, which the case states by name rather than tolerating silently:
+      `BehaviorClassSource`, cooked from a game's own C# project, is the greenfield
+      `Editor.Behavior` row, so when that cook lands the exception goes with it. There is no
+      teardown either, since registration here is idempotent and global.
+- [x] `Integration.Shaders` (0 code, 390 tests; measured 390 test lines in one file, 567 in one C#
+      file, 2 cases, the Beef's 2). COMPLETE. The surface equivalence probe: a built in material
+      rebuilt as an AUTHORED SURFACE renders the same frame on a real device, wind and shadow
+      included, and a masked surface's shadow runs its cut out under validation. It crosses the
+      shader system, the material system, the surface cook and the renderers, and it is the one
+      suite that can say the two paths agree, since each half alone only says it drew something.
+- [x] `Integration.ShaderBlocks` (0 code, 873 tests; measured 873 test lines over 2 files, 1,338
+      over 2 C# files, 5 cases, the Beef's 5). COMPLETE. Every engine constant block read out of
+      what DXC actually compiled, member by member, against the C# mirror the renderers upload:
+      58 block and stage pairs over the view, the instances, the lights, the probes, the decals,
+      the sky, the IBL, the clusters, the whole post chain, the sprites, the particles, the terrain
+      and the vector graphics, plus the built in materials against what `MaterialBuilder` laid out,
+      the wind effect against the table the cook recorded, and the renderers' mirror sizes. ONE
+      DIVERGENCE: THE OFFSETS ARE ASKED OF THE RUNTIME, where the Beef wrote `offsetof` at compile
+      time. C# has no such operator, and `Marshal.OffsetOf` over a `nameof`ed field asks the same
+      question with the field name still checked by the compiler, so a renamed field breaks the
+      build rather than the run. The reader itself is the Beef's: the SPIR-V debug names and
+      member offsets, read straight out of the blob.
+- [x] `Integration.TextureCompression` (0 code, 605 tests; measured 605 test lines over 5 files,
+      738 over 5 C# files, 6 cases from the Beef's 2). COMPLETE. Block compressed textures end to
+      end: encoded by the compressor, uploaded through the runtime's block aware layout, sampled
+      by a real shader on a real device and read back, in BC1, BC5, BC7, BC6H and ASTC where the
+      device has it, plus the padded row pitch case the Beef port found. TWO DIVERGENCES. A THEORY
+      PER BACKEND where the Beef looped over Vulkan, WebGPU and DX12 inside one case, so a box
+      with two of them reports which one failed; that is why six cases stand for the Beef's two.
+      And the fixture is the terrain probe bed's, which already answers for the three backends and
+      skips with a reason where a device or the shader root is missing.
+- [ ] `Integration.Plugins` (0 code, 2,755 tests over 7 files, 31 cases). NOT STARTED: it needs
+      the plugin packages, which Block 7 is still filling.
+- [ ] `Integration.Mcp` (0 code, 4,916 tests over 22 files, 61 cases). NOT STARTED: it needs the
+      editor's MCP host and the sample projects it reads.
+- [-] `Integration.GuiScript` (929 over 4 files, 11 cases). DROPPED with the scripting, as above.
 
 ## After the first pass
 
