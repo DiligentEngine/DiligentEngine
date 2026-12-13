@@ -48,6 +48,7 @@
     <Project Path="Samples/Diligent.Samples.MultiWindow/Diligent.Samples.MultiWindow.csproj" />
     <Project Path="Samples/Diligent.Samples.NetEcho/Diligent.Samples.NetEcho.csproj" />
     <Project Path="Samples/Diligent.Samples.RHI.Smoketest/Diligent.Samples.RHI.Smoketest.csproj" />
+    <Project Path="Samples/Diligent.Samples.Sandbox/Diligent.Samples.Sandbox.csproj" />
     <Project Path="Samples/Diligent.Samples.TerrainPlayground/Diligent.Samples.TerrainPlayground.csproj" />
     <Project Path="Samples/Diligent.Samples.VGSandbox/Diligent.Samples.VGSandbox.csproj" />
     <Project Path="Samples/Diligent.Samples.RenderStressTest/Diligent.Samples.RenderStressTest.csproj" />
