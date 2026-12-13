@@ -61,9 +61,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Named wgpu_native so Mono tables a P/Invoke module of that name for wgpu.Net's imports;
-         the file itself contributes nothing. See its own comment. -->
-    <NativeFileReference Include="wgpu_native.c" />
+    <!-- Named wgpu_native so Mono tables a P/Invoke module of that name for wgpu.Net's imports,
+         and the definer of the twenty wgpu-native extensions a browser has none of, which a
+         build that does not trim leaves undefined at the link. THE BINDING'S FILE, not a copy:
+         every web host wants the same one, and the two that exist had it twice. See its own
+         comment. -->
+    <NativeFileReference Include="..\..\..\Dependencies\wgpu-Net\native\wgpu_native.c" />
   </ItemGroup>
 
   <ItemGroup>

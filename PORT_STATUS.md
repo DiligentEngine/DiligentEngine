@@ -4850,9 +4850,10 @@ fence completing.
       runtime and CoreLib), it serves with the right MIME types, and the page and its 6.3 MB
       module load from another device over the LAN.
 
-      IT NO LONGER LINKS, measured 2026-12-13: `wasm-ld` refuses it with twenty undefined wgpu
-      symbols, all of them wgpu-native extensions emdawnwebgpu does not implement. The
-      `Samples.WebLifetimeCheck` row below lists them and says what is owed.
+      AND IT STILL DOES, re-measured 2026-12-13. An earlier note here said it no longer linked;
+      that was a `dotnet build` rather than a `dotnet publish`, and only a publish trims. Both
+      work now: decision 38 has why they differed and the twenty five extension stubs that make
+      an untrimmed build link too.
 
       WHAT IS NOT PROVEN: that a triangle appears. It has never been run in a browser that
       exposes WebGPU. `navigator.gpu` is declared `[SecureContext]`, so it exists only on https
@@ -4861,7 +4862,11 @@ fence completing.
       a verified frame; a screenshot on a loopback origin is what would settle it, and that is
       the user's to take.
 
-      THE wgpu_native.c ANCHOR IS THE FINDING HERE, and nothing about it is guessable. wgpu.Net
+      THE wgpu_native.c ANCHOR IS THE FINDING HERE, and nothing about it is guessable. It has
+      since MOVED TO THE BINDING (`Dependencies/wgpu-Net/native/wgpu_native.c`), which is what the
+      last paragraph of this note said it was waiting for, and it carries the browser's missing
+      extensions with it; decision 38. The reasoning below is unchanged and is why the file
+      exists. wgpu.Net
       declares every entry point as `[LibraryImport("wgpu_native")]`, which resolves to
       wgpu-native's shared library on a desktop; a browser has no such library, because WebGPU
       comes from navigator.gpu through emdawnwebgpu, LINKED INTO the module. Mono's wasm build
@@ -6449,7 +6454,7 @@ which before starting them.
       PBR sphere, the masked cube and the Fox, and the picture is for the user to look at.
 - [x] `Samples.WebLifetimeCheck` (353 code, 0 tests; measured 353 code lines in one file, 404 in
       one C# file, plus the page and boot script the WebTriangle sample's are copied from).
-      COMPLETE AS A PORT, and it does not link: see the finding below. In a browser, GPU
+      COMPLETE AS A PORT, and it links: see the finding below, which once said otherwise. In a browser, GPU
       resources destroyed while submitted work still uses them must stay alive for that work, and
       this draws a full screen sample of a texture, view, sampler, uniform buffer and bind group
       made each frame and destroyed either before the submit (even frames) or after it (odd),
@@ -6457,22 +6462,23 @@ which before starting them.
       `WebFrameLoop.Run`, where the Beef called `emscripten_set_main_loop_arg` itself; the port
       declares those imports inside `Shell.Web` and hands a plain delegate out.
 
-      THE WEB LINK IS BROKEN FOR BOTH BROWSER SAMPLES, and it is not this port's doing:
-      `Samples.WebTriangle`, which the row above records as building and publishing, fails today
-      at `wasm-ld` with the SAME twenty undefined symbols this one does, every one of them a
-      WGPU-NATIVE EXTENSION that emdawnwebgpu does not implement (`wgpuDevicePoll`,
+      THE WEB LINK IS FIXED, 2026-12-13, and the finding that stood here was half wrong. Both
+      samples PUBLISH and always did; what failed was `dotnet build`, which does not trim, so
+      every one of wgpu.Net's 228 entry points reached Mono's P/Invoke table and the 25 that are
+      WGPU-NATIVE EXTENSIONS had nothing to resolve against (`wgpuDevicePoll`,
       `wgpuInstanceEnumerateAdapters`, `wgpuGenerateReport`, `wgpuGetVersion`,
       `wgpuQueueSubmitForIndex`, `wgpuQueueGetTimestampPeriod`, the pipeline statistics queries,
-      `wgpuRenderPassEncoderMultiDrawIndexedIndirectCount`, the immediates setters, the two
-      trusted and SPIR-V shader module creates, and the Metal getters). The managed side compiles
-      clean; the binding's surface and the browser port's have diverged since that row was
-      measured. WHAT IS OWED: either the binding declares those entry points weakly for the
-      browser, or the web build passes `WasmAllowUndefinedSymbols` and the backend keeps off
-      them, which is a decision about the web tier rather than about a sample.
+      the two multi draw indirect counts, the three immediates setters, the log callback and
+      level, the trusted and SPIR-V shader module creates, the texture clear, the graphics
+      debugger capture pair and the three Metal getters). The binding defines them now, in the
+      module anchor that moved to `Dependencies/wgpu-Net/native/wgpu_native.c` and that both
+      samples reference, each stub aborting under its own name rather than answering. Measured
+      four ways, `build` and `publish` for both samples, all green; decision 38 has how the set
+      of 25 was computed and why reading it off the link gives twenty.
 - [ ] `Samples.WebScene` (54), `Samples.WebScene.App` (885) and `Samples.WebScene.Web` (51).
       BLOCKED on the Navigation plugin: the shared scene bakes a navmesh and walks six crowd
       agents over it, which is one of the features it exists to show, so it waits with
-      Navigation (and on the web link above).
+      Navigation. The web link it also waited on is fixed (above).
 
 ## After the first pass
 
@@ -8111,6 +8117,46 @@ Dated, with the reason, so none of them gets re-litigated from memory.
     the handler as `BehaviorArgs`; a send with one value allocates nothing, as before. The 43
     behaviour cases and the 46 run cases pass unchanged, and the contact case reads all four
     arguments through real Jolt contacts.
+
+38. **2026-12-13. The wgpu binding carries the browser's missing extensions, and the web link was
+    never broken in the way it was written down.** The recorded finding said the web link had
+    stopped working for both browser samples, `WebTriangle` among them "which the row above
+    records as building", with twenty undefined wgpu symbols. Re-measured today, and the claim was
+    wrong: `dotnet publish` of both samples links and publishes clean, as it did when that row was
+    written. What fails is `dotnet build`.
+
+    THE DIFFERENCE IS TRIMMING, and it is worth understanding because it will come back. Mono's
+    wasm build generates its P/Invoke table from the assemblies AS THEY ARE AFTER TRIMMING, and
+    the generator does not care who calls what: an import that survives into the assembly is
+    tabled, and a tabled import is a symbol `wasm-ld` must resolve. A publish trims, so ILLink
+    removes the calls behind `WebGpuApi.NativeOnly`'s `OperatingSystem.IsBrowser()` guard and the
+    imports go with them. A plain build does not trim, so all 228 wgpu entry points are tabled,
+    and the 25 that are wgpu-native EXTENSIONS have nothing to resolve against: emdawnwebgpu
+    implements the standard header, not wgpu-native's additions.
+
+    TWENTY FIVE, not the twenty the finding recorded. Reading the set off a failing link is the
+    wrong way and is how twenty was arrived at: `wasm-ld` stops reporting after twenty, so the
+    error list is a sample. The set is a difference, taken over the two things that decide it:
+    every wgpu entry point in the generated `pinvoke-table.h` (228) less everything the port
+    actually defines, which is the symbols in its archive plus the names its JS library
+    implements (203 together). Stubbing the twenty the link named left five more behind, which is
+    the experiment that settled it. The port's own `webgpu.h` is not the authority either: it
+    DECLARES the immediates this port build does not implement, so a header comparison answers
+    three short.
+
+    THE FIX IS IN THE BINDING, where the sample's module anchor should have been once a second web
+    host existed: `Dependencies/wgpu-Net/native/wgpu_native.c`, which both samples now reference
+    instead of keeping a copy each. Its name is still what makes Mono table a `wgpu_native`
+    P/Invoke module at all (`_WasmPInvokeModules` is taken from the native files' FILE NAMES), and
+    it now also defines the 25 extensions, each ABORTING with its own name rather than returning a
+    plausible value: a call arriving there is the `IsBrowser` guard having failed, and a silent
+    zero would turn that into a rendering puzzle elsewhere. The signatures are copied from the
+    generated table's own declarations, because a definition whose signature differs from the
+    table's is a wasm signature mismatch rather than a resolution.
+
+    MEASURED, all four ways: `build` and `publish`, for `WebTriangle` and `WebLifetimeCheck`, all
+    green. What is still NOT proven is a frame in a browser, which needs a loopback origin and is
+    the user's to look at.
 
 ## Open questions
 
