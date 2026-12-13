@@ -215,9 +215,34 @@ public sealed unsafe class WebGpuBackend : IBackend
     {
         if (OperatingSystem.IsBrowser())
         {
-            // A browser cannot enumerate: navigator.gpu hands out ONE adapter,
-            // asynchronously, chosen from a power preference. So there is nothing to rank or
-            // order, and the environment pick has nothing to pick between.
+            // THE PAGE'S DEVICE FIRST, when there is one. A browser cannot enumerate adapters
+            // (navigator.gpu hands out ONE, asynchronously, chosen from a power preference) and
+            // it cannot wait for one either: every WebGPU future resolves from a microtask that
+            // cannot run while wasm spins, and no suspend mechanism on this toolchain unwinds a
+            // Mono stack to let it (PORT_STATUS measures all four). A build with none aborts
+            // inside _emscripten_sleep at this very call. So the page awaits the adapter and the
+            // device and hands the device over, and this stands an adapter in front of it.
+            if (WebGpuApi.TryGetPreinitializedDevice(out nint adopted))
+            {
+                m_adapters.Add(new WebGpuAdapter(this, (WGPUDevice*)adopted));
+                foreach (WebGpuAdapter adapter in m_adapters)
+                {
+                    m_adapterHandles.Add(adapter);
+                }
+
+                GlobalLogger.Log(LogLevel.Information,
+                    $"[webgpu] adopted the device the page created");
+                return;
+            }
+
+            // NO DEVICE FROM THE PAGE. Said plainly, because the request below is what aborts
+            // and the message would otherwise be emscripten's.
+            GlobalLogger.Log(LogLevel.Error,
+                $"[webgpu] no device from the page. A browser host must await "
+                + $"navigator.gpu's adapter and device and pass the device as "
+                + $"Module.preinitializedWebGPUDevice before the runtime starts; "
+                + $"requesting one from wasm cannot complete.");
+
             RequestAdapterNow();
             return;
         }

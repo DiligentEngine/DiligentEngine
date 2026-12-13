@@ -25,10 +25,46 @@ public sealed unsafe class WebGpuAdapter : IAdapter
     public WebGpuBackend Backend => m_backend;
 
     /// TAKES the handle. Releasing it is this object's job.
+    /// THE DEVICE THIS ADAPTER STANDS FOR, when the page made it and the engine adopted it.
+    /// Null for an adapter the engine requested itself, which is every desktop one.
+    private readonly WGPUDevice* m_adopted;
+
+    /// Whether this adapter is standing in for a device the page already made. Such an adapter
+    /// has NO WGPUAdapter handle: the C API can answer a device's adapter INFO
+    /// (wgpuDeviceGetAdapterInfo) but hands out no adapter object, so every query here goes to
+    /// the device instead and CreateDevice hands the device over rather than requesting one.
+    public bool IsAdopted => m_adopted != null;
+
     public WebGpuAdapter(WebGpuBackend backend, WGPUAdapter* handle)
     {
         m_backend = backend;
         m_handle = handle;
+    }
+
+    /// Wraps the device the page made, with no request and no pump.
+    ///
+    /// NO DEVICE LOST ROUTE AND NO UNCAPTURED ERROR CALLBACK are installed, where a requested
+    /// device gets both in its descriptor: both are set when a device is CREATED, and this one
+    /// was created in JavaScript. The page installs them there instead, on the GPUDevice it
+    /// awaited, which is the only place they can be set for an adopted device.
+    private Result<IDevice> AdoptDevice()
+    {
+        // The adapter handle is null here and the device wrapper takes it as such: it uses one
+        // only to ask a surface for its capabilities, which already falls back to the engine's
+        // default format when the query cannot be answered. See WebGpuSwapChain's
+        // PreferredBaseFormat, and the note in PORT_STATUS about asking the page for
+        // navigator.gpu.getPreferredCanvasFormat instead.
+        WebGpuDevice wrapper = new WebGpuDevice(m_backend.Instance, null, m_adopted);
+        m_devices.Add(wrapper);
+        return Result<IDevice>.Ok(wrapper);
+    }
+
+    /// An adapter standing for an adopted device. See IsAdopted.
+    public WebGpuAdapter(WebGpuBackend backend, WGPUDevice* adopted)
+    {
+        m_backend = backend;
+        m_handle = null;
+        m_adopted = adopted;
     }
 
     /// Which wgpu backend this adapter belongs to.
@@ -38,16 +74,29 @@ public sealed unsafe class WebGpuAdapter : IAdapter
     public WGPUBackendType WgpuBackendType()
     {
         WGPUAdapterInfo info = new WGPUAdapterInfo();
-        _ = WgpuNative.wgpuAdapterGetInfo(m_handle, &info);
+        ReadAdapterInfo(&info);
         WGPUBackendType type = info.backendType;
         WgpuNative.wgpuAdapterInfoFreeMembers(info);
         return type;
     }
 
+    /// The adapter info, from whichever object this adapter has: an adopted device answers it
+    /// through wgpuDeviceGetAdapterInfo, there being no adapter object to ask.
+    private void ReadAdapterInfo(WGPUAdapterInfo* outInfo)
+    {
+        if (m_adopted != null)
+        {
+            _ = WgpuNative.wgpuDeviceGetAdapterInfo(m_adopted, outInfo);
+            return;
+        }
+
+        _ = WgpuNative.wgpuAdapterGetInfo(m_handle, outInfo);
+    }
+
     public void GetInfo(AdapterInfo outInfo)
     {
         WGPUAdapterInfo info = new WGPUAdapterInfo();
-        _ = WgpuNative.wgpuAdapterGetInfo(m_handle, &info);
+        ReadAdapterInfo(&info);
 
         // The strings belong to wgpu until FreeMembers, so the name is COPIED out before that
         // runs rather than referenced.
@@ -66,7 +115,10 @@ public sealed unsafe class WebGpuAdapter : IAdapter
         WgpuNative.wgpuAdapterInfoFreeMembers(info);
 
         WGPULimits limits = new WGPULimits();
-        if (WgpuNative.wgpuAdapterGetLimits(m_handle, &limits) == WGPUStatus.WGPUStatus_Success)
+        WGPUStatus limitStatus = (m_adopted != null)
+            ? WgpuNative.wgpuDeviceGetLimits(m_adopted, &limits)
+            : WgpuNative.wgpuAdapterGetLimits(m_handle, &limits);
+        if (limitStatus == WGPUStatus.WGPUStatus_Success)
         {
             outInfo.SupportedFeatures.MaxBindGroups = limits.maxBindGroups;
 
@@ -92,7 +144,14 @@ public sealed unsafe class WebGpuAdapter : IAdapter
         }
 
         WGPUSupportedFeatures features = new WGPUSupportedFeatures();
-        WgpuNative.wgpuAdapterGetFeatures(m_handle, &features);
+        if (m_adopted != null)
+        {
+            WgpuNative.wgpuDeviceGetFeatures(m_adopted, &features);
+        }
+        else
+        {
+            WgpuNative.wgpuAdapterGetFeatures(m_handle, &features);
+        }
         for (nuint i = 0; i < features.featureCount; i++)
         {
             switch (features.features[i])
@@ -130,6 +189,16 @@ public sealed unsafe class WebGpuAdapter : IAdapter
 
     public Result<IDevice> CreateDevice(DeviceDesc desc)
     {
+        // AN ADOPTED DEVICE IS ALREADY MADE, so there is nothing to request and nothing to pump:
+        // the page awaited it and the features it carries are the ones the page asked for. The
+        // desc is therefore not a request here but a description of what arrived, which is why
+        // nothing below it runs. See IsAdopted, and WebGpuApi.TryGetPreinitializedDevice for why
+        // the web cannot do this any other way.
+        if (m_adopted != null)
+        {
+            return AdoptDevice();
+        }
+
         // The wrapper does not exist until the request completes, so loss routes through a
         // record the callback fills lazily. The device adopts it and drops it at Destroy.
         WebGpuDeviceLostRoute lostRoute = new WebGpuDeviceLostRoute();

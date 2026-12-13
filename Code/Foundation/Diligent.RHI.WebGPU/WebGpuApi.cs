@@ -140,6 +140,35 @@ public static unsafe partial class WebGpuApi
         }
     }
 
+    /// THE DEVICE THE PAGE ALREADY MADE, or zero when there is none.
+    ///
+    /// On the web the engine cannot create its own: every WebGPU future resolves from a
+    /// microtask, a microtask cannot run while wasm spins, and no suspend mechanism on this
+    /// toolchain can unwind a Mono stack to let one run (PORT_STATUS, the WebScene row, measures
+    /// all four). So the PAGE awaits navigator.gpu's adapter and device and leaves the device in
+    /// `Module.preinitializedWebGPUDevice`; emdawnwebgpu's `emscripten_webgpu_get_device()`
+    /// imports that JS object into the C handle space and hands it over with nothing to wait on.
+    ///
+    /// Answers false off browser, where a host creates its own device the ordinary way, and the
+    /// import is never looked for.
+    public static bool TryGetPreinitializedDevice(out nint device)
+    {
+        device = 0;
+        if (!OperatingSystem.IsBrowser())
+        {
+            return false;
+        }
+
+        device = (nint)emscripten_webgpu_get_device();
+        return device != 0;
+    }
+
+    /// emdawnwebgpu's own, defined in its library_webgpu.js as
+    /// importJsDevice(Module['preinitializedWebGPUDevice']). A page that set nothing gets an
+    /// assert in an ASSERTIONS build and a zero handle otherwise, which is why the caller checks.
+    [LibraryImport("*", EntryPoint = "emscripten_webgpu_get_device")]
+    private static partial WGPUDevice* emscripten_webgpu_get_device();
+
     /// Emscripten's asyncify sleep, which exists only in a browser build. Declared
     /// unconditionally and called only under IsBrowser: .NET resolves a LibraryImport at its
     /// first call, so a declaration nothing calls is never looked for.

@@ -151,6 +151,23 @@ calling `emscripten_sleep` being the only way a WebGPU future resolves on the we
       publish folder and the first grep checked the wrong one. It was redone from a wiped tree
       with the release imports verified in the single served assembly first.
 
+      THE FIRST LAYER OF THE FIX IS IN, RHI.WebGPU only: `WebGpuApi.TryGetPreinitializedDevice`
+      asks emdawnwebgpu for the device the page made, `WebGpuAdapter` grows an ADOPTED mode that
+      stands in front of such a device (no WGPUAdapter object exists for one, so its info, limits
+      and features come from `wgpuDeviceGetAdapterInfo`, `wgpuDeviceGetLimits` and
+      `wgpuDeviceGetFeatures`), and `CreateDevice` hands that device over instead of requesting
+      one, which is what removes the pump. The backend adopts on web when a device is there and
+      says plainly what the page must do when it is not, rather than leaving the abort to speak.
+      The host side and the frame loop are the layers after it. A desktop suite can only check the
+      off-browser half, which two cases do; the browser half is what the spike proves.
+
+      TWO THINGS LEFT OPEN BY THAT LAYER, both recorded where they live: an adopted device
+      installs no device lost route and no uncaptured error callback, both being set at creation
+      and this one created in JavaScript, so the page sets them on the GPUDevice it awaited; and
+      the adapter handle is null, so `WebGpuSwapChain.PreferredBaseFormat` cannot query surface
+      capabilities and falls back to the engine default. The right answer for the second is to ask
+      the page for `navigator.gpu.getPreferredCanvasFormat()`.
+
       WHAT GETS IT RUNNING, AND THERE IS A WORKING REFERENCE FOR IT. An older SDK is NOT the
       answer: 11.0.1 is the pack on both machines. It was a DIFFERENT PROJECT, the user's Assiduous experiment, and its browser backend
       is built the other way round: `webgpu-shim.js` holds the WebGPU objects in index addressed
