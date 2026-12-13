@@ -1,3 +1,5 @@
+using Diligent.Core.Reflection;
+
 namespace Diligent.Shell;
 
 /// A physical key, independent of layout and of any modifier.
@@ -9,6 +11,9 @@ namespace Diligent.Shell;
 /// The Beef carried [Reflect(.StaticFields)] so tools could name the cases, because Beef
 /// reflection is opt in. C# reflection is not, so the attribute has nothing to ask for: what the
 /// player needs is for the names to survive trimming, and that is the descriptor generator's job.
+/// REFLECTED so an agent can name its cases: an input map stores the number, and
+/// `type_info` over the generated catalog is where a tool reads which case that is.
+[Reflect]
 public enum KeyCode : uint
 {
     Unknown = 0,

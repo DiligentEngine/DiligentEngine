@@ -1,3 +1,5 @@
+using Diligent.Core.Reflection;
+
 namespace Diligent.Input;
 
 /// Which physical thing a binding reads.
@@ -5,6 +7,9 @@ namespace Diligent.Input;
 /// The tag on a flat record: only the fields its source uses mean anything, and the rest stay at
 /// their defaults. Flat because it then serializes compactly and an editor can show it as a grid
 /// rather than a tree of variants.
+/// REFLECTED so an agent can name its cases: an input map stores the number, and
+/// `type_info` over the generated catalog is where a tool reads which case that is.
+[Reflect]
 public enum BindingSource : byte
 {
     /// Code is a KeyCode, with an optional required modifier mask.

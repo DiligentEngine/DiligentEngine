@@ -13,9 +13,9 @@ ported, or ported but not ticked, is worse than no record at all.
 | | |
 |---|---|
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
-| current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,837 tests pass over 218 suites and 3 skip (two Linux-only file permission cases and one GPU case) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
+| current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the four `Integration` suites that need no plugin package, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 323 under `Code/` |
+| `.bf` files left to translate | 302 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -6256,7 +6256,7 @@ row of it is ported, the Foundation through the Editor, and no Beef source of it
       `[RequiresUnreferencedCode]`, which the editor is never trimmed under. And the test fixtures
       are `IDisposable` held in `using`, as every other ported bed is.
 
-## Block 9, `Integration`: 4 of 7 rows, and part of a fifth (9,719 lines over 39 files; 1 row dropped)
+## Block 9, `Integration`: 4 of 7 rows, and most of two more (9,719 lines over 39 files; 1 row dropped)
 
 The suites whose stories cross the collections, which is why they are here rather than in any one
 module's bed: each joins what two or more collections agree about, and neither side can see the
@@ -6343,8 +6343,54 @@ driven from script, and there is no script host to drive it.
       (1,105 lines, 2 cases) need the NativeSample sample project's own plugin package, which is a
       sample's code and lands with the samples, and `NavigationEditorTests` (120 lines, 1 case)
       waits on the blocked Navigation plugin.
-- [ ] `Integration.Mcp` (0 code, 4,916 tests over 22 files, 61 cases). NOT STARTED: it needs the
-      editor's MCP host and the sample projects it reads.
+- [~] `Integration.Mcp` (0 code, 4,916 tests over 22 files, 61 cases). ALL BUT THE SAMPLE
+      PROJECTS: 4,486 of those lines over 19 files, as 5,126 over 20 C# files, 53 cases from the
+      Beef's 61, one skipping off Linux. The tools an agent drives, over real projects on disk:
+      create, open and inspect; the asset tools (list, info, import with its claimant ruling and
+      its options, create, cook, rename, delete with its source file, uses and the project's
+      health); the data envelope read and written back only when it loads; the project's settings
+      with their pickers' types; the scene tools (author, validate, write, read back byte for
+      byte, the prefab rules and the live resources); the sequence tools authoring a cutscene; the
+      saves an agent sets up for a playtest; the log tools as the correlation loop, with the known
+      issues register; the plugin tools (list, settings, enable, disable, scaffold, and a Tooling
+      part's own tool served by every server); the export presets and a REAL dist; the shader and
+      GUI validators; the material's shader row; the scene format reference, its generated schema,
+      its example through the real reader and the determinism contract; and the path policy that
+      keeps a tool inside the folders its host allows.
+
+      THE SCRIPT TOOLS ARE GONE with the scripting: `ScriptToolsTests` (2 cases),
+      `ProjectCreateLanguagesTests` (1, project_create's script languages) and ProjectFlow's two
+      `script_api` cases have no tool and no surface to read. The Beef's script import and cook
+      case is a TEXTURE's here, since nothing in the port is code yet (the behaviour class cook is
+      the greenfield `Editor.Behavior` row), and the half of it about a script landing in the
+      project's Code/ folder went with it.
+
+      FOUR DIVERGENCES. ONE CLASS AT A TIME in the assembly
+      (`DisableTestParallelization`), where xunit runs classes in parallel: these cases drive
+      process wide state the Beef's runner never ran two of at once, and `scene_validate` itself
+      swaps the global logger while it captures a scene's lines, so a parallel class saw its log
+      lines vanish. No teardown of the pipeline's types, as the other ported suites have it. The
+      physics block's `groupNames` has no element type and is listed UNREFLECTED, because the
+      port's group names are a read only property rather than a field and the schema joins a key
+      to a field. And the Android preset's packaging is `androidPackaging`, the port's field name.
+
+      TWO FINDINGS, both about the generated reflection catalog. The input codes an input map
+      stores as numbers (`KeyCode`, `MouseButton`, `GamepadButton`, `GamepadAxis`, `StickCode`,
+      `MouseAxisCode`, `BindingSource`) carried NO `[Reflect]`, so `type_info` could not name a
+      single case and an agent editing bindings through `asset_data_write` had nothing to read the
+      numbers against: the Beef carried `[Reflect(.StaticFields)]` on these very enums for that
+      reason, and the port's note that C# reflection needs no attribute is wrong for a catalog
+      that is opt in. They carry it now, with a `ShellReflection` and an `InputReflection` catalog
+      for them. The second is still open: NOTHING COMPOSES THE CATALOGS IN A HOST. Each module has
+      its `[ReflectCatalog]` partial and each says "a host registers this alongside every other
+      module's", and no editor, player or tool does, so `type_list` and `type_info` answer empty
+      on a live host. This suite registers the two it asks about, as a host would; the wiring
+      itself is owed.
+
+      WHAT IS LEFT is `SampleProjectTests` (215 lines, 3 cases): it reads PaperKid, the Shader
+      Gallery and Masquerade at the current data versions and cooks them, and every one of those
+      samples is authored with AngelScript assets and cooked behaviour classes, so it waits on the
+      content migration and on the behaviour cook.
 - [-] `Integration.GuiScript` (929 over 4 files, 11 cases). DROPPED with the scripting, as above.
 
 ## After the first pass
