@@ -246,11 +246,6 @@ internal static unsafe partial class Program
             return false;
         }
 
-        // NOTHING HERE IS RELEASED, and that is a known hole rather than an oversight: this
-        // leaks a view, an encoder and a command buffer every frame. It ran past 1,300 frames
-        // without complaint, which is enough to prove the path, but the engine's swapchain is
-        // the model for doing it properly, releasing the texture borrow from a work done
-        // callback because web drains the submit after the frame callback returns.
         WGPUTextureView* view = WgpuNative.wgpuTextureCreateView(surfaceTexture.texture, null);
         WGPUCommandEncoder* encoder = WgpuNative.wgpuDeviceCreateCommandEncoder(device, null);
 
@@ -289,6 +284,24 @@ internal static unsafe partial class Program
         // instead)". The browser composites the canvas itself once the task yields. The engine's
         // WebGpuSwapChain already branches on OperatingSystem.IsBrowser() for exactly this, and
         // this spike called it anyway until the page aborted in _wgpuSurfacePresent.
+
+        // RELEASED ON THE FRAME BOUNDARY, which is the thing being tested. The engine's swapchain
+        // says this is exactly what cannot be done to the SURFACE TEXTURE on web: wgpuQueueSubmit
+        // validates and executes asynchronously, the browser draining the queue after this
+        // animation frame callback returns, so dropping the last reference here can destroy the
+        // texture under a submit that has not run yet, and Dawn answers "Destroyed texture used
+        // in a submit" and drops the whole command buffer. The engine hands the borrow to the
+        // queue instead and releases it from a work done callback.
+        //
+        // The other four are ordinary wgpu lifetimes and safe to drop once recorded and
+        // submitted: the pass and encoder are consumed by Finish, the command buffer by Submit,
+        // the queue reference is ours from GetQueue.
+        WgpuNative.wgpuRenderPassEncoderRelease(pass);
+        WgpuNative.wgpuCommandBufferRelease(commands);
+        WgpuNative.wgpuCommandEncoderRelease(encoder);
+        WgpuNative.wgpuQueueRelease(queue);
+        WgpuNative.wgpuTextureViewRelease(view);
+        WgpuNative.wgpuTextureRelease(surfaceTexture.texture);
         return true;
     }
 }

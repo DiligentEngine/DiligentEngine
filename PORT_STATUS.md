@@ -135,12 +135,21 @@ calling `emscripten_sleep` being the only way a WebGPU future resolves on the we
       runMain either, so no managed Main runs, nothing takes .NET's exit path, and the
       runtimeKeepalivePop assert below cannot arise.
 
-      Three faults found along the way were the spike's own and all are recorded in it: exiting
-      from Main with async work outstanding trips `runtimeKeepalivePop` under ASSERTIONS;
+      RELEASING WAS TESTED SEPARATELY, and the answer is narrower than it looks: with all six
+      objects released on the frame boundary, the surface texture among them, it ran past 1,800
+      frames with no "Destroyed texture used in a submit". That does NOT retire WebGpuSwapChain's
+      work done release. The engine's comment names what that protects, "the startup race that
+      silently killed the one shot IBL env bake, and every resize's reconfigure", and the spike
+      submits one plain draw per frame and does neither. A simple frame survives naive release; a
+      frame carrying one shot work or a reconfigure is the untested case.
+
+      Two faults found along the way were the spike's own and both are recorded in it: exiting
+      from Main with async work outstanding trips `runtimeKeepalivePop` under ASSERTIONS, and
       `wgpuSurfacePresent` ABORTS on the web rather than no-opping, which the engine's
-      WebGpuSwapChain already knew and skips; and its Frame releases nothing, leaking a view, an
-      encoder and a command buffer per frame, which is enough for an architecture proof and is
-      explicitly not a model for the renderer.
+      WebGpuSwapChain already knew and skips. The release run was also nearly read off a stale
+      build, exactly as decision 25 warns: four fingerprinted assemblies had accumulated in the
+      publish folder and the first grep checked the wrong one. It was redone from a wiped tree
+      with the release imports verified in the single served assembly first.
 
       WHAT GETS IT RUNNING, AND THERE IS A WORKING REFERENCE FOR IT. An older SDK is NOT the
       answer: 11.0.1 is the pack on both machines. It was a DIFFERENT PROJECT, the user's Assiduous experiment, and its browser backend

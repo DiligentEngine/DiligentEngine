@@ -48,12 +48,8 @@ Then open `http://localhost:8096/`. WebGPU needs a secure context, so localhost 
 - **AOT**, so Debug works and builds are minutes shorter. The engine's web shell needs AOT because
   it hands the browser function pointers the interpreter has no trampoline for; this registers no
   listeners.
-- **Per frame resource release.** `Frame` releases nothing: not the view, the encoder, the command
-  buffer, nor the surface texture. It leaks every frame and ran 1,300 of them without complaint,
-  which is enough for an architecture proof and is NOT a template for the renderer. The engine's
-  WebGpuSwapChain is: it hands the texture borrow to the queue and releases it from a work done
-  callback, provably after the submit has been consumed, because on web the submit is drained
-  after the animation frame callback returns.
+- **Nothing heavier than a plain draw.** See the release note below: one submit per frame, no one
+  shot work beside it, no resize and no reconfigure, which is where the engine's hazard lives.
 - **Surface capability queries.** `BGRA8Unorm` is taken as read, and the canvas size is fixed at
   800x600 on both sides.
 
@@ -68,6 +64,26 @@ so this spike runs interpreted.
 `runMain` is never called either, so no managed Main runs and nothing takes .NET's exit path. That
 is what removes the `runtimeKeepalivePop` assert at its source rather than by turning assertions
 off: the counter is never zeroed while an async pop is outstanding.
+
+## Releasing, which was tested separately
+
+`Frame` now releases all six objects on the frame boundary, the surface texture among them: the
+pass, the command buffer, the encoder, the queue reference, the view and the texture. It ran past
+1,800 frames with no "Destroyed texture used in a submit" and no abort.
+
+THAT DOES NOT RETIRE THE ENGINE'S PATTERN, and the difference is worth stating. WebGpuSwapChain
+hands the texture borrow to the queue and releases it from a work done callback, because on web
+wgpuQueueSubmit validates and executes ASYNCHRONOUSLY, the browser draining the queue after the
+animation frame callback returns. Its comment names what that protects: "the startup race that
+silently killed the one shot IBL env bake, and every resize's reconfigure". This spike submits one
+plain draw per frame and does neither, so what it shows is that a simple frame survives naive
+release, not that the careful release is unnecessary.
+
+Reading the result off a stale build was nearly the mistake here, as PORT_STATUS decision 25
+already warns: the asset pipeline fingerprints the managed assembly, four of them had accumulated
+from successive publishes, and the first grep for the release calls checked the wrong file and
+came back zero. The run above is from a wiped `bin`/`obj`, one assembly in `_framework`, verified
+to contain the four release imports before the page was opened.
 
 ## What it implies for the engine
 
