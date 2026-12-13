@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,427 tests pass over 200 suites and 3 skip (two Linux-only file permission cases and DX12 off Windows) with NOTHING failing, measured 2026-12-12 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, plus the descriptor generator and the samples |
-| `.bf` files left to translate | 449 under `Code/` |
+| `.bf` files left to translate | 428 under `Code/` |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -6097,6 +6097,32 @@ The engine's official terrain package, and the largest plugin: 21,956 lines over
       Beef's own comment said they were built on. `EraseInstancesInDisc` trims with RemoveRange
       where the Beef set `instances.Count`. And a cooked record's identity is `StableTypeId`, the
       generator's, rather than a hand written `TypeId`.
+
+- [x] `Terrain.Pipeline` (1,095 code, 1,201 tests; measured 1,095 code lines over 15 files and
+      1,201 test lines over 6, 1,271 over 15 C# files and 1,267 over 6, 20 cases of the Beef's 21,
+      the part's own load held below). COMPLETE but for that one case. THE AUTHORING SIDE: the
+      terrain, splatmap and vegetation mask assets, their three cooks, the two image importers
+      and File > New's three creators, with the part that registers all of it.
+      The terrain's cook passes its references through and bakes its paint palette into the
+      slice major, mip chained arrays the renderer samples: one per map, built ON DEMAND so a
+      terrain whose layers all lack normals carries no normal array, each layer that supplies
+      none still getting the neutral slice so a sample is uniform, the albedo's mips averaged in
+      LINEAR space, and a sidecar whose map the author removed DELETED rather than left to load
+      forever. The palette decodes its albedos through the SOURCE database, which is the fix
+      recorded in the builder's version history: resolving them against the cooked view casts to
+      the wrong type and silently whites out every slice.
+
+      THE PART'S LOAD CASE WAITS FOR `Terrain.Engine`, exactly as the particles plugin's did: a
+      Cook host loads a plugin's Engine part beside its Pipeline one, and the manifest lists one,
+      so the load is refused until that part is in the build. The ported case will land in the
+      Engine part's suite rather than being committed red; what it checks (the three builders,
+      the two importers and the three creators arriving and leaving with the plugin) is
+      unchanged.
+
+      TWO DIVERGENCES. `TerrainPaletteCook.CookArray` builds the blob in an array and hands it
+      over at the end, where the Beef sized the output list and wrote into its pointer. And the
+      palette's default texels are `byte[]` read as spans rather than the Beef's `uint8[4]`
+      values, since C# has no fixed-size array field to pass by value.
 
 ## After the first pass
 

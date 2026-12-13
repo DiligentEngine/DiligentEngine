@@ -473,6 +473,8 @@
     <Project Path="Plugins/Particles/Particles.Editor.Tests/Particles.Editor.Tests.csproj" />
     <Project Path="Plugins/Terrain/Terrain.Foundation/Terrain.Foundation.csproj" />
     <Project Path="Plugins/Terrain/Terrain.Foundation.Tests/Terrain.Foundation.Tests.csproj" />
+    <Project Path="Plugins/Terrain/Terrain.Pipeline/Terrain.Pipeline.csproj" />
+    <Project Path="Plugins/Terrain/Terrain.Pipeline.Tests/Terrain.Pipeline.Tests.csproj" />
   </Folder>
   <Folder Name="/Integration/" />
   <Folder Name="/Samples/" />

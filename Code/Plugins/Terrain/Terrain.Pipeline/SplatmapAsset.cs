@@ -1,6 +1,6 @@
-using Sedulous.Core;
-using Sedulous.Core.Serialization;
-using Sedulous.Pipeline.Core;
+using Diligent.Core;
+using Diligent.Core.Serialization;
+using Diligent.Pipeline.Core;
 
 namespace Terrain;
 
@@ -11,12 +11,13 @@ namespace Terrain;
 /// re-importing deliberately resets whatever was painted.
 [Category("Terrain")]
 [DisplayName("Splatmap")]
-[Serializable]
-class SplatmapAsset : Asset
+[Serialized]
+public sealed partial class SplatmapAsset : Asset
 {
-	/// The raster's resolution, which is an authoring choice independent of the heightfield's.
-	[DisplayName("Width")]
-	public int32 Width = 1024;
-	[DisplayName("Height")]
-	public int32 Height = 1024;
+    /// The raster's resolution, which is an authoring choice independent of the heightfield's.
+    [DisplayName("Width")]
+    public int Width = 1024;
+
+    [DisplayName("Height")]
+    public int Height = 1024;
 }
