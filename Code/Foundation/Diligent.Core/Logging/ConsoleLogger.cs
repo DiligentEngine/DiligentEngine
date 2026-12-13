@@ -22,6 +22,19 @@ public sealed class ConsoleLogger : BaseLogger
 
     protected override void WriteFormatted(LogLevel logLevel, StringBuilder line)
     {
+        // NO COLOUR IN A BROWSER, and this is not a nicety: Console.ForegroundColor THROWS
+        // PlatformNotSupportedException on browser-wasm, both reading and writing, so a coloured
+        // line takes the whole log call down. It surfaced as "Arg_PlatformNotSupported" out of
+        // WebGpuBackend.EnumerateNow the first time a web host installed a logger at all; before
+        // that every browser sample ran without one, so Current was null and nothing wrote.
+        //
+        // The console the browser shows is a devtools console that colours by level itself.
+        if (OperatingSystem.IsBrowser())
+        {
+            Console.Out.WriteLine(line);
+            return;
+        }
+
         ConsoleColor original = Console.ForegroundColor;
         Console.ForegroundColor = m_options.GetColor(logLevel, original);
 
