@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- An authored effect through the cook and back: the clone of its polymorphic modules, its
+       texture path resolved to the cooked texture's identity, the asset's own envelope and the
+       layout before it, and what the plugin's pipeline part adds and takes away. -->
+
+  <PropertyGroup>
+    <RootNamespace>Particles.Tests</RootNamespace>
+    <AssemblyName>Particles.Pipeline.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Particles.Pipeline\Particles.Pipeline.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+</Project>

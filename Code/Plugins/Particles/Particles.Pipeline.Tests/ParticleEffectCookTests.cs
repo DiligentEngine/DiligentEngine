@@ -1,0 +1,372 @@
+using System;
+using System.Text;
+using Diligent.Content;
+using Diligent.Core;
+using Diligent.Core.IO;
+using Diligent.Core.Serialization;
+using Diligent.Pipeline.Core;
+using Diligent.Resource;
+using Diligent.RHI;
+using Diligent.Textures.Resource;
+using Diligent.VFS;
+using Diligent.Xml.Serialization;
+using Xunit;
+using static Diligent.Core.IO.FileSystem;
+
+namespace Particles.Tests;
+
+/// An AUTHORED effect through the cook and back.
+///
+/// Authored rather than imported: there is no source file, so what the builder does is clone a
+/// graph of polymorphic modules and resolve its soft references, and both halves have to
+/// survive for the effect to simulate on the other side.
+public class ParticleEffectCookTests
+{
+    private const string EffectType = "Particles.ParticleEffectResource";
+    private const string TextureType = "Diligent.Textures.Resource.TextureResource";
+
+    [Fact]
+    public void AnAuthoredEffectCooksLoadsBackAndSimulates()
+    {
+        const string Root = "scratch_particles_pipeline_cook";
+        _ = RemoveDirectoryRecursive(Root);
+        _ = CreateDirectory(Root);
+        try
+        {
+            Register();
+
+            NativeFileSystem mount = new NativeFileSystem(Root);
+            SerializerFactory serializers =
+                (stream, mode) => new BinarySerializerContext(stream, mode);
+
+            Guid id;
+            {
+                ContentDatabase database = new ContentDatabase(mount, serializers, "rasset");
+                Instance? instance = database.RootGroup!.CreateInstance("smoke", EffectType);
+                Assert.NotNull(instance);
+                id = instance.Id;
+
+                ParticleEffectAsset asset = new ParticleEffectAsset();
+                ParticleSystem system = asset.Effect.AddSystem(1000, 777);
+                system.Name = "smoke";
+                system.BlendMode = ParticleBlendMode.Alpha;
+                system.Emitter.SpawnRate = 40.0f;
+                system.AddInitializer<LifetimeInitializer>().Lifetime =
+                    new RangeFloat(2.0f, 3.0f);
+                system.AddInitializer<SizeInitializer>().Size =
+                    RangeFloat2.Constant(new Float2(1.0f, 1.0f));
+                system.AddBehavior<DragBehavior>().Drag = 0.3f;
+
+                // An eased size, both axes.
+                system.AddBehavior<SizeOverLifetimeBehavior>().Size =
+                    ParticleCurveFloat.Ease(1, 3);
+
+                ParticleEffectAssetBuilder builder = new ParticleEffectAssetBuilder();
+                Assert.Equal(typeof(ParticleEffectAsset), builder.AssetType);
+
+                AssetBuildContext context = new AssetBuildContext
+                {
+                    Output = instance,
+                    Database = database,
+                    Serializers = serializers,
+                };
+
+                Assert.True(builder.Build(asset, context).IsOk);
+            }
+
+            ContentDatabase reread = new ContentDatabase(mount, serializers, "rasset");
+            ResourceManager manager = new ResourceManager(reread);
+            ParticleEffectFactory factory = new ParticleEffectFactory();
+            manager.AddFactory(factory);
+
+            Proxy<ParticleEffectResource> bound = manager.Bind<ParticleEffectResource>(id);
+            ParticleEffectResource? resource = bound.Get;
+            Assert.NotNull(resource);
+            Assert.Equal(1, resource.Effect.SystemCount);
+
+            ParticleSystem? cooked = resource.Effect.GetSystem(0);
+            Assert.NotNull(cooked);
+            Assert.Equal(1000, cooked.MaxParticles);
+            Assert.Equal(777UL, cooked.Seed);
+            Assert.Equal(ParticleBlendMode.Alpha, cooked.BlendMode);
+            Assert.Equal(40.0f, cooked.Emitter.SpawnRate, 0.001f);
+            Assert.Equal(2, cooked.InitializerCount);
+            Assert.Equal(2, cooked.BehaviorCount);
+
+            // And it RUNS: a clone whose modules came back as the wrong types spawns nothing.
+            ParticleEffectInstance instance2 = new ParticleEffectInstance(resource.Effect);
+            instance2.Update(0.1f);
+            Assert.True(cooked.AliveCount > 0);
+        }
+        finally
+        {
+            _ = RemoveDirectoryRecursive(Root);
+        }
+    }
+
+    /// A system's texture is an edit time PATH, which the build resolves to the cooked
+    /// texture's identity, and the factory then binds to a live proxy.
+    [Fact]
+    public void ATexturePathResolvesToAnIdentityAndBinds()
+    {
+        const string Root = "scratch_particles_pipeline_texture";
+        _ = RemoveDirectoryRecursive(Root);
+        _ = CreateDirectory(Root);
+        try
+        {
+            Register();
+
+            NativeFileSystem mount = new NativeFileSystem(Root);
+            SerializerFactory serializers =
+                (stream, mode) => new BinarySerializerContext(stream, mode);
+
+            Guid effectId;
+            Guid textureId;
+            {
+                ContentDatabase database = new ContentDatabase(mount, serializers, "rasset");
+
+                Instance? textureInstance =
+                    database.RootGroup!.CreateInstance("smoketex", TextureType);
+                Assert.NotNull(textureInstance);
+                textureId = textureInstance.Id;
+
+                TextureResource record = new TextureResource
+                {
+                    Width = 2,
+                    Height = 2,
+                    Format = TextureFormat.RGBA8Unorm,
+                };
+
+                Assert.True(textureInstance.WriteObject(record).IsOk);
+                byte[] pixels = new byte[2 * 2 * 4];
+                Assert.True(textureInstance.WriteData("data", pixels).IsOk);
+
+                Instance? effectInstance =
+                    database.RootGroup.CreateInstance("effect", EffectType);
+                Assert.NotNull(effectInstance);
+                effectId = effectInstance.Id;
+
+                ParticleEffectAsset asset = new ParticleEffectAsset();
+                ParticleSystem system = asset.Effect.AddSystem(500);
+                system.RenderMode = ParticleRenderMode.Billboard;
+                system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(1.0f);
+                asset.SetSystemTexturePath(0, "smoketex");
+
+                AssetBuildContext context = new AssetBuildContext
+                {
+                    Output = effectInstance,
+                    Database = database,
+                    Serializers = serializers,
+                };
+
+                Assert.True(new ParticleEffectAssetBuilder().Build(asset, context).IsOk);
+            }
+
+            // Headless GPU: the null device gives the texture factory a device to build through.
+            IBackend backend = Diligent.RHI.Null.NullRhi.CreateBackend();
+            IDevice device = backend.EnumerateAdapters()[0].CreateDevice(new DeviceDesc()).Value;
+            ContentDatabase database2 = new ContentDatabase(mount, serializers, "rasset");
+            ResourceManager manager = new ResourceManager(database2);
+            ParticleEffectFactory effects = new ParticleEffectFactory();
+            TextureFactory textures = new TextureFactory(device);
+            manager.AddFactory(effects);
+            manager.AddFactory(textures);
+
+            Proxy<ParticleEffectResource> bound = manager.Bind<ParticleEffectResource>(effectId);
+            ParticleEffectResource? resource = bound.Get;
+            Assert.NotNull(resource);
+
+            // The path became the texture's cooked identity during the build...
+            Assert.Equal(textureId, resource.Effect.GetSystem(0)!.TextureRef.Id);
+
+            // ...and the factory bound the system's reference, which follows the texture's
+            // reloads.
+            Texture? texture = resource.Effect.GetSystem(0)!.TextureRef.Get;
+            Assert.NotNull(texture);
+            Assert.True(texture.GpuTexture.IsValid);
+        }
+        finally
+        {
+            _ = RemoveDirectoryRecursive(Root);
+        }
+    }
+
+    /// Its builder's version moved with the product's (each system its sub-emitters), which is
+    /// what cooks the old products again: the recipe folds the version in.
+    [Fact]
+    public void TheBuildersVersionMovedWithTheProducts()
+    {
+        Assert.Equal(6, new ParticleEffectAssetBuilder().Version);
+        Assert.Equal(2u, ParticleEffectResource.DataVersion);
+        Assert.Equal(1u, ParticleEffectAsset.DataVersion);
+    }
+
+    /// PaperKid's Sparkle as git had it before the asset had an envelope of its own (its data
+    /// version 0: two systems, the effect's empty links list) reads as the editor reads it,
+    /// nothing lost; and the same asset with effect-level links (written in that layout: one into
+    /// Flash, one into nothing) has them on its systems, as they behaved.
+    [Fact]
+    public void AVersionZeroAssetReadsItsEffectLinksOntoItsSystems()
+    {
+        Register();
+        ParticleEffectAsset? asset = ReadFixture("SparkleV0.xasset",
+            "scratch_pfx_v0_db", out string reason);
+        Assert.NotNull(asset);
+        Assert.Equal(2, asset.Effect.SystemCount);
+        Assert.Equal("Glints", asset.Effect.GetSystem(0)!.Name);
+        Assert.Equal("Flash", asset.Effect.GetSystem(1)!.Name);
+        Assert.Empty(asset.Effect.GetSystem(0)!.SubEmitters);
+        Assert.Empty(asset.Effect.GetSystem(1)!.SubEmitters);
+        Assert.Equal("Textures/SoftDot", asset.SystemTexturePath(1));
+
+        ParticleEffectAsset? linked = ReadFixture("SparkleV0Links.xasset",
+            "scratch_pfx_v0_links_db", out reason);
+        Assert.NotNull(linked);
+        ParticleEffect fx = linked.Effect;
+        Assert.Equal(2, fx.SystemCount);
+
+        // Every module the file names is one this build knows: none dropped on read.
+        Assert.Equal(5, fx.GetSystem(0)!.InitializerCount);
+        Assert.Equal(4, fx.GetSystem(0)!.BehaviorCount);
+        Assert.Equal(5, fx.GetSystem(1)!.InitializerCount);
+        Assert.Equal(2, fx.GetSystem(1)!.BehaviorCount);
+        Assert.Single(fx.GetSystem(0)!.SubEmitters);
+        Assert.Equal(1, fx.GetSystem(0)!.SubEmitters[0].ChildSystemIndex);
+        Assert.Equal(40, fx.GetSystem(0)!.SubEmitters[0].SpawnCount);
+        Assert.Empty(fx.GetSystem(1)!.SubEmitters);
+    }
+
+    /// Written now, the asset carries its own envelope at version 1 and reads back as itself.
+    [Fact]
+    public void AnAssetWrittenNowCarriesItsVersionAndReadsBack()
+    {
+        Register();
+        MemoryStream buffer = new MemoryStream();
+        XmlSerializerContext writeContext = new XmlSerializerContext(buffer, SerializeMode.Write);
+        ParticleEffectAsset asset = new ParticleEffectAsset();
+        ParticleSystem shells = asset.Effect.AddSystem(16);
+        _ = asset.Effect.AddSystem(16);
+        SubEmitterLink link = SubEmitterLink.Default();
+        link.ChildSystemIndex = 1;
+        shells.SubEmitters.Add(link);
+        asset.Serialize(writeContext.Serializer);
+        writeContext.Flush(buffer);
+
+        string text = Encoding.UTF8.GetString(buffer.Bytes);
+        Assert.Contains("dataVersions", text, StringComparison.Ordinal);
+        Assert.Contains("subEmitters", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"links\"", text, StringComparison.Ordinal);
+
+        _ = buffer.Seek(0, System.IO.SeekOrigin.Begin);
+        XmlSerializerContext readContext = new XmlSerializerContext(buffer, SerializeMode.Read);
+        ParticleEffectAsset read = new ParticleEffectAsset();
+        read.Serialize(readContext.Serializer);
+        Assert.True(readContext.Serializer.IsPayloadOk);
+        Assert.Equal(2, read.Effect.SystemCount);
+        Assert.Single(read.Effect.GetSystem(0)!.SubEmitters);
+        Assert.Equal(1, read.Effect.GetSystem(0)!.SubEmitters[0].ChildSystemIndex);
+    }
+
+    /// What each system draws with is declared as a reference, so a cook of the effect cooks it.
+    [Fact]
+    public void AnEffectDeclaresWhatItsSystemsDrawWithAsReferencesSoACookOfItCooksThem()
+    {
+        ParticleEffectAsset asset = new ParticleEffectAsset();
+        ParticleSystem sparks = asset.Effect.AddSystem(64);
+        ParticleSystem debris = asset.Effect.AddSystem(64);
+        Guid texture = new Guid(0x11, 0x1, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        Guid mesh = new Guid(0x22, 0x2, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        Guid material = new Guid(0x33, 0x3, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        sparks.TextureRef = new Ref<Texture>(texture);
+        debris.MeshRef = new Ref<Diligent.Geometry.StaticMesh>(mesh);
+
+        // An empty slot.
+        debris.MaterialRefs.Add(new Ref<Diligent.Materials.Material>(Guid.Empty));
+        debris.MaterialRefs.Add(new Ref<Diligent.Materials.Material>(material));
+        ParticleEffectAssetBuilder builder = new ParticleEffectAssetBuilder();
+        AssetBuildContext context = new AssetBuildContext();
+        AssetDependencies deps = new AssetDependencies();
+        builder.ScanDependencies(asset, context, deps);
+        Assert.Equal(3, deps.References.Count);
+        Assert.Equal(texture, deps.References[0]);
+        Assert.Equal(mesh, deps.References[1]);
+        Assert.Equal(material, deps.References[2]);
+        Assert.Empty(deps.Reads);
+    }
+
+    private static void Register()
+    {
+        ParticlesPipeline.RegisterAll();
+        ParticleResources.RegisterAll();
+        ParticleModules.RegisterModules();
+        TextureResources.RegisterAll();
+    }
+
+    // A fixture beside this project's sources, found up from where the tests run.
+    private static bool Fixture(string name, out string text)
+    {
+        text = string.Empty;
+        string dir = CurrentDirectory;
+        for (int i = 0; i < 8; i++)
+        {
+            foreach (string under in new[]
+            {
+                "Code/Plugins/Particles/Particles.Pipeline.Tests",
+                "Plugins/Particles/Particles.Pipeline.Tests",
+            })
+            {
+                string file = Path.Join(Path.Join(dir, under), name);
+                if (FileExists(file))
+                {
+                    text = System.IO.File.ReadAllText(file);
+                    return true;
+                }
+            }
+
+            string parent = Path.Parent(dir).ToString();
+            if (parent == dir)
+            {
+                break;
+            }
+
+            dir = parent;
+        }
+
+        return false;
+    }
+
+    // The fixture read through an instance's envelope as an editor reads an authored one, its
+    // guid the instance's, or null with the reason.
+    private static ParticleEffectAsset? ReadFixture(string name, string scratch,
+        out string outReason)
+    {
+        Assert.True(Fixture(name, out string text), name);
+        _ = RemoveDirectoryRecursive(scratch);
+        _ = CreateDirectory(scratch);
+        try
+        {
+            NativeFileSystem mount = new NativeFileSystem(scratch);
+            SerializerFactory serializers =
+                (stream, mode) => new XmlSerializerContext(stream, mode);
+            ContentDatabase database = new ContentDatabase(mount, serializers, "xasset");
+            Instance? instance = database.RootGroup!.CreateInstance("Sparkle",
+                typeof(ParticleEffectAsset).FullName!);
+            Assert.NotNull(instance);
+
+            // The fixture's own id is another's: the instance's in its place.
+            text = text.Replace("c0314b33-c9fc-1248-9a29-b93e8f2dff8a",
+                instance.Id.ToString(), StringComparison.Ordinal);
+            MemoryStream stream = new MemoryStream();
+            _ = stream.Write(Encoding.UTF8.GetBytes(text));
+            _ = stream.Seek(0, System.IO.SeekOrigin.Begin);
+            StringBuilder error = new StringBuilder();
+            ISerializable? read = instance.ReadObjectFrom(stream, error);
+            outReason = error.ToString();
+            return read as ParticleEffectAsset;
+        }
+        finally
+        {
+            _ = RemoveDirectoryRecursive(scratch);
+        }
+    }
+}

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The particles plugin's cook: the authored effect asset, the builder that bakes it into its
+       cooked resource and resolves each system's texture path, and File > New's creator. -->
+
+  <PropertyGroup>
+    <RootNamespace>Particles</RootNamespace>
+    <AssemblyName>Particles.Pipeline</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="Particles.Pipeline.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Particles.Foundation\Particles.Foundation.csproj" />
+    <ProjectReference Include="..\..\..\Pipeline\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+    <ProjectReference Include="..\..\..\Pipeline\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+  </ItemGroup>
+
+</Project>
