@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The desktop entry for WebScene: the same scene the browser runs, on a real OS window,
+       where the WebGPU flag gives the browser comparison a debugger can be attached to. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Samples.WebScene.Desktop</RootNamespace>
+    <AssemblyName>WebScene</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Samples.WebScene.App\Diligent.Samples.WebScene.App.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Desktop\Diligent.Runtime.Desktop.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />
+  </ItemGroup>
+
+</Project>

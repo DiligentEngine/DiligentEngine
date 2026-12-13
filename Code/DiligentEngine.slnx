@@ -51,6 +51,8 @@
     <Project Path="Samples/Diligent.Samples.Sandbox/Diligent.Samples.Sandbox.csproj" />
     <Project Path="Samples/Diligent.Samples.TerrainPlayground/Diligent.Samples.TerrainPlayground.csproj" />
     <Project Path="Samples/Diligent.Samples.VGSandbox/Diligent.Samples.VGSandbox.csproj" />
+    <Project Path="Samples/Diligent.Samples.WebScene/Diligent.Samples.WebScene.csproj" />
+    <Project Path="Samples/Diligent.Samples.WebScene.App/Diligent.Samples.WebScene.App.csproj" />
     <Project Path="Samples/Diligent.Samples.RenderStressTest/Diligent.Samples.RenderStressTest.csproj" />
     <Project Path="Samples/Diligent.Samples.ParticleFX/Diligent.Samples.ParticleFX.csproj" />
     <Project Path="Samples/Diligent.Samples.PhysicsPlayground/Diligent.Samples.PhysicsPlayground.csproj" />

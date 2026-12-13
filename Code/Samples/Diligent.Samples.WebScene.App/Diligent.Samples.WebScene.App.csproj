@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The full renderer exercise scene, A LIBRARY shared verbatim by the desktop entry and the
+       browser one: one procedurally built scene that touches every renderer feature, so the
+       backends can be compared side by side. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Samples.WebScene</RootNamespace>
+    <AssemblyName>Diligent.Samples.WebScene.App</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- The linked RHI aliases carry usings this project does not need, as the suites that
+         link them do. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Samples.Common\Diligent.Samples.Common.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.GUI\Diligent.Engine.GUI.csproj" />
+
+    <!-- The two plugins this scene enables at run time: its fountain and sparks, and the crowd
+         that walks the inline baked navmesh. -->
+    <ProjectReference Include="..\..\Plugins\Navigation\Navigation.Engine\Navigation.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Particles\Particles.Engine\Particles.Engine.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The RHI's handle aliases and the navigation agent handle's, each the declaring
+         assembly's own file: a `global using` stops where it is declared. -->
+    <Compile Include="..\..\Foundation\Diligent.RHI\Aliases.cs" Link="Aliases.cs" />
+    <Compile Include="..\..\Plugins\Navigation\Navigation.Foundation\Aliases.cs" Link="NavigationAliases.cs" />
+  </ItemGroup>
+
+</Project>
