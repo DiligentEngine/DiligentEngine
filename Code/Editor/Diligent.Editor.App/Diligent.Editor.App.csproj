@@ -62,6 +62,8 @@
     <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
     <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+    <!-- A game's own behaviour classes: built, loaded and registered when a project opens. -->
+    <ProjectReference Include="..\..\Pipeline\Diligent.Behavior.Pipeline\Diligent.Behavior.Pipeline.csproj" />
     <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Core\Diligent.Editor.Core.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Mcp\Diligent.Editor.Mcp.csproj" />

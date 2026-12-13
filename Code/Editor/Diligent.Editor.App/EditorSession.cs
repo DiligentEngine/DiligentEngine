@@ -5,6 +5,8 @@ using System.Diagnostics.CodeAnalysis;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
+using Diligent.Behavior;
+using Diligent.Behavior.Pipeline;
 using Diligent.Core.Logging;
 using Diligent.Editor.Core;
 using Diligent.Editor.Mcp;
@@ -129,6 +131,10 @@ public sealed class EditorSession : IDisposable
 
     private EditorProject? m_project;
 
+    /// The game's own behaviour classes while a project is open, so they can be
+    /// taken back out when it closes or is rebuilt.
+    private BehaviorAssemblyHost? m_gameBehaviors;
+
     /// What the projects' Pipeline parts add to the editor's registries, attached to each project's
     /// plugin host, which goes before it.
     private PipelinePluginServices? m_pipelinePlugins;
@@ -204,6 +210,7 @@ public sealed class EditorSession : IDisposable
         EditorProject project = m_project;
         context.SetProject(project);
         LoadPlugins(project, context);
+        LoadGameBehaviors(project, context);
         ConfigureThumbnails();
 
         // What the open-time header scans cost (the parse volume decides the partial-parse work).
@@ -295,6 +302,10 @@ public sealed class EditorSession : IDisposable
         m_closingViews = true;
         m_services.OnClosing?.Invoke();
         m_closingViews = false;
+
+        // The game's behaviour classes go before the databases, so a reopened project registers
+        // what its next build produced rather than what the last one did.
+        UnloadGameBehaviors();
 
         // Joins a cook in flight before the databases go.
         m_services.Cook!.Shutdown();
@@ -506,6 +517,47 @@ public sealed class EditorSession : IDisposable
         }
 
         return false;
+    }
+
+    /// Builds the project's own C# code and registers its behaviour classes, so a scene can MAKE
+    /// them.
+    ///
+    /// WITHOUT THIS A COOKED CLASS IS NOT A RUNNABLE ONE, which a running editor said plainly: with
+    /// the class asset cooked and nothing loaded, it answered "no behavior class 'Turret' is
+    /// registered in this build" and disabled the slot, and behavior_list reported none. The cook
+    /// describes a class; this makes it exist.
+    ///
+    /// A PROJECT WITH NO CODE IS THE ORDINARY CASE and says nothing: most projects have no Code
+    /// folder, and a line about it at every open would be noise. A project whose code does not
+    /// COMPILE is the opposite, and its diagnostics go to the log at their source line.
+    [RequiresUnreferencedCode("Loads a game's own assembly to register its behaviours.")]
+    private void LoadGameBehaviors(EditorProject project, EditorContext context)
+    {
+        UnloadGameBehaviors();
+
+        m_gameBehaviors = BehaviorProjectHost.Load(project.Directory, BehaviorRegistry.Shared,
+            out string fault, out _);
+        if (m_gameBehaviors != null)
+        {
+            GlobalLogger.Log(LogLevel.Information,
+                $"Editor: game behaviours: {m_gameBehaviors.Names.Count} class(es) registered");
+            return;
+        }
+
+        if (fault.Length != 0)
+        {
+            // In the status bar as well as the log: an author who just opened a project and whose
+            // behaviours are missing needs to know why without reading a log.
+            GlobalLogger.Log(LogLevel.Error, $"Editor: game behaviours: {fault}");
+            context.SetStatus($"Game behaviours not loaded: {fault}");
+        }
+    }
+
+    /// Takes the game's classes back out of the shared registry and drops its assembly.
+    private void UnloadGameBehaviors()
+    {
+        m_gameBehaviors?.Unload();
+        m_gameBehaviors = null;
     }
 
     /// Enables the plugins the project enables, those this editor links, in the embedded runtime's

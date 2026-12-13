@@ -85,6 +85,30 @@ public class AssemblyHostTests
     }
 
     [Fact]
+    public void TheLoadedAssemblyIsNotLockedSoAuthorsCanRebuild()
+    {
+        string assembly = BuildFixture("Unlocked", string.Join('\n',
+        [
+            "using Diligent.Behavior;",
+            "public sealed class Turret : EntityBehavior { }",
+        ]));
+
+        BehaviorRegistry registry = new BehaviorRegistry();
+        using BehaviorAssemblyHost? host = BehaviorAssemblyHost.Load(assembly, registry, out _);
+        Assert.NotNull(host);
+        Assert.Contains("Turret", host!.Names);
+
+        // THE AUTHORING LOOP DEPENDS ON THIS. The editor keeps a game's assembly loaded so its
+        // classes can be made, and loading by PATH would hold the file open: the author's next
+        // build then fails with MSB3021, "Unable to copy file ... because it is being used by
+        // another process", which is how this was found. Opening the file for writing with no
+        // sharing is the same thing the compiler does when it replaces it.
+        using FileStream replaceable = new FileStream(assembly, FileMode.Open, FileAccess.Write,
+            FileShare.None);
+        Assert.True(replaceable.CanWrite);
+    }
+
+    [Fact]
     public void AMissingAssemblyIsAFaultWithAReason()
     {
         BehaviorRegistry registry = new BehaviorRegistry();

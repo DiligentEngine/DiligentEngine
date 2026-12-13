@@ -62,7 +62,32 @@ public sealed class BehaviorAssemblyHost : IDisposable
         try
         {
             host.m_context = new BehaviorLoadContext(host.AssemblyPath);
-            Assembly assembly = host.m_context.LoadFromAssemblyPath(host.AssemblyPath);
+
+            // FROM BYTES, NOT FROM THE PATH, and this is not a detail: loading by path keeps the
+            // file OPEN, so Windows locks it and the author's next `dotnet build` fails with
+            // MSB3021, "Unable to copy file ... because it is being used by another process".
+            // Observed exactly that way, with the editor holding a game's Game.dll while a rebuild
+            // was attempted. The dependency resolver still reads the original path's deps.json, so
+            // a game's own package references resolve as before.
+            //
+            // The symbols come too when they are there, so a stack from a game's behaviour names
+            // its file and line rather than an offset.
+            byte[] image = File.ReadAllBytes(host.AssemblyPath);
+            string symbolsPath = Path.ChangeExtension(host.AssemblyPath, ".pdb");
+            Assembly assembly;
+            using (MemoryStream imageStream = new MemoryStream(image))
+            {
+                if (File.Exists(symbolsPath))
+                {
+                    using MemoryStream symbolStream =
+                        new MemoryStream(File.ReadAllBytes(symbolsPath));
+                    assembly = host.m_context.LoadFromStream(imageStream, symbolStream);
+                }
+                else
+                {
+                    assembly = host.m_context.LoadFromStream(imageStream);
+                }
+            }
 
             // ONE SOURCE FOR THE WHOLE ASSEMBLY, so Unload takes exactly these classes out and
             // leaves the host's own (source nought) alone.
