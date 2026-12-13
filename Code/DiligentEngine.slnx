@@ -383,6 +383,7 @@
     <Project Path="../Dependencies/joltc-Net/joltc.Net.csproj" />
     <Project Path="../Dependencies/ufbx-Net/ufbx.Net.csproj" />
     <Project Path="../Dependencies/recastnavigation-Net/recastnavigation.Net.csproj" />
+    <Project Path="../Dependencies/cimgui-Net/cimgui.Net.csproj" />
     <Project Path="../Dependencies/SDL3-Net.Tests/SDL3.Net.Tests.csproj" />
     <Project Path="../Dependencies/Win32-Net.Tests/Win32.Net.Tests.csproj" />
     <Project Path="../Dependencies/wgpu-Net.Tests/wgpu.Net.Tests.csproj" />
@@ -403,6 +404,7 @@
     <Project Path="../Dependencies/joltc-Net.Tests/joltc.Net.Tests.csproj" />
     <Project Path="../Dependencies/ufbx-Net.Tests/ufbx.Net.Tests.csproj" />
     <Project Path="../Dependencies/recastnavigation-Net.Tests/recastnavigation.Net.Tests.csproj" />
+    <Project Path="../Dependencies/cimgui-Net.Tests/cimgui.Net.Tests.csproj" />
   </Folder>
 
   <Folder Name="/Engine/" />

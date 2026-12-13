@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The cimgui binding against the real library: a headless frame, and the layouts read
+       back across structures. -->
+
+  <PropertyGroup>
+    <RootNamespace>CImGui.Tests</RootNamespace>
+    <AssemblyName>cimgui.Net.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\cimgui-Net\cimgui.Net.csproj" />
+  </ItemGroup>
+
+</Project>
