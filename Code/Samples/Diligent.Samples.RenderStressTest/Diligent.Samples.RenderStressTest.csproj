@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A deliberate worst case for the renderer: a grid of spheres the camera sees all of,
+       with batching, static caching and instancing each defeated in turn. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Samples.RenderStressTest</RootNamespace>
+    <AssemblyName>RenderStressTest</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Samples.Common\Diligent.Samples.Common.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Desktop\Diligent.Runtime.Desktop.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />
+
+    <!-- The overlay this sample's knobs live in, loaded as a plugin at run time. -->
+    <ProjectReference Include="..\..\Plugins\Imgui\Imgui.Engine\Imgui.Engine.csproj" />
+  </ItemGroup>
+
+</Project>

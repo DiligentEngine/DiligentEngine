@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A skinning benchmark: a grid of the same character, each with its own animation player
+       over one shared skeleton, mesh and clip set. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Samples.AnimStressTest</RootNamespace>
+    <AssemblyName>AnimStressTest</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Samples.Common\Diligent.Samples.Common.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Desktop\Diligent.Runtime.Desktop.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.ModelImporter\Diligent.ModelImporter.csproj" />
+
+    <!-- The overlay this sample's knobs live in, loaded as a plugin at run time. -->
+    <ProjectReference Include="..\..\Plugins\Imgui\Imgui.Engine\Imgui.Engine.csproj" />
+  </ItemGroup>
+
+</Project>

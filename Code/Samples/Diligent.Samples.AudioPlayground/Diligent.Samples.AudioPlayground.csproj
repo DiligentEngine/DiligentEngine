@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The audio stack from a component to a speaker: a music bed, four spatial emitters at four
+       pitches, a reverb zone, one shots through a cue, and an Imgui panel over the buses. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Samples.AudioPlayground</RootNamespace>
+    <AssemblyName>AudioPlayground</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Samples.Common\Diligent.Samples.Common.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Audio\Diligent.Engine.Audio.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Desktop\Diligent.Runtime.Desktop.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />
+
+    <!-- The overlay this sample's knobs live in, loaded as a plugin at run time: linked so the
+         part registers, as a host's own build links it. -->
+    <ProjectReference Include="..\..\Plugins\Imgui\Imgui.Engine\Imgui.Engine.csproj" />
+  </ItemGroup>
+
+</Project>

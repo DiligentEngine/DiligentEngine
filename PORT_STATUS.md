@@ -15,7 +15,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block but its one greenfield row, the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
-| `.bf` files left to translate | 218 under `Code/`: 163 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 44 the dev samples under `Code/Samples`, which are QUEUED now that the Imgui overlay their knobs go through and the Navigation plugin the WebScene trio and AnimatedCrowd need are both in, the GUI sandbox's held script half among them, and 11 the recorded holds and the cross collection suites that read a sample project (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample, Integration.Mcp's sample projects) with the CullBench study, which is a judgement rather than a port. THE NEXT MOVE IS THE NINE PLAYGROUND SAMPLES the Navigation plugin's and the Imgui plugin's arrival unblocked; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
+| `.bf` files left to translate | 205 under `Code/`: 163 are the scripting tree and the AngelScript plugin (dropped with the scripting decision), 31 the dev samples under `Code/Samples` still to come (four are in), QUEUED now that the Imgui overlay their knobs go through and the Navigation plugin the WebScene trio and AnimatedCrowd need are both in, with the GUI sandbox's three held files among them (its script half and the editor mock, both the user's own decision), and 11 the recorded holds and the cross collection suites that read a sample project (Core's SIMD, GUI.Gamekit's one case, Integration.Plugins' native sample, Integration.Mcp's sample projects) with the CullBench study, which is a judgement rather than a port. THE NEXT MOVE IS THE FIVE PLAYGROUND SAMPLES LEFT (ParticleFX, PhysicsPlayground, TerrainPlayground, AnimatedCrowd and Sandbox) and the WebScene trio; what remains after those is the content migration and the behaviour class cook, which are open questions rather than translations |
 | imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
@@ -1040,8 +1040,9 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
       manifest and its checks, the project's entries and their settings, the loader's recording
       and the host that decides what a project enables. 58 cases, the Beef's 55 plus the part
       kinds parsed exactly, the host platform tag, and the two that pin the clean break: a
-      manifest the BEEF engine wrote is refused, and the engine's own packages' manifests are
-      still its until the content migration (open question 5)
+      manifest the BEEF engine wrote is refused, and the engine's own packages' manifests read as
+      they stand, each re-stamped with this build's envelope id as its plugin's rows landed (the
+      Navigation.Pipeline row, where the one that was missed turned up)
 - [x] `Resource` (1,753 code, 2,576 tests). The resource manager: handles, factories, dependency
       edges, the two stage asynchronous load, the graveyard, the unused sweep and the composition.
       74 cases, the Beef's 71. This is where decision 14's deferred question came due, and the
@@ -6156,10 +6157,12 @@ and Navigation's four make eighteen; the three dropped are AngelScript's.
       package manifests on disk carry the id of the Beef's `Sedulous.Runtime.PluginManifest`
       (17008328439509122599), and the port's manifest is `Diligent.Runtime.PluginManifest`
       (13266092865125265507), so `PluginManifest.Read` REFUSED every one of them and no host could
-      have loaded a plugin at all. The two ported packages (Dialogue, Particles) are rehashed with
-      their rows; the four not yet ported and `NativeSample`'s keep theirs until their own rows,
-      since rewriting them now would only be work to redo. It is the one place a type id reaches a
-      SOURCE file rather than cooked content, which is why open question 5 did not cover it.
+      have loaded a plugin at all. Each package is rehashed with its own rows, which by the
+      Navigation.Editor row leaves only AngelScript's (dropped with the scripting) and
+      `NativeSample`'s, a sample's own package. IMGUI'S WAS MISSED when its row landed and the
+      navigation rows found it, which is why `Imgui.Engine.Tests` now has a case over the file it
+      ships. It is the one place a type id reaches a SOURCE file rather than cooked content, which
+      is why open question 5 did not cover it.
 
       THE PART'S OWN CASE WAITS FOR `Particles.Engine`: a Cook host loads a plugin's Engine part
       as well as its Pipeline one (HostRole.Loads), and the manifest lists an Engine part, so a
@@ -6558,8 +6561,43 @@ NINE ROWS WAITED ON THE IMGUI PLUGIN, and it is in (decision 39, with its cimgui
 `Samples.AnimStressTest`, `AnimatedCrowd`, `AudioPlayground`, `InputActions`, `ParticleFX`,
 `PhysicsPlayground`, `RenderStressTest`, `Sandbox` and `TerrainPlayground` each drive their knobs
 through an `ImguiSubsystem` overlay their application loads as a plugin. The overlay is what each
-of them is FOR, so dropping it was never the answer; they are QUEUED now rather than blocked, and
-the Navigation plugin `AnimatedCrowd` needs besides is in as well.
+of them is FOR, so dropping it was never the answer. FOUR ARE IN (the rows below:
+`AudioPlayground`, `RenderStressTest`, `AnimStressTest` and `InputActions`), and the other five
+are queued, the Navigation plugin `AnimatedCrowd` needs besides being in as well.
+
+THE PANELS GO THROUGH `ImguiUi`, A FILE THE PORT ADDS to `Imgui.Engine`: the binding is the C API
+as it stands, so every label is a NUL terminated `byte*`, which Beef passed a `StringView` to and
+C# cannot. The marshalling lives there once, on the stack for a short label, rather than in each
+of nine panels, with the widgets the samples call (text, dimmed and coloured text, a button, a
+check box, the two sliders, a separator and the same line) wrapped over it and everything else
+still reachable as the C API through `CImGuiNative`. Its three cases are the port's own, over the
+encoder: a label, a multibyte label measured in bytes, and a buffer too small refused rather than
+written without its terminator.
+
+- [x] `Samples.AudioPlayground` (386 code, 0 tests; measured 386 code lines over 3 files, 441
+      over 3 C# files). COMPLETE: the audio stack from a component to a speaker, a looping bed on
+      the music bus, four spatial emitters at four pitches of one clip (which is what proves the
+      resampler), a reverb zone flown through, and one shots fired through a cue with pitch
+      jitter. Its panel reads the live voice count and the four bus volumes.
+
+- [x] `Samples.RenderStressTest` (819 code, 0 tests; measured 819 code lines over 3 files, 1,001
+      over 3 C# files). COMPLETE: the renderer's worst case, a spiral grid of spheres the camera
+      sees all of, with unique materials to defeat batching, a per frame bob to defeat static
+      caching and a MultiMesh mode that collapses the grid into one instanced set. The matrix
+      element access is `M[3][0]` where the Beef wrote the same, the port's Float4x4 keeping its
+      row array.
+
+- [x] `Samples.AnimStressTest` (664 code, 0 tests; measured 664 code lines over 3 files, 784 over
+      3 C# files). COMPLETE: a skinning benchmark, a square grid of one character with a player
+      each over one shared skeleton, mesh and clip set, each given a random clip, a jittered
+      speed and a random start so the crowd never moves in lockstep. Its `CookedModel` is the
+      CustomShader row's, as the Beef duplicated it per sample.
+
+- [x] `Samples.InputActions` (515 code, 0 tests; measured 515 code lines over 4 files, 576 over 4
+      C# files). COMPLETE: named actions over keyboard, pad and touch, an exclusive menu set that
+      suppresses gameplay, the smoothing processors, the engine time scale, and rebinding captured
+      from the next input and saved as an overlay in the user settings file. The touch regions are
+      drawn through the C API's own foreground draw list, which takes no strings.
 
 - [x] `Samples.Common` (182 code, 0 tests; measured 182 code lines over 2 files, 217 over 2 C#
       files). COMPLETE: the free fly camera every 3D sample flies with, and the data root for the

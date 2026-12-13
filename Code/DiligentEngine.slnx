@@ -38,13 +38,17 @@
     <Project Path="Foundation/Diligent.RHI.Capture.Tests/Diligent.RHI.Capture.Tests.csproj" />
     <Project Path="Samples/Diligent.Samples.Framework/Diligent.Samples.Framework.csproj" />
     <Project Path="Samples/Diligent.Samples.Common/Diligent.Samples.Common.csproj" />
+    <Project Path="Samples/Diligent.Samples.AnimStressTest/Diligent.Samples.AnimStressTest.csproj" />
+    <Project Path="Samples/Diligent.Samples.AudioPlayground/Diligent.Samples.AudioPlayground.csproj" />
     <Project Path="Samples/Diligent.Samples.CustomShader/Diligent.Samples.CustomShader.csproj" />
     <Project Path="Samples/Diligent.Samples.GUISandbox/Diligent.Samples.GUISandbox.csproj" />
     <Project Path="Samples/Diligent.Samples.HelloWindow/Diligent.Samples.HelloWindow.csproj" />
+    <Project Path="Samples/Diligent.Samples.InputActions/Diligent.Samples.InputActions.csproj" />
     <Project Path="Samples/Diligent.Samples.MultiWindow/Diligent.Samples.MultiWindow.csproj" />
     <Project Path="Samples/Diligent.Samples.NetEcho/Diligent.Samples.NetEcho.csproj" />
     <Project Path="Samples/Diligent.Samples.RHI.Smoketest/Diligent.Samples.RHI.Smoketest.csproj" />
     <Project Path="Samples/Diligent.Samples.VGSandbox/Diligent.Samples.VGSandbox.csproj" />
+    <Project Path="Samples/Diligent.Samples.RenderStressTest/Diligent.Samples.RenderStressTest.csproj" />
     <Project Path="Samples/Diligent.Samples.RHI.Sample001_Triangle/Diligent.Samples.RHI.Sample001_Triangle.csproj" />
     <Project Path="Samples/Diligent.Samples.RHI.Sample002_Textures/Diligent.Samples.RHI.Sample002_Textures.csproj" />
     <Project Path="Samples/Diligent.Samples.RHI.Sample003_UniformBuffers/Diligent.Samples.RHI.Sample003_UniformBuffers.csproj" />
