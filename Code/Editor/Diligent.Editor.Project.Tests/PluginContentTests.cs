@@ -215,6 +215,33 @@ public sealed class PluginContentTests
             IoPath.Join(package, $"Content/Flame.{EnvelopeExtension}")));
     }
 
+    /// A plugin's sources are linked at Plugins/&lt;id&gt; too: a source name there resolves into
+    /// its package's Sources/, for the project and for an import into the plugin's group.
+    [Fact]
+    public void ASourceNameUnderAPluginsGroupResolvesIntoItsPackagesSources()
+    {
+        using Scratch scratch = new Scratch("scratch_editor_plugin_sources");
+        string dir = scratch.Path;
+        Assert.True(EditorProject.Create(dir, "P").IsOk);
+        Assert.True(FileSystem.CreateDirectory(IoPath.Join(dir, "Plugins/Lamp/Content")));
+        Assert.True(FileSystem.CreateDirectory(IoPath.Join(dir, "Plugins/Lamp/Sources")));
+        {
+            using EditorProject? first = EditorProject.Open(dir);
+            Assert.NotNull(first);
+            first.Settings.EnablePlugin("lamp").Path = "Plugins/Lamp";
+            Assert.True(first.SaveSettings().IsOk);
+        }
+
+        using EditorProject? project = EditorProject.Open(dir);
+        Assert.NotNull(project);
+        string expected = IoPath.Join(dir, "Plugins/Lamp/Sources/Shades/red.css");
+        Assert.Equal(expected, project.SourceFile("Plugins/lamp/Shades/red.css"));
+        Assert.Equal(IoPath.Join(dir, "Sources/Models/a.glb"), project.SourceFile("Models/a.glb"));
+        Pipeline.Importer.ImportContext context =
+            new Pipeline.Importer.ImportContext(project.SourcesMount);
+        Assert.Equal(expected, context.FileOf("Plugins/lamp/Shades/red.css"));
+    }
+
     private sealed class Scratch : IDisposable
     {
         public Scratch(string name)

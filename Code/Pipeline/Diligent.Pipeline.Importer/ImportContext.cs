@@ -13,9 +13,10 @@ public sealed class ImportContext
 {
     public ImportContext(NativeFileSystem sources) => Sources = sources;
 
-    /// The project's sources, its code folder laid in as Code/ (SourceGroups.Code): what the
-    /// import's copies are written through and its names resolve against. Borrowed: it outlives
-    /// the context.
+    /// The project's sources, its code folder laid in as Code/ (SourceGroups.Code) and each enabled
+    /// plugin's Sources/ at Plugins/&lt;id&gt;: what the import's copies are written through and its
+    /// names resolve against, so an import into a plugin's group copies into its package. Borrowed:
+    /// it outlives the context.
     public NativeFileSystem Sources { get; set; }
 
     /// The folder under the sources this import's copies go in: its asset group's folder (a model's

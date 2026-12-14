@@ -75,7 +75,7 @@ public sealed partial class EditorProject : IDisposable
     private readonly NativeFileSystem m_contentMount;
     private readonly NativeFileSystem m_cookedMount;
 
-    /// Sources/ with Code/ laid in (SourcesMount).
+    /// Sources/ with Code/ and the plugins' Sources/ linked (SourceFile).
     private readonly NativeFileSystem m_sourcesMount;
     private readonly ContentDatabase m_sourceDatabase;
     private readonly ContentDatabase m_cookedDatabase;
@@ -515,7 +515,7 @@ public sealed partial class EditorProject : IDisposable
     public string CodeRoot() => IoPath.Join(m_directory, ProjectLayout.CodeDir);
 
     /// The file on disk a source path names (an asset's file name): under Code/ when it starts with
-    /// Code/, else under Sources/.
+    /// Code/, in a linked plugin's Sources/ under Plugins/&lt;id&gt;, else under Sources/.
     public string SourceFile(string sourceName) => m_sourcesMount.FullPath(sourceName);
 
     /// The project's sources, its code folder laid in as their code group (LinkSourceFolders):
@@ -584,6 +584,8 @@ public sealed partial class EditorProject : IDisposable
 
         m_pluginLinks.Clear();
         m_pluginLinks.AddRange(now);
+        m_sourcesMount.UnlinkAll();
+        LinkSourceFolders(m_sourcesMount);
         if (paths.Count == 0)
         {
             return;
