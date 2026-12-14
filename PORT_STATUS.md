@@ -10157,3 +10157,48 @@ it by BUILDING the game's project, where it wrote AngelScript and called `script
   input map and the settings all match the project they were built from, and the nine accepted
   rows are a curve key's tangent mode, written as its own script asks rather than as the stored
   bytes have it.
+
+## Snowline is in, the fourth game and the one that uses the most of the engine
+
+A snowboard time trial on generated terrain: three courses with their heightfields, splatmaps and
+vegetation, splines the ghosts and the avalanche ride, an animation graph driven by parameters,
+decals for the board's track, physics joints on the gate flags, and THIRTEEN gameplay classes of
+84 KB, where PaperKid had 59 and Sky Hopper 36. 142 assets, none failing to cook,
+`project_health` sound, and a run plays end to end: the clock, the gates with their penalties, the
+gems, the tricks and the combo, the finish card's tally and its medal, the save and the ghost.
+
+WHAT RAN UNCHANGED, which is now the interesting measure: `terrain.py` (and it writes the SAME
+BYTES: the heightfield and splatmap it generates are byte for byte the ones the game shipped, so
+the generator is deterministic across the port), `importall.py` (three courses of heightfield,
+splatmap, four layer textures, the terrain asset, the vegetation mask, the rider and nine props),
+`sounds.py`, `controls.py`, `particles.py`, `ghosts.py`, `gates.py`, `graph.py` and `course.py`
+once the generator was ported. The GUI markup, the animation graph, the terrain and the particle
+schema needed nothing.
+
+WHAT THE PORT CHANGED: `snowgen.py` took the ported generator's body and kept its own id namespace
+and its three instance override helpers; `render.py` writes `Code/<Name>.cs` and builds the game's
+project, keeping the game's own `{{Scene:X}}`, `{{GUI:X}}` and `{{Texture:X}}` placeholder forms;
+`behaviors.py` and `quality.py` joined for the reasons the other games needed them; and three
+tools that looked up a `ScriptClassAsset` now look up a `BehaviorClassAsset`.
+
+### What it found
+
+- **THE ENGINE'S SURFACE IS WIDER THAN THE PORT HAD TOUCHED, and all of it was there.** The board
+  alone needed the character's Drive and ground normal, the spline system (closest point, sample at
+  distance, length), the particles plugin's component manager, a prefab spawn with a rotation,
+  `NearestOverlap` against a collision group, the animation graph's float and bool parameters and
+  `IkScene.SetTarget`; the game's orchestrator needed the screen stack, the save store, the run
+  bus, the real delta time a HUD timer needs while the world is stopped, and the GUI's classes and
+  tween chain. Nothing was missing and nothing needed a new engine tool.
+- **This game's code reaches into a plugin too**, the particles one, where PaperKid's reached into
+  navigation. Two games in a row have now named a plugin assembly the crude way, which is the case
+  for a game facing reference set rather than an argument about one.
+- **A waiver matched the padding, not the difference.** `comparecontent.py` prints its rows in
+  columns, so how many spaces fall between an asset's name and its field depends on the longest
+  name in that run: a reviewed difference on `GhostGold` went unmatched where the same difference
+  on `GhostSilver` matched. Both sides are compared with their whitespace collapsed now.
+- **The comparison gate passed on everything else.** Three course scenes, the kit of prefabs, the
+  effects, the ghosts' materials, the animation graph, the input map and the sounds all match the
+  project they were built from. The 32 accepted rows are the two families the other games accept:
+  a curve key's tangent mode, written as its own script asks rather than as the stored bytes have
+  it, and the wind this engine holds as a material effect.
