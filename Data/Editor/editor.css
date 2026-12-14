@@ -861,12 +861,6 @@ button.add-component { align-self: stretch; justify-content: center; margin: var
 .game-view { flex-grow: 1; }
 .game-scene { font-size: var(--font-small); color: var(--text-dim); margin-left: var(--space-s); }
 .game-resolution { width: 200px; flex-shrink: 0; }
-.game-debugger { min-width: 200px; flex-direction: column; } /* its share of the split, with its handle at the edge */
-.game-debugger-bar { flex-direction: row; column-gap: var(--space-xs); }
-.game-debugger-state { font-size: var(--font-small); color: var(--text-dim); padding: var(--space-xs) var(--space-m); }
-.game-debugger-heading { font-size: var(--font-small); font-weight: 600; color: var(--text-dim); padding: var(--space-s) var(--space-m) var(--space-xs); }
-.game-debugger-stack { height: 160px; background-color: transparent; }
-.game-debugger-locals { flex-grow: 1; min-height: 0; background-color: transparent; }
 
 /* === Problems === */
 .problems { flex-direction: column; background-color: var(--surface); border: 1px solid var(--separator); border-radius: var(--radius); }

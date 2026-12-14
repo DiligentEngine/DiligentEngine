@@ -108,6 +108,17 @@ public class GamePageTests
         Assert.True(bed.Store.Find<GamePageSettings>()!.PhonePreview);
     }
 
+    /// No script debugger: a behaviour is C#, debugged by the debugger attached to the editor, so
+    /// the tab has neither the debugger's toggle nor its panel, and the game takes the whole stage.
+    [Fact]
+    public void TheTabHasNoScriptDebuggerAndTheGameTakesTheStage()
+    {
+        using Bed bed = new Bed("scratch_game_page_no_debugger");
+        Assert.Null(bed.Find<Node>("game-debugger-toggle"));
+        Assert.Null(bed.Find<Node>("game-debugger"));
+        Assert.NotNull(bed.Find<Node>("game-view-pane"));
+    }
+
     /// Tabs side by side are told apart: Game, then Game 2, Game 3.
     [Fact]
     public void TabsSideBySideAreToldApartGameThenGame2Game3()
