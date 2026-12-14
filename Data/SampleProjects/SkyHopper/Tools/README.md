@@ -14,6 +14,9 @@ scripting ones remade around behaviour classes.
   the project's default. `touch.py` adds the touch bindings over it.
 - `quality.py`: the three render quality levels (Low, Medium, High) and the project's list of
   them, High the default.
+- `environment.py`: the environment profile the five levels are lit and drawn by (Profiles), the
+  sky among it. Each level's environment record names the profile and takes everything from it, so
+  a project built again draws the engine's default sky until this runs.
 - `settings.py`: the project's startup settings, looked up by name: the first scene, the run
   behaviour, the GUI's fonts, and the 1280x720 letterboxed render target.
 - `codeids.py`: every asset id the game's code names, written into `Code/*.cs`: the screens, the
