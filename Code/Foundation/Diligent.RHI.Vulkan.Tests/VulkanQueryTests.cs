@@ -44,9 +44,14 @@ public unsafe class VulkanQueryTests : IClassFixture<VulkanDeviceFixture>
         if (!OperatingSystem.IsWindows())
         {
             // On POSIX Stopwatch reads the same absolute CLOCK_MONOTONIC the profiler does
-            // (on Windows it counts from its own start, so the bracket cannot be checked).
-            Assert.True((cpu0 >= before) && (cpu0 <= after),
-                $"{cpu0} outside [{before}, {after}]");
+            // (on Windows it counts from its own start, so the bracket cannot be checked). The
+            // calibration answers in microseconds and Stopwatch counts at its Frequency, which is
+            // nanoseconds on Linux: the Beef's Stopwatch counted microseconds, so its bracket
+            // compared like with like and this one has to convert.
+            long beforeMicroseconds = (long)(before * (1.0e6 / Stopwatch.Frequency));
+            long afterMicroseconds = (long)Math.Ceiling(after * (1.0e6 / Stopwatch.Frequency));
+            Assert.True((cpu0 >= beforeMicroseconds) && (cpu0 <= afterMicroseconds),
+                $"{cpu0} outside [{beforeMicroseconds}, {afterMicroseconds}]");
         }
 
         // Over a while, the GPU's ticks times its period track the CPU's time. Each

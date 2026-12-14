@@ -38,11 +38,24 @@ public unsafe class BindingTests
     /// version, or every other case here is checking the wrong thing. SDL_VERSION is the
     /// constant the generator worked out of the header's own arithmetic, five macro expansions
     /// deep; SDL_GetVersion asks the library.
+    ///
+    /// Exact where the engine ships its own SDL (Windows). Linux links the SYSTEM's, which a
+    /// distribution moves along patch releases (3.4.2 on the box this was measured on), and SDL
+    /// keeps its ABI across them: there the library has to be the same major and minor version,
+    /// and no older than the headers.
     [Fact]
     public void TheLibraryIsTheVersionTheHeadersDescribe()
     {
         Assert.Equal((3 * 1000000) + (4 * 1000) + 0, SDL_VERSION);
-        Assert.Equal(SDL_VERSION, SDL_GetVersion());
+        int library = SDL_GetVersion();
+        if (System.OperatingSystem.IsWindows())
+        {
+            Assert.Equal(SDL_VERSION, library);
+            return;
+        }
+
+        Assert.Equal(SDL_VERSION / 1000, library / 1000);
+        Assert.True(library >= SDL_VERSION, $"the library is {library}, older than {SDL_VERSION}");
     }
 
     [Fact]
