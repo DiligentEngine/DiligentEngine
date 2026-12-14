@@ -244,17 +244,23 @@ def stream(path):
     return None
 
 
-def accepted_rows(project):
-    """The differences this project has reviewed and keeps, one substring of a row per line."""
-    path = os.path.join(project, "Tools", "compare-accepted.txt")
-    if not os.path.isfile(path):
-        return []
-    out = []
-    for line in io.open(path, encoding="utf-8"):
-        line = line.split("#", 1)[0].strip()
-        if line:
-            out.append(line)
-    return out
+def accepted_rows(*projects):
+    """The differences this game has reviewed and keeps, one substring of a row per line.
+
+    Looked for in EACH project given, the rebuild first: the list is the game's, and it lives with
+    the game's tools, which a rebuild into a fresh directory does not carry.
+    """
+    for project in projects:
+        path = os.path.join(project, "Tools", "compare-accepted.txt")
+        if not os.path.isfile(path):
+            continue
+        out = []
+        for line in io.open(path, encoding="utf-8"):
+            line = line.split("#", 1)[0].strip()
+            if line:
+                out.append(line)
+        return out
+    return []
 
 
 def named(info):
@@ -334,7 +340,7 @@ def main():
             for path, was, now in bucket:
                 into.append("%-46s %-30s was %-26s now %s" % (where, path, was, now))
 
-    waivers = accepted_rows(new_project)
+    waivers = accepted_rows(new_project, old_project)
     accepted = [row for row in differing if any(w in row for w in waivers)]
     differing = [row for row in differing if row not in accepted]
 
