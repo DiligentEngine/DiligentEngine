@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.GUI;
 using Diligent.Graphics;
@@ -127,6 +128,31 @@ internal sealed class DrivenMouse : Diligent.Shell.IMouse
 
     public bool IsButtonReleased(Diligent.Shell.MouseButton button) =>
         (button == Diligent.Shell.MouseButton.Left) && Released;
+
+    /// The frame's steps from the fields: a move to the place, then the edge, in `Window`.
+    public uint Window { get; set; }
+
+    private readonly List<Diligent.Shell.MouseStep> m_steps = [];
+
+    public ReadOnlySpan<Diligent.Shell.MouseStep> Steps
+    {
+        get
+        {
+            m_steps.Clear();
+            m_steps.Add(new Diligent.Shell.MouseStep(Diligent.Shell.MouseStepKind.Move,
+                Diligent.Shell.MouseButton.Left, new Float2(PointerX, PointerY),
+                Diligent.Shell.KeyModifiers.None, Window));
+            if (Pressed || Released)
+            {
+                m_steps.Add(new Diligent.Shell.MouseStep(
+                    Pressed ? Diligent.Shell.MouseStepKind.Down : Diligent.Shell.MouseStepKind.Up,
+                    Diligent.Shell.MouseButton.Left, new Float2(PointerX, PointerY),
+                    Diligent.Shell.KeyModifiers.None, Window));
+            }
+
+            return CollectionsMarshal.AsSpan(m_steps);
+        }
+    }
 
     public void SetRelativeMode(bool enabled)
     {

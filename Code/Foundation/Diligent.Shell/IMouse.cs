@@ -1,3 +1,5 @@
+using System;
+
 namespace Diligent.Shell;
 
 public interface IMouse
@@ -28,6 +30,13 @@ public interface IMouse
     bool IsButtonPressed(MouseButton button);
 
     bool IsButtonReleased(MouseButton button);
+
+    /// This frame's moves and button changes in order, each where it happened, in the coordinates
+    /// X and Y report. The polled position and edges lose both the order and the place: a click
+    /// lands where the pointer ended the frame, two clicks in one frame read as one, a release then
+    /// a press as a press then a release. A reader that delivers clicks reads these instead. The
+    /// span lasts until the next read or the next frame.
+    ReadOnlySpan<MouseStep> Steps { get; }
 
     bool RelativeMode { get; }
 

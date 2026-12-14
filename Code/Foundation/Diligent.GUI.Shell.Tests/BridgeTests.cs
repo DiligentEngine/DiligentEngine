@@ -316,7 +316,7 @@ public class BridgeTests
     }
 
     [Fact]
-    public void PumpFromSurfaceCarriesKeyboardModifiersIntoAClick()
+    public void PumpFromSurfaceCarriesAClicksModifiers()
     {
         SceneRoot root = BridgeFixtures.NewScene(200.0f, 200.0f);
         Node child = BridgeFixtures.NewPanel(new Float2(0.0f, 0.0f), new Float2(100.0f, 100.0f));
@@ -327,11 +327,15 @@ public class BridgeTests
         _ = child.AddEventListener(EventType.MouseDown, e => seenMods = ((MouseEvent)e).Modifiers);
 
         MockInputManager manager = new MockInputManager();
-        manager.KeyboardMock.Mods = Diligent.Shell.KeyModifiers.LeftShift;
+        // Held as the button went down.
+        manager.MouseMock.Mods = Diligent.Shell.KeyModifiers.LeftShift;
+        manager.MouseMock.Window = 1;
+        manager.MouseMock.At = new Float2(10.0f, 10.0f);
         manager.MouseMock.LeftPressed = true;
 
-        Diligent.Shell.InputSurface surface =
-            new Diligent.Shell.InputSurface(manager, 1, new ContentFit());
+        Diligent.Shell.InputSurface surface = new Diligent.Shell.InputSurface(manager, 1,
+            new ContentFit(new Rectangle(0.0f, 0.0f, 200.0f, 200.0f), new Float2(200.0f, 200.0f),
+                FitMode.Stretch));
 
         // Gate the surface active (hovered and focused) with the content cursor over the child.
         surface.ApplyGate(
@@ -339,7 +343,7 @@ public class BridgeTests
 
         bridge.PumpFromSurface(surface);
 
-        // Shift reached the widget by the poll path.
+        // Shift reached the widget with the click.
         Assert.True((seenMods & Events.KeyModShift) != 0);
     }
 

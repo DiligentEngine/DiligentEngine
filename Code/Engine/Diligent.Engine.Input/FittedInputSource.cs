@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Input;
 using Diligent.Shell;
@@ -67,6 +69,9 @@ public sealed class FittedMouse : IMouse
     /// BORROWED: the source it belongs to.
     private readonly FittedInputSource m_source;
 
+    /// The last Steps.
+    private readonly List<MouseStep> m_steps = new List<MouseStep>();
+
     public FittedMouse(FittedInputSource source) => m_source = source;
 
     public float X => m_source.ToContent(new Float2(Raw.X, Raw.Y)).X;
@@ -99,6 +104,23 @@ public sealed class FittedMouse : IMouse
     public bool IsButtonPressed(MouseButton button) => Raw.IsButtonPressed(button);
 
     public bool IsButtonReleased(MouseButton button) => Raw.IsButtonReleased(button);
+
+    /// The inner mouse's steps, each in the fitted content space.
+    public ReadOnlySpan<MouseStep> Steps
+    {
+        get
+        {
+            m_steps.Clear();
+            foreach (MouseStep step in Raw.Steps)
+            {
+                MouseStep mapped = step;
+                mapped.At = m_source.ToContent(step.At);
+                m_steps.Add(mapped);
+            }
+
+            return CollectionsMarshal.AsSpan(m_steps);
+        }
+    }
 
     public void SetRelativeMode(bool enabled) => Raw.SetRelativeMode(enabled);
 

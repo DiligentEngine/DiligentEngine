@@ -516,6 +516,62 @@ public sealed class GuiSubsystemTests
         }
     }
 
+    /// A slow frame on a screen drawn at its own resolution: the press and release were over Play,
+    /// and the pointer had moved off it by the frame's end. Each is mapped into the tier's pixels
+    /// from where it happened, so the click lands on Play.
+    [Fact]
+    public void AtARenderResolutionAClickLandsOnTheButtonItWasMadeOverWhereverThePointerEndedTheFrame()
+    {
+        using NullDevice device = new NullDevice();
+        using GuiTestEngine engine = new GuiTestEngine();
+        engine.Gui.EnsureRenderReady(device, 2);
+        engine.Gui.SetScreenResolution(400, 300, FitMode.Letterbox);
+        UIWidget menu = new UIWidget();
+        Button play = GuiTestEngine.MakeButton("play", new Float2(20.0f, 20.0f));
+        _ = menu.AddChild(play);
+        Assert.NotNull(engine.Gui.Screens!.Push(menu));
+        int clicks = 0;
+        play.SetOnClick(() => clicks++);
+
+        ScreenOverlayView view = new ScreenOverlayView
+        {
+            Width = 800,
+            Height = 600,
+            TargetFormat = TextureFormat.RGBA8UnormSrgb,
+        };
+        Assert.True(device.CreateCommandPool(QueueType.Graphics)
+            .TryGetValue(out ICommandPool? pool));
+        try
+        {
+            Assert.True(pool!.CreateEncoder().TryGetValue(out ICommandEncoder? encoder));
+
+            // The tier is placed: twice its pixels on the target.
+            engine.Gui.PrepareOverlay(encoder!, view);
+            engine.Frame();
+
+            GuiFakeMouse mouse = engine.Devices.FakeMouse;
+
+            // Where the frame ended: off Play.
+            mouse.X = 350.0f;
+            mouse.Y = 250.0f;
+            mouse.Written.Add(new Diligent.Shell.MouseStep(Diligent.Shell.MouseStepKind.Down,
+                Diligent.Shell.MouseButton.Left, new Float2(40.0f, 25.0f)));
+            mouse.Written.Add(new Diligent.Shell.MouseStep(Diligent.Shell.MouseStepKind.Up,
+                Diligent.Shell.MouseButton.Left, new Float2(44.0f, 25.0f)));
+            mouse.Written.Add(new Diligent.Shell.MouseStep(Diligent.Shell.MouseStepKind.Move,
+                Diligent.Shell.MouseButton.Left, new Float2(350.0f, 250.0f)));
+            engine.Frame();
+            Assert.Same(engine.Gui.ScreenRoot, engine.Gui.ActiveInputRoot);
+            Assert.Equal(1, clicks);
+            engine.Gui.SetScreenResolution(0, 0, FitMode.Letterbox);
+            pool!.DestroyEncoder(ref encoder);
+        }
+        finally
+        {
+            device.DestroyCommandPool(ref pool);
+        }
+    }
+
     [Fact]
     public void WithRunScreensOnEachRunHasItsOwnScreenTierDrawnForItsTabAndGoneWithItsRun()
     {

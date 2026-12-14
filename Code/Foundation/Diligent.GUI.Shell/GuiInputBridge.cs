@@ -566,11 +566,11 @@ public sealed class GuiInputBridge
         return routed;
     }
 
-    /// Poll a gated InputSurface (its mouse is already content space) and drive the dispatcher:
-    /// hover from the cursor, click from press and release edges, plus wheel. The recommended path
-    /// for a viewport hosted GUI, the surface handling transform and gating, and a fresh
-    /// InjectMouseMove each frame keeping hover current. (Keyboard and text still come through the
-    /// event based Dispatch path.)
+    /// Read a gated InputSurface (its mouse is already content space) and drive the dispatcher: the
+    /// frame's mouse steps in order, each where it happened, then hover where the pointer is, and
+    /// the wheel. The recommended path for a viewport hosted GUI, the surface handling transform
+    /// and gating, and a fresh InjectMouseMove each frame keeping hover current. (Keyboard and text
+    /// still come through the event based Dispatch path.)
     public void PumpFromSurface(Diligent.Shell.InputSurface surface)
     {
         ArgumentNullException.ThrowIfNull(surface);
@@ -578,9 +578,9 @@ public sealed class GuiInputBridge
         PumpDevices(surface.Mouse, surface.Touch, surface.Keyboard);
     }
 
-    /// PumpFromSurface's poll from devices however they come (an engine's active input source,
-    /// already in content space): the fingers, the mouse, its buttons' edges and its wheel;
-    /// `keyboard` gives the modifiers. Any may be null.
+    /// PumpFromSurface's read from devices however they come (an engine's active input source,
+    /// already in content space): the fingers, the mouse's steps, its place and its wheel;
+    /// `keyboard` gives the wheel's modifiers. Any may be null.
     public void PumpDevices(Diligent.Shell.IMouse? mouse, Diligent.Shell.ITouch? touch,
         Diligent.Shell.IKeyboard? keyboard)
     {
@@ -633,30 +633,41 @@ public sealed class GuiInputBridge
             m_lastPointer = position;
         }
 
-        // Current keyboard modifiers, so a modified click or drag (Shift and click to extend a
-        // text selection, a Shift drag scrubbing finer) carries them even on the poll based path.
         uint modifiers = (keyboard != null) ? MapModifiers(keyboard.Modifiers) : 0;
-        _ = m_dispatcher.InjectMouseMove(position, modifiers);
 
-        Diligent.Shell.MouseButton[] buttons =
-        [
-            Diligent.Shell.MouseButton.Left,
-            Diligent.Shell.MouseButton.Middle,
-            Diligent.Shell.MouseButton.Right,
-        ];
-
-        foreach (Diligent.Shell.MouseButton button in buttons)
+        // The frame's moves and button changes in order, each where it happened and with the
+        // modifiers held then (a Shift and click extending a text selection). Polled, a click
+        // would land where the pointer ended the frame, two clicks in one frame would be one, and
+        // a release then a press would arrive as a press then a release. While the pointer is
+        // locked they happen where the lock began.
+        foreach (Diligent.Shell.MouseStep step in mouse.Steps)
         {
-            if (mouse.IsButtonPressed(button))
+            Float2 at = m_pointerLocked ? m_lockedAt : step.At;
+            if (IsTouchCopy(at))
             {
-                _ = m_dispatcher.InjectMouseDown(position, MapButton(button), modifiers);
+                continue;
             }
 
-            if (mouse.IsButtonReleased(button))
+            uint held = MapModifiers(step.Modifiers);
+            switch (step.Kind)
             {
-                _ = m_dispatcher.InjectMouseUp(position, MapButton(button), modifiers);
+                case Diligent.Shell.MouseStepKind.Move:
+                    _ = m_dispatcher.InjectMouseMove(at, held);
+                    break;
+
+                case Diligent.Shell.MouseStepKind.Down:
+                    _ = m_dispatcher.InjectMouseDown(at, MapButton(step.Button), held);
+                    break;
+
+                case Diligent.Shell.MouseStepKind.Up:
+                    _ = m_dispatcher.InjectMouseUp(at, MapButton(step.Button), held);
+                    break;
             }
         }
+
+        // Hover where the pointer is now, also on a frame it did not move: what lies under it may
+        // have moved.
+        _ = m_dispatcher.InjectMouseMove(position, modifiers);
 
         float scrollX = mouse.ScrollX;
         float scrollY = mouse.ScrollY;

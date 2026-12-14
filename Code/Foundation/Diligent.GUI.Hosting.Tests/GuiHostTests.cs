@@ -464,6 +464,7 @@ public class GuiHostTests
             void Frame(uint hover, float x, float y, bool down, bool edge)
             {
                 shell.DrivenDevices.Hover = hover;
+                mouse.Window = hover;
                 mouse.PointerX = x;
                 mouse.PointerY = y;
                 mouse.Pressed = edge && down;
@@ -573,6 +574,7 @@ public class GuiHostTests
             void Frame(float x, float y, bool down, bool edge)
             {
                 shell.DrivenDevices.Hover = id;
+                mouse.Window = id;
                 mouse.PointerX = x;
                 mouse.PointerY = y;
                 mouse.Pressed = edge && down;
@@ -654,6 +656,7 @@ public class GuiHostTests
             void Frame(float x, float y, bool down, bool edge)
             {
                 shell.DrivenDevices.Hover = id;
+                mouse.Window = id;
                 mouse.PointerX = x;
                 mouse.PointerY = y;
                 mouse.Pressed = edge && down;

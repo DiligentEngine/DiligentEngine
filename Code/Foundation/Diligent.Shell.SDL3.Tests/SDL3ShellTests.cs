@@ -240,6 +240,58 @@ public unsafe class SDL3ShellTests
         Assert.False(keyboard.IsKeyReleased(KeyCode.A));
     }
 
+    /// One slow frame's mouse, kept in order and each where it happened: a drag keeps every move,
+    /// moves with no button held are kept as the last.
+    [Fact]
+    public void TheMouseKeepsTheFramesMovesAndButtonChangesInOrderEachWhereItHappened()
+    {
+        using ShellFixture fixture = new ShellFixture();
+        if (!fixture.Usable)
+        {
+            return;
+        }
+
+        IMouse mouse = fixture.Shell.Input.Mouse;
+
+        // A drag from 20 to 50, then a second click at 60, then the pointer moves on.
+        fixture.PushMouseMotion(10.0f, 10.0f, 0.0f, 0.0f);
+        fixture.PushMouseButton(1, true, 20.0f, 20.0f);
+        fixture.PushMouseMotion(30.0f, 30.0f, 0.0f, 0.0f);
+        fixture.PushMouseMotion(40.0f, 40.0f, 0.0f, 0.0f);
+        fixture.PushMouseButton(1, false, 50.0f, 50.0f);
+        fixture.PushMouseButton(1, true, 60.0f, 60.0f);
+        fixture.PushMouseButton(1, false, 60.0f, 60.0f);
+        fixture.PushMouseMotion(70.0f, 70.0f, 0.0f, 0.0f);
+        fixture.PushMouseMotion(80.0f, 80.0f, 0.0f, 0.0f);
+        fixture.Shell.ProcessEvents();
+
+        MouseStepKind[] kinds =
+        [
+            MouseStepKind.Move, MouseStepKind.Down, MouseStepKind.Move, MouseStepKind.Move,
+            MouseStepKind.Up, MouseStepKind.Down, MouseStepKind.Up, MouseStepKind.Move,
+        ];
+        float[] places = [10.0f, 20.0f, 30.0f, 40.0f, 50.0f, 60.0f, 60.0f, 80.0f];
+        ReadOnlySpan<MouseStep> steps = mouse.Steps;
+        Assert.True(steps.Length == kinds.Length, $"got {steps.Length} steps");
+        for (int i = 0; i < steps.Length; i++)
+        {
+            Assert.True(steps[i].Kind == kinds[i], $"step {i}");
+            Assert.True((steps[i].At.X == places[i]) && (steps[i].At.Y == places[i]), $"step {i}");
+            Assert.Equal(fixture.WindowId, steps[i].Window);
+            if (steps[i].Kind != MouseStepKind.Move)
+            {
+                Assert.Equal(MouseButton.Left, steps[i].Button);
+            }
+        }
+
+        // The polled place is where the frame ended.
+        Assert.Equal(80.0f, mouse.X);
+
+        // The next frame starts with none.
+        fixture.Shell.ProcessEvents();
+        Assert.Equal(0, mouse.Steps.Length);
+    }
+
     /// Several motions between pumps are the frame's total movement, not the last one.
     [Fact]
     public void MotionWithinAFrameAccumulates()

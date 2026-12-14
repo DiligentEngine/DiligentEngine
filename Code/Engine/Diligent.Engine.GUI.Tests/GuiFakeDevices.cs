@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using Diligent.Core;
 using Diligent.Input;
 using Diligent.Shell;
 
@@ -40,6 +42,33 @@ public sealed class GuiFakeMouse : IMouse
 
     public bool IsButtonReleased(MouseButton button) =>
         (button == MouseButton.Left) && !Down && WasDown;
+
+    /// The frame's steps: those the test wrote out (a slow frame's), else a move to the place and
+    /// the edge there.
+    public List<MouseStep> Written { get; } = [];
+
+    private readonly List<MouseStep> m_derived = [];
+
+    public ReadOnlySpan<MouseStep> Steps
+    {
+        get
+        {
+            if (Written.Count != 0)
+            {
+                return CollectionsMarshal.AsSpan(Written);
+            }
+
+            m_derived.Clear();
+            m_derived.Add(new MouseStep(MouseStepKind.Move, MouseButton.Left, new Float2(X, Y)));
+            if (Down != WasDown)
+            {
+                m_derived.Add(new MouseStep(Down ? MouseStepKind.Down : MouseStepKind.Up,
+                    MouseButton.Left, new Float2(X, Y)));
+            }
+
+            return CollectionsMarshal.AsSpan(m_derived);
+        }
+    }
 
     public void SetRelativeMode(bool enabled)
     {
@@ -129,5 +158,6 @@ public sealed class GuiFakeDevices : IInputSourceProvider
     {
         Queue.Clear();
         FakeMouse.WasDown = FakeMouse.Down;
+        FakeMouse.Written.Clear();
     }
 }

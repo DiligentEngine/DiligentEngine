@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using Diligent.Core;
 using Diligent.Shell;
 
 namespace Diligent.Input;
@@ -269,7 +270,7 @@ public sealed class ScriptedInputSource : IInputSourceProvider
                 break;
 
             case ScriptedInputKind.MouseButton:
-                if (!m_mouse.SetButton(input.Button, input.Down))
+                if (!m_mouse.SetButton(input.Button, input.Down, m_keyboard.Modifiers))
                 {
                     return;
                 }
@@ -279,13 +280,14 @@ public sealed class ScriptedInputSource : IInputSourceProvider
                 e.Button = input.Button;
                 e.X = m_mouse.X;
                 e.Y = m_mouse.Y;
+                e.Modifiers = m_keyboard.Modifiers;
                 break;
 
             case ScriptedInputKind.MouseMove:
                 e.Kind = InputEventKind.MouseMove;
                 e.DX = input.X - m_mouse.X;
                 e.DY = input.Y - m_mouse.Y;
-                m_mouse.MoveTo(input.X, input.Y);
+                m_mouse.MoveTo(input.X, input.Y, m_keyboard.Modifiers);
                 e.X = input.X;
                 e.Y = input.Y;
                 break;
@@ -423,6 +425,9 @@ internal sealed class ScriptedMouse : IMouse
 {
     private readonly bool[] m_pressed = new bool[(int)MouseButton.Count];
     private readonly bool[] m_released = new bool[(int)MouseButton.Count];
+
+    /// This frame's.
+    private readonly MouseStepLog m_steps = new MouseStepLog();
     private float m_x;
     private float m_y;
     private float m_deltaX;
@@ -458,13 +463,15 @@ internal sealed class ScriptedMouse : IMouse
     {
         Array.Clear(m_pressed);
         Array.Clear(m_released);
+        m_steps.Clear();
         m_deltaX = 0;
         m_deltaY = 0;
         m_scrollX = 0;
         m_scrollY = 0;
     }
 
-    public bool SetButton(MouseButton button, bool down)
+    /// Each goes to the frame's steps too, with the keyboard's modifiers at the time.
+    public bool SetButton(MouseButton button, bool down, KeyModifiers modifiers)
     {
         int b = (int)button;
         if ((b >= (int)MouseButton.Count) || (Down[b] == down))
@@ -482,15 +489,17 @@ internal sealed class ScriptedMouse : IMouse
             m_released[b] = true;
         }
 
+        m_steps.Button(button, down, new Float2(m_x, m_y), 0, modifiers);
         return true;
     }
 
-    public void MoveTo(float x, float y)
+    public void MoveTo(float x, float y, KeyModifiers modifiers)
     {
         m_deltaX += x - m_x;
         m_deltaY += y - m_y;
         m_x = x;
         m_y = y;
+        m_steps.Move(new Float2(x, y), 0, modifiers);
     }
 
     public void Wheel(float x, float y)
@@ -507,6 +516,8 @@ internal sealed class ScriptedMouse : IMouse
 
     public bool IsButtonReleased(MouseButton button) =>
         ((int)button < (int)MouseButton.Count) && m_released[(int)button];
+
+    public ReadOnlySpan<MouseStep> Steps => m_steps.View;
 
     public void SetRelativeMode(bool enabled) => m_relative = enabled;
 

@@ -457,7 +457,7 @@ public sealed unsafe class SDL3Shell : IShell, IDisposable
                     motion.Modifiers = SDL3KeyMap.Modifiers(SDL.SDL_GetModState());
                     m_input.EmitEvent(motion);
                     m_input.MouseDevice.OnMotion(e.motion.x, e.motion.y, e.motion.xrel,
-                        e.motion.yrel);
+                        e.motion.yrel, motion.Window, motion.Modifiers);
                     break;
                 }
 
@@ -478,7 +478,8 @@ public sealed unsafe class SDL3Shell : IShell, IDisposable
                     // A Shift+click.
                     button.Modifiers = SDL3KeyMap.Modifiers(SDL.SDL_GetModState());
                     m_input.EmitEvent(button);
-                    m_input.MouseDevice.OnButton(e.button.button, down);
+                    m_input.MouseDevice.OnButton(e.button.button, down, button.X, button.Y,
+                        button.Window, button.Modifiers);
                     break;
                 }
 

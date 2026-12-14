@@ -1,3 +1,4 @@
+using System;
 using Diligent.Input;
 using Diligent.Shell;
 using Xunit;
@@ -48,6 +49,8 @@ public sealed class LockMouseSource : IInputSourceProvider
         public bool IsButtonPressed(MouseButton button) => false;
 
         public bool IsButtonReleased(MouseButton button) => false;
+
+        public ReadOnlySpan<MouseStep> Steps => ReadOnlySpan<MouseStep>.Empty;
 
         public void SetRelativeMode(bool enabled) => Relative = enabled;
 

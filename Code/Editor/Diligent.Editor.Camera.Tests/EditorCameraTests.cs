@@ -1,3 +1,4 @@
+using System;
 using Diligent.Core;
 using Diligent.Shell;
 using Xunit;
@@ -61,6 +62,8 @@ public sealed class StubMouse : IMouse
     public bool IsButtonPressed(MouseButton button) => false;
 
     public bool IsButtonReleased(MouseButton button) => false;
+
+    public ReadOnlySpan<MouseStep> Steps => ReadOnlySpan<MouseStep>.Empty;
 
     public void SetRelativeMode(bool enabled) => RelativeCalls++;
 

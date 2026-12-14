@@ -170,6 +170,10 @@ public sealed partial class GuiSubsystem : Subsystem, ISceneObserver, IRunListen
     /// Where a held press on a panel last was, in its pixels.
     private Float2 m_panelPoint = new Float2(0.0f, 0.0f);
 
+    /// The frame's mouse steps in a mapped target's pixels.
+    private readonly List<Diligent.Shell.MouseStep> m_mappedSteps =
+        new List<Diligent.Shell.MouseStep>();
+
     /// The data mount is BORROWED for the subsystem's life: the VG shaders and the built-in font
     /// come from it.
     public GuiSubsystem(IFileSystem? dataFileSystem)

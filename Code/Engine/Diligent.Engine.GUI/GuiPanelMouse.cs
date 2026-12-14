@@ -1,19 +1,25 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Shell;
 
 namespace Diligent.Engine.GUI;
 
 /// The mouse as a world panel (or a fitted screen tier) sees it: at the point the pointer falls in
-/// its pixels; its buttons, wheel and the rest the real one's, which it BORROWS.
+/// its pixels, with the frame's steps in its pixels too; its buttons, wheel and the rest the real
+/// one's, which it BORROWS, as it borrows the steps.
 public sealed class GuiPanelMouse : IMouse
 {
     private readonly IMouse m_mouse;
     private readonly Float2 m_at;
+    private readonly List<MouseStep> m_steps;
 
-    public GuiPanelMouse(IMouse mouse, Float2 at)
+    public GuiPanelMouse(IMouse mouse, Float2 at, List<MouseStep> steps)
     {
         m_mouse = mouse;
         m_at = at;
+        m_steps = steps;
     }
 
     public float X => m_at.X;
@@ -41,6 +47,8 @@ public sealed class GuiPanelMouse : IMouse
     public bool IsButtonPressed(MouseButton button) => m_mouse.IsButtonPressed(button);
 
     public bool IsButtonReleased(MouseButton button) => m_mouse.IsButtonReleased(button);
+
+    public ReadOnlySpan<MouseStep> Steps => CollectionsMarshal.AsSpan(m_steps);
 
     public void SetRelativeMode(bool enabled) => m_mouse.SetRelativeMode(enabled);
 

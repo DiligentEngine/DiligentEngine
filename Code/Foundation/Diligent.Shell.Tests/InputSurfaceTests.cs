@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
@@ -309,5 +311,52 @@ public class InputSurfaceTests
             $"got ({mapped.PointerX}, {mapped.PointerY})");
         Assert.True(Near(mapped.X, 10.0f / 800.0f, 0.001f)
             && Near(mapped.Y, 10.0f / 600.0f, 0.001f));
+    }
+
+    /// A surface's mouse steps are the raw mouse's in its content space, and only its own: a move
+    /// or a press outside it, or in another window, is left out; a release is kept, at the last
+    /// place inside, since the press it ends was the surface's.
+    [Fact]
+    public void ASurfacesMouseStepsAreItsOwnInItsContentSpace()
+    {
+        FakeInputManager raw = new FakeInputManager();
+        InputSurface surface = new InputSurface(raw, 1, new ContentFit(
+            new Rectangle(100, 100, 800, 600), new Float2(800, 600), FitMode.Stretch));
+        List<MouseStep> steps = raw.MouseDevice.StepList;
+
+        // Not over the surface: nothing of the frame is its.
+        steps.Add(new MouseStep(MouseStepKind.Down, MouseButton.Left, new Float2(500, 400),
+            KeyModifiers.None, 1));
+        surface.ApplyGate(false, false, false, new Float2(0, 0), new Float2(0, 0));
+        Assert.Equal(0, surface.Mouse.Steps.Length);
+
+        steps.Clear();
+        // Outside: not its press.
+        steps.Add(new MouseStep(MouseStepKind.Down, MouseButton.Left, new Float2(40, 40),
+            KeyModifiers.None, 1));
+        // In: content (50, 20).
+        steps.Add(new MouseStep(MouseStepKind.Move, MouseButton.Left, new Float2(150, 120),
+            KeyModifiers.None, 1));
+        steps.Add(new MouseStep(MouseStepKind.Down, MouseButton.Left, new Float2(150, 120),
+            KeyModifiers.None, 1));
+        // Out again: left out.
+        steps.Add(new MouseStep(MouseStepKind.Move, MouseButton.Left, new Float2(40, 40),
+            KeyModifiers.None, 1));
+        // Its release, at the last place in.
+        steps.Add(new MouseStep(MouseStepKind.Up, MouseButton.Left, new Float2(40, 40),
+            KeyModifiers.None, 1));
+        // Another window's press.
+        steps.Add(new MouseStep(MouseStepKind.Down, MouseButton.Left, new Float2(150, 120),
+            KeyModifiers.None, 2));
+        surface.ApplyGate(true, false, false, new Float2(50, 20), new Float2(0, 0));
+        ReadOnlySpan<MouseStep> mapped = surface.Mouse.Steps;
+        Assert.Equal(3, mapped.Length);
+        Assert.Equal(MouseStepKind.Move, mapped[0].Kind);
+        Assert.Equal(MouseStepKind.Down, mapped[1].Kind);
+        Assert.Equal(MouseStepKind.Up, mapped[2].Kind);
+        foreach (MouseStep step in mapped)
+        {
+            Assert.True(Near(step.At.X, 50.0f) && Near(step.At.Y, 20.0f));
+        }
     }
 }

@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Diligent.Shell;
 
 namespace Diligent.Input.Tests;
@@ -43,6 +46,11 @@ internal sealed class FakeMouse : IMouse
     public bool IsButtonPressed(MouseButton button) => m_pressed[(uint)button & 7];
 
     public bool IsButtonReleased(MouseButton button) => false;
+
+    /// This frame's, as the test writes them.
+    public List<MouseStep> StepList = new List<MouseStep>();
+
+    public ReadOnlySpan<MouseStep> Steps => CollectionsMarshal.AsSpan(StepList);
 
     public void SetDown(MouseButton button, bool value = true) =>
         m_down[(uint)button & 7] = value;

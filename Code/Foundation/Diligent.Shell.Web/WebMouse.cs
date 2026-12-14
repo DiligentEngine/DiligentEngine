@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core;
 
 namespace Diligent.Shell.Web;
 
@@ -15,6 +16,9 @@ internal sealed unsafe class WebMouse : IMouse
     /// Each button's state and the frame's edges: a click whose press and release share a frame
     /// reads as both.
     private readonly ButtonLatch[] m_buttons = new ButtonLatch[Count];
+
+    /// This frame's.
+    private readonly MouseStepLog m_steps = new MouseStepLog();
 
     private float m_x;
     private float m_y;
@@ -66,6 +70,8 @@ internal sealed unsafe class WebMouse : IMouse
 
     public bool IsButtonReleased(MouseButton button) => m_buttons[Index(button)].Released;
 
+    public ReadOnlySpan<MouseStep> Steps => m_steps.View;
+
     public void SetRelativeMode(bool enabled)
     {
         m_lockAsked = enabled;
@@ -98,15 +104,22 @@ internal sealed unsafe class WebMouse : IMouse
     {
     }
 
-    public void OnMotion(float x, float y, float deltaX, float deltaY)
+    /// Each event goes to the frame's steps too; a button's at the pointer's place.
+    public void OnMotion(float x, float y, float deltaX, float deltaY, uint window,
+        KeyModifiers modifiers)
     {
         m_x = x;
         m_y = y;
         m_deltaX += deltaX;
         m_deltaY += deltaY;
+        m_steps.Move(new Float2(x, y), window, modifiers);
     }
 
-    public void OnButton(MouseButton button, bool down) => m_buttons[Index(button)].Set(down);
+    public void OnButton(MouseButton button, bool down, uint window, KeyModifiers modifiers)
+    {
+        m_buttons[Index(button)].Set(down);
+        m_steps.Button(button, down, new Float2(m_x, m_y), window, modifiers);
+    }
 
     /// The canvas a lock is asked for (its selector, pinned by the manager).
     public void SetCanvas(byte* selector) => m_canvas = selector;
@@ -142,6 +155,7 @@ internal sealed unsafe class WebMouse : IMouse
             buttons[i].BeginFrame();
         }
 
+        m_steps.Clear();
         m_deltaX = 0.0f;
         m_deltaY = 0.0f;
         m_scrollX = 0.0f;

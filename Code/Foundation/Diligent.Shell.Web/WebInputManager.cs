@@ -236,7 +236,7 @@ internal sealed unsafe class WebInputManager : IInputManager, IDisposable
                 float y = raw.Y * m_pointerScaleY;
                 float dx = raw.DX * m_pointerScaleX;
                 float dy = raw.DY * m_pointerScaleY;
-                m_mouse.OnMotion(x, y, dx, dy);
+                m_mouse.OnMotion(x, y, dx, dy, m_mainWindow, raw.Modifiers);
                 m_events.Add(new InputEvent
                 {
                     Kind = InputEventKind.MouseMove,
@@ -258,7 +258,7 @@ internal sealed unsafe class WebInputManager : IInputManager, IDisposable
                     break;
                 }
 
-                m_mouse.OnButton(raw.Button, raw.Down);
+                m_mouse.OnButton(raw.Button, raw.Down, m_mainWindow, raw.Modifiers);
                 m_events.Add(new InputEvent
                 {
                     Kind = raw.Down ? InputEventKind.MouseButtonDown
@@ -388,7 +388,7 @@ internal sealed unsafe class WebInputManager : IInputManager, IDisposable
 
         float dx = x - m_mouse.X;
         float dy = y - m_mouse.Y;
-        m_mouse.OnMotion(x, y, dx, dy);
+        m_mouse.OnMotion(x, y, dx, dy, m_mainWindow, KeyModifiers.None);
         m_events.Add(new InputEvent
         {
             Kind = InputEventKind.MouseMove,
@@ -410,7 +410,7 @@ internal sealed unsafe class WebInputManager : IInputManager, IDisposable
             m_mouseFingerDown = false;
         }
 
-        m_mouse.OnButton(MouseButton.Left, down);
+        m_mouse.OnButton(MouseButton.Left, down, m_mainWindow, KeyModifiers.None);
         m_events.Add(new InputEvent
         {
             Kind = down ? InputEventKind.MouseButtonDown : InputEventKind.MouseButtonUp,

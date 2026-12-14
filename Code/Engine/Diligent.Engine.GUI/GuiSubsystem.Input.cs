@@ -133,6 +133,44 @@ public sealed partial class GuiSubsystem
         return null;
     }
 
+    /// The mouse's steps in a mapped target's pixels (m_mappedSteps): a fitted tier's by its fit, a
+    /// panel's by the ray through each step's place. A move or a press off the panel is not the
+    /// panel's and is left out; a release is kept, at the last place on it, since the press it ends
+    /// was.
+    private void MapSteps(IMouse mouse, GuiInputTarget target, bool centreAim)
+    {
+        m_mappedSteps.Clear();
+        GuiScreenTier? tier = target.Panel ? null : TierOfRoot(target.Root);
+        Float2 last = target.Point;
+        foreach (MouseStep raw in mouse.Steps)
+        {
+            MouseStep step = raw;
+            if (tier != null)
+            {
+                step.At = ScreenPointerPoint(tier, step.At);
+            }
+            else
+            {
+                GuiInputTarget hit = PanelUnderPointer(step.At, centreAim);
+                if (ReferenceEquals(hit.Root, target.Root))
+                {
+                    step.At = hit.Point;
+                }
+                else if (step.Kind == MouseStepKind.Up)
+                {
+                    step.At = last;
+                }
+                else
+                {
+                    continue;
+                }
+            }
+
+            last = step.At;
+            m_mappedSteps.Add(step);
+        }
+    }
+
     /// The nearest interactive world panel the pointer's ray crosses, through each reachable
     /// scene's camera at the shape its GUI last drew (through the view's centre when the mouse is
     /// captured: the crosshair is the pointer), and the point in its pixels; none: no root.
@@ -417,10 +455,11 @@ public sealed partial class GuiSubsystem
         {
             // A panel's pointer is where the ray crosses it, a fitted screen tier's where the
             // render-space pointer falls in its pixels (fingers come as the mouse SDL copies them
-            // to).
+            // to). The frame's steps are mapped the same way, each from its own place.
             if (mouse != null)
             {
-                bridge.PumpDevices(new GuiPanelMouse(mouse, target.Point), null,
+                MapSteps(mouse, target, centreAim);
+                bridge.PumpDevices(new GuiPanelMouse(mouse, target.Point, m_mappedSteps), null,
                     devices.Keyboard);
             }
             else

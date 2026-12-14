@@ -1,3 +1,5 @@
+using System;
+using Diligent.Core;
 using SDL3;
 
 namespace Diligent.Shell.SDL3;
@@ -16,6 +18,9 @@ public sealed unsafe class SDL3Mouse : IMouse
     private float m_scrollX;
     private float m_scrollY;
     private readonly ButtonLatch[] m_buttons = new ButtonLatch[(int)MouseButton.Count];
+
+    /// This frame's.
+    private readonly MouseStepLog m_steps = new MouseStepLog();
     private bool m_relative;
 
     /// Where relative mode began (the window the pointer was in, by id since the window may
@@ -75,6 +80,8 @@ public sealed unsafe class SDL3Mouse : IMouse
     public bool IsButtonPressed(MouseButton button) => m_buttons[Index(button)].Pressed;
 
     public bool IsButtonReleased(MouseButton button) => m_buttons[Index(button)].Released;
+
+    public ReadOnlySpan<MouseStep> Steps => m_steps.View;
 
     public bool RelativeMode => m_relative;
 
@@ -190,21 +197,26 @@ public sealed unsafe class SDL3Mouse : IMouse
     }
 
     /// Deltas ACCUMULATE within a frame: several motion events can arrive between pumps and
-    /// the frame wants their sum, not the last one.
-    public void OnMotion(float x, float y, float relativeX, float relativeY)
+    /// the frame wants their sum, not the last one. Each event's place and window, and the
+    /// modifiers held, go to the frame's steps too.
+    public void OnMotion(float x, float y, float relativeX, float relativeY, uint window,
+        KeyModifiers modifiers)
     {
         m_x = x;
         m_y = y;
         m_deltaX += relativeX;
         m_deltaY += relativeY;
+        m_steps.Move(new Float2(x, y), window, modifiers);
     }
 
-    public void OnButton(uint sdlButton, bool down)
+    public void OnButton(uint sdlButton, bool down, float x, float y, uint window,
+        KeyModifiers modifiers)
     {
         MouseButton button = SDL3KeyMap.Mouse(sdlButton);
         if (button != MouseButton.Count)
         {
             m_buttons[Index(button)].Set(down);
+            m_steps.Button(button, down, new Float2(x, y), window, modifiers);
         }
     }
 
@@ -221,6 +233,7 @@ public sealed unsafe class SDL3Mouse : IMouse
             m_buttons[i].BeginFrame();
         }
 
+        m_steps.Clear();
         m_deltaX = 0;
         m_deltaY = 0;
         m_scrollX = 0;

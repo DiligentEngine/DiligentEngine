@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using System.Text;
 using Diligent.Core;
 using CoreMath = Diligent.Core.Math;
@@ -73,6 +74,42 @@ internal sealed class MockMouse : Diligent.Shell.IMouse
 
     public bool IsButtonReleased(Diligent.Shell.MouseButton button) =>
         (button == Diligent.Shell.MouseButton.Right) && RightReleased;
+
+    /// The frame's steps from the flags: a move to `At`, then the presses, then the release.
+    public Diligent.Shell.KeyModifiers Mods { get; set; } = Diligent.Shell.KeyModifiers.None;
+
+    public uint Window { get; set; }
+
+    private readonly List<Diligent.Shell.MouseStep> m_steps = [];
+
+    public ReadOnlySpan<Diligent.Shell.MouseStep> Steps
+    {
+        get
+        {
+            m_steps.Clear();
+            m_steps.Add(new Diligent.Shell.MouseStep(Diligent.Shell.MouseStepKind.Move,
+                Diligent.Shell.MouseButton.Left, At, Mods, Window));
+            if (LeftPressed)
+            {
+                m_steps.Add(new Diligent.Shell.MouseStep(Diligent.Shell.MouseStepKind.Down,
+                    Diligent.Shell.MouseButton.Left, At, Mods, Window));
+            }
+
+            if (RightPressed)
+            {
+                m_steps.Add(new Diligent.Shell.MouseStep(Diligent.Shell.MouseStepKind.Down,
+                    Diligent.Shell.MouseButton.Right, At, Mods, Window));
+            }
+
+            if (RightReleased)
+            {
+                m_steps.Add(new Diligent.Shell.MouseStep(Diligent.Shell.MouseStepKind.Up,
+                    Diligent.Shell.MouseButton.Right, At, Mods, Window));
+            }
+
+            return CollectionsMarshal.AsSpan(m_steps);
+        }
+    }
 
     public void SetRelativeMode(bool enabled)
     {

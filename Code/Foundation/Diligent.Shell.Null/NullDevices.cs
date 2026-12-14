@@ -48,6 +48,8 @@ public sealed class NullMouse : IMouse
 
     public bool IsButtonReleased(MouseButton button) => false;
 
+    public ReadOnlySpan<MouseStep> Steps => ReadOnlySpan<MouseStep>.Empty;
+
     public void SetRelativeMode(bool enabled)
     {
     }

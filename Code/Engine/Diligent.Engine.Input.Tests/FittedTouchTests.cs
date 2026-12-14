@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Input;
 using Diligent.Shell;
@@ -49,6 +50,33 @@ public sealed class FittedTouchTests
         // A source without touch has none to fit.
         FittedInputSource none = new FittedInputSource(new StubSource());
         Assert.Null(none.Touch);
+    }
+
+    /// A letterboxed 320x180 game in a 1280x1080 window: the frame's steps are mapped each from its
+    /// own place, a bar's outside the image.
+    [Fact]
+    public void AFittedSourceMapsTheMousesStepsEachFromItsOwnPlace()
+    {
+        PointSource inner = new PointSource();
+        FittedInputSource fitted = new FittedInputSource(inner)
+        {
+            Fit = new ContentFit(new Rectangle(0, 0, 1280, 1080), new Float2(320, 180),
+                FitMode.Letterbox),
+        };
+
+        // Where the frame ended: not where the steps were.
+        inner.FakeMouse.X = 1280.0f;
+        inner.FakeMouse.Y = 1080.0f;
+        inner.FakeMouse.StepList.Add(new MouseStep(MouseStepKind.Down, MouseButton.Left,
+            new Float2(640.0f, 540.0f)));
+        inner.FakeMouse.StepList.Add(new MouseStep(MouseStepKind.Move, MouseButton.Left,
+            new Float2(0.0f, 180.0f)));
+        ReadOnlySpan<MouseStep> steps = fitted.Mouse!.Steps;
+        Assert.Equal(2, steps.Length);
+        Assert.Equal(MouseStepKind.Down, steps[0].Kind);
+        Assert.True(Near(steps[0].At.X, 160.0f) && Near(steps[0].At.Y, 90.0f));
+        Assert.Equal(MouseStepKind.Move, steps[1].Kind);
+        Assert.True(Near(steps[1].At.X, 0.0f) && Near(steps[1].At.Y, 0.0f));
     }
 
     [Fact]
@@ -197,6 +225,11 @@ public sealed class FittedTouchTests
         public bool IsButtonPressed(MouseButton button) => false;
 
         public bool IsButtonReleased(MouseButton button) => false;
+
+        /// This frame's, as the test writes them.
+        public List<MouseStep> StepList { get; } = [];
+
+        public ReadOnlySpan<MouseStep> Steps => CollectionsMarshal.AsSpan(StepList);
 
         public void SetRelativeMode(bool enabled)
         {

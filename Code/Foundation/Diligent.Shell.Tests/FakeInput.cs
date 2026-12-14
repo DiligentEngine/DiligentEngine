@@ -52,6 +52,11 @@ internal sealed class FakeMouse : IMouse
 
     public bool IsButtonReleased(MouseButton button) => Released[(int)button];
 
+    /// This frame's, as the test writes them.
+    public List<MouseStep> StepList = new List<MouseStep>();
+
+    public ReadOnlySpan<MouseStep> Steps => CollectionsMarshal.AsSpan(StepList);
+
     public bool RelativeMode => Relative;
 
     public void SetRelativeMode(bool enabled)

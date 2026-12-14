@@ -72,8 +72,8 @@ public sealed class WebDeviceTests
     {
         WebMouse mouse = new WebMouse();
         mouse.BeginFrame();
-        mouse.OnMotion(10.0f, 20.0f, 3.0f, 4.0f);
-        mouse.OnMotion(12.0f, 24.0f, 2.0f, 4.0f);
+        mouse.OnMotion(10.0f, 20.0f, 3.0f, 4.0f, 0, KeyModifiers.None);
+        mouse.OnMotion(12.0f, 24.0f, 2.0f, 4.0f, 0, KeyModifiers.None);
 
         Assert.Equal(12.0f, mouse.X);
         Assert.Equal(24.0f, mouse.Y);
@@ -88,7 +88,7 @@ public sealed class WebDeviceTests
     {
         WebMouse mouse = new WebMouse();
         mouse.BeginFrame();
-        mouse.OnMotion(10.0f, 20.0f, 3.0f, 4.0f);
+        mouse.OnMotion(10.0f, 20.0f, 3.0f, 4.0f, 0, KeyModifiers.None);
         mouse.OnWheel(1.0f, 2.0f);
 
         mouse.BeginFrame();
@@ -118,7 +118,7 @@ public sealed class WebDeviceTests
     {
         WebMouse mouse = new WebMouse();
         mouse.BeginFrame();
-        mouse.OnButton(MouseButton.Left, true);
+        mouse.OnButton(MouseButton.Left, true, 0, KeyModifiers.None);
         Assert.True(mouse.IsButtonPressed(MouseButton.Left));
         Assert.True(mouse.IsButtonDown(MouseButton.Left));
 

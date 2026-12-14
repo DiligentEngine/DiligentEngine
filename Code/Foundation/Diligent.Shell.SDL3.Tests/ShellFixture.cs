@@ -63,7 +63,7 @@ internal sealed unsafe class ShellFixture : IDisposable
     }
 
     /// SDL numbers its buttons from one.
-    public void PushMouseButton(byte sdlButton, bool down)
+    public void PushMouseButton(byte sdlButton, bool down, float x = 0.0f, float y = 0.0f)
     {
         SDL_Event e = default;
         e.type = (uint)(down
@@ -72,6 +72,8 @@ internal sealed unsafe class ShellFixture : IDisposable
         e.button.windowID = WindowId;
         e.button.button = sdlButton;
         e.button.down = down;
+        e.button.x = x;
+        e.button.y = y;
         SDL.SDL_PushEvent(&e);
     }
 
