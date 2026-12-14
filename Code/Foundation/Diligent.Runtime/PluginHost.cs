@@ -61,8 +61,9 @@ public sealed class PluginLoadReport
 /// the entries a project enables:
 ///
 ///   1. resolves each id, and keeps those enabled on the host's platform;
-///   2. checks each manifest, the dependencies (enabled, loadable, recent enough) and the
-///      `provides` slots (one provider each), refusing with a message, never faulting;
+///   2. checks each manifest, the dependencies (enabled, loadable, recent enough; a dependency on a
+///      slot is met by the slot's one provider, whichever it is) and the `provides` slots (one
+///      provider each), refusing with a message, never faulting;
 ///   3. loads the parts the host's role takes, in dependency order, through the PluginLoader's
 ///      recording, and unloads in reverse.
 ///
@@ -446,7 +447,8 @@ public sealed class PluginHost : IDisposable
             PluginDependency? failed = null;
             foreach (PluginDependency dependency in manifest.DependsOn)
             {
-                if (!IsLoaded(dependency.Id))
+                Candidate? provider = ProviderOf(dependency, accepted);
+                if ((provider is null) || !IsLoaded(provider.Id))
                 {
                     failed = dependency;
                     break;
@@ -456,7 +458,7 @@ public sealed class PluginHost : IDisposable
             if (failed is not null)
             {
                 Refuse(report, manifest.Id,
-                    $"plugin '{manifest.Id}' needs '{failed.Id}', which did not load");
+                    $"plugin '{manifest.Id}' needs {failed.Named()}, which did not load");
                 continue;
             }
 
@@ -545,19 +547,60 @@ public sealed class PluginHost : IDisposable
         return string.Empty;
     }
 
+    /// What a dependency is met by among <paramref name="accepted"/>: the plugin of its id, or the
+    /// provider of its slot (at most one: a slot has one provider). Null when none is.
+    private static Candidate? ProviderOf(PluginDependency dependency, List<Candidate> accepted)
+    {
+        if (!dependency.IsSlot)
+        {
+            return FindIn(accepted, dependency.Id);
+        }
+
+        foreach (Candidate candidate in accepted)
+        {
+            if (candidate.Manifest.Provides.Contains(dependency.Slot))
+            {
+                return candidate;
+            }
+        }
+
+        return null;
+    }
+
     /// Why a dependency of <paramref name="manifest"/> is not met among
     /// <paramref name="accepted"/>; empty when all are.
-    private static string UnmetDependency(PluginManifest manifest, List<Candidate> accepted,
+    private string UnmetDependency(PluginManifest manifest, List<Candidate> accepted,
         PluginLoadReport report)
     {
         foreach (PluginDependency dependency in manifest.DependsOn)
         {
-            Candidate? found = FindIn(accepted, dependency.Id);
+            Candidate? found = ProviderOf(dependency, accepted);
+            if ((found is null) && dependency.IsSlot)
+            {
+                // A refused provider names why; otherwise none was enabled.
+                foreach (PluginRefusal refusal in report.Refused)
+                {
+                    Candidate? refused = Find(refusal.Id);
+                    if ((refused is not null)
+                        && refused.Manifest.Provides.Contains(dependency.Slot))
+                    {
+                        return $"plugin '{manifest.Id}' needs a provider of '{dependency.Slot}'; '{refusal.Id}' provides it and was refused";
+                    }
+                }
+
+                return $"plugin '{manifest.Id}' needs a provider of '{dependency.Slot}', and none is enabled";
+            }
+
             if (found is null)
             {
                 return report.FindRefusal(dependency.Id) is not null
                     ? $"plugin '{manifest.Id}' needs '{dependency.Id}', which was refused"
                     : $"plugin '{manifest.Id}' needs '{dependency.Id}', which is not enabled";
+            }
+
+            if (dependency.IsSlot)
+            {
+                continue; // any provider, any version
             }
 
             Result<PluginVersion> have = PluginVersion.Parse(found.Manifest.Version);
@@ -600,7 +643,7 @@ public sealed class PluginHost : IDisposable
 
         foreach (PluginDependency dependency in candidate.Manifest.DependsOn)
         {
-            Candidate? next = FindIn(accepted, dependency.Id);
+            Candidate? next = ProviderOf(dependency, accepted);
             if (next is not null)
             {
                 Visit(next, accepted, order, visiting, cyclic);

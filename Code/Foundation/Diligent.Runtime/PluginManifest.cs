@@ -167,14 +167,26 @@ public struct PluginVersion : IEquatable<PluginVersion>
         string.Create(CultureInfo.InvariantCulture, $"{Major}.{Minor}.{Patch}");
 }
 
-/// Another plugin this one needs, at a minimum version.
+/// What a plugin needs loaded before it: one plugin by id, at least `Version`, or whichever
+/// enabled plugin provides `Slot` ("physics.backend"), any version. One of `Id` and `Slot`.
 [Serialized]
 public sealed partial class PluginDependency
 {
+    /// The plugin depended on.
     public string Id = string.Empty;
 
     /// Its minimum version.
     public string Version = string.Empty;
+
+    /// Or the slot depended on, filled by any one provider. A manifest from before slots has
+    /// no key for it.
+    [Appended]
+    public string Slot = string.Empty;
+
+    public bool IsSlot => Slot.Length != 0;
+
+    /// What the dependency names in a message: the plugin's id, or "a provider of 'slot'".
+    public string Named() => IsSlot ? $"a provider of '{Slot}'" : $"'{Id}'";
 }
 
 [Serialized]
@@ -201,7 +213,8 @@ public sealed partial class PluginPlatform
 /// disk still checks versions, dependencies and slots.
 ///
 /// FIELD ORDER IS THE WIRE: append, and bump the version when the shape has to change.
-[Serialized(1)]
+/// Version 2: a dependency may name a slot. A version 1 manifest (ids alone) still reads.
+[Serialized(2, minReadVersion: 1)]
 public sealed partial class PluginManifest
 {
     public const string FileName = "Plugin.xml";
@@ -242,6 +255,26 @@ public sealed partial class PluginManifest
             if (!(c is >= 'a' and <= 'z' || char.IsAsciiDigit(c) || c == '_'))
             {
                 return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// A slot's name: plugin-id-like segments joined by dots ("online.backend", "physics.backend").
+    public static bool IsValidSlotName(ReadOnlySpan<char> slot)
+    {
+        int start = 0;
+        for (int i = 0; i <= slot.Length; i++)
+        {
+            if ((i == slot.Length) || (slot[i] == '.'))
+            {
+                if (!IsValidId(slot[start..i]))
+                {
+                    return false;
+                }
+
+                start = i + 1;
             }
         }
 
@@ -331,6 +364,32 @@ public sealed partial class PluginManifest
 
         foreach (PluginDependency dependency in DependsOn)
         {
+            if (dependency.IsSlot)
+            {
+                if ((dependency.Id.Length != 0) || (dependency.Version.Length != 0))
+                {
+                    _ = outWhyNot.Append($"plugin '{Id}': the dependency on slot '{dependency.Slot}' also names a plugin or a version; it is any provider of the slot");
+                    return false;
+                }
+
+                if (!IsValidSlotName(dependency.Slot))
+                {
+                    _ = outWhyNot.Append($"plugin '{Id}': slot '{dependency.Slot}' is not dot-separated lower case names");
+                    return false;
+                }
+
+                foreach (string provided in Provides)
+                {
+                    if (provided == dependency.Slot)
+                    {
+                        _ = outWhyNot.Append($"plugin '{Id}' depends on slot '{dependency.Slot}', which it provides itself");
+                        return false;
+                    }
+                }
+
+                continue;
+            }
+
             if (!IsValidId(dependency.Id) || dependency.Id == Id)
             {
                 _ = outWhyNot.Append($"plugin '{Id}': dependency '{dependency.Id}' is not another plugin's id");

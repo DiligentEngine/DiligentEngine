@@ -274,6 +274,85 @@ public class PluginHostTests
         Log.Clear();
     }
 
+    /// lobby needs whichever plugin provides online.backend; matchmaking needs lobby; online_old
+    /// is an online.backend for an older engine.
+    private static void AddSlotDependents(Linked linked)
+    {
+        PluginPartKind[] engine = [PluginPartKind.Engine];
+        linked.Add("lobby", engine, [Linked.Logged("lobby", PluginPartKind.Engine)],
+            dependsOnSlot: "online.backend");
+        linked.Add("matchmaking", engine, [Linked.Logged("matchmaking", PluginPartKind.Engine)],
+            dependsOn: "lobby");
+        linked.Add("online_old", engine, [Linked.Logged("online_old", PluginPartKind.Engine)],
+            provides: "online.backend", engineVersion: "0.0");
+    }
+
+    [Fact]
+    public void ASlotDependencyLoadsAfterTheSlotsProviderWhicheverItIsAndUnloadsBeforeIt()
+    {
+        Linked linked = new Linked();
+        AddStandardPlugins(linked);
+        AddSlotDependents(linked);
+        string[] providers = ["online_steam", "online_local"];
+        foreach (string provider in providers)
+        {
+            Log.Clear();
+            using SubsystemManager subsystems = new SubsystemManager();
+            using PluginHost host = new PluginHost(subsystems, HostRole.Player, "0.1.0");
+            linked.AddTo(host);
+            PluginLoadReport report = new PluginLoadReport();
+            host.Load(["matchmaking", "lobby", provider], report); // listed dependents first
+            Assert.Empty(report.Refused);
+            Assert.Equal([provider, "lobby", "matchmaking"], report.Loaded);
+            host.Unload();
+            Assert.Equal(6, Log.Count);
+            Assert.Equal("unload:matchmaking:Engine", Log[3]);
+            Assert.Equal("unload:lobby:Engine", Log[4]);
+            Assert.Equal($"unload:{provider}:Engine", Log[5]);
+        }
+
+        Log.Clear();
+    }
+
+    [Fact]
+    public void ASlotDependentWithNoProviderOrARefusedOneIsRefusedAndSoAreItsDependents()
+    {
+        Linked linked = new Linked();
+        AddStandardPlugins(linked);
+        AddSlotDependents(linked);
+        {
+            Log.Clear();
+            using SubsystemManager subsystems = new SubsystemManager();
+            using PluginHost host = new PluginHost(subsystems, HostRole.Player, "0.1.0");
+            linked.AddTo(host);
+            PluginLoadReport report = new PluginLoadReport();
+            host.Load(["lobby", "matchmaking", "alpha"], report);
+            Assert.Equal(["alpha"], report.Loaded);
+            Assert.True(RefusedWith(report, "lobby",
+                "needs a provider of 'online.backend', and none is enabled"));
+            Assert.True(RefusedWith(report, "matchmaking", "needs 'lobby', which was refused"));
+            Assert.Equal(["load:alpha:Engine"], Log);
+            host.Unload();
+        }
+
+        {
+            Log.Clear();
+            using SubsystemManager subsystems = new SubsystemManager();
+            using PluginHost host = new PluginHost(subsystems, HostRole.Player, "0.1.0");
+            linked.AddTo(host);
+            PluginLoadReport report = new PluginLoadReport();
+            host.Load(["online_old", "lobby"], report);
+            Assert.Empty(report.Loaded);
+            Assert.True(RefusedWith(report, "online_old", "needs engine 0.0"));
+            Assert.True(RefusedWith(report, "lobby",
+                "needs a provider of 'online.backend'; 'online_old' provides it and was refused"));
+            Assert.Empty(Log);
+            host.Unload();
+        }
+
+        Log.Clear();
+    }
+
     [Fact]
     public void RefusedBeforeAnythingLoadsUnknownWrongEngineCycleImpostor()
     {
@@ -579,7 +658,8 @@ public class PluginHostTests
         /// compiled in with <paramref name="parts"/>.
         public void Add(string id, PluginPartKind[] kinds, PluginPart[] parts,
             string dependsOn = "", string dependsOnVersion = "0.1", string provides = "",
-            string version = "0.1.0", string engineVersion = "0.1", string[]? platforms = null)
+            string version = "0.1.0", string engineVersion = "0.1", string[]? platforms = null,
+            string dependsOnSlot = "")
         {
             PluginManifest manifest = new PluginManifest
             {
@@ -596,6 +676,11 @@ public class PluginHostTests
                     Id = dependsOn,
                     Version = dependsOnVersion,
                 });
+            }
+
+            if (dependsOnSlot.Length != 0)
+            {
+                manifest.DependsOn.Add(new PluginDependency { Slot = dependsOnSlot });
             }
 
             if (provides.Length != 0)

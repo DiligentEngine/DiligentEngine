@@ -78,9 +78,13 @@ public class PluginManifestTests
         Assert.Equal("Every Part", read.Name);
         Assert.Equal("1.2.3", read.Version);
         Assert.Equal("0.1", read.EngineVersion);
-        Assert.Equal(2, read.DependsOn.Count);
+        Assert.Equal(3, read.DependsOn.Count);
         Assert.Equal("other_thing", read.DependsOn[1].Id);
         Assert.Equal("2.0.1", read.DependsOn[1].Version);
+        Assert.False(read.DependsOn[1].IsSlot);
+        Assert.True(read.DependsOn[2].IsSlot);
+        Assert.Equal("physics.backend", read.DependsOn[2].Slot);
+        Assert.Empty(read.DependsOn[2].Id);
         Assert.Single(read.Provides);
         Assert.Equal("online.backend", read.Provides[0]);
 
@@ -107,6 +111,8 @@ public class PluginManifestTests
         Assert.Equal("0.2.0", read.Version);
         Assert.Single(read.DependsOn);
         Assert.Equal("probe_base", read.DependsOn[0].Id);
+        Assert.False(read.DependsOn[0].IsSlot,
+            "a version 1 manifest, from before slots, names ids");
         Assert.Empty(read.Provides);
         Assert.True(read.HasPart(PluginPartKind.Engine));
         Assert.True(read.HasPart(PluginPartKind.Editor));
@@ -352,6 +358,47 @@ public class PluginManifestTests
             badVersion.DependsOn.Add(Dependency("online", "soon"));
             Assert.True(Refuses(badVersion, "0.1.0", "version 'soon'"));
         }
+
+        {
+            // A slot dependency is a slot's name alone, and not one the plugin provides.
+            PluginManifest slot = new PluginManifest();
+            Valid(slot);
+            slot.DependsOn.Add(SlotDependency("physics.backend"));
+            Assert.True(slot.Check("0.1.0", new StringBuilder()));
+
+            PluginManifest both = new PluginManifest();
+            Valid(both);
+            both.DependsOn.Add(SlotDependency("physics.backend"));
+            both.DependsOn[0].Id = "physics_jolt";
+            Assert.True(Refuses(both, "0.1.0", "also names a plugin or a version"));
+
+            PluginManifest versioned = new PluginManifest();
+            Valid(versioned);
+            versioned.DependsOn.Add(SlotDependency("physics.backend"));
+            versioned.DependsOn[0].Version = "0.1";
+            Assert.True(Refuses(versioned, "0.1.0", "also names a plugin or a version"));
+
+            string[] badNames =
+            [
+                "Physics.Backend", "physics.", ".backend", "physics..backend", "physics backend",
+            ];
+            foreach (string name in badNames)
+            {
+                PluginManifest bad = new PluginManifest();
+                Valid(bad);
+                bad.DependsOn.Add(SlotDependency(name));
+                Assert.True(Refuses(bad, "0.1.0", "is not dot-separated lower case names"), name);
+            }
+
+            Assert.True(PluginManifest.IsValidSlotName("online.backend"));
+            Assert.True(PluginManifest.IsValidSlotName("physics"));
+
+            PluginManifest own = new PluginManifest();
+            Valid(own);
+            own.Provides.Add("physics.backend");
+            own.DependsOn.Add(SlotDependency("physics.backend"));
+            Assert.True(Refuses(own, "0.1.0", "which it provides itself"));
+        }
     }
 
     /// A manifest of every field, built in code.
@@ -363,6 +410,7 @@ public class PluginManifestTests
         manifest.EngineVersion = "0.1";
         manifest.DependsOn.Add(Dependency("online", "0.1"));
         manifest.DependsOn.Add(Dependency("other_thing", "2.0.1"));
+        manifest.DependsOn.Add(SlotDependency("physics.backend"));
         manifest.Provides.Add("online.backend");
 
         for (int i = 0; i < PluginPartKinds.Count; i++)
@@ -389,6 +437,9 @@ public class PluginManifestTests
 
     private static PluginDependency Dependency(string id, string version) =>
         new PluginDependency { Id = id, Version = version };
+
+    private static PluginDependency SlotDependency(string slot) =>
+        new PluginDependency { Slot = slot };
 
     private static PluginManifestPart Part(string kind) =>
         new PluginManifestPart { Kind = kind };

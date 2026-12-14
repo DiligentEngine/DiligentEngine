@@ -1067,8 +1067,10 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
         109 cases, the Beef's own, translated one for one
 - [x] `Runtime` (2,229 code, 2,319 tests). The subsystem manager and its lifecycle, the plugin
       manifest and its checks, the project's entries and their settings, the loader's recording
-      and the host that decides what a project enables. 58 cases, the Beef's 55 plus the part
-      kinds parsed exactly, the host platform tag, and the two that pin the clean break: a
+      and the host that decides what a project enables; a dependency names a plugin or a slot,
+      met by whichever plugin provides it (manifest version 2, version 1 still reads). 61 cases,
+      the Beef's 56 plus the port's own: the part kinds parsed exactly, the host platform tag,
+      and the ones that pin the clean break: a
       manifest the BEEF engine wrote is refused, and the engine's own packages' manifests read as
       they stand, each re-stamped with this build's envelope id as its plugin's rows landed (the
       Navigation.Pipeline row, where the one that was missed turned up)
