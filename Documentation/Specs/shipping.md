@@ -1,7 +1,7 @@
 # Shipping: packages, the launcher, projects and players
 
-**Status: PROPOSED, 2026-12-14.** Nothing here is built. The phases at the end are the order of
-work once it is approved, and each one starts with what it has to measure.
+**Status: APPROVED, 2026-12-14.** Nothing here is built yet. The phases at the end are the order
+of work, and each one starts with what it has to measure.
 
 How the engine reaches the people who use it, and how their projects reach the engine: what is
 released, what a new project is, how the editor runs a project's own code and plugins, and how a
@@ -126,6 +126,23 @@ MyGame/
   falls back to reopening the project, and says why. Whether live reload holds up is the first
   thing phase S0 measures.
 
+### What starts a reload
+
+- **An external editor.** The editor watches the project's code: `Code/` and `Plugins/`, their
+  `.cs` and `.csproj` files and each package's `Plugin.xml`, the way it already watches
+  `Content/` and `Sources/` for assets. A save starts a build after a short pause, so saving
+  several files is one build.
+- **The editor's own code editor.** A save there takes the same path, through the hook the editor
+  already has for opening a game's code.
+- **By hand.** A Build and Reload action (in the menu, with a shortcut) and an MCP tool, so an
+  agent that has just written code can reload and see the result, as it can cook today.
+- **During play in the editor,** a change waits: the editor builds in the background and reloads
+  when play stops, saying that a reload is pending, rather than taking types away from a running
+  game.
+- **A failed build** reports its errors at their source lines, in the console and the code
+  editor, and the editor keeps running the last build that succeeded.
+- **A preference** chooses between reloading on save and reloading only when asked.
+
 ### Players and export
 
 - **The game is compiled into the player on every platform.** Each player project is a one-line
@@ -153,7 +170,9 @@ MyGame/
   `DiligentFromSource`, and every sample moved onto it.
 - **S3. The editor loads a project's code and plugin parts** from one collectible context. The
   NativeSample port lands here, as the template's plugin package.
-- **S4. Live reload,** with the fallback to reopening.
+- **S4. Live reload,** with the fallback to reopening, and what starts one: the watch on the
+  project's code, the code editor's save, the action and its MCP tool, the wait during play and
+  the preference.
 - **S5. Export by `dotnet publish`** for the desktop and the web; export templates and
   `ProjectBuild` retire.
 - **S6. The Android player, made to work.** It has never been built or run, so this phase
