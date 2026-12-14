@@ -10070,3 +10070,32 @@ looks at, because neither is engine data:
 All three are the same problem as the screens' ids, and the reason upstream never meets it: its project
 already holds those assets, so a re-import writes over the same asset and no id moves. A project
 built from nothing mints every id again.
+
+### Measuring what a rebuild lost, instead of waiting to see it
+
+The sky was found by looking at the game. `Code/Tools/comparecontent.py` is the pass that finds the
+next one by measurement: it reads both projects from disk, pairs their assets by name and type the
+way `portcontent.py` maps them, and compares what is INSIDE them.
+
+WHAT IT COMPARES, and what it deliberately does not. The payload of every AUTHORED asset, field by
+field. The import settings of an IMPORTED one, since an imported payload is its importer's output
+and two engines' importers do not write the same fields, let alone the same bytes; an asset counts
+as imported when its group or a group above it holds an asset naming a source file, which is what
+makes a model's meshes and clips part of the import that made them. The streams beside them with
+`--streams`, off by default because a carried scene's entity ids are minted by the writer that
+landed it.
+
+AN ID IS COMPARED BY WHAT IT NAMES, not by its digits, through the same map. An array is compared
+as a BAG rather than by position, because one property inserted upstream shifts every element after
+it and a positional report is thirty rows about one. Three things are counted rather than reported:
+a field on one side only (this engine's record shape), a stable type id against a type NAME (not
+pairable at all, since the names that hash to those ids are the Beef's), and a difference the
+project has reviewed and keeps, which goes in its `Tools/compare-accepted.txt` with its reason.
+
+IT FOUND ONE ON ITS SECOND TARGET. The Shader Gallery's quality levels asked for one multisample at
+every level, where the gallery shipped four at High and two at Medium: the hall is flat lit quads
+with long straight edges, and they drew aliased. Nothing could report it, because one is a valid
+sample count. Sky Hopper's own levels were already right, which is the other half of the result.
+Both games now pass with no value differing, the gallery with eighteen accepted rows: its material
+keeps the hall's wind as an effect of three properties where the Beef's kept three properties in
+the material's own table.
