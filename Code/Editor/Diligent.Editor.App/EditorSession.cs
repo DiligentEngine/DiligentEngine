@@ -324,6 +324,9 @@ public sealed class EditorSession : IDisposable
         m_services.Cook.OnCookFinished = null;
         m_services.Cook.OnContentChanged = null;
 
+        // It reaches this session's context.
+        m_services.Cook.SettingsAssets = null;
+
         // Unstages and drops its GPU objects while the renderer lives.
         m_thumbnailStage?.Dispose();
         m_thumbnailStage = null;
@@ -734,6 +737,29 @@ public sealed class EditorSession : IDisposable
         // new cooks wait while it has any, as during a cook.
         cook.ExternalMutationLock = () => context.Tasks.IsLaneBusy(context.BuildLane);
         cook.OnCookFinished = CookFinished;
+
+        // What the settings name cooks though no record refers to it (a plugin's box sheet).
+        cook.SettingsAssets = outIds =>
+        {
+            if (context.Project is EditorProject open)
+            {
+                SettingFields.ForEachAsset(open.Settings, (key, id) =>
+                {
+                    if (id != Guid.Empty)
+                    {
+                        outIds.Add(id);
+                    }
+                });
+            }
+
+            SettingFields.ForEachPluginAsset(context.Plugins, (plugin, key, id) =>
+            {
+                if (id != Guid.Empty)
+                {
+                    outIds.Add(id);
+                }
+            });
+        };
 
         // What changed under Content/ outside the editor reaches the open pages, the thumbnails and
         // the asset selection; the assets view follows the database's revision.

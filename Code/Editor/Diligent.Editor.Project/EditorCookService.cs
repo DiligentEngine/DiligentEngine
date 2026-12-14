@@ -174,6 +174,11 @@ public sealed class EditorCookService : IDisposable
     /// cooks hold off exactly as during a cook.
     public Func<bool>? ExternalMutationLock { get; set; }
 
+    /// Adds the assets the project's settings and its loaded plugins' settings name (set by the
+    /// session): a plugin's content they name cooks though no record refers to it. Asked on the
+    /// main thread before each whole cook.
+    public Action<List<Guid>>? SettingsAssets { get; set; }
+
     public bool IsReady => m_driver != null;
 
     public bool IsCooking => Interlocked.CompareExchange(ref m_cooking, 0, 0) != 0;
@@ -306,6 +311,14 @@ public sealed class EditorCookService : IDisposable
 
         JoinWorker();
         FollowPluginLinks();
+        if (SettingsAssets != null)
+        {
+            List<Guid> named = [];
+            SettingsAssets(named);
+            m_driver!.SetHeldBackRoots(
+                System.Runtime.InteropServices.CollectionsMarshal.AsSpan(named));
+        }
+
         m_planRoots.Clear();
         m_planForce = force;
         StartPlan();

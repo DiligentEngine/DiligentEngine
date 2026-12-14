@@ -230,6 +230,9 @@ public sealed class CookPlanTests
         Guid glass = fixture.AddWidget("heldGlass", 1);
         Guid lonely = fixture.AddWidget("heldLonely", 1);
 
+        // Nothing refers to it; a setting names it.
+        Guid named = fixture.AddWidget("heldNamed", 1);
+
         // The project's own, referring to the plugin's glass.
         Guid lamp = fixture.AddChain("lamp", Guid.Empty, glass);
 
@@ -238,12 +241,14 @@ public sealed class CookPlanTests
         ulong salt = 1;
         driver.SetRecipeSalt(instance =>
             instance.Name.StartsWith("held", StringComparison.Ordinal) ? salt : 0);
+        driver.SetHeldBackRoots([named]);
 
         CookPlan first = new CookPlan();
         driver.Plan(first);
         Assert.True(Planned(first, lamp));
         Assert.True(Planned(first, glass), "reached through the lamp's reference");
         Assert.False(Planned(first, lonely));
+        Assert.True(Planned(first, named), "a root of the held-back plan");
         Assert.Equal(1, first.HeldBack);
         driver.Execute(first, new CookStats());
         Assert.Equal(1, fixture.CookedValue(glass));
@@ -258,7 +263,7 @@ public sealed class CookPlanTests
         driver.Plan(settled);
         Assert.Empty(settled.Dirty);
         Assert.Equal(0, settled.HeldBack);
-        Assert.Equal(3, settled.UpToDate);
+        Assert.Equal(4, settled.UpToDate);
 
         // A new plugin version cooks its content again, and nothing of the project's.
         salt = 2;
@@ -272,8 +277,9 @@ public sealed class CookPlanTests
         // The plugin turned off: its records leave the sources, and their products are swept.
         Assert.True(fixture.SourceDb.DeleteInstance(glass).IsOk);
         Assert.True(fixture.SourceDb.DeleteInstance(lonely).IsOk);
+        Assert.True(fixture.SourceDb.DeleteInstance(named).IsOk);
         CookPlan off = new CookPlan();
         driver.Plan(off);
-        Assert.Equal(2, off.Orphans.Count);
+        Assert.Equal(3, off.Orphans.Count);
     }
 }

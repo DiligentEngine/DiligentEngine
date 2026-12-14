@@ -51,6 +51,9 @@ public sealed partial class CookDriver
     /// SetHeldBack; null: nothing held back.
     private Func<Instance, bool>? m_heldBack;
 
+    /// SetHeldBackRoots.
+    private readonly List<Guid> m_heldBackRoots = [];
+
     /// SetRecipeSalt; null: nothing folded.
     private Func<Instance, ulong>? m_recipeSalt;
 
@@ -81,6 +84,14 @@ public sealed partial class CookDriver
     /// cooked before, reached or shown), which keeps it fresh. PlanFor plans what it is asked for
     /// whatever this says. Null (the default), nothing is held back.
     public void SetHeldBack(Func<Instance, bool>? heldBack) => m_heldBack = heldBack;
+
+    /// Records a held-back Plan treats as reached though nothing it plans refers to them (what the
+    /// project's or a plugin's settings name), with what they reach in turn. Copied.
+    public void SetHeldBackRoots(ReadOnlySpan<Guid> roots)
+    {
+        m_heldBackRoots.Clear();
+        m_heldBackRoots.AddRange(roots);
+    }
 
     /// A value folded into each record's recipe (a plugin's version, for its content), so a change
     /// to it cooks the record again. Null (the default) folds nothing.
@@ -158,7 +169,7 @@ public sealed partial class CookDriver
             // What is not held back plans, and so does a held-back record that cooked before; the
             // rest waits until the dependencies of what planned reach it.
             Dictionary<Guid, Instance> waiting = [];
-            List<Guid> queue = [];
+            List<Guid> queue = [.. m_heldBackRoots];
             foreach (Instance instance in instances)
             {
                 if (m_heldBack(instance) && (m_db.Find(instance.Id) == null))
