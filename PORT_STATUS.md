@@ -483,7 +483,7 @@ Started, in file order rather than as one commit:
       and a cooked pipeline store the numbers. 34 cases, the Beef's 34, including the sweep over
       every format that proves each is sized one way or the other
 - [x] `Xml` (3,057 code, 1,315 tests). The lexer, the parser, the document tree, the writer and
-      the namespace rules. 97 cases, the Beef's 90 plus the result codes' own: the 40 FourCCs were
+      the namespace rules. 98 cases, the Beef's 91 plus the result codes' own: the 40 FourCCs were
       diffed against the Beef value for value, since they travel in logs and in saved reports.
       Where the Beef scanned UTF-8 BYTES this scans UTF-16 chars, so the error COLUMN and the
       length a reader reports are in that unit; the rules themselves are written as predicates and

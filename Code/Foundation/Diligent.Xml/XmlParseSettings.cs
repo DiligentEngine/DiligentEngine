@@ -15,6 +15,11 @@ public struct XmlParseSettings
     public bool IgnoreProcessingInstructions = false;
     public bool ValidateNamespaces = true;
 
+    /// Stops the parse once the root element holds this many child elements (nought: no limit).
+    /// The text after them is not read, so a document cut off there parses, and the rest is not
+    /// checked. For reading a document's leading elements without parsing all of it.
+    public uint RootElementLimit = 0;
+
     public XmlParseSettings()
     {
     }

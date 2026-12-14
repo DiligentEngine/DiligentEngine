@@ -366,4 +366,50 @@ public class ParserTests
         XmlDocument wide = new XmlDocument();
         Assert.Equal(XmlResult.Ok, wide.Parse(siblings.ToString()));
     }
+
+    /// A root element limit keeps the leading elements and leaves the rest unread: a reader that
+    /// needs only a document's first elements need not parse, or even have, the rest.
+    [Fact]
+    public void ARootElementLimitKeepsTheLeadingElementsAndLeavesTheRestUnread()
+    {
+        XmlParseSettings settings = XmlParseSettings.Default;
+        settings.RootElementLimit = 2;
+
+        // The text stops in the middle of the third element: what follows the limit is never read.
+        // Only the root's own children count, not those nested in them.
+        XmlDocument cut = new XmlDocument();
+        Assert.Equal(XmlResult.Ok, cut.Parse(
+            "<root>\n  <a><x/><y/>1</a>\n  <!-- between -->\n  <b x=\"2\"><c/></b>\n  <payload><never",
+            settings));
+        Assert.True(cut.StoppedAtLimit);
+        XmlElement? root = cut.RootElement;
+        Assert.NotNull(root);
+        int elements = 0;
+        foreach (XmlNode child in root.Children)
+        {
+            if (child.NodeType == XmlNodeType.Element)
+            {
+                elements++;
+            }
+        }
+
+        Assert.Equal(2, elements);
+        Assert.NotNull(root.GetFirstChildElement("b"));
+        Assert.Null(root.GetFirstChildElement("payload"));
+
+        // A document with fewer elements than the limit parses whole, and is checked whole.
+        XmlDocument small = new XmlDocument();
+        settings.RootElementLimit = 5;
+        Assert.Equal(XmlResult.Ok, small.Parse("<root><a/><b/></root>", settings));
+        Assert.False(small.StoppedAtLimit);
+        Assert.Equal(XmlResult.UnexpectedEndOfFile, small.Parse("<root><a/><b/>", settings));
+
+        // An error before the limit is still an error.
+        settings.RootElementLimit = 2;
+        Assert.Equal(XmlResult.TagMismatch, small.Parse("<root><a></b><c/></root>", settings));
+
+        // No limit (the default) parses everything.
+        XmlDocument whole = new XmlDocument();
+        Assert.NotEqual(XmlResult.Ok, whole.Parse("<root><a/><b/><payload><never"));
+    }
 }

@@ -34,6 +34,11 @@ public sealed class XmlDocument : XmlNode
     /// stack out.
     private uint m_depth;
 
+    /// The root's child elements parsed so far, and whether the parse stopped at the settings'
+    /// RootElementLimit.
+    private uint m_rootElements;
+    private bool m_stopped;
+
     public XmlDocument()
         : base(XmlNodeType.Document)
     {
@@ -59,6 +64,10 @@ public sealed class XmlDocument : XmlNode
 
     public XmlElement? RootElement => m_rootElement;
 
+    /// Whether the last parse stopped at the settings' RootElementLimit, leaving the text after it
+    /// unread.
+    public bool StoppedAtLimit => m_stopped;
+
     // ---- parsing ----
 
     public XmlResult Parse(string text) => Parse(text, XmlParseSettings.Default);
@@ -77,6 +86,8 @@ public sealed class XmlDocument : XmlNode
         m_lineFrom = 0;
         m_lineAt = 1;
         m_depth = 0;
+        m_rootElements = 0;
+        m_stopped = false;
 
         ReadOnlySpan<char> remaining = text;
         XmlResult result = ParseDocument(ref remaining);
@@ -371,7 +382,7 @@ public sealed class XmlDocument : XmlNode
         }
 
         XmlResult rootResult = ParseElement(ref text, this);
-        if (rootResult != XmlResult.Ok)
+        if ((rootResult != XmlResult.Ok) || m_stopped)
         {
             return rootResult;
         }
@@ -584,7 +595,7 @@ public sealed class XmlDocument : XmlNode
         XmlResult contentResult = ParseContent(ref text, element);
         m_depth--;
 
-        if (contentResult != XmlResult.Ok)
+        if ((contentResult != XmlResult.Ok) || m_stopped)
         {
             return contentResult;
         }
@@ -703,13 +714,19 @@ public sealed class XmlDocument : XmlNode
             else if (text.StartsWith("<"))
             {
                 result = ParseElement(ref text, parent);
+                if ((result == XmlResult.Ok) && !m_stopped && (parent == m_rootElement)
+                    && (m_parseSettings.RootElementLimit != 0)
+                    && (++m_rootElements >= m_parseSettings.RootElementLimit))
+                {
+                    m_stopped = true;
+                }
             }
             else
             {
                 result = ParseTextContent(ref text, parent);
             }
 
-            if (result != XmlResult.Ok)
+            if ((result != XmlResult.Ok) || m_stopped)
             {
                 return result;
             }
