@@ -552,7 +552,9 @@ Started, in file order rather than as one commit:
         CACHE named by the backend that made it; a world prepares a cooked shape once and shares it
         by handle, and the world comes from an `IPhysicsBackend` behind `IPhysicsWorld`
         (`PhysicsBackends`, Jolt the one registered), which also cooks hulls and meshes for the
-        collision cook
+        collision cook. The module holds no backend: Jolt's world, its cook, its runtime, its job
+        pool and its backend are `Physics.Jolt`, the only library that links Jolt, which links
+        `Aliases.cs` as the module's other consumers do and lets the suite see its job pool
   - [x] `PhysicsWorld` (1,650 lines) and its world triangles: the layer tables the broad phase and
         the pair filter are driven by, bodies, the four queries, the per body pair contact
         bookkeeping, characters and the five joint kinds. Split across six partial declarations on
@@ -585,7 +587,7 @@ Started, in file order rather than as one commit:
         Three more with the backend seam. `IPhysicsWorld` is `IDisposable`, the caller's to dispose
         where the Beef deleted it. `PhysicsBackends` LETS GO of a backend it drops where the Beef
         deleted it, a backend holding nothing a collector cannot take back. And the module's csproj
-        silences CA1716 for `IPhysicsWorld.Step`, the Beef's name and every physics library's, which
+        (and `Physics.Jolt`'s) silences CA1716 for `IPhysicsWorld.Step`, the Beef's name and every physics library's, which
         the analyzer reserves as a VB keyword
 - [x] `Profiler` (1,893 code, 1,094 tests). The capture store threads record into without a
       lock, the views' arithmetic over a source, the capture file format and the process wide

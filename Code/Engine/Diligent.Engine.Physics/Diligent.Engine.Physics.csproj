@@ -15,6 +15,7 @@
     <ProjectReference Include="..\..\Foundation\Diligent.Heightfield\Diligent.Heightfield.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Heightfield.Resource\Diligent.Heightfield.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Physics\Diligent.Physics.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Physics.Jolt\Diligent.Physics.Jolt.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Physics.Resource\Diligent.Physics.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Profiling\Diligent.Profiling.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Render\Diligent.Render.csproj" />

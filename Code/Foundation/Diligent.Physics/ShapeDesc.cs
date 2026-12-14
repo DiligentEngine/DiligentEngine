@@ -35,7 +35,7 @@ public struct ShapeDesc
     public ShapeGeometryView Geometry;
     public ReadOnlyMemory<byte> Cache;
 
-    /// Cooked: a shape the world prepared from this data before (PhysicsWorld.CreateShape), used
+    /// Cooked: a shape the world prepared from this data before (IPhysicsWorld.CreateShape), used
     /// in place of building it again; the world then reads neither Geometry nor Cache. The scale
     /// and placement are still this description's.
     public ShapeHandle Shape;

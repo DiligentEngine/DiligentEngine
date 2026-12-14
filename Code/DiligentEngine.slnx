@@ -176,6 +176,7 @@
     <Project Path="Foundation/Diligent.Fonts.DistanceField.Baker/Diligent.Fonts.DistanceField.Baker.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Resource/Diligent.Fonts.Resource.csproj" />
     <Project Path="Foundation/Diligent.Physics/Diligent.Physics.csproj" />
+    <Project Path="Foundation/Diligent.Physics.Jolt/Diligent.Physics.Jolt.csproj" />
     <Project Path="Foundation/Diligent.Physics.Resource/Diligent.Physics.Resource.csproj" />
     <Project Path="Foundation/Diligent.PropertyAnimation.Resource/Diligent.PropertyAnimation.Resource.csproj" />
     <Project Path="Engine/Diligent.Engine.Composition/Diligent.Engine.Composition.csproj" />

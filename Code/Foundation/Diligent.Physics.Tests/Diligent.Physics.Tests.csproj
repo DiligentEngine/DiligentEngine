@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Physics\Diligent.Physics.csproj" />
+    <ProjectReference Include="..\Diligent.Physics.Jolt\Diligent.Physics.Jolt.csproj" />
   </ItemGroup>
 
   <ItemGroup>

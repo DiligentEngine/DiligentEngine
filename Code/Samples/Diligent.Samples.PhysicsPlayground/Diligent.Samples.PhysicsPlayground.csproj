@@ -16,6 +16,7 @@
     <ProjectReference Include="..\..\Engine\Diligent.Engine.GUI\Diligent.Engine.GUI.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Physics\Diligent.Engine.Physics.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Physics.Jolt\Diligent.Physics.Jolt.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Physics.Resource\Diligent.Physics.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Desktop\Diligent.Runtime.Desktop.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />

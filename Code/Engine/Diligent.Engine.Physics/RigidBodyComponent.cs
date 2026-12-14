@@ -82,7 +82,7 @@ public struct RigidBodyComponent : ISerializable, IComponentResources
     [Hidden]
     public BodyId Body = new BodyId();
 
-    /// How the body moves as made (PhysicsWorld.MotionOf), which the scene system drives it by: a
+    /// How the body moves as made (IPhysicsWorld.MotionOf), which the scene system drives it by: a
     /// moving body over a static only shape (mesh, plane, heightfield) is static.
     [Hidden]
     public MotionKind EffectiveMotion = MotionKind.Static;

@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The rigid body world behind IPhysicsWorld, and Jolt's world through its C API.
+  <!-- What every physics backend shares, and no backend: the world interface, the backends'
+       registry, the vocabulary, shapes' geometry and their triangles. Jolt is its own library,
+       Diligent.Physics.Jolt.
 
        None of the backend's types appear in this surface. A body is a handle, and the shapes,
        queries and events all speak the engine's own vocabulary. -->
@@ -11,31 +13,15 @@
     <!-- CA1716 reserves `Step`, because VB uses Step as a keyword. IPhysicsWorld.Step is the
          Beef's name and what every physics library calls advancing a world. -->
     <NoWarn>$(NoWarn);CA1716</NoWarn>
-    <Description>Rigid body physics: the world, its bodies, joints, characters, queries and shape cooking.</Description>
+    <Description>Rigid body physics: the world interface, its backends, bodies, joints, characters, queries and shape geometry.</Description>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- PhysicsJobPool is the module's own, as the Beef's was, and its suite checks that the
-         worker pool is shared by every world: the one thing here a test reads that a game does
-         not. -->
-    <InternalsVisibleTo Include="Diligent.Physics.Tests" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
-    <ProjectReference Include="..\..\..\Dependencies\joltc-Net\joltc.Net.csproj" />
   </ItemGroup>
 
   <!-- A plugin or satellite that speaks JointId and CharacterId links this file; the aliases are
        global per ASSEMBLY, so a referencing project does not inherit them. -->
 
 
-  <ItemGroup>
-    <!-- THE NATIVE HALF, for a browser host that references this module: Jolt and the C shim over it.
-         wasm has no dlopen, so these are linked into the host rather than loaded; a host
-         that never references this module never links them. Code/Directory.Build.targets
-         collects the closure. -->
-    <WasmNativeArchive Include="$(DiligentWasmArchives)\joltc-Net\dist\Release-wasm32\libjoltc.a" />
-    <WasmNativeArchive Include="$(DiligentWasmArchives)\joltc-Net\dist\Release-wasm32\libJolt.a" />
-  </ItemGroup>
 </Project>
