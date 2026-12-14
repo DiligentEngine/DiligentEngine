@@ -83,9 +83,9 @@ public sealed partial class EditorProject : IDisposable
     /// The plugins' content, linked into the mounts.
     private readonly List<PluginContentLink> m_pluginLinks = [];
 
-    /// The enabled plugins' ids, in the manifest's order when the project opened: of two records
-    /// with one guid, the project's own answers, then the plugin listed first (KeepsIdentity).
-    private readonly List<string> m_identityOrder = [];
+    /// Of two records with one guid, the project's own answers, then the plugin listed first when
+    /// the project opened (KeepsIdentity).
+    private readonly ContentIdentityOrder m_identityOrder;
 
     /// PluginLinksRevision.
     private ulong m_pluginLinksRevision;
@@ -129,14 +129,9 @@ public sealed partial class EditorProject : IDisposable
         {
             HeaderFactory = XmlLeadingSerializerFactory(ContentDatabase.HeaderKeyCount),
             OnScanned = onScanned,
-
-            // One rank: the first keeps it, as with none.
-            KeepsIdentity = (held, claiming) => IdentityRank(held) <= IdentityRank(claiming),
         };
-        foreach (EnabledPlugin entry in settings.Plugins)
-        {
-            m_identityOrder.Add(entry.Id);
-        }
+        m_identityOrder = new ContentIdentityOrder(settings);
+        scan.KeepsIdentity = m_identityOrder.Keeps;
 
         m_sourceDatabase = new ContentDatabase(m_contentMount, sourceFactory,
             ProjectLayout.SourceAssetExtension, scan);
@@ -618,27 +613,6 @@ public sealed partial class EditorProject : IDisposable
         }
 
         return $"plugin '{id}' has content, which is shown in the group '{ProjectLayout.PluginContentGroup}', and the project has a group of its own named '{ProjectLayout.PluginContentGroup}': rename it first";
-    }
-
-    /// Where a record's path ranks for its guid: the project's own first (0), then the plugins in
-    /// the manifest's order, then any other plugin's.
-    private int IdentityRank(string path)
-    {
-        if (!SourcePath.AfterFolder(path, ProjectLayout.PluginContentGroup,
-            out ReadOnlySpan<char> rest))
-        {
-            return 0;
-        }
-
-        for (int i = 0; i < m_identityOrder.Count; i++)
-        {
-            if (SourcePath.AfterFolder(rest, m_identityOrder[i], out _))
-            {
-                return i + 1;
-            }
-        }
-
-        return m_identityOrder.Count + 1;
     }
 
     private static bool SameLink(PluginContentLink a, PluginContentLink b) =>

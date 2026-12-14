@@ -416,11 +416,29 @@ public class PlayerApplication : DefaultApplication
 
         m_contentMount = new NativeFileSystem(
             Core.IO.Path.Join(m_options.ProjectDir, ProjectLayout.ContentDir));
+
+        // The enabled plugins' content, linked in as the editor links it (Plugins/<id>), so what
+        // the game refers to of it is there; the player writes none of it.
+        {
+            List<PluginContentLink> links = [];
+            PluginContentLinks.Find(m_options.ProjectDir, m_settings, DataRoot.FindDataRoot(),
+                links);
+            foreach (PluginContentLink link in links)
+            {
+                m_contentMount.Link(link.Path, link.Content, true);
+            }
+        }
+
         m_cookedMount = new NativeFileSystem(
             Core.IO.Path.Join(m_options.ProjectDir, ProjectLayout.CookedDir));
 
+        ContentIdentityOrder identityOrder = new ContentIdentityOrder(m_settings);
+        ContentScanOptions scan = new ContentScanOptions
+        {
+            KeepsIdentity = identityOrder.Keeps, // the project's own record answers
+        };
         m_sourceDb = new ContentDatabase(m_contentMount, m_xmlFactory,
-            ProjectLayout.SourceAssetExtension);
+            ProjectLayout.SourceAssetExtension, scan);
         m_contentDb = new ContentDatabase(m_cookedMount, m_binaryFactory,
             ProjectLayout.CookedAssetExtension);
 

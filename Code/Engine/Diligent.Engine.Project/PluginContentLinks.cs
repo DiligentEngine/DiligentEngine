@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core.IO;
 using Diligent.Runtime;
+using Diligent.VFS;
 using IoPath = System.IO.Path;
 
 namespace Diligent.Engine.Project;
@@ -82,5 +83,49 @@ public static class PluginContentLinks
                 Official = official,
             });
         }
+    }
+}
+
+/// Of two records with one guid, the one that keeps it (ContentScanOptions.KeepsIdentity, by their
+/// paths): the project's own over a plugin's (Plugins/&lt;id&gt;), and of two plugins' the one the
+/// settings list first; two of one rank, the first read keeps it, as with no rule. The editor and
+/// a player run from a project folder both scan by it.
+public sealed class ContentIdentityOrder
+{
+    /// The enabled plugins' ids, in the manifest's order.
+    private readonly List<string> m_order = [];
+
+    public ContentIdentityOrder(ProjectSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        foreach (EnabledPlugin entry in settings.Plugins)
+        {
+            m_order.Add(entry.Id);
+        }
+    }
+
+    /// Whether the record at `heldPath` keeps its guid when the one at `claimingPath` claims it.
+    public bool Keeps(string heldPath, string claimingPath) =>
+        Rank(heldPath) <= Rank(claimingPath);
+
+    /// The project's own first (0), then the plugins in the settings' order, then any other
+    /// plugin's.
+    private int Rank(string path)
+    {
+        if (!SourcePath.AfterFolder(path, ProjectLayout.PluginContentGroup,
+            out ReadOnlySpan<char> rest))
+        {
+            return 0;
+        }
+
+        for (int i = 0; i < m_order.Count; i++)
+        {
+            if (SourcePath.AfterFolder(rest, m_order[i], out _))
+            {
+                return i + 1;
+            }
+        }
+
+        return m_order.Count + 1;
     }
 }
