@@ -71,6 +71,10 @@ public sealed class EditorContext : IAssetEditSink
         // bake), one at a time.
         LightLane = Tasks.CreateLane("Light");
 
+        // The cook's sweeps of Sources/ and Content/ for changes made outside, one at a time, never
+        // waiting behind the build lane or a batch of thumbnails.
+        WatchLane = Tasks.CreateLane("Watch");
+
         // The nullary action calls (the menu bar, a chord, the MCP bridge) run over the active page;
         // a page's own toolbar names its page instead.
         Actions.ActiveSubject = () => m_activePage;
@@ -182,6 +186,9 @@ public sealed class EditorContext : IAssetEditSink
 
     /// The light lane of Tasks: side work, one at a time, never behind the build lane.
     public TaskLane LightLane { get; }
+
+    /// The watch lane of Tasks: the cook's sweeps for outside changes, one at a time.
+    public TaskLane WatchLane { get; }
 
     /// The app's thumbnail service, borrowed; null in a headless context.
     public ThumbnailService? Thumbnails { get; set; }

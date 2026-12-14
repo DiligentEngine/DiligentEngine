@@ -94,6 +94,14 @@ public class EditorSessionTests
         Assert.Equal("Fresh", session.Project.Name);
         Assert.True(bench.EventsAre("opened"));
         Assert.True(bench.Cook.IsIdle, "no seed: no cook asked for");
+
+        // The cook's looks for outside changes run on the context's task pool, off the frame, and
+        // are taken in as it pumps.
+        bench.Cook.PollSoon();
+        bench.Cook.Update();
+        Assert.True(bench.Cook.IsSweeping, "swept on the context's pool");
+        bench.Context.Tasks.Finish();
+        Assert.False(bench.Cook.IsSweeping, "taken in as it pumped");
         Assert.Equal(string.Empty, session.Project.Settings.DefaultScene);
         Assert.Equal(string.Create(CultureInfo.InvariantCulture,
             $"Project: Fresh  ({bare})"), bench.Last);

@@ -691,6 +691,9 @@ public sealed class EditorSession : IDisposable
         // New code under Code/ is imported as it appears.
         cook.SetImporters(context.Importers);
 
+        // The watchers' sweeps off the frame.
+        cook.SetTasks(context.Tasks, context.WatchLane);
+
         // Pages request re-cooks after saving builder-backed assets.
         context.OnCookRequested = cook.RequestCook;
 
