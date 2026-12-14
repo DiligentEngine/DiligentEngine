@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Audio containers with no device: probe, decode to PCM, write WAV and reduce to waveform
+       peaks, over miniaudio's decoders. The cook, the editor's previews and the engine's decode of
+       a clip before it plays all go through here, so every audio backend is handed the same
+       samples. Its namespace is the audio library's, so callers are unchanged by the move. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Audio</RootNamespace>
+    <AssemblyName>Diligent.Audio.Codec</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Audio decoding with no device: probe, decode, WAV and waveform peaks.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\..\Dependencies\miniaudio-Net\miniaudio.Net.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- THE NATIVE HALF, for a browser host that references this module: miniaudio, with
+         stb_vorbis compiled into the same archive for Ogg. wasm has no dlopen, so these are
+         linked into the host rather than loaded; a host that never references this module never
+         links them. Code/Directory.Build.targets collects the closure. -->
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\miniaudio-Net\dist\Release-wasm32\libminiaudio.a" />
+  </ItemGroup>
+</Project>

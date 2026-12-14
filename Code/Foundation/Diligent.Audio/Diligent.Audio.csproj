@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The audio engine over miniaudio: the mixer, its voices and buses, the codec seam, and the
-       reverberator.
+  <!-- The audio engine over miniaudio: the mixer, its voices and buses, and the reverberator.
+       Decoding is Diligent.Audio.Codec's, in the same namespace.
 
        HEADLESS is a first class mode: the mixer is pumped by hand from the update, which is what
        lets the tests, the cooker and a machine with no sound card run the whole state machine
@@ -11,7 +11,7 @@
     <RootNamespace>Diligent.Audio</RootNamespace>
     <AssemblyName>Diligent.Audio</AssemblyName>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Description>Audio: the engine, its voices and buses, the codec seam and the reverberator.</Description>
+    <Description>Audio: the engine, its voices and buses, and the reverberator.</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -29,15 +29,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
     <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\Diligent.Audio.Codec\Diligent.Audio.Codec.csproj" />
     <ProjectReference Include="..\..\..\Dependencies\miniaudio-Net\miniaudio.Net.csproj" />
   </ItemGroup>
 
-
-  <ItemGroup>
-    <!-- THE NATIVE HALF, for a browser host that references this module: miniaudio, with stb_vorbis compiled into the same archive for Ogg.
-         wasm has no dlopen, so these are linked into the host rather than loaded; a host
-         that never references this module never links them. Code/Directory.Build.targets
-         collects the closure. -->
-    <WasmNativeArchive Include="$(DiligentWasmArchives)\miniaudio-Net\dist\Release-wasm32\libminiaudio.a" />
-  </ItemGroup>
 </Project>

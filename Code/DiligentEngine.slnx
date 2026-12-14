@@ -269,6 +269,7 @@
     <Project Path="Foundation/Diligent.Behavior.Resource/Diligent.Behavior.Resource.csproj" />
     <Project Path="Foundation/Diligent.Behavior.Tests/Diligent.Behavior.Tests.csproj" />
     <Project Path="Foundation/Diligent.Audio/Diligent.Audio.csproj" />
+    <Project Path="Foundation/Diligent.Audio.Codec/Diligent.Audio.Codec.csproj" />
     <Project Path="Foundation/Diligent.Audio.Resource/Diligent.Audio.Resource.csproj" />
     <Project Path="Foundation/Diligent.Render.Api/Diligent.Render.Api.csproj" />
     <Project Path="Foundation/Diligent.Render/Diligent.Render.csproj" />
@@ -295,6 +296,7 @@
     <Project Path="Foundation/Diligent.Model.GLTF.Tests/Diligent.Model.GLTF.Tests.csproj" />
     <Project Path="Foundation/Diligent.Model.FBX.Tests/Diligent.Model.FBX.Tests.csproj" />
     <Project Path="Foundation/Diligent.Audio.Tests/Diligent.Audio.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Audio.Codec.Tests/Diligent.Audio.Codec.Tests.csproj" />
     <Project Path="Foundation/Diligent.Audio.Resource.Tests/Diligent.Audio.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Render.Tests/Diligent.Render.Tests.csproj" />
     <Project Path="Foundation/Diligent.Render.Backend.Tests/Diligent.Render.Backend.Tests.csproj" />

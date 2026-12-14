@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The audio module: bus naming, the codec seam against the real miniaudio, the
-       reverberator's maths, and the engine's state machine in headless mode. -->
+  <!-- The audio module: bus naming, the reverberator's maths, and the engine's state machine in
+       headless mode. The codec's suite is Diligent.Audio.Codec.Tests. -->
 
   <PropertyGroup>
     <RootNamespace>Diligent.Audio.Tests</RootNamespace>

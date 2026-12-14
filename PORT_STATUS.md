@@ -700,7 +700,12 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
         engine settings, `AudioBusNames` (the shared seam three readers use: applying a layout,
         validating a cooked one, and addressing a bus by string), `FreeverbState` (eight damped
         combs into four allpasses per channel, pure maths with no backend near it) and
-        `AudioCodec` over miniaudio. 20 cases, the Beef's own
+        `AudioCodec` over miniaudio. 20 cases, the Beef's own. The codec and `AudioClipMetadata`
+        have since moved upstream into `Audio.Codec`, a library of its own with no device (still
+        namespace `Diligent.Audio`, so callers are unchanged), its suite `Audio.Codec.Tests` with
+        them: 9 cases, the 8 moved plus one over each container a cooked clip keeps
+        (`Data/Tests/Audio`, made by its `make-fixtures.sh`). miniaudio's wasm archive item moved
+        with it, the lowest module that links it
   - [x] `AudioClip`, `SoundCue` and `AudioEngine` (2,588 lines), across seven partial declarations
         on the Beef's own section seams: the fixed voice pool with generation checked handles,
         priority stealing with a distance tie break and a bounded dying list, the recent play

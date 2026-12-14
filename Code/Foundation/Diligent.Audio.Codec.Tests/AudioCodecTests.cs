@@ -1,13 +1,71 @@
 using System.Collections.Generic;
+using Diligent.VFS;
 using Xunit;
 
+using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.Math;
 
-namespace Diligent.Audio.Tests;
+namespace Diligent.Audio.Codec.Tests;
 
-/// The codec seam: encoding, probing and decoding a container.
+/// The codec: encoding, probing and decoding a container, and each container a cooked clip keeps
+/// (Data/Tests/Audio, from make-fixtures.sh: a quarter second of a 440 Hz tone at half amplitude,
+/// mono, 22050 Hz) probed, decoded to both sample formats, made two channels and reduced to peaks.
 public sealed class AudioCodecTests
 {
+    private static byte[] Fixture(string name)
+    {
+        string path = DataRoot.DataPath(DataRoot.FindDataRoot(), $"Tests/Audio/{name}");
+        List<byte> bytes = [];
+        Assert.True(ReadFile(path, bytes).IsOk, $"{path} reads");
+        return bytes.ToArray();
+    }
+
+    [Fact]
+    public void EachContainerProbesDecodesMakesTwoChannelsAndGivesPeaks()
+    {
+        foreach (string name in new[] { "tone.wav", "tone.flac", "tone.ogg", "tone.mp3" })
+        {
+            byte[] bytes = Fixture(name);
+
+            Assert.True(AudioCodec.Probe(bytes, out AudioClipMetadata probed), name);
+            Assert.True((probed.Channels == 1) && (probed.SampleRate == 22050), name);
+
+            List<float> floats = [];
+            Assert.True(AudioCodec.DecodeToFloat(bytes, 0, floats, out uint channels,
+                out ulong frames), name);
+            Assert.True(channels == 1, name);
+            // A quarter second; lossy encoders pad a frame or two at the edges.
+            float seconds = frames / 22050.0f;
+            Assert.True(Abs(seconds - 0.25f) < 0.03f, $"{name}: {seconds} s");
+            Assert.True(floats.Count == (int)frames, name);
+            float peak = 0.0f;
+            foreach (float sample in floats)
+            {
+                peak = Max(peak, Abs(sample));
+            }
+
+            // The tone's amplitude, in every container.
+            Assert.True(Abs(peak - 0.5f) < 0.05f, $"{name}: peak {peak}");
+
+            List<short> shorts = [];
+            Assert.True(AudioCodec.DecodeToPcm16(bytes, 0, shorts,
+                out AudioClipMetadata decoded16), name);
+            Assert.True(decoded16.FrameCount == frames, name);
+
+            // Asked for two channels, a mono file comes out as two equal ones.
+            List<float> stereo = [];
+            Assert.True(AudioCodec.DecodeToFloat(bytes, 2, stereo, out uint stereoChannels,
+                out ulong stereoFrames), name);
+            Assert.True((stereoChannels == 2) && (stereo.Count == (int)stereoFrames * 2)
+                && (stereoFrames == frames), name);
+            Assert.True(stereo[200] == stereo[201], name);
+
+            List<float> peaks = [];
+            Assert.True(AudioCodec.BuildWaveformPeaks(bytes, 8, peaks), name);
+            Assert.True((peaks.Count == 8) && (peaks[3] > 0.4f), name);
+        }
+    }
+
     /// A short tone, which is a real signal rather than silence: a decoder that dropped every
     /// sample would still round trip silence perfectly.
     private static void MakeTone(List<short> outSamples, uint channels, uint sampleRate,

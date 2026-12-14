@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The codec against the real miniaudio: encoding, probing and decoding a container, and each
+       container a cooked clip keeps, over the fixtures in Data/Tests/Audio (make-fixtures.sh). -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Audio.Codec.Tests</RootNamespace>
+    <AssemblyName>Diligent.Audio.Codec.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\Diligent.Audio.Codec\Diligent.Audio.Codec.csproj" />
+  </ItemGroup>
+
+</Project>
