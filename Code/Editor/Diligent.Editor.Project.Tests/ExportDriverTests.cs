@@ -1184,8 +1184,9 @@ public sealed class ExportDriverTests
         Assert.Null(fx.Project.SourceDb.GetInstance(glass));
 
         // Its product is still among the cooked until a cook sweeps it: an export that does not
-        // cook (the editor's, after its cook service) leaves it out though its guid is flagged.
+        // cook (the editor's, after its cook service) leaves it out, pruning or not, flagged or not.
         Assert.NotNull(fx.Project.CookedDb.GetInstance(glass));
+        Assert.False(Shipped("Plugins/lamp/glass", false));
         _ = fx.Project.ExportRoots.SetInstance(glass, true);
         Assert.False(Shipped("Plugins/lamp/glass", false, true));
         _ = fx.Project.ExportRoots.SetInstance(glass, false);

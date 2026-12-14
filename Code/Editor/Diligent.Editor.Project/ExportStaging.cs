@@ -34,7 +34,8 @@ public static class ExportStaging
     }
 
     /// Every file under `folder` of the mount into the pak; `reachablePaths` null packs all.
-    /// `excludedPaths`: instances whose files are left out, a stripped copy being staged instead.
+    /// `excludedPaths`: instances whose files are left out, a stripped copy being staged instead or
+    /// the source gone.
     public static bool PackTree(NativeFileSystem mount, string folder, PakBuilder pak,
         ref int fileCount, HashSet<string>? reachablePaths, HashSet<string>? excludedPaths = null)
     {

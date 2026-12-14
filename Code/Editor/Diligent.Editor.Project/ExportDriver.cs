@@ -658,8 +658,10 @@ public static class ExportDriver
         NativeFileSystem stagingMount = new NativeFileSystem(stagingDirectory);
         List<string> droppedScenes = [];
 
-        // Cooked products replaced by a staged, stripped copy.
-        HashSet<string> strippedShaders = [];
+        // Cooked products whose files are not packed: a shader replaced by a staged, stripped copy,
+        // and a product whose source is gone (a plugin turned off, before a cook swept it), which
+        // does not ship though a reference to it is kept as written.
+        HashSet<string> leftOut = [];
         {
             SerializerFactory binary = (stream, mode) => new BinarySerializerContext(stream, mode);
             ContentDatabase staging = new ContentDatabase(stagingMount, binary,
@@ -695,6 +697,12 @@ public static class ExportDriver
             ExportStaging.CollectAllInstances(project.CookedDb.RootGroup, products);
             foreach (Instance product in products)
             {
+                if (project.SourceDb.GetInstance(product.Id) == null)
+                {
+                    _ = leftOut.Add(product.GetPath());
+                    continue;
+                }
+
                 if ((product.TypeName != shaderType)
                     || ((reachable != null) && !reachable.Contains(product.Id)))
                 {
@@ -714,7 +722,7 @@ public static class ExportDriver
                     return Result.Fail(ErrorCode.Internal);
                 }
 
-                _ = strippedShaders.Add(product.GetPath());
+                _ = leftOut.Add(product.GetPath());
             }
         }
 
@@ -728,8 +736,6 @@ public static class ExportDriver
             ExportStaging.CollectAllInstances(project.CookedDb.RootGroup, cooked);
             foreach (Instance product in cooked)
             {
-                // A product whose source is gone (a plugin turned off, before a cook swept it) does
-                // not ship, though a reference to it is kept as written.
                 if (reachable.Contains(product.Id)
                     && (project.SourceDb.GetInstance(product.Id) != null))
                 {
@@ -766,7 +772,7 @@ public static class ExportDriver
             NativeFileSystem cookedMount = new NativeFileSystem(variant.CookedDir);
             int packed = stats.FilesPacked;
             if (!ExportStaging.PackTree(cookedMount, string.Empty, pak, ref packed, reachablePaths,
-                    strippedShaders)
+                    leftOut)
                 || !ExportStaging.PackTree(stagingMount, string.Empty, pak, ref packed, null))
             {
                 stats.FilesPacked = packed;
