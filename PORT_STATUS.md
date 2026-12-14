@@ -9960,3 +9960,102 @@ the port is faithful and this is not a known fault upstream.
 What the one bad run had that none since has: the editor had just torn down a PIE instance through
 an unhandled exception. If it returns, the case to write is a document pushed and a node hidden in
 the same tick, in the GUI suite.
+
+**Sky Hopper is in**, the second game and the first with authored content no script holds. Its
+five levels, five particle effects and five FX prefabs were carried over by
+`Code/Tools/portcontent.py`, written through this engine's own scene and prefab writers;
+everything a script made was made again by running that script. 243 assets, none failing to cook,
+`project_health` sound, and it plays in the editor.
+
+WHAT RAN UNCHANGED: `importui.py`, `touch.py` and `ik.py`, start to finish. The nine screens and
+the sheet checked with `gui_validate` and imported; the touch bindings written over the input map;
+the hero's foot and aim IK set through `component_set` on every level.
+
+WHAT THE PORT ADDED to its `Tools/`, each for a reason that is not a port artefact: `behaviors.py`
+(one behaviour class asset per class the game's code registers, where a script file WAS its own
+asset), `controls.py` and `quality.py` (an input map's actions and a project's quality levels are
+not scaffolded, so a project built again has neither; the gallery has both for the same reason),
+`settings.py` (the startup settings name assets by id, which a rebuild mints again) and
+`codeids.py` (every asset id the game's code names, written from what the project now holds).
+`skygen.py` and `levels.py` were ported rather than copied: the generator wrote the Beef's
+override kinds and field names, and `levels.py` named Level 3 by the id it had.
+
+THE PORTED GENERATOR WAS CHECKED AGAINST ITS OUTPUT, not assumed: running `levels.py` over the
+carried levels 4 and 5 writes the same scenes, down to the entity ids, 28 and 31 entities and 99
+and 124 prefab instances. What differs is inert. A generated instance carries no member map and a
+derived `rootLive` where a saved one carries the live ids the engine minted, and two top level
+instances differ in `placement`, which only a NESTED instance reads.
+
+Nine faults it found, none of which reading would have:
+
+- **The scene's behaviour settings were written under no name at all.** `BehaviorSystem` overrode
+  `SettingsType`, `Settings`, `SerializeSettings`, `ResolveResources` and both collectors, and not
+  `SettingsId`: the record went out keyed by the empty string, which nothing claims on the way back
+  in. Every scene this engine wrote carried a nameless block AND, for a carried over scene, the
+  `sceneBehavior` block it could not match, warning once per load. It also meant
+  `component_schema("sceneBehavior")` found nothing, so the generator could not ask for the block's
+  shape. One line, with a case that the block is addressable by the id a stored scene names it by.
+- **An authored entity reference lost its kind coming in and its guid going out.**
+  `BehaviorValueIo.Serialize` read the guid under `entity` and rebuilt the value with `FromAsset`,
+  so an entity reference came back as an ASSET reference: it was collected as one (five dangling
+  references and a project that was not sound), and it was written out again under `asset`, where
+  nothing could tell it had ever been an entity. The write half was worse: the local it serialised
+  was never filled from the value, so an Entity value saved from the MCP's `behavior_set` stored
+  `Guid.Empty`. The Beef kept one `Id` field and a `Kind` beside it, which is what the fix restores
+  (`FromEntityId`).
+- **`default(EntityHandle)` is entity NOUGHT, not the invalid handle**, because the handle's
+  invalidity lives in its parameterless constructor (`Index = InvalidIndex`) and a struct's default
+  runs no constructor. `BehaviorValue` defaulted its handle field that way, so every bool and every
+  number answered `AsEntity()` with a handle to whatever entity nought is. Found by a test that
+  failed for the wrong reason.
+- **A prefab instance's member map named the old project's entities, and nothing noticed.** The
+  first pass carried `src` over verbatim; the prefabs here mint their own ids, so all 452 instances
+  across the five levels pointed at nothing. `scene_validate` passes and the scenes read, because a
+  member map is a map rather than a reference the reader resolves. Checked for rather than reported.
+- **The old prefab ids are not unique across prefabs.** The Beef's prefab writer seeded every
+  prefab's scene the same way, so EVERY old prefab's root is the same guid: a `src` means something
+  only inside the instance that names its prefab, and the remap is built per prefab and applied per
+  instance. A global substitution would have crossed them.
+- **A collision shape comes only from the importer.** `Generate collision` is what cooks the shape
+  AND puts the collider and the static body on the generated prefab, and a re-import regenerates
+  that prefab with fresh entity ids: the ten platform models have to be imported before the levels
+  are written, not after.
+- **A re-import is decided by the import ledger, not by the bytes.** Handed the same file from a
+  different path, the importer sees another file claiming the name and refuses; handed the path the
+  ledger records as that asset's origin, it re-imports and every id survives.
+- **A NAME IS NOT A KEY.** The script that writes the asset ids into the game's code looked each
+  one up by type and name, and three models bring a clip named `Idle`: the hero's, the crab's and
+  the skull's. The last read won, so the hero's idle constant held the SKULL'S clip, an asset that
+  exists and is of the right type, which is why nothing downstream could report it. It now names
+  the group where a name is not the project's alone, and refuses an ambiguous one rather than
+  guessing.
+- **The editor builds and loads a game's code ONCE, at project open.** Measured twice: with the
+  project open, rewriting the ids in `Code/*.cs` left `asset_cook` with nothing planned and a fresh
+  play still bound the old ids, and `StartLives` changed from 3 to 7 still drew three hearts.
+  `LoadGameBehaviors` has one call site, the open, and `BehaviorLoadContext` is collectible
+  PRECISELY so a rebuild can replace it, with `UnloadGameBehaviors` already beside it. Upstream
+  never meets this because a script file WAS an asset: editing one dirtied an asset and the cook
+  rebuilt it. A C# file is not an asset, and nothing watches it. Left open rather than patched: an
+  unload while a play is running would pull the types out from under it, so what triggers the
+  rebuild is a design question, not a missing line.
+
+### What a rebuilt project breaks that nothing reports
+
+A GAME NAMES ITS ASSETS BY GUID, in two places that no cook, no validate and no `project_health`
+looks at, because neither is engine data:
+
+- **The game's own code.** Thirty seven constants across six files name a screen, a level, a music
+  track, a sound, an effect or one of the hero's clips. Fourteen were written by the port's first
+  pass; the other twenty three still named the old project's assets, so the game would have played
+  in silence, thrown no effects and left the hero in his rest pose, with nothing in any log. Found
+  by taking every guid in `Code/*.cs` and asking the project whether it has it. `Tools/codeids.py`
+  now writes all thirty seven from the project, each named there by type and name, and by group
+  where the name alone is ambiguous.
+- **A GUI document's images.** `<Image src="{guid}">` is the only form the GUI's resource provider
+  resolves (a path or a name resolves nothing), so twelve references in `Tools/ui/*.xml` named
+  icons that no longer exist. Rewritten from the project's own icons before the screens are
+  imported.
+
+Both are the same problem as the screens' ids, and the reason upstream never meets it: its project
+already holds those assets, so a re-import writes over the same asset and no id moves. A project
+built from nothing mints every id again.
