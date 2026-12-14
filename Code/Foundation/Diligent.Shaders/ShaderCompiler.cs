@@ -40,6 +40,15 @@ public sealed class ShaderCompiler : IDisposable
             return Result.Ok;
         }
 
+        // A browser has no DXC, ever: shaders there come from the cooked pack alone. Asked
+        // rather than tried, because the attempt is not a failure there but a trap: the AOT
+        // compiled module calls the unlinked DxcCreateInstance through a null table entry
+        // ("RuntimeError: null function"), which no exception handler sees.
+        if (OperatingSystem.IsBrowser())
+        {
+            return ErrorCode.NotSupported;
+        }
+
         if (Dxc.Dxc.CreateCompiler(out m_compiler) != Hresult.S_OK)
         {
             Console.Error.WriteLine(
