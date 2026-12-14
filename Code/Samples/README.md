@@ -7,12 +7,8 @@ Every sample is a project in `Code/DiligentEngine.slnx`
 `Bin/bin/Diligent.Samples.<Name>/<config>/`. The browser ones are not in the solution: they build
 through the WebAssembly SDK and publish a site.
 
-WHAT IS NOT PORTED YET, so the table below names programs that only exist in Beef: the nine that
-drive their knobs through the Imgui overlay (`Sandbox`, `RenderStressTest`, `AnimStressTest`,
-`AnimatedCrowd`, `ParticleFX`, `PhysicsPlayground`, `AudioPlayground`, `InputActions`,
-`TerrainPlayground`) wait on the Imgui plugin, which waits on cimgui; the `WebScene` trio waits on
-the Navigation plugin its scene walks a crowd over; and `UISandbox` is the GUI sandbox, which IS
-ported, as `Diligent.Samples.GUISandbox`.
+Every program in the table below is ported; `UISandbox` is the GUI sandbox, as
+`Diligent.Samples.GUISandbox`.
 
 ## Engine
 

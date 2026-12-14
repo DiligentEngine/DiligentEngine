@@ -12,7 +12,7 @@ ported, or ported but not ticked, is worse than no record at all.
 
 | | |
 |---|---|
-| stage | 1, the waves. Stage 0 is done but for the Linux half of the native builds |
+| stage | 1, the waves. Stage 0 is done, its Linux half included (2026-12-13) |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block, its one greenfield row now partly in (the behaviour cook landed as Behavior.Pipeline; the editor side of it is what remains), the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
 | `.bf` files left to translate | 11 under `Code/`, and they are the recorded holds: Core's SIMD math and its suite, GUI.Gamekit's screen stack case, the two Integration suites that read a sample project, Integration.Mcp's sample projects case, and the CullBench study, which is a judgement rather than a port. THE SCRIPTING TREE AND THE ANGELSCRIPT PLUGIN ARE GONE, 163 files deleted rather than carried: the scripting decision dropped them and a ledger that still listed them read as work owed. The GUI sandbox's three went with them, its code page being the script half and the other two the editor mock. |
@@ -78,7 +78,25 @@ Nothing below this line is ported until these hold.
       `WINDOWS_EXPORT_ALL_SYMBOLS` is doing what it was put there for. The STATIC default was
       rebuilt afterwards on the one wrapper that changed, and still produces its archive.
 
-      Linux has not been run: this machine is Windows, and `build-shared.sh` is the same table
+      LINUX, RUN 2026-12-13 on an Ubuntu box with an NVIDIA and an Intel GPU, .NET SDK 11.0.101:
+      `build-shared.sh` builds all 16 of its table and `joltc-Net/build-native.sh` the 17th,
+      wgpu-native and DXC are the Linux builds Sedulous vendors (the same v29.0.1.1 and
+      1.9.2602), and SDL3 is the system's (3.4.2, the binding's headers being 3.4.0). The fix the
+      shape predicted came for libm as it had for bcrypt: `ufbx`, `stb_truetype` and `stb_image`
+      named no libm and left `sincos`, `pow` and the rest for whoever linked last. The whole
+      solution builds with no warning; over the whole solution 8,915 cases passed, none failed and
+      93 skipped, measured with nothing else running, except that the terrain probe suite hung in
+      that run (see below) and passes its 22 on its own once serial. What Linux found, each fixed with its case:
+      a dotfile missing from a directory listing (the framework calls a leading dot hidden),
+      file locks taken with OFD locks because the runtime takes flock itself, a listener setting
+      SO_REUSEADDR alone because the framework's ReuseAddress adds SO_REUSEPORT, DXC's wide
+      strings at Linux's 32 bit wchar_t, the DX12 backend refusing rather than throwing off
+      Windows, eight project references in the wrong case, and the WebGPU and terrain probe
+      suites made serial (devices made from several classes at once deadlocked). The browser
+      build publishes from Linux too, and WebScene STARTS in a browser, which nothing here
+      recorded before: its
+      data is embedded rather than preloaded, the P/Invoke table names each binding's module,
+      and the shader compiler declines in a browser.
 - [x] One native binding end to end: `Dependencies/SDL3-Net`, generated from the vendored SDL3
       3.4.0 headers by `generate.py`. 1,255 functions, 1,033 constants and every type in the 52
       headers the Beef binds, 0 declarations skipped, in 42,316 lines of generated C# from 1,067
