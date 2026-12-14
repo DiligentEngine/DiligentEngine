@@ -310,6 +310,24 @@ public class FileSystemTests
         Assert.True(RemoveDirectoryRecursive(Scratch));
     }
 
+    /// A dotfile is a child like any other. On Linux the framework counts a leading dot as
+    /// hidden and its default listing skips it, which left a folder holding only `.dataroot`
+    /// impossible to remove recursively.
+    [Fact]
+    public void ADotfileIsListedAndRemovedWithItsFolder()
+    {
+        _ = RemoveDirectoryRecursive(Scratch);
+        Assert.True(CreateDirectory(Scratch));
+        Assert.True(WriteFile(Path.Join(Scratch, ".marker"), ReadOnlySpan<byte>.Empty).IsOk);
+
+        List<string> names = [];
+        Assert.True(ListDirectory(Scratch, (name, isDirectory) => names.Add(name.ToString())));
+        Assert.Equal([".marker"], names);
+
+        Assert.True(RemoveDirectoryRecursive(Scratch));
+        Assert.False(DirectoryExists(Scratch));
+    }
+
     [Fact]
     public void ListDirectoryOfAMissingDirectoryFails()
     {

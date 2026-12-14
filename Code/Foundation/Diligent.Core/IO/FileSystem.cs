@@ -222,6 +222,15 @@ public static partial class FileSystem
 
     public static bool FileExists(string path) => File.Exists(path);
 
+    // EVERY entry, the way readdir answers. The framework's default skips hidden and system
+    // entries, and on Linux and macOS a name with a leading dot IS hidden to it, so a listing
+    // left out `.dataroot` and every other dotfile: a recursive remove then found the folder not
+    // empty and failed. Windows marks nothing hidden by its name, which is why it never showed.
+    private static readonly EnumerationOptions s_everyEntry = new EnumerationOptions
+    {
+        AttributesToSkip = 0,
+    };
+
     /// Calls <paramref name="onEntry"/> for each immediate child of a directory, with the entry's
     /// NAME rather than its path. False when the directory cannot be opened.
     ///
@@ -247,7 +256,8 @@ public static partial class FileSystem
             {
                 onEntry(entry.FileName, entry.IsDirectory);
                 return 0;
-            });
+            },
+            s_everyEntry);
 
         foreach (byte _ in entries)
         {
