@@ -41,6 +41,9 @@ public static class Program
     {
         ArgumentNullException.ThrowIfNull(args);
 
+        // The plugins this host links, before anything reads the registry.
+        LinkedPlugins.Link();
+
         // The log capture FIRST, before anything logs, so log_read sees the whole run; the stderr
         // mirror second.
         EditorLogBuffer logBuffer = new EditorLogBuffer();

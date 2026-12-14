@@ -45,6 +45,9 @@ public static class DesktopPlayerMain
     public static int Run(string[] args, PlayerMounts mounts)
     {
         ArgumentNullException.ThrowIfNull(args);
+
+        // The plugins this player links, before the run reads the registry.
+        LinkedPlugins.Link();
         ArgumentNullException.ThrowIfNull(mounts);
 
         // Before ANY startup work, so --version answers on a machine that cannot bring up a window

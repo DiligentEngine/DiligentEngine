@@ -55,6 +55,9 @@ public static class EditorMain
     {
         ArgumentNullException.ThrowIfNull(args);
 
+        // The plugins this host links, before anything reads the registry.
+        LinkedPlugins.Link();
+
         // Before ANY startup work, so --version answers on a machine that cannot bring up a window
         // at all.
         foreach (string arg in args)

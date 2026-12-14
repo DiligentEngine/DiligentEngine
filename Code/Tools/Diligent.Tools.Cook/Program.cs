@@ -41,6 +41,9 @@ public static class Program
     {
         ArgumentNullException.ThrowIfNull(args);
 
+        // The plugins this host links, before anything reads the registry.
+        LinkedPlugins.Link();
+
         if (args.Length < 1)
         {
             Console.Error.WriteLine(

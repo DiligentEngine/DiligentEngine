@@ -47,6 +47,9 @@ public static class Program
     {
         ArgumentNullException.ThrowIfNull(args);
 
+        // The plugins this host links, before anything reads the registry.
+        LinkedPlugins.Link();
+
         GlobalLogger.Init(new ConsoleLogger(LogLevel.Information, "Export"));
         try
         {

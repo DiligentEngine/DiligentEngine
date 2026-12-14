@@ -17,4 +17,21 @@
     <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Registration\Diligent.Pipeline.Registration.csproj" />
   </ItemGroup>
 
+
+  <!-- THE PLUGINS THIS HOST LINKS, so a project may enable them: a plugin's part registers
+       itself as its assembly loads, and an assembly nothing references never loads, which is why
+       a project enabling one was told the plugin "is not in this build". The division is the
+       Beef's, host by host: a command line tool links all but the Editor part -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\Plugins\Dialogue\Dialogue.Engine\Dialogue.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Dialogue\Dialogue.Pipeline\Dialogue.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Plugins\Dialogue\Dialogue.Tooling\Dialogue.Tooling.csproj" />
+    <ProjectReference Include="..\..\Plugins\Navigation\Navigation.Engine\Navigation.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Navigation\Navigation.Pipeline\Navigation.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Plugins\Particles\Particles.Engine\Particles.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Particles\Particles.Pipeline\Particles.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Plugins\Terrain\Terrain.Engine\Terrain.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Terrain\Terrain.Pipeline\Terrain.Pipeline.csproj" />
+  </ItemGroup>
+
 </Project>
