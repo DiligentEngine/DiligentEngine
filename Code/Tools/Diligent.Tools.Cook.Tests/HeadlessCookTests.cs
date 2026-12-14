@@ -70,7 +70,7 @@ public class HeadlessCookTests
 
             // The cook: the CLI's body, on the project's own mounts.
             NativeFileSystem sources = new NativeFileSystem(project.SourcesRoot());
-            project.AddCodeFolder(sources);
+            project.LinkSourceFolders(sources);
 
             NativeFileSystem cache = new NativeFileSystem(project.CacheRoot());
             CookDriver driver = new CookDriver(project.SourceDb, project.CookedDb, builders,

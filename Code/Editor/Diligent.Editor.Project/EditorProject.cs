@@ -44,6 +44,10 @@ public sealed class ProjectQualityLevel
 /// generated directories recreated, the two databases scanned. The cooker, the exporter and the
 /// headless MCP host open a project through this without an editor around it.
 ///
+/// Each enabled plugin with content has its Content/ linked into the source database's mount as
+/// the group Plugins/&lt;id&gt;, and its Sources/ into every sources mount at the same path, so its
+/// records are read, cooked and referred to as the project's own.
+///
 /// The project's explicit "Always Export" set is a separate committed sidecar, export_roots.xml,
 /// loaded on Open: absent is the empty set, the common case, and a present but unreadable file
 /// leaves the set empty rather than blocking the open, so an export then over includes, which is
@@ -76,6 +80,13 @@ public sealed partial class EditorProject : IDisposable
     private readonly ContentDatabase m_sourceDatabase;
     private readonly ContentDatabase m_cookedDatabase;
 
+    /// The plugins' content, linked into the mounts.
+    private readonly List<PluginContentLink> m_pluginLinks = [];
+
+    /// The enabled plugins' ids, in the manifest's order when the project opened: of two records
+    /// with one guid, the project's own answers, then the plugin listed first (KeepsIdentity).
+    private readonly List<string> m_identityOrder = [];
+
     /// The cooked database over the sources, for the resources (ResourceDb).
     private readonly LayeredContentDatabase m_resourceDatabase;
 
@@ -96,10 +107,16 @@ public sealed partial class EditorProject : IDisposable
         m_directory = directory;
         m_settings = settings;
 
-        m_contentMount = new NativeFileSystem(IoPath.Join(directory, ProjectLayout.ContentDir))
+        PluginLinksFor(directory, settings, m_pluginLinks);
+        m_contentMount = new NativeFileSystem(IoPath.Join(directory, ProjectLayout.ContentDir));
+
+        // The plugins' content, linked in before the database scans the mount.
+        foreach (PluginContentLink link in m_pluginLinks)
         {
-            OnWritten = NoteContentWrite,
-        };
+            m_contentMount.Link(link.Path, link.Content, link.ReadOnly);
+        }
+
+        m_contentMount.OnWritten = NoteContentWrite;
         m_cookedMount = new NativeFileSystem(IoPath.Join(directory, ProjectLayout.CookedDir));
         SerializerFactory sourceFactory = XmlSerializerFactory();
         SerializerFactory cookedFactory = (stream, mode) => new BinarySerializerContext(stream, mode);
@@ -109,14 +126,22 @@ public sealed partial class EditorProject : IDisposable
         {
             HeaderFactory = XmlLeadingSerializerFactory(ContentDatabase.HeaderKeyCount),
             OnScanned = onScanned,
+
+            // One rank: the first keeps it, as with none.
+            KeepsIdentity = (held, claiming) => IdentityRank(held) <= IdentityRank(claiming),
         };
+        foreach (EnabledPlugin entry in settings.Plugins)
+        {
+            m_identityOrder.Add(entry.Id);
+        }
+
         m_sourceDatabase = new ContentDatabase(m_contentMount, sourceFactory,
             ProjectLayout.SourceAssetExtension, scan);
         m_cookedDatabase = new ContentDatabase(m_cookedMount, cookedFactory,
             ProjectLayout.CookedAssetExtension);
         m_resourceDatabase = new LayeredContentDatabase(m_cookedDatabase, m_sourceDatabase);
         m_sourcesMount = new NativeFileSystem(IoPath.Join(directory, ProjectLayout.SourcesDir));
-        AddCodeFolder(m_sourcesMount);
+        LinkSourceFolders(m_sourcesMount);
 
         NativeFileSystem root = new NativeFileSystem(directory);
         _ = ExportRootsFile.Load(root, m_exportRoots);
@@ -472,23 +497,214 @@ public sealed partial class EditorProject : IDisposable
     public string SourcesRoot() => IoPath.Join(m_directory, ProjectLayout.SourcesDir);
 
     /// The project's code folder, read through the sources mount as its code group
-    /// (AddCodeFolder).
+    /// (LinkSourceFolders).
     public string CodeRoot() => IoPath.Join(m_directory, ProjectLayout.CodeDir);
 
     /// The file on disk a source path names (an asset's file name): under Code/ when it starts with
     /// Code/, else under Sources/.
     public string SourceFile(string sourceName) => m_sourcesMount.FullPath(sourceName);
 
-    /// The project's sources, its code folder laid in as their code group (AddCodeFolder): what an
-    /// import, a creator or a script page writes and reads a source file through.
+    /// The project's sources, its code folder laid in as their code group (LinkSourceFolders):
+    /// what an import, a creator or a script page writes and reads a source file through.
     public NativeFileSystem SourcesMount => m_sourcesMount;
 
-    /// Makes a mount of SourcesRoot read the code folder as its code group: every mount the sources
-    /// are read through (the cook, an export, the tools) is given it.
-    public void AddCodeFolder(NativeFileSystem sources)
+    /// Makes a mount of SourcesRoot read the code folder as its code group and each linked
+    /// plugin's Sources/ at Plugins/&lt;id&gt;: every mount the sources are read through (the cook,
+    /// an export, the tools) is given them.
+    public void LinkSourceFolders(NativeFileSystem sources)
     {
         ArgumentNullException.ThrowIfNull(sources);
         sources.Link(SourceGroups.Code, CodeRoot());
+        foreach (PluginContentLink link in m_pluginLinks)
+        {
+            if (link.Sources.Length != 0)
+            {
+                sources.Link(link.Path, link.Sources, link.ReadOnly);
+            }
+        }
+    }
+
+    /// The enabled plugins' content, linked into the source database as Plugins/&lt;id&gt;.
+    public IReadOnlyList<PluginContentLink> PluginLinks => m_pluginLinks;
+
+    /// Brings the plugin content links in line with the plugins the manifest enables now (one
+    /// turned on links its content, one turned off unlinks it), and the source database with them:
+    /// the records that came and went, into `outChanges`.
+    public void RelinkPluginContent(ContentChanges outChanges)
+    {
+        ArgumentNullException.ThrowIfNull(outChanges);
+
+        List<PluginContentLink> now = [];
+        PluginLinksFor(m_directory, m_settings, now);
+        List<string> paths = [];
+        foreach (PluginContentLink old in m_pluginLinks)
+        {
+            if (HoldsLink(now, old))
+            {
+                continue;
+            }
+
+            CollectEnvelopes(old.Path, paths); // the records it showed, gone once it is unlinked
+            _ = m_contentMount.Unlink(old.Path);
+        }
+
+        foreach (PluginContentLink link in now)
+        {
+            if (HoldsLink(m_pluginLinks, link))
+            {
+                continue;
+            }
+
+            m_contentMount.Link(link.Path, link.Content, link.ReadOnly);
+            CollectEnvelopeFiles(link.Path, paths);
+        }
+
+        m_pluginLinks.Clear();
+        m_pluginLinks.AddRange(now);
+        if (paths.Count == 0)
+        {
+            return;
+        }
+
+        m_sourceDatabase.Refresh(paths, outChanges);
+    }
+
+    /// Why plugin `id` may not be enabled in this project (empty when it may): its content would
+    /// be linked as Plugins/&lt;id&gt;, and the project has a content group of its own named
+    /// Plugins, which must be renamed first (nothing is moved for the user). `packagePath` is a
+    /// project package's folder, empty for an official plugin.
+    public string PluginEnableRefusal(string id, string packagePath)
+    {
+        if (!HasOwnPluginContentGroup(m_directory))
+        {
+            return string.Empty;
+        }
+
+        ProjectSettings probe = new ProjectSettings();
+        probe.Plugins.Add(new EnabledPlugin { Id = id, Path = packagePath ?? string.Empty });
+        List<PluginContentLink> links = [];
+        PluginContentLinks.Find(m_directory, probe, DataRoot.FindDataRoot(), links);
+        if (links.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        return $"plugin '{id}' has content, which is shown in the group '{ProjectLayout.PluginContentGroup}', and the project has a group of its own named '{ProjectLayout.PluginContentGroup}': rename it first";
+    }
+
+    /// Where a record's path ranks for its guid: the project's own first (0), then the plugins in
+    /// the manifest's order, then any other plugin's.
+    private int IdentityRank(string path)
+    {
+        if (!SourcePath.AfterFolder(path, ProjectLayout.PluginContentGroup,
+            out ReadOnlySpan<char> rest))
+        {
+            return 0;
+        }
+
+        for (int i = 0; i < m_identityOrder.Count; i++)
+        {
+            if (SourcePath.AfterFolder(rest, m_identityOrder[i], out _))
+            {
+                return i + 1;
+            }
+        }
+
+        return m_identityOrder.Count + 1;
+    }
+
+    private static bool SameLink(PluginContentLink a, PluginContentLink b) =>
+        (a.Path == b.Path) && (a.Content == b.Content) && (a.Sources == b.Sources)
+        && (a.ReadOnly == b.ReadOnly);
+
+    private static bool HoldsLink(List<PluginContentLink> links, PluginContentLink link)
+    {
+        foreach (PluginContentLink other in links)
+        {
+            if (SameLink(other, link))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// Whether the project's Content/ has a folder of its own named Plugins, where the plugins'
+    /// content would be shown.
+    private static bool HasOwnPluginContentGroup(string directory) =>
+        FileSystem.DirectoryExists(IoPath.Join(directory, ProjectLayout.ContentDir,
+            ProjectLayout.PluginContentGroup));
+
+    /// The content links of the plugins `settings` enables, into `outLinks`; none while the
+    /// project has its own Plugins group (an older project), which is said once.
+    private static void PluginLinksFor(string directory, ProjectSettings settings,
+        List<PluginContentLink> outLinks)
+    {
+        PluginContentLinks.Find(directory, settings, DataRoot.FindDataRoot(), outLinks);
+        if (outLinks.Count != 0 && HasOwnPluginContentGroup(directory))
+        {
+            GlobalLogger.Log(LogLevel.Warning,
+                $"Project: the plugins' content is not linked: the project has a content group of its own named '{ProjectLayout.PluginContentGroup}' (rename it to see the plugins' content there)");
+            outLinks.Clear();
+        }
+    }
+
+    /// The envelope paths of the records the database holds under the group at `path`.
+    private void CollectEnvelopes(string path, List<string> outPaths)
+    {
+        Group? group = m_sourceDatabase.RootGroup;
+        foreach (string part in path.Split('/'))
+        {
+            if (group == null)
+            {
+                break;
+            }
+
+            group = group.GetGroup(part);
+        }
+
+        if (group != null)
+        {
+            CollectGroupEnvelopes(group, outPaths);
+        }
+    }
+
+    private static void CollectGroupEnvelopes(Group group, List<string> outPaths)
+    {
+        foreach (Instance instance in group.Instances)
+        {
+            outPaths.Add(instance.EnvelopePath());
+        }
+
+        foreach (Group child in group.Groups)
+        {
+            CollectGroupEnvelopes(child, outPaths);
+        }
+    }
+
+    /// The envelope files on disk under `folder` of the Content/ mount.
+    private void CollectEnvelopeFiles(string folder, List<string> outPaths)
+    {
+        List<DirEntry> entries = [];
+        if (m_contentMount.Enumerate(folder, entries).IsError)
+        {
+            return;
+        }
+
+        string envelopeSuffix = $".{ProjectLayout.SourceAssetExtension}";
+        foreach (DirEntry entry in entries)
+        {
+            string path = $"{folder}/{entry.Name}";
+            if (entry.IsDirectory)
+            {
+                CollectEnvelopeFiles(path, outPaths);
+            }
+            else if (path.EndsWith(envelopeSuffix, StringComparison.Ordinal))
+            {
+                outPaths.Add(path);
+            }
+        }
     }
 
     /// Per user editor state: the dock layout, the open pages.

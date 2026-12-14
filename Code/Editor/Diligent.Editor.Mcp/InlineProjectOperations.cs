@@ -92,7 +92,7 @@ public sealed class InlineProjectOperations : IProjectOperations
         // Second mounts on Sources/ and .cache/: the cook driver hashes source files and persists
         // its records through these; the source and cooked databases are open already.
         NativeFileSystem sourcesMount = new NativeFileSystem(project.SourcesRoot());
-        project.AddCodeFolder(sourcesMount);
+        project.LinkSourceFolders(sourcesMount);
         NativeFileSystem cacheMount = new NativeFileSystem(project.CacheRoot());
 
         // The driver fans its asset batch out over these, and hands them to every build through the

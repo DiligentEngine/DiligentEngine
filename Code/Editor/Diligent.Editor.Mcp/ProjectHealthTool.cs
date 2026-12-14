@@ -50,7 +50,7 @@ public static class ProjectHealthTool
         EditorProject project = session.Project!;
         ContentDatabase db = project.SourceDb;
         NativeFileSystem sourcesMount = new NativeFileSystem(project.SourcesRoot());
-        project.AddCodeFolder(sourcesMount);
+        project.LinkSourceFolders(sourcesMount);
 
         Sweep sweep = new Sweep();
         SweepGroup(db.RootGroup, db, builders, sourcesMount, sweep);

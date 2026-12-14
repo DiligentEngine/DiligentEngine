@@ -47,7 +47,7 @@ public static class AssetUsesTool
         ArgumentNullException.ThrowIfNull(outSettings);
         ContentDatabase db = session.Project!.SourceDb;
         NativeFileSystem sourcesMount = new NativeFileSystem(session.Project.SourcesRoot());
-        session.Project.AddCodeFolder(sourcesMount);
+        session.Project.LinkSourceFolders(sourcesMount);
         List<Use> uses = [];
         Collect(db.RootGroup, string.Empty, id, db, builders, sourcesMount, uses);
         foreach (Use use in uses)
@@ -122,7 +122,7 @@ public static class AssetUsesTool
         }
 
         NativeFileSystem sourcesMount = new NativeFileSystem(session.Project.SourcesRoot());
-        session.Project.AddCodeFolder(sourcesMount);
+        session.Project.LinkSourceFolders(sourcesMount);
         List<Use> uses = [];
         Collect(db.RootGroup, string.Empty, id, db, builders, sourcesMount, uses);
 

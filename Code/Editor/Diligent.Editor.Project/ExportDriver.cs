@@ -207,7 +207,7 @@ public static class ExportDriver
         ArgumentNullException.ThrowIfNull(stats);
         ArgumentNullException.ThrowIfNull(outReachable);
         NativeFileSystem sourcesMount = new NativeFileSystem(project.SourcesRoot());
-        project.AddCodeFolder(sourcesMount);
+        project.LinkSourceFolders(sourcesMount);
         NativeFileSystem cacheMount = new NativeFileSystem(project.CacheRoot());
         using JobSystem jobs = new JobSystem();
         CookDriver driver = new CookDriver(project.SourceDb, project.CookedDb, builders,
@@ -301,7 +301,7 @@ public static class ExportDriver
         CookDb hostRecords = new CookDb();
         hostRecords.Load(cacheMount);
         NativeFileSystem sourcesMount = new NativeFileSystem(project.SourcesRoot());
-        project.AddCodeFolder(sourcesMount);
+        project.LinkSourceFolders(sourcesMount);
         using JobSystem jobs = new JobSystem();
         int failed = 0;
         foreach (ContentVariant variant in variants)
@@ -386,7 +386,7 @@ public static class ExportDriver
             onProgress?.Invoke("Cooking content...", 0.05f);
             {
                 NativeFileSystem sourcesMount = new NativeFileSystem(project.SourcesRoot());
-                project.AddCodeFolder(sourcesMount);
+                project.LinkSourceFolders(sourcesMount);
                 NativeFileSystem cacheMount = new NativeFileSystem(project.CacheRoot());
                 using JobSystem jobs = new JobSystem();
                 CookDriver driver = new CookDriver(project.SourceDb, project.CookedDb, builders,

@@ -596,6 +596,10 @@ public sealed class EditorSession : IDisposable
             : PluginRegistry.Parts;
         ProjectPlugins.Load(plugins, parts, project.Settings, new PluginLoadReport());
 
+        // The enabled plugins' content, linked into the source database (a plugin turned on or
+        // off since the project opened comes or goes with its records).
+        project.RelinkPluginContent(new ContentChanges());
+
         // The loaded packages' Data/ over the data mount, off again with the plugin host.
         app!.LayProjectPluginData(project.Directory, project.Settings.Plugins);
         context.Plugins = plugins;

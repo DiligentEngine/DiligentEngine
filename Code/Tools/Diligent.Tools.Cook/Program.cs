@@ -140,7 +140,7 @@ public static class Program
         }
 
         NativeFileSystem sourcesMount = new NativeFileSystem(project.SourcesRoot());
-        project.AddCodeFolder(sourcesMount);
+        project.LinkSourceFolders(sourcesMount);
 
         NativeFileSystem cacheMount = new NativeFileSystem(project.CacheRoot());
         using JobSystem jobs = new JobSystem();

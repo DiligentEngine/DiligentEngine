@@ -567,6 +567,16 @@ public sealed class ProjectSettingsDialog
                 continue;
             }
 
+            if (m_context.Project is EditorProject project)
+            {
+                string refusal = project.PluginEnableRefusal(plugin.Id, plugin.Path);
+                if (refusal.Length != 0)
+                {
+                    m_context.Notify(NoticeKind.Error, refusal);
+                    continue;
+                }
+            }
+
             settings.EnablePlugin(plugin.Id).Path = plugin.Path;
             changed = true;
         }

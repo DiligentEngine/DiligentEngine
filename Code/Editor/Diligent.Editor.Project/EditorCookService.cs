@@ -202,7 +202,7 @@ public sealed class EditorCookService : IDisposable
         m_project = project;
         m_builders = builders;
         m_sources = new NativeFileSystem(project.SourcesRoot());
-        project.AddCodeFolder(m_sources);
+        project.LinkSourceFolders(m_sources);
         m_cache = new NativeFileSystem(project.CacheRoot());
         m_jobs = new JobSystem();
         m_driver = new CookDriver(project.SourceDb, project.CookedDb, builders, m_sources, m_cache,

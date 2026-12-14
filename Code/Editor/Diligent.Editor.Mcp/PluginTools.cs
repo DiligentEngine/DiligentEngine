@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using System.Text;
+using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Project;
@@ -320,6 +321,10 @@ public static class PluginTools
         }
 
         session.OnSettingsChanged?.Invoke();
+
+        // An enabled plugin's content comes into the project's database, and a disabled one's
+        // goes.
+        session.Project.RelinkPluginContent(new ContentChanges());
         ListJson(session, outResult);
         return true;
     }
@@ -432,6 +437,16 @@ public static class PluginTools
 
                 outError = string.Create(CultureInfo.InvariantCulture,
                     $"plugin '{id}' does not support {platform} (it supports: {((names.Length == 0) ? "none" : names.ToString())})");
+                return false;
+            }
+        }
+
+        if (existing == null)
+        {
+            string refusal = project.PluginEnableRefusal(id, path);
+            if (refusal.Length != 0)
+            {
+                outError = refusal;
                 return false;
             }
         }
