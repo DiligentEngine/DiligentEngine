@@ -97,8 +97,8 @@ public sealed class Sequence
     }
 
     /// Reads or writes the sequence: its duration, frame rate, bindings, markers, and each track
-    /// as its kind's type name followed by its fields. A track kind this build cannot make fails
-    /// the payload: its fields cannot be skipped, and reading on would read out of step.
+    /// as its kind's type name followed by its fields, in a region of their own. A track of a kind
+    /// this build cannot make is read as a KeptSequenceTrack and written back as it came.
     /// <paramref name="previousLayout"/> reads a sequence saved one data version back (each track
     /// through ReadPreviousLayout): the sequence asset's legacy reader.
     public void Serialize(ISerializer ar, bool previousLayout = false)
@@ -170,38 +170,68 @@ public sealed class Sequence
         {
             ar.BeginObject();
             SequenceTrack? track = reading ? null : Tracks[(int)i];
-            string typeName = reading ? string.Empty : (track!.GetType().FullName ?? string.Empty);
-            Serializing.Serialize(ar, "type", ref typeName);
-            if (reading)
+            // A kept track goes back as it came in the format it came from; in another it writes
+            // its own form.
+            KeptSequenceTrack? kept = reading ? null : (track as KeptSequenceTrack);
+            bool verbatim = (kept != null) && (kept.Text == ar.IsText);
+            string typeName = string.Empty;
+            if (verbatim)
             {
-                // The Beef freed a type that made something other than a track; nothing to free
-                // here, so the cast is the whole of it.
-                track = GlobalSerializableRegistry.Current.Create(TypeId.Of(typeName))
-                    as SequenceTrack;
-                if (track == null)
-                {
-                    // A kind this build cannot make: its fields cannot be skipped, so the whole
-                    // payload is refused rather than read out of step.
-                    ar.FailPayload(Core.ErrorCode.NotSupported);
-                    ar.EndObject();
-                    break;
-                }
+                typeName = kept!.Kind;
+            }
+            else if (!reading)
+            {
+                typeName = track!.GetType().FullName ?? string.Empty;
             }
 
-            if (reading && previousLayout)
+            Serializing.Serialize(ar, "type", ref typeName);
+            // The fields in a region of their own, so a reader without the kind can keep them.
+            ar.BeginFramedRegion();
+            if (reading)
             {
-                track!.ReadPreviousLayout(ar);
+                track = MakeTrack(TypeId.Of(typeName));
+                if (track == null)
+                {
+                    // Made as every track is, through the registry (RegisterTypes adds it).
+                    if ((MakeTrack(KeptSequenceTrack.TypeId) is not KeptSequenceTrack unknown)
+                        || !ar.RawRemainder(unknown.Fields))
+                    {
+                        // A format that cannot keep a region: the fields cannot be skipped, so
+                        // the whole payload is refused rather than read out of step.
+                        ar.FailPayload(Core.ErrorCode.NotSupported);
+                        ar.EndFramedRegion();
+                        ar.EndObject();
+                        break;
+                    }
+
+                    unknown.Kind = typeName;
+                    unknown.Text = ar.IsText;
+                    track = unknown;
+                }
+                else if (previousLayout)
+                {
+                    track.ReadPreviousLayout(ar);
+                }
+                else
+                {
+                    track.Serialize(ar);
+                }
+            }
+            else if (verbatim)
+            {
+                _ = ar.RawRemainder(kept!.Fields);
             }
             else
             {
                 track!.Serialize(ar);
             }
 
+            ar.EndFramedRegion();
             ar.EndObject();
             if (reading)
             {
                 // A binding index outside the cast is bound to no one.
-                if (track.Binding >= Bindings.Count)
+                if (track!.Binding >= Bindings.Count)
                 {
                     track.Binding = -1;
                 }
@@ -212,6 +242,12 @@ public sealed class Sequence
 
         ar.EndArray();
     }
+
+    /// A track of the kind <paramref name="typeId"/> names; null when the registry cannot make
+    /// one. The Beef freed a type that made something other than a track; nothing to free here,
+    /// so the cast is the whole of it.
+    private static SequenceTrack? MakeTrack(ulong typeId) =>
+        GlobalSerializableRegistry.Current.Create(typeId) as SequenceTrack;
 }
 
 /// How a play ends when it reaches the end. Its cases reflected, so an inspector and the scene
@@ -236,7 +272,7 @@ public static class SequenceTracks
 {
     private static readonly List<Type> s_kinds = [];
 
-    /// Every registered track kind.
+    /// Every registered track kind, not KeptSequenceTrack.
     public static ReadOnlySpan<Type> Kinds => System.Runtime.InteropServices
         .CollectionsMarshal.AsSpan(s_kinds);
 
@@ -269,11 +305,14 @@ public static class SequenceTracks
         GlobalSerializableRegistry.Current.Unregister(TypeId.Of(type.FullName ?? string.Empty));
     }
 
-    /// The kinds here: property and event tracks. Idempotent; call before reading a sequence.
+    /// The kinds here: property and event tracks, and the kept track's reader (read back from
+    /// its own form; not a kind the editor offers). Idempotent; call before reading a sequence.
     public static void RegisterTypes()
     {
         Register<PropertySequenceTrack>();
         Register<EventSequenceTrack>();
+        GlobalSerializableRegistry.Current.Register(KeptSequenceTrack.TypeId,
+            () => new KeptSequenceTrack());
     }
 
     /// Whether <paramref name="type"/> is a registered track kind.

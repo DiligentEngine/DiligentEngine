@@ -115,6 +115,70 @@ public sealed class SequencePipelineTests
         Assert.Equal("Animation", creator.Category);
     }
 
+    private sealed class GlowSequenceTrack : SequenceTrack
+    {
+        public override float Duration => 1.0f;
+
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
+            "The base says a kind may reflect; this one does not, and must say so to match.")]
+        public override SequenceTrackRunner? Begin(SequenceTrackContext context) => null;
+    }
+
+    /// A track of a plugin not loaded is kept in the asset but not cooked: nothing could play it.
+    /// The cook's key follows the track kinds there, so the plugin arriving cooks the sequence
+    /// again, with it.
+    [Fact]
+    public void AKeptTrackIsLeftOutOfTheCookAndAKindArrivingOrLeavingChangesTheCooksKey()
+    {
+        SequenceResources.RegisterAll();
+        SequenceAssetBuilder builder = new SequenceAssetBuilder();
+        ulong before = builder.EnvironmentHash;
+        SequenceTracks.Register<GlowSequenceTrack>();
+        Assert.NotEqual(before, builder.EnvironmentHash);
+        SequenceTracks.Unregister<GlowSequenceTrack>();
+        Assert.Equal(before, builder.EnvironmentHash);
+
+        const string root = "scratch_sequence_pipe_kept";
+        _ = RemoveDirectoryRecursive(root);
+        _ = CreateDirectory(root);
+        try
+        {
+            NativeFileSystem mount = new NativeFileSystem(root);
+            SerializerFactory serializers =
+                (stream, mode) => new BinarySerializerContext(stream, mode);
+            ContentDatabase database = new ContentDatabase(mount, serializers, "rasset");
+            Instance? instance = database.RootGroup.CreateInstance("seq", ProductType);
+            Assert.NotNull(instance);
+
+            SequenceAsset asset = new SequenceAsset();
+            FillAuthored(asset.Source.Sequence);
+            KeptSequenceTrack kept = new KeptSequenceTrack
+            {
+                Kind = "Somewhere.Unloaded",
+            };
+            asset.Source.Sequence.Tracks.Insert(1, kept);
+            AssetBuildContext context = new AssetBuildContext
+            {
+                Output = instance,
+            };
+            Assert.True(builder.Build(asset, context).IsOk);
+
+            SequenceSource cooked = Assert.IsType<SequenceSource>(instance.ReadObject());
+            Assert.Equal(2, cooked.Sequence.Tracks.Count);
+            Assert.IsType<PropertySequenceTrack>(cooked.Sequence.Tracks[0]);
+            Assert.IsType<EventSequenceTrack>(cooked.Sequence.Tracks[1]);
+            Assert.Single(cooked.Sequence.Markers);
+            Assert.Equal(0, cooked.Sequence.FindBinding("Mentor"));
+            // The asset keeps it, where it was.
+            Assert.Equal(3, asset.Source.Sequence.Tracks.Count);
+            Assert.Same(kept, asset.Source.Sequence.Tracks[1]);
+        }
+        finally
+        {
+            _ = RemoveDirectoryRecursive(root);
+        }
+    }
+
     private static bool IsNear(float a, float b) => Abs(a - b) < 1e-3f;
 
     /// A walk over two seconds, a cue at one and a hold at one and a half, at 24 frames a second.

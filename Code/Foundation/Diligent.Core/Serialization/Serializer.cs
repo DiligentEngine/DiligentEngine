@@ -177,6 +177,9 @@ public abstract class Serializer : ISerializer
 
     public virtual bool RawRemainder(List<byte> blob) => false;
 
+    /// True for a text format (ISerializer's).
+    public virtual bool IsText => false;
+
     protected void Fail(ErrorCode code)
     {
         if (!m_failed)

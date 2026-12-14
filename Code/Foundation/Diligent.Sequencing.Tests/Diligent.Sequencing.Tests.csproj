@@ -18,6 +18,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Sequencing\Diligent.Sequencing.csproj" />
+    <ProjectReference Include="..\Diligent.Xml\Diligent.Xml.csproj" />
+    <ProjectReference Include="..\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
   </ItemGroup>
 
   <ItemGroup>

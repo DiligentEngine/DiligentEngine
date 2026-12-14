@@ -243,6 +243,8 @@ public sealed class XmlSerializer : Serializer
         }
     }
 
+    public override bool IsText => true;
+
     /// Unknown-section passthrough.
     ///
     /// XML delimits itself, so the framed region brackets are the inherited no-ops and this works

@@ -34,6 +34,10 @@ public interface ISerializer
     /// The bytes are the same either way, so nothing about the format changes.
     bool BulkScalarArrays => false;
 
+    /// True for a text format (XML). A payload kept verbatim (RawRemainder) can be written back
+    /// only by the format it was read from: the caller asks which one it holds.
+    bool IsText => false;
+
     /// The version the current payload's data carries for one type in its chain, or zero when
     /// that type is absent. Unversioned data reads as zero.
     uint VersionOf(ulong typeId);

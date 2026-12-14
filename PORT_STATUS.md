@@ -3800,8 +3800,9 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       Beef took the address of the element with `&mRows[found]`.
       The suite needs no `CollectionPerAssembly`: no case here registers an element type, so the
       five suites run beside each other as xunit's default has them.
-- [x] `Sequence` (measured 1,279 code, 944 tests; 1,744 and 1,070 in C#). COMPLETE, 26 cases,
-      the Beef's 26. `Sequencing` under decision 19's rename, since the namespace would otherwise
+- [x] `Sequence` (measured 1,279 code, 944 tests; 1,744 and 1,070 in C#). COMPLETE, 29 cases,
+      the Beef's 29 (three came upstream with the kept track: a track whose kind is not loaded
+      is read as a `KeptSequenceTrack` and written back as it came). `Sequencing` under decision 19's rename, since the namespace would otherwise
       collide with the `Sequence` type in it. A timeline that drives several entities at once:
       tracks of keys bound by name to the sequence's cast, markers some of which hold the
       playhead until the game says go on, the property and event track kinds with their editing
@@ -3833,6 +3834,9 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       FIELDS because `PropertyBindingResolver` walks `FieldInfo`, so a block of properties is a
       block with nothing to key. Found by four failing cases, and worth stating: a settings block
       a game writes with properties will not animate.
+      The suite RUNS ONE CASE AT A TIME (`Parallelism.cs`): the track kinds are one process wide
+      list, and the kept track's cases register a kind and take it back while other classes read
+      the list. The Beef ran its cases in turn.
 - [x] `GUI.Inspector` (1,169 code, 317 tests; measured 1,404 code and 549 test lines, the row's
       figures predating the accessibility pane and the style editing). COMPLETE, 22 cases, the
       Beef's 22, as 1,887 code and 618 test lines. Two halves: the QUERIES, what the inspector asks
@@ -4223,7 +4227,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       says invalid, and `ColorAlternateView` is documented that way: the alternate view's absence
       is the invalid handle, which is what the test asserts.
 - [x] `Sequence.Pipeline` (127 code, 236 tests; measured 96 code and 197 test lines, 115 and 220
-      in C#). COMPLETE, 4 cases, the Beef's 4. The sequence's authoring side: the asset, whose
+      in C#). COMPLETE, 5 cases, the Beef's 5. The sequence's authoring side: the asset, whose
       source IS the cooked form and which describes ITSELF rather than carrying the generator's
       mark, because its legacy reader has to tell a version 0 record (a property track's target
       under `component`) by the missing envelope; the builder that writes the source through

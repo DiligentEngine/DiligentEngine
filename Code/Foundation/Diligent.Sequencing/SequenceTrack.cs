@@ -348,6 +348,53 @@ public abstract class SequenceTrack : ISerializable
     public virtual void ReadPreviousLayout(ISerializer ar) => Serialize(ar);
 }
 
+/// A track whose kind this build cannot make, its plugin not loaded: kept as it was read and
+/// written back unchanged, so the sequence loses nothing. It plays nothing. A sequence read again
+/// once its plugin is loaded has the track as its own kind.
+[DisplayName("Track of a plugin not loaded")]
+[Reflect]
+public sealed class KeptSequenceTrack : SequenceTrack
+{
+    public static ulong TypeId { get; } =
+        Core.Serialization.TypeId.Of("Diligent.Sequencing.KeptSequenceTrack");
+
+    /// The type name it was written under.
+    [Hidden]
+    public string Kind = string.Empty;
+
+    /// <see cref="Fields"/> came from a text format (XML elements), else binary bytes.
+    [Hidden]
+    public bool Text;
+
+    /// Everything after its type name, verbatim.
+    [Hidden]
+    public List<byte> Fields = [];
+
+    public override float Duration => 0.0f;
+
+    public override bool NeedsBinding => false;
+
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
+        "The base says a kind may reflect; this one does not, and must say so to match.")]
+    public override SequenceTrackRunner? Begin(SequenceTrackContext context) => null;
+
+    /// Its own form, for a format other than the one its fields came from (the editor's binary
+    /// undo of a sequence read as text): the kind, the format and the fields as bytes.
+    public override void Serialize(ISerializer ar)
+    {
+        ArgumentNullException.ThrowIfNull(ar);
+
+        string kind = Kind;
+        Serializing.Serialize(ar, "kind", ref kind);
+        Kind = kind;
+        bool text = Text;
+        SerializeValue(ar, "text", ref text);
+        Text = text;
+        ar.Key("fields");
+        SerializeList(ar, Fields);
+    }
+}
+
 /// Evaluation orders of the kinds here; a domain's kind picks its own between them.
 public static class SequenceTrackOrder
 {

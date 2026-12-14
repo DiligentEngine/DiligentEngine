@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
+using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
 using Diligent.Sequencing.Resource;
@@ -57,8 +59,25 @@ public sealed class SequenceAssetBuilder : IAssetBuilder
     /// Its scan reads only the asset, so the cook keeps it while the asset is unchanged.
     public bool ScanReadsOnlyTheAsset => true;
 
-    /// Two, since a property track's target has a source.
-    public int Version => 2;
+    /// Three, since each track's fields are in a region of their own.
+    public int Version => 3;
+
+    /// The track kinds this build can make: a kind a plugin adds arriving or leaving recooks every
+    /// sequence, so one cooked without a track of it gets it.
+    public ulong EnvironmentHash
+    {
+        get
+        {
+            ulong hash = 0;
+            foreach (Type kind in SequenceTracks.Kinds)
+            {
+                // Order free: the list's order is not the kinds'.
+                hash ^= TypeId.Of(kind.FullName ?? string.Empty);
+            }
+
+            return hash;
+        }
+    }
 
     public Result Build(Asset asset, AssetBuildContext context)
     {
@@ -70,7 +89,41 @@ public sealed class SequenceAssetBuilder : IAssetBuilder
         }
 
         SequenceAsset authored = (SequenceAsset)asset;
-        return context.Output.WriteObject(authored.Source);
+        // A kept track (its plugin not loaded) is left out: nothing here could play it. Taken out
+        // for the write and put back where it was, so the asset keeps it.
+        List<SequenceTrack> tracks = authored.Source.Sequence.Tracks;
+        List<(int Index, SequenceTrack Track)> kept = [];
+        for (int i = 0; i < tracks.Count; i++)
+        {
+            if (tracks[i] is KeptSequenceTrack)
+            {
+                kept.Add((i, tracks[i]));
+            }
+        }
+
+        for (int i = kept.Count - 1; i >= 0; i--)
+        {
+            tracks.RemoveAt(kept[i].Index);
+        }
+
+        try
+        {
+            if (kept.Count != 0)
+            {
+                string path = context.Source?.GetPath() ?? string.Empty;
+                GlobalLogger.Log(LogLevel.Warning,
+                    $"Cook: sequence '{path}': {kept.Count} track(s) of a plugin not loaded are left out");
+            }
+
+            return context.Output.WriteObject(authored.Source);
+        }
+        finally
+        {
+            foreach ((int index, SequenceTrack track) in kept)
+            {
+                tracks.Insert(index, track);
+            }
+        }
     }
 }
 
