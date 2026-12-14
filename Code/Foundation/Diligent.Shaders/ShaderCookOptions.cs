@@ -10,6 +10,12 @@ public struct ShaderCookOptions
     /// The source root, which doubles as the include path for shared .hlsli.
     public string ShaderDirectory = string.Empty;
 
+    /// Plugin packages' shader folders (&lt;package&gt;/Data/Engine/Shaders): their stage files
+    /// cook as the engine's do, each with its own folder and then ShaderDirectory on the include
+    /// path. The pack holds them at the names they have under Engine/Shaders, as the data mount
+    /// reads them.
+    public string[]? PluginShaderDirectories = null;
+
     /// Where the WGSL translator writes its intermediates. Must exist and be writable.
     public string ScratchDirectory = string.Empty;
 

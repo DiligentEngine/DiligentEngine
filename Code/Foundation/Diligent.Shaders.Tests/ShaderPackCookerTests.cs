@@ -535,4 +535,60 @@ public class ShaderPackCookerTests
             _ = RemoveDirectoryRecursive(corpus);
         }
     }
+
+    /// A plugin package carries its shaders in its own folder; they cook into the pack beside the
+    /// engine's, under their own names, and include the engine's library as well as their own
+    /// files.
+    [Fact]
+    public void APluginsShaderFolderCooksBesideTheEnginesIncludingFromBoth()
+    {
+        ShaderCompiler? compiler = MakeCompiler();
+        if (compiler == null)
+        {
+            Assert.Skip("no DXC runtime");
+        }
+
+        using (compiler)
+        {
+            string engine = MakeCorpusDirectory("plugin_engine");
+            string plugin = MakeCorpusDirectory("plugin_lamp");
+            try
+            {
+                WriteShader(engine, "shade.hlsli", "float4 Shade(float4 c) { return c * 0.5; }\n");
+                WriteShader(engine, "plain.ps.hlsl", "#include \"shade.hlsli\"\n"
+                    + "float4 main() : SV_Target0 { return Shade(float4(1,1,1,1)); }\n");
+                WriteShader(plugin, "glow.hlsli", "float4 Glow(float4 c) { return c + 0.25; }\n");
+                WriteShader(plugin, "lamp.ps.hlsl", "#include \"shade.hlsli\"\n"
+                    + "#include \"glow.hlsli\"\n"
+                    + "float4 main() : SV_Target0 { return Glow(Shade(float4(1,0,0,1))); }\n");
+
+                CookedShaderFormat[] formats = [CookedShaderFormat.SpirV];
+                ShaderCookOptions options = SpirvOnly(engine, engine, formats);
+                options.PluginShaderDirectories = [plugin];
+                CookedShaderPack pack = new CookedShaderPack();
+                ShaderCookReport report = new ShaderCookReport();
+                ShaderPackCooker.CookEngineShaders(compiler, options, pack, report);
+                Assert.True(report.Success, string.Join('\n', report.Errors));
+                Assert.Equal(2, report.FilesCooked);
+                Assert.True(pack.Find("plain", ShaderStage.Fragment, ShaderFlags.None,
+                    CookedShaderFormat.SpirV).IsOk);
+                Assert.True(pack.Find("lamp", ShaderStage.Fragment, ShaderFlags.None,
+                    CookedShaderFormat.SpirV).IsOk);
+
+                // Without the plugin's folder its shader is not in the pack.
+                options.PluginShaderDirectories = null;
+                CookedShaderPack engineOnly = new CookedShaderPack();
+                ShaderCookReport engineReport = new ShaderCookReport();
+                ShaderPackCooker.CookEngineShaders(compiler, options, engineOnly, engineReport);
+                Assert.True(engineReport.Success, string.Join('\n', engineReport.Errors));
+                Assert.True(engineOnly.Find("lamp", ShaderStage.Fragment, ShaderFlags.None,
+                    CookedShaderFormat.SpirV).IsError);
+            }
+            finally
+            {
+                _ = RemoveDirectoryRecursive(engine);
+                _ = RemoveDirectoryRecursive(plugin);
+            }
+        }
+    }
 }

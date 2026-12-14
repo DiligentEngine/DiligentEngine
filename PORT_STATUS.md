@@ -470,7 +470,8 @@ Started, in file order rather than as one commit:
       builds so every canonical request lands somewhere, and the drift lint that fails a stage
       branching on a flag it did not declare), the DXC compiler seam on the new binding, the
       engine's include handler, the WGSL translation through naga and tint, and the cooked pack
-      with its cooker. 68 cases, the Beef's 68 file for file and case for case, and they run the
+      with its cooker, plugin packages' shader folders cooked beside the engine's. 69 cases, the
+      Beef's 69 file for file and case for case, and they run the
       whole path rather than the parsers alone: a properties block expanded and compiled with the
       author's line numbers kept, an effect served from disk and from a resolver, all 35 of the
       RHI samples' shaders cooked to SPIR-V in 64 compiles, a corpus cooked twice byte for byte
@@ -5957,7 +5958,8 @@ waits on `Editor.Main`.
       engine shader corpus cooked into a pack: a shader directory enumerated, every stage and
       variant compiled to the requested backend blobs, the pack written, and a PARTIALLY filled one
       refused, which is the behaviour a shipped build depends on. `--entries` cooks the RHI samples'
-      shaders, which name their entry points in their own comments. Its formats are an array rather
+      shaders, which name their entry points in their own comments, and each `--plugin <dir>`
+      cooks a plugin package's shader folder beside the engine's. Its formats are an array rather
       than a list, which is what `ShaderCookOptions` takes; nothing else changed.
 - [ ] `Tools.CullBench` (759 code, 0 tests). NOT TRANSLATED, and this is a judgement rather than a
       block: the tool is a BEEF CODEGEN STUDY. Its twenty-four variants exist to localise what one

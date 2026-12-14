@@ -22,7 +22,8 @@ public static class ShaderPackCooker
 
     private const string ModelTag = "// model:";
 
-    /// Fills pack from every stage file under the shader directory.
+    /// Fills pack from every stage file under the shader directory and each plugin shader
+    /// folder.
     ///
     /// On any error the pack is left PARTIALLY filled and success is false. That is
     /// deliberate: the caller can inspect what did cook, and a shipped build must refuse a
@@ -33,8 +34,40 @@ public static class ShaderPackCooker
         ArgumentNullException.ThrowIfNull(pack);
         ArgumentNullException.ThrowIfNull(report);
 
+        // The effects' tables, from the includes that declare them.
+        CookShaderEffects(options.ShaderDirectory, pack, report);
+
+        WgslTranslator translator = new WgslTranslator(compiler, options.ScratchDirectory);
+        translator.SetValidateWithTint(options.ValidateWgsl);
+        ConfigureTools(translator);
+
+        // The engine's folder, then each plugin's, its own folder first on the include path.
+        if (!CookShaderFolder(compiler, translator, options.ShaderDirectory, options, pack,
+            report))
+        {
+            report.AddError(options.ShaderDirectory, "could not list the shader directory");
+            return;
+        }
+
+        foreach (string folder in options.PluginShaderDirectories ?? [])
+        {
+            if (!CookShaderFolder(compiler, translator, folder, options, pack, report))
+            {
+                report.AddError(folder, "could not list the plugin shader directory");
+            }
+        }
+
+        report.Success = report.Errors.Count == 0;
+    }
+
+    /// Cooks every stage file in `folder` into `pack`, with `folder` and then the engine's shader
+    /// folder on the include path. False when the folder cannot be listed.
+    private static bool CookShaderFolder(ShaderCompiler compiler, WgslTranslator translator,
+        string folder, ShaderCookOptions options, CookedShaderPack pack,
+        ShaderCookReport report)
+    {
         List<string> files = [];
-        if (!FileSystem.ListDirectory(options.ShaderDirectory, (name, isDirectory) =>
+        if (!FileSystem.ListDirectory(folder, (name, isDirectory) =>
         {
             if (!isDirectory)
             {
@@ -42,22 +75,16 @@ public static class ShaderPackCooker
             }
         }))
         {
-            report.AddError(options.ShaderDirectory, "could not list the shader directory");
-            return;
+            return false;
         }
 
         // The directory yields filesystem order, so it is SORTED here: the pack's entry
         // order, and therefore its bytes, must be reproducible across hosts and runs.
         files.Sort(StringComparer.Ordinal);
 
-        // The effects' tables, from the includes that declare them.
-        CookShaderEffects(options.ShaderDirectory, pack, report);
-
-        string[] includePaths = [options.ShaderDirectory];
-
-        WgslTranslator translator = new WgslTranslator(compiler, options.ScratchDirectory);
-        translator.SetValidateWithTint(options.ValidateWgsl);
-        ConfigureTools(translator);
+        string[] includePaths = (folder == options.ShaderDirectory)
+            ? [folder]
+            : [folder, options.ShaderDirectory];
 
         foreach (string fileName in files)
         {
@@ -67,7 +94,7 @@ public static class ShaderPackCooker
                 continue;
             }
 
-            if (!ReadStageSource(options.ShaderDirectory, fileName, out string source))
+            if (!ReadStageSource(folder, fileName, out string source))
             {
                 report.AddError(fileName, "could not read the source");
                 continue;
@@ -77,7 +104,7 @@ public static class ShaderPackCooker
             // expanded text: the flag conditionals live in the shared .hlsli bodies, and a
             // stage file is often just the directive plus one include.
             VariantDirective directive = ShaderVariants.ParseVariantDirective(source);
-            if (!LintIsClean(options.ShaderDirectory, source, directive.Mask, fileName, report))
+            if (!LintIsClean(includePaths, source, directive.Mask, fileName, report))
             {
                 continue;
             }
@@ -90,7 +117,7 @@ public static class ShaderPackCooker
                 pack, report);
         }
 
-        report.Success = report.Errors.Count == 0;
+        return true;
     }
 
     /// Every .hlsli under shaderDirectory and its subfolders, as an include names it
@@ -546,12 +573,12 @@ public static class ShaderPackCooker
     }
 
     /// Runs the drift lint over the include expanded source, reporting every undeclared flag.
-    private static bool LintIsClean(string shaderDirectory, string source,
+    private static bool LintIsClean(string[] includeDirectories, string source,
         ShaderFlags declared, string fileName, ShaderCookReport report)
     {
         StringBuilder expanded = new StringBuilder();
         List<string> visited = [];
-        AppendExpandedSource(shaderDirectory, source, 0, visited, expanded);
+        AppendExpandedSource(includeDirectories, source, 0, visited, expanded);
 
         List<string> undeclared = [];
         ShaderVariants.FindUndeclaredFlagUses(expanded.ToString(), declared, undeclared);
@@ -572,15 +599,16 @@ public static class ShaderPackCooker
         return false;
     }
 
-    /// Inlines #include "file" against the shader root so the lint sees the .hlsli bodies.
+    /// Inlines #include "file" against the include folders, the first that holds it, so the lint
+    /// sees the .hlsli bodies.
     ///
     /// Linting only a stage file's own text would pass a cook that silently strips a used
     /// flag, because the conditionals usually live in the include. Quote includes only, since
     /// the corpus has no angle includes, depth limited and de-duplicated. An unreadable
     /// include is skipped rather than reported: DXC reports it properly during the real
     /// compile, and duplicating that here would report it once per variant.
-    private static void AppendExpandedSource(string shaderDirectory, string source, uint depth,
-        List<string> visited, StringBuilder outExpanded)
+    private static void AppendExpandedSource(string[] includeDirectories, string source,
+        uint depth, List<string> visited, StringBuilder outExpanded)
     {
         int length = source.Length;
         int lineStart = 0;
@@ -593,7 +621,7 @@ public static class ShaderPackCooker
             }
 
             ReadOnlySpan<char> line = source.AsSpan(lineStart, lineEnd - lineStart);
-            if (!TryExpandInclude(shaderDirectory, line, depth, visited, outExpanded))
+            if (!TryExpandInclude(includeDirectories, line, depth, visited, outExpanded))
             {
                 outExpanded.Append(line);
                 outExpanded.Append('\n');
@@ -609,7 +637,7 @@ public static class ShaderPackCooker
     }
 
     /// Whether the line was an include this consumed, expanded or already seen.
-    private static bool TryExpandInclude(string shaderDirectory, ReadOnlySpan<char> line,
+    private static bool TryExpandInclude(string[] includeDirectories, ReadOnlySpan<char> line,
         uint depth, List<string> visited, StringBuilder outExpanded)
     {
         if (depth >= MaxIncludeDepth)
@@ -654,14 +682,24 @@ public static class ShaderPackCooker
 
         visited.Add(includeName);
 
-        string path = Path.Join(shaderDirectory, includeName);
         List<byte> bytes = [];
-        if (!FileSystem.ReadFile(path, bytes).IsOk)
+        bool read = false;
+        foreach (string directory in includeDirectories)
+        {
+            bytes.Clear();
+            if (FileSystem.ReadFile(Path.Join(directory, includeName), bytes).IsOk)
+            {
+                read = true;
+                break;
+            }
+        }
+
+        if (!read)
         {
             return false;
         }
 
-        AppendExpandedSource(shaderDirectory, Encoding.UTF8.GetString(bytes.ToArray()),
+        AppendExpandedSource(includeDirectories, Encoding.UTF8.GetString(bytes.ToArray()),
             depth + 1, visited, outExpanded);
         return true;
     }

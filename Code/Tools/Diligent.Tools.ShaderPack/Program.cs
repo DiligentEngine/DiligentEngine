@@ -13,7 +13,11 @@ namespace Diligent.Tools.ShaderPack;
 /// every stage and variant to the requested backend blobs, and write the pack.
 ///
 ///     Diligent.Tools.ShaderPack &lt;shaderDir&gt; &lt;output.dpak&gt; [wgsl] [spirv] [dxil]
+///         [--plugin &lt;dir&gt;]...
 ///     Diligent.Tools.ShaderPack --entries &lt;dir&gt; &lt;output.dpak&gt; [spirv] [dxil]
+///
+/// Each --plugin names a plugin package's shader folder (&lt;package&gt;/Data/Engine/Shaders),
+/// cooked beside the engine's with the engine's folder on its include path.
 ///
 /// --entries cooks shaders that name their entry points in their own comments
 /// (`// entry: vertex VSMain`, the RHI samples' under Data/Samples/RHI): every .hlsl under the
@@ -44,8 +48,15 @@ public static class Program
         string outputPath = args[first + 1];
 
         List<CookedShaderFormat> formats = [];
+        List<string> pluginDirectories = [];
         for (int i = first + 2; i < args.Length; i++)
         {
+            if ((args[i] == "--plugin") && !entries && (i + 1 < args.Length))
+            {
+                pluginDirectories.Add(args[++i]);
+                continue;
+            }
+
             switch (args[i])
             {
                 case "wgsl":
@@ -99,6 +110,7 @@ public static class Program
             ShaderCookOptions options = new ShaderCookOptions
             {
                 ShaderDirectory = shaderDirectory,
+                PluginShaderDirectories = [.. pluginDirectories],
                 ScratchDirectory = ScratchDirectory,
                 Formats = [.. formats],
             };
@@ -134,6 +146,7 @@ public static class Program
     }
 
     private static void PrintUsage() => Console.Error.WriteLine(
-        "usage: Diligent.Tools.ShaderPack <shaderDir> <output.dpak> [wgsl] [spirv] [dxil]\n"
+        "usage: Diligent.Tools.ShaderPack <shaderDir> <output.dpak> [wgsl] [spirv] [dxil]"
+        + " [--plugin <dir>]...\n"
         + "       Diligent.Tools.ShaderPack --entries <dir> <output.dpak> [spirv] [dxil]");
 }
