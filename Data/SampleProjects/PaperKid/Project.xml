@@ -1,66 +1,57 @@
 <root>
 	<array name="dataVersions" count="1">
-		<u64 name="type">15697994609334965484</u64>
+		<u64 name="type">1950599372568842144</u64>
 		<u32 name="version">16</u32>
 	</array>
 	<object>
 		<string name="name">PaperKid</string>
 		<string name="engineVersion">0.1.0</string>
-		<string name="defaultSceneId">abf41c6a-3a62-4a4f-830f-47fb88f610ff</string>
+		<string name="defaultSceneId">c0f9b466-52bf-4379-9c09-c1616b0b0f76</string>
 		<string name="defaultScene">Scenes/Start</string>
-		<string name="runBehavior">Scripts/PaperKidGame</string>
-		<string name="defaultInputMapId">edd0a22c-5ef7-0646-9fca-43f85d40012f</string>
+		<string name="runBehavior">Behaviors/PaperKidGame</string>
+		<string name="defaultInputMapId">1c181d5d-aa69-44fd-9c43-5444c196b673</string>
 		<string name="defaultBusLayoutId">00000000-0000-0000-0000-000000000000</string>
-		<string name="runBehaviorId">ba2bb78e-5e43-c64d-85bd-8101fe5d230c</string>
-		<string name="defaultUiFontId">23da25e1-47fe-2044-a727-d7fbcde40a8f</string>
+		<string name="runBehaviorId">bc60e938-fd45-43e2-8ade-eec497468dea</string>
+		<string name="defaultUiFontId">fb648c19-fa82-4433-98d5-180da0ed14e9</string>
 		<array name="uiFontIds" count="3">
-			<string>14c23b32-0f13-4a47-9761-c4010f0cd3ae</string>
-			<string>b3fe26f3-94b4-2244-a51e-940699c2bcc8</string>
-			<string>51fdd46e-1617-d440-bf9e-2e1f9a8ca6cb</string>
+			<string>23af0f34-ad07-4a0f-9c2b-5729155c51c4</string>
+			<string>f44f299f-bc41-4619-8795-9ff04fa29446</string>
+			<string>46fb3231-5008-4b92-bab4-c2911f94d368</string>
 		</array>
 		<u32 name="renderWidth">1280</u32>
 		<u32 name="renderHeight">720</u32>
-		<u8 name="renderFit">1</u8>
+		<i32 name="renderFit">1</i32>
 		<u32 name="windowWidth">1280</u32>
 		<u32 name="windowHeight">720</u32>
 		<u8 name="windowMode">0</u8>
 		<bool name="windowResizable">true</bool>
-		<u8 name="orientation">0</u8>
+		<u8 name="presentMode">0</u8>
+		<i32 name="orientation">0</i32>
 		<array name="guiStyleSheetIds" count="1">
-			<string>1d925b0a-0c26-8644-a9d5-5cb1f0d858be</string>
+			<string>2c71a264-26c7-4df1-811d-b17ab4c39a32</string>
 		</array>
 		<string name="guiLoadingDocumentId">00000000-0000-0000-0000-000000000000</string>
-		<array name="plugins" count="4">
-			<object>
-				<string name="id">particles</string>
-				<string name="path"></string>
-				<array name="platforms" count="0"/>
-				<object name="settings"/>
-			</object>
-			<object>
-				<string name="id">terrain</string>
-				<string name="path"></string>
-				<array name="platforms" count="0"/>
-				<object name="settings"/>
-			</object>
+		<array name="plugins" count="2">
 			<object>
 				<string name="id">navigation</string>
-				<string name="path"></string>
+				<string name="path"/>
 				<array name="platforms" count="0"/>
 				<object name="settings"/>
 			</object>
 			<object>
-				<string name="id">angelscript</string>
-				<string name="path"></string>
+				<string name="id">particles</string>
+				<string name="path"/>
 				<array name="platforms" count="0"/>
 				<object name="settings"/>
 			</object>
 		</array>
 		<array name="qualityLevelIds" count="3">
-			<string>0a289154-1b46-2548-b8ce-3fed0c72c5eb</string>
-			<string>be11d34d-30ea-9348-bef8-231e741bd09e</string>
-			<string>c3a268b3-5405-0147-bb34-d69fb76c75b9</string>
+			<string>46b543a3-fd3f-46e9-a624-7d874a63cd38</string>
+			<string>d4bc3dba-5ef8-47c5-9c1d-16b3e7d61a57</string>
+			<string>c039734a-6b6a-46f9-87b4-ca9f310eff27</string>
 		</array>
-		<string name="defaultQualityId">c3a268b3-5405-0147-bb34-d69fb76c75b9</string>
+		<string name="defaultQualityId">c039734a-6b6a-46f9-87b4-ca9f310eff27</string>
+		<array name="mcpFolders" count="0"/>
+		<array name="disabledPlugins" count="0"/>
 	</object>
 </root>

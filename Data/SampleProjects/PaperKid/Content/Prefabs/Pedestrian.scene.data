@@ -34,22 +34,30 @@
 					<u32 name="version">1</u32>
 				</array>
 				<array name="behaviors" count="2">
-					<string name="class">9d34372f-a305-0a40-98fb-1578a4d48d24</string>
-					<bool name="enabled">true</bool>
-					<f32 name="updateInterval">0</f32>
-					<array name="overrides" count="1">
-						<u64 name="nameHash">2142831777187639446</u64>
-						<u8 name="kind">8</u8>
-						<string name="id">dc829861-918f-7a44-8cf2-7765a517ea85</string>
-					</array>
-					<string name="class">d2ca3802-da98-a348-84dc-7ad1116059ac</string>
-					<bool name="enabled">true</bool>
-					<f32 name="updateInterval">0</f32>
-					<array name="overrides" count="1">
-						<u64 name="nameHash">11714910769601064179</u64>
-						<u8 name="kind">1</u8>
-						<f64 name="number">0.8</f64>
-					</array>
+					<object>
+						<string name="class">7b526746-db8e-4e08-82df-1e6b7ed3d59f</string>
+						<bool name="enabled">true</bool>
+						<f32 name="updateInterval">0</f32>
+						<array name="overrides" count="1">
+							<object>
+								<u64 name="nameHash">2142831777187639446</u64>
+								<u8 name="kind">8</u8>
+								<string name="asset">e929c3cb-76e5-4624-b3b6-24d2487fff30</string>
+							</object>
+						</array>
+					</object>
+					<object>
+						<string name="class">c9481980-4021-469e-bd43-bcb12830e89f</string>
+						<bool name="enabled">true</bool>
+						<f32 name="updateInterval">0</f32>
+						<array name="overrides" count="1">
+							<object>
+								<u64 name="nameHash">11714910769601064179</u64>
+								<u8 name="kind">3</u8>
+								<f32 name="float">0.8</f32>
+							</object>
+						</array>
+					</object>
 				</array>
 			</object>
 		</object>
@@ -59,7 +67,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17631806423189705212</u64>
-					<u32 name="version">2</u32>
+					<u32 name="version">3</u32>
 				</array>
 				<f32 name="radius">0.4</f32>
 				<f32 name="height">1.6</f32>
@@ -67,13 +75,14 @@
 				<f32 name="maxAcceleration">6</f32>
 				<bool name="moveEntity">true</bool>
 				<f32 name="stopDistance">0</f32>
+				<bool name="avoidOthers">true</bool>
 			</object>
 		</object>
 	</array>
 	<array name="systemSettings" count="0"/>
 	<u8 name="prefabMode">4</u8>
 	<array name="prefabInstances" count="1">
-		<string name="prefab">70f4b3e5-640f-574c-8650-a631fb48fd2e</string>
+		<string name="prefab">8e9f3e8e-f1bc-41ad-bc36-dbbe5db37634</string>
 		<string name="parent">b98a8c10-658b-584b-a2cc-21868674a3f2</string>
 		<object name="position">
 			<f32 name="x">0</f32>

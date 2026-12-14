@@ -34,14 +34,18 @@
 					<u32 name="version">1</u32>
 				</array>
 				<array name="behaviors" count="1">
-					<string name="class">5dc4dc17-372d-fb46-b6a5-6dc39c0b266c</string>
-					<bool name="enabled">true</bool>
-					<f32 name="updateInterval">0</f32>
-					<array name="overrides" count="1">
-						<u64 name="nameHash">17408443252967694094</u64>
-						<u8 name="kind">1</u8>
-						<f64 name="number">4</f64>
-					</array>
+					<object>
+						<string name="class">a042f5e0-bffd-4da3-9ea8-bf42c46838e7</string>
+						<bool name="enabled">true</bool>
+						<f32 name="updateInterval">0</f32>
+						<array name="overrides" count="1">
+							<object>
+								<u64 name="nameHash">17408443252967694094</u64>
+								<u8 name="kind">3</u8>
+								<f32 name="float">4</f32>
+							</object>
+						</array>
+					</object>
 				</array>
 			</object>
 		</object>
@@ -53,7 +57,7 @@
 					<u64 name="type">16394791849041494097</u64>
 					<u32 name="version">1</u32>
 				</array>
-				<string name="effect">d3245534-e869-c74e-8fbe-79f6633103a9</string>
+				<string name="effect">feba95fb-24e6-4a2f-ba21-f5c53c3c0d99</string>
 				<string name="mesh">00000000-0000-0000-0000-000000000000</string>
 				<string name="material">00000000-0000-0000-0000-000000000000</string>
 				<f32 name="meshScale">1</f32>

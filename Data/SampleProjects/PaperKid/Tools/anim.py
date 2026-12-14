@@ -8,7 +8,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pkgen import mcp, assets
 
 CUBIC = 2
+FLAT = 3   # CurveTangentMode.Flat: both tangents zero, so a key eases in and out
 FLOAT3 = 1
+
+# A TRACK HAS A SOURCE HERE as well as a target: "component" is the built in one, an entity's
+# component or its transform, which is what every track was before targets had sources. The Beef
+# named only the component, so its `trackComponent` is this engine's `trackTarget`.
+COMPONENT = "component"
 
 
 def arr(name, kind, values):
@@ -21,25 +27,29 @@ def arr(name, kind, values):
 def clip_source(duration, tracks):
     """The clip's source object. tracks: [(component, path, [channel keys: [(time, value)...]] x3)]
     - Float3 tracks only; a Transform track's path is the field's name (Position, Scale)."""
-    comp, path, kinds, starts, counts = [], [], [], [], []
-    times, values, tin, tout, interp = [], [], [], [], []
+    source, target, path, kinds, starts, counts = [], [], [], [], [], []
+    times, values, tin, tout, interp, modes = [], [], [], [], [], []
     for component, prop, channels in tracks:
-        comp.append(component)
+        source.append(COMPONENT)
+        target.append(component)
         path.append(prop)
         kinds.append(FLOAT3)
         for keys in channels:
             starts.append(len(times))
             counts.append(len(keys))
             for t, v in keys:
-                times.append(t); values.append(v); tin.append(0.0); tout.append(0.0); interp.append(CUBIC)
+                times.append(t); values.append(v); tin.append(0.0); tout.append(0.0)
+                interp.append(CUBIC); modes.append(FLAT)
     return '<object name="source">%s</object>' % "".join([
         '<f32 name="duration">%s</f32>' % duration,
-        arr("trackComponent", "string", comp), arr("trackPath", "string", path), arr("trackKind", "u8", kinds),
+        arr("trackSource", "string", source), arr("trackTarget", "string", target),
+        arr("trackPath", "string", path), arr("trackKind", "u8", kinds),
         arr("channelKeyStart", "u32", starts), arr("channelKeyCount", "u32", counts),
         arr("keyTime", "f32", times), arr("keyValue", "f32", values), arr("keyTangentIn", "f32", tin),
         arr("keyTangentOut", "f32", tout), arr("keyInterp", "u8", interp),
         arr("trackQuatStart", "u32", [0] * len(tracks)), arr("trackQuatCount", "u32", [0] * len(tracks)),
-        arr("quatTime", "f32", []), '<array name="quatValue" count="0"/>'])
+        arr("quatTime", "f32", []), '<array name="quatValue" count="0"/>',
+        arr("keyTangentMode", "u8", modes)])
 
 
 def write(name, duration, tracks):

@@ -1,6 +1,6 @@
 # PaperKid - Credits
 
-Made with the Sedulous engine. Third-party assets, with thanks:
+Made with the Diligent engine. Third-party assets, with thanks:
 
 ## Made for this game
 
@@ -39,5 +39,5 @@ Made with the Sedulous engine. Third-party assets, with thanks:
 - **Roboto** by Google, [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
   (`Licenses/Roboto-NOTICE.txt`).
 
-Everything else (the blockout kit, the scenes, the scripts, the screens and the animation clips) is
+Everything else (the blockout kit, the scenes, the behaviours, the screens and the animation clips) is
 the project's own.

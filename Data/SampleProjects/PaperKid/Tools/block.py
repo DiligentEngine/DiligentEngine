@@ -4,10 +4,12 @@ import json, os, sys
 import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from pkgen import Doc, mcp, yaw, pitch, settings, num, assets, root_motion_entity
+from pkgen import Doc, mcp, yaw, pitch, settings, num, assets, root_motion_entity, behavior_classes
 
 ASSETS = assets()
 ids = {a["name"]: a["guid"] for a in ASSETS if a["type"] != "PrefabDocument"}
+# A behaviour class by type, never by bare name: see pkgen.behavior_classes.
+classes = behavior_classes()
 kit = json.load(open(os.path.join(HERE, "kit.json")))
 CUBE, PLANE = ids["Cube"], ids["Plane"]
 HOUSES = [kit["HouseRed"], kit["HouseBlue"], kit["HouseCream"]]
@@ -21,9 +23,13 @@ SUN_INTENSITY = 4.5
 # two shared profiles (PaperKid Environment, PaperKid Post) that every scene's settings name, so
 # it is tuned once. Colours are sRGB, as entered anywhere (the sky's were tuned while colours were
 # read raw, and are written as the values they decode from).
+#
+# THE ANTIALIASING IS NOT HERE. The Beef's post block carried the mode (`aaMode`, FXAA); on this
+# engine it is a RENDER QUALITY setting, one of the levels quality.py writes, because it is a
+# choice a player makes and a profile is the scene's. The game asks for FXAA at every level there.
 POST = dict(exposureEV=1.0, tonemapOperator=1, bloomEnabled=True, bloomThreshold=1.0, bloomKnee=0.6,
             bloomIntensity=0.05, aoMode=2, aoStrength=1.0, aoRadius=1.0, aoIntensity=1.0, ssrEnabled=False,
-            ssrIntensity=1.0, aaMode=1, taaBlendFactor=0.97, taaVarianceGamma=1.25, fxaaSubpixel=0.75,
+            ssrIntensity=1.0, taaBlendFactor=0.97, taaVarianceGamma=1.25, fxaaSubpixel=0.75,
             autoExposure=True, autoExposureKey=0.25, autoExposureSpeed=2.0, autoExposureMinEV=-4.0,
             autoExposureMaxEV=4.0, gradingIntensity=1.0, ssgiEnabled=False, ssgiIntensity=1.0)
 ENVIRONMENT = dict(ambientColor={"r": 0.349, "g": 0.381, "b": 0.437, "a": 1.0}, ambientIntensity=0.08, skyMode=0,
@@ -105,7 +111,7 @@ def bike(d, pos, facing):
     Bike behavior, and the kid on his bike, standing on the ground under it."""
     b = d.entity("Bike", pos, yaw(facing), eid=BIKE_ID)
     d.add(b, "physics.Character", radius=0.4, halfHeight=0.5)
-    d.script(b, (ids["Bike"], {}))
+    d.script(b, (classes["Bike"], {}))
     d.instance(KID_BIKE, (0, -0.9, 0), parent=b)
 
 
@@ -191,7 +197,7 @@ def town(name, R, subscribers, inner_cars, outer_cars, walkers, level, nav):
     for i in range(walkers):
         verge = R - 6 if i % 2 == 0 else R + 6
         d.instance(kit["Pedestrian"], lane_point(verge, (i + 0.5) * 8 * verge / walkers))
-    d.level_script(ids["Level"], ring=float(R), crashPenalty=5.0, **level)
+    d.level_script(classes["Level"], ring=float(R), crashPenalty=5.0, **level)
     # Street junk on the verges (the obstacles that do not move).
     for pos in ((-6, 0, -(R - 5.4)), (6, 0, R - 5.4), (R - 5.4, 0, -6), (-(R - 5.4), 0, 6), (-14, 0, R + 5.6),
                 (14, 0, -(R + 5.6))):
@@ -209,7 +215,7 @@ def town(name, R, subscribers, inner_cars, outer_cars, walkers, level, nav):
     # The chase camera, behind the bike.
     cam = d.entity("Camera", (-R, 4.4, R), pitch(-12))
     d.add(cam, "camera", farZ=400.0)
-    d.script(cam, (ids["FollowCamera"], {"target": ("entity", BIKE_ID)}))
+    d.script(cam, (classes["FollowCamera"], {"target": ("entity", BIKE_ID)}))
     # The minimap: straight down over the middle, framing the walls, into the Minimap texture at
     # half the frame rate. Map up is -Z, map right is +X; MapMarkers places the HUD's markers by
     # the same span.
@@ -217,7 +223,7 @@ def town(name, R, subscribers, inner_cars, outer_cars, walkers, level, nav):
     d.add(mini, "camera", primary=False, projection=1, orthoHeight=span, nearZ=1.0, farZ=120.0,
           target=ids["Minimap"], targetInterval=2,
           clearColor={"r": 0.16, "g": 0.2, "b": 0.16, "a": 1.0})
-    d.script(mini, (ids["MapMarkers"], {"bike": ("entity", BIKE_ID), "span": span}))
+    d.script(mini, (classes["MapMarkers"], {"bike": ("entity", BIKE_ID), "span": span}))
     return d
 
 
@@ -275,7 +281,7 @@ def start():
         props = {"xFrom": -reach * way, "xTo": reach * way, "speed": speed, "pause": pause}
         if walk:
             props["walkClip"] = ("asset", town_clip(model, "Walk"))
-        d.script(e, (ids["Stroller"], props))
+        d.script(e, (classes["Stroller"], props))
         d.instance(town_model(model), parent=e)
 
     # Traffic keeps to the right: toward +X in the near lane, back in the far one.
@@ -290,7 +296,7 @@ def start():
         e = d.entity(name, ((lawn[0] + lawn[1]) / 2, 0, (lawn[2] + lawn[3]) / 2))
         clips = {slot: ("asset", town_clip(model, clip)) for slot, clip in (
             ("walkClip", "Walk"), ("idleClip", "Idle"), ("sitClip", "Sit"), ("lieClip", "LieDown"), ("ownClip", own))}
-        d.script(e, (ids["Pet"], dict(xMin=lawn[0], xMax=lawn[1], zMin=lawn[2], zMax=lawn[3], speed=speed,
+        d.script(e, (classes["Pet"], dict(xMin=lawn[0], xMax=lawn[1], zMin=lawn[2], zMax=lawn[3], speed=speed,
                                       walkMetres=metres, **clips)))
         # The Walk clip carries the pet (its root motion): the model's animator moves the pet's
         # entity, which Pet.as only steers.

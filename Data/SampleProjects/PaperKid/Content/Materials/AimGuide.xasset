@@ -1,16 +1,17 @@
 <root>
-	<string name="guid">e83ae83f-764c-2340-ab35-54cdcb74bda8</string>
-	<string name="typeName">Sedulous.Materials.Pipeline.MaterialAsset</string>
+	<string name="guid">ef1d0b72-18c0-4062-8a79-c914f71b1426</string>
+	<string name="typeName">Diligent.Materials.Pipeline.MaterialAsset</string>
+	<string name="source"/>
 	<array name="dataVersions" count="1">
-		<u64 name="type">6954260022368370024</u64>
+		<u64 name="type">16838745219832224092</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
 			<string name="fileName"/>
 			<array name="dataVersions" count="1">
-				<u64 name="type">14214410887517557523</u64>
-				<u32 name="version">3</u32>
+				<u64 name="type">17394344752076172663</u64>
+				<u32 name="version">4</u32>
 			</array>
 			<object>
 				<string name="name">AimGuide</string>
@@ -68,6 +69,7 @@
 				<array name="textureIds" count="0"/>
 				<u8 name="samplerU">0</u8>
 				<u8 name="samplerV">0</u8>
+				<array name="effects" count="0"/>
 			</object>
 		</object>
 	</object>

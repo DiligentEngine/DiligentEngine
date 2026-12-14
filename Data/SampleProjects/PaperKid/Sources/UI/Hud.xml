@@ -16,7 +16,7 @@
     </Panel>
     <Panel class="hud map-card">
       <Panel id="map" class="map">
-        <Image id="map-image" class="map-image" src="2b9844e7-cce7-a44d-a971-9925146f1086"/>
+        <Image id="map-image" class="map-image" src="456a6b0d-9e66-452e-8dc8-cf9b03d081bb"/>
         <Panel id="map-sub-0" class="map-dot"/>
         <Panel id="map-sub-1" class="map-dot"/>
         <Panel id="map-sub-2" class="map-dot"/>

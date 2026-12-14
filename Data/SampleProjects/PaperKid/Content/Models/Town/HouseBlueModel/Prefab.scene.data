@@ -3,7 +3,7 @@
 	<u32 name="version">3</u32>
 	<string name="name">HouseBlueModel</string>
 	<array name="entities" count="2">
-		<string name="id">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="id">aa41b7a5-eb75-475a-90fc-95b1578e7bf4</string>
 		<string name="name">HouseBlueModel</string>
 		<u8 name="active">1</u8>
 		<string name="parent">00000000-0000-0000-0000-000000000000</string>
@@ -23,10 +23,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+		<string name="id">cfaae970-e372-4e22-9d43-d9cce9e1ef18</string>
 		<string name="name">HouseBlueModel</string>
 		<u8 name="active">1</u8>
-		<string name="parent">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="parent">aa41b7a5-eb75-475a-90fc-95b1578e7bf4</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0</f32>
@@ -46,24 +46,24 @@
 	</array>
 	<array name="components" count="1">
 		<object>
-			<string name="owner">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+			<string name="owner">cfaae970-e372-4e22-9d43-d9cce9e1ef18</string>
 			<string name="type">mesh</string>
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">a08f1e37-c94e-c343-8e1b-afdaf5c7d62f</string>
+				<string name="mesh">850158a1-ffec-4ae7-bc58-a400166cd562</string>
 				<array name="materials" count="9">
-					<string>0cbd3b37-630e-b04d-82fe-52e0e96fc708</string>
-					<string>aac1ab6b-abbf-c446-94db-d3840fe3bf3e</string>
-					<string>08829172-668f-ea40-95d3-dc8c5885dc4f</string>
-					<string>b1885673-b4e9-7747-a277-d4a1fa9c72e3</string>
-					<string>ee4163b3-e8bd-9840-af0f-b068e666bed3</string>
-					<string>dbcd97d8-acf5-d447-8b6a-2540c8c9de5c</string>
-					<string>9dde5ba5-9843-7d40-94a0-869558ccf3e1</string>
-					<string>27e5fa3b-8856-8a4a-81e5-6480c572afd0</string>
-					<string>da4a5c42-0256-f04f-aa4a-9216e90e4265</string>
+					<string>cd47a2ab-18c1-48d1-8afb-9adec04e9b2d</string>
+					<string>93799366-7ddd-4a36-a484-82630ce8e3ea</string>
+					<string>8c7a2a39-2219-4ebe-8dce-c60e16d5817f</string>
+					<string>b89c6c82-35e8-4349-8e9e-54a768ca48ef</string>
+					<string>dbeb1c13-af13-43f6-b6fd-c7d6009fcc4c</string>
+					<string>69079a5a-19ea-4ab1-ab62-2e6676f18954</string>
+					<string>22a811c6-4c07-4051-860e-50b9f5e65981</string>
+					<string>240ebdbb-bf4d-4889-8f5f-578777221f87</string>
+					<string>f03f1e15-28b1-4e15-8966-996bbad5934a</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>

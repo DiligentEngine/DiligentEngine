@@ -1,21 +1,21 @@
 <root>
-	<string name="guid">ad82b8d3-255a-6f41-8ee2-7bf5d3df4af6</string>
-	<string name="typeName">Sedulous.ModelImporter.ModelManifestAsset</string>
-	<string name="source">Models/Town/HydrantModel/HydrantModel.glb</string>
+	<string name="guid">b0ab16b9-5085-4c00-9b16-9d67e609b666</string>
+	<string name="typeName">Diligent.ModelImporter.ModelManifestAsset</string>
+	<string name="source">Models/Town/HydrantModel/HydrantModel.2.glb</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">7383561851963481740</u64>
+		<u64 name="type">8403447224351198480</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
-			<string name="fileName">Models/Town/HydrantModel/HydrantModel.glb</string>
+			<string name="fileName">Models/Town/HydrantModel/HydrantModel.2.glb</string>
 			<array name="dataVersions" count="1">
-				<u64 name="type">2980668452812246725</u64>
+				<u64 name="type">6498421922803685230</u64>
 				<u32 name="version">3</u32>
 			</array>
 			<object>
 				<array name="meshGuid" count="1">
-					<string>2978d267-4299-4043-810a-6ff5b61eae4d</string>
+					<string>8dd7c299-90c7-4e2c-9a3d-5a2adae084ba</string>
 				</array>
 				<array name="meshSkinned" count="1">
 					<bool>false</bool>
@@ -36,9 +36,9 @@
 					<i32>3</i32>
 				</array>
 				<array name="materialGuid" count="3">
-					<string>fa5c26db-bb01-c741-96a2-1e16446d4bfa</string>
-					<string>6e99625a-75da-1a4e-b3e6-c4855a7de151</string>
-					<string>150fe009-b075-b04d-be99-2ecf800f318f</string>
+					<string>cfd31cd4-acdc-4354-be22-b490232914db</string>
+					<string>05f68459-6ff3-43a2-a685-bb31284818de</string>
+					<string>afb394a5-2fa0-4a90-be94-3fc25f186e16</string>
 				</array>
 				<array name="materialAlbedo" count="3">
 					<string>00000000-0000-0000-0000-000000000000</string>

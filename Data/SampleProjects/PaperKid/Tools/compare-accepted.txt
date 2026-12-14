@@ -1,0 +1,20 @@
+# Differences `Code/Tools/comparecontent.py` reports that this project has looked at and keeps.
+# One substring of the row per line, the reason above it. Anything not listed here is a finding.
+
+# A CURVE KEY'S TANGENT MODE: the stored effects carry 0 (Broken, both tangents as set) where
+# fx.py asks for Flat, and both engines number Flat 3. The data is older than the line in its own
+# script, so the rebuild is what the script says and the shipped bytes are what it said before.
+# Flat is also what these curves want: each key eases in and out, with no slope carried through.
+ParticleEffects/Sparkle systems/behaviors/curve/key/tangentMode
+ParticleEffects/Sparkle systems/behaviors/size/key/tangentMode
+ParticleEffects/Dust  systems/behaviors/curve/key/tangentMode
+ParticleEffects/Dust  systems/behaviors/size/key/tangentMode
+ParticleEffects/Confetti systems/behaviors/curve/key/tangentMode
+ParticleEffects/Puff  systems/behaviors/curve/key/tangentMode
+ParticleEffects/Puff  systems/behaviors/size/key/tangentMode
+
+# THE SAME FIELD ON A PROPERTY ANIMATION CLIP, which the engine the game was written for did not
+# keep at all: its clips store an empty keyTangentMode. anim.py writes Flat per key here, which is
+# what its keys were always meant to be (its own comment: cubic keys with flat tangents).
+Animation/ArrowBob  source/keyTangentMode
+Animation/MatPulse  source/keyTangentMode

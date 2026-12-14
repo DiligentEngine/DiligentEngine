@@ -16,9 +16,17 @@ def read(run):
     return last
 
 
+def delivered(sample):
+    """The run behaviour's count, whatever the host keys a run tunable by."""
+    for key in ("runBehavior.delivered", "delivered", "script.m_delivered"):
+        if key in sample:
+            return sample[key]
+    raise SystemExit("no delivered count in the sample: %s" % sorted(sample))
+
+
 def state():
     r = mcp("pie_run", {"duration": 0.02, "probes": [
-        {"entity": "Bike", "fields": ["worldPosition", "rotation"]}, {"runBehavior": "m_delivered"}]})
+        {"entity": "Bike", "fields": ["worldPosition", "rotation"]}, {"runBehavior": "delivered"}]})
     return read(r)
 
 
@@ -72,17 +80,17 @@ def main():
                 print("throw at zone", zi, "from", [round(v, 1) for v in pos], "dist", round(d, 1))
                 break
         r = mcp("pie_run", {"duration": STEP, "input": inputs, "probes": [
-            {"entity": "Bike", "fields": ["worldPosition", "rotation"]}, {"runBehavior": "m_delivered"}], "every": 1.0})
+            {"entity": "Bike", "fields": ["worldPosition", "rotation"]}, {"runBehavior": "delivered"}], "every": 1.0})
         s = read(r)
         if i % 10 == 0:
             print(i, [round(v, 1) for v in s["Bike.worldPosition"]], "heading", round(math.degrees(heading(s["Bike.rotation"]))),
-                  "target", CORNERS[target], "delivered", s["script.m_delivered"])
-        if s["script.m_delivered"] >= 4:
-            print("delivered", s["script.m_delivered"], "at step", i)
+                  "target", CORNERS[target], "delivered", delivered(s))
+        if delivered(s) >= 4:
+            print("delivered", delivered(s), "at step", i)
             shot = mcp("pie_screenshot", {})
             print(shot.get("path"))
             return
-    print("ran out of steps; delivered", s["script.m_delivered"])
+    print("ran out of steps; delivered", delivered(s))
 
 
 main()

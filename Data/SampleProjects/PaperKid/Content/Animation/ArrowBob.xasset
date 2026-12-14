@@ -1,15 +1,15 @@
 <root>
-	<string name="guid">5cf73e79-76d8-a949-b7e1-3232f491a875</string>
-	<string name="typeName">Sedulous.PropertyAnimation.Pipeline.PropertyAnimationClipAsset</string>
+	<string name="guid">838ea2e4-cbf6-477f-a9e4-94294d9b0f80</string>
+	<string name="typeName">Diligent.PropertyAnimation.Pipeline.PropertyAnimationClipAsset</string>
 	<string name="source"/>
 	<array name="dataVersions" count="1">
-		<u64 name="type">30049274428650299</u64>
+		<u64 name="type">17203030297335715423</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
 			<array name="dataVersions" count="1">
-				<u64 name="type">30049274428650299</u64>
+				<u64 name="type">17203030297335715423</u64>
 				<u32 name="version">1</u32>
 			</array>
 			<string name="fileName"/>
@@ -90,7 +90,15 @@
 				</array>
 				<array name="quatTime" count="0"/>
 				<array name="quatValue" count="0"/>
-				<array name="keyTangentMode" count="0"/>
+				<array name="keyTangentMode" count="7">
+					<u8>3</u8>
+					<u8>3</u8>
+					<u8>3</u8>
+					<u8>3</u8>
+					<u8>3</u8>
+					<u8>3</u8>
+					<u8>3</u8>
+				</array>
 			</object>
 		</object>
 	</object>

@@ -1,9 +1,9 @@
 <root>
-	<string name="guid">94dd821d-1f47-9748-9cc1-239c264f6a9e</string>
-	<string name="typeName">Sedulous.GUI.Pipeline.GuiDocumentAsset</string>
+	<string name="guid">da0f1911-6d48-409b-884f-5b582513176e</string>
+	<string name="typeName">Diligent.GUI.Pipeline.GuiDocumentAsset</string>
 	<string name="source">UI/Pause.xml</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">13358085703002792026</u64>
+		<u64 name="type">13631969146066177486</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

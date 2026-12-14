@@ -14,13 +14,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from mcp import call
 
-PROJECT = os.path.dirname(HERE)
+# The project written into: the one these tools sit in, or `--project <dir>` for a copy built
+# elsewhere.
+PROJECT = (sys.argv[sys.argv.index("--project") + 1] if "--project" in sys.argv
+           else os.path.dirname(HERE))
 
 
 def assets(kind):
     listing = call("asset_list", {})
     items = listing if isinstance(listing, list) else listing.get("assets", [])
-    # asset_list names a type in full (Sedulous.Materials.Pipeline.MaterialAsset); match on its last part
+    # asset_list names a type in full (Diligent.Materials.Pipeline.MaterialAsset); match on its last part
     return [a for a in items if a.get("type", "").rsplit(".", 1)[-1] == kind]
 
 

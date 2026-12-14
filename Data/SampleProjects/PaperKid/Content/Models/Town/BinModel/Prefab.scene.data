@@ -3,7 +3,7 @@
 	<u32 name="version">3</u32>
 	<string name="name">BinModel</string>
 	<array name="entities" count="2">
-		<string name="id">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="id">35928437-0443-4fe7-8caf-888f133fca17</string>
 		<string name="name">BinModel</string>
 		<u8 name="active">1</u8>
 		<string name="parent">00000000-0000-0000-0000-000000000000</string>
@@ -23,10 +23,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+		<string name="id">80e735d1-e8dc-4e4a-ae8d-64d97033b69c</string>
 		<string name="name">BinModel</string>
 		<u8 name="active">1</u8>
-		<string name="parent">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="parent">35928437-0443-4fe7-8caf-888f133fca17</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0</f32>
@@ -46,18 +46,18 @@
 	</array>
 	<array name="components" count="1">
 		<object>
-			<string name="owner">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+			<string name="owner">80e735d1-e8dc-4e4a-ae8d-64d97033b69c</string>
 			<string name="type">mesh</string>
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">27593290-ccd5-5c4e-8e2a-262cf9263ad6</string>
+				<string name="mesh">5226b942-8ba6-471f-b3b5-b7df80a18d0d</string>
 				<array name="materials" count="3">
-					<string>7be0724a-a6be-b24f-9ddd-43da9e2c9dff</string>
-					<string>4d8976cd-958c-9c41-877b-d860c50003ff</string>
-					<string>afbfefe0-d720-0c41-b403-20aae3abb04f</string>
+					<string>028a0980-f538-4c7d-98fe-3d9b65438446</string>
+					<string>b7eb3bbe-2ea9-4054-b76a-44643d9499e1</string>
+					<string>5d1bad63-88a9-4ab2-aa34-1c9b3f6a7872</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>

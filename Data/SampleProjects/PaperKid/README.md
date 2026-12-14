@@ -1,11 +1,10 @@
 # PaperKid
 
-A small arcade paper-route game, built entirely through the engine's MCP tools: the second test,
-after Sky Hopper, of how far an agent gets making a game with them, where every missing or wrong
-tool or engine behaviour was fixed in the engine as part of the work. It mirrors Raptor's PaperKid,
-rebuilt here by its authoring scripts (`Tools/`) ported to this engine's formats and script API:
-the two engines' projects are not interchangeable. It replaces an earlier PaperKid that stopped
-after one block.
+A small arcade paper-route game, built entirely through the engine's MCP tools, where every
+missing or wrong tool or engine behaviour was fixed in the engine as part of the work. It is built
+again here by its own authoring scripts (`Tools/`), ported to this engine's asset envelopes and
+schema keys, with its thirteen gameplay classes written as C# behaviours the editor builds: the
+projects of the engines it has lived on are not interchangeable.
 
 ![PaperKid, riding a block](../../../Documentation/Images/PaperKid-Play.png)
 
@@ -46,17 +45,20 @@ tap on the menus; they show once the screen is touched (`Tools/touch.py` binds t
 
 ## Project layout
 
-- `Project.xml`: the manifest: the start scene, the Game script, the input map, the UI theme, the
-  fonts and the render resolution (1280x720, letterboxed).
-- `Sources/`: the raw sources: the AngelScript scripts, the UI markup and theme, the fonts, the
-  sound effects and the music.
+- `Project.xml`: the manifest: the start scene, the run behaviour, the input map, the GUI style
+  sheet, the fonts, the quality levels and the render resolution (1280x720, letterboxed).
+- `Code/`: the game's own code, thirteen behaviour classes, one per file, which the editor builds
+  into the game's assembly when the project opens. `Tools/render.py` writes them from the
+  templates in `Tools/scripts`, filling in the asset ids they name.
+- `Sources/`: the raw sources: the UI markup and its sheet, the toon shader, the fonts, the sound
+  effects, the music and the Blender models.
 - `Content/`: the asset envelopes (`*.xasset`) and their sidecars: the five blocks and the title
   scene, the blockout kit's prefabs, each block's baked navmesh, the minimap's render texture, the
   audio clips, the markers' animation clips, the particle effects, the UI theme and the shared
   environment and post profiles every scene uses.
 - `Tools/`: the authoring scripts that drove the editor's MCP tools to build the game (the first
-  run's setup, the kit, the block generator, the scripts with their asset ids, a closed-loop
-  playtest). Not game content; `Tools/README.md` says what each does.
+  run's setup, the kit, the block generator, the behaviour templates with their asset ids, a
+  closed-loop playtest). Not game content; `Tools/README.md` says what each does.
 - `export_presets.xml`: the export targets (Linux desktop, Steam Deck, Web).
 - `CREDITS.md` and `Licenses/`: the music (Juhani Junkala, CC0), the fanfare (celestialghost8,
   CC0), the sound effects (Kenney, CC0) and the fonts (OFL, and Apache 2.0). The kid on his

@@ -1,21 +1,21 @@
 <root>
-	<string name="guid">bf63921f-3cde-6d4b-ae53-92e9402cbf18</string>
-	<string name="typeName">Sedulous.ModelImporter.ModelManifestAsset</string>
-	<string name="source">Models/Town/HouseBlueModel/HouseBlueModel.glb</string>
+	<string name="guid">6740d1c1-7c17-44c2-9d64-61ac30c13115</string>
+	<string name="typeName">Diligent.ModelImporter.ModelManifestAsset</string>
+	<string name="source">Models/Town/HouseBlueModel/HouseBlueModel.2.glb</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">7383561851963481740</u64>
+		<u64 name="type">8403447224351198480</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
-			<string name="fileName">Models/Town/HouseBlueModel/HouseBlueModel.glb</string>
+			<string name="fileName">Models/Town/HouseBlueModel/HouseBlueModel.2.glb</string>
 			<array name="dataVersions" count="1">
-				<u64 name="type">2980668452812246725</u64>
+				<u64 name="type">6498421922803685230</u64>
 				<u32 name="version">3</u32>
 			</array>
 			<object>
 				<array name="meshGuid" count="1">
-					<string>a08f1e37-c94e-c343-8e1b-afdaf5c7d62f</string>
+					<string>850158a1-ffec-4ae7-bc58-a400166cd562</string>
 				</array>
 				<array name="meshSkinned" count="1">
 					<bool>false</bool>
@@ -42,15 +42,15 @@
 					<i32>9</i32>
 				</array>
 				<array name="materialGuid" count="9">
-					<string>0cbd3b37-630e-b04d-82fe-52e0e96fc708</string>
-					<string>aac1ab6b-abbf-c446-94db-d3840fe3bf3e</string>
-					<string>08829172-668f-ea40-95d3-dc8c5885dc4f</string>
-					<string>b1885673-b4e9-7747-a277-d4a1fa9c72e3</string>
-					<string>ee4163b3-e8bd-9840-af0f-b068e666bed3</string>
-					<string>dbcd97d8-acf5-d447-8b6a-2540c8c9de5c</string>
-					<string>9dde5ba5-9843-7d40-94a0-869558ccf3e1</string>
-					<string>27e5fa3b-8856-8a4a-81e5-6480c572afd0</string>
-					<string>da4a5c42-0256-f04f-aa4a-9216e90e4265</string>
+					<string>cd47a2ab-18c1-48d1-8afb-9adec04e9b2d</string>
+					<string>93799366-7ddd-4a36-a484-82630ce8e3ea</string>
+					<string>8c7a2a39-2219-4ebe-8dce-c60e16d5817f</string>
+					<string>b89c6c82-35e8-4349-8e9e-54a768ca48ef</string>
+					<string>dbeb1c13-af13-43f6-b6fd-c7d6009fcc4c</string>
+					<string>69079a5a-19ea-4ab1-ab62-2e6676f18954</string>
+					<string>22a811c6-4c07-4051-860e-50b9f5e65981</string>
+					<string>240ebdbb-bf4d-4889-8f5f-578777221f87</string>
+					<string>f03f1e15-28b1-4e15-8966-996bbad5934a</string>
 				</array>
 				<array name="materialAlbedo" count="9">
 					<string>00000000-0000-0000-0000-000000000000</string>

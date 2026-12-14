@@ -1,21 +1,21 @@
 <root>
-	<string name="guid">b340cb2c-ac9f-034f-b3c7-d4af7d2b194d</string>
-	<string name="typeName">Sedulous.ModelImporter.ModelManifestAsset</string>
-	<string name="source">Models/Town/TrafficConeModel/TrafficConeModel.glb</string>
+	<string name="guid">47ca9981-8599-4a60-a17b-752caaecc64d</string>
+	<string name="typeName">Diligent.ModelImporter.ModelManifestAsset</string>
+	<string name="source">Models/Town/TrafficConeModel/TrafficConeModel.2.glb</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">7383561851963481740</u64>
+		<u64 name="type">8403447224351198480</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
-			<string name="fileName">Models/Town/TrafficConeModel/TrafficConeModel.glb</string>
+			<string name="fileName">Models/Town/TrafficConeModel/TrafficConeModel.2.glb</string>
 			<array name="dataVersions" count="1">
-				<u64 name="type">2980668452812246725</u64>
+				<u64 name="type">6498421922803685230</u64>
 				<u32 name="version">3</u32>
 			</array>
 			<object>
 				<array name="meshGuid" count="1">
-					<string>bcde2dce-1a46-a946-bd4e-15ad3111d8c9</string>
+					<string>5f44bad6-8655-4f5e-b7f8-094dd617ca89</string>
 				</array>
 				<array name="meshSkinned" count="1">
 					<bool>false</bool>
@@ -36,9 +36,9 @@
 					<i32>3</i32>
 				</array>
 				<array name="materialGuid" count="3">
-					<string>c47c0ac4-5118-dd43-aa36-9eec1475d77b</string>
-					<string>09b605f2-f6ae-2b4d-b9bd-a65b0823c156</string>
-					<string>65791fda-82e7-284a-a500-05c121d0acf1</string>
+					<string>d915803e-01e7-40aa-838c-53265b3eba6b</string>
+					<string>bb8b0e3b-a65c-4e31-b918-eadc0a8c87d5</string>
+					<string>7fffcdc6-8cf2-4023-baaa-d7ddaf3190d0</string>
 				</array>
 				<array name="materialAlbedo" count="3">
 					<string>00000000-0000-0000-0000-000000000000</string>

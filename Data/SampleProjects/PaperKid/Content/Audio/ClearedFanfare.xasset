@@ -1,9 +1,9 @@
 <root>
-	<string name="guid">e9d46ca7-2060-844b-b8c3-555510d06481</string>
-	<string name="typeName">Sedulous.Audio.Pipeline.AudioClipAsset</string>
+	<string name="guid">d7b6d5bc-255c-47aa-bf41-cf3974a6c275</string>
+	<string name="typeName">Diligent.Audio.Pipeline.AudioClipAsset</string>
 	<string name="source">Audio/ClearedFanfare.ogg</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">11668951013542369821</u64>
+		<u64 name="type">13305565599957890961</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

@@ -54,14 +54,18 @@
 					<u32 name="version">1</u32>
 				</array>
 				<array name="behaviors" count="1">
-					<string name="class">d2ca3802-da98-a348-84dc-7ad1116059ac</string>
-					<bool name="enabled">true</bool>
-					<f32 name="updateInterval">0</f32>
-					<array name="overrides" count="1">
-						<u64 name="nameHash">11714910769601064179</u64>
-						<u8 name="kind">1</u8>
-						<f64 name="number">0.85</f64>
-					</array>
+					<object>
+						<string name="class">c9481980-4021-469e-bd43-bcb12830e89f</string>
+						<bool name="enabled">true</bool>
+						<f32 name="updateInterval">0</f32>
+						<array name="overrides" count="1">
+							<object>
+								<u64 name="nameHash">11714910769601064179</u64>
+								<u8 name="kind">3</u8>
+								<f32 name="float">0.85</f32>
+							</object>
+						</array>
+					</object>
 				</array>
 			</object>
 		</object>
@@ -101,7 +105,7 @@
 	<array name="systemSettings" count="0"/>
 	<u8 name="prefabMode">4</u8>
 	<array name="prefabInstances" count="1">
-		<string name="prefab">191a0d56-f1b1-bc48-b289-644221f843aa</string>
+		<string name="prefab">e548d6b1-ddcd-4047-9dd2-c103512e6011</string>
 		<string name="parent">c2748aa6-64e0-580b-93b2-44c7365c6efd</string>
 		<object name="position">
 			<f32 name="x">0</f32>
