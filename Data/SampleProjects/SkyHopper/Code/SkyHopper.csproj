@@ -59,8 +59,8 @@
       <HintPath>$(EngineBin)\Diligent.Engine.Run\debug\Diligent.Engine.Run.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="Diligent.Engine.Audio">
-      <HintPath>$(EngineBin)\Diligent.Engine.Audio\debug\Diligent.Engine.Audio.dll</HintPath>
+    <Reference Include="Audio.Engine">
+      <HintPath>$(EngineBin)\Audio.Engine\debug\Audio.Engine.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Diligent.Engine.Behavior">
@@ -71,16 +71,16 @@
       <HintPath>$(EngineBin)\Diligent.Resource\debug\Diligent.Resource.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="Diligent.Audio">
-      <HintPath>$(EngineBin)\Diligent.Audio\debug\Diligent.Audio.dll</HintPath>
+    <Reference Include="Audio.Foundation">
+      <HintPath>$(EngineBin)\Audio.Foundation\debug\Audio.Foundation.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Diligent.Engine.Animation">
       <HintPath>$(EngineBin)\Diligent.Engine.Animation\debug\Diligent.Engine.Animation.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="Diligent.Engine.Physics">
-      <HintPath>$(EngineBin)\Diligent.Engine.Physics\debug\Diligent.Engine.Physics.dll</HintPath>
+    <Reference Include="Physics.Engine">
+      <HintPath>$(EngineBin)\Physics.Engine\debug\Physics.Engine.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Diligent.Settings">
