@@ -509,8 +509,8 @@ public class DialogueCookTests
     {
         _ = RemoveDirectoryRecursive(dir);
 
-        // No script language: it writes none.
-        Assert.True(EditorProject.Create(dir, "Dialogue Cook", []).IsOk);
+        // No script language and no physics: it uses neither.
+        Assert.True(EditorProject.Create(dir, "Dialogue Cook", [], []).IsOk);
         using EditorProject project = EditorProject.Open(dir)!;
         Group root = project.SourceDb.RootGroup;
 

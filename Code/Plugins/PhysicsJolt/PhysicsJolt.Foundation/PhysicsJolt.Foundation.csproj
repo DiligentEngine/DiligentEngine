@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Jolt backend: Jolt's world behind IPhysicsWorld, its cook, its runtime and its
+       registration, through Jolt's C API. The only library that links Jolt; what every backend
+       shares stays in Diligent.Physics. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Physics</RootNamespace>
+    <AssemblyName>PhysicsJolt.Foundation</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- CA1716 reserves `Step`, because VB uses Step as a keyword. PhysicsWorld.Step is the
+         Beef's name and what every physics library calls advancing a world. -->
+    <NoWarn>$(NoWarn);CA1716</NoWarn>
+    <Description>The Jolt physics backend: its world, its shape cooking and its registration.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- PhysicsJobPool is the module's own, as the Beef's was, and its suite checks that the
+         worker pool is shared by every world: the one thing here a test reads that a game does
+         not. -->
+    <InternalsVisibleTo Include="PhysicsJolt.Foundation.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Physics\Diligent.Physics.csproj" />
+    <ProjectReference Include="..\..\..\..\Dependencies\joltc-Net\joltc.Net.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The Physics module's own handle aliases, not a second copy. -->
+    <Compile Include="..\..\..\Foundation\Diligent.Physics\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- THE NATIVE HALF, for a browser host that references this module: Jolt and the C shim over it.
+         wasm has no dlopen, so these are linked into the host rather than loaded; a host
+         that never references this module never links them. Code/Directory.Build.targets
+         collects the closure. -->
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\joltc-Net\dist\Release-wasm32\libjoltc.a" />
+    <WasmNativeArchive Include="$(DiligentWasmArchives)\joltc-Net\dist\Release-wasm32\libJolt.a" />
+  </ItemGroup>
+</Project>

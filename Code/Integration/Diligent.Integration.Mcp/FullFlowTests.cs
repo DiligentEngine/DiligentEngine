@@ -8,6 +8,7 @@ using Diligent.Editor.Project;
 using Diligent.Engine.Composition;
 using Diligent.Json;
 using Diligent.Mcp;
+using Diligent.Physics.Pipeline;
 using Diligent.ModelImporter;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
@@ -233,6 +234,10 @@ public class FullFlowTests
             ImporterRegistry importers = new ImporterRegistry();
             PipelineRegistration.RegisterAllImporters(importers);
 
+            // Physics' part of a model import, which its plugin's Pipeline part adds as a tool
+            // loads it: the collision option below is that part's.
+            PhysicsModelContributors.Register();
+
             McpServer server = new McpServer();
 
             // The suite's scratch folder, as a host allows its own.
@@ -391,6 +396,7 @@ public class FullFlowTests
         }
         finally
         {
+            PhysicsModelContributors.Unregister();
             _ = RemoveDirectoryRecursive(dir);
         }
     }

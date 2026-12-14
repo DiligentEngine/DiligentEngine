@@ -298,39 +298,48 @@ public class SceneReferenceTests
     [Fact]
     public void TheExampleLoadsThroughTheRealReaderAndSceneValidateFindsItValid()
     {
-        SceneReference reference = Generate();
-        Assert.NotEqual(string.Empty, reference.ExampleXml);
-
-        // Through the real reader into the full composition, every record routed to a manager.
-        Diligent.Core.IO.MemoryStream stream = new Diligent.Core.IO.MemoryStream();
-        _ = stream.Write(System.Text.Encoding.UTF8.GetBytes(reference.ExampleXml));
-        _ = stream.Seek(0, System.IO.SeekOrigin.Begin);
-        using Scene loaded = new Scene("loaded");
-        EngineSceneComposition.AddAllSceneManagers(loaded);
-        SceneStreamReader reader = new SceneStreamReader();
-        Assert.True(reader.Open(stream).TryGetValue(out Serializer? ar));
-        SceneSerializer.SerializeScene(ar!, loaded, ScenePrefabMode.Referenced, true,
-            reader.Encoding);
-        Assert.True(ar!.IsOk);
-        Assert.True(loaded.UnresolvedComponents.IsEmpty);
-
-        // Root, Child, and one entity per serializable manager (the schema's components list).
-        JsonValue components = Schema(reference).Get("components")!;
-        Assert.Equal((uint)(2 + components.Count), loaded.EntityCount);
-        for (int i = 0; i < components.Count; i++)
+        // Physics enabled for the whole check: the example names its block.
+        Type? contributed = ContributePhysics();
+        try
         {
-            Assert.Null(components.At(i)!.Get("recorded"));
-        }
+            SceneReference reference = Generate();
+            Assert.NotEqual(string.Empty, reference.ExampleXml);
 
-        // Through the tool an agent loops on.
-        McpServer server = new McpServer();
-        ProjectSession session = new ProjectSession();
-        SceneTools.Register(server, session);
-        JsonValue report = CallOk(server, "scene_validate",
-            With(Obj(), "xml", reference.ExampleXml));
-        Assert.True(report.Get("valid")!.AsBool());
-        Assert.Equal(0, report.Get("warnings")!.Count);
-        Assert.Equal((int)loaded.EntityCount, report.Get("entityCount")!.AsInt());
+            // Through the real reader into the full composition, every record routed to a manager.
+            Diligent.Core.IO.MemoryStream stream = new Diligent.Core.IO.MemoryStream();
+            _ = stream.Write(System.Text.Encoding.UTF8.GetBytes(reference.ExampleXml));
+            _ = stream.Seek(0, System.IO.SeekOrigin.Begin);
+            using Scene loaded = new Scene("loaded");
+            EngineSceneComposition.AddAllSceneManagers(loaded);
+            SceneStreamReader reader = new SceneStreamReader();
+            Assert.True(reader.Open(stream).TryGetValue(out Serializer? ar));
+            SceneSerializer.SerializeScene(ar!, loaded, ScenePrefabMode.Referenced, true,
+                reader.Encoding);
+            Assert.True(ar!.IsOk);
+            Assert.True(loaded.UnresolvedComponents.IsEmpty);
+
+            // Root, Child, and one entity per serializable manager (the schema's components list).
+            JsonValue components = Schema(reference).Get("components")!;
+            Assert.Equal((uint)(2 + components.Count), loaded.EntityCount);
+            for (int i = 0; i < components.Count; i++)
+            {
+                Assert.Null(components.At(i)!.Get("recorded"));
+            }
+
+            // Through the tool an agent loops on.
+            McpServer server = new McpServer();
+            ProjectSession session = new ProjectSession();
+            SceneTools.Register(server, session);
+            JsonValue report = CallOk(server, "scene_validate",
+                With(Obj(), "xml", reference.ExampleXml));
+            Assert.True(report.Get("valid")!.AsBool());
+            Assert.Equal(0, report.Get("warnings")!.Count);
+            Assert.Equal((int)loaded.EntityCount, report.Get("entityCount")!.AsInt());
+        }
+        finally
+        {
+            Withdraw(contributed);
+        }
     }
 
     [Fact]
@@ -517,14 +526,47 @@ public class SceneReferenceTests
 
     private static void InstallProbe(Scene scene) => _ = scene.AddSystem<ProbeManager>();
 
+    private static void InstallPhysicsScene(Scene scene) =>
+        _ = scene.AddSystem<Diligent.Engine.Physics.PhysicsSceneSystem>();
+
+    /// The physics block is the physics plugin's: its scene system arrives as the plugin's load
+    /// contributes it. The contribution's system type, for its removal; null when it was there.
+    private static Type? ContributePhysics()
+    {
+        Type type = typeof(Diligent.Engine.Physics.PhysicsSceneSystem);
+        if (SceneModuleContributions.Global.Contains(type))
+        {
+            return null;
+        }
+
+        SceneModuleContributions.Global.Add(new SceneModuleContribution
+        {
+            Id = "physics.scene",
+            Install = InstallPhysicsScene,
+            SystemType = type,
+        });
+        return type;
+    }
+
+    private static void Withdraw(Type? contributed) =>
+        SceneModuleContributions.Global.Remove(contributed);
+
     /// The builders (cooked form to asset type); the factory descriptions come from the engine
     /// composition, so nothing else is composed here.
     private static SceneReference Generate()
     {
-        PipelineRegistration.RegisterPipelineTypes();
-        BuilderRegistry builders = new BuilderRegistry();
-        PipelineRegistration.RegisterAllBuilders(builders, DataRoot.FindDataRoot());
-        return SceneReference.Generate(builders);
+        Type? contributed = ContributePhysics();
+        try
+        {
+            PipelineRegistration.RegisterPipelineTypes();
+            BuilderRegistry builders = new BuilderRegistry();
+            PipelineRegistration.RegisterAllBuilders(builders, DataRoot.FindDataRoot());
+            return SceneReference.Generate(builders);
+        }
+        finally
+        {
+            Withdraw(contributed);
+        }
     }
 
     private static JsonValue? Field(JsonValue fields, string key) => Named(fields, "key", key);

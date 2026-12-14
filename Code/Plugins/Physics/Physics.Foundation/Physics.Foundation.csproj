@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The physics resource types: the cooked collision shape and surface records, their
+       factories, and the runtime products a collider and a rigid body bind.
+
+       PURELY CPU: a shape's blob is handed to the world as bytes and only restored when a body is
+       created from it, so nothing here touches the backend at all. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Physics.Resource</RootNamespace>
+    <AssemblyName>Physics.Foundation</AssemblyName>
+    <Description>Physics resources: the cooked collision shape and physical material records, their factories and runtime products.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Physics\Diligent.Physics.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The serialization generators: [Serialized] bodies and the registry's RegisterAll. -->
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

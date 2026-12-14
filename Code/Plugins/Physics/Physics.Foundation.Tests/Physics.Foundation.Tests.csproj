@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Cooked physics content built into what a collider and a rigid body bind, over the whole
+       stack: a scratch mount, a content database and a manager with both factories.
+
+       One case carries a cooked blob into a live PhysicsWorld, and Jolt's factory is process
+       wide, so this assembly runs in one collection as the Physics suite does. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Physics.Resource.Tests</RootNamespace>
+    <AssemblyName>Physics.Foundation.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Physics\Diligent.Physics.csproj" />
+    <ProjectReference Include="..\..\PhysicsJolt\PhysicsJolt.Foundation\PhysicsJolt.Foundation.csproj" />
+    <ProjectReference Include="..\Physics.Foundation\Physics.Foundation.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+</Project>

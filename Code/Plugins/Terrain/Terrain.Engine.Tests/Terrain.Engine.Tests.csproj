@@ -21,6 +21,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Terrain.Engine\Terrain.Engine.csproj" />
     <ProjectReference Include="..\Terrain.Pipeline\Terrain.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Physics\Physics.Engine\Physics.Engine.csproj" />
+    <ProjectReference Include="..\..\Physics\Physics.Pipeline\Physics.Pipeline.csproj" />
+    <ProjectReference Include="..\..\PhysicsJolt\PhysicsJolt.Engine\PhysicsJolt.Engine.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />

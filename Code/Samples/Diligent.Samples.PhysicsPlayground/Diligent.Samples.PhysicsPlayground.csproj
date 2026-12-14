@@ -14,10 +14,11 @@
     <ProjectReference Include="..\Diligent.Samples.Common\Diligent.Samples.Common.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.GUI\Diligent.Engine.GUI.csproj" />
-    <ProjectReference Include="..\..\Engine\Diligent.Engine.Physics\Diligent.Engine.Physics.csproj" />
+    <ProjectReference Include="..\..\Plugins\Physics\Physics.Engine\Physics.Engine.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Physics.Jolt\Diligent.Physics.Jolt.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Physics.Resource\Diligent.Physics.Resource.csproj" />
+    <ProjectReference Include="..\..\Plugins\PhysicsJolt\PhysicsJolt.Foundation\PhysicsJolt.Foundation.csproj" />
+    <ProjectReference Include="..\..\Plugins\PhysicsJolt\PhysicsJolt.Engine\PhysicsJolt.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Physics\Physics.Foundation\Physics.Foundation.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Desktop\Diligent.Runtime.Desktop.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />
 

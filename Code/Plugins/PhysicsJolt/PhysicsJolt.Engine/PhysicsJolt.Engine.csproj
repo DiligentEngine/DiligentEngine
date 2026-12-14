@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Jolt plugin's runtime: the part that registers the Jolt backend, the provider of the
+       physics.backend slot, in a host whose project enables it. -->
+
+  <PropertyGroup>
+    <RootNamespace>PhysicsJolt</RootNamespace>
+    <AssemblyName>PhysicsJolt.Engine</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary: see ParticlesEnginePart. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="PhysicsJolt.Engine.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PhysicsJolt.Foundation\PhysicsJolt.Foundation.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Physics\Diligent.Physics.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+  </ItemGroup>
+
+</Project>

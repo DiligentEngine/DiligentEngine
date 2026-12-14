@@ -37,6 +37,9 @@ public sealed class RootMotionCharacterTests
         walk.GetOrCreatePositionTrack(0).AddKeyframe(1.0f, new Float3(0, 0, 0));
 
         using Scene level = new Scene("walk");
+
+        // The backend a host's physics_jolt plugin registers.
+        JoltPhysics.Register();
         PhysicsScene.AddPhysicsSceneManagers(level);
         _ = level.AddSystem<MeshComponentManager>();
         AnimationScene.AddAnimationSceneManagers(level);

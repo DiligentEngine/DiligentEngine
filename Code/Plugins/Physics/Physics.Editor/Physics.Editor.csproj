@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The physics plugin's editor: the collision shape asset's page: the cooked collider's outline in the preview, and the
+       thumbnail its tile shows. And what physics adds to the scene editor (PhysicsSceneEditor):
+       the collider gizmos, the collision groups and physics' notes. The part adds both to an
+       editor whose project enables the plugin. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Physics</RootNamespace>
+    <AssemblyName>Physics.Editor</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary: see ParticlesEnginePart. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="Physics.Editor.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Editor\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+    <ProjectReference Include="..\..\..\Editor\Diligent.Editor.Preview\Diligent.Editor.Preview.csproj" />
+    <!-- The asset it opens, the cooked product it draws, and the mesh and material its thumbnail
+         stages. -->
+    <ProjectReference Include="..\Physics.Pipeline\Physics.Pipeline.csproj" />
+    <ProjectReference Include="..\Physics.Foundation\Physics.Foundation.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Geometry\Diligent.Geometry.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+    <!-- The scene editor it adds to, and the components, settings and backend features it draws
+         and notes. -->
+    <ProjectReference Include="..\..\..\Editor\Diligent.Editor.Scene\Diligent.Editor.Scene.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Physics\Diligent.Physics.csproj" />
+    <ProjectReference Include="..\Physics.Engine\Physics.Engine.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Heightfield\Diligent.Heightfield.csproj" />
+  </ItemGroup>
+
+</Project>

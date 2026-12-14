@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Engine.DefaultApp;
 using Diligent.Engine.GUI;
@@ -15,6 +16,7 @@ using Diligent.Samples.Common;
 using Diligent.Scenes;
 using Diligent.Shell;
 using Imgui;
+using PhysicsJolt;
 using static Diligent.Core.Math;
 
 namespace Diligent.Samples.PhysicsPlayground;
@@ -66,17 +68,22 @@ public sealed class PhysicsPlaygroundApp : DefaultApplication
     {
         ArgumentNullException.ThrowIfNull(host);
 
-        // Physics, input and UI all come from the base. Registering them again would leave two
-        // instances ticking the same scene.
+        // Input and UI come from the base. Registering them again would leave two instances
+        // ticking the same scene.
         base.Configure(host);
 
-        // Dear ImGui is a plugin: this process's host enables it, and it adds its own subsystem
-        // from what the app offers (its graphics device and data mount).
+        // Physics, its Jolt backend and Dear ImGui are plugins: this process's host enables them,
+        // and each adds its own subsystem from what the app offers (physics its managers and the
+        // scene's world, Dear ImGui the graphics device and data mount). The physics parts'
+        // assemblies are named by nothing before this, so their parts are registered first (see
+        // PluginRegistry).
+        RuntimeHelpers.RunModuleConstructor(typeof(PhysicsEnginePart).Module.ModuleHandle);
+        RuntimeHelpers.RunModuleConstructor(typeof(PhysicsJoltEnginePart).Module.ModuleHandle);
         PluginHost? plugins = CreatePluginHost(HostRole.Player);
         if (plugins != null)
         {
             _ = plugins.AddRegistered();
-            plugins.Load(["imgui"], new PluginLoadReport());
+            plugins.Load(["physics_jolt", "physics", "imgui"], new PluginLoadReport());
         }
 
         m_overlay = host.Subsystems.GetSubsystem<ImguiSubsystem>();

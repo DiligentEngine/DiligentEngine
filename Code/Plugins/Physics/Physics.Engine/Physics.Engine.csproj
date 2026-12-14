@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The physics plugin's runtime: the scene's rigid body, collider, joint and character
+       components, the per scene world that builds and steps them, the queries a game asks of
+       space, the subsystem that interpolates each scene's poses for the render frame, and the
+       part that adds them to a host whose project enables the plugin. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.Physics</RootNamespace>
+    <AssemblyName>Physics.Engine</AssemblyName>
+    <Description>The physics components, their scene world, and the physics subsystem.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary: see ParticlesEnginePart. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="Physics.Engine.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Heightfield\Diligent.Heightfield.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Heightfield.Resource\Diligent.Heightfield.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Physics\Diligent.Physics.csproj" />
+    <ProjectReference Include="..\Physics.Foundation\Physics.Foundation.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Profiling\Diligent.Profiling.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Render\Diligent.Render.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Composition\Diligent.Engine.Composition.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Domain\Diligent.Engine.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Scenes\Diligent.Engine.Scenes.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- JointId and CharacterId, compiled from the physics module's own file rather than kept as
+         a second copy, as its suite does. -->
+    <Compile Include="..\..\..\Foundation\Diligent.Physics\Aliases.cs" Link="Aliases.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

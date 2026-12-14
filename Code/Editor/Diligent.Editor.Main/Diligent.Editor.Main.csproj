@@ -26,7 +26,6 @@
     <ProjectReference Include="..\Diligent.Editor.Texture\Diligent.Editor.Texture.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Fonts\Diligent.Editor.Fonts.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Geometry\Diligent.Editor.Geometry.csproj" />
-    <ProjectReference Include="..\Diligent.Editor.Physics\Diligent.Editor.Physics.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Materials\Diligent.Editor.Materials.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Audio\Diligent.Editor.Audio.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Input\Diligent.Editor.Input.csproj" />
@@ -56,6 +55,10 @@
     <ProjectReference Include="..\..\Plugins\Terrain\Terrain.Pipeline\Terrain.Pipeline.csproj" />
     <ProjectReference Include="..\..\Plugins\Terrain\Terrain.Editor\Terrain.Editor.csproj" />
     <ProjectReference Include="..\..\Plugins\Imgui\Imgui.Engine\Imgui.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Physics\Physics.Engine\Physics.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\PhysicsJolt\PhysicsJolt.Engine\PhysicsJolt.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Physics\Physics.Pipeline\Physics.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Plugins\Physics\Physics.Editor\Physics.Editor.csproj" />
   </ItemGroup>
 
 </Project>

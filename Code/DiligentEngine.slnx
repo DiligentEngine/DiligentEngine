@@ -129,8 +129,6 @@
     <Project Path="Foundation/Diligent.Fonts.DistanceField.Baker.Tests/Diligent.Fonts.DistanceField.Baker.Tests.csproj" />
     <Project Path="Foundation/Diligent.Fonts.HarfBuzz.Tests/Diligent.Fonts.HarfBuzz.Tests.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Resource.Tests/Diligent.Fonts.Resource.Tests.csproj" />
-    <Project Path="Foundation/Diligent.Physics.Tests/Diligent.Physics.Tests.csproj" />
-    <Project Path="Foundation/Diligent.Physics.Resource.Tests/Diligent.Physics.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Textures.Resource/Diligent.Textures.Resource.csproj" />
     <Project Path="Foundation/Diligent.Textures.Resource.Tests/Diligent.Textures.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Shaders.Resource/Diligent.Shaders.Resource.csproj" />
@@ -176,8 +174,6 @@
     <Project Path="Foundation/Diligent.Fonts.DistanceField.Baker/Diligent.Fonts.DistanceField.Baker.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Resource/Diligent.Fonts.Resource.csproj" />
     <Project Path="Foundation/Diligent.Physics/Diligent.Physics.csproj" />
-    <Project Path="Foundation/Diligent.Physics.Jolt/Diligent.Physics.Jolt.csproj" />
-    <Project Path="Foundation/Diligent.Physics.Resource/Diligent.Physics.Resource.csproj" />
     <Project Path="Foundation/Diligent.PropertyAnimation.Resource/Diligent.PropertyAnimation.Resource.csproj" />
     <Project Path="Engine/Diligent.Engine.Composition/Diligent.Engine.Composition.csproj" />
     <Project Path="Engine/Diligent.Engine.Composition.Tests/Diligent.Engine.Composition.Tests.csproj" />
@@ -217,8 +213,6 @@
     <Project Path="Engine/Diligent.Engine.Player.Desktop/Diligent.Engine.Player.Desktop.csproj" />
     <Project Path="Engine/Diligent.Engine.Player.DesktopMain/Diligent.Engine.Player.DesktopMain.csproj" />
     <Project Path="Engine/Diligent.Engine.Player.Web/Diligent.Engine.Player.Web.csproj" />
-    <Project Path="Engine/Diligent.Engine.Physics/Diligent.Engine.Physics.csproj" />
-    <Project Path="Engine/Diligent.Engine.Physics.Tests/Diligent.Engine.Physics.Tests.csproj" />
     <Project Path="Pipeline/Diligent.Pipeline.Core/Diligent.Pipeline.Core.csproj" />
     <Project Path="Pipeline/Diligent.Pipeline.Importer/Diligent.Pipeline.Importer.csproj" />
     <Project Path="Pipeline/Diligent.Pipeline.Importer.Tests/Diligent.Pipeline.Importer.Tests.csproj" />
@@ -252,8 +246,6 @@
     <Project Path="Pipeline/Diligent.Fonts.Pipeline.Tests/Diligent.Fonts.Pipeline.Tests.csproj" />
     <Project Path="Pipeline/Diligent.Geometry.Pipeline/Diligent.Geometry.Pipeline.csproj" />
     <Project Path="Pipeline/Diligent.Geometry.Pipeline.Tests/Diligent.Geometry.Pipeline.Tests.csproj" />
-    <Project Path="Pipeline/Diligent.Physics.Pipeline/Diligent.Physics.Pipeline.csproj" />
-    <Project Path="Pipeline/Diligent.Physics.Pipeline.Tests/Diligent.Physics.Pipeline.Tests.csproj" />
     <Project Path="Pipeline/Diligent.Audio.Pipeline/Diligent.Audio.Pipeline.csproj" />
     <Project Path="Pipeline/Diligent.Audio.Pipeline.Tests/Diligent.Audio.Pipeline.Tests.csproj" />
     <Project Path="Pipeline/Diligent.Behavior.Pipeline/Diligent.Behavior.Pipeline.csproj" />
@@ -446,8 +438,6 @@
     <Project Path="Editor/Diligent.Editor.Image.Tests/Diligent.Editor.Image.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Heightfield/Diligent.Editor.Heightfield.csproj" />
     <Project Path="Editor/Diligent.Editor.Heightfield.Tests/Diligent.Editor.Heightfield.Tests.csproj" />
-    <Project Path="Editor/Diligent.Editor.Physics/Diligent.Editor.Physics.csproj" />
-    <Project Path="Editor/Diligent.Editor.Physics.Tests/Diligent.Editor.Physics.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Shaders/Diligent.Editor.Shaders.csproj" />
     <Project Path="Editor/Diligent.Editor.Shaders.Tests/Diligent.Editor.Shaders.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.GUI/Diligent.Editor.GUI.csproj" />
@@ -505,6 +495,17 @@
     <Project Path="Plugins/Terrain/Terrain.Engine.Backend.Tests/Terrain.Engine.Backend.Tests.csproj" />
     <Project Path="Plugins/Terrain/Terrain.Editor/Terrain.Editor.csproj" />
     <Project Path="Plugins/Terrain/Terrain.Editor.Tests/Terrain.Editor.Tests.csproj" />
+    <Project Path="Plugins/Physics/Physics.Foundation/Physics.Foundation.csproj" />
+    <Project Path="Plugins/Physics/Physics.Foundation.Tests/Physics.Foundation.Tests.csproj" />
+    <Project Path="Plugins/Physics/Physics.Pipeline/Physics.Pipeline.csproj" />
+    <Project Path="Plugins/Physics/Physics.Pipeline.Tests/Physics.Pipeline.Tests.csproj" />
+    <Project Path="Plugins/Physics/Physics.Engine/Physics.Engine.csproj" />
+    <Project Path="Plugins/Physics/Physics.Engine.Tests/Physics.Engine.Tests.csproj" />
+    <Project Path="Plugins/Physics/Physics.Editor/Physics.Editor.csproj" />
+    <Project Path="Plugins/Physics/Physics.Editor.Tests/Physics.Editor.Tests.csproj" />
+    <Project Path="Plugins/PhysicsJolt/PhysicsJolt.Foundation/PhysicsJolt.Foundation.csproj" />
+    <Project Path="Plugins/PhysicsJolt/PhysicsJolt.Foundation.Tests/PhysicsJolt.Foundation.Tests.csproj" />
+    <Project Path="Plugins/PhysicsJolt/PhysicsJolt.Engine/PhysicsJolt.Engine.csproj" />
     <Project Path="Plugins/Imgui/Imgui.Engine/Imgui.Engine.csproj" />
     <Project Path="Plugins/Imgui/Imgui.Engine.Tests/Imgui.Engine.Tests.csproj" />
     <Project Path="Plugins/Navigation/Navigation.Foundation/Navigation.Foundation.csproj" />

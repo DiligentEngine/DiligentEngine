@@ -27,8 +27,8 @@ public sealed class EngineSceneCompositionTests
     {
         SceneComposition composition = EngineSceneComposition.Build();
 
-        // Particles, terrain and navigation: their plugins'.
-        Assert.True(composition.ModuleCount == 10, $"{composition.ModuleCount} modules");
+        // Particles, terrain, navigation and physics: their plugins'.
+        Assert.True(composition.ModuleCount == 9, $"{composition.ModuleCount} modules");
 
         using Scene scratch = new Scene("surface");
         EngineSceneComposition.AddAllSceneManagers(scratch);
@@ -76,7 +76,8 @@ public sealed class EngineSceneCompositionTests
                 _ = missing.Append(type.Name).Append(' ');
             }
         });
-        Assert.True(components >= 30, $"{components} component types");
+        // Physics' four are its plugin's.
+        Assert.True(components >= 28, $"{components} component types");
         Assert.True(missing.Length == 0, $"no description: {missing}");
     }
 }

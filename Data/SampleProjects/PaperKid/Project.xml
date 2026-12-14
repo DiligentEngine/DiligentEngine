@@ -1,7 +1,7 @@
 <root>
 	<array name="dataVersions" count="1">
 		<u64 name="type">1950599372568842144</u64>
-		<u32 name="version">16</u32>
+		<u32 name="version">17</u32>
 	</array>
 	<object>
 		<string name="name">PaperKid</string>
@@ -31,7 +31,7 @@
 			<string>2c71a264-26c7-4df1-811d-b17ab4c39a32</string>
 		</array>
 		<string name="guiLoadingDocumentId">00000000-0000-0000-0000-000000000000</string>
-		<array name="plugins" count="2">
+		<array name="plugins" count="4">
 			<object>
 				<string name="id">navigation</string>
 				<string name="path"/>
@@ -40,6 +40,18 @@
 			</object>
 			<object>
 				<string name="id">particles</string>
+				<string name="path"/>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+			<object>
+				<string name="id">physics_jolt</string>
+				<string name="path"/>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+			<object>
+				<string name="id">physics</string>
 				<string name="path"/>
 				<array name="platforms" count="0"/>
 				<object name="settings"/>

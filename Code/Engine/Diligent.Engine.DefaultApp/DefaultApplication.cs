@@ -13,7 +13,6 @@ using Diligent.Engine.Composition;
 using Diligent.Engine.GUI;
 using Diligent.Engine.Input;
 using Diligent.Engine.Net;
-using Diligent.Engine.Physics;
 using Diligent.Engine.Render;
 using Diligent.Engine.Run;
 using Diligent.Engine.Scenes;
@@ -81,7 +80,6 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
     private RenderSubsystem? m_render;
     private AudioSubsystem? m_audio;
     private InputSubsystem? m_input;
-    private PhysicsSubsystem? m_physics;
 
     /// None without graphics.
     private AnimationSubsystem? m_animation;
@@ -452,8 +450,6 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
             // Drives skeletal animation off the scene tick, and needs the render managers.
             m_animation = host.Subsystems.AddSubsystem<AnimationSubsystem>();
         }
-
-        m_physics = host.Subsystems.AddSubsystem<PhysicsSubsystem>();
 
         // The behaviours: each run's host, found through the run. THE BEEF BOUND A SCRIPT SURFACE
         // HERE, handing every new runtime the complete runtime surface from the composition root

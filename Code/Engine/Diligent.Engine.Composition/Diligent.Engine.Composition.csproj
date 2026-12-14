@@ -17,13 +17,13 @@
     <ProjectReference Include="..\Diligent.Engine.GUI\Diligent.Engine.GUI.csproj" />
     <ProjectReference Include="..\Diligent.Engine.Input\Diligent.Engine.Input.csproj" />
     <ProjectReference Include="..\Diligent.Engine.Net\Diligent.Engine.Net.csproj" />
-    <ProjectReference Include="..\Diligent.Engine.Physics\Diligent.Engine.Physics.csproj" />
     <ProjectReference Include="..\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
     <ProjectReference Include="..\Diligent.Engine.Run\Diligent.Engine.Run.csproj" />
     <ProjectReference Include="..\Diligent.Engine.Scenes\Diligent.Engine.Scenes.csproj" />
     <ProjectReference Include="..\Diligent.Engine.Sequencing\Diligent.Engine.Sequencing.csproj" />
     <ProjectReference Include="..\Diligent.Engine.Spline\Diligent.Engine.Spline.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Heightfield.Resource\Diligent.Heightfield.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />

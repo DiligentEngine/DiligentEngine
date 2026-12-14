@@ -97,7 +97,8 @@ public sealed class GamePackageTests
         using Scratch scratch = new Scratch(RootName + "_refused");
         Assert.True(FileSystem.CreateDirectory(scratch.Path));
         string dir = IoPath.Join(scratch.Path, "Game");
-        Assert.True(EditorProject.Create(dir, "Game").IsOk);
+        // A native game: no script language, and no plugin to count.
+        Assert.True(EditorProject.Create(dir, "Game", [], []).IsOk);
         using EditorProject? project = EditorProject.Open(dir);
         Assert.NotNull(project);
         Assert.True(GamePackage.Scaffold(project, [PluginPartKind.Engine]).IsOk);
@@ -134,7 +135,8 @@ public sealed class GamePackageTests
         using Scratch scratch = new Scratch(RootName + "_parts");
         Assert.True(FileSystem.CreateDirectory(scratch.Path));
         string dir = IoPath.Join(scratch.Path, "Game");
-        Assert.True(EditorProject.Create(dir, "Game").IsOk);
+        // A native game: no script language, and no plugin to count.
+        Assert.True(EditorProject.Create(dir, "Game", [], []).IsOk);
         using EditorProject? project = EditorProject.Open(dir);
         Assert.NotNull(project);
         GamePackageInfo info = new GamePackageInfo();

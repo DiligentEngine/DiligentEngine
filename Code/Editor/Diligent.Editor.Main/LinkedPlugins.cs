@@ -32,5 +32,9 @@ internal static class LinkedPlugins
         RuntimeHelpers.RunClassConstructor(typeof(Terrain.TerrainPipelinePart).TypeHandle);
         RuntimeHelpers.RunClassConstructor(typeof(Terrain.TerrainEditorPart).TypeHandle);
         RuntimeHelpers.RunClassConstructor(typeof(Imgui.ImguiEnginePart).TypeHandle);
+        RuntimeHelpers.RunClassConstructor(typeof(Diligent.Engine.Physics.PhysicsEnginePart).TypeHandle);
+        RuntimeHelpers.RunClassConstructor(typeof(PhysicsJolt.PhysicsJoltEnginePart).TypeHandle);
+        RuntimeHelpers.RunClassConstructor(typeof(Diligent.Physics.Pipeline.PhysicsPipelinePart).TypeHandle);
+        RuntimeHelpers.RunClassConstructor(typeof(Diligent.Editor.Physics.PhysicsEditorPart).TypeHandle);
     }
 }

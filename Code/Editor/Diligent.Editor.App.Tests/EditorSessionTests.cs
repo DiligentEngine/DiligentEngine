@@ -109,13 +109,16 @@ public class EditorSessionTests
         Assert.True(bench.EventsAre("opened", "seed"));
         Assert.False(bench.Cook.IsIdle, "the seed's cook");
 
-        // The Beef's new project enabled AngelScript, which its bench loaded no plugin for and
-        // said so; this engine's scaffold enables no scripting plugin, so only the two lines the
-        // session itself says are here. The ledger records the empty NewProjectLanguages.
-        Assert.Equal(2, bench.Said.Count);
-        Assert.Equal("Project created with starter content.", bench.Said[0]);
+        // A new project enables physics and its Jolt backend, which this bench (no embedded
+        // runtime) loads no plugin for: said first. The Beef's enabled AngelScript too; this
+        // engine's scaffold enables no scripting plugin (the ledger records the empty
+        // NewProjectLanguages).
+        Assert.Equal(3, bench.Said.Count);
+        Assert.StartsWith("Plugins not loaded: physics_jolt, physics", bench.Said[0],
+            StringComparison.Ordinal);
+        Assert.Equal("Project created with starter content.", bench.Said[1]);
         Assert.Equal(string.Create(CultureInfo.InvariantCulture,
-            $"Project: Fresh  ({seeded})"), bench.Said[1]);
+            $"Project: Fresh  ({seeded})"), bench.Said[2]);
 
         // Saved: a fresh read of the manifest has the seed's default.
         using (EditorProject? reopened = EditorProject.Open(seeded))

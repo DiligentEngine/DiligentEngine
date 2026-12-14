@@ -23,6 +23,8 @@
     <ProjectReference Include="..\..\Editor\Diligent.Editor.Mcp\Diligent.Editor.Mcp.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Composition\Diligent.Engine.Composition.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Run\Diligent.Engine.Run.csproj" />
+    <ProjectReference Include="..\..\Plugins\Physics\Physics.Engine\Physics.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Physics\Physics.Pipeline\Physics.Pipeline.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Mcp.Reflection\Diligent.Mcp.Reflection.csproj" />
     <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Registration\Diligent.Pipeline.Registration.csproj" />
     <!-- The [Serialized] generator, for this suite's own settings record: a generator does not

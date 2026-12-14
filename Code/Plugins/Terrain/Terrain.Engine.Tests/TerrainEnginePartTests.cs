@@ -1,9 +1,13 @@
+using System.Runtime.CompilerServices;
 using Diligent.Engine.Composition;
 using Diligent.Engine.Domain;
+using Diligent.Engine.Physics;
+using Diligent.Physics.Pipeline;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Diligent.Runtime;
 using Diligent.Scenes;
+using PhysicsJolt;
 using Xunit;
 
 namespace Terrain.Tests;
@@ -20,10 +24,12 @@ namespace Terrain.Tests;
 public class TerrainEnginePartTests
 {
     /// Loaded, it adds the terrain and vegetation managers to scenes and their domains (the
-    /// factories); a host without a renderer gets neither subsystem. Unloaded, all of it goes.
+    /// factories); a host without a renderer gets neither subsystem. Unloaded, all of it goes. It
+    /// depends on physics, which needs a backend: all three are enabled.
     [Fact]
     public void ItsSceneManagersAndDomainsArriveAndLeaveWithThePlugin()
     {
+        LinkPhysics();
         SubsystemManager subsystems = new SubsystemManager();
         EnginePluginServices services = new EnginePluginServices();
         PluginHost host = new PluginHost(subsystems, HostRole.Player, "0.1.0");
@@ -35,8 +41,13 @@ public class TerrainEnginePartTests
         Assert.False(HasModule("vegetation"));
 
         PluginLoadReport report = new PluginLoadReport();
-        host.Load(["terrain"], report);
-        Assert.Single(report.Loaded);
+        host.Load(["terrain", "physics", "physics_jolt"], report);
+        Assert.Equal(3, report.Loaded.Count);
+
+        // Physics first.
+        Assert.Equal("physics_jolt", report.Loaded[0]);
+        Assert.Equal("physics", report.Loaded[1]);
+        Assert.Equal("terrain", report.Loaded[2]);
         Assert.True(SceneModuleContributions.Global.Contains(typeof(TerrainComponentManager)));
         Assert.True(SceneModuleContributions.Global.Contains(
             typeof(TerrainVegetationComponentManager)));
@@ -64,6 +75,7 @@ public class TerrainEnginePartTests
     [Fact]
     public void ItsBuildersImportersAndCreatorsArriveAndLeaveWithThePlugin()
     {
+        LinkPhysics();
         BuilderRegistry builders = new BuilderRegistry();
         ImporterRegistry importers = new ImporterRegistry();
         AssetCreatorRegistry creators = new AssetCreatorRegistry();
@@ -80,8 +92,10 @@ public class TerrainEnginePartTests
         Assert.Equal(0, creators.Count);
 
         PluginLoadReport report = new PluginLoadReport();
-        host.Load(["terrain"], report);
-        Assert.Single(report.Loaded);
+
+        // Terrain depends on physics.
+        host.Load(["terrain", "physics", "physics_jolt"], report);
+        Assert.Equal(3, report.Loaded.Count);
         Assert.NotNull(builders.Find(typeof(TerrainAsset)));
         Assert.NotNull(builders.Find(typeof(SplatmapAsset)));
         Assert.NotNull(builders.Find(typeof(VegetationMaskAsset)));
@@ -94,6 +108,15 @@ public class TerrainEnginePartTests
         Assert.Equal(0, builders.Count);
         Assert.Equal(0, importers.Count);
         Assert.Equal(0, creators.Count);
+    }
+
+    /// The physics plugins' parts, which terrain depends on, registered: nothing here touches their
+    /// assemblies before the host is made (see PluginRegistry).
+    private static void LinkPhysics()
+    {
+        RuntimeHelpers.RunModuleConstructor(typeof(PhysicsEnginePart).Module.ModuleHandle);
+        RuntimeHelpers.RunModuleConstructor(typeof(PhysicsPipelinePart).Module.ModuleHandle);
+        RuntimeHelpers.RunModuleConstructor(typeof(PhysicsJoltEnginePart).Module.ModuleHandle);
     }
 
     private static bool HasModule(string id)

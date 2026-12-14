@@ -3,6 +3,7 @@ using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Composition;
 using Diligent.Engine.Domain;
+using Diligent.Engine.Physics;
 using Diligent.Physics.Resource;
 using Diligent.Resource;
 using Diligent.Runtime;
@@ -31,6 +32,7 @@ public sealed class ProjectFolderResourcesTests
         const string Root = "scratch_project_folder_resources";
         _ = RemoveDirectoryRecursive(Root);
         _ = CreateDirectory(Root);
+        ulong physics = 0;
         try
         {
             string contentDir = Core.IO.Path.Join(Root, "Content");
@@ -38,6 +40,10 @@ public sealed class ProjectFolderResourcesTests
             _ = CreateDirectory(contentDir);
             _ = CreateDirectory(cookedDir);
             PhysicsResources.RegisterAll();
+
+            // The physical material is the physics plugin's: its domain, as the plugin adds it.
+            physics = EngineComposition.AddPluginDomain(PhysicsDomain.Module);
+            Assert.NotEqual(0u, physics);
 
             // The player's two databases, as it opens a project folder.
             NativeFileSystem contentMount = new NativeFileSystem(contentDir);
@@ -116,6 +122,11 @@ public sealed class ProjectFolderResourcesTests
         }
         finally
         {
+            if (physics != 0)
+            {
+                EngineComposition.RemovePluginDomain(physics);
+            }
+
             _ = RemoveDirectoryRecursive(Root);
         }
     }

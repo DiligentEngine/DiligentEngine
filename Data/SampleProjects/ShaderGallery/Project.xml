@@ -1,7 +1,7 @@
 <root>
 	<array name="dataVersions" count="1">
 		<u64 name="type">1950599372568842144</u64>
-		<u32 name="version">16</u32>
+		<u32 name="version">17</u32>
 	</array>
 	<object>
 		<string name="name">Shader Gallery</string>
@@ -27,7 +27,20 @@
 			<string>8684f302-3287-419c-a368-0ae4391b40c8</string>
 		</array>
 		<string name="guiLoadingDocumentId">00000000-0000-0000-0000-000000000000</string>
-		<array name="plugins" count="0"/>
+		<array name="plugins" count="2">
+			<object>
+				<string name="id">physics_jolt</string>
+				<string name="path"></string>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+			<object>
+				<string name="id">physics</string>
+				<string name="path"></string>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+		</array>
 		<array name="qualityLevelIds" count="3">
 			<string>3bd4967a-498f-49a9-ab6d-7452c147c9fa</string>
 			<string>bd1c1b23-8ca7-4ed3-b9d2-5d8d004db3f9</string>

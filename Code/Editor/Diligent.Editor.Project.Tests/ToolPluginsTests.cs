@@ -186,8 +186,9 @@ public sealed class ToolPluginsTests
 [Collection("EditorProjectContent")]
 public sealed class ScriptLanguageTests
 {
-    /// A new project enables the languages it is given and nothing by default: the Beef's default
-    /// was AngelScript, and this engine's `NewProjectLanguages` is empty.
+    /// A new project enables the languages it is given and none by default, beside physics and its
+    /// Jolt backend: the Beef's default was AngelScript, and this engine's `NewProjectLanguages` is
+    /// empty.
     [Fact]
     public void ANewProjectEnablesTheLanguagesItIsGivenAndNoneByDefault()
     {
@@ -199,7 +200,11 @@ public sealed class ScriptLanguageTests
             Assert.True(EditorProject.Create(dir, "P").IsOk);
             using EditorProject? project = EditorProject.Open(dir);
             Assert.NotNull(project);
-            Assert.Empty(project.Settings.Plugins);
+
+            // Physics and its Jolt backend, as every new project has them; no language.
+            Assert.Equal(2, project.Settings.Plugins.Count);
+            Assert.NotNull(project.Settings.FindPlugin("physics_jolt"));
+            Assert.NotNull(project.Settings.FindPlugin("physics"));
         }
         finally
         {
@@ -215,8 +220,8 @@ public sealed class ScriptLanguageTests
             Assert.True(EditorProject.Create(named, "Q", ["somelanguage"]).IsOk);
             using EditorProject? project = EditorProject.Open(named);
             Assert.NotNull(project);
-            Assert.Single(project.Settings.Plugins);
-            Assert.Equal("somelanguage", project.Settings.Plugins[0].Id);
+            Assert.Equal(3, project.Settings.Plugins.Count);
+            Assert.NotNull(project.Settings.FindPlugin("somelanguage"));
         }
         finally
         {

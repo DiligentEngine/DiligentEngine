@@ -553,8 +553,11 @@ Started, in file order rather than as one commit:
         by handle, and the world comes from an `IPhysicsBackend` behind `IPhysicsWorld`
         (`PhysicsBackends`, Jolt the one registered), which also cooks hulls and meshes for the
         collision cook. The module holds no backend: Jolt's world, its cook, its runtime, its job
-        pool and its backend are `Physics.Jolt`, the only library that links Jolt, which links
-        `Aliases.cs` as the module's other consumers do and lets the suite see its job pool
+        pool and its backend are the `physics_jolt` plugin's Foundation part
+        (`Plugins/PhysicsJolt/PhysicsJolt.Foundation`, the suite beside it as
+        `PhysicsJolt.Foundation.Tests`), the only library that links Jolt, which links
+        `Aliases.cs` as the module's other consumers do and lets the suite see its job pool. Its
+        Engine part registers the backend, made the active one, and provides `physics.backend`
   - [x] `PhysicsWorld` (1,650 lines) and its world triangles: the layer tables the broad phase and
         the pair filter are driven by, bodies, the four queries, the per body pair contact
         bookkeeping, characters and the five joint kinds. Split across six partial declarations on
@@ -1686,7 +1689,8 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       Two divergences, both the collector's doing: a factory no longer deletes the record it read,
       so a stored type that is not ours is simply a failed pattern match answering null, and the
       fixture is IDisposable rather than having a destructor, its scratch directory being file
-      work a finalizer should not do
+      work a finalizer should not do. Now the physics plugin's Foundation part,
+      `Plugins/Physics/Physics.Foundation`, its namespace unchanged
 - [x] `Fonts.Coverage.Baker` (171 code, 145 tests; measured 169 code and 228 test lines). The tooling half of `Fonts.Coverage`: TrueType bytes to a pre-rasterized atlas, so a packaged game never links stb_truetype. 6 cases, the Beef's own. `BakedFontData` keeps `Detach` although nothing is freed here, because it still says which object owns the pair next
 - [x] `Image.Resource` (126 code, 129 tests; measured 128 code and 129 test lines). COMPLETE,
       and `Imaging` under decision 19's rename.
@@ -3958,7 +3962,12 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       what went in), and the New Asset creators. The builder is at Version 2, the record having
       become geometry and cache. The ACTIVE backend cooks (`IPhysicsBackend.CookConvexHull` and
       `CookTriangleMesh`), its id hashed into the builder's `EnvironmentHash` so changing backends
-      recooks every shape; `PipelineRegistration` registers Jolt beside the builder. The shape names its mesh by identity as a hash chained read,
+      recooks every shape, the backend a backend plugin registers. Now the physics plugin's
+      Pipeline part (`Plugins/Physics/Physics.Pipeline`): `PhysicsPipelinePart` adds the two
+      builders, File > New's two creators and physics' part of a model import as a tool loads the
+      plugin, and registers the module's reflect catalog (the collision settings an import shows)
+      in its Load, where `PipelineRegistration` registered it before; the loader takes it back.
+      4 cases with the part's. The shape names its mesh by identity as a hash chained read,
       and accepts either the mesh's cooked product or the asset that embeds the same source,
       because which one a database resolves to is what differs between an editor cook and a
       headless one.
@@ -4228,7 +4237,9 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       188 in C#). COMPLETE, 7 cases, the Beef's 7. The pipeline's one fan in point, and the held
       line went in with `Engine.Audio` the same day: every builder, importer, New Asset creator and
       type registration the engine ships, with the audio's sequence tracks among them. The section
-      below says what the no-scripting decision took out and what it did to the counts.
+      below says what the no-scripting decision took out and what it did to the counts. Physics'
+      two builders, two creators, its model import part and its reflect catalog are its plugin's
+      now (24 builders and 26 creators besides the GUI's two).
 
 ### Wave 12: 5 of 5, COMPLETE (14,610 code, 9,578 tests)
 
@@ -4325,6 +4336,16 @@ Not Foundation or Pipeline, but the five Engine modules that close them: `Render
       whichever body held slot nought, and `= default` on a removed component's handle left it
       naming a live body. Only `new BodyId()` is the invalid handle. `JointId` and `CharacterId`
       are generation based, where `default` IS invalid, which is what made the slip easy.
+      NOW THE PHYSICS PLUGIN'S ENGINE PART (`Plugins/Physics/Physics.Engine`, the suite beside it,
+      63 cases with the part's two): `PhysicsEnginePart` adds the five managers as scene
+      contributions, the physics domain (its resources and catalog, no scene content) and the
+      subsystem, and a scene's world no longer falls back to registering Jolt. The heightfield's
+      resource is the composition's own domain. The script surface the Beef's part published is
+      gone with the scripting. The stock hosts link the two plugins' parts as they link the other
+      official plugins' (each host's `LinkedPlugins`, the editor every part, the tools all but the
+      Editor one, the player the Engine ones), since a C# part registers only as its assembly
+      loads; the tests and the playground run the parts' module constructors by name, as
+      `Integration.Plugins` does
 - [x] `Engine.Scene` (228 code, 229 tests; measured 198 code and 236 test lines), as
       `Diligent.Engine.Scenes` by decision 19. COMPLETE, 5 cases, the Beef's 5. The application
       level scene driver: it owns the registry, fans the composition and the three observer
@@ -4519,9 +4540,10 @@ module by decision 34, and its row below says what that means.
       put a plugin's own script types on every surface the process binds against. A native
       behaviour calls the engine, so neither remains. `EngineThunkTests` drove a scene entirely
       through that surface, which is why it goes too.
-      THE COUNTS, MEASURED rather than carried over: 11 domains (10 with scene content), 22
-      resource modules and 28 factory descriptions, of which 26 are created for a host that
-      provides nothing. The Beef had 22 modules and 29 descriptions: the module count is the same
+      THE COUNTS, MEASURED rather than carried over: 11 domains (9 with scene content, the
+      heightfield's a domain of its own now that physics is a plugin), 21 resource modules and 26
+      factory descriptions, of which 24 are created for a host that provides nothing. The Beef had
+      21 modules and 27 descriptions: the module count is the same
       because `behavior` stands where the scripting's module stood, and the description count is
       one lower because the script project assembly's factory went with it.
       ONE REAL DEFECT THE TRIPWIRE CAUGHT, in another module: `NetworkComponent` and
@@ -4739,7 +4761,9 @@ module by decision 34, and its row below says what that means.
       (`LanguagesBecamePlugins`) is EMPTY rather than removed: the Beef's one entry was AngelScript,
       which this engine does not have, and the table stays because what asks it is the editor's
       project open, which still has the question. Data version 16 is kept for the same reason: a
-      project written at 16 must still read here.
+      project written at 16 must still read here. Version 17 is physics', as the Beef's: a project
+      of 9 to 16 reads with `physics` and `physics_jolt` enabled, and a new project enables both
+      (`EditorProject.NewProjectPlugins`).
 - [x] `Engine.Run` (2,876 code, 1,771 tests; measured 2,876 code and 1,771 test lines, 2,642 and
       1,893 in C#). COMPLETE, 46 cases, the Beef's 46. ONE RUNNING GAME as an object: its scene
       group and that group's event bus, its own action runtime and the source it reads (which is
@@ -5473,7 +5497,10 @@ scripting decision does not port. The script MCP tools and the script creators w
       collision groups section and physics' notes, moved out of `Editor.Scene`, which no longer
       references physics; 9 gizmo cases moved with them from `Editor.Scene`'s suite, for 15. Being
       under `Diligent.Editor`, a `Scene` here would be the editor's namespace, so the scene type is
-      written `Diligent.Scenes.Scene`
+      written `Diligent.Scenes.Scene`. Now the physics plugin's Editor part
+      (`Plugins/Physics/Physics.Editor`): `PhysicsEditorPart` adds the page with its thumbnails and
+      the scene editor's additions as the editor loads the plugin, and takes both back, so
+      `Editor.Main` registers neither
 - [x] `Editor.Shaders` (315 code, 167 tests; measured 315 code lines over 1 file and 167 test
       lines, 397 over 2 C# files and 187 over 1, 2 cases). COMPLETE. A custom shader's HLSL on the
       code pages' base, checked a moment after each edit through `ShaderCheck` against the engine's
@@ -5743,7 +5770,8 @@ scripting decision does not port. The script MCP tools and the script creators w
       THE SCRIPT PAGE'S REGISTRATION IS GONE with `Editor.Script`, and so is the script surface it
       was given; everything else a domain registers is here in the Beef's order, with the model
       file's import preview beside the mesh page's registration. The two thumbnail generator
-      tripwires (four from an image, seven staged in a scene) carry over as they were.
+      tripwires (four from an image, six staged in a scene: the collision shape's is the physics
+      plugin's) carry over as they were.
 
       THE COLLECTION'S OWN SUITE comes with it (`Sedulous.Editor.Tests`, which had no module of its
       own): the asset pipeline base the editor stands on, an asset's source path and settings round

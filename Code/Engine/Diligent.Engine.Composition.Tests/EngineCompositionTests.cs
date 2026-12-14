@@ -17,8 +17,9 @@ public sealed class EngineCompositionTests
     [Fact]
     public void OneListOfDomainsAnswersTheSceneAndResourceFacets()
     {
-        // Eleven domains: ten with scene content (the GUI's the last), and input with none.
-        // Particles, terrain and navigation are plugins', added while they are enabled.
+        // Eleven domains: nine with scene content (the GUI's the last), and input and the
+        // heightfield with none. Particles, terrain, navigation and physics are plugins', added
+        // while they are enabled.
         List<DomainModule> modules = EngineComposition.Modules;
         Assert.True(modules.Count == 11, $"{modules.Count} domains");
         int withScene = 0;
@@ -30,7 +31,7 @@ public sealed class EngineCompositionTests
             }
         }
 
-        Assert.Equal(10, withScene);
+        Assert.Equal(9, withScene);
 
         // Each domain id once; input is listed though it has no scene content.
         bool sawInput = false;
@@ -51,13 +52,13 @@ public sealed class EngineCompositionTests
         Assert.True(sawInput);
 
         // Twenty one resource modules, each id once: the GUI's documents and sheets among them,
-        // its vector images and fonts, the sequences, and the sequence track kinds of the render,
-        // the animation and the audio. The particle effect's, the terrain's and the navigation
-        // zone's are their plugins'. The Beef had TWENTY TWO: the script project assembly's module
-        // goes with the scripting.
+        // its vector images and fonts, the sequences, the heightfield, and the sequence track kinds
+        // of the render, the animation and the audio. The particle effect's, the terrain's, the
+        // navigation zone's and physics' are their plugins'. The Beef had twenty one as well:
+        // behavior's stands where the script project assembly's stood.
         List<ResourceModule> resources = [];
         EngineComposition.ResourceModules(resources);
-        Assert.True(resources.Count == 22,
+        Assert.True(resources.Count == 21,
             $"{resources.Count} resource modules: {string.Join(", ", resources.ConvertAll(m => m.Id))}");
         for (int i = 0; i < resources.Count; i++)
         {
@@ -67,13 +68,14 @@ public sealed class EngineCompositionTests
             }
         }
 
-        // Twenty eight factory descriptions (the Beef's twenty nine less the script project
-        // assembly's): the scene's prefabs, the quality levels and the sequences among them, the
+        // Twenty six factory descriptions (the Beef's twenty seven less the script project
+        // assembly's; the collision shape's and the physical material's are physics' plugin's):
+        // the scene's prefabs, the quality levels and the sequences among them, the
         // GUI's documents and sheets the last two, each naming its product and cooked form; after
         // the resource facet runs, every cooked form is a registered serializable.
         List<ResourceFactoryDesc> descriptions = [];
         EngineComposition.FactoryDescriptions(descriptions);
-        Assert.True(descriptions.Count == 28,
+        Assert.True(descriptions.Count == 26,
             $"{descriptions.Count} descriptions: {string.Join(", ", descriptions.ConvertAll(d => d.Cooked.Name))}");
         EngineComposition.RegisterResourceTypes();
         foreach (ResourceFactoryDesc desc in descriptions)
@@ -148,7 +150,8 @@ public sealed class EngineCompositionTests
         TypeCatalog catalog = new TypeCatalog();
         EngineComposition.RegisterReflectionCatalogs(catalog);
 
-        // Nine of the eleven domains describe types; net and spline have none to describe.
+        // Eight of the eleven domains describe types; net, spline and the heightfield have none to
+        // describe (physics' types are its plugin's).
         int withReflection = 0;
         foreach (DomainModule domain in EngineComposition.Modules)
         {
@@ -158,7 +161,7 @@ public sealed class EngineCompositionTests
             }
         }
 
-        Assert.Equal(9, withReflection);
+        Assert.Equal(8, withReflection);
 
         // One type from each of them, because a facet that composes eight of nine libraries
         // looks exactly like one that composes all nine until something names them. The prefabs
@@ -168,7 +171,6 @@ public sealed class EngineCompositionTests
         Assert.NotNull(catalog.Find("Diligent.Engine.Behavior.SceneBehaviorSettings"));
         Assert.NotNull(catalog.Find("Diligent.Engine.Render.CameraComponent"));
         Assert.NotNull(catalog.Find("Diligent.Engine.Animation.AnimationGraphComponent"));
-        Assert.NotNull(catalog.Find("Diligent.Engine.Physics.ColliderComponent"));
         Assert.NotNull(catalog.Find("Diligent.Engine.Audio.SoundSequenceTrack"));
         Assert.NotNull(catalog.Find("Diligent.Engine.GUI.GuiCanvasComponent"));
 
@@ -223,8 +225,9 @@ public sealed class EngineCompositionTests
         NoResourceServices none = new NoResourceServices();
         EngineComposition.CreateFactories(set, none);
 
-        // Twenty eight described, the two needing a service skipped.
-        Assert.True(set.Count == 26, $"{set.Count} factories");
+        // Twenty six described (the collision shape's and the physical material's are their
+        // plugin's), the two needing a service skipped.
+        Assert.True(set.Count == 24, $"{set.Count} factories");
 
         // The two skipped name what they wanted: the graphics device and the shader system.
         Assert.Equal(2, set.Skipped.Count);
@@ -262,7 +265,7 @@ public sealed class EngineCompositionTests
 
         // A second call adds nothing.
         EngineComposition.CreateFactories(set, none);
-        Assert.True((set.Count == 26) && (set.Skipped.Count == 2));
+        Assert.True((set.Count == 24) && (set.Skipped.Count == 2));
     }
 
     private static void RegisterPluginTypes() => s_pluginTypesRegistered++;

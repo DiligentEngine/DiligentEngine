@@ -64,7 +64,7 @@ public sealed class ProjectManifestTests
 
         Assert.True(ProjectManifest.Save(fs, settings, "Project.xml").IsOk);
         string saved = System.IO.File.ReadAllText(scratch.PathOf("Project.xml"));
-        Assert.Contains("<u32 name=\"version\">16</u32>", saved, StringComparison.Ordinal);
+        Assert.Contains("<u32 name=\"version\">17</u32>", saved, StringComparison.Ordinal);
         Assert.DoesNotContain("defaultUiThemeId", saved, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"loadingDocumentId\"", saved, StringComparison.Ordinal);
         Assert.True(!saved.Contains("renderMsaaSamples", StringComparison.Ordinal),
@@ -108,18 +108,20 @@ public sealed class ProjectManifestTests
             "after the dropped path");
         Assert.Equal(2u, settings.MsaaSamplesBeforeLevels);
 
-        // The path is lost, not migrated into a plugin entry; particles, terrain and navigation,
-        // built in at version 10, are the plugins it enables.
-        Assert.True((settings.Plugins.Count == 3) && (settings.Plugins[0].Id == "particles")
+        // The path is lost, not migrated into a plugin entry; particles, terrain, navigation and
+        // physics with its Jolt backend, built in at version 10, are the plugins it enables.
+        Assert.True((settings.Plugins.Count == 5) && (settings.Plugins[0].Id == "particles")
             && (settings.Plugins[0].Path.Length == 0), "the path is lost, not migrated");
         Assert.True((settings.Plugins[1].Id == "terrain")
             && (settings.Plugins[1].Path.Length == 0));
         Assert.True((settings.Plugins[2].Id == "navigation")
             && (settings.Plugins[2].Path.Length == 0));
+        Assert.True((settings.Plugins[3].Id == "physics_jolt")
+            && (settings.Plugins[4].Id == "physics"));
 
         Assert.True(ProjectManifest.Save(fs, settings, "Project.xml").IsOk);
         string saved = System.IO.File.ReadAllText(scratch.PathOf("Project.xml"));
-        Assert.Contains("<u32 name=\"version\">16</u32>", saved, StringComparison.Ordinal);
+        Assert.Contains("<u32 name=\"version\">17</u32>", saved, StringComparison.Ordinal);
         Assert.DoesNotContain("nativeModule", saved, StringComparison.Ordinal);
         Assert.DoesNotContain("renderMsaaSamples", saved, StringComparison.Ordinal);
     }
@@ -160,7 +162,7 @@ public sealed class ProjectManifestTests
 
         Assert.True(ProjectManifest.Save(fs, settings, "Project.xml").IsOk);
         string saved = System.IO.File.ReadAllText(scratch.PathOf("Project.xml"));
-        Assert.Contains("<u32 name=\"version\">16</u32>", saved, StringComparison.Ordinal);
+        Assert.Contains("<u32 name=\"version\">17</u32>", saved, StringComparison.Ordinal);
         Assert.True(
             saved.Contains("<string name=\"runBehavior\">Scripts/Game</string>",
                 StringComparison.Ordinal), saved);
@@ -227,7 +229,7 @@ public sealed class ProjectManifestTests
     {
         using ProjectScratch scratch = new ProjectScratch(Scratch);
 
-        // A manifest as version 12 wrote it: versions 13 to 16 changed no field, so the current one
+        // A manifest as version 12 wrote it: versions 13 to 17 changed no field, so the current one
         // with its version set back.
         NativeFileSystem fs = new NativeFileSystem(Scratch);
         {
@@ -236,44 +238,47 @@ public sealed class ProjectManifestTests
         }
 
         string current = System.IO.File.ReadAllText(scratch.PathOf("Project.xml"));
-        Assert.Contains("<u32 name=\"version\">16</u32>", current, StringComparison.Ordinal);
+        Assert.Contains("<u32 name=\"version\">17</u32>", current, StringComparison.Ordinal);
         Assert.True(fs.Save("Project.xml", Encoding.UTF8.GetBytes(AtVersion(current, 12))).IsOk);
         ProjectSettings settings = new ProjectSettings();
         Assert.True(ProjectManifest.Load(fs, settings, "Project.xml").IsOk);
         Assert.True(settings.FindPlugin("particles") != null, "enabled: it had them built in");
         Assert.True(settings.FindPlugin("terrain") != null, "and terrain");
         Assert.True(settings.FindPlugin("navigation") != null, "and navigation");
-        Assert.Equal(3, settings.Plugins.Count);
+        Assert.True((settings.FindPlugin("physics") != null)
+            && (settings.FindPlugin("physics_jolt") != null), "and physics with its backend");
+        Assert.Equal(5, settings.Plugins.Count);
 
         // Saved at the current version, and read again: still once each.
         Assert.True(ProjectManifest.Save(fs, settings, "Project.xml").IsOk);
         ProjectSettings reread = new ProjectSettings();
         Assert.True(ProjectManifest.Load(fs, reread, "Project.xml").IsOk);
-        Assert.Equal(3, reread.Plugins.Count);
+        Assert.Equal(5, reread.Plugins.Count);
 
         // A version 12 manifest that already lists them (written by a build that had the plugins)
         // keeps the one entry each.
         string listedText = System.IO.File.ReadAllText(scratch.PathOf("Project.xml"));
-        Assert.Contains("<u32 name=\"version\">16</u32>", listedText, StringComparison.Ordinal);
+        Assert.Contains("<u32 name=\"version\">17</u32>", listedText, StringComparison.Ordinal);
         Assert.Contains("particles", listedText, StringComparison.Ordinal);
         Assert.True(fs.Save("Project.xml",
             Encoding.UTF8.GetBytes(AtVersion(listedText, 12))).IsOk);
         ProjectSettings listed = new ProjectSettings();
         Assert.True(ProjectManifest.Load(fs, listed, "Project.xml").IsOk);
-        Assert.True(listed.Plugins.Count == 3, "listed already: not added twice");
+        Assert.True(listed.Plugins.Count == 5, "listed already: not added twice");
 
-        // Version 13, written after particles left and before terrain did: terrain and navigation.
+        // Version 13, written after particles left and before terrain did: terrain, navigation and
+        // physics.
         Assert.True(fs.Save("Project.xml", Encoding.UTF8.GetBytes(AtVersion(current, 13))).IsOk);
         ProjectSettings between = new ProjectSettings();
         Assert.True(ProjectManifest.Load(fs, between, "Project.xml").IsOk);
-        Assert.True((between.Plugins.Count == 2) && (between.FindPlugin("terrain") != null)
+        Assert.True((between.Plugins.Count == 4) && (between.FindPlugin("terrain") != null)
             && (between.FindPlugin("navigation") != null), "particles were a plugin by then");
 
-        // Version 14, written after terrain left and before navigation did: navigation alone.
+        // Version 14, written after terrain left and before navigation did: navigation and physics.
         Assert.True(fs.Save("Project.xml", Encoding.UTF8.GetBytes(AtVersion(current, 14))).IsOk);
         ProjectSettings later = new ProjectSettings();
         Assert.True(ProjectManifest.Load(fs, later, "Project.xml").IsOk);
-        Assert.True((later.Plugins.Count == 1) && (later.FindPlugin("navigation") != null),
+        Assert.True((later.Plugins.Count == 3) && (later.FindPlugin("navigation") != null),
             "terrain was a plugin by then");
 
         // A language is not enabled by the read. The Beef's one language plugin was AngelScript,
@@ -282,16 +287,25 @@ public sealed class ProjectManifestTests
         Assert.True(fs.Save("Project.xml", Encoding.UTF8.GetBytes(AtVersion(current, 15))).IsOk);
         ProjectSettings fifteen = new ProjectSettings();
         Assert.True(ProjectManifest.Load(fs, fifteen, "Project.xml").IsOk);
-        Assert.True((fifteen.Plugins.Count == 0)
-            && (fifteen.FindPlugin("angelscript") == null));
+        Assert.True((fifteen.Plugins.Count == 2)
+            && (fifteen.FindPlugin("angelscript") == null), "physics, still built in then");
         Assert.True((fifteen.ReadDataVersion == 15) && fifteen.ReadBefore(16)
             && !fifteen.ReadBefore(15));
         Assert.Equal(14u, later.ReadDataVersion);
+
+        // Version 16, written after AngelScript left and before physics did: physics and its Jolt
+        // backend, which left at 17.
+        Assert.True(fs.Save("Project.xml", Encoding.UTF8.GetBytes(AtVersion(current, 16))).IsOk);
+        ProjectSettings sixteen = new ProjectSettings();
+        Assert.True(ProjectManifest.Load(fs, sixteen, "Project.xml").IsOk);
+        Assert.True((sixteen.Plugins.Count == 2) && (sixteen.FindPlugin("physics_jolt") != null)
+            && (sixteen.FindPlugin("physics") != null));
         Assert.True(fs.Save("Project.xml", Encoding.UTF8.GetBytes(current)).IsOk);
         ProjectSettings currentRead = new ProjectSettings();
         Assert.True(ProjectManifest.Load(fs, currentRead, "Project.xml").IsOk);
-        Assert.True((currentRead.ReadDataVersion == 16) && !currentRead.ReadBefore(16),
+        Assert.True((currentRead.ReadDataVersion == 17) && !currentRead.ReadBefore(17),
             "a current manifest enables no language");
+        Assert.True(currentRead.Plugins.Count == 0, "nor physics");
 
         // Turned off at the current version: they stay off.
         reread.Plugins.Clear();
@@ -686,7 +700,7 @@ public sealed class ProjectManifestTests
 
     /// The same document with its data version set to `version`.
     private static string AtVersion(string manifest, uint version) =>
-        manifest.Replace("<u32 name=\"version\">16</u32>",
+        manifest.Replace("<u32 name=\"version\">17</u32>",
             $"<u32 name=\"version\">{version}</u32>", StringComparison.Ordinal);
 
     /// `text` without the element from `open` to the first `close` after it.

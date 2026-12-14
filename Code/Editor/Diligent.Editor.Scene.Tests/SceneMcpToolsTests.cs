@@ -30,6 +30,7 @@ public class SceneMcpToolsTests
     [Fact]
     public void PageAddressingTheSelectionRoundTripItsRefusalsAndTheSimulateControl()
     {
+        PhysicsAsLoaded.Enable();
         Guid sceneA = Guid.NewGuid();
         Guid sceneB = Guid.NewGuid();
         Guid material = Guid.NewGuid();
@@ -135,6 +136,7 @@ public class SceneMcpToolsTests
     [Fact]
     public void EntityInspectReadsARunningGamesSceneThroughItsGameScenePage()
     {
+        PhysicsAsLoaded.Enable();
         EditorContext context = new EditorContext();
         HeadlessGameScenePage primary = (HeadlessGameScenePage)context.AdoptPage(
             new HeadlessGameScenePage(GameScenePages.PrimaryPieId))!;
@@ -169,6 +171,7 @@ public class SceneMcpToolsTests
     [Fact]
     public void EntityInspectReadsAnEntityAndItsComponentsThroughReflection()
     {
+        PhysicsAsLoaded.Enable();
         EditorContext context = new EditorContext();
         Guid sceneId = Guid.NewGuid();
         HeadlessScenePage page =
@@ -266,6 +269,7 @@ public class SceneMcpToolsTests
     [Fact]
     public void ComponentSetWritesOneFieldThroughTheUndoPath()
     {
+        PhysicsAsLoaded.Enable();
         EditorContext context = new EditorContext();
         Guid sceneId = Guid.NewGuid();
         HeadlessScenePage page =
@@ -385,6 +389,7 @@ public class SceneMcpToolsTests
     [Fact]
     public void ComponentSetWritesEveryValueShapeAndRefusesAReadOnlyField()
     {
+        PhysicsAsLoaded.Enable();
         EditorContext context = new EditorContext();
         Guid sceneId = Guid.NewGuid();
         HeadlessScenePage page =
@@ -480,6 +485,7 @@ public class SceneMcpToolsTests
     [Fact]
     public void ComponentSetWritesAListAsOneUndoStep()
     {
+        PhysicsAsLoaded.Enable();
         EditorContext context = new EditorContext();
         Guid sceneId = Guid.NewGuid();
         HeadlessScenePage page =
@@ -589,6 +595,7 @@ public class SceneMcpToolsTests
     [Fact]
     public void ComponentSetWritesAListOfObjectsWhole()
     {
+        PhysicsAsLoaded.Enable();
         EditorContext context = new EditorContext();
         Guid sceneId = Guid.NewGuid();
         HeadlessScenePage page =
@@ -653,6 +660,7 @@ public class SceneMcpToolsTests
     [Fact]
     public void ViewportFrameFramesNamedEntitiesOrTheSelectionAtOnce()
     {
+        PhysicsAsLoaded.Enable();
         EditorContext context = new EditorContext();
         HeadlessScenePage page = (HeadlessScenePage)context.AdoptPage(
             new HeadlessScenePage("Bistro", Guid.NewGuid()))!;
@@ -702,6 +710,7 @@ public class SceneMcpToolsTests
     [Fact]
     public void TheViewportCameraAndScreenshotTools()
     {
+        PhysicsAsLoaded.Enable();
         EditorContext context = new EditorContext();
         Guid sceneId = Guid.NewGuid();
         HeadlessScenePage page =
@@ -848,6 +857,7 @@ public class SceneMcpToolsTests
     [Fact]
     public void ViewportRunPlaysATimelineIntoAPagesViewport()
     {
+        PhysicsAsLoaded.Enable();
         EditorContext context = new EditorContext();
         Guid sceneId = Guid.NewGuid();
         HeadlessScenePage page =

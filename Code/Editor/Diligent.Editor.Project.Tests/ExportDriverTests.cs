@@ -955,7 +955,8 @@ public sealed class ExportDriverTests
     public void CollectSceneStreamsKeysWhatTheStagerAcceptsWalkingNestedGroups()
     {
         using Scratch scratch = new Scratch("scratch_scene_streams");
-        Assert.True(EditorProject.Create(scratch.Path, "Streams").IsOk);
+        // No language and no plugin: the fake template has none.
+        Assert.True(EditorProject.Create(scratch.Path, "Streams", [], []).IsOk);
         using EditorProject? project = EditorProject.Open(scratch.Path);
         Assert.NotNull(project);
         Group root = project.SourceDb.RootGroup;

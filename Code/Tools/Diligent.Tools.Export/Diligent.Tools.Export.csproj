@@ -33,6 +33,9 @@
     <ProjectReference Include="..\..\Plugins\Particles\Particles.Pipeline\Particles.Pipeline.csproj" />
     <ProjectReference Include="..\..\Plugins\Terrain\Terrain.Engine\Terrain.Engine.csproj" />
     <ProjectReference Include="..\..\Plugins\Terrain\Terrain.Pipeline\Terrain.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Plugins\Physics\Physics.Engine\Physics.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\PhysicsJolt\PhysicsJolt.Engine\PhysicsJolt.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Physics\Physics.Pipeline\Physics.Pipeline.csproj" />
   </ItemGroup>
 
 </Project>

@@ -50,6 +50,12 @@ public sealed class DomainEventWorld : IDisposable
         Behaviors = Context.AddSubsystem<BehaviorSubsystem>();
         m_behaviorModule = new SceneModule("behavior",
             BehaviorDomain.AddBehaviorSceneManagers, null);
+        if (!withAnimation)
+        {
+            // The backend a host's physics_jolt plugin registers.
+            JoltPhysics.Register();
+        }
+
         m_domainModule = withAnimation
             ? new SceneModule("animation", AnimationScene.AddAnimationSceneManagers, null)
             : new SceneModule("physics", PhysicsScene.AddPhysicsSceneManagers, null);

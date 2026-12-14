@@ -35,10 +35,11 @@ public class CompositionPipelineTests
             List<ResourceFactoryDesc> descriptions = [];
             EngineComposition.FactoryDescriptions(descriptions);
 
-            // The Beef's twenty nine less the script project assembly's, which goes with the
+            // The Beef's twenty seven less the script project assembly's, which goes with the
             // scripting: the scene's prefabs, the quality levels, the sequences and the GUI's
-            // documents and sheets; the particle effect's and the terrain's are their plugins'.
-            Assert.Equal(28, descriptions.Count);
+            // documents and sheets; the particle effect's, the terrain's, the navigation zone's and
+            // physics' are their plugins'.
+            Assert.Equal(26, descriptions.Count);
 
             int forms = 0;
             int authored = 0;
@@ -86,8 +87,9 @@ public class CompositionPipelineTests
             // game's own C# project by the pipeline's behaviour cook.
             Assert.Empty(unbuilt);
 
-            // The Beef's thirty less the script project assembly's.
-            Assert.Equal(29, forms);
+            // The Beef's twenty eight less the script project assembly's (physics' two are its
+            // plugin's).
+            Assert.Equal(27, forms);
             Assert.Equal(1, authored);
         }
     }

@@ -21,7 +21,7 @@
     <ProjectReference Include="..\Navigation.Editor\Navigation.Editor.csproj" />
     <ProjectReference Include="..\..\Terrain\Terrain.Engine\Terrain.Engine.csproj" />
     <ProjectReference Include="..\..\..\Editor\Diligent.Editor.Project\Diligent.Editor.Project.csproj" />
-    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Physics\Diligent.Engine.Physics.csproj" />
+    <ProjectReference Include="..\..\Physics\Physics.Engine\Physics.Engine.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
   </ItemGroup>
 

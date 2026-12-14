@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The physics plugin's authoring side: the physical material and collision shape assets, the
+       builder that cooks a mesh into a convex hull or a triangle mesh with a material slot per
+       face, the New Asset creators, and physics' part of a model import (its collision shapes and
+       the colliders they put on the model's prefab), and the part that adds them to a tool whose
+       project enables the plugin. Tooling only. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Physics.Pipeline</RootNamespace>
+    <AssemblyName>Physics.Pipeline</AssemblyName>
+    <Description>The physics assets, their builders and their creators.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary: see ParticlesEnginePart. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="Physics.Pipeline.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Geometry\Diligent.Geometry.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Geometry.Resource\Diligent.Geometry.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Physics\Diligent.Physics.csproj" />
+    <ProjectReference Include="..\Physics.Foundation\Physics.Foundation.csproj" />
+    <ProjectReference Include="..\..\..\Pipeline\Diligent.Geometry.Pipeline\Diligent.Geometry.Pipeline.csproj" />
+    <ProjectReference Include="..\..\..\Pipeline\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Models\Diligent.Models.csproj" />
+    <ProjectReference Include="..\..\..\Pipeline\Diligent.ModelImporter\Diligent.ModelImporter.csproj" />
+    <ProjectReference Include="..\..\..\Pipeline\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\..\..\Pipeline\Diligent.Scenes.Pipeline\Diligent.Scenes.Pipeline.csproj" />
+    <ProjectReference Include="..\Physics.Engine\Physics.Engine.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

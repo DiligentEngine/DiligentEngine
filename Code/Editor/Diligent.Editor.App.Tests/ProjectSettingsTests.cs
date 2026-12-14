@@ -555,7 +555,7 @@ public class ProjectSettingsTests
             _ = FileSystem.RemoveDirectoryRecursive(Dir);
 
             // No plugin: the sections are the settings'.
-            Assert.True(EditorProject.Create(Dir, "Settings", []).IsOk);
+            Assert.True(EditorProject.Create(Dir, "Settings", [], []).IsOk);
 
             EditorProject? project = EditorProject.Open(Dir);
             Assert.NotNull(project);

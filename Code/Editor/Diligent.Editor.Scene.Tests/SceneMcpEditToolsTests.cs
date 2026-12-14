@@ -22,6 +22,7 @@ public class SceneMcpEditToolsTests
     [Fact]
     public void AnAgentBuildsALevelOneUndoStepAtATime()
     {
+        PhysicsAsLoaded.Enable();
         EditorContext context = new EditorContext();
         EditablePage page = (EditablePage)context.AdoptPage(new EditablePage(Guid.NewGuid()))!;
         context.SetActivePage(page);

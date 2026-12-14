@@ -33,7 +33,8 @@ public sealed class ExportProjectFixture : IDisposable
         SceneResources.RegisterAll();
         GeometryPipeline.RegisterAll();
 
-        Assert.True(EditorProject.Create(ProjectDirectory, "Export").IsOk);
+        // No language and no plugin: the fake template has none.
+        Assert.True(EditorProject.Create(ProjectDirectory, "Export", [], []).IsOk);
         EditorProject? project = EditorProject.Open(ProjectDirectory);
         Assert.NotNull(project);
         Project = project;

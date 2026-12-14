@@ -201,7 +201,8 @@ public sealed class ExportAndroidTests
         _ = FileSystem.RemoveDirectoryRecursive(Dir);
         try
         {
-            Assert.True(EditorProject.Create(Dir, "Relative").IsOk);
+            // No language and no plugin: the fake template has none.
+            Assert.True(EditorProject.Create(Dir, "Relative", [], []).IsOk);
             using EditorProject? project = EditorProject.Open(Dir);
             Assert.NotNull(project);
             ExportPreset preset = new ExportPreset

@@ -12,7 +12,6 @@ using Diligent.Editor.Heightfield;
 using Diligent.Editor.Image;
 using Diligent.Editor.Input;
 using Diligent.Editor.Materials;
-using Diligent.Editor.Physics;
 using Diligent.Editor.Play;
 using Diligent.Editor.Render;
 using Diligent.Editor.Scene;
@@ -37,11 +36,12 @@ namespace Diligent.Editor.Main;
 public static class EditorRegistration
 {
     /// The thumbnail generators the domains fold in: four drawn from an image (heightfield,
-    /// texture, font, audio clip), seven staged in a scene (mesh, material, prefab, scene,
-    /// skeleton, model manifest, collision shape). A plugin's come with it when a project enables
-    /// it (the splat map's from the terrain plugin, the particle effect's from the particles one).
+    /// texture, font, audio clip), six staged in a scene (mesh, material, prefab, scene, skeleton,
+    /// model manifest). A plugin's come with it when a project enables it (the splat map's from the
+    /// terrain plugin, the particle effect's from the particles one, the collision shape's from the
+    /// physics one).
     private const int ThumbnailGenerators = 4;
-    private const int SceneThumbnailGenerators = 7;
+    private const int SceneThumbnailGenerators = 6;
 
     /// `meshScenes`: plain meshes drawn from retained mesh scenes (false: --no-mesh-scene).
     ///
@@ -77,7 +77,6 @@ public static class EditorRegistration
         // The scene editor: its pages, its actions, its MCP live tools, and its services (the
         // document types, the export's scene seams, a model import's prefab and scene).
         SceneEditor.Register(context, host, app);
-        PhysicsSceneEditor.Register(); // the collider gizmos, the collision groups, physics' notes
 
         // Play in editor: the Game tabs (Play, Play New Instance), the game-audio preference, the
         // PIE tools.
@@ -99,7 +98,6 @@ public static class EditorRegistration
 
         // Static and skinned.
         MeshEditor.Register(context, pageServices);
-        CollisionShapeEditor.Register(context, pageServices);
         MaterialEditor.Register(context, pageServices);
 
         // Every profile asset.

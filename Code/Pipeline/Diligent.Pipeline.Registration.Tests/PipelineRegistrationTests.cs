@@ -31,8 +31,6 @@ public sealed class PipelineRegistrationTests
         PipelineRegistration.RegisterAllBuilders(registry, DataRoot.FindDataRoot());
         Assert.True(registry.Count == PipelineRegistration.BuilderCount,
             $"{registry.Count} builders");
-        // The collision cook asks the project's physics backend: the engine's own is there.
-        Assert.NotNull(Diligent.Physics.PhysicsBackends.Find(Diligent.Physics.JoltPhysics.BackendId));
 
         // Each handles its own asset type: no two builders claim one.
         List<Type> seen = [];

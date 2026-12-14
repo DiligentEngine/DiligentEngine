@@ -19,7 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.ModelImporter\Diligent.ModelImporter.csproj" />
-    <ProjectReference Include="..\Diligent.Physics.Pipeline\Diligent.Physics.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Plugins\Physics\Physics.Pipeline\Physics.Pipeline.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
     <ProjectReference Include="..\Diligent.Pipeline.Cook\Diligent.Pipeline.Cook.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />

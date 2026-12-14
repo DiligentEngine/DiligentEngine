@@ -34,7 +34,7 @@ public static class ProjectOpenTools
         _ = createSchema.Arr("languages", "string",
             "the script languages to enable, by plugin id; [] for none. Default: none, this engine ships no language plugin");
         server.RegisterTool("project_create",
-            "Scaffold a new project (the manifest + the standard directory layout) at a directory, seeded with the editor's starter content (Roboto as the default UI font, the default sky, every primitive). Does not open it - call project_open next.",
+            "Scaffold a new project (the manifest + the standard directory layout) at a directory, seeded with the editor's starter content (Roboto as the default UI font, the default sky, every primitive), with physics and its Jolt backend enabled (the physics and physics_jolt plugins). Does not open it - call project_open next.",
             createSchema.Build(), ToolAnnotations.Creates.OpenWorld,
             (JsonValue arguments, JsonValue outResult, out string outError) =>
                 ToolOutcomes.From(Create(paths, dataRoot, arguments, outResult, out outError)));

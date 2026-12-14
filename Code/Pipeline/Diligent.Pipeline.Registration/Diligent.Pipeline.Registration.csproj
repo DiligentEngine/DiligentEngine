@@ -23,8 +23,6 @@
     <ProjectReference Include="..\Diligent.Input.Pipeline\Diligent.Input.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.Materials.Pipeline\Diligent.Materials.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.ModelImporter\Diligent.ModelImporter.csproj" />
-    <ProjectReference Include="..\Diligent.Physics.Pipeline\Diligent.Physics.Pipeline.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Physics.Jolt\Diligent.Physics.Jolt.csproj" />
     <ProjectReference Include="..\Diligent.Pipeline.Core\Diligent.Pipeline.Core.csproj" />
     <ProjectReference Include="..\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
     <ProjectReference Include="..\Diligent.PropertyAnimation.Pipeline\Diligent.PropertyAnimation.Pipeline.csproj" />

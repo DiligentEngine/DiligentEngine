@@ -113,6 +113,11 @@ public sealed partial class EditorProject : IDisposable
     public static System.Collections.ObjectModel.ReadOnlyCollection<string> NewProjectLanguages { get; } =
         new System.Collections.ObjectModel.ReadOnlyCollection<string>([]);
 
+    /// The plugins every new project enables beside its languages: physics and its Jolt backend, so
+    /// a new game has rigid bodies and colliders as it had when physics was the engine's.
+    public static System.Collections.ObjectModel.ReadOnlyCollection<string> NewProjectPlugins { get; } =
+        new System.Collections.ObjectModel.ReadOnlyCollection<string>(["physics_jolt", "physics"]);
+
     /// The "Always Export" roots; the export driver seeds from these.
     public ExportRootsSet ExportRoots => m_exportRoots;
 
@@ -182,14 +187,20 @@ public sealed partial class EditorProject : IDisposable
     }
 
     /// Scaffolds a new project at `directory`, created when absent, its PARENT existing: the
-    /// manifest, enabling the script `languages` (their plugin ids; default NewProjectLanguages),
-    /// and the fixed subdirectories. AlreadyExists when a manifest is there.
+    /// manifest, enabling `plugins` (default NewProjectPlugins: physics and its backend) and the
+    /// script `languages` (their plugin ids; default NewProjectLanguages), and the fixed
+    /// subdirectories. AlreadyExists when a manifest is there.
     public static Result Create(string directory, string name) =>
         Create(directory, name, NewProjectLanguages);
 
-    public static Result Create(string directory, string name, IReadOnlyList<string> languages)
+    public static Result Create(string directory, string name, IReadOnlyList<string> languages) =>
+        Create(directory, name, languages, NewProjectPlugins);
+
+    public static Result Create(string directory, string name, IReadOnlyList<string> languages,
+        IReadOnlyList<string> plugins)
     {
         ArgumentNullException.ThrowIfNull(languages);
+        ArgumentNullException.ThrowIfNull(plugins);
         if (!FileSystem.DirectoryExists(directory) && !FileSystem.CreateDirectory(directory))
         {
             return Result.Fail(ErrorCode.NotFound);
@@ -210,6 +221,11 @@ public sealed partial class EditorProject : IDisposable
         {
             Name = name,
         };
+        foreach (string plugin in plugins)
+        {
+            settings.Plugins.Add(new EnabledPlugin { Id = plugin });
+        }
+
         foreach (string language in languages)
         {
             settings.Plugins.Add(new EnabledPlugin { Id = language });

@@ -8,10 +8,10 @@ using Diligent.Engine.Domain;
 using Diligent.Engine.GUI;
 using Diligent.Engine.Input;
 using Diligent.Engine.Net;
-using Diligent.Engine.Physics;
 using Diligent.Engine.Render;
 using Diligent.Engine.Sequencing;
 using Diligent.Engine.Spline;
+using Diligent.Heightfield.Resource;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
@@ -44,6 +44,8 @@ public static class EngineComposition
     /// library owns, so the root declares it.
     private static DomainModule? s_prefabs;
 
+    private static DomainModule? s_heightfield;
+
     /// The engine's domains, then the plugins'.
     private static List<DomainModule>? s_modules;
 
@@ -66,13 +68,19 @@ public static class EngineComposition
                 s_prefabs = new DomainModule("prefabs",
                     PrefabSpawnScene.AddPrefabSpawnSceneManagers, [SceneResources.Module],
                     RegisterPrefabReflection);
+
+                // The heightfield: a resource with no system of its own, which terrain draws,
+                // navigation bakes and physics collides with, so it loads whichever of them a
+                // project enables.
+                s_heightfield = new DomainModule("heightfield", null,
+                    [HeightfieldResources.Module]);
                 s_modules =
                 [
                     s_prefabs,
+                    s_heightfield,
                     BehaviorDomain.Module,
                     RenderDomain.Module,
                     AnimationDomain.Module,
-                    PhysicsDomain.Module,
                     AudioDomain.Module,
                     NetDomain.Module,
                     SplineDomain.Module,

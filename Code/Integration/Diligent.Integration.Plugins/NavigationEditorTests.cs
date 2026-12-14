@@ -41,7 +41,9 @@ public class NavigationEditorTests
         _ = RemoveDirectoryRecursive(dir);
         try
         {
-            Assert.True(EditorProject.Create(dir, "Navigation Tools").IsOk);
+            // Navigation's tools alone.
+            Assert.True(EditorProject.Create(dir, "Navigation Tools",
+                EditorProject.NewProjectLanguages, []).IsOk);
             using (EditorProject project = EditorProject.Open(dir)!)
             {
                 Assert.NotNull(project);

@@ -73,6 +73,10 @@ public class ExportFlowTests
             create.Set("languages", JsonValue.MakeArray());
             _ = CallOk(server, "project_create", create);
             _ = CallOk(server, "project_open", With(Obj(), "directory", dir));
+            // Nor physics, which a new project enables: the staged template's player links neither.
+            session.Project!.Settings.Plugins.Clear();
+            Assert.True(session.Project.SaveSettings().IsOk);
+
             {
                 using Scene authored = new Scene("main");
                 EngineSceneComposition.AddAllSceneManagers(authored);

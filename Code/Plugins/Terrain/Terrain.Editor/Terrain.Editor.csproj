@@ -21,7 +21,7 @@
     <ProjectReference Include="..\..\..\Editor\Diligent.Editor.App\Diligent.Editor.App.csproj" />
     <ProjectReference Include="..\..\..\Editor\Diligent.Editor.Preview\Diligent.Editor.Preview.csproj" />
     <ProjectReference Include="..\..\..\Editor\Diligent.Editor.ViewportTools\Diligent.Editor.ViewportTools.csproj" />
-    <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Physics\Diligent.Engine.Physics.csproj" />
+    <ProjectReference Include="..\..\Physics\Physics.Engine\Physics.Engine.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.Heightfield.Resource\Diligent.Heightfield.Resource.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
   </ItemGroup>

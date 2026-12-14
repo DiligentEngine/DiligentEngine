@@ -26,6 +26,7 @@ public class InspectorHelperTests
     [Fact]
     public void RenderComponentsCarryTheInspectorAnnotations()
     {
+        PhysicsAsLoaded.Enable();
         Type light = typeof(LightComponent);
         FieldInfo? inner = light.GetField("InnerAngle");
         Assert.NotNull(inner);
@@ -95,6 +96,7 @@ public class InspectorHelperTests
     [Fact]
     public void TheFieldSourceShowsAndHidesTheRenderComponentsRowsByTheirConditions()
     {
+        PhysicsAsLoaded.Enable();
         // THE BEEF HANDED OVER THE ADDRESS of each value on the stack; here the box is the value,
         // so the box is what the case edits and what the source reads.
         LightComponent lamp = new LightComponent
@@ -174,6 +176,7 @@ public class InspectorHelperTests
     [Fact]
     public void EverySettingsFieldIsReflectedAtRuntimeNotJustTheAnnotatedOnes()
     {
+        PhysicsAsLoaded.Enable();
         foreach (Type type in (Type[])[typeof(EnvironmentSettings), typeof(PostProcessSettings),
             typeof(PhysicsSceneSettings), typeof(SceneBehaviorSettings)])
         {
@@ -200,6 +203,7 @@ public class InspectorHelperTests
     [Fact]
     public void TheSkyModeEditReachesTheEnvironmentAndUndoes()
     {
+        PhysicsAsLoaded.Enable();
         using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene("s");
         EnvironmentSystem env = scene.AddSystem<EnvironmentSystem>();
         EditorCommandStack commands = new EditorCommandStack();
@@ -217,6 +221,7 @@ public class InspectorHelperTests
     [Fact]
     public void TheEnvironmentsProfileReferenceSetsAndUndoes()
     {
+        PhysicsAsLoaded.Enable();
         using Diligent.Scenes.Scene scene = new Diligent.Scenes.Scene("s");
         EnvironmentSystem env = scene.AddSystem<EnvironmentSystem>();
         EditorCommandStack commands = new EditorCommandStack();

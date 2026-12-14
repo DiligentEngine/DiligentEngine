@@ -80,6 +80,9 @@ public class PluginToolsTests
             create.Set("languages", JsonValue.MakeArray());
             _ = CallOk(server, "project_create", create);
             _ = CallOk(server, "project_open", With(Obj(), "directory", dir));
+            // Nor physics, which a new project enables: the list holds the test's plugins alone.
+            session.Project!.Settings.Plugins.Clear();
+            Assert.True(session.Project.SaveSettings().IsOk);
 
             // The project enables the meter (here and on the web, which its manifest lacks) and a
             // plugin this build does not have, whose settings nothing here can read.
@@ -212,6 +215,9 @@ public class PluginToolsTests
             create.Set("languages", JsonValue.MakeArray());
             _ = CallOk(server, "project_create", create);
             _ = CallOk(server, "project_open", With(Obj(), "directory", dir));
+            // Nor physics, which a new project enables: the list holds the test's plugins alone.
+            session.Project!.Settings.Plugins.Clear();
+            Assert.True(session.Project.SaveSettings().IsOk);
 
             // The host knows the meter (this platform only), so its platforms are checked against
             // it.

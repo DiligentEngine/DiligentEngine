@@ -26,8 +26,6 @@ using Diligent.Materials.Pipeline;
 using Diligent.Materials.Resource;
 using Diligent.ModelImporter;
 using Diligent.Models.Resource;
-using Diligent.Physics.Pipeline;
-using Diligent.Physics.Resource;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Diligent.PropertyAnimation.Pipeline;
@@ -69,22 +67,22 @@ public static class PipelineRegistration
     /// The GUI's asset kinds: a document and a style sheet (Diligent.GUI.Pipeline).
     public const int GuiAssetKinds = 2;
 
-    /// 26 and the GUI's two, the behaviour class builder joining with its cook. The Beef had
-    /// 28 + the GUI's: its three script builders (a script assembly, a script class and a
+    /// 24 and the GUI's two, the behaviour class builder joining with its cook. The Beef had
+    /// 26 + the GUI's: its three script builders (a script assembly, a script class and a
     /// native behavior) go with the scripting, and a behaviour class takes the place of
-    /// one of them.
-    public const int BuilderCount = 26 + GuiAssetKinds;
+    /// one of them. 24: the collision shape's and the physical material's are physics'.
+    public const int BuilderCount = 24 + GuiAssetKinds;
 
     /// The Beef had 11: the script file and script assembly importers go with the scripting.
     public const int ImporterCount = 9;
 
-    /// The creators every build has: 28 and the GUI's two, the behaviour class
+    /// The creators every build has: 26 and the GUI's two, the behaviour class
     /// joining when its cook landed, the materials domain contributing one
-    /// per built-in shading rather than one creator. The Beef had 28 + the GUI's, plus three per
+    /// per built-in shading rather than one creator. The Beef had 26 + the GUI's, plus three per
     /// script language and a project creator for each whose classes build together; the script
     /// creators go with the scripting, and so does the count that depended on how many languages
-    /// were loaded.
-    public const int CreatorCount = 28 + GuiAssetKinds;
+    /// were loaded. 26: the collision shape and the physical material are physics'.
+    public const int CreatorCount = 26 + GuiAssetKinds;
 
     /// Registers every asset, product and resource type into the global serializable registry. A
     /// headless cook needs these because reading constructs a cooked product BY TYPE NAME. Once at
@@ -104,7 +102,6 @@ public static class PipelineRegistration
         InputResources.RegisterAll();
         MaterialResources.RegisterAll();
         ModelResources.RegisterAll();
-        PhysicsResources.RegisterAll();
         PropertyAnimationResources.RegisterAll();
         SequenceResources.RegisterAll();
         RenderProfileResources.RegisterAll();
@@ -127,7 +124,6 @@ public static class PipelineRegistration
         InputPipeline.RegisterAll();
         MaterialsPipeline.RegisterAll();
         ModelImporterPipeline.RegisterAll();
-        PhysicsPipeline.RegisterAll();
         PropertyAnimationPipeline.RegisterAll();
         SequencePipeline.RegisterAll();
         RenderPipeline.RegisterAll();
@@ -156,7 +152,6 @@ public static class PipelineRegistration
         ModelImporterReflection.RegisterAll(catalog);
         TexturePipelineReflection.RegisterAll(catalog);
         AudioPipelineReflection.RegisterAll(catalog);
-        PhysicsPipelineReflection.RegisterAll(catalog);
     }
 
     /// Fills `registry` with every asset builder the engine ships. Independent of
@@ -182,10 +177,6 @@ public static class PipelineRegistration
         _ = registry.Register(new ShaderAssetBuilder(dataRoot));
         _ = registry.Register(new InputMapAssetBuilder());
         _ = registry.Register(new ModelManifestAssetBuilder());
-        // The collision cook asks the project's physics backend; Jolt is the engine's own.
-        Diligent.Physics.JoltPhysics.Register();
-        _ = registry.Register(new CollisionShapeAssetBuilder());
-        _ = registry.Register(new PhysicalMaterialAssetBuilder());
         _ = registry.Register(new EnvironmentProfileAssetBuilder());
         _ = registry.Register(new PostProcessProfileAssetBuilder());
         _ = registry.Register(new RenderQualityAssetBuilder());
@@ -220,7 +211,6 @@ public static class PipelineRegistration
         PropertyAnimationCreators.Register(registry);
         SequenceCreators.Register(registry);
         GeometryCreators.Register(registry);
-        PhysicsCreators.Register(registry);
         RenderCreators.Register(registry);
         AudioCreators.Register(registry);
         GuiCreators.Register(registry);
@@ -245,8 +235,5 @@ public static class PipelineRegistration
         _ = registry.Register(new FontAssetImporter());
         _ = registry.Register(new ImageFileImporter());
         _ = registry.Register(new HeightfieldFileImporter());
-
-        // What physics adds to a model's import: its collision shapes and their colliders.
-        PhysicsModelContributors.Register();
     }
 }

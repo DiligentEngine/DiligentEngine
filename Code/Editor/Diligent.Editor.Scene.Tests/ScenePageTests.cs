@@ -52,6 +52,7 @@ public class ScenePageTests
     [Fact]
     public void ItsSceneOpenedIntoASceneOfItsOwnTheViewportInItsPaneItsBarsSaveFollowingItsOwnPage()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_open");
         SceneEditorPage page = bed.Open(bed.Level);
         Assert.NotNull(page.LiveScene);
@@ -88,6 +89,7 @@ public class ScenePageTests
     [Fact]
     public void TheAnimationPanelUnderTheViewportItsClipItsOwnTheSceneSavedAsItIsAndNotAsPosed()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_animation");
         PropertyAnimationPipeline.RegisterAll();
         Instance? clip = PropertyAnimationCreators.CreateClip(bed.Project.SourceDb.RootGroup,
@@ -195,6 +197,7 @@ public class ScenePageTests
     [Fact]
     public void ASceneThatDidNotLoadSaysSoOnThePageAndIsNotSavedOver()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_broken");
         SceneEditorPage page = bed.Open(bed.Broken);
         Assert.True(page.LoadFailed);
@@ -216,6 +219,7 @@ public class ScenePageTests
     [Fact]
     public void APrefabIsMarkedAsOneAndRefusedASecondRoot()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_prefab");
         SceneEditorPage page = bed.Open(bed.Barrel);
         Assert.True(page.IsPrefab);
@@ -241,6 +245,7 @@ public class ScenePageTests
     [Fact]
     public void SimulateLocksTheEditsAndGivesTheSceneBackAsItWas()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_simulate");
         SceneEditorPage page = bed.Open(bed.Level);
         uint before = page.LiveScene!.EntityCount;
@@ -263,6 +268,7 @@ public class ScenePageTests
     [Fact]
     public void SaveDuringSimulateWritesTheSceneSimulateStartedFromNotWhatTheRunDid()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_save_simulating");
         SceneEditorPage page = bed.Open(bed.Level);
 
@@ -299,6 +305,7 @@ public class ScenePageTests
     [Fact]
     public void DiscardDuringSimulateStopsItThenPutsTheSceneBackAsLastSaved()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_discard");
         SceneEditorPage page = bed.Open(bed.Level);
 
@@ -381,6 +388,7 @@ public class ScenePageTests
     [Fact]
     public void SimulateMakesThePagesRunTheFocusedOneAsPlayDoesForItsTab()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_focus");
         using RunRegistry runs = new RunRegistry();
 
@@ -404,6 +412,7 @@ public class ScenePageTests
     [Fact]
     public void ThePageSavingItsViewDropsTheScenesCachedThumbnail()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_thumbnail");
         using TaskPool tasks = new TaskPool(1);
         ThumbnailService thumbnails = new ThumbnailService();
@@ -430,6 +439,7 @@ public class ScenePageTests
     [Fact]
     public void WhereTheSceneWasLeftComesBackWhenItOpensAgain()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_view");
         {
             SceneEditorPage page = bed.Open(bed.Level);
@@ -460,6 +470,7 @@ public class ScenePageTests
     [Fact]
     public void ASceneIsFramedWholeInPerspectiveFromAboveAndNothingMeasuredLeavesTheCamera()
     {
+        PhysicsAsLoaded.Enable();
         EditorCamera camera = new EditorCamera();
         Float3 before = camera.Position;
         Assert.False(SceneViewState.FrameWhole(AABB.Empty(), camera));
@@ -487,6 +498,7 @@ public class ScenePageTests
     [Fact]
     public void ASceneWithNoSavedViewOpensShowingWhatIsInItNotTheOrigin()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_frame");
         Float3 shown;
         {
@@ -517,6 +529,7 @@ public class ScenePageTests
     [Fact]
     public void ThePanesWeightsAndThePrefsNestedRatiosConvertBothWays()
     {
+        PhysicsAsLoaded.Enable();
         ScenePaneWeights weights = SceneViewState.WeightsFromSplits(0.2f, 0.72f);
         Assert.True(Abs(weights.Hierarchy - 0.2f) < 0.0001f);
         Assert.True(Abs(weights.Viewport - (0.8f * 0.72f)) < 0.0001f);
@@ -532,6 +545,7 @@ public class ScenePageTests
     [Fact]
     public void APrefabsPageRefusesAnInstanceOfItselfSayingSo()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_self_instance");
         SceneEditorPage page = bed.Open(bed.Barrel);
         Guid self = bed.Barrel.Id;
@@ -561,6 +575,7 @@ public class ScenePageTests
     [Fact]
     public void AScenesFileReplacedOutsideReloadsItsCleanPageAndADirtyOneWarnsKeepingItsEdits()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_outside_change");
         SceneEditorPage page = bed.Open(bed.Level);
 
@@ -614,6 +629,7 @@ public class ScenePageTests
     [Fact]
     public void AScenesFileDeletedOutsideLeavesItsPageOpenToldAndItsSaveWritesItBack()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_outside_delete");
         SceneEditorPage page = bed.Open(bed.Level);
         _ = bed.Context.AdoptPage(page);
@@ -659,6 +675,7 @@ public class ScenePageTests
     [Fact]
     public void APagesOwnSaveIsNotTakenForAnOutsideChangeSoItsHistoryStays()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_own_save");
         SceneEditorPage page = bed.Open(bed.Level);
         _ = bed.Context.AdoptPage(page);
@@ -689,6 +706,7 @@ public class ScenePageTests
     [Fact]
     public void APrefabPagesSaveReloadsTheLoadedPrefab()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_prefab_reload");
 
         // The editor's resources: the cooked database over the sources, a prefab falling through.
@@ -776,6 +794,7 @@ public class ScenePageTests
     [Fact]
     public void ARowDraggedWithTheMouseGoesUnderTheRowItLandsOnBeforeOneAtItsEdgeOrToTheRoots()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_row_drag");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneHierarchyView? tree = page.Hierarchy;
@@ -827,6 +846,7 @@ public class ScenePageTests
     [Fact]
     public void TheHierarchyShowsTheSceneOnTopItsEntitiesNestingAndSharesTheSelection()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_hierarchy");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneHierarchyView? tree = page.Hierarchy;
@@ -879,6 +899,7 @@ public class ScenePageTests
     [Fact]
     public void TheHierarchysSearchKeepsAMatchsWayAWholeGuidSelectsAndARenameIsOneUndo()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_search");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneHierarchyView? tree = page.Hierarchy;
@@ -908,6 +929,7 @@ public class ScenePageTests
     [Fact]
     public void AHierarchyRowDroppedGoesUnderBetweenOrToTheRootsNeverInsideItself()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_row_drop");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneHierarchyView? tree = page.Hierarchy;
@@ -960,6 +982,7 @@ public class ScenePageTests
     [Fact]
     public void APrefabDroppedIsSpawnedUnderTheRowAndTheMenusAndAddAreTheScenesActions()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_prefab_drop");
         using (Diligent.Scenes.Scene authored = new Diligent.Scenes.Scene("barrel"))
         {
@@ -1017,6 +1040,7 @@ public class ScenePageTests
     [Fact]
     public void AHierarchyRowsCopyIdPutsTheEntitysGuidOnTheClipboardAndSaysSoWithNoClipboardItWarns()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_copy_id");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneHierarchyView? tree = page.Hierarchy;
@@ -1068,6 +1092,7 @@ public class ScenePageTests
     [Fact]
     public void AHierarchyRowDoubleClickedFramesItsEntityEasedAndStartsNoRenameOneClickFramesNothing()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_double_click");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneHierarchyView? tree = page.Hierarchy;
@@ -1105,6 +1130,7 @@ public class ScenePageTests
     [Fact]
     public void TheHierarchysArrowKeysMoveTheTreesSelectionTheScenesFollowsUpOntoTheScenesRowClearsIt()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_arrows");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneHierarchyView? tree = page.Hierarchy;
@@ -1138,6 +1164,7 @@ public class ScenePageTests
     [Fact]
     public void InspectorASceneSettingsSectionIsTitledWithItsTypesDisplayNameElseItsNameLessSettings()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_settings_titles");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneInspectorView? inspector = page.Inspector;
@@ -1172,6 +1199,7 @@ public class ScenePageTests
     [Fact]
     public void AHierarchyOpensWithItsTopLevelShownWhatIsUnderAnEntityWaiting()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_hierarchy_open");
         {
             SceneEditorPage first = bed.Open(bed.Level);
@@ -1189,6 +1217,7 @@ public class ScenePageTests
     [Fact]
     public void InspectorNothingSelectedSaysSoAnEntityShowsItsHeadEntityTransformAndEachComponentAddComponentAndItsUndo()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_inspector_head");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneInspectorView? inspector = page.Inspector;
@@ -1224,6 +1253,7 @@ public class ScenePageTests
     [Fact]
     public void InspectorATransformEditAndAComponentEditAreEachOneUndoStepTwoEditsOfOneRowAreTwo()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_inspector_edits");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneInspectorView inspector = page.Inspector!;
@@ -1261,6 +1291,7 @@ public class ScenePageTests
     [Fact]
     public void InspectorAFrameWhereNothingMovedCostsTheGridNoLayoutAValueMovedFromOutsideReachesIt()
     {
+        PhysicsAsLoaded.Enable();
         // The extras look every frame too.
         BuiltinInspectorExtras.Register();
 
@@ -1317,6 +1348,7 @@ public class ScenePageTests
     [Fact]
     public void InspectorSeveralEntitiesEditedAtOnceAComponentsHeaderHasItsVerbsReadOnlyWhileThePageSimulates()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_inspector_several");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneInspectorView inspector = page.Inspector!;
@@ -1377,6 +1409,7 @@ public class ScenePageTests
     [Fact]
     public void InspectorAnEntityReferenceIsASlotOverTheScenesEntitiesItsNameAPickFromTheEntityPickerADraggedEntityOneUndoEach()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_entity_ref");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneInspectorView inspector = page.Inspector!;
@@ -1461,6 +1494,7 @@ public class ScenePageTests
     [Fact]
     public void InspectorABoneNamePicksFromTheSkeletonOfTheAnimatorAboveANameItLacksSaidSoWithNoneText()
     {
+        PhysicsAsLoaded.Enable();
         // Before the page: the scene borrows it until the page goes.
         Diligent.Animation.Skeleton skeleton = new Diligent.Animation.Skeleton(3);
         string[] names = ["Thigh", "Shin", "Foot"];
@@ -1548,6 +1582,7 @@ public class ScenePageTests
     [Fact]
     public void SceneBarTheAnimationPanelsToggleShowsItCheckedWhileItShows()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_panel_toggles");
         SceneEditorPage page = bed.Open(bed.Level);
         Shown shown = new Shown(page);
@@ -1586,6 +1621,7 @@ public class ScenePageTests
     [Fact]
     public void TheSequencePanelBesideTheAnimationPanelCastFromAComponentTheSceneSavedAsItIs()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_sequence_panel");
 
         // The track kinds, as the editor's composition registers them.
@@ -1704,6 +1740,7 @@ public class ScenePageTests
     [Fact]
     public void TheAnimationPanelBindsAnEntityPickedFromTheSceneAClipOpenedWhileThePageShowsGoesIntoIt()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_clip_binding");
         PropertyAnimationPipeline.RegisterAll();
         Instance? clip = PropertyAnimationCreators.CreateClip(bed.Project.SourceDb.RootGroup,
@@ -1752,6 +1789,7 @@ public class ScenePageTests
     [Fact]
     public void InspectorPasteComponentPutsTheCopiedComponentOnTheSelectionOneUndoOverOneItHasItAsksFirst()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_paste_component");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneInspectorView inspector = page.Inspector!;
@@ -1815,6 +1853,7 @@ public class ScenePageTests
     [Fact]
     public void InspectorAComponentsExtrasUnderItsHeaderARigidBodysNoticeWhileItHasNoCollider()
     {
+        PhysicsAsLoaded.Enable();
         BuiltinInspectorExtras.Register();
 
         // Physics' notes and collision groups, as the editor adds them.
@@ -1875,6 +1914,7 @@ public class ScenePageTests
     [Fact]
     public void InspectorAPhysicsComponentTheActiveBackendCannotRunAsAuthoredHasANoteSayingSo()
     {
+        PhysicsAsLoaded.Enable();
         BuiltinInspectorExtras.Register();
 
         // Physics' notes and collision groups, as the editor adds them.
@@ -1980,6 +2020,7 @@ public class ScenePageTests
     [Fact]
     public void InspectorTheSceneSelectedShowsItsSettingsABlockASectionAnEditLandsInTheScenesBlockOneUndoStep()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_scene_settings");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneInspectorView inspector = page.Inspector!;
@@ -2031,6 +2072,7 @@ public class ScenePageTests
     [Fact]
     public void InspectorThePhysicsBlocksCollisionGroupsDefaultFirstANewGroupCollidesWithAllAPairBothWaysOnlyTheLastRemoved()
     {
+        PhysicsAsLoaded.Enable();
         // The groups block is an extra; run alone, nothing else registered it.
         BuiltinInspectorExtras.Register();
 
@@ -2262,6 +2304,7 @@ public class ScenePageTests
     [Fact]
     public void SceneBarTheEditingControlsAreThePagesActionsSelectTheSpacesIconSnapAndItsIncrements()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_bar");
         SceneEditorPage page = bed.Open(bed.Level);
         Shown shown = new Shown(page);
@@ -2334,6 +2377,7 @@ public class ScenePageTests
     [Fact]
     public void SceneHudTheShadingChipsQualityLevelDrawsTheViewportAtOneOfTheProjectsLevels()
     {
+        PhysicsAsLoaded.Enable();
         // A level in a database of its own, read through the resources as the editor's are.
         string root = CorePath.Join(FileSystem.CurrentDirectory, "scratch_scene_page_quality_db");
         _ = FileSystem.RemoveDirectoryRecursive(root);
@@ -2427,6 +2471,7 @@ public class ScenePageTests
     [Fact]
     public void SceneHudTheChipsSayWhatIsOnAndChangeItTheStatsTheViewGizmoTheZoomReadoutAndTheToolsStatus()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_hud");
         SceneEditorPage page = bed.Open(bed.Level);
         Shown shown = new Shown(page);
@@ -2527,6 +2572,7 @@ public class ScenePageTests
     [Fact]
     public void SceneToolsEachToolAnActionAndOnTheBarByCategoryItsPanelUnderTheChipsMovedKeptPutBack()
     {
+        PhysicsAsLoaded.Enable();
         ViewportToolProviderRegistry.Register(s_brushes);
         ViewportToolPanelRegistry.Global.Register(s_sculptPanel);
 
@@ -2708,6 +2754,7 @@ public class ScenePageTests
     [Fact]
     public void InspectorAReferenceSetInTheGridBindsAtOnceItsUndoLetsItGo()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_reference");
         using Diligent.Resource.ResourceManager resources =
             new Diligent.Resource.ResourceManager(bed.Project.SourceDb);
@@ -2754,6 +2801,7 @@ public class ScenePageTests
     [Fact]
     public void InspectorAddComponentsPickerListsEachComponentByItsDisplayNameUnderItsCategoryTheCategoriesTogether()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_add_picker");
         SceneEditorPage page = bed.Open(bed.Level);
         page.EditContext.EntitySelection.Set(bed.Crate);
@@ -2802,6 +2850,7 @@ public class ScenePageTests
     [Fact]
     public void InspectorAValueTypedIntoTheGridStaysFramesOnNotPutBack()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_typed_value");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneInspectorView inspector = page.Inspector!;
@@ -2851,6 +2900,7 @@ public class ScenePageTests
     [Fact]
     public void CameraPreviewTheSelectedCamerasViewTitledWithItsNameAtItsAspectAPinKeepsItAStalePinClears()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_camera_preview");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneCameraPreview? preview = page.CameraPreview;
@@ -2911,6 +2961,7 @@ public class ScenePageTests
     [Fact]
     public void AScenePageDrawsTheGizmosAPluginProvides()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_plugin_gizmos");
         GizmoRendererProviders.Register(AddPluginGizmo);
         SceneEditorPage page = bed.Open(bed.Level);
@@ -2927,6 +2978,7 @@ public class ScenePageTests
     [Fact]
     public void SceneBarSimulatePauseAndStopAreThePagesActionsItsStateNamedBesideThemWhileItRuns()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_simulate_bar");
         SceneEditorPage page = bed.Open(bed.Level);
         Shown shown = new Shown(page);
@@ -2993,6 +3045,7 @@ public class ScenePageTests
     [Fact]
     public void ShiftIsReadWithThePointerSoABrushsShiftWheelWorksWhileItsPanelHasTheKeys()
     {
+        PhysicsAsLoaded.Enable();
         HeldKeys device = new HeldKeys
         {
             Held = Diligent.Shell.KeyCode.LeftShift,
@@ -3021,6 +3074,7 @@ public class ScenePageTests
     [Fact]
     public void TwoComponentsAddedOneAfterTheOtherAreTwoUndoSteps()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_two_adds");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneInspectorView inspector = page.Inspector!;
@@ -3058,6 +3112,7 @@ public class ScenePageTests
     [Fact]
     public void PrefabRevertAndApplyAreOneUndoStepEachAndApplyLeavesThePageDirty()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_prefab_flows");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneEditContext edit = page.EditContext;
@@ -3144,6 +3199,7 @@ public class ScenePageTests
     [Fact]
     public void ASequenceKeysTheScenesSettingsOnNoPartPosedSavedAsItIsPutBackOnClose()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_sequence_settings");
         SequenceResources.RegisterAll();
         SequencePipeline.RegisterAll();
@@ -3214,6 +3270,7 @@ public class ScenePageTests
     [Fact]
     public void AnEntitysClipKeysTheScenesSettingsPosedAndPutBack()
     {
+        PhysicsAsLoaded.Enable();
         using Bed bed = new Bed("scratch_scene_page_clip_settings");
         PropertyAnimationPipeline.RegisterAll();
         Instance? clip = PropertyAnimationCreators.CreateClip(bed.Project.SourceDb.RootGroup,

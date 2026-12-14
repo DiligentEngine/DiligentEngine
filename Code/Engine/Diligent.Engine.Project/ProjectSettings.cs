@@ -39,8 +39,9 @@ namespace Diligent.Engine.Project;
 /// AngelScript's, which the port does not have (the host language is the script language): the
 /// version is kept, because a project written at 16 by that engine must still read here, and the
 /// languages table below is empty rather than removed, since what asks it is the editor's project
-/// open.
-[Serialized(16, true, 9)]
+/// open. Version 17 is physics': a manifest of 9 to 16 had physics, with Jolt, in the engine, and
+/// reads with the physics and physics_jolt plugins enabled.
+[Serialized(17, true, 9)]
 public sealed partial class ProjectSettings
 {
     [Setting("Name", "General")]
@@ -206,6 +207,8 @@ public sealed partial class ProjectSettings
         new FormerlyBuiltIn("particles", 13),
         new FormerlyBuiltIn("terrain", 14),
         new FormerlyBuiltIn("navigation", 15),
+        new FormerlyBuiltIn("physics_jolt", 17),
+        new FormerlyBuiltIn("physics", 17),
     ];
 
     /// The script languages that became official plugins, each by its language id (its plugin's id)
