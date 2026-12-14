@@ -14,6 +14,7 @@ using Diligent.Resource;
 using Diligent.Runtime;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
+using Diligent.Settings;
 using Diligent.Shaders;
 using Diligent.VFS;
 using Diligent.VFS.Pak;
@@ -22,6 +23,37 @@ using Xunit;
 using IoPath = System.IO.Path;
 
 namespace Diligent.Editor.Project.Tests;
+
+/// A plugin's settings naming an asset, as the audio's name its bus layout.
+public sealed class ChimeSettings : ISerializable
+{
+    [Setting("Tone", "MeshAsset", "(none)", "Chime")]
+    public Guid ToneId;
+
+    public void Serialize(ISerializer ar)
+    {
+        ArgumentNullException.ThrowIfNull(ar);
+        Serializing.SerializeValue(ar, "toneId", ref ToneId);
+    }
+}
+
+/// The chime plugin's part, which reads its settings as it loads.
+public sealed class ChimePart : PluginPart
+{
+    public ChimeSettings? Settings;
+
+    public override string PluginId => "chime";
+
+    public override PluginPartKind Kind => PluginPartKind.Engine;
+
+    public override void Load(PluginContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        Settings = context.Settings<ChimeSettings>();
+    }
+
+    public override void Unload(PluginContext context) => Settings = null;
+}
 
 /// A Tooling part that adds an export hook through the service its host offers.
 public sealed class HookingPart : PluginPart
@@ -305,7 +337,7 @@ public sealed class ExportDriverTests
         _ = fx.Project.ExportRoots.SetInstance(fx.SceneId, true);
         _ = fx.Project.ExportRoots.SetGroup("Meshes", true);
         List<ExportRoot> roots = [];
-        ExportDriver.CollectExportRoots(fx.Project, roots);
+        ExportDriver.CollectExportRoots(fx.Project, null, "Linux64", roots);
         Assert.Equal(3, roots.Count);
         Assert.Equal(fx.SceneId, roots[0].Id);
         Assert.Equal(ExportRootReason.DefaultScene, roots[0].Reason);
@@ -352,12 +384,68 @@ public sealed class ExportDriverTests
         off.Settings.AddRange(Encoding.UTF8.GetBytes(offXml));
         fx.Project.Settings.DisabledPlugins.Add(off);
         List<ExportRoot> roots = [];
-        ExportDriver.CollectExportRoots(fx.Project, roots);
+        ExportDriver.CollectExportRoots(fx.Project, null, "Linux64", roots);
         Assert.True(roots.Count == 2, $"{roots.Count} roots");
 
         // The bus layout.
         Assert.Equal(fx.UnreferencedMeshId, roots[1].Id);
         Assert.Equal(ExportRootReason.ManifestDefault, roots[1].Reason);
+    }
+
+    /// An asset only a plugin's settings name is a root when the export has the plugin loaded and
+    /// the project enables it on the export's platform, so a pruned dist carries it.
+    [Fact]
+    public void CollectExportRootsSeedsTheAssetsALoadedPluginsSettingsName()
+    {
+        using ExportProjectFixture fx = new ExportProjectFixture("scratch_export_roots_plugin");
+        EnabledPlugin entry = new EnabledPlugin { Id = "chime" };
+        entry.Platforms.Add("Linux64");
+        fx.Project.Settings.Plugins.Add(entry);
+
+        PluginManifest manifest = new PluginManifest
+        {
+            Id = "chime",
+            Version = "0.1.0",
+            EngineVersion = "0.1",
+        };
+        manifest.Parts.Add(new PluginManifestPart { Kind = "Engine" });
+        foreach (string platform in new[] { "Linux64", "Web" })
+        {
+            manifest.Platforms.Add(new PluginPlatform { Platform = platform });
+        }
+
+        ChimePart chime = new ChimePart();
+        using SubsystemManager subsystems = new SubsystemManager();
+        using PluginHost host = new PluginHost(subsystems, HostRole.Export, "0.1.0", "Linux64");
+        Assert.True(host.AddLinked(manifest.Write().Value, new PluginPart[] { chime }).IsOk);
+        host.Load(fx.Project.Settings.Plugins, new PluginLoadReport());
+        Assert.NotNull(chime.Settings);
+        chime.Settings!.ToneId = fx.UnreferencedMeshId;
+
+        List<ExportRoot> roots = [];
+        ExportDriver.CollectExportRoots(fx.Project, host, "Linux64", roots);
+        bool seeded = false;
+        foreach (ExportRoot root in roots)
+        {
+            seeded |= (root.Id == fx.UnreferencedMeshId)
+                && (root.Reason == ExportRootReason.ManifestDefault);
+        }
+
+        Assert.True(seeded, "the asset the plugin's setting names");
+
+        // Not on a platform the project does not enable the plugin on, nor without a host.
+        foreach (string other in new[] { "Web", "Linux64" })
+        {
+            roots.Clear();
+            ExportDriver.CollectExportRoots(fx.Project, (other == "Web") ? host : null, other,
+                roots);
+            foreach (ExportRoot root in roots)
+            {
+                Assert.True(root.Id != fx.UnreferencedMeshId, other);
+            }
+        }
+
+        host.Unload();
     }
 
     /// The engine GUI's sheets and its loading screen are the manifest's too: an export carries what
@@ -369,7 +457,7 @@ public sealed class ExportDriverTests
         fx.Project.Settings.GuiStyleSheetIds.Add(fx.UnreferencedMeshId);
         fx.Project.Settings.GuiLoadingDocumentId = fx.ReferencedMeshId;
         List<ExportRoot> roots = [];
-        ExportDriver.CollectExportRoots(fx.Project, roots);
+        ExportDriver.CollectExportRoots(fx.Project, null, "Linux64", roots);
         Assert.Equal(3, roots.Count);
         Assert.Equal(fx.UnreferencedMeshId, roots[1].Id);
         Assert.Equal(ExportRootReason.ManifestDefault, roots[1].Reason);
@@ -387,7 +475,7 @@ public sealed class ExportDriverTests
         fx.Project.Settings.QualityLevelIds.Add(fx.ReferencedMeshId);
         fx.Project.Settings.DefaultQualityId = fx.ReferencedMeshId;
         List<ExportRoot> roots = [];
-        ExportDriver.CollectExportRoots(fx.Project, roots);
+        ExportDriver.CollectExportRoots(fx.Project, null, "Linux64", roots);
         Assert.Equal(3, roots.Count);
         Assert.Equal(fx.UnreferencedMeshId, roots[1].Id);
         Assert.Equal(ExportRootReason.ManifestDefault, roots[1].Reason);
@@ -753,7 +841,7 @@ public sealed class ExportDriverTests
         using ExportProjectFixture fx = new ExportProjectFixture("scratch_export_precomputed");
         string dataRoot = ExportProjectFixture.DataRootPath();
         List<ExportRoot> seeds = [];
-        ExportDriver.CollectExportRoots(fx.Project, seeds);
+        ExportDriver.CollectExportRoots(fx.Project, null, "Linux64", seeds);
         List<Guid> reachable = [];
         ExportDriver.ExpandReachableRoots(fx.Project, seeds, ExportProjectFixture.Scanner,
             reachable);

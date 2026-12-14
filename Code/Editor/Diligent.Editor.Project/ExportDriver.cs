@@ -62,11 +62,16 @@ public static class ExportDriver
         }
     }
 
-    /// The seeds: the manifest's guid fields, the Always Export instances and the members of the
-    /// Always Export groups, deduplicated by guid.
-    public static void CollectExportRoots(EditorProject project, List<ExportRoot> outRoots)
+    /// The seeds: the manifest's guid fields, the assets named by the settings of the plugins
+    /// `plugins` loaded that the project enables on `platform` (none without a host), the Always
+    /// Export instances and the members of the Always Export groups, deduplicated by guid.
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
+        "Reads the plugins' settings types' fields by reflection.")]
+    public static void CollectExportRoots(EditorProject project, PluginHost? plugins,
+        string platform, List<ExportRoot> outRoots)
     {
         ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(platform);
         ArgumentNullException.ThrowIfNull(outRoots);
         HashSet<Guid> seen = [];
         void Add(Guid id, ExportRootReason reason)
@@ -124,6 +129,21 @@ public static class ExportDriver
         {
             Add(id, ExportRootReason.ManifestDefault);
         }
+
+        // A plugin's settings live in its entry in the manifest, and the plugin binds what they
+        // name at startup just the same (the audio's bus layout, the dialogue's cast). A plugin the
+        // project does not enable on the platform is not in the game there, so its assets are not
+        // either.
+        SettingFields.ForEachPluginAsset(plugins, (plugin, key, id) =>
+        {
+            EnabledPlugin? entry = settings.FindPlugin(plugin);
+            PluginManifest? manifest = plugins!.Manifest(plugin);
+            if ((entry != null) && (manifest != null)
+                && (entry.EnablementOn(manifest, platform) == PluginEnablement.Enabled))
+            {
+                Add(id, ExportRootReason.ManifestDefault);
+            }
+        });
 
         foreach (Guid id in project.ExportRoots.Instances)
         {
@@ -574,7 +594,7 @@ public static class ExportDriver
         {
             return ExportOneInto(project, preset, templates, builders, outRoot, dataRoot, rebuild,
                 result, onProgress, cook, sceneStreams, scanner, precomputedReachableRoots, hooks,
-                contentOnly);
+                plugins, contentOnly);
         }
         finally
         {
@@ -830,7 +850,8 @@ public static class ExportDriver
         TemplateRegistry templates, BuilderRegistry builders, string outRoot, string dataRoot,
         bool rebuild, ExportResult result, ExportProgress? onProgress, bool cook,
         Dictionary<Guid, List<byte>>? sceneStreams, SceneReferenceScanner? scanner,
-        List<Guid>? precomputedReachableRoots, ExportPluginServices? hooks, bool contentOnly)
+        List<Guid>? precomputedReachableRoots, ExportPluginServices? hooks, PluginHost? plugins,
+        bool contentOnly)
     {
         ExportTemplate? template = contentOnly ? null : templates.Resolve(preset);
         if ((template == null) && !contentOnly)
@@ -989,7 +1010,7 @@ public static class ExportDriver
         if (prune)
         {
             List<ExportRoot> seeds = [];
-            CollectExportRoots(project, seeds);
+            CollectExportRoots(project, plugins, preset.Platform, seeds);
             List<Guid> planRoots = [];
             if (precomputedReachableRoots != null)
             {

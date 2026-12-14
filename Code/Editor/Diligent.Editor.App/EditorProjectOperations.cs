@@ -370,7 +370,8 @@ public sealed class EditorProjectOperations : IProjectOperations
                     _ = context.SceneRefScanner(instance, db, refs.Resources, refs.Prefabs);
 
                 List<ExportRoot> seeds = [];
-                ExportDriver.CollectExportRoots(project, seeds);
+                ExportDriver.CollectExportRoots(project, context.Plugins,
+                    export.Shared.Preset.Platform, seeds);
                 ExportDriver.ExpandReachableRoots(project, seeds, Adapter,
                     export.Shared.ReachableRoots);
                 export.Shared.ReachableValid = true;

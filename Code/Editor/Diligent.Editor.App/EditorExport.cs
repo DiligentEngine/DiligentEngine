@@ -368,8 +368,36 @@ public sealed class EditorExport
             void Adapter(Instance instance, ContentDatabase db, SceneReferences refs) =>
                 _ = context.SceneRefScanner(instance, db, refs.Resources, refs.Prefabs);
 
+            // One reachable set serves every preset the job exports, so it starts from the roots
+            // of each pruning preset's platform (a plugin's assets go where it is enabled).
             List<ExportRoot> seeds = [];
-            ExportDriver.CollectExportRoots(project, seeds);
+            List<ExportRoot> platformRoots = [];
+            foreach (ExportPreset p in m_presets.Presets)
+            {
+                if (!p.PruneToReachable || (!all && (p.Name != presetName)))
+                {
+                    continue;
+                }
+
+                ExportDriver.CollectExportRoots(project, context.Plugins, p.Platform,
+                    platformRoots);
+                foreach (ExportRoot root in platformRoots)
+                {
+                    bool known = false;
+                    foreach (ExportRoot seen in seeds)
+                    {
+                        known = known || (seen.Id == root.Id);
+                    }
+
+                    if (!known)
+                    {
+                        seeds.Add(root);
+                    }
+                }
+
+                platformRoots.Clear();
+            }
+
             ExportDriver.ExpandReachableRoots(project, seeds, Adapter, m_reachableRoots);
             m_reachableValid = true;
         }
