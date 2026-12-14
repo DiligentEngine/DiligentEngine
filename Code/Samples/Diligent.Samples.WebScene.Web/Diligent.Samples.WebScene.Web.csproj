@@ -112,7 +112,7 @@
        cannot make for itself. -->
   <Target Name="StageWebSceneData" BeforeTargets="_BrowserWasmWriteRspForLinking">
     <Error Condition="!Exists('$(WebSceneShaderPack)')"
-           Text="WebScene.Web needs a cooked WGSL shader pack at '$(WebSceneShaderPack)'. Build one with: dotnet run --project Code/Tools/Diligent.Tools.ShaderPack -- Data/Engine/Shaders Data/Engine/Shaders/shaders.wgsl.dpak wgsl   (or point -p:WebSceneShaderPack=&lt;path&gt; at one built elsewhere)." />
+           Text="WebScene.Web needs a cooked WGSL shader pack at '$(WebSceneShaderPack)'. Build one with: dotnet run --project Code/Tools/Diligent.Tools.ShaderPack -- Data/Engine/Shaders Data/Engine/Shaders/shaders.wgsl.dpak wgsl --plugin Code/Plugins/Particles/Data/Engine/Shaders   (or point -p:WebSceneShaderPack=&lt;path&gt; at one built elsewhere)." />
 
     <ItemGroup>
       <_WebSceneDataFile Include="..\..\..\Data\.dataroot">

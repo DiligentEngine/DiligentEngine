@@ -15,10 +15,10 @@ using CorePath = Diligent.Core.IO.Path;
 
 namespace Diligent.Editor.Audio.Tests;
 
-/// The audio clip page over its markup (Data/Editor/AudioClipPage.xml) and a scratch project, with
-/// no host (no audio engine: nothing plays): the source read into its waveform and facts, the kit's
-/// transport over the playback actions, an option one undo step with the audition following it, and
-/// a missing source said in the waveform's place.
+/// The audio clip page over its markup (in the package's Data/Editor/AudioClipPage.xml) and a
+/// scratch project, with no host (no audio engine: nothing plays): the source read into its
+/// waveform and facts, the kit's transport over the playback actions, an option one undo step with
+/// the audition following it, and a missing source said in the waveform's place.
 public class AudioClipPageTests
 {
     [Fact]

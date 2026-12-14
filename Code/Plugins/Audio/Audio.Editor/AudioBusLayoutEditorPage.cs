@@ -14,14 +14,14 @@ using Menu = Diligent.GUI.Menu;
 
 namespace Diligent.Editor.Audio;
 
-/// The mixer's buses, on the GUI from its markup (Data/Editor/BusLayoutPage.xml). The buses' tree
-/// (the four fixed ones, Master and Effects, Music and UI under it, and the custom ones under their
-/// parents) on the GUI's tree beside the grid, which shows the chosen bus: a custom one's name and
-/// parent (only the parents that make no cycle offered), then its mix (volume, mute), its filters,
-/// its delay and its reverb (each off at 0). The tree's bar and a row's menu add a bus and remove a
-/// custom one. Each edit is one undo step; the rules they keep (a name a bus's own, children
-/// following a rename, moving to Master when their parent goes) are BusLayoutModel's. A layout whose
-/// buses make a cycle (one the cook refuses) says so.
+/// The mixer's buses, on the GUI from its markup (the package's Data/Editor/BusLayoutPage.xml). The
+/// buses' tree (the four fixed ones, Master and Effects, Music and UI under it, and the custom ones
+/// under their parents) on the GUI's tree beside the grid, which shows the chosen bus: a custom
+/// one's name and parent (only the parents that make no cycle offered), then its mix (volume,
+/// mute), its filters, its delay and its reverb (each off at 0). The tree's bar and a row's menu
+/// add a bus and remove a custom one. Each edit is one undo step; the rules they keep (a name a
+/// bus's own, children following a rename, moving to Master when their parent goes) are
+/// BusLayoutModel's. A layout whose buses make a cycle (one the cook refuses) says so.
 [UnconditionalSuppressMessage("Reliability", "CA1001",
     Justification = "The menu is a GUI node: the tree it opens over owns it, as it owns every node "
         + "the markup made.")]

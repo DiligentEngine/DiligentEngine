@@ -14,16 +14,17 @@ using Random = Diligent.Core.Random;
 
 namespace Diligent.Editor.Audio;
 
-/// A sound cue on the GUI from its markup (Data/Editor/SoundCuePage.xml). The cue on the grid: how
-/// it picks (at random never the same twice running, at random, or in order), its pitch and volume
-/// ranges, then its variants, a list as every page's (the count with Add, each element under it,
-/// removed and moved from its menu; eight at most), each a clip (an asset slot) and its weight. A
-/// variant added has no clip until one is picked, then joins the cue; a clip cleared takes it out.
-/// On the asset the variants are kept in order from the first slot (a gap closes: the resolver skips
-/// empty slots, so the cue plays the same). Each change to the cue is one undo step. The kit's
-/// transport auditions it as the game plays it: the runtime's resolver picks the variant (its
-/// weights, its no repeat, its order) and the pitch and volume within the ranges, played through the
-/// runtime's audio engine; what it picked is said beside the transport. A cue with no clip says so.
+/// A sound cue on the GUI from its markup (the package's Data/Editor/SoundCuePage.xml). The cue on
+/// the grid: how it picks (at random never the same twice running, at random, or in order), its
+/// pitch and volume ranges, then its variants, a list as every page's (the count with Add, each
+/// element under it, removed and moved from its menu; eight at most), each a clip (an asset slot)
+/// and its weight. A variant added has no clip until one is picked, then joins the cue; a clip
+/// cleared takes it out. On the asset the variants are kept in order from the first slot (a gap
+/// closes: the resolver skips empty slots, so the cue plays the same). Each change to the cue is
+/// one undo step. The kit's transport auditions it as the game plays it: the runtime's resolver
+/// picks the variant (its weights, its no repeat, its order) and the pitch and volume within the
+/// ranges, played through the runtime's audio engine; what it picked is said beside the transport.
+/// A cue with no clip says so.
 public sealed class SoundCueEditorPage : AssetObjectPage, IPlaybackPage
 {
     public const string MarkupPath = "Editor/SoundCuePage.xml";

@@ -88,20 +88,20 @@ public sealed class ParticleTreeModel : TreeModel
     }
 }
 
-/// A particle effect on the GUI from its markup (Data/Editor/ParticleEffectPage.xml). The effect's
-/// systems a tree (each its emitter, its initializers
-/// and its behaviors), the live preview beside it, and the grid showing the chosen system by its
-/// fields (FieldPropertySource, the user's ruling): its options, each shown where its render mode
-/// uses it, its emitter, and its modules as the grid's lists, an add choosing the module's type among
-/// those deriving from the list's base, so the page names no module type. A module chosen in the
-/// tree opens in place there. Curves and gradients are the toolkit's editors over the particle curve
-/// types, registered with the field source. Each system's sub-emitters (the old page had none) are
-/// its own, a folder in the tree beside its modules and a list in its rows: each spawns, on this
-/// system's particles' births or deaths, into another system it names (a choice of the others by
-/// name), named in a line by what sets it off and where it spawns ("On death into Sparks"). The
-/// tree's bar adds a system and removes the chosen system (while another remains), module or
-/// sub-emitter. Every edit is one undo step: a row's value its own step (the
-/// running preview keeps going), a list's change, a system added or removed the whole asset.
+/// A particle effect on the GUI from its markup (the package's Data/Editor/ParticleEffectPage.xml).
+/// The effect's systems a tree (each its emitter, its initializers and its behaviors), the live
+/// preview beside it, and the grid showing the chosen system by its fields (FieldPropertySource,
+/// the user's ruling): its options, each shown where its render mode uses it, its emitter, and its
+/// modules as the grid's lists, an add choosing the module's type among those deriving from the
+/// list's base, so the page names no module type. A module chosen in the tree opens in place there.
+/// Curves and gradients are the toolkit's editors over the particle curve types, registered with
+/// the field source. Each system's sub-emitters (the old page had none) are its own, a folder in
+/// the tree beside its modules and a list in its rows: each spawns, on this system's particles'
+/// births or deaths, into another system it names (a choice of the others by name), named in a line
+/// by what sets it off and where it spawns ("On death into Sparks"). The tree's bar adds a system
+/// and removes the chosen system (while another remains), module or sub-emitter. Every edit is one
+/// undo step: a row's value its own step (the running preview keeps going), a list's change, a
+/// system added or removed the whole asset.
 ///
 /// The preview simulates the authored effect itself, so an edit shows at once; when the modules or
 /// the systems change it starts again over them, and when what they draw with changes (a texture, a

@@ -13,8 +13,8 @@ using Diligent.Runtime.Client;
 
 namespace Diligent.Editor.Audio;
 
-/// The audition page of an AudioClipAsset, on the GUI from its markup
-/// (Data/Editor/AudioClipPage.xml). The clip's peak waveform (decoded from its source file, the
+/// The audition page of an AudioClipAsset, on the GUI from its markup (the package's
+/// Data/Editor/AudioClipPage.xml). The clip's peak waveform (decoded from its source file, the
 /// bytes the cook writes through) with the kit's transport over it: Play, Stop and Restart are the
 /// playback actions over the page, auditioned through the RUNTIME context's AudioSubsystem (the
 /// game's engine, buses and voices, so what is heard is what the game plays), honouring the clip's

@@ -51,6 +51,11 @@ public class PluginDataTests
                 out string refusal).IsOk;
             Assert.True(laid, refusal);
         }
+
+        // The dialogue plugin's page markup is in its package, read at the path it had under the
+        // data root.
+        Assert.False(FileSystem.FileExists(IoPath.Join(dataRoot, "Editor/Dialogue/CastPage.xml")));
+        Assert.True(data.Exists("Editor/Dialogue/CastPage.xml"));
     }
 
     [Fact]
