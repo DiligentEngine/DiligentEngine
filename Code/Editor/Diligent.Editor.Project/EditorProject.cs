@@ -86,7 +86,8 @@ public sealed partial class EditorProject : IDisposable
     private bool m_disposed;
 
     /// Use Create and Open. Takes the settings the manifest read produced.
-    private EditorProject(string directory, ProjectSettings settings)
+    private EditorProject(string directory, ProjectSettings settings,
+        Action<int>? onScanned = null)
     {
         m_directory = directory;
         m_settings = settings;
@@ -98,8 +99,15 @@ public sealed partial class EditorProject : IDisposable
         m_cookedMount = new NativeFileSystem(IoPath.Join(directory, ProjectLayout.CookedDir));
         SerializerFactory sourceFactory = XmlSerializerFactory();
         SerializerFactory cookedFactory = (stream, mode) => new BinarySerializerContext(stream, mode);
+
+        // The sources' scan reads each envelope's header alone, not the payload after it.
+        ContentScanOptions scan = new ContentScanOptions
+        {
+            HeaderFactory = XmlLeadingSerializerFactory(ContentDatabase.HeaderKeyCount),
+            OnScanned = onScanned,
+        };
         m_sourceDatabase = new ContentDatabase(m_contentMount, sourceFactory,
-            ProjectLayout.SourceAssetExtension);
+            ProjectLayout.SourceAssetExtension, scan);
         m_cookedDatabase = new ContentDatabase(m_cookedMount, cookedFactory,
             ProjectLayout.CookedAssetExtension);
         m_resourceDatabase = new LayeredContentDatabase(m_cookedDatabase, m_sourceDatabase);
@@ -239,7 +247,9 @@ public sealed partial class EditorProject : IDisposable
     /// Opens an existing project: reads the manifest, ensures the fixed subdirectories exist and
     /// mounts and scans both databases. Null when there is no readable manifest; a present but
     /// unreadable one is logged, since the caller's shell may only show a status line.
-    public static EditorProject? Open(string directory)
+    /// `onScanned` (borrowed, for the call) hears how many source assets the scan has read, as it
+    /// reads them.
+    public static EditorProject? Open(string directory, Action<int>? onScanned = null)
     {
         NativeFileSystem root = new NativeFileSystem(directory);
         ProjectSettings settings = new ProjectSettings();
@@ -274,7 +284,7 @@ public sealed partial class EditorProject : IDisposable
         // Read from the manifest here: a copy of the settings carries no count (it is never
         // written).
         uint msaaBeforeLevels = settings.MsaaSamplesBeforeLevels;
-        EditorProject project = new EditorProject(directory, settings);
+        EditorProject project = new EditorProject(directory, settings, onScanned);
         if ((msaaBeforeLevels != 0) && (settings.QualityLevelIds.Count == 0))
         {
             ProjectSeed.UpgradeToQualityLevels(project, msaaBeforeLevels);

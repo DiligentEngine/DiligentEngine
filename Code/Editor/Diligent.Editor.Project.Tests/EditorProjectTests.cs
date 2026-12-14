@@ -188,6 +188,46 @@ public sealed class EditorProjectTests
         }
     }
 
+    /// The open's source scan reads each asset's header alone, so a payload cut off after the
+    /// header is still found, and it reports how many it has read as it reads them.
+    [Fact]
+    public void TheOpensSourceScanReadsHeadersAloneAndReportsItsCount()
+    {
+        EditorProjectTestSerializables.RegisterAll();
+        using Scratch scratch = new Scratch("scratch_editor_project_scan");
+        string dir = scratch.Path;
+        Assert.True(EditorProject.Create(dir, "P").IsOk);
+        string typeName = typeof(TestMaterial).FullName!;
+        Guid[] ids = new Guid[2];
+        {
+            using EditorProject? project = EditorProject.Open(dir);
+            Assert.NotNull(project);
+            Group group = project.SourceDb.RootGroup.CreateGroup("materials");
+            for (int i = 0; i < 2; i++)
+            {
+                Instance? material = group.CreateInstance($"m{i}", typeName);
+                Assert.NotNull(material);
+                ids[i] = material.Id;
+                Assert.True(material.WriteObject(new TestMaterial()).IsOk);
+            }
+        }
+
+        // A payload cut off after the header: the scan never reaches it, so the asset is found.
+        string path = IoPath.Join(dir, ProjectLayout.ContentDir, "materials",
+            $"m1.{ProjectLayout.SourceAssetExtension}");
+        string text = File.ReadAllText(path, Encoding.UTF8);
+        int payload = text.IndexOf("<object name=\"payload\"", StringComparison.Ordinal);
+        Assert.True(payload > 0, text);
+        File.WriteAllText(path, text[..payload] + "<object name=\"payload\"><cut");
+
+        int told = 0;
+        using EditorProject? reopened = EditorProject.Open(dir, count => told = count);
+        Assert.NotNull(reopened);
+        Assert.True((told == reopened.SourceDb.LastScanStats.Envelopes) && (told >= 2));
+        Assert.NotNull(reopened.SourceDb.GetInstance(ids[0]));
+        Assert.NotNull(reopened.SourceDb.GetInstance(ids[1]));
+    }
+
     /// A manifest written under another data version is refused: Open fails rather than guessing a
     /// layout, and the project is re-saved by the build that wrote it.
     [Fact]

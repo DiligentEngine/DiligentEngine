@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Threading;
+using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Editor.Core;
@@ -137,11 +138,24 @@ public class EditorSessionTests
         }
 
         bench.PumpUntilCookFinished();
+
+        // An asset of its own, for the reopen's scan below to read.
+        EditorAppTestSerializables.RegisterAll();
+        Instance? kept = session.Project!.SourceDb.RootGroup.CreateInstance("kept",
+            typeof(OpsAsset).FullName!);
+        Assert.NotNull(kept);
+        Assert.True(kept.WriteObject(new OpsAsset()).IsOk);
         session.Close();
 
-        // The project is there now: opened, not made, so not seeded.
+        // The project is there now: opened, not made, so not seeded; the open's scan tells its
+        // count of the assets as it reads them.
         bench.Events.Clear();
+        int scanned = 0;
+        options.OnScanned = count => scanned = count;
         Assert.True(session.Open(seeded, options));
+        options.OnScanned = null;
+        Assert.True((scanned > 0)
+            && (scanned == session.Project!.SourceDb.LastScanStats.Envelopes), $"{scanned} scanned");
         Assert.True(bench.EventsAre("opened"));
         Assert.True(bench.Cook.IsIdle);
 

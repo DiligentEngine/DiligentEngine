@@ -104,12 +104,17 @@ public struct EditorSessionOpenOptions
     /// Seed the starter content into a project this open created.
     public bool Seed;
 
+    /// Hears how many source assets the open's scan has read, as it reads them. BORROWED: for the
+    /// call.
+    public Action<int>? OnScanned;
+
     public EditorSessionOpenOptions()
     {
         Scaffold = false;
         ScaffoldName = "Untitled";
         ScaffoldLanguages = null;
         Seed = false;
+        OnScanned = null;
     }
 }
 
@@ -189,13 +194,13 @@ public sealed class EditorSession : IDisposable
 
         Close();
         bool seed = false;
-        m_project = EditorProject.Open(directory);
+        m_project = EditorProject.Open(directory, options.OnScanned);
         if ((m_project == null) && options.Scaffold)
         {
             if (EditorProject.Create(directory, options.ScaffoldName,
                 options.ScaffoldLanguages ?? EditorProject.NewProjectLanguages).IsOk)
             {
-                m_project = EditorProject.Open(directory);
+                m_project = EditorProject.Open(directory, options.OnScanned);
                 seed = (m_project != null) && options.Seed;
             }
         }
@@ -213,11 +218,11 @@ public sealed class EditorSession : IDisposable
         LoadGameBehaviors(project, context);
         ConfigureThumbnails();
 
-        // What the open-time header scans cost (the parse volume decides the partial-parse work).
+        // What the open-time header scans read: how many envelopes, in files of how many bytes.
         ScanStats source = project.SourceDb.LastScanStats;
         ScanStats cookedStats = project.CookedDb.LastScanStats;
         GlobalLogger.Log(LogLevel.Information,
-            $"Editor: project open scan: sources {source.Envelopes} envelopes / {source.BytesOpened / 1024} KB parsed, cooked {cookedStats.Envelopes} envelopes / {cookedStats.BytesOpened / 1024} KB parsed");
+            $"Editor: project open scan: sources {source.Envelopes} envelopes in {source.BytesOpened / 1024} KB of files, cooked {cookedStats.Envelopes} envelopes in {cookedStats.BytesOpened / 1024} KB of files");
         OpenProjectStore();
         AttachResources();
 

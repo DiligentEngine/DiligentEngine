@@ -464,10 +464,24 @@ public sealed class EditorApplication : IApplication, IDisposable
         }
         else
         {
-            ReportStartup(string.Create(CultureInfo.InvariantCulture,
-                $"Opening {new string(CorePath.Filename(m_config.ProjectDirectory))}"), 0.70f);
+            string name = new string(CorePath.Filename(m_config.ProjectDirectory));
+            ReportStartup(string.Create(CultureInfo.InvariantCulture, $"Opening {name}"), 0.64f);
             EditorSessionOpenOptions options = new EditorSessionOpenOptions
             {
+                // The scan's count is not known ahead, so the bar closes on 0.70 without reaching
+                // it; every hundredth asset is enough to keep the splash moving.
+                OnScanned = count =>
+                {
+                    if ((count % 100) != 0)
+                    {
+                        return;
+                    }
+
+                    float done = (float)count / (count + 2000);
+                    ReportStartup(string.Create(CultureInfo.InvariantCulture,
+                        $"Opening {name}: reading assets ({count} so far)"), 0.64f + (0.06f * done));
+                },
+
                 // A command line's bare folder becomes a project.
                 Scaffold = true,
                 ScaffoldName = m_config.ProjectName,
