@@ -153,7 +153,8 @@ public class AssetUsesTests
             Assert.True(intact.Get("sound")!.AsBool() && (intact.Get("dirty")!.AsInt() >= 2)
                 && (intact.Get("danglingRefs")!.Count == 0));
 
-            // An empty cue is a WARNING, not a break; a cue with a clip is not flagged.
+            // An empty cue is a WARNING its builder flags, not a break; a cue with a clip is not
+            // flagged.
             Instance emptyCue = root.CreateInstance("silence",
                 typeof(SoundCueAsset).FullName!)!;
             Assert.True(emptyCue.WriteObject(new SoundCueAsset()).IsOk);
@@ -167,8 +168,11 @@ public class AssetUsesTests
 
             JsonValue withCues = CallOk(server, "project_health", Obj());
             Assert.True(withCues.Get("sound")!.AsBool());
-            Assert.True((withCues.Get("emptyCues")!.Count == 1)
-                && (withCues.Get("emptyCues")!.At(0)!.Get("name")!.AsString() == "silence"));
+            Assert.True((withCues.Get("warnings")!.Count == 1)
+                && (withCues.Get("warnings")!.At(0)!.Get("name")!.AsString() == "silence"));
+            Assert.Contains("no clip",
+                withCues.Get("warnings")!.At(0)!.Get("message")!.AsString(),
+                StringComparison.Ordinal);
 
             // Break three things at once: a material referencing a missing texture, a scene
             // component Ref to the same missing guid, and the default scene pointing at it.

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using Diligent.Audio.Pipeline;
 using Diligent.Content;
 using Diligent.Editor.Project;
 using Diligent.Engine.Project;
@@ -30,7 +29,7 @@ public static class ProjectHealthTool
     {
         ArgumentNullException.ThrowIfNull(server);
         server.RegisterTool("project_health",
-            "Full project soundness sweep: dangling references (any asset/scene/settings edge whose target is missing from the source database), sources that no longer deserialize, scenes/prefabs that no longer load, plus the cook state (dirty vs up-to-date, orphaned products, sources with no builder, last-cook failures). Also warns (without flipping sound) on emptyCues: sound cues with no clip assigned. Returns sound=true only when nothing is broken; a dirty count alone is normal - run asset_cook to clear it. Call after destructive changes (delete/rename) or before an export to catch breakage early; fix dangling refs by re-pointing or restoring the missing asset (asset_uses on the missing guid's users shows impact).",
+            "Full project soundness sweep: dangling references (any asset/scene/settings edge whose target is missing from the source database), sources that no longer deserialize, scenes/prefabs that no longer load, plus the cook state (dirty vs up-to-date, orphaned products, sources with no builder, last-cook failures). Also lists warnings (without flipping sound): what an asset's builder flags as a likely mistake though it cooks, such as a sound cue with no clip. Returns sound=true only when nothing is broken; a dirty count alone is normal - run asset_cook to clear it. Call after destructive changes (delete/rename) or before an export to catch breakage early; fix dangling refs by re-pointing or restoring the missing asset (asset_uses on the missing guid's users shows impact).",
             new SchemaBuilder().Build(), ToolAnnotations.ReadOnly,
             (JsonValue arguments, JsonValue outResult, out string outError) =>
                 ToolOutcomes.From(Health(session, builders, outResult, out outError)));
@@ -100,7 +99,15 @@ public static class ProjectHealthTool
         outResult.Set("projectSettingsDangling", settingsDangling);
         outResult.Set("undeserializable", Instances(sweep.Undeserializable));
         outResult.Set("unreadableScenes", Instances(sweep.UnreadableScenes));
-        outResult.Set("emptyCues", Instances(sweep.EmptyCues));
+        JsonValue warnings = JsonValue.MakeArray();
+        foreach (Warning warning in sweep.Warnings)
+        {
+            JsonValue entry = McpTools.InstanceToJson(warning.Asset!);
+            entry.Set("message", JsonValue.MakeString(warning.Message));
+            warnings.Add(entry);
+        }
+
+        outResult.Set("warnings", warnings); // likely mistakes that still cook
         outResult.Set("dirty", JsonValue.MakeNumber(plan.Dirty.Count));
         outResult.Set("upToDate", JsonValue.MakeNumber(plan.UpToDate));
         outResult.Set("orphans", JsonValue.MakeNumber(plan.Orphans.Count));
@@ -168,22 +175,12 @@ public static class ProjectHealthTool
                 continue;
             }
 
-            // The empty cue audit, a warning: a forgot to assign mistake almost every time.
-            if (asset is SoundCueAsset cue)
+            // What its builder flags (a warning, not a break: the asset cooks).
+            List<string> flagged = [];
+            builder.Warnings(asset, flagged);
+            foreach (string message in flagged)
             {
-                bool anyClip = false;
-                foreach (SoundCueSlot slot in cue.Slots)
-                {
-                    if (slot.ClipId != Guid.Empty)
-                    {
-                        anyClip = true;
-                    }
-                }
-
-                if (!anyClip)
-                {
-                    sweep.EmptyCues.Add(instance);
-                }
+                sweep.Warnings.Add(new Warning { Asset = instance, Message = message });
             }
 
             AssetBuildContext scanContext = new AssetBuildContext
@@ -211,6 +208,13 @@ public static class ProjectHealthTool
         public string Edge = string.Empty;
     }
 
+    /// What a builder flags in an asset as a likely mistake though it cooks.
+    private sealed class Warning
+    {
+        public Instance? Asset;
+        public string Message = string.Empty;
+    }
+
     private sealed class Sweep
     {
         public List<Dangling> DanglingRefs { get; } = [];
@@ -221,8 +225,8 @@ public static class ProjectHealthTool
         /// Scene or prefab whose stream does not load.
         public List<Instance> UnreadableScenes { get; } = [];
 
-        /// A sound cue with no clip in any slot: a WARNING, it cooks to a valid silent product.
-        public List<Instance> EmptyCues { get; } = [];
+        /// What a builder flags as a likely mistake though it cooks (IAssetBuilder.Warnings).
+        public List<Warning> Warnings { get; } = [];
 
         /// No registered builder; scenes and prefabs excluded, they stage rather than cook.
         public int Unbuildable;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Diligent.Core;
 
 namespace Diligent.Pipeline.Core;
@@ -34,6 +35,13 @@ public interface IAssetBuilder
     /// otherwise reads every asset in it. False, the default, scans every time: a builder whose
     /// scan looks anything up says nothing here.
     bool ScanReadsOnlyTheAsset => false;
+
+    /// What in `asset` is likely a mistake though it cooks (a sound cue with no clip), one line
+    /// each, appended to `outWarnings`, for project_health to report. Never fails a cook. None by
+    /// default.
+    void Warnings(Asset asset, List<string> outWarnings)
+    {
+    }
 
     /// Declares what this build consumes beyond the asset's own file name. Nothing by default.
     void ScanDependencies(Asset asset, AssetBuildContext context, AssetDependencies outDeps)

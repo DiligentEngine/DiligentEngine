@@ -104,6 +104,25 @@ public sealed class SoundCueCookTests
         }
     }
 
+    [Fact]
+    public void ACueWithNoClipInAnySlotIsWarnedOfAndOneWithAClipIsNot()
+    {
+        SoundCueAssetBuilder builder = new SoundCueAssetBuilder();
+        List<string> warnings = [];
+
+        SoundCueAsset empty = new SoundCueAsset();
+        builder.Warnings(empty, warnings);
+        Assert.Single(warnings);
+        Assert.Contains("no clip", warnings[0], StringComparison.Ordinal);
+        warnings.Clear();
+
+        // A clip in the last slot is enough.
+        SoundCueAsset filled = new SoundCueAsset();
+        filled.Slots[SoundCueAsset.SlotCount - 1].ClipId = Guid.NewGuid();
+        builder.Warnings(filled, warnings);
+        Assert.Empty(warnings);
+    }
+
     private static bool IsNear(float a, float b, float tolerance = 0.001f) =>
         Abs(a - b) <= tolerance;
 }

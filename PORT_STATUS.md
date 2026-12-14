@@ -3100,14 +3100,14 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       ITS SUITE TAKES A NON PARALLEL COLLECTION: the cook cases install a logger to read what the
       cook reported, and the global logger is process wide.
 - [x] `Audio.Pipeline` (974 code, 1,005 tests; measured 848 code and 602 test lines, 1,007 and 720
-      in C#). COMPLETE, 10 cases, the Beef's 10. The audio domain's authoring side: the clip, bus
+      in C#). COMPLETE, 11 cases, the Beef's 11. The audio domain's authoring side: the clip, bus
       layout and sound cue assets; the clip cook, which passes the ORIGINAL container through
       untouched and re-encodes as a wave only when a destructive option asks (a downmix, a trimmed
       tail, a normalised peak), the numbers for both coming from AudioEdits so the import window's
       note and the cook agree; the mixer fold, which turns the flat authored fields into the wire's
       ordered effect chain and FAILS a parent cycle while an unknown parent only warns at apply;
       the cue's variant table, where an empty cue cooks to a valid empty product rather than
-      poisoning a cook; and the importer, which probes before it stages and reads a wave's own
+      poisoning a cook though its builder warns of it; and the importer, which probes before it stages and reads a wave's own
       sampler loop.
       No divergence beyond the port's own idioms: the lists reach the codec as spans of themselves,
       the trim shortens the sample list by RemoveRange where the Beef set its Count, and the

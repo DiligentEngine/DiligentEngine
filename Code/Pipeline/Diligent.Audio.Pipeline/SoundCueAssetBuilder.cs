@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Pipeline.Core;
@@ -19,6 +20,22 @@ public sealed class SoundCueAssetBuilder : IAssetBuilder
     /// Two: an empty cue cooks to a valid product with no variants rather than failing, so a draft
     /// re-cooks like anything else.
     public int Version => 2;
+
+    /// A cue with no clip in any slot cooks to a silent product, but is almost always a clip
+    /// someone forgot to assign.
+    public void Warnings(Asset asset, List<string> outWarnings)
+    {
+        ArgumentNullException.ThrowIfNull(outWarnings);
+        foreach (SoundCueSlot slot in ((SoundCueAsset)asset).Slots)
+        {
+            if (slot.ClipId != Guid.Empty)
+            {
+                return;
+            }
+        }
+
+        outWarnings.Add("sound cue has no clip in any slot");
+    }
 
     public Result Build(Asset asset, AssetBuildContext context)
     {
