@@ -8,6 +8,7 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Pipeline.Cook;
 using Diligent.Pipeline.Core;
+using Diligent.Runtime;
 using Diligent.VFS;
 
 namespace Diligent.Editor.Mcp;
@@ -29,7 +30,7 @@ public static class ProjectHealthTool
     {
         ArgumentNullException.ThrowIfNull(server);
         server.RegisterTool("project_health",
-            "Full project soundness sweep: dangling references (any asset/scene/settings edge whose target is missing from the source database), sources that no longer deserialize, scenes/prefabs that no longer load, plus the cook state (dirty vs up-to-date, orphaned products, sources with no builder, last-cook failures). Also lists warnings (without flipping sound): what an asset's builder flags as a likely mistake though it cooks, such as a sound cue with no clip. Returns sound=true only when nothing is broken; a dirty count alone is normal - run asset_cook to clear it. Call after destructive changes (delete/rename) or before an export to catch breakage early; fix dangling refs by re-pointing or restoring the missing asset (asset_uses on the missing guid's users shows impact).",
+            "Full project soundness sweep: dangling references (any asset/scene/settings edge whose target is missing from the source database), sources that no longer deserialize, scenes/prefabs that no longer load, plus the cook state (dirty vs up-to-date, orphaned products, sources with no builder, last-cook failures). Also lists warnings (without flipping sound): what an asset's builder flags as a likely mistake though it cooks, such as a sound cue with no clip. Returns sound=true only when nothing is broken; a dirty count alone is normal - run asset_cook to clear it. A plugin's content (Plugins/<id>) adds pluginIdClashes, a guid its record shares with another (answering: the one a reference reaches), and pluginReferences, its asset referring to one outside its plugin and those it depends on. Call after destructive changes (delete/rename) or before an export to catch breakage early; fix dangling refs by re-pointing or restoring the missing asset (asset_uses on the missing guid's users shows impact).",
             new SchemaBuilder().Build(), ToolAnnotations.ReadOnly,
             (JsonValue arguments, JsonValue outResult, out string outError) =>
                 ToolOutcomes.From(Health(session, builders, outResult, out outError)));
@@ -101,9 +102,58 @@ public static class ProjectHealthTool
             dangling.Add(entry);
         }
 
+        // The plugins' content: a guid a plugin's record shares with the project or another
+        // plugin (the one that answers named first), and a plugin's asset referring to one neither
+        // its own plugin nor one it depends on holds.
+        JsonValue idClashes = JsonValue.MakeArray();
+        foreach (ContentDatabase.DuplicateId duplicate in db.DuplicateIds)
+        {
+            if (!ContentPluginOf(duplicate.Answering, out _)
+                && !ContentPluginOf(duplicate.Other, out _))
+            {
+                continue;
+            }
+
+            JsonValue entry = JsonValue.MakeObject();
+            entry.Set("guid", McpTools.GuidToJson(duplicate.Id));
+            entry.Set("answering", JsonValue.MakeString(duplicate.Answering));
+            entry.Set("other", JsonValue.MakeString(duplicate.Other));
+            idClashes.Add(entry);
+        }
+
+        JsonValue pluginReferences = JsonValue.MakeArray();
+        foreach ((Instance from, Guid to) edge in sweep.PluginEdges)
+        {
+            Instance? target = db.GetInstance(edge.to);
+            if (target == null)
+            {
+                continue; // dangling, said above
+            }
+
+            _ = ContentPluginOf(edge.from.GetPath(), out string from);
+            string toPlugin = ContentPluginOf(target.GetPath(), out string to)
+                ? to
+                : string.Empty;
+            if (PluginMayReach(session.Plugins, from, toPlugin))
+            {
+                continue;
+            }
+
+            JsonValue entry = JsonValue.MakeObject();
+            entry.Set("from", McpTools.InstanceToJson(edge.from));
+            entry.Set("to", McpTools.InstanceToJson(target));
+            entry.Set("plugin", JsonValue.MakeString(from));
+            string reason = (toPlugin.Length == 0)
+                ? $"plugin '{from}' refers to the project's own asset"
+                : $"plugin '{from}' refers to plugin '{toPlugin}', which it does not depend on";
+            entry.Set("reason", JsonValue.MakeString(reason));
+            pluginReferences.Add(entry);
+        }
+
         bool sound = (sweep.DanglingRefs.Count == 0) && (sweep.Undeserializable.Count == 0)
             && (sweep.UnreadableScenes.Count == 0) && (settingsDangling.Count == 0)
-            && (plan.Orphans.Count == 0) && (failedCooks == 0);
+            && (plan.Orphans.Count == 0) && (failedCooks == 0) && (idClashes.Count == 0)
+            && (pluginReferences.Count == 0);
 
         outResult.Set("sound", JsonValue.MakeBool(sound));
         outResult.Set("danglingRefs", dangling);
@@ -124,7 +174,85 @@ public static class ProjectHealthTool
         outResult.Set("orphans", JsonValue.MakeNumber(plan.Orphans.Count));
         outResult.Set("unbuildable", JsonValue.MakeNumber(sweep.Unbuildable));
         outResult.Set("failedCooks", JsonValue.MakeNumber(failedCooks));
+        outResult.Set("pluginIdClashes", idClashes);
+        outResult.Set("pluginReferences", pluginReferences);
         return true;
+    }
+
+    /// The plugin whose linked content holds the record at `path` (Plugins/&lt;id&gt;/...), into
+    /// `outPlugin`; false for one of the project's own.
+    private static bool ContentPluginOf(string path, out string outPlugin)
+    {
+        outPlugin = string.Empty;
+        if (!SourcePath.AfterFolder(path, ProjectLayout.PluginContentGroup,
+            out ReadOnlySpan<char> rest) || rest.IsEmpty)
+        {
+            return false;
+        }
+
+        int slash = rest.IndexOf('/');
+        if (slash < 0)
+        {
+            return false;
+        }
+
+        outPlugin = rest[..slash].ToString();
+        return true;
+    }
+
+    /// Whether plugin `from`'s assets may refer to plugin `to`'s (empty: the project's own): its
+    /// own, and those of the plugins it depends on (by id, or as a provider of a slot it depends
+    /// on).
+    private static bool PluginMayReach(PluginHost? plugins, string from, string to)
+    {
+        if (from == to)
+        {
+            return true;
+        }
+
+        PluginManifest? manifest = plugins?.Manifest(from);
+        PluginManifest? target = plugins?.Manifest(to);
+        if ((manifest == null) || (to.Length == 0))
+        {
+            return false;
+        }
+
+        foreach (PluginDependency dependency in manifest.DependsOn)
+        {
+            if (!dependency.IsSlot && (dependency.Id == to))
+            {
+                return true;
+            }
+
+            if (dependency.IsSlot && (target != null))
+            {
+                foreach (string slot in target.Provides)
+                {
+                    if (slot == dependency.Slot)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static void AppendPluginEdges(Instance from, List<Guid> targets, Sweep sweep)
+    {
+        if (!ContentPluginOf(from.GetPath(), out _))
+        {
+            return;
+        }
+
+        foreach (Guid id in targets)
+        {
+            if (id != Guid.Empty)
+            {
+                sweep.PluginEdges.Add((from, id));
+            }
+        }
     }
 
     private static JsonValue Instances(List<Instance> instances)
@@ -169,6 +297,8 @@ public static class ProjectHealthTool
 
                 AppendDangling(instance, resources, "scene-resource", db, sweep);
                 AppendDangling(instance, prefabs, "prefab-instance", db, sweep);
+                AppendPluginEdges(instance, resources, sweep);
+                AppendPluginEdges(instance, prefabs, sweep);
                 continue;
             }
 
@@ -203,6 +333,8 @@ public static class ProjectHealthTool
             builder.ScanDependencies(asset, scanContext, deps);
             AppendDangling(instance, deps.Reads, "reads", db, sweep);
             AppendDangling(instance, deps.References, "references", db, sweep);
+            AppendPluginEdges(instance, deps.Reads, sweep);
+            AppendPluginEdges(instance, deps.References, sweep);
         }
 
         foreach (Group child in group.Groups)
@@ -241,5 +373,9 @@ public static class ProjectHealthTool
 
         /// No registered builder; scenes and prefabs excluded, they stage rather than cook.
         public int Unbuildable;
+
+        /// Every edge from a plugin's asset (one under Plugins/&lt;id&gt;), for the check of what
+        /// it may reach.
+        public List<(Instance from, Guid to)> PluginEdges { get; } = [];
     }
 }

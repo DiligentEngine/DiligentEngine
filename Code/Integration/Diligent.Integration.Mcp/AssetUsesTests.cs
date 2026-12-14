@@ -220,6 +220,83 @@ public class AssetUsesTests
         }
     }
 
+    /// A plugin's content in the project: an asset of it referring to one of the project's own is
+    /// listed under pluginReferences, one referring to the plugin's own is not, and a guid its
+    /// record shares with the project's is listed under pluginIdClashes, the project's answering.
+    [Fact]
+    public void ProjectHealthAPluginsAssetsReachOnlyTheirPluginAndShareNoGuid()
+    {
+        string dir = Scratch("mcp_health_plugin_project");
+        try
+        {
+            PipelineRegistration.RegisterPipelineTypes();
+            BuilderRegistry builders = new BuilderRegistry();
+            PipelineRegistration.RegisterAllBuilders(builders, DataRoot.FindDataRoot());
+            McpServer server = new McpServer();
+            AllowScratch(server);
+            ProjectSession session = new ProjectSession();
+            ProjectOwner owner = new ProjectOwner();
+            ProjectOpenTools.Register(server, session, owner);
+            ProjectHealthTool.Register(server, session, builders);
+            _ = CallOk(server, "project_create",
+                With(With(Obj(), "directory", dir), "name", "Lamps"));
+            _ = CallOk(server, "project_open", With(Obj(), "directory", dir));
+
+            // A project package with content, enabled: its assets are the group Plugins/lamp.
+            Assert.True(CreateDirectory(System.IO.Path.Join(dir, "Plugins/Lamp/Content")));
+            session.Project!.Settings.EnablePlugin("lamp").Path = "Plugins/Lamp";
+            Assert.True(session.Project.SaveSettings().IsOk);
+            session.Project.RelinkPluginContent(new ContentChanges());
+            Group root = session.Project.SourceDb.RootGroup;
+            Group plugins = root.GetGroup("Plugins") ?? root.CreateGroup("Plugins");
+            Group lamp = plugins.GetGroup("lamp") ?? plugins.CreateGroup("lamp");
+
+            string textureType = typeof(TextureAsset).FullName!;
+            Instance stone = root.CreateInstance("stone", textureType)!;
+            Instance glass = lamp.CreateInstance("glass", textureType)!;
+            Assert.True(stone.WriteObject(new TextureAsset()).IsOk);
+            Assert.True(glass.WriteObject(new TextureAsset()).IsOk);
+            string packageGlass = System.IO.Path.Join(dir, "Plugins/Lamp/Content/glass.xasset");
+            Assert.True(FileExists(packageGlass), "written into the package");
+            string materialType = typeof(MaterialAsset).FullName!;
+            Instance own = lamp.CreateInstance("own", materialType)!;
+            Instance reaching = lamp.CreateInstance("reaching", materialType)!;
+            WriteMaterial(own, glass.Id);
+            WriteMaterial(reaching, stone.Id);
+
+            JsonValue health = CallOk(server, "project_health", Obj());
+            Assert.False(health.Get("sound")!.AsBool());
+            JsonValue references = health.Get("pluginReferences")!;
+            Assert.Equal(1, references.Count);
+            Assert.Equal("reaching", references.At(0)!.Get("from")!.Get("name")!.AsString());
+            Assert.Equal("stone", references.At(0)!.Get("to")!.Get("name")!.AsString());
+            Assert.Contains("the project's own asset",
+                references.At(0)!.Get("reason")!.AsString(), StringComparison.Ordinal);
+            Assert.Equal(0, health.Get("pluginIdClashes")!.Count);
+
+            // A copy of the plugin's record in the project, same guid: listed, the project's
+            // answering.
+            Guid glassId = glass.Id;
+            System.Collections.Generic.List<byte> bytes = [];
+            Assert.True(ReadFile(packageGlass, bytes).IsOk);
+            Assert.True(WriteFile(System.IO.Path.Join(dir, "Content/glass.xasset"),
+                bytes.ToArray()).IsOk);
+            _ = CallOk(server, "project_open", With(Obj(), "directory", dir));
+            Assert.Equal("glass", session.Project!.SourceDb.GetInstance(glassId)!.GetPath());
+            JsonValue again = CallOk(server, "project_health", Obj());
+            JsonValue clashes = again.Get("pluginIdClashes")!;
+            Assert.Equal(1, clashes.Count);
+            Assert.Equal("glass", clashes.At(0)!.Get("answering")!.AsString());
+            Assert.Equal("Plugins/lamp/glass", clashes.At(0)!.Get("other")!.AsString());
+
+            owner.Close(session);
+        }
+        finally
+        {
+            _ = RemoveDirectoryRecursive(dir);
+        }
+    }
+
     private static bool HasEdge(JsonValue use, string kind) => HasString(use.Get("edges")!, kind);
 
     private static void WriteMaterial(Instance instance, Guid texture)
