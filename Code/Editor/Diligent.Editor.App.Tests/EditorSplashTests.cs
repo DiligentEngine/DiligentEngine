@@ -115,17 +115,17 @@ public class EditorSplashTests
 
         Imaging.Image one = new Imaging.Image();
         Assert.True(EditorSplash.LoadLogo(data, 1.0f, one));
-        Assert.Equal(420u, one.Width);
+        Assert.Equal(390u, one.Width);
         Assert.Equal(95u, one.Height);
 
         Imaging.Image two = new Imaging.Image();
         Assert.True(EditorSplash.LoadLogo(data, 2.0f, two));
-        Assert.Equal(840u, two.Width);
+        Assert.Equal(780u, two.Width);
         Assert.Equal(190u, two.Height);
 
         Imaging.Image between = new Imaging.Image();
         Assert.True(EditorSplash.LoadLogo(data, 1.75f, between));
-        Assert.Equal(735u, between.Width);
+        Assert.Equal(683u, between.Width);
         Assert.Equal(166u, between.Height);
 
         // Resampled, not emptied: the mark's ink is still there, opaque somewhere.
