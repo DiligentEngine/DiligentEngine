@@ -55,13 +55,24 @@ public static class ProjectHealthTool
         Sweep sweep = new Sweep();
         SweepGroup(db.RootGroup, db, builders, sourcesMount, sweep);
 
-        // Settings edges: manifest fields pointing at instances that no longer exist.
+        // Settings edges: manifest fields pointing at instances that no longer exist, and a loaded
+        // plugin's as `<plugin>.<setting>`.
         JsonValue settingsDangling = JsonValue.MakeArray();
         SettingFields.ForEachAsset(project.Settings, (key, id) =>
         {
             if ((id != Guid.Empty) && (db.GetInstance(id) == null))
             {
                 settingsDangling.Add(JsonValue.MakeString(key));
+            }
+        });
+        string lastDangling = string.Empty;
+        SettingFields.ForEachPluginAsset(session.Plugins, (plugin, key, id) =>
+        {
+            string name = $"{plugin}.{key}";
+            if ((db.GetInstance(id) == null) && (name != lastDangling))
+            {
+                settingsDangling.Add(JsonValue.MakeString(name));
+                lastDangling = name;
             }
         });
 

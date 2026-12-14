@@ -57,11 +57,38 @@ public static class AssetUsesTool
                 : $"{use.Group}/{use.User.Name}");
         }
 
-        SettingFields.ForEachAsset(session.Project.Settings, (key, settingId) =>
+        SettingsUsesOf(session, id, outSettings);
+    }
+
+    /// The settings naming `id`: the project's, each by the setting's name as project_info and
+    /// project_settings_set know it, then those of the plugins the session loaded, each as
+    /// `&lt;plugin&gt;.&lt;setting&gt;` (plugin_list's id and the name plugin_settings_set takes).
+    /// A list setting is named once.
+    [RequiresUnreferencedCode("Walks settings by reflection.")]
+    public static void SettingsUsesOf(ProjectSession session, Guid id, List<string> outNames)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(outNames);
+        void Name(string name)
+        {
+            if ((outNames.Count == 0) || (outNames[^1] != name))
+            {
+                outNames.Add(name);
+            }
+        }
+
+        SettingFields.ForEachAsset(session.Project!.Settings, (key, settingId) =>
         {
             if (settingId == id)
             {
-                outSettings.Add(key);
+                Name(key);
+            }
+        });
+        SettingFields.ForEachPluginAsset(session.Plugins, (plugin, key, settingId) =>
+        {
+            if (settingId == id)
+            {
+                Name($"{plugin}.{key}");
             }
         });
     }
@@ -118,15 +145,15 @@ public static class AssetUsesTool
             usedBy.Add(entry);
         }
 
-        // The manifest's own references: a scene can be in use by the project itself.
+        // The manifest's own references (a scene can be in use by the project itself), then the
+        // loaded plugins' settings, each as `<plugin>.<setting>`.
         JsonValue settingsUses = JsonValue.MakeArray();
-        SettingFields.ForEachAsset(session.Project.Settings, (key, settingId) =>
+        List<string> named = [];
+        SettingsUsesOf(session, id, named);
+        foreach (string name in named)
         {
-            if (settingId == id)
-            {
-                settingsUses.Add(JsonValue.MakeString(key));
-            }
-        });
+            settingsUses.Add(JsonValue.MakeString(name));
+        }
 
         outResult.Set("guid", McpTools.GuidToJson(target.Id));
         outResult.Set("name", JsonValue.MakeString(target.Name));

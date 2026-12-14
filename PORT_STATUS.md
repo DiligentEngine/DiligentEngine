@@ -6711,7 +6711,7 @@ driven from script, and there is no script host to drive it.
       Beef's 61, one skipping off Linux. The tools an agent drives, over real projects on disk:
       create, open and inspect; the asset tools (list, info, import with its claimant ruling and
       its options, create, cook, rename, delete with its source file, uses and the project's
-      health); the data envelope read and written back only when it loads; the project's settings
+      health, a loaded plugin's settings counting in the last three); the data envelope read and written back only when it loads; the project's settings
       with their pickers' types; the scene tools (author, validate, write, read back byte for
       byte, the prefab rules and the live resources); the sequence tools authoring a cutscene; the
       saves an agent sets up for a playtest; the log tools as the correlation loop, with the known
