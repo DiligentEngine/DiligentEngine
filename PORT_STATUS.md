@@ -634,8 +634,9 @@ Started, in file order rather than as one commit:
       assumptions, because a reversed sphere is invisible in every other measurement and shows up
       only as back face culling hiding the whole shell. 28 cases, the Beef's 28 case for case
 - [x] `VFS` (1,056 code, 543 tests). The scheme mount table, the five capability interfaces, the
-      native backend with its mapped top-level folder, and the stat-sweep change source. 40 cases,
-      the Beef's 37 plus three for UnreadableFiles, which the Beef shipped untested and is the one
+      native backend with its mapped top-level folder, the stat-sweep change source, and the
+      layered mount a plugin package's Data/ is laid over the data root through. 43 cases, the
+      Beef's 40 plus three for UnreadableFiles, which the Beef shipped untested and is the one
       thing standing between a file that could not be read and whatever would be written over it
 - [x] `Json` (951 code, 201 tests)
 - [x] `Settings` (721 code, 451 tests; the suite is actually 731 lines). A typed, versioned,
