@@ -23,4 +23,10 @@
              Link="joltc.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(OS)' != 'Windows_NT'">
+    <!-- The same library from build-shared.sh on Linux, named as the loader looks for it. -->
+    <Content Include="dist\Release-Linux64\libjoltc.so"
+             Link="libjoltc.so" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
 </Project>

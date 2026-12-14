@@ -30,4 +30,10 @@
              Link="stb_truetype.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(OS)' != 'Windows_NT'">
+    <!-- The same library from build-shared.sh on Linux, named as the loader looks for it. -->
+    <Content Include="dist\Release-Linux64\libstb_truetype.so"
+             Link="libstb_truetype.so" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
 </Project>

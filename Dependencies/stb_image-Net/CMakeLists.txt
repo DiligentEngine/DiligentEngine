@@ -12,6 +12,13 @@ set(DILIGENT_LIBRARY_TYPE STATIC CACHE STRING "STATIC to link into a binary, SHA
 
 add_library(stb_image_static ${DILIGENT_LIBRARY_TYPE} stb_image_stub.c)
 
+# Its maths comes from libm, which on Linux is a library of its own. An archive can leave those
+# symbols for whoever links last, and the Beef binary supplied them; a shared library has no
+# later link, so it names libm itself. PRIVATE, because nothing a consumer writes needs it.
+if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
+    target_link_libraries(stb_image_static PRIVATE m)
+endif()
+
 set_property(TARGET stb_image_static PROPERTY
     MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
