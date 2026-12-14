@@ -368,6 +368,20 @@ public static unsafe partial class MiniAudioNative
     public static partial mab_decoder* mab_decoder_create_memory(void* data, nuint sizeInBytes,
         uint format, uint channels, uint sampleRate);
 
+    /// Over `read` and `seek`, which reach `user`; it and what it reads stay alive until
+    /// destroyed. `read` is a byte source a decoder pulls from (user, outBytes, bytes), returning
+    /// how many it read; `seek` (user, offset, origin as a mab_seek_origin) answers nonzero on
+    /// success. The Beef's mab_decoder_read_proc and mab_decoder_seek_proc typealiases.
+    [LibraryImport(LibraryName)]
+    public static partial mab_decoder* mab_decoder_create_callbacks(
+        delegate* unmanaged[Cdecl]<void*, void*, nuint, nuint> read,
+        delegate* unmanaged[Cdecl]<void*, long, int, int> seek, void* user, uint format,
+        uint channels, uint sampleRate);
+
+    /// Moves to frame `frame`; miniaudio's result, nought on success.
+    [LibraryImport(LibraryName)]
+    public static partial int mab_decoder_seek_to_frame(mab_decoder* decoder, ulong frame);
+
     [LibraryImport(LibraryName)]
     public static partial void mab_decoder_destroy(mab_decoder* decoder);
 

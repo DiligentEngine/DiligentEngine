@@ -703,9 +703,14 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
         `AudioCodec` over miniaudio. 20 cases, the Beef's own. The codec and `AudioClipMetadata`
         have since moved upstream into `Audio.Codec`, a library of its own with no device (still
         namespace `Diligent.Audio`, so callers are unchanged), its suite `Audio.Codec.Tests` with
-        them: 9 cases, the 8 moved plus one over each container a cooked clip keeps
-        (`Data/Tests/Audio`, made by its `make-fixtures.sh`). miniaudio's wasm archive item moved
-        with it, the lowest module that links it
+        them: 10 cases, the 8 moved plus one over each container a cooked clip keeps
+        (`Data/Tests/Audio`, made by its `make-fixtures.sh`) and one over `AudioStreamDecoder`
+        (a container a piece at a time, from memory or an owned stream, and a seek to a frame).
+        miniaudio's wasm archive item moved with it, the lowest module that links it. The stream
+        decoder hands miniaudio a GCHandle as its callbacks' user pointer where the Beef cast
+        `this`, its callbacks `[UnmanagedCallersOnly]` statics, and holds its bytes as a
+        `ReadOnlyMemory<byte>` where the Beef kept a span; it is IDisposable where the Beef had a
+        destructor, and an owned stream that is IDisposable is disposed on close
   - [x] `AudioClip`, `SoundCue` and `AudioEngine` (2,588 lines), across seven partial declarations
         on the Beef's own section seams: the fixed voice pool with generation checked handles,
         priority stealing with a distance tie break and a bounded dying list, the recent play

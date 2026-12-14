@@ -236,4 +236,89 @@ public sealed class AudioCodecTests
         // No buckets to fill.
         Assert.False(AudioCodec.BuildWaveformPeaks(wav.ToArray(), 0, peaks));
     }
+
+    /// Every frame the decoder gives, read 333 at a time.
+    private static unsafe List<float> ReadInPieces(AudioStreamDecoder decoder)
+    {
+        List<float> pieces = [];
+        float* chunk = stackalloc float[333];
+        for (;;)
+        {
+            ulong read = decoder.Read(chunk, 333);
+            for (ulong i = 0; i < read; i++)
+            {
+                pieces.Add(chunk[i]);
+            }
+
+            if (read < 333)
+            {
+                break;
+            }
+        }
+
+        return pieces;
+    }
+
+    /// A streamed clip decodes a piece at a time: the pieces are the whole decode, from memory or
+    /// from a stream, and a seek lands on the frame asked for.
+    [Fact]
+    public unsafe void AStreamDecoderReadsTheClipInPiecesAndSeeksToAFrame()
+    {
+        float* after = stackalloc float[64];
+        float* first = stackalloc float[16];
+        foreach (string name in new[] { "tone.wav", "tone.flac", "tone.ogg" })
+        {
+            byte[] bytes = Fixture(name);
+            List<float> whole = [];
+            Assert.True(AudioCodec.DecodeToFloat(bytes, 0, whole, out _, out _), name);
+
+            using AudioStreamDecoder decoder = new AudioStreamDecoder();
+            Assert.True(decoder.OpenMemory(bytes), name);
+            Assert.True((decoder.Channels == 1) && (decoder.SampleRate == 22050), name);
+            // Its length when the container tells it over a byte source; an ogg's does not (0).
+            ulong expected = (name == "tone.ogg") ? 0 : (ulong)whole.Count;
+            Assert.True(decoder.FrameCount == expected,
+                $"{name}: {decoder.FrameCount} of {whole.Count}");
+            List<float> pieces = ReadInPieces(decoder);
+            Assert.True(pieces.Count == whole.Count, $"{name}: {pieces.Count} of {whole.Count}");
+            Assert.True((pieces[1234] == whole[1234]) && (pieces[^1] == whole[^1]), name);
+
+            Assert.True(decoder.SeekToFrame(1000), name);
+            Assert.True(decoder.Read(after, 64) == 64, name);
+            Assert.True((Abs(after[0] - whole[1000]) < 0.001f)
+                && (Abs(after[63] - whole[1063]) < 0.001f), name);
+
+            // From a stream, the same samples.
+            Core.IO.MemoryStream memory = new Core.IO.MemoryStream();
+            _ = memory.Write(bytes);
+            _ = memory.Seek(0, System.IO.SeekOrigin.Begin);
+            using AudioStreamDecoder streamed = new AudioStreamDecoder();
+            Assert.True(streamed.OpenStream(memory), name);
+            Assert.True(streamed.Read(first, 16) == 16, name);
+            Assert.True(first[7] == whole[7], name);
+            Assert.True(streamed.SeekToFrame(1000) && (streamed.Read(after, 64) == 64), name);
+            Assert.True(Abs(after[63] - whole[1063]) < 0.001f, name);
+        }
+
+        // An mp3 in pieces is its whole decode too.
+        {
+            byte[] bytes = Fixture("tone.mp3");
+            List<float> whole = [];
+            Assert.True(AudioCodec.DecodeToFloat(bytes, 0, whole, out _, out _));
+            using AudioStreamDecoder decoder = new AudioStreamDecoder();
+            Assert.True(decoder.OpenMemory(bytes));
+            List<float> pieces = ReadInPieces(decoder);
+            Assert.True((pieces.Count == whole.Count) && (pieces[1234] == whole[1234]),
+                $"mp3: {pieces.Count} of {whole.Count}");
+        }
+
+        using AudioStreamDecoder refused = new AudioStreamDecoder();
+        byte[] garbage = new byte[64];
+        Assert.False(refused.OpenMemory(garbage));
+        Assert.False(refused.IsOpen);
+        // Refused, and the stream let go with it.
+        Assert.False(refused.OpenStream(new Core.IO.MemoryStream()));
+        float* none = stackalloc float[4];
+        Assert.True(refused.Read(none, 4) == 0);
+    }
 }

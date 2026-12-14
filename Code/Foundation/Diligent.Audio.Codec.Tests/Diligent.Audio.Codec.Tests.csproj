@@ -7,6 +7,7 @@
     <RootNamespace>Diligent.Audio.Codec.Tests</RootNamespace>
     <AssemblyName>Diligent.Audio.Codec.Tests</AssemblyName>
     <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
