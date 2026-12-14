@@ -71,6 +71,23 @@
       <NativeFileReference Include="@(_DiligentWasmArchiveUnique)" />
     </ItemGroup>
 
+    <!-- THE MODULE NAMES THE BINDINGS IMPORT, beside the file names the SDK takes. The SDK's
+         P/Invoke table names each linked file's module after its FILE NAME, so libstb_truetype.a
+         made a module "libstb_truetype" with nothing in it while the binding imports
+         "stb_truetype", which had no entry at all: every call threw with the bare module name
+         ("Error: stb_truetype"), and miniaudio reported no backend for the same reason. wgpu
+         escaped it only because its reference is wgpu_native.c. A binding's library name is its
+         archive's name without "lib", so that is the default; an archive whose module is named
+         otherwise says so with PInvokeModule metadata (Recast and Detour's five archives serve
+         the one module "recastnavigation-c"). A name nothing imports is harmless. -->
+    <ItemGroup>
+      <_DiligentPInvokeModule Include="%(_DiligentWasmArchiveUnique.PInvokeModule)"
+                              Condition="'%(_DiligentWasmArchiveUnique.PInvokeModule)' != ''" />
+      <_DiligentPInvokeModule Include="$([System.Text.RegularExpressions.Regex]::Replace('%(_DiligentWasmArchiveUnique.Filename)', '^lib', ''))"
+                              Condition="'%(_DiligentWasmArchiveUnique.PInvokeModule)' == ''" />
+      <_WasmPInvokeModules Include="@(_DiligentPInvokeModule)" />
+    </ItemGroup>
+
     <Message Importance="high"
              Text="Diligent: linking @(_DiligentWasmArchiveUnique->Count()) native archive(s) from the reference graph: @(_DiligentWasmArchiveUnique->'%(Filename)', ', ')" />
   </Target>
