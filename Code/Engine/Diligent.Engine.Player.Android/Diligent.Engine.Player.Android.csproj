@@ -15,4 +15,17 @@
     <ProjectReference Include="..\..\Foundation\Diligent.VFS.Zip\Diligent.VFS.Zip.csproj" />
   </ItemGroup>
 
+  <!-- THE PLUGINS THIS HOST LINKS, named again in LinkedPlugins.cs: a part registers as its
+       assembly loads, and an assembly nothing uses never loads. The division is the Beef's -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\Plugins\Dialogue\Dialogue.Engine\Dialogue.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Particles\Particles.Engine\Particles.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Terrain\Terrain.Engine\Terrain.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Navigation\Navigation.Engine\Navigation.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Physics\Physics.Engine\Physics.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\PhysicsJolt\PhysicsJolt.Engine\PhysicsJolt.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Audio\Audio.Engine\Audio.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\AudioMiniaudio\AudioMiniaudio.Engine\AudioMiniaudio.Engine.csproj" />
+  </ItemGroup>
+
 </Project>

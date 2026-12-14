@@ -27,6 +27,9 @@ public static class Program
     {
         ArgumentNullException.ThrowIfNull(args);
 
+        // The plugins this player links, before the run reads the registry.
+        LinkedPlugins.Link();
+
         string apk = string.Empty;
         string files = string.Empty;
         string cache = string.Empty;

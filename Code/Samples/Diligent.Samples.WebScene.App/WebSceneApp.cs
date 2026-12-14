@@ -109,6 +109,9 @@ public sealed class WebSceneApp : DefaultApplication
 
         base.Configure(host);
 
+        // The plugins this sample links, before the host below reads the registry.
+        LinkedPlugins.Link();
+
         // Particles and navigation are plugins: this process's host enables them for the
         // fountain and the sparks, and for the crowd that walks.
         PluginHost? plugins = CreatePluginHost(HostRole.Player);

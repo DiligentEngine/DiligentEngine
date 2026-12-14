@@ -69,6 +69,9 @@ public static class Program
         GlobalLogger.Init(new ConsoleLogger(LogLevel.Information, "Player"));
         GlobalLogger.Log(LogLevel.Information, $"Player {EngineVersion.BuildIdentity()}");
 
+        // The plugins this player links, before the run reads the registry.
+        LinkedPlugins.Link();
+
         WebPage.ApplyInputTrace();
 
         // Before the player reads the user's settings or a game its save.
