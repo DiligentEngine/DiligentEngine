@@ -2,16 +2,20 @@
 names in its settings, so the look is tuned in one place (Lamplight's arrangement, its look.py).
 
 Night: a deep blue sky and a soft blue ambient, so the lanterns, the windows and the chandeliers
-light the ball and the crowd still reads between them. TAA, SSR for the polished marble, GTAO, bloom
-on the flames, and auto exposure for walking from the courtyard into the bright ballroom. No SSGI:
+light the ball and the crowd still reads between them. SSR for the polished marble, GTAO, bloom on
+the flames, and auto exposure for walking from the courtyard into the bright ballroom. No SSGI:
 the crowd is the budget, and the web build plays it too. Colours are sRGB, as entered anywhere.
+
+THE ANTIALIASING IS NOT HERE. The engine this game was written on carried the mode in the post
+block (`aaMode`); here it is a render quality setting, one of quality.py's levels, because it is a
+choice a player makes and a profile is the scene's. The game's levels use FXAA.
 """
 import xml.etree.ElementTree as ET
 from scenegen import mcp, settings, num, assets
 
 POST = dict(exposureEV=0.0, tonemapOperator=1, bloomEnabled=True, bloomThreshold=1.0, bloomKnee=0.6,
             bloomIntensity=0.06, aoMode=1, aoStrength=1.0, aoRadius=0.8, aoIntensity=1.0, ssrEnabled=True,
-            ssrIntensity=1.0, aaMode=2, taaBlendFactor=0.97, taaVarianceGamma=1.25, fxaaSubpixel=0.75,
+            ssrIntensity=1.0, taaBlendFactor=0.97, taaVarianceGamma=1.25, fxaaSubpixel=0.75,
             autoExposure=True, autoExposureKey=0.18, autoExposureSpeed=1.5, autoExposureMinEV=-3.0,
             autoExposureMaxEV=5.0, gradingIntensity=1.0, ssgiEnabled=False, ssgiIntensity=1.0)
 ENVIRONMENT = dict(ambientColor={"r": 0.22, "g": 0.27, "b": 0.42, "a": 1.0}, ambientIntensity=0.06, skyMode=0,

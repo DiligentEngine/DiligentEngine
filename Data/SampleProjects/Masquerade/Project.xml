@@ -1,85 +1,70 @@
 <root>
 	<array name="dataVersions" count="1">
-		<u64 name="type">15697994609334965484</u64>
+		<u64 name="type">1950599372568842144</u64>
 		<u32 name="version">18</u32>
 	</array>
 	<object>
 		<string name="name">Masquerade</string>
 		<string name="engineVersion">0.1.0</string>
-		<string name="defaultSceneId">9f75a606-4c88-6646-8c10-0f79b1ec6760</string>
+		<string name="defaultSceneId">cb1a25df-616d-4e38-b040-5644009b4b05</string>
 		<string name="defaultScene">Scenes/Palace</string>
-		<string name="runBehavior">Scripts/Masquerade</string>
-		<string name="defaultInputMapId">ebd9f292-e4f5-f449-a6d6-c04c9318c60f</string>
-		<string name="runBehaviorId">221ba031-6dff-bb4b-843d-2ae8d95bd855</string>
-		<string name="defaultUiFontId">e613c971-1cbe-c54a-9ffd-5220e8f69837</string>
+		<string name="runBehavior">Behaviors/Masquerade</string>
+		<string name="defaultInputMapId">6b56ec8e-3985-40a9-86a6-9f8d167101c1</string>
+		<string name="runBehaviorId">c6b8a624-ec96-4913-9bcb-51d492cb16d3</string>
+		<string name="defaultUiFontId">92d9f7f8-a105-4f72-9f8a-1b1e7eedcdd2</string>
 		<array name="uiFontIds" count="0"/>
 		<u32 name="renderWidth">0</u32>
 		<u32 name="renderHeight">0</u32>
-		<u8 name="renderFit">1</u8>
+		<i32 name="renderFit">1</i32>
 		<u32 name="windowWidth">1280</u32>
 		<u32 name="windowHeight">720</u32>
 		<u8 name="windowMode">0</u8>
 		<bool name="windowResizable">true</bool>
-		<u8 name="orientation">0</u8>
+		<u8 name="presentMode">0</u8>
+		<i32 name="orientation">0</i32>
 		<array name="guiStyleSheetIds" count="1">
-			<string>a85a9fd4-b9a2-d044-85b1-09980b76e1b2</string>
+			<string>f466907c-448e-4868-ab01-44cfb8598d4d</string>
 		</array>
 		<string name="guiLoadingDocumentId">00000000-0000-0000-0000-000000000000</string>
-		<array name="plugins" count="8">
-			<object>
-				<string name="id">particles</string>
-				<string name="path"></string>
-				<array name="platforms" count="0"/>
-				<object name="settings"/>
-			</object>
-			<object>
-				<string name="id">terrain</string>
-				<string name="path"></string>
-				<array name="platforms" count="0"/>
-				<object name="settings"/>
-			</object>
-			<object>
-				<string name="id">navigation</string>
-				<string name="path"></string>
-				<array name="platforms" count="0"/>
-				<object name="settings"/>
-			</object>
-			<object>
-				<string name="id">angelscript</string>
-				<string name="path"></string>
-				<array name="platforms" count="0"/>
-				<object name="settings"/>
-			</object>
+		<array name="plugins" count="5">
 			<object>
 				<string name="id">physics_jolt</string>
-				<string name="path"></string>
+				<string name="path"/>
 				<array name="platforms" count="0"/>
 				<object name="settings"/>
 			</object>
 			<object>
 				<string name="id">physics</string>
-				<string name="path"></string>
+				<string name="path"/>
 				<array name="platforms" count="0"/>
 				<object name="settings"/>
 			</object>
 			<object>
 				<string name="id">audio_miniaudio</string>
-				<string name="path"></string>
+				<string name="path"/>
 				<array name="platforms" count="0"/>
 				<object name="settings"/>
 			</object>
 			<object>
 				<string name="id">audio</string>
-				<string name="path"></string>
+				<string name="path"/>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+			<object>
+				<string name="id">navigation</string>
+				<string name="path"/>
 				<array name="platforms" count="0"/>
 				<object name="settings"/>
 			</object>
 		</array>
 		<array name="qualityLevelIds" count="3">
-			<string>b9d64350-7b4e-704d-9876-6b74c1c2699c</string>
-			<string>3f6e674b-ac56-b442-8e96-64a2eca8d071</string>
-			<string>48cf3123-c562-a64a-8d8c-31fdb1189a43</string>
+			<string>a3e7fe8d-718e-4a99-9fa1-4e7d5e9f70bc</string>
+			<string>8045ec8a-62ea-47ba-9c03-a3ebb58f5502</string>
+			<string>ca3af487-1ac6-4ea6-90a5-c087cba6973a</string>
 		</array>
-		<string name="defaultQualityId">48cf3123-c562-a64a-8d8c-31fdb1189a43</string>
+		<string name="defaultQualityId">ca3af487-1ac6-4ea6-90a5-c087cba6973a</string>
+		<array name="mcpFolders" count="0"/>
+		<array name="disabledPlugins" count="0"/>
 	</object>
 </root>

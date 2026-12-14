@@ -1,21 +1,21 @@
 <root>
-	<string name="guid">db3e4075-2144-c043-9454-10f70f49f8ad</string>
-	<string name="typeName">Sedulous.ModelImporter.ModelManifestAsset</string>
+	<string name="guid">7263fa85-edcb-4e1e-ac54-0cb005e923e4</string>
+	<string name="typeName">Diligent.ModelImporter.ModelManifestAsset</string>
 	<string name="source">Models/Gardens/HedgeCorner/HedgeCorner.glb</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">7383561851963481740</u64>
+		<u64 name="type">8403447224351198480</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
 			<string name="fileName">Models/Gardens/HedgeCorner/HedgeCorner.glb</string>
 			<array name="dataVersions" count="1">
-				<u64 name="type">2980668452812246725</u64>
-				<u32 name="version">3</u32>
+				<u64 name="type">6498421922803685230</u64>
+				<u32 name="version">4</u32>
 			</array>
 			<object>
 				<array name="meshGuid" count="1">
-					<string>7aceaf9e-3084-ca4c-877a-8aaa793855d3</string>
+					<string>02d2b548-0f8d-40e2-9590-9e64c7a06ae2</string>
 				</array>
 				<array name="meshSkinned" count="1">
 					<bool>false</bool>
@@ -23,7 +23,6 @@
 				<array name="meshMaterial" count="1">
 					<i32>0</i32>
 				</array>
-				<array name="collisionGuid" count="0"/>
 				<array name="meshMaterialSlot" count="2">
 					<i32>0</i32>
 					<i32>1</i32>
@@ -35,8 +34,8 @@
 					<i32>2</i32>
 				</array>
 				<array name="materialGuid" count="2">
-					<string>d0eee970-699d-4447-9358-36ebaafe218a</string>
-					<string>a6683027-3b0a-954c-8a51-2a9521549620</string>
+					<string>908856e8-1ec6-4a3c-8356-7344fcc66217</string>
+					<string>ddf6dbc9-b469-47c2-8f40-123a488c9cdd</string>
 				</array>
 				<array name="materialAlbedo" count="2">
 					<string>00000000-0000-0000-0000-000000000000</string>
@@ -86,6 +85,9 @@
 					<f32 name="z">0.4</f32>
 				</object>
 				<i32 name="skeletonParentNode">-2</i32>
+				<array name="extraContributor" count="0"/>
+				<array name="extraMesh" count="0"/>
+				<array name="extraGuid" count="0"/>
 			</object>
 			<array name="entries" count="0"/>
 		</object>

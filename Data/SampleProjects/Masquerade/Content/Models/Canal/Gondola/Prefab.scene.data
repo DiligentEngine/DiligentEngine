@@ -3,7 +3,7 @@
 	<u32 name="version">3</u32>
 	<string name="name">Gondola</string>
 	<array name="entities" count="2">
-		<string name="id">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="id">f88a7212-2685-4e5e-a78b-2c3d82850197</string>
 		<string name="name">Gondola</string>
 		<u8 name="active">1</u8>
 		<string name="parent">00000000-0000-0000-0000-000000000000</string>
@@ -23,10 +23,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+		<string name="id">c61cf2ff-23b8-41f4-a1dd-a87d5b8910f7</string>
 		<string name="name">Gondola</string>
 		<u8 name="active">1</u8>
-		<string name="parent">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="parent">f88a7212-2685-4e5e-a78b-2c3d82850197</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0</f32>
@@ -46,23 +46,23 @@
 	</array>
 	<array name="components" count="1">
 		<object>
-			<string name="owner">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+			<string name="owner">c61cf2ff-23b8-41f4-a1dd-a87d5b8910f7</string>
 			<string name="type">mesh</string>
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">a515d03a-ad09-e640-b9cd-536f069ebd3d</string>
+				<string name="mesh">d25f745b-f45c-4f36-b1e8-a8e52010686d</string>
 				<array name="materials" count="8">
-					<string>9abb6d55-b77d-eb43-a00f-1a2fe34581b1</string>
-					<string>a68c4e26-34b9-1f4e-8f56-251a559e0821</string>
-					<string>4cfd0a6a-8222-3e4e-863e-96d929edc7f4</string>
-					<string>a3dc14be-a1ae-8c46-85a3-97788947707a</string>
-					<string>d22b0d38-95bc-0e48-844f-ddee658f89f2</string>
-					<string>0f609b31-4d53-134e-ab7b-b0b389262d8f</string>
-					<string>85281234-532c-1a4b-977f-c8560574b6c7</string>
-					<string>d22087ef-518a-5d4e-8366-631f05788652</string>
+					<string>0810efab-d2d7-4de2-9b1b-4869eb644762</string>
+					<string>806b1668-70e0-4196-bf98-799b4ce37657</string>
+					<string>1122f30d-b868-4d6a-be19-2adac3c931b4</string>
+					<string>a56ccd9c-f4cf-4020-a99e-425188ec79a8</string>
+					<string>7f2f25c4-29d9-4a60-8fa3-7e1aeed7f579</string>
+					<string>594aae7b-bd96-4cc1-93e3-93fc3ea15e3e</string>
+					<string>96fc82ca-5f61-4b4f-89ab-26e90b104897</string>
+					<string>17e87a1a-90df-4db9-a1b2-fe6d126586bf</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>

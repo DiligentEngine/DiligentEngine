@@ -1,21 +1,21 @@
 <root>
-	<string name="guid">7eaa7d27-f634-7a42-8ac3-af21813555e7</string>
-	<string name="typeName">Sedulous.ModelImporter.ModelManifestAsset</string>
+	<string name="guid">69a8661f-239c-4669-b70d-9fd6f470fcf7</string>
+	<string name="typeName">Diligent.ModelImporter.ModelManifestAsset</string>
 	<string name="source">Models/Canal/FacadeOchre/FacadeOchre.glb</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">7383561851963481740</u64>
+		<u64 name="type">8403447224351198480</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
 			<string name="fileName">Models/Canal/FacadeOchre/FacadeOchre.glb</string>
 			<array name="dataVersions" count="1">
-				<u64 name="type">2980668452812246725</u64>
-				<u32 name="version">3</u32>
+				<u64 name="type">6498421922803685230</u64>
+				<u32 name="version">4</u32>
 			</array>
 			<object>
 				<array name="meshGuid" count="1">
-					<string>744314cc-26ce-8f46-9dad-495d6ef8b55e</string>
+					<string>306bf623-52d0-4b3a-9752-6559a8143e16</string>
 				</array>
 				<array name="meshSkinned" count="1">
 					<bool>false</bool>
@@ -23,7 +23,6 @@
 				<array name="meshMaterial" count="1">
 					<i32>0</i32>
 				</array>
-				<array name="collisionGuid" count="0"/>
 				<array name="meshMaterialSlot" count="5">
 					<i32>0</i32>
 					<i32>1</i32>
@@ -38,11 +37,11 @@
 					<i32>5</i32>
 				</array>
 				<array name="materialGuid" count="5">
-					<string>fa3ce3a1-e2a2-0341-b577-a94f2a9576a5</string>
-					<string>bcfcd8c5-9b7e-294e-8aa5-7ba1427d1abf</string>
-					<string>8673ccb9-5e53-8148-91d9-b59a6fe5bf5a</string>
-					<string>13dbb413-4436-a747-a708-e33559151c94</string>
-					<string>653d1594-5330-7043-be27-1b15d862cf39</string>
+					<string>62bae2f2-23aa-405d-8e70-205e35843e3f</string>
+					<string>430bdd95-f4b9-495c-bee5-1737eb4011aa</string>
+					<string>406b3038-4a3b-40a1-a7f7-98e7564a124b</string>
+					<string>2846da15-e6eb-4410-91d7-bd76288a3e50</string>
+					<string>0fe2639e-8a05-44bd-9329-79c230d1b8b0</string>
 				</array>
 				<array name="materialAlbedo" count="5">
 					<string>00000000-0000-0000-0000-000000000000</string>
@@ -95,6 +94,9 @@
 					<f32 name="z">0.45</f32>
 				</object>
 				<i32 name="skeletonParentNode">-2</i32>
+				<array name="extraContributor" count="0"/>
+				<array name="extraMesh" count="0"/>
+				<array name="extraGuid" count="0"/>
 			</object>
 			<array name="entries" count="0"/>
 		</object>

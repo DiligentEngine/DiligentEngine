@@ -3,7 +3,7 @@
 	<u32 name="version">3</u32>
 	<string name="name">FacadeOchre</string>
 	<array name="entities" count="2">
-		<string name="id">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="id">13fc93cd-3fe6-4059-8e37-36ad80976469</string>
 		<string name="name">FacadeOchre</string>
 		<u8 name="active">1</u8>
 		<string name="parent">00000000-0000-0000-0000-000000000000</string>
@@ -23,10 +23,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+		<string name="id">bd09c2db-b7c6-4b23-aff1-cffae8b0f176</string>
 		<string name="name">FacadeOchre</string>
 		<u8 name="active">1</u8>
-		<string name="parent">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="parent">13fc93cd-3fe6-4059-8e37-36ad80976469</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0</f32>
@@ -46,20 +46,20 @@
 	</array>
 	<array name="components" count="1">
 		<object>
-			<string name="owner">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+			<string name="owner">bd09c2db-b7c6-4b23-aff1-cffae8b0f176</string>
 			<string name="type">mesh</string>
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">744314cc-26ce-8f46-9dad-495d6ef8b55e</string>
+				<string name="mesh">306bf623-52d0-4b3a-9752-6559a8143e16</string>
 				<array name="materials" count="5">
-					<string>fa3ce3a1-e2a2-0341-b577-a94f2a9576a5</string>
-					<string>bcfcd8c5-9b7e-294e-8aa5-7ba1427d1abf</string>
-					<string>8673ccb9-5e53-8148-91d9-b59a6fe5bf5a</string>
-					<string>13dbb413-4436-a747-a708-e33559151c94</string>
-					<string>653d1594-5330-7043-be27-1b15d862cf39</string>
+					<string>62bae2f2-23aa-405d-8e70-205e35843e3f</string>
+					<string>430bdd95-f4b9-495c-bee5-1737eb4011aa</string>
+					<string>406b3038-4a3b-40a1-a7f7-98e7564a124b</string>
+					<string>2846da15-e6eb-4410-91d7-bd76288a3e50</string>
+					<string>0fe2639e-8a05-44bd-9329-79c230d1b8b0</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>

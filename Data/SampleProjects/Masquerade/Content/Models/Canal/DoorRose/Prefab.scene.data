@@ -3,7 +3,7 @@
 	<u32 name="version">3</u32>
 	<string name="name">DoorRose</string>
 	<array name="entities" count="2">
-		<string name="id">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="id">6f19973e-497e-4166-a588-4c137b95cec1</string>
 		<string name="name">DoorRose</string>
 		<u8 name="active">1</u8>
 		<string name="parent">00000000-0000-0000-0000-000000000000</string>
@@ -23,10 +23,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+		<string name="id">a6607cc7-0122-4178-a70e-f512e79911d0</string>
 		<string name="name">DoorRose</string>
 		<u8 name="active">1</u8>
-		<string name="parent">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="parent">6f19973e-497e-4166-a588-4c137b95cec1</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0</f32>
@@ -46,21 +46,21 @@
 	</array>
 	<array name="components" count="1">
 		<object>
-			<string name="owner">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+			<string name="owner">a6607cc7-0122-4178-a70e-f512e79911d0</string>
 			<string name="type">mesh</string>
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">f0f44951-bc85-0b4b-95aa-6e33ba241b05</string>
+				<string name="mesh">1022390d-2654-42eb-98f2-2c7254bf5452</string>
 				<array name="materials" count="6">
-					<string>8e3e15cf-9944-b646-b22a-ce2f8c346fb4</string>
-					<string>74b4276c-d311-9a49-a569-814216f314d8</string>
-					<string>a073748d-1af6-2943-b63f-74a3a2e88fbe</string>
-					<string>ba20087e-b993-0844-827f-f8902dfd1b3f</string>
-					<string>4676b052-7474-944e-baa7-262daa88eaec</string>
-					<string>96ff9563-f503-8d4d-9915-befd7bf40ba2</string>
+					<string>0f0c4d9b-047b-453d-8c25-a5612b246740</string>
+					<string>c0ec1a60-fb2e-4780-b2dc-73020d9be95e</string>
+					<string>02c9c3fa-c422-4dba-aafd-dfe03fb2be26</string>
+					<string>4bf26685-5a47-48d0-b923-0ce1b0928b7b</string>
+					<string>38fe5f61-aae2-492e-8102-b9fef5d77f8f</string>
+					<string>2647552b-a8a0-4981-ba0c-8eeeaf3cb884</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>

@@ -1,8 +1,9 @@
 <root>
-	<string name="guid">bb2415e1-38fd-9e41-b07e-5d52a35e2d4a</string>
-	<string name="typeName">Sedulous.Scene.Resource.PrefabDocument</string>
+	<string name="guid">72378282-940a-4b79-96b1-7c38010ccba4</string>
+	<string name="typeName">Diligent.Scenes.Resource.PrefabDocument</string>
+	<string name="source"/>
 	<array name="dataVersions" count="1">
-		<u64 name="type">6298966941287295178</u64>
+		<u64 name="type">16808521968715413185</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

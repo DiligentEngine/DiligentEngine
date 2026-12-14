@@ -1,21 +1,21 @@
 <root>
-	<string name="guid">6e67ae1c-c4ce-e147-af2c-8310871aad8c</string>
-	<string name="typeName">Sedulous.ModelImporter.ModelManifestAsset</string>
+	<string name="guid">d9975286-1e43-47df-ac9c-79bac878c698</string>
+	<string name="typeName">Diligent.ModelImporter.ModelManifestAsset</string>
 	<string name="source">Models/Canal/Wellhead/Wellhead.glb</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">7383561851963481740</u64>
+		<u64 name="type">8403447224351198480</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
 			<string name="fileName">Models/Canal/Wellhead/Wellhead.glb</string>
 			<array name="dataVersions" count="1">
-				<u64 name="type">2980668452812246725</u64>
-				<u32 name="version">3</u32>
+				<u64 name="type">6498421922803685230</u64>
+				<u32 name="version">4</u32>
 			</array>
 			<object>
 				<array name="meshGuid" count="1">
-					<string>5cbe3407-a340-0a4a-ab71-058c8b732db0</string>
+					<string>ae50f028-22f1-4627-9884-260aa1aa0ee3</string>
 				</array>
 				<array name="meshSkinned" count="1">
 					<bool>false</bool>
@@ -23,7 +23,6 @@
 				<array name="meshMaterial" count="1">
 					<i32>0</i32>
 				</array>
-				<array name="collisionGuid" count="0"/>
 				<array name="meshMaterialSlot" count="3">
 					<i32>0</i32>
 					<i32>1</i32>
@@ -36,9 +35,9 @@
 					<i32>3</i32>
 				</array>
 				<array name="materialGuid" count="3">
-					<string>d0667f6a-ff8a-c44e-911f-bc07dfb521d5</string>
-					<string>0744e30f-1173-aa48-bcd1-edaa4bd22bc9</string>
-					<string>a2367669-d1c3-e44f-b891-cf2bbcdbed52</string>
+					<string>31ea6633-38e2-42c2-b114-2839786ba589</string>
+					<string>1970776c-1811-447d-92b6-077b1e41ecb6</string>
+					<string>a35e3e8c-a4de-4021-829e-de9a405a2e48</string>
 				</array>
 				<array name="materialAlbedo" count="3">
 					<string>00000000-0000-0000-0000-000000000000</string>
@@ -89,6 +88,9 @@
 					<f32 name="z">0.8</f32>
 				</object>
 				<i32 name="skeletonParentNode">-2</i32>
+				<array name="extraContributor" count="0"/>
+				<array name="extraMesh" count="0"/>
+				<array name="extraGuid" count="0"/>
 			</object>
 			<array name="entries" count="0"/>
 		</object>

@@ -1,21 +1,21 @@
 <root>
-	<string name="guid">0a130dc6-faf3-304b-821b-f1f34ec5d5cb</string>
-	<string name="typeName">Sedulous.ModelImporter.ModelManifestAsset</string>
+	<string name="guid">99919a02-4e4c-4434-a266-5894dbd5ed93</string>
+	<string name="typeName">Diligent.ModelImporter.ModelManifestAsset</string>
 	<string name="source">Models/Palace/Balustrade/Balustrade.glb</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">7383561851963481740</u64>
+		<u64 name="type">8403447224351198480</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
 			<string name="fileName">Models/Palace/Balustrade/Balustrade.glb</string>
 			<array name="dataVersions" count="1">
-				<u64 name="type">2980668452812246725</u64>
-				<u32 name="version">3</u32>
+				<u64 name="type">6498421922803685230</u64>
+				<u32 name="version">4</u32>
 			</array>
 			<object>
 				<array name="meshGuid" count="1">
-					<string>80173556-d005-f24f-aff5-4f76c5131c8c</string>
+					<string>3179af1c-6cbc-4135-a33b-cb0f2be7950e</string>
 				</array>
 				<array name="meshSkinned" count="1">
 					<bool>false</bool>
@@ -23,7 +23,6 @@
 				<array name="meshMaterial" count="1">
 					<i32>0</i32>
 				</array>
-				<array name="collisionGuid" count="0"/>
 				<array name="meshMaterialSlot" count="3">
 					<i32>0</i32>
 					<i32>1</i32>
@@ -36,9 +35,9 @@
 					<i32>3</i32>
 				</array>
 				<array name="materialGuid" count="3">
-					<string>2b7963a9-124f-4046-889c-2c4199aa34dc</string>
-					<string>5ede128e-0a6a-474a-9867-9d9a7a7493a9</string>
-					<string>2fe8e203-fdae-9d45-a3d2-7b40e59f54f9</string>
+					<string>c8ffb892-e630-4c1d-baa7-89d536c8bf88</string>
+					<string>b842fcbc-6170-4392-9df0-a6a4fd0dba73</string>
+					<string>a4f9aaf1-90a3-4daf-9f53-7d95eb604581</string>
 				</array>
 				<array name="materialAlbedo" count="3">
 					<string>00000000-0000-0000-0000-000000000000</string>
@@ -89,6 +88,9 @@
 					<f32 name="z">0.17</f32>
 				</object>
 				<i32 name="skeletonParentNode">-2</i32>
+				<array name="extraContributor" count="0"/>
+				<array name="extraMesh" count="0"/>
+				<array name="extraGuid" count="0"/>
 			</object>
 			<array name="entries" count="0"/>
 		</object>

@@ -3,7 +3,7 @@
 	<u32 name="version">3</u32>
 	<string name="name">Hedge</string>
 	<array name="entities" count="2">
-		<string name="id">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="id">c90c2111-f25a-45c2-b4ba-b3409858b73c</string>
 		<string name="name">Hedge</string>
 		<u8 name="active">1</u8>
 		<string name="parent">00000000-0000-0000-0000-000000000000</string>
@@ -23,10 +23,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+		<string name="id">7854508d-f219-453b-b448-fdbc1f647101</string>
 		<string name="name">Hedge</string>
 		<u8 name="active">1</u8>
-		<string name="parent">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="parent">c90c2111-f25a-45c2-b4ba-b3409858b73c</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0</f32>
@@ -46,17 +46,17 @@
 	</array>
 	<array name="components" count="1">
 		<object>
-			<string name="owner">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+			<string name="owner">7854508d-f219-453b-b448-fdbc1f647101</string>
 			<string name="type">mesh</string>
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">fcdb99d5-26c6-e147-bf8b-0a5179af17a2</string>
+				<string name="mesh">d4c5e1da-b046-4c14-af27-5d8c4c6ef68e</string>
 				<array name="materials" count="2">
-					<string>be2a0802-f0c7-0a40-a964-f83e59107755</string>
-					<string>4cba71b1-6480-f846-827a-fdc3077fed63</string>
+					<string>38c1aa16-b0df-4640-a74e-d58dc7e29ba9</string>
+					<string>6f8f9ced-fd11-4340-9a29-833d8e8e1d08</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>

@@ -14,7 +14,7 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done, its Linux half included (2026-12-13) |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block, its one greenfield row now partly in (the behaviour cook landed as Behavior.Pipeline; the editor side of it is what remains), the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, five of the sample games, plus the descriptor generator and the RHI samples |
+| modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block, its one greenfield row now partly in (the behaviour cook landed as Behavior.Pipeline; the editor side of it is what remains), the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, six of the sample games, plus the descriptor generator and the RHI samples |
 | `.bf` files left to translate | 11 under `Code/`, and they are the recorded holds: Core's SIMD math and its suite, GUI.Gamekit's screen stack case, the two Integration suites that read a sample project, Integration.Mcp's sample projects case, and the CullBench study, which is a judgement rather than a port. THE SCRIPTING TREE AND THE ANGELSCRIPT PLUGIN ARE GONE, 163 files deleted rather than carried: the scripting decision dropped them and a ledger that still listed them read as work owed. The GUI sandbox's three went with them, its code page being the script half and the other two the editor mock. |
 | imported from Sedulous at | `04c6a971`, 2026-12-13, `Editor: the sheet drops three rules left from the design mock` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
@@ -10427,3 +10427,42 @@ material's last uniform.
   The gate could not see it, since the rebuild matched the shipped data and an imported payload is
   not compared. FIXED: the script looks in its own group only, the pebble has `Materials/Pebble`,
   and the gravel was re-imported back to its own material, its prefab's entity ids kept.
+
+## Masquerade is in, the sixth game and the first played over the network
+
+Social stealth at a masked ball for up to four players: three maps, 150 guests on navmesh drawn as
+instanced skinned meshes, an orchestra whose cues the crowd follows, four hunters in a ring of
+targets, bots that grow suspicious and tag, custom mask and silk shaders, and six gameplay classes
+of which two, the round and the game, hold most of it. 364 assets, none failing to cook,
+`project_health` sound, and no authored value differs from the project it was rebuilt from, with
+nothing accepted.
+
+Played in the editor alone and over the network. Alone: the title, the map page, a round on the
+Palace with its HUD, the mark's portrait, the clock, the Tag prompt and the ring under the player,
+who walks where the stick points. Networked, two Game tabs: one hosts the Palace, the other joins
+by address, hears the host's map in its welcome, loads it, takes a bot's seat in a hunter the host
+spawns for it, and plays on the host's replicated clock with a mark of its own.
+
+WHAT RAN UNCHANGED: the four Blender scripts, `importmodels.py`, `shaders.py`, `controls.py`,
+`sounds.py`, `glyphs.py` and `portraits.py`; `maps.py` once its lookups moved from a script class
+asset to a behaviour class one. The GUI markup, its sheet and the two shaders needed nothing.
+
+WHAT THE PORT CHANGED, the same as Lamplight's: `scenegen.py` took the behaviour value kinds and
+wrapped arrays; `importscripts.py` became `importui.py`, still filling the screens' and the sheet's
+`{{Texture:X}}` ids, its script half now `render.py` and `behaviors.py`; `quality.py` holds the
+three levels and `look.py` no longer sets the post profile's antialiasing, the game keeping the
+FXAA it shipped with; `presets.py` names this engine's templates, the Linux desktop its own rather
+than the Steam Deck's; and `setup.py` enables the navigation plugin a new project does not have.
+
+### What it found
+
+- **THE NETWORK SURFACE WAS ALREADY THERE, all of it.** Every call the scripts made through the
+  script `Net` facade is a method of `NetworkController`, a run service a behaviour finds with
+  `FindService`: hosting, joining, the ready handshake, RPCs to everyone or one player, their
+  handlers, join and leave, `SpawnFor` and the local player's id. A replicated tunable is
+  `Properties.Bind(..., replicated: true)`, and the round's sixteen replicated seat properties bind one
+  property a slot over arrays, under the names the scenes and the scripts used.
+- **`project_health` reports a cooked project as all dirty.** Straight after a cook that answers
+  319 up to date, health says 319 dirty and none up to date; Lamplight showed the same. The cook's
+  own counts are right and the project plays, so it is the health tool's view of the cook that is
+  stale. OPEN.

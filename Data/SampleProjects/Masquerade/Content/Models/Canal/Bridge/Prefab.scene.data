@@ -3,7 +3,7 @@
 	<u32 name="version">3</u32>
 	<string name="name">Bridge</string>
 	<array name="entities" count="2">
-		<string name="id">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="id">bb1edc94-f626-4b74-ae72-fedd1dad44e8</string>
 		<string name="name">Bridge</string>
 		<u8 name="active">1</u8>
 		<string name="parent">00000000-0000-0000-0000-000000000000</string>
@@ -23,10 +23,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+		<string name="id">81aaa793-5357-4be6-a51d-21a4368c5774</string>
 		<string name="name">Bridge</string>
 		<u8 name="active">1</u8>
-		<string name="parent">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="parent">bb1edc94-f626-4b74-ae72-fedd1dad44e8</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0</f32>
@@ -46,17 +46,17 @@
 	</array>
 	<array name="components" count="1">
 		<object>
-			<string name="owner">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+			<string name="owner">81aaa793-5357-4be6-a51d-21a4368c5774</string>
 			<string name="type">mesh</string>
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">c2289c5f-3936-474e-9eb7-c329e85ad3e0</string>
+				<string name="mesh">a744bd3b-aaed-4c3f-a4b9-45f06727a7be</string>
 				<array name="materials" count="2">
-					<string>2da41ec0-e4a5-9d45-a11e-864b29c7e161</string>
-					<string>eb3fe14d-fc1d-d74f-b55b-0bb5533505bb</string>
+					<string>90d697ba-8aa8-4fa1-ad17-6529d3b2b848</string>
+					<string>0ca57d44-3ffd-4959-acfd-7f2aee102ec6</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>

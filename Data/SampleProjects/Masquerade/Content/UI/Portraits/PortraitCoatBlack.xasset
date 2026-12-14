@@ -1,9 +1,9 @@
 <root>
-	<string name="guid">0ce689e3-b625-de43-8b2b-f32369887966</string>
-	<string name="typeName">Sedulous.Texture.Pipeline.TextureAsset</string>
+	<string name="guid">37c86bb0-4162-481f-8b63-584489455443</string>
+	<string name="typeName">Diligent.Textures.Pipeline.TextureAsset</string>
 	<string name="source">UI/Portraits/PortraitCoatBlack.png</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">11880789479782282721</u64>
+		<u64 name="type">821314968875824832</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
@@ -23,6 +23,8 @@
 			<u8 name="usage">0</u8>
 			<u8 name="compression">0</u8>
 			<string name="sourceHint"/>
+			<bool name="preserveAlphaCoverage">false</bool>
+			<f32 name="alphaCoverageReference">0.5</f32>
 		</object>
 	</object>
 </root>

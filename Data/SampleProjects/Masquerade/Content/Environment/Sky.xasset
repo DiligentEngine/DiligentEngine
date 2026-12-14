@@ -1,9 +1,9 @@
 <root>
-	<string name="guid">08466010-1d2f-a747-bcc1-496b207cbd2f</string>
-	<string name="typeName">Sedulous.Texture.Pipeline.TextureAsset</string>
+	<string name="guid">dd580cab-7ec2-48f7-a669-c61b4ad0ebc6</string>
+	<string name="typeName">Diligent.Textures.Pipeline.TextureAsset</string>
 	<string name="source">Environment/kloofendal_48d_partly_cloudy_puresky_1k.hdr</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">11880789479782282721</u64>
+		<u64 name="type">821314968875824832</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
@@ -23,6 +23,8 @@
 			<u8 name="usage">3</u8>
 			<u8 name="compression">0</u8>
 			<string name="sourceHint"/>
+			<bool name="preserveAlphaCoverage">false</bool>
+			<f32 name="alphaCoverageReference">0.5</f32>
 		</object>
 	</object>
 </root>
