@@ -15,10 +15,7 @@ namespace Diligent.Audio;
 /// its own. Every piece of the mixer's miniaudio contact is here.
 public sealed class MiniaudioBackend : IAudioBackend
 {
-    /// The backend built into the engine, which an engine opens while no backend is registered.
-    internal static MiniaudioBackend Builtin { get; } = new MiniaudioBackend();
-
-    public string Id => "miniaudio";
+    public string Id => MiniaudioAudioBackend.Id;
 
     public AudioFeatures Features => new AudioFeatures { MaxListeners = 4 };
 
@@ -33,6 +30,23 @@ public sealed class MiniaudioBackend : IAudioBackend
 
         return output;
     }
+}
+
+/// The miniaudio backend's registration, by whoever plays through it (the default application when
+/// nothing else registered one, its plugin's part as a host loads it, or a test suite).
+public static class MiniaudioAudioBackend
+{
+    public const string Id = "miniaudio";
+
+    /// Registers the miniaudio backend (replacing one of its id) and makes it the active one.
+    public static void Register()
+    {
+        AudioBackends.Register(new MiniaudioBackend());
+        _ = AudioBackends.SetActive(Id);
+    }
+
+    /// Takes it out of the registry; false when it was not there.
+    public static bool Unregister() => AudioBackends.Unregister(Id);
 }
 
 /// The miniaudio output. A DSP stage and a stream voice reach their managed object through a

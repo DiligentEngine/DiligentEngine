@@ -23,6 +23,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
+    <!-- The backend its audio engines play through, registered by SuiteAudioBackend. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Audio.Miniaudio\Diligent.Audio.Miniaudio.csproj" />
     <ProjectReference Include="..\..\Plugins\Physics\Physics.Foundation\Physics.Foundation.csproj" />
     <ProjectReference Include="..\..\Plugins\Physics\Physics.Engine\Physics.Engine.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />

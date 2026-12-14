@@ -18,6 +18,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Engine.Audio\Diligent.Engine.Audio.csproj" />
+    <!-- The backend its audio engines play through, registered by SuiteAudioBackend. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Audio.Miniaudio\Diligent.Audio.Miniaudio.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
   </ItemGroup>

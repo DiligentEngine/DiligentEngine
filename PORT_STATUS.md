@@ -726,7 +726,14 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
         streamed or compressed clip decoded ahead of its voice into an `AudioPcmStream` filled
         by a job on the global job system. The file system bridge, the resource manager and
         `AudioEngineSettings.FileSystem` are gone, and with them the stream name case: 68 in the
-        suite, `AudioBackendTests` the Beef's 6 new cases
+        suite, `AudioBackendTests` the Beef's 6 new cases. Since split upstream: the backend
+        interface, the registry and the attenuation model are `Audio.Backend`, which a backend
+        links with no library in it, and miniaudio is `Audio.Miniaudio`, registered by
+        `MiniaudioAudioBackend.Register`. `Audio` links no audio library and opens only the active
+        backend, with none registered no audio; the default application registers miniaudio when
+        nothing has, and each suite that opens an engine itself registers it from a
+        `[ModuleInitializer]` (`SuiteAudioBackend`), where the Beef used an `[AlwaysInclude]`
+        static constructor: 70 in the suite
       Divergences. The backend's DSP stage and stream voice reach their managed object through a
       `GCHandle` the node holds, their callbacks `[UnmanagedCallersOnly]` statics, the shape the
       physics world needed for the same two reasons. `IAudioOutput` and `IAudioBackend` are

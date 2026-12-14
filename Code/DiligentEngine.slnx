@@ -269,6 +269,8 @@
     <Project Path="Foundation/Diligent.Behavior.Resource/Diligent.Behavior.Resource.csproj" />
     <Project Path="Foundation/Diligent.Behavior.Tests/Diligent.Behavior.Tests.csproj" />
     <Project Path="Foundation/Diligent.Audio/Diligent.Audio.csproj" />
+    <Project Path="Foundation/Diligent.Audio.Backend/Diligent.Audio.Backend.csproj" />
+    <Project Path="Foundation/Diligent.Audio.Miniaudio/Diligent.Audio.Miniaudio.csproj" />
     <Project Path="Foundation/Diligent.Audio.Codec/Diligent.Audio.Codec.csproj" />
     <Project Path="Foundation/Diligent.Audio.Resource/Diligent.Audio.Resource.csproj" />
     <Project Path="Foundation/Diligent.Render.Api/Diligent.Render.Api.csproj" />

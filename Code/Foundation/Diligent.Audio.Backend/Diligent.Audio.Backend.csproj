@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- What the audio engine asks of an audio library: the output and its node graph, the backend
+       that opens one, and the registry of backends. A backend links this with no library in it.
+       Its namespace is the audio library's, so callers are unchanged by the move. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Audio</RootNamespace>
+    <AssemblyName>Diligent.Audio.Backend</AssemblyName>
+    <Description>Audio: the backend interface and the registry of backends.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
+  </ItemGroup>
+
+</Project>

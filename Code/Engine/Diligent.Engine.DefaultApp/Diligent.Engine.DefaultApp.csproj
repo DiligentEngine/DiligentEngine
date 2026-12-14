@@ -26,6 +26,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Engine.Composition\Diligent.Engine.Composition.csproj" />
+    <!-- The audio backend it registers when nothing else registered one. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Audio.Miniaudio\Diligent.Audio.Miniaudio.csproj" />
     <ProjectReference Include="..\Diligent.Engine.Project\Diligent.Engine.Project.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Profiling.Capture\Diligent.Profiling.Capture.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Profiling.GUI\Diligent.Profiling.GUI.csproj" />

@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The audio engine over an audio backend's output, miniaudio its first backend: the mixer,
-       its voices and buses, and the reverberator.
-       Decoding is Diligent.Audio.Codec's, in the same namespace.
+  <!-- The audio engine over an audio backend's output: the mixer, its voices and buses, and the
+       reverberator. It links no audio library and opens the active backend of AudioBackends
+       (Diligent.Audio.Backend; miniaudio is Diligent.Audio.Miniaudio): with none registered there
+       is no audio. Decoding is Diligent.Audio.Codec's, in the same namespace.
 
        HEADLESS is a first class mode: the mixer is pumped by hand from the update, which is what
        lets the tests, the cooker and a machine with no sound card run the whole state machine
@@ -24,7 +25,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
     <ProjectReference Include="..\Diligent.Audio.Codec\Diligent.Audio.Codec.csproj" />
-    <ProjectReference Include="..\..\..\Dependencies\miniaudio-Net\miniaudio.Net.csproj" />
+    <ProjectReference Include="..\Diligent.Audio.Backend\Diligent.Audio.Backend.csproj" />
   </ItemGroup>
 
 </Project>

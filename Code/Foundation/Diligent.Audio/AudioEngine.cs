@@ -10,8 +10,8 @@ namespace Diligent.Audio;
 /// groups, the voice pool, music, the distance low-pass and the reverb, built from the output's
 /// graph of nodes. Clips are decoded by the engine (AudioCodec): in full before they play, or ahead
 /// of the voice for a streamed clip and one kept compressed (AudioPcmStream), so every backend is
-/// handed the same samples. The backend is the active one of AudioBackends, else the miniaudio
-/// backend built in.
+/// handed the same samples. The backend is the active one of AudioBackends; with none registered
+/// there is no audio.
 ///
 /// A FIXED voice pool with generation checked handles, priority stealing and a recent play merge,
 /// rather than unbounded voices: a game that can spawn a thousand sounds in a frame will, and the
@@ -119,7 +119,13 @@ public sealed unsafe partial class AudioEngine : IDisposable
             m_settings.CopyFrom(settings);
         }
 
-        IAudioBackend backend = AudioBackends.Active ?? MiniaudioBackend.Builtin;
+        IAudioBackend? backend = AudioBackends.Active;
+        if (backend == null)
+        {
+            Console.Error.WriteLine("Audio: no audio backend is registered, so audio is off");
+            return;
+        }
+
         m_features = backend.Features;
         m_headless = m_settings.Headless;
         if (!InitializeEngine(backend, m_headless) && !m_headless)

@@ -270,28 +270,38 @@ public sealed class AudioBackendTests
     [Fact]
     public void TheFirstRegisteredIsActiveUntilAnotherIsChosenAndLeavingHandsItOn()
     {
-        Assert.Null(AudioBackends.Active); // nothing registers one in this suite
-        AudioBackends.Register(new PlainBackend());
-        Assert.NotNull(AudioBackends.Active);
-        Assert.Equal("plain", AudioBackends.Active.Id);
-        Assert.NotNull(AudioBackends.Find("plain"));
-        Assert.False(AudioBackends.SetActive("nothing"));
-        Assert.Equal("plain", AudioBackends.Active.Id);
+        // The suite's backend, out of the way while the registry starts empty.
+        Assert.Equal(MiniaudioAudioBackend.Id, AudioBackends.Active?.Id);
+        Assert.True(MiniaudioAudioBackend.Unregister());
+        try
+        {
+            Assert.Null(AudioBackends.Active);
+            AudioBackends.Register(new PlainBackend());
+            Assert.NotNull(AudioBackends.Active);
+            Assert.Equal("plain", AudioBackends.Active.Id);
+            Assert.NotNull(AudioBackends.Find("plain"));
+            Assert.False(AudioBackends.SetActive("nothing"));
+            Assert.Equal("plain", AudioBackends.Active.Id);
 
-        // A second registered stays behind the first until chosen.
-        AudioBackends.Register(new NoSplitterBackend());
-        Assert.Equal("plain", AudioBackends.Active.Id);
-        Assert.True(AudioBackends.SetActive("nosplit"));
-        Assert.Equal("nosplit", AudioBackends.Active.Id);
-        Assert.True(AudioBackends.SetActive("plain"));
+            // A second registered stays behind the first until chosen.
+            AudioBackends.Register(new NoSplitterBackend());
+            Assert.Equal("plain", AudioBackends.Active.Id);
+            Assert.True(AudioBackends.SetActive("nosplit"));
+            Assert.Equal("nosplit", AudioBackends.Active.Id);
+            Assert.True(AudioBackends.SetActive("plain"));
 
-        // Leaving while active hands it to the one left.
-        Assert.True(AudioBackends.Unregister("plain"));
-        Assert.NotNull(AudioBackends.Active);
-        Assert.Equal("nosplit", AudioBackends.Active.Id);
-        Assert.True(AudioBackends.Unregister("nosplit"));
-        Assert.Null(AudioBackends.Active);
-        Assert.False(AudioBackends.Unregister("plain"));
+            // Leaving while active hands it to the one left.
+            Assert.True(AudioBackends.Unregister("plain"));
+            Assert.NotNull(AudioBackends.Active);
+            Assert.Equal("nosplit", AudioBackends.Active.Id);
+            Assert.True(AudioBackends.Unregister("nosplit"));
+            Assert.Null(AudioBackends.Active);
+            Assert.False(AudioBackends.Unregister("plain"));
+        }
+        finally
+        {
+            MiniaudioAudioBackend.Register();
+        }
     }
 
     /// What a backend lacks is left out and said once; everything else plays.
@@ -301,6 +311,7 @@ public sealed class AudioBackendTests
         AudioBackends.Register(new PlainBackend());
         try
         {
+            Assert.True(AudioBackends.SetActive("plain"));
             SilentOutput.DspStages = 0;
             SilentOutput.Splitters = 0;
             using AudioClip? clip = MakeToneClip(0.5f);
@@ -345,6 +356,45 @@ public sealed class AudioBackendTests
         finally
         {
             _ = AudioBackends.Unregister("plain");
+        }
+    }
+
+    /// Registering miniaudio makes it the active backend, though another was registered first.
+    [Fact]
+    public void RegisteringMiniaudioMakesItActiveOverOneRegisteredBefore()
+    {
+        AudioBackends.Register(new PlainBackend());
+        try
+        {
+            Assert.True(MiniaudioAudioBackend.Unregister());
+            Assert.Equal("plain", AudioBackends.Active?.Id); // handed on
+            MiniaudioAudioBackend.Register();
+            Assert.Equal(MiniaudioAudioBackend.Id, AudioBackends.Active?.Id);
+        }
+        finally
+        {
+            _ = AudioBackends.Unregister("plain");
+        }
+    }
+
+    /// With no backend registered there is no audio: a play is no voice, and the engine stays safe
+    /// to call.
+    [Fact]
+    public void WithNoBackendRegisteredThereIsNoAudio()
+    {
+        Assert.True(MiniaudioAudioBackend.Unregister());
+        try
+        {
+            Assert.Null(AudioBackends.Active);
+            using AudioClip? clip = MakeToneClip(0.5f);
+            using AudioEngine engine = new AudioEngine(HeadlessSettings());
+            VoiceHandle voice = engine.Play(clip, new AudioPlayParams());
+            Assert.False(voice.IsValid);
+            engine.Update(0.1f);
+        }
+        finally
+        {
+            MiniaudioAudioBackend.Register();
         }
     }
 
@@ -396,6 +446,7 @@ public sealed class AudioBackendTests
         AudioBackends.Register(new NoSplitterBackend());
         try
         {
+            Assert.True(AudioBackends.SetActive("nosplit"));
             SilentOutput.DspStages = 0;
             SilentOutput.Splitters = 0;
             using AudioClip? clip = MakeToneClip(0.5f);
