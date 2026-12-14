@@ -4813,7 +4813,7 @@ module by decision 34, and its row below says what that means.
       input trace variable renamed to match. The page's `sedulous-logo.svg` is an ASSET name in the
       shared Data tree and is left alone.
 - [x] `Engine.Project` (1,057 code, 1,297 tests; measured 1,057 code and 1,297 test lines, 1,186
-      and 1,235 in C#). COMPLETE, 32 cases; the Beef has 32, one of them its `ZzCleanup`, a test
+      and 1,235 in C#). COMPLETE, 33 cases; the Beef has 33, one of them its `ZzCleanup`, a test
       named to sort last so the scratch directory did not survive the run, which is a FIXTURE here,
       since xunit orders nothing. The shared, committed part of a project: the Project.xml payload, which is
       also the distribution manifest under another name, its wire shape pinned field by field
@@ -4821,7 +4821,8 @@ module by decision 34, and its row below says what that means.
       module path, and a startup script that is now the run behavior all passed by), the folder
       layout, the plugin entries a project enables or keeps while they are off, what a project
       could enable, and what a settings editor and the MCP tools read off the settings, the loaded
-      plugins' settings among them (`SettingFields.ForEachPluginAsset`).
+      plugins' settings among them (`SettingFields.ForEachPluginAsset`), and where an enabled
+      plugin's content is linked from (`PluginContentLinks`).
       THREE DIVERGENCES. The engine's own IDENTITY is this tree's: the product name is
       `DiligentEngine` and the release repository `jayrulez/DiligentEngine`, because the constant
       says which engine authored a project and where its releases are, and this is not that engine.

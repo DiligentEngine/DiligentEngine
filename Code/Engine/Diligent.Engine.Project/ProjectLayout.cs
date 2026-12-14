@@ -28,6 +28,11 @@ public static class ProjectLayout
     /// Plugins/&lt;Name&gt;/, each a Plugin.xml and its parts.
     public const string PluginsDir = "Plugins";
 
+    /// The group a project's source database shows the enabled plugins' content in, one linked
+    /// group per plugin (Plugins/&lt;id&gt;), and the folder of the sources mount their Sources/
+    /// are at.
+    public const string PluginContentGroup = "Plugins";
+
     /// Readable and diffable envelopes, against the binary ones a cook produces. Without the dot,
     /// as a ContentDatabase takes them: it adds its own, and a dotted one here had the player
     /// scanning for `..xasset`.
