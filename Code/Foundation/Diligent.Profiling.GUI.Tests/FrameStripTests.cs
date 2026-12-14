@@ -14,7 +14,7 @@ namespace Diligent.Profiling.GUI.Tests;
 /// following it until a zoom or a pan; a column a frame, or the frames sharing a pixel as one
 /// showing the longest; the budget's scale; a click choosing a frame, a drag a range, a double
 /// click fitting again; the name chosen drawn as its share of each frame; a counter's value each
-/// frame.
+/// frame; and each frame's totals taken once and kept.
 public class FrameStripTests
 {
     [Fact]
@@ -260,6 +260,50 @@ public class FrameStripTests
 
     /// A strip 528 by 64 and a counter plot under it, both a 128 gutter and a 400 plot, over 40
     /// frames of 10 ms (frame 7 of 30, frame 20 of 50): frame n's column at 128 + 10 n.
+    /// What the strip and the plots draw of a frame is taken from its records once and kept, so a
+    /// draw does not go through every scope of every frame again: a change to a kept frame's scopes
+    /// is not read, until another name is chosen; GPU times are taken until they arrive; a record of
+    /// other ticks under the same number (a capture cleared or reloaded) is read afresh.
+    [Fact]
+    public void AFramesTotalsAreTakenFromItsRecordsOnceAndKept()
+    {
+        Bed bed = new Bed();
+        FrameTotals totals = bed.Axis.Totals;
+        ChosenName update = new ChosenName(bed.Update, false);
+        Assert.True(totals.Of(bed.Source, 20, update, out FrameTotals.Totals first));
+        Assert.True(Near(first.CpuMs, 50.0) && Near(first.ChosenMs, 30.0) && !first.Gpu);
+        Assert.False(totals.Of(bed.Source, 40, update, out _), "no such frame");
+
+        // Kept: the frame's scopes change in place and the kept time stands.
+        FrameRecord? frame = bed.Source.Frame(20);
+        Assert.NotNull(frame);
+        frame.Threads[0].Scopes.Clear();
+        Assert.True(totals.Of(bed.Source, 20, update, out FrameTotals.Totals kept)
+            && Near(kept.ChosenMs, 30.0));
+
+        // Another name chosen: taken again, from the records as they are now.
+        ChosenName render = new ChosenName(bed.Source.Name("Render"), false);
+        KnownSource.AddScope(frame, render.Name, 0, 0, 12);
+        Assert.True(totals.Of(bed.Source, 20, render, out FrameTotals.Totals rendered)
+            && Near(rendered.ChosenMs, 12.0));
+        Assert.True(totals.Of(bed.Source, 20, update, out FrameTotals.Totals again)
+            && (again.ChosenMs == 0.0f));
+
+        // The frame's GPU times arrive after it: taken once they have.
+        KnownSource.AddPass(frame, bed.Source.Name("forward"), 2, 9);
+        Assert.True(totals.Of(bed.Source, 20, update, out FrameTotals.Totals gpu)
+            && gpu.Gpu && Near(gpu.GpuMs, 7.0));
+
+        Assert.True(totals.CounterOf(bed.Source, 3, bed.Draws, out double value)
+            && (value == 103.0));
+        Assert.False(totals.CounterOf(bed.Source, 3, 5, out _));
+
+        // Another record under the same number: read afresh.
+        frame.EndTick += 10;
+        Assert.True(totals.Of(bed.Source, 20, update, out FrameTotals.Totals fresh)
+            && Near(fresh.CpuMs, 60.0));
+    }
+
     private sealed class Bed
     {
         public Bed()

@@ -3807,9 +3807,9 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       exact expected runs, which checks the tokenizer, the optional-field reader and the XML
       backend together.
 - [x] `Profiler.GUI` (3,708 code, 1,033 tests; measured 3,799 code and 1,083 test lines).
-      COMPLETE, 26 cases, the Beef's 26, as 4,985 code and 1,259 test lines, ported as
-      `Diligent.Profiling.GUI` (decision 19 again: the child keeps the parent's name, as
-      `Profiler.Capture` did). The profiler's views: the FOCUS a page holds once (the source, the
+      COMPLETE, 27 cases, the Beef's 27 (one since, the kept frame totals), as 4,985 code and
+      1,259 test lines, ported as `Diligent.Profiling.GUI` (decision 19 again: the child keeps the
+      parent's name, as `Profiler.Capture` did). The profiler's views: the FOCUS a page holds once (the source, the
       frames chosen, the name chosen, the span marked) with the questions its views ask of the
       frames; the WIDGET base they share (the focus joined while set, a name's hue of eight so a
       scope keeps its colour across frames and lanes); the FRAME STRIP and the counters' plots on

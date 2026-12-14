@@ -30,6 +30,187 @@ public interface IFrameAxisClient
     void OnFrameAxisChanged();
 }
 
+/// What the strip and the plots draw of each frame, worked out once from its records and kept: its
+/// CPU time, its GPU time, the chosen name's time in it and each counter's value. A draw then reads
+/// a few numbers per frame instead of every scope of every frame shown, so it costs no more as a
+/// capture grows long. An entry is checked against the frame's ticks, so a cleared or reloaded
+/// capture is read afresh; a frame's GPU times, which may arrive frames after it ended, are taken
+/// again until they have; the chosen name's time is taken again when another name is chosen; and
+/// entries for frames the source no longer holds go as it moves on.
+public sealed class FrameTotals
+{
+    private readonly Dictionary<ulong, Entry> m_entries = [];
+    private IProfileSource? m_source;
+
+    /// How many frames have totals kept (the tests read it).
+    public int KeptCount => m_entries.Count;
+
+    /// Frame `n`'s totals, `name`'s time among them; false when the source has no record of it.
+    public bool Of(IProfileSource source, ulong n, ChosenName name, out Totals totals)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        totals = default;
+        Entry? entry = Find(source, n);
+        if (entry == null)
+        {
+            return false;
+        }
+
+        FrameRecord frame = entry.Frame;
+        ulong frequency = source.TickFrequency;
+        if (!entry.GpuTaken)
+        {
+            entry.GpuTaken = frame.GpuValid;
+            entry.Totals.Gpu = frame.GpuValid && (frame.Gpu.Count != 0);
+            if (entry.Totals.Gpu)
+            {
+                long begin = frame.Gpu[0].BeginTick;
+                long end = frame.Gpu[0].EndTick;
+                foreach (GpuPassEvent pass in frame.Gpu)
+                {
+                    begin = System.Math.Min(begin, pass.BeginTick);
+                    end = System.Math.Max(end, pass.EndTick);
+                }
+
+                entry.Totals.GpuMs = ProfileWindow.TicksToMs(end - begin, frequency);
+            }
+        }
+
+        // A GPU pass's time is taken again until the frame's GPU times have arrived.
+        if (!(entry.ChosenTaken && (entry.ChosenFor == name)) || (name.Gpu && !frame.GpuValid))
+        {
+            entry.ChosenFor = name;
+            entry.ChosenTaken = true;
+            entry.Totals.ChosenMs = ProfileWindow.TicksToMs(
+                ProfileFrames.NameTicksInFrame(frame, name), frequency);
+        }
+
+        totals = entry.Totals;
+        return true;
+    }
+
+    /// The value `counter` had in frame `n`; false when the frame set none.
+    public bool CounterOf(IProfileSource source, ulong n, uint counter, out double value)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        value = 0.0;
+        Entry? entry = Find(source, n);
+        if ((entry == null) || (counter >= (uint)entry.CounterSet.Count)
+            || !entry.CounterSet[(int)counter])
+        {
+            return false;
+        }
+
+        value = entry.Counters[(int)counter];
+        return true;
+    }
+
+    /// Frame `n`'s entry, made from its record when it has none or the record is another frame's.
+    private Entry? Find(IProfileSource source, ulong n)
+    {
+        if (!ReferenceEquals(source, m_source))
+        {
+            m_entries.Clear();
+            m_source = source;
+        }
+
+        FrameRecord? frame = source.Frame(n);
+        if (frame == null)
+        {
+            return null;
+        }
+
+        if (m_entries.TryGetValue(n, out Entry? entry) && (entry.BeginTick == frame.BeginTick)
+            && (entry.EndTick == frame.EndTick))
+        {
+            entry.Frame = frame;
+            return entry;
+        }
+
+        Prune(source);
+        Entry fresh = new Entry(frame)
+        {
+            BeginTick = frame.BeginTick,
+            EndTick = frame.EndTick,
+        };
+        fresh.Totals.CpuMs = ProfileWindow.TicksToMs(
+            frame.EndTick - frame.BeginTick, source.TickFrequency);
+        foreach (CounterValue v in frame.Counters)
+        {
+            while (fresh.CounterSet.Count <= (int)v.Counter)
+            {
+                fresh.Counters.Add(0.0);
+                fresh.CounterSet.Add(false);
+            }
+
+            fresh.Counters[(int)v.Counter] = v.Value;
+            fresh.CounterSet[(int)v.Counter] = true;
+        }
+
+        m_entries[n] = fresh;
+        return fresh;
+    }
+
+    /// Drops the entries of frames older than the source holds, once they are as many again as the
+    /// frames it holds.
+    private void Prune(IProfileSource source)
+    {
+        if (!source.HasFrames)
+        {
+            return;
+        }
+
+        ulong oldest = source.OldestFrame;
+        ulong held = source.NewestFrame - oldest + 1;
+        if ((ulong)m_entries.Count < (held * 2) + 64)
+        {
+            return;
+        }
+
+        List<ulong> gone = [];
+        foreach (ulong n in m_entries.Keys)
+        {
+            if (n < oldest)
+            {
+                gone.Add(n);
+            }
+        }
+
+        foreach (ulong n in gone)
+        {
+            _ = m_entries.Remove(n);
+        }
+    }
+
+    public struct Totals
+    {
+        public float CpuMs;
+        public float GpuMs;
+
+        /// The frame has its GPU times.
+        public bool Gpu;
+        public float ChosenMs;
+    }
+
+    private sealed class Entry
+    {
+        public Entry(FrameRecord frame) => Frame = frame;
+
+        /// The source's record, valid while the ticks match.
+        public FrameRecord Frame;
+        public long BeginTick;
+        public long EndTick;
+        public Totals Totals;
+        public bool GpuTaken;
+        public bool ChosenTaken;
+        public ChosenName ChosenFor;
+
+        /// By counter id, where CounterSet says the frame set it.
+        public List<double> Counters { get; } = [];
+        public List<bool> CounterSet { get; } = [];
+    }
+}
+
 /// The frames a strip and its plots show: the frame at their start and how many across.
 public sealed class FrameAxis
 {
@@ -45,6 +226,9 @@ public sealed class FrameAxis
 
     // Not owned: each view leaves as it goes.
     private readonly List<IFrameAxisClient> m_clients = [];
+
+    /// What the views on this axis draw of each frame, kept between draws.
+    public FrameTotals Totals { get; } = new FrameTotals();
 
     /// The frame number at the views' start (fractional: a pan moves by less than a frame).
     public double First => m_first;
@@ -598,7 +782,13 @@ public partial class FrameStrip : FrameAxisView
             return;
         }
 
-        ulong frequency = source.TickFrequency;
+        FrameAxis? axis = AxisNow;
+        if (axis == null)
+        {
+            return;
+        }
+
+        FrameTotals totals = axis.Totals;
         FrameRange chosen = (Focus != null) ? Focus.Frames : new FrameRange();
         ChosenName name = (Focus != null) ? Focus.Name : default;
         foreach (FrameColumn column in columns)
@@ -606,36 +796,21 @@ public partial class FrameStrip : FrameAxisView
             FrameColumnTimes times = default;
             for (ulong n = column.First; n <= column.Last; n++)
             {
-                FrameRecord? frame = source.Frame(n);
-                if (frame == null)
+                if (!totals.Of(source, n, name, out FrameTotals.Totals frame))
                 {
                     continue;
                 }
 
                 times.Any = true;
-                times.CpuMs = CoreMath.Max(
-                    times.CpuMs,
-                    ProfileWindow.TicksToMs(frame.EndTick - frame.BeginTick, frequency));
+                times.CpuMs = CoreMath.Max(times.CpuMs, frame.CpuMs);
                 if (name.Any)
                 {
-                    times.ChosenMs = CoreMath.Max(
-                        times.ChosenMs,
-                        ProfileWindow.TicksToMs(
-                            ProfileFrames.NameTicksInFrame(frame, name), frequency));
+                    times.ChosenMs = CoreMath.Max(times.ChosenMs, frame.ChosenMs);
                 }
 
-                if (frame.GpuValid && (frame.Gpu.Count != 0))
+                if (frame.Gpu)
                 {
-                    long begin = frame.Gpu[0].BeginTick;
-                    long end = frame.Gpu[0].EndTick;
-                    foreach (GpuPassEvent pass in frame.Gpu)
-                    {
-                        begin = System.Math.Min(begin, pass.BeginTick);
-                        end = System.Math.Max(end, pass.EndTick);
-                    }
-
-                    times.GpuMs = CoreMath.Max(
-                        times.GpuMs, ProfileWindow.TicksToMs(end - begin, frequency));
+                    times.GpuMs = CoreMath.Max(times.GpuMs, frame.GpuMs);
                 }
 
                 if (!chosen.Empty && (n >= chosen.First) && (n <= chosen.Last))
@@ -889,22 +1064,14 @@ public partial class CounterPlot : FrameAxisView
     {
         value = 0.0;
         IProfileSource? source = Source;
+        FrameAxis? axis = AxisNow;
         bool any = false;
-        for (ulong n = column.First; (source != null) && (n <= column.Last); n++)
+        for (ulong n = column.First; (source != null) && (axis != null) && (n <= column.Last); n++)
         {
-            FrameRecord? frame = source.Frame(n);
-            if (frame == null)
+            if (axis.Totals.CounterOf(source, n, m_counter, out double v))
             {
-                continue;
-            }
-
-            foreach (CounterValue v in frame.Counters)
-            {
-                if (v.Counter == m_counter)
-                {
-                    value = any ? System.Math.Max(value, v.Value) : v.Value;
-                    any = true;
-                }
+                value = any ? System.Math.Max(value, v) : v;
+                any = true;
             }
         }
 
