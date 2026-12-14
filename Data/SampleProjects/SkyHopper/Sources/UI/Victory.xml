@@ -12,7 +12,7 @@
         <Label id="victory-score" class="tally-total lilita victory-score" text="0"/>
       </Panel>
       <Panel class="end-score-row">
-        <Image class="icon icon-28" src="{b2616554-cea4-8341-b46a-d9c4941c8f51}"/>
+        <Image class="icon icon-28" src="{3b783a54-bb69-40f7-83fb-a454ebe4332b}"/>
         <Label id="victory-stars" class="tally-value lilita victory-stars" text="0 / 15"/>
       </Panel>
       <Label id="victory-best" class="best lilita victory-best" text=""/>

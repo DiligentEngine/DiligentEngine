@@ -1,9 +1,9 @@
 <root>
-	<string name="guid">ba04916a-434c-684d-8c3d-00cbab83ca76</string>
-	<string name="typeName">Sedulous.Audio.Pipeline.AudioClipAsset</string>
+	<string name="guid">bebee0ce-83ac-4849-bb41-8db476d51902</string>
+	<string name="typeName">Diligent.Audio.Pipeline.AudioClipAsset</string>
 	<string name="source">Audio/zapThreeToneDown.ogg</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">11668951013542369821</u64>
+		<u64 name="type">13305565599957890961</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

@@ -10,22 +10,22 @@
       <Panel class="stars">
         <Panel class="star">
           <Panel class="star-slot star-56">
-            <Image id="star-1-empty" class="icon star-icon" src="{7d487ca8-8a05-b444-a8aa-7b3f9bb01e05}"/>
-            <Image id="star-1" class="icon star-icon star-filled" src="{b2616554-cea4-8341-b46a-d9c4941c8f51}"/>
+            <Image id="star-1-empty" class="icon star-icon" src="{8ec2689b-0c04-444c-a49f-eca5bd800eaf}"/>
+            <Image id="star-1" class="icon star-icon star-filled" src="{3b783a54-bb69-40f7-83fb-a454ebe4332b}"/>
           </Panel>
           <Label class="note star-caption" text="All coins"/>
         </Panel>
         <Panel class="star">
           <Panel class="star-slot star-64">
-            <Image id="star-2-empty" class="icon star-icon" src="{7d487ca8-8a05-b444-a8aa-7b3f9bb01e05}"/>
-            <Image id="star-2" class="icon star-icon star-filled" src="{b2616554-cea4-8341-b46a-d9c4941c8f51}"/>
+            <Image id="star-2-empty" class="icon star-icon" src="{8ec2689b-0c04-444c-a49f-eca5bd800eaf}"/>
+            <Image id="star-2" class="icon star-icon star-filled" src="{3b783a54-bb69-40f7-83fb-a454ebe4332b}"/>
           </Panel>
           <Label class="note star-caption" text="No falls"/>
         </Panel>
         <Panel class="star">
           <Panel class="star-slot star-56">
-            <Image id="star-3-empty" class="icon star-icon" src="{7d487ca8-8a05-b444-a8aa-7b3f9bb01e05}"/>
-            <Image id="star-3" class="icon star-icon star-filled" src="{b2616554-cea4-8341-b46a-d9c4941c8f51}"/>
+            <Image id="star-3-empty" class="icon star-icon" src="{8ec2689b-0c04-444c-a49f-eca5bd800eaf}"/>
+            <Image id="star-3" class="icon star-icon star-filled" src="{3b783a54-bb69-40f7-83fb-a454ebe4332b}"/>
           </Panel>
           <Label id="star-3-caption" class="note star-caption" text="Under 1:00"/>
         </Panel>

@@ -10,7 +10,7 @@
       <!-- What the player has done so far, from the save: the stars over every level and the best
          run. -->
       <Panel class="title-tally">
-        <Image class="icon icon-26" src="{b2616554-cea4-8341-b46a-d9c4941c8f51}"/>
+        <Image class="icon icon-26" src="{3b783a54-bb69-40f7-83fb-a454ebe4332b}"/>
         <Label id="title-stars" class="tally-value lilita title-count" text="0 / 15"/>
         <Label id="title-best" class="best lilita title-count title-best" text=""/>
       </Panel>

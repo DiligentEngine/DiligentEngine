@@ -1,9 +1,9 @@
 <root>
-	<string name="guid">f292a722-4ff2-d040-ba7a-b4e449b53137</string>
-	<string name="typeName">Sedulous.Render.Pipeline.RenderQualityAsset</string>
+	<string name="guid">78efeba5-d69a-4ff2-a73c-4937d7dc6b94</string>
+	<string name="typeName">Diligent.Render.Pipeline.RenderQualityAsset</string>
 	<string name="source"/>
 	<array name="dataVersions" count="1">
-		<u64 name="type">2636522786099628982</u64>
+		<u64 name="type">10750662517943654066</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

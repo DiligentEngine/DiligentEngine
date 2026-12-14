@@ -1,0 +1,21 @@
+<root>
+	<string name="guid">303b8317-95af-4a98-be46-960f98fafd1a</string>
+	<string name="typeName">Diligent.Behavior.Pipeline.BehaviorClassAsset</string>
+	<string name="source"/>
+	<array name="dataVersions" count="1">
+		<u64 name="type">1215223968487908909</u64>
+		<u32 name="version">0</u32>
+	</array>
+	<object name="payload">
+		<array name="dataVersions" count="1">
+			<u64 name="type">1215223968487908909</u64>
+			<u32 name="version">1</u32>
+		</array>
+		<object>
+			<string name="fileName"/>
+			<string name="className">Enemy</string>
+			<string name="projectPath">Code/SkyHopper.csproj</string>
+			<string name="declaredIn">Enemy.cs</string>
+		</object>
+	</object>
+</root>

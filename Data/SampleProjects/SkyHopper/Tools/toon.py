@@ -19,7 +19,7 @@ PROJECT = os.path.dirname(HERE)
 def assets(kind):
     listing = call("asset_list", {})
     items = listing if isinstance(listing, list) else listing.get("assets", [])
-    # asset_list names a type in full (Sedulous.Materials.Pipeline.MaterialAsset); match on its last part
+    # asset_list names a type in full (Diligent.Materials.Pipeline.MaterialAsset); match on its last part
     return [a for a in items if a.get("type", "").rsplit(".", 1)[-1] == kind]
 
 

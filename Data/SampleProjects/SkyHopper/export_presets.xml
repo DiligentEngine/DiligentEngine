@@ -1,18 +1,18 @@
 <root>
 	<array name="dataVersions" count="1">
-		<u64 name="type">13515188249936753472</u64>
+		<u64 name="type">7749682408453837404</u64>
 		<u32 name="version">3</u32>
 	</array>
 	<object>
 		<array name="presets" count="5">
 			<array name="dataVersions" count="1">
-				<u64 name="type">864580422535781968</u64>
+				<u64 name="type">18146943701161848852</u64>
 				<u32 name="version">1</u32>
 			</array>
 			<object>
 				<string name="name">Linux64 Desktop</string>
 				<string name="platform">Linux64</string>
-				<string name="templateId">sedulous-steamdeck-release-0.1.0</string>
+				<string name="templateId">diligent-steamdeck-release-0.1.0</string>
 				<string name="playerName">SkyHopper</string>
 				<string name="outputSubdir">Linux64</string>
 				<array name="additionalFiles" count="1">
@@ -20,18 +20,20 @@
 				</array>
 				<string name="config"/>
 				<bool name="stageSymbols">false</bool>
+				<u8 name="kind">0</u8>
 				<bool name="pruneToReachable">false</bool>
 				<bool name="overridesRender">false</bool>
 				<u32 name="renderWidth">0</u32>
 				<u32 name="renderHeight">0</u32>
-				<u8 name="renderFit">1</u8>
+				<i32 name="renderFit">1</i32>
 				<bool name="overridesWindow">true</bool>
 				<u32 name="windowWidth">1280</u32>
 				<u32 name="windowHeight">720</u32>
 				<u8 name="windowMode">0</u8>
 				<bool name="windowResizable">true</bool>
+				<u8 name="presentMode">0</u8>
 				<bool name="overridesOrientation">false</bool>
-				<u8 name="orientation">0</u8>
+				<i32 name="orientation">0</i32>
 				<bool name="includeShaderSource">false</bool>
 				<string name="qualityLevelId">00000000-0000-0000-0000-000000000000</string>
 				<string name="androidApplicationId"/>
@@ -39,18 +41,18 @@
 				<string name="androidVersionName">1.0</string>
 				<string name="androidLabel"/>
 				<string name="androidIcon"/>
-				<u8 name="androidPackage">0</u8>
+				<u8 name="androidPackaging">0</u8>
 				<string name="androidKeystore"/>
 				<string name="androidKeyAlias"/>
 			</object>
 			<array name="dataVersions" count="1">
-				<u64 name="type">864580422535781968</u64>
+				<u64 name="type">18146943701161848852</u64>
 				<u32 name="version">1</u32>
 			</array>
 			<object>
 				<string name="name">Steam Deck</string>
 				<string name="platform">Linux64</string>
-				<string name="templateId">sedulous-steamdeck-release-0.1.0</string>
+				<string name="templateId">diligent-steamdeck-release-0.1.0</string>
 				<string name="playerName">SkyHopper</string>
 				<string name="outputSubdir">SteamDeck</string>
 				<array name="additionalFiles" count="1">
@@ -58,37 +60,39 @@
 				</array>
 				<string name="config"/>
 				<bool name="stageSymbols">false</bool>
+				<u8 name="kind">0</u8>
 				<bool name="pruneToReachable">false</bool>
 				<bool name="overridesRender">true</bool>
 				<u32 name="renderWidth">1280</u32>
 				<u32 name="renderHeight">800</u32>
-				<u8 name="renderFit">1</u8>
+				<i32 name="renderFit">1</i32>
 				<bool name="overridesWindow">true</bool>
 				<u32 name="windowWidth">1280</u32>
 				<u32 name="windowHeight">800</u32>
 				<u8 name="windowMode">1</u8>
 				<bool name="windowResizable">false</bool>
+				<u8 name="presentMode">0</u8>
 				<bool name="overridesOrientation">false</bool>
-				<u8 name="orientation">0</u8>
+				<i32 name="orientation">0</i32>
 				<bool name="includeShaderSource">false</bool>
-				<string name="qualityLevelId">b9665091-aec1-b34e-bb2e-24ed660ce673</string>
+				<string name="qualityLevelId">c97c63dd-9ed9-42dd-ace4-cf44bd04bad3</string>
 				<string name="androidApplicationId"/>
 				<u32 name="androidVersionCode">1</u32>
 				<string name="androidVersionName">1.0</string>
 				<string name="androidLabel"/>
 				<string name="androidIcon"/>
-				<u8 name="androidPackage">0</u8>
+				<u8 name="androidPackaging">0</u8>
 				<string name="androidKeystore"/>
 				<string name="androidKeyAlias"/>
 			</object>
 			<array name="dataVersions" count="1">
-				<u64 name="type">864580422535781968</u64>
+				<u64 name="type">18146943701161848852</u64>
 				<u32 name="version">1</u32>
 			</array>
 			<object>
 				<string name="name">Web</string>
 				<string name="platform">Web</string>
-				<string name="templateId">sedulous-web-release-0.1.0</string>
+				<string name="templateId">diligent-web-release-0.1.0</string>
 				<string name="playerName">index</string>
 				<string name="outputSubdir">Web</string>
 				<array name="additionalFiles" count="1">
@@ -96,37 +100,39 @@
 				</array>
 				<string name="config"/>
 				<bool name="stageSymbols">false</bool>
+				<u8 name="kind">0</u8>
 				<bool name="pruneToReachable">false</bool>
 				<bool name="overridesRender">false</bool>
 				<u32 name="renderWidth">0</u32>
 				<u32 name="renderHeight">0</u32>
-				<u8 name="renderFit">1</u8>
+				<i32 name="renderFit">1</i32>
 				<bool name="overridesWindow">false</bool>
 				<u32 name="windowWidth">1280</u32>
 				<u32 name="windowHeight">720</u32>
 				<u8 name="windowMode">0</u8>
 				<bool name="windowResizable">true</bool>
+				<u8 name="presentMode">0</u8>
 				<bool name="overridesOrientation">true</bool>
-				<u8 name="orientation">1</u8>
+				<i32 name="orientation">1</i32>
 				<bool name="includeShaderSource">false</bool>
-				<string name="qualityLevelId">b9665091-aec1-b34e-bb2e-24ed660ce673</string>
+				<string name="qualityLevelId">c97c63dd-9ed9-42dd-ace4-cf44bd04bad3</string>
 				<string name="androidApplicationId"/>
 				<u32 name="androidVersionCode">1</u32>
 				<string name="androidVersionName">1.0</string>
 				<string name="androidLabel"/>
 				<string name="androidIcon"/>
-				<u8 name="androidPackage">0</u8>
+				<u8 name="androidPackaging">0</u8>
 				<string name="androidKeystore"/>
 				<string name="androidKeyAlias"/>
 			</object>
 			<array name="dataVersions" count="1">
-				<u64 name="type">864580422535781968</u64>
+				<u64 name="type">18146943701161848852</u64>
 				<u32 name="version">1</u32>
 			</array>
 			<object>
 				<string name="name">Windows Desktop</string>
 				<string name="platform">Win64</string>
-				<string name="templateId">sedulous-win64-release-0.1.0</string>
+				<string name="templateId">diligent-win64-release-0.1.0</string>
 				<string name="playerName">SkyHopper</string>
 				<string name="outputSubdir">Windows64</string>
 				<array name="additionalFiles" count="1">
@@ -134,18 +140,20 @@
 				</array>
 				<string name="config"/>
 				<bool name="stageSymbols">false</bool>
+				<u8 name="kind">0</u8>
 				<bool name="pruneToReachable">false</bool>
 				<bool name="overridesRender">false</bool>
 				<u32 name="renderWidth">0</u32>
 				<u32 name="renderHeight">0</u32>
-				<u8 name="renderFit">1</u8>
+				<i32 name="renderFit">1</i32>
 				<bool name="overridesWindow">true</bool>
 				<u32 name="windowWidth">1280</u32>
 				<u32 name="windowHeight">720</u32>
 				<u8 name="windowMode">0</u8>
 				<bool name="windowResizable">true</bool>
+				<u8 name="presentMode">0</u8>
 				<bool name="overridesOrientation">false</bool>
-				<u8 name="orientation">0</u8>
+				<i32 name="orientation">0</i32>
 				<bool name="includeShaderSource">false</bool>
 				<string name="qualityLevelId">00000000-0000-0000-0000-000000000000</string>
 				<string name="androidApplicationId"/>
@@ -153,12 +161,12 @@
 				<string name="androidVersionName">1.0</string>
 				<string name="androidLabel"/>
 				<string name="androidIcon"/>
-				<u8 name="androidPackage">0</u8>
+				<u8 name="androidPackaging">0</u8>
 				<string name="androidKeystore"/>
 				<string name="androidKeyAlias"/>
 			</object>
 			<array name="dataVersions" count="1">
-				<u64 name="type">864580422535781968</u64>
+				<u64 name="type">18146943701161848852</u64>
 				<u32 name="version">1</u32>
 			</array>
 			<object>
@@ -170,26 +178,28 @@
 				<array name="additionalFiles" count="0"/>
 				<string name="config"/>
 				<bool name="stageSymbols">false</bool>
+				<u8 name="kind">0</u8>
 				<bool name="pruneToReachable">false</bool>
 				<bool name="overridesRender">false</bool>
 				<u32 name="renderWidth">0</u32>
 				<u32 name="renderHeight">0</u32>
-				<u8 name="renderFit">1</u8>
+				<i32 name="renderFit">1</i32>
 				<bool name="overridesWindow">false</bool>
 				<u32 name="windowWidth">1280</u32>
 				<u32 name="windowHeight">720</u32>
 				<u8 name="windowMode">0</u8>
 				<bool name="windowResizable">true</bool>
+				<u8 name="presentMode">0</u8>
 				<bool name="overridesOrientation">true</bool>
-				<u8 name="orientation">1</u8>
+				<i32 name="orientation">1</i32>
 				<bool name="includeShaderSource">false</bool>
-				<string name="qualityLevelId">b9665091-aec1-b34e-bb2e-24ed660ce673</string>
-				<string name="androidApplicationId">com.sedulous.skyhopper</string>
+				<string name="qualityLevelId">c97c63dd-9ed9-42dd-ace4-cf44bd04bad3</string>
+				<string name="androidApplicationId">com.diligent.skyhopper</string>
 				<u32 name="androidVersionCode">1</u32>
 				<string name="androidVersionName">1.0</string>
 				<string name="androidLabel">Sky Hopper</string>
 				<string name="androidIcon">Branding/AppIcon.png</string>
-				<u8 name="androidPackage">0</u8>
+				<u8 name="androidPackaging">0</u8>
 				<string name="androidKeystore"/>
 				<string name="androidKeyAlias"/>
 			</object>

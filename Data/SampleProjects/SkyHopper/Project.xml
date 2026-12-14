@@ -1,64 +1,61 @@
 <root>
 	<array name="dataVersions" count="1">
-		<u64 name="type">15697994609334965484</u64>
+		<u64 name="type">1950599372568842144</u64>
 		<u32 name="version">16</u32>
 	</array>
 	<object>
 		<string name="name">Sky Hopper</string>
 		<string name="engineVersion">0.1.0</string>
-		<string name="defaultSceneId">d54b3804-21ff-724a-a076-4e971ef6b238</string>
+		<string name="defaultSceneId">7ef17146-c211-4f23-b993-7ef6e218c4ee</string>
 		<string name="defaultScene">Scenes/Level1</string>
-		<string name="runBehavior">Scripts/PlatformerGame</string>
-		<string name="defaultInputMapId">ddc8a18e-d7bf-2849-a2b7-540ed7ddc674</string>
+		<string name="runBehavior">Behaviors/PlatformerGame</string>
+		<string name="defaultInputMapId">feee8554-4e38-4486-9e2d-85b5561ab202</string>
 		<string name="defaultBusLayoutId">00000000-0000-0000-0000-000000000000</string>
-		<string name="runBehaviorId">cdc1ed58-4cc2-184f-9021-aca36cc0f5f8</string>
-		<string name="defaultUiFontId">8be6cf88-845d-6847-b584-8df8343df0f4</string>
+		<string name="runBehaviorId">5594dca5-5bd1-4171-9368-98e42722bca3</string>
+		<string name="defaultUiFontId">c0f0c901-f9d5-42b4-817d-d0cf82c470a5</string>
 		<array name="uiFontIds" count="1">
-			<string>038822bb-8eab-b648-a0cd-d78421a6353d</string>
+			<string>e03aa08d-3089-4c5d-b052-a365713dbd54</string>
 		</array>
 		<u32 name="renderWidth">1280</u32>
 		<u32 name="renderHeight">720</u32>
-		<u8 name="renderFit">1</u8>
+		<i32 name="renderFit">1</i32>
 		<u32 name="windowWidth">1280</u32>
 		<u32 name="windowHeight">720</u32>
 		<u8 name="windowMode">0</u8>
 		<bool name="windowResizable">true</bool>
-		<u8 name="orientation">0</u8>
+		<u8 name="presentMode">0</u8>
+		<i32 name="orientation">0</i32>
 		<array name="guiStyleSheetIds" count="1">
-			<string>c14ce60f-33a1-f64a-8217-4ad5400986bf</string>
+			<string>ee104f9f-7bd5-46ff-b163-a64eae8a361c</string>
 		</array>
 		<string name="guiLoadingDocumentId">00000000-0000-0000-0000-000000000000</string>
-		<array name="plugins" count="4">
+		<array name="plugins" count="3">
 			<object>
 				<string name="id">particles</string>
-				<string name="path"></string>
+				<string name="path"/>
 				<array name="platforms" count="0"/>
 				<object name="settings"/>
 			</object>
 			<object>
 				<string name="id">terrain</string>
-				<string name="path"></string>
+				<string name="path"/>
 				<array name="platforms" count="0"/>
 				<object name="settings"/>
 			</object>
 			<object>
 				<string name="id">navigation</string>
-				<string name="path"></string>
-				<array name="platforms" count="0"/>
-				<object name="settings"/>
-			</object>
-			<object>
-				<string name="id">angelscript</string>
-				<string name="path"></string>
+				<string name="path"/>
 				<array name="platforms" count="0"/>
 				<object name="settings"/>
 			</object>
 		</array>
 		<array name="qualityLevelIds" count="3">
-			<string>f292a722-4ff2-d040-ba7a-b4e449b53137</string>
-			<string>b9665091-aec1-b34e-bb2e-24ed660ce673</string>
-			<string>3a949fb2-9516-5e45-822b-063b45800cfd</string>
+			<string>78efeba5-d69a-4ff2-a73c-4937d7dc6b94</string>
+			<string>c97c63dd-9ed9-42dd-ace4-cf44bd04bad3</string>
+			<string>be899b9e-6056-4ce0-88fa-f6b9d8319a0d</string>
 		</array>
-		<string name="defaultQualityId">3a949fb2-9516-5e45-822b-063b45800cfd</string>
+		<string name="defaultQualityId">be899b9e-6056-4ce0-88fa-f6b9d8319a0d</string>
+		<array name="mcpFolders" count="0"/>
+		<array name="disabledPlugins" count="0"/>
 	</object>
 </root>

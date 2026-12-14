@@ -21,17 +21,19 @@ import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from skygen import Doc, assets as listed, mcp, yaw, NIL
 
-LEVEL3 = "e8094435-4425-034d-b972-6bca7668b14d"
-
-
 def assets():
-    """Prefabs by model name, scripts by name, clips by model/clip, scenes by name."""
+    """Prefabs by model name, behaviour classes by name, clips by model/clip, scenes by name.
+
+    A BEHAVIOUR CLASS takes the script class's place: the gameplay is C# here, and behaviors.py
+    makes one asset per class the game's code registers. The model groups nest a folder deeper
+    than they did, and a prefab is keyed by the group's tail, which is the model either way.
+    """
     found = {"prefab": {}, "script": {}, "clip": {}, "scene": {}}
     for a in listed():
         group = a.get("group", "")
         if a["type"] == "PrefabDocument" and group.startswith("Models/"):
             found["prefab"][group.split("/")[-1]] = a["guid"]
-        elif a["type"] == "ScriptClassAsset":
+        elif a["type"] == "BehaviorClassAsset":
             found["script"][a["name"]] = a["guid"]
         elif a["type"] == "AnimationClipAsset":
             found["clip"][group.split("/")[-1] + "/" + a["name"]] = a["guid"]
@@ -42,6 +44,10 @@ def assets():
 
 A = assets()
 P, S, C = A["prefab"], A["script"], A["clip"]
+
+# Level 3 by NAME: a project built again mints its own ids, so the level these two are started
+# from cannot be named by the id it had.
+LEVEL3 = A["scene"].get("Level3")
 
 
 class Level(Doc):

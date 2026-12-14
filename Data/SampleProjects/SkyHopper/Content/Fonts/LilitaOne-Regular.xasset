@@ -1,16 +1,16 @@
 <root>
-	<string name="guid">038822bb-8eab-b648-a0cd-d78421a6353d</string>
-	<string name="typeName">Sedulous.Fonts.Pipeline.FontAsset</string>
+	<string name="guid">e03aa08d-3089-4c5d-b052-a365713dbd54</string>
+	<string name="typeName">Diligent.Fonts.Pipeline.FontAsset</string>
 	<string name="source">Fonts/LilitaOne-Regular.ttf</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">3940269696319071816</u64>
+		<u64 name="type">16794462253165455756</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
 			<string name="fileName">Fonts/LilitaOne-Regular.ttf</string>
-			<string name="family">Lilita One</string>
-			<i32 name="mode">1</i32>
+			<string name="family">LilitaOne-Regular</string>
+			<i32 name="mode">0</i32>
 			<array name="sizes" count="10">
 				<f32>10</f32>
 				<f32>11</f32>

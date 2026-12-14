@@ -1,6 +1,6 @@
 # Sky Hopper - Credits
 
-Made with the Sedulous engine. Third-party assets, with thanks:
+Made with the Diligent engine. Third-party assets, with thanks:
 
 ## Music
 
@@ -25,7 +25,7 @@ Made with the Sedulous engine. Third-party assets, with thanks:
 
 ## Icons
 
-- The HUD and clear card icons (heart, coin, star, clock, gem) are vector images drawn for this
+- The HUD and clear card icons (heart, coin, star, empty star, clock, gem) are vector images drawn for this
   game, under the project's own licence.
 - The app icon (`Branding/AppIcon.png`: the star on a cloud in a dusk sky) is drawn for this game by
   `Tools/appicon.py`, under the project's own licence.

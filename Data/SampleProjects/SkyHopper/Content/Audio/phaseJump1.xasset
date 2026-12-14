@@ -1,9 +1,9 @@
 <root>
-	<string name="guid">f0771aa4-37aa-8a47-92f1-43e708c441e0</string>
-	<string name="typeName">Sedulous.Audio.Pipeline.AudioClipAsset</string>
+	<string name="guid">b6d8a7fa-79ca-4d15-8e82-83cb8a8ea218</string>
+	<string name="typeName">Diligent.Audio.Pipeline.AudioClipAsset</string>
 	<string name="source">Audio/phaseJump1.ogg</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">11668951013542369821</u64>
+		<u64 name="type">13305565599957890961</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

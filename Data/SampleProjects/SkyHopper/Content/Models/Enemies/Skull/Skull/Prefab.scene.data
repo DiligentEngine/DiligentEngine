@@ -1,0 +1,217 @@
+<root>
+	<u32 name="magic">3586350318</u32>
+	<u32 name="version">3</u32>
+	<string name="name">Skull</string>
+	<array name="entities" count="8">
+		<string name="id">f7fedbd2-9d25-48e6-a9fa-f64498a2eae8</string>
+		<string name="name">Skull</string>
+		<u8 name="active">1</u8>
+		<string name="parent">00000000-0000-0000-0000-000000000000</string>
+		<object name="position">
+			<f32 name="x">0</f32>
+			<f32 name="y">0</f32>
+			<f32 name="z">0</f32>
+		</object>
+		<object name="rotation">
+			<f32 name="x">0</f32>
+			<f32 name="y">0</f32>
+			<f32 name="z">0</f32>
+			<f32 name="w">1</f32>
+		</object>
+		<object name="scale">
+			<f32 name="x">1</f32>
+			<f32 name="y">1</f32>
+			<f32 name="z">1</f32>
+		</object>
+		<string name="id">b93dec63-d4d2-4296-b2b2-95beaa1fa9c6</string>
+		<string name="name">MonsterArmature</string>
+		<u8 name="active">1</u8>
+		<string name="parent">f7fedbd2-9d25-48e6-a9fa-f64498a2eae8</string>
+		<object name="position">
+			<f32 name="x">0</f32>
+			<f32 name="y">0</f32>
+			<f32 name="z">0</f32>
+		</object>
+		<object name="rotation">
+			<f32 name="x">0</f32>
+			<f32 name="y">0</f32>
+			<f32 name="z">0</f32>
+			<f32 name="w">1</f32>
+		</object>
+		<object name="scale">
+			<f32 name="x">1</f32>
+			<f32 name="y">1</f32>
+			<f32 name="z">1</f32>
+		</object>
+		<string name="id">51a9f626-f810-4452-858e-ba778d93e0f2</string>
+		<string name="name">Body</string>
+		<u8 name="active">1</u8>
+		<string name="parent">b93dec63-d4d2-4296-b2b2-95beaa1fa9c6</string>
+		<object name="position">
+			<f32 name="x">0</f32>
+			<f32 name="y">0</f32>
+			<f32 name="z">0</f32>
+		</object>
+		<object name="rotation">
+			<f32 name="x">0</f32>
+			<f32 name="y">0</f32>
+			<f32 name="z">0</f32>
+			<f32 name="w">1</f32>
+		</object>
+		<object name="scale">
+			<f32 name="x">1</f32>
+			<f32 name="y">1</f32>
+			<f32 name="z">1</f32>
+		</object>
+		<string name="id">45da81a8-d4b5-41ef-ab42-b759f83757e3</string>
+		<string name="name">Mouth</string>
+		<u8 name="active">1</u8>
+		<string name="parent">51a9f626-f810-4452-858e-ba778d93e0f2</string>
+		<object name="position">
+			<f32 name="x">-7.803066E-18</f32>
+			<f32 name="y">0.14725882</f32>
+			<f32 name="z">0.5008285</f32>
+		</object>
+		<object name="rotation">
+			<f32 name="x">0</f32>
+			<f32 name="y">0</f32>
+			<f32 name="z">0</f32>
+			<f32 name="w">1</f32>
+		</object>
+		<object name="scale">
+			<f32 name="x">1</f32>
+			<f32 name="y">1</f32>
+			<f32 name="z">1</f32>
+		</object>
+		<string name="id">d0d98092-ce32-425a-8a5f-ebba8599615b</string>
+		<string name="name">Head</string>
+		<u8 name="active">1</u8>
+		<string name="parent">b93dec63-d4d2-4296-b2b2-95beaa1fa9c6</string>
+		<object name="position">
+			<f32 name="x">0</f32>
+			<f32 name="y">0.48319352</f32>
+			<f32 name="z">0</f32>
+		</object>
+		<object name="rotation">
+			<f32 name="x">0</f32>
+			<f32 name="y">0</f32>
+			<f32 name="z">0</f32>
+			<f32 name="w">1</f32>
+		</object>
+		<object name="scale">
+			<f32 name="x">1</f32>
+			<f32 name="y">0.99999994</f32>
+			<f32 name="z">0.99999994</f32>
+		</object>
+		<string name="id">76398808-5911-450a-b45f-79452c1fea64</string>
+		<string name="name">Head2</string>
+		<u8 name="active">1</u8>
+		<string name="parent">d0d98092-ce32-425a-8a5f-ebba8599615b</string>
+		<object name="position">
+			<f32 name="x">0</f32>
+			<f32 name="y">0.51658565</f32>
+			<f32 name="z">0</f32>
+		</object>
+		<object name="rotation">
+			<f32 name="x">0</f32>
+			<f32 name="y">0</f32>
+			<f32 name="z">0</f32>
+			<f32 name="w">1</f32>
+		</object>
+		<object name="scale">
+			<f32 name="x">1</f32>
+			<f32 name="y">0.99999994</f32>
+			<f32 name="z">0.99999994</f32>
+		</object>
+		<string name="id">554aee98-6b9e-456d-8235-3600c5f53a41</string>
+		<string name="name">Head3</string>
+		<u8 name="active">1</u8>
+		<string name="parent">76398808-5911-450a-b45f-79452c1fea64</string>
+		<object name="position">
+			<f32 name="x">0</f32>
+			<f32 name="y">0.39007497</f32>
+			<f32 name="z">0</f32>
+		</object>
+		<object name="rotation">
+			<f32 name="x">0</f32>
+			<f32 name="y">3.5471484E-10</f32>
+			<f32 name="z">-0.0026400527</f32>
+			<f32 name="w">0.9999966</f32>
+		</object>
+		<object name="scale">
+			<f32 name="x">1</f32>
+			<f32 name="y">0.9999999</f32>
+			<f32 name="z">0.9999999</f32>
+		</object>
+		<string name="id">de0f5bbe-cf38-4f8b-9f77-275873076045</string>
+		<string name="name">Skull</string>
+		<u8 name="active">1</u8>
+		<string name="parent">b93dec63-d4d2-4296-b2b2-95beaa1fa9c6</string>
+		<object name="position">
+			<f32 name="x">0</f32>
+			<f32 name="y">0</f32>
+			<f32 name="z">0</f32>
+		</object>
+		<object name="rotation">
+			<f32 name="x">0</f32>
+			<f32 name="y">0</f32>
+			<f32 name="z">0</f32>
+			<f32 name="w">1</f32>
+		</object>
+		<object name="scale">
+			<f32 name="x">1</f32>
+			<f32 name="y">1</f32>
+			<f32 name="z">1</f32>
+		</object>
+	</array>
+	<array name="components" count="2">
+		<object>
+			<string name="owner">de0f5bbe-cf38-4f8b-9f77-275873076045</string>
+			<string name="type">mesh</string>
+			<object name="data">
+				<array name="dataVersions" count="1">
+					<u64 name="type">4838001395392124604</u64>
+					<u32 name="version">5</u32>
+				</array>
+				<string name="mesh">e4985ba1-ebd6-41fb-8227-8705fe3ad64d</string>
+				<array name="materials" count="2">
+					<string>10dfed9d-3712-463f-8357-ccd072005330</string>
+					<string>b733d6d2-a342-40d3-b5f0-07a84ca4478c</string>
+				</array>
+				<object name="color">
+					<f32 name="r">1</f32>
+					<f32 name="g">1</f32>
+					<f32 name="b">1</f32>
+					<f32 name="a">1</f32>
+				</object>
+				<bool name="visible">true</bool>
+				<f32 name="fade">0</f32>
+				<f32 name="lodBias">0</f32>
+				<i32 name="forceLod">-1</i32>
+			</object>
+		</object>
+		<object>
+			<string name="owner">f7fedbd2-9d25-48e6-a9fa-f64498a2eae8</string>
+			<string name="type">skeletal_animation</string>
+			<object name="data">
+				<array name="dataVersions" count="1">
+					<u64 name="type">3765024947835893819</u64>
+					<u32 name="version">2</u32>
+				</array>
+				<string name="skeleton">d7d1118a-2402-4970-a3d2-a8f4155b3382</string>
+				<string name="clip">7e721848-57e7-4cda-a779-0c0f626d0cbf</string>
+				<f32 name="speed">1</f32>
+				<f32 name="startTime">0</f32>
+				<bool name="autoPlay">true</bool>
+				<array name="meshEntities" count="1">
+					<string>de0f5bbe-cf38-4f8b-9f77-275873076045</string>
+				</array>
+				<u8 name="rootMotion">0</u8>
+				<string name="rootMotionTarget">00000000-0000-0000-0000-000000000000</string>
+			</object>
+		</object>
+	</array>
+	<array name="systemSettings" count="0"/>
+	<u8 name="prefabMode">4</u8>
+	<array name="prefabInstances" count="0"/>
+</root>

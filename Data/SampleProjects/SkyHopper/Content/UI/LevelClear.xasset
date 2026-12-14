@@ -1,9 +1,9 @@
 <root>
-	<string name="guid">bc75d2d9-8afe-7f4a-a5b0-bbdb84695c53</string>
-	<string name="typeName">Sedulous.GUI.Pipeline.GuiDocumentAsset</string>
+	<string name="guid">47f5302a-c749-4dae-ace8-1b360a9c3aa2</string>
+	<string name="typeName">Diligent.GUI.Pipeline.GuiDocumentAsset</string>
 	<string name="source">UI/LevelClear.xml</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">13358085703002792026</u64>
+		<u64 name="type">13631969146066177486</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

@@ -1,0 +1,21 @@
+<root>
+	<string name="guid">6208de24-9b47-4b30-876f-71d384c6bb0e</string>
+	<string name="typeName">Diligent.Behavior.Pipeline.BehaviorClassAsset</string>
+	<string name="source"/>
+	<array name="dataVersions" count="1">
+		<u64 name="type">1215223968487908909</u64>
+		<u32 name="version">0</u32>
+	</array>
+	<object name="payload">
+		<array name="dataVersions" count="1">
+			<u64 name="type">1215223968487908909</u64>
+			<u32 name="version">1</u32>
+		</array>
+		<object>
+			<string name="fileName"/>
+			<string name="className">Goal</string>
+			<string name="projectPath">Code/SkyHopper.csproj</string>
+			<string name="declaredIn">Goal.cs</string>
+		</object>
+	</object>
+</root>

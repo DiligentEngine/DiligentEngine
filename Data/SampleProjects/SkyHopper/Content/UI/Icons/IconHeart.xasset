@@ -1,9 +1,9 @@
 <root>
-	<string name="guid">d44e698e-ec68-d744-93e0-a8f8a73f5a8f</string>
-	<string name="typeName">Sedulous.VG.Pipeline.VectorImageAsset</string>
+	<string name="guid">1d8fc7c3-dbde-439d-9139-58ef5893f888</string>
+	<string name="typeName">Diligent.VG.Pipeline.VectorImageAsset</string>
 	<string name="source">UI/Icons/IconHeart.svg</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">15088167683287781454</u64>
+		<u64 name="type">15182320116444099402</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

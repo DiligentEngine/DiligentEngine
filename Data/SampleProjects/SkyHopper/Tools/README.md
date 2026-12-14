@@ -1,11 +1,25 @@
 # Sky Hopper's authoring tools
 
 Sky Hopper is built through the engine editor's MCP tools (open the project with
-`Sedulous.Tools.Editor --project <this project> --mcp-port 7416`, the port `mcp.py` uses unless
+`Diligent.Tools.Editor <this project> --mcp`, which listens on 7405, the port `mcp.py` uses unless
 `MCP_PORT` says otherwise). These scripts drive them; none of this is game content. They are
-Raptor's Sky Hopper tools, ported to this engine's asset envelopes, schema keys and script API.
+Raptor's Sky Hopper tools, ported to this engine's asset envelopes and schema keys, with the
+scripting ones remade around behaviour classes.
 
 - `mcp.py`: a small MCP client (`python3 mcp.py http <tool> '<json args>'`, or `--list`).
+- `behaviors.py`: one behaviour class asset per class the game's code registers (group
+  `Behaviors`), which an entity's Behavior component and the project's run behaviour name. It
+  takes the place of importing a script: a script file WAS its own asset, and a C# class is not.
+- `controls.py`: the input map (Controls), its five actions and their key and pad bindings, made
+  the project's default. `touch.py` adds the touch bindings over it.
+- `quality.py`: the three render quality levels (Low, Medium, High) and the project's list of
+  them, High the default.
+- `settings.py`: the project's startup settings, looked up by name: the first scene, the run
+  behaviour, the GUI's fonts, and the 1280x720 letterboxed render target.
+- `codeids.py`: every asset id the game's code names, written into `Code/*.cs`: the screens, the
+  levels, the music and sounds, the effects and the hero's clips. A project built again mints new
+  ids, so the ids the code names are written from what it now holds; each constant names its asset
+  by type and name there, and nothing in the script is a guid.
 - `skygen.py`: scene and prefab XML built from the running editor's `component_schema`, so a
   component record starts from the engine's own defaults (PaperKid's generator, with Sky
   Hopper's id namespace, and bool and string script property overrides).
@@ -18,11 +32,11 @@ Raptor's Sky Hopper tools, ported to this engine's asset envelopes, schema keys 
   Settings, LevelClear, GameOver, Victory and Fade (`.xml`), styled by `SkyHopperSheet.css`, the
   project's GUI sheet; the icons are the project's vector images (UI/Icons), shown by `<Image
   src="{guid}">`. It checks each with `gui_validate`, imports them into UI, makes the sheet the
-  project's GUI sheet and cooks. A re-import keeps their ids, which `Code/Scripts/PlatformerGame.as`
-  pushes the screens by.
+  project's GUI sheet and cooks. A re-import keeps their ids, which `Code/PlatformerGame.cs`
+  pushes the screens by (`codeids.py` writes them there).
 - `ik.py`: the hero's inverse kinematics in every level: foot IK (the rig's detached feet met by
   the shins, the pelvis Body) and an aim of the head (Neck, Head) on the Player, which drive the
-  Character model's animator below it. PlayerController turns the feet off in the air; Coin.as
+  Character model's animator below it. PlayerController turns the feet off in the air; Coin
   points the head at the nearest coin within reach.
 - `touch.py`: the touch controls in the input map (Controls): a floating stick on the left half,
   Jump in the bottom-right corner, Pause small in the top-left. It replaces only the map's touch
@@ -31,5 +45,10 @@ Raptor's Sky Hopper tools, ported to this engine's asset envelopes, schema keys 
 - `appicon.py`: the app icon, `Branding/AppIcon.png` (512 pixels: the HUD's star on a cloud in
   a dusk sky), which the Android preset's `androidIcon` names. It draws an SVG and renders it
   with librsvg through ctypes.
+
 Levels 1 to 3 were built earlier through the editor's tools, one entity at a time; their hearts
-and gems were placed afterwards through `scene_read` and `scene_write`.
+and gems were placed afterwards through `scene_read` and `scene_write`. No script holds them, and
+none holds the particle effects or the FX prefabs either, so those five levels, five effects and
+five prefabs were carried over as data by `Code/Tools/portcontent.py`, written through this
+engine's own scene and prefab writers. Running `levels.py` writes levels 4 and 5 again from their
+generator, which is where they came from in the first place.

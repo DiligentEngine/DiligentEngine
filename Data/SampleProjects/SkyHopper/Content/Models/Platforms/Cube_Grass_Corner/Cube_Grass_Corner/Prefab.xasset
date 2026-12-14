@@ -1,0 +1,14 @@
+<root>
+	<string name="guid">49d8030f-4741-4595-b934-21f40429e24f</string>
+	<string name="typeName">Diligent.Scenes.Resource.PrefabDocument</string>
+	<string name="source"/>
+	<array name="dataVersions" count="1">
+		<u64 name="type">16808521968715413185</u64>
+		<u32 name="version">0</u32>
+	</array>
+	<object name="payload">
+		<object>
+			<string name="name">Cube_Grass_Corner</string>
+		</object>
+	</object>
+</root>

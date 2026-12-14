@@ -1,6 +1,7 @@
 <root>
-	<string name="guid">2a106585-8fb1-ae41-908b-fcdaf1e72162</string>
+	<string name="guid">40ce4cc3-cf29-4d65-8810-c48ee2239218</string>
 	<string name="typeName">Particles.ParticleEffectAsset</string>
+	<string name="source"/>
 	<array name="dataVersions" count="1">
 		<u64 name="type">11689897791643031583</u64>
 		<u32 name="version">0</u32>

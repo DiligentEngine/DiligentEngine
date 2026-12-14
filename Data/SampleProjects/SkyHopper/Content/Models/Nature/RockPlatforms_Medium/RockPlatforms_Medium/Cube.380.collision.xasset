@@ -1,0 +1,17 @@
+<root>
+	<string name="guid">7b2d150c-460e-463e-b82f-23dea2597819</string>
+	<string name="typeName">Diligent.Physics.Pipeline.CollisionShapeAsset</string>
+	<string name="source"/>
+	<array name="dataVersions" count="1">
+		<u64 name="type">5139882625140344817</u64>
+		<u32 name="version">0</u32>
+	</array>
+	<object name="payload">
+		<object>
+			<string name="fileName"/>
+			<string name="sourceMesh">8390875a-f46b-4199-815e-cda1501e2f8d</string>
+			<u8 name="cook">1</u8>
+			<f32 name="hullTolerance">0.001</f32>
+		</object>
+	</object>
+</root>

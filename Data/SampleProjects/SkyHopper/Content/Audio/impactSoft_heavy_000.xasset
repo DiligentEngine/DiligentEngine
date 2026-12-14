@@ -1,9 +1,9 @@
 <root>
-	<string name="guid">411669a4-eadb-2c4b-b74d-a7d86338559c</string>
-	<string name="typeName">Sedulous.Audio.Pipeline.AudioClipAsset</string>
+	<string name="guid">4d675143-944b-44ef-a561-a1e5d69a4922</string>
+	<string name="typeName">Diligent.Audio.Pipeline.AudioClipAsset</string>
 	<string name="source">Audio/impactSoft_heavy_000.ogg</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">11668951013542369821</u64>
+		<u64 name="type">13305565599957890961</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

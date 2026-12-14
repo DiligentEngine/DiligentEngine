@@ -7,16 +7,16 @@
   <Panel class="hud-screen">
     <!-- Lives and coins, the run's stakes, each shown as an icon and a count. -->
     <Panel class="hud hud-row">
-      <Image id="hud-heart" class="icon icon-30" src="{d44e698e-ec68-d744-93e0-a8f8a73f5a8f}"/>
+      <Image id="hud-heart" class="icon icon-30" src="{1d8fc7c3-dbde-439d-9139-58ef5893f888}"/>
       <Label id="hud-lives" class="hud-value lilita hud-number" text="x 3"/>
-      <Image id="hud-coin" class="icon icon-28 hud-gap" src="{f56cf7af-ed10-1043-b18c-4e5fea416978}"/>
+      <Image id="hud-coin" class="icon icon-28 hud-gap" src="{cd1f8ba3-8129-49d4-8e9b-bfd38691a5c7}"/>
       <Label id="hud-coins" class="hud-coins lilita hud-number" text="0 / 0"/>
-      <Image id="hud-gem" class="icon icon-26 hud-gem" src="{8865d430-daf0-244d-8aec-9be7763901dc}"/>
+      <Image id="hud-gem" class="icon icon-26 hud-gem" src="{033b9e9d-e46e-48c2-8c79-5042e978d44c}"/>
     </Panel>
     <!-- The level and its clock. -->
     <Panel class="hud hud-row">
       <Label id="hud-level" class="hud-level" text="1  Grassy Hills"/>
-      <Image class="icon icon-24 hud-gap" src="{49e807a1-2ebe-244b-96b8-4eb121159eff}"/>
+      <Image class="icon icon-24 hud-gap" src="{687dbe76-a839-4e82-a9fa-075942c06291}"/>
       <Label id="hud-time" class="hud-value lilita hud-clock" text="0:00"/>
     </Panel>
     <!-- The score, and the gains that float up from it. -->
