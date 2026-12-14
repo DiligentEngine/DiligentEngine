@@ -35,7 +35,8 @@ public sealed unsafe partial class PhysicsWorld
             int failed = 0;
             foreach (BodyDesc body in bodies)
             {
-                JPH_Shape* shape = BuildShape(body);
+                // No world: a shared shape is built from its data.
+                JPH_Shape* shape = BuildShape(body, null, out _);
                 if (shape is null)
                 {
                     failed++;

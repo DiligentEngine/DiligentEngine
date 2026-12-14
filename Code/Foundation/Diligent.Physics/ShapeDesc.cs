@@ -35,6 +35,11 @@ public struct ShapeDesc
     public ShapeGeometryView Geometry;
     public ReadOnlyMemory<byte> Cache;
 
+    /// Cooked: a shape the world prepared from this data before (PhysicsWorld.CreateShape), used
+    /// in place of building it again; the world then reads neither Geometry nor Cache. The scale
+    /// and placement are still this description's.
+    public ShapeHandle Shape;
+
     /// The shape's own scale, for cooked geometry authored at unit scale. One is none. A triangle
     /// mesh takes any scale; a hull takes a roughly uniform one.
     public Float3 Scale;
@@ -66,6 +71,7 @@ public struct ShapeDesc
         LocalRotation = Quaternion.Identity;
         Geometry = new ShapeGeometryView();
         Cache = default;
+        Shape = new ShapeHandle();
         Scale = new Float3(1, 1, 1);
         PlaneNormal = new Float3(0, 1, 0);
         PlaneDistance = 0.0f;

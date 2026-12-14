@@ -22,7 +22,7 @@ public sealed unsafe partial class PhysicsWorld
             return new BodyId();
         }
 
-        JPH_Shape* shape = BuildShape(desc);
+        JPH_Shape* shape = BuildShape(desc, m_shapes, out bool ownsShape);
         if (shape is null)
         {
             return new BodyId();
@@ -94,7 +94,10 @@ public sealed unsafe partial class PhysicsWorld
         }
         finally
         {
-            JPH_Shape_Destroy(shape);
+            if (ownsShape)
+            {
+                JPH_Shape_Destroy(shape);
+            }
         }
     }
 
@@ -115,7 +118,21 @@ public sealed unsafe partial class PhysicsWorld
         // scaled to the explicit mass, and keeps simulating; the warning points at the data.
         JPH_MassProperties derived = default;
         JPH_Shape_GetMassProperties(shape, &derived);
-        if (!(derived.mass > 0.0f) || float.IsInfinity(derived.mass))
+        float density = (desc.Density > 0.0f) ? desc.Density : 1000.0f;
+        bool shapeDerivesMass = (derived.mass > 0.0f) && !float.IsInfinity(derived.mass);
+        if (shapeDerivesMass)
+        {
+            // Its convex leaves are at unit density, so the derived mass is the volume: scaling to
+            // volume times density scales the inertia with it, as a shape at that density would
+            // give.
+            JPH_MassProperties scaled = derived;
+            JPH_MassProperties_ScaleToMass(&scaled, derived.mass * density);
+            JPH_BodyCreationSettings_SetOverrideMassProperties(settings,
+                JPH_OverrideMassProperties.JPH_OverrideMassProperties_MassAndInertiaProvided);
+            JPH_BodyCreationSettings_SetMassPropertiesOverride(settings, &scaled);
+        }
+
+        if (!shapeDerivesMass)
         {
             JPH_AABox bounds = default;
             JPH_Shape_GetLocalBounds(shape, &bounds);
@@ -123,8 +140,7 @@ public sealed unsafe partial class PhysicsWorld
                 Max(bounds.max.x - bounds.min.x, 0.01f),
                 Max(bounds.max.y - bounds.min.y, 0.01f),
                 Max(bounds.max.z - bounds.min.z, 0.01f));
-            JPH_MassProperties solid = SolidBoxMassProperties(size,
-                (desc.Density > 0.0f) ? desc.Density : 1000.0f);
+            JPH_MassProperties solid = SolidBoxMassProperties(size, density);
             if (desc.MassOverride > 0.0f)
             {
                 JPH_MassProperties_ScaleToMass(&solid, desc.MassOverride);

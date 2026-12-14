@@ -30,6 +30,15 @@ public sealed class BodyBuffers
     }
 }
 
+/// The shapes a world shares among the bodies whose colliders name one collision shape resource.
+public interface ISharedCookedShapes
+{
+    /// The world's shape for `shape` (the product `handle` holds), prepared on first ask; invalid
+    /// when it builds nothing, or for a shape no resource holds (one set in code), which each body
+    /// builds for itself.
+    ShapeHandle ShapeFor(CollisionShape? shape, ResourceHandle? handle);
+}
+
 /// The body a RigidBodyComponent makes, described once: body creation and the static geometry the
 /// navigation bake reads both describe bodies here, so the bake sees exactly what the bodies
 /// collide with.
@@ -39,9 +48,11 @@ public static class PhysicsBodies
     /// shape and the ColliderComponents under it (a compound at their offsets). Heightfield
     /// samples and a holed heightfield's rim are kept in `buffers` (OWNED by the caller), which
     /// the description points into and which must outlive it. False, logged, when the transform
-    /// does not decompose or a shape's resource is missing.
+    /// does not decompose or a shape's resource is missing. With `sharedShapes`, a cooked shape
+    /// also names the world's shared shape for its resource (a body uses that); its geometry is
+    /// described either way (the navigation bake reads it).
     public static bool Describe(Scene scene, ref RigidBodyComponent component, EntityHandle entity,
-        BodyDesc outDesc, BodyBuffers buffers)
+        BodyDesc outDesc, BodyBuffers buffers, ISharedCookedShapes? sharedShapes = null)
     {
         ArgumentNullException.ThrowIfNull(scene);
         ArgumentNullException.ThrowIfNull(outDesc);
@@ -92,6 +103,9 @@ public static class PhysicsBodies
 
             own.Geometry = cooked.Geometry.View;
             own.Cache = cooked.CacheFor(PhysicsBackend.Id);
+            own.Shape = (sharedShapes != null)
+                ? sharedShapes.ShapeFor(cooked, component.CollisionShape.Handle)
+                : new ShapeHandle();
 
             // Cooked geometry is authored at unit scale, so the entity's scale applies here.
             own.Scale = scale;
@@ -143,7 +157,7 @@ public static class PhysicsBodies
         }
 
         outDesc.Shapes.Add(own);
-        AddDescendantColliders(scene, outDesc, entity, buffers, rims);
+        AddDescendantColliders(scene, outDesc, entity, buffers, rims, sharedShapes);
         outDesc.Shapes.AddRange(rims);
 
         // A referenced SURFACE wins over the inline fields.
@@ -351,7 +365,7 @@ public static class PhysicsBodies
     /// against a scaled body (a prefab scaled down) both would come out unscaled, the shape full
     /// size and off its place.
     private static void AddDescendantColliders(Scene scene, BodyDesc desc, EntityHandle entity,
-        BodyBuffers buffers, List<ShapeDesc> rims)
+        BodyBuffers buffers, List<ShapeDesc> rims, ISharedCookedShapes? sharedShapes)
     {
         ColliderComponentManager? colliders = scene.GetSystem<ColliderComponentManager>();
         if (colliders == null)
@@ -401,6 +415,9 @@ public static class PhysicsBodies
 
                 shape.Geometry = cooked.Geometry.View;
                 shape.Cache = cooked.CacheFor(PhysicsBackend.Id);
+                shape.Shape = (sharedShapes != null)
+                    ? sharedShapes.ShapeFor(cooked, extra.CollisionShape.Handle)
+                    : new ShapeHandle();
                 shape.Scale = worldScale;
             }
             else if (extra.Shape != ShapeKind.Heightfield)

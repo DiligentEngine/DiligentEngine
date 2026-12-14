@@ -8,6 +8,9 @@
     <RootNamespace>Diligent.Engine.Physics.Tests</RootNamespace>
     <AssemblyName>Diligent.Engine.Physics.Tests</AssemblyName>
     <OutputType>Exe</OutputType>
+    <!-- The linked physics Aliases.cs declares the module's whole handle vocabulary, of which
+         this suite names a few; an unused alias there is not an unused using here. -->
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -24,8 +27,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- JointId and CharacterId, compiled from the physics module's own file rather than kept as
-         a second copy, as its own suite does. -->
+    <!-- JointId, CharacterId and ShapeHandle, compiled from the physics module's own file rather
+         than kept as a second copy, as its own suite does. -->
     <Compile Include="..\..\Foundation\Diligent.Physics\Aliases.cs" Link="Aliases.cs" />
   </ItemGroup>
 

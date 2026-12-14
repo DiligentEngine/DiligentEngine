@@ -185,6 +185,82 @@ public sealed class PhysicsCookedShapeTests
         Assert.Equal(36, triangles.Count);
     }
 
+    /// A shape prepared once serves many bodies, each with its own density and scale; let go while
+    /// bodies use it, they keep it and no new body may name it.
+    [Fact]
+    public void AShapePreparedOnceServesManyBodiesEachWithItsOwnDensityAndScale()
+    {
+        List<Float3> corners = [];
+        CubeCorners(0.5f, corners);
+        CookedShape cooked = new CookedShape();
+        Assert.True(ShapeCooking.CookConvexHull(corners.ToArray(), cooked));
+
+        using PhysicsWorld world = FlatWorld();
+        ShapeDesc plain = new ShapeDesc { Kind = ShapeKind.Box };
+        Assert.False(world.CreateShape(plain).IsValid, "only cooked data is prepared");
+        ShapeHandle hull = world.CreateShape(CookedDesc(cooked));
+        Assert.True(hull.IsValid);
+        Assert.Equal(1, world.ShapeCount);
+
+        // No geometry: the shape alone.
+        ShapeDesc named = new ShapeDesc { Kind = ShapeKind.Cooked, Shape = hull };
+        BodyDesc light = new BodyDesc
+        {
+            Position = new Float3(-2.0f, 3.0f, 0.0f),
+            Density = 500.0f,
+        };
+        light.Shapes.Add(named);
+        BodyDesc heavy = new BodyDesc
+        {
+            Position = new Float3(2.0f, 3.0f, 0.0f),
+            Density = 2000.0f,
+        };
+        ShapeDesc doubled = named;
+        doubled.Scale = new Float3(2.0f, 2.0f, 2.0f);
+        heavy.Shapes.Add(doubled);
+        BodyId lightBody = world.CreateBody(light);
+        BodyId heavyBody = world.CreateBody(heavy);
+        Assert.True(lightBody.IsValid && heavyBody.IsValid);
+        Assert.True(Near(world.BodyMass(lightBody), 500.0f, 10.0f));
+        Assert.True(Near(world.BodyMass(heavyBody), 16000.0f, 320.0f), "8 cubic metres at 2000");
+
+        // Let go while the bodies use it: they keep it; a new body may not name it.
+        world.DestroyShape(hull);
+        Assert.Equal(0, world.ShapeCount);
+        Assert.False(world.CreateBody(light).IsValid);
+        Simulate(world, 300);
+        world.GetBodyTransform(lightBody, out Float3 lightAt, out _);
+        Assert.True(Near(lightAt.Y, 0.5f, 0.05f), $"at {lightAt.Y}");
+        world.GetBodyTransform(heavyBody, out Float3 heavyAt, out _);
+        Assert.True(Near(heavyAt.Y, 1.0f, 0.05f), $"at {heavyAt.Y}");
+    }
+
+    /// Density sets a body's mass alone and in a compound, as it did before shapes were shared.
+    [Fact]
+    public void DensitySetsABodysMassAloneAndInACompound()
+    {
+        using PhysicsWorld world = new PhysicsWorld();
+        BodyDesc cube = BoxAt(5.0f);
+        cube.Density = 250.0f;
+        Assert.True(Near(world.BodyMass(world.CreateBody(cube)), 250.0f, 2.5f));
+
+        // A unit cube and a sphere of radius 0.5 beside it, both at 250 kg per cubic metre.
+        BodyDesc pair = BoxAt(5.0f);
+        pair.Density = 250.0f;
+        ShapeDesc box = pair.Shapes[0];
+        box.LocalPosition = new Float3(-1.0f, 0.0f, 0.0f);
+        pair.Shapes[0] = box;
+        ShapeDesc ball = new ShapeDesc
+        {
+            Kind = ShapeKind.Sphere,
+            Radius = 0.5f,
+            LocalPosition = new Float3(1.0f, 0.0f, 0.0f),
+        };
+        pair.Shapes.Add(ball);
+        float sphere = 4.0f / 3.0f * Pi * 0.125f;
+        Assert.True(Near(world.BodyMass(world.CreateBody(pair)), 250.0f * (1.0f + sphere), 3.0f));
+    }
+
     /// A plane is collidable anywhere within its half extent, which is what makes it the cheap
     /// ground for a scene with no authored floor.
     [Fact]

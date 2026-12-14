@@ -42,6 +42,10 @@ public sealed unsafe partial class PhysicsWorld : IDisposable
 
     private readonly HandlePool<JointTag, JointSlot> m_joints = new();
 
+    /// The shapes it prepared for bodies to share (CreateShape), a reference each.
+    private readonly HandlePool<ShapeTag, ShapeSlot> m_shapes = new();
+    private int m_shapeCount;
+
     private readonly HandlePool<CharacterTag, CharacterSlot> m_characters = new();
 
     /// This world as a pointer the backend can hand back to a static callback. A GCHandle where
@@ -123,6 +127,7 @@ public sealed unsafe partial class PhysicsWorld : IDisposable
             JPH_Constraint_Destroy(slot.Joint);
         });
         m_characters.ForEach((id, slot) => DestroyCharacterSlot(slot));
+        m_shapes.ForEach((id, slot) => JPH_Shape_Destroy(slot.Shape));
         if (m_characterCollision is not null)
         {
             JPH_CharacterVsCharacterCollision_Destroy(m_characterCollision);
@@ -154,6 +159,7 @@ public sealed unsafe partial class PhysicsWorld : IDisposable
         // The Beef's pools freed their pages in a destructor; here Dispose is what hands back the
         // pool id, of which there are only 255 per handle type.
         m_joints.Dispose();
+        m_shapes.Dispose();
         m_characters.Dispose();
 
         JoltRuntime.Release();
@@ -170,6 +176,13 @@ public sealed unsafe partial class PhysicsWorld : IDisposable
 
         /// Invalid is an attachment to the world.
         public uint BodyB;
+    }
+
+    /// A shared shape's slot: a struct around the pointer, since a pointer cannot be a type
+    /// argument.
+    private struct ShapeSlot
+    {
+        public JPH_Shape* Shape;
     }
 
     private struct CharacterSlot
@@ -320,12 +333,27 @@ public sealed unsafe partial class PhysicsWorld : IDisposable
 
     // ==================== shapes ====================
 
-    /// Builds one shape. Null when it cannot be built, which a caller reads as a body that does
-    /// not exist rather than one that exists and collides with nothing.
-    ///
-    /// THE CALLER OWNS what comes back.
-    private static JPH_Shape* BuildOne(ShapeDesc desc, float density)
+    /// A convex shape is built at unit density, so a shape several bodies share is never changed
+    /// for one of them: CreateBody scales the mass to the body's own density.
+    private static void MakeUnitDensity(JPH_Shape* shape)
     {
+        if ((shape is not null)
+            && (JPH_Shape_GetType(shape) == JPH_ShapeType.JPH_ShapeType_Convex))
+        {
+            JPH_ConvexShape_SetDensity((JPH_ConvexShape*)shape, 1.0f);
+        }
+    }
+
+    /// Builds one shape. Null when it cannot be built, which a caller reads as a body that does
+    /// not exist rather than one that exists and collides with nothing. `shapes` resolves a
+    /// shared cooked shape (null where there is no world: the shape is then built from its data).
+    ///
+    /// THE CALLER OWNS what comes back when `outOwned` is true; otherwise it is a shared shape the
+    /// pool keeps, which whatever takes it adds its own reference to.
+    private static JPH_Shape* BuildOne(ShapeDesc desc, HandlePool<ShapeTag, ShapeSlot>? shapes,
+        out bool outOwned)
+    {
+        outOwned = true;
         JPH_Shape* shape = null;
         switch (desc.Kind)
         {
@@ -356,7 +384,16 @@ public sealed unsafe partial class PhysicsWorld : IDisposable
                 break;
 
             case ShapeKind.Cooked:
-                shape = ShapeCooking.Build(desc.Geometry, desc.Cache.Span);
+                if (desc.Shape.IsValid && (shapes is not null))
+                {
+                    shape = shapes.TryGet(desc.Shape, out ShapeSlot shared) ? shared.Shape : null;
+                    outOwned = false;
+                }
+                else
+                {
+                    shape = ShapeCooking.Build(desc.Geometry, desc.Cache.Span);
+                }
+
                 break;
 
             case ShapeKind.Plane:
@@ -384,11 +421,9 @@ public sealed unsafe partial class PhysicsWorld : IDisposable
             return null;
         }
 
-        // The density drives the mass and inertia the backend calculates, and only a convex shape
-        // carries one: a mesh or a heightfield has no volume to weigh.
-        if ((density > 0.0f) && (JPH_Shape_GetType(shape) == JPH_ShapeType.JPH_ShapeType_Convex))
+        if (outOwned)
         {
-            JPH_ConvexShape_SetDensity((JPH_ConvexShape*)shape, density);
+            MakeUnitDensity(shape);
         }
 
         if ((desc.Scale.X != 1.0f) || (desc.Scale.Y != 1.0f) || (desc.Scale.Z != 1.0f))
@@ -397,8 +432,13 @@ public sealed unsafe partial class PhysicsWorld : IDisposable
             JPH_Shape* scaled = (JPH_Shape*)JPH_ScaledShape_Create(shape, &scale);
 
             // The wrapper took its own reference, so ours goes back.
-            JPH_Shape_Destroy(shape);
+            if (outOwned)
+            {
+                JPH_Shape_Destroy(shape);
+            }
+
             shape = scaled;
+            outOwned = true;
         }
 
         return shape;
@@ -458,9 +498,11 @@ public sealed unsafe partial class PhysicsWorld : IDisposable
     /// A placement is a rotation as much as an offset: a lone shape carrying only a rotation used
     /// bare would drop it silently, and a bar authored on its side would collide upright.
     ///
-    /// THE CALLER OWNS what comes back.
-    private static JPH_Shape* BuildShape(BodyDesc desc)
+    /// THE CALLER OWNS what comes back when `outOwned` is true (BuildOne).
+    private static JPH_Shape* BuildShape(BodyDesc desc, HandlePool<ShapeTag, ShapeSlot>? shapes,
+        out bool outOwned)
     {
+        outOwned = true;
         if (desc.Shapes.Count == 0)
         {
             return null;
@@ -468,7 +510,7 @@ public sealed unsafe partial class PhysicsWorld : IDisposable
 
         if ((desc.Shapes.Count == 1) && IsUnplaced(desc.Shapes[0]))
         {
-            return BuildOne(desc.Shapes[0], desc.Density);
+            return BuildOne(desc.Shapes[0], shapes, out outOwned);
         }
 
         JPH_StaticCompoundShapeSettings* compound = JPH_StaticCompoundShapeSettings_Create();
@@ -483,7 +525,7 @@ public sealed unsafe partial class PhysicsWorld : IDisposable
             // collides wrongly rather than visibly.
             foreach (ShapeDesc child in desc.Shapes)
             {
-                JPH_Shape* shape = BuildOne(child, desc.Density);
+                JPH_Shape* shape = BuildOne(child, shapes, out bool owned);
                 if (shape is null)
                 {
                     return null;
@@ -495,7 +537,10 @@ public sealed unsafe partial class PhysicsWorld : IDisposable
                     &position, &rotation, shape, 0);
 
                 // The compound took its own reference.
-                JPH_Shape_Destroy(shape);
+                if (owned)
+                {
+                    JPH_Shape_Destroy(shape);
+                }
             }
 
             return (JPH_Shape*)JPH_StaticCompoundShape_Create(compound);
@@ -526,4 +571,47 @@ public sealed unsafe partial class PhysicsWorld : IDisposable
         properties.inertia.column[3].w = 1.0f;
         return properties;
     }
+
+    // ==================== shapes shared by bodies ====================
+
+    /// Prepares a Cooked `desc`'s data (its geometry, from the cache when it loads) once, for
+    /// bodies to share through ShapeDesc.Shape; its scale and placement are each body's own. The
+    /// data is only read during the call. Invalid for another kind, or data that builds nothing.
+    public ShapeHandle CreateShape(ShapeDesc desc)
+    {
+        if (desc.Kind != ShapeKind.Cooked)
+        {
+            return new ShapeHandle();
+        }
+
+        JPH_Shape* shape = ShapeCooking.Build(desc.Geometry, desc.Cache.Span);
+        if (shape is null)
+        {
+            return new ShapeHandle();
+        }
+
+        MakeUnitDensity(shape); // before any body shares it
+        ShapeHandle id = m_shapes.Allocate(new ShapeSlot { Shape = shape });
+        if (!id.IsValid)
+        {
+            JPH_Shape_Destroy(shape);
+            return new ShapeHandle();
+        }
+
+        m_shapeCount++;
+        return id;
+    }
+
+    /// Lets the shape go: a body made with it keeps it until the body is destroyed (it holds its
+    /// own reference), and no new body may name it.
+    public void DestroyShape(ShapeHandle id)
+    {
+        if (m_shapes.Free(id, out ShapeSlot slot))
+        {
+            JPH_Shape_Destroy(slot.Shape);
+            m_shapeCount--;
+        }
+    }
+
+    public int ShapeCount => m_shapeCount;
 }

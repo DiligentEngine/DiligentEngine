@@ -8,3 +8,7 @@ global using JointId = Diligent.Core.Handle<Diligent.Physics.JointTag>;
 
 // A character controller the world made: stale once destroyed, as a joint's.
 global using CharacterId = Diligent.Core.Handle<Diligent.Physics.CharacterTag>;
+
+// A shape a world prepared once from a cooked shape's data (PhysicsWorld.CreateShape), for any
+// number of bodies to use: stale once destroyed, as a joint's.
+global using ShapeHandle = Diligent.Core.Handle<Diligent.Physics.ShapeTag>;
