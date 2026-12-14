@@ -63,10 +63,17 @@ public static class ComponentJson
 
             case BehaviorValueKind.Entity:
             {
-                // One the scene no longer has is none.
+                // Either form: a LIVE value read off a running instance carries the handle, an
+                // AUTHORED override carries the guid. One the scene no longer has is none.
                 EntityHandle entity = value.AsEntity();
-                return scene.IsValid(entity)
-                    ? FieldJson.GuidJson(scene.GetEntityId(entity))
+                if (scene.IsValid(entity))
+                {
+                    return FieldJson.GuidJson(scene.GetEntityId(entity));
+                }
+
+                Guid authored = value.AsAsset();
+                return (authored != Guid.Empty)
+                    ? FieldJson.GuidJson(authored)
                     : JsonValue.MakeNull();
             }
 

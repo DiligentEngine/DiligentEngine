@@ -710,7 +710,9 @@ public sealed class SceneReference
     /// so the example's ids are the Beef's shape and reproduce run after run.
     private static Guid NextGuid(ref Core.Random rng) => GuidGeneration.Generate(ref rng);
 
-    private static BehaviorValue SampleValue(BehaviorValueKind kind, EntityHandle child,
+    /// `child` is the example entity's GUID, not a handle: the example is written out, and an
+    /// authored entity reference on disk is the scene's guid.
+    private static BehaviorValue SampleValue(BehaviorValueKind kind, Guid child,
         ref Core.Random rng)
     {
         return kind switch
@@ -722,7 +724,7 @@ public sealed class SceneReference
             BehaviorValueKind.Float4 => BehaviorValue.FromFloat4(
                 new Float4(1.0f, 0.5f, 0.25f, 1.0f)),
             BehaviorValueKind.Float3 => BehaviorValue.FromFloat3(new Float3(1.0f, 2.0f, 3.0f)),
-            BehaviorValueKind.Entity => BehaviorValue.FromEntity(child),
+            BehaviorValueKind.Entity => BehaviorValue.FromEntityId(child),
             BehaviorValueKind.Asset => BehaviorValue.FromAsset(NextGuid(ref rng)),
             _ => BehaviorValue.None,
         };
@@ -765,7 +767,7 @@ public sealed class SceneReference
             behaviour.Overrides.Add(new BehaviorPropertyOverride
             {
                 Hash = BehaviorPropertyNames.HashOf($"{kind}Value"),
-                Value = SampleValue(kind, example.Child, ref rng),
+                Value = SampleValue(kind, world.GetEntityId(example.Child), ref rng),
             });
         }
 
@@ -1065,7 +1067,7 @@ public sealed class SceneReference
             foreach (BehaviorValueKind kind in Enum.GetValues<BehaviorValueKind>())
             {
                 Core.Random kindRng = new Core.Random(1);
-                BehaviorValue value = SampleValue(kind, EntityHandle.Invalid, ref kindRng);
+                BehaviorValue value = SampleValue(kind, Guid.Empty, ref kindRng);
                 SchemaRecorder recorder = new SchemaRecorder();
                 BehaviorValueIo.Serialize(recorder, ref value);
                 JsonValue entry = JsonValue.MakeObject();

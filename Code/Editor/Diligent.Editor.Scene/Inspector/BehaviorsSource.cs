@@ -891,7 +891,11 @@ public static class BehaviorPropertyRows
                     id = parsed;
                 }
 
-                return BehaviorValue.FromAsset(id);
+                // Both live in the id slot; the KIND is the property's, and keeping it is what
+                // tells an entity reference from an asset one once it is on disk.
+                return (kind == BehaviorValueKind.Entity)
+                    ? BehaviorValue.FromEntityId(id)
+                    : BehaviorValue.FromAsset(id);
             }
 
             default:

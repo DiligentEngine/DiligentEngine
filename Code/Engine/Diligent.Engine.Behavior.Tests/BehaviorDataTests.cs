@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
 using Diligent.Core.IO;
@@ -76,7 +77,7 @@ public sealed class BehaviorDataTests
         EntityHandle friend = play.World.CreateEntity("friend");
         EntityHandle entity = play.Add(play.Class<TestPointer>("Game.Pointer"), "pointer");
         play.AttachedTo(entity).SetOverride(BehaviorPropertyNames.HashOf("friend"),
-            BehaviorValue.FromAsset(play.World.GetEntityId(friend)));
+            BehaviorValue.FromEntityId(play.World.GetEntityId(friend)));
 
         play.Start();
         play.Step();
@@ -85,10 +86,56 @@ public sealed class BehaviorDataTests
         // A guid the scene does not have resolves to nothing rather than to another entity.
         EntityHandle stray = play.Add(play.Class<TestPointer>("Game.Pointer"), "stray");
         play.AttachedTo(stray).SetOverride(BehaviorPropertyNames.HashOf("friend"),
-            BehaviorValue.FromAsset(Guid.NewGuid()));
+            BehaviorValue.FromEntityId(Guid.NewGuid()));
         play.Step();
         Assert.Equal(EntityHandle.Invalid, play.Instance<TestPointer>(stray).Friend);
+
+        // An id stored as an ASSET still applies: that is what an override written before the
+        // entity kind survived a read looks like, and it is the same slot.
+        EntityHandle older = play.Add(play.Class<TestPointer>("Game.Pointer"), "older");
+        play.AttachedTo(older).SetOverride(BehaviorPropertyNames.HashOf("friend"),
+            BehaviorValue.FromAsset(play.World.GetEntityId(friend)));
+        play.Step();
+        Assert.Equal(friend, play.Instance<TestPointer>(older).Friend);
         play.Stop();
+    }
+
+    /// An authored entity reference keeps BOTH its guid and its kind through a round trip.
+    ///
+    /// The kind is what tells an entity reference from an asset one once it is in a file: read
+    /// back as an Asset, the scene collects it as a reference to an asset that does not exist
+    /// (project_health reports it dangling and the resource manager is asked to hold it), and it
+    /// is written out again under `asset`. The guid is what the reference IS: an Entity value
+    /// written from a live handle alone cannot name anything here, since this encoding has no
+    /// scene to ask.
+    [Fact]
+    public void AnAuthoredEntityReferenceKeepsItsGuidAndItsKind()
+    {
+        Guid target = Guid.Parse("6f0b4e3c-2a11-4d5e-9c80-7b1a2d3e4f50");
+        BehaviorValue written = BehaviorValue.FromEntityId(target);
+
+        MemoryStream buffer = new MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(buffer, SerializeMode.Write);
+            BehaviorValueIo.Serialize(writer, ref written);
+        }
+
+        _ = buffer.Seek(0, System.IO.SeekOrigin.Begin);
+        BehaviorValue read = BehaviorValue.None;
+        {
+            BinarySerializer reader = new BinarySerializer(buffer, SerializeMode.Read);
+            BehaviorValueIo.Serialize(reader, ref read);
+            Assert.True(reader.IsOk);
+        }
+
+        Assert.Equal(BehaviorValueKind.Entity, read.Kind);
+        Assert.Equal(target, read.AsAsset());
+
+        // And an entity reference is not an asset reference: nothing collects it as one.
+        List<Guid> assets = [];
+        BehaviorPropertyOverride.CollectAssetIds(
+            [new BehaviorPropertyOverride { Hash = 1, Value = read }], assets);
+        Assert.Empty(assets);
     }
 
     /// A replicated property travels: the host writes its live value and a peer writes it into its

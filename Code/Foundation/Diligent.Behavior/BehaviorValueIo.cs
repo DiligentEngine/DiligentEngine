@@ -33,7 +33,6 @@ public static class BehaviorValueIo
         string text = value.AsText();
         Guid asset = value.AsAsset();
         Float4 vector = value.AsFloat4();
-        Guid entity = default;
 
         switch (read)
         {
@@ -76,9 +75,11 @@ public static class BehaviorValueIo
 
                 // An AUTHORED entity reference is the scene's guid, not a live handle: a handle
                 // means nothing in a file, and the engine resolves the guid when it applies the
-                // value.
-                SerializeValue(ar, "entity", ref entity);
-                value = BehaviorValue.FromAsset(entity);
+                // value. It shares the id slot with an asset, as the Beef's one `Id` field did,
+                // and KEEPS ITS KIND on the way back: read as an Asset it would be collected as a
+                // reference to an asset that does not exist, and written back under `asset`.
+                SerializeValue(ar, "entity", ref asset);
+                value = BehaviorValue.FromEntityId(asset);
                 break;
 
             default:
@@ -122,9 +123,12 @@ public static class BehaviorValueIo
                 break;
 
             case BehaviorValueKind.Entity:
-                _ = writer.Write((scene != null)
+
+                // A LIVE value carries the handle, which only the scene can name; an authored one
+                // already carries the guid, and travels whether a scene was handed over or not.
+                _ = writer.Write(value.AsEntity().IsAssigned && (scene != null)
                     ? scene.GetEntityId(value.AsEntity())
-                    : Guid.Empty);
+                    : value.AsAsset());
                 break;
 
             default:
@@ -209,9 +213,11 @@ public static class BehaviorValueIo
                     return false;
                 }
 
-                value = BehaviorValue.FromEntity((scene != null)
-                    ? scene.FindEntity(id)
-                    : EntityHandle.Invalid);
+                // With a scene, the handle it names; without one, the id itself, so the reference
+                // is not lost between a peer that has the scene and one that does not.
+                value = (scene != null)
+                    ? BehaviorValue.FromEntity(scene.FindEntity(id))
+                    : BehaviorValue.FromEntityId(id);
                 return true;
 
             default:

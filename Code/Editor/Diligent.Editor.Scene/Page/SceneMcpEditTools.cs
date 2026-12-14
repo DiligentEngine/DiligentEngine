@@ -888,10 +888,13 @@ public static class SceneMcpEditTools
                     break;
 
                 case BehaviorValueKind.Entity:
+
+                    // The AUTHORED form, by guid: a live handle is nothing once the page is
+                    // saved, and the apply resolves the guid against the scene it loads into.
                     if ((value == null) || value.IsNull)
                     {
                         ok = true;
-                        parsed = BehaviorValue.FromEntity(EntityHandle.Invalid);
+                        parsed = BehaviorValue.FromEntityId(Guid.Empty);
                     }
                     else if (value.IsString)
                     {
@@ -901,7 +904,7 @@ public static class SceneMcpEditTools
                         }
 
                         ok = true;
-                        parsed = BehaviorValue.FromEntity(edit.Resolve(target));
+                        parsed = BehaviorValue.FromEntityId(target);
                     }
 
                     break;

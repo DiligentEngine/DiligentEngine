@@ -61,9 +61,13 @@ internal static class BehaviorApply
             return;
         }
 
+        // An authored entity reference is a guid, and a live property wants a handle: this is the
+        // one place that knows both the scene and the property's declared kind. An Entity value
+        // that already carries a handle (a message's, or one just read back) passes through.
         BehaviorValue applied = value;
         if ((binding.Kind == BehaviorValueKind.Entity)
-            && (value.Kind == BehaviorValueKind.Asset))
+            && ((value.Kind == BehaviorValueKind.Asset)
+                || ((value.Kind == BehaviorValueKind.Entity) && !value.AsEntity().IsAssigned)))
         {
             applied = BehaviorValue.FromEntity((scene != null)
                 ? scene.FindEntity(value.AsAsset())

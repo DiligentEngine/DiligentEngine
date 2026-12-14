@@ -42,14 +42,18 @@ public readonly struct BehaviorValue : IEquatable<BehaviorValue>
     private readonly EntityHandle m_entity;
     private readonly Guid m_asset;
 
+    /// `entity` is NULLABLE rather than defaulted: `default(EntityHandle)` is index nought, a real
+    /// entity, where the handle's own parameterless constructor is the invalid one. A value that
+    /// carries no handle has to say so, or every bool and every number would answer AsEntity()
+    /// with a handle to whatever entity nought is.
     private BehaviorValue(BehaviorValueKind kind, double number = 0.0, Float4 vector = default,
-        string? text = null, EntityHandle entity = default, Guid asset = default)
+        string? text = null, EntityHandle? entity = null, Guid asset = default)
     {
         Kind = kind;
         m_number = number;
         m_vector = vector;
         m_text = text;
-        m_entity = entity;
+        m_entity = entity ?? EntityHandle.Invalid;
         m_asset = asset;
     }
 
@@ -73,6 +77,16 @@ public readonly struct BehaviorValue : IEquatable<BehaviorValue>
 
     public static BehaviorValue FromEntity(EntityHandle value) =>
         new BehaviorValue(BehaviorValueKind.Entity, entity: value);
+
+    /// An AUTHORED entity reference: the scene's entity guid rather than a live handle, which
+    /// means nothing in a file. It keeps the Entity kind and carries the guid in the same slot an
+    /// asset's id uses, as the Beef's one `Id` field did, so what the kind means stays on disk:
+    /// an entity reference stored as an Asset would be collected as one, and the scene would ask
+    /// its resource manager for an asset that is really an entity. BehaviorApply resolves it to a
+    /// handle when it writes the value into a live instance, which is the one place that knows
+    /// both the scene and the property's declared kind.
+    public static BehaviorValue FromEntityId(Guid value) =>
+        new BehaviorValue(BehaviorValueKind.Entity, asset: value);
 
     public static BehaviorValue FromFloat3(Float3 value) =>
         new BehaviorValue(BehaviorValueKind.Float3,
@@ -112,12 +126,19 @@ public readonly struct BehaviorValue : IEquatable<BehaviorValue>
     /// here: a message's payload is read by whoever knows what it is.
     public string AsText() => m_text ?? string.Empty;
 
-    public EntityHandle AsEntity() => m_entity;
+    /// The LIVE handle: a message's entity, or a value read back off a running instance. An
+    /// authored reference has none, and names its entity by guid instead (FromEntityId). Kept
+    /// behind the kind so the struct's own default, which runs no constructor, answers with the
+    /// invalid handle rather than with entity nought.
+    public EntityHandle AsEntity() =>
+        (Kind == BehaviorValueKind.Entity) ? m_entity : EntityHandle.Invalid;
 
     public Float3 AsFloat3() => new Float3(m_vector.X, m_vector.Y, m_vector.Z);
 
     public Float4 AsFloat4() => m_vector;
 
+    /// The id: an Asset's, or an authored Entity reference's. One slot for both, as the Beef's
+    /// single `Id` field was.
     public Guid AsAsset() => m_asset;
 
     public bool Equals(BehaviorValue other) =>
