@@ -25,7 +25,8 @@ internal readonly record struct FieldRow(string Name, int Offset);
 /// field name still checked by the compiler.
 public class ShaderBlockLayoutTests
 {
-    /// The engine's shaders cooked once to SPIR-V, as the engine cook does; null without DXC.
+    /// The engine's shaders and the official plugins' cooked once to SPIR-V, as the engine cook
+    /// does; null without DXC.
     private static CookedShaderPack? CookCorpus(ShaderCompiler compiler)
     {
         string dataRoot = DataRoot.FindDataRoot();
@@ -34,10 +35,30 @@ public class ShaderBlockLayoutTests
             return null;
         }
 
+        // The official plugins' shaders, in their packages beside the data root, with the engine's.
+        string plugins = System.IO.Path.Join(System.IO.Path.GetDirectoryName(dataRoot),
+            "Code", "Plugins");
+        List<string> pluginFolders = [];
+        _ = Diligent.Core.IO.FileSystem.ListDirectory(plugins, (name, isDirectory) =>
+        {
+            if (!isDirectory)
+            {
+                return;
+            }
+
+            string folder = System.IO.Path.Join(plugins, name.ToString(), "Data/Engine/Shaders");
+            if (Diligent.Core.IO.FileSystem.DirectoryExists(folder))
+            {
+                pluginFolders.Add(folder);
+            }
+        });
+        pluginFolders.Sort(StringComparer.Ordinal);
+
         CookedShaderFormat[] formats = [CookedShaderFormat.SpirV];
         ShaderCookOptions options = new ShaderCookOptions
         {
             ShaderDirectory = CorePath.Join(dataRoot, "Engine/Shaders"),
+            PluginShaderDirectories = [.. pluginFolders],
             ScratchDirectory = CorePath.Join(System.IO.Path.GetTempPath(),
                 "diligent_shader_blocks"),
             Formats = formats,
