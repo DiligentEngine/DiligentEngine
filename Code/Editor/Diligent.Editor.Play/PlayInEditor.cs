@@ -9,7 +9,7 @@ namespace Diligent.Editor.Play;
 
 /// Wires play in editor into the editor, beside the scene editor: the Game tab's factory (Play and
 /// Play New Instance open one, each on the editor's GUI from its markup), its stored resolution
-/// choice, the game-audio preference, and the PIE tools on the editor's MCP host.
+/// choice, and the PIE tools on the editor's MCP host.
 public static class PlayInEditor
 {
     /// `context`, `host` and `app` are borrowed and outlive what it registers.
@@ -22,7 +22,6 @@ public static class PlayInEditor
         ArgumentNullException.ThrowIfNull(app);
 
         PlayEditorSerializables.Register();
-        GameAudioEditorSettings.Register(context);
 
         // The Game tab (the player's behaviour, in process): the primary, or another instance's.
         context.GamePageFactory = (newInstance, pieId) =>

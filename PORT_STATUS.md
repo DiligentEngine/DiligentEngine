@@ -5237,8 +5237,9 @@ scripting decision does not port. The script MCP tools and the script creators w
       deleted with this commit, as the order requires, since the library itself is wholly
       translated.
 - [x] `Editor.Core` (4,490 code, 2,972 tests; measured 4,490 code lines across 40 files, 5,013 in
-      C# over 14, and 2,972 test lines in C# over 11 files at 3,776). COMPLETE, 89 cases: the 85
-      the Beef kept for this half plus the 4 the `Editor.Project` row held back for it. The editor
+      C# over 14, and 2,972 test lines in C# over 11 files at 3,776). COMPLETE, 88 cases: the 85
+      the Beef kept for this half plus the 4 the `Editor.Project` row held back for it, less the
+      game audio preference's, which moved to `Editor.Audio` with the preference. The editor
       FACING half, the one every page, panel and plugin is handed: the context with its open pages
       and its seams, the page and import preview registries with their nearest type dispatch, the
       action registry and the shortcuts, the undo stack, the editor's own resources and the type
@@ -5628,8 +5629,9 @@ scripting decision does not port. The script MCP tools and the script creators w
       `Diligent.Sequencing.Sequence` inside it, so these four files alias the type
       (`using SequenceData = Diligent.Sequencing.Sequence;`). The namespace is the Beef's, kept.
 - [x] `Editor.Audio` (2,284 code, 990 tests; measured 2,284 code lines over 12 files and 990 test
-      lines, 2,996 over 9 C# files and 1,145 over 5, 21 cases). COMPLETE. Three pages and a
-      preview: the clip page (its peak waveform with the kit's transport, auditioned through an
+      lines, 2,996 over 9 C# files and 1,145 over 5, 23 cases). COMPLETE. Three pages, a
+      preview and the game audio preference (given to the Game tabs' host's audio, so the Game tab
+      names no audio): the clip page (its peak waveform with the kit's transport, auditioned through an
       audio engine so what is heard is what the game plays), the sound cue page (its variants a
       list, each a clip and a weight, with how it picks and its ranges), the bus layout page (the
       mixer's buses a tree, the rules that keep it one tree kept apart in `BusLayoutModel`, a pure

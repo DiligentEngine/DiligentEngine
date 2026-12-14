@@ -10,6 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The game audio preference's [Serialized] body. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Project\Diligent.Editor.Project.csproj" />
     <!-- The assets it opens, the codec and the edits the cook applies, and the runtime's audio. -->

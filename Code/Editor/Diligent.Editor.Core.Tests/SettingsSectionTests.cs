@@ -18,35 +18,6 @@ public sealed partial class PluginPreferences
     public int Brush;
 }
 
-/// The editor's game audio preference: off by default (only the focused Game tab is heard), read
-/// from the user store, and contributed to Preferences as its own category.
-public sealed class GameAudioEditorSettingsTests
-{
-    [Fact]
-    public void HearingEveryGameTabIsOffUntilTheUserTurnsItOn()
-    {
-        EditorContext context = new EditorContext();
-        Assert.False(GameAudioEditorSettings.HearAllRunsPreference(context));
-
-        SettingsStore store = new SettingsStore();
-        context.UserEditorSettings = store;
-        Assert.False(GameAudioEditorSettings.HearAllRunsPreference(context));
-
-        GameAudioEditorSettings.Register(context);
-        EditorSettingsContribution contribution =
-            context.EditorSettingsContributions[context.EditorSettingsContributions.Count - 1];
-        Assert.Equal("Game audio", contribution.Category);
-        Assert.Single(contribution.Bools);
-
-        // What the Preferences toggle does.
-        contribution.Bools[0].Set(true);
-        Assert.True(GameAudioEditorSettings.HearAllRunsPreference(context));
-        Assert.True(store.Find<GameAudioEditorSettings>()!.HearAllInstances);
-        Assert.True(contribution.Bools[0].Get());
-        context.UserEditorSettings = null;
-    }
-}
-
 /// A settings file the editor read before a plugin registered its preference section's type: the
 /// section is read when the plugin first asks for it, rather than standing at defaults.
 public sealed class LateSettingsSectionTests

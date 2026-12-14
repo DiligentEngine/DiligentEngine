@@ -268,44 +268,6 @@ public sealed partial class GamePreviewSettings
     }
 }
 
-/// The editor's game audio preference, a section of the per user store (the Preferences dialog's
-/// Game audio category): with several Game tabs running, hear only the focused one (the default) or
-/// every instance at once.
-[Serialized(1)]
-public sealed partial class GameAudioEditorSettings
-{
-    public bool HearAllInstances;
-
-    /// The preference's value; the default when no store or section exists (headless, tests).
-    public static bool HearAllRunsPreference(EditorContext context)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        GameAudioEditorSettings? section = context.UserEditorSettings?
-            .Find<GameAudioEditorSettings>();
-        return (section != null) && section.HearAllInstances;
-    }
-
-    /// Registers the Game audio category into the Preferences dialog; from registerEditors.
-    public static void Register(EditorContext context)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        EditorSettingsContribution contribution = new EditorSettingsContribution("Game audio");
-        contribution.Bools.Add(new EditorSettingsBoolField("Hear every Game tab",
-            "With several Game tabs running, mix every instance's sound. Off (the default): only the focused tab is heard, the others run muted.",
-            () => HearAllRunsPreference(context),
-            value =>
-            {
-                SettingsStore? store = context.UserEditorSettings;
-                if (store != null)
-                {
-                    store.Section<GameAudioEditorSettings>().HearAllInstances = value;
-                    store.MarkChanged<GameAudioEditorSettings>();
-                }
-            }));
-        context.RegisterEditorSettingsContribution(contribution);
-    }
-}
-
 /// A page that runs the game (a Game tab), as the editor's own tools ask it: whether its run holds
 /// play in editor's saves, which it writes as it stops. Play in editor implements it.
 public interface IGameRunPage

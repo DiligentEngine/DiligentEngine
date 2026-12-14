@@ -395,7 +395,7 @@ public sealed partial class GameEditorPage : UIEditorPage, IPieInstancePage, IGa
         // focused node while playing) says the game's GUI wants text, and the editor GUI's bridge
         // starts it.
         m_viewport.SetHostedTextInputWanted((m_app?.Gui != null) && m_app.Gui.WantsTextInput);
-        SyncRunAudio();
+        SyncRunState();
     }
 
     public override void OnRenderWindow(IApplicationHost host, ref FrameContext frame)

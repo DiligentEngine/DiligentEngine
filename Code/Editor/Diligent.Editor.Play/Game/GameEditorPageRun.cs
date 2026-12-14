@@ -23,10 +23,6 @@ namespace Diligent.Editor.Play;
 /// map and bus layout, and following the scene the game switches to.
 public sealed partial class GameEditorPage
 {
-    /// The sound, BORROWED: the hear-all preference (the run's stop, pause and focus reach it
-    /// through the run). Null with no audio.
-    private AudioSubsystem? Audio => m_host.Subsystems.GetSubsystem<AudioSubsystem>();
-
     /// The interface's StopRun, which CA1716 renamed: the page's own method keeps the Beef's name,
     /// which is what the bar's Stop button and OnClose call.
     public void StopRun() => Stop();
@@ -323,23 +319,10 @@ public sealed partial class GameEditorPage
         }
     }
 
-    /// The run follows the tab: the host's pause and the focus, and the sound the hear-all
-    /// preference.
-    private void SyncRunAudio()
+    /// The run follows the tab: the host's pause and the focus (its sound follows the run).
+    private void SyncRunState()
     {
-        AudioSubsystem? audio = Audio;
-        if ((audio == null) || (m_applicationRun == null))
-        {
-            return;
-        }
-
-        bool hearAll = GameAudioEditorSettings.HearAllRunsPreference(m_context);
-        if (audio.HearAllRuns != hearAll)
-        {
-            audio.SetHearAllRuns(hearAll);
-        }
-
-        if (!m_running)
+        if ((m_applicationRun == null) || !m_running)
         {
             return;
         }
