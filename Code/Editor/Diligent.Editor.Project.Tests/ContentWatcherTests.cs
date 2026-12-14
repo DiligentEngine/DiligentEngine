@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Diligent.Content;
@@ -29,8 +30,9 @@ public static partial class EditorProjectTestSerializables
 /// The Content/ watcher: a file written outside the editor taken in only once it has settled, a
 /// burst one refresh with each record told once, settled paths held back only so long by one that
 /// keeps changing, the editor's own writes never reported, a deleted record reported with where it
-/// lived, an unreadable envelope tried again until it reads; and the cook service polling it, held
-/// off while a reader has the databases and at once when the window comes back.
+/// lived, an unreadable envelope tried again until it reads, a sweep taken in after the editor's
+/// writes reporting none of them; and the cook service polling it, held off while a reader has the
+/// databases and at once when the window comes back.
 ///
 /// THE PAGE HALF STAYS WITH Editor.Core. The Beef's eighth case drove `EditorContext`, its open
 /// pages and its asset selection through a deleted record, and the burst case asserted on pages
@@ -172,6 +174,43 @@ public sealed class ContentWatcherTests
 
         Assert.True(db.DeleteInstance(id).IsOk);
         AssertQuiet(watcher, changes, "deleted");
+    }
+
+    /// A sweep made on a worker reads Content/ before the editor writes it and is taken in after:
+    /// the stale looks wait as pending and the next look, matching what the writes took in, drops
+    /// them.
+    [Fact]
+    public void ASweepTakenInAfterTheEditorsWritesReportsNoneOfThem()
+    {
+        using Bed bed = new Bed("scratch_content_watch_stale");
+        using ContentWatcher watcher = new ContentWatcher(bed.Project);
+        ContentChanges changes = new ContentChanges();
+        ContentDatabase db = bed.Project.SourceDb;
+
+        TestMaterial material = new TestMaterial();
+        Instance? kept = db.RootGroup.CreateGroup("mine")?.CreateInstance("kept", bed.TypeName);
+        Instance? gone = db.RootGroup.GetGroup("mine")?.CreateInstance("gone", bed.TypeName);
+        Assert.NotNull(kept);
+        Assert.NotNull(gone);
+        Assert.True(kept.WriteObject(material).IsOk);
+        Assert.True(gone.WriteObject(material).IsOk);
+        AssertQuiet(watcher, changes, "written");
+
+        Dictionary<string, ContentWatcher.Look> stale = [];
+        ContentWatcher.Sweep(watcher.Mount, string.Empty, stale);
+
+        // After the sweep: one record changed, one made, one deleted.
+        material.Shininess = 4096;
+        Assert.True(kept.WriteObject(material).IsOk);
+        Instance? made = db.RootGroup.GetGroup("mine")?.CreateInstance("made", bed.TypeName);
+        Assert.NotNull(made);
+        Assert.True(made.WriteObject(material).IsOk);
+        Assert.True(db.DeleteInstance(gone.Id).IsOk);
+
+        Assert.False(watcher.Apply(stale, changes));
+        Assert.True(changes.IsEmpty);
+        Assert.True(watcher.PendingCount == 3, "each stale look waits");
+        AssertQuiet(watcher, changes, "the next looks match what the writes took in");
     }
 
     [Fact]

@@ -26,7 +26,11 @@ namespace Diligent.Editor.Project;
 ///
 /// A sweep is O(files), so the caller throttles it (EditorCookService polls about once a second and
 /// when the window regains focus) and holds it off while a background reader has the database,
-/// since a refresh changes its index. Main thread only.
+/// since a refresh changes its index. The sweep only reads the mount, so it may run on another
+/// thread (Sweep) and be taken in on the main thread after (Apply); everything else is main thread
+/// only. A sweep that read a file before the editor wrote it shows the file as it was: Apply takes
+/// the editor's writes in first, the stale look waits as pending, and the next look, matching what
+/// was taken in, drops it.
 ///
 /// THE END IS A DISPOSE, where the Beef's destructor stopped the project recording its own writes:
 /// a finalizer would leave the project recording for as long as the collector pleased, and a
@@ -57,7 +61,7 @@ public sealed class ContentWatcher : IDisposable
 
         // Before the sweep: a worker's write landing during it is taken in at the first poll.
         m_project.RecordContentWrites(true);
-        Sweep(string.Empty, m_snapshot);
+        Sweep(Mount, string.Empty, m_snapshot);
     }
 
     /// Where each record the last Poll removed lived, valid until the next Poll.
@@ -66,19 +70,30 @@ public sealed class ContentWatcher : IDisposable
     /// Paths seen changing (or settled and waiting) that have not been acted on yet.
     public int PendingCount => m_pending.Count;
 
-    /// One look at Content/: what the editor wrote since is taken in without a word, then every
-    /// path that changed and has settled goes to the source database in one refresh, its changes
-    /// into `outChanges` (cleared first) and where each removed record lived into RemovedRecords.
-    /// True when the refresh added, changed or removed a record.
+    /// The Content/ mount a sweep reads.
+    public NativeFileSystem Mount => m_project.ContentMount;
+
+    /// One look at Content/: a sweep now, then Apply.
     public bool Poll(ContentChanges outChanges)
     {
+        Dictionary<string, Look> now = [];
+        Sweep(Mount, string.Empty, now);
+        return Apply(now, outChanges);
+    }
+
+    /// One look at Content/ from a sweep made before (on any thread), whose paths stay the
+    /// caller's: what the editor wrote since is taken in without a word, then every path that
+    /// changed and has settled goes to the source database in one refresh, its changes into
+    /// `outChanges` (cleared first) and where each removed record lived into RemovedRecords. True
+    /// when the refresh added, changed or removed a record. Main thread.
+    public bool Apply(Dictionary<string, Look> now, ContentChanges outChanges)
+    {
+        ArgumentNullException.ThrowIfNull(now);
         ArgumentNullException.ThrowIfNull(outChanges);
         outChanges.Clear();
         m_removed.Clear();
         TakeInWrites();
 
-        Dictionary<string, Look> now = [];
-        Sweep(string.Empty, now);
         foreach (KeyValuePair<string, Look> pair in now)
         {
             if (m_snapshot.TryGetValue(pair.Key, out Look known) && known.Same(pair.Value))
@@ -296,7 +311,7 @@ public sealed class ContentWatcher : IDisposable
         }
 
         _ = m_pending.Remove(path);
-        if (LookAt(path, out Look look))
+        if (LookAt(Mount, path, out Look look))
         {
             m_snapshot[path] = look;
             return;
@@ -310,18 +325,22 @@ public sealed class ContentWatcher : IDisposable
 
         RemoveUnder(m_snapshot, path);
         RemoveUnder(m_pending, path);
-        if (m_project.ContentMount.Exists(path))
+        if (Mount.Exists(path))
         {
-            Sweep(path, m_snapshot);
+            Sweep(Mount, path, m_snapshot);
         }
     }
 
-    /// Every regular file under `folder`, recursively, into `into` with its look. Read from the
-    /// directory listing itself, which carries each file's size and time: a stat per file looks its
-    /// name up in its folder's listing again.
-    private void Sweep(string folder, Dictionary<string, Look> into)
+    /// Every regular file under `folder` of `mount`, recursively, into `into` with its look. Read
+    /// from the directory listing itself, which carries each file's size and time: a stat per file
+    /// looks its name up in its folder's listing again. Reads the mount only: any thread, beside
+    /// the main thread's writes through it.
+    public static void Sweep(NativeFileSystem mount, string folder, Dictionary<string, Look> into)
     {
-        string root = m_project.ContentMount.Root;
+        ArgumentNullException.ThrowIfNull(mount);
+        ArgumentNullException.ThrowIfNull(folder);
+        ArgumentNullException.ThrowIfNull(into);
+        string root = mount.Root;
         string full = (folder.Length == 0) ? root : IoPath.Join(root, folder);
         if (!System.IO.Directory.Exists(full))
         {
@@ -334,7 +353,7 @@ public sealed class ContentWatcher : IDisposable
             string child = (folder.Length == 0) ? entry.Name : $"{folder}/{entry.Name}";
             if (entry is System.IO.DirectoryInfo)
             {
-                Sweep(child, into);
+                Sweep(mount, child, into);
                 continue;
             }
 
@@ -348,10 +367,10 @@ public sealed class ContentWatcher : IDisposable
     }
 
     /// False when `path` is not a regular file on the mount.
-    private bool LookAt(string path, out Look look)
+    private static bool LookAt(NativeFileSystem mount, string path, out Look look)
     {
         look = default;
-        if (!m_project.ContentMount.Stat(path, out FileStatInfo info))
+        if (!mount.Stat(path, out FileStatInfo info))
         {
             return false;
         }
@@ -379,7 +398,8 @@ public sealed class ContentWatcher : IDisposable
         public string TypeName = string.Empty;
     }
 
-    private struct Look
+    /// A file's size and modification time, as a sweep saw it.
+    public struct Look
     {
         public bool Exists;
 
