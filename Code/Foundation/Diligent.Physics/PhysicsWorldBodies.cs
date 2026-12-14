@@ -77,7 +77,7 @@ public sealed unsafe partial class PhysicsWorld
                     ? JPH_Activation.JPH_Activation_DontActivate
                     : JPH_Activation.JPH_Activation_Activate;
                 uint id = JPH_BodyInterface_CreateAndAddBody(Bodies, settings, activation);
-                if ((id == BodyId.Invalid) && !m_saidBodyLimit
+                if ((id == JoltInvalidBody) && !m_saidBodyLimit
                     && (JPH_PhysicsSystem_GetNumBodies(m_system) >= m_settings.MaxBodies))
                 {
                     GlobalLogger.Log(LogLevel.Error,
@@ -85,7 +85,7 @@ public sealed unsafe partial class PhysicsWorld
                     m_saidBodyLimit = true;
                 }
 
-                return (id == BodyId.Invalid) ? new BodyId() : new BodyId(id);
+                return FromJolt(id);
             }
             finally
             {
@@ -157,8 +157,8 @@ public sealed unsafe partial class PhysicsWorld
         }
 
         JPH_BodyInterface* bodies = Bodies;
-        JPH_BodyInterface_RemoveBody(bodies, id.Value);
-        JPH_BodyInterface_DestroyBody(bodies, id.Value);
+        JPH_BodyInterface_RemoveBody(bodies, ToJolt(id));
+        JPH_BodyInterface_DestroyBody(bodies, ToJolt(id));
     }
 
     /// The body's real mass in kilograms: the density derived value, or the override when one was
@@ -172,7 +172,7 @@ public sealed unsafe partial class PhysicsWorld
 
         JPH_BodyLockInterface* locks = JPH_PhysicsSystem_GetBodyLockInterface(m_system);
         JPH_BodyLockRead bodyLock = default;
-        JPH_BodyLockInterface_LockRead(locks, id.Value, &bodyLock);
+        JPH_BodyLockInterface_LockRead(locks, ToJolt(id), &bodyLock);
         try
         {
             if ((bodyLock.body is null) || (JPH_Body_IsDynamic(bodyLock.body) == 0))
@@ -199,7 +199,7 @@ public sealed unsafe partial class PhysicsWorld
     {
         JPH_Vec3 position = default;
         JPH_Quat rotation = default;
-        JPH_BodyInterface_GetPositionAndRotation(Bodies, id.Value, &position, &rotation);
+        JPH_BodyInterface_GetPositionAndRotation(Bodies, ToJolt(id), &position, &rotation);
         outPosition = FromJolt(position);
         outRotation = FromJolt(rotation);
     }
@@ -211,7 +211,7 @@ public sealed unsafe partial class PhysicsWorld
     {
         JPH_Vec3 p = ToJolt(position);
         JPH_Quat r = ToJolt(rotation);
-        JPH_BodyInterface_SetPositionAndRotation(Bodies, id.Value, &p, &r,
+        JPH_BodyInterface_SetPositionAndRotation(Bodies, ToJolt(id), &p, &r,
             JPH_Activation.JPH_Activation_Activate);
     }
 
@@ -229,47 +229,47 @@ public sealed unsafe partial class PhysicsWorld
 
         JPH_Vec3 p = ToJolt(position);
         JPH_Quat r = ToJolt(rotation);
-        JPH_BodyInterface_MoveKinematic(Bodies, id.Value, &p, &r, deltaTime);
+        JPH_BodyInterface_MoveKinematic(Bodies, ToJolt(id), &p, &r, deltaTime);
     }
 
     public void SetLinearVelocity(BodyId id, Float3 velocity)
     {
         JPH_Vec3 value = ToJolt(velocity);
-        JPH_BodyInterface_SetLinearVelocity(Bodies, id.Value, &value);
+        JPH_BodyInterface_SetLinearVelocity(Bodies, ToJolt(id), &value);
     }
 
     public Float3 LinearVelocity(BodyId id)
     {
         JPH_Vec3 value = default;
-        JPH_BodyInterface_GetLinearVelocity(Bodies, id.Value, &value);
+        JPH_BodyInterface_GetLinearVelocity(Bodies, ToJolt(id), &value);
         return FromJolt(value);
     }
 
     public void AddImpulse(BodyId id, Float3 impulse)
     {
         JPH_Vec3 value = ToJolt(impulse);
-        JPH_BodyInterface_AddImpulse(Bodies, id.Value, &value);
+        JPH_BodyInterface_AddImpulse(Bodies, ToJolt(id), &value);
     }
 
     public void AddForce(BodyId id, Float3 force)
     {
         JPH_Vec3 value = ToJolt(force);
-        JPH_BodyInterface_AddForce(Bodies, id.Value, &value);
+        JPH_BodyInterface_AddForce(Bodies, ToJolt(id), &value);
     }
 
-    public bool IsActive(BodyId id) => JPH_BodyInterface_IsActive(Bodies, id.Value) != 0;
+    public bool IsActive(BodyId id) => JPH_BodyInterface_IsActive(Bodies, ToJolt(id)) != 0;
 
     /// How the body moves as it was made, which can differ from what was asked: a moving body over
     /// a mesh, plane or heightfield shape is static (CreateBody). Static for an invalid id.
     public MotionKind MotionOf(BodyId id)
     {
         JPH_BodyInterface* bodies = Bodies;
-        if (!id.IsValid || (JPH_BodyInterface_IsAdded(bodies, id.Value) == 0))
+        if (!id.IsValid || (JPH_BodyInterface_IsAdded(bodies, ToJolt(id)) == 0))
         {
             return MotionKind.Static;
         }
 
-        return JPH_BodyInterface_GetMotionType(bodies, id.Value) switch
+        return JPH_BodyInterface_GetMotionType(bodies, ToJolt(id)) switch
         {
             JPH_MotionType.JPH_MotionType_Kinematic => MotionKind.Kinematic,
             JPH_MotionType.JPH_MotionType_Dynamic => MotionKind.Dynamic,
@@ -277,5 +277,5 @@ public sealed unsafe partial class PhysicsWorld
         };
     }
 
-    public ulong UserData(BodyId id) => JPH_BodyInterface_GetUserData(Bodies, id.Value);
+    public ulong UserData(BodyId id) => JPH_BodyInterface_GetUserData(Bodies, ToJolt(id));
 }

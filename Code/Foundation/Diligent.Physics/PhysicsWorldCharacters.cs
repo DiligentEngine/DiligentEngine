@@ -248,7 +248,7 @@ public sealed unsafe partial class PhysicsWorld
         ContactEvent contact = new ContactEvent();
         contact.Kind = kind;
         contact.BodyA = sensor;
-        contact.UserA = JPH_BodyInterface_GetUserData(Bodies, sensor.Value);
+        contact.UserA = JPH_BodyInterface_GetUserData(Bodies, ToJolt(sensor));
         contact.UserB = characterUser;
         contact.Point = at;
         Buffer(contact);

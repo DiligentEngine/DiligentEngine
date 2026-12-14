@@ -12,6 +12,27 @@ namespace Diligent.Physics.Tests;
 [Collection("Physics")]
 public sealed class PhysicsWorldTests
 {
+    /// A body id holds a backend's 64-bit handle, and the invalid id names no body: asking about it
+    /// answers nothing and destroying it destroys nothing.
+    [Fact]
+    public unsafe void ABodyIdIs64BitsWideAndTheInvalidIdNamesNoBody()
+    {
+        Assert.Equal(8, sizeof(BodyId));
+        using PhysicsWorld world = new PhysicsWorld();
+        BodyId first = world.CreateBody(BoxAt(1.0f));
+        BodyId second = world.CreateBody(BoxAt(3.0f));
+        Assert.True(first.IsValid && second.IsValid);
+        Assert.True(first != second);
+        Assert.False(new BodyId().IsValid);
+        Assert.Equal(MotionKind.Static, world.MotionOf(new BodyId()));
+        Assert.False(world.IsBodyActive(new BodyId()));
+        world.DestroyBody(new BodyId()); // nothing to destroy
+        Assert.Equal(2, world.BodyCount);
+        world.DestroyBody(first);
+        Assert.Equal(1, world.BodyCount);
+        Assert.Equal(MotionKind.Dynamic, world.MotionOf(second));
+    }
+
     /// A box thinner than the backend's default convex radius (0.05) builds with a smaller one
     /// instead of tripping the backend's assert: an imported model's prefab gives its body a 0.01
     /// placeholder box beside the real collider, so a level of such models stopped a debug build

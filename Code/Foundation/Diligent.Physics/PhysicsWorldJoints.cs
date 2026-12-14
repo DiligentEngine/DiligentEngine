@@ -24,11 +24,11 @@ public sealed unsafe partial class PhysicsWorld
         JPH_BodyLockInterface* bodies = JPH_PhysicsSystem_GetBodyLockInterfaceNoLock(m_system);
 
         JPH_BodyLockRead lockA = default;
-        JPH_BodyLockInterface_LockRead(bodies, desc.BodyA.Value, &lockA);
+        JPH_BodyLockInterface_LockRead(bodies, ToJolt(desc.BodyA), &lockA);
         JPH_BodyLockRead lockB = default;
         if (desc.BodyB.IsValid)
         {
-            JPH_BodyLockInterface_LockRead(bodies, desc.BodyB.Value, &lockB);
+            JPH_BodyLockInterface_LockRead(bodies, ToJolt(desc.BodyB), &lockB);
         }
 
         try
@@ -54,8 +54,8 @@ public sealed unsafe partial class PhysicsWorld
             JointSlot slot = new JointSlot
             {
                 Joint = joint,
-                BodyA = desc.BodyA.Value,
-                BodyB = desc.BodyB.IsValid ? desc.BodyB.Value : BodyId.Invalid,
+                BodyA = ToJolt(desc.BodyA),
+                BodyB = ToJolt(desc.BodyB),
             };
             JointId id = m_joints.Allocate(slot);
             if (!id.IsValid)
@@ -225,7 +225,7 @@ public sealed unsafe partial class PhysicsWorld
             return false;
         }
 
-        return (slot.BodyA == body.Value) || (slot.BodyB == body.Value);
+        return (slot.BodyA == ToJolt(body)) || (slot.BodyB == ToJolt(body));
     }
 
     /// Drives the velocity motor on a hinge or a slider, and does nothing on any other kind. The
@@ -283,7 +283,7 @@ public sealed unsafe partial class PhysicsWorld
         JPH_BodyInterface* bodies = Bodies;
         foreach (uint bodyId in (uint[])[slot.BodyA, slot.BodyB])
         {
-            if ((bodyId != BodyId.Invalid) && (JPH_BodyInterface_IsAdded(bodies, bodyId) != 0)
+            if ((bodyId != JoltInvalidBody) && (JPH_BodyInterface_IsAdded(bodies, bodyId) != 0)
                 && (JPH_BodyInterface_GetMotionType(bodies, bodyId)
                     != JPH_MotionType.JPH_MotionType_Static))
             {

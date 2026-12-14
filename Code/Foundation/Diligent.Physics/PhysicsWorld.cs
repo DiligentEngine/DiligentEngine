@@ -282,7 +282,7 @@ public sealed unsafe partial class PhysicsWorld : IDisposable
 
     /// Whether the body is simulating: false once it has come to rest and fallen asleep (and for a
     /// static body or one that does not exist).
-    public bool IsBodyActive(BodyId id) => JPH_BodyInterface_IsActive(Bodies, id.Value) != 0;
+    public bool IsBodyActive(BodyId id) => JPH_BodyInterface_IsActive(Bodies, ToJolt(id)) != 0;
 
     /// A cache that ran out drops contacts for the step, and bodies pass through each other: each
     /// is said once per world, naming the setting to raise.

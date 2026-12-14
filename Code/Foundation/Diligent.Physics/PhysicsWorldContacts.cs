@@ -35,6 +35,16 @@ public sealed unsafe partial class PhysicsWorld
         public bool Asleep;
     }
 
+    /// Jolt's invalid body id.
+    private const uint JoltInvalidBody = 0xFFFFFFFF;
+
+    /// A body id carries Jolt's index and sequence number in its low 32 bits; Jolt's invalid id
+    /// is the engine's invalid id.
+    private static uint ToJolt(BodyId id) => id.IsValid ? (uint)id.Value : JoltInvalidBody;
+
+    private static BodyId FromJolt(uint id) =>
+        (id == JoltInvalidBody) ? new BodyId() : new BodyId(id);
+
     private static ulong PairKey(uint a, uint b) => ((ulong)a << 32) | b;
 
     /// The pair's record IN PLACE, or a null reference; under the contact lock.
@@ -58,8 +68,8 @@ public sealed unsafe partial class PhysicsWorld
         contact.Kind = ((JPH_Body_IsSensor(bodyA) != 0) || (JPH_Body_IsSensor(bodyB) != 0))
             ? ContactKind.TriggerEnter
             : ContactKind.Begin;
-        contact.BodyA = new BodyId(JPH_Body_GetID(bodyA));
-        contact.BodyB = new BodyId(JPH_Body_GetID(bodyB));
+        contact.BodyA = FromJolt(JPH_Body_GetID(bodyA));
+        contact.BodyB = FromJolt(JPH_Body_GetID(bodyB));
         contact.UserA = JPH_Body_GetUserData(bodyA);
         contact.UserB = JPH_Body_GetUserData(bodyB);
 
@@ -84,7 +94,7 @@ public sealed unsafe partial class PhysicsWorld
         contact.Speed = Abs(
             Dot(FromJolt(velocityA) - FromJolt(velocityB), contact.Normal));
 
-        ulong key = PairKey(contact.BodyA.Value, contact.BodyB.Value);
+        ulong key = PairKey(ToJolt(contact.BodyA), ToJolt(contact.BodyB));
         lock (world.m_contactLock)
         {
             if (!world.m_contactPairs.ContainsKey(key))
@@ -151,7 +161,7 @@ public sealed unsafe partial class PhysicsWorld
     {
         JPH_BodyLockInterface* bodies = JPH_PhysicsSystem_GetBodyLockInterface(m_system);
         JPH_BodyLockRead bodyLock = default;
-        JPH_BodyLockInterface_LockRead(bodies, id.Value, &bodyLock);
+        JPH_BodyLockInterface_LockRead(bodies, ToJolt(id), &bodyLock);
         try
         {
             if (bodyLock.body is null)

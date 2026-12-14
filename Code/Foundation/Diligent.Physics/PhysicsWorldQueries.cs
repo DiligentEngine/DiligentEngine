@@ -140,14 +140,14 @@ public sealed unsafe partial class PhysicsWorld
     private static void CollectPoint(void* user, JPH_CollidePointResult* result)
     {
         List<BodyId> bodies = Target<List<BodyId>>(user);
-        bodies.Add(new BodyId(result->bodyID));
+        bodies.Add(FromJolt(result->bodyID));
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static void CollectOverlap(void* user, JPH_CollideShapeResult* result)
     {
         List<BodyId> bodies = Target<List<BodyId>>(user);
-        BodyId id = new BodyId(result->bodyID2);
+        BodyId id = FromJolt(result->bodyID2);
         foreach (BodyId existing in bodies)
         {
             if (existing == id)
@@ -334,7 +334,7 @@ public sealed unsafe partial class PhysicsWorld
         }
 
         JPH_RayCastResult hit = collected.Hit;
-        outHit.Body = new BodyId(hit.bodyID);
+        outHit.Body = FromJolt(hit.bodyID);
         outHit.Fraction = hit.fraction;
         outHit.Position = from + (direction * (maxDistance * hit.fraction));
         outHit.UserData = UserData(outHit.Body);
@@ -498,7 +498,7 @@ public sealed unsafe partial class PhysicsWorld
             };
             foreach (BodyId body in starting)
             {
-                query.StartsInside.Add(body.Value);
+                query.StartsInside.Add(ToJolt(body));
             }
 
             ShapeCastCollected collected = new ShapeCastCollected();
@@ -529,7 +529,7 @@ public sealed unsafe partial class PhysicsWorld
             }
 
             JPH_ShapeCastResult closest = collected.Hit;
-            outHit.Body = new BodyId(closest.bodyID2);
+            outHit.Body = FromJolt(closest.bodyID2);
             outHit.Fraction = closest.fraction;
             outHit.Position = FromJolt(closest.contactPointOn2);
 

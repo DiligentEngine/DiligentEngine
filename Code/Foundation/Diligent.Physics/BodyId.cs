@@ -2,19 +2,18 @@ using System;
 
 namespace Diligent.Physics;
 
-/// A handle to a body.
-///
-/// It is the backend's own index and sequence number, so a stale handle does not address whatever
-/// took the slot: the sequence half moves on.
+/// A handle to a body the world made. Opaque: only the backend that made it reads its bits (Jolt
+/// keeps its index and sequence number in the low 32, so a stale handle does not address whatever
+/// took the slot: the sequence half moves on).
 public readonly struct BodyId : IEquatable<BodyId>
 {
-    public const uint Invalid = 0xFFFFFFFF;
+    public const ulong Invalid = ulong.MaxValue;
 
     public BodyId() => Value = Invalid;
 
-    public BodyId(uint value) => Value = value;
+    public BodyId(ulong value) => Value = value;
 
-    public uint Value { get; }
+    public ulong Value { get; }
 
     public bool IsValid => Value != Invalid;
 
