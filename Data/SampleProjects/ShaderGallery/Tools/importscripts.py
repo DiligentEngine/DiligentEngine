@@ -38,7 +38,12 @@ def filled(path):
 
 only = set(sys.argv[1:])
 sheets = []
-for folder, ext, group in (("ui", ".xml", "UI"), ("ui", ".css", "UI"), ("scripts", ".as", "Scripts")):
+# NO SCRIPTS HALF: this engine has no scripting, so the gallery's camera is a behaviour class
+# (Code/Behaviors.cs), built and registered by the editor when the project opens rather than
+# imported as an asset. The {{Type:Name}} filling below goes with it: a behaviour names the
+# document it pushes through a tunable the hall's camera entity sets, so the reference is
+# authored in the scene rather than substituted into a source file.
+for folder, ext, group in (("ui", ".xml", "UI"), ("ui", ".css", "UI")):
     if not os.path.isdir(os.path.join(HERE, folder)):
         continue
     for f in sorted(os.listdir(os.path.join(HERE, folder))):
@@ -51,7 +56,7 @@ for folder, ext, group in (("ui", ".xml", "UI"), ("ui", ".css", "UI"), ("scripts
             check = mcp("gui_validate", {"source": open(source).read(), "kind": "document" if ext == ".xml" else "sheet"})
             if not check["valid"] or check["diagnostics"]:
                 sys.exit("%s: %s" % (f, check["diagnostics"]))
-        r = mcp("asset_import", {"source": filled(source) if ext == ".as" else source, "group": group})
+        r = mcp("asset_import", {"source": source, "group": group})
         print(group + "/" + name, r["guid"])
         if ext == ".css":
             sheets.append(r["guid"])

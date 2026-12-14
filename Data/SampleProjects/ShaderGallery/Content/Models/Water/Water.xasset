@@ -1,21 +1,21 @@
 <root>
-	<string name="guid">c3427dc6-1d6b-224b-94b9-19a4da008fa2</string>
-	<string name="typeName">Sedulous.ModelImporter.ModelManifestAsset</string>
+	<string name="guid">35b8707c-481f-46fc-aa1c-c1fddee0430f</string>
+	<string name="typeName">Diligent.ModelImporter.ModelManifestAsset</string>
 	<string name="source">Models/Water/Water.glb</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">7383561851963481740</u64>
+		<u64 name="type">8403447224351198480</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
 			<string name="fileName">Models/Water/Water.glb</string>
 			<array name="dataVersions" count="1">
-				<u64 name="type">2980668452812246725</u64>
+				<u64 name="type">6498421922803685230</u64>
 				<u32 name="version">3</u32>
 			</array>
 			<object>
 				<array name="meshGuid" count="1">
-					<string>c17c32af-0edc-ed44-a406-1c428e488c0c</string>
+					<string>728df11c-e717-4b88-999d-bb46405c2d4e</string>
 				</array>
 				<array name="meshSkinned" count="1">
 					<bool>false</bool>

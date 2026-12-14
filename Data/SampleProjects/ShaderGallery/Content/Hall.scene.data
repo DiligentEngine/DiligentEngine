@@ -1054,17 +1054,28 @@
 					<u32 name="version">1</u32>
 				</array>
 				<array name="behaviors" count="1">
-					<string name="class">a2621a61-e54d-3f4c-8b1d-1860c57a6dd4</string>
-					<bool name="enabled">true</bool>
-					<f32 name="updateInterval">0</f32>
-					<array name="overrides" count="2">
-						<u64 name="nameHash">11695439974411991770</u64>
-						<u8 name="kind">1</u8>
-						<f64 name="number">-20</f64>
-						<u64 name="nameHash">2720509765207269419</u64>
-						<u8 name="kind">1</u8>
-						<f64 name="number">-8</f64>
-					</array>
+					<object>
+						<string name="class">5a7988e5-ceda-467e-9c90-899eb4195fee</string>
+						<bool name="enabled">true</bool>
+						<f32 name="updateInterval">0</f32>
+						<array name="overrides" count="3">
+							<object>
+								<u64 name="nameHash">11695439974411991770</u64>
+								<u8 name="kind">3</u8>
+								<f32 name="float">-20</f32>
+							</object>
+							<object>
+								<u64 name="nameHash">2720509765207269419</u64>
+								<u8 name="kind">3</u8>
+								<f32 name="float">-8</f32>
+							</object>
+							<object>
+								<u64 name="nameHash">10209299795391603604</u64>
+								<u8 name="kind">8</u8>
+								<string name="asset">5a2fbca1-99ca-4d2b-ac1a-f1c34ebfc0d1</string>
+							</object>
+						</array>
+					</object>
 				</array>
 			</object>
 		</object>
@@ -1076,9 +1087,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">345dcf65-da38-b74c-8bd0-3d2fea9cb158</string>
+				<string name="mesh">ceac421c-9d44-4daf-8f73-c223103bc8cc</string>
 				<array name="materials" count="1">
-					<string>f6162ef2-da45-e349-b503-1f43016d282c</string>
+					<string>e705a6ba-ec7c-4969-9f59-66414a11bca7</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1100,9 +1111,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">0339a94a-ebf6-7142-8029-394e9645ab4f</string>
+				<string name="mesh">794da65f-f49b-46a9-8a7a-459a7702abb6</string>
 				<array name="materials" count="1">
-					<string>b21f1cf9-74c1-d34a-b82d-1f13fbff64dc</string>
+					<string>19d89bac-19e5-4914-8eb8-dacf19536d8e</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1124,9 +1135,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">0339a94a-ebf6-7142-8029-394e9645ab4f</string>
+				<string name="mesh">794da65f-f49b-46a9-8a7a-459a7702abb6</string>
 				<array name="materials" count="1">
-					<string>b21f1cf9-74c1-d34a-b82d-1f13fbff64dc</string>
+					<string>19d89bac-19e5-4914-8eb8-dacf19536d8e</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1148,9 +1159,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">0339a94a-ebf6-7142-8029-394e9645ab4f</string>
+				<string name="mesh">794da65f-f49b-46a9-8a7a-459a7702abb6</string>
 				<array name="materials" count="1">
-					<string>b21f1cf9-74c1-d34a-b82d-1f13fbff64dc</string>
+					<string>19d89bac-19e5-4914-8eb8-dacf19536d8e</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1172,9 +1183,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">0339a94a-ebf6-7142-8029-394e9645ab4f</string>
+				<string name="mesh">794da65f-f49b-46a9-8a7a-459a7702abb6</string>
 				<array name="materials" count="1">
-					<string>33338846-6d67-9d44-8725-d4f09a1a72d9</string>
+					<string>f616a117-3fe8-48ed-8fb5-3b976a2db845</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1196,9 +1207,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">2d817915-0c6e-e746-ac97-868c41f1136d</string>
+				<string name="mesh">297980fe-a02b-434d-99f3-98d685d20de4</string>
 				<array name="materials" count="1">
-					<string>c792aade-2554-9a40-b445-f9c15bd0710a</string>
+					<string>c97fa01a-9fde-4a6d-b185-c211268b4f0c</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1220,9 +1231,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">0339a94a-ebf6-7142-8029-394e9645ab4f</string>
+				<string name="mesh">794da65f-f49b-46a9-8a7a-459a7702abb6</string>
 				<array name="materials" count="1">
-					<string>33338846-6d67-9d44-8725-d4f09a1a72d9</string>
+					<string>f616a117-3fe8-48ed-8fb5-3b976a2db845</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1244,9 +1255,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">2d817915-0c6e-e746-ac97-868c41f1136d</string>
+				<string name="mesh">297980fe-a02b-434d-99f3-98d685d20de4</string>
 				<array name="materials" count="1">
-					<string>cca0d436-3f73-0445-99d5-f8ec91a02d4f</string>
+					<string>fca87f37-278a-46d6-9ddd-69f42e63cc04</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1268,9 +1279,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">0339a94a-ebf6-7142-8029-394e9645ab4f</string>
+				<string name="mesh">794da65f-f49b-46a9-8a7a-459a7702abb6</string>
 				<array name="materials" count="1">
-					<string>33338846-6d67-9d44-8725-d4f09a1a72d9</string>
+					<string>f616a117-3fe8-48ed-8fb5-3b976a2db845</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1292,9 +1303,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">2d817915-0c6e-e746-ac97-868c41f1136d</string>
+				<string name="mesh">297980fe-a02b-434d-99f3-98d685d20de4</string>
 				<array name="materials" count="1">
-					<string>3ea381ea-7c7f-854e-bef6-6fda829de429</string>
+					<string>99451977-0ec6-4b58-97e4-ac92f16d73cf</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1316,9 +1327,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">0339a94a-ebf6-7142-8029-394e9645ab4f</string>
+				<string name="mesh">794da65f-f49b-46a9-8a7a-459a7702abb6</string>
 				<array name="materials" count="1">
-					<string>33338846-6d67-9d44-8725-d4f09a1a72d9</string>
+					<string>f616a117-3fe8-48ed-8fb5-3b976a2db845</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1340,9 +1351,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">8ff684e2-5758-674e-b05c-59edc3e4318a</string>
+				<string name="mesh">450b237b-b2ed-485f-9317-73137f43e4ad</string>
 				<array name="materials" count="1">
-					<string>60645f08-3b3c-df48-beca-78ab62001901</string>
+					<string>c6275897-89da-484b-b53a-97b09a4075d3</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1364,9 +1375,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">0339a94a-ebf6-7142-8029-394e9645ab4f</string>
+				<string name="mesh">794da65f-f49b-46a9-8a7a-459a7702abb6</string>
 				<array name="materials" count="1">
-					<string>33338846-6d67-9d44-8725-d4f09a1a72d9</string>
+					<string>f616a117-3fe8-48ed-8fb5-3b976a2db845</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1388,9 +1399,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">dab206fe-674e-7448-bd8b-edffd1a7b26c</string>
+				<string name="mesh">58a1dd85-be86-41ae-a3ca-f14a19f6fefa</string>
 				<array name="materials" count="1">
-					<string>97596a7d-afcd-df4c-b94c-0abffc40251e</string>
+					<string>453b58db-3819-43b7-81f1-442f93c1395c</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1412,9 +1423,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">0339a94a-ebf6-7142-8029-394e9645ab4f</string>
+				<string name="mesh">794da65f-f49b-46a9-8a7a-459a7702abb6</string>
 				<array name="materials" count="1">
-					<string>33338846-6d67-9d44-8725-d4f09a1a72d9</string>
+					<string>f616a117-3fe8-48ed-8fb5-3b976a2db845</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1436,9 +1447,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">8ff684e2-5758-674e-b05c-59edc3e4318a</string>
+				<string name="mesh">450b237b-b2ed-485f-9317-73137f43e4ad</string>
 				<array name="materials" count="1">
-					<string>4a2ec04a-3317-f449-97f4-d1bc5c1389d5</string>
+					<string>10824e3a-6320-4b3f-aa38-b0c40815755b</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1460,9 +1471,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">0339a94a-ebf6-7142-8029-394e9645ab4f</string>
+				<string name="mesh">794da65f-f49b-46a9-8a7a-459a7702abb6</string>
 				<array name="materials" count="1">
-					<string>33338846-6d67-9d44-8725-d4f09a1a72d9</string>
+					<string>f616a117-3fe8-48ed-8fb5-3b976a2db845</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1484,9 +1495,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">c17c32af-0edc-ed44-a406-1c428e488c0c</string>
+				<string name="mesh">728df11c-e717-4b88-999d-bb46405c2d4e</string>
 				<array name="materials" count="1">
-					<string>00c898a6-782d-b344-b44b-e6449fe0defa</string>
+					<string>69daa9b3-a6bc-4ca4-a76d-b5e2a92aa2d8</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1508,9 +1519,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">0339a94a-ebf6-7142-8029-394e9645ab4f</string>
+				<string name="mesh">794da65f-f49b-46a9-8a7a-459a7702abb6</string>
 				<array name="materials" count="1">
-					<string>33338846-6d67-9d44-8725-d4f09a1a72d9</string>
+					<string>f616a117-3fe8-48ed-8fb5-3b976a2db845</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1532,9 +1543,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">0339a94a-ebf6-7142-8029-394e9645ab4f</string>
+				<string name="mesh">794da65f-f49b-46a9-8a7a-459a7702abb6</string>
 				<array name="materials" count="1">
-					<string>33338846-6d67-9d44-8725-d4f09a1a72d9</string>
+					<string>f616a117-3fe8-48ed-8fb5-3b976a2db845</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1556,9 +1567,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">f0378362-8b89-5c4a-8ee5-a9839810c43a</string>
+				<string name="mesh">21516fea-b6a9-4a3d-be44-91d5c65636ca</string>
 				<array name="materials" count="1">
-					<string>cfcdc7dd-bccd-3745-96f7-22135b10a75a</string>
+					<string>273618c2-ed99-444e-a6c8-cc185c0c6ac6</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1580,9 +1591,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">0339a94a-ebf6-7142-8029-394e9645ab4f</string>
+				<string name="mesh">794da65f-f49b-46a9-8a7a-459a7702abb6</string>
 				<array name="materials" count="1">
-					<string>33338846-6d67-9d44-8725-d4f09a1a72d9</string>
+					<string>f616a117-3fe8-48ed-8fb5-3b976a2db845</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1604,9 +1615,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">2d817915-0c6e-e746-ac97-868c41f1136d</string>
+				<string name="mesh">297980fe-a02b-434d-99f3-98d685d20de4</string>
 				<array name="materials" count="1">
-					<string>1127d8e8-5080-964c-8b9c-683d282ffe8c</string>
+					<string>d4df9e65-941c-4b44-b07f-67d7907a1ff0</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1628,9 +1639,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">0339a94a-ebf6-7142-8029-394e9645ab4f</string>
+				<string name="mesh">794da65f-f49b-46a9-8a7a-459a7702abb6</string>
 				<array name="materials" count="1">
-					<string>33338846-6d67-9d44-8725-d4f09a1a72d9</string>
+					<string>f616a117-3fe8-48ed-8fb5-3b976a2db845</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1652,9 +1663,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">8ff684e2-5758-674e-b05c-59edc3e4318a</string>
+				<string name="mesh">450b237b-b2ed-485f-9317-73137f43e4ad</string>
 				<array name="materials" count="1">
-					<string>47237a7d-7911-9347-bab0-9933fdca5db5</string>
+					<string>bdf3e5f3-7b46-4dab-ae28-981e41f983d4</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1676,9 +1687,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">0339a94a-ebf6-7142-8029-394e9645ab4f</string>
+				<string name="mesh">794da65f-f49b-46a9-8a7a-459a7702abb6</string>
 				<array name="materials" count="1">
-					<string>33338846-6d67-9d44-8725-d4f09a1a72d9</string>
+					<string>f616a117-3fe8-48ed-8fb5-3b976a2db845</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -1700,9 +1711,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">2d817915-0c6e-e746-ac97-868c41f1136d</string>
+				<string name="mesh">297980fe-a02b-434d-99f3-98d685d20de4</string>
 				<array name="materials" count="1">
-					<string>449d5843-a693-de43-a226-63f887949b14</string>
+					<string>ad4f22c5-8a1e-45d0-863a-557c54634b2f</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -2087,29 +2098,17 @@
 			</object>
 		</object>
 	</array>
-	<array name="systemSettings" count="5">
+	<array name="systemSettings" count="4">
 		<object>
-			<string name="system">sceneBehavior</string>
+			<string name="system"/>
 			<array name="dataVersions" count="1">
-				<u64 name="type">10812655053158480213</u64>
+				<u64 name="type">14695981039346656037</u64>
 				<u32 name="version">1</u32>
 			</array>
 			<object name="settings">
 				<string name="class">00000000-0000-0000-0000-000000000000</string>
 				<bool name="enabled">true</bool>
 				<array name="overrides" count="0"/>
-			</object>
-		</object>
-		<object>
-			<string name="system">navigation</string>
-			<array name="dataVersions" count="1">
-				<u64 name="type">9570892230513296707</u64>
-				<u32 name="version">1</u32>
-			</array>
-			<object name="settings">
-				<bool name="debugDraw">false</bool>
-				<bool name="debugDrawPaths">false</bool>
-				<bool name="debugDrawBakeStages">false</bool>
 			</object>
 		</object>
 		<object>
@@ -2200,7 +2199,7 @@
 			<string name="system">physics</string>
 			<array name="dataVersions" count="1">
 				<u64 name="type">10939787665465362690</u64>
-				<u32 name="version">1</u32>
+				<u32 name="version">2</u32>
 			</array>
 			<object name="settings">
 				<object name="gravity">
@@ -2210,6 +2209,9 @@
 				</object>
 				<i32 name="collisionSteps">1</i32>
 				<bool name="debugDraw">false</bool>
+				<u32 name="maxBodies">4096</u32>
+				<u32 name="maxBodyPairs">4096</u32>
+				<u32 name="maxContactConstraints">2048</u32>
 				<array name="groupNames" count="0"/>
 				<array name="groupCollides" count="0"/>
 			</object>

@@ -1,0 +1,5 @@
+Usage=HDR
+ColorSpace=Linear
+Compression=Default
+Wrap=ClampToEdge
+GenerateMipmaps=false

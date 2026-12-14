@@ -69,7 +69,10 @@ def main():
     meshes = assets("StaticMeshAsset")
     meshes.update(exhibit_meshes())
     materials = assets("MaterialAsset")
-    scripts = assets("ScriptClassAsset")
+    # The camera's class is a BEHAVIOUR CLASS, not a script: the engine has no scripting, and
+    # Tools/behaviors.py writes the C# the editor builds and registers when the project opens.
+    behaviors = assets("BehaviorClassAsset")
+    documents = assets("GuiDocumentAsset")
     scenes = assets("SceneDocument")
     hall = hall_materials()
 
@@ -123,7 +126,10 @@ def main():
     # The camera, before the first lesson, looking along the row.
     cam = d.entity("Camera", (-SPACING * 0.5, 2.2, 6.5), rot=quat_mul(yaw(-20.0), pitch(-8.0)))
     d.add(cam, "camera", fovYRadians=1.0)
-    d.script(cam, (scripts["Gallery"], {"startYaw": -20.0, "startPitch": -8.0}))
+    # The document it pushes is a tunable the scene sets, where the script had its id
+    # substituted into the source before it was imported.
+    d.script(cam, (behaviors["Gallery"], {"startYaw": -20.0, "startPitch": -8.0,
+                                          "document": ("asset", documents["Gallery"])}))
 
     guid = d.write(scenes.get("Hall"))
     mcp("project_settings_set", {"defaultSceneId": guid})

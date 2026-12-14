@@ -3,7 +3,8 @@
 The custom shaders sample: a hall of lesson shaders to fly through, each on its own plinth, each
 `.hlsl` a short commented lesson that builds on the one before. Surface shaders first (the kind to
 start with), then the low-level kind. It is Raptor's Shader Gallery, ported: the same lessons,
-exhibits and hall, its camera's script in this engine's AngelScript API.
+exhibits and hall, with its camera written as a BEHAVIOUR CLASS: this engine has no scripting,
+so the camera is C# the editor builds and registers when the project opens.
 
 ![The Shader Gallery: the lesson list and the hall of plinths](../../../Documentation/Images/ShaderGallery-Hall.png)
 
@@ -42,7 +43,7 @@ part of its lesson: open it on the material page and drag its sliders.
 
 Through the editor's MCP tools, by the scripts in `Tools/` (their README says the order): the
 lessons table (`lessons.py`) drives the shaders and their materials (`shaders.py`), the hall
-(`hall.py`) and the list and the camera's script (`ui.py`); the exhibits that are not primitives
+(`hall.py`), the list (`ui.py`) and the camera's behaviour (`behaviors.py`); the exhibits that are not primitives
 (the knot, the rock, the water, the flag) are modelled in Blender from code (`blender/exhibits.py`).
 The lesson shaders are Raptor's unchanged: both engines compile the same surface and low-level
 shaders.

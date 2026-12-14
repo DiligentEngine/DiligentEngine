@@ -1,9 +1,9 @@
 <root>
-	<string name="guid">53a017e5-952d-b240-8185-e2515b4b6ffe</string>
-	<string name="typeName">Sedulous.Shaders.Pipeline.ShaderAsset</string>
+	<string name="guid">afc61dd1-8dbc-4d39-951e-eba10adee59e</string>
+	<string name="typeName">Diligent.Shaders.Pipeline.ShaderAsset</string>
 	<string name="source">Shaders/08_Wind.hlsl</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">15491032727433757188</u64>
+		<u64 name="type">14168003888907758408</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

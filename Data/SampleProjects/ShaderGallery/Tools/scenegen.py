@@ -99,17 +99,29 @@ def fnv(name):
 
 
 def override(name, value):
-    """A script property override: a bool, a float, an int, or ('entity'|'asset', guid)."""
+    """A behaviour property override: a bool, an int, a float, a string, or ('entity'|'asset', guid).
+
+    THE KINDS AND THE FIELD NAMES ARE THIS ENGINE'S (BehaviorValueKind and BehaviorValueIo), and
+    they are not the Beef's: there a bool was 3 and a float 1, so the old numbers would have
+    written every bool as a float and every float as a bool without a word of complaint. A guid
+    goes in as a string, which is what the engine writes for one.
+    """
+    kinds = {"bool": 1, "int": 2, "float": 3, "text": 4, "entity": 5, "asset": 8}
     h = fnv(name)
+
+    def head(kind):
+        # Wrapped, as every element of an array of objects is.
+        return '<object><u64 name="nameHash">%d</u64><u8 name="kind">%d</u8>' % (h, kinds[kind])
+
     if isinstance(value, tuple):
-        kind = {"entity": 7, "asset": 8}[value[0]]
-        return '<u64 name="nameHash">%d</u64><u8 name="kind">%d</u8><string name="id">%s</string>' % (h, kind, value[1])
+        return head(value[0]) + '<string name="%s">%s</string></object>' % (value[0], value[1])
     if isinstance(value, bool):
-        return '<u64 name="nameHash">%d</u64><u8 name="kind">3</u8><bool name="boolean">%s</bool>' % (
-            h, "true" if value else "false")
-    if isinstance(value, int) and not isinstance(value, bool):
-        return '<u64 name="nameHash">%d</u64><u8 name="kind">2</u8><f64 name="number">%s</f64>' % (h, float(value))
-    return '<u64 name="nameHash">%d</u64><u8 name="kind">1</u8><f64 name="number">%s</f64>' % (h, float(value))
+        return head("bool") + '<bool name="bool">%s</bool></object>' % ("true" if value else "false")
+    if isinstance(value, int):
+        return head("int") + '<i32 name="int">%d</i32></object>' % value
+    if isinstance(value, str):
+        return head("text") + '<string name="text">%s</string></object>' % value
+    return head("float") + '<f32 name="float">%s</f32></object>' % float(value)
 
 
 def settings(block, **values):
@@ -149,8 +161,8 @@ class Doc:
 
     def script(self, owner, *behaviors):
         """behaviors: (class guid, {property: value}) pairs."""
-        items = ['<string name="class">%s</string><bool name="enabled">true</bool><f32 name="updateInterval">0</f32>'
-                 '<array name="overrides" count="%d">%s</array>' % (g, len(o), "".join(override(k, v) for k, v in o.items()))
+        items = ['<object><string name="class">%s</string><bool name="enabled">true</bool><f32 name="updateInterval">0</f32>'
+                 '<array name="overrides" count="%d">%s</array></object>' % (g, len(o), "".join(override(k, v) for k, v in o.items()))
                  for g, o in behaviors]
         self.components.append(record(owner, "behavior", behaviors=items))
 
@@ -182,7 +194,12 @@ class Doc:
 
     def write(self, guid=None, prefab=False, group=None):
         """Validate, then write over `guid`, or (a prefab) create one named after the doc."""
-        v = mcp("scene_validate", {"xml": self.xml()})
+        xml = self.xml()
+        import os
+        dump = os.environ.get("SCENE_DUMP")
+        if dump:
+            open(dump, "w", encoding="utf-8").write(xml)
+        v = mcp("scene_validate", {"xml": xml})
         if not v.get("valid"):
             raise SystemExit("%s invalid: %s" % (self.name, json.dumps(v)[:2000]))
         args = {"xml": self.xml()}

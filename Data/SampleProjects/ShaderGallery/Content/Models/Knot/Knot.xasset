@@ -1,21 +1,21 @@
 <root>
-	<string name="guid">ab673109-781b-3a40-bde8-efe17f6bae0a</string>
-	<string name="typeName">Sedulous.ModelImporter.ModelManifestAsset</string>
+	<string name="guid">3318964f-ed42-4b49-ab2c-f519c1e4b001</string>
+	<string name="typeName">Diligent.ModelImporter.ModelManifestAsset</string>
 	<string name="source">Models/Knot/Knot.glb</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">7383561851963481740</u64>
+		<u64 name="type">8403447224351198480</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
 			<string name="fileName">Models/Knot/Knot.glb</string>
 			<array name="dataVersions" count="1">
-				<u64 name="type">2980668452812246725</u64>
+				<u64 name="type">6498421922803685230</u64>
 				<u32 name="version">3</u32>
 			</array>
 			<object>
 				<array name="meshGuid" count="1">
-					<string>8ff684e2-5758-674e-b05c-59edc3e4318a</string>
+					<string>450b237b-b2ed-485f-9317-73137f43e4ad</string>
 				</array>
 				<array name="meshSkinned" count="1">
 					<bool>false</bool>

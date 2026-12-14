@@ -1,20 +1,21 @@
 <root>
-	<string name="guid">47237a7d-7911-9347-bab0-9933fdca5db5</string>
-	<string name="typeName">Sedulous.Materials.Pipeline.MaterialAsset</string>
+	<string name="guid">bdf3e5f3-7b46-4dab-ae28-981e41f983d4</string>
+	<string name="typeName">Diligent.Materials.Pipeline.MaterialAsset</string>
+	<string name="source"/>
 	<array name="dataVersions" count="1">
-		<u64 name="type">6954260022368370024</u64>
+		<u64 name="type">16838745219832224092</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
 			<string name="fileName"/>
 			<array name="dataVersions" count="1">
-				<u64 name="type">14214410887517557523</u64>
-				<u32 name="version">3</u32>
+				<u64 name="type">17394344752076172663</u64>
+				<u32 name="version">4</u32>
 			</array>
 			<object>
 				<string name="name">Toon</string>
-				<string name="shaderId">eaaca1ff-2956-bf45-9ff3-cbc444d50119</string>
+				<string name="shaderId">83e57762-0bc1-4579-91bd-cce4846176c8</string>
 				<string name="shaderName">10_Toon</string>
 				<u32 name="shaderFlags">0</u32>
 				<u8 name="blendMode">0</u8>
@@ -146,6 +147,7 @@
 				<array name="textureIds" count="0"/>
 				<u8 name="samplerU">0</u8>
 				<u8 name="samplerV">0</u8>
+				<array name="effects" count="0"/>
 			</object>
 		</object>
 	</object>

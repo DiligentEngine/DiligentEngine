@@ -1,20 +1,21 @@
 <root>
-	<string name="guid">cca0d436-3f73-0445-99d5-f8ec91a02d4f</string>
-	<string name="typeName">Sedulous.Materials.Pipeline.MaterialAsset</string>
+	<string name="guid">fca87f37-278a-46d6-9ddd-69f42e63cc04</string>
+	<string name="typeName">Diligent.Materials.Pipeline.MaterialAsset</string>
+	<string name="source"/>
 	<array name="dataVersions" count="1">
-		<u64 name="type">6954260022368370024</u64>
+		<u64 name="type">16838745219832224092</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
 			<string name="fileName"/>
 			<array name="dataVersions" count="1">
-				<u64 name="type">14214410887517557523</u64>
-				<u32 name="version">3</u32>
+				<u64 name="type">17394344752076172663</u64>
+				<u32 name="version">4</u32>
 			</array>
 			<object>
 				<string name="name">Textured</string>
-				<string name="shaderId">9a2d73a0-4346-f746-81cf-ba6e5d6c535e</string>
+				<string name="shaderId">fb359ef0-fba3-4a31-9b1f-93d4475c53dc</string>
 				<string name="shaderName">02_Textured</string>
 				<u32 name="shaderFlags">0</u32>
 				<u8 name="blendMode">0</u8>
@@ -94,10 +95,56 @@
 					<string>Albedo</string>
 				</array>
 				<array name="textureIds" count="1">
-					<string>e3fa8d65-690f-224e-ba75-232ddd0079d5</string>
+					<string>facfde9b-eaff-44b3-a5e7-0f4350277936</string>
 				</array>
 				<u8 name="samplerU">0</u8>
 				<u8 name="samplerV">0</u8>
+				<array name="effects" count="1">
+					<object>
+						<string name="name">Wind</string>
+						<u32 name="flag">256</u32>
+						<u32 name="gateIndex">0</u32>
+						<u32 name="uniformSize">16</u32>
+						<array name="propertyNames" count="3">
+							<string>Strength</string>
+							<string>Speed</string>
+							<string>Height</string>
+						</array>
+						<array name="propertyTypes" count="3">
+							<u8>0</u8>
+							<u8>0</u8>
+							<u8>0</u8>
+						</array>
+						<array name="propertyOffsets" count="3">
+							<u32>0</u32>
+							<u32>4</u32>
+							<u32>8</u32>
+						</array>
+						<array name="propertySizes" count="3">
+							<u32>4</u32>
+							<u32>4</u32>
+							<u32>4</u32>
+						</array>
+						<array name="values" count="16">
+							<u8>0</u8>
+							<u8>0</u8>
+							<u8>0</u8>
+							<u8>0</u8>
+							<u8>0</u8>
+							<u8>0</u8>
+							<u8>128</u8>
+							<u8>63</u8>
+							<u8>0</u8>
+							<u8>0</u8>
+							<u8>128</u8>
+							<u8>63</u8>
+							<u8>0</u8>
+							<u8>0</u8>
+							<u8>0</u8>
+							<u8>0</u8>
+						</array>
+					</object>
+				</array>
 			</object>
 		</object>
 	</object>

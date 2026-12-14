@@ -1,20 +1,21 @@
 <root>
-	<string name="guid">449d5843-a693-de43-a226-63f887949b14</string>
-	<string name="typeName">Sedulous.Materials.Pipeline.MaterialAsset</string>
+	<string name="guid">ad4f22c5-8a1e-45d0-863a-557c54634b2f</string>
+	<string name="typeName">Diligent.Materials.Pipeline.MaterialAsset</string>
+	<string name="source"/>
 	<array name="dataVersions" count="1">
-		<u64 name="type">6954260022368370024</u64>
+		<u64 name="type">16838745219832224092</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
 			<string name="fileName"/>
 			<array name="dataVersions" count="1">
-				<u64 name="type">14214410887517557523</u64>
-				<u32 name="version">3</u32>
+				<u64 name="type">17394344752076172663</u64>
+				<u32 name="version">4</u32>
 			</array>
 			<object>
 				<string name="name">CustomLighting</string>
-				<string name="shaderId">a528e41b-6551-ff4a-ab54-092386f34715</string>
+				<string name="shaderId">f8a8ea2e-8ad0-4fd0-ace1-1cd03c228e2f</string>
 				<string name="shaderName">11_CustomLighting</string>
 				<u32 name="shaderFlags">0</u32>
 				<u8 name="blendMode">0</u8>
@@ -146,6 +147,7 @@
 				<array name="textureIds" count="0"/>
 				<u8 name="samplerU">0</u8>
 				<u8 name="samplerV">0</u8>
+				<array name="effects" count="0"/>
 			</object>
 		</object>
 	</object>
