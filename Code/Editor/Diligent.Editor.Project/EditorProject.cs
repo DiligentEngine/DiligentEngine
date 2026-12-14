@@ -87,6 +87,9 @@ public sealed partial class EditorProject : IDisposable
     /// with one guid, the project's own answers, then the plugin listed first (KeepsIdentity).
     private readonly List<string> m_identityOrder = [];
 
+    /// PluginLinksRevision.
+    private ulong m_pluginLinksRevision;
+
     /// The cooked database over the sources, for the resources (ResourceDb).
     private readonly LayeredContentDatabase m_resourceDatabase;
 
@@ -527,6 +530,10 @@ public sealed partial class EditorProject : IDisposable
     /// The enabled plugins' content, linked into the source database as Plugins/&lt;id&gt;.
     public IReadOnlyList<PluginContentLink> PluginLinks => m_pluginLinks;
 
+    /// Counts the changes to the plugin content links: what keeps a copy of them (a sources mount,
+    /// the cook's keys) takes them again when it moves.
+    public ulong PluginLinksRevision => m_pluginLinksRevision;
+
     /// Brings the plugin content links in line with the plugins the manifest enables now (one
     /// turned on links its content, one turned off unlinks it), and the source database with them:
     /// the records that came and went, into `outChanges`.
@@ -557,6 +564,11 @@ public sealed partial class EditorProject : IDisposable
 
             m_contentMount.Link(link.Path, link.Content, link.ReadOnly);
             CollectEnvelopeFiles(link.Path, paths);
+        }
+
+        if ((paths.Count != 0) || (now.Count != m_pluginLinks.Count))
+        {
+            m_pluginLinksRevision++;
         }
 
         m_pluginLinks.Clear();

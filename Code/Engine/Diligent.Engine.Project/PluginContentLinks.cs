@@ -25,6 +25,12 @@ public sealed class PluginContentLink
     public string Sources = string.Empty;
 
     public bool ReadOnly;
+
+    /// The plugin's, from its manifest (empty when that does not read).
+    public string Version = string.Empty;
+
+    /// The engine's, not a project package: its content cooks per engine version too.
+    public bool Official;
 }
 
 public static class PluginContentLinks
@@ -32,7 +38,8 @@ public static class PluginContentLinks
     /// The content links of the plugins `settings` enables, for the project at `projectDir`,
     /// appended to `outLinks`: a project package's from its folder, an official plugin's from its
     /// package in this binary's checkout, else from the copy the editor distribution at `dataRoot`
-    /// keeps. A plugin with no Content/ has none.
+    /// keeps. A plugin with no Content/ has none. Each carries its plugin's version, read from the
+    /// package's manifest.
     public static void Find(string projectDir, ProjectSettings settings, string dataRoot,
         List<PluginContentLink> outLinks)
     {
@@ -60,6 +67,10 @@ public static class PluginContentLinks
             }
 
             string sources = IoPath.Join(package, ProjectLayout.SourcesDir);
+            PluginManifest manifest = new PluginManifest();
+            string version = PluginManifest.Load(package, manifest).IsOk
+                ? manifest.Version
+                : string.Empty;
             outLinks.Add(new PluginContentLink
             {
                 Id = entry.Id,
@@ -67,6 +78,8 @@ public static class PluginContentLinks
                 Content = content,
                 Sources = FileSystem.DirectoryExists(sources) ? sources : string.Empty,
                 ReadOnly = official && distribution,
+                Version = version,
+                Official = official,
             });
         }
     }

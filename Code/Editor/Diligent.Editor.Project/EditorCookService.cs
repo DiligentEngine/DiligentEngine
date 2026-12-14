@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Logging;
+using Diligent.Engine.Project;
 using Diligent.Pipeline.Cook;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
@@ -95,6 +96,13 @@ public sealed class EditorCookService : IDisposable
     private NativeFileSystem? m_cache;
     private JobSystem? m_jobs;
     private CookDriver? m_driver;
+
+    /// Each linked plugin's recipe salt, by id (its version, and the engine's for an official
+    /// one), read by the plan on the worker and changed only while no cook runs.
+    private Dictionary<string, ulong> m_pluginSalts = [];
+
+    /// The project's PluginLinksRevision, as last followed.
+    private ulong m_pluginLinksRevision = ulong.MaxValue;
     private Task? m_worker;
     private int m_cooking;
     private int m_finishedPending;
@@ -208,6 +216,18 @@ public sealed class EditorCookService : IDisposable
         m_driver = new CookDriver(project.SourceDb, project.CookedDb, builders, m_sources, m_cache,
             m_jobs);
 
+        // A plugin's content cooks when the project's reaches it, when it is shown (a page or a
+        // thumbnail asks for it) or once it has cooked; and again when its plugin's version
+        // changes.
+        m_pluginLinksRevision = ulong.MaxValue;
+        FollowPluginLinks();
+        m_driver.SetHeldBack(instance => PluginOfContent(instance.GetPath(), out _));
+        m_driver.SetRecipeSalt(instance =>
+            PluginOfContent(instance.GetPath(), out string plugin)
+                && m_pluginSalts.TryGetValue(plugin, out ulong salt)
+                ? salt
+                : 0);
+
         // Sources/ watched for external edits: a stat sweep, throttled from Update.
         m_watcher = m_sources.ChangeSource;
         m_watcher?.Track(string.Empty);
@@ -285,6 +305,7 @@ public sealed class EditorCookService : IDisposable
         }
 
         JoinWorker();
+        FollowPluginLinks();
         m_planRoots.Clear();
         m_planForce = force;
         StartPlan();
@@ -321,6 +342,7 @@ public sealed class EditorCookService : IDisposable
         }
 
         JoinWorker();
+        FollowPluginLinks();
         m_planRoots.Clear();
         foreach (Guid id in roots)
         {
@@ -329,6 +351,51 @@ public sealed class EditorCookService : IDisposable
 
         m_planForce = force;
         StartPlan();
+    }
+
+    /// The plugin whose linked content holds the record at `path` (Plugins/&lt;id&gt;/...), into
+    /// `outPlugin`; false for one of the project's own.
+    private static bool PluginOfContent(string path, out string outPlugin)
+    {
+        outPlugin = string.Empty;
+        if (!SourcePath.AfterFolder(path, ProjectLayout.PluginContentGroup,
+            out ReadOnlySpan<char> rest))
+        {
+            return false;
+        }
+
+        int slash = rest.IndexOf('/');
+        if (slash < 0)
+        {
+            return false;
+        }
+
+        outPlugin = rest[..slash].ToString();
+        return true;
+    }
+
+    /// Takes the project's plugin content links again when they changed: the sources mount's links
+    /// and the plugins' recipe salts. Main thread, while no cook runs.
+    private void FollowPluginLinks()
+    {
+        if ((m_project == null) || (m_sources == null)
+            || (m_project.PluginLinksRevision == m_pluginLinksRevision))
+        {
+            return;
+        }
+
+        m_pluginLinksRevision = m_project.PluginLinksRevision;
+        m_sources.UnlinkAll();
+        m_project.LinkSourceFolders(m_sources);
+
+        Dictionary<string, ulong> salts = [];
+        foreach (PluginContentLink link in m_project.PluginLinks)
+        {
+            string key = link.Official ? $"{link.Version}|{EngineVersion.Version}" : link.Version;
+            salts[link.Id] = Hashing.HashText(key);
+        }
+
+        m_pluginSalts = salts;
     }
 
     /// Phases 2 and 3: PrepareProducts on the main thread, then the build worker.

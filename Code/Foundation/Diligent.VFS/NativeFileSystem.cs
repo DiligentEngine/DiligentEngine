@@ -83,6 +83,9 @@ public sealed class NativeFileSystem
         return false;
     }
 
+    /// Takes every link away (what follows a changed set links it again).
+    public void UnlinkAll() => m_links.Clear();
+
     /// Whether a write to <paramref name="path"/> is refused: it is under a read-only link.
     public bool IsReadOnly(string path)
     {

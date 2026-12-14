@@ -25,6 +25,12 @@ public class PluginContentLinksTests
             Assert.True(CreateDirectory(IoPath.Join(data, "Plugins/torch/Sources")));
             Assert.True(CreateDirectory(IoPath.Join(data, "Plugins/plain"))); // no content
             Assert.True(CreateDirectory(IoPath.Join(project, "Plugins/Lamp/Content")));
+            {
+                PluginManifest manifest = new PluginManifest { Id = "lamp", Version = "2.1.0" };
+                Assert.True(WriteFile(
+                    IoPath.Join(project, $"Plugins/Lamp/{PluginManifest.FileName}"),
+                    System.Text.Encoding.UTF8.GetBytes(manifest.Write().Value)).IsOk);
+            }
 
             ProjectSettings settings = new ProjectSettings();
             foreach (string id in new[] { "torch", "plain", "lamp" })
@@ -52,6 +58,11 @@ public class PluginContentLinksTests
             Assert.Equal(IoPath.Join(project, "Plugins/Lamp/Content"), links[1].Content);
             Assert.Empty(links[1].Sources);
             Assert.False(links[1].ReadOnly);
+            Assert.True(links[0].Official);
+            Assert.False(links[1].Official);
+
+            // From the package's manifest; its cook key takes it.
+            Assert.Equal("2.1.0", links[1].Version);
 
             // In a distribution the official plugin's content is read-only; the project's own
             // package stays editable.
