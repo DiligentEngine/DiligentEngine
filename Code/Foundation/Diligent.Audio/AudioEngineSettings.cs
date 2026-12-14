@@ -1,5 +1,4 @@
 using System;
-using Diligent.VFS;
 
 namespace Diligent.Audio;
 
@@ -39,10 +38,6 @@ public sealed class AudioEngineSettings
     /// rather than stacking.
     public float DedupeWindowSeconds { get; set; } = 1.0f / 30.0f;
 
-    /// Optional, for streaming a clip addressed by path. A clip carrying its own source needs
-    /// none. BORROWED.
-    public IFileSystem? FileSystem { get; set; }
-
     /// Copies the settings wholesale, which is how the engine takes its OWN copy: the caller may
     /// keep, change or free what it passed without the running engine noticing.
     public void CopyFrom(AudioEngineSettings other)
@@ -58,6 +53,5 @@ public sealed class AudioEngineSettings
         StealFadeSeconds = other.StealFadeSeconds;
         DyingVoiceCapacity = other.DyingVoiceCapacity;
         DedupeWindowSeconds = other.DedupeWindowSeconds;
-        FileSystem = other.FileSystem;
     }
 }

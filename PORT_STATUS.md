@@ -717,22 +717,29 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
         merge, the bus graph and its effect chains, named custom buses reconciled BY NAME across a
         layout rebuild (a kept bus updating in place, a removed one handing its voices back alive),
         run and scene groups with their lazily made children and the gains that flow down them,
-        the music slot per run, the file system bridge a streamed voice pages through, and the
-        headless pump that makes all of it deterministic without a device. 51 cases, the Beef's
-        own, for 71 in the suite
-      Six divergences. The VFS procs table is allocated off the unmanaged heap and its callbacks
-      are `[UnmanagedCallersOnly]` statics taking the engine as a `GCHandle`, the shape the physics
-      world needed for the same two reasons. A registered payload's frames are PINNED arrays
-      rather than the Beef's lists, because the resource manager holds the payload by reference and
-      a managed array may move under it. `AudioClip` is IDisposable where the Beef had a
+        the music slot per run, and the headless pump that makes all of it deterministic without
+        a device. 51 cases, the Beef's own, for 71 in the suite. Since reworked upstream: the
+        mixer runs over an audio backend's output (`IAudioOutput`, a node graph of groups,
+        filters, a delay, a DSP stage, a splitter and voices), `MiniaudioBackend` its first
+        backend holding all of the mixer's miniaudio contact, `AudioBackends` the registry, and a
+        streamed or compressed clip decoded ahead of its voice into an `AudioPcmStream` filled
+        by a job on the global job system. The file system bridge, the resource manager and
+        `AudioEngineSettings.FileSystem` are gone, and with them the stream name case: 68 in the
+        suite, `AudioBackendTests` the Beef's 6 new cases
+      Divergences. The backend's DSP stage and stream voice reach their managed object through a
+      `GCHandle` the node holds, their callbacks `[UnmanagedCallersOnly]` statics, the shape the
+      physics world needed for the same two reasons. `IAudioOutput` and `IAudioBackend` are
+      INTERFACES where the Beef had abstract classes, as `IStream` is, and CA1716 renames four of
+      the output's members: `SuspendDevice`, `ResumeDevice`, `StartNode`, `StopNode`, and
+      `Connect`'s `source` and `target`. A decoded clip's frames are PINNED arrays rather than the
+      Beef's lists, because the output holds them by reference and a managed array may move
+      under it. The suite RUNS ONE CASE AT A TIME (`Parallelism.cs`): the backend registry and
+      the global job system are process wide, as the Beef's were. `AudioClip` is IDisposable where the Beef had a
       destructor, so its ForgetClip hook runs on disposal; the engine also forgets every clip at
       shutdown, so a missed Dispose costs a registration held until then rather than a dangling
       read. The reverberator's `volatile float` fields become plain fields read and written through
       `Volatile`, C# forbidding a volatile float. `AudioBusNames.NameOf` grows a default arm
-      answering the empty name, C# having no exhaustive switch over an enum. And
-      `AppendStreamName(String, key)` becomes `StreamName(key)` returning a string, C# having no
-      append-to-String idiom; its suite still pins that a key with its top bit set survives the hex
-      round trip, which is the Android tagged-pointer bug that found it
+      answering the empty name, C# having no exhaustive switch over an enum
 - [x] `Input` (3,636 code, 2,639 tests). Named actions over physical bindings: the map and its
       sets as pure data, the flat Binding record each source reads its own fields out of, the
       serialization and validation both halves of the asset path share, the rebind capture and the
@@ -1644,7 +1651,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       what records the cue-to-clip edge a reimport travels along. A streamed clip takes a
       re-openable source over the instance's data stream rather than any bytes, so the mount pages
       it as it plays. 12 cases, the Beef's own, including the one that plays a streamed clip right
-      through the engine's file system bridge.
+      through the engine (decoded ahead of its voice since the backend rework).
       Two divergences, both the collector's doing: a factory no longer deletes the record it read,
       so a stored type that is not ours is a failed pattern match answering null, and the fixture
       is IDisposable rather than having a destructor. Every read is BOUNDED as the Beef's was,

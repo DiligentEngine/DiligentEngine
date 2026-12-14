@@ -1,7 +1,6 @@
+using System;
 using System.Collections.Generic;
 using Diligent.Core;
-using Diligent.Core.IO;
-using MiniAudio;
 
 namespace Diligent.Audio;
 
@@ -9,56 +8,33 @@ namespace Diligent.Audio;
 /// nested here so none of them is part of the module's surface.
 public sealed unsafe partial class AudioEngine
 {
-    /// One open stream handed to the backend through the bridge.
-    private sealed class BridgedFile
-    {
-        public IStream? Stream { get; set; }
-    }
-
-    /// A clip registered with the backend's resource manager.
+    /// A clip decoded for the output, and the buffers made over it. The output does not copy, so
+    /// this owns the frames; the clip being disposed takes this entry out first (ForgetClip).
     ///
-    /// The manager holds the payload BY REFERENCE and does not copy it, so this owns the decoded
-    /// frames; a compressed clip's encoded bytes are the clip's, and the clip being disposed takes
-    /// this entry out first (ForgetClip).
-    ///
-    /// The Beef's frames were a List it deleted; here the arrays are PINNED, because the backend
-    /// keeps the pointer it was handed and a managed array may move. Freed with the entry.
+    /// The Beef's frames were a List it deleted; here they are arrays PINNED for as long as a
+    /// buffer is over them, because the output keeps the address it was handed and a managed array
+    /// may move.
     private sealed class RegisteredClip
     {
-        /// BORROWED.
-        public AudioClip? Clip { get; set; }
-
         public float[] DecodedFrames { get; set; } = [];
 
-        public ulong DecodedFrameCount { get; set; }
+        public AudioBufferId Buffer { get; set; }
 
-        public uint DecodedChannels { get; set; }
-
-        public bool Registered { get; set; }
-
-        /// The mono variant, for a spatial play of a multi channel clip.
-        public bool MonoRegistered { get; set; }
-
+        /// The spatial downmix.
         public float[] MonoFrames { get; set; } = [];
 
-        public ulong MonoFrameCount { get; set; }
+        public AudioBufferId MonoBuffer { get; set; }
 
-        /// The encoded bytes, pinned for a clip registered compressed.
-        public System.Runtime.InteropServices.GCHandle EncodedPin { get; set; }
+        /// Did not decode: not tried again.
+        public bool Failed { get; set; }
 
         public System.Runtime.InteropServices.GCHandle DecodedPin { get; set; }
 
         public System.Runtime.InteropServices.GCHandle MonoPin { get; set; }
 
-        /// Lets go of every pin. The payload outlives the engine by exactly this much: it is freed
-        /// once nothing can be reading it.
+        /// Lets go of every pin, once no buffer is over the frames.
         public void Unpin()
         {
-            if (EncodedPin.IsAllocated)
-            {
-                EncodedPin.Free();
-            }
-
             if (DecodedPin.IsAllocated)
             {
                 DecodedPin.Free();
@@ -71,31 +47,68 @@ public sealed unsafe partial class AudioEngine
         }
     }
 
+    /// A stream voice's decoding ahead, and the job filling it now (null or done: none).
+    private sealed class EngineStream : IDisposable
+    {
+        public EngineStream(AudioClip clip)
+        {
+            Clip = clip;
+            FillWork = Stream.Fill;
+        }
+
+        public AudioPcmStream Stream { get; } = new AudioPcmStream();
+
+        public Counter? Fill { get; set; }
+
+        /// The fill, as the job runs it: made once rather than per fill.
+        public Action FillWork { get; }
+
+        /// What it decodes: a clip being disposed waits for its fill (ForgetClip). BORROWED.
+        public AudioClip Clip { get; }
+
+        public bool Filling => (Fill is not null) && (Fill.Value != 0);
+
+        public void Dispose() => Stream.Dispose();
+    }
+
     private struct DedupeEntry
     {
         public double Time;
         public VoiceHandle Handle;
     }
 
-    /// One link of an effect chain, typed so teardown calls the right destroy.
+    /// One link of an effect chain.
     private struct BusEffectNode
     {
         public AudioBusEffectKind Kind;
-        public mab_node* Node;
+        public AudioNodeId Node;
 
-        /// Set only for a reverb, whose state lives here rather than in C.
+        /// Set only for a reverb, whose state lives here rather than in the backend.
         public ReverbNode? Reverb;
     }
 
-    /// A reverberator wrapped in a graph node: the maths is ours, the node is the backend's.
-    private sealed class ReverbNode
+    /// The engine's reverb as the output's DSP stage: the maths is ours, the node is the
+    /// backend's.
+    private sealed class ReverbNode : IAudioDsp
     {
-        public mab_node* Node { get; set; }
+        public AudioNodeId Node { get; set; }
 
         public FreeverbState State { get; } = new FreeverbState();
 
-        /// This node as the user word the backend hands its process callback.
-        public System.Runtime.InteropServices.GCHandle Self { get; set; }
+        /// One block, ON THE AUDIO THREAD. Anything but stereo passes straight through:
+        /// Freeverb's topology IS a stereo one, and a wrong-width guess is worse than no reverb.
+        public void Process(float* framesIn, float* framesOut, uint frames, uint channels)
+        {
+            if ((channels == 2) && State.IsInitialized)
+            {
+                State.ProcessStereo(framesIn, framesOut, frames);
+            }
+            else
+            {
+                long bytes = (long)frames * channels * sizeof(float);
+                System.Buffer.MemoryCopy(framesIn, framesOut, bytes, bytes);
+            }
+        }
     }
 
     /// A named CUSTOM bus, realised as one more group parented per the layout.
@@ -113,7 +126,7 @@ public sealed unsafe partial class AudioEngine
 
         public bool Muted { get; set; }
 
-        public mab_sound_group* Group { get; set; }
+        public AudioNodeId Group { get; set; }
 
         public List<BusEffectNode> Effects { get; } = [];
 
@@ -121,9 +134,9 @@ public sealed unsafe partial class AudioEngine
         /// a child per run and per scene: a voice on this bus routes scene child, run child, this
         /// bus, so the run's and the scene's stop, pause, mute and gains reach it through the
         /// graph.
-        public Dictionary<ulong, nint> RunChildren { get; } = [];
+        public Dictionary<ulong, AudioNodeId> RunChildren { get; } = [];
 
-        public Dictionary<ulong, nint> SceneChildren { get; } = [];
+        public Dictionary<ulong, AudioNodeId> SceneChildren { get; } = [];
     }
 
     /// A value eased from `From` to `To` over `Duration` seconds; inactive is settled.
@@ -163,7 +176,10 @@ public sealed unsafe partial class AudioEngine
     /// One pool slot.
     private sealed class VoiceSlot
     {
-        public mab_sound* Sound { get; set; }
+        public AudioNodeId Voice { get; set; }
+
+        /// A stream voice's decoding ahead (OWNED until retired).
+        public EngineStream? Stream { get; set; }
 
         /// While it plays; invalid when free.
         public VoiceHandle Handle { get; set; }
@@ -205,12 +221,12 @@ public sealed unsafe partial class AudioEngine
         /// A splitter at the END of the chain: its first output is the dry path to the group, its
         /// second feeds the scene's send reverb in parallel. Null when the voice was played with
         /// no send.
-        public mab_node* SplitterNode { get; set; }
+        public AudioNodeId SplitterNode { get; set; }
 
         public float ReverbSend { get; set; }
 
-        /// The distance filter, between the sound and its group.
-        public mab_node* LowpassNode { get; set; }
+        /// The distance filter, between the voice and its group.
+        public AudioNodeId LowpassNode { get; set; }
 
         public float LowpassFloorHz { get; set; }
 
@@ -224,11 +240,13 @@ public sealed unsafe partial class AudioEngine
     /// A stolen voice's tail, fading out where nothing can address it.
     private sealed class DyingVoice
     {
-        public mab_sound* Sound { get; set; }
+        public AudioNodeId Voice { get; set; }
 
-        public mab_node* Lowpass { get; set; }
+        public AudioNodeId Lowpass { get; set; }
 
-        public mab_node* Splitter { get; set; }
+        public AudioNodeId Splitter { get; set; }
+
+        public EngineStream? Stream { get; set; }
 
         public AudioClip? Clip { get; set; }
     }
@@ -239,7 +257,7 @@ public sealed unsafe partial class AudioEngine
         /// The run whose groups this scene nests under; nought is the buses.
         public ulong RunGroup { get; set; }
 
-        public nint[] Groups { get; } = new nint[AudioBusCount.Count];
+        public AudioNodeId[] Groups { get; } = new AudioNodeId[AudioBusCount.Count];
 
         public bool Paused { get; set; }
 
@@ -259,7 +277,7 @@ public sealed unsafe partial class AudioEngine
     /// run parent under these instead of the buses.
     private sealed class RunGroupData
     {
-        public nint[] Groups { get; } = new nint[AudioBusCount.Count];
+        public AudioNodeId[] Groups { get; } = new AudioNodeId[AudioBusCount.Count];
 
         public float[] BusGain { get; } = [1.0f, 1.0f, 1.0f, 1.0f];
 

@@ -375,25 +375,6 @@ public sealed class AudioEngineSceneTests
         Assert.False(engine.IsValidHandle(voice));
     }
 
-    /// A streamed clip's name carries its key through hex and back whole, a key with its top bit
-    /// set included (when the key was a heap address, Android's tagged top byte made a signed read
-    /// overflow, so the clip never opened).
-    [Fact]
-    public void AStreamNameCarriesAnyKey()
-    {
-        ulong[] keys = [0x7FFF12345678, 0xB400007566E45E90, ulong.MaxValue, 0];
-        foreach (ulong bits in keys)
-        {
-            string name = AudioEngine.StreamName(bits);
-            Assert.True(AudioEngine.TryParseStreamName(name, out ulong key));
-            Assert.Equal(bits, key);
-        }
-
-        Assert.False(AudioEngine.TryParseStreamName("dclip:12", out _));
-        Assert.False(AudioEngine.TryParseStreamName("dstream:", out _));
-        Assert.False(AudioEngine.TryParseStreamName("dstream:zz", out _));
-    }
-
     /// A clip disposed while it plays: the engine stops its voices (a compressed clip's decode
     /// reads the clip's own bytes) and lets go of what it registered for it, and another clip's
     /// voice is untouched. A clip made afterwards plays as itself.

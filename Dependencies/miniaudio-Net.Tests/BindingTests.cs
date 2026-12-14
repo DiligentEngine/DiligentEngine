@@ -1,7 +1,6 @@
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using System.Text;
 using Xunit;
 
 using static MiniAudio.MiniAudioNative;
@@ -16,7 +15,7 @@ namespace MiniAudio.Tests;
 ///
 /// The Beef shipped no probe for this dependency. These cases are what one would have had to
 /// prove anyway: the library linked and reports its version, a no-device engine comes up at the
-/// format it was asked for, a voice registered from decoded frames plays and its samples reach
+/// format it was asked for, a voice over decoded frames plays and its samples reach
 /// the mixer's output, a group's volume reaches the voices routed through it, the node graph
 /// wires up, a custom node's processing runs on the pump, and a decoder reads back what was
 /// encoded.
@@ -48,7 +47,7 @@ public unsafe class BindingTests
     [Fact]
     public void ANoDeviceEngineComesUpAtTheFormatItWasAskedFor()
     {
-        mab_engine* engine = mab_engine_create(null, 1, 1, Channels, SampleRate);
+        mab_engine* engine = mab_engine_create(1, 1, Channels, SampleRate);
         Assert.True(engine != null);
         try
         {
@@ -83,7 +82,7 @@ public unsafe class BindingTests
     [Fact]
     public void AVoiceFromDecodedFramesPlaysIntoTheMixersOutput()
     {
-        mab_engine* engine = mab_engine_create(null, 1, 1, Channels, SampleRate);
+        mab_engine* engine = mab_engine_create(1, 1, Channels, SampleRate);
         Assert.True(engine != null);
         try
         {
@@ -92,14 +91,11 @@ public unsafe class BindingTests
             float[] source = new float[256 * Channels];
             Array.Fill(source, 0.5f);
 
-            byte[] name = Terminated("tone");
             fixed (float* frames = source)
-            fixed (byte* namePtr = name)
             {
-                Assert.Equal(0, mab_register_decoded_data(engine, namePtr, frames, 256,
-                    (uint)mab_format.F32, Channels, SampleRate));
-
-                mab_sound* sound = mab_sound_create_from_file(engine, namePtr, 0, null);
+                // Over the frames as they are, not copied: they outlive the sound.
+                mab_sound* sound = mab_sound_create_from_pcm(engine, frames, 256, Channels,
+                    SampleRate, 0);
                 Assert.True(sound != null);
                 try
                 {
@@ -150,7 +146,7 @@ public unsafe class BindingTests
     [Fact]
     public void AGroupsVolumeReachesTheVoicesRoutedThroughIt()
     {
-        mab_engine* engine = mab_engine_create(null, 1, 1, Channels, SampleRate);
+        mab_engine* engine = mab_engine_create(1, 1, Channels, SampleRate);
         Assert.True(engine != null);
         try
         {
@@ -163,17 +159,16 @@ public unsafe class BindingTests
 
                 float[] source = new float[256 * Channels];
                 Array.Fill(source, 1.0f);
-                byte[] name = Terminated("loud");
                 fixed (float* frames = source)
-                fixed (byte* namePtr = name)
                 {
-                    Assert.Equal(0, mab_register_decoded_data(engine, namePtr, frames, 256,
-                        (uint)mab_format.F32, Channels, SampleRate));
-
-                    mab_sound* sound = mab_sound_create_from_file(engine, namePtr, 0, group);
+                    mab_sound* sound = mab_sound_create_from_pcm(engine, frames, 256, Channels,
+                        SampleRate, 0);
                     Assert.True(sound != null);
                     try
                     {
+                        // Made playing into the endpoint, so routed onto the group by hand.
+                        Assert.Equal(0, mab_node_attach_output_bus(mab_sound_get_node(sound), 0,
+                            mab_sound_group_get_node(group), 0));
                         Assert.Equal(0, mab_sound_start(sound));
 
                         float[] output = new float[64 * Channels];
@@ -209,7 +204,7 @@ public unsafe class BindingTests
     [Fact]
     public void TheEffectNodesWireIntoTheGraphAndGo()
     {
-        mab_engine* engine = mab_engine_create(null, 1, 1, Channels, SampleRate);
+        mab_engine* engine = mab_engine_create(1, 1, Channels, SampleRate);
         Assert.True(engine != null);
         try
         {
@@ -251,7 +246,7 @@ public unsafe class BindingTests
     public void ACustomNodesProcessingRunsOnThePump()
     {
         s_processed = 0;
-        mab_engine* engine = mab_engine_create(null, 1, 1, Channels, SampleRate);
+        mab_engine* engine = mab_engine_create(1, 1, Channels, SampleRate);
         Assert.True(engine != null);
         try
         {
@@ -341,13 +336,6 @@ public unsafe class BindingTests
         {
             framesOut[i] = 0.0f;
         }
-    }
-
-    private static byte[] Terminated(string text)
-    {
-        byte[] bytes = new byte[Encoding.UTF8.GetByteCount(text) + 1];
-        _ = Encoding.UTF8.GetBytes(text, bytes);
-        return bytes;
     }
 
     /// A 16 bit mono WAV of a rising ramp: 44 bytes of header and one sample a frame.

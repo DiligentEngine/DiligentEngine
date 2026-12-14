@@ -14,7 +14,7 @@ namespace MiniAudio;
  * A result of nought is success, which is miniaudio's own convention.
  */
 
-/// The engine's mixer, its device, and its resource manager.
+/// The engine's mixer and its device.
 public readonly struct mab_engine;
 
 /// One playing voice.
@@ -28,9 +28,6 @@ public readonly struct mab_decoder;
 
 /// Anything that can be wired into the graph.
 public readonly struct mab_node;
-
-/// The bridge that lets a streamed voice page out of the engine's own file system.
-public readonly struct mab_vfs;
 
 /// The sample format, as miniaudio numbers them.
 public enum mab_format : uint
@@ -52,7 +49,7 @@ public enum mab_attenuation : uint
     Exponential = 3,
 }
 
-/// What a seek offset is measured from, as the bridge receives it.
+/// What a seek offset is measured from, as a decoder's byte source receives it.
 public enum mab_seek_origin
 {
     Start = 0,
@@ -60,48 +57,8 @@ public enum mab_seek_origin
     End = 2,
 }
 
-/// What the file system bridge answers with.
-///
-/// These are called from miniaudio's OWN JOB THREADS, which page a streamed voice in, so an
-/// implementation must be safe to call from a thread it does not own. A handle is whatever the
-/// open answers.
-///
-/// The Beef declared these as `function` pointers; the C# counterpart is an unmanaged function
-/// pointer, which means the managed implementations carry [UnmanagedCallersOnly] and capture
-/// nothing. That is not a restriction the binding adds: a callback miniaudio invokes on its own
-/// thread could never have been a closure.
-[StructLayout(LayoutKind.Sequential)]
-public unsafe struct mab_vfs_callbacks
-{
-    /// Null means the path is not there.
-    public delegate* unmanaged[Cdecl]<void*, byte*, void*> OnOpen;
-
-    public delegate* unmanaged[Cdecl]<void*, void*, void> OnClose;
-
-    /// How many bytes were actually read; short means the end.
-    public delegate* unmanaged[Cdecl]<void*, void*, void*, nuint, nuint> OnRead;
-
-    /// Nought on success.
-    public delegate* unmanaged[Cdecl]<void*, void*, long, int, int> OnSeek;
-
-    /// The cursor, or negative on failure.
-    public delegate* unmanaged[Cdecl]<void*, void*, long> OnTell;
-
-    /// The size in bytes, or negative when it is not known.
-    public delegate* unmanaged[Cdecl]<void*, void*, long> OnSize;
-}
-
 public static unsafe partial class MiniAudioNative
 {
-    /// A voice DECODES AS IT PLAYS from its source rather than being held decoded.
-    public const uint MAB_SOUND_FLAG_STREAM = 0x00000001;
-
-    /// Decode the whole thing up front.
-    public const uint MAB_SOUND_FLAG_DECODE = 0x00000002;
-
-    /// Load on a worker rather than blocking the caller.
-    public const uint MAB_SOUND_FLAG_ASYNC = 0x00000004;
-
     /// No resampler at all, which is cheaper for a voice that never changes pitch.
     public const uint MAB_SOUND_FLAG_NO_PITCH = 0x00000010;
 
@@ -110,21 +67,13 @@ public static unsafe partial class MiniAudioNative
 
     private const string LibraryName = "miniaudio";
 
-    // ---- the file system bridge ----
-
-    [LibraryImport(LibraryName)]
-    public static partial mab_vfs* mab_vfs_create(mab_vfs_callbacks* callbacks, void* user);
-
-    [LibraryImport(LibraryName)]
-    public static partial void mab_vfs_destroy(mab_vfs* vfs);
-
     // ---- the engine ----
 
     /// A NO DEVICE engine plays nothing and is pumped by hand through the read below, which
     /// is what makes the mixer testable without an audio device at all.
     [LibraryImport(LibraryName)]
-    public static partial mab_engine* mab_engine_create(mab_vfs* vfs, uint listenerCount,
-        int noDevice, uint channels, uint sampleRate);
+    public static partial mab_engine* mab_engine_create(uint listenerCount, int noDevice,
+        uint channels, uint sampleRate);
 
     [LibraryImport(LibraryName)]
     public static partial void mab_engine_destroy(mab_engine* engine);
@@ -176,21 +125,26 @@ public static unsafe partial class MiniAudioNative
     public static partial void mab_engine_listener_set_enabled(mab_engine* engine, uint index,
         int enabled);
 
-    /// The resource manager holds these BY REFERENCE, so the bytes must outlive every voice
-    /// playing them.
-    [LibraryImport(LibraryName)]
-    public static partial int mab_register_encoded_data(mab_engine* engine, byte* name,
-        void* data, nuint sizeInBytes);
-
-    [LibraryImport(LibraryName)]
-    public static partial int mab_register_decoded_data(mab_engine* engine, byte* name,
-        void* frames, ulong frameCount, uint format, uint channels, uint sampleRate);
-
     // ---- sounds and groups ----
 
+    /// Over decoded interleaved float frames the caller holds: not copied, so they outlive the
+    /// sound. It plays into the endpoint until attached elsewhere.
     [LibraryImport(LibraryName)]
-    public static partial mab_sound* mab_sound_create_from_file(mab_engine* engine, byte* name,
-        uint flags, mab_sound_group* group);
+    public static partial mab_sound* mab_sound_create_from_pcm(mab_engine* engine, float* frames,
+        ulong frameCount, uint channels, uint sampleRate, uint flags);
+
+    /// Pulling from `read`, which reaches `user` until the sound is destroyed. `read` (user,
+    /// outFrames, frames) reads up to `frames` interleaved float frames into `outFrames`, on the
+    /// AUDIO THREAD, and returns how many, nought being the end; it must neither allocate nor
+    /// block. The Beef's mab_pcm_read_proc typealias.
+    [LibraryImport(LibraryName)]
+    public static partial mab_sound* mab_sound_create_from_callback(mab_engine* engine,
+        delegate* unmanaged[Cdecl]<void*, float*, ulong, ulong> read, void* user, uint channels,
+        uint sampleRate, uint flags);
+
+    /// Stops at once, where it is.
+    [LibraryImport(LibraryName)]
+    public static partial int mab_sound_stop(mab_sound* sound);
 
     [LibraryImport(LibraryName)]
     public static partial void mab_sound_destroy(mab_sound* sound);
@@ -331,6 +285,10 @@ public static unsafe partial class MiniAudioNative
     [LibraryImport(LibraryName)]
     public static partial mab_node* mab_hpf_node_create(mab_engine* engine, double cutoff,
         uint order);
+
+    [LibraryImport(LibraryName)]
+    public static partial int mab_hpf_node_set_cutoff(mab_node* node, mab_engine* engine,
+        double cutoff, uint order);
 
     [LibraryImport(LibraryName)]
     public static partial void mab_hpf_node_destroy(mab_node* node);

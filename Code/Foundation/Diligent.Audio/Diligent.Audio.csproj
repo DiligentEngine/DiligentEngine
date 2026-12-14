@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The audio engine over miniaudio: the mixer, its voices and buses, and the reverberator.
+  <!-- The audio engine over an audio backend's output, miniaudio its first backend: the mixer,
+       its voices and buses, and the reverberator.
        Decoding is Diligent.Audio.Codec's, in the same namespace.
 
        HEADLESS is a first class mode: the mixer is pumped by hand from the update, which is what
@@ -15,12 +16,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The stream name helpers are the module own, as the Beef internal ones were, and its
-         suite checks a key with its top bit set survives the hex round trip: when the key was
-         a heap address, a tagged top byte made a signed read overflow and the clip never
-         opened. -->
-    <InternalsVisibleTo Include="Diligent.Audio.Tests" />
-
     <!-- A cue's InstanceId keys the engine audio's one shot state, as the Beef's
          `using internal Sedulous.Audio` reached it. -->
     <InternalsVisibleTo Include="Diligent.Engine.Audio" />
@@ -28,7 +23,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Core\Diligent.Core.csproj" />
-    <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
     <ProjectReference Include="..\Diligent.Audio.Codec\Diligent.Audio.Codec.csproj" />
     <ProjectReference Include="..\..\..\Dependencies\miniaudio-Net\miniaudio.Net.csproj" />
   </ItemGroup>

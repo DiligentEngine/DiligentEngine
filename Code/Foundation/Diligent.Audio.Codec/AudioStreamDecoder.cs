@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core.IO;
@@ -21,7 +22,10 @@ public sealed unsafe class AudioStreamDecoder : IDisposable
 {
     private mab_decoder* m_decoder;
     private ReadOnlyMemory<byte> m_bytes;
-    private ulong m_position; // in m_bytes
+
+    /// The bytes as a list (a clip's encoded data), read where they are, else null.
+    private List<byte>? m_list;
+    private ulong m_position; // in the bytes
     private IStream? m_stream; // OWNED
     private GCHandle m_self;
 
@@ -40,6 +44,18 @@ public sealed unsafe class AudioStreamDecoder : IDisposable
     {
         Close();
         m_bytes = bytes;
+        return Open(&ReadMemory, &SeekMemory);
+    }
+
+    /// Over <paramref name="bytes"/>, which outlive the decoder and do not change while it is
+    /// open: a clip's encoded data, read in place rather than copied. False when they are not
+    /// decodable audio.
+    public bool OpenMemory(List<byte> bytes)
+    {
+        ArgumentNullException.ThrowIfNull(bytes);
+
+        Close();
+        m_list = bytes;
         return Open(&ReadMemory, &SeekMemory);
     }
 
@@ -69,6 +85,7 @@ public sealed unsafe class AudioStreamDecoder : IDisposable
         (m_stream as IDisposable)?.Dispose();
         m_stream = null;
         m_bytes = default;
+        m_list = null;
         m_position = 0;
         Channels = 0;
         SampleRate = 0;
@@ -140,6 +157,10 @@ public sealed unsafe class AudioStreamDecoder : IDisposable
         }
     }
 
+    /// The bytes an OpenMemory gave, whichever form they came in.
+    private ReadOnlySpan<byte> Bytes =>
+        (m_list is not null) ? CollectionsMarshal.AsSpan(m_list) : m_bytes.Span;
+
     private static AudioStreamDecoder Self(void* user) =>
         (AudioStreamDecoder)GCHandle.FromIntPtr((nint)user).Target!;
 
@@ -147,12 +168,13 @@ public sealed unsafe class AudioStreamDecoder : IDisposable
     private static nuint ReadMemory(void* user, void* outBytes, nuint bytes)
     {
         AudioStreamDecoder self = Self(user);
-        ulong length = (ulong)self.m_bytes.Length;
+        ReadOnlySpan<byte> all = self.Bytes;
+        ulong length = (ulong)all.Length;
         ulong left = length - System.Math.Min(self.m_position, length);
         int count = (int)System.Math.Min(left, (ulong)bytes);
         if (count > 0)
         {
-            self.m_bytes.Span.Slice((int)self.m_position, count)
+            all.Slice((int)self.m_position, count)
                 .CopyTo(new Span<byte>(outBytes, count));
         }
 
@@ -164,7 +186,7 @@ public sealed unsafe class AudioStreamDecoder : IDisposable
     private static int SeekMemory(void* user, long offset, int origin)
     {
         AudioStreamDecoder self = Self(user);
-        long length = self.m_bytes.Length;
+        long length = self.Bytes.Length;
         long start = (origin == (int)mab_seek_origin.Start) ? 0
             : (origin == (int)mab_seek_origin.Current) ? (long)self.m_position : length;
         long target = start + offset;

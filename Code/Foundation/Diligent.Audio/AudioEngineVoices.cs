@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
-using MiniAudio;
 
 using static Diligent.Core.Math;
-using static MiniAudio.MiniAudioNative;
 
 namespace Diligent.Audio;
 
@@ -47,19 +45,41 @@ public sealed unsafe partial class AudioEngine
             return recent.Handle;
         }
 
-        bool wantMonoDownmix = parameters.Spatial && (clip.Channels > 1) && !clip.Stream;
-        if (parameters.Spatial && (clip.Channels > 1))
+        // A streamed clip, and one kept compressed, decode ahead of the voice; the rest decode
+        // whole before it plays.
+        bool decodesAhead = clip.Stream || clip.KeepCompressed;
+        bool spatial = parameters.Spatial && m_features.Spatial;
+        if (parameters.Spatial && !m_features.Spatial)
         {
-            WarnAboutSpatialMultichannel(clip);
+            Lacks(1 << 3, "3D voices");
         }
 
-        // The name the resource manager knows the payload by, which is the clip's own instance id
-        // under a prefix saying which form of it this is.
-        string name;
-        if (clip.Stream)
+        bool wantMonoDownmix = spatial && (clip.Channels > 1) && !decodesAhead;
+        if (spatial && (clip.Channels > 1))
         {
-            m_streamClips[clipKey] = clip;
-            name = StreamName(clipKey);
+            WarnAboutSpatialMultichannel(decodesAhead);
+        }
+
+        // What the voice plays: a buffer of the decoded clip, or a stream decoding it ahead.
+        AudioVoiceDesc desc = new AudioVoiceDesc { Spatial = spatial };
+        EngineStream? stream = null;
+        if (decodesAhead)
+        {
+            if (!m_features.Streams)
+            {
+                Lacks(1 << 4, "stream voices (streamed and compressed clips)");
+                return new VoiceHandle();
+            }
+
+            stream = new EngineStream(clip);
+            if (!stream.Stream.Open(clip))
+            {
+                stream.Dispose();
+                Console.Error.WriteLine("Audio: a clip failed to decode, so it is not playable");
+                return new VoiceHandle();
+            }
+
+            desc.Stream = stream.Stream;
         }
         else
         {
@@ -69,14 +89,15 @@ public sealed unsafe partial class AudioEngine
                 return new VoiceHandle();
             }
 
-            bool useMonoVariant = wantMonoDownmix && registered.MonoRegistered;
-            name = (useMonoVariant ? "dclipm:" : "dclip:") + clipKey.ToString("X",
-                System.Globalization.CultureInfo.InvariantCulture);
+            desc.Buffer = (wantMonoDownmix && registered.MonoBuffer.IsValid)
+                ? registered.MonoBuffer
+                : registered.Buffer;
         }
 
         int slotIndex = AcquireSlot(clip.Stream, parameters.Priority);
         if (slotIndex < 0)
         {
+            RetireStream(stream);
             return new VoiceHandle();
         }
 
@@ -92,14 +113,14 @@ public sealed unsafe partial class AudioEngine
 
         // A known custom bus overrides the fixed one. An unknown name warns once and falls back: a
         // typo in content must never silence a game.
-        mab_sound_group* group = GroupFor(parameters.SceneGroup, runGroup, parameters.Bus);
+        AudioNodeId group = GroupFor(parameters.SceneGroup, runGroup, parameters.Bus);
         int customBusIndex = -1;
         string busName = parameters.BusName.IsEmpty ? string.Empty
             : new string(parameters.BusName.Span);
         if (busName.Length > 0)
         {
             customBusIndex = FindCustomBus(busName);
-            if ((customBusIndex >= 0) && (m_customBuses[customBusIndex].Group is not null))
+            if ((customBusIndex >= 0) && m_customBuses[customBusIndex].Group.IsValid)
             {
                 group = CustomGroupFor(parameters.SceneGroup, runGroup, customBusIndex);
             }
@@ -116,23 +137,25 @@ public sealed unsafe partial class AudioEngine
             }
         }
 
-        uint flags = clip.Stream ? MAB_SOUND_FLAG_STREAM : 0;
-        byte[] nameZ = NullTerminated(name);
-        fixed (byte* namePtr = nameZ)
+        IAudioOutput output = m_output!;
+        slot.Voice = output.CreateVoice(desc);
+        if (!slot.Voice.IsValid)
         {
-            slot.Sound = mab_sound_create_from_file(m_engine, namePtr, flags, group);
-        }
-
-        if (slot.Sound is null)
-        {
+            RetireStream(stream);
             Console.Error.WriteLine("Audio: a voice failed to start for a clip");
             return new VoiceHandle();
+        }
+
+        slot.Stream = stream;
+        if (group.IsValid)
+        {
+            _ = output.Connect(slot.Voice, 0, group);
         }
 
         slot.State = parameters.StartPaused ? VoiceState.Paused : VoiceState.Playing;
         slot.Priority = parameters.Priority;
         slot.Started = ++m_playSerial;
-        slot.Spatial = parameters.Spatial;
+        slot.Spatial = spatial;
         slot.Position = parameters.Position;
         slot.Volume = parameters.Volume;
         slot.Pitch = parameters.Pitch;
@@ -145,19 +168,29 @@ public sealed unsafe partial class AudioEngine
         slot.Clip = clip;
         slot.Looping = parameters.Loop || clip.Loop;
 
-        SpliceDistanceLowpass(slot, parameters, group);
+        if (spatial)
+        {
+            SpliceDistanceLowpass(slot, parameters, group);
+        }
+
         SpliceReverbSend(slot, parameters, group);
         ApplyVoiceParams(slot, parameters, clip);
         if (parameters.StartSeconds > 0.0f)
         {
-            _ = ma_sound_seek_to_second(slot.Sound, parameters.StartSeconds);
+            SeekSlot(slot, parameters.StartSeconds);
+        }
+
+        // A stream's first blocks are decoded now, so the voice has them when it starts.
+        if ((stream is not null) && !stream.Filling)
+        {
+            stream.Stream.Fill();
         }
 
         // A paused scene's or run's group is halted, so a voice started under it stays frozen until
         // it resumes, on a custom bus as on a fixed one.
         if (!parameters.StartPaused)
         {
-            _ = mab_sound_start(slot.Sound);
+            output.StartNode(slot.Voice, 0);
         }
 
         Handle<VoiceTag> made = m_handles.Allocate((uint)slotIndex);
@@ -174,19 +207,19 @@ public sealed unsafe partial class AudioEngine
     /// A spatial play of a multi channel clip is a mistake worth naming once.
     ///
     /// Three dimensional imaging wants ONE channel: a stereo source placed at a point is two
-    /// sources at that point, which images as nothing in particular. An in memory clip is
-    /// downmixed for real; a streamed one plays as it is, since decoding it twice to fix an import
-    /// is worse than the imaging.
-    private void WarnAboutSpatialMultichannel(AudioClip clip)
+    /// sources at that point, which images as nothing in particular. A clip decoded whole is
+    /// downmixed for real; one decoded ahead (streamed, or kept compressed) plays as it is, since
+    /// decoding it twice to fix an import is worse than the imaging.
+    private void WarnAboutSpatialMultichannel(bool decodesAhead)
     {
-        if (clip.Stream)
+        if (decodesAhead)
         {
             if (!m_warnedStreamStereoSpatial)
             {
                 m_warnedStreamStereoSpatial = true;
-                Console.Error.WriteLine("Audio: a STREAMED multi channel clip is being "
-                    + "spatialised; reimport it forced to mono for correct imaging; further such "
-                    + "warnings are suppressed");
+                Console.Error.WriteLine("Audio: a STREAMED or compressed multi channel clip is "
+                    + "being spatialised; reimport it forced to mono for correct imaging; further "
+                    + "such warnings are suppressed");
             }
         }
         else if (!m_warnedMonoDownmix)
@@ -198,25 +231,30 @@ public sealed unsafe partial class AudioEngine
         }
     }
 
-    /// Splices the distance filter between the sound and its group. It is wholly per voice; a floor
+    /// Splices the distance filter between the voice and its group. It is wholly per voice; a floor
     /// of nought puts no node in the chain at all.
     private void SpliceDistanceLowpass(VoiceSlot slot, AudioPlayParams parameters,
-        mab_sound_group* group)
+        AudioNodeId group)
     {
-        if (!parameters.Spatial || (parameters.DistanceLowpassHz <= 0.0f) || (group is null))
+        if ((parameters.DistanceLowpassHz <= 0.0f) || !group.IsValid)
         {
             return;
         }
 
-        mab_node* node = mab_lpf_node_create(m_engine, OpenCutoffHz, LowpassOrder);
-        if (node is null)
+        if (!m_features.Filters)
+        {
+            Lacks(1 << 1, "filters (bus effects, the distance low-pass)");
+            return;
+        }
+
+        IAudioOutput output = m_output!;
+        AudioNodeId node = output.CreateFilter(AudioFilterKind.Lowpass, OpenCutoffHz);
+        if (!node.IsValid)
         {
             return;
         }
 
-        mab_node* groupNode = mab_sound_group_get_node(group);
-        if ((mab_node_attach_output_bus(node, 0, groupNode, 0) == 0)
-            && (mab_node_attach_output_bus(mab_sound_get_node(slot.Sound), 0, node, 0) == 0))
+        if (output.Connect(node, 0, group) && output.Connect(slot.Voice, 0, node))
         {
             slot.LowpassNode = node;
             slot.LowpassFloorHz = parameters.DistanceLowpassHz;
@@ -228,17 +266,23 @@ public sealed unsafe partial class AudioEngine
         }
         else
         {
-            mab_lpf_node_destroy(node);
+            output.DestroyNode(node);
+            _ = output.Connect(slot.Voice, 0, group);
         }
     }
 
     /// Splices the send: a splitter at the end of the chain whose first output is the dry path and
     /// whose second feeds the scene's send reverb in PARALLEL.
-    private void SpliceReverbSend(VoiceSlot slot, AudioPlayParams parameters,
-        mab_sound_group* group)
+    private void SpliceReverbSend(VoiceSlot slot, AudioPlayParams parameters, AudioNodeId group)
     {
-        if ((parameters.ReverbSend <= 0.0f) || (parameters.SceneGroup == 0) || (group is null))
+        if ((parameters.ReverbSend <= 0.0f) || (parameters.SceneGroup == 0) || !group.IsValid)
         {
+            return;
+        }
+
+        if (!m_features.Splitters)
+        {
+            Lacks(1 << 5, "splitters (the reverb send)");
             return;
         }
 
@@ -248,72 +292,76 @@ public sealed unsafe partial class AudioEngine
             return;
         }
 
+        IAudioOutput output = m_output!;
         float send = Clamp(parameters.ReverbSend, 0.0f, 1.0f);
-        mab_node* splitter = mab_splitter_node_create(m_engine);
-        if (splitter is null)
+        AudioNodeId splitter = output.CreateSplitter();
+        if (!splitter.IsValid)
         {
             return;
         }
 
         // The chain's current end feeds the splitter, and the splitter feeds both paths.
-        mab_node* tail = (slot.LowpassNode is not null)
-            ? slot.LowpassNode
-            : mab_sound_get_node(slot.Sound);
-        mab_node* groupNode = mab_sound_group_get_node(group);
-
-        if ((mab_node_attach_output_bus(splitter, 0, groupNode, 0) == 0)
-            && (mab_node_attach_output_bus(splitter, 1, sendReverb.Node, 0) == 0)
-            && (mab_node_attach_output_bus(tail, 0, splitter, 0) == 0))
+        AudioNodeId tail = slot.LowpassNode.IsValid ? slot.LowpassNode : slot.Voice;
+        if (output.Connect(splitter, 0, group) && output.Connect(splitter, 1, sendReverb.Node)
+            && output.Connect(tail, 0, splitter))
         {
-            _ = mab_node_set_output_bus_volume(splitter, 1, send);
+            output.SetOutputGain(splitter, 1, send);
             slot.SplitterNode = splitter;
             slot.ReverbSend = send;
         }
         else
         {
-            mab_splitter_node_destroy(splitter);
+            output.DestroyNode(splitter);
+            _ = output.Connect(tail, 0, group);
         }
     }
 
-    private static void ApplyVoiceParams(VoiceSlot slot, AudioPlayParams parameters,
-        AudioClip clip)
+    private void ApplyVoiceParams(VoiceSlot slot, AudioPlayParams parameters, AudioClip clip)
     {
-        mab_sound_set_volume(slot.Sound, parameters.Volume * clip.Gain);
-        mab_sound_set_pitch(slot.Sound, parameters.Pitch);
-        mab_sound_set_looping(slot.Sound, (byte)(slot.Looping ? 1 : 0));
+        IAudioOutput output = m_output!;
+        output.SetVolume(slot.Voice, parameters.Volume * clip.Gain);
+        output.SetPitch(slot.Voice, parameters.Pitch);
 
-        if (slot.Looping && ((clip.LoopStartFrame > 0) || (clip.LoopEndFrame > 0)))
+        ulong loopEnd = (clip.LoopEndFrame > 0) ? clip.LoopEndFrame : 0;
+        if (slot.Stream is not null)
         {
-            ulong loopEnd = (clip.LoopEndFrame > 0) ? clip.LoopEndFrame : clip.FrameCount;
-            _ = mab_sound_set_loop_point_frames(slot.Sound, clip.LoopStartFrame, loopEnd);
-        }
-
-        if (parameters.Spatial)
-        {
-            mab_sound_set_spatialization_enabled(slot.Sound, 1);
-            mab_sound_set_positioning_absolute(slot.Sound);
-            mab_sound_set_position(slot.Sound, parameters.Position.X, parameters.Position.Y,
-                parameters.Position.Z);
-            mab_sound_set_velocity(slot.Sound, parameters.Velocity.X, parameters.Velocity.Y,
-                parameters.Velocity.Z);
-            mab_sound_set_attenuation_model(slot.Sound, (uint)parameters.AttenuationModel);
-            mab_sound_set_min_distance(slot.Sound, parameters.MinDistance);
-            mab_sound_set_max_distance(slot.Sound, parameters.MaxDistance);
-            mab_sound_set_rolloff(slot.Sound, parameters.Rolloff);
-            mab_sound_set_doppler_factor(slot.Sound, parameters.DopplerFactor);
-            if ((parameters.ConeInnerAngleDegrees < 360.0f)
-                || (parameters.ConeOuterAngleDegrees < 360.0f))
-            {
-                mab_sound_set_cone(slot.Sound,
-                    parameters.ConeInnerAngleDegrees * DegreesToRadians,
-                    parameters.ConeOuterAngleDegrees * DegreesToRadians,
-                    parameters.ConeOuterGain);
-            }
+            // A stream's loop is its writer's: it wraps the decoder.
+            slot.Stream.Stream.SetLooping(slot.Looping);
+            slot.Stream.Stream.SetLoopPoints(clip.LoopStartFrame, loopEnd);
         }
         else
         {
-            mab_sound_set_spatialization_enabled(slot.Sound, 0);
-            mab_sound_set_pan(slot.Sound, parameters.Pan);
+            output.SetLooping(slot.Voice, slot.Looping);
+            if (slot.Looping && ((clip.LoopStartFrame > 0) || (clip.LoopEndFrame > 0)))
+            {
+                output.SetLoopPoints(slot.Voice, clip.LoopStartFrame, loopEnd);
+            }
+        }
+
+        if (slot.Spatial)
+        {
+            AudioSpatialParams spatial = new AudioSpatialParams
+            {
+                AttenuationModel = parameters.AttenuationModel,
+                MinDistance = parameters.MinDistance,
+                MaxDistance = parameters.MaxDistance,
+                Rolloff = parameters.Rolloff,
+                DopplerFactor = parameters.DopplerFactor,
+            };
+            if ((parameters.ConeInnerAngleDegrees < 360.0f)
+                || (parameters.ConeOuterAngleDegrees < 360.0f))
+            {
+                spatial.ConeInnerRadians = parameters.ConeInnerAngleDegrees * DegreesToRadians;
+                spatial.ConeOuterRadians = parameters.ConeOuterAngleDegrees * DegreesToRadians;
+                spatial.ConeOuterGain = parameters.ConeOuterGain;
+            }
+
+            output.SetSpatialParams(slot.Voice, spatial);
+            output.SetPosition(slot.Voice, parameters.Position, parameters.Velocity);
+        }
+        else
+        {
+            output.SetPan(slot.Voice, parameters.Pan);
         }
     }
 
@@ -341,7 +389,7 @@ public sealed unsafe partial class AudioEngine
             ulong fade = System.Math.Max(
                 (ulong)((System.Math.Max(fadeSeconds, 0.0f) * 1000.0f) + 0.5f),
                 FadeMilliseconds);
-            _ = mab_sound_stop_with_fade_ms(slot.Sound, fade);
+            m_output!.StopNode(slot.Voice, fade);
             slot.State = VoiceState.Stopping;
         }
     }
@@ -373,7 +421,7 @@ public sealed unsafe partial class AudioEngine
                 return;
             }
 
-            _ = mab_sound_stop_with_fade_ms(slot.Sound, FadeMilliseconds);
+            m_output!.StopNode(slot.Voice, FadeMilliseconds);
             slot.State = VoiceState.Paused;
             return;
         }
@@ -383,16 +431,12 @@ public sealed unsafe partial class AudioEngine
             return;
         }
 
-        // The scheduled stop is cleared first, or starting again would run straight back into the
-        // fade that was already in flight.
-        mab_sound_reset_stop_time_and_fade(slot.Sound);
-        mab_sound_set_fade_in_ms(slot.Sound, 0.0f, 1.0f, FadeMilliseconds);
-        _ = mab_sound_start(slot.Sound);
+        m_output!.StartNode(slot.Voice, FadeMilliseconds);
         slot.State = VoiceState.Playing;
     }
 
     /// Moves the voice's cursor to `seconds` into its clip (a sequence keeping a sound on its
-    /// playhead). A streamed clip may land at the nearest block its codec can seek to.
+    /// playhead). A stream decodes on from there, its cursor told at once.
     public void SeekVoice(VoiceHandle handle, float seconds)
     {
         VoiceSlot? slot = Resolve(handle);
@@ -401,7 +445,22 @@ public sealed unsafe partial class AudioEngine
             return;
         }
 
-        _ = ma_sound_seek_to_second(slot.Sound, System.Math.Max(0.0f, seconds));
+        SeekSlot(slot, seconds);
+    }
+
+    private void SeekSlot(VoiceSlot slot, float seconds)
+    {
+        float at = System.Math.Max(0.0f, seconds);
+        if (slot.Stream is not null)
+        {
+            AudioPcmStream pcm = slot.Stream.Stream;
+            pcm.Seek((ulong)((double)at * pcm.SampleRate));
+            ScheduleFill(slot.Stream);
+        }
+        else if (slot.Voice.IsValid)
+        {
+            m_output!.Seek(slot.Voice, at);
+        }
     }
 
     public bool IsPlaying(VoiceHandle handle)
@@ -435,11 +494,9 @@ public sealed unsafe partial class AudioEngine
         outStatus.LowpassCutoffHz = slot.LowpassCutoffHz;
         outStatus.ReverbSend = slot.ReverbSend;
 
-        float cursor = 0.0f;
-        if (mab_sound_get_cursor_seconds(slot.Sound, &cursor) == 0)
-        {
-            outStatus.CursorSeconds = cursor;
-        }
+        outStatus.CursorSeconds = (slot.Stream is not null)
+            ? slot.Stream.Stream.CursorSeconds
+            : m_output!.CursorSeconds(slot.Voice);
 
         return true;
     }
@@ -463,7 +520,7 @@ public sealed unsafe partial class AudioEngine
 
         slot.VolumeRamp = default;
         slot.Volume = target;
-        mab_sound_set_volume(slot.Sound,
+        m_output!.SetVolume(slot.Voice,
             target * ((slot.Clip is not null) ? slot.Clip.Gain : 1.0f));
     }
 
@@ -487,7 +544,7 @@ public sealed unsafe partial class AudioEngine
 
         slot.PitchRamp = default;
         slot.Pitch = target;
-        mab_sound_set_pitch(slot.Sound, target);
+        m_output!.SetPitch(slot.Voice, target);
     }
 
     public void SetVoicePan(VoiceHandle handle, float pan)
@@ -498,7 +555,7 @@ public sealed unsafe partial class AudioEngine
             return;
         }
 
-        mab_sound_set_pan(slot.Sound, pan);
+        m_output!.SetPan(slot.Voice, pan);
     }
 
     public void SetVoiceLooping(VoiceHandle handle, bool loop)
@@ -510,7 +567,14 @@ public sealed unsafe partial class AudioEngine
         }
 
         slot.Looping = loop;
-        mab_sound_set_looping(slot.Sound, (byte)(loop ? 1 : 0));
+        if (slot.Stream is not null)
+        {
+            slot.Stream.Stream.SetLooping(loop);
+        }
+        else
+        {
+            m_output!.SetLooping(slot.Voice, loop);
+        }
     }
 
     /// The per frame spatial sync. The velocity is what shifts the pitch of something moving.
@@ -523,8 +587,7 @@ public sealed unsafe partial class AudioEngine
         }
 
         slot.Position = position;
-        mab_sound_set_position(slot.Sound, position.X, position.Y, position.Z);
-        mab_sound_set_velocity(slot.Sound, velocity.X, velocity.Y, velocity.Z);
+        m_output!.SetPosition(slot.Voice, position, velocity);
     }
 
     /// Scales the send live. A no op on a voice played without one: the splitter only splices at
@@ -532,13 +595,13 @@ public sealed unsafe partial class AudioEngine
     public void SetVoiceReverbSend(VoiceHandle handle, float send)
     {
         VoiceSlot? slot = Resolve(handle);
-        if ((slot is null) || (slot.SplitterNode is null))
+        if ((slot is null) || !slot.SplitterNode.IsValid)
         {
             return;
         }
 
         slot.ReverbSend = Clamp(send, 0.0f, 1.0f);
-        _ = mab_node_set_output_bus_volume(slot.SplitterNode, 1, slot.ReverbSend);
+        m_output!.SetOutputGain(slot.SplitterNode, 1, slot.ReverbSend);
     }
 
     /// The addressable voices now, appended to `outVoices` (what a debugger lists, or a test that
@@ -554,13 +617,5 @@ public sealed unsafe partial class AudioEngine
                 outVoices.Add(m_voices[i].Handle);
             }
         }
-    }
-
-    /// A UTF-8, NUL terminated copy, which is what the backend's name taking entry points want.
-    private static byte[] NullTerminated(string text)
-    {
-        byte[] bytes = new byte[System.Text.Encoding.UTF8.GetByteCount(text) + 1];
-        _ = System.Text.Encoding.UTF8.GetBytes(text, bytes);
-        return bytes;
     }
 }

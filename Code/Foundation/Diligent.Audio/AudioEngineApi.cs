@@ -1,20 +1,13 @@
-using System;
-using System.Globalization;
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 using Diligent.Core;
-using Diligent.Core.IO;
-using MiniAudio;
 
 using static Diligent.Core.Math;
-using static MiniAudio.MiniAudioNative;
 
 namespace Diligent.Audio;
 
-/// Music, scenes, runs, the listener, and the file system bridge.
+/// Music, scenes, runs and the listener.
 public sealed unsafe partial class AudioEngine
 {
-    public uint ListenerCount => m_initialized ? mab_engine_get_listener_count(m_engine) : 0;
+    public uint ListenerCount => m_initialized ? m_output!.ListenerCount : 0;
 
     // ==================== music ====================
 
@@ -33,7 +26,7 @@ public sealed unsafe partial class AudioEngine
         VoiceSlot? current = Resolve((run is not null) ? run.MusicVoice : m_musicVoice);
         if ((current is not null) && (current.State != VoiceState.Stopping))
         {
-            _ = mab_sound_stop_with_fade_ms(current.Sound, fadeMs);
+            m_output!.StopNode(current.Voice, fadeMs);
             current.State = VoiceState.Stopping;
         }
 
@@ -54,7 +47,7 @@ public sealed unsafe partial class AudioEngine
         VoiceSlot? slot = Resolve(handle);
         if ((slot is not null) && (fadeMs > 0))
         {
-            mab_sound_set_fade_in_ms(slot.Sound, 0.0f, 1.0f, fadeMs);
+            m_output!.FadeIn(slot.Voice, fadeMs);
         }
 
         SetMusicVoice(run, handle);
@@ -67,8 +60,7 @@ public sealed unsafe partial class AudioEngine
         VoiceSlot? slot = Resolve((run is not null) ? run.MusicVoice : m_musicVoice);
         if ((slot is not null) && (slot.State != VoiceState.Stopping))
         {
-            _ = mab_sound_stop_with_fade_ms(slot.Sound,
-                (ulong)((Max(fadeSeconds, 0.0f) * 1000.0f) + 0.5f));
+            m_output!.StopNode(slot.Voice, (ulong)((Max(fadeSeconds, 0.0f) * 1000.0f) + 0.5f));
             slot.State = VoiceState.Stopping;
         }
 
@@ -134,34 +126,24 @@ public sealed unsafe partial class AudioEngine
         data.Paused = paused;
         for (int bus = 0; bus < AudioBusCount.Count; bus++)
         {
-            nint group = data.Groups[bus];
-            if (group == 0)
+            AudioNodeId group = data.Groups[bus];
+            if (!group.IsValid)
             {
                 continue;
             }
 
-            if (paused)
-            {
-                // A group IS a sound, so the same fade then stop declick applies: halting the
-                // group node freezes every voice routed through it in place.
-                _ = mab_sound_group_stop_with_fade_ms((mab_sound_group*)group, FadeMilliseconds);
-            }
-            else
-            {
-                mab_sound_group_reset_stop_time_and_fade((mab_sound_group*)group);
-                mab_sound_group_set_fade_in_ms((mab_sound_group*)group, 0.0f, 1.0f,
-                    FadeMilliseconds);
-                _ = mab_sound_group_start((mab_sound_group*)group);
-            }
+            // The same fade then stop declick as a voice's: halting the group node freezes every
+            // voice routed through it in place.
+            SetGroupPaused(group, paused);
         }
 
         // Its children under the custom buses halt the same way: a voice on a named bus routes
         // through the scene's child of that bus.
         foreach (CustomBusData bus in m_customBuses)
         {
-            if (bus.SceneChildren.TryGetValue(sceneGroup, out nint child))
+            if (bus.SceneChildren.TryGetValue(sceneGroup, out AudioNodeId child))
             {
-                SetGroupPaused((mab_sound_group*)child, paused);
+                SetGroupPaused(child, paused);
             }
         }
     }
@@ -208,8 +190,8 @@ public sealed unsafe partial class AudioEngine
             }
 
             // The splice is on the scene's own child group: group, reverb, then the bus.
-            mab_sound_group* group = GroupFor(sceneGroup, 0, AudioBus.Effects);
-            if ((group is null) || (group == m_busGroups[(int)AudioBus.Effects]))
+            AudioNodeId group = GroupFor(sceneGroup, 0, AudioBus.Effects);
+            if (!group.IsValid || (group == m_busGroups[(int)AudioBus.Effects]))
             {
                 return;
             }
@@ -220,10 +202,9 @@ public sealed unsafe partial class AudioEngine
                 return;
             }
 
-            mab_node* effectsNode = mab_sound_group_get_node(m_busGroups[(int)AudioBus.Effects]);
-            _ = mab_node_attach_output_bus(data.Reverb.Node, 0, effectsNode, 0);
-            _ = mab_node_attach_output_bus(mab_sound_group_get_node(group), 0, data.Reverb.Node,
-                0);
+            AudioNodeId effectsNode = m_busGroups[(int)AudioBus.Effects];
+            _ = m_output!.Connect(data.Reverb.Node, 0, effectsNode);
+            _ = m_output.Connect(group, 0, data.Reverb.Node);
         }
 
         data.ReverbWet = Clamp(parameters.Wet, 0.0f, 1.0f);
@@ -305,7 +286,7 @@ public sealed unsafe partial class AudioEngine
             }
             else if (slot.State != VoiceState.Stopping)
             {
-                _ = mab_sound_stop_with_fade_ms(slot.Sound, fadeMs);
+                m_output!.StopNode(slot.Voice, fadeMs);
                 slot.State = VoiceState.Stopping;
             }
         }
@@ -335,18 +316,18 @@ public sealed unsafe partial class AudioEngine
         // included, with the same declick as a scene group's pause.
         for (int bus = 0; bus < AudioBusCount.Count; bus++)
         {
-            if (run.Groups[bus] != 0)
+            if (run.Groups[bus].IsValid)
             {
-                SetGroupPaused((mab_sound_group*)run.Groups[bus], paused);
+                SetGroupPaused(run.Groups[bus], paused);
             }
         }
 
         // Its children under the custom buses halt the same way.
         foreach (CustomBusData bus in m_customBuses)
         {
-            if (bus.RunChildren.TryGetValue(runGroup, out nint child))
+            if (bus.RunChildren.TryGetValue(runGroup, out AudioNodeId child))
             {
-                SetGroupPaused((mab_sound_group*)child, paused);
+                SetGroupPaused(child, paused);
             }
         }
     }
@@ -454,7 +435,7 @@ public sealed unsafe partial class AudioEngine
     public void SetListenerTransformIndexed(uint index, Float3 position, Float3 forward,
         Float3 up, Float3 velocity)
     {
-        if (!m_initialized || (index >= mab_engine_get_listener_count(m_engine)))
+        if (!m_initialized || (index >= m_output!.ListenerCount))
         {
             return;
         }
@@ -465,115 +446,16 @@ public sealed unsafe partial class AudioEngine
             m_listenerPosition = position;
         }
 
-        mab_engine_listener_set_position(m_engine, index, position.X, position.Y, position.Z);
-        mab_engine_listener_set_direction(m_engine, index, forward.X, forward.Y, forward.Z);
-        mab_engine_listener_set_world_up(m_engine, index, up.X, up.Y, up.Z);
-        mab_engine_listener_set_velocity(m_engine, index, velocity.X, velocity.Y, velocity.Z);
+        m_output.SetListener(index, position, forward, up, velocity);
     }
 
     public void SetListenerEnabled(uint index, bool enabled)
     {
-        if (!m_initialized || (index >= mab_engine_get_listener_count(m_engine)))
+        if (!m_initialized || (index >= m_output!.ListenerCount))
         {
             return;
         }
 
-        mab_engine_listener_set_enabled(m_engine, index, (byte)(enabled ? 1 : 0));
-    }
-
-    // ==================== the file system bridge ====================
-    //
-    // These are called from the BACKEND'S OWN THREADS, which page a streamed voice in, so nothing
-    // here may touch anything the caller's thread mutates.
-
-    /// The name a streamed clip's voice opens it by: its key (the clip's instance id) in hex.
-    internal static string StreamName(ulong key)
-        => "dstream:" + key.ToString("X", CultureInfo.InvariantCulture);
-
-    /// The key a streamed clip's name carries, read back as written.
-    internal static bool TryParseStreamName(ReadOnlySpan<char> name, out ulong key)
-    {
-        key = 0;
-        if (!name.StartsWith("dstream:", StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        return ulong.TryParse(name[8..], NumberStyles.HexNumber, CultureInfo.InvariantCulture,
-            out key);
-    }
-
-    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static void* VfsOpen(void* user, byte* path)
-    {
-        AudioEngine engine = (AudioEngine)GCHandle.FromIntPtr((nint)user).Target!;
-        string name = System.Text.Encoding.UTF8.GetString(
-            MemoryMarshal.CreateReadOnlySpanFromNullTerminated(path));
-        IStream? stream = engine.OpenBridgedStream(name);
-        if (stream is null)
-        {
-            return null;
-        }
-
-        BridgedFile file = new BridgedFile { Stream = stream };
-        return (void*)GCHandle.ToIntPtr(GCHandle.Alloc(file));
-    }
-
-    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static void VfsClose(void* user, void* file)
-    {
-        GCHandle handle = GCHandle.FromIntPtr((nint)file);
-        BridgedFile bridged = (BridgedFile)handle.Target!;
-        (bridged.Stream as IDisposable)?.Dispose();
-        handle.Free();
-    }
-
-    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static nuint VfsRead(void* user, void* file, void* destination, nuint bytes)
-    {
-        BridgedFile bridged = (BridgedFile)GCHandle.FromIntPtr((nint)file).Target!;
-        int read = bridged.Stream!.Read(new Span<byte>(destination, (int)bytes));
-        return (read > 0) ? (nuint)read : 0;
-    }
-
-    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static int VfsSeek(void* user, void* file, long offset, int origin)
-    {
-        BridgedFile bridged = (BridgedFile)GCHandle.FromIntPtr((nint)file).Target!;
-        System.IO.SeekOrigin mapped = (mab_seek_origin)origin switch
-        {
-            mab_seek_origin.Start => System.IO.SeekOrigin.Begin,
-            mab_seek_origin.Current => System.IO.SeekOrigin.Current,
-            _ => System.IO.SeekOrigin.End,
-        };
-        return (bridged.Stream!.Seek(offset, mapped) < 0) ? 1 : 0;
-    }
-
-    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static long VfsTell(void* user, void* file)
-        => ((BridgedFile)GCHandle.FromIntPtr((nint)file).Target!).Stream!.Tell();
-
-    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static long VfsSize(void* user, void* file)
-        => ((BridgedFile)GCHandle.FromIntPtr((nint)file).Target!).Stream!.Size();
-
-    /// Resolves a name the backend asked for.
-    ///
-    /// A "dstream:" prefix names a registered stream clip, whose source opens a FRESH stream per
-    /// voice; anything else goes through the optional mount, so a game may stream music straight
-    /// off the virtual file system.
-    private IStream? OpenBridgedStream(string path)
-    {
-        if (TryParseStreamName(path, out ulong key))
-        {
-            if (!m_streamClips.TryGetValue(key, out AudioClip? clip))
-            {
-                return null;
-            }
-
-            return clip?.StreamSource?.OpenStream();
-        }
-
-        return m_settings.FileSystem?.Open(path, Diligent.Core.IO.FileMode.Read);
+        m_output.SetListenerEnabled(index, enabled);
     }
 }

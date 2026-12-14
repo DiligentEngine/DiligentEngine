@@ -1,7 +1,4 @@
 using System.Collections.Generic;
-using MiniAudio;
-
-using static MiniAudio.MiniAudioNative;
 
 namespace Diligent.Audio;
 
@@ -14,32 +11,31 @@ public sealed unsafe partial class AudioEngine
     /// The group a voice on this bus, in this scene or run, belongs to: the scene's child (under
     /// its run's child, or the bus outside a run), else the run's child, else the bus. The child
     /// groups are created LAZILY, so a scene or run that never plays on a bus never pays for one.
-    private mab_sound_group* GroupFor(ulong sceneGroup, ulong runGroup, AudioBus bus)
+    private AudioNodeId GroupFor(ulong sceneGroup, ulong runGroup, AudioBus bus)
     {
         int busIndex = BusIndex(bus);
 
         if ((sceneGroup != 0)
             && m_sceneGroups.TryGetValue(sceneGroup, out SceneGroupData? groups))
         {
-            if (groups.Groups[busIndex] == 0)
+            if (!groups.Groups[busIndex].IsValid)
             {
-                mab_sound_group* parent = RunParentFor(groups.RunGroup, busIndex);
-                if (parent is not null)
+                AudioNodeId parent = RunParentFor(groups.RunGroup, busIndex);
+                if (parent.IsValid)
                 {
-                    groups.Groups[busIndex] = (nint)mab_sound_group_create(m_engine, 0,
-                        mab_sound_group_get_node(parent));
+                    groups.Groups[busIndex] = MakeGroup(parent);
                 }
 
                 // A group born into a paused scene starts halted, or it would play.
-                if ((groups.Groups[busIndex] != 0) && groups.Paused)
+                if (groups.Groups[busIndex].IsValid && groups.Paused)
                 {
-                    _ = mab_sound_group_stop((mab_sound_group*)groups.Groups[busIndex]);
+                    m_output!.StopNode(groups.Groups[busIndex], 0);
                 }
             }
 
-            if (groups.Groups[busIndex] != 0)
+            if (groups.Groups[busIndex].IsValid)
             {
-                return (mab_sound_group*)groups.Groups[busIndex];
+                return groups.Groups[busIndex];
             }
         }
 
@@ -81,31 +77,29 @@ public sealed unsafe partial class AudioEngine
     }
 
     /// The run's child group under a bus, made lazily, or the bus itself outside a run.
-    private mab_sound_group* RunParentFor(ulong runGroup, int busIndex)
+    private AudioNodeId RunParentFor(ulong runGroup, int busIndex)
     {
         RunGroupData? run = FindRun(runGroup);
         if (run is not null)
         {
-            if ((run.Groups[busIndex] == 0) && (m_busGroups[busIndex] is not null))
+            if (!run.Groups[busIndex].IsValid && m_busGroups[busIndex].IsValid)
             {
-                run.Groups[busIndex] = (nint)mab_sound_group_create(m_engine, 0,
-                    mab_sound_group_get_node(m_busGroups[busIndex]));
-                if (run.Groups[busIndex] != 0)
+                run.Groups[busIndex] = MakeGroup(m_busGroups[busIndex]);
+                if (run.Groups[busIndex].IsValid)
                 {
-                    mab_sound_group_set_volume((mab_sound_group*)run.Groups[busIndex],
-                        RunGroupGain(run, busIndex));
+                    m_output!.SetVolume(run.Groups[busIndex], RunGroupGain(run, busIndex));
 
                     // A group born into a paused run starts halted, or it would play.
                     if (run.Paused)
                     {
-                        _ = mab_sound_group_stop((mab_sound_group*)run.Groups[busIndex]);
+                        m_output.StopNode(run.Groups[busIndex], 0);
                     }
                 }
             }
 
-            if (run.Groups[busIndex] != 0)
+            if (run.Groups[busIndex].IsValid)
             {
-                return (mab_sound_group*)run.Groups[busIndex];
+                return run.Groups[busIndex];
             }
         }
 
@@ -146,104 +140,99 @@ public sealed unsafe partial class AudioEngine
     {
         for (int bus = 0; bus < AudioBusCount.Count; bus++)
         {
-            if (run.Groups[bus] != 0)
+            if (run.Groups[bus].IsValid)
             {
-                mab_sound_group_set_volume((mab_sound_group*)run.Groups[bus],
-                    RunGroupGain(run, bus));
+                m_output!.SetVolume(run.Groups[bus], RunGroupGain(run, bus));
             }
         }
 
         for (int i = 0; i < m_customBuses.Count; i++)
         {
-            if (m_customBuses[i].RunChildren.TryGetValue(runGroup, out nint child))
+            if (m_customBuses[i].RunChildren.TryGetValue(runGroup, out AudioNodeId child))
             {
-                mab_sound_group_set_volume((mab_sound_group*)child, RunCustomGain(run, i));
+                m_output!.SetVolume(child, RunCustomGain(run, i));
             }
         }
     }
 
     /// The run's child under custom bus `index`, made lazily; the bus itself outside a run.
-    private mab_sound_group* CustomRunChild(ulong runGroup, int index)
+    private AudioNodeId CustomRunChild(ulong runGroup, int index)
     {
         CustomBusData bus = m_customBuses[index];
         RunGroupData? run = FindRun(runGroup);
-        if ((run is null) || (bus.Group is null))
+        if ((run is null) || !bus.Group.IsValid)
         {
             return bus.Group;
         }
 
-        if (bus.RunChildren.TryGetValue(runGroup, out nint found))
+        if (bus.RunChildren.TryGetValue(runGroup, out AudioNodeId found))
         {
-            return (mab_sound_group*)found;
+            return found;
         }
 
-        mab_sound_group* child = mab_sound_group_create(m_engine, 0,
-            mab_sound_group_get_node(bus.Group));
-        if (child is null)
+        AudioNodeId child = MakeGroup(bus.Group);
+        if (!child.IsValid)
         {
             return bus.Group;
         }
 
-        mab_sound_group_set_volume(child, RunCustomGain(run, index));
+        m_output!.SetVolume(child, RunCustomGain(run, index));
         if (run.Paused)
         {
-            _ = mab_sound_group_stop(child);
+            m_output.StopNode(child, 0);
         }
 
-        bus.RunChildren[runGroup] = (nint)child;
+        bus.RunChildren[runGroup] = child;
         return child;
     }
 
     /// The group a voice on custom bus `index` attaches to: its scene's child (under its run's
     /// child, or the bus outside a run), else its run's child, else the bus itself.
-    private mab_sound_group* CustomGroupFor(ulong sceneGroup, ulong runGroup, int index)
+    private AudioNodeId CustomGroupFor(ulong sceneGroup, ulong runGroup, int index)
     {
         CustomBusData bus = m_customBuses[index];
-        if (bus.Group is null)
+        if (!bus.Group.IsValid)
         {
-            return null;
+            return new AudioNodeId();
         }
 
-        mab_sound_group* runParent = CustomRunChild(runGroup, index);
+        AudioNodeId runParent = CustomRunChild(runGroup, index);
         if ((sceneGroup == 0)
             || !m_sceneGroups.TryGetValue(sceneGroup, out SceneGroupData? sceneData))
         {
             return runParent;
         }
 
-        if (bus.SceneChildren.TryGetValue(sceneGroup, out nint found))
+        if (bus.SceneChildren.TryGetValue(sceneGroup, out AudioNodeId found))
         {
-            return (mab_sound_group*)found;
+            return found;
         }
 
-        mab_sound_group* child = mab_sound_group_create(m_engine, 0,
-            mab_sound_group_get_node(runParent));
-        if (child is null)
+        AudioNodeId child = MakeGroup(runParent);
+        if (!child.IsValid)
         {
             return runParent;
         }
 
         if (sceneData.Paused)
         {
-            _ = mab_sound_group_stop(child);
+            m_output!.StopNode(child, 0);
         }
 
-        bus.SceneChildren[sceneGroup] = (nint)child;
+        bus.SceneChildren[sceneGroup] = child;
         return child;
     }
 
     /// Pauses or resumes a group with the declick a scene group's pause uses.
-    private void SetGroupPaused(mab_sound_group* group, bool paused)
+    private void SetGroupPaused(AudioNodeId group, bool paused)
     {
         if (paused)
         {
-            _ = mab_sound_group_stop_with_fade_ms(group, FadeMilliseconds);
+            m_output!.StopNode(group, FadeMilliseconds);
         }
         else
         {
-            mab_sound_group_reset_stop_time_and_fade(group);
-            mab_sound_group_set_fade_in_ms(group, 0.0f, 1.0f, FadeMilliseconds);
-            _ = mab_sound_group_start(group);
+            m_output!.StartNode(group, FadeMilliseconds);
         }
     }
 
@@ -279,19 +268,16 @@ public sealed unsafe partial class AudioEngine
 
         foreach (CustomBusData bus in m_customBuses)
         {
-            if (bus.RunChildren.Remove(runGroup, out nint child))
+            if (bus.RunChildren.Remove(runGroup, out AudioNodeId child))
             {
-                mab_sound_group_destroy((mab_sound_group*)child);
+                FreeNode(child);
             }
         }
 
         for (int bus = 0; bus < AudioBusCount.Count; bus++)
         {
-            if (run.Groups[bus] != 0)
-            {
-                mab_sound_group_destroy((mab_sound_group*)run.Groups[bus]);
-                run.Groups[bus] = 0;
-            }
+            FreeNode(run.Groups[bus]);
+            run.Groups[bus] = new AudioNodeId();
         }
 
         _ = m_runGroups.Remove(runGroup);
@@ -314,9 +300,9 @@ public sealed unsafe partial class AudioEngine
 
         foreach (CustomBusData bus in m_customBuses)
         {
-            if (bus.SceneChildren.Remove(sceneGroup, out nint child))
+            if (bus.SceneChildren.Remove(sceneGroup, out AudioNodeId child))
             {
-                mab_sound_group_destroy((mab_sound_group*)child);
+                FreeNode(child);
             }
         }
 
@@ -324,11 +310,8 @@ public sealed unsafe partial class AudioEngine
         DestroyReverbNode(data.SendReverb);
         for (int bus = 0; bus < AudioBusCount.Count; bus++)
         {
-            if (data.Groups[bus] != 0)
-            {
-                mab_sound_group_destroy((mab_sound_group*)data.Groups[bus]);
-                data.Groups[bus] = 0;
-            }
+            FreeNode(data.Groups[bus]);
+            data.Groups[bus] = new AudioNodeId();
         }
 
         _ = m_sceneGroups.Remove(sceneGroup);
@@ -349,11 +332,10 @@ public sealed unsafe partial class AudioEngine
             // because the dry path already reaches the bus.
             AudioReverbParams parameters = new AudioReverbParams { Wet = 1.0f, Dry = 0.0f };
             data.SendReverb = CreateReverbNode(parameters);
-            if ((data.SendReverb is not null)
-                && (m_busGroups[(int)AudioBus.Effects] is not null))
+            if ((data.SendReverb is not null) && m_busGroups[(int)AudioBus.Effects].IsValid)
             {
-                _ = mab_node_attach_output_bus(data.SendReverb.Node, 0,
-                    mab_sound_group_get_node(m_busGroups[(int)AudioBus.Effects]), 0);
+                _ = m_output!.Connect(data.SendReverb.Node, 0,
+                    m_busGroups[(int)AudioBus.Effects]);
             }
         }
 

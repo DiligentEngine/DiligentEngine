@@ -41,20 +41,20 @@ Both were found by writing this suite, and both are pinned by it.
 
 ## The callbacks are unmanaged function pointers
 
-`mab_vfs_callbacks` and the custom node's processing are `delegate* unmanaged[Cdecl]<...>`, where
-the Beef had `function` pointers. The managed implementations therefore carry
-`[UnmanagedCallersOnly]` and **capture nothing**.
+A decoder's byte source, a sound's PCM read and the custom node's processing are
+`delegate* unmanaged[Cdecl]<...>`, where the Beef had `function` pointers. The managed
+implementations therefore carry `[UnmanagedCallersOnly]` and **capture nothing**.
 
-That is not a restriction the binding adds. miniaudio calls the VFS bridge from **its own job
-threads**, which page a streamed voice in, and calls the custom node on the **audio thread**,
-where the processing must neither allocate nor block because everything else waiting on the mixer
-is waiting on it. A callback under those rules could never have been a closure.
+That is not a restriction the binding adds. miniaudio calls a sound's PCM read and the custom node
+on the **audio thread**, where the work must neither allocate nor block because everything else
+waiting on the mixer is waiting on it. A callback under those rules could never have been a
+closure.
 
 ## What the suite pins
 
 The Beef shipped no probe for this dependency, so these are what one would have had to prove
 anyway: the library linked and reports its version; a no-device engine comes up at the format it
-was asked for; a voice registered from decoded frames plays and its samples reach the mixer's
+was asked for; a voice over decoded frames plays and its samples reach the mixer's
 output with its cursor moving; a group turned down to nothing silences the voice routed through
 it, which is what a submix is; every effect node comes up, attaches to the endpoint and goes; a
 custom node's processing runs on the pump; and the standalone decoder reads back the ramp from a

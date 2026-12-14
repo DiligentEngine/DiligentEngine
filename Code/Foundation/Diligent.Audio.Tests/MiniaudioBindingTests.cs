@@ -33,7 +33,7 @@ public sealed unsafe class MiniaudioBindingTests
     [Fact]
     public void AHeadlessEngineComesUpAtTheRateItWasAsked()
     {
-        mab_engine* engine = mab_engine_create(null, 1, 1, 2, 48000);
+        mab_engine* engine = mab_engine_create(1, 1, 2, 48000);
         Assert.True(engine != null);
         try
         {
@@ -53,7 +53,7 @@ public sealed unsafe class MiniaudioBindingTests
     [Fact]
     public void AnEmptyGraphProducesNothingRatherThanSilence()
     {
-        mab_engine* engine = mab_engine_create(null, 1, 1, 2, 48000);
+        mab_engine* engine = mab_engine_create(1, 1, 2, 48000);
         Assert.True(engine != null);
         try
         {
@@ -73,7 +73,7 @@ public sealed unsafe class MiniaudioBindingTests
     [Fact]
     public void AHeadlessEngineStillHasAGraphEndpoint()
     {
-        mab_engine* engine = mab_engine_create(null, 1, 1, 2, 48000);
+        mab_engine* engine = mab_engine_create(1, 1, 2, 48000);
         Assert.True(engine != null);
         try
         {
@@ -88,7 +88,7 @@ public sealed unsafe class MiniaudioBindingTests
     [Fact]
     public void AGroupWiresIntoTheGraphAndBackOut()
     {
-        mab_engine* engine = mab_engine_create(null, 1, 1, 2, 48000);
+        mab_engine* engine = mab_engine_create(1, 1, 2, 48000);
         Assert.True(engine != null);
         try
         {
@@ -117,7 +117,7 @@ public sealed unsafe class MiniaudioBindingTests
     [Fact]
     public void TheEffectNodesBuildAgainstTheEngine()
     {
-        mab_engine* engine = mab_engine_create(null, 1, 1, 2, 48000);
+        mab_engine* engine = mab_engine_create(1, 1, 2, 48000);
         Assert.True(engine != null);
         try
         {
@@ -149,7 +149,7 @@ public sealed unsafe class MiniaudioBindingTests
     [Fact]
     public void ACustomNodeProcessesWhatTheEngineMixes()
     {
-        mab_engine* engine = mab_engine_create(null, 1, 1, 2, 48000);
+        mab_engine* engine = mab_engine_create(1, 1, 2, 48000);
         Assert.True(engine != null);
         try
         {

@@ -2,7 +2,6 @@ using System.Runtime.CompilerServices;
 using Diligent.Core;
 
 using static Diligent.Core.Math;
-using static MiniAudio.MiniAudioNative;
 
 namespace Diligent.Audio;
 
@@ -161,7 +160,7 @@ public sealed unsafe partial class AudioEngine
     /// audible to protect.
     private void StealSlot(VoiceSlot slot)
     {
-        if ((slot.Sound is null) || (slot.State == VoiceState.Paused)
+        if (!slot.Voice.IsValid || (slot.State == VoiceState.Paused)
             || (m_settings.DyingVoiceCapacity == 0))
         {
             ReleaseSlot(slot);
@@ -173,66 +172,111 @@ public sealed unsafe partial class AudioEngine
             ReapDyingVoice(0);
         }
 
-        _ = mab_sound_stop_with_fade_ms(slot.Sound, StealFadeMilliseconds);
+        m_output!.StopNode(slot.Voice, StealFadeMilliseconds);
 
         DyingVoice dying = new DyingVoice
         {
-            Sound = slot.Sound,
+            Voice = slot.Voice,
             Lowpass = slot.LowpassNode,
             Splitter = slot.SplitterNode,
+            Stream = slot.Stream,
             Clip = slot.Clip,
         };
         m_dyingVoices.Add(dying);
 
         // The chain HANDS OVER whole: the slot keeps none of it.
-        slot.Sound = null;
-        slot.LowpassNode = null;
-        slot.SplitterNode = null;
+        slot.Voice = new AudioNodeId();
+        slot.LowpassNode = new AudioNodeId();
+        slot.SplitterNode = new AudioNodeId();
+        slot.Stream = null;
         ClearSlot(slot);
     }
 
     private void ReapDyingVoice(int index)
     {
         DyingVoice dying = m_dyingVoices[index];
-        if (dying.Sound is not null)
-        {
-            mab_sound_destroy(dying.Sound);
-        }
 
-        if (dying.Lowpass is not null)
-        {
-            mab_lpf_node_destroy(dying.Lowpass);
-        }
-
-        if (dying.Splitter is not null)
-        {
-            mab_splitter_node_destroy(dying.Splitter);
-        }
+        // The voice first: once it is gone nothing reads its stream or feeds its filters.
+        FreeNode(dying.Voice);
+        FreeNode(dying.Lowpass);
+        FreeNode(dying.Splitter);
+        RetireStream(dying.Stream);
+        dying.Voice = new AudioNodeId();
+        dying.Lowpass = new AudioNodeId();
+        dying.Splitter = new AudioNodeId();
+        dying.Stream = null;
 
         m_dyingVoices.RemoveAt(index);
     }
 
     private void ReleaseSlot(VoiceSlot slot)
     {
-        if (slot.Sound is not null)
-        {
-            mab_sound_destroy(slot.Sound);
-            slot.Sound = null;
-        }
-
-        if (slot.LowpassNode is not null)
-        {
-            mab_lpf_node_destroy(slot.LowpassNode);
-            slot.LowpassNode = null;
-        }
-
-        if (slot.SplitterNode is not null)
-        {
-            mab_splitter_node_destroy(slot.SplitterNode);
-            slot.SplitterNode = null;
-        }
-
+        // The voice first: once it is gone nothing reads its stream or feeds its filters.
+        FreeNode(slot.Voice);
+        FreeNode(slot.LowpassNode);
+        FreeNode(slot.SplitterNode);
+        RetireStream(slot.Stream);
+        slot.Voice = new AudioNodeId();
+        slot.LowpassNode = new AudioNodeId();
+        slot.SplitterNode = new AudioNodeId();
+        slot.Stream = null;
         ClearSlot(slot);
+    }
+
+    // ==================== streams: decoded ahead of the voice ====================
+
+    /// Decodes ahead for <paramref name="stream"/> if it wants it and no fill runs on it: as a job
+    /// where the global job system has workers, else here.
+    private static void ScheduleFill(EngineStream stream)
+    {
+        if (stream.Filling || !stream.Stream.WantsFill)
+        {
+            return;
+        }
+
+        JobSystem? jobs = GlobalJobSystem.Current;
+        if ((jobs is not null) && (jobs.WorkerCount > 0))
+        {
+            FinishFill(stream);
+            stream.Fill = new Counter(1);
+            jobs.Submit(stream.FillWork, stream.Fill);
+            return;
+        }
+
+        stream.Stream.Fill();
+    }
+
+    /// Waits for the stream's fill job, if any, to be done and lets go of its counter.
+    private static void FinishFill(EngineStream stream)
+    {
+        if (stream.Fill is null)
+        {
+            return;
+        }
+
+        // A counter at nought is done; the wait runs the job here while it has not started.
+        GlobalJobSystem.Current?.Wait(stream.Fill);
+        stream.Fill = null;
+    }
+
+    /// After its voice is gone (nothing reads it any more): disposed now, or once its fill is
+    /// done. The caller forgets it.
+    private void RetireStream(EngineStream? stream)
+    {
+        if (stream is null)
+        {
+            return;
+        }
+
+        if (stream.Filling)
+        {
+            m_retiredStreams.Add(stream);
+        }
+        else
+        {
+            FinishFill(stream);
+            stream.Dispose();
+        }
     }
 
     /// Frees the slot and its handle, which is what makes every copy of the handle to what was
@@ -259,7 +303,7 @@ public sealed unsafe partial class AudioEngine
     /// voice moving a millimetre does not need one.
     private void UpdateVoiceLowpass(VoiceSlot slot)
     {
-        if (slot.LowpassNode is null)
+        if (!slot.LowpassNode.IsValid)
         {
             return;
         }
@@ -277,9 +321,7 @@ public sealed unsafe partial class AudioEngine
             return;
         }
 
-        if (mab_lpf_node_set_cutoff(slot.LowpassNode, m_engine, cutoff, LowpassOrder) == 0)
-        {
-            slot.LowpassCutoffHz = cutoff;
-        }
+        m_output!.SetFilterCutoff(slot.LowpassNode, cutoff);
+        slot.LowpassCutoffHz = cutoff;
     }
 }

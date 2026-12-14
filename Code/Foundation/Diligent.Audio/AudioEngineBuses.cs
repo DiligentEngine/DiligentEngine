@@ -1,8 +1,5 @@
 using System;
 using System.Collections.Generic;
-using MiniAudio;
-
-using static MiniAudio.MiniAudioNative;
 
 namespace Diligent.Audio;
 
@@ -22,7 +19,7 @@ public sealed unsafe partial class AudioEngine
         m_masterVolume = (volume < 0.0f) ? 0.0f : volume;
         if (m_initialized)
         {
-            mab_engine_set_volume(m_engine, m_masterVolume);
+            m_output!.SetMasterVolume(m_masterVolume);
         }
     }
 
@@ -37,9 +34,9 @@ public sealed unsafe partial class AudioEngine
         m_busVolume[index] = (volume < 0.0f) ? 0.0f : volume;
 
         // A muted bus keeps its volume as the level it will come back to.
-        if ((m_busGroups[index] is not null) && !m_busMuted[index])
+        if (m_busGroups[index].IsValid && !m_busMuted[index])
         {
-            mab_sound_group_set_volume(m_busGroups[index], m_busVolume[index]);
+            m_output!.SetVolume(m_busGroups[index], m_busVolume[index]);
         }
     }
 
@@ -58,9 +55,9 @@ public sealed unsafe partial class AudioEngine
         }
 
         m_busMuted[index] = muted;
-        if (m_busGroups[index] is not null)
+        if (m_busGroups[index].IsValid)
         {
-            mab_sound_group_set_volume(m_busGroups[index], muted ? 0.0f : m_busVolume[index]);
+            m_output!.SetVolume(m_busGroups[index], muted ? 0.0f : m_busVolume[index]);
         }
     }
 
@@ -112,9 +109,9 @@ public sealed unsafe partial class AudioEngine
 
         CustomBusData bus = m_customBuses[index];
         bus.Volume = (volume < 0.0f) ? 0.0f : volume;
-        if ((bus.Group is not null) && !bus.Muted)
+        if (bus.Group.IsValid && !bus.Muted)
         {
-            mab_sound_group_set_volume(bus.Group, bus.Volume);
+            m_output!.SetVolume(bus.Group, bus.Volume);
         }
     }
 
@@ -136,9 +133,9 @@ public sealed unsafe partial class AudioEngine
 
         CustomBusData bus = m_customBuses[index];
         bus.Muted = muted;
-        if (bus.Group is not null)
+        if (bus.Group.IsValid)
         {
-            mab_sound_group_set_volume(bus.Group, muted ? 0.0f : bus.Volume);
+            m_output!.SetVolume(bus.Group, muted ? 0.0f : bus.Volume);
         }
     }
 
@@ -169,17 +166,17 @@ public sealed unsafe partial class AudioEngine
         return -1;
     }
 
-    private mab_node* CustomBusParentNode(CustomBusData bus)
+    private AudioNodeId CustomBusParentNode(CustomBusData bus)
     {
         if ((bus.ParentCustom >= 0) && (bus.ParentCustom < m_customBuses.Count)
-            && (m_customBuses[bus.ParentCustom].Group is not null))
+            && m_customBuses[bus.ParentCustom].Group.IsValid)
         {
-            return mab_sound_group_get_node(m_customBuses[bus.ParentCustom].Group);
+            return m_customBuses[bus.ParentCustom].Group;
         }
 
         int fixedIndex = (int)bus.FixedParent;
-        return (m_busGroups[fixedIndex] is not null)
-            ? mab_sound_group_get_node(m_busGroups[fixedIndex])
+        return m_busGroups[fixedIndex].IsValid
+            ? m_busGroups[fixedIndex]
             : BusParentNode((int)AudioBus.Master);
     }
 
@@ -194,11 +191,10 @@ public sealed unsafe partial class AudioEngine
                 continue;
             }
 
-            mab_sound_group* fallback = GroupFor(slot.SceneGroup, slot.RunGroup, slot.Bus);
-            if (fallback is not null)
+            AudioNodeId fallback = GroupFor(slot.SceneGroup, slot.RunGroup, slot.Bus);
+            if (fallback.IsValid)
             {
-                _ = mab_node_attach_output_bus(VoiceOutputNode(slot), 0,
-                    mab_sound_group_get_node(fallback), 0);
+                _ = m_output!.Connect(VoiceOutputNode(slot), 0, fallback);
             }
 
             slot.CustomBusName = string.Empty;
@@ -210,24 +206,21 @@ public sealed unsafe partial class AudioEngine
         DetachVoicesFromCustomBus(bus);
 
         // The scenes' children first, which may hang under the runs', then the runs'.
-        foreach (nint child in bus.SceneChildren.Values)
+        foreach (AudioNodeId child in bus.SceneChildren.Values)
         {
-            mab_sound_group_destroy((mab_sound_group*)child);
+            FreeNode(child);
         }
 
         bus.SceneChildren.Clear();
-        foreach (nint child in bus.RunChildren.Values)
+        foreach (AudioNodeId child in bus.RunChildren.Values)
         {
-            mab_sound_group_destroy((mab_sound_group*)child);
+            FreeNode(child);
         }
 
         bus.RunChildren.Clear();
         ClearEffectChain(bus.Effects);
-        if (bus.Group is not null)
-        {
-            mab_sound_group_destroy(bus.Group);
-            bus.Group = null;
-        }
+        FreeNode(bus.Group);
+        bus.Group = new AudioNodeId();
     }
 
     /// Reconciles the live set with the layout BY NAME: a kept bus updates in place and its voices
@@ -304,8 +297,7 @@ public sealed unsafe partial class AudioEngine
             CustomBusData bus = new CustomBusData
             {
                 Name = named.Name,
-                Group = mab_sound_group_create(m_engine, 0,
-                    mab_sound_group_get_node(m_busGroups[(int)AudioBus.Master])),
+                Group = MakeGroup(m_busGroups[(int)AudioBus.Master]),
             };
             m_customBuses.Add(bus);
         }
@@ -379,14 +371,14 @@ public sealed unsafe partial class AudioEngine
             CustomBusData bus = m_customBuses[index];
             bus.Volume = (named.Settings.Volume < 0.0f) ? 0.0f : named.Settings.Volume;
             bus.Muted = named.Settings.Muted;
-            if (bus.Group is null)
+            if (!bus.Group.IsValid)
             {
                 continue;
             }
 
-            mab_sound_group_set_volume(bus.Group, bus.Muted ? 0.0f : bus.Volume);
-            mab_node* groupNode = mab_sound_group_get_node(bus.Group);
-            _ = mab_node_attach_output_bus(groupNode, 0, CustomBusParentNode(bus), 0);
+            m_output!.SetVolume(bus.Group, bus.Muted ? 0.0f : bus.Volume);
+            AudioNodeId groupNode = bus.Group;
+            _ = m_output.Connect(groupNode, 0, CustomBusParentNode(bus));
             ClearEffectChain(bus.Effects);
             BuildEffectChain(groupNode, bus.Effects, CustomBusParentNode(bus),
                 named.Settings.Effects);
