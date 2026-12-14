@@ -210,6 +210,53 @@ public class IncrementalFrameTests
         Assert.Equal(1u, RestyledByPanelHover("panel:focus label { opacity: 0.5; }"));
     }
 
+    /// The root is not a widget, so no selector matches it or walks through it. Its own hover or
+    /// press (the pointer entering the window, any click, which is :active on every ancestor) must
+    /// restyle nothing below it, even when a rule reads that state through an ancestor: it restyled
+    /// every widget in the GUI, a tenth of a second in the editor at every click.
+    [Fact]
+    public void TheRootsOwnHoverAndPressRestyleNothingBelowItTheRootBeingNoWidgetARuleReads()
+    {
+        SceneRoot root = SceneFixtures.NewScene(400.0f, 400.0f);
+        UIWidget panel = AddWidget(root, "panel");
+        panel.Size = new Float2(100.0f, 100.0f);
+        for (int i = 0; i < 4; i++)
+        {
+            UIWidget label = AddWidget(panel, "label");
+            label.Position = new Float2(0.0f, 200.0f + (i * 10.0f));
+        }
+
+        StyleManager styles = new StyleManager();
+        UseSheet(styles,
+            "panel:hover label { opacity: 0.5; } panel:active label { opacity: 0.25; }");
+        EventDispatcher events = root.EventDispatcher;
+
+        // Outside the window.
+        _ = events.InjectMouseMove(new Float2(500.0f, 500.0f));
+        Frame(root, styles);
+
+        // Into the window, over nothing: the root's hover.
+        _ = events.InjectMouseMove(new Float2(390.0f, 390.0f));
+        Frame(root, styles);
+        Assert.True(styles.LastRestyleCount == 0,
+            $"{styles.LastRestyleCount} restyled by the root's hover");
+
+        // The root's :active.
+        _ = events.InjectMouseDown(new Float2(390.0f, 390.0f), MouseButton.Left);
+        Frame(root, styles);
+        Assert.True(styles.LastRestyleCount == 0,
+            $"{styles.LastRestyleCount} restyled by the root's press");
+        _ = events.InjectMouseUp(new Float2(390.0f, 390.0f), MouseButton.Left);
+        Frame(root, styles);
+        Assert.Equal(0u, styles.LastRestyleCount);
+
+        // The panel's own hover still reaches what reads it.
+        _ = events.InjectMouseMove(new Float2(10.0f, 10.0f));
+        Frame(root, styles);
+        Assert.True(styles.LastRestyleCount == 5,
+            $"{styles.LastRestyleCount} restyled by the panel's hover");
+    }
+
     private struct JoinRun
     {
         public uint Restyled;

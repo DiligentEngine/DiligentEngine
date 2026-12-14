@@ -227,12 +227,14 @@ public partial class StyleManager
             return false;
         }
 
-        if ((states & m_unplacedAncestorStates) != 0)
+        // A selector matches widgets and walks through widget ancestors only, so a node that is not
+        // one (the root, which every click makes :active) changes no match below it.
+        if (node is not UIWidget widget)
         {
-            return true;
+            return false;
         }
 
-        if (node is not UIWidget widget)
+        if ((states & m_unplacedAncestorStates) != 0)
         {
             return true;
         }
