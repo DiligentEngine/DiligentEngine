@@ -1,14 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The rigid body world, over Jolt through its C API.
+  <!-- The rigid body world behind IPhysicsWorld, and Jolt's world through its C API.
 
-       The backend is COMMITTED rather than abstracted: there is no layer to swap it out, and
-       none of its types appear in this surface. A body is a handle, and the shapes, queries and
-       events all speak the engine's own vocabulary. -->
+       None of the backend's types appear in this surface. A body is a handle, and the shapes,
+       queries and events all speak the engine's own vocabulary. -->
 
   <PropertyGroup>
     <RootNamespace>Diligent.Physics</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- CA1716 reserves `Step`, because VB uses Step as a keyword. IPhysicsWorld.Step is the
+         Beef's name and what every physics library calls advancing a world. -->
+    <NoWarn>$(NoWarn);CA1716</NoWarn>
     <Description>Rigid body physics: the world, its bodies, joints, characters, queries and shape cooking.</Description>
   </PropertyGroup>
 

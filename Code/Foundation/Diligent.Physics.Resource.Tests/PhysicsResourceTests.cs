@@ -29,8 +29,8 @@ public sealed class PhysicsResourceTests
         Assert.True(shape.Get.Convex);
         Assert.Equal(8, shape.Get.Geometry.Points.Length); // the cube's corners
         Assert.Equal(36, shape.Get.Geometry.Indices.Length);
-        Assert.Equal(PhysicsBackend.Id, shape.Get.CacheBackend);
-        Assert.False(shape.Get.CacheFor(PhysicsBackend.Id).IsEmpty);
+        Assert.Equal(JoltPhysics.BackendId, shape.Get.CacheBackend);
+        Assert.False(shape.Get.CacheFor(JoltPhysics.BackendId).IsEmpty);
         // Another backend's world builds from the geometry.
         Assert.True(shape.Get.CacheFor("another").IsEmpty);
         Assert.Equal(36, shape.Get.Outline.Count); // the geometry's triangles, whole
@@ -70,7 +70,7 @@ public sealed class PhysicsResourceTests
         {
             Kind = ShapeKind.Cooked,
             Geometry = shape.Get!.Geometry.View,
-            Cache = shape.Get.CacheFor(PhysicsBackend.Id),
+            Cache = shape.Get.CacheFor(JoltPhysics.BackendId),
         });
 
         BodyId body = world.CreateBody(drop);

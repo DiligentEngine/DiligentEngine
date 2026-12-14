@@ -413,7 +413,7 @@ public sealed class VegetationScatterTool : IViewportTool
             return (local, radius) => query(TransformPoint(local, terrainWorld), radius);
         }
 
-        PhysicsWorld? world = m_scene?.GetSystem<PhysicsSceneSystem>()?.World;
+        IPhysicsWorld? world = m_scene?.GetSystem<PhysicsSceneSystem>()?.World;
         if (world == null)
         {
             return null;

@@ -30,7 +30,7 @@ public static class PhysicsDebugDraw
         System.ArgumentNullException.ThrowIfNull(system);
         System.ArgumentNullException.ThrowIfNull(draw);
 
-        PhysicsWorld? world = system.World;
+        IPhysicsWorld? world = system.World;
         Scene? scene = system.OwningScene;
         if ((world == null) || (scene == null))
         {
@@ -61,7 +61,7 @@ public static class PhysicsDebugDraw
         });
     }
 
-    private static void DrawBody(Scene scene, PhysicsWorld world, DebugDraw draw,
+    private static void DrawBody(Scene scene, IPhysicsWorld world, DebugDraw draw,
         ref RigidBodyComponent component, EntityHandle entity)
     {
         if (!component.Body.IsValid)

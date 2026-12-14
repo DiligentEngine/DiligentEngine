@@ -88,7 +88,7 @@ public static unsafe class ShapeCooking
                 }
 
                 geometry.Indices = indices.ToArray();
-                outShape.CacheBackend = PhysicsBackend.Id;
+                outShape.CacheBackend = JoltPhysics.BackendId;
                 if (!Save(shape, outShape))
                 {
                     outShape.Clear();
@@ -182,7 +182,7 @@ public static unsafe class ShapeCooking
 
             try
             {
-                outShape.CacheBackend = PhysicsBackend.Id;
+                outShape.CacheBackend = JoltPhysics.BackendId;
                 if (!Save(shape, outShape))
                 {
                     outShape.Clear();

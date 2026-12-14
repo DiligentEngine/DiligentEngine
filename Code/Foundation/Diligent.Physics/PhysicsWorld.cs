@@ -10,18 +10,18 @@ using static JoltC.JoltCNative;
 
 namespace Diligent.Physics;
 
-/// The rigid body world.
-///
-/// The backend is COMMITTED rather than abstracted: there is no layer to swap it out, and none of
-/// its types appear in this surface. A body is a handle, and the shapes, queries and events all
+/// The Jolt world: the `jolt` backend's IPhysicsWorld (see IPhysicsWorld for each call). None of
+/// Jolt's types appear in this surface: a body is a handle, and the shapes, queries and events all
 /// speak our own vocabulary. The per body user word carries the scene entity's reverse map.
 ///
 /// ONE WORLD PER SCENE, stepped from the fixed update lane.
 ///
 /// DISPOSABLE where the Beef had a destructor: the backend's objects are unmanaged, and a
 /// finalizer is the wrong thread to free them from.
-public sealed unsafe partial class PhysicsWorld : IDisposable
+public sealed unsafe partial class PhysicsWorld : IPhysicsWorld
 {
+    public string BackendId => JoltPhysics.BackendId;
+
     private readonly PhysicsWorldSettings m_settings = new PhysicsWorldSettings();
 
     /// The lock the Beef spelled as a Monitor. The contacts buffered during a step: the backend's

@@ -91,7 +91,7 @@ public sealed class CollisionShapeCookTests
                 Assert.NotNull(shape);
                 Assert.Equal(kind == CollisionCookKind.ConvexHull, shape.Convex);
                 Assert.NotEmpty(shape.Geometry.Indices);
-                Assert.False(shape.CacheFor(PhysicsBackend.Id).IsEmpty);
+                Assert.False(shape.CacheFor(JoltPhysics.BackendId).IsEmpty);
                 Assert.NotEmpty(shape.Outline);
                 // The outline is the geometry's triangles.
                 Assert.Equal(shape.Geometry.Indices.Length, shape.Outline.Count);
@@ -110,7 +110,7 @@ public sealed class CollisionShapeCookTests
                 {
                     Kind = ShapeKind.Cooked,
                     Geometry = shape.Geometry.View,
-                    Cache = shape.CacheFor(PhysicsBackend.Id),
+                    Cache = shape.CacheFor(JoltPhysics.BackendId),
                 };
                 desc.Shapes.Add(shapeDesc);
                 Assert.True(world.CreateBody(desc).IsValid);

@@ -61,7 +61,8 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
     /// does not allocate a set.
     private readonly HashSet<ResourceHandle> m_namedShapes = [];
 
-    private PhysicsWorld? m_world;
+    /// From the active backend (PhysicsScene.ActiveBackend).
+    private IPhysicsWorld? m_world;
 
     /// How long they have been waited for, in seconds, and whether that was said.
     private float m_capsuleWait;
@@ -86,7 +87,7 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
 
     public PhysicsSceneSettings PhysicsSettings => m_settings;
 
-    public PhysicsWorld? World => m_world;
+    public IPhysicsWorld? World => m_world;
 
     public Scene? OwningScene => Scene;
 
@@ -127,7 +128,7 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
         {
             Kind = ShapeKind.Cooked,
             Geometry = shape.Geometry.View,
-            Cache = shape.CacheFor(PhysicsBackend.Id),
+            Cache = shape.CacheFor(m_world.BackendId),
         };
         ShapeHandle id = m_world.CreateShape(data);
         if (!id.IsValid)
@@ -449,7 +450,21 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
             settings.GroupCollides[i] = m_settings.GroupCollides[i];
         }
 
-        m_world = new PhysicsWorld(settings);
+        IPhysicsBackend? backend = PhysicsScene.ActiveBackend();
+        if (backend == null)
+        {
+            GlobalLogger.Log(LogLevel.Error,
+                $"Physics: no physics backend is registered: the scene runs without physics");
+            return;
+        }
+
+        m_world = backend.CreateWorld(settings);
+        if (m_world == null)
+        {
+            GlobalLogger.Log(LogLevel.Error,
+                $"Physics: the '{backend.Id}' physics backend made no world: the scene runs without physics");
+            return;
+        }
 
         // A component removed while the world runs gives back what it held.
         SetReleasers(this);

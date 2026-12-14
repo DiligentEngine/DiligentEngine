@@ -44,7 +44,7 @@ public sealed class PhysicsCookedShapeTests
         Assert.Equal(8, cooked.Geometry.Points.Length); // the cube's corners
         Assert.Equal(36, cooked.Geometry.Indices.Length); // six square faces, two triangles each
         Assert.Empty(cooked.Geometry.TriangleSlots);
-        Assert.Equal(PhysicsBackend.Id, cooked.CacheBackend);
+        Assert.Equal(JoltPhysics.BackendId, cooked.CacheBackend);
         Assert.NotEmpty(cooked.Cache);
 
         foreach (bool withCache in (bool[])[true, false])
