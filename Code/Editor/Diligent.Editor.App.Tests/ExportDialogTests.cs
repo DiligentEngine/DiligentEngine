@@ -587,7 +587,7 @@ public class ExportDialogTests
                 Platform = platform,
                 Config = "Release",
                 EngineVersion = EngineVersion.Version,
-                PlayerBinary = "Diligent.Engine.Player.Desktop",
+                PlayerBinary = "Diligent.Player.Desktop",
             };
 
             Assert.True(ExportTemplates.SaveManifest(new NativeFileSystem(dir), template).IsOk);

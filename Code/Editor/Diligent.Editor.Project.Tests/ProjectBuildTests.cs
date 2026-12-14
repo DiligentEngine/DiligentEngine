@@ -74,7 +74,7 @@ public sealed class ProjectBuildTests
                 .Replace('\\', '/'),
             solution.Replace('\\', '/'), StringComparison.Ordinal);
         Assert.Contains("Diligent.Editor.Main", solution, StringComparison.Ordinal);
-        Assert.Contains("Diligent.Engine.Player.DesktopMain", solution, StringComparison.Ordinal);
+        Assert.Contains("Diligent.Player.DesktopMain", solution, StringComparison.Ordinal);
         Assert.DoesNotContain("SampleProjects", solution, StringComparison.Ordinal);
 
         string editor = bed.Read("NativeGameEditor/NativeGameEditor.csproj");
@@ -85,7 +85,7 @@ public sealed class ProjectBuildTests
         Assert.Contains("NativeGame.Editor.csproj", editor, StringComparison.Ordinal);
 
         string player = bed.Read("NativeGamePlayer/NativeGamePlayer.csproj");
-        Assert.Contains("Diligent.Engine.Player.DesktopMain", player, StringComparison.Ordinal);
+        Assert.Contains("Diligent.Player.DesktopMain", player, StringComparison.Ordinal);
         Assert.Contains("NativeGame.Engine.csproj", player, StringComparison.Ordinal);
         Assert.DoesNotContain("NativeGame.Editor.csproj", player, StringComparison.Ordinal);
 

@@ -12,7 +12,7 @@ using Diligent.Shell.Web;
 
 using static Diligent.Core.IO.FileSystem;
 
-namespace Diligent.Engine.Player.Web;
+namespace Diligent.Player.Web;
 
 /// The player in a page: it tells the page when the game is running (its first update, so the
 /// loading card can go) and when it has stopped (the card comes back, with a way to play again).

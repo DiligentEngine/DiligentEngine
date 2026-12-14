@@ -260,14 +260,14 @@ public class TemplatesDialogTests
             Platform = "Linux64",
             Config = "Release",
             EngineVersion = engineVersion,
-            PlayerBinary = "Diligent.Engine.Player.Desktop",
+            PlayerBinary = "Diligent.Player.Desktop",
             Notes = "for the test",
         };
 
         template.Sidecars.Add("libwgpu_native.so");
         Assert.True(ExportTemplates.SaveManifest(new NativeFileSystem(dir), template).IsOk);
         Assert.True(FileSystem.WriteFile(
-            CorePath.Join(dir, "Diligent.Engine.Player.Desktop"), "#!player\n"u8).IsOk);
+            CorePath.Join(dir, "Diligent.Player.Desktop"), "#!player\n"u8).IsOk);
     }
 
     private sealed class Fixture : IDisposable

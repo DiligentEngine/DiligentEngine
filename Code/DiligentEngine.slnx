@@ -206,11 +206,11 @@
     <Project Path="Engine/Diligent.Engine.Run.Tests/Diligent.Engine.Run.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Spline/Diligent.Engine.Spline.csproj" />
     <Project Path="Engine/Diligent.Engine.Spline.Tests/Diligent.Engine.Spline.Tests.csproj" />
-    <Project Path="Engine/Diligent.Engine.Player/Diligent.Engine.Player.csproj" />
-    <Project Path="Engine/Diligent.Engine.Player.Android/Diligent.Engine.Player.Android.csproj" />
-    <Project Path="Engine/Diligent.Engine.Player.Desktop/Diligent.Engine.Player.Desktop.csproj" />
-    <Project Path="Engine/Diligent.Engine.Player.DesktopMain/Diligent.Engine.Player.DesktopMain.csproj" />
-    <Project Path="Engine/Diligent.Engine.Player.Web/Diligent.Engine.Player.Web.csproj" />
+    <Project Path="Player/Diligent.Player/Diligent.Player.csproj" />
+    <Project Path="Player/Diligent.Player.Android/Diligent.Player.Android.csproj" />
+    <Project Path="Player/Diligent.Player.Desktop/Diligent.Player.Desktop.csproj" />
+    <Project Path="Player/Diligent.Player.DesktopMain/Diligent.Player.DesktopMain.csproj" />
+    <Project Path="Player/Diligent.Player.Web/Diligent.Player.Web.csproj" />
     <Project Path="Pipeline/Diligent.Pipeline.Core/Diligent.Pipeline.Core.csproj" />
     <Project Path="Pipeline/Diligent.Pipeline.Importer/Diligent.Pipeline.Importer.csproj" />
     <Project Path="Pipeline/Diligent.Pipeline.Importer.Tests/Diligent.Pipeline.Importer.Tests.csproj" />

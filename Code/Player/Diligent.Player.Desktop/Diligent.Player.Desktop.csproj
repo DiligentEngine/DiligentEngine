@@ -1,23 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The ANDROID entry for the player: the game and the engine's data are read in place from the
-       app's APK, and the user's data and temporary files go to the app's own storage, which the
-       activity names. -->
+  <!-- The DESKTOP entry for the player: one call to the boot in DesktopMain. -->
 
   <PropertyGroup>
-    <RootNamespace>Diligent.Engine.Player.Android</RootNamespace>
-    <AssemblyName>Diligent.Engine.Player.Android</AssemblyName>
+    <RootNamespace>Diligent.Player.Desktop</RootNamespace>
+    <AssemblyName>Diligent.Player.Desktop</AssemblyName>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Diligent.Engine.Player.DesktopMain\Diligent.Engine.Player.DesktopMain.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.VFS.Zip\Diligent.VFS.Zip.csproj" />
+    <ProjectReference Include="..\Diligent.Player.DesktopMain\Diligent.Player.DesktopMain.csproj" />
   </ItemGroup>
 
-  <!-- THE PLUGINS THIS HOST LINKS, named again in LinkedPlugins.cs: a part registers as its
-       assembly loads, and an assembly nothing uses never loads. The division is the Beef's -->
+  <!-- THE PLUGINS THIS HOST LINKS, so a project may enable them: a plugin's part registers
+       itself as its assembly loads, and an assembly nothing references never loads, which is why
+       a project enabling one was told the plugin "is not in this build". The division is the
+       Beef's, host by host: the stock player links the Engine parts and Imgui's. Here, in the
+       executable rather than the boot library, so a project's own player links only the plugins
+       the project enables (ProjectBuild.EnginePluginParts) -->
   <ItemGroup>
+    <ProjectReference Include="..\..\Plugins\Imgui\Imgui.Engine\Imgui.Engine.csproj" />
     <ProjectReference Include="..\..\Plugins\Dialogue\Dialogue.Engine\Dialogue.Engine.csproj" />
     <ProjectReference Include="..\..\Plugins\Particles\Particles.Engine\Particles.Engine.csproj" />
     <ProjectReference Include="..\..\Plugins\Terrain\Terrain.Engine\Terrain.Engine.csproj" />

@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Core;
 using Diligent.Engine.Project;
-using Diligent.Engine.Player.DesktopMain;
+using Diligent.Player.DesktopMain;
 using Diligent.VFS.Pak;
 using Diligent.VFS.Zip;
 
-namespace Diligent.Engine.Player.Android;
+namespace Diligent.Player.Android;
 
 /// The ANDROID entry for the player: the shell's activity calls this.
 ///

@@ -29,7 +29,7 @@ using static Diligent.Xml.Serialization.XmlFormat;
 
 using SettingsStore = Diligent.Settings.Settings;
 
-namespace Diligent.Engine.Player;
+namespace Diligent.Player;
 
 /// The generic game runner: a project with NO native game code at all.
 ///
@@ -326,7 +326,7 @@ public class PlayerApplication : DefaultApplication
     private static string ReadEngineLogo()
     {
         System.IO.Stream? stream = typeof(PlayerApplication).Assembly
-            .GetManifestResourceStream("Diligent.Engine.Player.EngineLogo.svg");
+            .GetManifestResourceStream("Diligent.Player.EngineLogo.svg");
         if (stream == null)
         {
             return string.Empty;

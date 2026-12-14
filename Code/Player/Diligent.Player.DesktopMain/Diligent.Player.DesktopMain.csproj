@@ -5,12 +5,12 @@
        project's own build boot the same way. -->
 
   <PropertyGroup>
-    <RootNamespace>Diligent.Engine.Player.DesktopMain</RootNamespace>
-    <AssemblyName>Diligent.Engine.Player.DesktopMain</AssemblyName>
+    <RootNamespace>Diligent.Player.DesktopMain</RootNamespace>
+    <AssemblyName>Diligent.Player.DesktopMain</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Diligent.Engine.Player\Diligent.Engine.Player.csproj" />
+    <ProjectReference Include="..\Diligent.Player\Diligent.Player.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Desktop\Diligent.Runtime.Desktop.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />

@@ -240,11 +240,11 @@ public sealed class ExportTemplateTests
             Config = "Release",
             Compiler = ".NET",
             EngineVersion = "0.1.0",
-            PlayerBinary = "Diligent.Engine.Player.Desktop.exe",
+            PlayerBinary = "Diligent.Player.Desktop.exe",
         };
         t.Sidecars.Add("SDL3.dll");
         t.Sidecars.Add("dxcompiler.dll");
-        t.Symbols.Add("Diligent.Engine.Player.Desktop.pdb");
+        t.Symbols.Add("Diligent.Player.Desktop.pdb");
         Assert.True(ExportTemplates.SaveManifest(root, t).IsOk);
         ExportTemplate loaded = new ExportTemplate();
         Assert.True(ExportTemplates.LoadManifest(root, loaded).IsOk);
@@ -252,9 +252,9 @@ public sealed class ExportTemplateTests
         Assert.Equal("Win64", loaded.Platform);
         Assert.Equal("Release", loaded.Config);
         Assert.Equal(".NET", loaded.Compiler);
-        Assert.Equal("Diligent.Engine.Player.Desktop.exe", loaded.PlayerBinary);
+        Assert.Equal("Diligent.Player.Desktop.exe", loaded.PlayerBinary);
         Assert.Equal(["SDL3.dll", "dxcompiler.dll"], loaded.Sidecars);
-        Assert.Equal(["Diligent.Engine.Player.Desktop.pdb"], loaded.Symbols);
+        Assert.Equal(["Diligent.Player.Desktop.pdb"], loaded.Symbols);
         Assert.Empty(loaded.Directory);
         Assert.False(loaded.IsHost, "the runtime fields are not serialized");
 
@@ -316,7 +316,7 @@ public sealed class ExportTemplateTests
         {
             Id = "diligent-foreign-0.1.0",
             Platform = foreignPlatform,
-            PlayerBinary = "Diligent.Engine.Player.Desktop",
+            PlayerBinary = "Diligent.Player.Desktop",
         };
         Assert.True(FileSystem.CreateDirectory(IoPath.Join(root.Path, "foreign-template")));
         Assert.True(ExportTemplates.SaveManifest(rootFs, foreign,
@@ -352,7 +352,7 @@ public sealed class ExportTemplateTests
             Id = "diligent-host-import",
             Platform = BuildLayout.HostPlatformName,
             Config = BuildLayout.BuildConfigName,
-            PlayerBinary = "Diligent.Engine.Player.Desktop",
+            PlayerBinary = "Diligent.Player.Desktop",
         };
         Assert.True(FileSystem.CreateDirectory(IoPath.Join(root.Path, "host-template")));
         Assert.True(ExportTemplates.SaveManifest(rootFs, imported,
@@ -381,11 +381,11 @@ public sealed class ExportTemplateTests
         {
             Id = "diligent-win64-import",
             Platform = "Win64",
-            PlayerBinary = "Diligent.Engine.Player.Desktop.exe",
+            PlayerBinary = "Diligent.Player.Desktop.exe",
         };
         t.Sidecars.Add("SDL3.dll");
         Assert.True(ExportTemplates.SaveManifest(srcFs, t).IsOk);
-        SaveText(src.Path, "Diligent.Engine.Player.Desktop.exe", "exe\n");
+        SaveText(src.Path, "Diligent.Player.Desktop.exe", "exe\n");
         SaveText(src.Path, "SDL3.dll", "dll\n");
         Assert.True(ExportTemplates.Import(src.Path, root.Path, out string importedId).IsOk);
         Assert.Equal("diligent-win64-import", importedId);
@@ -758,7 +758,7 @@ public sealed class ExportTemplateTests
                 Id = each.Id,
                 Platform = platform,
                 Config = each.Config,
-                PlayerBinary = "Diligent.Engine.Player.Desktop",
+                PlayerBinary = "Diligent.Player.Desktop",
             };
             Assert.True(FileSystem.CreateDirectory(IoPath.Join(root.Path, each.Subdir)));
             Assert.True(ExportTemplates.SaveManifest(rootFs, t,

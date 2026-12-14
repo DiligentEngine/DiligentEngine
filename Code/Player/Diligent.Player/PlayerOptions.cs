@@ -1,7 +1,7 @@
 using Diligent.VFS;
 using Diligent.VFS.Pak;
 
-namespace Diligent.Engine.Player;
+namespace Diligent.Player;
 
 /// Where a game and the engine's data are, when they are not folders the player finds by path (an
 /// Android app's, read in place from its APK). Each one given replaces the lookup: Game holds

@@ -1,5 +1,5 @@
 // The Android player's native entry. SDL's Java activity loads libmain.so and calls SDL_main, which
-// hands the activity's arguments to the managed main (Diligent.Engine.Player.Android's
+// hands the activity's arguments to the managed main (Diligent.Player.Android's
 // Program.Main).
 //
 // THE PORT KEEPS THIS AS IT STANDS, including the `BeefMain` symbol it still calls: what a .NET

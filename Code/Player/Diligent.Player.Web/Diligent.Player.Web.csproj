@@ -4,14 +4,14 @@
        loop the browser owns, and the dist pulled in before the app boots. -->
 
   <PropertyGroup>
-    <RootNamespace>Diligent.Engine.Player.Web</RootNamespace>
-    <AssemblyName>Diligent.Engine.Player.Web</AssemblyName>
+    <RootNamespace>Diligent.Player.Web</RootNamespace>
+    <AssemblyName>Diligent.Player.Web</AssemblyName>
     <OutputType>Exe</OutputType>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Diligent.Engine.Player\Diligent.Engine.Player.csproj" />
+    <ProjectReference Include="..\Diligent.Player\Diligent.Player.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.RHI.WebGPU\Diligent.RHI.WebGPU.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Web\Diligent.Runtime.Web.csproj" />

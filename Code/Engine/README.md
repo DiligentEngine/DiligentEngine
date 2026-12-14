@@ -1,4 +1,4 @@
 # Engine
 
-The game-facing layer over Foundation: scenes, components, behaviors, the subsystems a game
-composes, and the player application.
+The game-facing layer over Foundation: scenes, components, behaviors and the subsystems a game
+composes. The application that runs a game is `Player/`, beside it.

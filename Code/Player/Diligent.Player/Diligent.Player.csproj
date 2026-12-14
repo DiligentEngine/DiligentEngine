@@ -4,19 +4,19 @@
        the project's content, and its default scene; a project tree or a staged distribution. -->
 
   <PropertyGroup>
-    <RootNamespace>Diligent.Engine.Player</RootNamespace>
-    <AssemblyName>Diligent.Engine.Player</AssemblyName>
+    <RootNamespace>Diligent.Player</RootNamespace>
+    <AssemblyName>Diligent.Player</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- The engine's logo for the default loading screen, compiled in so a game needs no file of
          it: the Beef read it at comptime with Compiler.ReadText. -->
     <EmbeddedResource Include="..\..\..\Data\Branding\diligent-logo.svg"
-                      LogicalName="Diligent.Engine.Player.EngineLogo.svg" />
+                      LogicalName="Diligent.Player.EngineLogo.svg" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Input.Resource\Diligent.Input.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Vfs.Pak\Diligent.Vfs.Pak.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />

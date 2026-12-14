@@ -24,9 +24,9 @@ namespace Diligent.Editor.Project;
 /// where it is left out.
 public static class BuildLayout
 {
-    public const string PlayerBaseName = "Diligent.Engine.Player.Desktop";
+    public const string PlayerBaseName = "Diligent.Player.Desktop";
 
-    public const string WebPlayerBaseName = "Diligent.Engine.Player.Web";
+    public const string WebPlayerBaseName = "Diligent.Player.Web";
 
     /// The template id prefix, renamed with the rest of the tree.
     public const string TemplateIdPrefix = "diligent";

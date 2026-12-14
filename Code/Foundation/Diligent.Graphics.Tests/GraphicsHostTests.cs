@@ -264,12 +264,12 @@ public class GraphicsHostTests
     [Fact]
     public void AnExecutablesDeviceTakesBothItsBackendAndItsValidationFlags()
     {
-        string[] player = ["Diligent.Engine.Player", "--webgpu", "--no-gpu-validation"];
+        string[] player = ["Diligent.Player", "--webgpu", "--no-gpu-validation"];
         GraphicsDeviceDesc desc = GraphicsDeviceDesc.FromArguments(player);
         Assert.Equal(BackendType.WebGPU, desc.Backend);
         Assert.False(desc.EnableValidation);
 
-        string[] plain = ["Diligent.Engine.Player"];
+        string[] plain = ["Diligent.Player"];
         GraphicsDeviceDesc defaults = GraphicsDeviceDesc.FromArguments(plain);
         Assert.Equal(BackendType.Vulkan, defaults.Backend);
 

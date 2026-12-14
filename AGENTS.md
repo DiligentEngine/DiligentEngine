@@ -10,8 +10,8 @@ not the rules: the rules are here.
 The Beef engine, imported to be translated in place, and the C# engine it is becoming. What is
 left in Beef is the LEDGER of what is not ported: a file goes in the commit that ports it.
 
-- `Code/` holds both. The C# projects are the engine (Foundation, Engine, Pipeline, Editor,
-  Plugins, Samples, Tools and Integration, in `DiligentEngine.slnx` beside
+- `Code/` holds both. The C# projects are the engine (Foundation, Engine, Player, Pipeline,
+  Editor, Plugins, Samples, Tools and Integration, in `DiligentEngine.slnx` beside
   `Directory.Build.props` and `Directory.Packages.props`), and 286 `.bf` files remain of the
   4,691 the import brought: the scripting tree and the AngelScript plugin, which are dropped; the
   Navigation and Imgui plugins and the samples that need them, which are blocked on native

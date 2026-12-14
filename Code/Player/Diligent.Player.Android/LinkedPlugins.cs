@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace Diligent.Engine.Player.Web;
+namespace Diligent.Player.Android;
 
 /// The plugins this host links, named so their assemblies actually load.
 ///

@@ -18,7 +18,7 @@ using Diligent.VFS;
 using static Diligent.Core.IO.FileSystem;
 
 
-namespace Diligent.Engine.Player.DesktopMain;
+namespace Diligent.Player.DesktopMain;
 
 /// The DESKTOP entry for the player.
 ///
@@ -26,7 +26,7 @@ namespace Diligent.Engine.Player.DesktopMain;
 /// because what differs is not code: the dependencies differ, and a compile time branch cannot drop
 /// one, so a single project would link the desktop shell into a web build.
 ///
-/// The APPLICATION is Diligent.Engine.Player and is shared. This is only the boot: read the command
+/// The APPLICATION is Diligent.Player and is shared. This is only the boot: read the command
 /// line, find the project, bring up a shell and a device, and run. A library rather than the
 /// executable's own, so the stock player and a project's own build (which links the project's
 /// packages) boot the same way: each executable's entry point is one call to Run.

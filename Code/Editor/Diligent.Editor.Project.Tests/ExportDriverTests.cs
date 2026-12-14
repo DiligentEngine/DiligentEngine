@@ -773,21 +773,21 @@ public sealed class ExportDriverTests
     [Fact]
     public void TheNamesAreTargetPlatformAwareAndFilesystemSafe()
     {
-        Assert.Equal("Diligent.Engine.Player.Desktop.exe",
+        Assert.Equal("Diligent.Player.Desktop.exe",
             ExportStaging.PlayerOutputName("Win64", string.Empty,
-                "Diligent.Engine.Player.Desktop.exe"));
+                "Diligent.Player.Desktop.exe"));
         Assert.Equal("MyGame.exe",
             ExportStaging.PlayerOutputName("Win64", "MyGame", "Player.exe"));
         Assert.Equal("MyGame", ExportStaging.PlayerOutputName("Linux64", "MyGame", "Player"));
 
         // The web player is its page: a renamed one keeps .html, or the browser downloads it.
         Assert.Equal("SkyHopper.html", ExportStaging.PlayerOutputName("Web", "SkyHopper",
-            "Diligent.Engine.Player.Web.html"));
+            "Diligent.Player.Web.html"));
         Assert.Equal("SkyHopper.html", ExportStaging.PlayerOutputName("Web", "SkyHopper.html",
-            "Diligent.Engine.Player.Web.html"));
-        Assert.Equal("Diligent.Engine.Player.Web.html",
+            "Diligent.Player.Web.html"));
+        Assert.Equal("Diligent.Player.Web.html",
             ExportStaging.PlayerOutputName("Web", string.Empty,
-                "Diligent.Engine.Player.Web.html"));
+                "Diligent.Player.Web.html"));
         Assert.Equal("My-Game--v2-", ExportStaging.SanitizeName("My Game: v2!"));
         Assert.Equal("export", ExportStaging.SanitizeName(string.Empty));
         Assert.True(ExportStaging.IsDxcRuntimeLib("libdxcompiler.so"));

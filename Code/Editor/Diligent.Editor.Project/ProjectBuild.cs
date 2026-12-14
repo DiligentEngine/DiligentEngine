@@ -72,13 +72,13 @@ public static class ProjectBuild
     public const string EditorStartupProject = "Editor/Diligent.Editor.Main/Diligent.Editor.Main.csproj";
 
     public const string PlayerStartupProject =
-        "Engine/Diligent.Engine.Player.DesktopMain/Diligent.Engine.Player.DesktopMain.csproj";
+        "Player/Diligent.Player.DesktopMain/Diligent.Player.DesktopMain.csproj";
 
     /// The startup each Main calls.
     public const string EditorStartupCall = "Diligent.Editor.Main.EditorMain.Run";
 
     public const string PlayerStartupCall =
-        "Diligent.Engine.Player.DesktopMain.DesktopPlayerMain.Run";
+        "Diligent.Player.DesktopMain.DesktopPlayerMain.Run";
 
     /// The name the project's build gives its executables and their namespace: the project's name
     /// with only its letters and digits ("Sky Hopper" gives SkyHopper), "Game" in front of one that
