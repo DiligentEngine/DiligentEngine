@@ -23,6 +23,7 @@ public struct DecalComponent : ISerializable, IComponentResources
 {
     /// A runtime override, which WINS over the asset. BORROWED. Code only; a script sets the
     /// asset.
+    [Hidden]
     public TextureViewHandle Texture = TextureViewHandle.Invalid;
 
     /// The cooked texture: what an editor picks, what a script sets and what serializes.

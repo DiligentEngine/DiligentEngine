@@ -20,6 +20,7 @@ public struct SpriteComponent : ISerializable, IComponentResources
     /// A runtime override for a sample or procedural art, which WINS over the asset.
     /// BORROWED: whoever made it keeps it alive while the component is attached. Code only;
     /// a script sets the asset.
+    [Hidden]
     public TextureViewHandle Texture = TextureViewHandle.Invalid;
 
     /// The cooked texture, which is what an editor picks, what a script sets and what
