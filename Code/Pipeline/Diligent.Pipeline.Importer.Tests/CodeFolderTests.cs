@@ -38,7 +38,7 @@ public sealed class CodeFolderTests
             }
 
             NativeFileSystem sourcesMount = new NativeFileSystem(sources);
-            sourcesMount.MapFolder(SourceGroups.Code, code);
+            sourcesMount.Link(SourceGroups.Code, code);
             ImportContext context = new ImportContext(sourcesMount)
             {
                 LedgerPath = ImportPaths.ImportLedgerPath(Path.Join(dir, ".cache")),
@@ -118,7 +118,7 @@ public sealed class CodeFolderTests
             Group ui = database.RootGroup.CreateGroup("Textures")!.CreateGroup("UI")!;
             const string typeName = "Diligent.Pipeline.Importer.Tests.SourcedAsset";
             NativeFileSystem sourcesMount = new NativeFileSystem(sources);
-            sourcesMount.MapFolder(SourceGroups.Code, code);
+            sourcesMount.Link(SourceGroups.Code, code);
             ImportContext context = new ImportContext(sourcesMount)
             {
                 LedgerPath = ImportPaths.ImportLedgerPath(Path.Join(dir, ".cache")),

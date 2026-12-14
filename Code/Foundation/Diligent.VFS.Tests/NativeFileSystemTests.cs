@@ -261,7 +261,7 @@ public class NativeFileSystemTests
         Assert.True(disk.Save("scratch_vfs_map/Sources/Code/Old.cs", [9]).IsOk);
 
         NativeFileSystem project = new NativeFileSystem(sources);
-        project.MapFolder("Code", code);
+        project.Link("Code", code);
 
         Assert.True(project.Exists("Models/a.bin"));
         Assert.True(project.Exists("Code/Weapon.cs"));
@@ -318,6 +318,125 @@ public class NativeFileSystemTests
         List<string> changed = [];
         _ = changes.Poll(changed);
         Assert.Contains("Code/New.cs", changed);
+
+        Assert.True(RemoveDirectoryRecursive(Root));
+    }
+
+    /// <paramref name="files"/> written with one byte each under <paramref name="root"/>.
+    private static void WriteLinkTree(string root, params string[] files)
+    {
+        NativeFileSystem disk = new NativeFileSystem(root);
+        foreach (string file in files)
+        {
+            Assert.True(disk.Save(file, [1]).IsOk);
+        }
+    }
+
+    /// A plugin's content is linked into a project's sources at Plugins/&lt;id&gt;: the mount
+    /// reads, lists, writes and renames through the link as through its own folders, shows
+    /// Plugins though nothing is on disk for it, and forgets the link's files when it is taken
+    /// away.
+    [Fact]
+    public void ALinkAtANestedPathIsReadListedWrittenAndRenamedThroughAndLeavesWithUnlink()
+    {
+        const string Root = "scratch_vfs_link";
+        _ = RemoveDirectoryRecursive(Root);
+        WriteLinkTree("scratch_vfs_link/Sources", "Models/a.bin");
+        WriteLinkTree("scratch_vfs_link/Lamp/Content", "Shades/red.xasset");
+
+        NativeFileSystem sources = new NativeFileSystem("scratch_vfs_link/Sources");
+        sources.Link("Plugins/lamp", "scratch_vfs_link/Lamp/Content");
+        Assert.True(sources.Exists("Plugins"));
+        Assert.True(sources.Exists("Plugins/lamp"));
+        Assert.True(sources.Exists("Plugins/lamp/Shades/red.xasset"));
+        {
+            IStream? stream = sources.Open("Plugins/lamp/Shades/red.xasset", FileMode.Read);
+            Assert.NotNull(stream);
+            (stream as IDisposable)?.Dispose();
+        }
+
+        {
+            List<DirEntry> top = [];
+            Assert.True(sources.Enumerate("", top).IsOk);
+            int plugins = 0;
+            foreach (DirEntry entry in top)
+            {
+                plugins += (entry.Name == "Plugins" && entry.IsDirectory) ? 1 : 0;
+            }
+
+            Assert.Equal(1, plugins);
+
+            // Nothing is on disk for Plugins itself.
+            List<DirEntry> links = [];
+            Assert.True(sources.Enumerate("Plugins", links).IsOk);
+            Assert.Single(links);
+            Assert.Equal("lamp", links[0].Name);
+        }
+
+        // Writes and a rename land in the linked folder.
+        Assert.True(sources.Save("Plugins/lamp/Shades/blue.xasset", [2, 2]).IsOk);
+        Assert.True(FileExists("scratch_vfs_link/Lamp/Content/Shades/blue.xasset"));
+        Assert.True(sources.Move("Plugins/lamp/Shades/blue.xasset",
+            "Plugins/lamp/Shades/green.xasset").IsOk);
+        Assert.True(FileExists("scratch_vfs_link/Lamp/Content/Shades/green.xasset"));
+        Assert.False(FileExists("scratch_vfs_link/Sources/Plugins/lamp/Shades/green.xasset"));
+
+        // The link's own folder and the one above it are the link's, not the mount's.
+        Assert.Equal(ErrorCode.NotSupported, sources.DeleteDirectory("Plugins/lamp").Error);
+        Assert.Equal(ErrorCode.NotSupported, sources.Move("Plugins", "Other").Error);
+        Assert.True(sources.CreateDirectory("Plugins").IsOk); // there already: nothing to make
+
+        // A watch of the root sees a file added through the link.
+        IChangeSource changes = sources.ChangeSource;
+        changes.Track("");
+        WriteLinkTree("scratch_vfs_link/Lamp/Content", "Shades/new.xasset");
+        List<string> changed = [];
+        _ = changes.Poll(changed);
+        Assert.Contains("Plugins/lamp/Shades/new.xasset", changed);
+
+        Assert.True(sources.Unlink("Plugins/lamp"));
+        Assert.False(sources.Unlink("Plugins/lamp"));
+        Assert.False(sources.Exists("Plugins/lamp/Shades/red.xasset"));
+        Assert.False(sources.Exists("Plugins"));
+
+        // The files stay where they are.
+        Assert.True(FileExists("scratch_vfs_link/Lamp/Content/Shades/red.xasset"));
+
+        Assert.True(RemoveDirectoryRecursive(Root));
+    }
+
+    [Fact]
+    public void AReadOnlyLinkRefusesEveryWriteThroughItAndReadsAsAnyOther()
+    {
+        const string Root = "scratch_vfs_readonly";
+        _ = RemoveDirectoryRecursive(Root);
+        WriteLinkTree("scratch_vfs_readonly/Sources", "Models/a.bin");
+        WriteLinkTree("scratch_vfs_readonly/Lamp", "red.xasset");
+
+        NativeFileSystem sources = new NativeFileSystem("scratch_vfs_readonly/Sources");
+        sources.Link("Plugins/lamp", "scratch_vfs_readonly/Lamp", true);
+        Assert.True(sources.IsReadOnly("Plugins/lamp/red.xasset"));
+        Assert.False(sources.IsReadOnly("Models/a.bin"));
+        {
+            IStream? stream = sources.Open("Plugins/lamp/red.xasset", FileMode.Read);
+            Assert.NotNull(stream);
+            (stream as IDisposable)?.Dispose();
+        }
+
+        Assert.Equal(ErrorCode.ReadOnly, sources.Save("Plugins/lamp/red.xasset", [2, 2]).Error);
+        Assert.Equal(ErrorCode.ReadOnly, sources.Save("Plugins/lamp/blue.xasset", [2, 2]).Error);
+        Assert.Equal(ErrorCode.ReadOnly, sources.Delete("Plugins/lamp/red.xasset").Error);
+        Assert.Equal(ErrorCode.ReadOnly,
+            sources.Move("Plugins/lamp/red.xasset", "Models/red.xasset").Error);
+        Assert.Equal(ErrorCode.ReadOnly,
+            sources.Move("Models/a.bin", "Plugins/lamp/a.bin").Error);
+        Assert.Equal(ErrorCode.ReadOnly, sources.CreateDirectory("Plugins/lamp/More").Error);
+        Assert.False(FileExists("scratch_vfs_readonly/Lamp/blue.xasset"));
+        Assert.True(FileExists("scratch_vfs_readonly/Lamp/red.xasset"));
+        Assert.True(FileExists("scratch_vfs_readonly/Sources/Models/a.bin"));
+
+        // The rest of the mount writes as before.
+        Assert.True(sources.Save("Models/b.bin", [2, 2]).IsOk);
 
         Assert.True(RemoveDirectoryRecursive(Root));
     }

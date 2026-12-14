@@ -24,4 +24,7 @@ public enum ErrorCode
 
     /// What it needs is not here (a plugin not loaded): not done, and no fault of its own.
     Unavailable,
+
+    /// Where it would write is read-only (a plugin's content in a distribution): nothing written.
+    ReadOnly,
 }

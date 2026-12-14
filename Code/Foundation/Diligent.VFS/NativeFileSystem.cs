@@ -10,16 +10,30 @@ namespace Diligent.VFS;
 ///
 /// Reads, enumerates, writes, stats and watches, so it implements every capability: one class and
 /// a list of interfaces.
+///
+/// Links make a folder within the mount another folder on disk ("Code" a project's code folder,
+/// "Plugins/dialogue" a plugin package's content): a path under a link resolves under its folder,
+/// listing the link's parent shows it in place of any folder of its name there, and the folders
+/// above it are listed though nothing is on disk for them. A read-only link refuses every write
+/// through it (ErrorCode.ReadOnly), and a link's own folder, or one above it, cannot be moved,
+/// deleted or made by hand.
 public sealed class NativeFileSystem
     : IFileSystem, IEnumerableFileSystem, IWritableFileSystem, IStatFileSystem,
         IWatchableFileSystem
 {
-    private readonly string m_root;
+    private sealed class LinkedFolder
+    {
+        /// Within the mount.
+        public string Path = string.Empty;
 
-    /// MapFolder: the top-level name read from another folder (empty when nothing is mapped), and
-    /// that folder on disk.
-    private string m_mappedName = string.Empty;
-    private string m_mappedRoot = string.Empty;
+        /// On disk.
+        public string Folder = string.Empty;
+
+        public bool ReadOnly;
+    }
+
+    private readonly string m_root;
+    private readonly List<LinkedFolder> m_links = [];
 
     /// Lazy: most mounts are never watched, and a change source carries a file snapshot.
     private NativeChangeSource? m_changeSource;
@@ -37,22 +51,66 @@ public sealed class NativeFileSystem
     /// collected, so this is a plain property.
     public Action<string>? OnWritten { get; set; }
 
-    /// Makes the top-level folder <paramref name="name"/> of this mount another folder on disk:
-    /// a path whose first part is that name resolves under <paramref name="folder"/>, and listing
-    /// the root shows the name in place of any folder of that name under it: two folders on disk
-    /// read as one. One mapping; a second replaces the first.
-    public void MapFolder(string name, string folder)
+    /// Makes the folder <paramref name="path"/> within this mount (one part, "Code", or more,
+    /// "Plugins/dialogue") the folder <paramref name="folder"/> on disk: a path under it resolves
+    /// under that folder, and listing its parent shows it in place of any folder of its name there.
+    /// A read-only link refuses every write through it. A second link at the same path replaces
+    /// the first.
+    public void Link(string path, string folder, bool readOnly = false)
     {
-        m_mappedName = name ?? string.Empty;
-        m_mappedRoot = folder ?? string.Empty;
+        _ = Unlink(path);
+        m_links.Add(new LinkedFolder
+        {
+            Path = path ?? string.Empty,
+            Folder = folder ?? string.Empty,
+            ReadOnly = readOnly,
+        });
+    }
+
+    /// Takes the link at <paramref name="path"/> away; what it showed is gone from the mount.
+    /// False when none is there.
+    public bool Unlink(string path)
+    {
+        for (int i = 0; i < m_links.Count; i++)
+        {
+            if (m_links[i].Path == path)
+            {
+                m_links.RemoveAt(i);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// Whether a write to <paramref name="path"/> is refused: it is under a read-only link.
+    public bool IsReadOnly(string path)
+    {
+        LinkedFolder? link = LinkOf(path, out _);
+        return link != null && link.ReadOnly;
+    }
+
+    /// Whether <paramref name="path"/> is a link's own folder.
+    public bool IsLink(string path)
+    {
+        foreach (LinkedFolder link in m_links)
+        {
+            if (link.Path == path)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// The file on disk that <paramref name="path"/> (relative to the mount) names.
     public string FullPath(string path)
     {
-        if (SourcePath.AfterFolder(path, m_mappedName, out ReadOnlySpan<char> rest))
+        LinkedFolder? link = LinkOf(path, out ReadOnlySpan<char> rest);
+        if (link != null)
         {
-            return rest.IsEmpty ? m_mappedRoot : Path.Join(m_mappedRoot, rest);
+            return rest.IsEmpty ? link.Folder : Path.Join(link.Folder, rest);
         }
 
         return Path.Join(m_root, path);
@@ -60,8 +118,72 @@ public sealed class NativeFileSystem
 
     private string Resolve(string path) => FullPath(path);
 
-    /// Whether a folder is the mount's root.
-    private static bool IsTop(string folder) => folder.Length == 0 || folder == ".";
+    /// Whether <paramref name="path"/> is <paramref name="folder"/> or under it (the root, "" or
+    /// ".", holds everything); <paramref name="rest"/> is what follows it.
+    private static bool Within(ReadOnlySpan<char> path, ReadOnlySpan<char> folder,
+        out ReadOnlySpan<char> rest)
+    {
+        if (folder.IsEmpty || folder.SequenceEqual("."))
+        {
+            rest = path;
+            return true;
+        }
+
+        return SourcePath.AfterFolder(path, folder, out rest);
+    }
+
+    /// The link <paramref name="path"/> is at or under (the deepest), <paramref name="rest"/> what
+    /// follows it; null when none.
+    private LinkedFolder? LinkOf(string path, out ReadOnlySpan<char> rest)
+    {
+        rest = default;
+        LinkedFolder? found = null;
+        foreach (LinkedFolder link in m_links)
+        {
+            if (SourcePath.AfterFolder(path, link.Path, out ReadOnlySpan<char> candidate)
+                && (found == null || link.Path.Length > found.Path.Length))
+            {
+                found = link;
+                rest = candidate;
+            }
+        }
+
+        return found;
+    }
+
+    /// Whether <paramref name="path"/> is a folder on the way to a link ("Plugins" for
+    /// "Plugins/dialogue"), which the mount shows whether or not it is on disk.
+    private bool AboveLink(string path)
+    {
+        if (path.Length == 0)
+        {
+            return false;
+        }
+
+        foreach (LinkedFolder link in m_links)
+        {
+            if (SourcePath.AfterFolder(link.Path, path, out ReadOnlySpan<char> below)
+                && !below.IsEmpty)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// Why a write to <paramref name="path"/> is refused, or Ok: under a read-only link
+    /// (ReadOnly), or a link's own folder or one above it, which are the links' and not the
+    /// mount's (NotSupported).
+    private Result RefuseWrite(string path)
+    {
+        if (IsLink(path) || AboveLink(path))
+        {
+            return ErrorCode.NotSupported;
+        }
+
+        return IsReadOnly(path) ? ErrorCode.ReadOnly : Result.Ok;
+    }
 
     // ---- IFileSystem ----
 
@@ -79,6 +201,11 @@ public sealed class NativeFileSystem
 
     public bool Exists(string path)
     {
+        if (AboveLink(path))
+        {
+            return true;
+        }
+
         string full = Resolve(path);
         return FileSystem.FileExists(full) || FileSystem.DirectoryExists(full);
     }
@@ -112,36 +239,59 @@ public sealed class NativeFileSystem
         string full = Resolve(folder);
         int before = outEntries.Count;
 
-        if (!FileSystem.ListDirectory(full,
-            (name, isDirectory) => outEntries.Add(new DirEntry(name.ToString(), isDirectory))))
-        {
-            return ErrorCode.NotFound;
-        }
+        bool ok = FileSystem.ListDirectory(full,
+            (name, isDirectory) => outEntries.Add(new DirEntry(name.ToString(), isDirectory)));
 
-        if (m_mappedName.Length != 0 && IsTop(folder))
+        // A link directly in the folder stands in for any folder of its name there; one deeper
+        // shows the folder on its way, made or not.
+        foreach (LinkedFolder link in m_links)
         {
-            // The mapped folder stands in for any folder of its name under the root.
+            if (!Within(link.Path, folder, out ReadOnlySpan<char> below) || below.IsEmpty)
+            {
+                continue;
+            }
+
+            int slash = below.IndexOf('/');
+            string name = (slash < 0) ? below.ToString() : below[..slash].ToString();
+            bool direct = slash < 0;
+            bool listed = false;
             for (int i = outEntries.Count - 1; i >= before; i--)
             {
-                if (outEntries[i].Name == m_mappedName)
+                if (outEntries[i].Name != name)
+                {
+                    continue;
+                }
+
+                if (direct)
                 {
                     outEntries.RemoveAt(i);
                 }
+                else
+                {
+                    listed |= outEntries[i].IsDirectory;
+                }
             }
 
-            if (FileSystem.DirectoryExists(m_mappedRoot))
+            if (!listed && (!direct || FileSystem.DirectoryExists(link.Folder)))
             {
-                outEntries.Add(new DirEntry(m_mappedName, true));
+                outEntries.Add(new DirEntry(name, true));
+                ok = true;
             }
         }
 
-        return Result.Ok;
+        return ok ? Result.Ok : ErrorCode.NotFound;
     }
 
     // ---- IWritableFileSystem ----
 
     public Result Save(string path, ReadOnlySpan<byte> data)
     {
+        Result refused = RefuseWrite(path);
+        if (refused.IsError)
+        {
+            return refused;
+        }
+
         string full = Resolve(path);
         EnsureParentDirectories(full);
 
@@ -154,6 +304,12 @@ public sealed class NativeFileSystem
 
     public Result Delete(string path)
     {
+        Result refused = RefuseWrite(path);
+        if (refused.IsError)
+        {
+            return refused;
+        }
+
         string full = Resolve(path);
 
         // Checked rather than inferred from the platform call: unlink reports success for a file
@@ -172,6 +328,18 @@ public sealed class NativeFileSystem
 
     public Result Move(string from, string to)
     {
+        Result refusedFrom = RefuseWrite(from);
+        if (refusedFrom.IsError)
+        {
+            return refusedFrom;
+        }
+
+        Result refusedTo = RefuseWrite(to);
+        if (refusedTo.IsError)
+        {
+            return refusedTo;
+        }
+
         string fullFrom = Resolve(from);
         string fullTo = Resolve(to);
         EnsureParentDirectories(fullTo);
@@ -184,6 +352,12 @@ public sealed class NativeFileSystem
 
     public Result DeleteDirectory(string path)
     {
+        Result refused = RefuseWrite(path);
+        if (refused.IsError)
+        {
+            return refused;
+        }
+
         bool removed = FileSystem.RemoveDirectory(Resolve(path));
         Wrote(path);
         return removed ? Result.Ok : ErrorCode.NotFound;
@@ -191,6 +365,17 @@ public sealed class NativeFileSystem
 
     public Result CreateDirectory(string path)
     {
+        if (AboveLink(path) || IsLink(path))
+        {
+            return Result.Ok; // there already
+        }
+
+        Result refused = RefuseWrite(path);
+        if (refused.IsError)
+        {
+            return refused;
+        }
+
         string full = Resolve(path);
         EnsureParentDirectories(full);
 

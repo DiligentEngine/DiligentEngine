@@ -488,7 +488,7 @@ public sealed partial class EditorProject : IDisposable
     public void AddCodeFolder(NativeFileSystem sources)
     {
         ArgumentNullException.ThrowIfNull(sources);
-        sources.MapFolder(SourceGroups.Code, CodeRoot());
+        sources.Link(SourceGroups.Code, CodeRoot());
     }
 
     /// Per user editor state: the dock layout, the open pages.
