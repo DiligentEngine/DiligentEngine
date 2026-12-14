@@ -1,21 +1,21 @@
 <root>
-	<string name="guid">d4d5889e-ca40-2247-95be-ac753c7b2e24</string>
-	<string name="typeName">Sedulous.ModelImporter.ModelManifestAsset</string>
-	<string name="source">Models/Props/ShrubModel/ShrubModel.glb</string>
+	<string name="guid">d12244ec-ef02-4a93-a5cf-046bcbdfa572</string>
+	<string name="typeName">Diligent.ModelImporter.ModelManifestAsset</string>
+	<string name="source">Models/Props/ShrubModel/ShrubModel.2.glb</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">7383561851963481740</u64>
+		<u64 name="type">8403447224351198480</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
-			<string name="fileName">Models/Props/ShrubModel/ShrubModel.glb</string>
+			<string name="fileName">Models/Props/ShrubModel/ShrubModel.2.glb</string>
 			<array name="dataVersions" count="1">
-				<u64 name="type">2980668452812246725</u64>
+				<u64 name="type">6498421922803685230</u64>
 				<u32 name="version">3</u32>
 			</array>
 			<object>
 				<array name="meshGuid" count="1">
-					<string>8a3f36d3-7013-fa4d-9676-3cfb85321888</string>
+					<string>1073a366-ca44-48c1-8516-26a9d8549760</string>
 				</array>
 				<array name="meshSkinned" count="1">
 					<bool>false</bool>
@@ -36,9 +36,9 @@
 					<i32>3</i32>
 				</array>
 				<array name="materialGuid" count="3">
-					<string>69d6a2a0-4ba4-5842-86e4-3796169b1f1c</string>
-					<string>5f2f8493-99ce-fa40-9ea3-505e764163ff</string>
-					<string>0b49696b-b5fb-0b44-82df-d17f7c82f4b8</string>
+					<string>e6c4d0b7-fdf3-4398-8367-bfe3fe802268</string>
+					<string>7241da7c-060a-42cf-97a7-7713d2616bcb</string>
+					<string>451a886d-7b7b-468f-99a2-fbd817050334</string>
 				</array>
 				<array name="materialAlbedo" count="3">
 					<string>00000000-0000-0000-0000-000000000000</string>

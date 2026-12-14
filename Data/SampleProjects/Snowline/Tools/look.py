@@ -3,13 +3,17 @@ names in its settings, so the look is tuned in one place (PaperKid's arrangement
 
 Snow is bright: a cool, high-key look with a clear sky, blue shade and a fixed exposure that keeps
 the snow off the clip. Colours are sRGB, as entered anywhere.
+
+THE ANTIALIASING IS NOT HERE. The engine this game was written on carried the mode in the post
+block (`aaMode`, FXAA); here it is a render quality setting, one of quality.py's levels, because it
+is a choice a player makes and a profile is the scene's.
 """
 import xml.etree.ElementTree as ET
 from snowgen import mcp, assets, settings, num
 
 POST = dict(exposureEV=0.6, tonemapOperator=1, bloomEnabled=True, bloomThreshold=1.2, bloomKnee=0.6,
             bloomIntensity=0.04, aoMode=2, aoStrength=1.0, aoRadius=1.0, aoIntensity=0.8, ssrEnabled=False,
-            ssrIntensity=1.0, aaMode=1, taaBlendFactor=0.97, taaVarianceGamma=1.25, fxaaSubpixel=0.75,
+            ssrIntensity=1.0, taaBlendFactor=0.97, taaVarianceGamma=1.25, fxaaSubpixel=0.75,
             autoExposure=False, autoExposureKey=0.25, autoExposureSpeed=2.0, autoExposureMinEV=-4.0,
             autoExposureMaxEV=4.0, gradingIntensity=1.0, ssgiEnabled=False, ssgiIntensity=1.0)
 ENVIRONMENT = dict(ambientColor={"r": 0.55, "g": 0.66, "b": 0.85, "a": 1.0}, ambientIntensity=0.12, skyMode=0,

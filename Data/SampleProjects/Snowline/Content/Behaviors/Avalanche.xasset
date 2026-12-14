@@ -1,0 +1,21 @@
+<root>
+	<string name="guid">67753463-6692-40ea-a86b-7f2634da7ada</string>
+	<string name="typeName">Diligent.Behavior.Pipeline.BehaviorClassAsset</string>
+	<string name="source"/>
+	<array name="dataVersions" count="1">
+		<u64 name="type">1215223968487908909</u64>
+		<u32 name="version">0</u32>
+	</array>
+	<object name="payload">
+		<array name="dataVersions" count="1">
+			<u64 name="type">1215223968487908909</u64>
+			<u32 name="version">1</u32>
+		</array>
+		<object>
+			<string name="fileName"/>
+			<string name="className">Avalanche</string>
+			<string name="projectPath">Code/Snowline.csproj</string>
+			<string name="declaredIn">Avalanche.cs</string>
+		</object>
+	</object>
+</root>

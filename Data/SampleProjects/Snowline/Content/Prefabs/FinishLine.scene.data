@@ -28,7 +28,7 @@
 	<array name="systemSettings" count="0"/>
 	<u8 name="prefabMode">4</u8>
 	<array name="prefabInstances" count="1">
-		<string name="prefab">203fcd99-9527-c54b-892c-7cec3e1a6399</string>
+		<string name="prefab">197710c9-859a-43cc-a97e-e343b52a6cac</string>
 		<string name="parent">ab479531-80c4-56ed-8f30-b7af5b84dcad</string>
 		<object name="position">
 			<f32 name="x">0</f32>

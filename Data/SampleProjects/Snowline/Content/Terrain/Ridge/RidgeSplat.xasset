@@ -1,5 +1,5 @@
 <root>
-	<string name="guid">50ee1593-7e6f-a446-9e37-8ac7acfbf45d</string>
+	<string name="guid">da0d3c62-db05-44f5-a00b-f33521b6fc72</string>
 	<string name="typeName">Terrain.SplatmapAsset</string>
 	<string name="source">Terrain/Ridge/RidgeSplat.png</string>
 	<array name="dataVersions" count="1">

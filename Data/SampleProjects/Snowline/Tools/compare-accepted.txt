@@ -1,0 +1,44 @@
+# Differences `Code/Tools/comparecontent.py` reports that this project has looked at and keeps.
+# One substring of the row per line, the reason above it. Anything not listed here is a finding.
+
+# A CURVE KEY'S TANGENT MODE: the stored effects carry 0 (Broken, both tangents as set) where
+# particles.py asks for Flat, and both engines number Flat 3. The data is older than the line in
+# its own script, so the rebuild is what the script says and the shipped bytes are what it said
+# before. Flat is also what these curves want: each key eases in and out.
+ParticleEffects/Powder systems/behaviors/curve/key/tangentMode
+ParticleEffects/Powder systems/behaviors/size/key/tangentMode
+ParticleEffects/Spray systems/behaviors/curve/key/tangentMode
+ParticleEffects/Spray systems/behaviors/size/key/tangentMode
+ParticleEffects/GemSparkle systems/behaviors/curve/key/tangentMode
+ParticleEffects/GemSparkle systems/behaviors/size/key/tangentMode
+ParticleEffects/Avalanche systems/behaviors/curve/key/tangentMode
+ParticleEffects/Avalanche systems/behaviors/size/key/tangentMode
+
+# WIND IS A MATERIAL EFFECT HERE, not three properties in the material's own table, which is the
+# same difference the Shader Gallery accepts. The ghosts' materials carried WindHeight, WindSpeed
+# and WindStrength beside their own properties; this engine keeps the same three under the wind
+# effect, named Height, Speed and Strength, and the report sees a bag of names against a bag.
+Materials/GhostGold propertyBindings
+Materials/GhostGold propertyNames
+Materials/GhostGold propertyOffsets
+Materials/GhostGold propertySizes
+Materials/GhostGold propertyTypes
+Materials/GhostGold uniformDefaults
+Materials/GhostSilver propertyBindings
+Materials/GhostSilver propertyNames
+Materials/GhostSilver propertyOffsets
+Materials/GhostSilver propertySizes
+Materials/GhostSilver propertyTypes
+Materials/GhostSilver uniformDefaults
+Materials/GhostBronze propertyBindings
+Materials/GhostBronze propertyNames
+Materials/GhostBronze propertyOffsets
+Materials/GhostBronze propertySizes
+Materials/GhostBronze propertyTypes
+Materials/GhostBronze uniformDefaults
+Materials/GhostPlayer propertyBindings
+Materials/GhostPlayer propertyNames
+Materials/GhostPlayer propertyOffsets
+Materials/GhostPlayer propertySizes
+Materials/GhostPlayer propertyTypes
+Materials/GhostPlayer uniformDefaults

@@ -1,21 +1,21 @@
 <root>
-	<string name="guid">2f84631b-0b5a-554f-a77f-01bd05be6627</string>
-	<string name="typeName">Sedulous.ModelImporter.ModelManifestAsset</string>
-	<string name="source">Models/Props/GateFlagBlueModel/GateFlagBlueModel.glb</string>
+	<string name="guid">1493eaf1-335f-4bcb-96f0-36b1eb7949a1</string>
+	<string name="typeName">Diligent.ModelImporter.ModelManifestAsset</string>
+	<string name="source">Models/Props/GateFlagBlueModel/GateFlagBlueModel.2.glb</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">7383561851963481740</u64>
+		<u64 name="type">8403447224351198480</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
-			<string name="fileName">Models/Props/GateFlagBlueModel/GateFlagBlueModel.glb</string>
+			<string name="fileName">Models/Props/GateFlagBlueModel/GateFlagBlueModel.2.glb</string>
 			<array name="dataVersions" count="1">
-				<u64 name="type">2980668452812246725</u64>
+				<u64 name="type">6498421922803685230</u64>
 				<u32 name="version">3</u32>
 			</array>
 			<object>
 				<array name="meshGuid" count="1">
-					<string>d75dddc2-c625-bb43-af13-c4a46482e880</string>
+					<string>70a0ed81-680d-4f79-8cb8-e9d71bc211f6</string>
 				</array>
 				<array name="meshSkinned" count="1">
 					<bool>false</bool>
@@ -34,7 +34,7 @@
 					<i32>1</i32>
 				</array>
 				<array name="materialGuid" count="1">
-					<string>f98eb04a-f83c-c645-adb5-c4f259f36cc9</string>
+					<string>ee2d4bd0-2cba-48b5-8f05-81810691cc13</string>
 				</array>
 				<array name="materialAlbedo" count="1">
 					<string>00000000-0000-0000-0000-000000000000</string>

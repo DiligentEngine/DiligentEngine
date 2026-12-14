@@ -1,9 +1,9 @@
 <root>
-	<string name="guid">a63050c3-4f0b-4d4a-8802-895686b6d347</string>
-	<string name="typeName">Sedulous.Audio.Pipeline.AudioClipAsset</string>
+	<string name="guid">296678bb-4f3a-4db5-8a3d-074990e08d04</string>
+	<string name="typeName">Diligent.Audio.Pipeline.AudioClipAsset</string>
 	<string name="source">Audio/Crash.ogg</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">11668951013542369821</u64>
+		<u64 name="type">13305565599957890961</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

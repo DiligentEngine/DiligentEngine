@@ -56,7 +56,7 @@
 			<f32 name="x">0</f32>
 			<f32 name="y">1</f32>
 			<f32 name="z">0</f32>
-			<f32 name="w">6.123234e-17</f32>
+			<f32 name="w">6.123234E-17</f32>
 		</object>
 		<object name="scale">
 			<f32 name="x">1</f32>
@@ -231,7 +231,7 @@
 	<array name="systemSettings" count="0"/>
 	<u8 name="prefabMode">4</u8>
 	<array name="prefabInstances" count="4">
-		<string name="prefab">ca549413-554d-8e46-871e-a6f4f9ce844c</string>
+		<string name="prefab">80709f89-67b4-4fd9-8eed-a0bbb16eb5d6</string>
 		<string name="parent">33ad8c2f-8673-52c9-976b-6736350d0907</string>
 		<object name="position">
 			<f32 name="x">0</f32>
@@ -258,7 +258,7 @@
 		<array name="destroyed" count="0"/>
 		<array name="transformOverrides" count="0"/>
 		<array name="componentOps" count="0"/>
-		<string name="prefab">7f9b60fb-e52f-6f43-a44c-523cbb4c1b98</string>
+		<string name="prefab">7c5536ee-38e1-49dd-9679-7823d04bb8be</string>
 		<string name="parent">24e482d0-585e-5f11-8fd9-ffe03086c8fc</string>
 		<object name="position">
 			<f32 name="x">-0.3</f32>
@@ -285,7 +285,7 @@
 		<array name="destroyed" count="0"/>
 		<array name="transformOverrides" count="0"/>
 		<array name="componentOps" count="0"/>
-		<string name="prefab">ca549413-554d-8e46-871e-a6f4f9ce844c</string>
+		<string name="prefab">80709f89-67b4-4fd9-8eed-a0bbb16eb5d6</string>
 		<string name="parent">deeccf78-9210-50bf-9aa5-a64c1d9f008c</string>
 		<object name="position">
 			<f32 name="x">0</f32>
@@ -312,7 +312,7 @@
 		<array name="destroyed" count="0"/>
 		<array name="transformOverrides" count="0"/>
 		<array name="componentOps" count="0"/>
-		<string name="prefab">7f9b60fb-e52f-6f43-a44c-523cbb4c1b98</string>
+		<string name="prefab">7c5536ee-38e1-49dd-9679-7823d04bb8be</string>
 		<string name="parent">4708e466-ae9e-5dd4-8b1c-bf1f45a46d89</string>
 		<object name="position">
 			<f32 name="x">-0.3</f32>

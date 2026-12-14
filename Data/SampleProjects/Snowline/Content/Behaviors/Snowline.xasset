@@ -1,0 +1,21 @@
+<root>
+	<string name="guid">b962a74b-02a3-4a92-bbe7-da491e576689</string>
+	<string name="typeName">Diligent.Behavior.Pipeline.BehaviorClassAsset</string>
+	<string name="source"/>
+	<array name="dataVersions" count="1">
+		<u64 name="type">1215223968487908909</u64>
+		<u32 name="version">0</u32>
+	</array>
+	<object name="payload">
+		<array name="dataVersions" count="1">
+			<u64 name="type">1215223968487908909</u64>
+			<u32 name="version">1</u32>
+		</array>
+		<object>
+			<string name="fileName"/>
+			<string name="className">Snowline</string>
+			<string name="projectPath">Code/Snowline.csproj</string>
+			<string name="declaredIn">Snowline.cs</string>
+		</object>
+	</object>
+</root>

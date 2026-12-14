@@ -29,5 +29,5 @@ def existing(name):
 d = Doc("GemSparkle")
 root = d.entity("GemSparkle")
 d.add(root, "particle_effect", effect=asset("ParticleEffectAsset", "GemSparkle"))
-d.script(root, (asset("ScriptClassAsset", "Expire"), {"life": 1.2}))
+d.script(root, (asset("BehaviorClassAsset", "Expire"), {"life": 1.2}))
 print("GemSparkle", d.write(existing("GemSparkle"), prefab=True, group="Prefabs"))

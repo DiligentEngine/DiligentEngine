@@ -1,6 +1,7 @@
 <root>
-	<string name="guid">223a1d0f-3401-3a4c-af56-a6f292c2e926</string>
+	<string name="guid">02ec485d-36e2-4a00-8d0c-dc21ea7e0d78</string>
 	<string name="typeName">Terrain.VegetationMaskAsset</string>
+	<string name="source"/>
 	<array name="dataVersions" count="1">
 		<u64 name="type">15688567332232388484</u64>
 		<u32 name="version">0</u32>

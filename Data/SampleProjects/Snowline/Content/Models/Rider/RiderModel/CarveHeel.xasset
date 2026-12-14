@@ -1,8 +1,9 @@
 <root>
-	<string name="guid">161d213d-918b-3c4b-892c-0b4602bd9107</string>
-	<string name="typeName">Sedulous.Animation.Pipeline.AnimationClipAsset</string>
+	<string name="guid">82ca0d3a-eff0-40ce-9415-3344fc185cb5</string>
+	<string name="typeName">Diligent.Animation.Pipeline.AnimationClipAsset</string>
+	<string name="source"/>
 	<array name="dataVersions" count="1">
-		<u64 name="type">10877863724974216573</u64>
+		<u64 name="type">5042375147060698961</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
@@ -630,13 +631,13 @@
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">-1.8626451e-09</f32>
+						<f32 name="x">-1.8626451E-09</f32>
 						<f32 name="y">0.05</f32>
 						<f32 name="z">0</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">-1.8626451e-09</f32>
+						<f32 name="x">-1.8626451E-09</f32>
 						<f32 name="y">0.05</f32>
 						<f32 name="z">0</f32>
 						<f32 name="w">0</f32>
@@ -650,7 +651,7 @@
 					<object>
 						<f32 name="x">0</f32>
 						<f32 name="y">0</f32>
-						<f32 name="z">1.4901163e-08</f32>
+						<f32 name="z">1.4901163E-08</f32>
 						<f32 name="w">1</f32>
 					</object>
 					<object>
@@ -824,7 +825,7 @@
 					<object>
 						<f32 name="x">0</f32>
 						<f32 name="y">0</f32>
-						<f32 name="z">1.4901163e-08</f32>
+						<f32 name="z">1.4901163E-08</f32>
 						<f32 name="w">1</f32>
 					</object>
 					<object>
@@ -840,13 +841,13 @@
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">-3.7252903e-08</f32>
+						<f32 name="x">-3.7252903E-08</f32>
 						<f32 name="y">0.1400001</f32>
 						<f32 name="z">0</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">-2.2351742e-08</f32>
+						<f32 name="x">-2.2351742E-08</f32>
 						<f32 name="y">0.1400001</f32>
 						<f32 name="z">0</f32>
 						<f32 name="w">0</f32>
@@ -876,13 +877,13 @@
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">7.4505806e-08</f32>
+						<f32 name="x">7.4505806E-08</f32>
 						<f32 name="y">0.47000003</f32>
 						<f32 name="z">0</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">2.9802322e-08</f32>
+						<f32 name="x">2.9802322E-08</f32>
 						<f32 name="y">0.4700001</f32>
 						<f32 name="z">0</f32>
 						<f32 name="w">0</f32>
@@ -890,13 +891,13 @@
 					<object>
 						<f32 name="x">0</f32>
 						<f32 name="y">0</f32>
-						<f32 name="z">-1.4901161e-08</f32>
+						<f32 name="z">-1.4901161E-08</f32>
 						<f32 name="w">1</f32>
 					</object>
 					<object>
 						<f32 name="x">0</f32>
 						<f32 name="y">0</f32>
-						<f32 name="z">-7.450581e-09</f32>
+						<f32 name="z">-7.450581E-09</f32>
 						<f32 name="w">1</f32>
 					</object>
 					<object>
@@ -912,13 +913,13 @@
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">8.512562e-08</f32>
+						<f32 name="x">8.512562E-08</f32>
 						<f32 name="y">0.4000001</f32>
 						<f32 name="z">0.21000004</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">9.106849e-08</f32>
+						<f32 name="x">9.106849E-08</f32>
 						<f32 name="y">0.40000007</f32>
 						<f32 name="z">0.21</f32>
 						<f32 name="w">0</f32>
@@ -1086,15 +1087,15 @@
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">-3.9520195e-08</f32>
+						<f32 name="x">-3.9520195E-08</f32>
 						<f32 name="y">0.26999995</f32>
-						<f32 name="z">-3.6745615e-08</f32>
+						<f32 name="z">-3.6745615E-08</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">-1.3880488e-08</f32>
+						<f32 name="x">-1.3880488E-08</f32>
 						<f32 name="y">0.26999998</f32>
-						<f32 name="z">6.933327e-08</f32>
+						<f32 name="z">6.933327E-08</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
@@ -1260,13 +1261,13 @@
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">5.5892148e-08</f32>
+						<f32 name="x">5.5892148E-08</f32>
 						<f32 name="y">0.40000018</f32>
 						<f32 name="z">-0.21000007</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">5.6215757e-08</f32>
+						<f32 name="x">5.6215757E-08</f32>
 						<f32 name="y">0.40000024</f32>
 						<f32 name="z">-0.21000004</f32>
 						<f32 name="w">0</f32>
@@ -1434,15 +1435,15 @@
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">7.6671455e-08</f32>
+						<f32 name="x">7.6671455E-08</f32>
 						<f32 name="y">0.26999995</f32>
-						<f32 name="z">3.119557e-08</f32>
+						<f32 name="z">3.119557E-08</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">1.08201824e-07</f32>
+						<f32 name="x">1.08201824E-07</f32>
 						<f32 name="y">0.26999998</f32>
-						<f32 name="z">-4.626891e-08</f32>
+						<f32 name="z">-4.626891E-08</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
@@ -1608,13 +1609,13 @@
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">1.7384476e-08</f32>
+						<f32 name="x">1.7384476E-08</f32>
 						<f32 name="y">0.060000043</f32>
 						<f32 name="z">0.109999955</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">3.818355e-08</f32>
+						<f32 name="x">3.818355E-08</f32>
 						<f32 name="y">0.060000114</f32>
 						<f32 name="z">0.10999993</f32>
 						<f32 name="w">0</f32>
@@ -1782,15 +1783,15 @@
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">4.4511722e-08</f32>
+						<f32 name="x">4.4511722E-08</f32>
 						<f32 name="y">0.42000005</f32>
-						<f32 name="z">-3.9851244e-08</f32>
+						<f32 name="z">-3.9851244E-08</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">1.1543103e-08</f32>
+						<f32 name="x">1.1543103E-08</f32>
 						<f32 name="y">0.42000005</f32>
-						<f32 name="z">1.4553596e-08</f32>
+						<f32 name="z">1.4553596E-08</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
@@ -1956,15 +1957,15 @@
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">-2.4212989e-08</f32>
+						<f32 name="x">-2.4212989E-08</f32>
 						<f32 name="y">0.43999973</f32>
-						<f32 name="z">-4.483789e-09</f32>
+						<f32 name="z">-4.483789E-09</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">-5.349364e-08</f32>
+						<f32 name="x">-5.349364E-08</f32>
 						<f32 name="y">0.43999973</f32>
-						<f32 name="z">-8.521224e-09</f32>
+						<f32 name="z">-8.521224E-09</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
@@ -2130,13 +2131,13 @@
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">2.8314048e-08</f32>
+						<f32 name="x">2.8314048E-08</f32>
 						<f32 name="y">0.06000005</f32>
 						<f32 name="z">-0.109999985</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">6.228323e-08</f32>
+						<f32 name="x">6.228323E-08</f32>
 						<f32 name="y">0.06000005</f32>
 						<f32 name="z">-0.10999999</f32>
 						<f32 name="w">0</f32>
@@ -2304,15 +2305,15 @@
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">-1.6562932e-08</f32>
+						<f32 name="x">-1.6562932E-08</f32>
 						<f32 name="y">0.42000005</f32>
-						<f32 name="z">1.2273361e-08</f32>
+						<f32 name="z">1.2273361E-08</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">1.0245425e-08</f32>
+						<f32 name="x">1.0245425E-08</f32>
 						<f32 name="y">0.42000005</f32>
-						<f32 name="z">7.405894e-09</f32>
+						<f32 name="z">7.405894E-09</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
@@ -2478,15 +2479,15 @@
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">8.947702e-09</f32>
+						<f32 name="x">8.947702E-09</f32>
 						<f32 name="y">0.4399999</f32>
-						<f32 name="z">3.2339035e-08</f32>
+						<f32 name="z">3.2339035E-08</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
-						<f32 name="x">-2.3821888e-08</f32>
+						<f32 name="x">-2.3821888E-08</f32>
 						<f32 name="y">0.4399999</f32>
-						<f32 name="z">1.2420696e-09</f32>
+						<f32 name="z">1.2420696E-09</f32>
 						<f32 name="w">0</f32>
 					</object>
 					<object>
@@ -2661,8 +2662,10 @@
 				<array name="rootTimes" count="0"/>
 				<array name="rootPositions" count="0"/>
 				<array name="rootYaws" count="0"/>
+				<array name="keyInTangent" count="0"/>
+				<array name="keyOutTangent" count="0"/>
 			</object>
-			<string name="skeleton">8d10a699-c6fe-d844-b80f-256e1f829587</string>
+			<string name="skeleton">821bbb19-b5dc-45e0-93aa-628b3d08852e</string>
 			<object name="restPosition">
 				<f32 name="x">0</f32>
 				<f32 name="y">0</f32>

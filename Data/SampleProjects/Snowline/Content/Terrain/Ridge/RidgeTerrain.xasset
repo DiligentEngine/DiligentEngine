@@ -1,6 +1,7 @@
 <root>
-	<string name="guid">4459401a-94d5-5d41-aa61-68f32fb21893</string>
+	<string name="guid">1ac5ddc0-250c-443c-ae27-c7e07363cc65</string>
 	<string name="typeName">Terrain.TerrainAsset</string>
+	<string name="source"/>
 	<array name="dataVersions" count="1">
 		<u64 name="type">16623891687732914223</u64>
 		<u32 name="version">0</u32>
@@ -8,17 +9,17 @@
 	<object name="payload">
 		<object>
 			<string name="fileName"/>
-			<string name="heightfieldId">c4cb9adc-a4fe-0e41-8dba-383e4b25eea4</string>
-			<string name="weightsId">50ee1593-7e6f-a446-9e37-8ac7acfbf45d</string>
-			<string name="baseAlbedoId">9bf1b63b-edcc-b94e-a291-16699b9bf489</string>
+			<string name="heightfieldId">bcb601df-6c80-4e31-a133-88bfd3f955bc</string>
+			<string name="weightsId">da0d3c62-db05-44f5-a00b-f33521b6fc72</string>
+			<string name="baseAlbedoId">51cedc3c-e798-4870-a0e6-1658f688263c</string>
 			<string name="baseNormalId">00000000-0000-0000-0000-000000000000</string>
 			<string name="baseOrmId">00000000-0000-0000-0000-000000000000</string>
 			<string name="baseHeightId">00000000-0000-0000-0000-000000000000</string>
 			<f32 name="baseTileScale">6</f32>
 			<array name="paletteAlbedoIds" count="3">
-				<string>9f838fcc-8f2c-0b4b-990b-6ca06a113e26</string>
-				<string>df791938-d243-0a4f-a204-3cc8dafcca51</string>
-				<string>49f40408-91db-5f4d-ad6e-905542bf23a1</string>
+				<string>a1989a96-4c91-4b5c-89ca-89246ffb25a3</string>
+				<string>8742d10b-2405-47e7-8a0c-10e05801f1a7</string>
+				<string>ca24cdb0-bd35-4254-a733-a57cefdb357a</string>
 			</array>
 			<array name="paletteNormalIds" count="0"/>
 			<array name="paletteOrmIds" count="0"/>

@@ -41,7 +41,7 @@ def main():
     track_texture(path)
     texture = mcp("asset_import", {"source": path, "group": "Effects", "importer": "Texture"})["guid"]
     listed = assets()
-    script = next(a["guid"] for a in listed if a["type"] == "ScriptClassAsset" and a["name"] == "TrackMark")
+    script = next(a["guid"] for a in listed if a["type"] == "BehaviorClassAsset" and a["name"] == "TrackMark")
     d = Doc("TrackMark")
     root = d.entity("TrackMark")
     d.script(root, (script, {}))

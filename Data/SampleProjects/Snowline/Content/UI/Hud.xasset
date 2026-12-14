@@ -1,14 +1,14 @@
 <root>
-	<string name="guid">13cbfb43-a8f4-1349-bd50-6a7446a6ec44</string>
-	<string name="typeName">Sedulous.GUI.Pipeline.GuiDocumentAsset</string>
-	<string name="source">UI/Hud.xml</string>
+	<string name="guid">974bac1e-7719-4ea1-aa0c-a64a4cef7e06</string>
+	<string name="typeName">Diligent.GUI.Pipeline.GuiDocumentAsset</string>
+	<string name="source">UI/Hud.2.xml</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">13358085703002792026</u64>
+		<u64 name="type">13631969146066177486</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
-			<string name="fileName">UI/Hud.xml</string>
+			<string name="fileName">UI/Hud.2.xml</string>
 		</object>
 	</object>
 </root>

@@ -1,8 +1,9 @@
 <root>
-	<string name="guid">688f1fca-977f-e44c-ae91-0a9f7895032a</string>
-	<string name="typeName">Sedulous.Animation.Pipeline.AnimationGraphAsset</string>
+	<string name="guid">854548d6-46e5-42a3-8675-8d6d24382075</string>
+	<string name="typeName">Diligent.Animation.Pipeline.AnimationGraphAsset</string>
+	<string name="source"/>
 	<array name="dataVersions" count="1">
-		<u64 name="type">1281541014333241073</u64>
+		<u64 name="type">7528642132089708621</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
@@ -110,10 +111,10 @@
 				<array name="stateNodeClip" count="6">
 					<string>00000000-0000-0000-0000-000000000000</string>
 					<string>00000000-0000-0000-0000-000000000000</string>
-					<string>294a0e57-99e1-d346-8a44-948728a38c58</string>
-					<string>4c5cdac1-70ed-a345-add1-2c2a9ecaaca3</string>
-					<string>2167f9be-2b23-764e-80d0-69c2789b7518</string>
-					<string>7625436e-778d-b44c-9bb3-452e9e50adb6</string>
+					<string>efd03d33-4525-4da3-a87f-cbfa4c5f157b</string>
+					<string>cf265a97-b4fb-45a8-a66e-92c8e4bc6d51</string>
+					<string>c39a2ede-7ea0-44e2-9b69-9c5e798e0709</string>
+					<string>75703350-8702-4405-86e1-c396a4e31a9d</string>
 				</array>
 				<array name="stateNodeParamIndex" count="6">
 					<i32>0</i32>
@@ -165,12 +166,12 @@
 				</array>
 				<array name="entryPosition" count="0"/>
 				<array name="entryClip" count="6">
-					<string>161d213d-918b-3c4b-892c-0b4602bd9107</string>
-					<string>8e7b6f15-ea1d-ae43-ae8b-3c6dfee27130</string>
-					<string>e6d5c09d-600e-bf43-b01c-b8a413da6965</string>
-					<string>e858c570-f2b9-0f48-9a3d-d8997395179f</string>
-					<string>71d6e83c-3e79-1a4c-9553-b945883801ca</string>
-					<string>461a3f43-2212-8c40-99f5-3eb01068d665</string>
+					<string>82ca0d3a-eff0-40ce-9415-3344fc185cb5</string>
+					<string>2bc3f125-59fd-4404-a5e9-6723ce1c8233</string>
+					<string>14ad81f5-ad75-46c5-badb-211039ca1948</string>
+					<string>7072d3bd-3c89-4746-b72b-021ff0cb3518</string>
+					<string>36b0c5e2-089e-49ff-8fc9-423c8deb5c33</string>
+					<string>b16740d0-96e4-4b59-9a09-dce153ade0f9</string>
 				</array>
 				<array name="transitionSource" count="15">
 					<i32>0</i32>
@@ -356,6 +357,7 @@
 					<f32>0</f32>
 					<f32>0</f32>
 				</array>
+				<array name="transitionInterruptible" count="0"/>
 			</object>
 			<array name="layerLayouts" count="1">
 				<object>

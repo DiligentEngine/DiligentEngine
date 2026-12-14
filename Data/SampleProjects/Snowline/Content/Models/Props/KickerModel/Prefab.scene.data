@@ -3,7 +3,7 @@
 	<u32 name="version">3</u32>
 	<string name="name">KickerModel</string>
 	<array name="entities" count="2">
-		<string name="id">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="id">5965801f-89e3-4eca-ac04-ab13ea18aa64</string>
 		<string name="name">KickerModel</string>
 		<u8 name="active">1</u8>
 		<string name="parent">00000000-0000-0000-0000-000000000000</string>
@@ -23,10 +23,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+		<string name="id">2440efe3-3857-4235-b597-a4c009591e16</string>
 		<string name="name">KickerModel</string>
 		<u8 name="active">1</u8>
-		<string name="parent">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="parent">5965801f-89e3-4eca-ac04-ab13ea18aa64</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0</f32>
@@ -46,17 +46,17 @@
 	</array>
 	<array name="components" count="3">
 		<object>
-			<string name="owner">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+			<string name="owner">2440efe3-3857-4235-b597-a4c009591e16</string>
 			<string name="type">mesh</string>
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">229636a3-98ce-c34f-a23e-09ed22c862d2</string>
+				<string name="mesh">81e6d51f-32fa-4e0a-b5ae-7438dffcb461</string>
 				<array name="materials" count="2">
-					<string>b13e655b-9eca-7c4d-b158-4b70581d368c</string>
-					<string>60397c2b-92e8-1744-b091-73397c04fd99</string>
+					<string>0cb46515-4c45-44fd-93f1-8667ebe11974</string>
+					<string>c895c2ea-3ed1-41f2-98e8-3a7171b64b58</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -71,7 +71,7 @@
 			</object>
 		</object>
 		<object>
-			<string name="owner">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+			<string name="owner">5965801f-89e3-4eca-ac04-ab13ea18aa64</string>
 			<string name="type">physics.RigidBody</string>
 			<object name="data">
 				<array name="dataVersions" count="1">
@@ -103,7 +103,7 @@
 			</object>
 		</object>
 		<object>
-			<string name="owner">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+			<string name="owner">2440efe3-3857-4235-b597-a4c009591e16</string>
 			<string name="type">physics.Collider</string>
 			<object name="data">
 				<array name="dataVersions" count="1">
@@ -119,7 +119,7 @@
 				<f32 name="radius">0.5</f32>
 				<f32 name="halfHeight">0.5</f32>
 				<f32 name="planeHalfExtent">1000</f32>
-				<string name="collisionShape">1a54581f-2efb-b649-938d-87e57d630928</string>
+				<string name="collisionShape">f22ef3ea-f618-4507-b977-8a1aabdc7880</string>
 				<string name="heightfield">00000000-0000-0000-0000-000000000000</string>
 			</object>
 		</object>

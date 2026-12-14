@@ -1,21 +1,21 @@
 <root>
-	<string name="guid">eb60d00c-48ca-2041-a891-499563d82134</string>
-	<string name="typeName">Sedulous.ModelImporter.ModelManifestAsset</string>
-	<string name="source">Models/Props/RockModel/RockModel.glb</string>
+	<string name="guid">bb6044e1-1a29-4e82-96e6-eeb5c7bdc51d</string>
+	<string name="typeName">Diligent.ModelImporter.ModelManifestAsset</string>
+	<string name="source">Models/Props/RockModel/RockModel.2.glb</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">7383561851963481740</u64>
+		<u64 name="type">8403447224351198480</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
-			<string name="fileName">Models/Props/RockModel/RockModel.glb</string>
+			<string name="fileName">Models/Props/RockModel/RockModel.2.glb</string>
 			<array name="dataVersions" count="1">
-				<u64 name="type">2980668452812246725</u64>
+				<u64 name="type">6498421922803685230</u64>
 				<u32 name="version">3</u32>
 			</array>
 			<object>
 				<array name="meshGuid" count="1">
-					<string>2d8208ff-589b-404e-89f7-34359977f85c</string>
+					<string>a330f38c-bdfd-4dbb-add1-fa3ef58d5975</string>
 				</array>
 				<array name="meshSkinned" count="1">
 					<bool>false</bool>
@@ -35,8 +35,8 @@
 					<i32>2</i32>
 				</array>
 				<array name="materialGuid" count="2">
-					<string>4bc2da9e-7261-c645-abf2-6b71f5ea5d36</string>
-					<string>11f984a6-297d-624d-8c64-5addfedc112b</string>
+					<string>16f3e080-8462-49f0-88a6-a2d2f3905ba5</string>
+					<string>dc654420-5723-4f0e-8d47-e174ac14f8bd</string>
 				</array>
 				<array name="materialAlbedo" count="2">
 					<string>00000000-0000-0000-0000-000000000000</string>

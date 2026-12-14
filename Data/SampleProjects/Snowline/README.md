@@ -2,8 +2,9 @@
 
 A snowboard time trial with tricks, built through the engine's MCP tools, using terrain,
 vegetation, splines, an animation graph driven by parameters, decals and physics joints. It is
-Raptor's Snowline, ported: the same courses, models, sounds and rules, its scripts in this
-engine's AngelScript API.
+built again here by its own authoring scripts (`Tools/`), ported to this engine's asset envelopes
+and schema keys, with its thirteen gameplay classes written as C# behaviours the editor builds:
+the same courses, models, sounds and rules.
 
 ## The game
 
@@ -35,17 +36,20 @@ clock for the title; a tap on the menus. They show once the screen is touched.
 
 ## Project layout
 
-- `Project.xml`: the manifest: the start scene (`Scenes/Meadow`), the Game script
-  (`Scripts/Snowline`) and the input map.
-- `Sources/`: the raw sources the assets import from: the AngelScript scripts, the UI markup, the
-  generated terrain images and textures, the models and the sounds.
+- `Project.xml`: the manifest: the start scene (`Scenes/Meadow`), the run behaviour
+  (`Behaviors/Snowline`), the input map, the GUI style sheet and the quality levels.
+- `Code/`: the game's own code, thirteen behaviour classes, one per file, which the editor builds
+  into the game's assembly when the project opens. `Tools/render.py` writes them from the
+  templates in `Tools/scripts`, filling in the asset ids they name.
+- `Sources/`: the raw sources the assets import from: the UI markup, the generated terrain images
+  and textures, the models and the sounds.
 - `Content/`: the asset envelopes (`*.xasset`) and their sidecars: the three course scenes and
   their terrains, the prefabs (gates, gems, the finish, the track marks), the rider with its
   skeleton, clips and animation graph, the materials, the particle effects, the sounds and the UI.
 - `Tools/`: the authoring scripts that build the game through the editor's MCP tools: the
   terrain, the courses, the models, the effects and sounds, the thumbnails. Not game content;
   `Tools/README.md` says what each does.
-- `export_presets.xml`: the export targets (Linux desktop, web, Steam Deck).
+- `export_presets.xml`: the export targets (Linux desktop, Steam Deck, web, Windows).
 - `CREDITS.md` and `Licenses/`: the music, the sound effects and the font.
 - `Cooked/`, `.cache/`, `Editor/`, `Dist/`: generated, and gitignored; the tools rebuild them.
 

@@ -1,6 +1,7 @@
 <root>
-	<string name="guid">7abfa03a-b061-f348-a2d4-d38d6b992f44</string>
+	<string name="guid">67615a22-5429-4d6f-bf3e-aaa80065c8bc</string>
 	<string name="typeName">Particles.ParticleEffectAsset</string>
+	<string name="source"/>
 	<array name="dataVersions" count="1">
 		<u64 name="type">11689897791643031583</u64>
 		<u32 name="version">0</u32>
@@ -172,7 +173,7 @@
 										<f32 name="tangentIn">0</f32>
 										<f32 name="tangentOut">0</f32>
 										<u8 name="interpolation">2</u8>
-										<u8 name="tangentMode">0</u8>
+										<u8 name="tangentMode">3</u8>
 									</object>
 									<object name="key">
 										<f32 name="time">1</f32>
@@ -180,7 +181,7 @@
 										<f32 name="tangentIn">0</f32>
 										<f32 name="tangentOut">0</f32>
 										<u8 name="interpolation">2</u8>
-										<u8 name="tangentMode">0</u8>
+										<u8 name="tangentMode">3</u8>
 									</object>
 								</object>
 								<bool name="separateAxes">false</bool>
@@ -200,7 +201,7 @@
 										<f32 name="tangentIn">0</f32>
 										<f32 name="tangentOut">0</f32>
 										<u8 name="interpolation">2</u8>
-										<u8 name="tangentMode">0</u8>
+										<u8 name="tangentMode">3</u8>
 									</object>
 									<object name="key">
 										<f32 name="time">0.15</f32>
@@ -208,7 +209,7 @@
 										<f32 name="tangentIn">0</f32>
 										<f32 name="tangentOut">0</f32>
 										<u8 name="interpolation">2</u8>
-										<u8 name="tangentMode">0</u8>
+										<u8 name="tangentMode">3</u8>
 									</object>
 									<object name="key">
 										<f32 name="time">1</f32>
@@ -216,7 +217,7 @@
 										<f32 name="tangentIn">0</f32>
 										<f32 name="tangentOut">0</f32>
 										<u8 name="interpolation">2</u8>
-										<u8 name="tangentMode">0</u8>
+										<u8 name="tangentMode">3</u8>
 									</object>
 								</object>
 							</object>
@@ -384,7 +385,7 @@
 										<f32 name="tangentIn">0</f32>
 										<f32 name="tangentOut">0</f32>
 										<u8 name="interpolation">2</u8>
-										<u8 name="tangentMode">0</u8>
+										<u8 name="tangentMode">3</u8>
 									</object>
 									<object name="key">
 										<f32 name="time">1</f32>
@@ -392,7 +393,7 @@
 										<f32 name="tangentIn">0</f32>
 										<f32 name="tangentOut">0</f32>
 										<u8 name="interpolation">2</u8>
-										<u8 name="tangentMode">0</u8>
+										<u8 name="tangentMode">3</u8>
 									</object>
 								</object>
 								<bool name="separateAxes">false</bool>
@@ -412,7 +413,7 @@
 										<f32 name="tangentIn">0</f32>
 										<f32 name="tangentOut">0</f32>
 										<u8 name="interpolation">2</u8>
-										<u8 name="tangentMode">0</u8>
+										<u8 name="tangentMode">3</u8>
 									</object>
 									<object name="key">
 										<f32 name="time">1</f32>
@@ -420,7 +421,7 @@
 										<f32 name="tangentIn">0</f32>
 										<f32 name="tangentOut">0</f32>
 										<u8 name="interpolation">2</u8>
-										<u8 name="tangentMode">0</u8>
+										<u8 name="tangentMode">3</u8>
 									</object>
 								</object>
 							</object>

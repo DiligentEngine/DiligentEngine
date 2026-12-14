@@ -1,6 +1,6 @@
 # Snowline - Credits
 
-Made with the Sedulous engine. Third-party assets, with thanks:
+Made with the Diligent engine. Third-party assets, with thanks:
 
 ## Made for this game
 

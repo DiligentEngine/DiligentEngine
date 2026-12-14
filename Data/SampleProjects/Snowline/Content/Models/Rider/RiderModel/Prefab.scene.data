@@ -3,7 +3,7 @@
 	<u32 name="version">3</u32>
 	<string name="name">RiderModel</string>
 	<array name="entities" count="18">
-		<string name="id">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="id">b874c3d8-faad-4303-bbaf-bfe050f68e41</string>
 		<string name="name">RiderModel</string>
 		<u8 name="active">1</u8>
 		<string name="parent">00000000-0000-0000-0000-000000000000</string>
@@ -23,10 +23,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">eca6a063-ef02-48e1-9d39-654601f76af8</string>
+		<string name="id">857a9399-545f-43ce-bd26-0b02bcd94af6</string>
 		<string name="name">RiderRig</string>
 		<u8 name="active">1</u8>
-		<string name="parent">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="parent">b874c3d8-faad-4303-bbaf-bfe050f68e41</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0</f32>
@@ -43,10 +43,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">d43b6847-39cb-46b3-9671-65654ed79693</string>
+		<string name="id">1000fedb-6f06-43bf-a283-18f7d1b7a4d3</string>
 		<string name="name">root</string>
 		<u8 name="active">1</u8>
-		<string name="parent">eca6a063-ef02-48e1-9d39-654601f76af8</string>
+		<string name="parent">857a9399-545f-43ce-bd26-0b02bcd94af6</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0</f32>
@@ -63,10 +63,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+		<string name="id">461f646f-ce0b-4bd4-8484-3dff936cbbbc</string>
 		<string name="name">board</string>
 		<u8 name="active">1</u8>
-		<string name="parent">d43b6847-39cb-46b3-9671-65654ed79693</string>
+		<string name="parent">1000fedb-6f06-43bf-a283-18f7d1b7a4d3</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0.049999997</f32>
@@ -83,10 +83,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">80582b4f-d031-47e0-97eb-1c96aa2fa345</string>
+		<string name="id">cac9ce49-b07f-4616-aecc-a3f42a28af49</string>
 		<string name="name">hips</string>
 		<u8 name="active">1</u8>
-		<string name="parent">d43b6847-39cb-46b3-9671-65654ed79693</string>
+		<string name="parent">1000fedb-6f06-43bf-a283-18f7d1b7a4d3</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0.82</f32>
@@ -103,10 +103,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">d675703d-69d7-4fc7-8e99-aebee4267072</string>
+		<string name="id">bd98f1e2-ea80-45d9-8af4-7d55adb53437</string>
 		<string name="name">spine</string>
 		<u8 name="active">1</u8>
-		<string name="parent">80582b4f-d031-47e0-97eb-1c96aa2fa345</string>
+		<string name="parent">cac9ce49-b07f-4616-aecc-a3f42a28af49</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0.13999999</f32>
@@ -123,10 +123,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">38bfe349-e560-4e3d-a6ad-0ba46587fa97</string>
+		<string name="id">db293821-063d-4977-b835-9d90a688a4a6</string>
 		<string name="name">head</string>
 		<u8 name="active">1</u8>
-		<string name="parent">d675703d-69d7-4fc7-8e99-aebee4267072</string>
+		<string name="parent">bd98f1e2-ea80-45d9-8af4-7d55adb53437</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0.46999997</f32>
@@ -143,10 +143,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">9db36787-0338-4db6-a097-2fe90f9093af</string>
+		<string name="id">1fe73504-5da2-481b-99c5-c89f2f6744d2</string>
 		<string name="name">upperarm_L</string>
 		<u8 name="active">1</u8>
-		<string name="parent">d675703d-69d7-4fc7-8e99-aebee4267072</string>
+		<string name="parent">bd98f1e2-ea80-45d9-8af4-7d55adb53437</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0.40000004</f32>
@@ -163,14 +163,14 @@
 			<f32 name="y">0.99999976</f32>
 			<f32 name="z">0.9999996</f32>
 		</object>
-		<string name="id">58ce0bbf-a76b-435a-8a5a-9c9be28a991b</string>
+		<string name="id">46e2a778-2250-40aa-90ff-913fa8bb91f0</string>
 		<string name="name">forearm_L</string>
 		<u8 name="active">1</u8>
-		<string name="parent">9db36787-0338-4db6-a097-2fe90f9093af</string>
+		<string name="parent">1fe73504-5da2-481b-99c5-c89f2f6744d2</string>
 		<object name="position">
-			<f32 name="x">-3.7252903e-08</f32>
+			<f32 name="x">-3.7252903E-08</f32>
 			<f32 name="y">0.26999995</f32>
-			<f32 name="z">-4.0978193e-08</f32>
+			<f32 name="z">-4.0978193E-08</f32>
 		</object>
 		<object name="rotation">
 			<f32 name="x">0.26641062</f32>
@@ -183,10 +183,10 @@
 			<f32 name="y">0.9999996</f32>
 			<f32 name="z">0.99999994</f32>
 		</object>
-		<string name="id">e1252a95-5d98-4a00-9df2-d550331a79a1</string>
+		<string name="id">8f7944ff-2e46-48e9-8eb1-18fcdf747f47</string>
 		<string name="name">upperarm_R</string>
 		<u8 name="active">1</u8>
-		<string name="parent">d675703d-69d7-4fc7-8e99-aebee4267072</string>
+		<string name="parent">bd98f1e2-ea80-45d9-8af4-7d55adb53437</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0.40000004</f32>
@@ -203,14 +203,14 @@
 			<f32 name="y">0.99999994</f32>
 			<f32 name="z">0.9999995</f32>
 		</object>
-		<string name="id">3d6d624c-301a-4eb3-93fb-a272473499e4</string>
+		<string name="id">2a35f534-c3fe-4726-9dbc-ade5d04c4f9c</string>
 		<string name="name">forearm_R</string>
 		<u8 name="active">1</u8>
-		<string name="parent">e1252a95-5d98-4a00-9df2-d550331a79a1</string>
+		<string name="parent">8f7944ff-2e46-48e9-8eb1-18fcdf747f47</string>
 		<object name="position">
-			<f32 name="x">7.450581e-09</f32>
+			<f32 name="x">7.450581E-09</f32>
 			<f32 name="y">0.2699998</f32>
-			<f32 name="z">2.3283064e-08</f32>
+			<f32 name="z">2.3283064E-08</f32>
 		</object>
 		<object name="rotation">
 			<f32 name="x">0.036100037</f32>
@@ -223,10 +223,10 @@
 			<f32 name="y">1.0000002</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">8092f5e4-bca1-49a8-b6a1-b152ea706b03</string>
+		<string name="id">13b12b6f-0a42-4919-ab95-cff353d73fd8</string>
 		<string name="name">thigh_L</string>
 		<u8 name="active">1</u8>
-		<string name="parent">80582b4f-d031-47e0-97eb-1c96aa2fa345</string>
+		<string name="parent">cac9ce49-b07f-4616-aecc-a3f42a28af49</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0.060000002</f32>
@@ -243,14 +243,14 @@
 			<f32 name="y">1.0000002</f32>
 			<f32 name="z">1.0000001</f32>
 		</object>
-		<string name="id">5550097d-5c4d-479a-804f-271963a23cb5</string>
+		<string name="id">a6998f97-2b87-4f81-a192-89371eab3ac0</string>
 		<string name="name">shin_L</string>
 		<u8 name="active">1</u8>
-		<string name="parent">8092f5e4-bca1-49a8-b6a1-b152ea706b03</string>
+		<string name="parent">13b12b6f-0a42-4919-ab95-cff353d73fd8</string>
 		<object name="position">
-			<f32 name="x">-8.195639e-08</f32>
+			<f32 name="x">-8.195639E-08</f32>
 			<f32 name="y">0.4200002</f32>
-			<f32 name="z">2.2351742e-08</f32>
+			<f32 name="z">2.2351742E-08</f32>
 		</object>
 		<object name="rotation">
 			<f32 name="x">0.08646683</f32>
@@ -263,14 +263,14 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">e808c920-48c0-4320-b925-5a6d3cfa9042</string>
+		<string name="id">f6f57846-dc1f-4b09-b4a2-3f453c6e44dd</string>
 		<string name="name">foot_L</string>
 		<u8 name="active">1</u8>
-		<string name="parent">5550097d-5c4d-479a-804f-271963a23cb5</string>
+		<string name="parent">a6998f97-2b87-4f81-a192-89371eab3ac0</string>
 		<object name="position">
-			<f32 name="x">-2.2209399e-09</f32>
+			<f32 name="x">-2.2209399E-09</f32>
 			<f32 name="y">0.43999976</f32>
-			<f32 name="z">-4.474238e-09</f32>
+			<f32 name="z">-4.474238E-09</f32>
 		</object>
 		<object name="rotation">
 			<f32 name="x">0.3317975</f32>
@@ -283,10 +283,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1.0000001</f32>
 		</object>
-		<string name="id">086e306d-1092-45d6-805e-d9bdf51b72e1</string>
+		<string name="id">23df7d04-3266-45cd-9cce-81d964972c35</string>
 		<string name="name">thigh_R</string>
 		<u8 name="active">1</u8>
-		<string name="parent">80582b4f-d031-47e0-97eb-1c96aa2fa345</string>
+		<string name="parent">cac9ce49-b07f-4616-aecc-a3f42a28af49</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0.060000002</f32>
@@ -303,14 +303,14 @@
 			<f32 name="y">1.0000002</f32>
 			<f32 name="z">1.0000001</f32>
 		</object>
-		<string name="id">f0d676b7-affa-4bcc-a8a4-ea9512f6fcea</string>
+		<string name="id">6b95d653-837f-456f-801b-73ee4935ee65</string>
 		<string name="name">shin_R</string>
 		<u8 name="active">1</u8>
-		<string name="parent">086e306d-1092-45d6-805e-d9bdf51b72e1</string>
+		<string name="parent">23df7d04-3266-45cd-9cce-81d964972c35</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0.42000008</f32>
-			<f32 name="z">1.4901161e-08</f32>
+			<f32 name="z">1.4901161E-08</f32>
 		</object>
 		<object name="rotation">
 			<f32 name="x">-0.10877919</f32>
@@ -323,14 +323,14 @@
 			<f32 name="y">0.99999994</f32>
 			<f32 name="z">0.9999999</f32>
 		</object>
-		<string name="id">dba4ca85-0e95-4972-bf0d-eedfe94845c9</string>
+		<string name="id">d860311d-5491-4c70-b6b1-6f716fef97f6</string>
 		<string name="name">foot_R</string>
 		<u8 name="active">1</u8>
-		<string name="parent">f0d676b7-affa-4bcc-a8a4-ea9512f6fcea</string>
+		<string name="parent">6b95d653-837f-456f-801b-73ee4935ee65</string>
 		<object name="position">
-			<f32 name="x">1.1185339e-08</f32>
+			<f32 name="x">1.1185339E-08</f32>
 			<f32 name="y">0.43999997</f32>
-			<f32 name="z">-1.8374642e-08</f32>
+			<f32 name="z">-1.8374642E-08</f32>
 		</object>
 		<object name="rotation">
 			<f32 name="x">0.28521985</f32>
@@ -343,10 +343,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">0.9999999</f32>
 		</object>
-		<string name="id">2f14cbae-f5a7-433e-abb9-496e6cbe6f7f</string>
+		<string name="id">964bc024-57c3-4b61-ab3c-874d8b46b47d</string>
 		<string name="name">RiderModel</string>
 		<u8 name="active">1</u8>
-		<string name="parent">eca6a063-ef02-48e1-9d39-654601f76af8</string>
+		<string name="parent">857a9399-545f-43ce-bd26-0b02bcd94af6</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0</f32>
@@ -366,28 +366,28 @@
 	</array>
 	<array name="components" count="2">
 		<object>
-			<string name="owner">2f14cbae-f5a7-433e-abb9-496e6cbe6f7f</string>
+			<string name="owner">964bc024-57c3-4b61-ab3c-874d8b46b47d</string>
 			<string name="type">mesh</string>
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">fda757b7-3e4b-2c4f-b572-a3fd8d0151a4</string>
+				<string name="mesh">933cf0e9-e316-40af-9409-19613ccac246</string>
 				<array name="materials" count="13">
-					<string>ad81c7b4-3ded-e24b-812b-e8b04da51662</string>
-					<string>c521d4c1-11b8-284e-a97e-2da9349eef62</string>
-					<string>3f478872-9e4a-f14f-8758-361d9e0af840</string>
-					<string>9a7db14e-8a5c-a94f-865a-6c13686af215</string>
-					<string>b6f75e13-c915-6c41-864e-e5d043cb35ae</string>
-					<string>b2f87cee-009a-2045-87bf-d1a3c2753b89</string>
-					<string>9047d678-aeda-d242-bb8b-ae44e6b3cb8e</string>
-					<string>492419bf-1db5-5f4b-af91-10b7d1b2928e</string>
-					<string>60dff423-2610-7a40-8a20-f5fa9c0b1187</string>
-					<string>5545d84b-f845-6040-9e29-959eb3dfbba3</string>
-					<string>7717e054-d519-4242-aa78-7df3685606ec</string>
-					<string>a088da86-f7f2-8c48-a75b-256a3f128202</string>
-					<string>3df2cd91-fbee-474a-ae9c-c852204ac33d</string>
+					<string>0f5f7af4-8d90-4d6f-beba-0210f0692995</string>
+					<string>4b4ba9ab-e84a-4bee-8496-105e105a453d</string>
+					<string>25ba9409-c943-43d8-9c61-b3895c04f08c</string>
+					<string>db7cafdb-b8fe-4daa-b3d3-efcc216530de</string>
+					<string>aa39a550-d7b3-4b6e-887e-46c8cbe6c5e6</string>
+					<string>8adb4df6-02b1-46cd-b503-07dddec296f1</string>
+					<string>5679f09f-7fef-44f6-b775-3948472868fd</string>
+					<string>34281faf-1b4e-4c1b-9b5b-3ff3f32d6268</string>
+					<string>7311617a-550a-4e72-8435-77e9b5e7cb90</string>
+					<string>514dc09d-2335-4d81-9f78-7f1cfccb61ef</string>
+					<string>6b1107fb-1842-4ed2-902f-716318d785a1</string>
+					<string>86d28fc7-342c-4840-aeda-76797f366c78</string>
+					<string>25602706-642a-45fc-938a-ed7be651f30c</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>
@@ -402,20 +402,20 @@
 			</object>
 		</object>
 		<object>
-			<string name="owner">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+			<string name="owner">b874c3d8-faad-4303-bbaf-bfe050f68e41</string>
 			<string name="type">skeletal_animation</string>
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">3765024947835893819</u64>
 					<u32 name="version">2</u32>
 				</array>
-				<string name="skeleton">8d10a699-c6fe-d844-b80f-256e1f829587</string>
-				<string name="clip">294a0e57-99e1-d346-8a44-948728a38c58</string>
+				<string name="skeleton">821bbb19-b5dc-45e0-93aa-628b3d08852e</string>
+				<string name="clip">efd03d33-4525-4da3-a87f-cbfa4c5f157b</string>
 				<f32 name="speed">1</f32>
 				<f32 name="startTime">0</f32>
 				<bool name="autoPlay">true</bool>
 				<array name="meshEntities" count="1">
-					<string>2f14cbae-f5a7-433e-abb9-496e6cbe6f7f</string>
+					<string>964bc024-57c3-4b61-ab3c-874d8b46b47d</string>
 				</array>
 				<u8 name="rootMotion">0</u8>
 				<string name="rootMotionTarget">00000000-0000-0000-0000-000000000000</string>

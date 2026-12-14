@@ -1,11 +1,11 @@
 # Snowline's tools
 
 The scripts that build Snowline through the editor's MCP tools. They talk to a running editor with
-the project open and its MCP server on (`Sedulous.Tools.Editor --project <this project>
---mcp-port 7417`, the port `mcp.py` uses unless `MCP_PORT` says otherwise; it reads the token the
-editor writes). None of this is game content. They are Raptor's Snowline tools, ported to this
-engine's asset envelopes, schema keys and script API; the generators that make no engine data
-(`terrain.py`, `blender/`) are Raptor's as they are. Each script's own header says what it makes,
+the project open and its MCP server on (`Diligent.Tools.Editor <this project> --mcp`, which
+listens on 7405, the port `mcp.py` uses unless `MCP_PORT` says otherwise; it reads the token the
+editor writes). None of this is game content. They are Snowline's own tools, ported to this
+engine's asset envelopes and schema keys, with the scripting ones remade around behaviour classes;
+the generators that make no engine data (`terrain.py`, `blender/`) are unchanged. Each script's own header says what it makes,
 what it needs first and how to call it. Generated files land in `generated/` (gitignored); the
 imported copies live in the project's `Sources/`.
 
@@ -24,23 +24,33 @@ imported copies live in the project's `Sources/`.
 4. **Sounds**: `sounds.py` (wind, the gem chime and the avalanche's rumble, generated; with
    `--kenney <dir> --music <dir>`, the Kenney sound effects and the two music tracks; with
    neither, what is already in `generated/Audio`).
-5. **First run**: `setup.py`: the title's thumbnails, the script assets (`script_create`, their
-   sources a draft from `render.py --draft`), the course scenes to write into, the screens on the
-   engine GUI (`ui/*.xml`, checked with `gui_validate`, styled by `ui/SnowlineSheet.css`, the
-   project's GUI sheet) and the manifest's start scene and Game script.
+5. **First run**: `setup.py`: the title's thumbnails, a draft of the behaviours' code
+   (`render.py --draft`), the course scenes to write into, the screens on the engine GUI
+   (`ui/*.xml`, checked with `gui_validate`, styled by `ui/SnowlineSheet.css`, the project's GUI
+   sheet), the manifest's start scene and the export presets. Then `behaviors.py`: one behaviour
+   class asset per class the game's code registers, and the project's run behaviour. It takes the
+   place of importing a script: a script file WAS its own asset, and a C# class is not. The editor
+   builds and loads the game's code when it OPENS the project, so reopen it between the draft and
+   this. `quality.py` writes the three render quality levels, which is where this engine keeps the
+   antialiasing the post profile used to carry.
 6. **Shared assets**: `effects.py` (the track marks), `particles.py` (spray, powder, the gem's
    sparkle, the avalanche), `ghosts.py` (the ghosts' materials), `gems.py` (the sparkle prefab),
    `gates.py` (the gate and finish prefabs) and `graph.py` (the rider's animation graph).
 7. **The scenes**: `course.py <course>` writes a course's scene: the terrain and its vegetation, the
    course line, the rider, the gates, the gems, the kickers, a gap, the medal ghosts, the player's
    ghost, an avalanche and the camera, each placed by the course's rules (`RULES`).
-8. **The scripts' asset ids**: `render.py Snowline Board ...` (every name in `scripts/`) fills each
-   script's `{{Asset}}` placeholders with the ids now made, writes the project's `Code/<group>/<Name>.as` and
-   compile-checks it (`script_validate`); `render.py --check` reports without writing.
+8. **The behaviours' asset ids**: `render.py` (every template in `scripts/`) fills each one's
+   `{{Asset}}` placeholders with the ids now made, writes the project's `Code/<Name>.cs` and
+   builds the game's project; `render.py --check` reports without writing, and `--project <dir>`
+   writes into another copy of the game. Reopen the project afterwards: a run started before the
+   build is yesterday's assembly with yesterday's ids, and nothing says so.
 9. **The title's pictures**: `thumbnails.py [course ...]`, a screenshot of each course's scene.
 
 `snowgen.py` is the scene and prefab writer the rest use (every record starts from the running
 editor's schema defaults; PaperKid's `pkgen.py`), and `mcp.py` the client they share.
+`compare-accepted.txt` is the other half of `Code/Tools/comparecontent.py`, which checks this
+project's authored values against the ones the game shipped with: a difference that has been
+looked at and is right is listed there with its reason, and anything else is a finding.
 
 ## Playtests
 

@@ -1,14 +1,15 @@
 <root>
-	<string name="guid">1a54581f-2efb-b649-938d-87e57d630928</string>
-	<string name="typeName">Sedulous.Physics.Pipeline.CollisionShapeAsset</string>
+	<string name="guid">f22ef3ea-f618-4507-b977-8a1aabdc7880</string>
+	<string name="typeName">Diligent.Physics.Pipeline.CollisionShapeAsset</string>
+	<string name="source"/>
 	<array name="dataVersions" count="1">
-		<u64 name="type">1712831375865383245</u64>
+		<u64 name="type">5139882625140344817</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
 			<string name="fileName"/>
-			<string name="sourceMesh">229636a3-98ce-c34f-a23e-09ed22c862d2</string>
+			<string name="sourceMesh">81e6d51f-32fa-4e0a-b5ae-7438dffcb461</string>
 			<u8 name="cook">1</u8>
 			<f32 name="hullTolerance">0.001</f32>
 		</object>

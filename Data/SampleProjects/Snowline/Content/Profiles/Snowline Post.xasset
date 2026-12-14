@@ -1,9 +1,9 @@
 <root>
-	<string name="guid">9dae40b1-a399-f245-b25f-dec586c8a094</string>
-	<string name="typeName">Sedulous.Render.Pipeline.PostProcessProfileAsset</string>
+	<string name="guid">b7fb52b3-7975-47d3-ac8c-bbf0c1e2c000</string>
+	<string name="typeName">Diligent.Render.Pipeline.PostProcessProfileAsset</string>
 	<string name="source"/>
 	<array name="dataVersions" count="1">
-		<u64 name="type">14889143079450396171</u64>
+		<u64 name="type">12826817594508257927</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
