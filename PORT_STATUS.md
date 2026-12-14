@@ -1108,7 +1108,8 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
 - [x] `Runtime` (2,229 code, 2,319 tests). The subsystem manager and its lifecycle, the plugin
       manifest and its checks, the project's entries and their settings, the loader's recording
       and the host that decides what a project enables; a dependency names a plugin or a slot,
-      met by whichever plugin provides it (manifest version 2, version 1 still reads). 61 cases,
+      met by whichever plugin provides it (manifest version 2, version 1 still reads), and where
+      a binary's plugin packages are (PluginPackages). 62 cases,
       the Beef's 56 plus the port's own: the part kinds parsed exactly, the host platform tag,
       and the ones that pin the clean break: a
       manifest the BEEF engine wrote is refused, and the engine's own packages' manifests read as
@@ -5152,8 +5153,10 @@ scripting decision does not port. The script MCP tools and the script creators w
       artifacts layout, `Bin/bin/<Project>/<config>/`, with the config LOWERCASE and the platform
       absent from the path unless a runtime identifier is published. So `ParseBuildDirectory` reads
       the config off the LEAF and the platform off the runtime identifier, where the Beef split the
-      parent's name at an underscore, and `PackagesRootOf` walks two folders fewer, `Bin` being a
-      sibling of `Code` rather than a folder inside it. WHAT A PLAYER IS also changed:
+      parent's name at an underscore, and `PluginPackages.PackagesRootOf` (in `Runtime`) walks
+      four folders up to the checkout and joins its Code/Plugins, `Bin` being a sibling of `Code`
+      rather than a folder inside it (the walk it replaced stopped one folder short, at `Bin`).
+      WHAT A PLAYER IS also changed:
       `CollectSharedLibraries` answers everything the player needs at runtime (its managed
       assemblies, its runtime configuration, the native libraries) where the Beef collected the
       shared libraries alone, because a Beef executable carried its own managed half and a .NET one

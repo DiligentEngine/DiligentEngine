@@ -71,7 +71,7 @@ public static class ExportPlugins
 
         if (template.IsHost)
         {
-            _ = ExportTemplates.FindPackage(template.PackagesRoot, entry.Id, out string found);
+            _ = PluginPackages.FindPackage(template.PackagesRoot, entry.Id, out string found);
             return found;
         }
 

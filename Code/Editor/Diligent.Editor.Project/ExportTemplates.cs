@@ -127,7 +127,7 @@ public static class ExportTemplates
 
         // The plugins it links, as its --plugins lists them, and where their packages are.
         template.Plugins.Clear();
-        template.PackagesRoot = PackagesRootOf(playerDirectory);
+        template.PackagesRoot = PluginPackages.PackagesRootOf(playerDirectory);
         HostPlugins(IoPath.Join(playerDirectory, template.PlayerBinary), template.Plugins);
     }
 
@@ -380,67 +380,6 @@ public static class ExportTemplates
         }
     }
 
-    /// The engine checkout's plugin packages a player in its build directory was built from:
-    /// &lt;checkout&gt;/Code/Plugins.
-    ///
-    /// THE WALK IS TWO FOLDERS SHORTER than the Beef's, because the artifacts layout is
-    /// `Bin/bin/&lt;Project&gt;/&lt;config&gt;` where the Beef's was `Code/build/&lt;Config&gt;_&lt;Platform&gt;/&lt;Project&gt;`:
-    /// Bin is a sibling of Code rather than a folder inside it. Empty when there is none.
-    public static string PackagesRootOf(string playerDirectory)
-    {
-        if (string.IsNullOrEmpty(playerDirectory))
-        {
-            return string.Empty;
-        }
-
-        string trimmed = playerDirectory.TrimEnd('/', '\\');
-        string? current = trimmed;
-        for (int i = 0; (i < 3) && (current != null); i++)
-        {
-            current = IoPath.GetDirectoryName(current);
-        }
-
-        if (string.IsNullOrEmpty(current))
-        {
-            return string.Empty;
-        }
-
-        string root = IoPath.Join(current, "Code", "Plugins");
-        return FileSystem.DirectoryExists(root) ? root : string.Empty;
-    }
-
-    /// The package folder under `packagesRoot` whose Plugin.xml is plugin `id`'s.
-    public static bool FindPackage(string packagesRoot, string id, out string directory)
-    {
-        directory = string.Empty;
-        if (string.IsNullOrEmpty(packagesRoot))
-        {
-            return false;
-        }
-
-        List<string> names = [];
-        _ = FileSystem.ListDirectory(packagesRoot, (name, isDirectory) =>
-        {
-            if (isDirectory)
-            {
-                names.Add(name.ToString());
-            }
-        });
-
-        foreach (string name in names)
-        {
-            string candidate = IoPath.Join(packagesRoot, name);
-            PluginManifest manifest = new PluginManifest();
-            if (PluginManifest.Load(candidate, manifest).IsOk && (manifest.Id == id))
-            {
-                directory = candidate;
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     /// Installs a bundle from `sourceDirectory` into the templates root under its manifest's id.
     public static Result Import(string sourceDirectory, string templatesRoot, out string id)
     {
@@ -628,7 +567,7 @@ public static class ExportTemplates
     {
         foreach (TemplatePlugin plugin in template.Plugins)
         {
-            if (!FindPackage(packagesRoot, plugin.Id, out string package))
+            if (!PluginPackages.FindPackage(packagesRoot, plugin.Id, out string package))
             {
                 GlobalLogger.Log(LogLevel.Warning,
                     $"Template: the player links plugin '{plugin.Id}', whose package is not under '{packagesRoot}': its files are not carried");
