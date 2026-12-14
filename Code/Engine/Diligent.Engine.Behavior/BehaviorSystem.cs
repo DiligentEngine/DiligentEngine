@@ -527,9 +527,29 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
             return true;
         }
 
-        using (ProfileScope(behavior.BoundClass?.ProfileName ?? "Behavior"))
+        // A GAME'S OWN CODE IS CALLED INSIDE A CATCH, because it is authored outside the engine
+        // and rebuilt constantly: a null reference in one entity's OnUpdate must disable that
+        // behaviour, not take down the editor the author is working in, or the player the game
+        // ships as. Found by playing a sample whose behaviour named a type its host did not have:
+        // the TypeLoadException came out through here and ended the editor.
+        //
+        // The fault is reported through the behaviour's own Fault, so there is ONE disable path
+        // rather than two: what follows cannot tell a polite fault from an exception, and should
+        // not have to.
+        try
         {
-            call(instance);
+            using (ProfileScope(behavior.BoundClass?.ProfileName ?? "Behavior"))
+            {
+                call(instance);
+            }
+        }
+        catch (Exception e)
+        {
+            // The whole exception once, since a behaviour that throws every frame would otherwise
+            // fill the log with the same stack: it is disabled below and never called again.
+            GlobalLogger.Log(LogLevel.Error,
+                $"Behavior: '{behavior.BoundClass?.ClassName}' threw in {what}: {e}");
+            instance.Fault($"threw in {what}: {e.GetType().Name}: {e.Message}");
         }
 
         if (!instance.IsFaulted)

@@ -52,6 +52,32 @@ public sealed class BehaviorLifecycleTests
 
     /// A behaviour that faults itself is disabled with its reason, and nothing of it runs again.
     [Fact]
+    public void AnExceptionFromAGamesCodeDisablesItRatherThanEndingTheHost()
+    {
+        // WHAT A RUNNING EDITOR FOUND: a sample's behaviour named a type its host did not have,
+        // the TypeLoadException came out of OnStart, and the editor ended. A game's code is
+        // authored outside the engine and rebuilt constantly, so a bug in one entity's update
+        // must cost that behaviour and nothing else.
+        using BehaviorPlayScene play = new BehaviorPlayScene();
+        BehaviorClass thrower = play.Class<TestThrower>("Game.Thrower");
+        EntityHandle entity = play.Add(thrower, "thrower");
+        play.Start();
+
+        // The host survives the throw, and says what happened in the behaviour's own words.
+        play.Step();
+        TestThrower live = play.Instance<TestThrower>(entity);
+        Assert.Equal(1, live.Updates);
+        Assert.True(play.AttachedTo(entity).Faulted);
+        Assert.Contains("threw in", live.FaultReason, StringComparison.Ordinal);
+        Assert.Contains("InvalidOperationException", live.FaultReason, StringComparison.Ordinal);
+
+        // And it is disabled, so a behaviour that throws every frame throws once.
+        play.Step(3, 0.25f);
+        Assert.Equal(1, live.Updates);
+        play.Stop();
+    }
+
+    [Fact]
     public void AFaultDisablesOneBehaviourWithItsReason()
     {
         using BehaviorPlayScene play = new BehaviorPlayScene();

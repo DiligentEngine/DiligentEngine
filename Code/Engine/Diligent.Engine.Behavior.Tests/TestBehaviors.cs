@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Diligent.Behavior;
 using Diligent.Scenes;
@@ -195,4 +196,27 @@ public sealed class TestPointer : EntityBehavior
         Properties.Bind("friend", BehaviorValueKind.Entity,
             () => BehaviorValue.FromEntity(Friend),
             value => Friend = value.AsEntity());
+}
+
+/// A behaviour that THROWS rather than faulting politely: a game's own code with a bug in it,
+/// which is the ordinary case the engine has to survive.
+public sealed class TestThrower : EntityBehavior
+{
+    public int Updates;
+
+    public bool ThrowOnStart;
+
+    public override void OnStart()
+    {
+        if (ThrowOnStart)
+        {
+            throw new InvalidOperationException("a game's OnStart went wrong");
+        }
+    }
+
+    public override void OnUpdate(float deltaTime)
+    {
+        Updates++;
+        throw new InvalidOperationException("a game's OnUpdate went wrong");
+    }
 }
