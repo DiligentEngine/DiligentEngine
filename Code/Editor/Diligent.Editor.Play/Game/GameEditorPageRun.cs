@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using Diligent.Audio.Resource;
 using Diligent.Behavior.Resource;
 using Diligent.Content;
 using Diligent.Core;
@@ -10,7 +9,6 @@ using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.Engine.DefaultApp;
 using Diligent.Run;
-using Diligent.Engine.Audio;
 using Diligent.Engine.Render;
 using Diligent.Input;
 using Diligent.Input.Resource;
@@ -20,7 +18,7 @@ using Diligent.Scenes.Resource;
 namespace Diligent.Editor.Play;
 
 /// Starting and stopping a run: the default scene into the instance, the run behavior, the input
-/// map and bus layout, and following the scene the game switches to.
+/// map, and following the scene the game switches to.
 public sealed partial class GameEditorPage
 {
     /// The interface's StopRun, which CA1716 renamed: the page's own method keeps the Beef's name,
@@ -137,9 +135,6 @@ public sealed partial class GameEditorPage
         }
 
         m_running = true;
-
-        // Before the run starts: the audio subsystem applies it then.
-        BindBusLayout();
 
         // The run's session: whatever follows the run's lifecycle hears it.
         m_applicationRun?.Start();
@@ -344,11 +339,6 @@ public sealed partial class GameEditorPage
             runs.SetFocused(m_applicationRun);
         }
     }
-
-    /// The project's mix: the audio subsystem applies it (with the application's resources) when
-    /// the run starts.
-    private void BindBusLayout() => m_host.Subsystems.GetSubsystem<AudioSubsystem>()?
-        .SetDefaultBusLayout(m_context.Project!.Settings.DefaultBusLayoutId);
 
     private void StartRunBehaviorFromProject()
     {

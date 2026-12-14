@@ -27,7 +27,6 @@
     <ProjectReference Include="..\Diligent.Editor.Fonts\Diligent.Editor.Fonts.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Geometry\Diligent.Editor.Geometry.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Materials\Diligent.Editor.Materials.csproj" />
-    <ProjectReference Include="..\Diligent.Editor.Audio\Diligent.Editor.Audio.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Input\Diligent.Editor.Input.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Shaders\Diligent.Editor.Shaders.csproj" />
     <ProjectReference Include="..\Diligent.Editor.GUI\Diligent.Editor.GUI.csproj" />
@@ -59,6 +58,10 @@
     <ProjectReference Include="..\..\Plugins\PhysicsJolt\PhysicsJolt.Engine\PhysicsJolt.Engine.csproj" />
     <ProjectReference Include="..\..\Plugins\Physics\Physics.Pipeline\Physics.Pipeline.csproj" />
     <ProjectReference Include="..\..\Plugins\Physics\Physics.Editor\Physics.Editor.csproj" />
+    <ProjectReference Include="..\..\Plugins\Audio\Audio.Engine\Audio.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\AudioMiniaudio\AudioMiniaudio.Engine\AudioMiniaudio.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Audio\Audio.Pipeline\Audio.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Plugins\Audio\Audio.Editor\Audio.Editor.csproj" />
   </ItemGroup>
 
 </Project>

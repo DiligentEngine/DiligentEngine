@@ -35,6 +35,9 @@
     <ProjectReference Include="..\..\Plugins\Physics\Physics.Engine\Physics.Engine.csproj" />
     <ProjectReference Include="..\..\Plugins\PhysicsJolt\PhysicsJolt.Engine\PhysicsJolt.Engine.csproj" />
     <ProjectReference Include="..\..\Plugins\Physics\Physics.Pipeline\Physics.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Plugins\Audio\Audio.Engine\Audio.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\AudioMiniaudio\AudioMiniaudio.Engine\AudioMiniaudio.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Audio\Audio.Pipeline\Audio.Pipeline.csproj" />
   </ItemGroup>
 
 </Project>

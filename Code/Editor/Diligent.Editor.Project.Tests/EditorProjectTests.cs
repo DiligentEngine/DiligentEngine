@@ -226,7 +226,7 @@ public sealed class EditorProjectTests
         Assert.True(EditorProject.Create(dir, "P").IsOk);
         string path = IoPath.Join(dir, ProjectLayout.ManifestFile);
         string text = File.ReadAllText(path, Encoding.UTF8);
-        const string Current = "<u32 name=\"version\">17</u32>";
+        const string Current = "<u32 name=\"version\">18</u32>";
         Assert.Contains(Current, text, StringComparison.Ordinal);
         text = text.Replace(Current, "<u32 name=\"version\">10</u32>", StringComparison.Ordinal);
 

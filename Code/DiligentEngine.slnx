@@ -189,8 +189,6 @@
     <Project Path="Engine/Diligent.Engine.Animation.Tests/Diligent.Engine.Animation.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Behavior/Diligent.Engine.Behavior.csproj" />
     <Project Path="Engine/Diligent.Engine.Behavior.Tests/Diligent.Engine.Behavior.Tests.csproj" />
-    <Project Path="Engine/Diligent.Engine.Audio/Diligent.Engine.Audio.csproj" />
-    <Project Path="Engine/Diligent.Engine.Audio.Tests/Diligent.Engine.Audio.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Models/Diligent.Engine.Models.csproj" />
     <Project Path="Engine/Diligent.Engine.Models.Tests/Diligent.Engine.Models.Tests.csproj" />
     <Project Path="Engine/Diligent.Engine.Net/Diligent.Engine.Net.csproj" />
@@ -246,8 +244,6 @@
     <Project Path="Pipeline/Diligent.Fonts.Pipeline.Tests/Diligent.Fonts.Pipeline.Tests.csproj" />
     <Project Path="Pipeline/Diligent.Geometry.Pipeline/Diligent.Geometry.Pipeline.csproj" />
     <Project Path="Pipeline/Diligent.Geometry.Pipeline.Tests/Diligent.Geometry.Pipeline.Tests.csproj" />
-    <Project Path="Pipeline/Diligent.Audio.Pipeline/Diligent.Audio.Pipeline.csproj" />
-    <Project Path="Pipeline/Diligent.Audio.Pipeline.Tests/Diligent.Audio.Pipeline.Tests.csproj" />
     <Project Path="Pipeline/Diligent.Behavior.Pipeline/Diligent.Behavior.Pipeline.csproj" />
     <Project Path="Pipeline/Diligent.Behavior.Pipeline.Tests/Diligent.Behavior.Pipeline.Tests.csproj" />
     <Project Path="Pipeline/Diligent.Shaders.Pipeline/Diligent.Shaders.Pipeline.csproj" />
@@ -268,11 +264,8 @@
     <Project Path="Foundation/Diligent.Behavior/Diligent.Behavior.csproj" />
     <Project Path="Foundation/Diligent.Behavior.Resource/Diligent.Behavior.Resource.csproj" />
     <Project Path="Foundation/Diligent.Behavior.Tests/Diligent.Behavior.Tests.csproj" />
-    <Project Path="Foundation/Diligent.Audio/Diligent.Audio.csproj" />
     <Project Path="Foundation/Diligent.Audio.Backend/Diligent.Audio.Backend.csproj" />
-    <Project Path="Foundation/Diligent.Audio.Miniaudio/Diligent.Audio.Miniaudio.csproj" />
     <Project Path="Foundation/Diligent.Audio.Codec/Diligent.Audio.Codec.csproj" />
-    <Project Path="Foundation/Diligent.Audio.Resource/Diligent.Audio.Resource.csproj" />
     <Project Path="Foundation/Diligent.Render.Api/Diligent.Render.Api.csproj" />
     <Project Path="Foundation/Diligent.Render/Diligent.Render.csproj" />
     <Project Path="Foundation/Diligent.Models.Resource/Diligent.Models.Resource.csproj" />
@@ -297,9 +290,7 @@
     <Project Path="Foundation/Diligent.Models.IO.Tests/Diligent.Models.IO.Tests.csproj" />
     <Project Path="Foundation/Diligent.Model.GLTF.Tests/Diligent.Model.GLTF.Tests.csproj" />
     <Project Path="Foundation/Diligent.Model.FBX.Tests/Diligent.Model.FBX.Tests.csproj" />
-    <Project Path="Foundation/Diligent.Audio.Tests/Diligent.Audio.Tests.csproj" />
     <Project Path="Foundation/Diligent.Audio.Codec.Tests/Diligent.Audio.Codec.Tests.csproj" />
-    <Project Path="Foundation/Diligent.Audio.Resource.Tests/Diligent.Audio.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Render.Tests/Diligent.Render.Tests.csproj" />
     <Project Path="Foundation/Diligent.Render.Backend.Tests/Diligent.Render.Backend.Tests.csproj" />
     <Project Path="Foundation/Diligent.Models.Resource.Tests/Diligent.Models.Resource.Tests.csproj" />
@@ -470,8 +461,6 @@
     <Project Path="Editor/Diligent.Editor.Sequence.Tests/Diligent.Editor.Sequence.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Animation/Diligent.Editor.Animation.csproj" />
     <Project Path="Editor/Diligent.Editor.Animation.Tests/Diligent.Editor.Animation.Tests.csproj" />
-    <Project Path="Editor/Diligent.Editor.Audio/Diligent.Editor.Audio.csproj" />
-    <Project Path="Editor/Diligent.Editor.Audio.Tests/Diligent.Editor.Audio.Tests.csproj" />
   </Folder>
   <Folder Name="/Plugins/">
     <Project Path="Plugins/Dialogue/Dialogue.Foundation/Dialogue.Foundation.csproj" />
@@ -510,6 +499,16 @@
     <Project Path="Plugins/PhysicsJolt/PhysicsJolt.Foundation/PhysicsJolt.Foundation.csproj" />
     <Project Path="Plugins/PhysicsJolt/PhysicsJolt.Foundation.Tests/PhysicsJolt.Foundation.Tests.csproj" />
     <Project Path="Plugins/PhysicsJolt/PhysicsJolt.Engine/PhysicsJolt.Engine.csproj" />
+    <Project Path="Plugins/Audio/Audio.Foundation/Audio.Foundation.csproj" />
+    <Project Path="Plugins/Audio/Audio.Foundation.Tests/Audio.Foundation.Tests.csproj" />
+    <Project Path="Plugins/Audio/Audio.Pipeline/Audio.Pipeline.csproj" />
+    <Project Path="Plugins/Audio/Audio.Pipeline.Tests/Audio.Pipeline.Tests.csproj" />
+    <Project Path="Plugins/Audio/Audio.Engine/Audio.Engine.csproj" />
+    <Project Path="Plugins/Audio/Audio.Engine.Tests/Audio.Engine.Tests.csproj" />
+    <Project Path="Plugins/Audio/Audio.Editor/Audio.Editor.csproj" />
+    <Project Path="Plugins/Audio/Audio.Editor.Tests/Audio.Editor.Tests.csproj" />
+    <Project Path="Plugins/AudioMiniaudio/AudioMiniaudio.Foundation/AudioMiniaudio.Foundation.csproj" />
+    <Project Path="Plugins/AudioMiniaudio/AudioMiniaudio.Engine/AudioMiniaudio.Engine.csproj" />
     <Project Path="Plugins/Imgui/Imgui.Engine/Imgui.Engine.csproj" />
     <Project Path="Plugins/Imgui/Imgui.Engine.Tests/Imgui.Engine.Tests.csproj" />
     <Project Path="Plugins/Navigation/Navigation.Foundation/Navigation.Foundation.csproj" />

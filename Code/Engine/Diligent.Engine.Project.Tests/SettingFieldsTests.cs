@@ -84,7 +84,7 @@ public sealed class SettingFieldsTests
             }
         }
 
-        Assert.Equal("General,Startup,Audio,UI,Display,Quality", string.Join(',', order));
+        Assert.Equal("General,Startup,UI,Display,Quality", string.Join(',', order));
 
         Assert.Equal("General", SettingFields.DefaultCategory);
         bool probed = false;
@@ -115,7 +115,7 @@ public sealed class SettingFieldsTests
 
         // The engine stamp, the path mirrors and an older manifest's MSAA count are not settings.
         Assert.Equal(
-            "name,defaultSceneId,defaultInputMapId,defaultBusLayoutId,runBehaviorId,"
+            "name,defaultSceneId,defaultInputMapId,runBehaviorId,"
             + "defaultUiFontId,uiFontIds,renderWidth,renderHeight,renderFit,windowWidth,"
             + "windowHeight,windowMode,windowResizable,presentMode,orientation,guiStyleSheetIds,"
             + "guiLoadingDocumentId,qualityLevelIds,defaultQualityId,mcpFolders",

@@ -12,14 +12,15 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Samples.Common\Diligent.Samples.Common.csproj" />
-    <ProjectReference Include="..\..\Engine\Diligent.Engine.Audio\Diligent.Engine.Audio.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Desktop\Diligent.Runtime.Desktop.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />
 
-    <!-- The overlay this sample's knobs live in, loaded as a plugin at run time: linked so the
-         part registers, as a host's own build links it. -->
+    <!-- Audio and its miniaudio backend, and the overlay this sample's knobs live in, loaded as
+         plugins at run time: linked so the parts register, as a host's own build links them. -->
+    <ProjectReference Include="..\..\Plugins\Audio\Audio.Engine\Audio.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\AudioMiniaudio\AudioMiniaudio.Engine\AudioMiniaudio.Engine.csproj" />
     <ProjectReference Include="..\..\Plugins\Imgui\Imgui.Engine\Imgui.Engine.csproj" />
   </ItemGroup>
 

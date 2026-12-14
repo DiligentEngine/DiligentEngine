@@ -26,5 +26,7 @@ internal static class LinkedPlugins
         RuntimeHelpers.RunClassConstructor(typeof(Navigation.NavigationEnginePart).TypeHandle);
         RuntimeHelpers.RunClassConstructor(typeof(Diligent.Engine.Physics.PhysicsEnginePart).TypeHandle);
         RuntimeHelpers.RunClassConstructor(typeof(PhysicsJolt.PhysicsJoltEnginePart).TypeHandle);
+        RuntimeHelpers.RunClassConstructor(typeof(Diligent.Engine.Audio.AudioEnginePart).TypeHandle);
+        RuntimeHelpers.RunClassConstructor(typeof(AudioMiniaudio.AudioMiniaudioEnginePart).TypeHandle);
     }
 }

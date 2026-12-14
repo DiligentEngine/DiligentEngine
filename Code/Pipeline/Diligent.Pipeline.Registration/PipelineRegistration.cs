@@ -1,14 +1,11 @@
 using System;
 using Diligent.Animation.Pipeline;
 using Diligent.Animation.Resource;
-using Diligent.Audio.Pipeline;
-using Diligent.Audio.Resource;
 using Diligent.Behavior.Pipeline;
 using Diligent.Behavior.Resource;
 using Diligent.Content;
 using Diligent.Core.Reflection;
 using Diligent.Engine.Animation;
-using Diligent.Engine.Audio;
 using Diligent.Engine.Render;
 using Diligent.Fonts.Pipeline;
 using Diligent.Fonts.Resource;
@@ -70,19 +67,22 @@ public static class PipelineRegistration
     /// 24 and the GUI's two, the behaviour class builder joining with its cook. The Beef had
     /// 26 + the GUI's: its three script builders (a script assembly, a script class and a
     /// native behavior) go with the scripting, and a behaviour class takes the place of
-    /// one of them. 24: the collision shape's and the physical material's are physics'.
-    public const int BuilderCount = 24 + GuiAssetKinds;
+    /// one of them. 24: the collision shape's and the physical material's are physics'. 21: the
+    /// clip's, the cue's and the bus layout's are audio's.
+    public const int BuilderCount = 21 + GuiAssetKinds;
 
-    /// The Beef had 11: the script file and script assembly importers go with the scripting.
-    public const int ImporterCount = 9;
+    /// The Beef had 11: the script file and script assembly importers go with the scripting. 8:
+    /// the sound file importer is the audio plugin's.
+    public const int ImporterCount = 8;
 
     /// The creators every build has: 26 and the GUI's two, the behaviour class
     /// joining when its cook landed, the materials domain contributing one
     /// per built-in shading rather than one creator. The Beef had 26 + the GUI's, plus three per
     /// script language and a project creator for each whose classes build together; the script
     /// creators go with the scripting, and so does the count that depended on how many languages
-    /// were loaded. 26: the collision shape and the physical material are physics'.
-    public const int CreatorCount = 26 + GuiAssetKinds;
+    /// were loaded. 26: the collision shape and the physical material are physics'. 24: the bus
+    /// layout and the sound cue are audio's.
+    public const int CreatorCount = 24 + GuiAssetKinds;
 
     /// Registers every asset, product and resource type into the global serializable registry. A
     /// headless cook needs these because reading constructs a cooked product BY TYPE NAME. Once at
@@ -92,7 +92,6 @@ public static class PipelineRegistration
     {
         // The resource tier: every product a cooked file names.
         AnimationResources.RegisterAll();
-        AudioResources.RegisterAll();
         BehaviorResources.RegisterAll();
         BehaviorPipeline.RegisterAll();
         FontResources.RegisterAll();
@@ -107,7 +106,6 @@ public static class PipelineRegistration
         RenderProfileResources.RegisterAll();
         RenderSequenceTracks.Register();
         AnimationSequenceTracks.Register();
-        AudioSequenceTracks.Register();
         SceneResources.RegisterAll();
         ShaderResources.RegisterAll();
         TextureResources.RegisterAll();
@@ -116,7 +114,6 @@ public static class PipelineRegistration
 
         // The pipeline tier: every asset a source file is.
         AnimationPipeline.RegisterAll();
-        AudioPipeline.RegisterAll();
         FontsPipeline.RegisterAll();
         GeometryPipeline.RegisterAll();
         HeightfieldPipeline.RegisterAll();
@@ -134,15 +131,16 @@ public static class PipelineRegistration
     }
 
     /// Registers the pipeline's REFLECT CATALOGS, which describe the authored types an agent
-    /// edits: the asset envelope itself, the import options base, the model, texture and audio
-    /// import options, and the collision settings physics adds to a model import.
+    /// edits: the asset envelope itself, the import options base, and the model and texture
+    /// import options. The audio import options and the collision settings physics adds to a model
+    /// import are their plugins' Pipeline parts' to register.
     ///
     /// SEPARATE FROM RegisterPipelineTypes on purpose, though both are composition. That one
     /// fills the serializable registry, without which a cooked file cannot be READ; this one
     /// fills a type catalog, without which a tool cannot SAY WHAT A TYPE IS. A cook needs the
     /// first and not the second, and a host serving the reflection tools needs both.
     ///
-    /// The engine's own catalogs ride on the domains (EngineComposition); these six projects
+    /// The engine's own catalogs ride on the domains (EngineComposition); these projects
     /// are pipeline libraries with no domain, so the pipeline's composition root answers for
     /// them, as it does for their builders and importers.
     public static void RegisterReflectionCatalogs(TypeCatalog? catalog = null)
@@ -151,7 +149,6 @@ public static class PipelineRegistration
         PipelineImporterReflection.RegisterAll(catalog);
         ModelImporterReflection.RegisterAll(catalog);
         TexturePipelineReflection.RegisterAll(catalog);
-        AudioPipelineReflection.RegisterAll(catalog);
     }
 
     /// Fills `registry` with every asset builder the engine ships. Independent of
@@ -183,9 +180,6 @@ public static class PipelineRegistration
         _ = registry.Register(new VectorImageAssetBuilder());
         _ = registry.Register(new GuiDocumentAssetBuilder());
         _ = registry.Register(new GuiStyleSheetAssetBuilder());
-        _ = registry.Register(new AudioClipAssetBuilder());
-        _ = registry.Register(new AudioBusLayoutAssetBuilder());
-        _ = registry.Register(new SoundCueAssetBuilder());
 
         // The behaviour class cook: a game's own C# project built, described and written
         // as the class an entity's slot names (decision 34's third part).
@@ -212,7 +206,6 @@ public static class PipelineRegistration
         SequenceCreators.Register(registry);
         GeometryCreators.Register(registry);
         RenderCreators.Register(registry);
-        AudioCreators.Register(registry);
         GuiCreators.Register(registry);
         ShaderCreators.Register(registry);
         HeightfieldCreators.Register(registry);
@@ -231,7 +224,6 @@ public static class PipelineRegistration
         _ = registry.Register(new VectorImageFileImporter());
         _ = registry.Register(new GuiFileImporter());
         _ = registry.Register(new ShaderFileImporter());
-        _ = registry.Register(new AudioFileImporter());
         _ = registry.Register(new FontAssetImporter());
         _ = registry.Register(new ImageFileImporter());
         _ = registry.Register(new HeightfieldFileImporter());

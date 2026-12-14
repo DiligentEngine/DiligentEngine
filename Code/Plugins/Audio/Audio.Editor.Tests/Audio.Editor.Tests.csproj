@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The audio pages over a project: the sound cue's variants, the bus layout's rules and tree, and
+       the import preview of a sound file. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Audio.Tests</RootNamespace>
+    <AssemblyName>Audio.Editor.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Audio.Editor\Audio.Editor.csproj" />
+    <!-- The backend its audio engines play through, registered by SuiteAudioBackend. -->
+    <ProjectReference Include="..\..\AudioMiniaudio\AudioMiniaudio.Foundation\AudioMiniaudio.Foundation.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -25,6 +25,9 @@
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Run\Diligent.Engine.Run.csproj" />
     <ProjectReference Include="..\..\Plugins\Physics\Physics.Engine\Physics.Engine.csproj" />
     <ProjectReference Include="..\..\Plugins\Physics\Physics.Pipeline\Physics.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Plugins\Audio\Audio.Engine\Audio.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\AudioMiniaudio\AudioMiniaudio.Engine\AudioMiniaudio.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Audio\Audio.Pipeline\Audio.Pipeline.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Mcp.Reflection\Diligent.Mcp.Reflection.csproj" />
     <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Registration\Diligent.Pipeline.Registration.csproj" />
     <!-- The [Serialized] generator, for this suite's own settings record: a generator does not

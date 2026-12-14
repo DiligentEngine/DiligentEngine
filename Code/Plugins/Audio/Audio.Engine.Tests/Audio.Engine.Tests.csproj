@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The audio plugin's runtime suite: the scene's sources and their voices, the runs' groups, the
+       sound track, the user's mixer state, and the Engine parts of audio and its miniaudio
+       backend. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Engine.Audio.Tests</RootNamespace>
+    <AssemblyName>Audio.Engine.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Audio.Engine\Audio.Engine.csproj" />
+    <!-- The backend its audio engines play through, registered by SuiteAudioBackend, and its
+         plugin's part. -->
+    <ProjectReference Include="..\..\AudioMiniaudio\AudioMiniaudio.Foundation\AudioMiniaudio.Foundation.csproj" />
+    <ProjectReference Include="..\..\AudioMiniaudio\AudioMiniaudio.Engine\AudioMiniaudio.Engine.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+  </ItemGroup>
+
+</Project>

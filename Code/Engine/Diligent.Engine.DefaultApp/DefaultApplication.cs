@@ -1,13 +1,11 @@
 using System;
 using System.Collections.Generic;
-using Diligent.Audio;
 using Diligent.Behavior.Resource;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Engine.Animation;
-using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Composition;
 using Diligent.Engine.GUI;
@@ -78,12 +76,7 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
 
     private SceneSubsystem? m_scenes;
     private RenderSubsystem? m_render;
-    private AudioSubsystem? m_audio;
-
-    /// This app registered the miniaudio backend (until OnShutdown).
-    private bool m_registeredAudioBackend;
-
-    /// Offered to the subsystems (the audio subsystem reads the project's bus layout through it).
+    /// Offered to the subsystems (the audio plugin reads the project's bus layout through it).
     private readonly ApplicationResources m_resourcesService = new ApplicationResources();
     private InputSubsystem? m_input;
 
@@ -98,7 +91,6 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
     /// Names the extra instances' runs ("Game 2", ...).
     private uint m_runsMade = 1;
 
-    private AudioEngineSettings? m_audioEngineSettings;
     private string m_dataRootOverride = string.Empty;
     private string m_dataRoot = string.Empty;
 
@@ -186,8 +178,6 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
 
     public InputSubsystem? Input => m_input;
 
-    public AudioSubsystem? Audio => m_audio;
-
     /// The engine's GUI: its screen tier, its components.
     public GuiSubsystem? Gui => m_gui;
 
@@ -255,10 +245,6 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
 
     /// A preset role entered at startup. None leaves it offline, which is the default.
     public void SetNetworkStartup(NetworkStartup startup) => m_netStartup = startup;
-
-    /// BORROWED: the settings outlive the call, the audio subsystem reading them at bring up.
-    public void SetAudioEngineSettings(AudioEngineSettings? settings) =>
-        m_audioEngineSettings = settings;
 
     // ---- screenshots ----
 
@@ -405,7 +391,7 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
         host.Subsystems.SetRunManager(m_runs);
 
         // The current resource manager, for subsystems that read the project's content themselves
-        // (the audio subsystem's bus layout): a getter, as the manager changes with the project.
+        // (the audio plugin's bus layout): a getter, as the manager changes with the project.
         m_resourcesService.Current = () => Resources;
         host.Subsystems.RegisterService(m_resourcesService);
 
@@ -475,21 +461,6 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
         // components work, and OWNS the per frame transport pump, over the runs' endpoints (it
         // finds the runs on the subsystem manager).
         _ = host.Subsystems.AddSubsystem<NetworkSubsystem>();
-
-        // The audio engine plays through the active backend; miniaudio, when nothing registered
-        // one.
-        if (AudioBackends.Active == null)
-        {
-            MiniaudioAudioBackend.Register();
-            m_registeredAudioBackend = true;
-        }
-
-        m_audio = new AudioSubsystem(m_audioEngineSettings);
-        _ = host.Subsystems.RegisterSubsystem(m_audio);
-
-        // What a game's audio ids resolve through: read per call, since the manager may be handed
-        // over after this.
-        m_audio.ServiceResources = () => Resources;
 
         m_input = new InputSubsystem(host.Shell?.Input);
         _ = host.Subsystems.RegisterSubsystem(m_input);
@@ -773,13 +744,6 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
     {
         ArgumentNullException.ThrowIfNull(host);
 
-        // The audio subsystem has shut down, its engine with it.
-        if (m_registeredAudioBackend)
-        {
-            _ = MiniaudioAudioBackend.Unregister();
-            m_registeredAudioBackend = false;
-        }
-
         // The plugins first, after the subsystems have stopped and before anything they added to
         // goes: the reverse of their load, which came between Configure and the start.
         DestroyPluginHost();
@@ -852,7 +816,7 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
     }
 
     /// The subsystems this application OWNS rather than adds, in the Beef's field order: the GUI
-    /// and the input and audio subsystems it registered, its runs, and the data mount it made.
+    /// and the input subsystem it registered, its runs, and the data mount it made.
     ///
     /// A registered subsystem is driven by the context and never freed by it, which is what the
     /// Beef's `~delete _` on each field meant.
@@ -1072,7 +1036,6 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
         m_profilerOverlay?.Dispose();
         m_profilerOverlay = null;
         m_gui?.Dispose();
-        m_audio?.Dispose();
         m_render?.Dispose();
         foreach (ApplicationRun instance in m_extraInstances)
         {

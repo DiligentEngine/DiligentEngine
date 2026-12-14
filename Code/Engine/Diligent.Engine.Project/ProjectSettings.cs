@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Runtime;
@@ -40,8 +41,10 @@ namespace Diligent.Engine.Project;
 /// version is kept, because a project written at 16 by that engine must still read here, and the
 /// languages table below is empty rather than removed, since what asks it is the editor's project
 /// open. Version 17 is physics': a manifest of 9 to 16 had physics, with Jolt, in the engine, and
-/// reads with the physics and physics_jolt plugins enabled.
-[Serialized(17, true, 9)]
+/// reads with the physics and physics_jolt plugins enabled. Version 18 is audio's: a manifest of 9
+/// to 17 had audio, with miniaudio, in the engine and its default bus layout here, and reads with
+/// the audio and audio_miniaudio plugins enabled and the layout moved into audio's settings.
+[Serialized(18, true, 9)]
 public sealed partial class ProjectSettings
 {
     [Setting("Name", "General")]
@@ -67,9 +70,11 @@ public sealed partial class ProjectSettings
     [SettingSummary("Input map")]
     public Guid DefaultInputMapId;
 
-    /// The mixer layout applied at startup. Nil for the built in one.
-    [Setting("Default bus layout", "AudioBusLayoutAsset", "(built-in)", "Audio")]
-    public Guid DefaultBusLayoutId;
+    /// The mixer layout a manifest of version 17 or before carried, before it was the audio
+    /// plugin's setting: AfterRead moves it into audio's settings. Read from such a manifest alone
+    /// and never written; empty when the manifest has none.
+    [Retired(18, "defaultBusLayoutId")]
+    public Guid BusLayoutBeforeAudioPlugin;
 
     /// The run behavior the player and the Game tab start: an asset that cooks to a behavior class
     /// deriving from RunBehavior (a native behavior's). Nil for none.
@@ -209,6 +214,8 @@ public sealed partial class ProjectSettings
         new FormerlyBuiltIn("navigation", 15),
         new FormerlyBuiltIn("physics_jolt", 17),
         new FormerlyBuiltIn("physics", 17),
+        new FormerlyBuiltIn("audio_miniaudio", 18),
+        new FormerlyBuiltIn("audio", 18),
     ];
 
     /// The script languages that became official plugins, each by its language id (its plugin's id)
@@ -240,6 +247,28 @@ public sealed partial class ProjectSettings
                 Plugins.Add(new EnabledPlugin { Id = former.Id });
             }
         }
+
+        if (BusLayoutBeforeAudioPlugin != Guid.Empty)
+        {
+            MoveBusLayoutIntoAudio(BusLayoutBeforeAudioPlugin);
+        }
+    }
+
+    /// A project written before audio was a plugin kept its bus layout here: it becomes the audio
+    /// plugin's setting (Diligent.Audio.AudioSettings' defaultBusLayoutId), on an entry that has
+    /// none of its own.
+    private void MoveBusLayoutIntoAudio(Guid layout)
+    {
+        EnabledPlugin? audio = FindPlugin("audio");
+        if ((audio == null) || (audio.Settings.Count != 0))
+        {
+            return;
+        }
+
+        // As the settings' serializer writes it.
+        string text = layout.ToString("D", CultureInfo.InvariantCulture);
+        string xml = $"<string name=\"defaultBusLayoutId\">{text}</string>";
+        audio.Settings.AddRange(Encoding.UTF8.GetBytes(xml));
     }
 
     /// The project's entry for plugin `id`, or null when it enables no such plugin. BORROWED.

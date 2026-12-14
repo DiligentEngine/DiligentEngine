@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The audio plugin's foundation: bus naming, the reverberator's maths, and the engine's state
+       machine in headless mode; and the cooked audio records built into the runtime products a
+       game binds, over the whole stack (Resource/: a scratch mount, a content database and a
+       manager with all three factories). The codec's suite is Diligent.Audio.Codec.Tests. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Audio.Tests</RootNamespace>
+    <AssemblyName>Audio.Foundation.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Audio.Foundation\Audio.Foundation.csproj" />
+    <!-- The backend its audio engines play through, registered by SuiteAudioBackend. -->
+    <ProjectReference Include="..\..\AudioMiniaudio\AudioMiniaudio.Foundation\AudioMiniaudio.Foundation.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+</Project>

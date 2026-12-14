@@ -1,7 +1,7 @@
 <root>
 	<array name="dataVersions" count="1">
 		<u64 name="type">1950599372568842144</u64>
-		<u32 name="version">17</u32>
+		<u32 name="version">18</u32>
 	</array>
 	<object>
 		<string name="name">Shader Gallery</string>
@@ -10,7 +10,6 @@
 		<string name="defaultScene">Hall</string>
 		<string name="runBehavior"/>
 		<string name="defaultInputMapId">18e437f0-5f3a-4e3d-9f32-98d6831f510c</string>
-		<string name="defaultBusLayoutId">00000000-0000-0000-0000-000000000000</string>
 		<string name="runBehaviorId">00000000-0000-0000-0000-000000000000</string>
 		<string name="defaultUiFontId">de255e52-ee1a-4940-aa3b-2d0d601922a9</string>
 		<array name="uiFontIds" count="0"/>

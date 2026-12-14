@@ -109,12 +109,13 @@ public class EditorSessionTests
         Assert.True(bench.EventsAre("opened", "seed"));
         Assert.False(bench.Cook.IsIdle, "the seed's cook");
 
-        // A new project enables physics and its Jolt backend, which this bench (no embedded
-        // runtime) loads no plugin for: said first. The Beef's enabled AngelScript too; this
+        // A new project enables physics and audio with their backends, which this bench (no
+        // embedded runtime) loads no plugin for: said first. The Beef's enabled AngelScript too; this
         // engine's scaffold enables no scripting plugin (the ledger records the empty
         // NewProjectLanguages).
         Assert.Equal(3, bench.Said.Count);
-        Assert.StartsWith("Plugins not loaded: physics_jolt, physics", bench.Said[0],
+        Assert.StartsWith("Plugins not loaded: physics_jolt, physics, audio_miniaudio, audio",
+            bench.Said[0],
             StringComparison.Ordinal);
         Assert.Equal("Project created with starter content.", bench.Said[1]);
         Assert.Equal(string.Create(CultureInfo.InvariantCulture,

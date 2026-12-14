@@ -31,6 +31,10 @@
     <ProjectReference Include="..\..\Plugins\Dialogue\Dialogue.Engine\Dialogue.Engine.csproj" />
     <ProjectReference Include="..\..\Plugins\Dialogue\Dialogue.Pipeline\Dialogue.Pipeline.csproj" />
     <ProjectReference Include="..\..\Plugins\Dialogue\Dialogue.Tooling\Dialogue.Tooling.csproj" />
+    <ProjectReference Include="..\..\Plugins\Audio\Audio.Engine\Audio.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\AudioMiniaudio\AudioMiniaudio.Engine\AudioMiniaudio.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Audio\Audio.Pipeline\Audio.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Plugins\Audio\Audio.Editor\Audio.Editor.csproj" />
     <ProjectReference Include="..\..\Plugins\Navigation\Navigation.Editor\Navigation.Editor.csproj" />
     <ProjectReference Include="..\..\Plugins\Navigation\Navigation.Engine\Navigation.Engine.csproj" />
     <ProjectReference Include="..\..\Plugins\Navigation\Navigation.Pipeline\Navigation.Pipeline.csproj" />

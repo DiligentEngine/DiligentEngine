@@ -1,5 +1,9 @@
 using System.Runtime.CompilerServices;
+using AudioMiniaudio;
 using Dialogue;
+using Diligent.Audio.Pipeline;
+using Diligent.Editor.Audio;
+using Diligent.Engine.Audio;
 
 namespace Diligent.Integration.Plugins;
 
@@ -15,7 +19,8 @@ internal static class PluginParts
 {
     private static bool s_linked;
 
-    /// Every part of the dialogue plugin registered, as an editor links them. Once a process.
+    /// Every part of the dialogue plugin registered, as an editor links them, and those of audio
+    /// and its miniaudio backend, which dialogue depends on. Once a process.
     public static void Link()
     {
         if (s_linked)
@@ -28,6 +33,10 @@ internal static class PluginParts
         Run(typeof(DialoguePipelinePart));
         Run(typeof(DialogueToolingPart));
         Run(typeof(DialogueEditorPart));
+        Run(typeof(AudioEnginePart));
+        Run(typeof(AudioMiniaudioEnginePart));
+        Run(typeof(AudioPipelinePart));
+        Run(typeof(AudioEditorPart));
     }
 
     private static void Run(System.Type inAssembly) =>

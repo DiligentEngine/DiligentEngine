@@ -2,7 +2,6 @@ using System;
 using System.Text;
 using Diligent.Core;
 using Diligent.Engine.Animation;
-using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.GUI;
 using Diligent.Engine.Render;
@@ -27,8 +26,8 @@ public sealed class EngineSceneCompositionTests
     {
         SceneComposition composition = EngineSceneComposition.Build();
 
-        // Particles, terrain, navigation and physics: their plugins'.
-        Assert.True(composition.ModuleCount == 9, $"{composition.ModuleCount} modules");
+        // Particles, terrain, navigation, physics and audio: their plugins'.
+        Assert.True(composition.ModuleCount == 8, $"{composition.ModuleCount} modules");
 
         using Scene scratch = new Scene("surface");
         EngineSceneComposition.AddAllSceneManagers(scratch);
@@ -38,7 +37,6 @@ public sealed class EngineSceneCompositionTests
         Assert.True(scratch.HasSystem<PostProcessSystem>());
         Assert.True(scratch.HasSystem<BehaviorComponentManager>());
         Assert.True(scratch.HasSystem<GuiCanvasComponentManager>());
-        Assert.True(scratch.HasSystem<AudioSourceComponentManager>());
         Assert.True(scratch.HasSystem<NetworkComponentManager>());
         Assert.True(scratch.HasSystem<SplineComponentManager>());
         Assert.True(scratch.HasSystem<SequenceSystem>());
@@ -76,8 +74,8 @@ public sealed class EngineSceneCompositionTests
                 _ = missing.Append(type.Name).Append(' ');
             }
         });
-        // Physics' four are its plugin's.
-        Assert.True(components >= 28, $"{components} component types");
+        // Physics' four and audio's three are their plugins'.
+        Assert.True(components >= 25, $"{components} component types");
         Assert.True(missing.Length == 0, $"no description: {missing}");
     }
 }

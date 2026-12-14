@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The miniaudio audio backend, the audio_miniaudio plugin's foundation: an output over a
+       miniaudio engine, registered by MiniaudioAudioBackend.Register (its Engine part does). Its
+       namespace is the audio library's. A browser host links the native miniaudio through
+       Diligent.Audio.Codec, which every audio host references. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Audio</RootNamespace>
+    <AssemblyName>AudioMiniaudio.Foundation</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Audio: the miniaudio backend.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Audio.Backend\Diligent.Audio.Backend.csproj" />
+    <ProjectReference Include="..\..\..\..\Dependencies\miniaudio-Net\miniaudio.Net.csproj" />
+  </ItemGroup>
+
+</Project>

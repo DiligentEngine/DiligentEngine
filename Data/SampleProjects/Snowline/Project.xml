@@ -1,7 +1,7 @@
 <root>
 	<array name="dataVersions" count="1">
 		<u64 name="type">1950599372568842144</u64>
-		<u32 name="version">17</u32>
+		<u32 name="version">18</u32>
 	</array>
 	<object>
 		<string name="name">Snowline</string>
@@ -27,7 +27,7 @@
 			<string>2a7f20ba-af82-4d58-b18a-e6c43e9ab167</string>
 		</array>
 		<string name="guiLoadingDocumentId">00000000-0000-0000-0000-000000000000</string>
-		<array name="plugins" count="4">
+		<array name="plugins" count="6">
 			<object>
 				<string name="id">terrain</string>
 				<string name="path"/>
@@ -48,6 +48,18 @@
 			</object>
 			<object>
 				<string name="id">physics</string>
+				<string name="path"/>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+			<object>
+				<string name="id">audio_miniaudio</string>
+				<string name="path"/>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+			<object>
+				<string name="id">audio</string>
 				<string name="path"/>
 				<array name="platforms" count="0"/>
 				<object name="settings"/>

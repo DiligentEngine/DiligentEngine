@@ -2,7 +2,6 @@ using System;
 using System.Diagnostics;
 using Diligent.Core.Logging;
 using Diligent.Editor.App;
-using Diligent.Editor.Audio;
 using Diligent.Editor.Core;
 using Diligent.Editor.Fonts;
 using Diligent.Editor.Generic;
@@ -35,12 +34,12 @@ namespace Diligent.Editor.Main;
 /// (counted below).
 public static class EditorRegistration
 {
-    /// The thumbnail generators the domains fold in: four drawn from an image (heightfield,
-    /// texture, font, audio clip), six staged in a scene (mesh, material, prefab, scene, skeleton,
-    /// model manifest). A plugin's come with it when a project enables it (the splat map's from the
+    /// The thumbnail generators the domains fold in: three drawn from an image (heightfield,
+    /// texture, font), six staged in a scene (mesh, material, prefab, scene, skeleton, model
+    /// manifest). A plugin's come with it when a project enables it (the splat map's from the
     /// terrain plugin, the particle effect's from the particles one, the collision shape's from the
-    /// physics one).
-    private const int ThumbnailGenerators = 4;
+    /// physics one, the audio clip's from the audio one).
+    private const int ThumbnailGenerators = 3;
     private const int SceneThumbnailGenerators = 6;
 
     /// `meshScenes`: plain meshes drawn from retained mesh scenes (false: --no-mesh-scene).
@@ -78,8 +77,7 @@ public static class EditorRegistration
         // document types, the export's scene seams, a model import's prefab and scene).
         SceneEditor.Register(context, host, app);
 
-        // Play in editor: the Game tabs (Play, Play New Instance), the game-audio preference, the
-        // PIE tools.
+        // Play in editor: the Game tabs (Play, Play New Instance) and the PIE tools.
         PlayInEditor.Register(context, host, app);
 
         // The scene view's tools by domain; the bar shows them in this order.
@@ -103,8 +101,6 @@ public static class EditorRegistration
         // Every profile asset.
         SettingsProfileEditor.Register(context, pageServices);
 
-        // The clip and the cue, and the clip's thumbnails.
-        AudioEditor.Register(context, pageServices);
         InputEditor.Register(context, pageServices);
 
         // A check's include path.

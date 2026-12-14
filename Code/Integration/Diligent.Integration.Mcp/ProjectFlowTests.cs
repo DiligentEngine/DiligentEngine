@@ -386,6 +386,9 @@ public class ProjectFlowTests
             PipelineRegistration.RegisterAllImporters(importers);
             PipelineRegistration.RegisterAllCreators(creators);
 
+            // The sound cue's creator, as with the plugin enabled.
+            AudioPipelineAsLoaded.AddTo(builders, importers, creators);
+
             McpServer server = new McpServer();
 
             // The suite's scratch folder, as a host allows its own.
@@ -838,7 +841,8 @@ public class ProjectFlowTests
 
         // A spread across the tiers, because each comes a different way: an engine domain's own
         // catalog, a Foundation library a domain answers for, the shell's codes under input, and
-        // the pipeline's import options, which no domain owns and the pipeline root registers.
+        // the pipeline's import options, which no domain owns and the pipeline root registers (the
+        // audio import options are the audio plugin's, described while it is enabled).
         (string Type, string Namespace, string Member)[] expected =
         [
             ("CameraComponent", "Diligent.Engine.Render", "Projection"),
@@ -846,7 +850,6 @@ public class ProjectFlowTests
             ("EntityRef", "Diligent.Scenes", "Id"),
             ("ModelImportOptions", "Diligent.ModelImporter", "Scale"),
             ("TextureImportOptions", "Diligent.Textures.Pipeline", "Compression"),
-            ("AudioImportOptions", "Diligent.Audio.Pipeline", "Stream"),
         ];
 
         foreach ((string Type, string Namespace, string Member) entry in expected)

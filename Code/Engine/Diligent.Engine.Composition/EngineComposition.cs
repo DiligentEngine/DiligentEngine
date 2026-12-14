@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core.Reflection;
 using Diligent.Engine.Animation;
-using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Domain;
 using Diligent.Engine.GUI;
@@ -81,7 +80,6 @@ public static class EngineComposition
                     BehaviorDomain.Module,
                     RenderDomain.Module,
                     AnimationDomain.Module,
-                    AudioDomain.Module,
                     NetDomain.Module,
                     SplineDomain.Module,
                     SequenceDomain.Module,

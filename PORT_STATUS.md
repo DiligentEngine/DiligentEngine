@@ -733,7 +733,13 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
         backend, with none registered no audio; the default application registers miniaudio when
         nothing has, and each suite that opens an engine itself registers it from a
         `[ModuleInitializer]` (`SuiteAudioBackend`), where the Beef used an `[AlwaysInclude]`
-        static constructor: 70 in the suite
+        static constructor: 70 in the suite. NOW THE AUDIO PLUGIN'S FOUNDATION PART
+        (`Plugins/Audio/Audio.Foundation`, `Audio.Resource` folded into it under `Resource/`, the
+        two suites one as `Audio.Foundation.Tests`, 82 cases), with the plugin's project settings
+        (`AudioSettings`, the default bus layout); miniaudio is the `audio_miniaudio` plugin's
+        Foundation part (`Plugins/AudioMiniaudio/AudioMiniaudio.Foundation`), and the default
+        application registers no backend any more. `Audio.Backend` and `Audio.Codec` stay in the
+        engine, namespaces unchanged
       Divergences. The backend's DSP stage and stream voice reach their managed object through a
       `GCHandle` the node holds, their callbacks `[UnmanagedCallersOnly]` statics, the shape the
       physics world needed for the same two reasons. `IAudioOutput` and `IAudioBackend` are
@@ -1664,7 +1670,9 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       so a stored type that is not ours is a failed pattern match answering null, and the fixture
       is IDisposable rather than having a destructor. Every read is BOUNDED as the Beef's was,
       against the pool a run indexes and against the shortest of a parallel array's siblings, and
-      three cases pin that rather than trusting it
+      three cases pin that rather than trusting it. Now in the audio plugin's Foundation part
+      (`Plugins/Audio/Audio.Foundation/Resource`), its namespace unchanged, its suite in
+      `Audio.Foundation.Tests`
 - [x] `RHI.Capture` (401 code, 344 tests). The backbuffer to PNG capture: arm, copy the
       presented backbuffer inside the frame and put its state back so the host's own Present
       transition still holds, then once the GPU is done map the 256 byte aligned rows into a
@@ -3120,7 +3128,11 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       No divergence beyond the port's own idioms: the lists reach the codec as spans of themselves,
       the trim shortens the sample list by RemoveRange where the Beef set its Count, and the
       importer's notes are composed with `string.Format` under the invariant culture, which is what
-      makes "Cuts 0.49 s from the end" the same text on every machine.
+      makes "Cuts 0.49 s from the end" the same text on every machine. Now the audio plugin's
+      Pipeline part (`Plugins/Audio/Audio.Pipeline`): `AudioPipelinePart` adds the three builders,
+      the sound file importer and File > New's two creators as a tool loads the plugin, and
+      registers the module's reflect catalog (the audio import options) in its Load, where
+      `PipelineRegistration` registered it before.
 - [x] `PropertyAnimation` (958 code, 739 tests; measured 1,291 code and 847 test lines).
       COMPLETE, 37 cases, the Beef's 37. A clip of property tracks, the dot joined path resolved
       against a reflected type, and the target sources that find what a track names on a scene.
@@ -4268,7 +4280,9 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       type registration the engine ships, with the audio's sequence tracks among them. The section
       below says what the no-scripting decision took out and what it did to the counts. Physics'
       two builders, two creators, its model import part and its reflect catalog are its plugin's
-      now (24 builders and 26 creators besides the GUI's two).
+      now, and audio's three builders, its importer, two creators, its types, its sequence track
+      and its reflect catalog its plugin's (21 builders and 24 creators besides the GUI's two, and
+      8 importers).
 
 ### Wave 12: 5 of 5, COMPLETE (14,610 code, 9,578 tests)
 
@@ -4513,10 +4527,21 @@ module by decision 34, and its row below says what that means.
       (decision 21), so the source manager no longer creates and frees a bus NAME per component
       (the Beef did, a struct in a packed pool owning no heap data); it is a `string`. And
       `SoundCue.InstanceId`, which keys the cue one shot state, is reached through an
-      `InternalsVisibleTo` on `Diligent.Audio`, where the Beef wrote `using internal`.
+      `InternalsVisibleTo` on `Diligent.Audio` (`Audio.Foundation` now), where the Beef wrote
+      `using internal`.
       ONE FIX THE PORTED SUITE FOUND: `SetClip` guarded its rebind with "only when there is a
       manager", which left a direct override in place, and the Beef's unconditional `Rebind` clears
       it. `SetClipSwapsTheIdentityAndLeavesThePlayingVoiceAlone` failed on exactly that.
+      NOW THE AUDIO PLUGIN'S ENGINE PART (`Plugins/Audio/Audio.Engine`, the suite beside it, 36
+      cases with the part's two and the run audio case moved from `Engine.DefaultApp`):
+      `AudioEnginePart` adds the four managers as scene contributions, the audio domain (its
+      resources, its sequence track and its catalog, no scene content) and the subsystem with the
+      plugin's bus layout, and `AudioSettings` the registry is `AudioEngineSerializables`. What a
+      game's audio ids resolve through falls back to the application's `ApplicationResources`. The
+      subsystem gains a parameterless constructor, which `AddSubsystem` needs where the Beef's
+      optional argument served. The `audio_miniaudio` plugin's Engine part registers the backend
+      and provides `audio.backend`. The script surface the Beef's part published is gone with the
+      scripting. The stock hosts link the parts in their `LinkedPlugins`, as for physics
 - [x] `Engine.Behavior` (2,690 code, 2,673 tests): NOT A TRANSLATION. Decision 30 excluded the
       module and decision 34 replaced it with a GREENFIELD one, the user's call, because the sample
       games need behaviours and the Beef's suite stands on a script backend this port does not
@@ -4572,10 +4597,10 @@ module by decision 34, and its row below says what that means.
       put a plugin's own script types on every surface the process binds against. A native
       behaviour calls the engine, so neither remains. `EngineThunkTests` drove a scene entirely
       through that surface, which is why it goes too.
-      THE COUNTS, MEASURED rather than carried over: 11 domains (9 with scene content, the
-      heightfield's a domain of its own now that physics is a plugin), 21 resource modules and 26
-      factory descriptions, of which 24 are created for a host that provides nothing. The Beef had
-      21 modules and 27 descriptions: the module count is the same
+      THE COUNTS, MEASURED rather than carried over: 10 domains (8 with scene content, the
+      heightfield's a domain of its own now that physics is a plugin, and audio's its plugin's),
+      19 resource modules and 23 factory descriptions, of which 21 are created for a host that
+      provides nothing. The Beef had 19 modules and 24 descriptions: the module count is the same
       because `behavior` stands where the scripting's module stood, and the description count is
       one lower because the script project assembly's factory went with it.
       ONE REAL DEFECT THE TRIPWIRE CAUGHT, in another module: `NetworkComponent` and
@@ -4588,8 +4613,9 @@ module by decision 34, and its row below says what that means.
       static, since it reaches only the global contributions; a plugin's part still calls it
       through the service it found.
 - [x] `Engine.DefaultApp` (1,678 code, 1,237 tests; measured 1,678 code and 1,237 test lines, 1,986
-      and 1,347 in C#). COMPLETE, 27 cases, the Beef's 27. THE BATTERIES INCLUDED APPLICATION: it
-      registers every standard subsystem, resolves and mounts the data root once, owns the primary
+      and 1,347 in C#). COMPLETE, 24 cases, the Beef's 24 (its run audio case is the audio
+      plugin's now). THE BATTERIES INCLUDED APPLICATION: it registers every standard subsystem
+      (audio is a plugin's), resolves and mounts the data root once, owns the primary
       run and any extra ones, makes the resource manager and registers the factory set the
       composition describes, hosts the process's plugins, draws each run's scenes into the window's
       safe area (fitted, turned and pre-rotated as the game asks) and the window space overlays
@@ -4723,8 +4749,9 @@ module by decision 34, and its row below says what that means.
       opens whichever layout the project directory is (a staged DISTRIBUTION wins where both are
       present, because a staged one can sit inside the tree it was built from), binds everything the
       project asked the engine for (its input map, its quality level, its present mode, its mixer
-      and the per user volumes, which the audio subsystem applies as the run starts through the
-      `ApplicationUserSettings` service the player offers, its GUI fonts and sheets, its render resolution and orientation),
+      and the per user volumes, which the audio plugin applies as the run starts through the
+      `ApplicationUserSettings` service the player offers, its GUI fonts and sheets, its render
+      resolution and orientation),
       launches the run behaviour BEFORE the scene so a game's own code can own boot, and shows the
       boot splash with the scene loading behind it.
       THE SCRIPT CLASS IS A BEHAVIOUR CLASS: the manifest's `RunBehaviorId` binds a cooked
@@ -4798,7 +4825,9 @@ module by decision 34, and its row below says what that means.
       project open, which still has the question. Data version 16 is kept for the same reason: a
       project written at 16 must still read here. Version 17 is physics', as the Beef's: a project
       of 9 to 16 reads with `physics` and `physics_jolt` enabled, and a new project enables both
-      (`EditorProject.NewProjectPlugins`).
+      (`EditorProject.NewProjectPlugins`). Version 18 is audio's: a project of 9 to 17 reads with
+      `audio` and `audio_miniaudio` enabled and its default bus layout moved into the audio
+      plugin's settings, and a new project enables them too.
 - [x] `Engine.Run` (2,876 code, 1,771 tests; measured 2,876 code and 1,771 test lines, 2,642 and
       1,893 in C#). COMPLETE, 46 cases, the Beef's 46. ONE RUNNING GAME as an object: its scene
       group and that group's event bus, its own action runtime and the source it reads (which is
@@ -5649,7 +5678,9 @@ scripting decision does not port. The script MCP tools and the script creators w
       function of the asset, so its cases need no page), and the import window's sound preview (read
       off the frame, the cook's settings shown on the waveform as they change). With them the clip
       thumbnail generator. No audio engine stands in a test, so every page's suite checks that it
-      says so and plays nothing.
+      says so and plays nothing. Now the audio plugin's Editor part (`Plugins/Audio/Audio.Editor`):
+      `AudioEditorPart` registers all of it as the editor loads the plugin and takes it back
+      (`AudioEditor.Unregister`), so `Editor.Main` registers none of it.
 
       ONE RENAME, the port's own, already recorded under `Editor.Core`: `IPlaybackPage.Stop` is
       `StopPlayback` here, because CA1716 refuses an interface member named for a reserved word of
@@ -5813,8 +5844,8 @@ scripting decision does not port. The script MCP tools and the script creators w
       THE SCRIPT PAGE'S REGISTRATION IS GONE with `Editor.Script`, and so is the script surface it
       was given; everything else a domain registers is here in the Beef's order, with the model
       file's import preview beside the mesh page's registration. The two thumbnail generator
-      tripwires (four from an image, six staged in a scene: the collision shape's is the physics
-      plugin's) carry over as they were.
+      tripwires (three from an image, six staged in a scene: the collision shape's is the physics
+      plugin's, the audio clip's the audio plugin's) carry over as they were.
 
       THE COLLECTION'S OWN SUITE comes with it (`Sedulous.Editor.Tests`, which had no module of its
       own): the asset pipeline base the editor stands on, an asset's source path and settings round

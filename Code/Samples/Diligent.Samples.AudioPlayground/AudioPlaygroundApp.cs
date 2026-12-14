@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using AudioMiniaudio;
 using Diligent.Audio;
 using Diligent.Core;
 using Diligent.Engine.Audio;
@@ -37,6 +39,9 @@ public sealed class AudioPlaygroundApp : DefaultApplication
     /// The subsystem Imgui's part added, null without a graphics device. BORROWED.
     private ImguiSubsystem? m_overlay;
 
+    /// The audio plugin's subsystem, found once the plugins load. BORROWED.
+    private AudioSubsystem? m_audio;
+
     private VoiceHandle m_lastOneShot;
     private Float3 m_lastOneShotPosition = new Float3(0, 0, 0);
     private bool m_haveOneShot;
@@ -48,18 +53,22 @@ public sealed class AudioPlaygroundApp : DefaultApplication
     {
         ArgumentNullException.ThrowIfNull(host);
 
-        // This is what registers the audio subsystem.
         base.Configure(host);
 
-        // Dear ImGui is a plugin: this process's host enables it, and it adds its own subsystem
-        // from what the app offers (its graphics device and data mount).
+        // Audio, its miniaudio backend and Dear ImGui are plugins: this process's host enables
+        // them, and each adds its own subsystem (audio's plays through the backend, loaded first).
+        // The audio parts' assemblies are named by nothing before this, so their parts are
+        // registered first (see PluginRegistry).
+        RuntimeHelpers.RunModuleConstructor(typeof(AudioEnginePart).Module.ModuleHandle);
+        RuntimeHelpers.RunModuleConstructor(typeof(AudioMiniaudioEnginePart).Module.ModuleHandle);
         PluginHost? plugins = CreatePluginHost(HostRole.Player);
         if (plugins != null)
         {
             _ = plugins.AddRegistered();
-            plugins.Load(["imgui"], new PluginLoadReport());
+            plugins.Load(["audio_miniaudio", "audio", "imgui"], new PluginLoadReport());
         }
 
+        m_audio = host.Subsystems.GetSubsystem<AudioSubsystem>();
         m_overlay = host.Subsystems.GetSubsystem<ImguiSubsystem>();
     }
 
@@ -69,7 +78,7 @@ public sealed class AudioPlaygroundApp : DefaultApplication
 
         base.OnLaunch(host);
 
-        if (Audio == null)
+        if (m_audio == null)
         {
             return;
         }
@@ -155,7 +164,7 @@ public sealed class AudioPlaygroundApp : DefaultApplication
         m_scene.Start();
         m_scene.SetSimulationEnabled(true);
 
-        if ((Audio.Engine != null) && Audio.Engine.IsHeadless)
+        if ((m_audio.Engine != null) && m_audio.Engine.IsHeadless)
         {
             Console.WriteLine("AudioPlayground: no audio device - running silent.");
         }
@@ -190,7 +199,7 @@ public sealed class AudioPlaygroundApp : DefaultApplication
             host.RequestExit(0);
         }
 
-        if (input.Mouse.IsButtonPressed(MouseButton.Left) && (Audio != null)
+        if (input.Mouse.IsButtonPressed(MouseButton.Left) && (m_audio != null)
             && (m_shotCue != null))
         {
             // Ahead of the camera and scattered, so each shot lands somewhere new and the
@@ -207,14 +216,14 @@ public sealed class AudioPlaygroundApp : DefaultApplication
                 MinDistance = 1.5f,
                 MaxDistance = 50.0f,
             };
-            m_lastOneShot = Audio.PlayCueOneShot3D(m_shotCue, position, parameters);
+            m_lastOneShot = m_audio.PlayCueOneShot3D(m_shotCue, position, parameters);
             m_lastOneShotPosition = position;
             m_haveOneShot = true;
         }
 
-        if (input.Keyboard.IsKeyPressed(KeyCode.Space) && (Audio != null) && (m_click != null))
+        if (input.Keyboard.IsKeyPressed(KeyCode.Space) && (m_audio != null) && (m_click != null))
         {
-            _ = Audio.PlayOneShot(m_click, AudioBus.UI);
+            _ = m_audio.PlayOneShot(m_click, AudioBus.UI);
         }
 
         // Pausing the scene fades ITS voices and leaves the rest playing, which is the whole
@@ -280,7 +289,7 @@ public sealed class AudioPlaygroundApp : DefaultApplication
 
         // The last shot is drawn only while it is still SOUNDING, which is what ties the mark
         // to the sound rather than to the click.
-        if (m_haveOneShot && (Audio != null) && Audio.IsPlaying(m_lastOneShot))
+        if (m_haveOneShot && (m_audio != null) && m_audio.IsPlaying(m_lastOneShot))
         {
             draw.DrawWireSphere(m_lastOneShotPosition, 0.35f, new Color(1.0f, 0.8f, 0.2f, 1.0f));
         }
@@ -291,7 +300,7 @@ public sealed class AudioPlaygroundApp : DefaultApplication
         ImguiUi.SetNextWindowPos(10.0f, 10.0f);
         _ = ImguiUi.Begin("Audio");
 
-        AudioEngine? engine = Audio?.Engine;
+        AudioEngine? engine = m_audio?.Engine;
         if (engine != null)
         {
             string device = engine.IsHeadless ? "  (no device)" : string.Empty;

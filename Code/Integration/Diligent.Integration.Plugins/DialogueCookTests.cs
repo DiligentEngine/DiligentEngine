@@ -283,7 +283,8 @@ public class DialogueCookTests
     {
         Assert.True(Call(server, "plugin_list", JsonValue.MakeObject(), out text), text);
         {
-            JsonValue settings = JsonValue.Parse(text).Get("plugins")!.At(0)!.Get("settings")!;
+            // After audio's backend and audio.
+            JsonValue settings = JsonValue.Parse(text).Get("plugins")!.At(2)!.Get("settings")!;
             Assert.Equal(40.0, settings.Get("typingSpeed")?.AsNumber());
             Assert.Equal(0.5, settings.Get("fadeSeconds")?.AsNumber());
             Assert.Equal(4, settings.Get("fadeColor")?.Count);
@@ -576,6 +577,9 @@ public class DialogueCookTests
         };
 
         Assert.True(EnabledPlugin.WriteSettings(settings, entry.Settings).IsOk);
+
+        // Dialogue depends on audio.
+        DialoguePluginTests.EnableAudio(project.Settings.Plugins);
         project.Settings.Plugins.Add(entry);
         Assert.True(project.SaveSettings().IsOk);
         return gate;

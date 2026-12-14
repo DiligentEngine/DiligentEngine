@@ -113,10 +113,12 @@ public sealed partial class EditorProject : IDisposable
     public static System.Collections.ObjectModel.ReadOnlyCollection<string> NewProjectLanguages { get; } =
         new System.Collections.ObjectModel.ReadOnlyCollection<string>([]);
 
-    /// The plugins every new project enables beside its languages: physics and its Jolt backend, so
-    /// a new game has rigid bodies and colliders as it had when physics was the engine's.
+    /// The plugins every new project enables beside its languages: physics and its Jolt backend,
+    /// and audio and its miniaudio backend, so a new game has rigid bodies, colliders and sound as
+    /// it had when they were the engine's.
     public static System.Collections.ObjectModel.ReadOnlyCollection<string> NewProjectPlugins { get; } =
-        new System.Collections.ObjectModel.ReadOnlyCollection<string>(["physics_jolt", "physics"]);
+        new System.Collections.ObjectModel.ReadOnlyCollection<string>(
+            ["physics_jolt", "physics", "audio_miniaudio", "audio"]);
 
     /// The "Always Export" roots; the export driver seeds from these.
     public ExportRootsSet ExportRoots => m_exportRoots;
@@ -187,8 +189,8 @@ public sealed partial class EditorProject : IDisposable
     }
 
     /// Scaffolds a new project at `directory`, created when absent, its PARENT existing: the
-    /// manifest, enabling `plugins` (default NewProjectPlugins: physics and its backend) and the
-    /// script `languages` (their plugin ids; default NewProjectLanguages), and the fixed
+    /// manifest, enabling `plugins` (default NewProjectPlugins: physics, audio and their backends)
+    /// and the script `languages` (their plugin ids; default NewProjectLanguages), and the fixed
     /// subdirectories. AlreadyExists when a manifest is there.
     public static Result Create(string directory, string name) =>
         Create(directory, name, NewProjectLanguages);

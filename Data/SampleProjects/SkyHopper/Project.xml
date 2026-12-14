@@ -1,7 +1,7 @@
 <root>
 	<array name="dataVersions" count="1">
 		<u64 name="type">1950599372568842144</u64>
-		<u32 name="version">17</u32>
+		<u32 name="version">18</u32>
 	</array>
 	<object>
 		<string name="name">Sky Hopper</string>
@@ -10,7 +10,6 @@
 		<string name="defaultScene">Scenes/Level1</string>
 		<string name="runBehavior">Behaviors/PlatformerGame</string>
 		<string name="defaultInputMapId">feee8554-4e38-4486-9e2d-85b5561ab202</string>
-		<string name="defaultBusLayoutId">00000000-0000-0000-0000-000000000000</string>
 		<string name="runBehaviorId">5594dca5-5bd1-4171-9368-98e42722bca3</string>
 		<string name="defaultUiFontId">c0f0c901-f9d5-42b4-817d-d0cf82c470a5</string>
 		<array name="uiFontIds" count="1">
@@ -29,7 +28,7 @@
 			<string>ee104f9f-7bd5-46ff-b163-a64eae8a361c</string>
 		</array>
 		<string name="guiLoadingDocumentId">00000000-0000-0000-0000-000000000000</string>
-		<array name="plugins" count="5">
+		<array name="plugins" count="7">
 			<object>
 				<string name="id">particles</string>
 				<string name="path"/>
@@ -56,6 +55,18 @@
 			</object>
 			<object>
 				<string name="id">physics</string>
+				<string name="path"></string>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+			<object>
+				<string name="id">audio_miniaudio</string>
+				<string name="path"></string>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+			<object>
+				<string name="id">audio</string>
 				<string name="path"></string>
 				<array name="platforms" count="0"/>
 				<object name="settings"/>

@@ -125,6 +125,9 @@ public class AssetUsesTests
             PipelineRegistration.RegisterPipelineTypes();
             BuilderRegistry builders = new BuilderRegistry();
             PipelineRegistration.RegisterAllBuilders(builders, DataRoot.FindDataRoot());
+
+            // The sound cue's builder, which warns.
+            AudioPipelineAsLoaded.AddTo(builders, null, null);
             McpServer server = new McpServer();
 
             // The suite's scratch folder, as a host allows its own.

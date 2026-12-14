@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The miniaudio plugin's runtime: the part that registers the miniaudio backend, the provider
+       of the audio.backend slot, in a host whose project enables it. -->
+
+  <PropertyGroup>
+    <RootNamespace>AudioMiniaudio</RootNamespace>
+    <AssemblyName>AudioMiniaudio.Engine</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary: see ParticlesEnginePart. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="AudioMiniaudio.Engine.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AudioMiniaudio.Foundation\AudioMiniaudio.Foundation.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Audio.Backend\Diligent.Audio.Backend.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+  </ItemGroup>
+
+</Project>

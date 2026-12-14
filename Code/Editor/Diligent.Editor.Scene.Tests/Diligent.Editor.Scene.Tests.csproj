@@ -19,6 +19,7 @@
     <ProjectReference Include="..\Diligent.Editor.Scene\Diligent.Editor.Scene.csproj" />
     <ProjectReference Include="..\..\Plugins\Physics\Physics.Editor\Physics.Editor.csproj" />
     <ProjectReference Include="..\..\Plugins\PhysicsJolt\PhysicsJolt.Foundation\PhysicsJolt.Foundation.csproj" />
+    <ProjectReference Include="..\..\Plugins\Audio\Audio.Engine\Audio.Engine.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Project\Diligent.Editor.Project.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Composition\Diligent.Engine.Composition.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Xml\Diligent.Xml.csproj" />

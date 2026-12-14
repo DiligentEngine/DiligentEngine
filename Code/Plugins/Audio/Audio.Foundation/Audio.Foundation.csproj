@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The audio plugin's foundation: the audio engine over an audio backend's output (the mixer,
+       its voices and buses, and the reverberator), the resource types (the cooked clip, mixer
+       layout and cue records, their factories and the runtime products a game binds, in
+       Resource/), and the plugin's project settings. It links no audio library and opens the
+       active backend of AudioBackends (Diligent.Audio.Backend; miniaudio is the audio_miniaudio
+       plugin's): with none registered there is no audio. Decoding is Diligent.Audio.Codec's, in
+       the same namespace.
+
+       HEADLESS is a first class mode: the mixer is pumped by hand from the update, which is what
+       lets the tests, the cooker and a machine with no sound card run the whole state machine
+       deterministically. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Audio</RootNamespace>
+    <AssemblyName>Audio.Foundation</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Audio: the engine, its voices and buses, the reverberator, and the audio resources.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- A cue's InstanceId keys the engine audio's one shot state, as the Beef's
+         `using internal Sedulous.Audio` reached it. -->
+    <InternalsVisibleTo Include="Audio.Engine" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Audio.Codec\Diligent.Audio.Codec.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Audio.Backend\Diligent.Audio.Backend.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The serialization generators: [Serialized] bodies and the registry's RegisterAll. -->
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

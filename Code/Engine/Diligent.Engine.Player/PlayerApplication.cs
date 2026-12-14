@@ -57,7 +57,8 @@ public class PlayerApplication : DefaultApplication
     /// section kept, and written whole, so one section never overwrites another.
     private readonly SettingsStore m_userSettings = new SettingsStore();
 
-    /// Offered to the subsystems, which read and write their own sections (the audio's volumes).
+    /// Offered to the subsystems, which read and write their own sections (the audio plugin's
+    /// volumes).
     private readonly ApplicationUserSettings m_userSettingsService;
 
     /// The serializer factories the databases and the settings store hold: a database keeps the
@@ -250,7 +251,7 @@ public class PlayerApplication : DefaultApplication
         ArgumentNullException.ThrowIfNull(host);
 
         // The subsystems have shut down, each putting its own into the user's settings (the
-        // audio's volumes): written whole, beside the rest.
+        // audio plugin's volumes): written whole, beside the rest.
         host.Subsystems.UnregisterService<ApplicationUserSettings>();
         SaveUserSettings();
 
@@ -490,9 +491,8 @@ public class PlayerApplication : DefaultApplication
         return null;
     }
 
-    /// Everything the project asked the engine for: the input map, the multisampling, the mixer
-    /// (with the per user volumes, applied by the audio as the run starts), and the GUI's fonts and
-    /// sheets.
+    /// Everything the project asked the engine for: the input map, the multisampling, and the GUI's
+    /// fonts and sheets (the audio plugin applies its mix itself as the run starts).
     private void ApplyProjectBindings(IApplicationHost host)
     {
         BindInputMap();
@@ -502,7 +502,6 @@ public class PlayerApplication : DefaultApplication
         host.Subsystems.RegisterService(m_userSettingsService);
         ApplyQuality(host);
         ApplyPresentMode(host);
-        BindAudio();
         BindGuiFontsAndSheets();
 
         // The resolution the game draws at, fitted into whatever window it got.
@@ -691,10 +690,6 @@ public class PlayerApplication : DefaultApplication
             PersistUserData();
         }
     }
-
-    /// The project's default bus layout, which the audio subsystem applies with the user's volumes
-    /// when the game's run starts. Unset or unresolved leaves the built in neutral layout.
-    private void BindAudio() => Audio?.SetDefaultBusLayout(m_settings.DefaultBusLayoutId);
 
     /// The engine GUI: the project's fonts (the default and the others, each a family) and its
     /// sheets, in order. The default is a cooked font; unset or unresolved leaves the GUI's built in

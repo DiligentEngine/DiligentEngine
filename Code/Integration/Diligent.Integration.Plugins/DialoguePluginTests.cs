@@ -28,6 +28,17 @@ public class DialoguePluginTests
 {
     private const string Id = "dialogue";
 
+    /// Dialogue depends on audio, which plays through its backend: both are enabled beside it.
+    internal static void EnableAudio(List<EnabledPlugin> entries)
+    {
+        System.ArgumentNullException.ThrowIfNull(entries);
+
+        foreach (string id in (string[])["audio_miniaudio", "audio"])
+        {
+            entries.Add(new EnabledPlugin { Id = id });
+        }
+    }
+
     [Fact]
     public void TheDialoguePluginIsLinkedWithItsFourPartsAndItsManifestPassesTheChecks()
     {
@@ -72,7 +83,9 @@ public class DialoguePluginTests
         EnabledPlugin entry = new EnabledPlugin();
         entry.Id = Id;
         Assert.True(EnabledPlugin.WriteSettings(chosen, entry.Settings).IsOk);
-        List<EnabledPlugin> entries = [entry];
+        List<EnabledPlugin> entries = [];
+        EnableAudio(entries);
+        entries.Add(entry);
 
         // What another test registered by hand.
         SequenceTracks.Unregister<DialogueLineTrack>();
@@ -170,7 +183,9 @@ public class DialoguePluginTests
 
         EnabledPlugin entry = new EnabledPlugin();
         entry.Id = Id;
-        List<EnabledPlugin> entries = [entry];
+        List<EnabledPlugin> entries = [];
+        EnableAudio(entries);
+        entries.Add(entry);
 
         using SubsystemManager subsystems = new SubsystemManager();
         using PluginHost host = new PluginHost(subsystems, HostRole.Player, EngineVersion.Version);
