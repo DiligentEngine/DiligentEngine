@@ -288,8 +288,21 @@ public sealed partial class FileStream : IStream, IDisposable
                 ref range) != 0;
         }
 
-        // flock belongs to the open file description: a second open, in this process or another,
-        // conflicts; the lock goes with the last descriptor of this one.
+        if (OperatingSystem.IsLinux() || OperatingSystem.IsAndroid())
+        {
+            // An open file description lock, NOT flock. Both belong to the open file description,
+            // so a second open conflicts, in this process or another, and the lock goes with the
+            // last descriptor of this one. But the runtime takes flock itself, on Linux, for every
+            // FileStream: a shared one on an open that shares, to emulate Windows sharing. So an
+            // exclusive flock failed the moment any second handle to the file was open, and a
+            // holder's flock made another .NET tool's plain open of the file throw. These locks
+            // are a separate kind the runtime never touches. The byte is Windows' own, far past
+            // any content.
+            OfdLock range = OfdRange(LockWrite);
+            return FcntlLock(FileDescriptor(m_file), SetOfdLock, ref range) == 0;
+        }
+
+        // Elsewhere (macOS) the Beef's flock, with the runtime's emulation still in its way.
         return Flock(FileDescriptor(m_file), LockExclusive | LockNonBlocking) == 0;
     }
 
@@ -308,7 +321,38 @@ public sealed partial class FileStream : IStream, IDisposable
             return;
         }
 
+        if (OperatingSystem.IsLinux() || OperatingSystem.IsAndroid())
+        {
+            OfdLock range = OfdRange(LockUnlockRange);
+            _ = FcntlLock(FileDescriptor(m_file), SetOfdLock, ref range);
+            return;
+        }
+
         _ = Flock(FileDescriptor(m_file), LockUnlock);
+    }
+
+    /// Linux's struct flock over the byte <see cref="LockRange"/> names. An open file description
+    /// lock wants l_pid zero.
+    private static OfdLock OfdRange(short type)
+    {
+        OfdLock range = default;
+        range.Type = type;
+        range.Whence = 0; // SEEK_SET
+        range.Start = (0x7FFFFFFFL << 32) | 0xFFFFFFFEL;
+        range.Length = 1;
+        return range;
+    }
+
+    /// struct flock as Linux lays it out on its 64 bit targets: two shorts, then the 64 bit start
+    /// and length at their natural alignment, then the pid. 32 bytes.
+    [StructLayout(LayoutKind.Sequential)]
+    private struct OfdLock
+    {
+        public short Type;
+        public short Whence;
+        public long Start;
+        public long Length;
+        public int Pid;
     }
 
     /// The byte the lock covers: far past any content, since a Win32 range lock is mandatory (it
@@ -348,6 +392,10 @@ public sealed partial class FileStream : IStream, IDisposable
     private const int LockNonBlocking = 4;
     private const int LockUnlock = 8;
 
+    private const int SetOfdLock = 37; // F_OFD_SETLK
+    private const short LockWrite = 1; // F_WRLCK
+    private const short LockUnlockRange = 2; // F_UNLCK
+
     [LibraryImport("kernel32", EntryPoint = "LockFileEx", SetLastError = true)]
     private static partial int LockFileEx(
         SafeFileHandle file,
@@ -364,6 +412,11 @@ public sealed partial class FileStream : IStream, IDisposable
         uint bytesLow,
         uint bytesHigh,
         ref Overlapped overlapped);
+
+    // fcntl is variadic; its third argument here is a pointer, which the 64 bit Linux calling
+    // conventions pass exactly as a fixed argument.
+    [LibraryImport("libc", EntryPoint = "fcntl", SetLastError = true)]
+    private static partial int FcntlLock(int fd, int command, ref OfdLock range);
 
     [LibraryImport("libc", EntryPoint = "flock", SetLastError = true)]
     private static partial int Flock(int fd, int operation);
