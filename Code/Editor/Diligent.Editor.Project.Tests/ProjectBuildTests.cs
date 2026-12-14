@@ -104,6 +104,77 @@ public sealed class ProjectBuildTests
             executable, StringComparison.Ordinal);
     }
 
+    /// An engine plugin's manifest in the checkout's Code/Plugins/&lt;folder&gt;: its Engine part, on
+    /// this host's platform.
+    private static void OfficialPlugin(Bed bed, string folder, string id)
+    {
+        PluginManifest manifest = new PluginManifest
+        {
+            Id = id,
+            Name = id,
+            Version = "0.1.0",
+            EngineVersion = "0.1",
+        };
+        manifest.Parts.Add(new PluginManifestPart { Kind = "Engine" });
+        manifest.Platforms.Add(new PluginPlatform { Platform = PluginHost.HostPlatform });
+        Assert.True(manifest.Write().TryGetValue(out string? xml));
+        Bed.Write(bed.Checkout, $"Code/Plugins/{folder}/Plugin.xml", xml!);
+    }
+
+    /// The player links the engine's plugins the project enables on this platform and no other,
+    /// so a game that leaves physics off carries no Jolt; the editor's startup links them all.
+    [Fact]
+    public void ThePlayerLinksOnlyTheEnginesPluginsTheProjectEnablesHere()
+    {
+        using Bed bed = new Bed();
+        OfficialPlugin(bed, "Physics", "physics");
+        OfficialPlugin(bed, "PhysicsJolt", "physics_jolt");
+        OfficialPlugin(bed, "Particles", "particles");
+        OfficialPlugin(bed, "Terrain", "terrain");
+        foreach (string id in (string[])["physics_jolt", "physics", "particles"])
+        {
+            bed.Settings.Plugins.Add(new EnabledPlugin { Id = id });
+        }
+
+        // Particles on another platform alone.
+        bed.Settings.FindPlugin("particles")!.Platforms.Add(
+            (PluginHost.HostPlatform == "Web") ? "Linux64" : "Web");
+        Assert.True(
+            ProjectBuild.Generate(bed.ProjectDirectory, bed.Settings, bed.Checkout,
+                out string error).IsOk, error);
+
+        string player = bed.Read("NativeGamePlayer/NativeGamePlayer.csproj");
+        Assert.Contains("Physics.Engine.csproj", player, StringComparison.Ordinal);
+        Assert.Contains("PhysicsJolt.Engine.csproj", player, StringComparison.Ordinal);
+
+        // Enabled elsewhere, not here.
+        Assert.DoesNotContain("Particles.Engine", player, StringComparison.Ordinal);
+
+        // Not enabled.
+        Assert.DoesNotContain("Terrain.Engine", player, StringComparison.Ordinal);
+
+        // The project's own package either way.
+        Assert.Contains("NativeGame.Engine.csproj", player, StringComparison.Ordinal);
+
+        // A reference is not a link: the player's Main loads each part it links, so the parts
+        // register, and only those.
+        string program = bed.Read("NativeGamePlayer/Program.cs");
+        Assert.Contains("Assembly.Load(\"Physics.Engine\")", program, StringComparison.Ordinal);
+        Assert.Contains("Assembly.Load(\"PhysicsJolt.Engine\")", program,
+            StringComparison.Ordinal);
+        Assert.DoesNotContain("Particles.Engine", program, StringComparison.Ordinal);
+        Assert.Contains(ProjectBuild.PlayerStartupCall, program, StringComparison.Ordinal);
+
+        // The editor's startup links every plugin.
+        string editor = bed.Read("NativeGameEditor/NativeGameEditor.csproj");
+        Assert.DoesNotContain("Physics.Engine", editor, StringComparison.Ordinal);
+
+        // None enabled: the player links none of the engine's.
+        List<string> parts = [];
+        ProjectBuild.EnginePluginParts(bed.Checkout, new ProjectSettings(), parts);
+        Assert.Empty(parts);
+    }
+
     /// A project opened by a relative path (`--project Data/SampleProjects/NativeSample`) still
     /// names its packages' parts by absolute path: a generated project resolves a relative one
     /// against its own folder, under the project's .cache, where no part is.

@@ -17,5 +17,10 @@ public static class Program
     /// entry point is where that stops being propagated, since there is nothing above it.
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
         Justification = "The player's content binds by reflection; see open question 6.")]
-    public static int Main(string[] args) => DesktopPlayerMain.Run(args);
+    public static int Main(string[] args)
+    {
+        // The plugins this player links, before the run reads the registry.
+        LinkedPlugins.Link();
+        return DesktopPlayerMain.Run(args);
+    }
 }

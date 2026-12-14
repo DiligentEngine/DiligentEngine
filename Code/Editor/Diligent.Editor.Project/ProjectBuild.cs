@@ -34,8 +34,9 @@ public sealed class ProjectPackage
 /// reload spike measured it), so the stock editor and player link the engine's plugins and a
 /// project with packages of its own builds &lt;Game&gt;Editor and &lt;Game&gt;Player, each a one-line Main
 /// over the stock startup (EditorMain, DesktopPlayerMain) with the parts its role loads as
-/// references. It needs an engine checkout: an editor run from a distribution has no sources to
-/// build against, and the build is refused there.
+/// references. The player links only the engine's plugins the project enables, so a game carries
+/// no code of a plugin it leaves off: no Jolt without physics. It needs an engine checkout: an
+/// editor run from a distribution has no sources to build against, and the build is refused there.
 ///
 /// THE TOOLCHAIN IS THE .NET ONE, which is this file's divergence from end to end:
 ///
@@ -249,7 +250,9 @@ public static class ProjectBuild
         string workspace = Directory(projectDirectory);
         string solution = SolutionText(code, game, packages);
         string editorProject = ExecutableProject(code, game, true, packages);
-        string playerProject = ExecutableProject(code, game, false, packages);
+        List<string> engineParts = [];
+        EnginePluginParts(checkout, settings, engineParts);
+        string playerProject = ExecutableProject(code, game, false, packages, engineParts);
         string editorDirectory = IoPath.Join(workspace, $"{game}{EditorSuffix}");
         string playerDirectory = IoPath.Join(workspace, $"{game}{PlayerSuffix}");
         if (!WriteIfChanged(IoPath.Join(workspace, $"{game}.slnx"), solution)
@@ -260,7 +263,7 @@ public static class ProjectBuild
             || !WriteIfChanged(IoPath.Join(playerDirectory, $"{game}{PlayerSuffix}.csproj"),
                 playerProject)
             || !WriteIfChanged(IoPath.Join(playerDirectory, "Program.cs"),
-                ProgramText(game, false)))
+                ProgramText(game, false, engineParts)))
         {
             error = $"could not write the build in '{workspace}'";
             return Result.Fail(ErrorCode.Internal);
@@ -304,10 +307,69 @@ public static class ProjectBuild
         return text.ToString();
     }
 
-    /// An executable's project: the stock startup and every part its role loads, each referenced by
-    /// path, with the build's output under the generated folder's own Bin.
+    /// The Engine parts' projects of the engine's own plugins (the checkout's Code/Plugins) that
+    /// `settings` enables on this host's platform, by absolute path, sorted, appended: what the
+    /// project's player links beside the stock startup. A project's own package is not one of them.
+    public static void EnginePluginParts(string checkout, ProjectSettings settings,
+        List<string> outParts)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(outParts);
+        string plugins = IoPath.Join(checkout, "Code", "Plugins");
+        if (!FileSystem.DirectoryExists(plugins))
+        {
+            return;
+        }
+
+        List<string> folders = [];
+        _ = FileSystem.ListDirectory(plugins, (name, isDirectory) =>
+        {
+            string folder = name.ToString();
+            if (isDirectory && (folder != ".") && (folder != ".."))
+            {
+                folders.Add(folder);
+            }
+        });
+
+        List<string> found = [];
+        foreach (string folder in folders)
+        {
+            PluginManifest manifest = new PluginManifest();
+            if (PluginManifest.Load(IoPath.Join(plugins, folder), manifest).IsError)
+            {
+                continue;
+            }
+
+            EnabledPlugin? entry = settings.FindPlugin(manifest.Id);
+            if ((entry == null) || (entry.Path.Length > 0)
+                || !manifest.HasPart(PluginPartKind.Engine))
+            {
+                continue;
+            }
+
+            if ((entry.Platforms.Count > 0) && !entry.Platforms.Contains(PluginHost.HostPlatform))
+            {
+                continue;
+            }
+
+            if (manifest.FindPlatform(PluginHost.HostPlatform) == null)
+            {
+                continue;
+            }
+
+            found.Add(IoPath.Join(plugins, folder, $"{folder}.Engine", $"{folder}.Engine.csproj"));
+        }
+
+        found.Sort(StringComparer.Ordinal);
+        outParts.AddRange(found);
+    }
+
+    /// An executable's project: the stock startup, the engine's plugin parts it links
+    /// (`engineParts`: the player's, those the project enables; the stock editor startup links them
+    /// all) and every part of the project's packages its role loads, each referenced by path, with
+    /// the build's output under the generated folder's own Bin.
     public static string ExecutableProject(string code, string game, bool editor,
-        List<ProjectPackage> packages)
+        List<ProjectPackage> packages, List<string>? engineParts = null)
     {
         ArgumentNullException.ThrowIfNull(packages);
         string name = $"{game}{(editor ? EditorSuffix : PlayerSuffix)}";
@@ -332,6 +394,12 @@ public static class ProjectBuild
         _ = text.AppendFormat(CultureInfo.InvariantCulture,
             "    <ProjectReference Include=\"{0}\" />\n",
             IoPath.Join(code, editor ? EditorStartupProject : PlayerStartupProject));
+        foreach (string part in engineParts ?? [])
+        {
+            _ = text.AppendFormat(CultureInfo.InvariantCulture,
+                "    <ProjectReference Include=\"{0}\" />\n", part);
+        }
+
         HostRole role = editor ? HostRole.Editor : HostRole.Player;
         foreach (ProjectPackage package in packages)
         {
@@ -352,14 +420,38 @@ public static class ProjectBuild
         return text.ToString();
     }
 
-    /// The executable's Main: one call into the stock startup.
-    public static string ProgramText(string game, bool editor)
+    /// The executable's Main: one call into the stock startup, after loading the engine plugin parts
+    /// the player links (`engineParts`, their projects' paths as EnginePluginParts gives them).
+    ///
+    /// A reference alone is not a link here: a part registers itself from a module initializer,
+    /// which runs when its assembly loads, and .NET loads an assembly only when something uses it.
+    /// The stock hosts name their parts' types (LinkedPlugins); a generated player knows only the
+    /// projects, so it loads each by its assembly name, which is its project's.
+    public static string ProgramText(string game, bool editor, List<string>? engineParts = null)
     {
         string call = editor ? EditorStartupCall : PlayerStartupCall;
         string name = $"{game}{(editor ? EditorSuffix : PlayerSuffix)}";
-        return string.Format(CultureInfo.InvariantCulture,
-            "namespace {0};\n\ninternal static class Program\n{{\n    private static int Main(string[] args) => {1}(args);\n}}\n",
-            name, call);
+        StringBuilder text = new StringBuilder();
+        _ = text.AppendFormat(CultureInfo.InvariantCulture,
+            "namespace {0};\n\ninternal static class Program\n{{\n", name);
+        if ((engineParts == null) || (engineParts.Count == 0))
+        {
+            _ = text.AppendFormat(CultureInfo.InvariantCulture,
+                "    private static int Main(string[] args) => {0}(args);\n}}\n", call);
+            return text.ToString();
+        }
+
+        _ = text.Append("    private static int Main(string[] args)\n    {\n");
+        foreach (string part in engineParts)
+        {
+            _ = text.AppendFormat(CultureInfo.InvariantCulture,
+                "        System.Runtime.CompilerServices.RuntimeHelpers.RunModuleConstructor(System.Reflection.Assembly.Load(\"{0}\").ManifestModule.ModuleHandle);\n",
+                IoPath.GetFileNameWithoutExtension(part));
+        }
+
+        _ = text.AppendFormat(CultureInfo.InvariantCulture,
+            "        return {0}(args);\n    }}\n}}\n", call);
+        return text.ToString();
     }
 
     /// The build config a preset's template config names: a Release template is a ShippingRelease

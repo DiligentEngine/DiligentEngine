@@ -12,4 +12,20 @@
     <ProjectReference Include="..\Diligent.Engine.Player.DesktopMain\Diligent.Engine.Player.DesktopMain.csproj" />
   </ItemGroup>
 
+  <!-- THE PLUGINS THIS HOST LINKS, so a project may enable them: a plugin's part registers
+       itself as its assembly loads, and an assembly nothing references never loads, which is why
+       a project enabling one was told the plugin "is not in this build". The division is the
+       Beef's, host by host: the stock player links the Engine parts and Imgui's. Here, in the
+       executable rather than the boot library, so a project's own player links only the plugins
+       the project enables (ProjectBuild.EnginePluginParts) -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\Plugins\Imgui\Imgui.Engine\Imgui.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Dialogue\Dialogue.Engine\Dialogue.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Particles\Particles.Engine\Particles.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Terrain\Terrain.Engine\Terrain.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Navigation\Navigation.Engine\Navigation.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Physics\Physics.Engine\Physics.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\PhysicsJolt\PhysicsJolt.Engine\PhysicsJolt.Engine.csproj" />
+  </ItemGroup>
+
 </Project>

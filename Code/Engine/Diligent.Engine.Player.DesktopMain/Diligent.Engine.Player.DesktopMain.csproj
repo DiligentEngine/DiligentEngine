@@ -16,19 +16,4 @@
     <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />
   </ItemGroup>
 
-
-  <!-- THE PLUGINS THIS HOST LINKS, so a project may enable them: a plugin's part registers
-       itself as its assembly loads, and an assembly nothing references never loads, which is why
-       a project enabling one was told the plugin "is not in this build". The division is the
-       Beef's, host by host: a player links the Engine parts and Imgui's -->
-  <ItemGroup>
-    <ProjectReference Include="..\..\Plugins\Imgui\Imgui.Engine\Imgui.Engine.csproj" />
-    <ProjectReference Include="..\..\Plugins\Dialogue\Dialogue.Engine\Dialogue.Engine.csproj" />
-    <ProjectReference Include="..\..\Plugins\Particles\Particles.Engine\Particles.Engine.csproj" />
-    <ProjectReference Include="..\..\Plugins\Terrain\Terrain.Engine\Terrain.Engine.csproj" />
-    <ProjectReference Include="..\..\Plugins\Navigation\Navigation.Engine\Navigation.Engine.csproj" />
-    <ProjectReference Include="..\..\Plugins\Physics\Physics.Engine\Physics.Engine.csproj" />
-    <ProjectReference Include="..\..\Plugins\PhysicsJolt\PhysicsJolt.Engine\PhysicsJolt.Engine.csproj" />
-  </ItemGroup>
-
 </Project>

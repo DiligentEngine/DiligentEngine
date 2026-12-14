@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace Diligent.Engine.Player.DesktopMain;
+namespace Diligent.Engine.Player.Desktop;
 
 /// The plugins this host links, named so their assemblies actually load.
 ///
@@ -11,7 +11,8 @@ namespace Diligent.Engine.Player.DesktopMain;
 /// the references in place. The Beef linked its parts into the binary, so its lists live in each
 /// host's BeefProj.toml and nothing else was needed; here the list has to be code.
 ///
-/// A player links the Engine parts and Imgui's.
+/// The stock player links the Engine parts and Imgui's. A project's own player links only those
+/// its project enables, named by the Program its build writes (ProjectBuild.ProgramText).
 internal static class LinkedPlugins
 {
     /// Runs every linked part's module initializer. Idempotent: a loaded assembly stays loaded,

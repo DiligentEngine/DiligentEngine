@@ -4716,7 +4716,9 @@ module by decision 34, and its row below says what that means.
       which is not decided, and the file says so where it is. The logcat forwarding in it is worth
       keeping either way. OPEN: the Android build itself.
 - [x] `Engine.Player.Desktop` (19 code, 0 tests; measured 19 code lines, 18 in C#). COMPLETE.
-      The desktop executable: one call to the boot in DesktopMain, as the Beef's was. Its entry
+      The desktop executable: one call to the boot in DesktopMain, as the Beef's was, after naming
+      the official plugins' Engine parts it links (`LinkedPlugins`), which the boot library does
+      not, so a project's own player links only what its project enables. Its entry
       point carries the IL2026 SUPPRESSION rather than propagating it, since nothing is above it:
       open question 6 stops at a `Main`.
 - [x] `Engine.Player.DesktopMain` (237 code, 0 tests; measured 237 code lines, 288 in C#).
@@ -5151,7 +5153,13 @@ scripting decision does not port. The script MCP tools and the script creators w
       context's; they live beside what they test now and Editor.Core keeps its own.
 
       WHAT THE SUITES ASSERT DIFFERENTLY, each where it stands: the build's generated files are a
-      `.slnx` and two `.csproj` (`ProjectBuildTests`), a build directory is
+      `.slnx` and two `.csproj` (`ProjectBuildTests`; the project's player references the Engine
+      part's `.csproj` of each official plugin the project enables on the host's platform,
+      `ProjectBuild.EnginePluginParts`, where the Beef named the part's Beef project, and its
+      generated `Program` loads each of those parts' assemblies by name, since a reference alone
+      registers nothing here; the stock player, `Engine.Player.Desktop`, links every official
+      plugin's Engine part and the boot in DesktopMain links none, as the Beef's do), a
+      build directory is
       `bin/<Project>/<config>` lowercase (`ExportTemplateTests`), a host template's sidecars are
       the managed assemblies and the native libraries with the symbols and the documentation left
       out, a scaffolded part is C# with an embedded manifest and a module initializer
