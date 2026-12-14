@@ -110,6 +110,14 @@ public static class GuiWorldMath
                 billboard.MaxScale);
         }
 
+        // As a canvas fits its reference resolution into the view (the smaller of the two ratios).
+        Float2 reference = billboard.ReferenceResolution;
+        if ((billboard.ScalerMode == GuiScalerMode.ReferenceResolution) && (reference.X > 0.0f)
+            && (reference.Y > 0.0f) && (viewport.X > 0.0f) && (viewport.Y > 0.0f))
+        {
+            placement.Scale *= Math.Min(viewport.X / reference.X, viewport.Y / reference.Y);
+        }
+
         return placement;
     }
 

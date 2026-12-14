@@ -3,7 +3,8 @@ using Diligent.Core;
 namespace Diligent.Engine.GUI;
 
 /// Where a billboard shows in a view: the point it hangs from (its bottom centre), in the view's
-/// pixels, and its scale. Not shown when the point is behind the camera.
+/// pixels, and its scale (its distance scale, times the view's fit to its reference resolution
+/// when it scales with the view). Not shown when the point is behind the camera.
 public struct GuiBillboardPlacement
 {
     public bool Shown = false;

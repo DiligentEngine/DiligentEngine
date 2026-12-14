@@ -5,6 +5,8 @@ using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Xunit;
 
+using static Diligent.Core.Serialization.Serializing;
+
 namespace Diligent.Engine.GUI.Tests;
 
 /// The GUI's components through the scene format: what is authored comes back, under its fixed
@@ -73,6 +75,8 @@ public sealed class GuiComponentTests
         plate.MinScale = 0.5f;
         plate.MaxScale = 3.0f;
         plate.Visible = false;
+        plate.ScalerMode = GuiScalerMode.ReferenceResolution;
+        plate.ReferenceResolution = new Float2(1280.0f, 800.0f);
         ref GuiWorldPanelComponent panel =
             ref authored.GetSystem<GuiWorldPanelComponentManager>()!.Add(entity);
         panel.Document.SetId(document);
@@ -100,6 +104,8 @@ public sealed class GuiComponentTests
         Assert.Equal(6.0f, b.ReferenceDistance);
         Assert.True((b.MinScale == 0.5f) && (b.MaxScale == 3.0f));
         Assert.False(b.Visible);
+        Assert.Equal(GuiScalerMode.ReferenceResolution, b.ScalerMode);
+        Assert.True((b.ReferenceResolution.X == 1280.0f) && (b.ReferenceResolution.Y == 800.0f));
         GuiWorldPanelComponentManager panels =
             loaded.GetSystem<GuiWorldPanelComponentManager>()!;
         Assert.True(panels.Has(found));
@@ -109,6 +115,61 @@ public sealed class GuiComponentTests
         Assert.Equal(300.0f, p.PixelsPerMeter);
         Assert.False(p.Interactive);
         Assert.False(p.Visible);
+    }
+
+    /// A billboard saved before the scaler loads (the manager reads version 1 as well as the
+    /// current one: Lamplight's scenes hold such records) and keeps its pixels, consuming nothing
+    /// past its fields.
+    [Fact]
+    public void AVersionOneBillboardRecordReadsAsConstantPixel()
+    {
+        Guid document = Guid.NewGuid();
+        Core.IO.MemoryStream stream = new Core.IO.MemoryStream();
+        {
+            // A version 1 record, as a scene saved before the scaler holds it.
+            BinarySerializer writer = new BinarySerializer(stream, SerializeMode.Write);
+            VersionedPayload.Begin(writer, TypeId.Of("gui.Billboard"), 1);
+            Guid id = document;
+            SerializeValue(writer, "document", ref id);
+            Guid sheet = Guid.Empty;
+            SerializeValue(writer, "sheet", ref sheet);
+            Float3 offset = new Float3(0.0f, 2.0f, 0.0f);
+            SerializeValue(writer, "offset", ref offset);
+            GuiBillboardOrientation orientation = GuiBillboardOrientation.Screen;
+            writer.Key("orientation");
+            SerializeEnum(writer, ref orientation);
+            GuiBillboardScale scaleMode = GuiBillboardScale.Distance;
+            writer.Key("scaleMode");
+            SerializeEnum(writer, ref scaleMode);
+            float referenceDistance = 6.0f;
+            SerializeValue(writer, "referenceDistance", ref referenceDistance);
+            float minScale = 0.5f;
+            SerializeValue(writer, "minScale", ref minScale);
+            float maxScale = 3.0f;
+            SerializeValue(writer, "maxScale", ref maxScale);
+            bool visible = false;
+            SerializeValue(writer, "visible", ref visible);
+            VersionedPayload.End(writer);
+            uint trailing = 77;
+            SerializeValue(writer, "trailing", ref trailing);
+            Assert.True(writer.IsOk);
+        }
+
+        using Scene scene = new Scene();
+        GuiScene.AddGuiSceneManagers(scene);
+        GuiBillboardComponentManager billboards = scene.GetSystem<GuiBillboardComponentManager>()!;
+        EntityHandle entity = scene.CreateEntity("guard");
+        _ = stream.Seek(0, System.IO.SeekOrigin.Begin);
+        BinarySerializer reader = new BinarySerializer(stream, SerializeMode.Read);
+        billboards.ReadComponent(reader, entity);
+        uint read = 0;
+        SerializeValue(reader, "trailing", ref read);
+        Assert.True(reader.IsOk, "a version 1 record loads");
+        Assert.True(billboards.Has(entity));
+        ref GuiBillboardComponent b = ref billboards.Edit(entity);
+        Assert.True((b.Document.Id == document) && (b.MaxScale == 3.0f) && !b.Visible);
+        Assert.Equal(GuiScalerMode.ConstantPixel, b.ScalerMode);
+        Assert.True(read == 77, "nothing past the version 1 fields was consumed");
     }
 
     /// `authored` written as a scene and read back into `loaded`, which has the same managers.

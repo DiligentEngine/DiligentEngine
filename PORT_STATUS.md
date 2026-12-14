@@ -4655,7 +4655,7 @@ module by decision 34, and its row below says what that means.
       here the app keeps the mount it owns (`m_dataMount`, disposed as before) under the layers
       it hands out (`m_dataLayers`), so an Android host's disposable APK mount is still disposed.
 - [x] `Engine.GUI` (3,789 code, 2,470 tests; measured 3,789 code and 2,470 test lines, 4,027 and
-      2,357 in C#). COMPLETE, 43 cases of the Beef's 47; the four that go are the script surface's.
+      2,357 in C#). COMPLETE, 49 cases of the Beef's 50; the ones that go are the script surface's.
       EVERY GAME'S INTERFACE on `Diligent.GUI`: one context and style manager for the application,
       the built-in theme under the game's sheets (each an @import of its guid, re-read when a cook
       changes one), the fonts; a SCREEN TIER outside any scene, so it survives a scene swap, and a
