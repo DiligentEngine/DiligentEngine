@@ -39,8 +39,8 @@ public sealed class NativeFileSystem
 
     /// Makes the top-level folder <paramref name="name"/> of this mount another folder on disk:
     /// a path whose first part is that name resolves under <paramref name="folder"/>, and listing
-    /// the root shows the name in place of any folder of that name under it (a project's Code/
-    /// beside its Sources/, read as one). One mapping; a second replaces the first.
+    /// the root shows the name in place of any folder of that name under it: two folders on disk
+    /// read as one. One mapping; a second replaces the first.
     public void MapFolder(string name, string folder)
     {
         m_mappedName = name ?? string.Empty;

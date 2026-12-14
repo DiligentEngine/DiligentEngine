@@ -1,6 +1,5 @@
 using System;
 using System.Text;
-using Diligent.VFS;
 
 namespace Diligent.Engine.Project;
 
@@ -14,9 +13,9 @@ public static class ProjectLayout
     public const string ContentDir = "Content";
     public const string SourcesDir = "Sources";
 
-    /// A project's code (scripts and their project files), beside Sources/: the folder a source
-    /// path starting Code/ names (SourcePath.CodeFolder).
-    public const string CodeDir = SourcePath.CodeFolder;
+    /// A project's code (scripts and their project files), beside Sources/: the editor lays it into
+    /// the sources mount as their code group, so a source path starting Code/ names a file here.
+    public const string CodeDir = "Code";
 
     public const string CookedDir = "Cooked";
     public const string EditorDir = "Editor";

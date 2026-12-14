@@ -167,32 +167,20 @@ public class SourcePathTests
         Assert.Equal("Textures/Ground/Albedo.png", target.Value);
     }
 
-    /// Code/ names the project's code folder: the rest after it, a longer name not it, and a path
-    /// starting Code/ found under the code folder while every other is under the sources.
+    /// The rest of a path after its first folder: a longer name is not that folder, nor is one
+    /// deeper down, and an empty folder matches nothing.
     [Fact]
-    public void ACodePathIsAFileInTheCodeFolder()
+    public void TheRestAfterAPathsFirstFolder()
     {
-        Assert.True(SourcePath.AfterFolder("Code/Weapons/Gun.cs", SourcePath.CodeFolder,
+        Assert.True(SourcePath.AfterFolder("Textures/UI/Hero.png", "Textures",
             out ReadOnlySpan<char> rest));
-        Assert.Equal("Weapons/Gun.cs", rest.ToString());
+        Assert.Equal("UI/Hero.png", rest.ToString());
 
-        Assert.True(SourcePath.AfterFolder("Code", "Code", out rest));
+        Assert.True(SourcePath.AfterFolder("Textures", "Textures", out rest));
         Assert.True(rest.IsEmpty);
 
-        Assert.False(SourcePath.AfterFolder("Codex/Gun.cs", "Code", out rest));
-        Assert.False(SourcePath.AfterFolder("Models/Code/Gun.cs", "Code", out rest));
-        Assert.False(SourcePath.AfterFolder("Code/Gun.cs", "", out rest));
-
-        Assert.Equal("/p/Code/Gun.cs",
-            SourcePath.FileOnDisk("/p/Sources", "/p/Code", "Code/Gun.cs"));
-        Assert.Equal("/p/Code", SourcePath.FileOnDisk("/p/Sources", "/p/Code", "Code"));
-        Assert.Equal("/p/Sources/Codex/Gun.cs",
-            SourcePath.FileOnDisk("/p/Sources", "/p/Code", "Codex/Gun.cs"));
-        Assert.Equal("/p/Sources/Models/a.png",
-            SourcePath.FileOnDisk("/p/Sources", "/p/Code", "Models/a.png"));
-
-        // No code folder given: such a name is a folder under the sources.
-        Assert.Equal("/p/Sources/Code/Gun.cs",
-            SourcePath.FileOnDisk("/p/Sources", "", "Code/Gun.cs"));
+        Assert.False(SourcePath.AfterFolder("Texturesx/Hero.png", "Textures", out rest));
+        Assert.False(SourcePath.AfterFolder("Models/Textures/Hero.png", "Textures", out rest));
+        Assert.False(SourcePath.AfterFolder("Textures/Hero.png", "", out rest));
     }
 }

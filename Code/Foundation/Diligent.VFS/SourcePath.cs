@@ -1,7 +1,6 @@
 using System;
 using System.Text;
 using Diligent.Core.Serialization;
-using Path = Diligent.Core.IO.Path;
 
 namespace Diligent.VFS;
 
@@ -20,10 +19,6 @@ namespace Diligent.VFS;
 /// case mismatch is caught by a test rather than by a user on Linux.
 public sealed class SourcePath : IEquatable<SourcePath>
 {
-    /// The top-level name a source path reserves for a project's code: Code/Weapon.cs is a file
-    /// in the project's Code/ folder, any other path one under its Sources/ folder.
-    public const string CodeFolder = "Code";
-
     private string m_value = string.Empty;
 
     public SourcePath()
@@ -32,9 +27,9 @@ public sealed class SourcePath : IEquatable<SourcePath>
 
     public SourcePath(string raw) => m_value = Normalize(raw);
 
-    /// The rest of <paramref name="path"/> after its first folder (​"Weapon.cs" for
-    /// "Code/Weapon.cs"; empty for "Code" itself), or false when it does not start with that
-    /// folder (a longer name, "Codex/", is not it). An empty folder matches nothing.
+    /// The rest of <paramref name="path"/> after its first folder ("Hero.png" for
+    /// "Textures/Hero.png"; empty for "Textures" itself), or false when it does not start with that
+    /// folder (a longer name, "Texturesx/", is not it). An empty folder matches nothing.
     public static bool AfterFolder(ReadOnlySpan<char> path, ReadOnlySpan<char> folder,
         out ReadOnlySpan<char> rest)
     {
@@ -58,19 +53,6 @@ public sealed class SourcePath : IEquatable<SourcePath>
 
         rest = path[(folder.Length + 1)..];
         return true;
-    }
-
-    /// The file on disk a source path names: under <paramref name="codeRoot"/> when it starts
-    /// with Code/ (and a code folder is given), else under <paramref name="sourcesRoot"/>.
-    public static string FileOnDisk(string sourcesRoot, string codeRoot, string path)
-    {
-        if (!string.IsNullOrEmpty(codeRoot)
-            && AfterFolder(path, CodeFolder, out ReadOnlySpan<char> rest))
-        {
-            return rest.IsEmpty ? codeRoot : Path.Join(codeRoot, rest);
-        }
-
-        return Path.Join(sourcesRoot, path);
     }
 
     /// Replaces the path in place, normalising as a constructor does. An importer writing a fresh
