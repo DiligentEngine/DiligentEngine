@@ -9975,8 +9975,9 @@ WHAT THE PORT ADDED to its `Tools/`, each for a reason that is not a port artefa
 (one behaviour class asset per class the game's code registers, where a script file WAS its own
 asset), `controls.py` and `quality.py` (an input map's actions and a project's quality levels are
 not scaffolded, so a project built again has neither; the gallery has both for the same reason),
-`settings.py` (the startup settings name assets by id, which a rebuild mints again) and
-`codeids.py` (every asset id the game's code names, written from what the project now holds).
+`settings.py` (the startup settings name assets by id, which a rebuild mints again),
+`codeids.py` (every asset id the game's code names, written from what the project now holds) and
+`environment.py` (the profile the levels are lit and drawn by).
 `skygen.py` and `levels.py` were ported rather than copied: the generator wrote the Beef's
 override kinds and field names, and `levels.py` named Level 3 by the id it had.
 
@@ -10055,7 +10056,17 @@ looks at, because neither is engine data:
   resolves (a path or a name resolves nothing), so twelve references in `Tools/ui/*.xml` named
   icons that no longer exist. Rewritten from the project's own icons before the screens are
   imported.
+- **A PROFILE LEFT AT ITS DEFAULTS, which is engine data and passes every check.** Each level's
+  environment record carries `source` 1 and the profile's id, so the inline values beside them are
+  never read and the profile is the whole sky. The rebuilt project created the profile and never
+  wrote its payload, so the game drew the engine's pale grey sky (`SkyHorizon` 0.748, 0.798, 0.854)
+  in place of its own deeper blue, with a brighter ambient, two and a half times the image based
+  diffuse and seven times the shadow distance. `project_health` is sound and the cook is clean,
+  because a default IS a valid value: nothing can tell an unwritten profile from a chosen one.
+  THE USER SAW IT, which is the point worth keeping: the checks here answer whether the data reads,
+  not whether it is the game's. `Tools/environment.py` now writes all eighteen fields, and they
+  match the profile the game shipped with field for field.
 
-Both are the same problem as the screens' ids, and the reason upstream never meets it: its project
+All three are the same problem as the screens' ids, and the reason upstream never meets it: its project
 already holds those assets, so a re-import writes over the same asset and no id moves. A project
 built from nothing mints every id again.
