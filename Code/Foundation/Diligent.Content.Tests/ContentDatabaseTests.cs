@@ -9,6 +9,7 @@ using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
+using static Diligent.Xml.Serialization.XmlFormat;
 using Path = Diligent.Core.IO.Path;
 
 namespace Diligent.Content.Tests;
@@ -1124,6 +1125,121 @@ public class ContentDatabaseTests
         }
 
         return string.Join(' ', names);
+    }
+
+    /// A leading header factory reads the envelopes' headers without parsing their payloads: each
+    /// payload is cut off after the header, which a whole parse refuses and a header read never
+    /// reaches; the scan tells its count as it reads.
+    [Fact]
+    public void ALeadingHeaderFactoryReadsTheHeadersWithoutParsingThePayloads()
+    {
+        TestSerializables.RegisterAll();
+        const string TypeName = "Diligent.Content.Tests.SourcedRecord";
+        using ContentFixture fixture = new ContentFixture("scratch_content_leading_header", true);
+        List<Guid> ids = [];
+        {
+            ContentDatabase database = fixture.Open();
+            Group records = database.RootGroup.CreateGroup("records");
+            for (int i = 0; i < 3; i++)
+            {
+                Instance? record = records.CreateInstance($"r{i}", TypeName);
+                Assert.NotNull(record);
+                SourcedRecord value = new SourcedRecord { File = $"Art/r{i}.png" };
+                Assert.True(record.WriteObject(value).IsOk);
+                ids.Add(record.Id);
+            }
+        }
+
+        for (int i = 0; i < 3; i++)
+        {
+            string path = $"records/r{i}.asset";
+            string text = EnvelopeText(fixture, path);
+            int payload = text.IndexOf("<array name=\"dataVersions\"", StringComparison.Ordinal);
+            Assert.True(payload > 0, text);
+            string cut = text[..payload] + "<array name=\"dataVersions\" count=\"1\"><broken";
+            Assert.True(fixture.Mount.Save(path, Encoding.UTF8.GetBytes(cut)).IsOk);
+        }
+
+        {
+            ContentDatabase whole = fixture.Open();
+            Assert.True(whole.GetInstance(ids[0]) == null, "a whole parse refuses the cut file");
+        }
+
+        List<int> told = [];
+        ContentScanOptions options = new ContentScanOptions
+        {
+            HeaderFactory = XmlLeadingSerializerFactory(ContentDatabase.HeaderKeyCount),
+            OnScanned = told.Add,
+        };
+        ContentDatabase headers = new ContentDatabase(fixture.Mount, fixture.Factory, "asset",
+            options);
+        for (int i = 0; i < 3; i++)
+        {
+            Instance? record = headers.GetInstance(ids[i]);
+            Assert.NotNull(record);
+            Assert.Equal($"r{i}", record.Name);
+            Assert.Equal(TypeName, record.TypeName);
+            Assert.Equal($"Art/r{i}.png", record.SourceName);
+        }
+
+        Assert.Equal([1, 2, 3], told);
+    }
+
+    /// A leading header factory reads a header past its first piece, and one from before the header
+    /// named its source (its third key the payload's), whose source is learnt from the payload on
+    /// asking.
+    [Fact]
+    public void ALeadingHeaderFactoryReadsALongHeaderAndOneWithoutASource()
+    {
+        TestSerializables.RegisterAll();
+        const string TypeName = "Diligent.Content.Tests.SourcedRecord";
+        using ContentFixture fixture = new ContentFixture("scratch_content_leading_long", true);
+        Guid longId;
+        Guid oldId;
+        {
+            ContentDatabase database = fixture.Open();
+
+            // A source name longer than the first piece the reader takes.
+            StringBuilder file = new StringBuilder();
+            for (int i = 0; i < 600; i++)
+            {
+                _ = file.Append("Folder/");
+            }
+
+            _ = file.Append("art.png");
+            SourcedRecord value = new SourcedRecord { File = file.ToString() };
+            Instance? longRecord = database.RootGroup.CreateInstance("long", TypeName);
+            Assert.NotNull(longRecord);
+            Assert.True(longRecord.WriteObject(value).IsOk);
+            longId = longRecord.Id;
+            value.File = "Art/old.png";
+            Instance? oldRecord = database.RootGroup.CreateInstance("old", TypeName);
+            Assert.NotNull(oldRecord);
+            Assert.True(oldRecord.WriteObject(value).IsOk);
+            oldId = oldRecord.Id;
+        }
+
+        string text = EnvelopeText(fixture, "old.asset");
+        string old = text.Replace("<string name=\"source\">Art/old.png</string>", string.Empty,
+            StringComparison.Ordinal);
+        Assert.NotEqual(text, old);
+        Assert.True(fixture.Mount.Save("old.asset", Encoding.UTF8.GetBytes(old)).IsOk);
+
+        ContentScanOptions options = new ContentScanOptions
+        {
+            HeaderFactory = XmlLeadingSerializerFactory(ContentDatabase.HeaderKeyCount),
+        };
+        ContentDatabase leading = new ContentDatabase(fixture.Mount, fixture.Factory, "asset",
+            options);
+        Instance? longRead = leading.GetInstance(longId);
+        Assert.NotNull(longRead);
+        Assert.True((longRead.SourceName.Length > 4096)
+            && longRead.SourceName.EndsWith("/art.png", StringComparison.Ordinal));
+        SourcedRecord.Reads = 0;
+        Instance? oldRead = leading.GetInstance(oldId);
+        Assert.NotNull(oldRead);
+        Assert.True(oldRead.SourceName == "Art/old.png", "learnt from the payload, on asking");
+        Assert.Equal(1, SourcedRecord.Reads);
     }
 
     /// The text of an envelope as it stands on the mount.

@@ -22,7 +22,13 @@ namespace Diligent.Content;
 /// It holds every group and instance. The mount and the factory are borrowed and must outlive it.
 public sealed class ContentDatabase : IContentDatabase
 {
+    /// The keys an envelope's header holds, first in the file: guid, typeName and source.
+    public const uint HeaderKeyCount = 3;
+
     private readonly SerializerFactory m_factory;
+
+    /// Reads the headers at the scan and on refresh; null, m_factory does. BORROWED.
+    private readonly SerializerFactory? m_headerFactory;
     private readonly string m_extension;
     private readonly SerializableRegistry m_serializables;
     private readonly Group m_root;
@@ -32,6 +38,9 @@ public sealed class ContentDatabase : IContentDatabase
     private readonly List<DuplicateId> m_duplicates = [];
 
     private ScanStats m_scanStats;
+
+    /// Told the construction's scan count as it reads; null after it. BORROWED.
+    private readonly Action<int>? m_onScanned;
     private ulong m_revision;
 
     /// Scans the mount on construction. The extension is given without a dot.
@@ -41,17 +50,29 @@ public sealed class ContentDatabase : IContentDatabase
     /// built by another build, or a test that wants a table holding exactly the types it declared.
     public ContentDatabase(IFileSystem mount, SerializerFactory factory, string fileExtension,
         SerializableRegistry? serializables = null)
+        : this(mount, factory, fileExtension, new ContentScanOptions(), serializables)
+    {
+    }
+
+    /// As above, reading the headers as `options` says.
+    public ContentDatabase(IFileSystem mount, SerializerFactory factory, string fileExtension,
+        ContentScanOptions options, SerializableRegistry? serializables = null)
     {
         ArgumentNullException.ThrowIfNull(mount);
         ArgumentNullException.ThrowIfNull(factory);
 
         Mount = mount;
         m_factory = factory;
+        m_headerFactory = options.HeaderFactory;
+        m_onScanned = options.OnScanned;
         m_extension = fileExtension ?? string.Empty;
         m_serializables = serializables ?? GlobalSerializableRegistry.Current;
         m_root = RegisterGroup(null, string.Empty);
 
         Scan(m_root, string.Empty);
+
+        // What it reported to may not outlive the construction.
+        m_onScanned = null;
     }
 
     public IFileSystem Mount { get; }
@@ -129,6 +150,10 @@ public sealed class ContentDatabase : IContentDatabase
         m_factory(stream, mode);
 
     // ---- tooling ----
+
+    /// Reads an envelope's header from `stream`: the header factory's reader when there is one.
+    private SerializerContext HeaderReader(IStream stream) =>
+        (m_headerFactory ?? m_factory)(stream, SerializeMode.Read);
 
     /// Removes an instance: its envelope and every data-stream sidecar, then its place in the tree
     /// and the identity index.
@@ -583,7 +608,9 @@ public sealed class ContentDatabase : IContentDatabase
                 m_scanStats.BytesOpened += size;
             }
 
-            SerializerContext context = m_factory(stream, SerializeMode.Read);
+            m_onScanned?.Invoke(m_scanStats.Envelopes);
+
+            SerializerContext context = HeaderReader(stream);
 
             if (!Instance.ReadHeader(context.Serializer, out Guid id, out string typeName))
             {
@@ -631,7 +658,7 @@ public sealed class ContentDatabase : IContentDatabase
 
         try
         {
-            SerializerContext context = m_factory(stream, SerializeMode.Read);
+            SerializerContext context = HeaderReader(stream);
             if (Instance.ReadHeader(context.Serializer, out id, out typeName)
                 && id != Guid.Empty)
             {
