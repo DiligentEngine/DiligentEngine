@@ -381,8 +381,8 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
                 continue;
             }
 
-            string packageDir = Path.Join(projectDir, entry.Path);
-            if (PluginData.Lay(m_dataLayers, entry.Id, packageDir) && m_dataLayers.HasLayer(entry.Id))
+            string folder = Path.Join(Path.Join(projectDir, entry.Path), "Data");
+            if (PluginData.Lay(m_dataLayers, entry.Id, folder) && m_dataLayers.HasLayer(entry.Id))
             {
                 m_projectDataLayers.Add(entry.Id);
             }
@@ -486,7 +486,7 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
             // Plugin packages lay their Data/ over the root: in a source checkout each linked
             // plugin's package.
             m_dataLayers = new LayeredFileSystem(m_dataMount, "the data root");
-            PluginData.LayLinked(m_dataLayers);
+            PluginData.LayOwn(m_dataLayers, m_dataRoot);
         }
 
         m_scenes = host.Subsystems.AddSubsystem<SceneSubsystem>();

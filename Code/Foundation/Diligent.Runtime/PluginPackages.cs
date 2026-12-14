@@ -20,19 +20,38 @@ public sealed class LinkedPluginFolder
     public string PackageDir { get; }
 }
 
+/// A plugin's data folder: the files it reads at the paths they would have under the data root.
+public sealed class PluginDataFolder
+{
+    public PluginDataFolder(string id, string folder)
+    {
+        Id = id;
+        Folder = folder;
+    }
+
+    public string Id { get; }
+
+    public string Folder { get; }
+}
+
 /// Where the packages of the plugins a binary links are on disk. Plugins are compiled into each
 /// binary, so a binary built in an engine checkout finds them in that checkout's Code/Plugins; a
 /// binary outside one (a distribution, the web) has none.
 public static class PluginPackages
 {
+    /// Where an editor distribution keeps the official plugins' files, under its data root: each
+    /// plugin's under `Plugins/&lt;id&gt;/` (its data files in `Plugins/&lt;id&gt;/Data`), since no
+    /// package folder is there.
+    public const string DistributionPluginsFolder = "Plugins";
+
     /// The engine checkout's plugin packages a binary in its build directory was built from:
     /// &lt;checkout&gt;/Code/Plugins.
     ///
     /// THE WALK IS NOT THE BEEF'S, because the artifacts layout is
     /// `Bin/bin/&lt;Project&gt;/&lt;config&gt;` where the Beef's was
-    /// `Code/build/&lt;Config&gt;_&lt;Platform&gt;/&lt;Project&gt;`: Bin is a sibling of Code rather
-    /// than a folder inside it, so the checkout is four folders above the binary and the packages
-    /// are its Code/Plugins. Empty when there is none.
+    /// `Code/build/&lt;Config&gt;_&lt;Platform&gt;/&lt;Project&gt;`: Bin is a sibling of Code
+    /// rather than a folder inside it, so the checkout is four folders above the binary and the
+    /// packages are its Code/Plugins. Empty when there is none.
     public static string PackagesRootOf(string binaryDir)
     {
         if (string.IsNullOrEmpty(binaryDir))
@@ -115,6 +134,88 @@ public static class PluginPackages
             {
                 outFolders.Add(new LinkedPluginFolder(id, dir));
             }
+        }
+    }
+
+    /// Where plugin `id`'s data files are: its package's Data/ as `listed` names the package (a
+    /// source checkout's), else the copy an editor distribution keeps under `dataRoot`
+    /// (`Plugins/&lt;id&gt;/Data`); empty when neither is there.
+    public static string FindPluginDataFolder(string dataRoot, string id,
+        IReadOnlyList<LinkedPluginFolder> listed)
+    {
+        ArgumentNullException.ThrowIfNull(listed);
+
+        foreach (LinkedPluginFolder plugin in listed)
+        {
+            if (plugin.Id != id)
+            {
+                continue;
+            }
+
+            string folder = IoPath.Join(plugin.PackageDir, "Data");
+            if (FileSystem.DirectoryExists(folder))
+            {
+                return folder;
+            }
+        }
+
+        if (string.IsNullOrEmpty(dataRoot))
+        {
+            return string.Empty;
+        }
+
+        string copied = IoPath.Join(dataRoot, DistributionPluginsFolder, id, "Data");
+        return FileSystem.DirectoryExists(copied) ? copied : string.Empty;
+    }
+
+    /// Every plugin data folder the running binary has, appended to `outFolders`: each of its
+    /// packages' Data/ (a source checkout's), and each copy an editor distribution keeps under
+    /// `dataRoot`.
+    public static void FindOwnPluginDataFolders(string dataRoot, List<PluginDataFolder> outFolders)
+    {
+        ArgumentNullException.ThrowIfNull(outFolders);
+
+        List<LinkedPluginFolder> listed = [];
+        OwnPackageFolders(listed);
+        foreach (LinkedPluginFolder plugin in listed)
+        {
+            string folder = IoPath.Join(plugin.PackageDir, "Data");
+            if (FileSystem.DirectoryExists(folder))
+            {
+                outFolders.Add(new PluginDataFolder(plugin.Id, folder));
+            }
+        }
+
+        if (string.IsNullOrEmpty(dataRoot))
+        {
+            return;
+        }
+
+        string copies = IoPath.Join(dataRoot, DistributionPluginsFolder);
+        List<string> ids = [];
+        _ = FileSystem.ListDirectory(copies, (name, isDirectory) =>
+        {
+            if (isDirectory)
+            {
+                ids.Add(name.ToString());
+            }
+        });
+        ids.Sort(StringComparer.Ordinal);
+        foreach (string id in ids)
+        {
+            bool known = false;
+            foreach (PluginDataFolder plugin in outFolders)
+            {
+                known |= plugin.Id == id;
+            }
+
+            string folder = IoPath.Join(copies, id, "Data");
+            if (known || !FileSystem.DirectoryExists(folder))
+            {
+                continue;
+            }
+
+            outFolders.Add(new PluginDataFolder(id, folder));
         }
     }
 }

@@ -418,7 +418,7 @@ public sealed class EditorApplication : IApplication, IDisposable
         look.ReadFrom(m_editorSettings.Find<EditorUiSettings>());
         m_dataMount = new LayeredFileSystem(new NativeFileSystem(m_config.DataRoot),
             "the data root");
-        PluginData.LayLinked(m_dataMount);
+        PluginData.LayOwn(m_dataMount, m_config.DataRoot);
         if (m_window.Open(host, m_dataMount, m_config.DataRoot, look, CorePath.Join(
             SystemPaths.GetUserDataDirectory(), EditorWindow.ThemeFolder)))
         {

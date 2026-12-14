@@ -3,7 +3,6 @@ using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Runtime;
 using Diligent.VFS;
-using IoPath = System.IO.Path;
 
 namespace Diligent.Engine.DefaultApp;
 
@@ -11,14 +10,13 @@ namespace Diligent.Engine.DefaultApp;
 /// id, so a file it holds is read at the path it would have under the data root.
 public static class PluginData
 {
-    /// Lays the `Data/` folder of the plugin package `packageDir` over `data` under `id`. True when
-    /// laid, or when the package has no Data/ or is laid already; false, logged naming both, when a
-    /// file in it is already in the mount.
-    public static bool Lay(LayeredFileSystem data, string id, string packageDir)
+    /// Lays the plugin's data folder `folder` (its package's Data/) over `data` under `id`. True
+    /// when laid, or when there is no such folder or it is laid already; false, logged naming both,
+    /// when a file in it is already in the mount.
+    public static bool Lay(LayeredFileSystem data, string id, string folder)
     {
         System.ArgumentNullException.ThrowIfNull(data);
 
-        string folder = IoPath.Join(packageDir, "Data");
         if (!FileSystem.DirectoryExists(folder) || data.HasLayer(id))
         {
             return true;
@@ -27,24 +25,24 @@ public static class PluginData
         if (data.AddLayer(id, new NativeFileSystem(folder), out string refusal).IsError)
         {
             GlobalLogger.Log(LogLevel.Error,
-                $"plugin '{id}': its Data/ is not laid over the data root: {refusal}");
+                $"plugin '{id}': its data files are not laid over the data root: {refusal}");
             return false;
         }
 
         GlobalLogger.Log(LogLevel.Information,
-            $"plugin '{id}': Data/ laid over the data root from {folder}");
+            $"plugin '{id}': data files laid over the data root from {folder}");
         return true;
     }
 
-    /// Lays the Data/ of every plugin the running binary links whose package its checkout holds
-    /// (PluginPackages.OwnPackageFolders; outside a checkout, none).
-    public static void LayLinked(LayeredFileSystem data)
+    /// Lays the data folder of every plugin the running binary has: its packages in its checkout,
+    /// and the copies an editor distribution keeps under `dataRoot` (Plugins/&lt;id&gt;/Data).
+    public static void LayOwn(LayeredFileSystem data, string dataRoot)
     {
-        List<LinkedPluginFolder> folders = [];
-        PluginPackages.OwnPackageFolders(folders);
-        foreach (LinkedPluginFolder plugin in folders)
+        List<PluginDataFolder> folders = [];
+        PluginPackages.FindOwnPluginDataFolders(dataRoot, folders);
+        foreach (PluginDataFolder plugin in folders)
         {
-            _ = Lay(data, plugin.Id, plugin.PackageDir);
+            _ = Lay(data, plugin.Id, plugin.Folder);
         }
     }
 }

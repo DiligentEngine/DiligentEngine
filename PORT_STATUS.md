@@ -1110,7 +1110,7 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
       manifest and its checks, the project's entries and their settings, the loader's recording
       and the host that decides what a project enables; a dependency names a plugin or a slot,
       met by whichever plugin provides it (manifest version 2, version 1 still reads), and where
-      a binary's plugin packages are (PluginPackages). 62 cases,
+      a binary's plugin packages and their data folders are (PluginPackages). 63 cases,
       the Beef's 56 plus the port's own: the part kinds parsed exactly, the host platform tag,
       and the ones that pin the clean break: a
       manifest the BEEF engine wrote is refused, and the engine's own packages' manifests read as
@@ -4616,7 +4616,7 @@ module by decision 34, and its row below says what that means.
       static, since it reaches only the global contributions; a plugin's part still calls it
       through the service it found.
 - [x] `Engine.DefaultApp` (1,678 code, 1,237 tests; measured 1,678 code and 1,237 test lines, 1,986
-      and 1,347 in C#). COMPLETE, 25 cases, the Beef's 25 (its run audio case is the audio
+      and 1,347 in C#). COMPLETE, 26 cases, the Beef's 26 (its run audio case is the audio
       plugin's now). THE BATTERIES INCLUDED APPLICATION: it registers every standard subsystem
       (audio is a plugin's), resolves and mounts the data root once, owns the primary
       run and any extra ones, makes the resource manager and registers the factory set the

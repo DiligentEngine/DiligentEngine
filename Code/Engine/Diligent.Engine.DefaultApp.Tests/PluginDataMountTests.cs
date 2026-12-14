@@ -88,4 +88,37 @@ public sealed class PluginDataMountTests
             _ = RemoveDirectoryRecursive(project);
         }
     }
+
+    /// An editor distribution has no package folders: it keeps the official plugins' data files
+    /// under its data root, Plugins/&lt;id&gt;/Data, and its host lays them over the root as a
+    /// checkout's are laid from the packages.
+    [Fact]
+    public void ADistributionsPluginDataUnderPluginsIsReadAtTheEnginesPaths()
+    {
+        string root = IoPath.Join(CurrentDirectory, "scratch_defaultapp_dist_data");
+        _ = RemoveDirectoryRecursive(root);
+        try
+        {
+            NativeFileSystem disk = new NativeFileSystem(root);
+            Assert.True(disk.Save(".dataroot", [1]).IsOk);
+            Assert.True(disk.Save("Plugins/torch/Data/Editor/Torch/Page.xml", [1]).IsOk);
+
+            using StubHost host = new StubHost();
+            using DefaultApplication app = new DefaultApplication();
+            app.SetDataRoot(root);
+            app.Configure(host);
+            Assert.True(app.DataFileSystem!.Exists("Editor/Torch/Page.xml"));
+            Assert.True(app.DataFileSystem.Exists("Plugins/torch/Data/Editor/Torch/Page.xml"),
+                "the copy itself stays where it is");
+
+            host.Subsystems.Startup();
+            app.OnStartup(host);
+            host.Subsystems.Shutdown();
+            app.OnShutdown(host);
+        }
+        finally
+        {
+            _ = RemoveDirectoryRecursive(root);
+        }
+    }
 }

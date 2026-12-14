@@ -61,7 +61,7 @@ public class PluginDataTests
         Assert.False(string.IsNullOrEmpty(dataRoot));
         LayeredFileSystem data = new LayeredFileSystem(new NativeFileSystem(dataRoot),
             "the data root");
-        PluginData.LayLinked(data);
+        PluginData.LayOwn(data, dataRoot);
         List<LinkedPluginFolder> folders = [];
         PluginPackages.OwnPackageFolders(folders);
         Assert.True(folders.Count != 0,

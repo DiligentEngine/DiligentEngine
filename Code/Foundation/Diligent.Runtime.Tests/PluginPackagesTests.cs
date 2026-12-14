@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
 using Xunit;
@@ -50,6 +51,38 @@ public class PluginPackagesTests
             string outside = IoPath.Join(root, "Games/Lamp/bin");
             Assert.True(CreateDirectory(outside));
             Assert.Empty(PluginPackages.PackagesRootOf(outside));
+        }
+        finally
+        {
+            _ = RemoveDirectoryRecursive(root);
+        }
+    }
+
+    /// A plugin's data files are in its package in a source checkout, and in the copy an editor
+    /// distribution keeps under its data root, where no package folder is.
+    [Fact]
+    public void APluginsDataFolderIsItsPackagesDataElseTheDistributionsCopy()
+    {
+        string root = IoPath.Join(CurrentDirectory, "scratch_runtime_plugin_data");
+        _ = RemoveDirectoryRecursive(root);
+        try
+        {
+            Assert.True(CreateDirectory(IoPath.Join(root, "Code/Plugins/Lamp/Data/Engine")));
+            Assert.True(CreateDirectory(IoPath.Join(root, "Data/Plugins/torch/Data/Editor")));
+            Assert.True(CreateDirectory(IoPath.Join(root, "Code/Plugins/Bare")));
+            string data = IoPath.Join(root, "Data");
+
+            List<LinkedPluginFolder> listed =
+            [
+                new LinkedPluginFolder("lamp", IoPath.Join(root, "Code/Plugins/Lamp")),
+                new LinkedPluginFolder("bare", IoPath.Join(root, "Code/Plugins/Bare")),
+            ];
+            Assert.Equal(IoPath.Join(root, "Code/Plugins/Lamp/Data"),
+                PluginPackages.FindPluginDataFolder(data, "lamp", listed));
+            Assert.Equal(IoPath.Join(data, "Plugins/torch/Data"),
+                PluginPackages.FindPluginDataFolder(data, "torch", listed));
+            Assert.Empty(PluginPackages.FindPluginDataFolder(data, "bare", listed)); // no Data/
+            Assert.Empty(PluginPackages.FindPluginDataFolder("", "torch", listed)); // no copy
         }
         finally
         {
