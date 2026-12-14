@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Text;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
@@ -63,6 +64,11 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
 
     /// From the active backend (PhysicsScene.ActiveBackend).
     private IPhysicsWorld? m_world;
+
+    /// The backend the world came from, and what it supports: what it lacks is said and left out
+    /// (PhysicsUnsupported), never half made.
+    private string m_backendId = "";
+    private PhysicsFeatures m_features = new PhysicsFeatures();
 
     /// How long they have been waited for, in seconds, and whether that was said.
     private float m_capsuleWait;
@@ -459,6 +465,8 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
         }
 
         m_world = backend.CreateWorld(settings);
+        m_backendId = backend.Id;
+        m_features = backend.Features;
         if (m_world == null)
         {
             GlobalLogger.Log(LogLevel.Error,
@@ -1040,10 +1048,28 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
         // The sample buffers live until the body is created, which is where the backend copies
         // them.
         m_bodyBuffers.Clear();
+        StringBuilder unsupported = new StringBuilder();
+        PhysicsUnsupported.RigidBody(m_backendId, m_features, component, unsupported);
+        if (unsupported.Length != 0)
+        {
+            GlobalLogger.Log(LogLevel.Warning,
+                $"Physics: '{Scene!.GetEntityName(entity)}': {unsupported}");
+            if (PhysicsUnsupported.LacksShape(m_features, component.Shape))
+            {
+                return; // its own shape is one the backend lacks
+            }
+        }
+
         BodyDesc desc = new BodyDesc();
-        if (!PhysicsBodies.Describe(Scene!, ref component, entity, desc, m_bodyBuffers, this))
+        if (!PhysicsBodies.Describe(Scene!, ref component, entity, desc, m_bodyBuffers, this,
+            m_features))
         {
             return;
+        }
+
+        if (!m_features.ContinuousCollision)
+        {
+            desc.ContinuousCollision = false;
         }
 
         Float3 position = desc.Position;
@@ -1106,6 +1132,15 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
     /// behaviour a body has.
     private void CreateCharacterForEntity(ref CharacterComponent component, EntityHandle entity)
     {
+        StringBuilder unsupported = new StringBuilder();
+        PhysicsUnsupported.Character(m_backendId, m_features, unsupported);
+        if (unsupported.Length != 0)
+        {
+            GlobalLogger.Log(LogLevel.Warning,
+                $"Physics: '{Scene!.GetEntityName(entity)}': {unsupported}");
+            return;
+        }
+
         if (!Decompose(Scene!.GetWorldMatrix(entity), out Float3 position, out _,
             out _))
         {
@@ -1165,6 +1200,19 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
     private void CreateJointForEntity(ref JointComponent component, EntityHandle entity,
         bool logFailures)
     {
+        StringBuilder unsupported = new StringBuilder();
+        PhysicsUnsupported.Joint(m_backendId, m_features, component, unsupported);
+        if (unsupported.Length != 0)
+        {
+            if (logFailures)
+            {
+                GlobalLogger.Log(LogLevel.Warning,
+                    $"Physics: '{Scene!.GetEntityName(entity)}': {unsupported}");
+            }
+
+            return;
+        }
+
         RigidBodyComponentManager? bodies = Scene!.GetSystem<RigidBodyComponentManager>();
         if (bodies == null)
         {
@@ -1392,8 +1440,9 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
                 bool effective = Scene.IsEffectivelyActive(entity);
                 component.SimActive = effective;
 
-                bool want = effective && JointBodyReady(entity)
-                    && JointTargetReady(ref component)
+                // A joint kind the backend lacks is never made (said once, at start).
+                bool want = effective && m_features.HasJoint(component.Kind)
+                    && JointBodyReady(entity) && JointTargetReady(ref component)
                     && !JointHoldsReleasedBody(component.Joint);
                 bool have = component.Joint.IsValid;
                 if (want == have)

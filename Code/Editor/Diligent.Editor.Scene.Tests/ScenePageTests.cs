@@ -1840,6 +1840,61 @@ public class ScenePageTests
         page.OnClose();
     }
 
+    /// A backend that runs Jolt's worlds but has no continuous collision.
+    private sealed class NoContinuousBackend : Diligent.Physics.IPhysicsBackend
+    {
+        public string Id => "no-ccd";
+
+        public Diligent.Physics.PhysicsFeatures Features => new Diligent.Physics.PhysicsFeatures
+        {
+            CharacterController = true,
+            JointKinds = Diligent.Physics.PhysicsFeatures.AllJoints,
+            Heightfields = true,
+            Planes = true,
+        };
+
+        public Diligent.Physics.IPhysicsWorld? CreateWorld(
+            Diligent.Physics.PhysicsWorldSettings settings) =>
+            new Diligent.Physics.PhysicsWorld(settings);
+    }
+
+    /// A physics component the active backend cannot run as authored has a note saying so.
+    [Fact]
+    public void InspectorAPhysicsComponentTheActiveBackendCannotRunAsAuthoredHasANoteSayingSo()
+    {
+        BuiltinInspectorExtras.Register();
+
+        using Bed bed = new Bed("scratch_scene_page_backend_note");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneInspectorView inspector = page.Inspector!;
+        page.EditContext.EntitySelection.Set(bed.Crate);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(inspector.AddComponent("RigidBodyComponent"));
+        RigidBodyComponentManager? bodies = page.LiveScene!.GetSystem<RigidBodyComponentManager>();
+        Assert.NotNull(bodies);
+        bodies.Get(page.LiveScene.FindEntity(bed.Crate)).ContinuousCollision = true;
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.NotNull(PhysicsScene.ActiveBackend());
+        string before = Diligent.Physics.PhysicsBackends.Active!.Id;
+        Assert.True(inspector.ExtraText("Rigid Body", BuiltinInspectorExtras.BackendNoticeName)
+            .Length == 0, "Jolt has it");
+
+        Diligent.Physics.PhysicsBackends.Register(new NoContinuousBackend());
+        Assert.True(Diligent.Physics.PhysicsBackends.SetActive("no-ccd"));
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal(
+            "The 'no-ccd' physics backend has no continuous collision: this body runs without it.",
+            inspector.ExtraText("Rigid Body", BuiltinInspectorExtras.BackendNoticeName));
+        bodies.Get(page.LiveScene.FindEntity(bed.Crate)).ContinuousCollision = false;
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal(string.Empty,
+            inspector.ExtraText("Rigid Body", BuiltinInspectorExtras.BackendNoticeName));
+
+        Assert.True(Diligent.Physics.PhysicsBackends.SetActive(before));
+        Assert.True(Diligent.Physics.PhysicsBackends.Unregister("no-ccd"));
+        page.OnClose();
+    }
+
     [Fact]
     public void BehaviorsAListOfBehavioursEachItsClassEnabledAndIntervalEveryEditOneUndoStepARevertItsDefault()
     {

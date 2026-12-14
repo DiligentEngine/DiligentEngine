@@ -52,8 +52,11 @@ public static class PhysicsBodies
     /// also names the world's shared shape for its resource (a body uses that, so the description
     /// carries no cache); its geometry is described either way (the navigation bake builds from
     /// it).
+    ///
+    /// With `features`, a collider of a shape kind the backend lacks is left out (said in the log).
     public static bool Describe(Scene scene, ref RigidBodyComponent component, EntityHandle entity,
-        BodyDesc outDesc, BodyBuffers buffers, ISharedCookedShapes? sharedShapes = null)
+        BodyDesc outDesc, BodyBuffers buffers, ISharedCookedShapes? sharedShapes = null,
+        PhysicsFeatures? features = null)
     {
         ArgumentNullException.ThrowIfNull(scene);
         ArgumentNullException.ThrowIfNull(outDesc);
@@ -157,7 +160,7 @@ public static class PhysicsBodies
         }
 
         outDesc.Shapes.Add(own);
-        AddDescendantColliders(scene, outDesc, entity, buffers, rims, sharedShapes);
+        AddDescendantColliders(scene, outDesc, entity, buffers, rims, sharedShapes, features);
         outDesc.Shapes.AddRange(rims);
 
         // A referenced SURFACE wins over the inline fields.
@@ -365,7 +368,8 @@ public static class PhysicsBodies
     /// against a scaled body (a prefab scaled down) both would come out unscaled, the shape full
     /// size and off its place.
     private static void AddDescendantColliders(Scene scene, BodyDesc desc, EntityHandle entity,
-        BodyBuffers buffers, List<ShapeDesc> rims, ISharedCookedShapes? sharedShapes)
+        BodyBuffers buffers, List<ShapeDesc> rims, ISharedCookedShapes? sharedShapes,
+        PhysicsFeatures? features)
     {
         ColliderComponentManager? colliders = scene.GetSystem<ColliderComponentManager>();
         if (colliders == null)
@@ -384,6 +388,13 @@ public static class PhysicsBodies
         {
             if (!IsDescendantOf(scene, child, entity))
             {
+                return;
+            }
+
+            if (features.HasValue && PhysicsUnsupported.LacksShape(features.Value, extra.Shape))
+            {
+                GlobalLogger.Log(LogLevel.Warning,
+                    $"Physics: '{scene.GetEntityName(child)}': the physics backend has no {PhysicsUnsupported.ShapeName(extra.Shape)} shape: this collider is left out");
                 return;
             }
 

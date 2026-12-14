@@ -275,6 +275,11 @@ public sealed unsafe partial class PhysicsWorld
 
     public bool IsActive(BodyId id) => JPH_BodyInterface_IsActive(Bodies, ToJolt(id)) != 0;
 
+    /// Whether the body was made with continuous collision (BodyDesc.ContinuousCollision).
+    public bool IsContinuous(BodyId id) =>
+        JPH_BodyInterface_GetMotionQuality(Bodies, ToJolt(id))
+            == JPH_MotionQuality.JPH_MotionQuality_LinearCast;
+
     /// How the body moves as it was made, which can differ from what was asked: a moving body over
     /// a mesh, plane or heightfield shape is static (CreateBody). Static for an invalid id.
     public MotionKind MotionOf(BodyId id)

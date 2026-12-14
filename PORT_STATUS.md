@@ -4284,13 +4284,14 @@ Not Foundation or Pipeline, but the five Engine modules that close them: `Render
       shape it checks, a list whose element is a bound reference to a clip and an element's id, is
       the same and is what a reader of this component goes through.
 - [x] `Engine.Physics` (3,177 code, 2,035 tests; measured 2,779 code and 2,355 test lines),
-      COMPLETE, 60 cases. Physics as the scene sees it: the rigid body, collider,
+      COMPLETE, 61 cases. Physics as the scene sees it: the rigid body, collider,
       joint and character components, the per scene world that builds them at the scene's start and
       reconciles them against the active edges, the fixed step (the teleport check, the kinematic
       follow, the held forces, the live motors, the character recipe), the render frame's
       interpolation, the queries a game asks of space, the static capsules a vegetation system
       contributes, the static geometry the navigation bake reads, the contacts posted as entity
-      events, the body wireframes, and the subsystem that drives each scene's interpolation.
+      events, the body wireframes, and the subsystem that drives each scene's interpolation. What
+      the active backend lacks (`PhysicsUnsupported`) is said and left out, never half made.
       SIX DIVERGENCES, two of them in `Diligent.Physics.Resource`.
       A COOKED SHAPE'S GEOMETRY AND CACHE ARE ARRAYS (`ShapeGeometry`'s points, indices and
       slots, `CollisionShape.Cache`), so a body's `ShapeDesc.Geometry` and `.Cache` BORROW them
@@ -5615,7 +5616,7 @@ scripting decision does not port. The script MCP tools and the script creators w
       The mesh preference's two renames are gone for the same reason as the animation pages' four.
 
 - [x] `Editor.Scene` (18,979 code, 9,452 tests; measured 18,979 code lines over 120 files and
-      9,452 test lines over 37, 24,406 over 118 C# files and 11,038 over 37, 185 cases).
+      9,452 test lines over 37, 24,406 over 118 C# files and 11,038 over 37, 186 cases).
       COMPLETE, the collection's largest row. The scene and prefab editor: every edit an undoable
       command over the scene (the entity verbs, the component and settings verbs, the clipboard and
       the prefab instances), the viewport with its gizmos, its tools and its overlays, the
