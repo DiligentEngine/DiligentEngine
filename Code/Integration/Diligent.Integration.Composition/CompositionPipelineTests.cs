@@ -82,11 +82,9 @@ public class CompositionPipelineTests
                 });
             }
 
-            // ONE cooked form has no builder, and the port says why: the behaviour class is
-            // cooked from a game's own C# project, which is the greenfield Editor.Behavior row
-            // and the one piece of the editor still owed. When that cook lands, this list is
-            // empty and the exception goes with it.
-            Assert.Equal(["Diligent.Behavior.Resource.BehaviorClassSource"], unbuilt);
+            // Every cooked form has a builder. The behaviour class was the last, cooked from a
+            // game's own C# project by the pipeline's behaviour cook.
+            Assert.Empty(unbuilt);
 
             // The Beef's thirty less the script project assembly's.
             Assert.Equal(29, forms);
