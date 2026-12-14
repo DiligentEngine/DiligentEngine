@@ -17,6 +17,8 @@ left in Beef is the LEDGER of what is not ported: a file goes in the commit that
   Navigation and Imgui plugins and the samples that need them, which are blocked on native
   dependencies nobody has decided on; and the recorded holds. `PORT_STATUS.md` says which is
   which, row by row.
+- `Documentation/` holds the engine's designs and plans: a spec for work not yet built lives in
+  `Documentation/Specs/`. Its README says what goes where.
 - `Dependencies/` is the 27 Beef bindings over the native libraries, 212,397 lines, with each
   library's C sources and build scripts beside them.
 - `Data/` is the engine data and the sample projects.
