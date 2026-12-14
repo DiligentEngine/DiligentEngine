@@ -680,11 +680,12 @@ public sealed class TaskPool : IDisposable
         return null;
     }
 
-    /// Runs <paramref name="task"/>'s work on this thread, with the profiler's hooks around it.
+    /// Runs <paramref name="task"/>'s work on this thread, with the profiler's hooks around it, by
+    /// its name.
     private static Result Run(TaskHandle task)
     {
         JobHooks? hooks = JobHooks.Current;
-        bool began = hooks?.Begin is not null && hooks.Begin();
+        bool began = hooks?.BeginTask is not null && hooks.BeginTask(task.Name);
 
         TaskWork? work = task.TakeWork();
         Result result = work is null ? Result.Ok : work(new TaskContext(task));

@@ -472,4 +472,50 @@ public class TaskPoolTests
         int count = TaskPool.DefaultWorkerCount;
         Assert.InRange(count, 1, 4);
     }
+
+    /// The job hooks bracket each task by its name, and end only what they opened: how the
+    /// profiler shows a task, as a scope named for it, not as a nameless job.
+    [Fact]
+    public void TheJobHooksBracketEachTaskByItsNameAndEndOnlyWhatTheyOpened()
+    {
+        List<string> names = [];
+        int taskEnds = 0;
+        int jobBegins = 0;
+
+        // What BeginTask answers: true opened a scope.
+        bool taskAnswer = true;
+        JobHooks hooks = new JobHooks(
+            () =>
+            {
+                jobBegins++;
+                return true;
+            },
+            () => taskEnds++,
+            name =>
+            {
+                names.Add(name);
+                return taskAnswer;
+            });
+        JobHooks.Set(hooks);
+        try
+        {
+            using TaskPool pool = new TaskPool(0); // tasks run here, in Finish
+            _ = pool.Submit("Content sweep", context => Result.Ok);
+            _ = pool.Submit("Reading Rider.glb", context => Result.Ok);
+            pool.Finish();
+            Assert.Equal(["Content sweep", "Reading Rider.glb"], names);
+            Assert.Equal(2, taskEnds);
+            Assert.True(jobBegins == 0, "a task is not a job");
+
+            taskAnswer = false; // a begin that opened nothing is not ended
+            _ = pool.Submit("Thumbnail", context => Result.Ok);
+            pool.Finish();
+            Assert.Equal(3, names.Count);
+            Assert.Equal(2, taskEnds);
+        }
+        finally
+        {
+            JobHooks.Set(null);
+        }
+    }
 }
