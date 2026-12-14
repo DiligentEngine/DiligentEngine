@@ -254,6 +254,22 @@ public sealed class BehaviorDataTests
             read.FindOverride(BehaviorPropertyNames.HashOf("title"))!.Value.AsText());
     }
 
+    /// The block is addressable under the id a stored scene names it by.
+    ///
+    /// A scene's settings record carries the system's SettingsId, and both the reader and a
+    /// settings animation track route a record back by asking the scene for that id. The block
+    /// above round trips either way; without the id the record goes out under the empty string,
+    /// which nothing claims, and the scene's behaviour and its overrides come back as an
+    /// unresolved record of a system this build does not have.
+    [Fact]
+    public void TheSceneSettingsAreAddressableBySettingsId()
+    {
+        using BehaviorPlayScene play = new BehaviorPlayScene();
+
+        Assert.Equal("sceneBehavior", play.Behaviors.SettingsId);
+        Assert.Same(play.Behaviors, play.World.FindSystemBySettingsId("sceneBehavior"));
+    }
+
     /// A cooked class asset builds the one the engine reads: its name, its kind, its profile label
     /// and its authored defaults, each with the hash the name gives.
     [Fact]

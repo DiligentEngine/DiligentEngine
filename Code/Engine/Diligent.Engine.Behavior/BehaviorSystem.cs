@@ -61,6 +61,11 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
 
     public override object? Settings => m_settings;
 
+    /// The block's stable id on disk. Without one the record is written under the empty string,
+    /// which nothing claims on the way back in: the scene's behaviour and its property overrides
+    /// would be stored and then read as an unresolved record of a system this build does not have.
+    public override string SettingsId => "sceneBehavior";
+
     /// Called at the end of every stop, once the instances are gone: the subsystem asks there
     /// whether the run host can go.
     public Action? OnRunStopped { get; set; }
