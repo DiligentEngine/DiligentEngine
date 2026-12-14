@@ -9908,3 +9908,55 @@ calling `emscripten_sleep` being the only way a WebGPU future resolves on the we
       THE NEXT MOVE IS THE CONTENT MIGRATION AND THE BEHAVIOUR CLASS COOK, which are the two open
       questions rather than translations: `Code/Samples` is done, the scripting tree is deleted, and
       what is left under `Code/` is the eleven recorded holds.
+## Re-authoring the sample games, and what it has found
+
+The games are not migrated, they are AUTHORED AGAIN through the MCP tools, which is how Sedulous
+and Raptor made them in the first place: each game's `Tools/` holds the scripts that build it, and
+the data is their output. The user's call, and the better one, because it exercises the MCP surface
+and the whole cook rather than rewriting stored bytes. (A migration was measured first and would
+have worked: this engine's stable type id is byte for byte the Beef's function, FNV-1a over the
+qualified name, so every new id is computable from the new name. The tooling is the reason to
+re-author, not the ids.)
+
+Of the thirty three MCP tools the authoring scripts call, ONE is missing: `script_validate`, which
+goes with the scripting. `particle_effect` reads like a tool in a grep and is a component name.
+
+**The Shader Gallery is in**, authored into a project this engine created: eleven shaders validated
+and cooked with their materials, the hall, the input map, the GUI document and the camera. Fifty
+one assets cooked, no failures, `project_health` sound, and it plays in the editor. `controls.py`
+and `shaders.py` ran UNCHANGED. What had to change was the camera: its AngelScript class was
+already an EntityBehavior, so it became a C# behaviour generated from the same `lessons.py` table,
+and `importscripts.py` lost its script half.
+
+Four faults it found, none of which reading would have:
+
+- **A game's exception ended the editor.** `BehaviorSystem.Invoke` called into a game's code with
+  nothing around it, so only a behaviour that faulted politely was contained. Fixed, with a case.
+- **The GUI was reachable from nothing a game has.** Audio and input offer a run scoped facade and
+  the GUI offered none, so a game could be driven and heard but could not touch its interface. See
+  `RunGui`, which is also why two Game tabs cannot push onto one another's screens.
+- **The scene generator's value kinds were the Beef's.** It wrote a bool as kind 3, which is Float
+  here, and a float as 1, which is Bool: every override would have been read as the wrong type in
+  silence. The wire names differ too, and each element of an array of objects needs its `<object>`
+  wrapper, which the Beef's generator did not write.
+- **`FromYawPitchRoll` is on `Diligent.Core.Math`, not on `Quaternion`**, which carries
+  `FromAxisAngle`, and `Math` must be qualified because `System.Math` is in scope. A game meets
+  this in its first behaviour that turns something.
+
+### One observation left open, so it is not rediscovered as new
+
+THE GALLERY'S CAPTION SHOWED ONCE AS AN EMPTY CARD. `gallery-caption` is hidden at OnStart until a
+lesson is picked, and in the first play after the editor crash above it was drawn empty at the foot
+of the view. It has not appeared in five runs since, including a capture taken with the Game tab
+behind and no delay at all, and the state was measured rather than assumed: the read back says
+`visible=False` on every frame, the capture is live (`pie_list` reports frame 9 at 0.41 s), and
+`Node.Draw` guards on the flag. A one frame flash was tested for and is not it.
+
+Sedulous and Raptor are no help here, in the sense that matters: `Visible` carries the identical
+contract in all three ("not drawn and takes no input, keeps its place in the layout"; `Displayed`
+takes it out), and Raptor's gallery hides the caption with the same line and the same comment. So
+the port is faithful and this is not a known fault upstream.
+
+What the one bad run had that none since has: the editor had just torn down a PIE instance through
+an unhandled exception. If it returns, the case to write is a document pushed and a node hidden in
+the same tick, in the GUI suite.
