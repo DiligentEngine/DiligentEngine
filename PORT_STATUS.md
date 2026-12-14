@@ -1388,7 +1388,7 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
 Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engine`, `Probe.Pipeline`, `ProbeBase.Engine`, 23 lines each, regenerated when `Runtime.Tests` lands.
 
 - [x] `Scene` (4,325 code, 2,897 tests; measured 4,674 code and 3,604 test lines).
-      COMPLETE, 100 cases, the Beef's 100, in two layers: what a scene IS, then what composes
+      COMPLETE, 101 cases, the Beef's 101, in two layers: what a scene IS, then what composes
       one. First the ENTITY TABLE, the transform hierarchy, the component pools and the per
       scene systems; then `SceneManager`, `SceneRegistry`, `SceneComposition`,
       `SceneModuleContributions`, `SceneModule`, `SerializableComponentManager` and

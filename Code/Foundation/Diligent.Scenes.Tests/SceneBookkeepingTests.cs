@@ -71,6 +71,83 @@ public class SceneBookkeepingTests
             "the orphan was pruned, not merely skipped");
     }
 
+    /// States are found by their root through an index, not a scan, and the index follows every
+    /// way a state leaves: removal, pruning of a destroyed root, and clearing. When two states
+    /// share a root, the first is found, and after its removal the second.
+    [Fact]
+    public void PrefabInstancesAreFoundByRootThroughAddRemovePruneAndClear()
+    {
+        using Scene scene = new Scene("level");
+        const int Count = 64;
+        List<EntityHandle> roots = [];
+        List<Guid> rootIds = [];
+        for (int i = 0; i < Count; i++)
+        {
+            EntityHandle root = scene.CreateEntity("instance-root");
+            PrefabInstanceState state = new PrefabInstanceState
+            {
+                PrefabId = Id((uint)i),
+                RootEntityId = scene.GetEntityId(root),
+            };
+            roots.Add(root);
+            rootIds.Add(state.RootEntityId);
+            scene.AddPrefabInstance(state);
+        }
+
+        Assert.Equal(Count, scene.PrefabInstanceCount);
+        for (int i = 0; i < Count; i++)
+        {
+            PrefabInstanceState? found = scene.FindPrefabInstanceByRoot(rootIds[i]);
+            Assert.True((found != null) && (found.PrefabId == Id((uint)i)));
+        }
+
+        Assert.Null(scene.FindPrefabInstanceByRoot(Id(999)));
+
+        // Removal: the removed root is gone, the others still found, the order kept.
+        scene.RemovePrefabInstance(rootIds[10]);
+        scene.RemovePrefabInstance(Id(999)); // not there: nothing happens
+        Assert.Equal(Count - 1, scene.PrefabInstanceCount);
+        Assert.Null(scene.FindPrefabInstanceByRoot(rootIds[10]));
+        Assert.Equal(Id(11), scene.FindPrefabInstanceByRoot(rootIds[11])!.PrefabId);
+        uint expected = 0;
+        scene.ForEachPrefabInstance(state =>
+        {
+            if (expected == 10)
+            {
+                expected++;
+            }
+
+            Assert.Equal(Id(expected), state.PrefabId);
+            expected++;
+        });
+        Assert.Equal((uint)Count, expected);
+
+        // Two states on one root: the first is found, and after its removal the second.
+        PrefabInstanceState duplicate = new PrefabInstanceState
+        {
+            PrefabId = Id(500),
+            RootEntityId = rootIds[20],
+        };
+        scene.AddPrefabInstance(duplicate);
+        Assert.Equal(Id(20), scene.FindPrefabInstanceByRoot(rootIds[20])!.PrefabId);
+        scene.RemovePrefabInstance(rootIds[20]);
+        Assert.Same(duplicate, scene.FindPrefabInstanceByRoot(rootIds[20]));
+        scene.RemovePrefabInstance(rootIds[20]);
+        Assert.Null(scene.FindPrefabInstanceByRoot(rootIds[20]));
+
+        // Pruning: a state whose root entity was destroyed leaves the index when the next visit
+        // prunes it.
+        scene.DestroyEntity(roots[30]);
+        scene.ForEachPrefabInstance(state => { });
+        Assert.Null(scene.FindPrefabInstanceByRoot(rootIds[30]));
+        Assert.Equal(Id(31), scene.FindPrefabInstanceByRoot(rootIds[31])!.PrefabId);
+        Assert.Equal(Count - 3, scene.PrefabInstanceCount);
+
+        scene.ClearPrefabInstances();
+        Assert.Equal(0, scene.PrefabInstanceCount);
+        Assert.Null(scene.FindPrefabInstanceByRoot(rootIds[0]));
+    }
+
     /// A parked descriptor is walked WITHOUT being consumed, so a load then save with no resolve in
     /// between re-emits it verbatim and stays lossless. Taking them is the separate, consuming
     /// operation.

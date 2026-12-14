@@ -58,7 +58,13 @@ public sealed class Scene : IDisposable
     private readonly EntityChangeLists m_movedLists = new EntityChangeLists();
     private readonly EntityChangeLists m_activityLists = new EntityChangeLists();
 
+    /// In the order instances were added, which is the order a scene saves them in.
     private readonly List<PrefabInstanceState> m_prefabInstances = [];
+
+    /// Root guid -> its state, so a lookup per instance while a scene loads is not a scan per
+    /// instance. When two states share a root, it names the first, as a scan would. Borrowed.
+    private readonly Dictionary<Guid, PrefabInstanceState> m_prefabInstanceByRoot = [];
+
     private readonly List<PendingPrefabInstance> m_pendingPrefabs = [];
 
     /// The entity event sinks, BORROWED, in the order added.
@@ -543,6 +549,7 @@ public sealed class Scene : IDisposable
     {
         if (state != null)
         {
+            _ = m_prefabInstanceByRoot.TryAdd(state.RootEntityId, state);
             m_prefabInstances.Add(state);
         }
     }
@@ -552,31 +559,54 @@ public sealed class Scene : IDisposable
     /// BORROWED, and only until the instance is torn down. A rebuild, a revert or a snapshot
     /// restore destroys and recreates these, so hold the root GUID across one of those and ask
     /// again. Same discipline as an entity: keep the id, not the reference.
-    public PrefabInstanceState? FindPrefabInstanceByRoot(Guid rootEntityId)
-    {
-        foreach (PrefabInstanceState state in m_prefabInstances)
-        {
-            if (state.RootEntityId == rootEntityId)
-            {
-                return state;
-            }
-        }
-
-        return null;
-    }
+    public PrefabInstanceState? FindPrefabInstanceByRoot(Guid rootEntityId) =>
+        m_prefabInstanceByRoot.TryGetValue(rootEntityId, out PrefabInstanceState? state) ? state : null;
 
     /// Drops the state whose root is rootEntityId. The ENTITIES are the caller's business: this is
     /// bookkeeping, not a destroy.
     public void RemovePrefabInstance(Guid rootEntityId)
     {
-        for (int i = 0; i < m_prefabInstances.Count; i++)
+        if (!m_prefabInstanceByRoot.TryGetValue(rootEntityId, out PrefabInstanceState? state))
         {
-            if (m_prefabInstances[i].RootEntityId == rootEntityId)
+            return;
+        }
+
+        // The list keeps its order (the scene saves in it), so the removal is a scan.
+        int index = m_prefabInstances.IndexOf(state);
+        if (index < 0)
+        {
+            return;
+        }
+
+        UnindexPrefabInstance(state);
+        m_prefabInstances.RemoveAt(index);
+    }
+
+    /// Drops `state` from the root index, pointing the root at the next state that shares it, if
+    /// any. `state` is still in the list when this is called.
+    private void UnindexPrefabInstance(PrefabInstanceState state)
+    {
+        if (!m_prefabInstanceByRoot.TryGetValue(state.RootEntityId,
+            out PrefabInstanceState? indexed))
+        {
+            return;
+        }
+
+        if (!ReferenceEquals(indexed, state))
+        {
+            return;
+        }
+
+        foreach (PrefabInstanceState other in m_prefabInstances)
+        {
+            if (!ReferenceEquals(other, state) && (other.RootEntityId == state.RootEntityId))
             {
-                m_prefabInstances.RemoveAt(i);
+                m_prefabInstanceByRoot[state.RootEntityId] = other;
                 return;
             }
         }
+
+        _ = m_prefabInstanceByRoot.Remove(state.RootEntityId);
     }
 
     /// Visits every instance whose ROOT still resolves, PRUNING as it goes: a state whose root
@@ -591,6 +621,8 @@ public sealed class Scene : IDisposable
         {
             if (!FindEntity(m_prefabInstances[i].RootEntityId).IsAssigned)
             {
+                // Every state on this root is pruned too, so the root leaves the index.
+                _ = m_prefabInstanceByRoot.Remove(m_prefabInstances[i].RootEntityId);
                 continue;
             }
 
@@ -610,7 +642,11 @@ public sealed class Scene : IDisposable
     }
 
     /// Drops ALL instance bookkeeping. Restoring a snapshot repopulates it from the stream.
-    public void ClearPrefabInstances() => m_prefabInstances.Clear();
+    public void ClearPrefabInstances()
+    {
+        m_prefabInstanceByRoot.Clear();
+        m_prefabInstances.Clear();
+    }
 
     public void AddPendingPrefabInstance(PendingPrefabInstance? pending)
     {
