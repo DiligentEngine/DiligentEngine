@@ -546,12 +546,18 @@ Started, in file order rather than as one commit:
         descs, the world settings, the dense semantic-times-group layer folding, the refcounted
         process wide runtime and the shared job pool, and `ShapeCooking` over the `jcb_*` seam. 4
         cases, the Beef's own, which run against the LIBRARY rather than against anything of ours so
-        a joltc or Jolt upgrade that moves the seam fails here
+        a joltc or Jolt upgrade that moves the seam fails here.
+        A cook now makes a `ShapeGeometry`, the hull's corners and faces or the mesh's vertices,
+        triangles and slots in no backend's terms, with the backend's binary shape beside it as a
+        CACHE named by the backend that made it; a world prepares a cooked shape once and shares it
+        by handle, and the world comes from an `IPhysicsBackend` behind `IPhysicsWorld`
+        (`PhysicsBackends`, Jolt the one registered)
   - [x] `PhysicsWorld` (1,650 lines) and its world triangles: the layer tables the broad phase and
         the pair filter are driven by, bodies, the four queries, the per body pair contact
         bookkeeping, characters and the five joint kinds. Split across six partial declarations on
         the Beef's own section seams rather than one sixteen hundred line unit. 43 cases, the Beef's
-        own, for 47 in the suite.
+        own, for 47 in the suite; 52 with the opaque body id, the neutral geometry, the shared cooked
+        shape and the backend cases.
         Eight divergences, five of them the one root: a C# callback the backend calls cannot be an
         instance method. The filter and listener procedures are `[UnmanagedCallersOnly]` statics,
         and the world and each query's object ride the user word as a `GCHandle` where the Beef
@@ -568,11 +574,16 @@ Started, in file order rather than as one commit:
         with `Unsafe.IsNullRef` where the Beef returned a pointer from `TryGetRef`, because writing
         the pair back through a copy would lose every touch count the sleep bookkeeping turns on.
         The two collectors hold their result BY VALUE, the Beef having pointed them at stack
-        locals. `ShapeDesc.Cooked` and `.HeightSamples` are `ReadOnlyMemory` rather than spans,
-        a struct field not being able to be a span: borrowed and read only while the body is
-        created, as before. And `JointId` and `CharacterId` are `global using` aliases in an
+        locals. `ShapeDesc.Geometry` (a `ShapeGeometryView`), `.Cache` and `.HeightSamples` are
+        `ReadOnlyMemory` rather than spans, a struct field not being able to be a span: borrowed and
+        read only while the body is created, as before. And `JointId` and `CharacterId` are `global using` aliases in an
         `Aliases.cs` a consumer LINKS rather than copies, as the RHI's backends link its own, a C#
-        alias being per assembly
+        alias being per assembly.
+        Three more with the backend seam. `IPhysicsWorld` is `IDisposable`, the caller's to dispose
+        where the Beef deleted it. `PhysicsBackends` LETS GO of a backend it drops where the Beef
+        deleted it, a backend holding nothing a collector cannot take back. And the module's csproj
+        silences CA1716 for `IPhysicsWorld.Step`, the Beef's name and every physics library's, which
+        the analyzer reserves as a VB keyword
 - [x] `Profiler` (1,893 code, 1,094 tests). The capture store threads record into without a
       lock, the views' arithmetic over a source, the capture file format and the process wide
       frontend. Ported as `Diligent.Profiling` (decision 19: the type `Profiler` keeps its name).
@@ -1456,7 +1467,8 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       A PART'S SETTINGS ARE A PLAIN REFERENCE, the RefCounted retired with the collector as
       everywhere else; the plan's copies share one object and nothing counts.
       THE OPTIONS READ AND WRITE THEIR SETTINGS THROUGH `FieldInfo`, where the Beef walked raw
-      member offsets, and `FindBoolSetting` hands back the FIELD rather than a `bool*` into the
+      member offsets, and `FindBoolSetting` hands back an `ImportSetting?` (the field and the
+      object holding it, the options or settings added beside them) rather than a `bool*` into the
       object. Every member that reflects says so with `RequiresUnreferencedCode` (open question
       6), and `HasSettings` is a METHOD because that attribute may not sit on a property.
       THE PATH HELPERS TAKE AND ANSWER SPANS where a span will do and strings where the caller
@@ -1656,18 +1668,18 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       two separate paths.
 - [x] `Physics.Resource` (184 code, 0 tests; measured 195 code and 196 test lines, the row's
       "0 tests" predating the suite). Two record and product pairs, their factories and the
-      resource module: a collision shape, whose blob is the backend's own binary state with the
-      debug triangles cached beside it so a gizmo need not restore the shape every frame, and a
-      physical material's three numbers. PURELY CPU, as the Beef's was: the blob is handed to the
-      world as bytes and restored only when a body is made from it. 4 cases, the Beef's own,
+      resource module: a collision shape, whose record is the neutral `ShapeGeometry` with the
+      backend's binary shape beside it as a cache named by its backend (`[Serialized(2)]`), its
+      outline drawn from the geometry so a gizmo need not restore the shape every frame, and a
+      physical material's three numbers. PURELY CPU, as the Beef's was: the geometry and cache are
+      handed to the world and built only when a body is made from them. It references `Physics`
+      for the geometry type. 4 cases, the Beef's own,
       including the one that carries a cooked blob from the database straight into a live world
       and lands it on its own half extent.
       Two divergences, both the collector's doing: a factory no longer deletes the record it read,
       so a stored type that is not ours is simply a failed pattern match answering null, and the
       fixture is IDisposable rather than having a destructor, its scratch directory being file
-      work a finalizer should not do. `CollisionShape.Bytes` keeps the Beef's borrowed span
-      through CollectionsMarshal, with the same warning it always had: it is the list's own
-      storage and goes stale the moment the list grows
+      work a finalizer should not do
 - [x] `Fonts.Coverage.Baker` (171 code, 145 tests; measured 169 code and 228 test lines). The tooling half of `Fonts.Coverage`: TrueType bytes to a pre-rasterized atlas, so a packaged game never links stb_truetype. 6 cases, the Beef's own. `BakedFontData` keeps `Detach` although nothing is freed here, because it still says which object owns the pair next
 - [x] `Image.Resource` (126 code, 129 tests; measured 128 code and 129 test lines). COMPLETE,
       and `Imaging` under decision 19's rename.
@@ -3934,9 +3946,10 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
 - [x] `Physics.Pipeline` (433 code, 303 tests; measured 297 code and 215 test lines, 335 and 259
       in C#). COMPLETE, 3 cases, the Beef's 3. The physics domain's authoring side: the physical
       material and collision shape assets, the material's builder, the shape's, which cooks a mesh
-      into a convex hull or into a triangle mesh carrying a material slot per face and pulls the
-      debug outline back OUT of the cooked blob (so it describes what the engine has, not what went
-      in), and the New Asset creators. The shape names its mesh by identity as a hash chained read,
+      into a convex hull or into a triangle mesh carrying a material slot per face and draws the
+      debug outline from the cooked GEOMETRY's triangles (so it describes what the engine has, not
+      what went in), and the New Asset creators. The builder is at Version 2, the record having
+      become geometry and cache. The shape names its mesh by identity as a hash chained read,
       and accepts either the mesh's cooked product or the asset that embeds the same source,
       because which one a database resolves to is what differs between an editor cook and a
       headless one.
@@ -4271,20 +4284,21 @@ Not Foundation or Pipeline, but the five Engine modules that close them: `Render
       shape it checks, a list whose element is a bound reference to a clip and an element's id, is
       the same and is what a reader of this component goes through.
 - [x] `Engine.Physics` (3,177 code, 2,035 tests; measured 2,779 code and 2,355 test lines),
-      COMPLETE, 58 cases, the Beef's 58. Physics as the scene sees it: the rigid body, collider,
+      COMPLETE, 60 cases. Physics as the scene sees it: the rigid body, collider,
       joint and character components, the per scene world that builds them at the scene's start and
       reconciles them against the active edges, the fixed step (the teleport check, the kinematic
       follow, the held forces, the live motors, the character recipe), the render frame's
       interpolation, the queries a game asks of space, the static capsules a vegetation system
       contributes, the static geometry the navigation bake reads, the contacts posted as entity
       events, the body wireframes, and the subsystem that drives each scene's interpolation.
-      FIVE DIVERGENCES, two of them in `Diligent.Physics.Resource`.
-      A COOKED SHAPE'S BLOB IS AN ARRAY, so a body's `ShapeDesc.Cooked` BORROWS it
-      (`ReadOnlyMemory`, decision 33) instead of copying the blob every time a body is described;
-      the factory assigns it once. `CollisionShape.Blob` and its factory, in this commit, and the
-      resource suite's one line that took a copy.
+      SIX DIVERGENCES, two of them in `Diligent.Physics.Resource`.
+      A COOKED SHAPE'S GEOMETRY AND CACHE ARE ARRAYS (`ShapeGeometry`'s points, indices and
+      slots, `CollisionShape.Cache`), so a body's `ShapeDesc.Geometry` and `.Cache` BORROW them
+      (`ReadOnlyMemory`, decision 33) instead of copying them every time a body is described; the
+      factory assigns them once.
       THE BODY BUFFERS HOLD ARRAYS for the same reason: a heightfield's world heights and a holed
-      field's cooked rim are what a `ShapeDesc` points at while the body is made.
+      field's rim (`RimPoints` and `RimIndices`, its geometry) are what a `ShapeDesc` points at
+      while the body is made.
       THE SETTINGS BLOCK IS A CLASS (decision 32) and serializes its two lists through Core's own
       list serializers, which have the wire shape the Beef hand wrote. The system's typed accessor
       for it is `PhysicsSettings`, since `Settings` is the base's own `object` seam.
@@ -4293,8 +4307,11 @@ Not Foundation or Pipeline, but the five Engine modules that close them: `Render
       THE SUITE SHARES ONE NON PARALLEL COLLECTION, as the foundation's physics suite does: Jolt's
       allocator is process wide, and two worlds standing up at once free its temp allocator out of
       order, which ABORTS the process rather than failing a case.
-      And one trap worth naming, caught by the ported tests. `BodyId`'s invalid value is all ones,
-      so `default(BodyId)` is BODY NOUGHT, not "no body": a joint with no target resolved to
+      THE SUITE SILENCES IDE0005: it links the physics `Aliases.cs`, which declares the module's
+      whole handle vocabulary, and an alias it does not name is not an unused using.
+      And one trap worth naming, caught by the ported tests. `BodyId`'s invalid value is all ones
+      (`ulong.MaxValue`, the id being an opaque 64-bit handle), so `default(BodyId)` is BODY
+      NOUGHT, not "no body": a joint with no target resolved to
       whichever body held slot nought, and `= default` on a removed component's handle left it
       naming a live body. Only `new BodyId()` is the invalid handle. `JointId` and `CharacterId`
       are generation based, where `default` IS invalid, which is what made the slip easy.
