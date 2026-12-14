@@ -33,7 +33,7 @@ public sealed class EditorSplash
     /// The engine's logo (mark and wordmark, for a dark background), relative to the data root: what
     /// a page's markup shows (`&lt;Image src="..."&gt;`, through the editor's resources). Its aspect is
     /// EditorLogoAspect. The branding files keep the names the data tree has.
-    public const string EditorLogoPath = "Branding/sedulous-logo.svg";
+    public const string EditorLogoPath = "Branding/diligent-logo.svg";
 
     /// The aspect of the logo at EditorLogoPath (width over height).
     public const float EditorLogoAspect = 885.0f / 200.0f;
@@ -53,8 +53,10 @@ public sealed class EditorSplash
 
     private const float FontSize = 15.0f;
 
-    /// The 1x picture's width.
-    private const uint LogoWidth = 420;
+    /// The 1x picture's width. The mark's wordmark sets it: 390 by 95 is the logo's own
+    /// 822 by 200 at the splash's height, and a picture of another width is RESAMPLED to this,
+    /// so a number that does not match the artwork stretches it.
+    private const uint LogoWidth = 390;
 
     private const uint LogoHeight = 95;
 
@@ -214,8 +216,8 @@ public sealed class EditorSplash
     }
 
     /// The splash's logo at `scale` (1 at 100%), from &lt;dataRoot&gt;/Branding: the 1x picture
-    /// (sedulous-logo-splash.png, 420 x 95) at 100%, else the 2x one
-    /// (sedulous-logo-splash@2x.png) resampled to the size the scale asks for, into `outImage`.
+    /// (diligent-logo-splash.png, 390 x 95) at 100%, else the 2x one
+    /// (diligent-logo-splash@2x.png) resampled to the size the scale asks for, into `outImage`.
     /// False when the picture does not load.
     public static bool LoadLogo(string dataRoot, float scale, Imaging.Image outImage)
     {
@@ -224,8 +226,8 @@ public sealed class EditorSplash
         bool large = s > 1.0f;
         Imaging.Image picture = new Imaging.Image();
         string path = CorePath.Join(dataRoot, large
-            ? "Branding/sedulous-logo-splash@2x.png"
-            : "Branding/sedulous-logo-splash.png");
+            ? "Branding/diligent-logo-splash@2x.png"
+            : "Branding/diligent-logo-splash.png");
         if (ImageIO.LoadImage(path, picture).IsError
             || (picture.Format != PixelFormat.RGBA8))
         {
@@ -249,7 +251,7 @@ public sealed class EditorSplash
     }
 
     /// The engine's icon on `window` (its title bar, the taskbar), from
-    /// &lt;dataRoot&gt;/Branding/sedulous-icon-&lt;size&gt;.png: 32 px at the normal scale, the larger
+    /// &lt;dataRoot&gt;/Branding/diligent-icon-&lt;size&gt;.png: 32 px at the normal scale, the larger
     /// sizes for scaled displays. False when none of them loads.
     public static bool ApplyWindowIcon(IWindow window, string dataRoot)
     {
@@ -260,7 +262,7 @@ public sealed class EditorSplash
         foreach (uint size in (uint[])[32, 64, 128, 256])
         {
             string path = CorePath.Join(dataRoot, string.Create(CultureInfo.InvariantCulture,
-                $"Branding/sedulous-icon-{size}.png"));
+                $"Branding/diligent-icon-{size}.png"));
             Imaging.Image image = new Imaging.Image();
             if (ImageIO.LoadImage(path, image).IsOk && (image.Format == PixelFormat.RGBA8)
                 && (image.Width == size))

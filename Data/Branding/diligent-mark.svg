@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Diligent mark: a solid D, a play mark cut from its counter in a viewport's crop marks. -->
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#1F2227"/>
+  <path d="M44 80 V56 a8 8 0 0 1 8 -8 H76 M180 48 H204 a8 8 0 0 1 8 8 V80 M212 176 V200 a8 8 0 0 1 -8 8 H180 M76 208 H52 a8 8 0 0 1 -8 -8 V176" fill="none" stroke="#E6E8EB" stroke-width="11" stroke-linecap="round"/>
+  <g transform="translate(128 128) scale(0.88) translate(-128 -128)">
+    <path d="M80 64 H136 a48 48 0 0 1 48 48 V144 a48 48 0 0 1 -48 48 H80 Z" fill="#F58F42" stroke="#F58F42" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M110 104 L110 152 L148 128 Z" fill="#1F2227" stroke="#1F2227" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+</svg>

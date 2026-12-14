@@ -69,9 +69,11 @@ public static class PipelineRegistration
     /// The GUI's asset kinds: a document and a style sheet (Diligent.GUI.Pipeline).
     public const int GuiAssetKinds = 2;
 
-    /// 25 and the GUI's two. The Beef had 28 + the GUI's: its three script builders (a script
-    /// assembly, a script class and a native behavior) go with the scripting.
-    public const int BuilderCount = 25 + GuiAssetKinds;
+    /// 26 and the GUI's two, the behaviour class builder joining with its cook. The Beef had
+    /// 28 + the GUI's: its three script builders (a script assembly, a script class and a
+    /// native behavior) go with the scripting, and a behaviour class takes the place of
+    /// one of them.
+    public const int BuilderCount = 26 + GuiAssetKinds;
 
     /// The Beef had 11: the script file and script assembly importers go with the scripting.
     public const int ImporterCount = 9;

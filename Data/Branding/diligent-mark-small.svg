@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Diligent mark for 24 px and below: the D alone (the crop marks blur at that size). -->
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#1F2227"/>
+  <g transform="translate(128 128) scale(1.12) translate(-128 -128)">
+    <path d="M80 64 H136 a48 48 0 0 1 48 48 V144 a48 48 0 0 1 -48 48 H80 Z" fill="#F58F42" stroke="#F58F42" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M110 104 L110 152 L148 128 Z" fill="#1F2227" stroke="#1F2227" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+</svg>

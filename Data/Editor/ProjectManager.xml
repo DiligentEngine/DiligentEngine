@@ -8,7 +8,7 @@
 -->
 <Panel class="manager">
     <Panel class="manager-header">
-        <Image id="manager-logo" class="manager-logo" src="Branding/sedulous-logo.svg"/>
+        <Image id="manager-logo" class="manager-logo" src="Branding/diligent-logo.svg"/>
         <Panel class="manager-tabs">
             <Button id="manager-tab-projects" class="manager-tab" name="manager-tab" toggle="true" text="Projects"/>
             <Button id="manager-tab-samples" class="manager-tab" name="manager-tab" toggle="true" text="Samples"/>
@@ -69,7 +69,7 @@
     </Panel>
 
     <Panel id="manager-welcome" class="manager-welcome">
-        <Image class="manager-welcome-logo" src="Branding/sedulous-logo.svg"/>
+        <Image class="manager-welcome-logo" src="Branding/diligent-logo.svg"/>
         <Panel class="manager-welcome-text">
             <Label class="manager-welcome-title" text="Welcome"/>
             <Label class="manager-meta" text="Make a project, or open one you already have. Projects you open are listed here."/>
