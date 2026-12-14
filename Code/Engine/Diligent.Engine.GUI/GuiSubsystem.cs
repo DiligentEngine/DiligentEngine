@@ -638,10 +638,12 @@ public sealed partial class GuiSubsystem : Subsystem, ISceneObserver, IRunListen
             tier.Root.EditLayoutStyle(s => s.Kind = Display.Stack);
         }
 
-        // The billboards' layer, under every canvas; it paints nothing, so it takes no pointer.
+        // The billboards' layer, under every canvas. It paints nothing and fills the view, so it
+        // takes no pointer itself; only its billboards do.
         tier.Billboards = new UIWidget
         {
             Tag = "billboards",
+            HitTestVisible = false,
         };
         _ = tier.Root.AddChild(tier.Billboards);
         tier.Bridge = MakeBridge(tier.Root);
