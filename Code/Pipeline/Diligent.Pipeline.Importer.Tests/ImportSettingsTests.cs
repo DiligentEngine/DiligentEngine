@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Reflection;
 using Diligent.Core;
 using Xunit;
 
@@ -14,16 +13,16 @@ public sealed class ImportSettingsTests
     public void TheOptionsReflectedFieldsAreTheSettingsFoundByTheirLabels()
     {
         CrateOptions options = new CrateOptions();
-        List<FieldInfo> settings = [];
+        List<ImportSetting> settings = [];
         options.GetSettings(settings);
         Assert.Equal(2, settings.Count);
-        Assert.Equal("Hollow", ImportOptions.SettingLabel(settings[0]));
-        Assert.Equal("Lid", ImportOptions.SettingLabel(settings[1]));
+        Assert.Equal("Hollow", ImportOptions.SettingLabel(settings[0].Field));
+        Assert.Equal("Lid", ImportOptions.SettingLabel(settings[1].Field));
         Assert.True(options.HasSettings());
 
-        Assert.True(options.FindSetting("hol LOW", out FieldInfo? found),
+        Assert.True(options.FindSetting("hol LOW", out ImportSetting found),
             "case and spaces ignored");
-        Assert.Equal("Hollow", found!.Name);
+        Assert.Equal("Hollow", found.Name);
         Assert.False(options.FindSetting("Cached", out _));
         Assert.False(options.FindSetting("Selection", out _));
 

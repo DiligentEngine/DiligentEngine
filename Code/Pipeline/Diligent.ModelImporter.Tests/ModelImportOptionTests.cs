@@ -32,19 +32,18 @@ public sealed class ModelImportOptionTests
         Assert.False(options.CollisionConvex);
         Assert.False(options.RootMotion);
 
-        List<FieldInfo> settings = [];
+        List<ImportSetting> settings = [];
         options.GetSettings(settings);
 
         // Scale and Up axis first, then Root motion and Generate LODs among the rest.
         Assert.Equal(11, settings.Count);
-        Assert.Equal("Scale", ImportOptions.SettingLabel(settings[0]));
-        Assert.Equal("Textures", ImportOptions.SettingLabel(settings[2]));
+        Assert.Equal("Scale", ImportOptions.SettingLabel(settings[0].Field));
+        Assert.Equal("Textures", ImportOptions.SettingLabel(settings[2].Field));
         Assert.Equal(1.0f, options.Scale);
         Assert.Equal(ModelUpAxis.Y, options.UpAxis);
         Assert.True(options.FindSetting("Generate collision", out _));
-        Assert.True(options.FindSetting("convex collision", out FieldInfo? convex));
-        Assert.NotNull(convex);
-        Assert.True(convex.GetCustomAttribute<VisibleWhenAttribute>() != null,
+        Assert.True(options.FindSetting("convex collision", out ImportSetting convex));
+        Assert.True(convex.Field.GetCustomAttribute<VisibleWhenAttribute>() != null,
             "shown only while Generate collision is on");
     }
 
@@ -101,9 +100,9 @@ public sealed class ModelImportOptionTests
         {
             string name = importer.KindSetting(kind);
             Assert.True(name.Length != 0);
-            FieldInfo? setting = options.FindBoolSetting(name);
+            ImportSetting? setting = options.FindBoolSetting(name);
             Assert.NotNull(setting);
-            Assert.True((bool)setting.GetValue(options)!, "on by default");
+            Assert.True((bool)setting.Value.GetValue()!, "on by default");
         }
 
         Assert.True(
@@ -115,7 +114,7 @@ public sealed class ModelImportOptionTests
         Assert.Null(options.FindBoolSetting("NoSuchSetting"));
 
         // What it reads is the setting itself.
-        options.FindBoolSetting("ImportTextures")!.SetValue(options, false);
+        options.FindBoolSetting("ImportTextures")!.Value.SetValue(false);
         Assert.False(((ModelImportOptions)options).ImportTextures);
     }
 

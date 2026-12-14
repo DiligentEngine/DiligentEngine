@@ -42,14 +42,50 @@ public sealed class ImportPlanEntry : ISerializable
     /// Shares `settings` (null: none), letting go of what the entry had.
     public void SetSettings(object? settings) => Settings = settings;
 
+    /// Read from a stored plan: false when its kind is a registered one not registered this run
+    /// (its plugin off), the plan then leaving it out.
+    public bool Known = true;
+
+    /// A built-in kind is stored by its value, a registered one by its id too ("kindId", empty for
+    /// a built-in one), since a registered kind's value differs between runs.
     public void Serialize(ISerializer ar)
     {
         ArgumentNullException.ThrowIfNull(ar);
+
+        string kindId = string.Empty;
+        if (ar.Mode != SerializeMode.Read)
+        {
+            ImportResourceKindInfo? info = ImportResourceKinds.Info(Kind);
+            if (info != null)
+            {
+                kindId = info.Id;
+            }
+        }
 
         ar.Key("kind");
         SerializeEnum(ar, ref Kind);
         Serializing.Serialize(ar, "sourceName", ref SourceName);
         Serializing.Serialize(ar, "targetName", ref TargetName);
         SerializeValue(ar, "enabled", ref Enabled);
+
+        // Before it: built-in kinds only.
+        if ((ar.Mode != SerializeMode.Read) || ar.HasKey("kindId"))
+        {
+            Serializing.Serialize(ar, "kindId", ref kindId);
+        }
+
+        if (ar.Mode != SerializeMode.Read)
+        {
+            return;
+        }
+
+        if (kindId.Length == 0)
+        {
+            Known = (byte)Kind < (byte)ImportResourceKind.FirstRegistered;
+        }
+        else
+        {
+            Known = ImportResourceKinds.Find(kindId, out Kind);
+        }
     }
 }

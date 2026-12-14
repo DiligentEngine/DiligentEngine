@@ -92,5 +92,12 @@ public sealed class ImportPlan : ISerializable
 
         ar.Key("entries");
         SerializeObjectList(ar, Entries);
+        if (ar.Mode != SerializeMode.Read)
+        {
+            return;
+        }
+
+        // An entry of a kind not registered this run is left out.
+        _ = Entries.RemoveAll(entry => !entry.Known);
     }
 }

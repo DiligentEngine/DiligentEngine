@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Reflection;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Imaging;
@@ -101,28 +100,26 @@ public sealed class TextureImportTests
 
         // Color: sRGB, repeat, mipmaps.
         TextureImportOptions options = new TextureImportOptions();
-        Assert.True(options.FindSetting("Usage", out FieldInfo? usage));
-        Assert.True(options.FindSetting("Mipmaps", out FieldInfo? mipmaps));
-        Assert.NotNull(usage);
-        Assert.NotNull(mipmaps);
+        Assert.True(options.FindSetting("Usage", out ImportSetting usage));
+        Assert.True(options.FindSetting("Mipmaps", out ImportSetting mipmaps));
         options.Usage = TextureUsage.Mask;
-        importer.SettingChanged(options, usage);
+        importer.SettingChanged(options, usage.Field);
         Assert.Equal(ImageColorSpace.Linear, options.ColorSpace);
         Assert.True(options.GenerateMipmaps);
         Assert.Equal(TextureWrap.Repeat, options.Wrap);
         options.Usage = TextureUsage.HDR;
-        importer.SettingChanged(options, usage);
+        importer.SettingChanged(options, usage.Field);
         Assert.Equal(ImageColorSpace.Linear, options.ColorSpace);
         Assert.False(options.GenerateMipmaps);
         Assert.Equal(TextureWrap.ClampToEdge, options.Wrap);
         options.Usage = TextureUsage.Color;
-        importer.SettingChanged(options, usage);
+        importer.SettingChanged(options, usage.Field);
         Assert.Equal(ImageColorSpace.Srgb, options.ColorSpace);
         Assert.True(options.GenerateMipmaps);
 
         // Another setting changed brings nothing along.
         options.ColorSpace = ImageColorSpace.Linear;
-        importer.SettingChanged(options, mipmaps);
+        importer.SettingChanged(options, mipmaps.Field);
         Assert.Equal(ImageColorSpace.Linear, options.ColorSpace);
     }
 
@@ -135,33 +132,32 @@ public sealed class TextureImportTests
         ImportOptions? created = importer.CreateOptions();
         TextureImportOptions? options = created as TextureImportOptions;
         Assert.NotNull(options);
-        List<FieldInfo> settings = [];
+        List<ImportSetting> settings = [];
         options.GetSettings(settings);
         Assert.Equal(5, settings.Count);
-        Assert.True(options.FindSetting("Usage", out FieldInfo? usage));
-        Assert.NotNull(usage);
+        Assert.True(options.FindSetting("Usage", out ImportSetting usage));
 
         // A normal map by its name: Normal and linear, and the note says which token decided it.
         importer.InitializeOptions("/somewhere/rock_nor_gl.png", options);
         Assert.Equal(TextureUsage.Normal, options.Usage);
         Assert.Equal(ImageColorSpace.Linear, options.ColorSpace);
         Assert.True(options.GenerateMipmaps);
-        importer.DescribeSetting("/somewhere/rock_nor_gl.png", options, null, usage,
+        importer.DescribeSetting("/somewhere/rock_nor_gl.png", options, null, usage.Field,
             out string effect, out string reason);
         Assert.Equal("Its name has \"_nor\"", effect);
         Assert.Equal(string.Empty, reason);
 
         // Another usage chosen: the note says what the name suggested.
         options.Usage = TextureUsage.Mask;
-        importer.DescribeSetting("/somewhere/rock_nor_gl.png", options, null, usage, out effect,
-            out reason);
+        importer.DescribeSetting("/somewhere/rock_nor_gl.png", options, null, usage.Field,
+            out effect, out reason);
         Assert.Equal("Its name suggests Normal", effect);
 
         // A plain name: Color, sRGB, and nothing to say.
         importer.InitializeOptions("/somewhere/brick.png", options);
         Assert.Equal(TextureUsage.Color, options.Usage);
         Assert.Equal(ImageColorSpace.Srgb, options.ColorSpace);
-        importer.DescribeSetting("/somewhere/brick.png", options, null, usage, out effect,
+        importer.DescribeSetting("/somewhere/brick.png", options, null, usage.Field, out effect,
             out reason);
         Assert.Equal(string.Empty, effect);
 
@@ -169,7 +165,7 @@ public sealed class TextureImportTests
         importer.InitializeOptions("/somewhere/dusk.hdr", options);
         Assert.Equal(TextureUsage.HDR, options.Usage);
         Assert.False(options.GenerateMipmaps);
-        importer.DescribeSetting("/somewhere/dusk.hdr", options, null, usage, out effect,
+        importer.DescribeSetting("/somewhere/dusk.hdr", options, null, usage.Field, out effect,
             out reason);
         Assert.Equal("An .hdr is an environment", effect);
 

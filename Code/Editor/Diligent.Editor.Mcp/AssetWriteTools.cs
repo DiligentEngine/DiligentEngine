@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Reflection;
 using System.Text;
 using Diligent.Content;
 using Diligent.Editor.Project;
@@ -24,9 +23,9 @@ namespace Diligent.Editor.Mcp;
 /// heightfield importers. Without a hint the first claimant keeps the default and the result names
 /// the alternatives, so an agent re-imports with `importer` set.
 ///
-/// A SETTING IS READ AND WRITTEN THROUGH `FieldInfo`, where the Beef took the options object's
-/// address and added the field's offset; `ImportOptions` is a class, so GetValue and SetValue reach
-/// the same field.
+/// A SETTING IS READ AND WRITTEN THROUGH ITS `FieldInfo` on the object that holds it (the options,
+/// or settings added beside them), where the Beef took that object's address and added the field's
+/// offset; GetValue and SetValue reach the same field.
 public static class AssetWriteTools
 {
     [RequiresUnreferencedCode("Reads an importer's settings by reflection.")]
@@ -128,7 +127,7 @@ public static class AssetWriteTools
             importer.InitializeOptions(source, options);
         }
 
-        List<FieldInfo> settings = [];
+        List<ImportSetting> settings = [];
         options?.GetSettings(settings);
         JsonValue? asked = arguments.Get("options");
         if (asked != null)
@@ -149,15 +148,14 @@ public static class AssetWriteTools
                 {
                     string key = new string(asked.KeyAt(i));
                     JsonValue? value = asked.Get(key);
-                    if ((options == null) || !options.FindSetting(key, out FieldInfo? found)
-                        || (found == null))
+                    if ((options == null) || !options.FindSetting(key, out ImportSetting found))
                     {
                         outError = string.Create(CultureInfo.InvariantCulture,
                             $"the {importer.Label} importer has no option '{key}'; its options are: {SettingLabels(settings)}");
                         return ToolOutcome.Failed;
                     }
 
-                    Type type = found.FieldType;
+                    Type type = found.Field.FieldType;
                     if (type == typeof(bool))
                     {
                         if ((value == null) || !value.IsBool)
@@ -167,7 +165,7 @@ public static class AssetWriteTools
                             return ToolOutcome.Failed;
                         }
 
-                        found.SetValue(options, value.AsBool());
+                        found.SetValue(value.AsBool());
                     }
                     else if (type == typeof(float))
                     {
@@ -178,7 +176,7 @@ public static class AssetWriteTools
                             return ToolOutcome.Failed;
                         }
 
-                        found.SetValue(options, (float)value.AsNumber());
+                        found.SetValue((float)value.AsNumber());
                     }
                     else if (type.IsEnum)
                     {
@@ -191,7 +189,7 @@ public static class AssetWriteTools
                             return ToolOutcome.Failed;
                         }
 
-                        SettingFields.WriteChoice(options, found, data);
+                        SettingFields.WriteChoice(found.Owner, found.Field, data);
                     }
                     else
                     {
@@ -202,7 +200,7 @@ public static class AssetWriteTools
 
                     if (pass == 0)
                     {
-                        importer.SettingChanged(options, found);
+                        importer.SettingChanged(options, found.Field);
                     }
                 }
             }
@@ -291,20 +289,21 @@ public static class AssetWriteTools
         if (settings.Count > 0)
         {
             JsonValue applied = JsonValue.MakeObject();
-            foreach (FieldInfo setting in settings)
+            foreach (ImportSetting setting in settings)
             {
-                string label = ImportOptions.SettingLabel(setting);
-                object? value = setting.GetValue(options);
-                if (setting.FieldType == typeof(bool))
+                string label = ImportOptions.SettingLabel(setting.Field);
+                object? value = setting.GetValue();
+                Type type = setting.Field.FieldType;
+                if (type == typeof(bool))
                 {
                     applied.Set(label, JsonValue.MakeBool((value is bool flag) && flag));
                 }
-                else if (setting.FieldType == typeof(float))
+                else if (type == typeof(float))
                 {
                     applied.Set(label,
                         JsonValue.MakeNumber((value is float number) ? number : 0.0f));
                 }
-                else if (setting.FieldType.IsEnum)
+                else if (type.IsEnum)
                 {
                     applied.Set(label, JsonValue.MakeString(value?.ToString() ?? string.Empty));
                 }
@@ -352,7 +351,7 @@ public static class AssetWriteTools
     }
 
     [RequiresUnreferencedCode("Reads an importer's settings by reflection.")]
-    private static string SettingLabels(List<FieldInfo> settings)
+    private static string SettingLabels(List<ImportSetting> settings)
     {
         if (settings.Count == 0)
         {
@@ -367,7 +366,7 @@ public static class AssetWriteTools
                 _ = text.Append(", ");
             }
 
-            _ = text.Append(ImportOptions.SettingLabel(settings[i]));
+            _ = text.Append(ImportOptions.SettingLabel(settings[i].Field));
         }
 
         return text.ToString();

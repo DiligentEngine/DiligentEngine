@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using Diligent.Core.IO;
 using Diligent.Pipeline.Importer;
@@ -88,8 +87,8 @@ public sealed class AudioImportNotesTests
     private static void Note(AudioFileImporter importer, string path, ImportOptions options,
         object? prepared, string label, out string outEffect, out string outReason)
     {
-        Assert.True(options.FindSetting(label, out FieldInfo? setting));
-        Assert.NotNull(setting);
-        importer.DescribeSetting(path, options, prepared, setting, out outEffect, out outReason);
+        Assert.True(options.FindSetting(label, out ImportSetting setting));
+        importer.DescribeSetting(path, options, prepared, setting.Field, out outEffect,
+            out outReason);
     }
 }

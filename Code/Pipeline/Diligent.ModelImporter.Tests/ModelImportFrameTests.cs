@@ -1,6 +1,6 @@
-using System.Reflection;
 using Diligent.Core;
 using Diligent.Models;
+using Diligent.Pipeline.Importer;
 using Xunit;
 using static Diligent.Core.Math;
 
@@ -79,11 +79,9 @@ public sealed class ModelImportFrameTests
         {
             Scale = 0.01f,
         };
-        Assert.True(options.FindSetting("Scale", out FieldInfo? scale));
-        Assert.True(options.FindSetting("Textures", out FieldInfo? textures));
-        Assert.NotNull(scale);
-        Assert.NotNull(textures);
-        importer.DescribeSetting("fox.gltf", options, prepared, scale, out string effect,
+        Assert.True(options.FindSetting("Scale", out ImportSetting scale));
+        Assert.True(options.FindSetting("Textures", out ImportSetting textures));
+        importer.DescribeSetting("fox.gltf", options, prepared, scale.Field, out string effect,
             out string reason);
         Assert.Equal("Makes it 0.790 m tall", effect);
         Assert.Equal(string.Empty, reason);
@@ -91,12 +89,14 @@ public sealed class ModelImportFrameTests
         // Z up: the height is the file's Z.
         options.UpAxis = ModelUpAxis.Z;
         options.Scale = 1.0f;
-        importer.DescribeSetting("fox.gltf", options, prepared, scale, out effect, out reason);
+        importer.DescribeSetting("fox.gltf", options, prepared, scale.Field, out effect,
+            out reason);
         Assert.Equal("Makes it 4.00 m tall", effect);
 
-        importer.DescribeSetting("fox.gltf", options, prepared, textures, out effect, out reason);
+        importer.DescribeSetting("fox.gltf", options, prepared, textures.Field, out effect,
+            out reason);
         Assert.Equal(string.Empty, effect);
-        importer.DescribeSetting("fox.gltf", options, null, scale, out effect, out reason);
+        importer.DescribeSetting("fox.gltf", options, null, scale.Field, out effect, out reason);
         Assert.True(effect.Length == 0, "nothing read, nothing to say");
     }
 

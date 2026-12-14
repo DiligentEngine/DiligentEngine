@@ -10,13 +10,43 @@ using Diligent.Core.Serialization;
 
 namespace Diligent.Pipeline.Importer;
 
+/// One setting of an import's options: its field, and the object holding it (the options
+/// themselves, or settings something else added to them, ImportOptions.AddSettings). Default: none.
+///
+/// GetValue and SetValue where the Beef handed out the setting's address: a managed field is
+/// addressed through its FieldInfo.
+public readonly struct ImportSetting
+{
+    public ImportSetting(object owner, FieldInfo field)
+    {
+        Owner = owner;
+        Field = field;
+    }
+
+    public object Owner { get; }
+
+    public FieldInfo Field { get; }
+
+    public bool IsValid => Owner != null;
+
+    public string Name => Field.Name;
+
+    /// The setting's value, read from its owner.
+    public object? GetValue() => Field.GetValue(Owner);
+
+    /// Writes `value` to the setting in its owner.
+    public void SetValue(object? value) => Field.SetValue(Owner, value);
+}
+
 /// Importer specific options, shown by the import window before the import runs.
 ///
 /// A subclass declares its settings as reflected fields, each labelled by its [DisplayName] and
 /// explained by its [Description], as an asset's properties are: the import window draws them with
 /// the inspector's property editors ([VisibleWhen] showing one only while another holds), and an
 /// agent sets them by label (asset_import's `options`). The base declares none: no settings and no
-/// plan means no window, and the import runs on the drop.
+/// plan means no window, and the import runs on the drop. Others may add settings of their own
+/// beside the importer's (AddSettings: a plugin's part of a model import), each a reflected object
+/// under an id; a setting's name is unique across them all.
 ///
 /// THE SETTINGS ARE READ AND WRITTEN BY REFLECTION, which is what the feature is (open question
 /// 6). The Beef walked raw member offsets; here it is FieldInfo's own GetValue and SetValue, and
@@ -24,6 +54,22 @@ namespace Diligent.Pipeline.Importer;
 [Reflect]
 public class ImportOptions : ISerializable
 {
+    /// Settings added beside the importer's, under the id of what added them.
+    ///
+    /// A PLAIN REFERENCE to the settings where the Beef held a RefCounted, as a part's settings
+    /// are (ImportPlanEntry.Settings).
+    public sealed class AddedSettings
+    {
+        public string Id = string.Empty;
+
+        public object? Settings;
+    }
+
+    private readonly List<AddedSettings> m_added = [];
+
+    /// Lines ReadSettingsText found no setting for, written back by SettingsText.
+    private string m_unread = string.Empty;
+
     /// The review dialog's per resource decisions, being an edited copy of what DescribeImport
     /// returned.
     ///
@@ -40,7 +86,7 @@ public class ImportOptions : ISerializable
     [RequiresUnreferencedCode("Walks the options' fields by reflection; see open question 6.")]
     public bool HasSettings()
     {
-        List<FieldInfo> settings = [];
+        List<ImportSetting> settings = [];
         GetSettings(settings);
         return settings.Count != 0;
     }
@@ -55,16 +101,67 @@ public class ImportOptions : ISerializable
         return (named != null) ? named.Name : setting.Name;
     }
 
-    /// The settings these options declare, appended: the shown fields (public, instance, not
-    /// [Hidden]) of their type and its bases, a base's before its subclass's, each in declaration
-    /// order.
+    /// Adds `settings` (a reflected object, shared) under `id`, replacing any added under it
+    /// before.
+    public void AddSettings(string id, object? settings)
+    {
+        foreach (AddedSettings added in m_added)
+        {
+            if (added.Id == id)
+            {
+                added.Settings = settings;
+                return;
+            }
+        }
+
+        m_added.Add(new AddedSettings
+        {
+            Id = id,
+            Settings = settings,
+        });
+    }
+
+    /// The settings added under `id`, or null.
+    public object? Added(string id)
+    {
+        foreach (AddedSettings added in m_added)
+        {
+            if (added.Id == id)
+            {
+                return added.Settings;
+            }
+        }
+
+        return null;
+    }
+
+    /// Every set of added settings, in the order they were added.
+    public IReadOnlyList<AddedSettings> AllAdded => m_added;
+
+    /// The settings these options declare, then those added to them, appended: the shown fields
+    /// (public, instance, not [Hidden]) of each object's type and its bases, a base's before its
+    /// subclass's, each in declaration order.
     [RequiresUnreferencedCode("Walks the options' fields by reflection; see open question 6.")]
-    public void GetSettings(List<FieldInfo> outSettings)
+    public void GetSettings(List<ImportSetting> outSettings)
     {
         ArgumentNullException.ThrowIfNull(outSettings);
 
+        AppendSettings(this, outSettings);
+        foreach (AddedSettings added in m_added)
+        {
+            if (added.Settings != null)
+            {
+                AppendSettings(added.Settings, outSettings);
+            }
+        }
+    }
+
+    // The settings of `owner`'s type and its bases, base first, appended.
+    [RequiresUnreferencedCode("Walks the options' fields by reflection; see open question 6.")]
+    private static void AppendSettings(object owner, List<ImportSetting> outSettings)
+    {
         List<Type> chain = [];
-        for (Type? t = GetType(); (t != null) && (t != typeof(object)); t = t.BaseType)
+        for (Type? t = owner.GetType(); (t != null) && (t != typeof(object)); t = t.BaseType)
         {
             chain.Insert(0, t);
         }
@@ -76,7 +173,7 @@ public class ImportOptions : ISerializable
             {
                 if (field.GetCustomAttribute<HiddenAttribute>() == null)
                 {
-                    outSettings.Add(field);
+                    outSettings.Add(new ImportSetting(owner, field));
                 }
             }
         }
@@ -85,15 +182,35 @@ public class ImportOptions : ISerializable
     /// The setting labelled `label`, case and spaces ignored ("generate collision" finds "Generate
     /// collision"); false when there is none.
     [RequiresUnreferencedCode("Walks the options' fields by reflection; see open question 6.")]
-    public bool FindSetting(string label, out FieldInfo? outSetting)
+    public bool FindSetting(string label, out ImportSetting outSetting)
     {
-        outSetting = null;
+        outSetting = default;
         string wanted = Squeeze(label);
-        List<FieldInfo> settings = [];
+        List<ImportSetting> settings = [];
         GetSettings(settings);
-        foreach (FieldInfo setting in settings)
+        foreach (ImportSetting setting in settings)
         {
-            if (Squeeze(SettingLabel(setting)) == wanted)
+            if (Squeeze(SettingLabel(setting.Field)) == wanted)
+            {
+                outSetting = setting;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// The setting named `name` (its field's name, as SettingsText writes it); false when there is
+    /// none.
+    [RequiresUnreferencedCode("Walks the options' fields by reflection; see open question 6.")]
+    public bool FindSettingNamed(string name, out ImportSetting outSetting)
+    {
+        outSetting = default;
+        List<ImportSetting> settings = [];
+        GetSettings(settings);
+        foreach (ImportSetting setting in settings)
+        {
+            if (setting.Name == name)
             {
                 outSetting = setting;
                 return true;
@@ -106,48 +223,47 @@ public class ImportOptions : ISerializable
     /// The bool setting named `name` (its field's name), for a caller that reads or flips it (the
     /// import window's kind rows); null when the options have no bool setting of that name.
     ///
-    /// The FIELD where the Beef handed back a `bool*` into the object: the caller reads and writes
-    /// it with GetValue and SetValue, which is the only way a managed field is addressed.
+    /// The SETTING where the Beef handed back a `bool*` into the object that holds it: the caller
+    /// reads and writes it with GetValue and SetValue, which is the only way a managed field is
+    /// addressed.
     [RequiresUnreferencedCode("Walks the options' fields by reflection; see open question 6.")]
-    public FieldInfo? FindBoolSetting(string name)
+    public ImportSetting? FindBoolSetting(string name)
     {
-        List<FieldInfo> settings = [];
-        GetSettings(settings);
-        foreach (FieldInfo setting in settings)
+        if (!FindSettingNamed(name, out ImportSetting setting)
+            || (setting.Field.FieldType != typeof(bool)))
         {
-            if ((setting.Name == name) && (setting.FieldType == typeof(bool)))
-            {
-                return setting;
-            }
+            return null;
         }
 
-        return null;
+        return setting;
     }
 
     /// The settings as text, a line each, "Name=value": a flag true or false, a number, a choice by
     /// its case's name. An import records them beside what it made
-    /// (ImportPaths.RecordImportSettings), so a reimport starts from them.
+    /// (ImportPaths.RecordImportSettings), so a reimport starts from them. Lines read that named no
+    /// setting here (one added by a plugin the project has turned off) are written back as they
+    /// were, so they apply again when it is on.
     [RequiresUnreferencedCode("Reads the options' fields by reflection; see open question 6.")]
     public string SettingsText()
     {
         StringBuilder text = new StringBuilder();
-        List<FieldInfo> settings = [];
+        List<ImportSetting> settings = [];
         GetSettings(settings);
-        foreach (FieldInfo setting in settings)
+        foreach (ImportSetting setting in settings)
         {
-            Type type = setting.FieldType;
+            Type type = setting.Field.FieldType;
             string value;
             if (type == typeof(bool))
             {
-                value = ((bool)setting.GetValue(this)!) ? "true" : "false";
+                value = ((bool)setting.GetValue()!) ? "true" : "false";
             }
             else if (type == typeof(float))
             {
-                value = ((float)setting.GetValue(this)!).ToString(CultureInfo.InvariantCulture);
+                value = ((float)setting.GetValue()!).ToString(CultureInfo.InvariantCulture);
             }
             else if (type.IsEnum)
             {
-                string? name = Enum.GetName(type, setting.GetValue(this)!);
+                string? name = Enum.GetName(type, setting.GetValue()!);
                 if (name == null)
                 {
                     // A value no case names.
@@ -165,17 +281,20 @@ public class ImportOptions : ISerializable
             _ = text.Append(setting.Name).Append('=').Append(value).Append('\n');
         }
 
+        _ = text.Append(m_unread);
         return text.ToString();
     }
 
-    /// Takes settings from SettingsText's text. A line naming no setting, or a value that does not
-    /// read, is skipped: what an older import recorded still applies as far as it goes.
+    /// Takes settings from SettingsText's text. A value that does not read is skipped: what an
+    /// older import recorded still applies as far as it goes. A line naming no setting is kept for
+    /// SettingsText to write back.
     [RequiresUnreferencedCode("Writes the options' fields by reflection; see open question 6.")]
     public void ReadSettingsText(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
 
-        List<FieldInfo> settings = [];
+        StringBuilder unread = new StringBuilder();
+        List<ImportSetting> settings = [];
         GetSettings(settings);
         foreach (string line in text.Split('\n'))
         {
@@ -187,8 +306,8 @@ public class ImportOptions : ISerializable
 
             string name = line[..eq];
             string value = line[(eq + 1)..];
-            FieldInfo? setting = null;
-            foreach (FieldInfo candidate in settings)
+            ImportSetting setting = default;
+            foreach (ImportSetting candidate in settings)
             {
                 if (candidate.Name == name)
                 {
@@ -197,24 +316,25 @@ public class ImportOptions : ISerializable
                 }
             }
 
-            if (setting == null)
+            if (!setting.IsValid)
             {
+                _ = unread.Append(line).Append('\n');
                 continue;
             }
 
-            Type type = setting.FieldType;
+            Type type = setting.Field.FieldType;
             if (type == typeof(bool))
             {
                 if ((value == "true") || (value == "false"))
                 {
-                    setting.SetValue(this, value == "true");
+                    setting.SetValue(value == "true");
                 }
             }
             else if (type == typeof(float))
             {
                 if (float.TryParse(value, CultureInfo.InvariantCulture, out float number))
                 {
-                    setting.SetValue(this, number);
+                    setting.SetValue(number);
                 }
             }
             else if (type.IsEnum)
@@ -223,18 +343,20 @@ public class ImportOptions : ISerializable
                 {
                     if (caseName == value)
                     {
-                        setting.SetValue(this, Enum.Parse(type, caseName));
+                        setting.SetValue(Enum.Parse(type, caseName));
                         break;
                     }
                 }
             }
         }
+
+        m_unread = unread.ToString();
     }
 
     /// Takes `other`'s settings when it is the same type of options (the import window's "Use these
-    /// for every ..."); false, changing nothing, when it is not. The plan's choices stay. A setting
-    /// is a value (a bool, a number, a choice) copied as it is; one held by reference is left
-    /// alone.
+    /// for every ..."), with those added to both under one id; false, changing nothing, when it is
+    /// not. The plan's choices stay. A setting is a value (a bool, a number, a choice) copied as it
+    /// is; one held by reference is left alone.
     [RequiresUnreferencedCode("Copies the options' fields by reflection; see open question 6.")]
     public bool CopySettingsFrom(ImportOptions? other)
     {
@@ -248,17 +370,34 @@ public class ImportOptions : ISerializable
             return false;
         }
 
-        List<FieldInfo> settings = [];
-        GetSettings(settings);
-        foreach (FieldInfo setting in settings)
+        CopyValues(other, this);
+        foreach (AddedSettings added in m_added)
         {
-            if (setting.FieldType.IsValueType)
+            object? from = other.Added(added.Id);
+            if ((from != null) && (added.Settings != null)
+                && (from.GetType() == added.Settings.GetType()))
             {
-                setting.SetValue(this, setting.GetValue(other));
+                CopyValues(from, added.Settings);
             }
         }
 
+        m_unread = other.m_unread;
         return true;
+    }
+
+    // Every setting of `from` that is a value into `to`, an object of the same type.
+    [RequiresUnreferencedCode("Copies the options' fields by reflection; see open question 6.")]
+    private static void CopyValues(object from, object to)
+    {
+        List<ImportSetting> settings = [];
+        AppendSettings(to, settings);
+        foreach (ImportSetting setting in settings)
+        {
+            if (setting.Field.FieldType.IsValueType)
+            {
+                setting.SetValue(setting.Field.GetValue(from));
+            }
+        }
     }
 
     /// Whether the resource is checked. An UNMENTIONED resource is enabled: a selection that does

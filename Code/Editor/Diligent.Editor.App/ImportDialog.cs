@@ -59,18 +59,6 @@ public sealed class ImportWindow
 
     private const float Height = 680.0f;
 
-    /// The kinds a plan shows, in the order they show; a kind with nothing planned is left out.
-    private static readonly ImportResourceKind[] Kinds =
-    [
-        ImportResourceKind.Mesh,
-        ImportResourceKind.Material,
-        ImportResourceKind.Texture,
-        ImportResourceKind.Skeleton,
-        ImportResourceKind.AnimationClip,
-        ImportResourceKind.Collision,
-        ImportResourceKind.Asset,
-    ];
-
     /// BORROWED: the application's, which outlives the window.
     private readonly AssetImport m_import;
 
@@ -114,10 +102,11 @@ public sealed class ImportWindow
     /// The selected part, an entry of the selected file's plan; -1: the file itself.
     private int m_part = -1;
 
-    /// The chosen file's settings, which its grid shows.
-    private FieldPropertySource? m_settings;
+    /// The chosen file's settings, a set each (the importer's, then each added beside them), which
+    /// their grids show; the grids beside them.
+    private readonly List<FieldPropertySource> m_settings = [];
 
-    private PropertyGrid? m_settingsGrid;
+    private readonly List<PropertyGrid> m_settingsGrids = [];
 
     /// The selected part's own settings, which its grid shows.
     private FieldPropertySource? m_partSettings;
@@ -384,11 +373,10 @@ public sealed class ImportWindow
         }
 
         AssetImport.File changed = m_session.Files[index];
-        FieldInfo? setting = changed.Options?.GetType().GetField(name,
-            BindingFlags.Public | BindingFlags.Instance);
-        if ((changed.Importer != null) && (changed.Options != null) && (setting != null))
+        if ((changed.Importer != null) && (changed.Options != null)
+            && changed.Options.FindSettingNamed(name, out ImportSetting setting))
         {
-            changed.Importer.SettingChanged(changed.Options, setting);
+            changed.Importer.SettingChanged(changed.Options, setting.Field);
 
             // Not inside the grid's own edit.
             Later(() =>
@@ -486,11 +474,10 @@ public sealed class ImportWindow
         }
 
         AssetImport.File file = m_session.Files[index];
-        FieldInfo? setting = KindFlag(file, kind);
-        if ((setting != null) && (file.Options != null)
-            && ((setting.GetValue(file.Options) is bool was) && (was != on)))
+        ImportSetting? setting = KindFlag(file, kind);
+        if ((setting != null) && (setting.Value.GetValue() is bool was) && (was != on))
         {
-            setting.SetValue(file.Options, on);
+            setting.Value.SetValue(on);
             SettingChanged(index, file.Importer!.KindSetting(kind));
             return;
         }
@@ -650,7 +637,7 @@ public sealed class ImportWindow
 
     /// The importer's setting that leaves `kind` out of `file`'s import, or null when it has none.
     [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
-    private static FieldInfo? KindFlag(AssetImport.File file, ImportResourceKind kind)
+    private static ImportSetting? KindFlag(AssetImport.File file, ImportResourceKind kind)
     {
         IFileImporter? importer = file.Importer;
         if ((importer == null) || (file.Options == null))
@@ -662,13 +649,21 @@ public sealed class ImportWindow
         return (name.Length == 0) ? null : file.Options.FindBoolSetting(name);
     }
 
+    /// Every kind a plan may hold, in the order they show (ImportResourceKinds.InOrder); a kind
+    /// with nothing planned is left out.
+    private static List<ImportResourceKind> KindsInOrder()
+    {
+        List<ImportResourceKind> kinds = [];
+        ImportResourceKinds.InOrder(kinds);
+        return kinds;
+    }
+
     /// Whether a kind is left out by its importer's setting.
     [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     private static bool KindLeftOut(AssetImport.File file, ImportResourceKind kind)
     {
-        FieldInfo? setting = KindFlag(file, kind);
-        return (setting != null) && (file.Options != null)
-            && (setting.GetValue(file.Options) is bool on) && !on;
+        ImportSetting? setting = KindFlag(file, kind);
+        return (setting != null) && (setting.Value.GetValue() is bool on) && !on;
     }
 
     /// Whether a file's plan makes a tree under it: more than the one asset a single-file importer
@@ -684,7 +679,7 @@ public sealed class ImportWindow
         }
 
         // A kind left out still has its row, to tick it back.
-        foreach (ImportResourceKind kind in Kinds)
+        foreach (ImportResourceKind kind in KindsInOrder())
         {
             if (KindLeftOut(file, kind))
             {
@@ -1206,28 +1201,42 @@ public sealed class ImportWindow
         }
 
         // Its settings, as its importer declares them, drawn by the inspector's property editors,
-        // written straight through to the options.
+        // written straight through: the importer's own, then each set added beside them (a
+        // plugin's part of a model import), a grid each.
         if ((file.Options != null) && file.Options.HasSettings())
         {
-            ImportOptions options = file.Options;
-            m_settings = new FieldPropertySource(options.GetType(), 1,
-                slot => options, apply => apply(0, options));
+            List<object> targets = [file.Options];
+            foreach (ImportOptions.AddedSettings added in file.Options.AllAdded)
+            {
+                if (added.Settings != null)
+                {
+                    targets.Add(added.Settings);
+                }
+            }
 
-            // A change brings the settings that follow from it (its importer's to say: a texture's
-            // colour space with its usage), and shows in the preview at once (a sound's trim shaded
-            // on its waveform).
-            m_settings.SetOnCommitted(path => SettingChanged(index, path));
+            foreach (object target in targets)
+            {
+                FieldPropertySource source = new FieldPropertySource(target.GetType(), 1,
+                    slot => target, apply => apply(0, target));
 
-            // Each setting beside what its importer says it does to this file, or disabled with why
-            // it cannot apply.
-            m_settings.SetOnDescribe((path, info) => DescribeSetting(index, path, info));
-            m_settingsGrid = new PropertyGrid();
-            m_settingsGrid.AddClass("import-settings");
+                // A change brings the settings that follow from it (its importer's to say: a
+                // texture's colour space with its usage), and shows in the preview at once (a
+                // sound's trim shaded on its waveform).
+                source.SetOnCommitted(path => SettingChanged(index, path));
 
-            // As tall as its settings: what the file makes follows right under them.
-            m_settingsGrid.FitsRows = true;
-            m_settingsGrid.Source = m_settings;
-            m_detail.AddChild(m_settingsGrid);
+                // Each setting beside what its importer says it does to this file, or disabled
+                // with why it cannot apply.
+                source.SetOnDescribe((path, info) => DescribeSetting(index, path, info));
+                PropertyGrid grid = new PropertyGrid();
+                grid.AddClass("import-settings");
+
+                // As tall as its settings: what the file makes follows right under them.
+                grid.FitsRows = true;
+                grid.Source = source;
+                m_detail.AddChild(grid);
+                m_settings.Add(source);
+                m_settingsGrids.Add(grid);
+            }
 
             // The same settings for the drop's other files of this importer, in one click.
             int others = 0;
@@ -1295,7 +1304,7 @@ public sealed class ImportWindow
         }
 
         // A setting a kind row in the tree stands for is that row, not a second switch here.
-        foreach (ImportResourceKind kind in Kinds)
+        foreach (ImportResourceKind kind in KindsInOrder())
         {
             string flag = importer.KindSetting(kind);
             if ((flag.Length > 0) && (flag == path))
@@ -1305,15 +1314,13 @@ public sealed class ImportWindow
             }
         }
 
-        FieldInfo? setting = described.Options.GetType().GetField(path,
-            BindingFlags.Public | BindingFlags.Instance);
-        if (setting == null)
+        if (!described.Options.FindSettingNamed(path, out ImportSetting setting))
         {
             return;
         }
 
-        importer.DescribeSetting(described.Path, described.Options, described.Prepared, setting,
-            out string effect, out string reason);
+        importer.DescribeSetting(described.Path, described.Options, described.Prepared,
+            setting.Field, out string effect, out string reason);
         if (reason.Length > 0)
         {
             info.ReadOnly = true;
@@ -1368,7 +1375,7 @@ public sealed class ImportWindow
             return;
         }
 
-        foreach (ImportResourceKind kind in Kinds)
+        foreach (ImportResourceKind kind in KindsInOrder())
         {
             int count = 0;
             int kept = 0;
@@ -1388,7 +1395,7 @@ public sealed class ImportWindow
 
             // A kind its importer's setting has left out keeps its row, unticked, so it is turned
             // back on where it was turned off.
-            FieldInfo? setting = KindFlag(file, kind);
+            ImportSetting? setting = KindFlag(file, kind);
             bool off = KindLeftOut(file, kind);
             if ((count == 0) && !off)
             {
@@ -1632,17 +1639,17 @@ public sealed class ImportWindow
         m_detail.AddChild(share);
     }
 
-    /// The settings' grid lets go of its source, then both go: the grid out of the detail.
+    /// The settings' grids let go of their sources, then both go: the grids out of the detail.
     private void DropSettings()
     {
-        if (m_settingsGrid != null)
+        foreach (PropertyGrid grid in m_settingsGrids)
         {
-            m_settingsGrid.Source = null;
-            m_settingsGrid.RemoveFromParent();
-            m_settingsGrid = null;
+            grid.Source = null;
+            grid.RemoveFromParent();
         }
 
-        m_settings = null;
+        m_settingsGrids.Clear();
+        m_settings.Clear();
         if (m_partGrid != null)
         {
             m_partGrid.Source = null;
