@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using Diligent.Content;
 using Diligent.Core.IO;
+using Diligent.Editor.Project;
 using Diligent.Engine.DefaultApp;
 using Diligent.Runtime;
 using Diligent.VFS;
@@ -75,6 +77,40 @@ public class PluginDataTests
         {
             Assert.True(data.HasLayer(plugin.Id)
                 == FileSystem.DirectoryExists(IoPath.Join(plugin.PackageDir, "Data")), plugin.Id);
+        }
+    }
+
+    /// The dialogue plugin's content holds a conversation box to start from: a project that
+    /// enables the plugin sees its document and its sheet in Plugins/dialogue, read from the
+    /// package.
+    [Fact]
+    public void TheDialoguePluginsContentHoldsItsConversationBox()
+    {
+        PluginParts.Link();
+        string dir = IoPath.Join(FileSystem.CurrentDirectory, "scratch_plugin_dialogue_box");
+        _ = FileSystem.RemoveDirectoryRecursive(dir);
+        try
+        {
+            Assert.True(EditorProject.Create(dir, "Box").IsOk);
+            using EditorProject? project = EditorProject.Open(dir);
+            Assert.NotNull(project);
+            _ = project.Settings.EnablePlugin("dialogue");
+            project.RelinkPluginContent(new ContentChanges());
+            Instance? document = project.SourceDb.GetInstanceByPath("Plugins/dialogue/DialogueBox");
+            Instance? sheet = project.SourceDb.GetInstanceByPath(
+                "Plugins/dialogue/DialogueBoxSheet");
+            Assert.NotNull(document);
+            Assert.Equal("Diligent.GUI.Pipeline.GuiDocumentAsset", document.TypeName);
+            Assert.NotNull(sheet);
+            Assert.Equal("Diligent.GUI.Pipeline.GuiStyleSheetAsset", sheet.TypeName);
+
+            // Its source in the package.
+            Assert.True(FileSystem.FileExists(
+                project.SourceFile("Plugins/dialogue/DialogueBox.xml")));
+        }
+        finally
+        {
+            _ = FileSystem.RemoveDirectoryRecursive(dir);
         }
     }
 }
