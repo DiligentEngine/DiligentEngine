@@ -437,7 +437,7 @@ public sealed class DialogueRunHost : IDialogueHost
 
         if (BoxOn && BoxPlace(out GuiSubsystem? gui, out ScreenStack? stack))
         {
-            m_box.ShowLine(gui!, stack!, BoxSheet(), notice, speaker);
+            m_box.ShowLine(gui!, stack!, BoxLook(), notice, speaker);
         }
 
         Scene? scene = CurrentScene;
@@ -462,7 +462,7 @@ public sealed class DialogueRunHost : IDialogueHost
     {
         if (BoxOn && BoxPlace(out GuiSubsystem? gui, out ScreenStack? stack))
         {
-            m_box.ShowChoice(gui!, stack!, BoxSheet(), notice);
+            m_box.ShowChoice(gui!, stack!, BoxLook(), notice);
         }
 
         Publish(DialogueEvents.Choice, notice);
@@ -694,19 +694,40 @@ public sealed class DialogueRunHost : IDialogueHost
         return token;
     }
 
-    // The box's sheet: the project's (`StockBoxSheet`) when it loads, else the plugin's.
-    private string BoxSheet()
+    // The box's markup and sheet: the project's (`StockBoxDocument`, `StockBoxSheet`) each when it
+    // loads, else the plugin's built in.
+    private DialogueBoxLook BoxLook()
     {
+        DialogueBoxLook look = new DialogueBoxLook();
+        if (m_settings.StockBoxDocument != Guid.Empty)
+        {
+            GuiDocument? document = Load<GuiDocument>(m_settings.StockBoxDocument);
+            if (document != null)
+            {
+                look.Markup = document.Markup;
+            }
+        }
+
+        if (look.Markup.Length == 0)
+        {
+            look.Markup = DialogueStockBox.Markup;
+        }
+
         if (m_settings.StockBoxSheet != Guid.Empty)
         {
             GuiStyleSheet? sheet = Load<GuiStyleSheet>(m_settings.StockBoxSheet);
             if (sheet != null)
             {
-                return sheet.Css;
+                look.Css = sheet.Css;
             }
         }
 
-        return DialogueStockBox.Sheet;
+        if (look.Css.Length == 0)
+        {
+            look.Css = DialogueStockBox.Sheet;
+        }
+
+        return look;
     }
 
     // The GUI and the run's screen stack the box goes on; false when there are none.

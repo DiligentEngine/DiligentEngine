@@ -6193,7 +6193,7 @@ and Navigation's four make eighteen; the three dropped are AngelScript's.
       package ships: see the Navigation.Pipeline row's finding.
 
 - [x] `Dialogue.Foundation` (483 code, 237 tests; measured 483 code lines over 3 files and 237 test
-      lines over 2, 504 over 3 C# files and 321 over 2, 8 cases). COMPLETE. The dialogue plugin's
+      lines over 2, 504 over 3 C# files and 321 over 2, 9 cases). COMPLETE. The dialogue plugin's
       own types, shared by its every part: a conversation's compiled steps (fifteen kinds, a
       command's arguments among them), the cast its lines' speakers come from (a speaker's moods,
       portraits, clips, voice and the level entity that plays them), and the plugin's project
