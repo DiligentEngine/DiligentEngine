@@ -82,6 +82,33 @@ public sealed class AssetOperations
         }
     }
 
+    /// Why nothing in `group` may change, appended to `outWhy` (nothing when it may): it is a
+    /// plugin's content, read-only here (an official plugin's in an editor distribution).
+    public static void ReadOnlyRefusal(Group group, StringBuilder outWhy)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+        ArgumentNullException.ThrowIfNull(outWhy);
+        if (group.Database.IsReadOnly(group))
+        {
+            _ = outWhy.Append(CultureInfo.InvariantCulture,
+                $"{GroupPicker.ShownName(group)} is a plugin's content, read-only in this editor.");
+        }
+    }
+
+    /// Why `group` may not be renamed, moved or deleted, appended to `outWhy` (nothing when it
+    /// may): it is a plugin's content group (Plugins/&lt;id&gt;) or the one that holds them, which
+    /// follow the plugins the project enables.
+    public static void FixedRefusal(Group group, StringBuilder outWhy)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+        ArgumentNullException.ThrowIfNull(outWhy);
+        if (group.Database.IsFixed(group))
+        {
+            _ = outWhy.Append(GroupPicker.ShownName(group)).Append(
+                " holds the plugins' content: it follows the plugins Project Settings enables.");
+        }
+    }
+
     /// Renames an asset: true when it was (or will be, after a cook), else false with why not
     /// appended to `outWhy`. Its cooked product's name follows, and the default scene's path.
     public bool Rename(Guid id, string name, StringBuilder outWhy)
@@ -97,6 +124,12 @@ public sealed class AssetOperations
         if (instance.Name == name)
         {
             return true;
+        }
+
+        ReadOnlyRefusal(instance.OwningGroup, outWhy);
+        if (outWhy.Length > 0)
+        {
+            return false;
         }
 
         AssetNames.Refusal(instance.OwningGroup, name, outWhy);
@@ -140,6 +173,17 @@ public sealed class AssetOperations
         if (group.Name == name)
         {
             return true;
+        }
+
+        FixedRefusal(group, outWhy);
+        if (outWhy.Length == 0)
+        {
+            ReadOnlyRefusal(group, outWhy);
+        }
+
+        if (outWhy.Length > 0)
+        {
+            return false;
         }
 
         GroupNameRefusal(group.Parent, name, outWhy);
@@ -201,6 +245,16 @@ public sealed class AssetOperations
             return null;
         }
 
+        {
+            StringBuilder refused = new StringBuilder();
+            ReadOnlyRefusal(source.OwningGroup, refused);
+            if (refused.Length > 0)
+            {
+                Notify(NoticeKind.Warning, refused.ToString());
+                return null;
+            }
+        }
+
         if (Locked)
         {
             Wait(() => _ = Duplicate(id), "Duplicate");
@@ -234,6 +288,26 @@ public sealed class AssetOperations
         if ((project == null) || (parent == null))
         {
             return null;
+        }
+
+        {
+            // Nothing new beside the plugins' groups, nor in a read-only one.
+            bool aboveLinks = parent.Database.IsFixed(parent) && !parent.Database.IsLinked(parent);
+            StringBuilder refused = new StringBuilder();
+            if (aboveLinks)
+            {
+                FixedRefusal(parent, refused);
+            }
+            else
+            {
+                ReadOnlyRefusal(parent, refused);
+            }
+
+            if (refused.Length > 0)
+            {
+                Notify(NoticeKind.Warning, refused.ToString());
+                return null;
+            }
         }
 
         if (Locked)
@@ -275,6 +349,18 @@ public sealed class AssetOperations
     {
         ArgumentNullException.ThrowIfNull(to);
         ArgumentNullException.ThrowIfNull(outWhy);
+        ReadOnlyRefusal(to, outWhy);
+        if (outWhy.Length > 0)
+        {
+            return false;
+        }
+
+        if (to.Database.IsFixed(to) && !to.Database.IsLinked(to))
+        {
+            FixedRefusal(to, outWhy);
+            return false;
+        }
+
         int moving = 0;
         foreach (Guid id in ids)
         {
@@ -352,6 +438,22 @@ public sealed class AssetOperations
                 Notify(NoticeKind.Warning, string.Create(CultureInfo.InvariantCulture,
                     $"{instance.Name} stays: {shown} has one of that name."));
                 continue;
+            }
+
+            {
+                StringBuilder refused = new StringBuilder();
+                ReadOnlyRefusal(instance.OwningGroup, refused);
+                if (refused.Length == 0)
+                {
+                    ReadOnlyRefusal(to, refused);
+                }
+
+                if (refused.Length > 0)
+                {
+                    Notify(NoticeKind.Warning, string.Create(CultureInfo.InvariantCulture,
+                        $"{instance.Name} stays: {refused}"));
+                    continue;
+                }
             }
 
             string from = instance.GetPath();
@@ -455,6 +557,21 @@ public sealed class AssetOperations
         if (group.Parent == null)
         {
             return;
+        }
+
+        {
+            StringBuilder refused = new StringBuilder();
+            FixedRefusal(group, refused);
+            if (refused.Length == 0)
+            {
+                ReadOnlyRefusal(group, refused);
+            }
+
+            if (refused.Length > 0)
+            {
+                Notify(NoticeKind.Warning, refused.ToString());
+                return;
+            }
         }
 
         GroupDelete job = new GroupDelete
@@ -756,6 +873,17 @@ public sealed class AssetOperations
         if (instance == null)
         {
             return false;
+        }
+
+        {
+            StringBuilder refused = new StringBuilder();
+            ReadOnlyRefusal(instance.OwningGroup, refused);
+            if (refused.Length > 0)
+            {
+                Notify(NoticeKind.Warning, string.Create(CultureInfo.InvariantCulture,
+                    $"{instance.Name} stays: {refused}"));
+                return false;
+            }
         }
 
         string path = instance.GetPath();

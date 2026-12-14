@@ -816,7 +816,7 @@ public sealed class AssetsView
     {
         int node = m_groupModel.AddNode(parent,
             (group.Parent == null) ? TopGroup : group.Name);
-        m_groupModel.SetIcon(node, "Editor/Icons/folder.svg");
+        m_groupModel.SetIcon(node, GroupIcons.Of(group));
         while (m_treeGroups.Count <= node)
         {
             m_treeGroups.Add(null);
@@ -1061,7 +1061,7 @@ public sealed class AssetsView
         if (row.Group != null)
         {
             shown.Group = true;
-            shown.Glyph = "Editor/Icons/folder.svg";
+            shown.Glyph = GroupIcons.Of(row.Group);
 
             // Its folder says what it is.
             shown.Name = row.Group.Name;

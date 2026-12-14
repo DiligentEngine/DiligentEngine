@@ -705,7 +705,7 @@ public sealed class AssetPickerWindow
     {
         string name = (group.Parent == null) ? AssetsView.TopGroup : group.Name;
         int node = m_groups.AddNode(parent, name);
-        AddSource(node, "Editor/Icons/folder.svg", name, group);
+        AddSource(node, GroupIcons.Of(group), name, group);
         foreach (Group child in group.Groups)
         {
             AddGroup(child, node);

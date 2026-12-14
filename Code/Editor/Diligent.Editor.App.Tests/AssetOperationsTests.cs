@@ -8,6 +8,7 @@ using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.Pipeline.Core;
+using Diligent.VFS;
 using Xunit;
 
 namespace Diligent.Editor.App.Tests;
@@ -498,6 +499,59 @@ public class AssetOperationsTests
         bed.Cook!.Update();
         Assert.Same(bed.Town, bed.Crate.OwningGroup);
         Assert.Same(bed.Top, bed.Barrel.OwningGroup);
+    }
+
+    /// A plugin's content: its group shows a linked folder and keeps its place; a read-only one's
+    /// records stay as they are, each refusal saying why, and nothing new is made beside the
+    /// plugins' groups.
+    [Fact]
+    public void APluginsContentGroupKeepsItsPlaceAndReadOnlyContentRefusesChangeSayingWhy()
+    {
+        using Bed bed = new Bed("scratch_asset_ops_plugin");
+        string torchDir = System.IO.Path.Join(bed.Dir, "Torch");
+        {
+            NativeFileSystem package = new NativeFileSystem(torchDir);
+            ContentDatabase database = new ContentDatabase(package,
+                Diligent.Xml.Serialization.XmlFormat.XmlSerializerFactory(), "xasset");
+            Instance made = database.RootGroup.CreateInstance("Flame", bed.TypeName)!;
+            Assert.True(made.WriteObject(new OpsAsset()).IsOk);
+        }
+
+        NativeFileSystem? mount = bed.Project.SourceDb.Mount as NativeFileSystem;
+        Assert.NotNull(mount);
+        mount.Link("Plugins/torch", torchDir, true);
+        ContentChanges changes = new ContentChanges();
+        bed.Project.SourceDb.Refresh(["Plugins/torch/Flame.xasset"], changes);
+        Assert.Single(changes.Added);
+        Guid flame = changes.Added[0];
+        Group? plugins = bed.Top.GetGroup("Plugins");
+        Assert.NotNull(plugins);
+        Group? torch = plugins.GetGroup("torch");
+        Assert.NotNull(torch);
+
+        Assert.Equal("Editor/Icons/folder-link.svg", GroupIcons.Of(torch));
+        Assert.Equal("Editor/Icons/folder.svg", GroupIcons.Of(plugins));
+        Assert.Equal("Editor/Icons/folder.svg", GroupIcons.Of(bed.Town));
+
+        StringBuilder why = new StringBuilder();
+        Assert.False(bed.Ops.RenameGroup(torch, "Candle", why));
+        Assert.Contains("plugins", why.ToString(), StringComparison.Ordinal);
+        _ = why.Clear();
+        Assert.False(bed.Ops.RenameGroup(plugins, "Mods", why));
+        Assert.Contains("plugins", why.ToString(), StringComparison.Ordinal);
+        _ = why.Clear();
+        Assert.False(bed.Ops.Rename(flame, "Ember", why));
+        Assert.Contains("read-only", why.ToString(), StringComparison.Ordinal);
+        Assert.Null(bed.Ops.CreateGroup(plugins));
+        Assert.Null(bed.Ops.CreateGroup(torch));
+        Assert.Null(bed.Ops.Duplicate(flame));
+        _ = why.Clear();
+        Assert.False(bed.Ops.CanMove([bed.Crate.Id], torch, why));
+        Assert.Contains("read-only", why.ToString(), StringComparison.Ordinal);
+        Assert.False(bed.Ops.DeleteOne(flame));
+        Assert.NotNull(bed.Project.SourceDb.GetInstance(flame));
+        Assert.Equal("Flame", bed.Project.SourceDb.GetInstance(flame)!.Name);
+        Assert.True(FileSystem.FileExists(System.IO.Path.Join(torchDir, "Flame.xasset")));
     }
 
     /// Content (Crate, Barrel, Town (Bell)), each written, open in an editor context; the

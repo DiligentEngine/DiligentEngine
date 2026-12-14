@@ -9,6 +9,20 @@ namespace Diligent.Editor.App;
 // lit, and the search finds a group by its name, keeping the groups above it so two of one name read
 // apart. Its key is the group's place: "Content", or "Content/" and its path.
 
+/// A group's icon: a folder, and a linked folder for a link's group (a plugin's content,
+/// Plugins/&lt;id&gt;), so it is told from the project's own at a glance.
+public static class GroupIcons
+{
+    public const string Folder = "Editor/Icons/folder.svg";
+    public const string LinkedFolder = "Editor/Icons/folder-link.svg";
+
+    public static string Of(Group group)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+        return group.Database.IsLinked(group) ? LinkedFolder : Folder;
+    }
+}
+
 /// The group picker's request, and the group a key names: Picker opens it.
 public static class GroupPicker
 {
@@ -90,7 +104,7 @@ public static class GroupPicker
     {
         PickerItem item = request.Add(KeyOf(group),
             (group.Parent == null) ? Top : group.Name);
-        item.Glyph = "Editor/Icons/folder.svg";
+        item.Glyph = GroupIcons.Of(group);
         item.Depth = depth;
         foreach (Group child in group.Groups)
         {

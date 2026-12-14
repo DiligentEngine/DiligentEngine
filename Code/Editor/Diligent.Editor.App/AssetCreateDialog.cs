@@ -209,7 +209,7 @@ public sealed class AssetCreate
     {
         int node = m_model.AddNode(parent,
             (group.Parent == null) ? GroupPicker.Top : group.Name);
-        m_model.SetIcon(node, "Editor/Icons/folder.svg");
+        m_model.SetIcon(node, GroupIcons.Of(group));
         while (m_groups.Count <= node)
         {
             m_groups.Add(null);
