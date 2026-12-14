@@ -644,7 +644,8 @@ Started, in file order rather than as one commit:
       having is the passthrough: a section whose type this build cannot create is kept VERBATIM
       and re-emitted by the next save, so running an older build once does not silently delete a
       newer file's settings, and a plugin's section registering after the file was read is still
-      read when first asked for. 21 cases, the Beef's 21, every round trip run on BOTH backends
+      read when first asked for, under a former name too once its rename registers. 22 cases, the
+      Beef's 22, every round trip run on BOTH backends
       because preserving a section means capturing raw bytes and a text and a positional backend
       do that very differently
 - [x] `Heightfield` (672 code, 442 tests; measured 629 code and 639 test lines). A square grid of

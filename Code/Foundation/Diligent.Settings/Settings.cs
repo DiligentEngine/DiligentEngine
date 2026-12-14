@@ -209,7 +209,9 @@ public sealed class Settings
     /// its type is still unknown, or it does not read.
     ///
     /// A plugin's preferences need this: its section types register as the project opens, after
-    /// the user's settings file was read, so the file's section for them was kept.
+    /// the user's settings file was read, so the file's section for them was kept. A section kept
+    /// under a former name of `typeName` is adopted too: an editor library that moves a type
+    /// registers the rename with the type, after the file was read.
     private SettingsSection? AdoptKept(string typeName)
     {
         if ((m_loadFactory == null) || (m_loadRegistry == null))
@@ -220,7 +222,9 @@ public sealed class Settings
         for (int i = 0; i < m_unknown.Count; i++)
         {
             UnknownSection kept = m_unknown[i];
-            if (!string.Equals(kept.TypeName, typeName, StringComparison.Ordinal))
+            if (!string.Equals(kept.TypeName, typeName, StringComparison.Ordinal)
+                && (!SerializableRenames.TryCurrentName(kept.TypeName, out string? current)
+                    || !string.Equals(current, typeName, StringComparison.Ordinal)))
             {
                 continue;
             }

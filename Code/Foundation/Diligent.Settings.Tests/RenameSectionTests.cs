@@ -44,4 +44,34 @@ public class RenameSectionTests
         Assert.Contains(current, text, StringComparison.Ordinal);
         Assert.DoesNotContain(former, text, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void ASectionKeptUnderAFormerNameIsAdoptedWhenItsTypeAndRenameRegisterLate()
+    {
+        SerializerFactory factory = XmlSerializerFactory();
+
+        MemoryStream stored = new MemoryStream();
+        {
+            Settings source = new Settings();
+            source.Section<BeforeLate.Prefs>().Count = 7;
+            Assert.True(source.Save(stored, factory).IsOk);
+        }
+
+        // Read before the library that now holds the type registers it: the section is kept.
+        SerializableRegistry registry = new SerializableRegistry();
+        Settings loaded = new Settings();
+        Assert.Equal(0, stored.Seek(0, System.IO.SeekOrigin.Begin));
+        Assert.True(loaded.Load(stored, factory, registry).IsOk);
+        Assert.Equal(1, loaded.UnknownSectionCount);
+        Assert.Null(loaded.Find<AfterLate.Prefs>());
+
+        // The library registers its type and the rename: the kept section is read as it.
+        registry.Register(AfterLate.Prefs.StableTypeId, () => new AfterLate.Prefs());
+        SerializableRenames.Register(typeof(BeforeLate.Prefs).FullName!,
+            typeof(AfterLate.Prefs).FullName!);
+        AfterLate.Prefs? adopted = loaded.Find<AfterLate.Prefs>();
+        Assert.NotNull(adopted);
+        Assert.Equal(7, adopted.Count);
+        Assert.Equal(0, loaded.UnknownSectionCount);
+    }
 }

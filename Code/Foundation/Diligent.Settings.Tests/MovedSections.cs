@@ -20,3 +20,21 @@ namespace Diligent.Settings.Tests.After
         public int Count;
     }
 }
+
+namespace Diligent.Settings.Tests.BeforeLate
+{
+    [Serialized(1)]
+    internal sealed partial class Prefs
+    {
+        public int Count;
+    }
+}
+
+namespace Diligent.Settings.Tests.AfterLate
+{
+    [Serialized(1)]
+    internal sealed partial class Prefs
+    {
+        public int Count;
+    }
+}
