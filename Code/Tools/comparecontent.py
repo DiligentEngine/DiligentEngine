@@ -340,8 +340,12 @@ def main():
             for path, was, now in bucket:
                 into.append("%-46s %-30s was %-26s now %s" % (where, path, was, now))
 
-    waivers = accepted_rows(new_project, old_project)
-    accepted = [row for row in differing if any(w in row for w in waivers)]
+    # Matched with the whitespace collapsed on both sides: a row is padded into columns, so how
+    # many spaces fall between an asset's name and its field is a property of the longest name in
+    # the run, not of the difference.
+    waivers = [" ".join(w.split()) for w in accepted_rows(new_project, old_project)]
+    flat = {row: " ".join(row.split()) for row in differing}
+    accepted = [row for row in differing if any(w in flat[row] for w in waivers)]
     differing = [row for row in differing if row not in accepted]
 
     print("paired %d asset(s) of %d in the old project, %d in the new: %d authored, %d imported"
