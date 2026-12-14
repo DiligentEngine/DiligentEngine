@@ -16,7 +16,7 @@ ported, or ported but not ticked, is worse than no record at all.
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
 | modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block, its one greenfield row now partly in (the behaviour cook landed as Behavior.Pipeline; the editor side of it is what remains), the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
 | `.bf` files left to translate | 11 under `Code/`, and they are the recorded holds: Core's SIMD math and its suite, GUI.Gamekit's screen stack case, the two Integration suites that read a sample project, Integration.Mcp's sample projects case, and the CullBench study, which is a judgement rather than a port. THE SCRIPTING TREE AND THE ANGELSCRIPT PLUGIN ARE GONE, 163 files deleted rather than carried: the scripting decision dropped them and a ledger that still listed them read as work owed. The GUI sandbox's three went with them, its code page being the script half and the other two the editor mock. |
-| imported from Sedulous at | `e0f49973`, 2026-12-05, `Samples: a web check that destroyed GPU resources outlive their work` |
+| imported from Sedulous at | `04c6a971`, 2026-12-13, `Editor: the sheet drops three rules left from the design mock` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
 
 The ledger is git, not this table. Recount before editing the numbers above:
@@ -5217,13 +5217,14 @@ scripting decision does not port. The script MCP tools and the script creators w
       the properties here would stop those templates building. They are renamed when that project
       is.
 
-      ITS SUITES ARE ACROSS AS `Editor.Project.Tests`, beside the library, all 121 cases of them
-      (measured 2026-12-11): `ProjectBuildTests` (11), `ProjectRegistryTests` (13),
-      `ExportTemplateTests` (21), `ContentWatcherTests` (9), `ProjectFilePlacementTests` (5),
+      ITS SUITES ARE ACROSS AS `Editor.Project.Tests`, beside the library, all 134 cases of them
+      (measured 2026-12-14): `ProjectBuildTests` (12), `ProjectRegistryTests` (13),
+      `ExportTemplateTests` (24), `ExportDriverTests` (26), `ExportDriverShaderTests` (3),
+      `ExportAndroidTests` (4), `ContentWatcherTests` (9), `ProjectFilePlacementTests` (5),
       `EditorProjectTests` (9), `EditorLogBufferTests` (8), `GamePackageTests` (3),
       `CodeToolingTests` (3), `McpFoldersTests` (3), `EditorCookServiceTests` (4),
-      `ToolPluginsTests` (1), `PluginContentTests` (5, since: the plugins' content linked
-      into a project) and the two that are what the script languages left behind. The Beef
+      `ToolPluginsTests` (3) and `PluginContentTests` (5, since: the plugins' content linked
+      into a project). The Beef
       kept every one of them in `Sedulous.Editor.Core.Tests`, which also holds the editor
       context's; they live beside what they test now and Editor.Core keeps its own.
 
@@ -5254,8 +5255,8 @@ scripting decision does not port. The script MCP tools and the script creators w
       engine reaches yet. `EditorProjectLanguageTests`' three cases become two that pin the
       question answering EMPTY, since `LanguagesBecamePlugins` is empty here.
 
-      `ExportDriverTests` IS IN, the Beef's largest at 1,268 lines: 27 of its 29 cases, split
-      into the driver's own (`ExportDriverTests`, 20) and the three that cook shaders
+      `ExportDriverTests` IS IN, the Beef's largest: 29 of its 31 cases (2026-12-14), split
+      into the driver's own (`ExportDriverTests`, 26) and the three that cook shaders
       (`ExportDriverShaderTests`), which is where the row's time goes. The whole export runs end
       to end in them: a dist pak the player loads back with its scene and mesh resolving through
       the factories, the closure pruned and reported, a scene to prefab to asset chain kept, the
@@ -6720,7 +6721,7 @@ driven from script, and there is no script host to drive it.
       sample's code and lands with the samples. `NavigationEditorTests` (120 lines, 1 case) is IN,
       with the Navigation.Editor row that unblocked it.
 - [~] `Integration.Mcp` (0 code, 4,916 tests over 22 files, 61 cases). ALL BUT THE SAMPLE
-      PROJECTS: 4,486 of those lines over 19 files, as 5,126 over 20 C# files, 53 cases from the
+      PROJECTS: 4,486 of those lines over 19 files, as 5,126 over 20 C# files, 56 cases from the
       Beef's 61, one skipping off Linux. The tools an agent drives, over real projects on disk:
       create, open and inspect; the asset tools (list, info, import with its claimant ruling and
       its options, create, cook, rename, delete with its source file, uses and the project's
