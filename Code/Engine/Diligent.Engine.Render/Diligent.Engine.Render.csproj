@@ -31,7 +31,7 @@
     <ProjectReference Include="..\..\Foundation\Diligent.Shaders\Diligent.Shaders.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Profiling\Diligent.Profiling.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Vfs\Diligent.Vfs.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Geometry.Resource\Diligent.Geometry.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Models.Resource\Diligent.Models.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Materials.Resource\Diligent.Materials.Resource.csproj" />

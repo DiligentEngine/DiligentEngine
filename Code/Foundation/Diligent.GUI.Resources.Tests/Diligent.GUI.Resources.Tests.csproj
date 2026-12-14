@@ -16,7 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.GUI.Resources\Diligent.GUI.Resources.csproj" />
-    <ProjectReference Include="..\Diligent.Vfs\Diligent.Vfs.csproj" />
+    <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
   </ItemGroup>
 
 </Project>

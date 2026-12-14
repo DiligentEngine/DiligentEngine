@@ -19,7 +19,7 @@
     <ProjectReference Include="..\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Audio.Resource\Diligent.Audio.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Input.Resource\Diligent.Input.Resource.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.VFS.Pak\Diligent.VFS.Pak.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Vfs.Pak\Diligent.Vfs.Pak.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
   </ItemGroup>
 

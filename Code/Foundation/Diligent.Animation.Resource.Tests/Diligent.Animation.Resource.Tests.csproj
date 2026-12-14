@@ -16,7 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Animation.Resource\Diligent.Animation.Resource.csproj" />
-    <ProjectReference Include="..\Diligent.Vfs\Diligent.Vfs.csproj" />
+    <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
     <!-- The legacy read case inspects the XML a clip record writes. -->
     <ProjectReference Include="..\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
   </ItemGroup>

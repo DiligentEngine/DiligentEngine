@@ -20,7 +20,7 @@
     <ProjectReference Include="..\Diligent.Engine.Physics\Diligent.Engine.Physics.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Vfs\Diligent.Vfs.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
   </ItemGroup>
 
   <ItemGroup>
