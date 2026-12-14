@@ -41,6 +41,14 @@ internal sealed unsafe class DxBackend : IBackend
     {
         ValidationEnabled = enableValidation;
 
+        // Off Windows there is no Direct3D to load, and the first call into it would throw
+        // DllNotFoundException rather than fail: said as a result, so a caller asking every
+        // backend in turn (and a suite that skips without a device) sees a refusal.
+        if (!OperatingSystem.IsWindows())
+        {
+            return ErrorCode.NotSupported;
+        }
+
         // The same announcement the Vulkan backend makes: a profile taken with the debug layer
         // on measures the layer, not the engine.
         if (enableValidation)
