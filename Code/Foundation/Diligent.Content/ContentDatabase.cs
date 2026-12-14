@@ -91,6 +91,32 @@ public sealed class ContentDatabase : IContentDatabase
 
     public Group RootGroup => m_root;
 
+    /// Whether `group` is a link: its folder is another folder on disk (a plugin's content,
+    /// Plugins/&lt;id&gt;), which stays where it is.
+    public bool IsLinked(Group group)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+        return (Mount is IWritableFileSystem writable) && (group.Parent != null)
+            && writable.IsLink(group.GetPath());
+    }
+
+    /// Whether `group` keeps its place: a link's group, or the one above links (Plugins), which no
+    /// rename, move or delete through the database touches.
+    public bool IsFixed(Group group)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+        return (Mount is IWritableFileSystem writable) && (group.Parent != null)
+            && writable.IsFixed(group.GetPath());
+    }
+
+    /// Whether nothing under `group` may change (a read-only link's content: an official plugin's
+    /// in an editor distribution).
+    public bool IsReadOnly(Group group)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+        return (Mount is not IWritableFileSystem writable) || writable.IsReadOnly(group.GetPath());
+    }
+
     /// Every guid two records claim, each logged as it was found; tooling can name both.
     public IReadOnlyList<DuplicateId> DuplicateIds => m_duplicates;
 

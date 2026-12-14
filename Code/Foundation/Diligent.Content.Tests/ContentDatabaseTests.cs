@@ -1114,6 +1114,18 @@ public class ContentDatabaseTests
             Assert.NotNull(database.GetInstance(id));
             Assert.True(FileExists(Path.Join(torch, "flame.asset")));
 
+            // What the editor asks of a group: the link's is linked, fixed and read-only; the one
+            // above it is fixed only; the project's own is none of them.
+            Group torchGroup = record.OwningGroup;
+            Group above = torchGroup.Parent!;
+            Assert.Same(database, torchGroup.Database);
+            Assert.True(database.IsLinked(torchGroup) && database.IsFixed(torchGroup)
+                && database.IsReadOnly(torchGroup));
+            Assert.True(!database.IsLinked(above) && database.IsFixed(above)
+                && !database.IsReadOnly(above));
+            Assert.True(!database.IsLinked(mine) && !database.IsFixed(mine)
+                && !database.IsReadOnly(mine));
+
             // The link's group, and the one above it, keep their place.
             Group? plugins = database.RootGroup.GetGroup("Plugins");
             Assert.NotNull(plugins);

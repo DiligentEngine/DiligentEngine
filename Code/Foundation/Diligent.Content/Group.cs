@@ -31,6 +31,9 @@ public sealed class Group
 
     public Group? Parent { get; }
 
+    /// The database it is in.
+    public ContentDatabase Database => m_database;
+
     public IReadOnlyList<Group> Groups => m_groups;
 
     public IReadOnlyList<Instance> Instances => m_instances;

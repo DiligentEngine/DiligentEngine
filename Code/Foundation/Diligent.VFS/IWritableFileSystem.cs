@@ -35,4 +35,8 @@ public interface IWritableFileSystem
     /// folder, or one on the way to a link): it cannot be moved or deleted, so nothing under it may
     /// be emptied out for a delete either. Default: none is.
     bool IsFixed(string path) => false;
+
+    /// Whether the folder <paramref name="path"/> is a link: another folder on disk shown at that
+    /// path (a plugin's content). Default: none is.
+    bool IsLink(string path) => false;
 }
