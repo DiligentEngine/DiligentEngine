@@ -182,6 +182,8 @@ public static class PipelineRegistration
         _ = registry.Register(new ShaderAssetBuilder(dataRoot));
         _ = registry.Register(new InputMapAssetBuilder());
         _ = registry.Register(new ModelManifestAssetBuilder());
+        // The collision cook asks the project's physics backend; Jolt is the engine's own.
+        Diligent.Physics.JoltPhysics.Register();
         _ = registry.Register(new CollisionShapeAssetBuilder());
         _ = registry.Register(new PhysicalMaterialAssetBuilder());
         _ = registry.Register(new EnvironmentProfileAssetBuilder());

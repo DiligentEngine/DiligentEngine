@@ -1,4 +1,6 @@
+using System;
 using Diligent.Content;
+using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Geometry;
 using Diligent.Geometry.Pipeline;
@@ -27,6 +29,36 @@ public sealed class CollisionShapeCookTests
     private const string MeshAssetType = "Diligent.Geometry.Pipeline.StaticMeshAsset";
     private const string MeshProductType = "Diligent.Geometry.StaticMeshSource";
     private const string ShapeProductType = "Diligent.Physics.Resource.CollisionShapeSource";
+
+    /// A backend that cooks with Jolt's cook but names its cache as its own, counting the cooks.
+    private sealed class CookingBackend : IPhysicsBackend
+    {
+        public int Cooks { get; private set; }
+
+        public string Id => "cooking";
+
+        public PhysicsFeatures Features => new PhysicsFeatures();
+
+        public IPhysicsWorld? CreateWorld(PhysicsWorldSettings settings) => null;
+
+        public bool CookConvexHull(ReadOnlySpan<Float3> points, float tolerance,
+            CookedShape outShape)
+        {
+            Cooks++;
+            bool ok = ShapeCooking.CookConvexHull(points, outShape, tolerance);
+            outShape.CacheBackend = Id;
+            return ok;
+        }
+
+        public bool CookTriangleMesh(ReadOnlySpan<Float3> positions, ReadOnlySpan<uint> indices,
+            ReadOnlySpan<uint> slots, CookedShape outShape)
+        {
+            Cooks++;
+            bool ok = ShapeCooking.CookTriangleMesh(positions, indices, slots, outShape);
+            outShape.CacheBackend = Id;
+            return ok;
+        }
+    }
 
     /// Both cook kinds produce a shape that loads and drives a real body. A triangle mesh has to be
     /// static; a hull may fall.
@@ -176,6 +208,24 @@ public sealed class CollisionShapeCookTests
             Assert.NotNull(shape);
             Assert.True(shape.Convex);
             Assert.NotEmpty(shape.Cache);
+            Assert.Equal(JoltPhysics.BackendId, shape.CacheBackend);
+
+            // The project's backend cooks, and is in the cook key: another backend's cook recooks.
+            CollisionShapeAssetBuilder builder = new CollisionShapeAssetBuilder();
+            ulong joltKey = builder.EnvironmentHash;
+            Assert.NotEqual(0ul, joltKey);
+            CookingBackend cooking = new CookingBackend();
+            PhysicsBackends.Register(cooking);
+            Assert.True(PhysicsBackends.SetActive("cooking"));
+            Assert.NotEqual(joltKey, builder.EnvironmentHash);
+            Assert.True(builder.Build(asset, context).IsOk);
+            Assert.Equal(1, cooking.Cooks);
+            asset.Cook = CollisionCookKind.TriangleMesh;
+            Assert.True(builder.Build(asset, context).IsOk);
+            Assert.Equal(2, cooking.Cooks);
+            Assert.True(PhysicsBackends.SetActive(JoltPhysics.BackendId));
+            Assert.Equal(joltKey, builder.EnvironmentHash);
+            Assert.True(PhysicsBackends.Unregister("cooking"));
         }
         finally
         {
@@ -245,6 +295,7 @@ public sealed class CollisionShapeCookTests
 
     private static void Register()
     {
+        JoltPhysics.Register(); // the backend the cook asks
         PhysicsPipeline.RegisterAll();
         PhysicsResources.RegisterAll();
         GeometryPipeline.RegisterAll();

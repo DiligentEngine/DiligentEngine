@@ -1,3 +1,5 @@
+using System;
+using Diligent.Core;
 using Xunit;
 
 using static Diligent.Physics.Tests.PhysicsFixture;
@@ -27,6 +29,12 @@ public sealed class PhysicsBackendTests
             Made++;
             return new PhysicsWorld(settings);
         }
+
+        public bool CookConvexHull(ReadOnlySpan<Float3> points, float tolerance,
+            CookedShape outShape) => false;
+
+        public bool CookTriangleMesh(ReadOnlySpan<Float3> positions, ReadOnlySpan<uint> indices,
+            ReadOnlySpan<uint> slots, CookedShape outShape) => false;
     }
 
     [Fact]

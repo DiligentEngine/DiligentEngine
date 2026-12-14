@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using Diligent.Core;
 
 namespace Diligent.Physics;
 
@@ -50,6 +52,20 @@ public interface IPhysicsBackend
 
     /// A new world, the caller's (disposed by it); null when it cannot make one.
     IPhysicsWorld? CreateWorld(PhysicsWorldSettings settings);
+
+    // Cooking: the collision cook asks the project's backend, and its id is in the cook key.
+
+    /// A convex hull of `points`, within this backend's limits: the hull's corners and faces as
+    /// the geometry, and the backend's own prepared form as the cache. `tolerance` trades corners
+    /// for fidelity (a point may sit this far outside; larger is simpler). False on degenerate
+    /// input (fewer than four points, or four in one plane).
+    bool CookConvexHull(ReadOnlySpan<Float3> points, float tolerance, CookedShape outShape);
+
+    /// A static triangle mesh: its triangles with area (a material slot each, `slots` empty: all
+    /// nought) as the geometry, and the backend's prepared form as the cache. False on empty or
+    /// malformed input, or when no triangle has area.
+    bool CookTriangleMesh(ReadOnlySpan<Float3> positions, ReadOnlySpan<uint> indices,
+        ReadOnlySpan<uint> slots, CookedShape outShape);
 }
 
 /// The backends registered; a scene's world comes from the active one.
@@ -155,6 +171,14 @@ public sealed class JoltPhysicsBackend : IPhysicsBackend
     };
 
     public IPhysicsWorld? CreateWorld(PhysicsWorldSettings settings) => new PhysicsWorld(settings);
+
+    public bool CookConvexHull(ReadOnlySpan<Float3> points, float tolerance,
+        CookedShape outShape) =>
+        ShapeCooking.CookConvexHull(points, outShape, tolerance);
+
+    public bool CookTriangleMesh(ReadOnlySpan<Float3> positions, ReadOnlySpan<uint> indices,
+        ReadOnlySpan<uint> slots, CookedShape outShape) =>
+        ShapeCooking.CookTriangleMesh(positions, indices, slots, outShape);
 }
 
 public static class JoltPhysics

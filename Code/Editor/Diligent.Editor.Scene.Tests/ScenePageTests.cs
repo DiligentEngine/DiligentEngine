@@ -1856,6 +1856,12 @@ public class ScenePageTests
         public Diligent.Physics.IPhysicsWorld? CreateWorld(
             Diligent.Physics.PhysicsWorldSettings settings) =>
             new Diligent.Physics.PhysicsWorld(settings);
+
+        public bool CookConvexHull(ReadOnlySpan<Float3> points, float tolerance,
+            Diligent.Physics.CookedShape outShape) => false;
+
+        public bool CookTriangleMesh(ReadOnlySpan<Float3> positions, ReadOnlySpan<uint> indices,
+            ReadOnlySpan<uint> slots, Diligent.Physics.CookedShape outShape) => false;
     }
 
     /// A physics component the active backend cannot run as authored has a note saying so.

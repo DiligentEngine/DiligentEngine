@@ -1,3 +1,4 @@
+using System;
 using System.Text;
 using Diligent.Core;
 using Diligent.Physics;
@@ -24,6 +25,12 @@ public sealed class PhysicsBackendSceneTests
             Made++;
             return new PhysicsWorld(settings);
         }
+
+        public bool CookConvexHull(ReadOnlySpan<Float3> points, float tolerance,
+            CookedShape outShape) => false;
+
+        public bool CookTriangleMesh(ReadOnlySpan<Float3> positions, ReadOnlySpan<uint> indices,
+            ReadOnlySpan<uint> slots, CookedShape outShape) => false;
     }
 
     [Fact]
@@ -61,6 +68,12 @@ public sealed class PhysicsBackendSceneTests
 
         public IPhysicsWorld? CreateWorld(PhysicsWorldSettings settings) =>
             new PhysicsWorld(settings);
+
+        public bool CookConvexHull(ReadOnlySpan<Float3> points, float tolerance,
+            CookedShape outShape) => false;
+
+        public bool CookTriangleMesh(ReadOnlySpan<Float3> positions, ReadOnlySpan<uint> indices,
+            ReadOnlySpan<uint> slots, CookedShape outShape) => false;
     }
 
     /// What a backend lacks is said, left out or made without, never half made.

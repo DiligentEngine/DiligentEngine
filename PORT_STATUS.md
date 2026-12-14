@@ -551,7 +551,8 @@ Started, in file order rather than as one commit:
         triangles and slots in no backend's terms, with the backend's binary shape beside it as a
         CACHE named by the backend that made it; a world prepares a cooked shape once and shares it
         by handle, and the world comes from an `IPhysicsBackend` behind `IPhysicsWorld`
-        (`PhysicsBackends`, Jolt the one registered)
+        (`PhysicsBackends`, Jolt the one registered), which also cooks hulls and meshes for the
+        collision cook
   - [x] `PhysicsWorld` (1,650 lines) and its world triangles: the layer tables the broad phase and
         the pair filter are driven by, bodies, the four queries, the per body pair contact
         bookkeeping, characters and the five joint kinds. Split across six partial declarations on
@@ -3951,7 +3952,9 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       into a convex hull or into a triangle mesh carrying a material slot per face and draws the
       debug outline from the cooked GEOMETRY's triangles (so it describes what the engine has, not
       what went in), and the New Asset creators. The builder is at Version 2, the record having
-      become geometry and cache. The shape names its mesh by identity as a hash chained read,
+      become geometry and cache. The ACTIVE backend cooks (`IPhysicsBackend.CookConvexHull` and
+      `CookTriangleMesh`), its id hashed into the builder's `EnvironmentHash` so changing backends
+      recooks every shape; `PipelineRegistration` registers Jolt beside the builder. The shape names its mesh by identity as a hash chained read,
       and accepts either the mesh's cooked product or the asset that embeds the same source,
       because which one a database resolves to is what differs between an editor cook and a
       headless one.
