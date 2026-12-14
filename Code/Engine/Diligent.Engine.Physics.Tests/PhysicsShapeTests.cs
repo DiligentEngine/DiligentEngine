@@ -33,14 +33,10 @@ public sealed class PhysicsShapeTests
             }
         }
 
-        List<byte> blob = [];
-        Assert.True(ShapeCooking.CookConvexHull(CollectionsMarshal.AsSpan(corners), blob));
-        CollisionShape shape = new CollisionShape
-        {
-            // What the cook records for a hull.
-            Convex = true,
-            Blob = blob.ToArray(),
-        };
+        CookedShape cooked = new CookedShape();
+        Assert.True(ShapeCooking.CookConvexHull(CollectionsMarshal.AsSpan(corners), cooked));
+        CollisionShape shape = new CollisionShape();
+        shape.Assign(cooked);
 
         using PhysicsPlayScene play = new PhysicsPlayScene();
         _ = play.AddFloor();

@@ -1,23 +1,55 @@
+using System;
 using System.Collections.Generic;
+using Diligent.Core;
 using Diligent.Core.Serialization;
 
 namespace Diligent.Physics.Resource;
 
-/// The cooked record for a collision shape.
+/// The cooked record for a collision shape: the geometry (the truth, in no backend's terms) and
+/// one backend's prepared form of it as a cache. Points are flat floats, three per point; the
+/// indices are three per triangle (a hull's faces, or the mesh).
 ///
-/// The blob is the backend's own binary shape state, and the outline is the debug triangles CACHED
-/// beside it: a gizmo draws the shape without restoring it, which a debug view would otherwise do
-/// every frame for every collider on screen.
-[Serialized(1)]
+/// Version 2: the geometry replaced the backend's blob and its outline.
+[Serialized(2)]
 public sealed partial class CollisionShapeSource
 {
-    /// Informational only, since the blob describes itself. It is what an inspector reads to say
-    /// whether the shape may be dynamic without restoring it to find out.
+    /// A hull, which may be dynamic, rather than a triangle mesh.
     public bool Convex;
 
-    /// The backend's binary shape state.
-    public List<byte> ShapeBlob = [];
+    public List<float> Points = [];
 
-    /// The debug triangles as flat floats: three per vertex, nine per triangle.
-    public List<float> Outline = [];
+    public List<uint> Indices = [];
+
+    /// A mesh's material slot per triangle (empty: all nought).
+    public List<uint> TriangleSlots = [];
+
+    /// The backend that made Cache ("jolt"); empty: none.
+    public string CacheBackend = "";
+
+    /// That backend's binary shape state.
+    public List<byte> Cache = [];
+
+    /// Takes a cook's result.
+    public void Assign(CookedShape cooked)
+    {
+        ArgumentNullException.ThrowIfNull(cooked);
+
+        ShapeGeometry geometry = cooked.Geometry;
+        Convex = geometry.Convex;
+        Points.Clear();
+        foreach (Float3 p in geometry.Points)
+        {
+            Points.Add(p.X);
+            Points.Add(p.Y);
+            Points.Add(p.Z);
+        }
+
+        Indices.Clear();
+        Indices.AddRange(geometry.Indices);
+        TriangleSlots.Clear();
+        TriangleSlots.AddRange(geometry.TriangleSlots);
+        CacheBackend = cooked.CacheBackend;
+        Cache.Clear();
+        Cache.AddRange(cooked.Cache);
+    }
 }

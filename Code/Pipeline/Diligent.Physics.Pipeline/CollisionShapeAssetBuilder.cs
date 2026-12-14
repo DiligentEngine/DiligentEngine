@@ -22,6 +22,9 @@ public sealed class CollisionShapeAssetBuilder : IAssetBuilder
     /// Its scan reads only the asset, so the cook keeps it while the asset is unchanged.
     public bool ScanReadsOnlyTheAsset => true;
 
+    /// 2: the cooked shape holds its geometry with the backend's shape as a cache.
+    public int Version => 2;
+
     public void ScanDependencies(Asset asset, AssetBuildContext context,
         AssetDependencies outDeps)
     {
@@ -129,11 +132,11 @@ public sealed class CollisionShapeAssetBuilder : IAssetBuilder
             positions.Add(vertices[v].Position);
         }
 
-        List<byte> blob = [];
+        CookedShape cooked = new CookedShape();
         bool ok;
         if (settings.Cook == CollisionCookKind.ConvexHull)
         {
-            ok = ShapeCooking.CookConvexHull(CollectionsMarshal.AsSpan(positions), blob,
+            ok = ShapeCooking.CookConvexHull(CollectionsMarshal.AsSpan(positions), cooked,
                 settings.HullTolerance);
         }
         else
@@ -163,7 +166,7 @@ public sealed class CollisionShapeAssetBuilder : IAssetBuilder
             }
 
             ok = ShapeCooking.CookTriangleMesh(CollectionsMarshal.AsSpan(positions),
-                CollectionsMarshal.AsSpan(indices), CollectionsMarshal.AsSpan(slots), blob);
+                CollectionsMarshal.AsSpan(indices), CollectionsMarshal.AsSpan(slots), cooked);
         }
 
         if (!ok)
@@ -173,25 +176,7 @@ public sealed class CollisionShapeAssetBuilder : IAssetBuilder
             return Result.Fail(ErrorCode.InvalidArgument);
         }
 
-        outSource.Convex = settings.Cook == CollisionCookKind.ConvexHull;
-        outSource.ShapeBlob.Clear();
-        outSource.ShapeBlob.AddRange(blob);
-
-        // The outline is what a debug view draws, pulled back out of the cooked blob so it describes
-        // what the physics engine actually has rather than what went in.
-        List<Float3> triangles = [];
-        outSource.Outline.Clear();
-        if (ShapeCooking.ExtractShapeTriangles(CollectionsMarshal.AsSpan(blob), triangles))
-        {
-            outSource.Outline.Capacity = triangles.Count * 3;
-            foreach (Float3 vertex in triangles)
-            {
-                outSource.Outline.Add(vertex.X);
-                outSource.Outline.Add(vertex.Y);
-                outSource.Outline.Add(vertex.Z);
-            }
-        }
-
+        outSource.Assign(cooked);
         return Result.Ok;
     }
 }

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Diligent.Core;
 
 using static Diligent.Core.Math;
@@ -71,11 +70,20 @@ internal static class PhysicsFixture
         }
     }
 
-    /// A cooked blob as a ShapeDesc takes it. ShapeDesc.Cooked is a ReadOnlyMemory because a
-    /// struct field cannot be a span, and a List is not one, so the bytes are taken out.
-    public static ShapeDesc CookedShape(List<byte> blob) => new ShapeDesc
+    /// A cooked shape as a body carries it: the geometry, and the cache unless `withCache` is
+    /// false.
+    public static ShapeDesc CookedDesc(CookedShape cooked, bool withCache = true)
     {
-        Kind = ShapeKind.Cooked,
-        Cooked = blob.ToArray(),
-    };
+        ShapeDesc shape = new ShapeDesc
+        {
+            Kind = ShapeKind.Cooked,
+            Geometry = cooked.Geometry.View,
+        };
+        if (withCache)
+        {
+            shape.Cache = cooked.Cache;
+        }
+
+        return shape;
+    }
 }

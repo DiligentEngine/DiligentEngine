@@ -205,10 +205,10 @@ public sealed class PhysicsWorldTests
         ];
         uint[] indices = [0, 2, 1, 0, 3, 2];
         uint[] slots = [0, 0];
-        List<byte> blob = [];
-        Assert.True(ShapeCooking.CookTriangleMesh(positions, indices, slots, blob));
+        CookedShape cooked = new CookedShape();
+        Assert.True(ShapeCooking.CookTriangleMesh(positions, indices, slots, cooked));
 
-        ShapeDesc meshShape = CookedShape(blob);
+        ShapeDesc meshShape = CookedDesc(cooked);
         BodyDesc meshBody = new BodyDesc
         {
             Motion = MotionKind.Dynamic,
@@ -283,11 +283,11 @@ public sealed class PhysicsWorldTests
         [
             new Float3(-1, 0, -1), new Float3(1, 0, -1), new Float3(1, 0, 1), new Float3(-1, 0, 1),
         ];
-        List<byte> blob = [];
-        Assert.SkipUnless(ShapeCooking.CookConvexHull(quad, blob),
+        CookedShape cooked = new CookedShape();
+        Assert.SkipUnless(ShapeCooking.CookConvexHull(quad, cooked),
             "this backend refuses a coplanar hull, so the degenerate path is unreachable here");
 
-        ShapeDesc shape = CookedShape(blob);
+        ShapeDesc shape = CookedDesc(cooked);
         BodyDesc flat = new BodyDesc
         {
             Motion = MotionKind.Dynamic,

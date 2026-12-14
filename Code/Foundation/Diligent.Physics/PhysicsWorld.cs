@@ -356,7 +356,7 @@ public sealed unsafe partial class PhysicsWorld : IDisposable
                 break;
 
             case ShapeKind.Cooked:
-                shape = ShapeCooking.Restore(desc.Cooked.Span);
+                shape = ShapeCooking.Build(desc.Geometry, desc.Cache.Span);
                 break;
 
             case ShapeKind.Plane:

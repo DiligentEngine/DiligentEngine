@@ -27,13 +27,17 @@ public sealed class PhysicsResourceTests
         Assert.Equal(ResourceState.Ready, shape.State);
 
         Assert.True(shape.Get.Convex);
-        Assert.NotEmpty(shape.Get.Blob);
-        Assert.NotEmpty(shape.Get.Outline);
-        Assert.Equal(0, shape.Get.Outline.Count % 3); // whole triangles
+        Assert.Equal(8, shape.Get.Geometry.Points.Length); // the cube's corners
+        Assert.Equal(36, shape.Get.Geometry.Indices.Length);
+        Assert.Equal(PhysicsBackend.Id, shape.Get.CacheBackend);
+        Assert.False(shape.Get.CacheFor(PhysicsBackend.Id).IsEmpty);
+        // Another backend's world builds from the geometry.
+        Assert.True(shape.Get.CacheFor("another").IsEmpty);
+        Assert.Equal(36, shape.Get.Outline.Count); // the geometry's triangles, whole
     }
 
-    /// The point of the blob: a body built from it simulates like the shape it was cooked from,
-    /// which is the whole path from the cooker to the world.
+    /// A body built from the cooked shape simulates like the shape it was cooked from, which is the
+    /// whole path from the cooker to the world.
     [Fact]
     public void ACookedShapeCarriesStraightIntoAWorld()
     {
@@ -60,12 +64,13 @@ public sealed class PhysicsResourceTests
 
         BodyDesc drop = new BodyDesc { Position = new Float3(0.0f, 5.0f, 0.0f) };
 
-        // The product's own bytes, as the Beef handed it the product's span: borrowed, and read
-        // only while the body is created.
+        // The product's own geometry and cache, as the Beef handed it the product's spans:
+        // borrowed, and read only while the body is created.
         drop.Shapes.Add(new ShapeDesc
         {
             Kind = ShapeKind.Cooked,
-            Cooked = shape.Get!.Blob,
+            Geometry = shape.Get!.Geometry.View,
+            Cache = shape.Get.CacheFor(PhysicsBackend.Id),
         });
 
         BodyId body = world.CreateBody(drop);

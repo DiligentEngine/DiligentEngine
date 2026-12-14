@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Physics;
@@ -11,20 +10,23 @@ using static Diligent.Core.Math;
 
 namespace Diligent.Engine.Physics;
 
-/// What a described body points into: heightfield samples and the cooked rim of a holed
-/// heightfield. It must outlive the description, until the body is made.
+/// What a described body points into: heightfield samples and the rim of a holed heightfield. It
+/// must outlive the description, until the body is made.
 ///
 /// ARRAYS where the Beef held lists, since a `ShapeDesc` borrows them as memory (decision 33).
 public sealed class BodyBuffers
 {
     public List<float[]> Heights { get; } = [];
 
-    public List<byte[]> Blobs { get; } = [];
+    public List<Float3[]> RimPoints { get; } = [];
+
+    public List<uint[]> RimIndices { get; } = [];
 
     public void Clear()
     {
         Heights.Clear();
-        Blobs.Clear();
+        RimPoints.Clear();
+        RimIndices.Clear();
     }
 }
 
@@ -88,7 +90,8 @@ public static class PhysicsBodies
                 return false;
             }
 
-            own.Cooked = cooked.Blob;
+            own.Geometry = cooked.Geometry.View;
+            own.Cache = cooked.CacheFor(PhysicsBackend.Id);
 
             // Cooked geometry is authored at unit scale, so the entity's scale applies here.
             own.Scale = scale;
@@ -396,7 +399,8 @@ public static class PhysicsBodies
                     return;
                 }
 
-                shape.Cooked = cooked.Blob;
+                shape.Geometry = cooked.Geometry.View;
+                shape.Cache = cooked.CacheFor(PhysicsBackend.Id);
                 shape.Scale = worldScale;
             }
             else if (extra.Shape != ShapeKind.Heightfield)
@@ -454,7 +458,7 @@ public static class PhysicsBodies
         return true;
     }
 
-    /// A holed heightfield's drawn rim as a cooked mesh at the field's place and scale, added to
+    /// A holed heightfield's drawn rim as mesh geometry at the field's place and scale, added to
     /// `rims`; nothing for a heightfield with no partly cut cell.
     private static void AddRim(List<ShapeDesc> rims, ShapeDesc field,
         Heightfield.Heightfield? heightfield, BodyBuffers buffers)
@@ -471,22 +475,19 @@ public static class PhysicsBodies
             return;
         }
 
-        List<byte> cooked = [];
-        if (!ShapeCooking.CookTriangleMesh(CollectionsMarshal.AsSpan(positions),
-            CollectionsMarshal.AsSpan(indices), default, cooked))
-        {
-            return;
-        }
-
-        byte[] blob = cooked.ToArray();
-        buffers.Blobs.Add(blob);
-        rims.Add(new ShapeDesc
+        Float3[] points = positions.ToArray();
+        buffers.RimPoints.Add(points);
+        uint[] triangles = indices.ToArray();
+        buffers.RimIndices.Add(triangles);
+        ShapeDesc rim = new ShapeDesc
         {
             Kind = ShapeKind.Cooked,
-            Cooked = blob,
             Scale = field.Scale,
             LocalPosition = field.LocalPosition,
             LocalRotation = field.LocalRotation,
-        });
+        };
+        rim.Geometry.Points = points;
+        rim.Geometry.Indices = triangles;
+        rims.Add(rim);
     }
 }

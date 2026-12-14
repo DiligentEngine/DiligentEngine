@@ -33,9 +33,9 @@ public static class CookedShapes
         uint[] indices = [0, 1, 2, 0, 2, 3, 3, 2, 4, 3, 4, 5];
         uint[] slots = [1, 1, 2, 2];
 
-        List<byte> blob = [];
-        return ShapeCooking.CookTriangleMesh(positions, indices, slots, blob)
-            ? Wrap(blob, false)
+        CookedShape cooked = new CookedShape();
+        return ShapeCooking.CookTriangleMesh(positions, indices, slots, cooked)
+            ? Wrap(cooked)
             : null;
     }
 
@@ -54,22 +54,18 @@ public static class CookedShapes
         points.Add(new Float3(0.5f, 0.5f, 0.5f));
         points.Add(new Float3(-0.5f, 0.5f, -0.5f));
 
-        List<byte> blob = [];
-        return ShapeCooking.CookConvexHull(CollectionsMarshal.AsSpan(points), blob)
-            ? Wrap(blob, true)
+        CookedShape cooked = new CookedShape();
+        return ShapeCooking.CookConvexHull(CollectionsMarshal.AsSpan(points), cooked)
+            ? Wrap(cooked)
             : null;
     }
 
-    /// The blob plus its OUTLINE, because a cooked shape has no primitive the debug drawer
-    /// could fall back to: without the triangles it is invisible.
-    private static CollisionShape Wrap(List<byte> blob, bool convex)
+    /// The cooked shape with its OUTLINE, because a cooked shape has no primitive the debug
+    /// drawer could fall back to: without the triangles it is invisible.
+    private static CollisionShape Wrap(CookedShape cooked)
     {
-        CollisionShape shape = new CollisionShape
-        {
-            Convex = convex,
-            Blob = blob.ToArray(),
-        };
-        _ = ShapeCooking.ExtractShapeTriangles(shape.Bytes, shape.Outline);
+        CollisionShape shape = new CollisionShape();
+        shape.Assign(cooked);
         return shape;
     }
 }

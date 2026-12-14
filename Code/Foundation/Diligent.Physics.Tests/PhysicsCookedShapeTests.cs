@@ -29,29 +29,40 @@ public sealed class PhysicsCookedShapeTests
         }
     }
 
+    /// A hull cooks to its corners and its faces as triangles, with the backend's shape as the
+    /// cache, and simulates as the box it was made from whether the world loads the cache or
+    /// builds from the geometry.
     [Fact]
-    public void ACookedHullSimulatesLikeTheBoxItWasMadeFrom()
+    public void ACookedHullSimulatesLikeTheBoxItWasMadeFromItsCacheOrItsGeometry()
     {
         List<Float3> corners = [];
         CubeCorners(0.5f, corners);
 
-        List<byte> blob = [];
-        Assert.True(ShapeCooking.CookConvexHull(corners.ToArray(), blob));
-        Assert.NotEmpty(blob);
+        CookedShape cooked = new CookedShape();
+        Assert.True(ShapeCooking.CookConvexHull(corners.ToArray(), cooked));
+        Assert.True(cooked.Geometry.Convex);
+        Assert.Equal(8, cooked.Geometry.Points.Length); // the cube's corners
+        Assert.Equal(36, cooked.Geometry.Indices.Length); // six square faces, two triangles each
+        Assert.Empty(cooked.Geometry.TriangleSlots);
+        Assert.Equal(PhysicsBackend.Id, cooked.CacheBackend);
+        Assert.NotEmpty(cooked.Cache);
 
-        using PhysicsWorld world = FlatWorld();
+        foreach (bool withCache in (bool[])[true, false])
+        {
+            using PhysicsWorld world = FlatWorld();
+            BodyDesc drop = new BodyDesc { Position = new Float3(0.0f, 5.0f, 0.0f) };
+            drop.Shapes.Add(CookedDesc(cooked, withCache));
+            BodyId body = world.CreateBody(drop);
+            Assert.True(body.IsValid);
+            Assert.True(Near(world.BodyMass(body), 1000.0f, 20.0f),
+                "a 1 m cube of 1000 kg per cubic metre");
 
-        BodyDesc drop = new BodyDesc { Position = new Float3(0.0f, 5.0f, 0.0f) };
-        drop.Shapes.Add(CookedShape(blob));
+            Simulate(world, 300);
+            world.GetBodyTransform(body, out Float3 position, out _);
 
-        BodyId body = world.CreateBody(drop);
-        Assert.True(body.IsValid);
-
-        Simulate(world, 300);
-        world.GetBodyTransform(body, out Float3 position, out _);
-
-        // Its half extent above the floor, give or take the convex radius.
-        Assert.True(Near(position.Y, 0.5f, 0.05f), $"at {position.Y}");
+            // Its half extent above the floor, give or take the convex radius.
+            Assert.True(Near(position.Y, 0.5f, 0.05f), $"at {position.Y}");
+        }
     }
 
     /// The material slot each triangle was cooked with reaches a ray hit as its surface, which is
@@ -70,12 +81,12 @@ public sealed class PhysicsCookedShapeTests
         uint[] indices = [0, 1, 3, 1, 2, 3];
         uint[] slots = [7, 3];
 
-        List<byte> blob = [];
-        Assert.True(ShapeCooking.CookTriangleMesh(positions, indices, slots, blob));
+        CookedShape cooked = new CookedShape();
+        Assert.True(ShapeCooking.CookTriangleMesh(positions, indices, slots, cooked));
 
         using PhysicsWorld world = new PhysicsWorld();
         BodyDesc ground = new BodyDesc { Motion = MotionKind.Static, Layer = PhysicsLayer.Static };
-        ground.Shapes.Add(CookedShape(blob));
+        ground.Shapes.Add(CookedDesc(cooked));
         Assert.True(world.CreateBody(ground).IsValid);
 
         Assert.True(world.RayCast(new Float3(-1.5f, 1.0f, -1.5f), new Float3(0.0f, -1.0f, 0.0f),
@@ -92,22 +103,64 @@ public sealed class PhysicsCookedShapeTests
         Simulate(world, 300);
         world.GetBodyTransform(body, out Float3 position, out _);
         Assert.True(Near(position.Y, 0.5f, 0.05f), $"at {position.Y}");
+
+        // Built from the geometry alone, the mesh gives the same slots.
+        using PhysicsWorld bare = new PhysicsWorld();
+        ground.Shapes.Clear();
+        ground.Shapes.Add(CookedDesc(cooked, false));
+        Assert.True(bare.CreateBody(ground).IsValid);
+        Assert.True(bare.RayCast(new Float3(-1.5f, 1.0f, -1.5f), new Float3(0.0f, -1.0f, 0.0f),
+            5.0f, out RayHit farHit));
+        Assert.Equal(7u, farHit.Surface);
+        Assert.True(bare.RayCast(new Float3(1.5f, 1.0f, 1.5f), new Float3(0.0f, -1.0f, 0.0f),
+            5.0f, out RayHit nearHit));
+        Assert.Equal(3u, nearHit.Surface);
     }
 
-    /// A cooked shape takes a scale, bytes that are not a shape make no body rather than a crash,
-    /// and a good blob gives up its outline geometry.
+    /// A mesh cook leaves out triangles with no area, keeping each kept one's slot; nothing with
+    /// area, or an index past the points, is no shape.
     [Fact]
-    public void ACookedShapeScalesAndGarbageFailsGracefully()
+    public void AMeshCookLeavesOutTrianglesWithNoAreaKeepingEachKeptOnesSlot()
+    {
+        Float3[] positions =
+        [
+            new Float3(0, 0, 0), new Float3(0, 0, 1), new Float3(1, 0, 0), new Float3(2, 0, 0),
+        ];
+        // A real triangle (slot 4), one with a repeated corner (slot 5), three corners in a line
+        // (slot 6), and another real one (slot 8).
+        uint[] indices = [0, 1, 2, 0, 0, 1, 0, 2, 3, 2, 1, 3];
+        uint[] slots = [4, 5, 6, 8];
+        CookedShape cooked = new CookedShape();
+        Assert.True(ShapeCooking.CookTriangleMesh(positions, indices, slots, cooked));
+        Assert.False(cooked.Geometry.Convex);
+        Assert.Equal(4, cooked.Geometry.Points.Length);
+        Assert.Equal(6, cooked.Geometry.Indices.Length);
+        Assert.Equal(2, cooked.Geometry.TriangleSlots.Length);
+        Assert.Equal(4u, cooked.Geometry.TriangleSlots[0]);
+        Assert.Equal(8u, cooked.Geometry.TriangleSlots[1]);
+        Assert.Equal(2u, cooked.Geometry.Indices[3]);
+
+        Assert.False(ShapeCooking.CookTriangleMesh(positions, (uint[])[0, 2, 3], default,
+            cooked));
+        Assert.False(ShapeCooking.CookTriangleMesh(positions, (uint[])[0, 1, 9], default,
+            cooked));
+    }
+
+    /// A cooked shape takes a scale; a cache that does not load is built from the geometry beside
+    /// it, and with no geometry there is no body rather than a crash; the outline is the
+    /// geometry's triangles.
+    [Fact]
+    public void ACookedShapeScalesAndACacheThatDoesNotLoadIsBuiltFromTheGeometry()
     {
         List<Float3> corners = [];
         CubeCorners(0.5f, corners);
-        List<byte> blob = [];
-        Assert.True(ShapeCooking.CookConvexHull(corners.ToArray(), blob));
+        CookedShape cooked = new CookedShape();
+        Assert.True(ShapeCooking.CookConvexHull(corners.ToArray(), cooked));
 
         using PhysicsWorld world = FlatWorld();
 
         BodyDesc drop = new BodyDesc { Position = new Float3(0.0f, 5.0f, 0.0f) };
-        ShapeDesc shape = CookedShape(blob);
+        ShapeDesc shape = CookedDesc(cooked);
         shape.Scale = new Float3(2.0f, 2.0f, 2.0f);
         drop.Shapes.Add(shape);
 
@@ -119,16 +172,17 @@ public sealed class PhysicsCookedShapeTests
 
         byte[] garbage = [0xDE, 0xAD, 0xBE, 0xEF];
         BodyDesc bad = new BodyDesc();
-        bad.Shapes.Add(new ShapeDesc { Kind = ShapeKind.Cooked, Cooked = garbage });
+        ShapeDesc badShape = CookedDesc(cooked, false);
+        badShape.Cache = garbage;
+        bad.Shapes.Add(badShape);
+        Assert.True(world.CreateBody(bad).IsValid, "built from the geometry");
+        badShape.Geometry = new ShapeGeometryView();
+        bad.Shapes[0] = badShape;
         Assert.False(world.CreateBody(bad).IsValid);
 
         List<Float3> triangles = [];
-        Assert.True(ShapeCooking.ExtractShapeTriangles(blob.ToArray(), triangles));
-        Assert.Equal(0, triangles.Count % 3);
-        Assert.NotEmpty(triangles);
-
-        List<Float3> none = [];
-        Assert.False(ShapeCooking.ExtractShapeTriangles(garbage, none));
+        cooked.Geometry.Triangles(triangles);
+        Assert.Equal(36, triangles.Count);
     }
 
     /// A plane is collidable anywhere within its half extent, which is what makes it the cheap
@@ -183,9 +237,9 @@ public sealed class PhysicsCookedShapeTests
 
                 for (int i = 0; i < 25; i++)
                 {
-                    List<byte> blob = [];
-                    if (ShapeCooking.CookTriangleMesh(positions, indices, default, blob)
-                        && (blob.Count > 0))
+                    CookedShape shape = new CookedShape();
+                    if (ShapeCooking.CookTriangleMesh(positions, indices, default, shape)
+                        && (shape.Cache.Length > 0))
                     {
                         _ = Interlocked.Increment(ref cooked);
                     }
@@ -298,14 +352,23 @@ public sealed class PhysicsCookedShapeTests
 
         // A cooked hull whose centre of mass is off its origin (a cube from nought to two): Jolt
         // gives its triangles about that centre, and they come back where the hull is.
-        List<byte> hullBlob = [];
+        CookedShape hullCooked = new CookedShape();
         Assert.True(ShapeCooking.CookConvexHull((Float3[])
         [
             new Float3(0, 0, 0), new Float3(2, 0, 0), new Float3(0, 2, 0), new Float3(0, 0, 2),
             new Float3(2, 2, 0), new Float3(2, 0, 2), new Float3(0, 2, 2), new Float3(2, 2, 2),
-        ], hullBlob));
+        ], hullCooked));
+        // Its geometry is in the points' own space too, not about that centre.
+        AABB cornerExtent = AABB.Empty();
+        foreach (Float3 p in hullCooked.Geometry.Points)
+        {
+            cornerExtent.Expand(p);
+        }
+
+        Assert.True((Abs(cornerExtent.Min.X) < 0.001f) && (Abs(cornerExtent.Max.Y - 2.0f) < 0.001f),
+            $"{cornerExtent.Min} {cornerExtent.Max}");
         BodyDesc hull = new BodyDesc { Motion = MotionKind.Static };
-        hull.Shapes.Add(CookedShape(hullBlob));
+        hull.Shapes.Add(CookedDesc(hullCooked));
         triangles.Clear();
         Assert.Equal(0, PhysicsWorld.AppendBodyTriangles((BodyDesc[])[hull], everywhere,
             triangles));

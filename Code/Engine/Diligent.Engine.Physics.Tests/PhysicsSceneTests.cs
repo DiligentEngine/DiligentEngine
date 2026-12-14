@@ -145,13 +145,10 @@ public sealed class PhysicsSceneTests
             }
         }
 
-        List<byte> blob = [];
-        Assert.True(ShapeCooking.CookConvexHull(CollectionsMarshal.AsSpan(corners), blob));
-        CollisionShape hull = new CollisionShape
-        {
-            Convex = true,
-            Blob = blob.ToArray(),
-        };
+        CookedShape cooked = new CookedShape();
+        Assert.True(ShapeCooking.CookConvexHull(CollectionsMarshal.AsSpan(corners), cooked));
+        CollisionShape hull = new CollisionShape();
+        hull.Assign(cooked);
 
         // A static body scaled 0.5, with a child 4 m out along x carrying the cube scaled 2: in the
         // world the child sits 2 m out and is 1 m across, its top at 0.5.

@@ -90,9 +90,11 @@ public sealed class CollisionShapeCookTests
                 CollisionShape? shape = manager.Bind<CollisionShape>(outInstance.Id).Get;
                 Assert.NotNull(shape);
                 Assert.Equal(kind == CollisionCookKind.ConvexHull, shape.Convex);
-                Assert.NotEmpty(shape.Blob);
+                Assert.NotEmpty(shape.Geometry.Indices);
+                Assert.False(shape.CacheFor(PhysicsBackend.Id).IsEmpty);
                 Assert.NotEmpty(shape.Outline);
-                Assert.Equal(0, shape.Outline.Count % 3);
+                // The outline is the geometry's triangles.
+                Assert.Equal(shape.Geometry.Indices.Length, shape.Outline.Count);
 
                 using PhysicsWorld world = new PhysicsWorld();
                 BodyDesc desc = new BodyDesc
@@ -107,7 +109,8 @@ public sealed class CollisionShapeCookTests
                 ShapeDesc shapeDesc = new ShapeDesc
                 {
                     Kind = ShapeKind.Cooked,
-                    Cooked = shape.Blob,
+                    Geometry = shape.Geometry.View,
+                    Cache = shape.CacheFor(PhysicsBackend.Id),
                 };
                 desc.Shapes.Add(shapeDesc);
                 Assert.True(world.CreateBody(desc).IsValid);
@@ -172,7 +175,7 @@ public sealed class CollisionShapeCookTests
             CollisionShape? shape = manager.Bind<CollisionShape>(outInstance.Id).Get;
             Assert.NotNull(shape);
             Assert.True(shape.Convex);
-            Assert.NotEmpty(shape.Blob);
+            Assert.NotEmpty(shape.Cache);
         }
         finally
         {

@@ -70,26 +70,20 @@ public sealed class PhysicsResourceFixture : IDisposable
         }
     }
 
-    /// Cooks a hull the way the builder would: the blob, and the outline cached beside it.
+    /// Cooks a hull the way the builder would: its geometry, and the backend's shape as the cache.
     public Guid CookHull(string name, float half = 0.5f)
     {
         List<Float3> corners = [];
         CubeCorners(half, corners);
 
-        CollisionShapeSource record = new CollisionShapeSource { Convex = true };
-        if (!ShapeCooking.CookConvexHull(corners.ToArray(), record.ShapeBlob))
+        CookedShape cooked = new CookedShape();
+        if (!ShapeCooking.CookConvexHull(corners.ToArray(), cooked))
         {
             return default;
         }
 
-        List<Float3> triangles = [];
-        _ = ShapeCooking.ExtractShapeTriangles(record.ShapeBlob.ToArray(), triangles);
-        foreach (Float3 vertex in triangles)
-        {
-            record.Outline.Add(vertex.X);
-            record.Outline.Add(vertex.Y);
-            record.Outline.Add(vertex.Z);
-        }
+        CollisionShapeSource record = new CollisionShapeSource();
+        record.Assign(cooked);
 
         Instance instance = Database.RootGroup.CreateInstance(name, ShapeTypeName)!;
         _ = instance.WriteObject(record);

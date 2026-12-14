@@ -25,13 +25,15 @@ public struct ShapeDesc
     public Float3 LocalPosition;
     public Quaternion LocalRotation;
 
-    /// Cooked: a blob from CookConvexHull or CookTriangleMesh. It is SELF DESCRIBING, so nothing
-    /// here says which it is. A hull may be dynamic; a triangle mesh must be static or kinematic.
+    /// Cooked: the geometry a cook made (a hull may be dynamic; a triangle mesh must be static or
+    /// kinematic), and the cache beside it when this backend made one (empty: built from the
+    /// geometry; a cache that does not load is built from the geometry too).
     ///
     /// BORROWED, and only read while the body is created. A `ReadOnlyMemory` rather than the
     /// Beef's span, because a struct field cannot be a span: the lifetime is the same promise and
     /// it is still only read during CreateBody.
-    public ReadOnlyMemory<byte> Cooked;
+    public ShapeGeometryView Geometry;
+    public ReadOnlyMemory<byte> Cache;
 
     /// The shape's own scale, for cooked geometry authored at unit scale. One is none. A triangle
     /// mesh takes any scale; a hull takes a roughly uniform one.
@@ -49,7 +51,7 @@ public struct ShapeDesc
     ///
     /// The sample count is passed through as it is: Jolt pads it to its own block size with no
     /// collision values, and the footprint stays exactly the size asked for. BORROWED, like the
-    /// cooked blob. Static or kinematic only.
+    /// cooked geometry. Static or kinematic only.
     public ReadOnlyMemory<float> HeightSamples;
     public uint HeightSampleCount;
     public Float2 HeightWorldSize;
@@ -62,7 +64,8 @@ public struct ShapeDesc
         HalfHeight = 0.5f;
         LocalPosition = new Float3(0, 0, 0);
         LocalRotation = Quaternion.Identity;
-        Cooked = default;
+        Geometry = new ShapeGeometryView();
+        Cache = default;
         Scale = new Float3(1, 1, 1);
         PlaneNormal = new Float3(0, 1, 0);
         PlaneDistance = 0.0f;
