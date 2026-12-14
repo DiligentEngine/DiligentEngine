@@ -144,6 +144,10 @@ public sealed class EditorCookService : IDisposable
     private TaskHandle? m_sourcesSweep;
     private TaskHandle? m_contentSweep;
 
+    /// What was taken in, held read only while the content sweep compares with it, so the watcher
+    /// copies it only if it changes it meanwhile; let go on the main thread when the sweep ends.
+    private ContentWatcher.Snapshot? m_contentBaseline;
+
     /// Fired on the main thread, from Update, when a cook finishes.
     public Action? OnCookFinished { get; set; }
 
@@ -556,8 +560,9 @@ public sealed class EditorCookService : IDisposable
 
         m_contentPollSoon = false;
         m_lastContentPoll = Stopwatch.GetTimestamp();
-        Dictionary<string, ContentWatcher.Look> found = [];
-        ContentWatcher.Sweep(m_contentWatcher.Mount, string.Empty, found);
+        ContentWatcher.Found found = new ContentWatcher.Found();
+        ContentWatcher.Sweep(m_contentWatcher.Mount, string.Empty, found.Files);
+        ContentWatcher.Compare(m_contentWatcher.Baseline.Files, found);
         return TakeInContent(found);
     }
 
@@ -565,7 +570,7 @@ public sealed class EditorCookService : IDisposable
     /// a cook asked for when what changed cooks.
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "A cook reads assets and writes products through the serializable registry; see open question 6.")]
-    private bool TakeInContent(Dictionary<string, ContentWatcher.Look> found)
+    private bool TakeInContent(ContentWatcher.Found found)
     {
         if (!m_contentWatcher!.Apply(found, m_contentChanges))
         {
@@ -734,17 +739,23 @@ public sealed class EditorCookService : IDisposable
     {
         m_contentPollSoon = false;
         m_lastContentPoll = Stopwatch.GetTimestamp();
-        Dictionary<string, ContentWatcher.Look> found = [];
-        NativeFileSystem mount = m_contentWatcher!.Mount;
+        ContentWatcher.Found found = new ContentWatcher.Found();
+        ContentWatcher.Snapshot baseline = m_contentWatcher!.Baseline;
+        baseline.Hold();
+        m_contentBaseline = baseline;
+        NativeFileSystem mount = m_contentWatcher.Mount;
         m_contentSweep = m_tasks!.Submit("Content sweep",
             context =>
             {
-                ContentWatcher.Sweep(mount, string.Empty, found);
+                ContentWatcher.Sweep(mount, string.Empty, found.Files);
+                ContentWatcher.Compare(baseline.Files, found);
                 return Result.Ok;
             },
             result =>
             {
                 m_contentSweep = null;
+                baseline.Release(); // the work has ended
+                m_contentBaseline = null;
 
                 // A reader that took the databases meanwhile: this look goes, and the next one
                 // after it is done sees the same.
@@ -785,6 +796,8 @@ public sealed class EditorCookService : IDisposable
         if ((m_contentSweep != null) && m_contentSweep.IsCancelled && m_contentSweep.IsEnded)
         {
             m_contentSweep = null;
+            m_contentBaseline!.Release();
+            m_contentBaseline = null;
         }
     }
 

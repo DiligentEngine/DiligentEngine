@@ -5189,10 +5189,11 @@ scripting decision does not port. The script MCP tools and the script creators w
       its write-when-it-differs, leave-what-the-user-edited ledger, which is language neutral; its
       VS Code pair now recommends the C# extension, since that is what a game is written in.
 
-      SIX SMALLER ONES. The Beef's `extension EditorProject` is another PART of the class
+      SEVEN SMALLER ONES. The Beef's `extension EditorProject` is another PART of the class
       (`EditorProject.Files.cs`), C# having no retroactive extension; `ContentWatcher`'s
       `RemovedRecord.Former` is a live reference where the Beef kept a FREED pointer for identity
-      comparison; the cook service's worker is a `Task` rather than a thread object it owns, with
+      comparison, and the baseline a sweep compares with (`ContentWatcher.Snapshot`) keeps a HOLD
+      count where the Beef reference counted it, the watcher copying it while a sweep holds it; the cook service's worker is a `Task` rather than a thread object it owns, with
       the same `Interlocked` hand off flags; `ExportHook` and `LogReferenceRecognizer` are
       delegates of their own rather than typealiases nested in their services; `ExportPreset`'s
       Android package FIELD is `AndroidPackaging`, because C# resolves a member's name before a

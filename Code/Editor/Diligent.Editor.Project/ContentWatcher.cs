@@ -26,11 +26,12 @@ namespace Diligent.Editor.Project;
 ///
 /// A sweep is O(files), so the caller throttles it (EditorCookService polls about once a second and
 /// when the window regains focus) and holds it off while a background reader has the database,
-/// since a refresh changes its index. The sweep only reads the mount, so it may run on another
-/// thread (Sweep) and be taken in on the main thread after (Apply); everything else is main thread
-/// only. A sweep that read a file before the editor wrote it shows the file as it was: Apply takes
-/// the editor's writes in first, the stale look waits as pending, and the next look, matching what
-/// was taken in, drops it.
+/// since a refresh changes its index. The walk and the comparison only read, so they may run on
+/// another thread: Sweep walks the mount, Compare sets what it found against what was taken in (a
+/// Baseline the watcher shares read only, copying it before it changes it while a sweep holds it),
+/// and Apply, on the main thread, looks only at the paths that differ. A sweep that read a file
+/// before the editor wrote it compares it with what was taken in before the write, so it reports
+/// nothing of it; Apply takes the editor's writes in first, as always.
 ///
 /// THE END IS A DISPOSE, where the Beef's destructor stopped the project recording its own writes:
 /// a finalizer would leave the project recording for as long as the collector pleased, and a
@@ -44,7 +45,7 @@ public sealed class ContentWatcher : IDisposable
     private readonly EditorProject m_project;
 
     /// Every file under Content/ as it was last taken in, by mount relative path.
-    private readonly Dictionary<string, Look> m_snapshot = [];
+    private Snapshot m_snapshot = new Snapshot();
 
     private readonly Dictionary<string, Pending> m_pending = [];
 
@@ -61,7 +62,7 @@ public sealed class ContentWatcher : IDisposable
 
         // Before the sweep: a worker's write landing during it is taken in at the first poll.
         m_project.RecordContentWrites(true);
-        Sweep(Mount, string.Empty, m_snapshot);
+        Sweep(Mount, string.Empty, m_snapshot.Files);
     }
 
     /// Where each record the last Poll removed lived, valid until the next Poll.
@@ -73,54 +74,91 @@ public sealed class ContentWatcher : IDisposable
     /// The Content/ mount a sweep reads.
     public NativeFileSystem Mount => m_project.ContentMount;
 
-    /// One look at Content/: a sweep now, then Apply.
+    /// What was taken in, for a sweep on another thread to Compare with (read only). BORROWED: a
+    /// holder past this call takes a hold (Snapshot.Hold) and lets it go on the main thread.
+    public Snapshot Baseline => m_snapshot;
+
+    /// One look at Content/: a sweep now, compared with what was taken in, then Apply.
     public bool Poll(ContentChanges outChanges)
     {
-        Dictionary<string, Look> now = [];
-        Sweep(Mount, string.Empty, now);
-        return Apply(now, outChanges);
+        Found found = new Found();
+        Sweep(Mount, string.Empty, found.Files);
+        Compare(m_snapshot.Files, found);
+        return Apply(found, outChanges);
     }
 
-    /// One look at Content/ from a sweep made before (on any thread), whose paths stay the
-    /// caller's: what the editor wrote since is taken in without a word, then every path that
-    /// changed and has settled goes to the source database in one refresh, its changes into
-    /// `outChanges` (cleared first) and where each removed record lived into RemovedRecords. True
-    /// when the refresh added, changed or removed a record. Main thread.
-    public bool Apply(Dictionary<string, Look> now, ContentChanges outChanges)
+    /// Sets `found.Files` against `baseline`: its differing and missing paths. Any thread.
+    public static void Compare(Dictionary<string, Look> baseline, Found found)
     {
-        ArgumentNullException.ThrowIfNull(now);
+        ArgumentNullException.ThrowIfNull(baseline);
+        ArgumentNullException.ThrowIfNull(found);
+        found.Differing.Clear();
+        found.Missing.Clear();
+        foreach (KeyValuePair<string, Look> pair in found.Files)
+        {
+            if (!baseline.TryGetValue(pair.Key, out Look known) || !known.Same(pair.Value))
+            {
+                found.Differing.Add(pair.Key);
+            }
+        }
+
+        foreach (string path in baseline.Keys)
+        {
+            if (!found.Files.ContainsKey(path))
+            {
+                found.Missing.Add(path);
+            }
+        }
+    }
+
+    /// One look at Content/ from a sweep made and compared before (on any thread): what the editor
+    /// wrote since is taken in without a word, then every path that changed and has settled goes to
+    /// the source database in one refresh, its changes into `outChanges` (cleared first) and where
+    /// each removed record lived into RemovedRecords. True when the refresh added, changed or
+    /// removed a record. Looks only at the paths that differ and the ones waiting. Main thread.
+    public bool Apply(Found found, ContentChanges outChanges)
+    {
+        ArgumentNullException.ThrowIfNull(found);
         ArgumentNullException.ThrowIfNull(outChanges);
         outChanges.Clear();
         m_removed.Clear();
         TakeInWrites();
 
-        foreach (KeyValuePair<string, Look> pair in now)
+        // Only what the sweep saw differ, set against what is taken in now (the editor's writes
+        // since the sweep are in it).
+        Dictionary<string, Look> snapshot = m_snapshot.Files;
+        foreach (string path in found.Differing)
         {
-            if (m_snapshot.TryGetValue(pair.Key, out Look known) && known.Same(pair.Value))
+            Look look = found.Files[path];
+            if (snapshot.TryGetValue(path, out Look known) && known.Same(look))
             {
                 // Back to what was taken in.
-                _ = m_pending.Remove(pair.Key);
+                _ = m_pending.Remove(path);
             }
             else
             {
-                Observe(pair.Key, pair.Value);
+                Observe(path, look);
             }
         }
 
-        foreach (KeyValuePair<string, Look> pair in m_snapshot)
+        foreach (string path in found.Missing)
         {
-            if (!now.ContainsKey(pair.Key))
+            if (snapshot.ContainsKey(path))
             {
                 // Gone.
-                Observe(pair.Key, default);
+                Observe(path, default);
             }
         }
 
-        // A file that came and went again between looks: nothing to tell.
+        // Waiting paths the sweep saw as they were taken in: back to it. A file that came and went
+        // again between looks: nothing to tell.
         List<string> vanished = [];
         foreach (KeyValuePair<string, Pending> pair in m_pending)
         {
-            if (!now.ContainsKey(pair.Key) && !m_snapshot.ContainsKey(pair.Key))
+            bool same = found.Files.TryGetValue(pair.Key, out Look look)
+                ? snapshot.TryGetValue(pair.Key, out Look known) && known.Same(look)
+                : !snapshot.ContainsKey(pair.Key);
+            if (same)
             {
                 vanished.Add(pair.Key);
             }
@@ -215,11 +253,11 @@ public sealed class ContentWatcher : IDisposable
             Look look = m_pending[path].Last;
             if (look.Exists)
             {
-                m_snapshot[path] = look;
+                Writable()[path] = look;
             }
             else
             {
-                _ = m_snapshot.Remove(path);
+                _ = Writable().Remove(path);
             }
 
             _ = m_pending.Remove(path);
@@ -313,21 +351,21 @@ public sealed class ContentWatcher : IDisposable
         _ = m_pending.Remove(path);
         if (LookAt(Mount, path, out Look look))
         {
-            m_snapshot[path] = look;
+            Writable()[path] = look;
             return;
         }
 
         // A file deleted had its own entry; anything else may have files under it.
-        if (m_snapshot.Remove(path))
+        if (Writable().Remove(path))
         {
             return;
         }
 
-        RemoveUnder(m_snapshot, path);
+        RemoveUnder(Writable(), path);
         RemoveUnder(m_pending, path);
         if (Mount.Exists(path))
         {
-            Sweep(Mount, path, m_snapshot);
+            Sweep(Mount, path, Writable());
         }
     }
 
@@ -364,6 +402,23 @@ public sealed class ContentWatcher : IDisposable
                 ModifiedTicks = entry.LastWriteTimeUtc.Ticks,
             };
         }
+    }
+
+    /// The snapshot to change: a copy first while a sweep holds it.
+    private Dictionary<string, Look> Writable()
+    {
+        if (m_snapshot.IsHeld)
+        {
+            Snapshot copy = new Snapshot();
+            foreach (KeyValuePair<string, Look> pair in m_snapshot.Files)
+            {
+                copy.Files[pair.Key] = pair.Value;
+            }
+
+            m_snapshot = copy;
+        }
+
+        return m_snapshot.Files;
     }
 
     /// False when `path` is not a regular file on the mount.
@@ -409,6 +464,41 @@ public sealed class ContentWatcher : IDisposable
 
         public bool Same(Look other) => (Exists == other.Exists) && (Size == other.Size)
             && (ModifiedTicks == other.ModifiedTicks);
+    }
+
+    /// What Content/ held as last taken in. Shared with a sweep on another thread, which only reads
+    /// it; the watcher changes a copy while a sweep holds it.
+    ///
+    /// THE BEEF REFERENCE COUNTED IT and the watcher copied when the count was above its own one.
+    /// The collector keeps a snapshot alive for its last reader, so what is left of the count is the
+    /// question the watcher asked of it: a hold, taken and let go on the main thread.
+    public sealed class Snapshot
+    {
+        private int m_holds;
+
+        public Dictionary<string, Look> Files { get; } = [];
+
+        /// Whether a sweep holds it, so the watcher must not change it.
+        public bool IsHeld => m_holds > 0;
+
+        /// A sweep reads it from now until Release. Main thread.
+        public void Hold() => m_holds++;
+
+        /// The sweep that held it has ended. Main thread.
+        public void Release() => m_holds--;
+    }
+
+    /// What a sweep found, and where that differs from the baseline it was compared with.
+    public sealed class Found
+    {
+        /// Every regular file the sweep found, by its path under the mount.
+        public Dictionary<string, Look> Files { get; } = [];
+
+        /// In Files, with a look the baseline has not.
+        public List<string> Differing { get; } = [];
+
+        /// In the baseline, not in Files.
+        public List<string> Missing { get; } = [];
     }
 
     /// A path seen to differ from what was taken in, not acted on yet.
