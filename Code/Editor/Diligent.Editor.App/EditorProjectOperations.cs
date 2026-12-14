@@ -289,6 +289,13 @@ public sealed class EditorProjectOperations : IProjectOperations
                 $"delete of asset {id}: the databases stayed locked by a cook or export for {(long)m_seams.TimeoutSeconds} s"));
         }
 
+        Instance? instance = m_seams.Project!.SourceDb.GetInstance(id);
+        if ((instance != null) && instance.OwningGroup.Database.IsReadOnly(instance.OwningGroup))
+        {
+            EditorProject.ReadOnlyContent(instance, outError);
+            return OperationStep.Failed;
+        }
+
         bool deleted = (m_seams.OnDelete != null)
             ? m_seams.OnDelete(id)
             : m_seams.Project!.SourceDb.DeleteInstance(id).IsOk;

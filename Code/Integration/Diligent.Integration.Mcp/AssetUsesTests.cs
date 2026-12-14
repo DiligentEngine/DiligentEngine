@@ -274,6 +274,26 @@ public class AssetUsesTests
                 references.At(0)!.Get("reason")!.AsString(), StringComparison.Ordinal);
             Assert.Equal(0, health.Get("pluginIdClashes")!.Count);
 
+            // asset_list says which plugin's content a record is, and whether it may change.
+            AssetTools.Register(server, session);
+            JsonValue listed = CallOk(server, "asset_list", Obj());
+            int pluginAssets = 0;
+            for (int i = 0; i < listed.Get("assets")!.Count; i++)
+            {
+                JsonValue asset = listed.Get("assets")!.At(i)!;
+                if (asset.Get("plugin") == null)
+                {
+                    continue;
+                }
+
+                pluginAssets++;
+                Assert.Equal("lamp", asset.Get("plugin")!.AsString());
+                Assert.False(asset.Get("readOnly")!.AsBool());
+            }
+
+            // Glass, own, reaching; the project's stone says none.
+            Assert.Equal(3, pluginAssets);
+
             // A copy of the plugin's record in the project, same guid: listed, the project's
             // answering.
             Guid glassId = glass.Id;

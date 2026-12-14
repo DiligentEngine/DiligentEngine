@@ -74,6 +74,37 @@ public static class McpTools
         return entry;
     }
 
+    /// The plugin whose content holds `group` (the linked group it is in, Plugins/&lt;id&gt;, names
+    /// it), or empty for the project's own.
+    public static string ContentPlugin(Group group)
+    {
+        for (Group? at = group; at != null; at = at.Parent)
+        {
+            if (at.Database.IsLinked(at))
+            {
+                return at.Name;
+            }
+        }
+
+        return string.Empty;
+    }
+
+    /// A plugin's record says so: `plugin` (its id) and `readOnly` when nothing may change it.
+    public static void SetContentPlugin(Instance instance, JsonValue entry)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+        ArgumentNullException.ThrowIfNull(entry);
+        string plugin = ContentPlugin(instance.OwningGroup);
+        if (plugin.Length == 0)
+        {
+            return;
+        }
+
+        entry.Set("plugin", JsonValue.MakeString(plugin));
+        entry.Set("readOnly", JsonValue.MakeBool(
+            instance.OwningGroup.Database.IsReadOnly(instance.OwningGroup)));
+    }
+
     /// Walks, creating as needed, a slash joined group path under `root` and returns the leaf; an
     /// empty path is the root itself.
     public static Group ResolveGroupPath(Group root, string path)

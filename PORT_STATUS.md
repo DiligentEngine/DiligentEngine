@@ -5222,7 +5222,7 @@ scripting decision does not port. The script MCP tools and the script creators w
       `ExportTemplateTests` (21), `ContentWatcherTests` (9), `ProjectFilePlacementTests` (5),
       `EditorProjectTests` (9), `EditorLogBufferTests` (8), `GamePackageTests` (3),
       `CodeToolingTests` (3), `McpFoldersTests` (3), `EditorCookServiceTests` (4),
-      `ToolPluginsTests` (1), `PluginContentTests` (3, since: the plugins' content linked
+      `ToolPluginsTests` (1), `PluginContentTests` (4, since: the plugins' content linked
       into a project) and the two that are what the script languages left behind. The Beef
       kept every one of them in `Sedulous.Editor.Core.Tests`, which also holds the editor
       context's; they live beside what they test now and Editor.Core keeps its own.

@@ -399,6 +399,16 @@ public sealed partial class EditorProject : IDisposable
         return ExportRootsFile.Save(root, m_exportRoots);
     }
 
+    /// What a write refused as read-only says, appended to `outWhy`: the record is a plugin's
+    /// content, read-only in this editor (an official plugin's in an editor distribution).
+    public static void ReadOnlyContent(Instance instance, StringBuilder outWhy)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+        ArgumentNullException.ThrowIfNull(outWhy);
+        _ = outWhy.Append(CultureInfo.InvariantCulture,
+            $"'{instance.GetPath()}' is a plugin's content, read-only in this editor: nothing was changed");
+    }
+
     /// Renames the asset `id` within its group, its guid kept (everything binds by guid): the
     /// source instance, its cooked product's name, and the default scene's path mirror. True when
     /// it was renamed (or already had the name), else false with why not appended to `why`: no such
@@ -436,6 +446,12 @@ public sealed partial class EditorProject : IDisposable
         Result renamed = m_sourceDatabase.RenameInstance(id, name);
         if (renamed.IsError)
         {
+            if (renamed.Error == ErrorCode.ReadOnly)
+            {
+                ReadOnlyContent(instance, why);
+                return false;
+            }
+
             GlobalLogger.Log(LogLevel.Warning,
                 $"Project: the rename of '{oldPath}' failed ({renamed.Error})");
             _ = why.Append("the rename failed (the log says why)");

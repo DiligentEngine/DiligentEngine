@@ -185,6 +185,36 @@ public sealed class PluginContentTests
         Assert.Empty(reopened.PluginLinks);
     }
 
+    /// An official plugin's content in an editor distribution is linked read-only: renaming one of
+    /// its records is refused, saying it is a plugin's read-only content, and nothing changes.
+    [Fact]
+    public void ARenameOfAReadOnlyPluginRecordIsRefusedSayingSo()
+    {
+        EditorProjectTestSerializables.RegisterAll();
+        using Scratch scratch = new Scratch("scratch_editor_plugin_readonly");
+        string dir = scratch.Path;
+        Assert.True(EditorProject.Create(dir, "P").IsOk);
+        string package = IoPath.Join(dir, "Torch");
+        Guid id = WritePackageRecord(package, "Flame", 3);
+
+        using EditorProject? project = EditorProject.Open(dir);
+        Assert.NotNull(project);
+
+        // Linked as a distribution links an official plugin's copy.
+        NativeFileSystem mount = (NativeFileSystem)project.SourceDb.Mount;
+        mount.Link("Plugins/torch", IoPath.Join(package, "Content"), true);
+        ContentChanges changes = new ContentChanges();
+        project.SourceDb.Refresh([$"Plugins/torch/Flame.{EnvelopeExtension}"], changes);
+        Assert.NotNull(project.SourceDb.GetInstance(id));
+
+        StringBuilder refused = new StringBuilder();
+        Assert.False(project.RenameAsset(id, "Ember", refused));
+        Assert.Contains("read-only", refused.ToString(), StringComparison.Ordinal);
+        Assert.Equal("Flame", project.SourceDb.GetInstance(id)!.Name);
+        Assert.True(FileSystem.FileExists(
+            IoPath.Join(package, $"Content/Flame.{EnvelopeExtension}")));
+    }
+
     private sealed class Scratch : IDisposable
     {
         public Scratch(string name)

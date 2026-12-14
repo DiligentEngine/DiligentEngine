@@ -175,9 +175,19 @@ public sealed class InlineProjectOperations : IProjectOperations
     public OperationStep Delete(ToolCall toolCall, Guid id, StringBuilder outError)
     {
         ArgumentNullException.ThrowIfNull(outError);
-        if (m_session.Project!.SourceDb.DeleteInstance(id).IsError)
+        Instance? instance = m_session.Project!.SourceDb.GetInstance(id);
+        Result deleted = m_session.Project.SourceDb.DeleteInstance(id);
+        if (deleted.IsError)
         {
-            _ = outError.Append(CultureInfo.InvariantCulture, $"could not delete asset {id}");
+            if ((deleted.Error == ErrorCode.ReadOnly) && (instance != null))
+            {
+                EditorProject.ReadOnlyContent(instance, outError);
+            }
+            else
+            {
+                _ = outError.Append(CultureInfo.InvariantCulture, $"could not delete asset {id}");
+            }
+
             return OperationStep.Failed;
         }
 

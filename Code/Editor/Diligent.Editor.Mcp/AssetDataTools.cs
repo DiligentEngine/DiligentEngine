@@ -2,8 +2,10 @@ using System;
 using System.Globalization;
 using System.Text;
 using Diligent.Content;
+using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
+using Diligent.Editor.Project;
 using Diligent.Json;
 using Diligent.Mcp;
 
@@ -87,10 +89,21 @@ public static class AssetDataTools
                     return ToolOutcome.Failed;
                 }
 
-                if (instance.WriteObject(value).IsError)
+                Result written = instance.WriteObject(value);
+                if (written.IsError)
                 {
-                    outError = string.Create(CultureInfo.InvariantCulture,
-                        $"could not write '{instance.Name}'");
+                    if (written.Error == ErrorCode.ReadOnly)
+                    {
+                        StringBuilder refused = new StringBuilder();
+                        EditorProject.ReadOnlyContent(instance, refused);
+                        outError = refused.ToString();
+                    }
+                    else
+                    {
+                        outError = string.Create(CultureInfo.InvariantCulture,
+                            $"could not write '{instance.Name}'");
+                    }
+
                     return ToolOutcome.Failed;
                 }
 
