@@ -1,11 +1,16 @@
 <root>
-	<string name="guid">acd89926-f3ca-b041-a0f1-d72074cc6d1a</string>
+	<string name="guid">33273237-5d5f-4e29-bff6-fad94515cc0c</string>
 	<string name="typeName">Navigation.NavigationZoneAsset</string>
+	<string name="source"/>
 	<array name="dataVersions" count="1">
 		<u64 name="type">17951408863612756373</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
+		<array name="dataVersions" count="1">
+			<u64 name="type">17951408863612756373</u64>
+			<u32 name="version">1</u32>
+		</array>
 		<object>
 			<string name="fileName"/>
 		</object>

@@ -1,8 +1,9 @@
 <root>
-	<string name="guid">4d82c3fb-3e54-ba46-a33c-3cfbe5c4b81b</string>
-	<string name="typeName">Sedulous.Animation.Pipeline.AnimationGraphAsset</string>
+	<string name="guid">c24ea091-7ba0-4327-b34c-7ed719a1ce6a</string>
+	<string name="typeName">Diligent.Animation.Pipeline.AnimationGraphAsset</string>
+	<string name="source"/>
 	<array name="dataVersions" count="1">
-		<u64 name="type">1281541014333241073</u64>
+		<u64 name="type">7528642132089708621</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
@@ -78,7 +79,7 @@
 				</array>
 				<array name="stateNodeClip" count="2">
 					<string>00000000-0000-0000-0000-000000000000</string>
-					<string>59d9bad8-f2d7-124f-8e77-64522f919851</string>
+					<string>9aabc3ff-e98c-4e88-97d7-8fefee6ce0a3</string>
 				</array>
 				<array name="stateNodeParamIndex" count="2">
 					<i32>0</i32>
@@ -107,9 +108,9 @@
 				</array>
 				<array name="entryPosition" count="0"/>
 				<array name="entryClip" count="3">
-					<string>4a9136ff-1250-254f-a7c1-76840473dbbb</string>
-					<string>1f7386bc-5080-8f41-82eb-745cd1d6b206</string>
-					<string>adaac31f-49e5-a94d-adfa-83791ccc2ba7</string>
+					<string>8536d895-77d8-4afb-a9e5-8c38abe46b40</string>
+					<string>ad29d2b5-25a9-4a2a-86e0-09ed03416584</string>
+					<string>0fbe7f88-9b18-4b23-97d8-bee62dffadce</string>
 				</array>
 				<array name="transitionSource" count="2">
 					<i32>0</i32>
@@ -155,6 +156,7 @@
 					<f32>1</f32>
 					<f32>0</f32>
 				</array>
+				<array name="transitionInterruptible" count="0"/>
 			</object>
 			<array name="layerLayouts" count="1">
 				<object>

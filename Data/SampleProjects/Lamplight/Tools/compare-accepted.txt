@@ -1,0 +1,9 @@
+# Differences `Code/Tools/comparecontent.py` reports that this project has looked at and keeps.
+# One substring of the row per line, the reason above it. Anything not listed here is a finding.
+
+# THE PADDING AFTER THE LAST UNIFORM. The PBR material's block ends with AlphaCutoff at byte 56 and
+# is 64 bytes long; bytes 60 to 63 name no property and no shader reads them. The engine the game
+# was written on seeded a new material's block with 1.0 there, this one with 0, and materials.py
+# starts from the engine's own new material, so the two lamp-out materials differ only in that.
+Materials/ChimneyOut  uniformDefaults
+Materials/FlameOut    uniformDefaults

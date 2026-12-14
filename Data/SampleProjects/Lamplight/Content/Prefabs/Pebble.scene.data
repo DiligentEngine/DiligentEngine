@@ -54,10 +54,12 @@
 					<u32 name="version">1</u32>
 				</array>
 				<array name="behaviors" count="1">
-					<string name="class">8ba281c9-5ceb-484a-8649-fd15eece79e9</string>
-					<bool name="enabled">true</bool>
-					<f32 name="updateInterval">0</f32>
-					<array name="overrides" count="0"/>
+					<object>
+						<string name="class">5ef1acaa-dc81-4358-8416-7f58aa679003</string>
+						<bool name="enabled">true</bool>
+						<f32 name="updateInterval">0</f32>
+						<array name="overrides" count="0"/>
+					</object>
 				</array>
 			</object>
 		</object>
@@ -69,9 +71,9 @@
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">1504d6af-a543-484f-a8db-68562aa4a9ed</string>
+				<string name="mesh">e0826ecf-6509-4fae-8145-2f1f65fdc284</string>
 				<array name="materials" count="1">
-					<string>099c63c0-497f-ae4f-9934-bb196935ded2</string>
+					<string>797c6424-33a9-41e5-acc1-c31814807c05</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>

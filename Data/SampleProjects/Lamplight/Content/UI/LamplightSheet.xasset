@@ -1,9 +1,9 @@
 <root>
-	<string name="guid">1ae566a6-fd7a-f245-8a51-f25e2eeee392</string>
-	<string name="typeName">Sedulous.GUI.Pipeline.GuiStyleSheetAsset</string>
+	<string name="guid">8a5f9571-ad11-4989-9a30-fc999f950e85</string>
+	<string name="typeName">Diligent.GUI.Pipeline.GuiStyleSheetAsset</string>
 	<string name="source">UI/LamplightSheet.css</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">5871759161733652681</u64>
+		<u64 name="type">6571574812919718693</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

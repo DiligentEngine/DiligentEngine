@@ -2,16 +2,21 @@
 names in its settings, so the look is tuned in one place (Snowline's arrangement, its look.py).
 
 Night: a deep blue sky and a faint blue ambient, so the lamps light the scene and the dark between
-them is real cover. Cellars (its own environment profile): darker still, for the levels below. TAA (SSGI's few rays need it), SSR for polished floors and wet stone, SSGI for
-lamplight bouncing off walls, GTAO, bloom on the flames, and auto exposure for walking from a lit
-hall into a dark cellar. Colours are sRGB, as entered anywhere.
+them is real cover. Cellars (its own environment profile): darker still, for the levels below.
+SSR for polished floors and wet stone, SSGI for lamplight bouncing off walls, GTAO, bloom on the
+flames, and auto exposure for walking from a lit hall into a dark cellar. Colours are sRGB, as
+entered anywhere.
+
+THE ANTIALIASING IS NOT HERE. The engine this game was written on carried the mode in the post
+block (`aaMode`); here it is a render quality setting, one of quality.py's levels, because it is a
+choice a player makes and a profile is the scene's. The game's levels use FXAA.
 """
 import xml.etree.ElementTree as ET
 from scenegen import mcp, settings, num, assets
 
 POST = dict(exposureEV=0.0, tonemapOperator=1, bloomEnabled=True, bloomThreshold=1.0, bloomKnee=0.6,
             bloomIntensity=0.06, aoMode=1, aoStrength=1.0, aoRadius=0.8, aoIntensity=1.0, ssrEnabled=True,
-            ssrIntensity=1.0, aaMode=2, taaBlendFactor=0.97, taaVarianceGamma=1.25, fxaaSubpixel=0.75,
+            ssrIntensity=1.0, taaBlendFactor=0.97, taaVarianceGamma=1.25, fxaaSubpixel=0.75,
             autoExposure=True, autoExposureKey=0.18, autoExposureSpeed=1.5, autoExposureMinEV=-3.0,
             autoExposureMaxEV=5.0, gradingIntensity=1.0, ssgiEnabled=True, ssgiIntensity=1.0)
 ENVIRONMENT = dict(ambientColor={"r": 0.20, "g": 0.26, "b": 0.42, "a": 1.0}, ambientIntensity=0.03, skyMode=0,

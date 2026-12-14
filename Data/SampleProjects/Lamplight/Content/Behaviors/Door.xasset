@@ -1,0 +1,21 @@
+<root>
+	<string name="guid">0dabf1c2-f90d-446a-b008-4ec80a24fbd0</string>
+	<string name="typeName">Diligent.Behavior.Pipeline.BehaviorClassAsset</string>
+	<string name="source"/>
+	<array name="dataVersions" count="1">
+		<u64 name="type">1215223968487908909</u64>
+		<u32 name="version">0</u32>
+	</array>
+	<object name="payload">
+		<array name="dataVersions" count="1">
+			<u64 name="type">1215223968487908909</u64>
+			<u32 name="version">1</u32>
+		</array>
+		<object>
+			<string name="fileName"/>
+			<string name="className">Door</string>
+			<string name="projectPath">Code/Lamplight.csproj</string>
+			<string name="declaredIn">Door.cs</string>
+		</object>
+	</object>
+</root>

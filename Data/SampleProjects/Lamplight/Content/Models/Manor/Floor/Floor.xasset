@@ -1,21 +1,21 @@
 <root>
-	<string name="guid">60930b29-0eb8-9f47-94a5-bfc356eda30d</string>
-	<string name="typeName">Sedulous.ModelImporter.ModelManifestAsset</string>
+	<string name="guid">c6f290c5-ddbc-4056-95d6-592473c606b2</string>
+	<string name="typeName">Diligent.ModelImporter.ModelManifestAsset</string>
 	<string name="source">Models/Manor/Floor/Floor.glb</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">7383561851963481740</u64>
+		<u64 name="type">8403447224351198480</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
 			<string name="fileName">Models/Manor/Floor/Floor.glb</string>
 			<array name="dataVersions" count="1">
-				<u64 name="type">2980668452812246725</u64>
-				<u32 name="version">3</u32>
+				<u64 name="type">6498421922803685230</u64>
+				<u32 name="version">4</u32>
 			</array>
 			<object>
 				<array name="meshGuid" count="1">
-					<string>f7373813-e330-c542-bd8f-50d0e154a46a</string>
+					<string>903d8096-a2b8-4f4d-84c8-9f16529e9192</string>
 				</array>
 				<array name="meshSkinned" count="1">
 					<bool>false</bool>
@@ -23,7 +23,6 @@
 				<array name="meshMaterial" count="1">
 					<i32>0</i32>
 				</array>
-				<array name="collisionGuid" count="0"/>
 				<array name="meshMaterialSlot" count="1">
 					<i32>0</i32>
 				</array>
@@ -34,7 +33,7 @@
 					<i32>1</i32>
 				</array>
 				<array name="materialGuid" count="1">
-					<string>808bc996-9327-e94f-8b17-aaae38d284ec</string>
+					<string>5336609b-0105-48b9-b18d-596eeb460c74</string>
 				</array>
 				<array name="materialAlbedo" count="1">
 					<string>00000000-0000-0000-0000-000000000000</string>
@@ -73,16 +72,19 @@
 				<string name="skeletonGuid">00000000-0000-0000-0000-000000000000</string>
 				<array name="animationGuid" count="0"/>
 				<object name="boundsMin">
-					<f32 name="x">-1</f32>
+					<f32 name="x">-0.997</f32>
 					<f32 name="y">-0.04</f32>
 					<f32 name="z">-0.997</f32>
 				</object>
 				<object name="boundsMax">
-					<f32 name="x">1</f32>
+					<f32 name="x">0.997</f32>
 					<f32 name="y">0</f32>
 					<f32 name="z">0.997</f32>
 				</object>
 				<i32 name="skeletonParentNode">-2</i32>
+				<array name="extraContributor" count="0"/>
+				<array name="extraMesh" count="0"/>
+				<array name="extraGuid" count="0"/>
 			</object>
 			<array name="entries" count="0"/>
 		</object>

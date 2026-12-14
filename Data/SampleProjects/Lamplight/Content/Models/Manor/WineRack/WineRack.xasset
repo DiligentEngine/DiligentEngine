@@ -1,21 +1,21 @@
 <root>
-	<string name="guid">7da516d5-123f-d644-83c3-7524e6754536</string>
-	<string name="typeName">Sedulous.ModelImporter.ModelManifestAsset</string>
+	<string name="guid">b54a6846-3c42-49d7-91f6-9238c4bb7ca0</string>
+	<string name="typeName">Diligent.ModelImporter.ModelManifestAsset</string>
 	<string name="source">Models/Manor/WineRack/WineRack.glb</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">7383561851963481740</u64>
+		<u64 name="type">8403447224351198480</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
 			<string name="fileName">Models/Manor/WineRack/WineRack.glb</string>
 			<array name="dataVersions" count="1">
-				<u64 name="type">2980668452812246725</u64>
-				<u32 name="version">3</u32>
+				<u64 name="type">6498421922803685230</u64>
+				<u32 name="version">4</u32>
 			</array>
 			<object>
 				<array name="meshGuid" count="1">
-					<string>869ea4c0-262f-6f4d-9228-2849c640650c</string>
+					<string>a47e5e2b-ec16-4434-8fe4-e2790361557e</string>
 				</array>
 				<array name="meshSkinned" count="1">
 					<bool>false</bool>
@@ -23,7 +23,6 @@
 				<array name="meshMaterial" count="1">
 					<i32>0</i32>
 				</array>
-				<array name="collisionGuid" count="0"/>
 				<array name="meshMaterialSlot" count="2">
 					<i32>0</i32>
 					<i32>1</i32>
@@ -35,8 +34,8 @@
 					<i32>2</i32>
 				</array>
 				<array name="materialGuid" count="2">
-					<string>b3671c47-0ef1-1540-b113-8c41da602b55</string>
-					<string>dbaa0c25-63a7-8d4a-a558-8021ce67ba17</string>
+					<string>30646cbf-62e0-4c9b-a35a-342470898446</string>
+					<string>05fa9bae-8f54-4f6e-a7c4-b54190b66f31</string>
 				</array>
 				<array name="materialAlbedo" count="2">
 					<string>00000000-0000-0000-0000-000000000000</string>
@@ -86,6 +85,9 @@
 					<f32 name="z">0.25</f32>
 				</object>
 				<i32 name="skeletonParentNode">-2</i32>
+				<array name="extraContributor" count="0"/>
+				<array name="extraMesh" count="0"/>
+				<array name="extraGuid" count="0"/>
 			</object>
 			<array name="entries" count="0"/>
 		</object>

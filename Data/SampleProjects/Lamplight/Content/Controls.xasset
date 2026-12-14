@@ -1,8 +1,9 @@
 <root>
-	<string name="guid">97a6f059-4e19-904a-a287-5d77506a62e9</string>
-	<string name="typeName">Sedulous.Input.Pipeline.InputMapAsset</string>
+	<string name="guid">be3d45b5-b038-42c7-bddb-35e3fc7ca250</string>
+	<string name="typeName">Diligent.Input.Pipeline.InputMapAsset</string>
+	<string name="source"/>
 	<array name="dataVersions" count="1">
-		<u64 name="type">14733621118989735311</u64>
+		<u64 name="type">12830552924208825723</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

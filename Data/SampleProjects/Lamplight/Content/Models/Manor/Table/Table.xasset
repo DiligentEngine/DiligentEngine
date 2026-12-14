@@ -1,21 +1,21 @@
 <root>
-	<string name="guid">fa5202e5-f0a5-cd4b-9cd3-4999473483ab</string>
-	<string name="typeName">Sedulous.ModelImporter.ModelManifestAsset</string>
+	<string name="guid">2b69e016-1f06-4d02-9a5d-828783778575</string>
+	<string name="typeName">Diligent.ModelImporter.ModelManifestAsset</string>
 	<string name="source">Models/Manor/Table/Table.glb</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">7383561851963481740</u64>
+		<u64 name="type">8403447224351198480</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
 			<string name="fileName">Models/Manor/Table/Table.glb</string>
 			<array name="dataVersions" count="1">
-				<u64 name="type">2980668452812246725</u64>
-				<u32 name="version">3</u32>
+				<u64 name="type">6498421922803685230</u64>
+				<u32 name="version">4</u32>
 			</array>
 			<object>
 				<array name="meshGuid" count="1">
-					<string>bfffdc14-a3d4-ff40-8269-1ac1570281f1</string>
+					<string>9af934ba-0ce4-4567-a309-412c6c15239e</string>
 				</array>
 				<array name="meshSkinned" count="1">
 					<bool>false</bool>
@@ -23,7 +23,6 @@
 				<array name="meshMaterial" count="1">
 					<i32>0</i32>
 				</array>
-				<array name="collisionGuid" count="0"/>
 				<array name="meshMaterialSlot" count="1">
 					<i32>0</i32>
 				</array>
@@ -34,7 +33,7 @@
 					<i32>1</i32>
 				</array>
 				<array name="materialGuid" count="1">
-					<string>18cb18f7-daf2-e940-abaa-846773a2bc71</string>
+					<string>013da1a8-56f9-4e0f-8834-b28937132863</string>
 				</array>
 				<array name="materialAlbedo" count="1">
 					<string>00000000-0000-0000-0000-000000000000</string>
@@ -83,6 +82,9 @@
 					<f32 name="z">0.45</f32>
 				</object>
 				<i32 name="skeletonParentNode">-2</i32>
+				<array name="extraContributor" count="0"/>
+				<array name="extraMesh" count="0"/>
+				<array name="extraGuid" count="0"/>
 			</object>
 			<array name="entries" count="0"/>
 		</object>

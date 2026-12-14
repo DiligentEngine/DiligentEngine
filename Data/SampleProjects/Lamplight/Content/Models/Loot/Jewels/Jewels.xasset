@@ -1,21 +1,21 @@
 <root>
-	<string name="guid">e106f005-74ff-9642-aee3-428acc0c5bce</string>
-	<string name="typeName">Sedulous.ModelImporter.ModelManifestAsset</string>
+	<string name="guid">38bc7b8f-bf0a-4a2c-b28c-87c27471e8bb</string>
+	<string name="typeName">Diligent.ModelImporter.ModelManifestAsset</string>
 	<string name="source">Models/Loot/Jewels/Jewels.glb</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">7383561851963481740</u64>
+		<u64 name="type">8403447224351198480</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
 			<string name="fileName">Models/Loot/Jewels/Jewels.glb</string>
 			<array name="dataVersions" count="1">
-				<u64 name="type">2980668452812246725</u64>
-				<u32 name="version">3</u32>
+				<u64 name="type">6498421922803685230</u64>
+				<u32 name="version">4</u32>
 			</array>
 			<object>
 				<array name="meshGuid" count="1">
-					<string>0d18c57f-8a8d-d441-9de0-95aa764e8f42</string>
+					<string>79de1708-a82b-42ea-b48b-24caa0ad48b5</string>
 				</array>
 				<array name="meshSkinned" count="1">
 					<bool>false</bool>
@@ -23,7 +23,6 @@
 				<array name="meshMaterial" count="1">
 					<i32>0</i32>
 				</array>
-				<array name="collisionGuid" count="0"/>
 				<array name="meshMaterialSlot" count="6">
 					<i32>0</i32>
 					<i32>1</i32>
@@ -39,12 +38,12 @@
 					<i32>6</i32>
 				</array>
 				<array name="materialGuid" count="6">
-					<string>0d6c984b-cd7a-9047-8dd1-60c8b16734fb</string>
-					<string>55b46729-abce-ca49-8487-13e8adf30d1f</string>
-					<string>31e7f657-c267-2b40-9350-13d80d1344d9</string>
-					<string>a81da78a-b410-ec4c-a95e-06e26cb10ed7</string>
-					<string>ca5d269d-727e-804f-8702-9501d4989faa</string>
-					<string>3a4a247d-37e2-da41-b261-511f026daede</string>
+					<string>fe7ac70c-6f0d-49a1-9f47-63f88ca3a692</string>
+					<string>f267b0ad-94e4-46bc-8d4b-ebb004dddaea</string>
+					<string>dc705d5f-9507-436f-a6bd-bd79be481f81</string>
+					<string>8b04d725-e8b0-42b4-b55d-f7438546bb06</string>
+					<string>9b139bdf-7bcd-47cf-80d8-6cbaada475bf</string>
+					<string>648d1afa-6698-4785-bf32-831d0777cd4a</string>
 				</array>
 				<array name="materialAlbedo" count="6">
 					<string>00000000-0000-0000-0000-000000000000</string>
@@ -98,6 +97,9 @@
 					<f32 name="z">0.14</f32>
 				</object>
 				<i32 name="skeletonParentNode">-2</i32>
+				<array name="extraContributor" count="0"/>
+				<array name="extraMesh" count="0"/>
+				<array name="extraGuid" count="0"/>
 			</object>
 			<array name="entries" count="0"/>
 		</object>

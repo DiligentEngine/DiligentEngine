@@ -1,21 +1,21 @@
 <root>
-	<string name="guid">14b82864-26fb-7645-b27c-b9e0d947f072</string>
-	<string name="typeName">Sedulous.ModelImporter.ModelManifestAsset</string>
+	<string name="guid">2e5ac06d-3c88-4156-badc-7ab556628f7f</string>
+	<string name="typeName">Diligent.ModelImporter.ModelManifestAsset</string>
 	<string name="source">Models/Guard/Guard.glb</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">7383561851963481740</u64>
+		<u64 name="type">8403447224351198480</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">
 		<object>
 			<string name="fileName">Models/Guard/Guard.glb</string>
 			<array name="dataVersions" count="1">
-				<u64 name="type">2980668452812246725</u64>
-				<u32 name="version">3</u32>
+				<u64 name="type">6498421922803685230</u64>
+				<u32 name="version">4</u32>
 			</array>
 			<object>
 				<array name="meshGuid" count="1">
-					<string>9cb9c8fb-31d2-7d4b-ad93-a33653f2b6be</string>
+					<string>7711a6c5-e8c0-49b5-8d45-73ae5634d603</string>
 				</array>
 				<array name="meshSkinned" count="1">
 					<bool>true</bool>
@@ -23,7 +23,6 @@
 				<array name="meshMaterial" count="1">
 					<i32>0</i32>
 				</array>
-				<array name="collisionGuid" count="0"/>
 				<array name="meshMaterialSlot" count="8">
 					<i32>0</i32>
 					<i32>1</i32>
@@ -41,14 +40,14 @@
 					<i32>8</i32>
 				</array>
 				<array name="materialGuid" count="8">
-					<string>5b9a2a5c-f908-fe41-8763-950906786e0a</string>
-					<string>a40838ed-3075-6b4e-a1eb-8499c64c7d20</string>
-					<string>6d2a231f-d9ef-0343-9181-0aa6f98a5d20</string>
-					<string>a12cb0bc-062a-ea40-a17b-7faf41618ecf</string>
-					<string>67d135a2-458d-c64e-8e69-fae23e92869f</string>
-					<string>10a3f838-b770-0140-a1e5-8992f5c161f9</string>
-					<string>b1a91f15-1967-e44b-9837-5b616c6c88a6</string>
-					<string>d1b5ff4f-8756-054b-a6eb-2cf5251df23b</string>
+					<string>6f8f91b8-25a0-4d7a-a2a5-b3dbeb915d84</string>
+					<string>4c75f92e-99e7-435e-8aec-8f90e273ddb2</string>
+					<string>f4b42c8f-c3d0-43dd-80b9-14a81df59e08</string>
+					<string>bfb7e3bf-291a-45a8-b602-5e708cdd78bc</string>
+					<string>a52834f5-3408-4d3d-b5d3-e59d78875d45</string>
+					<string>00b8d6c8-9062-41b2-a9d6-2a99ecf73442</string>
+					<string>1a5f1ae2-c0b1-458d-b383-6d61af72b31e</string>
+					<string>9ea6aa49-8e00-4302-991c-573557a9fe6a</string>
 				</array>
 				<array name="materialAlbedo" count="8">
 					<string>00000000-0000-0000-0000-000000000000</string>
@@ -107,14 +106,14 @@
 						<f32 name="z">0</f32>
 					</object>
 					<object>
-						<f32 name="x">-3.0966476e-08</f32>
+						<f32 name="x">-3.0966476E-08</f32>
 						<f32 name="y">0.26072544</f32>
-						<f32 name="z">-1.4901161e-08</f32>
+						<f32 name="z">-1.4901161E-08</f32>
 					</object>
 					<object>
-						<f32 name="x">1.7462298e-08</f32>
+						<f32 name="x">1.7462298E-08</f32>
 						<f32 name="y">0.3022393</f32>
-						<f32 name="z">-9.313226e-09</f32>
+						<f32 name="z">-9.313226E-09</f32>
 					</object>
 					<object>
 						<f32 name="x">0.212</f32>
@@ -122,14 +121,14 @@
 						<f32 name="z">0</f32>
 					</object>
 					<object>
-						<f32 name="x">3.0966476e-08</f32>
+						<f32 name="x">3.0966476E-08</f32>
 						<f32 name="y">0.26072544</f32>
-						<f32 name="z">-1.4901161e-08</f32>
+						<f32 name="z">-1.4901161E-08</f32>
 					</object>
 					<object>
-						<f32 name="x">-1.7462298e-08</f32>
+						<f32 name="x">-1.7462298E-08</f32>
 						<f32 name="y">0.3022393</f32>
-						<f32 name="z">-9.313226e-09</f32>
+						<f32 name="z">-9.313226E-09</f32>
 					</object>
 					<object>
 						<f32 name="x">-0.212</f32>
@@ -142,14 +141,14 @@
 						<f32 name="z">0</f32>
 					</object>
 					<object>
-						<f32 name="x">8.9866665e-09</f32>
+						<f32 name="x">8.9866665E-09</f32>
 						<f32 name="y">0.43514898</f32>
-						<f32 name="z">5.844297e-10</f32>
+						<f32 name="z">5.844297E-10</f32>
 					</object>
 					<object>
-						<f32 name="x">-3.1723175e-09</f32>
+						<f32 name="x">-3.1723175E-09</f32>
 						<f32 name="y">0.42456284</f32>
-						<f32 name="z">2.3283064e-09</f32>
+						<f32 name="z">2.3283064E-09</f32>
 					</object>
 					<object>
 						<f32 name="x">0.106</f32>
@@ -157,14 +156,14 @@
 						<f32 name="z">0</f32>
 					</object>
 					<object>
-						<f32 name="x">-8.9866665e-09</f32>
+						<f32 name="x">-8.9866665E-09</f32>
 						<f32 name="y">0.43514898</f32>
-						<f32 name="z">5.844297e-10</f32>
+						<f32 name="z">5.844297E-10</f32>
 					</object>
 					<object>
-						<f32 name="x">3.1723175e-09</f32>
+						<f32 name="x">3.1723175E-09</f32>
 						<f32 name="y">0.42456284</f32>
-						<f32 name="z">2.3283064e-09</f32>
+						<f32 name="z">2.3283064E-09</f32>
 					</object>
 					<object>
 						<f32 name="x">-0.106</f32>
@@ -414,12 +413,12 @@
 					<i32>0</i32>
 					<i32>-1</i32>
 				</array>
-				<string name="skeletonGuid">b41cec0c-527c-6749-9e85-73a8f12288ec</string>
+				<string name="skeletonGuid">f0271f5f-7907-4bae-b237-25b361dca689</string>
 				<array name="animationGuid" count="4">
-					<string>4a9136ff-1250-254f-a7c1-76840473dbbb</string>
-					<string>59d9bad8-f2d7-124f-8e77-64522f919851</string>
-					<string>adaac31f-49e5-a94d-adfa-83791ccc2ba7</string>
-					<string>1f7386bc-5080-8f41-82eb-745cd1d6b206</string>
+					<string>8536d895-77d8-4afb-a9e5-8c38abe46b40</string>
+					<string>9aabc3ff-e98c-4e88-97d7-8fefee6ce0a3</string>
+					<string>0fbe7f88-9b18-4b23-97d8-bee62dffadce</string>
+					<string>ad29d2b5-25a9-4a2a-86e0-09ed03416584</string>
 				</array>
 				<object name="boundsMin">
 					<f32 name="x">-0.3392</f32>
@@ -432,6 +431,9 @@
 					<f32 name="z">0.23701623</f32>
 				</object>
 				<i32 name="skeletonParentNode">17</i32>
+				<array name="extraContributor" count="0"/>
+				<array name="extraMesh" count="0"/>
+				<array name="extraGuid" count="0"/>
 			</object>
 			<array name="entries" count="0"/>
 		</object>

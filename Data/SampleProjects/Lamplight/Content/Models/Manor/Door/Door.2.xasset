@@ -1,8 +1,9 @@
 <root>
-	<string name="guid">353b11f6-d143-7248-a79e-207f58d953ea</string>
-	<string name="typeName">Sedulous.Geometry.Pipeline.StaticMeshAsset</string>
+	<string name="guid">4e48b9ac-3c75-4063-af9e-f46ad39fcd71</string>
+	<string name="typeName">Diligent.Geometry.Pipeline.StaticMeshAsset</string>
+	<string name="source"/>
 	<array name="dataVersions" count="1">
-		<u64 name="type">2942578683049515522</u64>
+		<u64 name="type">12794044361082307566</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

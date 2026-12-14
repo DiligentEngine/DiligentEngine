@@ -3,7 +3,7 @@
 	<u32 name="version">3</u32>
 	<string name="name">Candelabra</string>
 	<array name="entities" count="2">
-		<string name="id">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="id">d873f549-f6cc-4c37-b621-5897b30a2618</string>
 		<string name="name">Candelabra</string>
 		<u8 name="active">1</u8>
 		<string name="parent">00000000-0000-0000-0000-000000000000</string>
@@ -23,10 +23,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+		<string name="id">8b7318b6-c125-451c-8eea-a9e746a17b45</string>
 		<string name="name">Candelabra</string>
 		<u8 name="active">1</u8>
-		<string name="parent">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="parent">d873f549-f6cc-4c37-b621-5897b30a2618</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0</f32>
@@ -46,18 +46,18 @@
 	</array>
 	<array name="components" count="1">
 		<object>
-			<string name="owner">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+			<string name="owner">8b7318b6-c125-451c-8eea-a9e746a17b45</string>
 			<string name="type">mesh</string>
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">734deab2-1849-c84b-885b-6b0b86a3a9b4</string>
+				<string name="mesh">48400997-e4bf-4f2b-96ae-4b1c9503b934</string>
 				<array name="materials" count="3">
-					<string>d4533b83-c572-8345-967d-6e4d5f5f2331</string>
-					<string>946a9791-4175-b24a-8ced-86412e32639f</string>
-					<string>6ca75f18-46a0-c54a-9bac-43f5e09e4c42</string>
+					<string>e61fbfea-3492-4981-adf4-50d11dfd9f7f</string>
+					<string>4db64202-0490-4a96-8ceb-193b22312612</string>
+					<string>7cc27e7e-c414-4ed4-9f72-ecb4f2976941</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>

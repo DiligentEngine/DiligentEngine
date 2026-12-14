@@ -3,7 +3,7 @@
 	<u32 name="version">3</u32>
 	<string name="name">Barrel</string>
 	<array name="entities" count="2">
-		<string name="id">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="id">24fc562b-2338-47b4-a444-92d594ad83b4</string>
 		<string name="name">Barrel</string>
 		<u8 name="active">1</u8>
 		<string name="parent">00000000-0000-0000-0000-000000000000</string>
@@ -23,10 +23,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+		<string name="id">bf64734b-51b0-4237-9fb1-3c734adcac46</string>
 		<string name="name">Barrel</string>
 		<u8 name="active">1</u8>
-		<string name="parent">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="parent">24fc562b-2338-47b4-a444-92d594ad83b4</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0</f32>
@@ -46,17 +46,17 @@
 	</array>
 	<array name="components" count="1">
 		<object>
-			<string name="owner">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+			<string name="owner">bf64734b-51b0-4237-9fb1-3c734adcac46</string>
 			<string name="type">mesh</string>
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">6f5c952b-69b2-fd46-8406-9596f3fde719</string>
+				<string name="mesh">0a29fb3e-6f6d-43fc-afe3-54572e746bd4</string>
 				<array name="materials" count="2">
-					<string>b03793e2-feee-6243-86e8-41313830e48d</string>
-					<string>a8d4419f-e3c8-1648-a837-7c6b1539f4ea</string>
+					<string>2fb693a8-2d36-4d5f-8ae3-41b970275582</string>
+					<string>d15ae619-bd72-4813-8b5f-c7c747e4bfe8</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>

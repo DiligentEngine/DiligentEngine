@@ -3,7 +3,7 @@
 	<u32 name="version">3</u32>
 	<string name="name">GardenWall</string>
 	<array name="entities" count="2">
-		<string name="id">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="id">4649df92-28a3-41c0-9a6c-7c4dfff6607e</string>
 		<string name="name">GardenWall</string>
 		<u8 name="active">1</u8>
 		<string name="parent">00000000-0000-0000-0000-000000000000</string>
@@ -23,10 +23,10 @@
 			<f32 name="y">1</f32>
 			<f32 name="z">1</f32>
 		</object>
-		<string name="id">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+		<string name="id">6f920886-cb14-4702-9b77-8938edae6f22</string>
 		<string name="name">GardenWall</string>
 		<u8 name="active">1</u8>
-		<string name="parent">1bbeb4f2-e82e-49e9-a81c-fdebe00fa2ec</string>
+		<string name="parent">4649df92-28a3-41c0-9a6c-7c4dfff6607e</string>
 		<object name="position">
 			<f32 name="x">0</f32>
 			<f32 name="y">0</f32>
@@ -46,17 +46,17 @@
 	</array>
 	<array name="components" count="1">
 		<object>
-			<string name="owner">b1e1a434-be56-468d-aadd-8c949f1b63f5</string>
+			<string name="owner">6f920886-cb14-4702-9b77-8938edae6f22</string>
 			<string name="type">mesh</string>
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
 					<u32 name="version">5</u32>
 				</array>
-				<string name="mesh">f743a3b7-351f-c042-86a7-85f72fa9b8bb</string>
+				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
-					<string>7bf646a1-16d4-2040-9ce9-d12180d49fa1</string>
-					<string>d0935caf-92ca-c149-a2b2-aa01a22a2834</string>
+					<string>318e6468-60b6-4b58-acb7-58f645dc40b1</string>
+					<string>50711bd6-b2e9-4d30-ba26-26cc6b8c325d</string>
 				</array>
 				<object name="color">
 					<f32 name="r">1</f32>

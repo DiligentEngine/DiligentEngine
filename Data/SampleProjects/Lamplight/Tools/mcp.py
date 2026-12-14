@@ -1,20 +1,32 @@
 #!/usr/bin/env python3
 """A tiny MCP client for the engine's two hosts (and `call`, for the other Tools scripts).
 
-  mcp.py http <tool> [json-args]           one call to the editor (port $MCP_PORT, 7417)
+  mcp.py http <tool> [json-args]           one call to the editor (port $MCP_PORT, 7405)
   mcp.py http --list                       tools/list, names and first line
-  mcp.py stdio <calls.json>                run [[tool, args], ...] through one Sedulous.Tools.Mcp
+  mcp.py stdio <calls.json>                run [[tool, args], ...] through one Tools.Mcp
 Prints each result's text (JSON pretty printed when it parses); exit 1 on an error result.
 """
-import json, os, subprocess, sys, urllib.request
+import json, os, subprocess, sys, urllib.error, urllib.request
 
-# The engine checkout (for Sedulous.Tools.Mcp in stdio mode): $SEDULOUS_ROOT, else the one this project
+# The engine checkout (for Tools.Mcp in stdio mode): $GAMEENGINE_ROOT, else the one this project
 # sits in (Data/SampleProjects/Lamplight/Tools).
-ENGINE = os.environ.get("SEDULOUS_ROOT",
+ENGINE = os.environ.get("GAMEENGINE_ROOT",
                         os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../..")))
-TOOLS_MCP = ENGINE + "/Code/build/Debug_Linux64/Sedulous.Tools.Mcp/Sedulous.Tools.Mcp"
-PORT = int(os.environ.get("MCP_PORT", "7417"))
-TOKEN = open(os.path.expanduser(os.environ.get("MCP_TOKEN_DIR", "~/.local/share/Sedulous") + "/mcp-token")).read().strip()
+
+# The .NET layout puts a tool under its own folder and configuration, and Windows gives it an
+# extension: $MCP_HOST overrides both for a Release or a published host.
+TOOLS_MCP = os.environ.get(
+    "MCP_HOST",
+    os.path.join(ENGINE, "Bin", "bin", "Diligent.Tools.Mcp", "debug",
+                 "Diligent.Tools.Mcp.exe" if os.name == "nt" else "Diligent.Tools.Mcp"))
+PORT = int(os.environ.get("MCP_PORT", "7405"))
+
+# Where the editor writes the token it mints: SystemPaths.GetUserDataDirectory, which is
+# LocalApplicationData/Diligent (%LOCALAPPDATA% on Windows, ~/.local/share elsewhere).
+TOKEN_DIR = os.environ.get(
+    "MCP_TOKEN_DIR",
+    os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~/.local/share")), "Diligent"))
+TOKEN = open(os.path.join(TOKEN_DIR, "mcp-token")).read().strip()
 TIMEOUT = float(os.environ.get("MCP_TIMEOUT", "1800"))
 
 

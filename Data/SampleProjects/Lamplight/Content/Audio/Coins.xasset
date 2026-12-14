@@ -1,9 +1,9 @@
 <root>
-	<string name="guid">c312e32d-4e79-5746-8038-7d9b96c51ec1</string>
-	<string name="typeName">Sedulous.Audio.Pipeline.AudioClipAsset</string>
+	<string name="guid">f4468c44-6dd1-496c-86d2-d60f3098a02d</string>
+	<string name="typeName">Diligent.Audio.Pipeline.AudioClipAsset</string>
 	<string name="source">Audio/Coins.wav</string>
 	<array name="dataVersions" count="1">
-		<u64 name="type">11668951013542369821</u64>
+		<u64 name="type">13305565599957890961</u64>
 		<u32 name="version">0</u32>
 	</array>
 	<object name="payload">

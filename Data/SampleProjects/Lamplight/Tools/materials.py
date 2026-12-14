@@ -4,7 +4,7 @@ Each starts from the engine's own new PBR material (asset_create, then asset_dat
 fields this does not set keep the engine's defaults; its uniforms are written by the offsets the
 material lists. Colours are sRGB, as entered anywhere.
 
-- Materials/FlameOut, Materials/ChimneyOut: an oil lamp put out (Lamp.as), its wick and glass no
+- Materials/FlameOut, Materials/ChimneyOut: an oil lamp put out (Lamp), its wick and glass no
   longer glowing.
 - Materials/Pebble: the thrown stone's grey.
 
@@ -17,7 +17,7 @@ from scenegen import mcp, assets
 
 MATERIALS = {
     # name: (base colour, roughness, metallic, emissive colour or None)
-    # A lamp put out (Lamp.as swaps them in for the kit's glowing Flame and Chimney): a charred
+    # A lamp put out (Lamp swaps them in for the kit's glowing Flame and Chimney): a charred
     # wick, and the chimney's glass dark and glossy.
     "FlameOut": ((0.10, 0.08, 0.07), 0.8, 0.0, None),
     "ChimneyOut": ((0.42, 0.40, 0.37), 0.15, 0.0, None),
@@ -31,7 +31,10 @@ def material(name, colour, roughness, metallic, emissive):
     global _assets
     if _assets is None:
         _assets = assets()
-    found = [a["guid"] for a in _assets if a["type"] == "MaterialAsset" and a["name"] == name]
+    # Only this script's own group: an imported model brings materials of its own, and the Gravel
+    # model has one called Pebble, which a lookup by name alone would write over.
+    found = [a["guid"] for a in _assets
+             if a["type"] == "MaterialAsset" and a["name"] == name and a.get("group") == "Materials"]
     guid = found[0] if found else mcp("asset_create", {"creator": "PBR Material", "name": name,
                                                        "group": "Materials"})["guid"]
     root = ET.fromstring(mcp("asset_data_read", {"guid": guid})["xml"])

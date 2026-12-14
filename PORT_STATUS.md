@@ -14,7 +14,7 @@ ported, or ported but not ticked, is worse than no record at all.
 |---|---|
 | stage | 1, the waves. Stage 0 is done, its Linux half included (2026-12-13) |
 | current wave | WAVE 14, the rest of the `Engine` collection: 8 of its 17 rows are in (`Engine.Audio`, `Engine.Models`, `Engine.Spline`, `Engine.Net`, `Engine.Input`, `Engine.Sequence`, `Engine.Project`, and `Engine.Behavior` as a greenfield module by decision 34). Waves 7 to 13 are done, `Pipeline.Registration` with them; wave 2's `Core` and wave 8's `GUI.Gamekit` are the two recorded holds. Builds clean, 8,889 tests pass over 219 suites and 4 skip (two Linux-only file permission cases, one GPU case and the Linux-only notices check) with NOTHING failing, measured 2026-12-13 over the whole solution, every suite in the one run, with the scene cluster in it. MEASURE IT ON AN IDLE MACHINE: a run taken while a build was going had 34 failures over 12 suites, every one of them a fixture or timing case losing a race with the build (two of them verified green on their own, and all of them green in the clean run). The 8 cases in three Pipeline suites that failed in that run before were the serializable registry racing itself under parallel test classes, FIXED in the registry and recorded in the divergences; the earlier baseline, 7,585 over 179 suites on 2026-12-11, ran each suite from its own output directory and so never saw it (13 `Texture.Pipeline` cases and one `Engine.Render` case resolve fixture data against the working directory and fail if run from the repo root). ALL 30 RHI samples are ported and run clean on a real GPU: 30 on Vulkan, 30 on DX12 WITH THE DEBUG LAYER ON and not one validation message, and 28 on WebGPU, the other two being a recorded gap. The GUI sandbox's 20 image tests are the one OPEN defect, its two faults confirmed and recorded in the gaps |
-| modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block, its one greenfield row now partly in (the behaviour cook landed as Behavior.Pipeline; the editor side of it is what remains), the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, plus the descriptor generator and the RHI samples |
+| modules ported | 153 of 155 wave rows (the two holds are wave 2's `Core` and wave 8's `GUI.Gamekit`), the whole Editor block, its one greenfield row now partly in (the behaviour cook landed as Behavior.Pipeline; the editor side of it is what remains), the whole Terrain plugin, the `Integration` suites bar the samples it reads, the first six dev samples, five of the sample games, plus the descriptor generator and the RHI samples |
 | `.bf` files left to translate | 11 under `Code/`, and they are the recorded holds: Core's SIMD math and its suite, GUI.Gamekit's screen stack case, the two Integration suites that read a sample project, Integration.Mcp's sample projects case, and the CullBench study, which is a judgement rather than a port. THE SCRIPTING TREE AND THE ANGELSCRIPT PLUGIN ARE GONE, 163 files deleted rather than carried: the scripting decision dropped them and a ledger that still listed them read as work owed. The GUI sandbox's three went with them, its code page being the script half and the other two the editor mock. |
 | imported from Sedulous at | `04c6a971`, 2026-12-13, `Editor: the sheet drops three rules left from the design mock` |
 | Raptor read at | `df0eb289`, 2026-12-03, master |
@@ -10374,3 +10374,56 @@ tools that looked up a `ScriptClassAsset` now look up a `BehaviorClassAsset`.
   project they were built from. The 32 accepted rows are the two families the other games accept:
   a curve key's tangent mode, written as its own script asks rather than as the stored bytes have
   it, and the wind this engine holds as a material effect.
+
+## Lamplight is in, the fifth game and the first that reads the light
+
+A stealth heist in a manor at night: five levels and a test room, guards on navmesh rounds who see
+by their lanterns' light and hear the thief's footsteps on each surface, lamps to put out, locks
+picked by holding a key while the hand reaches the lock by IK, walls that fade out of the camera's
+way, a thrown pebble, checkpoints, an alarm bell, and FIFTEEN gameplay classes. 276 assets, none
+failing to cook, `project_health` sound, and the Gardens plays: the title reads the save,
+a level loads under the HUD, the thief walks where the camera faces, a guard walks his round and
+his meter fills as he notices, and the light meter reads the lamps.
+
+WHAT RAN UNCHANGED: the five Blender scripts, `importmodels.py`, `controls.py`, `materials.py`,
+`surfaces.py`, `sounds.py`, `effects.py` and `graph.py`; `level.py` and `prefabs.py` once their
+lookups moved from a script class asset to a behaviour class one; and the GUI markup and its sheet.
+
+WHAT THE PORT CHANGED: `scenegen.py` took the behaviour value kinds and wrapped arrays the other
+generators took; `importscripts.py` became `importui.py`, its script half now `render.py` (the C#
+templates, built with `dotnet build`) and `behaviors.py` (the class assets and the run
+behaviour); `setup.py` enables the plugins and writes the export presets; `quality.py` holds the
+three levels. The comparison gate passes with two accepted rows, both the padding after a
+material's last uniform.
+
+### What it found
+
+- **THE GAME'S CODE NEEDS NOTHING NEW FROM THE ENGINE, and it reaches four plugins.** Every call
+  the scripts made through a script facade has an engine method: `RenderExtract.LightAt` for the
+  light meter and the guards' eyes, `MeshComponentManager.SetMaterial` and `SetMaterialProperty`
+  for a lamp put out and the thief's glow in the dark, `IkScene.SetTarget` and the two-bone IK's
+  weight for the hand on a lock, `RunInput.Describe` for the HUD's prompt, `RunAudio`'s path form
+  for every sound. The thief is a physics character, the guards navigation agents, and the sounds
+  the audio plugin's: `Lamplight.csproj` names Physics, Audio and Navigation the crude way the
+  other games name theirs.
+- **THREE GAMES' PROJECTS NAMED ASSEMBLIES NOTHING BUILDS.** Snowline, PaperKid and Sky Hopper
+  referenced `Diligent.Engine.Physics`, `Diligent.Engine.Audio` and `Diligent.Audio`, which became
+  the `Physics.Engine`, `Audio.Engine` and `Audio.Foundation` plugin assemblies when physics and
+  audio moved into plugins. They built only because the old DLLs were still in `Bin/`: with those
+  out of the way Snowline's code fails with 17 errors, so a clean checkout could not build any of
+  the three games. FIXED, all three naming the plugin assemblies, and all four games build with the
+  old DLLs out of the way.
+- **THE TOOLS WERE NEWER THAN THE DATA IN ONE PLACE.** `look.py` set the post profile's `aaMode` to
+  TAA, which this engine refuses (antialiasing is a quality level's), while the game shipped with
+  no mode in its profile and FXAA in its three quality levels. The rebuild keeps what shipped:
+  FXAA, by the user's decision, and `look.py` no longer asks for TAA.
+- **THE TWO COPIES OF THE SCRIPTS HAD DRIFTED.** `Code/Scripts/Guard.as` let a guard see the thief
+  when the ray met the thief's own body first; `Tools/scripts/Guard.as` did not have that line.
+  The port took the shipped copy, and there is one copy now, the template.
+- **A NAME IS NOT A KEY, a fifth time, and the shipped game has it too.** `materials.py` finds
+  `Pebble` by name across every material, and the Gravel model brings a material of that name, so
+  the script writes the thrown stone's grey over the gravel's pebbles and the pebble prefab shares
+  the gravel's material; a re-import of the gravel would have taken the pebble's grey away again.
+  The gate could not see it, since the rebuild matched the shipped data and an imported payload is
+  not compared. FIXED: the script looks in its own group only, the pebble has `Materials/Pebble`,
+  and the gravel was re-imported back to its own material, its prefab's entity ids kept.
