@@ -15,7 +15,9 @@ public enum ImportResourceKind : byte
     Mesh = 2,
     Skeleton = 3,
     AnimationClip = 4,
-    Collision = 5,
+
+    // 5 was a model's collision shapes, a kind physics registers now
+    // (ImportResourceKinds.FormerCollisionKindId); a stored plan's 5 reads as that.
 
     /// A single asset importer's one product, being a texture, an image, audio, a font, and so on:
     /// the whole file is the resource.
@@ -37,7 +39,6 @@ public static class ImportResourceKindExtensions
         ImportResourceKind.Mesh => "Meshes",
         ImportResourceKind.Skeleton => "Skeleton",
         ImportResourceKind.AnimationClip => "Animation Clips",
-        ImportResourceKind.Collision => "Collision",
         ImportResourceKind.Asset => "Asset",
         _ => ImportResourceKinds.Info(kind)?.Label ?? "Resources",
     };
@@ -50,7 +51,6 @@ public static class ImportResourceKindExtensions
         ImportResourceKind.Mesh => "Mesh",
         ImportResourceKind.Skeleton => "Skeleton",
         ImportResourceKind.AnimationClip => "Animation clip",
-        ImportResourceKind.Collision => "Collision shape",
         ImportResourceKind.Asset => "Asset",
         _ => ImportResourceKinds.Info(kind)?.Name ?? "Resource",
     };
@@ -78,6 +78,9 @@ public sealed class ImportResourceKindInfo
 /// registers a kind would otherwise change the list under another reading it.
 public static class ImportResourceKinds
 {
+    /// The id a stored plan's kind 5 (from before the collision shapes were registered) reads as.
+    public const string FormerCollisionKindId = "physics.collision";
+
     /// Every kind registered this run, in the order first registered.
     private static readonly List<ImportResourceKindInfo> s_kinds = [];
 
@@ -195,7 +198,6 @@ public static class ImportResourceKinds
         outKinds.Add(ImportResourceKind.Texture);
         outKinds.Add(ImportResourceKind.Skeleton);
         outKinds.Add(ImportResourceKind.AnimationClip);
-        outKinds.Add(ImportResourceKind.Collision);
         Registered(outKinds);
         outKinds.Add(ImportResourceKind.Asset);
     }

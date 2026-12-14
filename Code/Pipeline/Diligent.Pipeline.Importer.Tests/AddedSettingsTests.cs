@@ -115,6 +115,38 @@ public sealed class AddedSettingsTests
         _ = ImportResourceKinds.Unregister("test.kind");
     }
 
+    /// Kind 5 was a model's collision shapes before they were a registered kind: a stored plan's 5
+    /// reads as the kind registered under their id, and is left out while none is.
+    [Fact]
+    public void AStoredPlansFormerCollisionKindReadsAsTheKindRegisteredForIt()
+    {
+        ImportPlan plan = new ImportPlan();
+        ImportPlanEntry old = new ImportPlanEntry((ImportResourceKind)5, "Crate.collision",
+            "Crate.collision")
+        {
+            Enabled = false,
+        };
+        plan.Add(old);
+        string text = WritePlan(plan);
+
+        ImportPlan without = ReadPlan(text);
+        Assert.True(without.Entries.Count == 0, "nothing registered for it");
+
+        ImportResourceKind kind = ImportResourceKinds.Register(
+            ImportResourceKinds.FormerCollisionKindId, "Collision", "Collision shape");
+        try
+        {
+            ImportPlan back = ReadPlan(text);
+            Assert.Single(back.Entries);
+            Assert.Equal(kind, back.Entries[0].Kind);
+            Assert.False(back.Entries[0].Enabled);
+        }
+        finally
+        {
+            _ = ImportResourceKinds.Unregister(ImportResourceKinds.FormerCollisionKindId);
+        }
+    }
+
     private static List<ImportResourceKind> InOrder()
     {
         List<ImportResourceKind> kinds = [];

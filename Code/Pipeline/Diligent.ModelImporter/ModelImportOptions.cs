@@ -61,17 +61,6 @@ public sealed class ModelImportOptions : ImportOptions
     [Description("Create a standalone scene of the model's node hierarchy; re-import regenerates it")]
     public bool GenerateScene;
 
-    /// A collision shape per mesh, with colliders on the generated prefab.
-    [DisplayName("Generate collision")]
-    [Description("Cook a collision shape per mesh and add colliders (and a static rigid body) to the generated prefab")]
-    public bool GenerateCollision;
-
-    /// Hulls, which a dynamic body can use, rather than exact triangle meshes.
-    [DisplayName("Convex collision")]
-    [Description("Simplified convex hulls (dynamic-capable) instead of exact triangle meshes")]
-    [VisibleWhen("GenerateCollision")]
-    public bool CollisionConvex;
-
     /// Level of detail chains for big static meshes. An AUTHORED chain always wins.
     [DisplayName("Generate LODs")]
     [Description("Simplified LOD chains for large static meshes; meshes with authored _LOD1/_LOD2 levels keep those instead")]
@@ -92,8 +81,6 @@ public sealed class ModelImportOptions : ImportOptions
         SerializeValue(ar, "materials", ref ImportMaterials);
         SerializeValue(ar, "animations", ref ImportAnimations);
         SerializeValue(ar, "prefab", ref GeneratePrefab);
-        SerializeValue(ar, "collision", ref GenerateCollision);
-        SerializeValue(ar, "collisionConvex", ref CollisionConvex);
         SerializeValue(ar, "scene", ref GenerateScene);
         SerializeValue(ar, "generateLods", ref GenerateLods);
 

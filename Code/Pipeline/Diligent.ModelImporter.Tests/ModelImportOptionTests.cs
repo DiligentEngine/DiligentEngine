@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Pipeline.Importer;
@@ -28,23 +27,19 @@ public sealed class ModelImportOptionTests
         Assert.True(options.GeneratePrefab);
         Assert.True(options.GenerateLods);
         Assert.False(options.GenerateScene);
-        Assert.False(options.GenerateCollision);
-        Assert.False(options.CollisionConvex);
         Assert.False(options.RootMotion);
 
         List<ImportSetting> settings = [];
         options.GetSettings(settings);
 
         // Scale and Up axis first, then Root motion and Generate LODs among the rest.
-        Assert.Equal(11, settings.Count);
+        Assert.Equal(9, settings.Count);
         Assert.Equal("Scale", ImportOptions.SettingLabel(settings[0].Field));
         Assert.Equal("Textures", ImportOptions.SettingLabel(settings[2].Field));
         Assert.Equal(1.0f, options.Scale);
         Assert.Equal(ModelUpAxis.Y, options.UpAxis);
-        Assert.True(options.FindSetting("Generate collision", out _));
-        Assert.True(options.FindSetting("convex collision", out ImportSetting convex));
-        Assert.True(convex.Field.GetCustomAttribute<VisibleWhenAttribute>() != null,
-            "shown only while Generate collision is on");
+        Assert.False(options.FindSetting("Generate collision", out _),
+            "physics' setting, and physics is not here");
     }
 
     /// The settings as text, a line each, read back into fresh options; a line naming nothing, or a

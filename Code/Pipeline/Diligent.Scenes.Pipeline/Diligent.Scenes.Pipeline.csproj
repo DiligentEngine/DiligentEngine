@@ -1,10 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- The scene domain's authoring side: a model manifest as a prefab or a standalone scene (its
-       node tree, its mesh components with the manifest's materials, its cooked colliders and its one
-       skeletal animator), and the New Asset creators for a scene and a prefab. It links the render,
-       animation and physics engine modules, which is why the scene domain has a pipeline library of
-       its own. -->
+       node tree, its mesh components with the manifest's materials, what the model import's
+       contributors add, and its one skeletal animator), and the New Asset creators for a scene and
+       a prefab. It links the render and animation engine modules, which is why the scene domain
+       has a pipeline library of its own. -->
 
   <PropertyGroup>
     <RootNamespace>Diligent.Scenes.Pipeline</RootNamespace>
@@ -18,7 +18,6 @@
     <ProjectReference Include="..\Diligent.ModelImporter\Diligent.ModelImporter.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Animation\Diligent.Engine.Animation.csproj" />
-    <ProjectReference Include="..\..\Engine\Diligent.Engine.Physics\Diligent.Engine.Physics.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Models.Resource\Diligent.Models.Resource.csproj" />

@@ -181,7 +181,6 @@ public sealed class ModelStage : IDisposable
         record.MeshGuid.Add(mesh);
         record.MeshSkinned.Add(skinned);
         record.MeshMaterial.Add(slots.Length > 0 ? slots[0] : -1);
-        record.CollisionGuid.Add(default);
         record.AddMeshMaterialSlots(slots);
     }
 

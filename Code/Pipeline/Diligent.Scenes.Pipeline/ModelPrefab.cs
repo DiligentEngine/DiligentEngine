@@ -6,12 +6,10 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Engine.Animation;
-using Diligent.Engine.Physics;
 using Diligent.Engine.Render;
 using Diligent.Materials;
 using Diligent.ModelImporter;
 using Diligent.Models.Resource;
-using Diligent.Physics;
 using Diligent.Pipeline.Importer;
 using Diligent.Resource;
 using Diligent.Scenes.Resource;
@@ -19,12 +17,12 @@ using Diligent.Scenes.Resource;
 namespace Diligent.Scenes.Pipeline;
 
 /// A model manifest as a prefab or a scene: its node tree under one root, a mesh component per
-/// meshed node with the manifest's materials, a cooked collider where the import made one, and, when
-/// the model brought a skeleton, one skeletal animator on the root feeding every skinned mesh: its
-/// resting clip when the model has clips, else none, the rig's rest pose (a skinned mesh fed nothing
-/// draws its raw vertices). An unskinned mesh under a bone (a weapon in a hand) gets a bone
-/// attachment on the nearest bone node above it (ModelPlacement.RigidMeshBone), so it moves with the
-/// animation.
+/// meshed node with the manifest's materials, what its contributors add (physics' colliders and the
+/// root's static body where the import made collision shapes), and, when the model brought a
+/// skeleton, one skeletal animator on the root feeding every skinned mesh: its resting clip when
+/// the model has clips, else none, the rig's rest pose (a skinned mesh fed nothing draws its raw
+/// vertices). An unskinned mesh under a bone (a weapon in a hand) gets a bone attachment on the
+/// nearest bone node above it (ModelPlacement.RigidMeshBone), so it moves with the animation.
 public static class ModelPrefab
 {
     /// The skeleton's bone names, read from the skeleton asset beside the manifest, into `outNames`
@@ -83,11 +81,6 @@ public static class ModelPrefab
         MeshComponentManager meshes = scene.AddSystem<MeshComponentManager>();
         SkeletalAnimationComponentManager anims =
             scene.AddSystem<SkeletalAnimationComponentManager>();
-        bool hasCollision = manifest.CollisionGuid.Count != 0;
-        RigidBodyComponentManager? rigidBodies =
-            hasCollision ? scene.AddSystem<RigidBodyComponentManager>() : null;
-        ColliderComponentManager? colliders =
-            hasCollision ? scene.AddSystem<ColliderComponentManager>() : null;
 
         EntityHandle root = scene.CreateEntity(manifestInstance.Name);
         List<EntityHandle> entities = [];
@@ -128,14 +121,6 @@ public static class ModelPrefab
             mc.Mesh.SetId(manifest.MeshGuid[meshIndex]);
             mc.Materials ??= [];
             BindMeshMaterials(manifest, meshIndex, mc.Materials);
-
-            if ((colliders != null) && (meshIndex < manifest.CollisionGuid.Count)
-                && (manifest.CollisionGuid[meshIndex] != Guid.Empty))
-            {
-                ref ColliderComponent cc = ref colliders.Add(entities[i]);
-                cc.Shape = ShapeKind.Cooked;
-                cc.CollisionShape.SetId(manifest.CollisionGuid[meshIndex]);
-            }
 
             bool skinned = (meshIndex < manifest.MeshSkinned.Count)
                 && manifest.MeshSkinned[meshIndex];
@@ -201,23 +186,13 @@ public static class ModelPrefab
             }
         }
 
-        if (rigidBodies != null)
+        ModelSceneContributors.BuildAll(new ModelSceneBuild
         {
-            bool anyCollider = false;
-            foreach (Guid g in manifest.CollisionGuid)
-            {
-                anyCollider = anyCollider || (g != Guid.Empty);
-            }
-
-            if (anyCollider)
-            {
-                // A static body on the root, so the child colliders have something to hang off.
-                ref RigidBodyComponent body = ref rigidBodies.Add(root);
-                body.Motion = MotionKind.Static;
-                body.Layer = PhysicsLayer.Static;
-                body.HalfExtents = new Float3(0.01f, 0.01f, 0.01f);
-            }
-        }
+            Scene = scene,
+            Manifest = manifest,
+            Nodes = entities,
+            Root = root,
+        });
 
         outRoot = root;
         return true;

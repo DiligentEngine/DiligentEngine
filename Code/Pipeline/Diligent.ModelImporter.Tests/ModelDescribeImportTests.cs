@@ -38,8 +38,11 @@ public sealed class ModelDescribeImportTests
         Assert.Equal(1, CountOf(plan, ImportResourceKind.Skeleton));
         Assert.Equal(1, CountOf(plan, ImportResourceKind.AnimationClip));
 
-        // Opt in, and the options say no.
-        Assert.Equal(0, CountOf(plan, ImportResourceKind.Collision));
+        foreach (ImportPlanEntry entry in plan.Entries)
+        {
+            Assert.True((byte)entry.Kind < (byte)ImportResourceKind.FirstRegistered,
+                "no contributor here");
+        }
 
         Result<Instance> imported = importer.Import(dropped, fixture.Context, fixture.RootGroup,
             null, prepared, null);

@@ -20,7 +20,6 @@ public class ModelResourceTests
         record.MeshGuid.Add(fixture.CookMesh("body"));
         record.MeshSkinned.Add(false);
         record.MeshMaterial.Add(-1);
-        record.CollisionGuid.Add(default);
 
         record.SkeletonGuid = fixture.CookSkeleton("rig");
         record.SkeletonParentNode = 0;

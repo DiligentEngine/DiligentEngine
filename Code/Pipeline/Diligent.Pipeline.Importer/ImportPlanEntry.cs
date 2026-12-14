@@ -79,6 +79,11 @@ public sealed class ImportPlanEntry : ISerializable
             return;
         }
 
+        if (((byte)Kind == 5) && (kindId.Length == 0))
+        {
+            kindId = ImportResourceKinds.FormerCollisionKindId;
+        }
+
         if (kindId.Length == 0)
         {
             Known = (byte)Kind < (byte)ImportResourceKind.FirstRegistered;

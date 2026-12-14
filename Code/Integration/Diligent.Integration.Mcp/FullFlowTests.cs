@@ -510,7 +510,9 @@ public class FullFlowTests
             if (request.Options is ModelImportOptions model)
             {
                 SawModelOptions = true;
-                SawCollision = model.GenerateCollision;
+                // Physics' setting, beside the model's.
+                ImportSetting? collision = model.FindBoolSetting("GenerateCollision");
+                SawCollision = (collision != null) && (bool)collision.Value.GetValue()!;
                 SawPrefab = model.GeneratePrefab;
                 SawScale = model.Scale;
                 SawUpAxis = model.UpAxis;

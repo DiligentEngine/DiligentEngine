@@ -138,15 +138,15 @@ public static class PipelineRegistration
     }
 
     /// Registers the pipeline's REFLECT CATALOGS, which describe the authored types an agent
-    /// edits: the asset envelope itself, the import options base, and the model, texture and
-    /// audio import options.
+    /// edits: the asset envelope itself, the import options base, the model, texture and audio
+    /// import options, and the collision settings physics adds to a model import.
     ///
     /// SEPARATE FROM RegisterPipelineTypes on purpose, though both are composition. That one
     /// fills the serializable registry, without which a cooked file cannot be READ; this one
     /// fills a type catalog, without which a tool cannot SAY WHAT A TYPE IS. A cook needs the
     /// first and not the second, and a host serving the reflection tools needs both.
     ///
-    /// The engine's own catalogs ride on the domains (EngineComposition); these five projects
+    /// The engine's own catalogs ride on the domains (EngineComposition); these six projects
     /// are pipeline libraries with no domain, so the pipeline's composition root answers for
     /// them, as it does for their builders and importers.
     public static void RegisterReflectionCatalogs(TypeCatalog? catalog = null)
@@ -156,6 +156,7 @@ public static class PipelineRegistration
         ModelImporterReflection.RegisterAll(catalog);
         TexturePipelineReflection.RegisterAll(catalog);
         AudioPipelineReflection.RegisterAll(catalog);
+        PhysicsPipelineReflection.RegisterAll(catalog);
     }
 
     /// Fills `registry` with every asset builder the engine ships. Independent of
@@ -242,5 +243,8 @@ public static class PipelineRegistration
         _ = registry.Register(new FontAssetImporter());
         _ = registry.Register(new ImageFileImporter());
         _ = registry.Register(new HeightfieldFileImporter());
+
+        // What physics adds to a model's import: its collision shapes and their colliders.
+        PhysicsModelContributors.Register();
     }
 }

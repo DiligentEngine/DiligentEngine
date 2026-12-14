@@ -7,10 +7,13 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Animation;
+using Diligent.Engine.Physics;
 using Diligent.Engine.Render;
 using Diligent.Materials;
 using Diligent.ModelImporter;
 using Diligent.Models.Resource;
+using Diligent.Physics;
+using Diligent.Physics.Pipeline;
 using Diligent.Resource;
 using Diligent.Scenes.Resource;
 using Diligent.VFS;
@@ -589,6 +592,104 @@ public sealed class ModelPrefabTests
         Assert.True((ids.Count == 3) && (ids[0].Id == a));
     }
 
+    /// What a contributor recorded becomes what it builds; a record of one not registered (a
+    /// plugin turned off) is left out of the prefab and kept in the manifest.
+    [Fact]
+    public void AContributorsRecordsBecomeWhatItBuildsOneNotRegisteredIsLeftOutAndKept()
+    {
+        using Fixture fx = new Fixture("scratch_model_prefab_contributors_db");
+        Group? group = fx.Database.RootGroup.CreateGroup("Crate");
+        Assert.NotNull(group);
+
+        // Three static meshes: the first and the third with a collision shape, the second with a
+        // record of a contributor that is not registered.
+        Guid shapeA = G(0x91, 1);
+        Guid shapeC = G(0x93, 3);
+        ModelManifestAsset asset = new ModelManifestAsset();
+        for (int i = 0; i < 3; i++)
+        {
+            asset.Manifest.MeshGuid.Add(G(0x51, (byte)(i + 1)));
+            asset.Manifest.MeshSkinned.Add(false);
+            asset.Manifest.MeshMaterial.Add(-1);
+        }
+
+        asset.Manifest.AddExtra(PhysicsModelContributors.Id, 0, shapeA);
+        asset.Manifest.AddExtra("test.absent", 1, G(0x92, 2));
+        asset.Manifest.AddExtra(PhysicsModelContributors.Id, 2, shapeC);
+        AddNode(asset, "Root", -1, -1, new Float3(0, 0, 0));
+        AddNode(asset, "A", 0, 0, new Float3(0, 0, 0));
+        AddNode(asset, "B", 0, 1, new Float3(0, 0, 0));
+        AddNode(asset, "C", 0, 2, new Float3(0, 0, 0));
+        Instance? manifest = group.CreateInstance("Crate",
+            typeof(ModelManifestAsset).FullName ?? string.Empty);
+        Assert.NotNull(manifest);
+        Assert.True(manifest.WriteObject(asset).IsOk);
+
+        // Without physics (whatever ran before registered it): nothing of it in the prefab, and
+        // the manifest keeps its records.
+        PhysicsModelContributors.Unregister();
+        try
+        {
+            SpawnedPhysics none = SpawnPhysics(manifest);
+            Assert.Equal(0, none.ColliderCount);
+            Assert.Equal(0, none.BodyCount);
+            ModelManifestAsset? kept = manifest.ReadObject() as ModelManifestAsset;
+            Assert.NotNull(kept);
+            Assert.Equal(3, kept.Manifest.ExtraCount);
+
+            // With physics: each node drawing a shape's mesh gets a collider of it, built once,
+            // and the root one static body; the other contributor's record is still left alone.
+            PhysicsModelContributors.Register();
+            SpawnedPhysics built = SpawnPhysics(manifest);
+            Assert.Equal(2, built.ColliderCount);
+            Assert.True(built.ColliderShape == shapeC, "the last collider seen: C's");
+            Assert.Equal("C", built.ColliderNode);
+            Assert.Equal(1, built.BodyCount);
+            Assert.True(built.BodyOnRoot);
+        }
+        finally
+        {
+            PhysicsModelContributors.Unregister();
+        }
+    }
+
+    // The prefab's colliders and bodies, spawned into a level: how many, the one collider's shape
+    // and node, and whether the body is the root's and static.
+    private static SpawnedPhysics SpawnPhysics(Instance manifest)
+    {
+        SpawnedPhysics seen = new SpawnedPhysics();
+        ModelPrefabResult generated = ModelPrefab.GenerateModelPrefab(manifest);
+        Assert.NotNull(generated.Instance);
+        IStream? payload = generated.Instance.ReadData("scene");
+        Assert.NotNull(payload);
+        try
+        {
+            using Scene level = new Scene("level");
+            _ = level.AddSystem<MeshComponentManager>();
+            ColliderComponentManager colliders = level.AddSystem<ColliderComponentManager>();
+            RigidBodyComponentManager bodies = level.AddSystem<RigidBodyComponentManager>();
+            EntityHandle root = PrefabSpawn.Spawn(level, payload, generated.Instance.Id);
+            Assert.True(root.IsAssigned);
+            colliders.ForEach((ref ColliderComponent c, EntityHandle e) =>
+            {
+                seen.ColliderCount++;
+                seen.ColliderShape = c.CollisionShape.Id;
+                seen.ColliderNode = level.GetEntityName(e);
+            });
+            bodies.ForEach((ref RigidBodyComponent b, EntityHandle e) =>
+            {
+                seen.BodyCount++;
+                seen.BodyOnRoot = (e == root) && (b.Motion == MotionKind.Static);
+            });
+        }
+        finally
+        {
+            (payload as IDisposable)?.Dispose();
+        }
+
+        return seen;
+    }
+
     private static Guid G(byte a, byte b) => new Guid(a, 0, 0, 0, 0, 0, 0, 0, 0, 0, b);
 
     private static void AddNode(ModelManifestAsset asset, string name, int parent, int mesh,
@@ -617,6 +718,19 @@ public sealed class ModelPrefabTests
         }
 
         return true;
+    }
+
+    private sealed class SpawnedPhysics
+    {
+        public int ColliderCount;
+
+        public int BodyCount;
+
+        public Guid ColliderShape;
+
+        public string ColliderNode = string.Empty;
+
+        public bool BodyOnRoot;
     }
 
     private sealed class Fixture : IDisposable

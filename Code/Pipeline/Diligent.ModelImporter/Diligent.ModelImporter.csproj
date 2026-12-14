@@ -20,7 +20,6 @@
     <ProjectReference Include="..\Diligent.Animation.Pipeline\Diligent.Animation.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.Materials.Pipeline\Diligent.Materials.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.Textures.Pipeline\Diligent.Textures.Pipeline.csproj" />
-    <ProjectReference Include="..\Diligent.Physics.Pipeline\Diligent.Physics.Pipeline.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Models\Diligent.Models.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Models.IO\Diligent.Models.IO.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Models.Resource\Diligent.Models.Resource.csproj" />
