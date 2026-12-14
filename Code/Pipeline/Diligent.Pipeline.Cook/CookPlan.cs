@@ -16,6 +16,10 @@ public sealed class CookPlan
 
     public int UpToDate;
 
+    /// A whole-project plan with a held-back set (CookDriver.SetHeldBack): records left unplanned,
+    /// being neither reached nor cooked before.
+    public int HeldBack;
+
     /// Instances with no registered builder, which is information rather than a problem: a project
     /// holds plenty of things nothing cooks (scenes and prefabs are staged, not built).
     public int Unbuildable;

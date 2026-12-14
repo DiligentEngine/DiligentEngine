@@ -48,6 +48,12 @@ public sealed partial class CookDriver
 
     private CookTarget m_target = CookTarget.Host;
 
+    /// SetHeldBack; null: nothing held back.
+    private Func<Instance, bool>? m_heldBack;
+
+    /// SetRecipeSalt; null: nothing folded.
+    private Func<Instance, ulong>? m_recipeSalt;
+
     private ContentDatabase? m_hostCookedDb;
     private CookDb? m_hostRecords;
 
@@ -69,6 +75,16 @@ public sealed partial class CookDriver
     }
 
     public CookDb Db => m_db;
+
+    /// Records a whole-project Plan holds back (a plugin's content in the editor): one is planned
+    /// only when the dependencies of what is planned reach it, or when it has a cook record (it
+    /// cooked before, reached or shown), which keeps it fresh. PlanFor plans what it is asked for
+    /// whatever this says. Null (the default), nothing is held back.
+    public void SetHeldBack(Func<Instance, bool>? heldBack) => m_heldBack = heldBack;
+
+    /// A value folded into each record's recipe (a plugin's version, for its content), so a change
+    /// to it cooks the record again. Null (the default) folds nothing.
+    public void SetRecipeSalt(Func<Instance, ulong>? salt) => m_recipeSalt = salt;
 
     /// The export target this driver cooks for.
     ///
@@ -130,9 +146,47 @@ public sealed partial class CookDriver
         CollectInstances(m_sourceDb.RootGroup, instances);
 
         Dictionary<Guid, int> levels = [];
-        foreach (Instance instance in instances)
+        if (m_heldBack == null)
         {
-            PlanInstance(instance, force, outPlan, levels, null);
+            foreach (Instance instance in instances)
+            {
+                PlanInstance(instance, force, outPlan, levels, null);
+            }
+        }
+        else
+        {
+            // What is not held back plans, and so does a held-back record that cooked before; the
+            // rest waits until the dependencies of what planned reach it.
+            Dictionary<Guid, Instance> waiting = [];
+            List<Guid> queue = [];
+            foreach (Instance instance in instances)
+            {
+                if (m_heldBack(instance) && (m_db.Find(instance.Id) == null))
+                {
+                    waiting[instance.Id] = instance;
+                    continue;
+                }
+
+                AssetDependencies deps = new AssetDependencies();
+                PlanInstance(instance, force, outPlan, levels, deps);
+                queue.AddRange(deps.Reads);
+                queue.AddRange(deps.References);
+            }
+
+            for (int head = 0; (head < queue.Count) && (waiting.Count != 0); head++)
+            {
+                if (!waiting.Remove(queue[head], out Instance? reached))
+                {
+                    continue;
+                }
+
+                AssetDependencies deps = new AssetDependencies();
+                PlanInstance(reached, force, outPlan, levels, deps);
+                queue.AddRange(deps.Reads);
+                queue.AddRange(deps.References);
+            }
+
+            outPlan.HeldBack = waiting.Count;
         }
 
         SortByLevel(outPlan.Dirty);

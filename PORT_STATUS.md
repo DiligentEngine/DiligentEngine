@@ -1526,7 +1526,7 @@ Four test fixtures are set aside rather than ported: `Probe.Editor`, `Probe.Engi
       other class's reads under xunit's parallel classes. The battery caught that, not the suite
       run on its own.
 - [x] `Pipeline.Cook` (1,150 code, 779 tests; measured 1,322 code and 1,075 test lines, 1,554 and
-      1,177 in C#). COMPLETE, 14 cases, the Beef's 14. The cook driver: the plan (what each source
+      1,177 in C#). COMPLETE, 15 cases, the Beef's 15. The cook driver: the plan (what each source
       would cook to, from its recipe; the memos that keep a plan cheap, a file whose size and time
       have not moved keeping its hash unread, and a builder that says so keeping its scan), the
       ordered recipe fold, the dependency depth a level cooks at, the execution in its two halves

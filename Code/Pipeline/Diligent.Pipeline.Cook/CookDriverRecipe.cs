@@ -63,6 +63,12 @@ public sealed partial class CookDriver
         // embedded streams.
         h = RecipeHash.Fold(h, 'E', scan.EnvelopeHash);
 
+        // What the owner folds in for it (a plugin's version, for its content).
+        if (m_recipeSalt != null)
+        {
+            h = RecipeHash.Fold(h, 'P', m_recipeSalt(instance));
+        }
+
         // The source files: the implicit one, then the declared extras in declaration order.
         CookRecord? previous = m_db.Find(instance.Id);
         List<CookFileMemo> memos = [];
