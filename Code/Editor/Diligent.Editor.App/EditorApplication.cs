@@ -417,12 +417,12 @@ public sealed class EditorApplication : IApplication, IDisposable
             OpenDock();
 
             // Back from another window (where a pull or another tool changed the project's files):
-            // Content/ is looked at now, not at the next tick of its clock.
+            // Sources/ and Content/ are looked at now, not at the next tick of their clocks.
             m_focusListener = m_window.Host!.AddWindowEventListener((root, windowEvent) =>
             {
                 if (windowEvent.Type == WindowEventType.FocusGained)
                 {
-                    m_cookService.PollContentSoon();
+                    m_cookService.PollSoon();
                 }
             });
         }

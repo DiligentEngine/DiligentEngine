@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Diligent.Content;
+using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Pipeline.Core;
 using Diligent.Render.Pipeline;
@@ -170,6 +171,52 @@ public sealed class EditorCookServiceTests
         Assert.False(cook.IsReady);
         cook.RequestCook(false);
         Assert.True(cook.IsIdle);
+    }
+
+    /// A Sources/ file changed outside, swept on a task pool's lane when the window comes back: the
+    /// change found is acted on (a cook) once no reader has the databases, not dropped while one
+    /// does.
+    [Fact]
+    public void ASourcesChangeSweptOnATaskLaneCooksHeldWhileAReaderHasTheDatabases()
+    {
+        using Scratch scratch = new Scratch("scratch_cook_service_sources");
+        Assert.True(EditorProject.Create(scratch.Path, "Sourced").IsOk);
+        using EditorProject? project = EditorProject.Open(scratch.Path);
+        Assert.NotNull(project);
+        BuilderRegistry builders = new BuilderRegistry();
+        using TaskPool tasks = new TaskPool(1);
+        TaskLane lane = tasks.CreateLane("Watch");
+        using EditorCookService cook = new EditorCookService();
+        cook.Initialize(project, builders);
+        cook.SetTasks(tasks, lane);
+        bool busy = false;
+        cook.ExternalMutationLock = () => busy;
+
+        // Nothing changed: a look starts no cook.
+        cook.PollSoon();
+        cook.Update();
+        Assert.True(cook.IsSweeping, "the sweep is out");
+        tasks.Finish();
+        Assert.False(cook.IsSweeping);
+        Assert.True(cook.IsIdle && (cook.Revision == 0));
+
+        string sources = project.SourcesRoot();
+        _ = FileSystem.CreateDirectory(sources);
+        Assert.True(FileSystem.WriteFile(IoPath.Join(sources, "note.txt"),
+            "painted outside"u8).IsOk);
+        cook.PollSoon();
+        cook.Update();
+        busy = true; // a reader took the databases while the sweep was out
+        tasks.Finish();
+        for (int i = 0; i < 20; i++)
+        {
+            cook.Update();
+        }
+
+        Assert.True(cook.Revision == 0, "held, not cooked");
+        busy = false;
+        Assert.True(PumpUntil(cook, () => (cook.Revision == 1) && cook.IsIdle));
+        cook.Shutdown();
     }
 
     /// Pumps until the cook is idle; bounded so a hang fails.

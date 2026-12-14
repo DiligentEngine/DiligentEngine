@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Diligent.Content;
+using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Project;
 using Diligent.Pipeline.Core;
@@ -32,7 +33,7 @@ public static partial class EditorProjectTestSerializables
 /// keeps changing, the editor's own writes never reported, a deleted record reported with where it
 /// lived, an unreadable envelope tried again until it reads, a sweep taken in after the editor's
 /// writes reporting none of them; and the cook service polling it, held off while a reader has the
-/// databases and at once when the window comes back.
+/// databases and at once when the window comes back, its sweeps on a task pool's lane.
 ///
 /// THE PAGE HALF STAYS WITH Editor.Core. The Beef's eighth case drove `EditorContext`, its open
 /// pages and its asset selection through a deleted record, and the burst case asserted on pages
@@ -308,15 +309,73 @@ public sealed class ContentWatcherTests
         busy = false;
 
         // The window coming back has the next Update look, whatever its clock says.
-        cook.PollContentSoon();
+        cook.PollSoon();
         cook.Update();
         Assert.Equal(0, heard);
-        cook.PollContentSoon();
+        cook.PollSoon();
         cook.Update();
         Assert.Equal(1, heard);
         Assert.Equal(id, added);
         Assert.NotNull(bed.Project.SourceDb.GetInstance(id));
         cook.Shutdown();
+    }
+
+    /// With a task pool the sweep runs on its lane and what it found is taken in by the completion,
+    /// on the thread that pumps; a reader that took the databases meanwhile has the look dropped;
+    /// Shutdown waits for a sweep in flight, whose completion then never runs.
+    [Fact]
+    public void WithATaskPoolTheCookServiceSweepsOnItsLaneAndTakesInWhenPumped()
+    {
+        using Bed bed = new Bed("scratch_content_watch_tasks");
+        BuilderRegistry builders = new BuilderRegistry();
+        using TaskPool tasks = new TaskPool(1);
+        TaskLane lane = tasks.CreateLane("Watch");
+        using EditorCookService cook = new EditorCookService();
+        cook.Initialize(bed.Project, builders);
+        cook.SetTasks(tasks, lane);
+        int heard = 0;
+        cook.OnContentChanged = (changes, removed) => heard++;
+        bool busy = false;
+        cook.ExternalMutationLock = () => busy;
+        void Look()
+        {
+            cook.PollSoon();
+            cook.Update();
+            tasks.Finish(); // the sweeps end and their completions run here
+        }
+
+        Guid id = bed.WriteOutside("mats", "steel", 7);
+        cook.PollSoon();
+        cook.Update();
+        Assert.True(cook.IsSweeping, "the sweep is out, nothing taken in yet");
+        tasks.Finish();
+        Assert.True(heard == 0, "seen once");
+        Look();
+        Assert.Equal(1, heard);
+        Assert.NotNull(bed.Project.SourceDb.GetInstance(id));
+
+        // A reader takes the databases while the sweep is out: what it found goes.
+        Guid later = bed.WriteOutside("mats", "iron", 9);
+        cook.PollSoon();
+        cook.Update();
+        busy = true;
+        tasks.Finish();
+        busy = false;
+        Look();
+        Assert.True(heard == 1, "only one look counted: seen once");
+        Look();
+        Assert.Equal(2, heard);
+        Assert.NotNull(bed.Project.SourceDb.GetInstance(later));
+
+        // Shut down with a sweep out: waited for, and its completion never runs.
+        _ = bed.WriteOutside("mats", "tin", 3);
+        Look();
+        cook.PollSoon();
+        cook.Update();
+        cook.Shutdown();
+        tasks.Finish();
+        Assert.Equal(2, heard);
+        Assert.False(cook.IsSweeping);
     }
 
     /// Two looks that find nothing to do and nothing waiting.

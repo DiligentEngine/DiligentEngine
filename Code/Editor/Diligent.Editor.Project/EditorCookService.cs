@@ -49,11 +49,13 @@ public struct CookSummary
 /// snapshotted references.
 ///
 /// The service also watches Sources/ through the native mount's stat sweep, polled every couple of
-/// seconds from Update: an external edit queues an incremental cook. And Content/, through a
-/// ContentWatcher polled about once a second and when the window regains focus: a record changed,
-/// added or deleted outside the editor is taken into the source database and reported
-/// (OnContentChanged), an asset that cooks cooked again. After every cook LastCookedProducts lists
-/// the rebuilt guids for the application to hot reload.
+/// seconds from Update and when the window regains focus: an external edit queues an incremental
+/// cook. And Content/, through a ContentWatcher polled about once a second and when the window
+/// regains focus: a record changed, added or deleted outside the editor is taken into the source
+/// database and reported (OnContentChanged), an asset that cooks cooked again. Both sweeps walk
+/// every file, so with a task pool (SetTasks) they run on its lane and what they found is acted on
+/// in the pool's completions, on the main thread; without one they run in Update. After every cook
+/// LastCookedProducts lists the rebuilt guids for the application to hot reload.
 ///
 /// The v1 hazard: editing a source asset WHILE a cook runs races the driver's reads; the UI
 /// disables the cook triggers during a cook but does not lock edits.
@@ -82,6 +84,8 @@ public sealed class EditorCookService : IDisposable
     private readonly List<Guid> m_pendingRoots = [];
 
     private readonly List<Guid> m_planRoots = [];
+
+    /// Seen changed, waiting for no reader to have the databases.
     private readonly List<string> m_watchChanged = [];
     private readonly ContentChanges m_contentChanges = new ContentChanges();
 
@@ -116,6 +120,9 @@ public sealed class EditorCookService : IDisposable
     /// Borrowed; the sources mount owns it.
     private IChangeSource? m_watcher;
 
+    /// The window came back: Sources/ is looked at on the next Update, whatever the clock says.
+    private bool m_sourcesPollSoon;
+
     /// The importers new code found under Code/ is imported with (EditorProject.AdoptNewCode, at
     /// each watch poll); null (the default) adopts nothing. Borrowed.
     private ImporterRegistry? m_importers;
@@ -126,6 +133,16 @@ public sealed class EditorCookService : IDisposable
 
     /// The window came back: Content/ is looked at on the next Update, whatever the clock says.
     private bool m_contentPollSoon;
+
+    /// Where the sweeps run (SetTasks); null sweeps in Update. Borrowed.
+    private TaskPool? m_tasks;
+    private TaskLane m_watchLane = TaskLane.Shared;
+
+    /// A sweep in flight. What it writes on the worker for the completion to read is a list its
+    /// two delegates capture, where the Beef kept it in a field to free: the collector drops it
+    /// with the delegates once the completion has run or the sweep was cancelled.
+    private TaskHandle? m_sourcesSweep;
+    private TaskHandle? m_contentSweep;
 
     /// Fired on the main thread, from Update, when a cook finishes.
     public Action? OnCookFinished { get; set; }
@@ -201,6 +218,7 @@ public sealed class EditorCookService : IDisposable
 
     public void Shutdown()
     {
+        WaitForSweeps(); // they read the mounts that go below
         JoinWorker();
 
         // Quiescent, whatever phase the join cut short: a worker joined mid plan never reaches the
@@ -215,6 +233,8 @@ public sealed class EditorCookService : IDisposable
         m_pendingRootsForce = false;
         m_idleQueue.Clear();
         m_watcher = null;
+        m_watchChanged.Clear();
+        m_sourcesPollSoon = false;
 
         // Before the project goes: it stops the project keeping writes.
         m_contentWatcher?.Dispose();
@@ -450,49 +470,77 @@ public sealed class EditorCookService : IDisposable
             }
         }
 
-        // The watcher, throttled; held off while ANY background reader runs, since a mid export
-        // cook would rewrite the very files the export is packing.
-        if ((m_watcher != null) && !MutationLocked)
+        // A sweep the pool dropped without its completion (cancelled by another owner): not in
+        // flight any more.
+        ForgetCancelledSweeps();
+
+        // Sources/: a throttled stat sweep, where any source change queues an incremental cook.
+        // Held off while ANY background reader runs, since a mid export cook would rewrite the very
+        // files the export is packing.
+        if ((m_watcher != null) && !MutationLocked && (m_sourcesSweep == null))
         {
             long now = Stopwatch.GetTimestamp();
-            if ((now - m_lastWatchPoll) >= (long)(WatchPollSeconds * Stopwatch.Frequency))
+            if (m_sourcesPollSoon
+                || ((now - m_lastWatchPoll) >= (long)(WatchPollSeconds * Stopwatch.Frequency)))
             {
+                m_sourcesPollSoon = false;
                 m_lastWatchPoll = now;
-                m_watchChanged.Clear();
-                if (m_watcher.Poll(m_watchChanged))
+                if (m_tasks != null)
                 {
-                    // New code an outside editor made becomes an asset before the cook takes it.
-                    if ((m_importers != null) && (m_project != null))
-                    {
-                        _ = m_project.AdoptNewCode([.. m_watchChanged], m_importers);
-                    }
-
-                    GlobalLogger.Log(LogLevel.Information,
-                        $"Cook: {m_watchChanged.Count} source file(s) changed - recooking");
-                    RequestCook(false);
+                    StartSourcesSweep();
+                }
+                else
+                {
+                    _ = m_watcher.Poll(m_watchChanged);
                 }
             }
         }
 
+        ActOnSourceChanges();
+
         // Content/, about once a second and at once when the window comes back (a pull is made with
         // the editor behind another window); never while a background reader has the databases,
         // since taking a change in changes the source database's index.
-        if ((m_contentWatcher != null) && !MutationLocked)
+        if ((m_contentWatcher != null) && !MutationLocked && (m_contentSweep == null))
         {
             long now = Stopwatch.GetTimestamp();
             if (m_contentPollSoon
                 || ((now - m_lastContentPoll) >= (long)(ContentPollSeconds * Stopwatch.Frequency)))
             {
-                _ = PollContent();
+                if (m_tasks != null)
+                {
+                    StartContentSweep();
+                }
+                else
+                {
+                    _ = PollContent();
+                }
             }
         }
     }
 
-    /// The editor's window regained focus: Content/ is looked at on the next Update, since what
-    /// changed on disk changed while the user was elsewhere.
-    public void PollContentSoon() => m_contentPollSoon = true;
+    /// The editor's window regained focus: Sources/ and Content/ are looked at on the next Update,
+    /// since what changed on disk changed while the user was elsewhere.
+    public void PollSoon()
+    {
+        m_sourcesPollSoon = true;
+        m_contentPollSoon = true;
+    }
 
-    /// One look at Content/ now (Update calls it on its clock; a test drives it): what has settled
+    /// Where the watchers' sweeps run: on `lane` of `tasks`, one at a time, what they found acted
+    /// on in the completions `tasks` runs (Pump) on the main thread. Null (the default) sweeps in
+    /// Update. `tasks` is BORROWED and outlives the service's project (Shutdown waits for a sweep
+    /// in flight).
+    public void SetTasks(TaskPool? tasks, TaskLane lane)
+    {
+        m_tasks = tasks;
+        m_watchLane = lane;
+    }
+
+    /// Whether a sweep runs on the pool now.
+    public bool IsSweeping => (m_sourcesSweep != null) || (m_contentSweep != null);
+
+    /// One look at Content/ now, on this thread (a test drives it; Update without tasks): what has settled
     /// since is taken into the source database and goes to OnContentChanged, and an asset that
     /// cooks, changed, added or removed, has a cook asked for, as a Sources/ change does. False,
     /// with nothing looked at, while a background reader has the databases; else whether any record
@@ -508,7 +556,18 @@ public sealed class EditorCookService : IDisposable
 
         m_contentPollSoon = false;
         m_lastContentPoll = Stopwatch.GetTimestamp();
-        if (!m_contentWatcher.Poll(m_contentChanges))
+        Dictionary<string, ContentWatcher.Look> found = [];
+        ContentWatcher.Sweep(m_contentWatcher.Mount, string.Empty, found);
+        return TakeInContent(found);
+    }
+
+    /// What a Content/ sweep found, taken in: the source database refreshed, OnContentChanged told,
+    /// a cook asked for when what changed cooks.
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
+        "A cook reads assets and writes products through the serializable registry; see open question 6.")]
+    private bool TakeInContent(Dictionary<string, ContentWatcher.Look> found)
+    {
+        if (!m_contentWatcher!.Apply(found, m_contentChanges))
         {
             return false;
         }
@@ -624,6 +683,109 @@ public sealed class EditorCookService : IDisposable
 
             _ = Interlocked.Exchange(ref m_planReady, 1);
         });
+    }
+
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
+        "A cook reads assets and writes products through the serializable registry; see open question 6.")]
+    private void StartSourcesSweep()
+    {
+        List<string> found = [];
+        IChangeSource watcher = m_watcher!; // only this sweep touches it while it runs
+        m_sourcesSweep = m_tasks!.Submit("Sources sweep",
+            context =>
+            {
+                _ = watcher.Poll(found);
+                return Result.Ok;
+            },
+            result =>
+            {
+                m_sourcesSweep = null;
+                m_watchChanged.AddRange(found);
+                ActOnSourceChanges();
+            },
+            m_watchLane);
+    }
+
+    /// The Sources/ paths seen changed, acted on once no reader has the databases.
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
+        "A cook reads assets and writes products through the serializable registry; see open question 6.")]
+    private void ActOnSourceChanges()
+    {
+        if ((m_watchChanged.Count == 0) || MutationLocked)
+        {
+            return;
+        }
+
+        // New code an outside editor made becomes an asset before the cook takes it.
+        if ((m_importers != null) && (m_project != null))
+        {
+            _ = m_project.AdoptNewCode([.. m_watchChanged], m_importers);
+        }
+
+        GlobalLogger.Log(LogLevel.Information,
+            $"Cook: {m_watchChanged.Count} source file(s) changed - recooking");
+        m_watchChanged.Clear();
+        RequestCook(false);
+    }
+
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
+        "A cook reads assets and writes products through the serializable registry; see open question 6.")]
+    private void StartContentSweep()
+    {
+        m_contentPollSoon = false;
+        m_lastContentPoll = Stopwatch.GetTimestamp();
+        Dictionary<string, ContentWatcher.Look> found = [];
+        NativeFileSystem mount = m_contentWatcher!.Mount;
+        m_contentSweep = m_tasks!.Submit("Content sweep",
+            context =>
+            {
+                ContentWatcher.Sweep(mount, string.Empty, found);
+                return Result.Ok;
+            },
+            result =>
+            {
+                m_contentSweep = null;
+
+                // A reader that took the databases meanwhile: this look goes, and the next one
+                // after it is done sees the same.
+                if ((m_contentWatcher != null) && !MutationLocked)
+                {
+                    _ = TakeInContent(found);
+                }
+            },
+            m_watchLane);
+    }
+
+    /// Cancels a sweep in flight and waits for it, its completion never running.
+    private void WaitForSweeps()
+    {
+        if (m_sourcesSweep != null)
+        {
+            m_sourcesSweep.Cancel();
+            m_tasks!.Wait(m_sourcesSweep);
+        }
+
+        if (m_contentSweep != null)
+        {
+            m_contentSweep.Cancel();
+            m_tasks!.Wait(m_contentSweep);
+        }
+
+        ForgetCancelledSweeps();
+    }
+
+    /// A sweep ended cancelled: its completion will not run, so it is not in flight any more.
+    private void ForgetCancelledSweeps()
+    {
+        if ((m_sourcesSweep != null) && m_sourcesSweep.IsCancelled && m_sourcesSweep.IsEnded)
+        {
+            m_sourcesSweep = null;
+        }
+
+        if ((m_contentSweep != null) && m_contentSweep.IsCancelled && m_contentSweep.IsEnded)
+        {
+            m_contentSweep = null;
+        }
     }
 
     private bool Cooks(string typeName) =>
