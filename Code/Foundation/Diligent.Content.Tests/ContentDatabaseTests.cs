@@ -7,6 +7,7 @@ using System.Threading;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
+using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Xml.Serialization.XmlFormat;
@@ -1026,9 +1027,102 @@ public class ContentDatabaseTests
         Assert.Single(reopened.DuplicateIds);
 
         ContentDatabase.DuplicateId duplicate = reopened.DuplicateIds[0];
-        bool both = (duplicate.Kept == "original" && duplicate.Ignored == "copy")
-            || (duplicate.Kept == "copy" && duplicate.Ignored == "original");
-        Assert.True(both, $"kept '{duplicate.Kept}', ignored '{duplicate.Ignored}'");
+        bool both = (duplicate.Answering == "original" && duplicate.Other == "copy")
+            || (duplicate.Answering == "copy" && duplicate.Other == "original");
+        Assert.True(both, $"answering '{duplicate.Answering}', other '{duplicate.Other}'");
+    }
+
+    /// A project's own record and a plugin's with one guid: the project's answers whichever the
+    /// scan reads first, as the scan option says.
+    [Fact]
+    public void AScansKeepsIdentityDecidesWhichOfTwoRecordsWithOneGuidAnswers()
+    {
+        TestSerializables.RegisterAll();
+        const string Root = "scratch_content_keeps_identity";
+        using ContentFixture fixture = new ContentFixture(Root, false);
+        Guid id;
+        {
+            ContentDatabase database = fixture.Open();
+            Group plugins = database.RootGroup.CreateGroup("Plugins");
+            Instance theirs = plugins.CreateInstance("shade", AssetType)!;
+            Assert.True(theirs.WriteObject(new TestAsset()).IsOk);
+            id = theirs.Id;
+        }
+
+        List<byte> bytes = [];
+        Assert.True(ReadFile(Path.Join(Root, "Plugins/shade.asset"), bytes).IsOk);
+
+        // The same envelope, under a group the scan reads after Plugins and one it reads before.
+        foreach (string group in new[] { "Zinc", "Alder" })
+        {
+            string copy = $"{group}/shade.asset";
+            Assert.True(fixture.Mount.Save(copy, bytes.ToArray()).IsOk);
+            ContentScanOptions options = new ContentScanOptions
+            {
+                KeepsIdentity = (held, claiming) =>
+                    !held.StartsWith("Plugins/", StringComparison.Ordinal)
+                    && claiming.StartsWith("Plugins/", StringComparison.Ordinal),
+            };
+            ContentDatabase database =
+                new ContentDatabase(fixture.Mount, fixture.Factory, "asset", options);
+            Instance? answering = database.GetInstance(id);
+            Assert.NotNull(answering);
+            string expected = $"{group}/shade";
+            Assert.Equal(expected, answering.GetPath());
+            Assert.Single(database.DuplicateIds);
+            Assert.Equal(expected, database.DuplicateIds[0].Answering);
+            Assert.Equal("Plugins/shade", database.DuplicateIds[0].Other);
+            Assert.True(fixture.Mount.Delete(copy).IsOk);
+        }
+    }
+
+    /// A plugin's content linked read-only (an official plugin's in a distribution): its records
+    /// read, and every change to them is refused with the mount's ReadOnly, nothing on disk
+    /// touched.
+    [Fact]
+    public void ARecordUnderAReadOnlyLinkReadsAndAWriteRenameMoveOrDeleteIsRefused()
+    {
+        TestSerializables.RegisterAll();
+        const string Root = "scratch_content_readonly_link";
+        _ = RemoveDirectoryRecursive(Root);
+        SerializerFactory factory = (stream, mode) => new BinarySerializerContext(stream, mode);
+        string torch = Path.Join(Root, "Torch");
+        Guid id;
+        {
+            NativeFileSystem package = new NativeFileSystem(torch);
+            ContentDatabase database = new ContentDatabase(package, factory, "asset");
+            Instance record = database.RootGroup.CreateInstance("flame", AssetType)!;
+            Assert.True(record.WriteObject(new TestAsset()).IsOk);
+            id = record.Id;
+        }
+
+        Assert.True(CreateDirectory(Path.Join(Root, "Content/Mine")));
+        NativeFileSystem mount = new NativeFileSystem(Path.Join(Root, "Content"));
+        mount.Link("Plugins/torch", torch, true);
+        {
+            ContentDatabase database = new ContentDatabase(mount, factory, "asset");
+            Instance? record = database.GetInstance(id);
+            Assert.NotNull(record);
+            Assert.NotNull(record.ReadObject());
+
+            Assert.Equal(ErrorCode.ReadOnly, record.WriteObject(new TestAsset()).Error);
+            Assert.Equal(ErrorCode.ReadOnly, database.RenameInstance(id, "ember").Error);
+            Group? mine = database.RootGroup.GetGroup("Mine");
+            Assert.NotNull(mine);
+            Assert.Equal(ErrorCode.ReadOnly, database.MoveInstance(id, mine).Error);
+            Assert.Equal(ErrorCode.ReadOnly, database.DeleteInstance(id).Error);
+            Assert.NotNull(database.GetInstance(id));
+            Assert.True(FileExists(Path.Join(torch, "flame.asset")));
+
+            // The link's group, and the one above it, keep their place.
+            Group? plugins = database.RootGroup.GetGroup("Plugins");
+            Assert.NotNull(plugins);
+            Assert.Equal(ErrorCode.NotSupported, database.RenameGroup(plugins, "Extras").Error);
+            Assert.Equal(ErrorCode.NotSupported,
+                database.DeleteGroup(plugins.GetGroup("torch")!).Error);
+        }
+
+        Assert.True(RemoveDirectoryRecursive(Root));
     }
 
     /// "Rock" and "rock" were two assets in one group, one file on Windows and macOS: whichever

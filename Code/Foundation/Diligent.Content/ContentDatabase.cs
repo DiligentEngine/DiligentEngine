@@ -41,6 +41,10 @@ public sealed class ContentDatabase : IContentDatabase
 
     /// Told the construction's scan count as it reads; null after it. BORROWED.
     private readonly Action<int>? m_onScanned;
+
+    /// Whether a record held keeps its guid when another claims it; null, the first keeps it.
+    /// BORROWED.
+    private readonly Func<string, string, bool>? m_keepsIdentity;
     private ulong m_revision;
 
     /// Scans the mount on construction. The extension is given without a dot.
@@ -65,6 +69,7 @@ public sealed class ContentDatabase : IContentDatabase
         m_factory = factory;
         m_headerFactory = options.HeaderFactory;
         m_onScanned = options.OnScanned;
+        m_keepsIdentity = options.KeepsIdentity;
         m_extension = fileExtension ?? string.Empty;
         m_serializables = serializables ?? GlobalSerializableRegistry.Current;
         m_root = RegisterGroup(null, string.Empty);
@@ -170,6 +175,11 @@ public sealed class ContentDatabase : IContentDatabase
             return ErrorCode.NotSupported;
         }
 
+        if (writable.IsReadOnly(instance.EnvelopePath()))
+        {
+            return ErrorCode.ReadOnly; // nothing deleted, and the record stays
+        }
+
         _ = writable.Delete(instance.EnvelopePath());
         DeleteSidecars(instance);
 
@@ -209,6 +219,11 @@ public sealed class ContentDatabase : IContentDatabase
         if (Mount is not IWritableFileSystem writable)
         {
             return ErrorCode.NotSupported;
+        }
+
+        if (writable.IsReadOnly(instance.EnvelopePath()))
+        {
+            return ErrorCode.ReadOnly; // asked first: nothing is renamed, on disk or here
         }
 
         // Every path is derived from the name, so the old ones have to be taken before it changes
@@ -272,6 +287,17 @@ public sealed class ContentDatabase : IContentDatabase
         if (Mount is not IWritableFileSystem writable)
         {
             return ErrorCode.NotSupported;
+        }
+
+        {
+            string destination = to.GetPath();
+            string arriving = (destination.Length != 0)
+                ? $"{destination}/{instance.Name}"
+                : instance.Name;
+            if (writable.IsReadOnly(instance.EnvelopePath()) || writable.IsReadOnly(arriving))
+            {
+                return ErrorCode.ReadOnly; // out of or into a read-only place: nothing moves
+            }
         }
 
         // Every path is derived from the group, so the old ones have to be taken before it changes
@@ -342,6 +368,17 @@ public sealed class ContentDatabase : IContentDatabase
             return ErrorCode.NotSupported;
         }
 
+        string groupPath = group.GetPath();
+        if (writable.IsFixed(groupPath))
+        {
+            return ErrorCode.NotSupported; // a link's group (a plugin's content) keeps its name
+        }
+
+        if (writable.IsReadOnly(groupPath))
+        {
+            return ErrorCode.ReadOnly;
+        }
+
         string oldPath = group.GetPath();
         group.SetName(newName);
         string newPath = group.GetPath();
@@ -368,9 +405,16 @@ public sealed class ContentDatabase : IContentDatabase
             return ErrorCode.NotSupported;
         }
 
-        if (Mount is not IWritableFileSystem writable)
+        // Nor a link's group (a plugin's content), nor one above it.
+        string groupPath = group.GetPath();
+        if (Mount is not IWritableFileSystem writable || writable.IsFixed(groupPath))
         {
             return ErrorCode.NotSupported;
+        }
+
+        if (writable.IsReadOnly(groupPath))
+        {
+            return ErrorCode.ReadOnly; // nothing under it is deleted
         }
 
         // A copy, because deleting mutates the lists being walked.
@@ -508,14 +552,24 @@ public sealed class ContentDatabase : IContentDatabase
         group.AddInstanceNode(instance);
 
         // A duplicate identity means two envelopes claim the same guid; the first one scanned
-        // keeps the index, since silently rebinding would make loads depend on directory order.
+        // keeps the index, since silently rebinding would make loads depend on directory order,
+        // unless the database was told which keeps it (a project's own record over a plugin's,
+        // whichever was read first).
         if (!m_byGuid.TryGetValue(id, out Instance? held))
         {
             m_byGuid[id] = instance;
         }
         else if (!ReferenceEquals(held, instance))
         {
-            NoteDuplicate(id, held, instance);
+            if (m_keepsIdentity == null || m_keepsIdentity(held.GetPath(), instance.GetPath()))
+            {
+                NoteDuplicate(id, held, instance);
+            }
+            else
+            {
+                NoteDuplicate(id, instance, held);
+                m_byGuid[id] = instance;
+            }
         }
 
         return instance;
@@ -539,18 +593,19 @@ public sealed class ContentDatabase : IContentDatabase
         }
     }
 
-    /// Records and logs two records claiming one guid (DuplicateIds).
-    private void NoteDuplicate(Guid id, Instance kept, Instance ignored)
+    /// Records and logs two records claiming one guid (DuplicateIds): the one the index answers
+    /// with and the other.
+    private void NoteDuplicate(Guid id, Instance answering, Instance other)
     {
         DuplicateId duplicate = new DuplicateId
         {
             Id = id,
-            Kept = kept.GetPath(),
-            Ignored = ignored.GetPath(),
+            Answering = answering.GetPath(),
+            Other = other.GetPath(),
         };
 
         GlobalLogger.Log(LogLevel.Error,
-            $"Content: '{duplicate.Kept}' and '{duplicate.Ignored}' have one guid: '{duplicate.Kept}' keeps it, and a reference to it never reaches '{duplicate.Ignored}' (give the copy a guid of its own)");
+            $"Content: '{duplicate.Answering}' and '{duplicate.Other}' have one guid: '{duplicate.Answering}' keeps it, and a reference to it never reaches '{duplicate.Other}' (give the other a guid of its own)");
 
         m_duplicates.Add(duplicate);
     }
@@ -875,16 +930,16 @@ public sealed class ContentDatabase : IContentDatabase
         }
     }
 
-    /// Two envelopes claiming one identity (a copied file, a bad merge): the guid, the record the
-    /// index holds and the one it passed over.
+    /// Two envelopes claiming one identity (a copied file, a bad merge, a project's record and a
+    /// plugin's): the guid, the record the index answers with and the other.
     public sealed class DuplicateId
     {
         public Guid Id { get; init; }
 
-        /// The path the index holds.
-        public string Kept { get; init; } = string.Empty;
+        /// The path the index answers the guid with.
+        public string Answering { get; init; } = string.Empty;
 
-        /// The path that claimed the guid after it, which no reference reaches.
-        public string Ignored { get; init; } = string.Empty;
+        /// The path that claims it too, which no reference reaches.
+        public string Other { get; init; } = string.Empty;
     }
 }

@@ -90,6 +90,11 @@ public sealed class NativeFileSystem
         return link != null && link.ReadOnly;
     }
 
+    /// Whether <paramref name="path"/> is a link's own folder or one on the way to a link
+    /// ("Plugins" for "Plugins/dialogue"): the links', which no write through the mount moves or
+    /// deletes.
+    public bool IsFixed(string path) => IsLink(path) || AboveLink(path);
+
     /// Whether <paramref name="path"/> is a link's own folder.
     public bool IsLink(string path)
     {
@@ -153,9 +158,9 @@ public sealed class NativeFileSystem
 
     /// Whether <paramref name="path"/> is a folder on the way to a link ("Plugins" for
     /// "Plugins/dialogue"), which the mount shows whether or not it is on disk.
-    private bool AboveLink(string path)
+    private bool AboveLink(ReadOnlySpan<char> path)
     {
-        if (path.Length == 0)
+        if (path.IsEmpty)
         {
             return false;
         }
@@ -173,11 +178,12 @@ public sealed class NativeFileSystem
     }
 
     /// Why a write to <paramref name="path"/> is refused, or Ok: under a read-only link
-    /// (ReadOnly), or a link's own folder or one above it, which are the links' and not the
-    /// mount's (NotSupported).
+    /// (ReadOnly), or a link's own folder, one above it or something new in one above it, which
+    /// are the links' and not the mount's (NotSupported).
     private Result RefuseWrite(string path)
     {
-        if (IsLink(path) || AboveLink(path))
+        // Nor is anything made beside the links in a folder above them ("Plugins/Other").
+        if (IsLink(path) || AboveLink(path) || AboveLink(Path.Parent(path)))
         {
             return ErrorCode.NotSupported;
         }

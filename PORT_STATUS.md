@@ -843,8 +843,8 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
       xunit runs test CLASSES in parallel, and under a loaded full run they met.
 - [x] `Content` (1,895 code, 1,608 tests). The content database: groups as directories, instances
       as envelopes, data streams as sidecars, the scan that reads headers alone, the refresh a
-      watcher drives, and the layered view an editor reads its cooked products through. 40 cases,
-      the Beef's 39 plus the fixed step's bounds. It found a defect in the ported Core:
+      watcher drives, and the layered view an editor reads its cooked products through. 42 cases,
+      the Beef's 41 plus the fixed step's bounds. It found a defect in the ported Core:
       `MoveFile` could not move a DIRECTORY, where the Beef's one-line `File.Move` was the
       platform rename and moved either, so a content group's rename silently did nothing. Fixed
       in Core with a case of its own

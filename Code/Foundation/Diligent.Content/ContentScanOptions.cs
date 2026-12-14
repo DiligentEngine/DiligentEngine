@@ -18,4 +18,10 @@ public struct ContentScanOptions
     /// Told how many envelopes the scan at construction has read so far, as it reads them.
     /// BORROWED: called during the construction only.
     public Action<int>? OnScanned { get; set; } = null;
+
+    /// When another envelope claims a guid the index holds: whether the record held keeps it (by
+    /// the two records' paths, held then claiming). Null, the first read keeps it. A project keeps
+    /// its own record over a plugin's, whichever was read first. BORROWED: it outlives the
+    /// database.
+    public Func<string, string, bool>? KeepsIdentity { get; set; } = null;
 }

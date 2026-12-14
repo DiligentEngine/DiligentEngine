@@ -25,4 +25,14 @@ public interface IWritableFileSystem
     /// Removes an EMPTY directory. Emptying it first is the caller's business: deleting a tree is
     /// a policy decision, and policy does not belong under the mount.
     Result DeleteDirectory(string path) => ErrorCode.NotSupported;
+
+    /// Whether a write to <paramref name="path"/> is refused for the place it is in (a read-only
+    /// link): what changes several files asks first, so it refuses before changing any. Default:
+    /// none is.
+    bool IsReadOnly(string path) => false;
+
+    /// Whether the folder <paramref name="path"/> is one the mount keeps where it is (a link's own
+    /// folder, or one on the way to a link): it cannot be moved or deleted, so nothing under it may
+    /// be emptied out for a delete either. Default: none is.
+    bool IsFixed(string path) => false;
 }
