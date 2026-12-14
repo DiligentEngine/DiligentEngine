@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Text;
 using Diligent.Core;
+using Diligent.Runtime;
 using Diligent.Settings;
 
 namespace Diligent.Engine.Project;
@@ -228,6 +229,37 @@ public static class SettingFields
                     }
                 }
             }
+        }
+    }
+
+    /// Every asset the settings of the plugins `host` loaded name, each with its plugin's id and
+    /// the setting's key; unset (nil) ones are skipped. A plugin that is not loaded is skipped: its
+    /// settings are bytes no type here reads. Export roots, asset_uses and project_health walk this
+    /// beside the project's own, so an asset a plugin's setting names reaches all three.
+    [RequiresUnreferencedCode("Reads a settings type's fields by reflection.")]
+    public static void ForEachPluginAsset(PluginHost? host, Action<string, string, Guid> visit)
+    {
+        ArgumentNullException.ThrowIfNull(visit);
+        if (host == null)
+        {
+            return;
+        }
+
+        foreach (string id in host.Loaded)
+        {
+            object? settings = host.Settings(id);
+            if (settings == null)
+            {
+                continue;
+            }
+
+            ForEachAsset(settings, (key, named) =>
+            {
+                if (named != Guid.Empty)
+                {
+                    visit(id, key, named);
+                }
+            });
         }
     }
 

@@ -160,7 +160,7 @@ public sealed class PluginsListTests
         host.Unload();
     }
 
-    private static string Manifest(string id, string platform, string engineVersion = "0.1")
+    public static string Manifest(string id, string platform, string engineVersion = "0.1")
     {
         PluginManifest manifest = new PluginManifest
         {
