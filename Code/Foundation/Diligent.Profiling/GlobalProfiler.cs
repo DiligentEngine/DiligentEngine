@@ -28,10 +28,12 @@ namespace Diligent.Profiling;
 public static class GlobalProfiler
 {
     /// The job system's hooks: every job a JobSystem runs shows as a "Job" scope on its worker's
-    /// lane, under which its own scopes nest.
+    /// lane, and every task a TaskPool runs as a scope named for the task ("Content sweep"), under
+    /// which their own scopes nest.
     private static readonly JobHooks ProfilerJobHooks = new JobHooks(
         () => (s_profiler != null) && s_profiler.BeginScope("Job"),
-        () => s_profiler?.EndScope());
+        () => s_profiler?.EndScope(),
+        (name) => (s_profiler != null) && s_profiler.BeginScope(name));
 
     private static Profiler? s_profiler;
 

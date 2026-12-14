@@ -192,6 +192,76 @@ public class GlobalProfilerTests
         }
     }
 
+    /// Every task a task pool runs shows as a scope named for it on the lane of the worker that ran
+    /// it, with its own scopes nested inside, and none as a nameless "Job".
+    [Fact]
+    public void ATaskPoolsTasksShowOnTheirWorkersLanesByTheirNames()
+    {
+        Profiler profiler = new Profiler();
+        profiler.Arm();
+        GlobalProfiler.Init(profiler);
+        try
+        {
+            GlobalProfiler.ProfileFrameBegin();
+            using (TaskPool tasks = new TaskPool(2))
+            {
+                for (int i = 0; i < 6; i++)
+                {
+                    _ = tasks.Submit("Content sweep", context =>
+                    {
+                        using (GlobalProfiler.ProfileScope("Inside a task"))
+                        {
+                            Spin();
+                        }
+
+                        return Result.Ok;
+                    });
+                }
+
+                tasks.Finish();
+            }
+
+            GlobalProfiler.ProfileFrameEnd();
+
+            FrameRecord? frame = profiler.LatestFrame;
+            Assert.NotNull(frame);
+            int taskScopes = 0;
+            int insideScopes = 0;
+            int jobScopes = 0;
+            foreach (ThreadFrame thread in frame.Threads)
+            {
+                foreach (ScopeEvent recorded in thread.Scopes)
+                {
+                    string name = profiler.NameOf(recorded.Name);
+                    if (name == "Content sweep")
+                    {
+                        taskScopes++;
+                        Assert.Equal(0u, recorded.Depth);
+                    }
+
+                    if (name == "Inside a task")
+                    {
+                        insideScopes++;
+                        Assert.Equal(1u, recorded.Depth);
+                    }
+
+                    if (name == "Job")
+                    {
+                        jobScopes++;
+                    }
+                }
+            }
+
+            Assert.Equal(6, taskScopes);
+            Assert.Equal(6, insideScopes);
+            Assert.Equal(0, jobScopes);
+        }
+        finally
+        {
+            GlobalProfiler.Shutdown();
+        }
+    }
+
     /// The form instrumentation should actually use. Leaving the block closes the scope, so the
     /// nesting follows the braces rather than a Dispose that has to be remembered.
     [Fact]
