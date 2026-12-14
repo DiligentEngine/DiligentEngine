@@ -20,6 +20,7 @@
     <ProjectReference Include="..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Sequencing\Diligent.Sequencing.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Diligent.Audio;
+using Diligent.Audio.Resource;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Engine.Render;
@@ -9,6 +10,7 @@ using Diligent.Resource;
 using Diligent.Run;
 using Diligent.Runtime;
 using Diligent.Scenes;
+using Diligent.Settings;
 using static Diligent.Core.Math;
 using static Diligent.Profiling.GlobalProfiler;
 
@@ -55,6 +57,9 @@ public sealed class AudioSubsystem : Subsystem, ISceneObserver, IRunListener, ID
 
     /// The editor's preference, every Game tab heard rather than the focused one.
     private bool m_hearAllRuns;
+
+    /// The project's mix (ApplyProjectMix): its default bus layout, empty for the neutral buses.
+    private Guid m_defaultBusLayout;
 
     /// The scene systems' way back to the run registry.
     private readonly Func<IRun, ulong> m_runGroupResolver;
@@ -305,6 +310,10 @@ public sealed class AudioSubsystem : Subsystem, ISceneObserver, IRunListener, ID
     // IRunListener: the run manager's announcements.
     public void OnRunCreated(IRun run) => OfferRunAudio(run);
 
+    /// A run starting is the game starting: the project's mix is applied then (its resources are
+    /// the application's by now).
+    public void OnRunStarted(IRun run) => ApplyProjectMix();
+
     public void OnRunStopping(IRun run)
     {
         ArgumentNullException.ThrowIfNull(run);
@@ -353,6 +362,49 @@ public sealed class AudioSubsystem : Subsystem, ISceneObserver, IRunListener, ID
     {
         m_hearAllRuns = all;
         ApplyRunAudibility();
+    }
+
+    /// The project's default bus layout (a cooked AudioBusLayoutResource; empty: the built-in
+    /// neutral four buses), applied when a run starts.
+    public void SetDefaultBusLayout(Guid layout) => m_defaultBusLayout = layout;
+
+    public Guid DefaultBusLayout => m_defaultBusLayout;
+
+    /// The project's mix: its default bus layout through the application's resources, then the
+    /// user's saved volumes on top (the layout sets each bus's volume; the user's slider is
+    /// absolute, as an options menu expects). Each is skipped where the application offers none
+    /// (ApplicationResources, ApplicationUserSettings).
+    public void ApplyProjectMix()
+    {
+        if ((m_engine == null) || (Manager == null))
+        {
+            return;
+        }
+
+        if (m_defaultBusLayout != Guid.Empty)
+        {
+            ResourceManager? manager = Manager.GetService<ApplicationResources>()?.Get();
+            AudioBusLayoutResource? layout =
+                manager?.Bind<AudioBusLayoutResource>(m_defaultBusLayout).Get;
+            if (layout != null)
+            {
+                m_engine.ApplyBusLayout(layout.Layout);
+                GlobalLogger.Log(LogLevel.Information, $"Audio: the project's bus layout applied");
+            }
+            else
+            {
+                GlobalLogger.Log(LogLevel.Warning,
+                    $"Audio: the project's bus layout did not resolve (not cooked yet?)");
+            }
+        }
+
+        AudioUserSettings? volumes = Manager.GetService<ApplicationUserSettings>()?.Settings
+            .Find<AudioUserSettings>();
+        if (volumes != null)
+        {
+            volumes.ApplyTo(m_engine);
+            GlobalLogger.Log(LogLevel.Information, $"Audio: the user's audio volumes applied");
+        }
     }
 
     /// Whether `run` is heard; scenes outside every run always are.
@@ -506,6 +558,8 @@ public sealed class AudioSubsystem : Subsystem, ISceneObserver, IRunListener, ID
 
     protected override void OnInit()
     {
+        // The user's saved volumes are read as their section.
+        AudioSettings.RegisterAll();
         m_engine = new AudioEngine(m_engineSettings);
 
         // Scenes created before this ran are still waiting for an engine.
@@ -544,6 +598,15 @@ public sealed class AudioSubsystem : Subsystem, ISceneObserver, IRunListener, ID
 
     protected override void OnShutdown()
     {
+        // The user's volumes, a game's changes included, into their settings, which the
+        // application writes after its subsystems have shut down.
+        ApplicationUserSettings? user = Manager?.GetService<ApplicationUserSettings>();
+        if ((m_engine != null) && (user != null))
+        {
+            user.Settings.Section<AudioUserSettings>().CaptureFrom(m_engine);
+            user.Settings.MarkChanged<AudioUserSettings>();
+        }
+
         WithdrawRunAudio();
         if (m_runManager != null)
         {

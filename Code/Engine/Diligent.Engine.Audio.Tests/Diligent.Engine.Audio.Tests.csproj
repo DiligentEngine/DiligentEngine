@@ -22,6 +22,10 @@
     <ProjectReference Include="..\..\Foundation\Diligent.Audio.Miniaudio\Diligent.Audio.Miniaudio.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Audio.Resource\Diligent.Audio.Resource.csproj" />
   </ItemGroup>
 
 </Project>

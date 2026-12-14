@@ -1,13 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using Diligent.Audio.Resource;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
-using Diligent.Engine.Audio;
 using Diligent.Engine.DefaultApp;
 using Diligent.Engine.GUI;
 using Diligent.Engine.Project;
@@ -22,6 +20,7 @@ using Diligent.Resource;
 using Diligent.Runtime;
 using Diligent.Runtime.Client;
 using Diligent.Scenes;
+using Diligent.Settings;
 using Diligent.VFS;
 using Diligent.VFS.Pak;
 
@@ -57,6 +56,9 @@ public class PlayerApplication : DefaultApplication
     /// The user's settings (the saved quality choice, the mixer's volumes): read once, every
     /// section kept, and written whole, so one section never overwrites another.
     private readonly SettingsStore m_userSettings = new SettingsStore();
+
+    /// Offered to the subsystems, which read and write their own sections (the audio's volumes).
+    private readonly ApplicationUserSettings m_userSettingsService;
 
     /// The serializer factories the databases and the settings store hold: a database keeps the
     /// one it was given for as long as it lives.
@@ -109,6 +111,7 @@ public class PlayerApplication : DefaultApplication
         ArgumentNullException.ThrowIfNull(options);
 
         m_options = options;
+        m_userSettingsService = new ApplicationUserSettings(m_userSettings);
 
         // The base owns the exit timer, so a smoke run and a --screenshot-exit run share one.
         SetExitAfterSeconds(options.ExitAfterSeconds);
@@ -244,7 +247,12 @@ public class PlayerApplication : DefaultApplication
 
     public override void OnShutdown(IApplicationHost host)
     {
-        CaptureUserAudioSettings();
+        ArgumentNullException.ThrowIfNull(host);
+
+        // The subsystems have shut down, each putting its own into the user's settings (the
+        // audio's volumes): written whole, beside the rest.
+        host.Subsystems.UnregisterService<ApplicationUserSettings>();
+        SaveUserSettings();
 
         // Releases the products while the device is still alive.
         base.OnShutdown(host);
@@ -482,16 +490,19 @@ public class PlayerApplication : DefaultApplication
         return null;
     }
 
-    /// Everything the project asked the engine for: the input map, the multisampling, the mixer,
-    /// the per user volumes, and the GUI's fonts and sheets.
+    /// Everything the project asked the engine for: the input map, the multisampling, the mixer
+    /// (with the per user volumes, applied by the audio as the run starts), and the GUI's fonts and
+    /// sheets.
     private void ApplyProjectBindings(IApplicationHost host)
     {
         BindInputMap();
         LoadUserSettings();
+
+        // The subsystems read and write their own sections through the service.
+        host.Subsystems.RegisterService(m_userSettingsService);
         ApplyQuality(host);
         ApplyPresentMode(host);
         BindAudio();
-        BindUserAudioSettings();
         BindGuiFontsAndSheets();
 
         // The resolution the game draws at, fitted into whatever window it got.
@@ -641,7 +652,6 @@ public class PlayerApplication : DefaultApplication
     /// Absent on a first run.
     private void LoadUserSettings()
     {
-        AudioSettings.RegisterAll();
         DefaultAppUserSettings.RegisterAll();
         NativeFileSystem userFs = new NativeFileSystem(GetUserDataDirectory());
         IStream? stream = userFs.Open(UserSettingsFileName(), Core.IO.FileMode.Read);
@@ -682,45 +692,9 @@ public class PlayerApplication : DefaultApplication
         }
     }
 
-    /// The project's mixer. Unset or unresolved leaves the built in neutral layout.
-    private void BindAudio()
-    {
-        if ((Audio == null) || (Audio.Engine == null)
-            || (m_settings.DefaultBusLayoutId == Guid.Empty) || (Resources == null))
-        {
-            return;
-        }
-
-        AudioBusLayoutResource? layout = Resources.Bind<AudioBusLayoutResource>(
-            m_settings.DefaultBusLayoutId).Get;
-        if (layout == null)
-        {
-            GlobalLogger.Log(LogLevel.Warning,
-                $"Player: the default bus layout did not resolve");
-            return;
-        }
-
-        Audio.Engine.ApplyBusLayout(layout.Layout);
-        GlobalLogger.Log(LogLevel.Information, $"Player: audio bus layout applied");
-    }
-
-    /// The per user volumes (a section of the user's settings), applied ON TOP of the layout: a
-    /// user's slider is absolute. Absent on a first run, and captured back at shutdown so a change
-    /// made in game persists without anything asking it to.
-    private void BindUserAudioSettings()
-    {
-        if ((Audio == null) || (Audio.Engine == null))
-        {
-            return;
-        }
-
-        AudioUserSettings? audio = m_userSettings.Find<AudioUserSettings>();
-        if (audio != null)
-        {
-            audio.ApplyTo(Audio.Engine);
-            GlobalLogger.Log(LogLevel.Information, $"Player: user audio settings applied");
-        }
-    }
+    /// The project's default bus layout, which the audio subsystem applies with the user's volumes
+    /// when the game's run starts. Unset or unresolved leaves the built in neutral layout.
+    private void BindAudio() => Audio?.SetDefaultBusLayout(m_settings.DefaultBusLayoutId);
 
     /// The engine GUI: the project's fonts (the default and the others, each a family) and its
     /// sheets, in order. The default is a cooked font; unset or unresolved leaves the GUI's built in
@@ -832,20 +806,6 @@ public class PlayerApplication : DefaultApplication
 
         GlobalLogger.Log(LogLevel.Information,
             $"Player: running the scene '{m_bootScenePath}'");
-    }
-
-    /// Writes the volumes back, with the rest of the user's settings, so a change made in game
-    /// survives the run.
-    private void CaptureUserAudioSettings()
-    {
-        if ((Audio == null) || (Audio.Engine == null))
-        {
-            return;
-        }
-
-        m_userSettings.Section<AudioUserSettings>().CaptureFrom(Audio.Engine);
-        m_userSettings.MarkChanged<AudioUserSettings>();
-        SaveUserSettings();
     }
 
     private string UserSettingsFileName() =>

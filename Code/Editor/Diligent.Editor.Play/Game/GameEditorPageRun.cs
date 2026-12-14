@@ -138,6 +138,9 @@ public sealed partial class GameEditorPage
 
         m_running = true;
 
+        // Before the run starts: the audio subsystem applies it then.
+        BindBusLayout();
+
         // The run's session: whatever follows the run's lifecycle hears it.
         m_applicationRun?.Start();
         if (m_pauseToggle != null)
@@ -152,7 +155,6 @@ public sealed partial class GameEditorPage
 
         m_sceneTitle = m_scene?.Name ?? "(no scene)";
         BindInput();
-        BindBusLayout();
 
         // The tab Play was pressed in is the one played (and heard).
         if ((m_app?.Runs != null) && (m_applicationRun != null))
@@ -343,32 +345,10 @@ public sealed partial class GameEditorPage
         }
     }
 
-    private void BindBusLayout()
-    {
-        AudioSubsystem? audio = m_host.Subsystems.GetSubsystem<AudioSubsystem>();
-        if (audio?.Engine == null)
-        {
-            return;
-        }
-
-        Guid layoutId = m_context.Project!.Settings.DefaultBusLayoutId;
-        if ((layoutId == Guid.Empty) || (m_context.Resources == null))
-        {
-            return;
-        }
-
-        AudioBusLayoutResource? layout =
-            m_context.Resources.Bind<AudioBusLayoutResource>(layoutId).Get;
-        if (layout != null)
-        {
-            audio.Engine.ApplyBusLayout(layout.Layout);
-            GlobalLogger.Log(LogLevel.Information, $"Editor: Game: audio bus layout applied");
-        }
-        else
-        {
-            m_context.Notify(NoticeKind.Warning, "Game: default bus layout is not cooked yet.");
-        }
-    }
+    /// The project's mix: the audio subsystem applies it (with the application's resources) when
+    /// the run starts.
+    private void BindBusLayout() => m_host.Subsystems.GetSubsystem<AudioSubsystem>()?
+        .SetDefaultBusLayout(m_context.Project!.Settings.DefaultBusLayoutId);
 
     private void StartRunBehaviorFromProject()
     {

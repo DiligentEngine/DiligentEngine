@@ -4494,12 +4494,15 @@ scripting decision, and `Engine.GameScript.Tests` goes with them. `Engine.Behavi
 module by decision 34, and its row below says what that means.
 
 - [x] `Engine.Audio` (2,275 code, 1,265 tests; measured 2,275 code and 1,265 test lines, 2,727 and
-      1,374 in C#). COMPLETE, 31 cases, the Beef's 31. The application level audio: the scene's
+      1,374 in C#). COMPLETE, 32 cases, the Beef's 32. The application level audio: the scene's
       source, listener and reverb zone components with the per scene runtime that owns the scene's
       VOICE GROUP (so pausing or stopping one scene's sound falls out of the engine's own graph
       rather than a list of voices), the sound sequence track, the user's mixer state, and the
       subsystem that owns the ONE engine, pushes the winning listeners, groups what each RUN plays
-      and carries the engine global one shots. Its own suite runs a REAL headless engine, so the
+      and carries the engine global one shots. It applies the project's mix as a run starts (the
+      default bus layout through the application's `ApplicationResources`, then the user's
+      volumes from its `ApplicationUserSettings`) and puts the volumes back at its own shutdown.
+      Its own suite runs a REAL headless engine, so the
       whole voice state machine is measured rather than mocked.
       THREE DIVERGENCES. The script facade is a PLAIN SERVICE: the Beef declared `AudioFacade`
       `[ServiceFacade("Audio")]` with every member `[Scriptable]`, and since the host language IS
@@ -4585,7 +4588,7 @@ module by decision 34, and its row below says what that means.
       static, since it reaches only the global contributions; a plugin's part still calls it
       through the service it found.
 - [x] `Engine.DefaultApp` (1,678 code, 1,237 tests; measured 1,678 code and 1,237 test lines, 1,986
-      and 1,347 in C#). COMPLETE, 24 cases, the Beef's 24. THE BATTERIES INCLUDED APPLICATION: it
+      and 1,347 in C#). COMPLETE, 27 cases, the Beef's 27. THE BATTERIES INCLUDED APPLICATION: it
       registers every standard subsystem, resolves and mounts the data root once, owns the primary
       run and any extra ones, makes the resource manager and registers the factory set the
       composition describes, hosts the process's plugins, draws each run's scenes into the window's
@@ -4720,7 +4723,8 @@ module by decision 34, and its row below says what that means.
       opens whichever layout the project directory is (a staged DISTRIBUTION wins where both are
       present, because a staged one can sit inside the tree it was built from), binds everything the
       project asked the engine for (its input map, its quality level, its present mode, its mixer
-      and the per user volumes, its GUI fonts and sheets, its render resolution and orientation),
+      and the per user volumes, which the audio subsystem applies as the run starts through the
+      `ApplicationUserSettings` service the player offers, its GUI fonts and sheets, its render resolution and orientation),
       launches the run behaviour BEFORE the scene so a game's own code can own boot, and shows the
       boot splash with the scene loading behind it.
       THE SCRIPT CLASS IS A BEHAVIOUR CLASS: the manifest's `RunBehaviorId` binds a cooked

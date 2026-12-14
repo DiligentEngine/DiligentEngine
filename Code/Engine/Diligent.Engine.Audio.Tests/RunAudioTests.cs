@@ -1,9 +1,19 @@
 using System;
 using Diligent.Audio;
+using Diligent.Audio.Resource;
+using Diligent.Content;
+using Diligent.Core.Serialization;
+using Diligent.Resource;
 using Diligent.Run;
 using Diligent.Runtime;
 using Diligent.Scenes;
+using Diligent.Settings;
+using Diligent.VFS;
 using Xunit;
+
+using static Diligent.Core.IO.FileSystem;
+
+using SettingsStore = Diligent.Settings.Settings;
 
 namespace Diligent.Engine.Audio.Tests;
 
@@ -194,6 +204,83 @@ public sealed class RunAudioTests
         context.EnterForeground();
         Assert.False(engine.IsSuspended);
         context.Shutdown();
+    }
+
+    /// The project's mix: when the game's run starts, the subsystem applies the project's bus
+    /// layout through the application's resources, then the user's saved volumes on top; at
+    /// shutdown it puts the volumes back into the user's settings, for the application to write.
+    [Fact]
+    public void ARunStartingAppliesTheProjectsLayoutThenTheUsersVolumesWhichShutdownKeeps()
+    {
+        const string Root = "scratch_run_audio_mix";
+        _ = RemoveDirectoryRecursive(Root);
+        _ = CreateDirectory(Root);
+        try
+        {
+            SerializableRegistry serializables = new SerializableRegistry();
+            AudioResources.RegisterAll(serializables);
+            NativeFileSystem mount = new NativeFileSystem(Root);
+            SerializerFactory serializers =
+                (stream, mode) => new BinarySerializerContext(stream, mode);
+            ContentDatabase database =
+                new ContentDatabase(mount, serializers, "asset", serializables);
+            using ResourceManager manager = new ResourceManager(database, null);
+            AudioResources.AddFactories(manager, new AudioClipFactory(),
+                new AudioBusLayoutFactory(), new SoundCueFactory());
+            Instance instance = database.RootGroup.CreateInstance("mixer",
+                "Diligent.Audio.Resource.AudioBusLayoutSource")!;
+            {
+                AudioBusLayout layout = new AudioBusLayout();
+                layout[AudioBus.Music].Volume = 0.5f;
+                layout[AudioBus.UI].Volume = 0.25f;
+                layout[AudioBus.Effects].Effects.Add(new AudioBusEffectDesc
+                {
+                    Kind = AudioBusEffectKind.Lowpass,
+                    FrequencyHz = 2000.0f,
+                });
+                AudioBusLayoutSource record = new AudioBusLayoutSource();
+                AudioBusLayoutSource.FromLayout(layout, record);
+                Assert.True(instance.WriteObject(record).IsOk);
+            }
+
+            SettingsStore user = new SettingsStore();
+            AudioSettings.RegisterAll();
+
+            // The user's slider.
+            user.Section<AudioUserSettings>().Volumes[(int)AudioBus.UI] = 0.75f;
+
+            using RunRegistry runs = new RunRegistry();
+            using TestRun run = new TestRun();
+            runs.Add(run);
+            using SubsystemManager context = new SubsystemManager();
+            ApplicationResources resources = new ApplicationResources
+            {
+                Current = () => manager,
+            };
+            context.RegisterService(resources);
+            context.RegisterService(new ApplicationUserSettings(user));
+            using AudioSubsystem audio = MakeAudio(context, runs);
+            audio.SetDefaultBusLayout(instance.Id);
+            AudioEngine engine = audio.Engine!;
+            Assert.True(engine.BusEffectCount(AudioBus.Effects) == 0, "nothing applied yet");
+
+            run.Start();
+            Assert.True(engine.BusEffectCount(AudioBus.Effects) == 1, "the layout");
+            Assert.True(Math.Abs(engine.BusVolume(AudioBus.UI) - 0.75f) < 0.001f,
+                "the user's slider, over the layout's 0.25");
+
+            // A game's options menu.
+            engine.SetBusVolume(AudioBus.Effects, 0.4f);
+            context.Shutdown();
+            AudioUserSettings? kept = user.Find<AudioUserSettings>();
+            Assert.NotNull(kept);
+            Assert.True(Math.Abs(kept.Volumes[(int)AudioBus.Effects] - 0.4f) < 0.001f);
+            Assert.True(Math.Abs(kept.Volumes[(int)AudioBus.UI] - 0.75f) < 0.001f);
+        }
+        finally
+        {
+            _ = RemoveDirectoryRecursive(Root);
+        }
     }
 
     /// `runs` are the host's, on the context before it starts.
