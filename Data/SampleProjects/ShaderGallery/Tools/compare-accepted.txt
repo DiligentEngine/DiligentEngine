@@ -1,0 +1,26 @@
+# Differences `Code/Tools/comparecontent.py` reports that this project has looked at and keeps.
+# One substring of the row per line, the reason above it. Anything not listed here is a finding.
+
+# WIND IS A MATERIAL EFFECT HERE, not three properties in the material's own table. The hall's
+# three materials carried WindHeight, WindSpeed and WindStrength beside their PBR properties; this
+# engine keeps the same three under the wind effect, named Height, Speed and Strength, which the
+# report sees as a bag of names on one side and a bag on the other. Both engines have the wind, and
+# the gallery's hall uses it the same way; only where the material writes it down has moved.
+Materials/Hall/HallWall propertyBindings
+Materials/Hall/HallWall propertyNames
+Materials/Hall/HallWall propertyOffsets
+Materials/Hall/HallWall propertySizes
+Materials/Hall/HallWall propertyTypes
+Materials/Hall/HallWall uniformDefaults
+Materials/Hall/Plinth propertyBindings
+Materials/Hall/Plinth propertyNames
+Materials/Hall/Plinth propertyOffsets
+Materials/Hall/Plinth propertySizes
+Materials/Hall/Plinth propertyTypes
+Materials/Hall/Plinth uniformDefaults
+Materials/Hall/HallFloor propertyBindings
+Materials/Hall/HallFloor propertyNames
+Materials/Hall/HallFloor propertyOffsets
+Materials/Hall/HallFloor propertySizes
+Materials/Hall/HallFloor propertyTypes
+Materials/Hall/HallFloor uniformDefaults

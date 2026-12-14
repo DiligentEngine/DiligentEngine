@@ -8,8 +8,9 @@ today has none until something authors them, and Sky Hopper shipped three. The v
 game's own, kept here so it is rebuilt from its tools rather than from its old data.
 
 The numbers are the engine's quality enums: 0 off or lowest, 3 highest; antialiasing 0 is none and
-1 is FXAA; environmentResolution 0 to 2 is small to large. Unlike the gallery's, these ask for
-multisampling as well, which is what a game of flat toon colour and long silhouettes wants.
+1 is FXAA; environmentResolution 0 to 2 is small to large. These ask for multisampling, as the
+gallery's do, which is what flat toon colour and long silhouettes want, and they keep FXAA on at
+every level where the gallery drops it above its lowest.
 """
 import os, sys
 

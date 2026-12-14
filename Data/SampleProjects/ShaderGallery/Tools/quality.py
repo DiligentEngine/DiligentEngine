@@ -8,7 +8,14 @@ today has none until something authors them, and the gallery shipped three. The 
 gallery's own, kept here so the game is rebuilt from its tools rather than from its old data.
 
 The numbers are the engine's quality enums: 0 off or lowest, 3 highest; antialiasing 0 is none and
-1 is FXAA; environmentResolution 0 to 2 is small to large.
+1 is FXAA; environmentResolution 0 to 2 is small to large. The two upper levels ask for
+multisampling and leave antialiasing off, which is what a hall of flat lit quads with long straight
+edges wants; the lowest asks for FXAA instead, which costs no samples.
+
+The multisampling was written as 1 at every level when this was first ported, and the shader
+quads drew aliased for it. Nothing could report that: 1 is a valid sample count. It was found by
+`Code/Tools/comparecontent.py`, which compares the rebuilt project's authored values against the
+ones the game shipped with.
 """
 import os, sys
 
@@ -17,10 +24,10 @@ sys.path.insert(0, HERE)
 from scenegen import mcp, assets
 
 LEVELS = [
-    {"label": "High", "msaaSamples": 1, "antialiasing": 0, "shadows": 3, "shadowDistanceMax": 0.0,
+    {"label": "High", "msaaSamples": 4, "antialiasing": 0, "shadows": 3, "shadowDistanceMax": 0.0,
      "ambientOcclusion": 3, "reflections": 3, "globalIllumination": 3, "bloom": 3,
      "environmentResolution": 2},
-    {"label": "Medium", "msaaSamples": 1, "antialiasing": 0, "shadows": 2, "shadowDistanceMax": 0.0,
+    {"label": "Medium", "msaaSamples": 2, "antialiasing": 0, "shadows": 2, "shadowDistanceMax": 0.0,
      "ambientOcclusion": 2, "reflections": 2, "globalIllumination": 2, "bloom": 2,
      "environmentResolution": 1},
     {"label": "Low", "msaaSamples": 1, "antialiasing": 1, "shadows": 1, "shadowDistanceMax": 0.0,

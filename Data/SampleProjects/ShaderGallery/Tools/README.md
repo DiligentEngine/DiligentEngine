@@ -1,10 +1,9 @@
 # The gallery's tools
 
 The scripts that build the Shader Gallery through the editor's MCP tools. They talk to a running
-editor with the project open and its MCP server on (`Sedulous.Tools.Editor --project
-Data/SampleProjects/ShaderGallery --seed --mcp-port 7418`, `--seed` giving a new project the font,
-the sky and the three primitives the hall uses; `mcp.py` reads the token the editor writes;
-`MCP_PORT` picks another port).
+editor with the project open and its MCP server on (`Diligent.Tools.Editor
+Data/SampleProjects/ShaderGallery --mcp`, which listens on 7405; `mcp.py` reads the token the
+editor writes; `MCP_PORT` picks another port).
 
 ## In order
 
@@ -25,7 +24,10 @@ the sky and the three primitives the hall uses; `mcp.py` reads the token the edi
 4. `shaders.py`: each lesson's shader (`shaders/NN_Name.hlsl`, checked with `shader_validate`,
    imported into Shaders) and its material (Materials/<Name>, put on the shader with
    `material_set_shader`, its parameters and textures set), then a cook.
-5. `hall.py`: the hall's materials (Materials/Hall) and the hall (scene Hall), a plinth, exhibit
+5. `quality.py`: the three render quality levels (High, Medium, Low) and the project's list of
+   them, High the default. The two upper levels ask for multisampling; a level is not scaffolded,
+   so a project built again has none until this runs.
+6. `hall.py`: the hall's materials (Materials/Hall) and the hall (scene Hall), a plinth, exhibit
    and viewpoint per lesson (and a flagpole for the flag), made the project's default scene.
 
 `lessons.py` is the table the others read: a lesson is a row there and its `.hlsl`. `scenegen.py`
@@ -40,3 +42,9 @@ input map and settings layout), `materialvalues.py` finds the material's fields 
 and `scripts/Gallery.as.in` is written in this engine's AngelScript API. `generated/` was filled
 from Raptor's built copies (its `Sources/` textures and exhibits) rather than by running
 `textures.py` and Blender again; either gives the same files.
+
+`compare-accepted.txt` is the other half of `Code/Tools/comparecontent.py`, which checks this
+project's authored values against the ones the gallery shipped with: a difference that has been
+looked at and is right is listed there with its reason, and anything else is a finding. That is
+how the quality levels' multisampling was found, written as one sample at every level and
+reported by nothing, since one is a valid sample count.
