@@ -3,8 +3,8 @@
 //
 // THE SAME MODULE AS THE TRIANGLE'S, down to the environment report, because the two fail the
 // same way: an origin that is not a secure context, or a browser without WebGPU. What differs is
-// what comes after a successful start, and this scene's data is preloaded into the package
-// rather than fetched here, so there is nothing to stage from JS.
+// what comes after a successful start, and this scene's data is embedded in the module itself
+// (see the project's --embed-file), so there is nothing to fetch or stage from JS.
 //
 // The on screen console is installed by index.html BEFORE this module is fetched, so a failure
 // to load or parse this file still reports. Everything here goes through console.*, which that
@@ -73,11 +73,6 @@ if (!('gpu' in navigator)) {
     // name, so calling it threw "dotnet.withConsoleForwarding is not a function" before the
     // runtime was ever asked to start. Managed stdout reaches the browser console without it.
     //
-    // THE PRELOADED PACKAGE IS FETCHED FROM THE SITE ROOT, not from _framework, and a
-    // withModuleConfig locateFile does NOT redirect it: .NET's loader builds its own module
-    // config and the generated loader ends up asking for the bare name, which resolves against
-    // the document. So the package is published at the root as well, and the project's copy
-    // target puts it there.
     // THE PAGE AWAITS THE DEVICE, and the engine adopts it: requesting one from inside wasm
     // cannot complete, every WebGPU future resolving from a microtask that cannot run while
     // wasm spins. See RHI.WebGPU's WebGpuApi.TryGetPreinitializedDevice.
