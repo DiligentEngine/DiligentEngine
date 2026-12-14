@@ -364,34 +364,6 @@ public sealed class ExportDriverTests
         Assert.Empty(members);
     }
 
-    /// What an enabled plugin's settings name (the audio plugin's bus layout) the player binds at
-    /// startup as it does the manifest's own: a pruned export keeps them as seeds. A guid there that
-    /// names no asset of the project, and a disabled plugin's, seed nothing.
-    [Fact]
-    public void CollectExportRootsSeedsWhatAnEnabledPluginsSettingsName()
-    {
-        using ExportProjectFixture fx = new ExportProjectFixture("scratch_export_plugin_roots");
-        EnabledPlugin audio = new EnabledPlugin { Id = "audio" };
-        string xml = "<string name=\"defaultBusLayoutId\">"
-            + fx.UnreferencedMeshId.ToString("D", System.Globalization.CultureInfo.InvariantCulture)
-            + "</string><string name=\"other\">00000000-0000-0000-0000-0000000000bb</string>";
-        audio.Settings.AddRange(Encoding.UTF8.GetBytes(xml));
-        fx.Project.Settings.Plugins.Add(audio);
-        EnabledPlugin off = new EnabledPlugin { Id = "dialogue" };
-        string offXml = "<string name=\"cast\">"
-            + fx.ReferencedMeshId.ToString("D", System.Globalization.CultureInfo.InvariantCulture)
-            + "</string>";
-        off.Settings.AddRange(Encoding.UTF8.GetBytes(offXml));
-        fx.Project.Settings.DisabledPlugins.Add(off);
-        List<ExportRoot> roots = [];
-        ExportDriver.CollectExportRoots(fx.Project, null, "Linux64", roots);
-        Assert.True(roots.Count == 2, $"{roots.Count} roots");
-
-        // The bus layout.
-        Assert.Equal(fx.UnreferencedMeshId, roots[1].Id);
-        Assert.Equal(ExportRootReason.ManifestDefault, roots[1].Reason);
-    }
-
     /// An asset only a plugin's settings name is a root when the export has the plugin loaded and
     /// the project enables it on the export's platform, so a pruned dist carries it.
     [Fact]

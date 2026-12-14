@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Text;
 using Diligent.Content;
 using Diligent.Core;
@@ -116,20 +115,6 @@ public static class ExportDriver
 
         Add(settings.DefaultQualityId, ExportRootReason.ManifestDefault);
 
-        // What the enabled plugins' settings name (the audio plugin's bus layout, the dialogue
-        // cast): the player binds them at startup as it does the manifest's own.
-        List<Guid> named = [];
-        foreach (EnabledPlugin plugin in settings.Plugins)
-        {
-            PluginSettingsAssets(CollectionsMarshal.AsSpan(plugin.Settings), project.SourceDb,
-                named);
-        }
-
-        foreach (Guid id in named)
-        {
-            Add(id, ExportRootReason.ManifestDefault);
-        }
-
         // A plugin's settings live in its entry in the manifest, and the plugin binds what they
         // name at startup just the same (the audio's bus layout, the dialogue's cast). A plugin the
         // project does not enable on the platform is not in the game there, so its assets are not
@@ -158,43 +143,6 @@ public static class ExportDriver
             {
                 Add(id, ExportRootReason.Group);
             }
-        }
-    }
-
-    /// The assets a plugin's settings payload names, into `outIds`: each element's text that reads
-    /// as a guid of an instance in `db`. A payload is its type's XML elements, with no schema here,
-    /// so an asset field is known by its value.
-    public static void PluginSettingsAssets(ReadOnlySpan<byte> settings, ContentDatabase db,
-        List<Guid> outIds)
-    {
-        ArgumentNullException.ThrowIfNull(db);
-        ArgumentNullException.ThrowIfNull(outIds);
-
-        string text = Encoding.UTF8.GetString(settings);
-        int at = 0;
-        while (at < text.Length)
-        {
-            int open = text.IndexOf('>', at);
-            if (open < 0)
-            {
-                break;
-            }
-
-            int close = text.IndexOf('<', open + 1);
-            if (close < 0)
-            {
-                break;
-            }
-
-            string value = text.Substring(open + 1, close - open - 1).Trim();
-            if ((value.Length == 36)
-                && Guid.TryParse(value, CultureInfo.InvariantCulture, out Guid id)
-                && (id != Guid.Empty) && (db.GetInstance(id) != null))
-            {
-                outIds.Add(id);
-            }
-
-            at = close + 1;
         }
     }
 
