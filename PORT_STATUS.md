@@ -10099,3 +10099,61 @@ sample count. Sky Hopper's own levels were already right, which is the other hal
 Both games now pass with no value differing, the gallery with eighteen accepted rows: its material
 keeps the hall's wind as an effect of three properties where the Beef's kept three properties in
 the material's own table.
+
+## PaperKid is in, the third game and the first that reaches into a plugin
+
+An arcade paper round: five blocks on a difficulty ramp, navmesh traffic and pedestrians, a
+minimap rendered to a texture, seven screens, four particle effects, Blender built models, and
+THIRTEEN gameplay classes where Sky Hopper had ten. 203 assets, none failing to cook,
+`project_health` sound, and `Tools/drive.py`, its own closed loop playtest, clears Block 1.
+
+WHAT RAN UNCHANGED, which is the measure of how much of this engine already matches: `fx.py`
+(the four particle effects, curves and all), `importui.py` (seven screens and the sheet, every one
+`gui_validate` clean), `touch.py`, `toon.py` (the game's own low level shader, validated and put
+on all 87 materials), `kit.py` and `block.py` once the generator was ported, and `drive.py` but
+for the one probe below. The GUI markup, the shader and the particle schema needed nothing.
+
+WHAT THE PORT CHANGED: `pkgen.py` took the behaviour value kinds and the wrapped arrays Sky
+Hopper's generator took, and kept the two things that port dropped because that game had no use
+for them (a prefab instance's component overrides, and a model prefab's clip animator moving the
+entity it hangs under). `render.py` writes `Code/<Name>.cs` from `scripts/<Name>.cs.in` and checks
+it by BUILDING the game's project, where it wrote AngelScript and called `script_validate`;
+`behaviors.py` and `quality.py` joined the tools for the reasons the other games needed them.
+
+### The faults, and the one that cost the game
+
+- **A NAME IS NOT A KEY, and this time the game did not work.** `kit.py` kept one map of every
+  asset by name. The game has a behaviour class called Paper and the imported models bring TWO
+  MATERIALS called Paper, so the last read won and the newspaper prefab's Behavior component named
+  a material. A behaviour whose class is a material never instantiates: no paper ever landed, no
+  delivery ever registered, and the cook, `scene_validate` and `project_health` all passed. It
+  took measuring a thrown paper through `pie_run` probes, then `entity_inspect` showing
+  `className: null`, to find it. Behaviour classes are now looked up BY TYPE, and an ambiguous
+  name is refused rather than guessed at (`pkgen.behavior_classes`). This is the third time this
+  shape of fault has appeared in the port and the first time it stopped the game.
+- **A GAME'S CODE CAN NEED A PLUGIN'S ASSEMBLY.** The cars and the walkers are navigation agents,
+  so `PaperKid.csproj` names `Navigation.Engine` beside the nineteen engine assemblies. There is
+  no game facing way to ask for a plugin, so it is named the same crude way an engine assembly is,
+  with a comment saying so. The project also has to ENABLE the plugins it uses, and a plugin
+  enabled while the editor is open is not loaded until the project is reopened: its asset creators
+  are not offered until then, so `setup.py` stops and says to reopen.
+- **The antialiasing was a post process field and is a render quality setting here.** The game's
+  look is two shared profiles, and `aaMode` (FXAA) was one of their fields; this engine puts the
+  mode in the quality levels, which is the better place for it, since a player picks a level and a
+  profile is the scene's.
+- **A property animation track names a SOURCE as well as a target**, and each key a tangent mode:
+  `trackSource` is "component" (an entity's component or its transform, what every track was
+  before targets had sources), where the Beef named only the component.
+- **A rebuilt project landed over an old one must sweep what is generated.** `Cooked/` survived
+  the landing, and on a case insensitive filesystem the old game's `hud.rasset` and `pause.rasset`
+  collided with the new `Hud` and `Pause`: three screens failed to cook. The cook said only
+  FAILED, the log said nothing more, and `project_health` reported the project sound with
+  `failedCooks: 0` while three assets would not cook. The sweep is the fix; the silence is worth
+  a tool fix later.
+- **The comparison pass earned its place again.** It caught the quality levels: the game shipped
+  Medium and High with reflections and global illumination at 2 and 3, and the port's own
+  `quality.py` had written 0 for both, reasoning from the post profile rather than from the game.
+  Nothing else differed: the five blocks, the kit's nineteen prefabs, the effects, the clips, the
+  input map and the settings all match the project they were built from, and the nine accepted
+  rows are a curve key's tangent mode, written as its own script asks rather than as the stored
+  bytes have it.
