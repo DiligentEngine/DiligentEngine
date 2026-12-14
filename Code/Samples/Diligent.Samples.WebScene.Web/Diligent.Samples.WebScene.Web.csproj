@@ -26,7 +26,7 @@
     <RunAOTCompilation>true</RunAOTCompilation>
     <InvariantGlobalization>true</InvariantGlobalization>
 
-    <WasmCachePath>$(LocalAppData)\DiligentEngine\emscripten-cache</WasmCachePath>
+    <WasmCachePath>$([System.Environment]::GetFolderPath(SpecialFolder.LocalApplicationData))/DiligentEngine/emscripten-cache</WasmCachePath>
 
 <NoWarn>$(NoWarn);IDE0005</NoWarn>
   </PropertyGroup>

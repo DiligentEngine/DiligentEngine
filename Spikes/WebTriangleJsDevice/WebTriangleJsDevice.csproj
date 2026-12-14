@@ -58,7 +58,7 @@
          from Main and never zeroes the counter under an outstanding pop. -->
     <EmccExtraLDFlags>--use-port=emdawnwebgpu:cpp_bindings=false -s STACK_SIZE=2097152 -s ALLOW_MEMORY_GROWTH=1</EmccExtraLDFlags>
 
-    <WasmCachePath>$(LocalAppData)\DiligentEngine\emscripten-cache</WasmCachePath>
+    <WasmCachePath>$([System.Environment]::GetFolderPath(SpecialFolder.LocalApplicationData))/DiligentEngine/emscripten-cache</WasmCachePath>
   </PropertyGroup>
 
   <ItemGroup>

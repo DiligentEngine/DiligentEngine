@@ -54,7 +54,7 @@
 
          The first build populates it, rebuilding emscripten's system libraries once, which is
          slow and is then reused. -->
-    <WasmCachePath>$(LocalAppData)\DiligentEngine\emscripten-cache</WasmCachePath>
+    <WasmCachePath>$([System.Environment]::GetFolderPath(SpecialFolder.LocalApplicationData))/DiligentEngine/emscripten-cache</WasmCachePath>
 
     <!-- The linked Aliases.cs declares all fifteen RHI handles; this sample uses a few. -->
     <NoWarn>$(NoWarn);IDE0005</NoWarn>
