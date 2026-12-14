@@ -102,6 +102,11 @@ public static class Blob
             return null;
         }
 
-        return new string(pointer, 0, checked((int)blob.GetStringLength()));
+        // The length is in CHARACTERS, and a character is DXC's wchar_t: 16 bits on Windows,
+        // 32 on Linux (see DxcWide), where reading it as UTF-16 gave every other unit a null.
+        int length = checked((int)blob.GetStringLength());
+        return DxcWide.CharSize == 2
+            ? new string(pointer, 0, length)
+            : System.Text.Encoding.UTF32.GetString((byte*)pointer, checked(length * 4));
     }
 }
