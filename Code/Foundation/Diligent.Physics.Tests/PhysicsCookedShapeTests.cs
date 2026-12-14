@@ -360,7 +360,7 @@ public sealed class PhysicsCookedShapeTests
         ShapeDesc cube = new ShapeDesc { HalfExtents = new Float3(1, 1, 1) };
         cubeBody.Shapes.Add(cube);
         List<Float3> triangles = [];
-        Assert.Equal(0, PhysicsWorld.AppendBodyTriangles((BodyDesc[])[cubeBody], everywhere,
+        Assert.Equal(0, PhysicsTriangles.AppendBodyTriangles((BodyDesc[])[cubeBody], everywhere,
             triangles));
         Assert.Equal(36, triangles.Count);
         int upward = 0;
@@ -397,7 +397,7 @@ public sealed class PhysicsCookedShapeTests
         pair.Shapes.Add(left);
         pair.Shapes.Add(right);
         triangles.Clear();
-        Assert.Equal(0, PhysicsWorld.AppendBodyTriangles((BodyDesc[])[pair], everywhere,
+        Assert.Equal(0, PhysicsTriangles.AppendBodyTriangles((BodyDesc[])[pair], everywhere,
             triangles));
         Assert.Equal(72, triangles.Count);
         float leastX = float.MaxValue;
@@ -413,7 +413,7 @@ public sealed class PhysicsCookedShapeTests
         BodyDesc ground = new BodyDesc { Motion = MotionKind.Static };
         ground.Shapes.Add(new ShapeDesc { Kind = ShapeKind.Plane, PlaneHalfExtent = 1000.0f });
         triangles.Clear();
-        Assert.Equal(0, PhysicsWorld.AppendBodyTriangles((BodyDesc[])[ground],
+        Assert.Equal(0, PhysicsTriangles.AppendBodyTriangles((BodyDesc[])[ground],
             new AABB(new Float3(-5, -1, -5), new Float3(5, 1, 5)), triangles));
         Assert.NotEmpty(triangles);
         for (int i = 0; i < triangles.Count; i += 3)
@@ -426,8 +426,8 @@ public sealed class PhysicsCookedShapeTests
             Assert.True(Abs(p.Y) < 0.001f);
         }
 
-        // A cooked hull whose centre of mass is off its origin (a cube from nought to two): Jolt
-        // gives its triangles about that centre, and they come back where the hull is.
+        // A cooked hull whose centre of mass is off its origin (a cube from nought to two): its
+        // triangles come back where the hull is, not about that centre.
         CookedShape hullCooked = new CookedShape();
         Assert.True(ShapeCooking.CookConvexHull((Float3[])
         [
@@ -446,7 +446,7 @@ public sealed class PhysicsCookedShapeTests
         BodyDesc hull = new BodyDesc { Motion = MotionKind.Static };
         hull.Shapes.Add(CookedDesc(hullCooked));
         triangles.Clear();
-        Assert.Equal(0, PhysicsWorld.AppendBodyTriangles((BodyDesc[])[hull], everywhere,
+        Assert.Equal(0, PhysicsTriangles.AppendBodyTriangles((BodyDesc[])[hull], everywhere,
             triangles));
         Assert.NotEmpty(triangles);
         AABB hullExtent = AABB.Empty();
@@ -464,8 +464,122 @@ public sealed class PhysicsCookedShapeTests
         flat.HalfExtents = new Float3(0, 1, 1);
         broken.Shapes.Add(flat);
         triangles.Clear();
-        Assert.Equal(1, PhysicsWorld.AppendBodyTriangles((BodyDesc[])[cubeBody, broken],
+        Assert.Equal(1, PhysicsTriangles.AppendBodyTriangles((BodyDesc[])[cubeBody, broken],
             new AABB(new Float3(-5, -1, 25), new Float3(5, 1, 35)), triangles));
         Assert.Empty(triangles);
+    }
+
+    /// The triangle on `triangles` at `i` faces away from `inside`.
+    private static bool Outward(List<Float3> triangles, int i, Float3 inside)
+    {
+        Float3 normal = Cross(triangles[i + 1] - triangles[i], triangles[i + 2] - triangles[i]);
+        return Dot(normal, ((triangles[i] + triangles[i + 1] + triangles[i + 2]) * (1.0f / 3.0f))
+            - inside) > 0.0f;
+    }
+
+    /// Round shapes, heightfields and cooked shapes give their triangles with no backend: each
+    /// tessellated or read from its geometry, placed and facing out.
+    [Fact]
+    public void RoundShapesHeightfieldsAndCookedShapesGiveTheirTrianglesWithNoBackend()
+    {
+        AABB everywhere = new AABB(new Float3(-50, -50, -50), new Float3(50, 50, 50));
+
+        // A sphere of radius two at (0, 5, 0): every corner on it, every triangle facing out.
+        BodyDesc ball = new BodyDesc { Position = new Float3(0, 5, 0) };
+        ball.Shapes.Add(new ShapeDesc { Kind = ShapeKind.Sphere, Radius = 2.0f });
+        List<Float3> triangles = [];
+        Assert.Equal(0, PhysicsTriangles.AppendBodyTriangles((BodyDesc[])[ball], everywhere,
+            triangles));
+        Assert.True(triangles.Count >= 3 * 64, $"{triangles.Count}");
+        for (int i = 0; i < triangles.Count; i += 3)
+        {
+            for (int v = 0; v < 3; v++)
+            {
+                Assert.True(Abs(Length(triangles[i + v] - ball.Position) - 2.0f) < 0.002f);
+            }
+
+            Assert.True(Outward(triangles, i, ball.Position));
+        }
+
+        // A capsule along y, lying along x (a quarter turn about z): it reaches 1.5 out along x.
+        BodyDesc pill = new BodyDesc
+        {
+            Rotation = Quaternion.FromAxisAngle(new Float3(0, 0, 1), 0.5f * 3.14159265f),
+        };
+        pill.Shapes.Add(new ShapeDesc
+        {
+            Kind = ShapeKind.Capsule,
+            Radius = 0.5f,
+            HalfHeight = 1.0f,
+        });
+        triangles.Clear();
+        Assert.Equal(0, PhysicsTriangles.AppendBodyTriangles((BodyDesc[])[pill], everywhere,
+            triangles));
+        float reach = 0.0f;
+        foreach (Float3 p in triangles)
+        {
+            reach = Max(reach, Abs(p.X));
+            Assert.True(Abs(p.Y) <= 0.5001f);
+        }
+
+        Assert.True(Abs(reach - 1.5f) < 0.002f, $"{reach}");
+        for (int i = 0; i < triangles.Count; i += 3)
+        {
+            // Outward from the axis point level with the triangle.
+            float level = Clamp((triangles[i].X + triangles[i + 1].X + triangles[i + 2].X) / 3.0f,
+                -1.0f, 1.0f);
+            Assert.True(Outward(triangles, i, new Float3(level, 0, 0)));
+        }
+
+        // A 3x3 heightfield, flat at one, its middle sample a hole: only the cells' triangles that
+        // do not touch the middle are left, two of the eight.
+        const float Hole = ShapeDesc.NoCollisionHeight;
+        float[] heights = [1, 1, 1, 1, Hole, 1, 1, 1, 1];
+        BodyDesc field = new BodyDesc { Motion = MotionKind.Static };
+        field.Shapes.Add(new ShapeDesc
+        {
+            Kind = ShapeKind.Heightfield,
+            HeightSamples = heights,
+            HeightSampleCount = 3,
+            HeightWorldSize = new Float2(4, 4),
+        });
+        triangles.Clear();
+        Assert.Equal(0, PhysicsTriangles.AppendBodyTriangles((BodyDesc[])[field], everywhere,
+            triangles));
+        Assert.Equal(6, triangles.Count);
+        for (int i = 0; i < triangles.Count; i += 3)
+        {
+            Assert.True(NormalY(triangles, i) > 0.0f); // up
+            for (int v = 0; v < 3; v++)
+            {
+                Assert.True(Abs(triangles[i + v].Y - 1.0f) < 0.001f);
+                Assert.True(Abs(triangles[i + v].X) <= 2.0f);
+            }
+        }
+
+        // A cooked cube scaled by -1 in x: the same cube, still facing out.
+        CookedShape cooked = new CookedShape();
+        List<Float3> corners = [];
+        CubeCorners(0.5f, corners);
+        Assert.True(ShapeCooking.CookConvexHull(corners.ToArray(), cooked));
+        BodyDesc mirrored = new BodyDesc();
+        ShapeDesc flipped = CookedDesc(cooked);
+        flipped.Scale = new Float3(-1, 1, 1);
+        mirrored.Shapes.Add(flipped);
+        triangles.Clear();
+        Assert.Equal(0, PhysicsTriangles.AppendBodyTriangles((BodyDesc[])[mirrored], everywhere,
+            triangles));
+        Assert.Equal(36, triangles.Count);
+        for (int i = 0; i < triangles.Count; i += 3)
+        {
+            Assert.True(Outward(triangles, i, new Float3(0, 0, 0)));
+        }
+
+        // With no geometry, nothing builds.
+        BodyDesc empty = new BodyDesc();
+        empty.Shapes.Add(new ShapeDesc { Kind = ShapeKind.Cooked });
+        triangles.Clear();
+        Assert.Equal(1, PhysicsTriangles.AppendBodyTriangles((BodyDesc[])[empty], everywhere,
+            triangles));
     }
 }

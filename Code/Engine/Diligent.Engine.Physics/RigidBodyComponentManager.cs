@@ -70,7 +70,7 @@ public class RigidBodyComponentManager : ResourceBindingComponentManager<RigidBo
             }
         }
 
-        int failed = PhysicsWorld.AppendBodyTriangles(
+        int failed = PhysicsTriangles.AppendBodyTriangles(
             System.Runtime.InteropServices.CollectionsMarshal.AsSpan(bodies), bounds,
             outTriangles);
         if (failed > 0)

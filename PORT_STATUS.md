@@ -557,8 +557,10 @@ Started, in file order rather than as one commit:
         the pair filter are driven by, bodies, the four queries, the per body pair contact
         bookkeeping, characters and the five joint kinds. Split across six partial declarations on
         the Beef's own section seams rather than one sixteen hundred line unit. 43 cases, the Beef's
-        own, for 47 in the suite; 52 with the opaque body id, the neutral geometry, the shared cooked
-        shape and the backend cases.
+        own, for 47 in the suite; 53 with the opaque body id, the neutral geometry, the shared cooked
+        shape, the backend and the backendless triangles cases. The world triangles the navigation
+        bake reads moved off the world into `PhysicsTriangles`, which tessellates and places each
+        shape itself with no Jolt in it.
         Eight divergences, five of them the one root: a C# callback the backend calls cannot be an
         instance method. The filter and listener procedures are `[UnmanagedCallersOnly]` statics,
         and the world and each query's object ride the user word as a `GCHandle` where the Beef
