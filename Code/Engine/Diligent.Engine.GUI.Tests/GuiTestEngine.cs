@@ -77,8 +77,16 @@ public sealed class GuiTestEngine : IDisposable
 
     public GuiSubsystem Gui { get; }
 
-    public GuiTestEngine()
+    /// `existingRun` is added to the runs BEFORE the subsystems start, for a case about a run
+    /// that was already there when the GUI came up (a project opened in the editor): the fixture
+    /// otherwise makes every run after startup, which is the easy half of that path.
+    public GuiTestEngine(RunBase? existingRun = null)
     {
+        if (existingRun != null)
+        {
+            Runs.Add(existingRun);
+        }
+
         SceneSystems = Context.AddSubsystem<SceneSubsystem>();
         SceneSystems.RegisterManager(Scenes);
         SceneModule guiModule = new SceneModule("gui", GuiScene.AddGuiSceneManagers, null);

@@ -112,6 +112,10 @@ public sealed partial class GuiSubsystem : Subsystem, ISceneObserver, IRunListen
     private RunId m_renderRun;
 
     /// BORROWED: the runs subscribed to, from OnReady to OnShutdown.
+    /// The application's own GUI, for code outside every run; a run is given its own as it is
+    /// created. Made here because the subsystem is what it reads through, and it never changes.
+    private readonly RunGui m_serviceGui;
+
     private IRunManager? m_runManager;
 
     /// The shared tier's overlay layer.
@@ -170,6 +174,8 @@ public sealed partial class GuiSubsystem : Subsystem, ISceneObserver, IRunListen
     /// come from it.
     public GuiSubsystem(IFileSystem? dataFileSystem)
     {
+        // No run: its accessors answer the shared tier, which is what ScreenRootFor does with none.
+        m_serviceGui = new RunGui(this, null);
         m_dataFileSystem = dataFileSystem;
         m_context.ResourceProvider = m_resources;
 
@@ -478,11 +484,36 @@ public sealed partial class GuiSubsystem : Subsystem, ISceneObserver, IRunListen
         }
     }
 
+    /// Offers `run` its own RunGui, which is HOW A GAME REACHES ITS INTERFACE: a behaviour has its
+    /// host's services, its run's, then the application's, so a game finds this where it finds
+    /// RunAudio and RunInput. Registered on the run itself, as the audio subsystem registers its
+    /// own, and so it goes when the run does: nothing here has to take it back out.
+    ///
+    /// Idempotent, because a run announced twice must not be given two.
+    private void OfferRunGui(IRun run)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+
+        if (run is not RunBase held)
+        {
+            return;
+        }
+
+        if (held.FindService(typeof(RunGui)) != null)
+        {
+            return;
+        }
+
+        held.Register<RunGui>(new RunGui(this, run));
+    }
+
     /// The run whose screen tier the next screen overlay draws under the shared one's overlays
     /// (null: none), set by a host around its overlays for that run's view.
     public void SetRenderRun(IRun? run) => m_renderRun = (run != null) ? run.Id : 0;
 
     // IRunListener: a run's tier goes with its session.
+    public void OnRunCreated(IRun run) => OfferRunGui(run);
+
     public void OnRunStopping(IRun run)
     {
         ArgumentNullException.ThrowIfNull(run);
@@ -559,8 +590,27 @@ public sealed partial class GuiSubsystem : Subsystem, ISceneObserver, IRunListen
 
     // ==================== lifecycle ====================
 
+    /// Offers the subsystem itself as a service, which is what makes the GUI reachable from a
+    /// GAME'S OWN CODE: a behaviour has its host's services and nothing else, so with the GUI
+    /// registered nowhere a game could be driven (RunInput) and heard (RunAudio) but could not
+    /// touch its own interface. Found by re-authoring a sample, whose camera pushes a document on
+    /// the screen stack and reads labels out of it.
+    ///
+    /// THE SUBSYSTEM AND NOT A FACADE, by decision 35: the Beef's GuiFacade went with the
+    /// scripting, and the decision's own words are that native code asks the subsystem for the
+    /// root or the stack it wants, "which is the same binding with no object in between". A game
+    /// asks ScreenRootFor or ScreensFor with its run, as the engine's own code does.
+    public override void OnRegister(SubsystemManager manager)
+    {
+        ArgumentNullException.ThrowIfNull(manager);
+
+        base.OnRegister(manager);
+        manager.RegisterService(m_serviceGui);
+    }
+
     public override void OnUnregister()
     {
+        Manager?.UnregisterService<RunGui>();
         base.OnUnregister();
     }
 
@@ -791,6 +841,12 @@ public sealed partial class GuiSubsystem : Subsystem, ISceneObserver, IRunListen
         // The runs' lifecycle: a run's tier goes with its session.
         m_runManager = Manager.RunManager;
         m_runManager?.Subscribe(this);
+
+        // THE RUNS ALREADY THERE, since a subsystem may start after them (a project opened in
+        // the editor, a test that makes its run first): without this their behaviours find no
+        // GUI for the whole session, which is the shape of fault that looks like the feature
+        // simply not working.
+        m_runManager?.ForEachRun(OfferRunGui);
 
         // Headless contexts (tests, the cooker) have no render subsystem: nothing registers.
         m_render = Manager.GetSubsystem<RenderSubsystem>();
