@@ -10,9 +10,9 @@ using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.GUI;
+using Diligent.Runtime;
 using Diligent.VFS;
 using Xunit;
-using CorePath = Diligent.Core.IO.Path;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
 
 namespace Diligent.Editor.Audio.Tests;
@@ -223,14 +223,18 @@ public class SoundCuePageTests
     private static double FloatOf(PropertyBag rows, string path) =>
         rows.GetValue(path, 0).AsFloat;
 
-    /// Markup under the data root, with the elements the editor's window registers.
+    /// Markup under the data root or in a plugin's package, with the elements the editor's window
+    /// registers.
     private static Node? LoadMarkup(string relative)
     {
         string data = DataRoot.FindDataRoot();
         Assert.NotEqual(string.Empty, data);
 
+        // In Data/, or in the plugin's package that holds it, as a host's data mount reads it.
+        string path = PluginPackages.FindSourceDataFile(
+            System.IO.Path.GetDirectoryName(data) ?? string.Empty, relative);
         List<byte> bytes = [];
-        Assert.True(FileSystem.ReadFile(CorePath.Join(data, relative), bytes).IsOk);
+        Assert.True(FileSystem.ReadFile(path, bytes).IsOk, relative);
 
         ElementTypes.RegisterGuiElements();
         Toolkit.RegisterToolkitElements();

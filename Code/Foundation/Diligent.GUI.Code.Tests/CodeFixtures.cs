@@ -63,12 +63,36 @@ internal static class CodeFixtures
         System.Math.Abs(a - b)
             < epsilon * (1.0f + System.Math.Max(System.Math.Abs(a), System.Math.Abs(b)));
 
-    /// One of the shared definitions (Data/Editor/Code, the editor's and the sandbox's), read as
-    /// they read it, into `into`.
+    /// One of the shared definitions (Editor/Code: the engine's under the data root, a script
+    /// language's in its plugin's package beside it), read as the editor and the sandbox read it,
+    /// into `into`.
     public static bool LoadSandboxLanguage(string id, CodeLanguage into)
     {
-        string path = DataRoot.DataPath(DataRoot.FindDataRoot(), $"Editor/Code/{id}.xml");
-        if (!System.IO.File.Exists(path))
+        string root = DataRoot.FindDataRoot();
+        string relative = $"Editor/Code/{id}.xml";
+        List<string> folders = [root];
+        string plugins = System.IO.Path.Join(System.IO.Path.GetDirectoryName(root), "Code",
+            "Plugins");
+        _ = Diligent.Core.IO.FileSystem.ListDirectory(plugins, (name, isDirectory) =>
+        {
+            if (isDirectory)
+            {
+                folders.Add(System.IO.Path.Join(plugins, name.ToString(), "Data"));
+            }
+        });
+
+        string path = string.Empty;
+        foreach (string folder in folders)
+        {
+            string candidate = System.IO.Path.Join(folder, relative);
+            if (System.IO.File.Exists(candidate))
+            {
+                path = candidate;
+                break;
+            }
+        }
+
+        if (path.Length == 0)
         {
             return false;
         }

@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using Diligent.RHI;
 using Diligent.RHI.DX12;
 using Diligent.RHI.TestSupport;
 using Diligent.RHI.Vulkan;
 using Diligent.RHI.WebGPU;
+using Diligent.Runtime;
 using Diligent.Shaders;
 using Diligent.VFS;
 
@@ -79,7 +81,14 @@ internal sealed class TerrainProbeFixture : IDisposable
             return;
         }
 
-        DataMount = new NativeFileSystem(dataRoot);
+        DataMount = new LayeredFileSystem(new NativeFileSystem(dataRoot), "the data root");
+        List<PluginDataFolder> plugins = [];
+        PluginPackages.FindSourcePluginDataFolders(
+            System.IO.Path.GetDirectoryName(dataRoot) ?? string.Empty, plugins);
+        foreach (PluginDataFolder plugin in plugins)
+        {
+            _ = DataMount.AddLayer(plugin.Id, new NativeFileSystem(plugin.Folder));
+        }
 
         Host = new ShaderSystemHost();
         if (Host.Initialize(Device, DataMount).IsError)
@@ -90,8 +99,9 @@ internal sealed class TerrainProbeFixture : IDisposable
         Ready = true;
     }
 
-    /// The data root mounted for this fixture, which is where the shaders come from.
-    public NativeFileSystem? DataMount { get; private set; }
+    /// The data root with the official plugins' data laid over it (their packages beside it in the
+    /// checkout), as a host's data mount reads it: terrain's shaders are in its package.
+    public LayeredFileSystem? DataMount { get; private set; }
 
     public IBackend? Backend { get; private set; }
 

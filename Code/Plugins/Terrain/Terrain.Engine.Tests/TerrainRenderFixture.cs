@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using Diligent.RHI;
 using Diligent.RHI.Null;
+using Diligent.Runtime;
 using Diligent.Shaders;
 using Diligent.VFS;
 
@@ -19,7 +21,10 @@ namespace Terrain.Tests;
 public sealed class TerrainRenderFixture : IDisposable
 {
     private readonly ShaderCompiler? m_compiler;
-    private readonly NativeFileSystem? m_dataMount;
+
+    /// The data root with the official plugins' data laid over it (their packages beside it in the
+    /// checkout), as a host's data mount reads it: terrain's shaders are in its package.
+    private readonly LayeredFileSystem? m_dataMount;
     private readonly FileShaderSourceProvider? m_provider;
     private IBackend? m_backend;
     private ICommandPool? m_pool;
@@ -77,7 +82,14 @@ public sealed class TerrainRenderFixture : IDisposable
             return;
         }
 
-        m_dataMount = new NativeFileSystem(dataRoot);
+        m_dataMount = new LayeredFileSystem(new NativeFileSystem(dataRoot), "the data root");
+        List<PluginDataFolder> plugins = [];
+        PluginPackages.FindSourcePluginDataFolders(
+            System.IO.Path.GetDirectoryName(dataRoot) ?? string.Empty, plugins);
+        foreach (PluginDataFolder plugin in plugins)
+        {
+            _ = m_dataMount.AddLayer(plugin.Id, new NativeFileSystem(plugin.Folder));
+        }
         m_provider = new FileShaderSourceProvider();
         if (m_provider.Initialize(m_dataMount, ShaderSystemHost.ShaderFolder).IsError)
         {

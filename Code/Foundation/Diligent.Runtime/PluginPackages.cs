@@ -218,4 +218,64 @@ public static class PluginPackages
             outFolders.Add(new PluginDataFolder(id, folder));
         }
     }
+
+    /// The official plugins' data folders in the source checkout at `checkout`
+    /// (Code/Plugins/&lt;Name&gt;/Data), each under its manifest's id, appended to `outFolders`,
+    /// sorted by package folder. For what reads a checkout's files by path rather than through a
+    /// host's data mount: the suites, a sample.
+    public static void FindSourcePluginDataFolders(string checkout,
+        List<PluginDataFolder> outFolders)
+    {
+        ArgumentNullException.ThrowIfNull(outFolders);
+
+        string plugins = IoPath.Join(checkout, "Code", "Plugins");
+        List<string> names = [];
+        _ = FileSystem.ListDirectory(plugins, (name, isDirectory) =>
+        {
+            if (isDirectory)
+            {
+                names.Add(name.ToString());
+            }
+        });
+        names.Sort(StringComparer.Ordinal);
+        foreach (string name in names)
+        {
+            string package = IoPath.Join(plugins, name);
+            string folder = IoPath.Join(package, "Data");
+            PluginManifest manifest = new PluginManifest();
+            if (!FileSystem.DirectoryExists(folder)
+                || PluginManifest.Load(package, manifest).IsError)
+            {
+                continue;
+            }
+
+            outFolders.Add(new PluginDataFolder(manifest.Id, folder));
+        }
+    }
+
+    /// The file a data-relative path names in the source checkout at `checkout`, as a host's data
+    /// mount would read it: `&lt;checkout&gt;/Data/&lt;relative&gt;`, else the official plugin
+    /// package that holds it (Code/Plugins/&lt;Name&gt;/Data/&lt;relative&gt;); empty when neither
+    /// does. For the suites, which read a checkout's files by path.
+    public static string FindSourceDataFile(string checkout, string relative)
+    {
+        string engine = IoPath.Join(checkout, "Data", relative);
+        if (FileSystem.FileExists(engine))
+        {
+            return engine;
+        }
+
+        List<PluginDataFolder> folders = [];
+        FindSourcePluginDataFolders(checkout, folders);
+        foreach (PluginDataFolder plugin in folders)
+        {
+            string file = IoPath.Join(plugin.Folder, relative);
+            if (FileSystem.FileExists(file))
+            {
+                return file;
+            }
+        }
+
+        return string.Empty;
+    }
 }

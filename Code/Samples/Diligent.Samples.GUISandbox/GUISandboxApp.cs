@@ -15,6 +15,7 @@ using Diligent.GUI.VFS;
 using Diligent.I18N;
 using Diligent.RHI;
 using Diligent.RHI.Capture;
+using Diligent.Runtime;
 using Diligent.Runtime.Client;
 using Diligent.Samples.Common;
 using Diligent.Shaders;
@@ -133,8 +134,9 @@ public sealed partial class GUISandboxApp : IApplication, IDisposable
     private float m_nextStatsTime = 1.0f;
     private string m_dataRoot = string.Empty;
 
-    // The data folder mounted (the VG shaders, the GUI's pictures): before what reads it.
-    private NativeFileSystem? m_dataFileSystem;
+    /// The data folder with the official plugins' data laid over it (their packages beside it in
+    /// the checkout), as the editor reads it: the plugins' icons and language definitions.
+    private LayeredFileSystem? m_dataFileSystem;
     private VgShaderLibrary? m_shaders;
 
     /// The window's GUI: its context and styles, input, frames, the picture baker.
@@ -298,7 +300,14 @@ public sealed partial class GUISandboxApp : IApplication, IDisposable
             return;
         }
 
-        m_dataFileSystem = new NativeFileSystem(m_dataRoot);
+        m_dataFileSystem = new LayeredFileSystem(new NativeFileSystem(m_dataRoot), "the data root");
+        List<PluginDataFolder> plugins = [];
+        PluginPackages.FindSourcePluginDataFolders(
+            System.IO.Path.GetDirectoryName(m_dataRoot) ?? string.Empty, plugins);
+        foreach (PluginDataFolder plugin in plugins)
+        {
+            _ = m_dataFileSystem.AddLayer(plugin.Id, new NativeFileSystem(plugin.Folder));
+        }
 
         // The GUI's widgets, creatable by tag from markup, and the satellites'.
         ElementTypes.RegisterGuiElements();
@@ -841,17 +850,27 @@ public sealed partial class GUISandboxApp : IApplication, IDisposable
     /// A path under the data folder.
     private string DataFile(string relative) => DataRoot.DataPath(m_dataRoot, relative);
 
-    /// The text of a file under the data folder; empty when it does not read. The Beef read it
-    /// with File.ReadAllText; Core's file system hands back bytes, which the data's own UTF-8 is.
+    /// The text of a file under the data folder or a plugin's data laid over it; empty when it
+    /// does not read. The mount hands back bytes, which the data's own UTF-8 is.
     private string ReadText(string relative)
     {
-        List<byte> bytes = [];
-        if (CoreIO.FileSystem.ReadFile(DataFile(relative), bytes).IsError)
+        CoreIO.IStream? stream = m_dataFileSystem?.Open(relative, CoreIO.FileMode.Read);
+        if (stream == null)
         {
             return string.Empty;
         }
 
-        return Encoding.UTF8.GetString(bytes.ToArray());
+        try
+        {
+            long length = System.Math.Max(stream.Size(), 0);
+            byte[] bytes = new byte[length];
+            int read = (length == 0) ? 0 : stream.Read(bytes);
+            return Encoding.UTF8.GetString(bytes, 0, System.Math.Max(read, 0));
+        }
+        finally
+        {
+            (stream as IDisposable)?.Dispose();
+        }
     }
 
     /// A tree from markup, its `{{name}}` values bound to the GUI's data; null when it does not
