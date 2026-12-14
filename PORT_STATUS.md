@@ -4615,7 +4615,7 @@ module by decision 34, and its row below says what that means.
       static, since it reaches only the global contributions; a plugin's part still calls it
       through the service it found.
 - [x] `Engine.DefaultApp` (1,678 code, 1,237 tests; measured 1,678 code and 1,237 test lines, 1,986
-      and 1,347 in C#). COMPLETE, 24 cases, the Beef's 24 (its run audio case is the audio
+      and 1,347 in C#). COMPLETE, 25 cases, the Beef's 25 (its run audio case is the audio
       plugin's now). THE BATTERIES INCLUDED APPLICATION: it registers every standard subsystem
       (audio is a plugin's), resolves and mounts the data root once, owns the primary
       run and any extra ones, makes the resource manager and registers the factory set the
@@ -4649,6 +4649,10 @@ module by decision 34, and its row below says what that means.
       smallest honest one, a directory with nothing in it (`EmptyProject`). The probe product a
       plugin's factory makes counts its disposal rather than its destructor, which is the same
       observation made deterministically.
+      THE DATA MOUNT IS LAYERED (plugin packages lay their Data/ over the root), and the layered
+      mount does not own its base: the Beef's took the owned mount's place and deleted it, while
+      here the app keeps the mount it owns (`m_dataMount`, disposed as before) under the layers
+      it hands out (`m_dataLayers`), so an Android host's disposable APK mount is still disposed.
 - [x] `Engine.GUI` (3,789 code, 2,470 tests; measured 3,789 code and 2,470 test lines, 4,027 and
       2,357 in C#). COMPLETE, 43 cases of the Beef's 47; the four that go are the script surface's.
       EVERY GAME'S INTERFACE on `Diligent.GUI`: one context and style manager for the application,
@@ -6684,7 +6688,8 @@ driven from script, and there is no script host to drive it.
       cooked through the standalone MCP host's tools, with its own `dialogue_validate` and
       `dialogue_read`, its settings read and set over the wire, and File > New's three creators;
       and its pages in an editor session, the cast's list editing, the text page's problems,
-      outline and preview.
+      outline and preview. Beside it, `PluginDataTests` (2 cases, the Beef's 2): the official
+      packages' Data/ clash with nothing, and a host lays each linked plugin's from its checkout.
 
       FOUR DIVERGENCES, and a defect this suite found. A part registers from a
       `[ModuleInitializer]`, which the runtime runs before the first use of its assembly, so a

@@ -12,7 +12,8 @@ using static Diligent.Core.IO.FileSystem;
 namespace Diligent.Engine.DefaultApp.Tests;
 
 /// The engine data's mount: found by the data root's discovery walk, or handed over by a host whose
-/// data is not a folder (an Android app's, in its APK), in which case no root is resolved.
+/// data is not a folder (an Android app's, in its APK), in which case no root is resolved; either
+/// way laid under a layered mount the plugin packages' Data/ goes over.
 [Collection("DefaultApp")]
 public sealed class DataMountTests
 {
@@ -32,7 +33,9 @@ public sealed class DataMountTests
         // The app owns it from here.
         app.SetDataFileSystem(mount);
         app.Configure(host);
-        Assert.Same(mount, app.DataFileSystem);
+        // Wrapped so plugin packages can lay their Data/ over it.
+        LayeredFileSystem? layered = app.DataFileSystem as LayeredFileSystem;
+        Assert.True((layered != null) && ReferenceEquals(layered.Base, mount));
         Assert.True(string.IsNullOrEmpty(app.DataRootPath));
 
         host.Subsystems.Startup();
@@ -47,7 +50,8 @@ public sealed class DataMountTests
         using StubHost host = new StubHost();
         using DefaultApplication app = new DefaultApplication();
         app.Configure(host);
-        Assert.True(app.DataFileSystem is NativeFileSystem);
+        LayeredFileSystem? layered = app.DataFileSystem as LayeredFileSystem;
+        Assert.True((layered != null) && (layered.Base is NativeFileSystem));
         Assert.False(string.IsNullOrEmpty(app.DataRootPath));
         Assert.True(app.DataFileSystem!.Exists(".dataroot"));
 

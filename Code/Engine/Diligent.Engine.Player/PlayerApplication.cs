@@ -164,6 +164,10 @@ public class PlayerApplication : DefaultApplication
         if (plugins != null)
         {
             ProjectPlugins.Load(plugins, m_settings, new PluginLoadReport());
+
+            // The loaded project packages' Data/ over the data mount, off again with the plugin
+            // host.
+            LayProjectPluginData(m_options.ProjectDir, m_settings.Plugins);
         }
     }
 

@@ -30,7 +30,9 @@ namespace Diligent.Editor.Core;
 /// holding the reference keeps it alive, and dropping it from the map is the whole of the set aside.
 public sealed class EditorResources : ResourceProvider
 {
-    private readonly NativeFileSystem m_fs;
+    /// What it reads through: a mount over its own folder, or the data mount it was given
+    /// (borrowed).
+    private readonly IFileSystem m_fs;
     private readonly Dictionary<string, OwnedImageData> m_images =
         new Dictionary<string, OwnedImageData>(StringComparer.Ordinal);
     private readonly Dictionary<string, SVGDocument> m_svgs =
@@ -38,15 +40,26 @@ public sealed class EditorResources : ResourceProvider
     private readonly List<string> m_lastChanged = [];
     private readonly Observable m_changed = new Observable();
 
-    /// Over the folder `root` (the one holding Editor/ and Assets/): paths are relative to it
-    /// ("Editor/Icons/save.svg"). The folder `watched` under it (empty: the whole of it) is tracked
-    /// for changes from here on. A sweep walks every file there, so the editor watches its own
-    /// folder: the data root also holds the sample projects, thousands of files.
+    /// Over the folder `root` (the theme folder): paths are relative to it. The folder `watched`
+    /// under it (empty: the whole of it) is tracked for changes from here on.
     public EditorResources(string root, string watched = "")
     {
         m_fs = new NativeFileSystem(root);
-        m_fs.ChangeSource.Track(watched);
+        ChangeSource?.Track(watched);
     }
+
+    /// Over the mount `data` (the data mount, which holds Editor/ with the plugins' Data/ laid over
+    /// it), BORROWED: paths are relative to it ("Editor/Icons/save.svg"). The folder `watched`
+    /// under it is tracked for changes from here on. A sweep walks every file there, so the editor
+    /// watches its own folder: the data root also holds the sample projects, thousands of files.
+    public EditorResources(IFileSystem data, string watched = "")
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        m_fs = data;
+        ChangeSource?.Track(watched);
+    }
+
+    private IChangeSource? ChangeSource => (m_fs as IWatchableFileSystem)?.ChangeSource;
 
     /// The files the last change was to, relative to the root.
     public IReadOnlyList<string> LastChanged => m_lastChanged;
@@ -135,7 +148,8 @@ public sealed class EditorResources : ResourceProvider
     public bool Poll()
     {
         List<string> changed = [];
-        if (!m_fs.ChangeSource.Poll(changed) || (changed.Count == 0))
+        IChangeSource? source = ChangeSource;
+        if ((source == null) || !source.Poll(changed) || (changed.Count == 0))
         {
             return false;
         }

@@ -595,6 +595,9 @@ public sealed class EditorSession : IDisposable
             ? System.Runtime.InteropServices.CollectionsMarshal.AsSpan(m_services.PluginParts)
             : PluginRegistry.Parts;
         ProjectPlugins.Load(plugins, parts, project.Settings, new PluginLoadReport());
+
+        // The loaded packages' Data/ over the data mount, off again with the plugin host.
+        app!.LayProjectPluginData(project.Directory, project.Settings.Plugins);
         context.Plugins = plugins;
     }
 

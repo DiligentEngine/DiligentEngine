@@ -28,6 +28,7 @@ using Diligent.Resource;
 using Diligent.Runtime;
 using Diligent.Runtime.Client;
 using Diligent.Shell;
+using Diligent.VFS;
 
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
@@ -126,6 +127,10 @@ public sealed class EditorApplication : IApplication, IDisposable
 
     /// The per-user disk cache for distance-field font bakes.
     private FontAtlasDiskCache? m_fontAtlasCache;
+
+    /// The data mount: the data root with the plugins' Data/ laid over it, which the editor's own
+    /// files and the embedded application both read (made in OnStartup).
+    private LayeredFileSystem? m_dataMount;
 
     private EmbeddedApplicationHost? m_embeddedHost;
 
@@ -411,7 +416,10 @@ public sealed class EditorApplication : IApplication, IDisposable
         ReportStartup("Preparing the interface", 0.30f);
         EditorLook look = new EditorLook();
         look.ReadFrom(m_editorSettings.Find<EditorUiSettings>());
-        if (m_window.Open(host, m_config.DataRoot, look, CorePath.Join(
+        m_dataMount = new LayeredFileSystem(new NativeFileSystem(m_config.DataRoot),
+            "the data root");
+        PluginData.LayLinked(m_dataMount);
+        if (m_window.Open(host, m_dataMount, m_config.DataRoot, look, CorePath.Join(
             SystemPaths.GetUserDataDirectory(), EditorWindow.ThemeFolder)))
         {
             OpenDock();
@@ -1478,6 +1486,9 @@ public sealed class EditorApplication : IApplication, IDisposable
 
         // The editor's root, not a re-walk.
         m_embeddedApp.SetDataRoot(m_config.DataRoot);
+
+        // The editor's data mount, shared.
+        m_embeddedApp.SetDataLayers(m_dataMount);
         m_embeddedApp.Configure(m_embeddedHost);
 
         // Un-bound input never reaches scene-tier game UI here: editing and Simulate HUDs render as

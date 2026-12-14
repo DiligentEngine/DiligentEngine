@@ -289,7 +289,7 @@ public class EditorWindowTests
         HeadlessHost host = new HeadlessHost();
         using EditorWindow window = new EditorWindow();
         EditorLook look = new EditorLook { Density = "comfortable" };
-        Assert.False(window.Open(host, "unused", look));
+        Assert.False(window.Open(host, new NativeFileSystem("unused"), "unused", look));
         Assert.False(window.IsOpen);
         Assert.Null(window.Host);
         Assert.Null(window.Root);

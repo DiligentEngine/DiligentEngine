@@ -190,9 +190,6 @@ public sealed class EditorWindow : IDisposable
     /// Borrowed (the runtime host's).
     private RenderWindow? m_window;
 
-    /// The shaders' mount.
-    private NativeFileSystem? m_data;
-
     private VgShaderLibrary? m_shaders;
 
     private TrueTypeFontService? m_fonts;
@@ -357,10 +354,13 @@ public sealed class EditorWindow : IDisposable
     /// frame and the sheet, with the user's theme overrides from `themeFolder` (made if it is not
     /// there; empty: none). `look` is copied. False (logged, and nothing kept) when the window, the
     /// device, the shaders or the frame are missing; the editor then runs with no interface.
-    public bool Open(IApplicationHost host, string dataRoot, EditorLook look,
+    /// `data` is the data mount (the plugins' Data/ laid over the data root), BORROWED: the caller
+    /// keeps it while the window is open; `dataRoot` is the folder, for the fonts the sheets name.
+    public bool Open(IApplicationHost host, IFileSystem data, string dataRoot, EditorLook look,
         string themeFolder = "")
     {
         ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(data);
 
         // Opened again: the last GUI goes first.
         Close();
@@ -375,9 +375,8 @@ public sealed class EditorWindow : IDisposable
         m_window = window;
         m_device = host.Graphics;
         m_dataRoot = dataRoot;
-        m_data = new NativeFileSystem(dataRoot);
         m_shaders = new VgShaderLibrary();
-        if (!m_shaders.Load(m_device.Raw!, m_data))
+        if (!m_shaders.Load(m_device.Raw!, data))
         {
             GlobalLogger.Log(LogLevel.Error,
                 $"Editor: the GUI's shaders did not load from '{dataRoot}'");
@@ -395,7 +394,7 @@ public sealed class EditorWindow : IDisposable
         HarfBuzzShaping.Install();
         BidiAlgorithm.Install();
         m_fonts = new TrueTypeFontService();
-        m_resources = new EditorResources(dataRoot, EditorFolder);
+        m_resources = new EditorResources(data, EditorFolder);
         if (!string.IsNullOrEmpty(themeFolder))
         {
             // A place for the file the user writes (the data folder first, should it be new).
@@ -605,7 +604,6 @@ public sealed class EditorWindow : IDisposable
         m_fonts = null;
         m_shaders?.Dispose();
         m_shaders = null;
-        m_data = null;
         m_window = null;
         m_device = null;
         m_sinceSweep = 0.0f;

@@ -94,9 +94,18 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
     private string m_dataRootOverride = string.Empty;
     private string m_dataRoot = string.Empty;
 
-    /// OWNED: resolved once in Configure, or given by the host (SetDataFileSystem), and handed to
-    /// every consumer of engine data.
+    /// OWNED: the mount over the data root, resolved once in Configure or given by the host
+    /// (SetDataFileSystem); null when the host gave its own layered mount (SetDataLayers). The
+    /// Beef's layered mount owned its base and took this field's place; a C# LayeredFileSystem
+    /// owns nothing, so the app keeps disposing the mount it owns here, under the layers.
     private IFileSystem? m_dataMount;
+
+    /// The data mount every consumer of engine data is handed: the plugins' Data/ laid over the
+    /// data root. Made over m_dataMount in Configure, or the host's (BORROWED then).
+    private LayeredFileSystem? m_dataLayers;
+
+    /// The project packages' layers, taken off with the plugin host.
+    private readonly List<string> m_projectDataLayers = [];
 
     private EnginePluginServices? m_enginePluginServices;
 
@@ -197,8 +206,12 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
     /// Where engine data was found, empty when it was not.
     public string DataRootPath => m_dataRoot;
 
-    /// The mount over that root, which is what every consumer of engine data is handed.
-    public IFileSystem? DataFileSystem => m_dataMount;
+    /// The mount over that root, the plugins' Data/ laid over it, which is what every consumer of
+    /// engine data is handed.
+    public IFileSystem? DataFileSystem => m_dataLayers;
+
+    /// The same mount, for laying a package over it.
+    public LayeredFileSystem? DataLayers => m_dataLayers;
 
     /// The process's plugin host, or null when none is made. BORROWED.
     public PluginHost? Plugins => m_plugins;
@@ -286,6 +299,11 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
         m_dataMount = mount;
     }
 
+    /// A layered data mount the host made and keeps (the editor reads its own files through the
+    /// same one), BORROWED: plugin packages are laid on it. Set it before Configure; no data root
+    /// is resolved then.
+    public void SetDataLayers(LayeredFileSystem? mount) => m_dataLayers = mount;
+
     /// The process's plugin host, for `role`: over this app's subsystem manager, checking plugins
     /// against this engine's version, and given what this app offers its plugins (the client
     /// services, its host and data mount, and the engine's service for Engine parts). One per
@@ -306,7 +324,7 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
         PluginHost plugins = new PluginHost(m_host.Subsystems, role,
             Project.EngineVersion.Version);
         m_clientServices.Host = m_host;
-        m_clientServices.Data = m_dataMount;
+        m_clientServices.Data = m_dataLayers;
         if (m_enginePluginServices == null)
         {
             m_enginePluginServices = new EnginePluginServices();
@@ -333,6 +351,42 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
         m_plugins.Unload();
         m_plugins.Dispose();
         m_plugins = null;
+        foreach (string id in m_projectDataLayers)
+        {
+            _ = m_dataLayers?.RemoveLayer(id);
+        }
+
+        m_projectDataLayers.Clear();
+    }
+
+    /// Lays the `Data/` folder of each project package `enabled` names that the plugin host loaded
+    /// over the data mount, under the plugin's id, so a file it holds is read at the path it would
+    /// have under the data root. Called after the project's plugins load; they come off again with
+    /// the plugin host (DestroyPluginHost). The packages the binary links are laid in Configure. A
+    /// package whose Data/ holds a file already in the mount is not laid, and that is logged
+    /// naming both.
+    public void LayProjectPluginData(string projectDir, List<EnabledPlugin> enabled)
+    {
+        ArgumentNullException.ThrowIfNull(enabled);
+        if ((m_plugins == null) || (m_dataLayers == null) || string.IsNullOrEmpty(projectDir))
+        {
+            return;
+        }
+
+        foreach (EnabledPlugin entry in enabled)
+        {
+            if ((entry.Path.Length == 0) || !m_plugins.IsLoaded(entry.Id)
+                || m_dataLayers.HasLayer(entry.Id))
+            {
+                continue;
+            }
+
+            string packageDir = Path.Join(projectDir, entry.Path);
+            if (PluginData.Lay(m_dataLayers, entry.Id, packageDir) && m_dataLayers.HasLayer(entry.Id))
+            {
+                m_projectDataLayers.Add(entry.Id);
+            }
+        }
     }
 
     /// A data-root-relative path as an absolute one, for the few things that take a path rather
@@ -398,7 +452,15 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
         // The data root is resolved ONCE, here, and mounted. Nothing below the application knows
         // where it is, only what it reads relative to it. A mount the host gave is used as it is,
         // with no root to resolve.
-        if (m_dataMount != null)
+        if (m_dataLayers != null)
+        {
+            GlobalLogger.Log(LogLevel.Information,
+                $"DefaultApplication: data root: the layered mount the host gave");
+
+            // For DataPath; the mount is the host's.
+            m_dataRoot = DataRoot.ResolveDataRoot(m_dataRootOverride);
+        }
+        else if (m_dataMount != null)
         {
             GlobalLogger.Log(LogLevel.Information,
                 $"DefaultApplication: data root: the mount the host gave");
@@ -419,6 +481,14 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
             m_dataMount = new NativeFileSystem(m_dataRoot);
         }
 
+        if ((m_dataLayers == null) && (m_dataMount != null))
+        {
+            // Plugin packages lay their Data/ over the root: in a source checkout each linked
+            // plugin's package.
+            m_dataLayers = new LayeredFileSystem(m_dataMount, "the data root");
+            PluginData.LayLinked(m_dataLayers);
+        }
+
         m_scenes = host.Subsystems.AddSubsystem<SceneSubsystem>();
 
         // The assembly blueprint: every registered manager's scene is built from the FULL
@@ -436,7 +506,7 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
         GraphicsDevice? graphics = host.Graphics;
         if ((graphics != null) && (graphics.Raw != null))
         {
-            m_render = new RenderSubsystem(graphics.Raw, graphics.FramesInFlight, m_dataMount);
+            m_render = new RenderSubsystem(graphics.Raw, graphics.FramesInFlight, m_dataLayers);
             _ = host.Subsystems.RegisterSubsystem(m_render);
 
             // Camera views draw plain meshes from retained mesh scenes (unless --no-mesh-scene),
@@ -471,7 +541,7 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
         m_instance.SetInputSource(m_input.ShellSource);
 
         // The engine's GUI: every game has it (its screen tier, its components).
-        m_gui = new GuiSubsystem(m_dataMount);
+        m_gui = new GuiSubsystem(m_dataLayers);
         _ = host.Subsystems.RegisterSubsystem(m_gui);
 
         // Its prompts name the game's bindings: the primary instance's runtime, which the game
@@ -1050,6 +1120,7 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
         m_plugins = null;
         (m_dataMount as IDisposable)?.Dispose();
         m_dataMount = null;
+        m_dataLayers = null;
     }
 
     /// Every composed scene's spawn system pointed at the app's resources, which its prefabs load
