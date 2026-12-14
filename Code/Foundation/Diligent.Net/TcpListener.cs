@@ -35,8 +35,13 @@ public sealed class TcpListener : IDisposable
         {
             if (!OperatingSystem.IsWindows())
             {
-                socket.SetSocketOption(SocketOptionLevel.Socket,
-                    SocketOptionName.ReuseAddress, true);
+                // SO_REUSEADDR ALONE, set raw. The framework's ReuseAddress also sets
+                // SO_REUSEPORT on Linux and macOS, and that lets a second listener bind a port
+                // another is listening on: an editor would not hear that its port is taken, and
+                // two of them would split the connections between them.
+                bool apple = OperatingSystem.IsMacOS() || OperatingSystem.IsIOS();
+                socket.SetRawSocketOption(apple ? 0xFFFF : 1, apple ? 0x4 : 0x2,
+                    BitConverter.GetBytes(1));
             }
 
             socket.Bind(new IPEndPoint(address, port));

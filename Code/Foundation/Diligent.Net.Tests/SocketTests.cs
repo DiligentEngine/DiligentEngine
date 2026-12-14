@@ -304,6 +304,19 @@ public class SocketTests
         Assert.Equal(0u, everywhere.BoundIp);
     }
 
+    /// A port another listener holds is refused, on every platform: the reuse that lets a
+    /// restarted server rebind at once must not also let two live servers share a port (what the
+    /// framework's ReuseAddress allows on Linux, by setting SO_REUSEPORT beside SO_REUSEADDR).
+    [Fact]
+    public void ALiveListenersPortIsRefusedToASecond()
+    {
+        using TcpListener first = new TcpListener(0, true);
+        Assert.True(first.IsOpen);
+
+        using TcpListener second = new TcpListener(first.BoundPort, true);
+        Assert.False(second.IsOpen);
+    }
+
     /// A server that closes its side first leaves the connection in TIME_WAIT on its port for
     /// about a minute; a restarted server must still be able to listen there at once.
     [Fact]
