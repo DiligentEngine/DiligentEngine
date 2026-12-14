@@ -797,6 +797,79 @@ public class XmlSerializerTests
         Assert.Equal(2, root.ChildCount);
     }
 
+    /// A leading factory reads the root's first elements and leaves the rest unread: the stream is
+    /// read a piece at a time until those parse, so a large file's tail is neither read nor parsed,
+    /// and a key after them reads as absent.
+    [Fact]
+    public void ALeadingFactoryReadsTheRootsFirstElementsAndLeavesTheRestUnread()
+    {
+        // Two leading keys, then a large payload cut off before its end.
+        StringBuilder text = new StringBuilder("<root>\n\t<string name=\"guid\">abc</string>\n"
+            + "\t<string name=\"name\">first</string>\n\t<object name=\"payload\">\n");
+        for (int i = 0; i < 4000; i++)
+        {
+            _ = text.Append("\t\t<i32>7</i32>\n");
+        }
+
+        _ = text.Append("\t\t<i32");
+        MemoryStream stream = new MemoryStream();
+        Fill(stream, text.ToString());
+
+        SerializerFactory leading = XmlLeadingSerializerFactory(2);
+        {
+            Serializer ar = leading(stream, SerializeMode.Read).Serializer;
+            string guid = string.Empty;
+            string name = string.Empty;
+            ar.Key("guid");
+            ar.Text(ref guid);
+            ar.Key("name");
+            ar.Text(ref name);
+            Assert.True(ar.IsOk);
+            Assert.Equal("abc", guid);
+            Assert.Equal("first", name);
+            Assert.False(ar.HasKey("payload"), "past the limit");
+            Assert.True(stream.Tell() < text.Length, "the rest was never read");
+        }
+
+        // The whole factory reads the same file to its end, and finds it cut off.
+        Assert.Equal(0, stream.Seek(0, SeekOrigin.Begin));
+        SerializerFactory wholeFactory = XmlSerializerFactory();
+        Assert.False(wholeFactory(stream, SerializeMode.Read).Serializer.IsOk);
+
+        // Leading elements that end past the first piece read: the reader reads on until they
+        // parse.
+        StringBuilder longName = new StringBuilder("<root><string name=\"guid\">");
+        for (int i = 0; i < 3000; i++)
+        {
+            _ = longName.Append("abc");
+        }
+
+        _ = longName.Append("</string><string name=\"name\">n</string><payload><cut");
+        MemoryStream longStream = new MemoryStream();
+        Fill(longStream, longName.ToString());
+        {
+            Serializer ar = leading(longStream, SerializeMode.Read).Serializer;
+            string longGuid = string.Empty;
+            ar.Key("guid");
+            ar.Text(ref longGuid);
+            Assert.True(ar.IsOk);
+            Assert.Equal(9000, longGuid.Length);
+        }
+
+        // A file that ends short of the limit is read whole and checked whole.
+        MemoryStream shortStream = new MemoryStream();
+        Fill(shortStream, "<root><string name=\"guid\">abc</string>");
+        Assert.False(leading(shortStream, SerializeMode.Read).Serializer.IsOk);
+    }
+
+    /// `text` into `stream`, which is then at its start.
+    private static void Fill(MemoryStream stream, string text)
+    {
+        byte[] raw = Encoding.UTF8.GetBytes(text);
+        Assert.Equal(raw.Length, stream.Write(raw));
+        Assert.Equal(0, stream.Seek(0, SeekOrigin.Begin));
+    }
+
     /// A document read through the factory, from text.
     private static SerializerContext ReadContext(SerializerFactory factory, MemoryStream stream,
         string text)

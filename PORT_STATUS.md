@@ -1010,8 +1010,8 @@ having landed under decisions 22 and 23: both landed 2026-12-08, so all three ba
       under it. Renamed before the next module needed that type.
 - [x] `Xml.Serialization` (802 code, 571 tests). The XML backend for Core's serializer contract,
       the first text one: typed tags, keyed fields, hex blobs and the unknown-section passthrough
-      that lets a payload this build cannot instantiate survive a load and save. 23 cases, the
-      Beef's 22 plus one for a file cut short, which the Beef's context handled and did not test
+      that lets a payload this build cannot instantiate survive a load and save. 24 cases, the
+      Beef's 23 plus one for a file cut short, which the Beef's context handled and did not test
 - [x] `Run` (583 code, 332 tests). A run's id, state machine, event bus, the services it holds by
       type (owned, borrowed, per session), the deferred mutations its scripts queue, and the
       registry that announces every transition. 10 cases, the Beef's 9 plus one for an unbalanced

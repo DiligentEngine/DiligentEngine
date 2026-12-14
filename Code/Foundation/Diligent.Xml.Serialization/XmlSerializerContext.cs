@@ -12,9 +12,16 @@ namespace Diligent.Xml.Serialization;
 /// it, and writes it out at the end.
 public sealed class XmlSerializerContext : SerializerContext
 {
+    /// The first read of a document read for its leading elements: enough for an envelope's
+    /// header, which sits in its first lines.
+    public const int LeadingRead = 4096;
+
     private readonly XmlSerializer m_serializer;
 
-    public XmlSerializerContext(IStream stream, SerializeMode mode)
+    /// A read with a `rootElementLimit` reads the stream a piece at a time until the root's first
+    /// that many elements parse, so the rest of a large file is neither read nor parsed; nought
+    /// reads it whole.
+    public XmlSerializerContext(IStream stream, SerializeMode mode, uint rootElementLimit = 0)
     {
         ArgumentNullException.ThrowIfNull(stream);
 
@@ -26,26 +33,51 @@ public sealed class XmlSerializerContext : SerializerContext
 
         XmlDocument document = new XmlDocument();
 
+        XmlParseSettings settings = XmlParseSettings.Default;
+        settings.RootElementLimit = rootElementLimit;
         long size = stream.Size();
+        int total = (size > 0) ? (int)size : 0;
         bool whole = size >= 0;
-        string text = string.Empty;
-
-        if (size > 0)
+        byte[] raw = new byte[total];
+        int have = 0;
+        XmlResult parsed = XmlResult.UnexpectedEndOfFile;
+        int want = (rootElementLimit == 0) ? total : System.Math.Min(total, LeadingRead);
+        while (whole)
         {
-            byte[] raw = new byte[size];
-            int read = stream.Read(raw);
-
-            // A short read decodes only what ARRIVED. The Beef sized its string for what was
-            // asked and had to trim it back, since the tail would otherwise be uninitialised.
-            if (read < (int)size)
+            if (want > have)
             {
-                whole = false;
+                int read = stream.Read(raw.AsSpan(have, want - have));
+
+                // A short read decodes only what ARRIVED. The Beef sized its string for what was
+                // asked and had to trim it back, since the tail would otherwise be uninitialised.
+                if (read < (want - have))
+                {
+                    have += System.Math.Max(read, 0);
+                    whole = false;
+                    break;
+                }
+
+                have = want;
             }
 
-            text = Encoding.UTF8.GetString(raw, 0, read);
+            // The bytes are decoded whole each time: a piece may end inside a character, and only
+            // the last piece's tail can.
+            parsed = document.Parse(Encoding.UTF8.GetString(raw, 0, have), settings);
+
+            // A piece that parses short of the limit may still have more after it (another root,
+            // say) for the whole read to check.
+            if ((want >= total) || ((parsed == XmlResult.Ok) && document.StoppedAtLimit))
+            {
+                break;
+            }
+
+            want = (int)System.Math.Min(total, (long)want * 4);
         }
 
-        XmlResult parsed = whole ? document.Parse(text) : XmlResult.UnexpectedEndOfFile;
+        if (!whole)
+        {
+            parsed = XmlResult.UnexpectedEndOfFile;
+        }
 
         // Built after the parse: the serializer starts its read at the document's root.
         m_serializer = new XmlSerializer(document);

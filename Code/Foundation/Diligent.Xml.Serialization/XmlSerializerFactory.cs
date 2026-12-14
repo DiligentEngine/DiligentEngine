@@ -14,4 +14,10 @@ public static class XmlFormat
     /// factory and never names the backend.
     public static SerializerFactory XmlSerializerFactory() =>
         (stream, mode) => new XmlSerializerContext(stream, mode);
+
+    /// An XML factory whose readers read only the root's first `rootElements` elements (nought: all
+    /// of them), so a reader asking for a key after those finds none. For reading a file's leading
+    /// keys, such as an envelope's header, without parsing the rest. Writers write whole.
+    public static SerializerFactory XmlLeadingSerializerFactory(uint rootElements) =>
+        (stream, mode) => new XmlSerializerContext(stream, mode, rootElements);
 }
