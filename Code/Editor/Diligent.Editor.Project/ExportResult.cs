@@ -22,6 +22,10 @@ public enum ExportRootReason
 
     /// A manifest default reference: input map, bus layout, UI font, loading screen.
     ManifestDefault,
+
+    /// A record of the project's own: an export that does not prune ships them all, and a plugin's
+    /// content only when they reach it.
+    Own,
 }
 
 /// The reasons' wire names, as a report writes them.
@@ -36,6 +40,7 @@ public static class ExportRootReasonNames
         ExportRootReason.StartupScript => "startup-script",
         ExportRootReason.Flag => "always-export",
         ExportRootReason.Group => "always-export-group",
+        ExportRootReason.Own => "own",
         _ => "manifest-default",
     };
 }

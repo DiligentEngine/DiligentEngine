@@ -1113,6 +1113,86 @@ public sealed class ExportDriverTests
             stats, reachable).IsError);
     }
 
+    /// A plugin's content ships only where the game reaches it, whether or not the preset prunes:
+    /// the project's scene refers to the plugin's glass, so it ships and the plugin's spare does
+    /// not, until it is flagged Always Export; with the plugin off nothing of it ships, the
+    /// reference kept as written.
+    [Fact]
+    public void APluginsContentShipsWhereTheProjectsReachesItOrItIsFlaggedAndNotWhenThePluginIsOff()
+    {
+        using ExportProjectFixture fx = new ExportProjectFixture("scratch_export_plugin_content");
+        string dataRoot = ExportProjectFixture.DataRootPath();
+        Assert.True(FileSystem.CreateDirectory(
+            IoPath.Join(fx.ProjectDirectory, "Plugins/Lamp/Content")));
+        fx.Project.Settings.EnablePlugin("lamp").Path = "Plugins/Lamp";
+        Assert.True(fx.Project.SaveSettings().IsOk);
+        fx.Project.RelinkPluginContent(new ContentChanges());
+
+        Group root = fx.Project.SourceDb.RootGroup;
+        Group plugins = root.GetGroup("Plugins") ?? root.CreateGroup("Plugins");
+        Group lamp = plugins.GetGroup("lamp") ?? plugins.CreateGroup("lamp");
+        Guid glass = ExportProjectFixture.AuthorMesh(lamp, "glass");
+        Guid spare = ExportProjectFixture.AuthorMesh(lamp, "spare");
+        Assert.True(FileSystem.FileExists(IoPath.Join(fx.ProjectDirectory,
+            $"Plugins/Lamp/Content/glass.{ProjectLayout.SourceAssetExtension}")));
+        {
+            // The project's scene refers to the plugin's glass too.
+            using Scene scene = new Scene("Main");
+            MeshComponentManager meshes = scene.AddSystem<MeshComponentManager>()!;
+            meshes.Add(scene.CreateEntity("Box")).Mesh.SetId(fx.ReferencedMeshId);
+            meshes.Add(scene.CreateEntity("Lamp")).Mesh.SetId(glass);
+            Assert.True(SceneStorage.SaveScene(scene,
+                fx.Project.SourceDb.GetInstance(fx.SceneId)!).IsOk);
+        }
+
+        ExportPreset preset = ExportProjectFixture.HostPreset("Host", "host");
+        bool Shipped(string path, bool cook = true, bool prune = false)
+        {
+            preset.PruneToReachable = prune;
+            try
+            {
+                ExportResult result = new ExportResult();
+
+                // The content alone: the project's own package needs no player here.
+                Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Templates, fx.Builders,
+                    fx.OutRoot, dataRoot, false, result, null, cook, null,
+                    ExportProjectFixture.Scanner, null, null, null, true).IsOk, result.Refusal);
+                PakFileSystem pak = new PakFileSystem(
+                    IoPath.Join(result.OutputDirectory, ProjectLayout.DistContentPak));
+                ContentDatabase db = OpenDistPak(pak);
+                return db.GetInstanceByPath(path) != null;
+            }
+            finally
+            {
+                preset.PruneToReachable = false;
+            }
+        }
+
+        Assert.True(Shipped("Meshes/Unreferenced"), "the project's own ships whole");
+        Assert.True(Shipped("Plugins/lamp/glass"));
+        Assert.False(Shipped("Plugins/lamp/spare"));
+
+        // Flagged Always Export, it ships though nothing reaches it.
+        _ = fx.Project.ExportRoots.SetInstance(spare, true);
+        Assert.True(Shipped("Plugins/lamp/spare"));
+        _ = fx.Project.ExportRoots.SetInstance(spare, false);
+
+        // The plugin off: its content is gone, the project's asset still ships, its reference
+        // kept.
+        Assert.True(fx.Project.Settings.DisablePlugin("lamp"));
+        fx.Project.RelinkPluginContent(new ContentChanges());
+        Assert.Null(fx.Project.SourceDb.GetInstance(glass));
+
+        // Its product is still among the cooked until a cook sweeps it: an export that does not
+        // cook (the editor's, after its cook service) leaves it out though its guid is flagged.
+        Assert.NotNull(fx.Project.CookedDb.GetInstance(glass));
+        _ = fx.Project.ExportRoots.SetInstance(glass, true);
+        Assert.False(Shipped("Plugins/lamp/glass", false, true));
+        _ = fx.Project.ExportRoots.SetInstance(glass, false);
+        Assert.True(Shipped("Meshes/Referenced"));
+        Assert.False(Shipped("Plugins/lamp/glass"));
+    }
+
     /// A plugin carries its shaders in its package; the export's shader pack takes those of the
     /// plugins the project enables on the preset's platform, and none of a plugin it leaves off
     /// there.

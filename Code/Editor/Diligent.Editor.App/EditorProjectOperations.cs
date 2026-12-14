@@ -383,6 +383,22 @@ public sealed class EditorProjectOperations : IProjectOperations
                 export.Shared.ReachableValid = true;
             }
 
+            // Not pruning, with plugin content: the reach a plugin's content ships by.
+            if (!export.Shared.Preset.PruneToReachable && (project.PluginLinks.Count != 0)
+                && (context?.SceneRefScanner != null))
+            {
+                void ContentAdapter(Instance instance, ContentDatabase db,
+                    Project.SceneReferences refs) =>
+                    _ = context.SceneRefScanner(instance, db, refs.Resources, refs.Prefabs);
+
+                List<ExportRoot> seeds = [];
+                ExportDriver.ContentRoots(project, context.Plugins,
+                    export.Shared.Preset.Platform, seeds);
+                ExportDriver.ExpandReachableRoots(project, seeds, ContentAdapter,
+                    export.Shared.ContentReach);
+                export.Shared.ContentReachValid = true;
+            }
+
             export.Phase = ExportPhase.Running;
             SubmitExportJob(export.Shared);
             return OperationStep.NotYet;
@@ -537,7 +553,8 @@ public sealed class EditorProjectOperations : IProjectOperations
                 return ExportDriver.ExportOne(project, shared.Preset, templates, builders,
                     shared.OutRoot, dataRoot, false, shared.Result, OnProgress, false,
                     shared.SceneStreams, null,
-                    shared.ReachableValid ? shared.ReachableRoots : null, hooks, plugins);
+                    shared.ReachableValid ? shared.ReachableRoots : null, hooks, plugins, false,
+                    shared.ContentReachValid ? shared.ContentReach : null);
             },
             result =>
             {
@@ -593,6 +610,10 @@ public sealed class EditorProjectOperations : IProjectOperations
 
         public bool ReachableValid;
 
+        /// A preset that does not prune, with plugin content: the reach a plugin's content ships
+        /// by.
+        public bool ContentReachValid;
+
         public bool JobDone;
 
         public bool JobOk = true;
@@ -602,6 +623,8 @@ public sealed class EditorProjectOperations : IProjectOperations
         public Dictionary<Guid, List<byte>> SceneStreams { get; } = [];
 
         public List<Guid> ReachableRoots { get; } = [];
+
+        public List<Guid> ContentReach { get; } = [];
 
         public ExportResult Result { get; } = new ExportResult();
     }

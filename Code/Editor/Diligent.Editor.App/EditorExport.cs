@@ -83,6 +83,10 @@ public sealed class EditorExport
     /// True when the pre-scan ran; otherwise no pruning this run.
     private bool m_reachableValid;
 
+    /// The running job's reach for presets that do not prune, in a project with plugin content.
+    private readonly List<Guid> m_contentReach = [];
+    private bool m_contentReachValid;
+
     public EditorExport(EditorExportServices services)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -403,6 +407,52 @@ public sealed class EditorExport
         }
 
         List<Guid>? reachableRoots = m_reachableValid ? m_reachableRoots : null;
+
+        // A preset that does not prune, in a project with plugin content, ships a plugin's content
+        // only where the project's own reaches it: that reach is found here too, from the roots of
+        // each such preset's platform.
+        m_contentReach.Clear();
+        m_contentReachValid = false;
+        if ((project.PluginLinks.Count != 0) && (context.SceneRefScanner != null))
+        {
+            void ContentAdapter(Instance instance, ContentDatabase db, SceneReferences refs) =>
+                _ = context.SceneRefScanner(instance, db, refs.Resources, refs.Prefabs);
+
+            List<ExportRoot> seeds = [];
+            List<ExportRoot> platformRoots = [];
+            foreach (ExportPreset p in m_presets.Presets)
+            {
+                if (p.PruneToReachable || (!all && (p.Name != presetName)))
+                {
+                    continue;
+                }
+
+                ExportDriver.ContentRoots(project, context.Plugins, p.Platform, platformRoots);
+                foreach (ExportRoot root in platformRoots)
+                {
+                    bool known = false;
+                    foreach (ExportRoot seen in seeds)
+                    {
+                        known = known || (seen.Id == root.Id);
+                    }
+
+                    if (!known)
+                    {
+                        seeds.Add(root);
+                    }
+                }
+
+                platformRoots.Clear();
+            }
+
+            if (seeds.Count != 0)
+            {
+                ExportDriver.ExpandReachableRoots(project, seeds, ContentAdapter, m_contentReach);
+                m_contentReachValid = true;
+            }
+        }
+
+        List<Guid>? contentReach = m_contentReachValid ? m_contentReach : null;
         ExportPresetSet presets = m_presets;
         Dictionary<Guid, List<byte>> sceneStreams = m_sceneStreams;
         ExportPluginServices? hooks = context.ExportHooks;
@@ -429,7 +479,7 @@ public sealed class EditorExport
                 {
                     return ExportDriver.ExportAll(project, presets.Presets, registry, builders,
                         outRoot, dataRoot, false, OnProgress, false, sceneStreams, null,
-                        reachableRoots, hooks, plugins);
+                        reachableRoots, hooks, plugins, contentReach);
                 }
 
                 ExportPreset? preset = presets.Find(presetName);
@@ -437,7 +487,7 @@ public sealed class EditorExport
                     ? Result.Fail(ErrorCode.NotFound)
                     : ExportDriver.ExportOne(project, preset, registry, builders, outRoot,
                         dataRoot, false, null, OnProgress, false, sceneStreams, null,
-                        reachableRoots, hooks, plugins);
+                        reachableRoots, hooks, plugins, false, contentReach);
             },
 
             // The main thread.

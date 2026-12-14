@@ -146,6 +146,47 @@ public static class ExportDriver
         }
     }
 
+    /// The roots of an export that does not prune, in a project with plugin content: every record
+    /// of the project's own (Own), then the export roots, so all of the project's content ships and
+    /// a plugin's only where something reaches it.
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
+        "Reads the plugins' settings types' fields by reflection.")]
+    public static void ContentRoots(EditorProject project, PluginHost? plugins, string platform,
+        List<ExportRoot> outRoots)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(outRoots);
+        HashSet<Guid> seen = [];
+        List<Instance> records = [];
+        ExportStaging.CollectAllInstances(project.SourceDb.RootGroup, records);
+        foreach (Instance record in records)
+        {
+            string path = record.GetPath();
+            if (SourcePath.AfterFolder(path, ProjectLayout.PluginContentGroup, out _))
+            {
+                continue; // a plugin's: only when reached
+            }
+
+            _ = seen.Add(record.Id);
+            outRoots.Add(new ExportRoot
+            {
+                Id = record.Id,
+                Name = path,
+                Reason = ExportRootReason.Own,
+            });
+        }
+
+        List<ExportRoot> exportRoots = [];
+        CollectExportRoots(project, plugins, platform, exportRoots);
+        foreach (ExportRoot root in exportRoots)
+        {
+            if (seen.Add(root.Id))
+            {
+                outRoots.Add(root);
+            }
+        }
+    }
+
     /// The seeds and everything a scene or prefab among them references, transitively.
     public static void ExpandReachableRoots(EditorProject project, List<ExportRoot> seeds,
         SceneReferenceScanner? scanner, List<Guid> outRoots)
@@ -532,7 +573,8 @@ public static class ExportDriver
         bool rebuild, ExportResult? outResult = null, ExportProgress? onProgress = null,
         bool cook = true, Dictionary<Guid, List<byte>>? sceneStreams = null,
         SceneReferenceScanner? scanner = null, List<Guid>? precomputedReachableRoots = null,
-        ExportPluginServices? hooks = null, PluginHost? plugins = null, bool contentOnly = false)
+        ExportPluginServices? hooks = null, PluginHost? plugins = null, bool contentOnly = false,
+        List<Guid>? contentReach = null)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(preset);
@@ -542,7 +584,7 @@ public static class ExportDriver
         {
             return ExportOneInto(project, preset, templates, builders, outRoot, dataRoot, rebuild,
                 result, onProgress, cook, sceneStreams, scanner, precomputedReachableRoots, hooks,
-                plugins, contentOnly);
+                plugins, contentOnly, contentReach);
         }
         finally
         {
@@ -561,7 +603,7 @@ public static class ExportDriver
         bool rebuild, ExportProgress? onProgress = null, bool cook = true,
         Dictionary<Guid, List<byte>>? sceneStreams = null, SceneReferenceScanner? scanner = null,
         List<Guid>? precomputedReachableRoots = null, ExportPluginServices? hooks = null,
-        PluginHost? plugins = null)
+        PluginHost? plugins = null, List<Guid>? contentReach = null)
     {
         ArgumentNullException.ThrowIfNull(presets);
         int ok = 0;
@@ -575,8 +617,8 @@ public static class ExportDriver
 
             ExportResult result = new ExportResult();
             if (ExportOne(project, preset, templates, builders, outRoot, dataRoot, rebuild, result,
-                Scoped, cook, sceneStreams, scanner, precomputedReachableRoots, hooks, plugins)
-                .IsOk)
+                Scoped, cook, sceneStreams, scanner, precomputedReachableRoots, hooks, plugins,
+                false, contentReach).IsOk)
             {
                 ok++;
                 GlobalLogger.Log(LogLevel.Information,
@@ -686,7 +728,10 @@ public static class ExportDriver
             ExportStaging.CollectAllInstances(project.CookedDb.RootGroup, cooked);
             foreach (Instance product in cooked)
             {
-                if (reachable.Contains(product.Id))
+                // A product whose source is gone (a plugin turned off, before a cook swept it) does
+                // not ship, though a reference to it is kept as written.
+                if (reachable.Contains(product.Id)
+                    && (project.SourceDb.GetInstance(product.Id) != null))
                 {
                     _ = reachablePaths.Add(product.GetPath());
                     keptProducts++;
@@ -799,7 +844,7 @@ public static class ExportDriver
         bool rebuild, ExportResult result, ExportProgress? onProgress, bool cook,
         Dictionary<Guid, List<byte>>? sceneStreams, SceneReferenceScanner? scanner,
         List<Guid>? precomputedReachableRoots, ExportPluginServices? hooks, PluginHost? plugins,
-        bool contentOnly)
+        bool contentOnly, List<Guid>? contentReach)
     {
         ExportTemplate? template = contentOnly ? null : templates.Resolve(preset);
         if ((template == null) && !contentOnly)
@@ -951,18 +996,39 @@ public static class ExportDriver
             prune = false;
         }
 
+        // A project with plugin content ships, when it does not prune, all of its own content and a
+        // plugin's only where something reaches it (or it is flagged): the same reach, from every
+        // record of its own. Without the scenes' references (no scanner, nothing found for it)
+        // nothing is dropped, and that is said.
+        bool reachPlugins = !prune && (project.PluginLinks.Count != 0);
+        if (reachPlugins && (scanner == null) && (contentReach == null))
+        {
+            GlobalLogger.Log(LogLevel.Warning,
+                $"Export: preset '{preset.Name}': the plugins' content ships whole - no scene-reference scanner or reach was supplied to leave out what the game does not use");
+            reachPlugins = false;
+        }
+
         List<ContentVariant> variants = [];
         VariantsForPlatform(project, preset.Platform, variants);
 
         Result contentStatus = Result.Ok;
-        if (prune)
+        if (prune || reachPlugins)
         {
             List<ExportRoot> seeds = [];
-            CollectExportRoots(project, plugins, preset.Platform, seeds);
-            List<Guid> planRoots = [];
-            if (precomputedReachableRoots != null)
+            if (prune)
             {
-                planRoots.AddRange(precomputedReachableRoots);
+                CollectExportRoots(project, plugins, preset.Platform, seeds);
+            }
+            else
+            {
+                ContentRoots(project, plugins, preset.Platform, seeds);
+            }
+
+            List<Guid>? precomputed = prune ? precomputedReachableRoots : contentReach;
+            List<Guid> planRoots = [];
+            if (precomputed != null)
+            {
+                planRoots.AddRange(precomputed);
             }
             else
             {
@@ -982,8 +1048,8 @@ public static class ExportDriver
             {
                 HashSet<Guid> reachable = [.. reachableList];
                 contentStatus = ExportContent(project, contentDirectory, result.Content, onProgress,
-                    sceneStreams, reachable, seeds, result.Pruning, variants,
-                    preset.IncludeShaderSource);
+                    sceneStreams, reachable, prune ? seeds : null, prune ? result.Pruning : null,
+                    variants, preset.IncludeShaderSource);
             }
         }
         else if (cook)
