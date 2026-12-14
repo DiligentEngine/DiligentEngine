@@ -2,6 +2,7 @@ using System;
 using Diligent.Content;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
+using Diligent.VFS;
 
 namespace Diligent.Pipeline.Core;
 
@@ -108,11 +109,11 @@ public sealed class AssetCreator
         return this;
     }
 
-    /// Runs the creator with its default group in the context: what every host calls. `codeRoot` is
-    /// the project's Code/ folder, where a script's file goes.
-    public Instance? Create(Group? picked, Group? root, string sourcesRoot, string name = "",
-        string codeRoot = "") =>
-        Run(new AssetCreationContext(picked, root, sourcesRoot, name, DefaultGroup, codeRoot));
+    /// Runs the creator with its default group in the context: what every host calls. `sources` is
+    /// the project's sources mount, its code folder laid in as Code/, where a script's file goes.
+    public Instance? Create(Group? picked, Group? root, NativeFileSystem? sources,
+        string name = "") =>
+        Run(new AssetCreationContext(picked, root, sources, name, DefaultGroup));
 
     /// The group a creation lands in, WITHOUT making it: the picked group, else the default group
     /// if it exists, else the root; null when the default group does not exist yet (nothing in it

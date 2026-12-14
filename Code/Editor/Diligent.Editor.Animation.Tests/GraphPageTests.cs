@@ -260,10 +260,10 @@ public class GraphPageTests
             try
             {
                 AssetCreator creator = Creator();
-                Assert.Null(creator.Create(null, null, string.Empty));
+                Assert.Null(creator.Create(null, null, null));
 
                 Instance? instance = creator.Create(null, project.SourceDb.RootGroup,
-                    string.Empty);
+                    null);
                 Assert.NotNull(instance);
                 Assert.Equal("Animation/AnimationGraph", instance.GetPath());
                 Assert.True(AssetTypeNames.Matches(instance.TypeName, "AnimationGraphAsset"));

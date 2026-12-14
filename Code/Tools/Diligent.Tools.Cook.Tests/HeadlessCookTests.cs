@@ -61,7 +61,7 @@ public class HeadlessCookTests
             IFileImporter? importer = importers.FindFor("xml");
             Assert.True(importer != null, "an importer claims .xml");
 
-            ImportContext context = new ImportContext(project.SourcesRoot());
+            ImportContext context = new ImportContext(project.SourcesMount);
             Result<Instance> imported = importer.Import(dropped, context,
                 project.SourceDb.RootGroup, null, null, null);
             Assert.True(imported.IsOk, "imported");

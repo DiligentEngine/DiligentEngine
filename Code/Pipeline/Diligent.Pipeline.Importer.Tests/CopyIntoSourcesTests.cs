@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Diligent.Core;
+using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using Path = Diligent.Core.IO.Path;
@@ -27,7 +28,7 @@ public sealed class CopyIntoSourcesTests
                 System.Runtime.InteropServices.CollectionsMarshal.AsSpan(payload)).IsOk);
             try
             {
-                ImportContext context = new ImportContext(sourcesRoot);
+                ImportContext context = new ImportContext(new NativeFileSystem(sourcesRoot));
                 Result<string> name = ImportPaths.CopyIntoSources(context, Loose);
                 Assert.True(name.IsOk);
                 Assert.Equal(Loose, name.Value);
@@ -64,7 +65,7 @@ public sealed class CopyIntoSourcesTests
         Assert.True(CreateDirectory(sourcesRoot));
         try
         {
-            ImportContext context = new ImportContext(sourcesRoot);
+            ImportContext context = new ImportContext(new NativeFileSystem(sourcesRoot));
             List<byte> first = [1, 2, 3];
             Assert.True(WriteFile(Loose,
                 System.Runtime.InteropServices.CollectionsMarshal.AsSpan(first)).IsOk);

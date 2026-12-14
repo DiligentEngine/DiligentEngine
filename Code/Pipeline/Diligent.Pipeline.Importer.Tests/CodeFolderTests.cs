@@ -2,6 +2,7 @@ using System.Text;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Serialization;
+using Diligent.Pipeline.Core;
 using Diligent.VFS;
 using Diligent.Xml.Serialization;
 using Xunit;
@@ -36,9 +37,10 @@ public sealed class CodeFolderTests
                 Assert.True(CreateDirectory(folder));
             }
 
-            ImportContext context = new ImportContext(sources)
+            NativeFileSystem sourcesMount = new NativeFileSystem(sources);
+            sourcesMount.MapFolder(SourceGroups.Code, code);
+            ImportContext context = new ImportContext(sourcesMount)
             {
-                CodeRoot = code,
                 LedgerPath = ImportPaths.ImportLedgerPath(Path.Join(dir, ".cache")),
                 Folder = "Code",
             };
@@ -60,7 +62,7 @@ public sealed class CodeFolderTests
 
             // In a group's folder: the name carries it, the file lands under it (made when
             // missing).
-            ImportContext inGroup = new ImportContext(sources);
+            ImportContext inGroup = new ImportContext(sourcesMount);
             inGroup.CopyFrom(context);
             inGroup.Folder = "Code/Heroes/Melee";
             Result<string> grouped = ImportPaths.CopyIntoSources(inGroup, first, true);
@@ -68,14 +70,14 @@ public sealed class CodeFolderTests
             Assert.Equal("Code/Heroes/Melee/Hero.as", grouped.Value);
             Assert.True(FileExists(Path.Join(code, "Heroes/Melee/Hero.as")));
             Assert.Equal("Code", context.Folder);
-            ImportContext artGroup = new ImportContext(sources)
+            ImportContext artGroup = new ImportContext(sourcesMount)
             {
                 Folder = "Textures/UI",
             };
             Assert.Equal("Textures/UI/x.png", artGroup.InFolder("x.png"));
 
             // A copy with no folder still lands in Sources.
-            ImportContext plain = new ImportContext(sources);
+            ImportContext plain = new ImportContext(sourcesMount);
             plain.CopyFrom(context);
             plain.Folder = string.Empty;
             Result<string> c = ImportPaths.CopyIntoSources(plain, second, true);
@@ -115,9 +117,10 @@ public sealed class CodeFolderTests
             ContentDatabase database = new ContentDatabase(mount, factory, "asset");
             Group ui = database.RootGroup.CreateGroup("Textures")!.CreateGroup("UI")!;
             const string typeName = "Diligent.Pipeline.Importer.Tests.SourcedAsset";
-            ImportContext context = new ImportContext(sources)
+            NativeFileSystem sourcesMount = new NativeFileSystem(sources);
+            sourcesMount.MapFolder(SourceGroups.Code, code);
+            ImportContext context = new ImportContext(sourcesMount)
             {
-                CodeRoot = code,
                 LedgerPath = ImportPaths.ImportLedgerPath(Path.Join(dir, ".cache")),
             };
 
@@ -147,12 +150,12 @@ public sealed class CodeFolderTests
             // Code: under Code/, in the group's folder there; at the root group, Code/ itself.
             string script = Write(outside, "Hero.as", "class Hero {}");
             Assert.True(ImportPaths.ClaimSingleAsset(context, ui, null, script, typeName,
-                out string scriptName, null, SourcePath.CodeFolder).IsOk);
+                out string scriptName, null, SourceGroups.Code).IsOk);
             Assert.Equal("Code/Textures/UI/Hero.as", scriptName);
             Assert.True(FileExists(Path.Join(code, "Textures/UI/Hero.as")));
             string tool = Write(outside, "Tool.as", "class Tool {}");
             Assert.True(ImportPaths.ClaimSingleAsset(context, database.RootGroup, null, tool,
-                typeName, out string toolName, null, SourcePath.CodeFolder).IsOk);
+                typeName, out string toolName, null, SourceGroups.Code).IsOk);
             Assert.Equal("Code/Tool.as", toolName);
             Assert.True(FileExists(Path.Join(code, "Tool.as")));
         }

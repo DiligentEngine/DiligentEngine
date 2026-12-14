@@ -37,7 +37,7 @@ public class SceneAssetCreatorTests
             Assert.Null(SceneCreators.CreateScene(null));
 
             AssetCreationContext creation = new AssetCreationContext(null,
-                project.SourceDb.RootGroup, "");
+                project.SourceDb.RootGroup, null);
 
             Instance? first = SceneCreators.CreateScene(creation.TargetOr("Scenes"));
             Assert.NotNull(first);
@@ -94,7 +94,7 @@ public class SceneAssetCreatorTests
             ctx.SetProject(project);
 
             Instance? instance = SceneCreators.CreateScene(new AssetCreationContext(null,
-                project.SourceDb.RootGroup, "").TargetOr("Scenes"));
+                project.SourceDb.RootGroup, null).TargetOr("Scenes"));
             Assert.NotNull(instance);
 
             using Diligent.Scenes.Scene loaded = new Diligent.Scenes.Scene();

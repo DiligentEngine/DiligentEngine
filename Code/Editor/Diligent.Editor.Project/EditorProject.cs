@@ -8,6 +8,7 @@ using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Project;
+using Diligent.Pipeline.Core;
 using Diligent.Runtime;
 using Diligent.VFS;
 
@@ -69,6 +70,9 @@ public sealed partial class EditorProject : IDisposable
     private readonly ExportRootsSet m_exportRoots = new ExportRootsSet();
     private readonly NativeFileSystem m_contentMount;
     private readonly NativeFileSystem m_cookedMount;
+
+    /// Sources/ with Code/ laid in (SourcesMount).
+    private readonly NativeFileSystem m_sourcesMount;
     private readonly ContentDatabase m_sourceDatabase;
     private readonly ContentDatabase m_cookedDatabase;
 
@@ -111,6 +115,8 @@ public sealed partial class EditorProject : IDisposable
         m_cookedDatabase = new ContentDatabase(m_cookedMount, cookedFactory,
             ProjectLayout.CookedAssetExtension);
         m_resourceDatabase = new LayeredContentDatabase(m_cookedDatabase, m_sourceDatabase);
+        m_sourcesMount = new NativeFileSystem(IoPath.Join(directory, ProjectLayout.SourcesDir));
+        AddCodeFolder(m_sourcesMount);
 
         NativeFileSystem root = new NativeFileSystem(directory);
         _ = ExportRootsFile.Load(root, m_exportRoots);
@@ -465,20 +471,24 @@ public sealed partial class EditorProject : IDisposable
     /// Raw import sources, mounted as the build context's sources at cook time.
     public string SourcesRoot() => IoPath.Join(m_directory, ProjectLayout.SourcesDir);
 
-    /// The project's code folder, read through the sources mount as its Code/ (AddCodeFolder).
+    /// The project's code folder, read through the sources mount as its code group
+    /// (AddCodeFolder).
     public string CodeRoot() => IoPath.Join(m_directory, ProjectLayout.CodeDir);
 
     /// The file on disk a source path names (an asset's file name): under Code/ when it starts with
     /// Code/, else under Sources/.
-    public string SourceFile(string sourceName) =>
-        SourcePath.FileOnDisk(SourcesRoot(), CodeRoot(), sourceName);
+    public string SourceFile(string sourceName) => m_sourcesMount.FullPath(sourceName);
 
-    /// Makes a mount of SourcesRoot read the code folder as its Code/: every mount the sources are
-    /// read through (the cook, an export, the tools) is given it.
+    /// The project's sources, its code folder laid in as their code group (AddCodeFolder): what an
+    /// import, a creator or a script page writes and reads a source file through.
+    public NativeFileSystem SourcesMount => m_sourcesMount;
+
+    /// Makes a mount of SourcesRoot read the code folder as its code group: every mount the sources
+    /// are read through (the cook, an export, the tools) is given it.
     public void AddCodeFolder(NativeFileSystem sources)
     {
         ArgumentNullException.ThrowIfNull(sources);
-        sources.MapFolder(ProjectLayout.CodeDir, CodeRoot());
+        sources.MapFolder(SourceGroups.Code, CodeRoot());
     }
 
     /// Per user editor state: the dock layout, the open pages.

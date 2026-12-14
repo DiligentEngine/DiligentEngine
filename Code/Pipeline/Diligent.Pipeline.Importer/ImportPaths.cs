@@ -527,7 +527,7 @@ public static class ImportPaths
         ArgumentNullException.ThrowIfNull(group);
 
         outFileName = string.Empty;
-        ImportContext inGroup = new ImportContext(context.SourcesRoot);
+        ImportContext inGroup = new ImportContext(context.Sources);
         inGroup.CopyFrom(context);
         inGroup.Folder = GroupFolder(group, under);
         string stem = StemOf(FileNameOf(sourcePath)).ToString();

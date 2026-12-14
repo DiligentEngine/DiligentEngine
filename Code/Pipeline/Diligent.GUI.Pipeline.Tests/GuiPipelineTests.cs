@@ -189,6 +189,7 @@ public sealed class GuiPipelineTests
             Assert.True(CreateDirectory(sources));
             Assert.True(CreateDirectory(dbRoot));
             NativeFileSystem mount = new NativeFileSystem(dbRoot);
+            NativeFileSystem sourcesMount = new NativeFileSystem(sources);
             SerializerFactory factory =
                 (stream, mode) => new BinarySerializerContext(stream, mode);
             ContentDatabase db = new ContentDatabase(mount, factory, "asset");
@@ -197,17 +198,17 @@ public sealed class GuiPipelineTests
 
             // Each in its group's folder; a file already in B's (edited, of no asset) is kept, the
             // creation taking the next free name.
-            Assert.NotNull(document.Create(a, db.RootGroup, sources, "Menu"));
+            Assert.NotNull(document.Create(a, db.RootGroup, sourcesMount, "Menu"));
             Assert.True(FileExists(Join(sources, "A/Menu.xml")));
             string first = Join(sources, "B/Menu.xml");
             Assert.True(CreateDirectory(Join(sources, "B")));
             Write(first, "<edited/>");
 
-            Assert.NotNull(document.Create(b, db.RootGroup, sources, "Menu"));
+            Assert.NotNull(document.Create(b, db.RootGroup, sourcesMount, "Menu"));
             Assert.Equal("<edited/>", ReadText(first));
             Assert.True(FileExists(Join(sources, "B/Menu.2.xml")));
 
-            Assert.Null(document.Create(b, db.RootGroup, sources, "../Escape"));
+            Assert.Null(document.Create(b, db.RootGroup, sourcesMount, "../Escape"));
             Assert.False(FileExists(Join(root, "Escape.xml")));
         }
         finally
@@ -252,7 +253,7 @@ public sealed class GuiPipelineTests
             ContentDatabase sourceDb = new ContentDatabase(mount, factory, "asset");
             Group group = sourceDb.RootGroup;
             IFileImporter importer = new GuiFileImporter();
-            ImportContext context = new ImportContext(sources)
+            ImportContext context = new ImportContext(new NativeFileSystem(sources))
             {
                 LedgerPath = ImportPaths.ImportLedgerPath(Join(root, ".cache")),
             };
@@ -366,7 +367,7 @@ public sealed class GuiPipelineTests
             ContentDatabase sourceDb = new ContentDatabase(mount, factory, "asset");
             Group group = sourceDb.RootGroup;
             IFileImporter importer = new GuiFileImporter();
-            ImportContext context = new ImportContext(sources)
+            ImportContext context = new ImportContext(new NativeFileSystem(sources))
             {
                 LedgerPath = ImportPaths.ImportLedgerPath(Join(root, ".cache")),
             };

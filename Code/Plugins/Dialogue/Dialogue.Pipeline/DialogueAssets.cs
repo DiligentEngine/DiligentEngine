@@ -727,7 +727,7 @@ public static class DialogueCreators
         DialogueSettings settings)
     {
         Group? target = context.Target;
-        if ((target == null) || (context.SourcesRoot.Length == 0))
+        if ((target == null) || (context.Sources == null))
         {
             return null;
         }

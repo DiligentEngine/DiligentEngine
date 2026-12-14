@@ -74,7 +74,7 @@ public sealed partial class EditorProject
                 Instance = instance,
                 File = asset.FileName.Value,
                 Folder = ImportPaths.GroupFolder(instance.OwningGroup,
-                    asset.IsCode ? SourcePath.CodeFolder : string.Empty),
+                    asset.IsCode ? SourceGroups.Code : string.Empty),
             };
             asset.CompanionFiles(SourceFile(entry.File), entry.Companions);
             placed.Add(entry);
@@ -267,7 +267,7 @@ public sealed partial class EditorProject
         HashSet<string>? named = null;
         foreach (string path in changed)
         {
-            if (!SourcePath.AfterFolder(path, SourcePath.CodeFolder, out ReadOnlySpan<char> rest)
+            if (!SourcePath.AfterFolder(path, SourceGroups.Code, out ReadOnlySpan<char> rest)
                 || rest.IsEmpty)
             {
                 continue;
@@ -335,9 +335,8 @@ public sealed partial class EditorProject
                 }
             }
 
-            ImportContext context = new ImportContext(SourcesRoot())
+            ImportContext context = new ImportContext(SourcesMount)
             {
-                CodeRoot = CodeRoot(),
                 LedgerPath = ImportPaths.ImportLedgerPath(CacheRoot()),
             };
 
@@ -365,7 +364,7 @@ public sealed partial class EditorProject
     /// assets naming files in it follow. Nothing to do once every file is in place.
     internal static void PlaceFilesAtOpen(EditorProject project)
     {
-        const string Code = SourcePath.CodeFolder;
+        const string Code = SourceGroups.Code;
         string sourcesRoot = project.SourcesRoot();
         List<Instance> instances = [];
         ExportStaging.CollectAllInstances(project.SourceDb.RootGroup, instances);
@@ -504,7 +503,7 @@ public sealed partial class EditorProject
     private void RemoveEmptyFolders(string folder)
     {
         string at = folder;
-        while ((at.Length > 0) && (at != SourcePath.CodeFolder))
+        while ((at.Length > 0) && (at != SourceGroups.Code))
         {
             string full = SourceFile(at);
             if (!FileSystem.DirectoryExists(full))

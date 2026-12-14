@@ -36,7 +36,7 @@ public static class GuiCreators
         string suffix, string starter, Type type, Asset asset)
     {
         Group? target = context.Target;
-        if ((target == null) || (context.SourcesRoot.Length == 0))
+        if ((target == null) || (context.Sources == null))
         {
             return null;
         }

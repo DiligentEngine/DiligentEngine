@@ -121,7 +121,7 @@ public sealed class EditorAssetCreation
         }
 
         Instance? instance = creator.Create(group, m_project.SourceDb.RootGroup,
-            m_project.SourcesRoot(), name, m_project.CodeRoot());
+            m_project.SourcesMount, name);
         if (instance == null)
         {
             context.Notify(NoticeKind.Error, string.Create(CultureInfo.InvariantCulture,

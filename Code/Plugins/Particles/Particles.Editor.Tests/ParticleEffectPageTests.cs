@@ -399,9 +399,9 @@ public class ParticleEffectPageTests
         using (EditorProject? project = EditorProject.Open(dir))
         {
             Assert.NotNull(project);
-            Assert.Null(Creator().Create(null, null, string.Empty));
+            Assert.Null(Creator().Create(null, null, null));
 
-            Instance? first = Creator().Create(null, project.SourceDb.RootGroup, string.Empty);
+            Instance? first = Creator().Create(null, project.SourceDb.RootGroup, null);
             Assert.NotNull(first);
             Assert.Equal("ParticleEffects/ParticleEffect", first.GetPath());
             Assert.True(AssetTypeNames.Matches(first.TypeName, "ParticleEffectAsset"));
@@ -411,7 +411,7 @@ public class ParticleEffectPageTests
             Assert.Equal(1, asset.Effect.SystemCount);
             Assert.Equal(4, asset.Effect.GetSystem(0)!.InitializerCount);
 
-            Instance? second = Creator().Create(null, project.SourceDb.RootGroup, string.Empty);
+            Instance? second = Creator().Create(null, project.SourceDb.RootGroup, null);
             Assert.NotNull(second);
             Assert.Equal("ParticleEffects/ParticleEffect.2", second.GetPath());
         }

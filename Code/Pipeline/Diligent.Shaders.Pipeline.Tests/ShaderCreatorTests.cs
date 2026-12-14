@@ -54,6 +54,7 @@ public sealed class ShaderCreatorTests
         try
         {
             NativeFileSystem mount = new NativeFileSystem(db);
+            NativeFileSystem sourcesMount = new NativeFileSystem(sources);
             SerializerFactory serializers =
                 (stream, mode) => new BinarySerializerContext(stream, mode);
             ContentDatabase database = new ContentDatabase(mount, serializers, "rasset");
@@ -63,8 +64,8 @@ public sealed class ShaderCreatorTests
             Assert.NotNull(creator);
             Assert.Equal("Materials", creator.Category);
 
-            Instance? first = creator.Create(null, database.RootGroup, sources, "Lava");
-            Instance? second = creator.Create(null, database.RootGroup, sources, "Lava");
+            Instance? first = creator.Create(null, database.RootGroup, sourcesMount, "Lava");
+            Instance? second = creator.Create(null, database.RootGroup, sourcesMount, "Lava");
             Assert.NotNull(first);
             Assert.NotNull(second);
             Assert.NotNull(database.RootGroup.GetGroup("Shaders"));
@@ -113,7 +114,7 @@ public sealed class ShaderCreatorTests
             ShaderFileImporter importer = new ShaderFileImporter();
             Assert.True(importer.Accepts("hlsl"));
             Assert.False(importer.Accepts("hlsli"), "a library include is not a shader");
-            ImportContext context = new ImportContext(sources);
+            ImportContext context = new ImportContext(new NativeFileSystem(sources));
             Result<Instance> imported = importer.Import(loose, context, database.RootGroup, null,
                 null, null);
             Assert.True(imported.IsOk);

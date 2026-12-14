@@ -25,7 +25,7 @@ namespace Diligent.Editor.App.Tests;
 public sealed partial class PageToolsAsset : Asset
 {
     public override bool IsCode =>
-        SourcePath.AfterFolder(FileName.Value, SourcePath.CodeFolder, out _);
+        SourcePath.AfterFolder(FileName.Value, SourceGroups.Code, out _);
 }
 
 /// The page tools over a real EditorContext with a test page factory: the list, opening by guid

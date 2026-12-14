@@ -8,6 +8,7 @@ using Diligent.Editor.Mcp;
 using Diligent.Editor.Project;
 using Diligent.Json;
 using Diligent.Mcp;
+using Diligent.Pipeline.Core;
 using Diligent.VFS;
 
 namespace Diligent.Editor.App;
@@ -269,7 +270,7 @@ public static class EditorPageTools
         string file = string.Empty;
         if (byGuid || byPath)
         {
-            if (!SourcePath.AfterFolder(source, SourcePath.CodeFolder,
+            if (!SourcePath.AfterFolder(source, SourceGroups.Code,
                     out ReadOnlySpan<char> rest)
                 || rest.IsEmpty || source.Contains("..", StringComparison.Ordinal))
             {
@@ -295,7 +296,7 @@ public static class EditorPageTools
         outResult.Set("opened", JsonValue.MakeBool(true));
         outResult.Set("file", JsonValue.MakeString((byGuid || byPath)
             ? source
-            : SourcePath.CodeFolder));
+            : SourceGroups.Code));
         return true;
     }
 

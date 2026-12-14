@@ -7,6 +7,7 @@ using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
+using Diligent.Pipeline.Core;
 using Diligent.VFS;
 
 using CorePath = Diligent.Core.IO.Path;
@@ -59,7 +60,7 @@ public sealed class EditorCodeOpener
     public static bool IsCode(Instance instance)
     {
         ArgumentNullException.ThrowIfNull(instance);
-        return SourcePath.AfterFolder(instance.SourceName, SourcePath.CodeFolder,
+        return SourcePath.AfterFolder(instance.SourceName, SourceGroups.Code,
             out ReadOnlySpan<char> rest) && !rest.IsEmpty;
     }
 
@@ -135,7 +136,7 @@ public sealed class EditorCodeOpener
         if (SourcePath.AfterFolder(path, code, out ReadOnlySpan<char> codeRest)
             && !codeRest.IsEmpty)
         {
-            return CorePath.Join(SourcePath.CodeFolder, codeRest);
+            return CorePath.Join(SourceGroups.Code, codeRest);
         }
 
         string sources = project.SourcesRoot().Replace('\\', '/');
@@ -215,7 +216,7 @@ public sealed class EditorCodeOpener
             page = m_services.OpenPage(instance);
         }
         else if ((instance == null) && (m_services.OpenFile != null)
-            && SourcePath.AfterFolder(name, SourcePath.CodeFolder,
+            && SourcePath.AfterFolder(name, SourceGroups.Code,
                 out ReadOnlySpan<char> inCode)
             && !inCode.IsEmpty && FileSystem.FileExists(file))
         {

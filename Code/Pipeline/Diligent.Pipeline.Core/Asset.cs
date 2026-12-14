@@ -28,7 +28,7 @@ public class Asset
     public SourcePath FileName = new SourcePath();
 
     /// Whether its file is code (a script, a script project), which lives in the project's Code/
-    /// folder: its file name starts Code/ (SourcePath.CodeFolder).
+    /// folder: its file name starts Code/ (SourceGroups.Code).
     public virtual bool IsCode => false;
 
     /// Its source file, which the source database keeps on the asset's record, so an import asks

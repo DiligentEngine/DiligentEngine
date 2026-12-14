@@ -182,7 +182,7 @@ public sealed class TextureDdsCookTests
         TextureAsset ImportOne(string fileName)
         {
             string loose = fixture.PathIn(fileName);
-            ImportContext context = new ImportContext(fixture.Root);
+            ImportContext context = new ImportContext(fixture.Mount);
             Result<Instance> instance = importer.Import(loose, context,
                 fixture.Database.RootGroup, null, null, null);
             Assert.True(instance.IsOk);

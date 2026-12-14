@@ -61,10 +61,7 @@ public static class ProjectSeed
     {
         ArgumentNullException.ThrowIfNull(project);
         Group? root = project.SourceDb.RootGroup;
-        ImportContext importContext = new ImportContext(project.SourcesRoot())
-        {
-            CodeRoot = project.CodeRoot(),
-        };
+        ImportContext importContext = new ImportContext(project.SourcesMount);
 
         // The UI font, the one a shipped game binds. A distance-field font, so a 72 px title and a
         // 14 px caption both draw clean from its one bake.
@@ -123,7 +120,7 @@ public static class ProjectSeed
             }
         }
 
-        Group? meshes = new AssetCreationContext(null, root, string.Empty).TargetOr("Meshes");
+        Group? meshes = new AssetCreationContext(null, root, null).TargetOr("Meshes");
         _ = GeometryCreators.CreatePrimitive(meshes, "Cube", Primitives.Cube());
         _ = GeometryCreators.CreatePrimitive(meshes, "Sphere", Primitives.Sphere());
         _ = GeometryCreators.CreatePrimitive(meshes, "Plane", Primitives.Plane());

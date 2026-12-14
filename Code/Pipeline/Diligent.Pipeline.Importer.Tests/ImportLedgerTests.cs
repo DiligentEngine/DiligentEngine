@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core;
+using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using Path = Diligent.Core.IO.Path;
@@ -29,7 +30,8 @@ public sealed class ImportLedgerTests
                 Assert.True(CreateDirectory(folder));
             }
 
-            ImportContext context = new ImportContext(sources)
+            NativeFileSystem sourcesMount = new NativeFileSystem(sources);
+            ImportContext context = new ImportContext(sourcesMount)
             {
                 LedgerPath = ImportPaths.ImportLedgerPath(Path.Join(Root, ".cache")),
             };
@@ -67,7 +69,7 @@ public sealed class ImportLedgerTests
 
             // No ledger: a copy there of unknown origin is overwritten only when the caller allows
             // it.
-            ImportContext bare = new ImportContext(sources);
+            ImportContext bare = new ImportContext(sourcesMount);
             string third = Path.Join(Root, "third.png");
             Assert.True(WriteFile(third, new byte[] { (byte)'x' }).IsOk);
 

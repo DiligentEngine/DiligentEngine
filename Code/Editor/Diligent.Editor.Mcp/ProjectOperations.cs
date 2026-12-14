@@ -294,7 +294,7 @@ public static class AssetCreation
         }
 
         AssetCreationContext context = new AssetCreationContext(picked, root,
-            project.SourcesRoot(), request.Name, creator.DefaultGroup, project.CodeRoot());
+            project.SourcesMount, request.Name, creator.DefaultGroup);
         Instance? instance = creator.Run(context);
         if (instance == null)
         {

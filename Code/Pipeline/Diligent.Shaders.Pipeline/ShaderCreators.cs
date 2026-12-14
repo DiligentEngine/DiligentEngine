@@ -161,7 +161,7 @@ public static class ShaderCreators
     private static Instance? Create(AssetCreationContext context, string baseName, string starter)
     {
         Group? target = context.Target;
-        if ((target == null) || (context.SourcesRoot.Length == 0))
+        if ((target == null) || (context.Sources == null))
         {
             return null;
         }

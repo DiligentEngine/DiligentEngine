@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Diligent.Core.IO;
-using Diligent.VFS;
+using Diligent.Pipeline.Core;
 using Xunit;
 
 using IoPath = System.IO.Path;
@@ -111,7 +111,7 @@ public sealed class CodeToolingTests
         List<string> changed = [];
         foreach (CodeToolingFile file in files)
         {
-            changed.Add($"{SourcePath.CodeFolder}/{file.Path}");
+            changed.Add($"{SourceGroups.Code}/{file.Path}");
         }
 
         Assert.Equal(0, project.AdoptNewCode(changed.ToArray(),

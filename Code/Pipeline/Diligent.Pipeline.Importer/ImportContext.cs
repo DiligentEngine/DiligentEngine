@@ -11,14 +11,12 @@ namespace Diligent.Pipeline.Importer;
 /// and keeps its project model to itself.
 public sealed class ImportContext
 {
-    public ImportContext(string sourcesRoot) => SourcesRoot = sourcesRoot;
+    public ImportContext(NativeFileSystem sources) => Sources = sources;
 
-    /// The absolute path of the project's sources tree.
-    public string SourcesRoot { get; set; }
-
-    /// The absolute path of the project's Code/ folder, which a source name starting Code/ names
-    /// (SourcePath.CodeFolder). Empty: such a name is a folder under the sources tree.
-    public string CodeRoot { get; set; } = string.Empty;
+    /// The project's sources, its code folder laid in as Code/ (SourceGroups.Code): what the
+    /// import's copies are written through and its names resolve against. Borrowed: it outlives
+    /// the context.
+    public NativeFileSystem Sources { get; set; }
 
     /// The folder under the sources this import's copies go in: its asset group's folder (a model's
     /// own group, Models/Crate), under Code/ for code. Empty: the sources' root.
@@ -40,16 +38,14 @@ public sealed class ImportContext
     {
         ArgumentNullException.ThrowIfNull(other);
 
-        SourcesRoot = other.SourcesRoot;
-        CodeRoot = other.CodeRoot;
+        Sources = other.Sources;
         Folder = other.Folder;
         OnConflict = other.OnConflict;
         LedgerPath = other.LedgerPath;
     }
 
     /// The file on disk a name under the sources (an asset's file name) is.
-    public string FileOf(string sourcesName) =>
-        SourcePath.FileOnDisk(SourcesRoot, CodeRoot, sourcesName);
+    public string FileOf(string sourcesName) => Sources.FullPath(sourcesName);
 
     /// `file` (a name relative to the import, a .gltf's sidecar uri) as a name under the sources,
     /// in the import's folder.

@@ -38,11 +38,11 @@ public class MaterialCreatorTests
                 Group root = project.SourceDb.RootGroup;
 
                 // No database: nothing.
-                Assert.Null(pbrCreator.Create(null, null, string.Empty));
+                Assert.Null(pbrCreator.Create(null, null, null));
 
                 // PBR: the lit property set on the "forward" shader; lands in Materials/ (unique
                 // names).
-                Instance? pbr = pbrCreator.Create(null, root, string.Empty);
+                Instance? pbr = pbrCreator.Create(null, root, null);
                 Assert.NotNull(pbr);
                 Assert.Equal("Materials/Material", pbr.GetPath());
                 Assert.True(AssetTypeNames.Matches(pbr.TypeName, "MaterialAsset"));
@@ -59,7 +59,7 @@ public class MaterialCreatorTests
                 Assert.Equal(0.5f, MaterialSourceEdit.ReadFloat(asset.Source, "Roughness"));
 
                 // Unlit: BaseColor + AlbedoMap only, on the "unlit" shader.
-                Instance? unlit = unlitCreator.Create(null, root, string.Empty);
+                Instance? unlit = unlitCreator.Create(null, root, null);
                 Assert.NotNull(unlit);
                 Assert.Equal("Materials/Material.2", unlit.GetPath());
 
@@ -72,7 +72,7 @@ public class MaterialCreatorTests
 
                 // A browser group wins over the default folder.
                 Group? props = project.SourceDb.RootGroup.CreateGroup("Props");
-                Instance? inProps = pbrCreator.Create(props, root, string.Empty);
+                Instance? inProps = pbrCreator.Create(props, root, null);
                 Assert.NotNull(inProps);
                 Assert.Equal("Props/Material", inProps.GetPath());
             }

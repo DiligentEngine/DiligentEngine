@@ -205,9 +205,8 @@ public sealed class EditorProjectOperations : IProjectOperations
             EditorProject project = m_seams.Project!;
             Group group = McpTools.ResolveGroupPath(project.SourceDb.RootGroup,
                 request.GroupPath);
-            ImportContext context = new ImportContext(project.SourcesRoot())
+            ImportContext context = new ImportContext(project.SourcesMount)
             {
-                CodeRoot = project.CodeRoot(),
                 OnConflict = request.OnConflict,
                 LedgerPath = ImportPaths.ImportLedgerPath(project.CacheRoot()),
             };

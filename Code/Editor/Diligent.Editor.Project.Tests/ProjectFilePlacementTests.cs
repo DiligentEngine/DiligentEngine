@@ -11,7 +11,6 @@ using Diligent.Engine.Project;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Diligent.Render.Pipeline;
-using Diligent.VFS;
 using Xunit;
 
 using IoPath = System.IO.Path;
@@ -93,8 +92,9 @@ public sealed class AdoptedCodeImporter : IFileImporter
 
         // Where it lies, under the project's Code folder: an adopted file is never copied.
         CodeAsset asset = new CodeAsset();
+        string codeRoot = context.FileOf(SourceGroups.Code);
         asset.FileName.Set(
-            $"{SourcePath.CodeFolder}/{IoPath.GetRelativePath(context.CodeRoot, sourcePath).Replace('\\', '/')}");
+            $"{SourceGroups.Code}/{IoPath.GetRelativePath(codeRoot, sourcePath).Replace('\\', '/')}");
         Result written = instance.WriteObject(asset);
         return written.IsOk ? Result<Instance>.Ok(instance) : Result<Instance>.Fail(written.Error);
     }

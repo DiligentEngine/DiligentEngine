@@ -553,9 +553,8 @@ public sealed class AssetImport
         }
 
         long started = Stopwatch.GetTimestamp();
-        ImportContext context = new ImportContext(project.SourcesRoot())
+        ImportContext context = new ImportContext(project.SourcesMount)
         {
-            CodeRoot = project.CodeRoot(),
             OnConflict = pending.OnConflict,
             LedgerPath = pending.LedgerPath,
         };

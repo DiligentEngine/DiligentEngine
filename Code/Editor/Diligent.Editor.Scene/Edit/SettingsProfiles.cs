@@ -124,7 +124,7 @@ public static class SettingsProfiles
         }
 
         Instance? instance = creator.Create(null, project.SourceDb.RootGroup,
-            project.SourcesRoot(), name, project.CodeRoot());
+            project.SourcesMount, name);
         if ((instance == null) || WriteValues(instance, system.EffectiveSettings).IsError)
         {
             context.Notify(NoticeKind.Error, "Make Profile: the profile could not be written.");

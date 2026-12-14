@@ -123,9 +123,8 @@ public sealed class InlineProjectOperations : IProjectOperations
         ArgumentNullException.ThrowIfNull(outError);
         EditorProject project = m_session.Project!;
         Group group = McpTools.ResolveGroupPath(project.SourceDb.RootGroup, request.GroupPath);
-        ImportContext importContext = new ImportContext(project.SourcesRoot())
+        ImportContext importContext = new ImportContext(project.SourcesMount)
         {
-            CodeRoot = project.CodeRoot(),
             OnConflict = request.OnConflict,
             LedgerPath = ImportPaths.ImportLedgerPath(project.CacheRoot()),
         };

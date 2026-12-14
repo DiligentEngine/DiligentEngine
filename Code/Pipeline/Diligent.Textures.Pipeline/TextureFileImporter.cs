@@ -264,7 +264,7 @@ public sealed class TextureFileImporter : IFileImporter
     private static Result<Instance> ImportCube(List<string> facePaths, ImportContext context,
         Group group)
     {
-        ImportContext inGroup = new ImportContext(context.SourcesRoot);
+        ImportContext inGroup = new ImportContext(context.Sources);
         inGroup.CopyFrom(context);
         inGroup.Folder = ImportPaths.GroupFolder(group, string.Empty);
         string posXName = string.Empty;

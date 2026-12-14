@@ -154,13 +154,14 @@ public sealed class PipelineRegistrationTests
             _ = CreateDirectory(content);
             _ = CreateDirectory(sources);
             NativeFileSystem contentFs = new NativeFileSystem(content);
+            NativeFileSystem sourcesMount = new NativeFileSystem(sources);
             SerializerFactory factory = (stream, mode) =>
                 new BinarySerializerContext(stream, mode);
             ContentDatabase db = new ContentDatabase(contentFs, factory, "xasset");
 
             foreach (AssetCreator creator in creators)
             {
-                Instance? instance = creator.Create(null, db.RootGroup, sources);
+                Instance? instance = creator.Create(null, db.RootGroup, sourcesMount);
                 Assert.True(instance != null, $"'{creator.Label}' created nothing");
                 Assert.True(
                     string.Equals(instance.TypeName, creator.TypeName,
@@ -171,13 +172,13 @@ public sealed class PipelineRegistrationTests
             // A picked group wins over a creator's default folder.
             Group? picked = db.RootGroup.CreateGroup("Picked");
             Instance? material = creators.FindByLabel("PBR Material")!
-                .Create(picked, db.RootGroup, sources);
+                .Create(picked, db.RootGroup, sourcesMount);
             Assert.NotNull(material);
             Assert.Equal(picked, material.OwningGroup);
 
             // A file backed creator refuses without a sources folder rather than write nowhere.
             Assert.Null(creators.FindByLabel("GUI Document")!
-                .Create(null, db.RootGroup, string.Empty));
+                .Create(null, db.RootGroup, null));
 
             // A type with several creators has no single one; a type with one does.
             Assert.Null(creators.FindByType(

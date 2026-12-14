@@ -4,6 +4,7 @@ using Diligent.Core;
 using Diligent.Imaging;
 using Diligent.Pipeline.Importer;
 using Diligent.Textures.Compression;
+using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.IO.Path;
@@ -177,7 +178,7 @@ public sealed class TextureImportTests
         options.ColorSpace = ImageColorSpace.Linear;
         options.GenerateMipmaps = false;
         options.Wrap = TextureWrap.ClampToEdge;
-        ImportContext context = new ImportContext(fixture.Root);
+        ImportContext context = new ImportContext(fixture.Mount);
         Result<Instance> instance = importer.Import(loose, context, fixture.Database.RootGroup,
             options, null, null);
         Assert.True(instance.IsOk);
@@ -201,7 +202,7 @@ public sealed class TextureImportTests
         _ = WriteFile(loose, [0x89, 0x50, 0x4E, 0x47, 4, 5]);
 
         TextureFileImporter importer = new TextureFileImporter();
-        ImportContext context = new ImportContext(fixture.Root);
+        ImportContext context = new ImportContext(fixture.Mount);
         Result<Instance> instance = importer.Import(loose, context, fixture.Database.RootGroup,
             null, null, null);
         Assert.True(instance.IsOk);
@@ -224,7 +225,7 @@ public sealed class TextureImportTests
         _ = WriteFile(loose, [0x89, 0x50, 0x4E, 0x47]);
 
         TextureFileImporter importer = new TextureFileImporter();
-        ImportContext context = new ImportContext(fixture.Root);
+        ImportContext context = new ImportContext(fixture.Mount);
         Result<Instance> instance = importer.Import(loose, context, fixture.Database.RootGroup,
             null, null, null);
         Assert.True(instance.IsOk);
@@ -279,7 +280,7 @@ public sealed class TextureImportTests
         Group group = fixture.Database.RootGroup.CreateGroup("Sky")!;
 
         TextureFileImporter importer = new TextureFileImporter();
-        ImportContext context = new ImportContext(sources);
+        ImportContext context = new ImportContext(new NativeFileSystem(sources));
         Result<Instance> imported = importer.Import(Join(loose, "sky_ny.png"), context, group,
             null, null, null);
         Assert.True(imported.IsOk);
