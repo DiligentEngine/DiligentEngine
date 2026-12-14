@@ -7,6 +7,7 @@ using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Project;
+using Diligent.Runtime;
 using Diligent.Shaders;
 using Diligent.Shaders.Resource;
 using Diligent.VFS;
@@ -262,12 +263,50 @@ public static class ExportStaging
         }
     }
 
-    /// Cooks the engine shader corpus under the data root, and the project's custom shaders the
+    /// The shader folders (&lt;plugin data&gt;/Engine/Shaders) of the plugins `project` enables on
+    /// `platform`, which the export's shader pack cooks with the engine's, appended to
+    /// `outFolders`: a project package's in its folder, an official plugin's in its package in
+    /// this tool's checkout, else in the copy an editor distribution keeps under the data root. A
+    /// plugin whose manifest is found and does not enable it there is left out.
+    public static void PluginShaderFolders(EditorProject project, string dataRoot, string platform,
+        List<string> outFolders)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(outFolders);
+
+        List<LinkedPluginFolder> listed = [];
+        PluginPackages.OwnPackageFolders(listed);
+        foreach (EnabledPlugin entry in project.Settings.Plugins)
+        {
+            string data = (entry.Path.Length == 0)
+                ? PluginPackages.FindPluginDataFolder(dataRoot, entry.Id, listed)
+                : IoPath.Join(project.Directory, entry.Path, "Data");
+            string shaderFolder = IoPath.Join(data, ShaderSystemHost.ShaderFolder);
+            if ((data.Length == 0) || !FileSystem.DirectoryExists(shaderFolder))
+            {
+                continue;
+            }
+
+            PluginManifest manifest = new PluginManifest();
+            string package = IoPath.GetDirectoryName(data) ?? string.Empty;
+            if (PluginManifest.Load(package, manifest).IsOk
+                && (entry.EnablementOn(manifest, platform) != PluginEnablement.Enabled))
+            {
+                continue;
+            }
+
+            outFolders.Add(shaderFolder);
+        }
+    }
+
+    /// Cooks the engine shader corpus under the data root, with the plugins' shader folders
+    /// `pluginShaderFolders` (PluginShaderFolders), and the project's custom shaders the
     /// dist ships (`projectShaders`, their cooked ShaderSource products in `cooked`), into
     /// &lt;dist&gt;/Data/Engine/Shaders/shaders.dpak, and writes the data root marker beside it, so the
     /// shipped player finds its data the way every executable does and renders with no compiler.
     public static Result StageShaderPack(string outputDirectory, string dataRoot, string platform,
-        ContentDatabase? cooked, ReadOnlySpan<Guid> projectShaders, out int variants)
+        ContentDatabase? cooked, ReadOnlySpan<Guid> projectShaders,
+        IReadOnlyList<string> pluginShaderFolders, out int variants)
     {
         variants = 0;
         string shaderDirectory = DataRoot.DataPath(dataRoot, ShaderSystemHost.ShaderFolder);
@@ -291,6 +330,7 @@ public static class ExportStaging
         ShaderCookOptions options = new ShaderCookOptions
         {
             ShaderDirectory = shaderDirectory,
+            PluginShaderDirectories = [.. pluginShaderFolders],
             ScratchDirectory = outputDirectory,
             Formats = formats.ToArray(),
         };

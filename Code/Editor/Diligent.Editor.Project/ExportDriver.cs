@@ -1011,11 +1011,16 @@ public static class ExportDriver
             return Result.Fail(ErrorCode.Internal);
         }
 
+        // The shaders of the plugins the project enables on the platform cook into the pack.
+        List<string> pluginShaders = [];
+        ExportStaging.PluginShaderFolders(project, dataRoot, preset.Platform, pluginShaders);
+
         if (contentOnly)
         {
             // What the game reads and no player: the shader pack beside the content, and done.
             if (ExportStaging.StageShaderPack(result.OutputDirectory, dataRoot, preset.Platform,
-                project.CookedDb, result.Content.Shaders.ToArray(), out int contentVariants)
+                project.CookedDb, result.Content.Shaders.ToArray(), pluginShaders,
+                out int contentVariants)
                 .IsError)
             {
                 return Result.Fail(ErrorCode.Internal);
@@ -1032,7 +1037,8 @@ public static class ExportDriver
         {
             onProgress?.Invoke("Cooking shaders...", 0.88f);
             if (ExportStaging.StageShaderPack(contentDirectory, dataRoot, preset.Platform,
-                project.CookedDb, result.Content.Shaders.ToArray(), out int appVariants).IsError)
+                project.CookedDb, result.Content.Shaders.ToArray(), pluginShaders,
+                out int appVariants).IsError)
             {
                 return Result.Fail(ErrorCode.Internal);
             }
@@ -1093,7 +1099,8 @@ public static class ExportDriver
         onProgress?.Invoke("Cooking shaders...", 0.95f);
         {
             if (ExportStaging.StageShaderPack(result.OutputDirectory, dataRoot, preset.Platform,
-                project.CookedDb, result.Content.Shaders.ToArray(), out int shaderVariants)
+                project.CookedDb, result.Content.Shaders.ToArray(), pluginShaders,
+                out int shaderVariants)
                 .IsError)
             {
                 return Result.Fail(ErrorCode.Internal);

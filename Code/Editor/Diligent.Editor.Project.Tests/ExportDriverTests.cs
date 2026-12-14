@@ -1113,6 +1113,47 @@ public sealed class ExportDriverTests
             stats, reachable).IsError);
     }
 
+    /// A plugin carries its shaders in its package; the export's shader pack takes those of the
+    /// plugins the project enables on the preset's platform, and none of a plugin it leaves off
+    /// there.
+    [Fact]
+    public void TheShaderPackTakesTheShadersOfThePluginsEnabledOnThePlatform()
+    {
+        using Scratch scratch = new Scratch("scratch_export_plugin_shaders");
+        Assert.True(EditorProject.Create(scratch.Path, "Lamps", [], []).IsOk);
+        using EditorProject? project = EditorProject.Open(scratch.Path);
+        Assert.NotNull(project);
+
+        // A project package, Plugins/Lamp, with a shader folder, made for the host platform alone.
+        string package = IoPath.Join(scratch.Path, "Plugins/Lamp");
+        Assert.True(FileSystem.CreateDirectory(IoPath.Join(package, "Data/Engine/Shaders")));
+        PluginManifest manifest = new PluginManifest
+        {
+            Id = "lamp",
+            Version = "1.0.0",
+            EngineVersion = EngineVersion.Version,
+        };
+        manifest.Parts.Add(new PluginManifestPart { Kind = "Engine" });
+        manifest.Platforms.Add(new PluginPlatform { Platform = PluginHost.HostPlatform });
+        Assert.True(manifest.Write().TryGetValue(out string? xml));
+        File.WriteAllText(IoPath.Join(package, PluginManifest.FileName), xml!);
+
+        project.Settings.Plugins.Add(new EnabledPlugin { Id = "lamp", Path = "Plugins/Lamp" });
+
+        List<string> host = [];
+        ExportStaging.PluginShaderFolders(project, "", PluginHost.HostPlatform, host);
+        Assert.Single(host);
+        Assert.Equal(IoPath.Join(package, "Data/Engine/Shaders"), host[0]);
+        List<string> web = [];
+        ExportStaging.PluginShaderFolders(project, "", "Web", web);
+        Assert.True(web.Count == 0, "the plugin is not made for it");
+
+        project.Settings.Plugins.Clear();
+        List<string> none = [];
+        ExportStaging.PluginShaderFolders(project, "", PluginHost.HostPlatform, none);
+        Assert.True(none.Count == 0, "not enabled");
+    }
+
     /// The dist pak as a content database, read as the player reads it.
     private static ContentDatabase OpenDistPak(PakFileSystem pak)
     {
