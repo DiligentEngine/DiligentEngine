@@ -6,7 +6,6 @@ using Diligent.Editor.Core;
 using Diligent.Geometry;
 using Diligent.Physics.Pipeline;
 using Diligent.Physics.Resource;
-using Diligent.Scenes;
 using Xunit;
 
 namespace Diligent.Editor.Physics.Tests;
@@ -78,7 +77,7 @@ public class CollisionShapeEditorTests
     public void StagingWithoutTheRenderManagersFails()
     {
         CollisionThumbnailGenerator generator = new CollisionThumbnailGenerator();
-        using Scene stage = new Scene();
+        using Diligent.Scenes.Scene stage = new Diligent.Scenes.Scene();
         ThumbnailFraming framing = new ThumbnailFraming();
         Assert.Equal(ThumbnailStageStep.Failed,
             generator.Stage(Guid.Empty, stage, null!, ref framing));

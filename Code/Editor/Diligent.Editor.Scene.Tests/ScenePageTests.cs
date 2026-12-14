@@ -8,6 +8,7 @@ using Diligent.Core.IO;
 using Diligent.Editor.App;
 using Diligent.Editor.Camera;
 using Diligent.Editor.Core;
+using Diligent.Editor.Physics;
 using Diligent.Editor.Project;
 using Diligent.Editor.PropertyAnimation;
 using Diligent.Editor.Sequence;
@@ -1263,6 +1264,9 @@ public class ScenePageTests
         // The extras look every frame too.
         BuiltinInspectorExtras.Register();
 
+        // Physics' notes and collision groups, as the editor adds them.
+        PhysicsSceneEditor.Register();
+
         using Bed bed = new Bed("scratch_scene_page_inspector_idle");
         SceneEditorPage page = bed.Open(bed.Level);
         Shown shown = new Shown(page);
@@ -1813,6 +1817,9 @@ public class ScenePageTests
     {
         BuiltinInspectorExtras.Register();
 
+        // Physics' notes and collision groups, as the editor adds them.
+        PhysicsSceneEditor.Register();
+
         using Bed bed = new Bed("scratch_scene_page_extras");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneInspectorView inspector = page.Inspector!;
@@ -1831,7 +1838,7 @@ public class ScenePageTests
 
         bodies.Get(page.LiveScene.FindEntity(bed.Crate)).Shape = Diligent.Physics.ShapeKind.Cooked;
         page.OnUpdate(bed.Host, 1.0f / 60.0f);
-        Assert.Equal(BuiltinInspectorExtras.NoColliderText,
+        Assert.Equal(PhysicsSceneEditor.NoColliderText,
             inspector.ExtraText("Rigid Body", "Collision"));
 
         bodies.Get(page.LiveScene.FindEntity(bed.Crate)).Shape = Diligent.Physics.ShapeKind.Box;
@@ -1870,6 +1877,9 @@ public class ScenePageTests
     {
         BuiltinInspectorExtras.Register();
 
+        // Physics' notes and collision groups, as the editor adds them.
+        PhysicsSceneEditor.Register();
+
         using Bed bed = new Bed("scratch_scene_page_backend_note");
         SceneEditorPage page = bed.Open(bed.Level);
         SceneInspectorView inspector = page.Inspector!;
@@ -1882,7 +1892,7 @@ public class ScenePageTests
         page.OnUpdate(bed.Host, 1.0f / 60.0f);
         Assert.NotNull(PhysicsScene.ActiveBackend());
         string before = Diligent.Physics.PhysicsBackends.Active!.Id;
-        Assert.True(inspector.ExtraText("Rigid Body", BuiltinInspectorExtras.BackendNoticeName)
+        Assert.True(inspector.ExtraText("Rigid Body", PhysicsSceneEditor.BackendNoticeName)
             .Length == 0, "Jolt has it");
 
         Diligent.Physics.PhysicsBackends.Register(new NoContinuousBackend());
@@ -1890,11 +1900,11 @@ public class ScenePageTests
         page.OnUpdate(bed.Host, 1.0f / 60.0f);
         Assert.Equal(
             "The 'no-ccd' physics backend has no continuous collision: this body runs without it.",
-            inspector.ExtraText("Rigid Body", BuiltinInspectorExtras.BackendNoticeName));
+            inspector.ExtraText("Rigid Body", PhysicsSceneEditor.BackendNoticeName));
         bodies.Get(page.LiveScene.FindEntity(bed.Crate)).ContinuousCollision = false;
         page.OnUpdate(bed.Host, 1.0f / 60.0f);
         Assert.Equal(string.Empty,
-            inspector.ExtraText("Rigid Body", BuiltinInspectorExtras.BackendNoticeName));
+            inspector.ExtraText("Rigid Body", PhysicsSceneEditor.BackendNoticeName));
 
         Assert.True(Diligent.Physics.PhysicsBackends.SetActive(before));
         Assert.True(Diligent.Physics.PhysicsBackends.Unregister("no-ccd"));
@@ -2023,6 +2033,9 @@ public class ScenePageTests
     {
         // The groups block is an extra; run alone, nothing else registered it.
         BuiltinInspectorExtras.Register();
+
+        // Physics' notes and collision groups, as the editor adds them.
+        PhysicsSceneEditor.Register();
 
         using Bed bed = new Bed("scratch_scene_page_collision_groups");
         SceneEditorPage page = bed.Open(bed.Level);

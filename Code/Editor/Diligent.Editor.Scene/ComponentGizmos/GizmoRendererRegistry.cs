@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Diligent.Physics;
-using Diligent.Physics.Resource;
 using Diligent.Render;
 using Diligent.Scenes;
 

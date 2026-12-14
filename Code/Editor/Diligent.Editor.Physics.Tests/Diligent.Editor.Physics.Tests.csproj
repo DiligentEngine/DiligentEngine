@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- The collision shape editor's registration, its outline mesh and thumbnail staging, and the
-       page over a shape in a project. -->
+       page over a shape in a project; and the physics gizmos the scene editor draws, with what
+       the physics editor registers there. -->
 
   <PropertyGroup>
     <RootNamespace>Diligent.Editor.Physics.Tests</RootNamespace>

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Text;
 using Diligent.Editor.Core;
 using Diligent.Engine.Behavior;
-using Diligent.Engine.Physics;
 using Diligent.Engine.Sequencing;
 using Diligent.GUI;
 using Diligent.Scenes;

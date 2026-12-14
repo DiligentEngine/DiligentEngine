@@ -5468,6 +5468,12 @@ scripting decision does not port. The script MCP tools and the script creators w
       beside the asset's fields, with the thumbnail generator that stages that outline as a lit
       mesh. The page lets its retained product go in OnClose where the Beef's destructor did, since
       a C# page has no destructor to run before the shader system goes.
+      It also holds what physics adds to the scene editor (`PhysicsSceneEditor.Register`, through
+      the gizmo providers and inspector extras): the collider, character and joint gizmos, the
+      collision groups section and physics' notes, moved out of `Editor.Scene`, which no longer
+      references physics; 9 gizmo cases moved with them from `Editor.Scene`'s suite, for 15. Being
+      under `Diligent.Editor`, a `Scene` here would be the editor's namespace, so the scene type is
+      written `Diligent.Scenes.Scene`
 - [x] `Editor.Shaders` (315 code, 167 tests; measured 315 code lines over 1 file and 167 test
       lines, 397 over 2 C# files and 187 over 1, 2 cases). COMPLETE. A custom shader's HLSL on the
       code pages' base, checked a moment after each edit through `ShaderCheck` against the engine's

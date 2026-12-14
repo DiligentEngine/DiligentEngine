@@ -1,11 +1,8 @@
-using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Physics;
 using Diligent.Physics.Resource;
-using Diligent.Scenes;
-using static Diligent.Core.Math;
 
-namespace Diligent.Editor.Scene;
+namespace Diligent.Editor.Physics;
 
 /// A collider's shape parameters, gathered from whichever component carries them.
 public struct ColliderShapeDraw

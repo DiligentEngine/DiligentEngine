@@ -1,10 +1,8 @@
 using System;
-using Diligent.Engine.Physics;
 using Diligent.Engine.Render;
 using Diligent.Engine.Spline;
 using Diligent.Render;
 using Diligent.Scenes;
-using Diligent.Physics;
 using Diligent.Spline;
 using static Diligent.Core.Math;
 using static Diligent.Editor.Scene.GizmoDrawHelpers;
@@ -23,10 +21,6 @@ public static class BuiltinGizmoRenderers
         registry.Register(new CameraGizmoRenderer());
         registry.Register(new DecalGizmoRenderer());
         registry.Register(new LodOverlayGizmoRenderer());
-        registry.Register(new PhysicsColliderGizmoRenderer());
-        registry.Register(new ChildColliderGizmoRenderer());
-        registry.Register(new CharacterColliderGizmoRenderer());
-        registry.Register(new JointGizmoRenderer());
         registry.Register(new SplineGizmoRenderer());
         registry.Register(new TwoBoneIkGizmoRenderer());
         registry.Register(new AimIkGizmoRenderer());

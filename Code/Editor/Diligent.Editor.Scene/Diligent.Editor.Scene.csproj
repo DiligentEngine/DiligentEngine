@@ -40,7 +40,6 @@
          may take its values from. -->
     <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
-    <ProjectReference Include="..\..\Engine\Diligent.Engine.Physics\Diligent.Engine.Physics.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Spline\Diligent.Engine.Spline.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Animation\Diligent.Engine.Animation.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />

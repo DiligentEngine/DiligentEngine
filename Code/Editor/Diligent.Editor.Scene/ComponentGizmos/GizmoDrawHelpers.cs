@@ -1,6 +1,5 @@
 using System;
 using Diligent.Core;
-using Diligent.Physics.Resource;
 using Diligent.Render;
 using static Diligent.Core.Math;
 

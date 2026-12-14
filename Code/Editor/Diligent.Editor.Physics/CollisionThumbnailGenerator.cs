@@ -29,7 +29,7 @@ public sealed class CollisionThumbnailGenerator : ISceneThumbnailGenerator
         outNames.Add("CollisionShapeAsset");
     }
 
-    public ThumbnailStageStep Stage(Guid id, Scene scene, ResourceManager resources,
+    public ThumbnailStageStep Stage(Guid id, Diligent.Scenes.Scene scene, ResourceManager resources,
         ref ThumbnailFraming outFraming)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -80,7 +80,7 @@ public sealed class CollisionThumbnailGenerator : ISceneThumbnailGenerator
         return ThumbnailStageStep.Ready;
     }
 
-    public void Unstage(Scene scene)
+    public void Unstage(Diligent.Scenes.Scene scene)
     {
         ArgumentNullException.ThrowIfNull(scene);
 
@@ -108,7 +108,7 @@ public sealed class CollisionThumbnailGenerator : ISceneThumbnailGenerator
 
     /// The display entity and its mesh component, creating it and a key light on first use; false
     /// when the stage lacks the managers.
-    private bool Ensure(Scene scene, out MeshComponentManager? outMeshes)
+    private bool Ensure(Diligent.Scenes.Scene scene, out MeshComponentManager? outMeshes)
     {
         outMeshes = scene.GetSystem<MeshComponentManager>();
         LightComponentManager? lights = scene.GetSystem<LightComponentManager>();

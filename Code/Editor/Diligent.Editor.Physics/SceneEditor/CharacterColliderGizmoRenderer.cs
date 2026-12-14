@@ -1,14 +1,11 @@
 using System;
 using Diligent.Core;
+using Diligent.Editor.Scene;
 using Diligent.Engine.Physics;
-using Diligent.Engine.Spline;
-using Diligent.Render;
 using Diligent.Scenes;
-using Diligent.Spline;
-using static Diligent.Core.Math;
 using static Diligent.Editor.Scene.GizmoDrawHelpers;
 
-namespace Diligent.Editor.Scene;
+namespace Diligent.Editor.Physics;
 
 /// A character's upright capsule, gated by Show Colliders.
 public sealed class CharacterColliderGizmoRenderer : IGizmoRenderer
