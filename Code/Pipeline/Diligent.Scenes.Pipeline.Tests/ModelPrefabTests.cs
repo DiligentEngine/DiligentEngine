@@ -490,6 +490,47 @@ public sealed class ModelPrefabTests
     }
 
     [Fact]
+    public void RegenerationKeepsEachEntitysGuidWhereItsNodeStillSits()
+    {
+        // A scene's placed instance of the prefab refers to its members by these guids: fresh ones
+        // on every re-import left each placed model referring to nothing.
+        using Fixture fx = new Fixture("scratch_model_kept_ids_test_db");
+        Group? group = fx.Database.RootGroup.CreateGroup("Lamp");
+        Assert.NotNull(group);
+        Instance? manifest = group.CreateInstance("Lamp",
+            typeof(ModelManifestAsset).FullName ?? string.Empty);
+        Assert.NotNull(manifest);
+        Assert.True(manifest.WriteObject(KeptIdsModel("Body")).IsOk);
+
+        ModelPrefabResult first = ModelPrefab.GenerateModelPrefab(manifest);
+        Assert.NotNull(first.Instance);
+        ModelPrefabResult firstScene = ModelPrefab.GenerateModelScene(manifest);
+        Assert.NotNull(firstScene.Instance);
+        Dictionary<string, Guid> before = ModelPrefab.PrefabEntityIds(first.Instance);
+        Dictionary<string, Guid> sceneBefore = ModelPrefab.SceneEntityIds(firstScene.Instance);
+        Assert.Equal(5, before.Count); // the root, Root, both Leafs and Body
+        Assert.NotEqual(before["/Root/Leaf"], before["/Root/Leaf#1"]);
+
+        // Re-import unchanged: every entity keeps its guid, in the prefab and the scene.
+        ModelPrefabResult again = ModelPrefab.GenerateModelPrefab(manifest);
+        Assert.NotNull(again.Instance);
+        Assert.True(again.Regenerated);
+        ModelPrefabResult sceneAgain = ModelPrefab.GenerateModelScene(manifest);
+        Assert.NotNull(sceneAgain.Instance);
+        Assert.Equal(before, ModelPrefab.PrefabEntityIds(again.Instance));
+        Assert.Equal(sceneBefore, ModelPrefab.SceneEntityIds(sceneAgain.Instance));
+
+        // A renamed node is a new place: it gets a fresh guid, and the rest keep theirs.
+        Assert.True(manifest.WriteObject(KeptIdsModel("Torso")).IsOk);
+        ModelPrefabResult renamed = ModelPrefab.GenerateModelPrefab(manifest);
+        Assert.NotNull(renamed.Instance);
+        Dictionary<string, Guid> moved = ModelPrefab.PrefabEntityIds(renamed.Instance);
+        Assert.NotEqual(before["/Root/Body"], moved["/Root/Torso"]);
+        Assert.Equal(before[string.Empty], moved[string.Empty]);
+        Assert.Equal(before["/Root/Leaf#1"], moved["/Root/Leaf#1"]);
+    }
+
+    [Fact]
     public void AManifestBecomesAStandaloneSceneAndRegenerationReusesTheInstance()
     {
         using Fixture fx = new Fixture("scratch_model_scene_test_db");
@@ -691,6 +732,20 @@ public sealed class ModelPrefabTests
     }
 
     private static Guid G(byte a, byte b) => new Guid(a, 0, 0, 0, 0, 0, 0, 0, 0, 0, b);
+
+    /// A model of Root over two same named Leaf nodes and a Body mesh node, Body named `body`.
+    private static ModelManifestAsset KeptIdsModel(string body)
+    {
+        ModelManifestAsset asset = new ModelManifestAsset();
+        asset.Manifest.MeshGuid.Add(G(0x51, 1));
+        asset.Manifest.MeshSkinned.Add(false);
+        asset.Manifest.MaterialGuid.Add(G(0x61, 1));
+        AddNode(asset, "Root", -1, -1, new Float3(0, 0, 0));
+        AddNode(asset, "Leaf", 0, -1, new Float3(0, 0, 0));
+        AddNode(asset, "Leaf", 0, -1, new Float3(0, 0, 0));
+        AddNode(asset, body, 0, 0, new Float3(0, 0, 0));
+        return asset;
+    }
 
     private static void AddNode(ModelManifestAsset asset, string name, int parent, int mesh,
         Float3 position)

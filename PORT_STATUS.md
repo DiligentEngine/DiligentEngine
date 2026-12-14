@@ -4438,8 +4438,8 @@ Not Foundation or Pipeline, but the five Engine modules that close them: `Render
 Unblocked by wave 12.
 
 - [x] `Scene.Pipeline` (612 code, 636 tests; measured 429 code and 562 test lines, 563 and 648 in
-      C#), as `Diligent.Scenes.Pipeline` under the `Scene` to `Scenes` rename. COMPLETE, 8 cases,
-      the Beef's 8. A model manifest as a PREFAB or a standalone SCENE beside it: the node tree
+      C#), as `Diligent.Scenes.Pipeline` under the `Scene` to `Scenes` rename. COMPLETE, 10 cases
+      (the Beef's 8 when ported). A model manifest as a PREFAB or a standalone SCENE beside it: the node tree
       under one root, a mesh component per meshed node binding only the materials its own
       submeshes index, a cooked collider where the import made one with a static body on the root
       to hang them off, and, for a rigged model, ONE skeletal animator on the root feeding every
@@ -4448,7 +4448,9 @@ Unblocked by wave 12.
       its skeleton's space and the format says to ignore the mesh node's own transform; an
       unskinned mesh under a bone (a weapon in a hand) gets a bone attachment on the nearest bone
       node above it. Plus the New Asset creators: a scene seeded with a directional sun strong
-      enough to cast a visible shadow, and a prefab with one root entity.
+      enough to cast a visible shadow, and a prefab with one root entity. A re-import keeps each
+      entity's guid where its node still sits (its parents' names and its own), since a scene's
+      placed instance refers to the prefab's members by them.
       TWO DIVERGENCES, both from the component model. A component is a STRUCT with `ref` access
       (decision 21), so every `Add` here is `ref`, and `Materials` and `MeshEntities` are
       nullable lists the caller seeds with `??= []`; the Beef's `Get(...) == null` test for an

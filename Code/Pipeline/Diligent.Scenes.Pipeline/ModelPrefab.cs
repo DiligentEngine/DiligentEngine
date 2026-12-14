@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using Diligent.Animation.Pipeline;
 using Diligent.Content;
 using Diligent.Core;
@@ -23,6 +24,11 @@ namespace Diligent.Scenes.Pipeline;
 /// the model has clips, else none, the rig's rest pose (a skinned mesh fed nothing draws its raw
 /// vertices). An unskinned mesh under a bone (a weapon in a hand) gets a bone attachment on the
 /// nearest bone node above it (ModelPlacement.RigidMeshBone), so it moves with the animation.
+///
+/// A re-import regenerates the prefab and the scene in place, and each entity keeps the guid it had
+/// wherever its node still sits in the same place (KeptEntityIds): a scene's instance of the prefab
+/// refers to its members by those guids, and a fresh set would leave every placed instance
+/// referring to nothing (a character's animator driving no meshes).
 public static class ModelPrefab
 {
     /// The skeleton's bone names, read from the skeleton asset beside the manifest, into `outNames`
@@ -59,9 +65,10 @@ public static class ModelPrefab
     }
 
     /// Builds the model's entities into `scene`, answering the root; false when the manifest does
-    /// not read back.
+    /// not read back. `ids` gives the entities their guids (KeptEntityIds); `outNodes` receives the
+    /// entity made for each manifest node.
     public static bool BuildModelScene(Instance manifestInstance, Scene scene,
-        out EntityHandle outRoot)
+        out EntityHandle outRoot, ModelEntityIds? ids = null, List<EntityHandle>? outNodes = null)
     {
         ArgumentNullException.ThrowIfNull(manifestInstance);
         ArgumentNullException.ThrowIfNull(scene);
@@ -82,11 +89,16 @@ public static class ModelPrefab
         SkeletalAnimationComponentManager anims =
             scene.AddSystem<SkeletalAnimationComponentManager>();
 
-        EntityHandle root = scene.CreateEntity(manifestInstance.Name);
+        EntityHandle Create(Guid id, string name) =>
+            (id == Guid.Empty) ? scene.CreateEntity(name) : scene.CreateEntity(id, name);
+
+        EntityHandle root = Create(ids?.Root ?? Guid.Empty, manifestInstance.Name);
         List<EntityHandle> entities = [];
-        foreach (ModelNode node in nodes)
+        for (int i = 0; i < nodes.Count; i++)
         {
-            EntityHandle e = scene.CreateEntity(node.Name);
+            ModelNode node = nodes[i];
+            bool kept = (ids != null) && (i < ids.Nodes.Count);
+            EntityHandle e = Create(kept ? ids!.Nodes[i] : Guid.Empty, node.Name);
             scene.SetLocalTransform(e, node.LocalTransform);
             entities.Add(e);
         }
@@ -195,7 +207,161 @@ public static class ModelPrefab
         });
 
         outRoot = root;
+        outNodes?.AddRange(entities);
         return true;
+    }
+
+    /// Every entity of the hierarchy under `entity` (itself included) keyed by where it sits: its
+    /// parent's key, a slash and its name, a later sibling of the same name with "#n" after (the
+    /// nth, in sibling order). The root's key is empty.
+    public static void HierarchyKeys(Scene scene, EntityHandle entity, string key,
+        Dictionary<string, EntityHandle> outKeys)
+    {
+        ArgumentNullException.ThrowIfNull(scene);
+        ArgumentNullException.ThrowIfNull(key);
+        ArgumentNullException.ThrowIfNull(outKeys);
+
+        outKeys[key] = entity;
+        Dictionary<string, int> seen = [];
+        for (EntityHandle child = scene.GetFirstChild(entity); child.IsAssigned;
+             child = scene.GetNextSibling(child))
+        {
+            string childKey = $"{key}/{scene.GetEntityName(child)}";
+            if (seen.TryGetValue(childKey, out int count))
+            {
+                seen[childKey] = count + 1;
+                childKey = $"{childKey}#{count}";
+            }
+            else
+            {
+                seen[childKey] = 1;
+            }
+
+            HierarchyKeys(scene, child, childKey, outKeys);
+        }
+    }
+
+    /// The guids a regenerated hierarchy keeps from the one it replaces: `previous` holds the old
+    /// hierarchy's guid at each key (HierarchyKeys), and the model is built once to find each new
+    /// node's key. A node whose place is new, or that a rename moved, gets a fresh guid. Empty
+    /// `previous` leaves every guid fresh. False when the manifest does not read back.
+    public static bool KeptEntityIds(Instance manifestInstance,
+        Dictionary<string, Guid> previous, ModelEntityIds outIds)
+    {
+        ArgumentNullException.ThrowIfNull(manifestInstance);
+        ArgumentNullException.ThrowIfNull(previous);
+        ArgumentNullException.ThrowIfNull(outIds);
+
+        outIds.Root = Guid.Empty;
+        outIds.Nodes.Clear();
+        if (previous.Count == 0)
+        {
+            return true;
+        }
+
+        using Scene probe = new Scene(manifestInstance.Name);
+        List<EntityHandle> nodes = [];
+        if (!BuildModelScene(manifestInstance, probe, out EntityHandle root, null, nodes))
+        {
+            return false;
+        }
+
+        Dictionary<string, EntityHandle> keys = [];
+        HierarchyKeys(probe, root, string.Empty, keys);
+        Dictionary<Guid, Guid> byEntity = []; // the probe's guid -> the one to keep
+        foreach (KeyValuePair<string, EntityHandle> pair in keys)
+        {
+            if (previous.TryGetValue(pair.Key, out Guid id))
+            {
+                byEntity[probe.GetEntityId(pair.Value)] = id;
+            }
+        }
+
+        outIds.Root = byEntity.GetValueOrDefault(probe.GetEntityId(root));
+        foreach (EntityHandle node in nodes)
+        {
+            outIds.Nodes.Add(byEntity.GetValueOrDefault(probe.GetEntityId(node)));
+        }
+
+        return true;
+    }
+
+    /// The guid of every entity in a model prefab, keyed as HierarchyKeys keys them: the payload's
+    /// own guids (the instance's source ids), which a scene's placed instances refer to.
+    [UnconditionalSuppressMessage("Trimming", "IL2026",
+        Justification = "A spawned component's entity references are remapped by reflection; the "
+        + "pipeline runs in the editor and the tools, which are not trimmed.")]
+    public static Dictionary<string, Guid> PrefabEntityIds(Instance prefab)
+    {
+        ArgumentNullException.ThrowIfNull(prefab);
+
+        Dictionary<string, Guid> ids = [];
+        IStream? payload = prefab.ReadData("scene");
+        if (payload == null)
+        {
+            return ids;
+        }
+
+        try
+        {
+            using Scene scratch = new Scene(prefab.Name);
+            EntityHandle root = PrefabSpawn.Spawn(scratch, payload, prefab.Id);
+            if (!root.IsAssigned)
+            {
+                return ids;
+            }
+
+            PrefabInstanceState? state = scratch.FindPrefabInstanceByRoot(scratch.GetEntityId(root));
+            if (state == null)
+            {
+                return ids;
+            }
+
+            Dictionary<Guid, Guid> sourceOf = [];
+            for (int i = 0; (i < state.LiveIds.Count) && (i < state.SourceIds.Count); i++)
+            {
+                sourceOf[state.LiveIds[i]] = state.SourceIds[i];
+            }
+
+            Dictionary<string, EntityHandle> keys = [];
+            HierarchyKeys(scratch, root, string.Empty, keys);
+            foreach (KeyValuePair<string, EntityHandle> pair in keys)
+            {
+                if (sourceOf.TryGetValue(scratch.GetEntityId(pair.Value), out Guid source))
+                {
+                    ids[pair.Key] = source;
+                }
+            }
+        }
+        finally
+        {
+            (payload as IDisposable)?.Dispose();
+        }
+
+        return ids;
+    }
+
+    /// The guid of every entity in a saved model scene, keyed from its first root as HierarchyKeys
+    /// keys them.
+    public static Dictionary<string, Guid> SceneEntityIds(Instance sceneInstance)
+    {
+        ArgumentNullException.ThrowIfNull(sceneInstance);
+
+        Dictionary<string, Guid> ids = [];
+        using Scene scratch = new Scene(sceneInstance.Name);
+        if (!SceneStorage.LoadScene(sceneInstance, scratch).IsOk || !scratch.FirstRoot.IsAssigned)
+        {
+            return ids;
+        }
+
+        Dictionary<string, EntityHandle> keys = [];
+        HierarchyKeys(scratch, scratch.FirstRoot, string.Empty, keys);
+        foreach (KeyValuePair<string, EntityHandle> pair in keys)
+        {
+            ids[pair.Key] = scratch.GetEntityId(pair.Value);
+        }
+
+        return ids;
     }
 
     /// The clip the animator starts on: the model's idle when it has one (a clip named Idle, or else
@@ -271,15 +437,29 @@ public static class ModelPrefab
         return true;
     }
 
-    /// Writes the model as "Prefab" beside its manifest, refreshing an existing one.
+    /// Writes the model as "Prefab" beside its manifest, refreshing an existing one, its entities
+    /// keeping their guids (KeptEntityIds).
     public static ModelPrefabResult GenerateModelPrefab(Instance manifestInstance)
     {
         ArgumentNullException.ThrowIfNull(manifestInstance);
 
         ModelPrefabResult result = default;
-        using Scene scene = new Scene(manifestInstance.Name);
-        if (!BuildModelScene(manifestInstance, scene, out EntityHandle root))
+        string typeName = typeof(PrefabDocument).FullName ?? string.Empty;
+        Instance? prefab = ExistingSibling(manifestInstance.OwningGroup, "Prefab", typeName,
+            out string name);
+        result.Regenerated = prefab != null;
+
+        ModelEntityIds ids = new ModelEntityIds();
+        if ((prefab != null) && !KeptEntityIds(manifestInstance, PrefabEntityIds(prefab), ids))
         {
+            result.Regenerated = false;
+            return result;
+        }
+
+        using Scene scene = new Scene(manifestInstance.Name);
+        if (!BuildModelScene(manifestInstance, scene, out EntityHandle root, ids))
+        {
+            result.Regenerated = false;
             return result;
         }
 
@@ -288,11 +468,11 @@ public static class ModelPrefab
         {
             GlobalLogger.Log(LogLevel.Error,
                 $"Editor: model prefab: capture failed for '{manifestInstance.Name}'");
+            result.Regenerated = false;
             return result;
         }
 
-        Instance? prefab = SiblingInstance(manifestInstance.OwningGroup, "Prefab",
-            typeof(PrefabDocument).FullName ?? string.Empty, out result.Regenerated);
+        prefab ??= manifestInstance.OwningGroup.CreateInstance(name, typeName);
         if (prefab == null)
         {
             GlobalLogger.Log(LogLevel.Error,
@@ -317,20 +497,34 @@ public static class ModelPrefab
         return result;
     }
 
-    /// Writes the model as a standalone "Scene" beside its manifest, refreshing an existing one.
+    /// Writes the model as a standalone "Scene" beside its manifest, refreshing an existing one,
+    /// its entities keeping their guids (KeptEntityIds).
     public static ModelPrefabResult GenerateModelScene(Instance manifestInstance)
     {
         ArgumentNullException.ThrowIfNull(manifestInstance);
 
         ModelPrefabResult result = default;
-        using Scene scene = new Scene(manifestInstance.Name);
-        if (!BuildModelScene(manifestInstance, scene, out _))
+        string typeName = typeof(SceneDocument).FullName ?? string.Empty;
+        Instance? sceneInstance = ExistingSibling(manifestInstance.OwningGroup, "Scene", typeName,
+            out string name);
+        result.Regenerated = sceneInstance != null;
+
+        ModelEntityIds ids = new ModelEntityIds();
+        if ((sceneInstance != null)
+            && !KeptEntityIds(manifestInstance, SceneEntityIds(sceneInstance), ids))
         {
+            result.Regenerated = false;
             return result;
         }
 
-        Instance? sceneInstance = SiblingInstance(manifestInstance.OwningGroup, "Scene",
-            typeof(SceneDocument).FullName ?? string.Empty, out result.Regenerated);
+        using Scene scene = new Scene(manifestInstance.Name);
+        if (!BuildModelScene(manifestInstance, scene, out _, ids))
+        {
+            result.Regenerated = false;
+            return result;
+        }
+
+        sceneInstance ??= manifestInstance.OwningGroup.CreateInstance(name, typeName);
         if (sceneInstance == null)
         {
             GlobalLogger.Log(LogLevel.Error,
@@ -402,21 +596,30 @@ public static class ModelPrefab
         scene.SetLocalTransform(entities[meshNode], new Transform());
     }
 
-    /// The instance named `name` in the group, reused when it already is a `typeName`; a same named
-    /// instance of another type is left alone and "name.2" is used instead.
-    private static Instance? SiblingInstance(Group group, string name, string typeName,
-        out bool regenerated)
+    /// The existing instance named `name` in the group when it is a `typeName`, else null; a same
+    /// named instance of another type is left alone and "name.2" is used instead. `outName` is
+    /// the name to create when none exists yet.
+    private static Instance? ExistingSibling(Group group, string name, string typeName,
+        out string outName)
     {
+        outName = name;
         Instance? instance = group.GetInstance(name);
         if ((instance != null)
             && !string.Equals(instance.TypeName, typeName, StringComparison.Ordinal))
         {
-            string alternate = $"{name}.2";
-            instance = group.GetInstance(alternate) ?? group.CreateInstance(alternate, typeName);
+            outName = $"{name}.2";
+            instance = group.GetInstance(outName);
         }
 
-        regenerated = instance != null;
-        instance ??= group.CreateInstance(name, typeName);
         return instance;
     }
+}
+
+/// The guids a regenerated model hierarchy gives its entities: the root's and one per manifest
+/// node, Guid.Empty for a fresh one.
+public sealed class ModelEntityIds
+{
+    public Guid Root { get; set; }
+
+    public List<Guid> Nodes { get; } = [];
 }
