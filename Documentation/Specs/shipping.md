@@ -335,8 +335,21 @@ project went (see S3 below). What follows is S2 as built.
 - **NativeSample is C#:** its package's four parts (the Spin component and its manager, the note
   asset with its builder and creator, the `nativesample_notes` tool, the notes action) and its
   three behaviours in the Engine part. Its data moved to the current formats.
-- **Not yet:** live reload (S4); the player generated at export (S5); the command-line cook and
-  MCP hosts load none of a project's own code (`ProjectPackages` names the parts for any role).
+- **Every host loads a project's code the same way** (`ProjectCode`): the command-line cook and
+  MCP host build and load the parts their role takes before enabling plugins, so a project's own
+  builders cook its assets and its tools are served headless.
+- **The editor opens without waiting for the code.** It enables the plugins it links, builds the
+  project's code off the frame, then loads it, enables the project's own packages beside the
+  others (the plugin host loads more plugins later and unloads a named set), lays in their content
+  and data, and refreshes the open pages, so a scene's components of the project's own resolve.
+  The cook waits for the code. NativeSample serves MCP after 3 s and has its package at 19 s.
+- **The build:** all of a role's parts in one `dotnet build`; diagnostics from a file logger read
+  after the build exits, never by waiting on its output, which reused MSBuild nodes hold open (a
+  finished build had held the editor until its timeout); no MSBuild server, which kept building
+  after its client was gone; a cancelled build (the project closing) is stopped. A build where
+  nothing changed takes 8 to 20 s inside a checkout, where it checks the engine's projects; the
+  first after an engine change takes a minute or two.
+- **Not yet:** live reload (S4); the player generated at export (S5).
 
 ## Open questions
 
