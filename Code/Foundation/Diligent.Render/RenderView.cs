@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.RHI;
+using Diligent.Scenes;
 
 using static Diligent.Core.Math;
 
@@ -98,18 +99,18 @@ public sealed class RenderView
     /// The per SCENE debug draw list, which appears in every view of that scene: physics and
     /// navigation drawing.
     ///
-    /// An OBJECT where the Beef kept a `void*` to stay free of the debug module. A C# reference is
-    /// just as opaque: nothing here reads it, and the holder casts it back. The same goes for the
-    /// per view list and the scene key below.
+    /// An OBJECT where the Beef kept a `void*` to stay free of the debug module: nothing here reads
+    /// it, and the holder casts it back. The same goes for the per view list below. Both are the
+    /// frame's, and Unbind lets go of them.
     public object? DebugScene { get; private set; }
 
     /// The per VIEW debug draw list, which appears ONLY here: an editor's grid and selection
     /// gizmos, which must not show up in a camera preview of the same scene.
     public object? DebugViewList { get; private set; }
 
-    /// Opaque scene identity, handed to the overlay sources so their per scene state matches a view
-    /// without the renderer knowing what a scene is.
-    public object? SceneKey { get; private set; }
+    /// The scene's identity, handed to the overlay sources so their per scene state matches a view.
+    /// A value, so a view kept in the pool holds no scene.
+    public SceneKey SceneKey { get; private set; }
 
     /// Binds this view to a snapshot, a camera and a target for the current frame.
     public void Bind(ExtractedScene? scene, ViewCamera camera, ViewSettings settings,
@@ -259,16 +260,16 @@ public sealed class RenderView
 
     public void SetDebugView(object? debugDraw) => DebugViewList = debugDraw;
 
-    public void SetSceneKey(object? key) => SceneKey = key;
+    public void SetSceneKey(SceneKey key) => SceneKey = key;
 
-    /// Lets go of the frame's snapshot and of the scene's and the view's debug lists and key,
-    /// keeping the buffers: what the pool does as it rewinds. A view is bound again before use.
+    /// Lets go of the frame's snapshot and of the scene's and the view's debug lists, keeping the
+    /// buffers: what the pool does as it rewinds. A view is bound again before use.
     public void Unbind()
     {
         m_scene = null;
         DebugScene = null;
         DebugViewList = null;
-        SceneKey = null;
+        SceneKey = SceneKey.None;
     }
 
     /// The retained meshes this view draws in batches (null: every mesh from the items): the

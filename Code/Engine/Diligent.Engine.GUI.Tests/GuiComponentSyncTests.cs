@@ -191,7 +191,7 @@ public sealed class GuiComponentSyncTests
 
         SceneOverlayView view = new SceneOverlayView
         {
-            SceneKey = level,
+            SceneKey = level.Key,
             ViewProjection = SimpleProjection(),
             ViewportWidth = 200,
             ViewportHeight = 100,

@@ -133,6 +133,10 @@ public sealed class Scene : IDisposable
 
     public string Name { get; private set; }
 
+    /// This scene's identity as a value, for what tells scenes apart without holding one (a
+    /// renderer's view, an input binding). No other scene in the process has had it.
+    public SceneKey Key { get; } = SceneKey.Next();
+
     /// How many entities are alive.
     public uint EntityCount => m_aliveCount;
 

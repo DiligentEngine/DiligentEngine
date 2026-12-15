@@ -34,7 +34,7 @@ public sealed partial class GameEditorPage
         m_scriptedReleased = false;
         if ((m_input != null) && ReferenceEquals(m_input.ActiveSource, m_viewportSource))
         {
-            m_input.SetSourceProvider(m_scripted, m_scene);
+            m_input.SetSourceProvider(m_scripted, RunningSceneKey);
         }
 
         m_applicationRun?.SetInputSource(m_scripted);
@@ -106,7 +106,7 @@ public sealed partial class GameEditorPage
 
         if ((m_input != null) && ReferenceEquals(m_input.ActiveSource, m_scripted))
         {
-            m_input.SetSourceProvider(m_viewportSource, m_scene);
+            m_input.SetSourceProvider(m_viewportSource, RunningSceneKey);
         }
 
         m_applicationRun?.SetInputSource(m_viewportSource);

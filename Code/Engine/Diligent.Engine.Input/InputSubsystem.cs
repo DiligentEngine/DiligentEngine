@@ -2,6 +2,7 @@ using System;
 using Diligent.Input;
 using Diligent.Run;
 using Diligent.Runtime;
+using Diligent.Scenes;
 using Diligent.Shell;
 
 namespace Diligent.Engine.Input;
@@ -44,11 +45,9 @@ public sealed class InputSubsystem : Subsystem, IRunListener
     /// The raw shell devices as a source, for a host with no gated viewport to point at.
     public IInputSourceProvider ShellSource => m_shellSource;
 
-    /// The active source's scene binding, or null when it is un-bound.
-    ///
-    /// The Beef compared an opaque `void*`; an object reference compares the same way and keeps
-    /// this module free of Scene just as well.
-    public object? BoundSceneKey { get; private set; }
+    /// The active source's scene binding, or None when it is un-bound. A key, not the scene: a
+    /// binding left behind holds no scene.
+    public SceneKey BoundSceneKey { get; private set; }
 
     /// How an un-bound source routes. An editor sets this once at startup; the player keeps the
     /// default.
@@ -110,17 +109,16 @@ public sealed class InputSubsystem : Subsystem, IRunListener
 
     /// Overrides the device source. Null restores the shell devices.
     ///
-    /// `boundSceneKey` is the PER SURFACE SCENE BINDING: the opaque identity of the scene this
-    /// source represents, compared and never dereferenced, which is what keeps this module free of
-    /// Scene. Bound, the UI pump routes pointer, keyboard and gamepad navigation to that scene's
-    /// root alone, so two interactive scenes on overlapping coordinates can no longer cross route.
-    /// Null leaves it to the policy.
+    /// `boundSceneKey` is the PER SURFACE SCENE BINDING: the key of the scene this source
+    /// represents, compared and never resolved. Bound, the UI pump routes pointer, keyboard and
+    /// gamepad navigation to that scene's root alone, so two interactive scenes on overlapping
+    /// coordinates can no longer cross route. None leaves it to the policy.
     ///
     /// The binding RIDES the override, so clearing the provider clears it.
-    public void SetSourceProvider(IInputSourceProvider? provider, object? boundSceneKey = null)
+    public void SetSourceProvider(IInputSourceProvider? provider, SceneKey boundSceneKey = default)
     {
         m_override = provider;
-        BoundSceneKey = (provider != null) ? boundSceneKey : null;
+        BoundSceneKey = (provider != null) ? boundSceneKey : SceneKey.None;
     }
 
     /// Clears the override only if it currently points at `source`.
@@ -132,7 +130,7 @@ public sealed class InputSubsystem : Subsystem, IRunListener
         if (ReferenceEquals(m_override, source))
         {
             m_override = null;
-            BoundSceneKey = null;
+            BoundSceneKey = SceneKey.None;
         }
     }
 

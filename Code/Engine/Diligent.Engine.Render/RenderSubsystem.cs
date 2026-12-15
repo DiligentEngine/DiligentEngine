@@ -1157,7 +1157,7 @@ public sealed class RenderSubsystem : Subsystem, ISceneObserver, ISceneRenderer,
             }
 
             RenderView view = m_frame.AddView(snapshot, camera, settings, target, targetFormat,
-                width, height, sceneDebug, scene, viewDebug);
+                width, height, sceneDebug, scene.Key, viewDebug);
             if (m_meshScenesOn
                 && m_meshScenes.TryGetValue(scene, out RetainedMeshes? retained))
             {

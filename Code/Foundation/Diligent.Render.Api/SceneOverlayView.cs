@@ -1,5 +1,6 @@
 using Diligent.Core;
 using Diligent.RHI;
+using Diligent.Scenes;
 
 namespace Diligent.Render;
 
@@ -14,12 +15,10 @@ namespace Diligent.Render;
 /// to BGRA8Unorm.
 public struct SceneOverlayView
 {
-    /// The scene's identity, opaque to the renderer. A source holding per scene state matches
-    /// on it.
-    ///
-    /// An OBJECT where the Beef held a `void*`: a C# scene has no address to hand out, and the
-    /// renderer wants an identity rather than a pointer. Compared with ReferenceEquals.
-    public object? SceneKey = null;
+    /// The scene's identity, a value the renderer never looks inside. A source holding per scene
+    /// state matches on it. A value, not the scene: a view kept past its scene must not keep the
+    /// scene alive.
+    public SceneKey SceneKey = SceneKey.None;
 
     /// The view's UNJITTERED camera, since overlay content must not swim with the temporal
     /// jitter the scene pass uses.

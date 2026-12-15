@@ -177,7 +177,7 @@ public sealed partial class GameEditorPage : UIEditorPage, IPieInstancePage, IGa
         // keys).
         m_viewportSource.Viewport = m_viewport;
         m_viewportSource.ShellInput = m_shellInput;
-        m_input?.SetSourceProvider(ActiveSource, null);
+        m_input?.SetSourceProvider(ActiveSource);
 
         // THIS instance's exit request stops THIS tab's run, whichever tab it is: the behaviour
         // asking fires inside the embedded app's update, which runs before the pages, so the stop
@@ -216,6 +216,10 @@ public sealed partial class GameEditorPage : UIEditorPage, IPieInstancePage, IGa
     public bool IsRunning => m_running;
 
     public Diligent.Scenes.Scene? RunningScene => m_scene;
+
+    /// The running scene's key, which binds this tab's input source to it; None with no scene.
+    private Diligent.Scenes.SceneKey RunningSceneKey =>
+        (m_scene != null) ? m_scene.Key : Diligent.Scenes.SceneKey.None;
 
     public string PieId => m_pieId;
 
@@ -387,7 +391,7 @@ public sealed partial class GameEditorPage : UIEditorPage, IPieInstancePage, IGa
                 && m_viewport.HostedSurface.Focused;
             if (IsScripted || (focused && !anotherPlaytest))
             {
-                m_input.SetSourceProvider(ActiveSource, m_scene);
+                m_input.SetSourceProvider(ActiveSource, RunningSceneKey);
             }
         }
 

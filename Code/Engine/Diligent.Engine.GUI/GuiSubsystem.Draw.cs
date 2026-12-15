@@ -5,6 +5,7 @@ using Diligent.Core.Logging;
 using Diligent.GUI;
 using Diligent.Render;
 using Diligent.RHI;
+using Diligent.Scenes;
 
 using Math = Diligent.Core.Math;
 
@@ -81,7 +82,7 @@ public sealed partial class GuiSubsystem : ISceneOverlay, IScreenOverlay
         GuiSceneTier? tier = null;
         foreach (GuiSceneTier known in m_sceneTiers)
         {
-            if (ReferenceEquals(known.Scene, view.SceneKey))
+            if ((known.Scene != null) && (known.Scene.Key == view.SceneKey))
             {
                 tier = known;
             }

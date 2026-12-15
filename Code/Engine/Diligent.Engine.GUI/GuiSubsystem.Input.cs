@@ -244,10 +244,10 @@ public sealed partial class GuiSubsystem
             return false;
         }
 
-        object? bound = m_input.BoundSceneKey;
-        if (bound != null)
+        SceneKey bound = m_input.BoundSceneKey;
+        if (bound.IsAssigned)
         {
-            return ReferenceEquals(tier.Scene, bound);
+            return (tier.Scene != null) && (tier.Scene.Key == bound);
         }
 
         return m_input.UnboundScenePolicy == UnboundInputScenePolicy.AllScenes;
@@ -257,15 +257,15 @@ public sealed partial class GuiSubsystem
     /// and that run has a tier; the shared tier otherwise.
     private GuiScreenTier InputTier()
     {
-        object? bound = (m_runScreens && (m_input != null)) ? m_input.BoundSceneKey : null;
-        if (bound == null)
+        SceneKey bound = (m_runScreens && (m_input != null)) ? m_input.BoundSceneKey : SceneKey.None;
+        if (!bound.IsAssigned)
         {
             return m_screen;
         }
 
         foreach (GuiSceneTier scene in m_sceneTiers)
         {
-            if (!ReferenceEquals(scene.Scene, bound))
+            if ((scene.Scene == null) || (scene.Scene.Key != bound))
             {
                 continue;
             }

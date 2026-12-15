@@ -6,6 +6,7 @@ using Diligent.Core;
 using Diligent.Profiling;
 using Diligent.RenderGraph;
 using Diligent.RHI;
+using Diligent.Scenes;
 
 namespace Diligent.Render;
 
@@ -472,12 +473,12 @@ public sealed partial class RenderFrame : IDisposable
     /// The scene list draws in every view of that scene; the view list draws ONLY here, which
     /// is what keeps a camera preview's chrome out of the main view.
     ///
-    /// The three opaque handles are OBJECTS where the Beef took `void*`: a C# reference carries
-    /// the same "the renderer never looks inside it" meaning without an unsafe cast at the far
-    /// end.
+    /// The two debug lists are OBJECTS where the Beef took `void*`: the renderer never looks
+    /// inside them. The scene is named by its key, a value, so a view the pool keeps holds no
+    /// scene.
     public RenderView AddView(ExtractedScene? scene, ViewCamera camera, ViewSettings settings,
         TextureViewHandle target, TextureFormat targetFormat, uint width, uint height,
-        object? debugScene = null, object? sceneKey = null, object? debugView = null)
+        object? debugScene = null, SceneKey sceneKey = default, object? debugView = null)
     {
         RenderView view = m_views.Acquire();
         view.Bind(scene, camera, settings, target, targetFormat, width, height);

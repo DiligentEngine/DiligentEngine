@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Diligent.Input;
 using Diligent.Run;
 using Diligent.Runtime;
+using Diligent.Scenes;
 using Diligent.Shell;
 using Xunit;
 
@@ -30,27 +31,26 @@ public sealed class InputSubsystemTests
     public void ThePerSurfaceSceneBindingRidesTheSourceOverride()
     {
         InputSubsystem input = new InputSubsystem(null);
-        Assert.Null(input.BoundSceneKey);
+        Assert.False(input.BoundSceneKey.IsAssigned);
         Assert.True(input.UnboundScenePolicy == UnboundInputScenePolicy.AllScenes,
             "the player's default");
 
         StubSource devices = new StubSource();
 
-        // Any stable identity serves as a key; the Beef compared an address.
-        object sceneStandIn = new object();
+        SceneKey sceneStandIn = new SceneKey(7);
         input.SetSourceProvider(devices, sceneStandIn);
-        Assert.Same(sceneStandIn, input.BoundSceneKey);
+        Assert.Equal(sceneStandIn, input.BoundSceneKey);
         Assert.Same(devices, input.ActiveSource);
 
         // Re-setting without a scene UN-binds: the tab stops playing, its provider stays.
-        input.SetSourceProvider(devices, null);
-        Assert.Null(input.BoundSceneKey);
+        input.SetSourceProvider(devices);
+        Assert.False(input.BoundSceneKey.IsAssigned);
 
         // Clearing the provider always clears the binding, since the shell source is un-bound by
         // definition.
         input.SetSourceProvider(devices, sceneStandIn);
         input.SetSourceProvider(null, sceneStandIn);
-        Assert.Null(input.BoundSceneKey);
+        Assert.False(input.BoundSceneKey.IsAssigned);
 
         input.UnboundScenePolicy = UnboundInputScenePolicy.ScreenTierOnly;
         Assert.Equal(UnboundInputScenePolicy.ScreenTierOnly, input.UnboundScenePolicy);
@@ -64,7 +64,7 @@ public sealed class InputSubsystemTests
         InputSubsystem input = new InputSubsystem(null);
         StubSource tabA = new StubSource();
         StubSource tabB = new StubSource();
-        object keyA = new object();
+        SceneKey keyA = new SceneKey(7);
 
         input.SetSourceProvider(tabA, keyA);
         Assert.Same(tabA, input.ActiveSource);
@@ -72,13 +72,13 @@ public sealed class InputSubsystemTests
         // A NON active tab closing leaves the active override alone.
         input.ClearSourceProviderIf(tabB);
         Assert.Same(tabA, input.ActiveSource);
-        Assert.Same(keyA, input.BoundSceneKey);
+        Assert.Equal(keyA, input.BoundSceneKey);
 
         // The ACTIVE tab closing drops the override and its binding, and the active source falls
         // back to the always valid shell one, so the next pump cannot read a dead source.
         input.ClearSourceProviderIf(tabA);
         Assert.NotSame(tabA, input.ActiveSource);
-        Assert.Null(input.BoundSceneKey);
+        Assert.False(input.BoundSceneKey.IsAssigned);
 
         // Idempotent once cleared.
         input.ClearSourceProviderIf(tabA);

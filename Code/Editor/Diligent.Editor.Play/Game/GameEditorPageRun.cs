@@ -172,7 +172,7 @@ public sealed partial class GameEditorPage
         {
             // An empty map: the run's actions die with it.
             m_input.SetMap(new InputMap());
-            m_input.SetSourceProvider(m_viewportSource, null);
+            m_input.SetSourceProvider(m_viewportSource);
         }
 
         if (m_running && (m_applicationRun != null))
@@ -243,7 +243,7 @@ public sealed partial class GameEditorPage
             m_applicationRun.DestroyScene(s);
         }
 
-        m_input?.SetSourceProvider(ActiveSource, m_scene);
+        m_input?.SetSourceProvider(ActiveSource, RunningSceneKey);
         if (m_scene != null)
         {
             EnsureCamera(m_scene);
@@ -295,7 +295,7 @@ public sealed partial class GameEditorPage
 
         m_viewportSource.Viewport = m_viewport;
         m_viewportSource.ShellInput = m_shellInput;
-        m_input.SetSourceProvider(ActiveSource, m_scene);
+        m_input.SetSourceProvider(ActiveSource, RunningSceneKey);
         m_applicationRun?.SetInputSource(ActiveSource);
 
         Guid mapId = m_context.Project!.Settings.DefaultInputMapId;

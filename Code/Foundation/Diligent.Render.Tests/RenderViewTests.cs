@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.RHI.Null;
+using Diligent.Scenes;
 using Xunit;
 
 using static Diligent.Core.Math;
@@ -355,10 +356,10 @@ public sealed class RenderViewTests
         RenderView view = pool.Acquire();
         view.SetDebugScene(new object());
         view.SetDebugView(new object());
-        view.SetSceneKey(new object());
+        view.SetSceneKey(new SceneKey(7));
 
         pool.Begin();
-        Assert.Null(view.SceneKey);
+        Assert.False(view.SceneKey.IsAssigned);
         Assert.Null(view.DebugScene);
         Assert.Null(view.DebugViewList);
         Assert.Null(view.Scene);
@@ -367,15 +368,15 @@ public sealed class RenderViewTests
     /// The opaque debug and identity slots are carried per view, which is what lets an editor
     /// viewport draw a grid that appears only in it.
     ///
-    /// The Beef handed in the ADDRESSES of three locals, the slots being `void*`; the C# slots are
-    /// objects, so three distinct objects stand in and the check is identity.
+    /// The two debug slots are objects the renderer never looks inside, the check identity; the
+    /// scene key is a value.
     [Fact]
     public void TheOpaqueSlotsAreCarriedPerView()
     {
         RenderView view = new RenderView();
         object sceneDebug = new object();
         object viewDebug = new object();
-        object key = new object();
+        SceneKey key = new SceneKey(7);
 
         view.SetDebugScene(sceneDebug);
         view.SetDebugView(viewDebug);
@@ -383,7 +384,7 @@ public sealed class RenderViewTests
 
         Assert.Same(sceneDebug, view.DebugScene);
         Assert.Same(viewDebug, view.DebugViewList);
-        Assert.Same(key, view.SceneKey);
+        Assert.Equal(key, view.SceneKey);
     }
 
     /// The draw list as it was built before the snapshot's index (each item reached through its

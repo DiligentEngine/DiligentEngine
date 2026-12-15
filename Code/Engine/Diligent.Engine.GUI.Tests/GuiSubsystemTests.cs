@@ -205,7 +205,7 @@ public sealed class GuiSubsystemTests
             Assert.NotNull(pass);
             SceneOverlayView sceneView = new SceneOverlayView
             {
-                SceneKey = level,
+                SceneKey = level.Key,
                 ViewportX = 160,
                 ViewportWidth = 160,
                 ViewportHeight = 180,
@@ -219,8 +219,8 @@ public sealed class GuiSubsystemTests
             Assert.True(device.Counters().Draws > drawsScene);
             Assert.True(Near(root.ViewportSize.X, 160.0f));
 
-            // Another scene's view draws nothing of this one.
-            sceneView.SceneKey = engine;
+            // A view of no scene of the GUI's draws nothing of this one.
+            sceneView.SceneKey = SceneKey.None;
             ulong drawsOther = device.Counters().Draws;
             engine.Gui.Render(pass, sceneView);
             Assert.Equal(drawsOther, device.Counters().Draws);
@@ -230,7 +230,7 @@ public sealed class GuiSubsystemTests
             SceneRoot? emptyRoot = engine.Gui.SceneRootFor(empty);
             Assert.NotNull(emptyRoot);
             Float2 before = emptyRoot.ViewportSize;
-            sceneView.SceneKey = empty;
+            sceneView.SceneKey = empty.Key;
             engine.Gui.Render(pass, sceneView);
             Assert.True(emptyRoot.ViewportSize == before,
                 "no canvas, no billboard: nothing done");

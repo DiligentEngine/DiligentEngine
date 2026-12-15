@@ -170,11 +170,11 @@ public sealed class GuiInputTests
         Assert.Same(hud, engine.Gui.ActiveInputRoot);
 
         // An editor Game tab on the other scene.
-        engine.Input.SetSourceProvider(engine.Devices, other);
+        engine.Input.SetSourceProvider(engine.Devices, other.Key);
         engine.Frame();
         Assert.NotSame(hud, engine.Gui.ActiveInputRoot);
         Assert.False(engine.Gui.PointerOverGui);
-        engine.Input.SetSourceProvider(engine.Devices, level);
+        engine.Input.SetSourceProvider(engine.Devices, level.Key);
         engine.Frame();
         Assert.Same(hud, engine.Gui.ActiveInputRoot);
         engine.Scenes.DestroyScene(other);
