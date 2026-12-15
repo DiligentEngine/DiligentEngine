@@ -28,21 +28,18 @@
     <Compile Include="src\*.cs" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+  <ItemGroup>
     <!-- The dxcompiler the engine already vendors, beside whatever loads this. One copy in the
          repo while both trees are here: the Beef build and this one read the same dist.
          dxil.dll signs a DXIL container, and DXC loads it by name from the same folder: without
          it a DXIL compile still succeeds but the container is unsigned, which a driver refuses.
          SPIR-V output does not involve it. -->
-    <Content Include="dist\bin\x64\dxcompiler.dll"
-             Link="dxcompiler.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
-    <Content Include="dist\bin\x64\dxil.dll"
-             Link="dxil.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <NativeRuntimeLibrary Include="dist\bin\x64\dxcompiler.dll" RuntimeIdentifier="win-x64" />
+    <NativeRuntimeLibrary Include="dist\bin\x64\dxil.dll" RuntimeIdentifier="win-x64" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(OS)' != 'Windows_NT'">
-    <Content Include="dist\lib\linux-x64\libdxcompiler.so"
-             Link="libdxcompiler.so" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  <ItemGroup>
+    <NativeRuntimeLibrary Include="dist\lib\linux-x64\libdxcompiler.so" RuntimeIdentifier="linux-x64" />
   </ItemGroup>
 
 </Project>

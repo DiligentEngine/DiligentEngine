@@ -19,18 +19,16 @@
     <Compile Include="src\*.cs" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+  <ItemGroup>
     <!-- ONE shared library for all four tiers: the wrapper's CMake builds them combined
          (BUILD_COMBINED, see Dependencies/build-shared.ps1), so Recast, Detour, DetourCrowd and
          DebugUtils all resolve against this. -->
-    <Content Include="dist\Release-Win64\recastnavigation-c.dll"
-             Link="recastnavigation-c.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <NativeRuntimeLibrary Include="dist\Release-Win64\recastnavigation-c.dll" RuntimeIdentifier="win-x64" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(OS)' != 'Windows_NT'">
+  <ItemGroup>
     <!-- The same library from build-shared.sh on Linux, named as the loader looks for it. -->
-    <Content Include="dist\Release-Linux64\librecastnavigation-c.so"
-             Link="librecastnavigation-c.so" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <NativeRuntimeLibrary Include="dist\Release-Linux64\librecastnavigation-c.so" RuntimeIdentifier="linux-x64" />
   </ItemGroup>
 
 </Project>

@@ -29,18 +29,16 @@
     <Compile Include="src\*.cs" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+  <ItemGroup>
     <!-- The wgpu-native the repository already vendors, beside whatever loads this. One
          copy while both trees are here: the Beef build and this one read the same dist,
          as SDL3-Net reads its own. Windows also needs the import library beside the
          DLL, which the wgpu-native release carries. -->
-    <Content Include="dist\lib\x64\wgpu_native.dll"
-             Link="wgpu_native.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <NativeRuntimeLibrary Include="dist\lib\x64\wgpu_native.dll" RuntimeIdentifier="win-x64" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(OS)' != 'Windows_NT'">
-    <Content Include="dist\lib\linux-x64\libwgpu_native.so"
-             Link="libwgpu_native.so" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  <ItemGroup>
+    <NativeRuntimeLibrary Include="dist\lib\linux-x64\libwgpu_native.so" RuntimeIdentifier="linux-x64" />
   </ItemGroup>
 
 </Project>

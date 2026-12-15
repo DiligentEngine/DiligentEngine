@@ -23,17 +23,15 @@
     <Compile Include="src\*.cs" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+  <ItemGroup>
     <!-- The sheenbidi the dependency's own build-shared script produced, beside whatever loads
          this. One copy in the repo while both trees are here. -->
-    <Content Include="dist\Release-Win64\sheenbidi.dll"
-             Link="sheenbidi.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <NativeRuntimeLibrary Include="dist\Release-Win64\sheenbidi.dll" RuntimeIdentifier="win-x64" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(OS)' != 'Windows_NT'">
+  <ItemGroup>
     <!-- The same library from build-shared.sh on Linux, named as the loader looks for it. -->
-    <Content Include="dist\Release-Linux64\libsheenbidi.so"
-             Link="libsheenbidi.so" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <NativeRuntimeLibrary Include="dist\Release-Linux64\libsheenbidi.so" RuntimeIdentifier="linux-x64" />
   </ItemGroup>
 
 </Project>

@@ -23,15 +23,13 @@
     <Compile Include="src\*.cs" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
-    <Content Include="dist\Release-Win64\cimgui.dll"
-             Link="cimgui.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  <ItemGroup>
+    <NativeRuntimeLibrary Include="dist\Release-Win64\cimgui.dll" RuntimeIdentifier="win-x64" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(OS)' != 'Windows_NT'">
+  <ItemGroup>
     <!-- The same library from build-shared.sh on Linux, named as the loader looks for it. -->
-    <Content Include="dist\Release-Linux64\libcimgui.so"
-             Link="libcimgui.so" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <NativeRuntimeLibrary Include="dist\Release-Linux64\libcimgui.so" RuntimeIdentifier="linux-x64" />
   </ItemGroup>
 
 </Project>

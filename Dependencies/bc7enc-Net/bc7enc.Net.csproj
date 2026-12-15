@@ -18,15 +18,13 @@
     <Compile Include="src\*.cs" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
-    <Content Include="dist\Release-Win64\bc7enc-c.dll"
-             Link="bc7enc-c.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  <ItemGroup>
+    <NativeRuntimeLibrary Include="dist\Release-Win64\bc7enc-c.dll" RuntimeIdentifier="win-x64" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(OS)' != 'Windows_NT'">
+  <ItemGroup>
     <!-- The same library from build-shared.sh on Linux, named as the loader looks for it. -->
-    <Content Include="dist\Release-Linux64\libbc7enc-c.so"
-             Link="libbc7enc-c.so" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <NativeRuntimeLibrary Include="dist\Release-Linux64\libbc7enc-c.so" RuntimeIdentifier="linux-x64" />
   </ItemGroup>
 
 </Project>

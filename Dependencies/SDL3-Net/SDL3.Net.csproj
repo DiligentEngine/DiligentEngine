@@ -26,12 +26,11 @@
     <Compile Include="src\*.cs" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+  <ItemGroup>
     <!-- The SDL3 the engine already vendors, beside whatever loads this. One copy of SDL in the
          repo while both trees are here: the Beef build and this one read the same dist. Linux
          takes SDL3 from the system, as this dependency's own README says it does there. -->
-    <Content Include="dist\SDL3-3.4.0\lib\x64\SDL3.dll"
-             Link="SDL3.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <NativeRuntimeLibrary Include="dist\SDL3-3.4.0\lib\x64\SDL3.dll" RuntimeIdentifier="win-x64" />
   </ItemGroup>
 
 </Project>

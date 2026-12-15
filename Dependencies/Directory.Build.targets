@@ -1,0 +1,8 @@
+<Project>
+
+  <!-- The engine's targets, as the props beside this import the engine's props: a binding packs
+       its native libraries the way every module does. -->
+
+  <Import Project="..\Code\Directory.Build.targets" />
+
+</Project>

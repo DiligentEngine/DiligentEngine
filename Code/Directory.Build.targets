@@ -92,4 +92,106 @@
              Text="Diligent: linking @(_DiligentWasmArchiveUnique->Count()) native archive(s) from the reference graph: @(_DiligentWasmArchiveUnique->'%(Filename)', ', ')" />
   </Target>
 
+  <!-- A NATIVE LIBRARY A BINDING LOADS AT RUN TIME, declared once per platform:
+
+           <ItemGroup>
+             <NativeRuntimeLibrary Include="dist\Release-Win64\joltc.dll" RuntimeIdentifier="win-x64" />
+             <NativeRuntimeLibrary Include="dist\Release-Linux64\libjoltc.so" RuntimeIdentifier="linux-x64" />
+           </ItemGroup>
+
+       A build copies the one for the platform it builds for beside the output, as a content file
+       does, and everything that references the binding gets it the same way. A pack carries every
+       one that exists at runtimes/<rid>/native/, where NuGet hands a game the library for its own
+       platform; as plain content the package gave a game whatever the packing machine had, Linux
+       alone. A platform's library is built by the machine that needs it (build-all-native), so a
+       pack on one machine has only that machine's, and says which are missing; a release pack sets
+       DiligentPackRequiresEveryNative and fails on one. -->
+
+  <PropertyGroup>
+    <_DiligentNativeRid>$(RuntimeIdentifier)</_DiligentNativeRid>
+    <_DiligentNativeRid Condition="'$(_DiligentNativeRid)' == ''">$(NETCoreSdkRuntimeIdentifier)</_DiligentNativeRid>
+    <!-- Content is copied beside a build, never packed: a package's files are the ones the
+         target below places. Marking the copy Pack="false" instead would exclude the same file
+         from its runtimes/ path as well, since NuGet excludes by file. -->
+    <IncludeContentInPack>false</IncludeContentInPack>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);DiligentPackNativeFiles</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
+  <!-- In a target because the choice reads each item's metadata, which evaluation cannot. Before
+       AssignTargetPaths, which is where content becomes something to copy, for this project and for
+       every project that asks it for its copy items. -->
+  <Target Name="DiligentNativeRuntimeContent"
+          BeforeTargets="AssignTargetPaths"
+          Condition="'@(NativeRuntimeLibrary)' != ''">
+    <ItemGroup>
+      <Content Include="@(NativeRuntimeLibrary)"
+               Condition="'%(NativeRuntimeLibrary.RuntimeIdentifier)' == '$(_DiligentNativeRid)'"
+               Link="%(Filename)%(Extension)"
+               CopyToOutputDirectory="PreserveNewest"
+               Visible="false" />
+    </ItemGroup>
+  </Target>
+
+  <!-- THE PACKAGE'S NATIVE FILES: the run time libraries by platform, and the wasm archives with
+       the targets that link them.
+
+       A browser host from packages has no project graph to walk, so each package that declares
+       archives carries a buildTransitive targets file that adds them to the link, with the module
+       name its binding imports (see DiligentCollectWasmNativeArchives below for why the name has
+       to be given). The archives go under native/browser-wasm/ rather than runtimes/, which NuGet
+       would treat as files to copy beside the app. -->
+  <Target Name="DiligentPackNativeFiles">
+    <ItemGroup>
+      <_DiligentNativeMissing Include="@(NativeRuntimeLibrary)" Condition="!Exists('%(NativeRuntimeLibrary.FullPath)')" />
+      <TfmSpecificPackageFile Include="@(NativeRuntimeLibrary)"
+                              Condition="Exists('%(NativeRuntimeLibrary.FullPath)')"
+                              PackagePath="runtimes/%(NativeRuntimeLibrary.RuntimeIdentifier)/native/%(NativeRuntimeLibrary.Filename)%(NativeRuntimeLibrary.Extension)" />
+    </ItemGroup>
+
+    <Error Condition="'@(_DiligentNativeMissing)' != '' and '$(DiligentPackRequiresEveryNative)' == 'true'"
+           Text="$(PackageId): no native library for %(_DiligentNativeMissing.RuntimeIdentifier) at %(_DiligentNativeMissing.Identity); build it with Dependencies/build-all-native first." />
+    <Message Importance="high"
+             Condition="'@(_DiligentNativeMissing)' != '' and '$(DiligentPackRequiresEveryNative)' != 'true'"
+             Text="$(PackageId): packed without %(_DiligentNativeMissing.RuntimeIdentifier), whose library this machine has not built." />
+
+    <ItemGroup Condition="'@(WasmNativeArchive)' != ''">
+      <TfmSpecificPackageFile Include="@(WasmNativeArchive)"
+                              PackagePath="native/browser-wasm/%(WasmNativeArchive.Filename)%(WasmNativeArchive.Extension)" />
+
+      <_DiligentWasmModule Include="%(WasmNativeArchive.PInvokeModule)"
+                           Condition="'%(WasmNativeArchive.PInvokeModule)' != ''" />
+      <_DiligentWasmModule Include="$([System.Text.RegularExpressions.Regex]::Replace('%(WasmNativeArchive.Filename)', '^lib', ''))"
+                           Condition="'%(WasmNativeArchive.PInvokeModule)' == ''" />
+
+      <_DiligentWasmTargetsLine Include="&lt;Project&gt;" />
+      <_DiligentWasmTargetsLine Include="&lt;ItemGroup Condition=&quot;'%24(RuntimeIdentifier)' == 'browser-wasm'&quot;&gt;" />
+      <_DiligentWasmTargetsLine Include="&lt;NativeFileReference Include=&quot;%24(MSBuildThisFileDirectory)../native/browser-wasm/%(WasmNativeArchive.Filename)%(WasmNativeArchive.Extension)&quot; /&gt;" />
+    </ItemGroup>
+
+    <RemoveDuplicates Inputs="@(_DiligentWasmModule)" Condition="'@(WasmNativeArchive)' != ''">
+      <Output TaskParameter="Filtered" ItemName="_DiligentWasmModuleUnique" />
+    </RemoveDuplicates>
+
+    <PropertyGroup Condition="'@(WasmNativeArchive)' != ''">
+      <_DiligentWasmTargetsFile>$(IntermediateOutputPath)$(PackageId).buildTransitive.targets</_DiligentWasmTargetsFile>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'@(WasmNativeArchive)' != ''">
+      <_DiligentWasmTargetsLine Include="@(_DiligentWasmModuleUnique->'&lt;_WasmPInvokeModules Include=&quot;%(Identity)&quot; /&gt;')" />
+      <_DiligentWasmTargetsLine Include="&lt;/ItemGroup&gt;" />
+      <_DiligentWasmTargetsLine Include="&lt;/Project&gt;" />
+    </ItemGroup>
+
+    <WriteLinesToFile Condition="'@(WasmNativeArchive)' != ''"
+                      File="$(_DiligentWasmTargetsFile)"
+                      Lines="@(_DiligentWasmTargetsLine)"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+
+    <ItemGroup Condition="'@(WasmNativeArchive)' != ''">
+      <TfmSpecificPackageFile Include="$(_DiligentWasmTargetsFile)"
+                              PackagePath="buildTransitive/$(PackageId).targets" />
+    </ItemGroup>
+  </Target>
+
 </Project>

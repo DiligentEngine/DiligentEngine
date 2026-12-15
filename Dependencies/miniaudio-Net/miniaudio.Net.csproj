@@ -23,18 +23,16 @@
     <Compile Include="src\*.cs" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+  <ItemGroup>
     <!-- The miniaudio this project's own build script produced, beside whatever loads this. The
          native half lives here now: the Beef binding it used to come from is gone, and
          `build-native.sh` with the vendored sources moved in with it. -->
-    <Content Include="dist\Release-Win64\miniaudio.dll"
-             Link="miniaudio.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <NativeRuntimeLibrary Include="dist\Release-Win64\miniaudio.dll" RuntimeIdentifier="win-x64" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(OS)' != 'Windows_NT'">
+  <ItemGroup>
     <!-- The same library from build-shared.sh on Linux, named as the loader looks for it. -->
-    <Content Include="dist\Release-Linux64\libminiaudio.so"
-             Link="libminiaudio.so" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <NativeRuntimeLibrary Include="dist\Release-Linux64\libminiaudio.so" RuntimeIdentifier="linux-x64" />
   </ItemGroup>
 
 </Project>
