@@ -4826,7 +4826,7 @@ module by decision 34, and its row below says what that means.
       plugins' settings among them (`SettingFields.ForEachPluginAsset`), and where an enabled
       plugin's content is linked from (`PluginContentLinks`).
       THREE DIVERGENCES. The engine's own IDENTITY is this tree's: the product name is
-      `DiligentEngine` and the release repository `jayrulez/DiligentEngine`, because the constant
+      `DiligentEngine` and the release repository `DiligentEngine/DiligentEngine`, because the constant
       says which engine authored a project and where its releases are, and this is not that engine.
       `SettingFields.Address`, which handed out a pointer into a record from a field's offset, does
       NOT come: `GetValue` and `SetValue` are the same read and write without the arithmetic, and

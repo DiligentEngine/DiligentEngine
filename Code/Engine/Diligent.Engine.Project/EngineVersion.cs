@@ -45,7 +45,7 @@ public static class EngineVersion
 
     /// The GitHub repository (owner/name) whose releases carry what this engine downloads for its
     /// own version, such as the sample games. Kept here beside the version for the same reason.
-    public const string ReleaseRepository = "jayrulez/DiligentEngine";
+    public const string ReleaseRepository = "DiligentEngine/DiligentEngine";
 
     /// Where `file` attached to this engine's own release is downloaded from: release v&lt;version&gt;
     /// of ReleaseRepository, the version with its label (the release's tag, v0.1.0-beta). A build
