@@ -35,6 +35,15 @@ public static class PluginRegistry
     public static ReadOnlySpan<PluginPart> Parts =>
         s_parts is not null ? s_parts.ToArray() : ReadOnlySpan<PluginPart>.Empty;
 
+    /// The parts `matches` picks taken back out, answering how many: a project's own parts, which
+    /// came with its code and go before that code unloads, since a part kept here keeps its
+    /// assembly loaded.
+    public static int Forget(Predicate<PluginPart> matches)
+    {
+        ArgumentNullException.ThrowIfNull(matches);
+        return (s_parts is not null) ? s_parts.RemoveAll(matches) : 0;
+    }
+
     /// Everything registered dropped, which only a test that stands up its own set wants.
     ///
     /// Beef deleted the list with the program and nothing else could clear it, since a Beef part

@@ -217,6 +217,21 @@ public class PluginRegistryTests : IDisposable
         }
     }
 
+    /// A project's own parts come with its code and go before it unloads: exactly those the test
+    /// picks, the rest left registered.
+    [Fact]
+    public void ForgettingTakesOutOnlyThePartsPicked()
+    {
+        TestPart own = new TestPart("own");
+        int before = PluginRegistry.Parts.Length;
+        PluginRegistry.Register(own);
+
+        Assert.Equal(1, PluginRegistry.Forget(part => ReferenceEquals(part, own)));
+        Assert.Equal(before, PluginRegistry.Parts.Length);
+        Assert.NotNull(ProbePart.Of("probe", PluginPartKind.Engine));
+        Assert.Equal(0, PluginRegistry.Forget(part => ReferenceEquals(part, own)));
+    }
+
     /// The plugins linked, once each however many parts they have, sorted by id with the version
     /// their manifest names: a player's --plugins.
     [Fact]
