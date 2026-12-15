@@ -1,7 +1,7 @@
 # Shipping: packages, the launcher, projects and players
 
-**Status: IN PROGRESS, 2026-12-14.** S0 is done and S1 is built, its CI not yet run; the sections
-after the phases say what each found and built. The phases are the order of work, and each one
+**Status: IN PROGRESS, 2026-12-14.** S0 and S1 are done; the sections after the phases say what
+each found and built. The phases are the order of work, and each one
 starts with what it has to measure.
 
 How the engine reaches the people who use it, and how their projects reach the engine: what is
@@ -259,7 +259,9 @@ The three spikes, on Linux with the .NET 11 SDK, from a Debug build of master.
   runner, cached on a hash of their sources and build scripts, fetches the prebuilt ones (wgpu-native,
   DXC, SDL3 on Windows: `Dependencies/fetch-prebuilt.py`), and packs. A push to master packs; a tag
   `v<version>` packs the release and pushes it to the org's GitHub Packages feed, as does a run by
-  hand with `push` set.
+  hand with `push` set. Its first green run took nine minutes with nothing cached (the
+  Linux and Windows libraries in about three each, then the pack in four) and packed 231 packages
+  with both platforms' libraries in every binding.
 - **The repository moved** to the DiligentEngine organisation and is public, so the feed is the
   organisation's from its first package and no project's NuGet.config changes later. Reading a
   GitHub Packages feed still takes a token, public or not; the launcher's answer to that is S7's.
