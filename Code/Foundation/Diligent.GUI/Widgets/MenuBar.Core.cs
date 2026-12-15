@@ -142,14 +142,20 @@ public partial class MenuBar : UIWidget
     public Menu AddMenu(ReadOnlySpan<char> text)
     {
         Menu menu = new Menu();
-        AdoptMenu(menu, text);
+        _ = AddEntry(menu, text, ownsMenu: true);
         return menu;
     }
 
-    /// Takes `menu`, made elsewhere, under a new button titled `text`.
+    /// Takes `menu`, made elsewhere, under a new button titled `text`. The menu stays its maker's:
+    /// ClearMenus lets go of it without ending it.
     public Menu AdoptMenu(Menu menu, ReadOnlySpan<char> text)
     {
         ArgumentNullException.ThrowIfNull(menu);
+        return AddEntry(menu, text, ownsMenu: false);
+    }
+
+    private Menu AddEntry(Menu menu, ReadOnlySpan<char> text, bool ownsMenu)
+    {
 
         Button button = new Button { Text = text.ToString() };
         ShareTextStyle(button, false);
@@ -165,22 +171,32 @@ public partial class MenuBar : UIWidget
         menu.SetOnClosed(reason => OnMenuClosed(menu));
 
         AddChild(button);
-        m_entries.Add(new BarEntry(button, menu));
+        m_entries.Add(new BarEntry(button, menu, ownsMenu));
         Relayout();
         return menu;
     }
 
     /// Its menus, none. An open one closes first.
+    ///
+    /// ENDED, NOT ONLY REMOVED: the buttons the bar made, and the menus it made, are disposed. A
+    /// removed node lives on until nothing holds it, and what a menu's items capture (an action, a
+    /// creator) with it; an editor rebuilding its menus as a plugin's code unloads needs the old
+    /// ones gone now, or that code stays loaded.
     public void ClearMenus()
     {
         m_current?.Close();
 
         foreach (BarEntry e in m_entries)
         {
-            e.BarButton!.RemoveFromParent();
+            e.BarButton!.Dispose();
 
-            // It may outlive the bar, so it tells it nothing now.
+            // One made elsewhere may outlive the bar, so it tells it nothing now and is left to
+            // its maker.
             e.BarMenu!.SetOnClosed(null);
+            if (e.OwnsMenu)
+            {
+                e.BarMenu.Dispose();
+            }
         }
 
         m_entries.Clear();
@@ -358,10 +374,11 @@ public partial class MenuBar : UIWidget
 
     private partial struct BarEntry
     {
-        public BarEntry(Button button, Menu menu)
+        public BarEntry(Button button, Menu menu, bool ownsMenu)
         {
             BarButton = button;
             BarMenu = menu;
+            OwnsMenu = ownsMenu;
         }
 
         /// Its child.
@@ -369,5 +386,8 @@ public partial class MenuBar : UIWidget
 
         /// Held by the bar.
         public Menu? BarMenu { get; }
+
+        /// Whether the bar made the menu (AddMenu), and so ends it as it clears.
+        public bool OwnsMenu { get; }
     }
 }

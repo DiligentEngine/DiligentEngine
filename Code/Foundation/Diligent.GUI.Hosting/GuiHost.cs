@@ -157,6 +157,20 @@ public sealed partial class GuiHost : IDisposable
     /// The style manager every root is styled through: the theme, the application's sheet.
     public StyleManager Styles => m_styles;
 
+    /// Every style manager of the host's (its own, each pane's) drops what it keeps for widgets
+    /// gone from their GUI, now (StyleManager.ForgetGone).
+    public void ForgetGone()
+    {
+        m_styles.ForgetGone();
+        foreach (Attached attached in m_attached)
+        {
+            foreach (GuiWindowData.Pane pane in attached.Data.Panes)
+            {
+                pane.Styles?.ForgetGone();
+            }
+        }
+    }
+
     /// The baker every window's SVG skins draw from; null without a device or shaders. The host's.
     public GpuPictureBaker? Baker { get; }
 

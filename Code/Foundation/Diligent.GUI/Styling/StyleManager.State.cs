@@ -298,6 +298,11 @@ public partial class StyleManager
         m_allDirty = true;
     }
 
+    /// Drops what it keeps for every widget gone from its GUI, NOW rather than at the next sweep:
+    /// a host that has just let go of widgets whose callbacks hold something that must go too
+    /// (the editor's menus after a plugin's code unloads) cannot wait for the table to double.
+    public void ForgetGone() => SweepGone();
+
     /// Drops what it keeps for `widget`.
     public void Forget(Node widget)
     {

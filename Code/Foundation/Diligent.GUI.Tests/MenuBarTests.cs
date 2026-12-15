@@ -268,4 +268,24 @@ public class MenuBarTests
         Assert.Equal(1, bed.Bar.MenuCount);
         Assert.Same(view, bed.Bar.MenuAt(0));
     }
+
+    /// Cleared, the bar ENDS what it made (its buttons, the menus AddMenu made), so nothing of them
+    /// lives on in a cache: an editor rebuilding its menus as a plugin's code unloads needs the old
+    /// items, and what they capture, gone. A menu made elsewhere and adopted is its maker's, and
+    /// stays.
+    [Fact]
+    public void ClearingEndsWhatTheBarMadeAndLeavesAnAdoptedMenu()
+    {
+        MenuBarBed bed = new MenuBarBed();
+        Menu made = bed.FileMenu;
+        Menu adopted = new Menu();
+        _ = bed.Bar.AdoptMenu(adopted, "Tools");
+        Node madeButton = bed.Bar.GetChildAt(0)!;
+
+        bed.Bar.ClearMenus();
+
+        Assert.True(made.IsDisposed);
+        Assert.True(madeButton.IsDisposed);
+        Assert.False(adopted.IsDisposed);
+    }
 }
