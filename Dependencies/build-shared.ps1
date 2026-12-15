@@ -29,7 +29,7 @@ $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
 $bindings = @(
-    @{ Dependency = "    @{ Dependency = "astcenc-Net";          Source = ".";                  Target = "astcenc";              Output = "astcenc" }
+    @{ Dependency = "astcenc-Net";          Source = ".";                  Target = "astcenc";              Output = "astcenc" }
     @{ Dependency = "bc7enc-Net";           Source = "bc7enc-c";           Target = "bc7enc-c";             Output = "bc7enc-c" }
     @{ Dependency = "bcdec-Net";            Source = "bcdec-c";            Target = "bcdec-c";              Output = "bcdec-c" }
     @{ Dependency = "cgltf-Net";            Source = ".";                  Target = "cgltf_static";         Output = "cgltf" }
