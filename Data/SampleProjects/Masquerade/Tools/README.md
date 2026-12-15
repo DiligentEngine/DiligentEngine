@@ -38,18 +38,19 @@ the project's `Sources/`.
    imported into `UI/Glyphs`) and `portraits.py` (each costume's head and shoulders, rendered by
    `blender/guest.py` and imported into `UI/Portraits`, for the HUD's mark); then `importui.py`
    checks the screens with `gui_validate` and imports them (`ui/*.xml` on the engine GUI, over
-   `ui/MasqueradeSheet.css`, made the project's GUI sheet), filling each document's and the
-   sheet's `{{Texture:PadSouth}}`-style asset ids. `render.py --draft` (with `--project <dir>` for
-   a fresh copy of the game, which needs `Code/Masquerade.csproj` copied in first) writes the
-   behaviours' code into `Code/` from the templates in `scripts/` and builds it; the maps it names
-   are nil ids until the last run of render.py. The editor builds and loads the game's code when it
-   OPENS the project, so reopen it here; then `behaviors.py` makes one behaviour class asset per
-   class the code registers, and the project's run behaviour (`Masquerade`: the title, the HUD,
-   pause, the results, the best round in the save). It takes the place of importing a script: a
-   script file WAS its own asset, and a C# class is not. The classes: a guest (`Guest`: wandering,
-   talking and dancing to the cues; a bot is one too), the player (`Player`), the round (`Ball`:
-   four hunters in a ring of targets, tagging, the mask's flare, the bots' hunting, the scores),
-   the orchestra, its cues and their music (`Orchestra`), and the camera (`CameraRig`).
+   `ui/MasqueradeSheet.css`, made the project's GUI sheet), filling each document's and the sheet's
+   `{{Texture:PadSouth}}`-style asset ids. `render.py --draft` (with `--project <dir>` for a fresh
+   copy of the game, which needs the game's package, `Code/Masquerade/`, copied in first) writes the
+   behaviours' code into `Code/Masquerade/Masquerade.Engine/` from the templates in `scripts/` and
+   builds it; the maps it names are nil ids until the last run of render.py. The editor builds and
+   loads the game's code when it OPENS the project, so reopen it here; then `behaviors.py` makes one
+   behaviour class asset per class the code registers, and the project's run behaviour
+   (`Masquerade`: the title, the HUD, pause, the results, the best round in the save). It takes the
+   place of importing a script: a script file WAS its own asset, and a C# class is not. The classes:
+   a guest (`Guest`: wandering, talking and dancing to the cues; a bot is one too), the player
+   (`Player`), the round (`Ball`: four hunters in a ring of targets, tagging, the mask's flare, the
+   bots' hunting, the scores), the orchestra, its cues and their music (`Orchestra`), and the camera
+   (`CameraRig`).
 4. **The maps**: `maps.py` writes each map's scene (the Palace, the Canal and the Gardens): the
    ground, walls and props with their colliders, the lights, the places guests go, the orchestra,
    150 guests drawn as instances of their costumes (grouped by costume under the Crowd), the four
@@ -58,9 +59,10 @@ the project's `Sources/`.
 5. **Export**: `presets.py` writes the export presets (the Linux desktop, the Steam Deck, the
    Windows desktop and the Web, each shipping the credits).
 6. **The behaviours' asset ids**: `render.py` fills each template's `{{Type:Name}}` placeholders
-   with the ids now made, writes the project's `Code/<Name>.cs` and builds the game's project;
-   `render.py --check` reports without writing. Reopen the project afterwards: a run started
-   before the build is yesterday's assembly with yesterday's ids, and nothing says so.
+   with the ids now made, writes the project's `Code/Masquerade/Masquerade.Engine/<Name>.cs` and
+   builds the game's Engine part; `render.py --check` reports without writing. Reopen the project
+   afterwards: a run started before the build is yesterday's assembly with yesterday's ids, and
+   nothing says so.
 
 `scenegen.py` (the scene document writer) and `mcp.py` (the MCP client) are the helpers the others
 share. `Code/Tools/comparecontent.py` checks this project's authored values against the ones the

@@ -11,7 +11,8 @@ goes to generated/ui/), and by the nil id when there is no such asset yet.
 
 WHAT THE PORT CHANGED. This was importscripts.py, and it imported the game's AngelScript too, one
 asset per file, filled the same way. The game's classes are C# now: render.py writes them into
-Code/Masquerade/ and builds them, and behaviors.py makes the class assets the scenes name.
+Code/Masquerade/Masquerade.Engine/ and builds them, and behaviors.py makes the class assets the
+scenes name.
 """
 import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))

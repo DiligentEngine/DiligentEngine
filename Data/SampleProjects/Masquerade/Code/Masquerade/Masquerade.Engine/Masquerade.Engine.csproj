@@ -1,8 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Masquerade's own code: the six behaviour classes the editor builds and registers when
-       the project opens, one per file, written by Tools/render.py from the templates in
+  <!-- Masquerade's own code, the Engine part of the project's own plugin package
+       (Code/Masquerade/Plugin.xml): the six behaviour classes the editor builds and registers
+       when the project opens, one per file, written by Tools/render.py from the templates in
        Tools/scripts. -->
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary. -->
+    <EmbeddedResource Include="../Plugin.xml" LogicalName="Masquerade.Engine.Plugin.xml" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Diligent.Game" Version="$(DiligentVersion)" />
