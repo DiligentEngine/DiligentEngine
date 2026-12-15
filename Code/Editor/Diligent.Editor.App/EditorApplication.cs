@@ -569,6 +569,9 @@ public sealed class EditorApplication : IApplication, IDisposable
         mcpServices.OpenPage = id => m_pages.Open(id);
         mcpServices.ClosePage = page => m_pages.Close(page);
         mcpServices.OpenCode = (file, line, column) => m_codeOpener.Open(file, line, column);
+        mcpServices.ReloadCode = (out string why) => m_session.RequestCodeReload(asked: true, out why);
+        mcpServices.ReloadAnswered = (int request, out bool loaded, out string message) =>
+            m_session.CodeReloadAnswered(request, out loaded, out message);
 
         // An agent's delete is the browser's own: its pages closed, the default scene let go.
         mcpServices.DeleteAsset = id => m_assetOps.DeleteOne(id);
@@ -818,6 +821,9 @@ public sealed class EditorApplication : IApplication, IDisposable
         {
             m_cookService.Update(line => m_context.SetStatus(line));
             m_export?.Pump();
+
+            // The project's code: its watch swept off the frame, a settled change reloaded.
+            m_session.PollCode();
         }
 
         // The editor's long work: the import previews' reads, done off this thread; their

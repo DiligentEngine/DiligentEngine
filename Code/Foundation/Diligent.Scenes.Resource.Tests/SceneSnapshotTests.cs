@@ -75,6 +75,40 @@ public class SceneSnapshotTests
         Assert.Equal(-4.25f, world.Block.Gravity);
     }
 
+    /// A plugin's code reloaded under an open scene, as the editor does it: the scene was read
+    /// before the plugin's manager existed, its records resolved when the manager came, a value
+    /// was then edited; the scene is captured, the manager goes with the old code and the new
+    /// code's comes, and the restore keeps the EDITED value, not the one the file was read with.
+    [Fact]
+    public void AnEditKeptAcrossThePluginsManagerBeingReplaced()
+    {
+        using Scene source = new Scene();
+        HealthManager sourceManager = source.AddSystem<HealthManager>();
+        sourceManager.Add(source.CreateEntity("Hero")).Value = 64.0f;
+        XmlSerializer writer = new XmlSerializer();
+        SceneSerializer.SerializeScene(writer, source, ScenePrefabMode.Referenced, true,
+            SceneStreamEncoding.Text);
+        XmlDocument document = new XmlDocument();
+        Assert.Equal(XmlResult.Ok, document.Parse(writer.GetOutput()));
+
+        using Scene scene = new Scene();
+        SceneSerializer.SerializeScene(new XmlSerializer(document), scene,
+            ScenePrefabMode.Referenced, true, SceneStreamEncoding.Text);
+        HealthManager first = scene.AddSystem<HealthManager>();
+        SceneResolve.ResolveUnresolvedComponents(scene, first);
+        EntityHandle hero = scene.FindEntityByName("Hero");
+        first.Get(hero).Value = 99.0f;
+
+        SceneSnapshot? snapshot = SceneSnapshot.Capture(scene);
+        Assert.NotNull(snapshot);
+        scene.RemoveSystem<HealthManager>();
+        HealthManager second = scene.AddSystem<HealthManager>();
+        Assert.True(snapshot.Restore(scene).IsOk);
+
+        hero = scene.FindEntityByName("Hero");
+        Assert.Equal(99.0f, second.Get(hero).Value);
+    }
+
     [Fact]
     public void ASnapshotKeepsATextScenesUnresolvedRecordsAndResolvesThemOnceThePluginIsBack() =>
         SnapshotKeepsUnresolved(true);

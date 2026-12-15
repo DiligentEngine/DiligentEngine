@@ -846,6 +846,25 @@ public class PreferencesDialogTests
         Assert.Equal("subl {file}:{line}:{column}", stored.FileCommand);
     }
 
+    [Fact]
+    public void ReloadOnSaveIsOnByDefaultAndSaveStoresIt()
+    {
+        using Bed bed = new Bed();
+        Assert.True(EditorCodeEditorSettings.ReloadsOnSave(null));
+        Assert.True(EditorCodeEditorSettings.ReloadsOnSave(bed.Store));
+        Assert.True(bed.Dialog.Open(bed.Root));
+        CheckBox reload = Part<CheckBox>(bed.Window, "pref-code-reload");
+        Assert.True(reload.Checked);
+
+        reload.Checked = false;
+        Assert.True(bed.Dialog.Save());
+        Assert.False(EditorCodeEditorSettings.ReloadsOnSave(bed.Store));
+
+        // Shown as stored when opened again.
+        Assert.True(bed.Dialog.Open(bed.Root));
+        Assert.False(reload.Checked);
+    }
+
     private static T Part<T>(Node node, string id)
         where T : Node
     {

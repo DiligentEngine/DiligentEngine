@@ -274,6 +274,10 @@ public interface IGameRunPage
 {
     /// A run is going, or waits on the cook to start.
     bool HoldsPlaySaves { get; }
+
+    /// Stops the run, if one is going: what a reload of the project's code does first, since a
+    /// run's behaviours are that code's.
+    void StopRun();
 }
 
 public static class GameRunPages

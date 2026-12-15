@@ -86,6 +86,12 @@ public sealed class EditorMcpServiceServices
     /// Opens code where the Code Editor preference says (code_open).
     public Func<string, uint, uint, bool>? OpenCode { get; set; }
 
+    /// code_reload's two halves: start a reload of the project's code, and ask whether it has
+    /// ended (the editor session's).
+    public CodeReloadStart? ReloadCode { get; set; }
+
+    public CodeReloadAnswer? ReloadAnswered { get; set; }
+
     /// The windows' screenshots, over the application's capture (WindowToolSeams).
     public System.Action<List<uint>>? Windows { get; set; }
 
@@ -319,6 +325,8 @@ public sealed class EditorMcpService : IDisposable
         pages.HasProject = () => m_session.Project != null;
         pages.OpenCode = (file, line, column) => (m_services.OpenCode != null)
             && m_services.OpenCode(file, line, column);
+        pages.ReloadCode = m_services.ReloadCode;
+        pages.ReloadAnswered = m_services.ReloadAnswered;
         EditorPageTools.Register(m_host.Server, pages);
 
         // editor_screenshot, over the same capture as View > Screenshot.

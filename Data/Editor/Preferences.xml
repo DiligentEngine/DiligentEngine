@@ -74,6 +74,11 @@
                 <Panel class="form-field">
                     <TextField id="pref-code-folder" placeholder="the system's file manager"/>
                 </Panel>
+                <Label class="form-label" text="Reload"/>
+                <Panel class="form-field">
+                    <CheckBox id="pref-code-reload" text="Reload code on save"/>
+                    <Label class="form-help" text="A save to the project's code, here or in an outside editor, builds it and reloads it. Off, Project > Build and Reload Code does. A game running in the editor keeps the old code until it stops."/>
+                </Panel>
             </Panel>
         </TabPage>
         <TabPage title="Agent access">

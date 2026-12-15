@@ -4,6 +4,8 @@ using System.Globalization;
 using System.Text;
 using Diligent.Core.Serialization;
 
+using SettingsStore = Diligent.Settings.Settings;
+
 namespace Diligent.Editor.Core;
 
 /// Where the editor opens code (Preferences &gt; Code): its own page, or an outside editor started
@@ -24,6 +26,18 @@ public sealed partial class EditorCodeEditorSettings
     public string FileCommand = string.Empty;
 
     public string FolderCommand = string.Empty;
+
+    /// A change to the project's code, a save here or in an outside editor, builds and reloads
+    /// it; off, the change waits for Project > Build and Reload Code.
+    [Appended]
+    public bool ReloadOnSave = true;
+
+    /// The user's reload on save preference, on when there is no store or no section yet.
+    public static bool ReloadsOnSave(SettingsStore? user)
+    {
+        EditorCodeEditorSettings? code = user?.Find<EditorCodeEditorSettings>();
+        return (code == null) || code.ReloadOnSave;
+    }
 }
 
 /// A preset of the command preference: an outside editor the Code tab offers by name.

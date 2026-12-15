@@ -556,6 +556,12 @@ public sealed class EditorPreferencesDialog
         m_codeFileCommand = (code != null) ? code.FileCommand : string.Empty;
         m_codeFolderCommand = (code != null) ? code.FolderCommand : string.Empty;
         ChooseCodeEditor((code != null) ? code.Editor : EditorCodeEditorSettings.BuiltIn);
+        CheckBox? reload = Find<CheckBox>("pref-code-reload");
+        if (reload != null)
+        {
+            reload.Checked = EditorCodeEditorSettings.ReloadsOnSave(user);
+        }
+
         ShowPreviews();
         foreach (Contributed check in m_contributed)
         {
@@ -627,6 +633,12 @@ public sealed class EditorPreferencesDialog
                 {
                     code.FolderCommand = folder.Text.Trim();
                 }
+            }
+
+            CheckBox? reload = Find<CheckBox>("pref-code-reload");
+            if (reload != null)
+            {
+                code.ReloadOnSave = reload.Checked;
             }
 
             user.MarkChanged<EditorCodeEditorSettings>();

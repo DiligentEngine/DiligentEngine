@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Content;
 using Diligent.Core;
@@ -21,6 +22,8 @@ using Diligent.Resource;
 using Diligent.Runtime;
 using Diligent.Runtime.Client;
 using Diligent.Scenes;
+using Diligent.Engine.Scenes;
+using Diligent.Scenes.Resource;
 using Diligent.Settings;
 
 using CorePath = Diligent.Core.IO.Path;
@@ -157,6 +160,40 @@ public sealed class EditorSession : IDisposable
     /// nothing.
     private int m_codeGeneration;
 
+    /// The watch on the project's code, made on the watch lane as the project opens (its baseline
+    /// is a walk); null until then.
+    private CodeWatch? m_codeWatch;
+
+    /// A sweep of the code watch while it runs, on the watch lane.
+    private TaskHandle? m_codeSweep;
+
+    private double m_lastCodeSweep;
+
+    /// Reload requests, numbered as they come. A build covers every request made before it
+    /// started; one made while a build runs is queued and gets the build after it.
+    private int m_reloadRequested;
+
+    private int m_reloadCovered;
+
+    private int m_reloadAnswered;
+
+    private bool m_reloadLoaded;
+
+    private string m_reloadMessage = string.Empty;
+
+    private bool m_reloadQueued;
+
+    private bool m_reloadQueuedAsked;
+
+    /// A build a change started while a game ran: it goes in once play stops, rather than taking
+    /// its types away from the running game.
+    private BehaviorBuildResult? m_heldBuild;
+
+    private List<string>? m_heldParts;
+
+    /// The code changed with reload on save off: said once, until the next reload.
+    private bool m_changeSaid;
+
     /// What the projects' Pipeline parts add to the editor's registries, attached to each project's
     /// plugin host, which goes before it.
     private PipelinePluginServices? m_pipelinePlugins;
@@ -234,6 +271,17 @@ public sealed class EditorSession : IDisposable
 
         EditorProject project = m_project;
         context.SetProject(project);
+        // A plugin's manager joining a scene that is already open takes the records the scene
+        // kept for its type: the project's own packages arrive after its scenes are read, and a
+        // reload brings them again, so without this a scene would keep a type's records beside
+        // its live components, and a restore would read the stale ones back over them.
+        SceneSubsystem? liveScenes =
+            m_services.EmbeddedHost?.Subsystems.GetSubsystem<SceneSubsystem>();
+        if (liveScenes != null)
+        {
+            liveScenes.LiveInstallHook = SceneResolve.ResolveAllUnresolvedRecords;
+        }
+
         // The plugins the editor links now; the project's own packages once their code has
         // built, off the frame, so the project opens without waiting for a compiler.
         LoadPlugins(project, context);
@@ -328,6 +376,15 @@ public sealed class EditorSession : IDisposable
         m_codeAwaited = false;
         m_codeBuild?.Cancel();
         m_codeBuild = null;
+        m_codeWatch = null;
+        m_heldBuild = null;
+        m_heldParts = null;
+        m_reloadQueued = false;
+        if (m_reloadAnswered < m_reloadRequested)
+        {
+            m_reloadCovered = m_reloadRequested;
+            AnswerReload(false, "the project closed before its code reloaded");
+        }
 
         // The views' state, while they are up.
         SaveStore();
@@ -586,6 +643,7 @@ public sealed class EditorSession : IDisposable
     private void StartProjectCode(EditorProject project, EditorContext context)
     {
         _ = UnloadGameBehaviors();
+        StartCodeWatch(project, context);
 
         List<string> parts = [];
         ProjectCode.PartProjects(project.Directory, project.Settings, HostRole.Editor, parts);
@@ -612,9 +670,143 @@ public sealed class EditorSession : IDisposable
                 if ((generation == m_codeGeneration) && (build != null))
                 {
                     ProjectCodeBuilt(project, context, parts, build);
+                    StartQueuedReload();
                 }
             },
             context.BuildLane);
+    }
+
+    /// The watch on the project's code, baselined on the watch lane: a walk of Code/ and Plugins/.
+    private void StartCodeWatch(EditorProject project, EditorContext context)
+    {
+        m_codeWatch = null;
+        string directory = project.Directory;
+        CodeWatch? made = null;
+        _ = context.Tasks.Submit("Watch the project's code",
+            _ =>
+            {
+                made = new CodeWatch(directory);
+                return Result.Ok;
+            },
+            _ =>
+            {
+                // Closing clears the project and a reopen makes a new one: a watch for one no
+                // longer open is dropped.
+                if (m_project == project)
+                {
+                    m_codeWatch = made;
+                }
+            },
+            context.WatchLane);
+    }
+
+    /// How often the code watch sweeps.
+    private const double CodeSweepSeconds = 1.0;
+
+    private static double Now() => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
+
+    /// Once a frame: the code watch swept off the frame now and then, a change that has settled
+    /// acted on (reloaded, or said, as the preference chooses), and a build held while a game ran
+    /// put in once play has stopped.
+    public void PollCode()
+    {
+        if (m_project == null)
+        {
+            return;
+        }
+
+        EditorContext context = m_services.Context!;
+        double now = Now();
+        CodeWatch? watch = m_codeWatch;
+        if ((watch != null) && (m_codeSweep == null) && ((now - m_lastCodeSweep) >= CodeSweepSeconds))
+        {
+            m_lastCodeSweep = now;
+            List<string> found = [];
+            m_codeSweep = context.Tasks.Submit("Code sweep",
+                _ =>
+                {
+                    watch.Sweep(found);
+                    return Result.Ok;
+                },
+                _ =>
+                {
+                    m_codeSweep = null;
+                    if (watch == m_codeWatch)
+                    {
+                        watch.Note(found.Count, Now());
+                    }
+                },
+                context.WatchLane);
+        }
+
+        if ((watch != null) && watch.Settled(now))
+        {
+            CodeChanged(context);
+        }
+
+        if ((m_heldBuild != null) && (m_heldParts != null)
+            && !GameRunPages.AnyHoldsPlaySaves(context))
+        {
+            BehaviorBuildResult build = m_heldBuild;
+            List<string> parts = m_heldParts;
+            m_heldBuild = null;
+            m_heldParts = null;
+            GlobalLogger.Log(LogLevel.Information,
+                $"Editor: play stopped, so the project's new code goes in");
+            ReplaceProjectCode(m_project, context, parts, build);
+        }
+    }
+
+    /// The project's code changed and the change has settled: reloaded when the preference says
+    /// so, otherwise said once.
+    private void CodeChanged(EditorContext context)
+    {
+        if (!EditorCodeEditorSettings.ReloadsOnSave(m_services.UserSettings))
+        {
+            if (!m_changeSaid)
+            {
+                m_changeSaid = true;
+                GlobalLogger.Log(LogLevel.Information,
+                    $"Editor: the project's code changed; Project > Build and Reload Code loads it");
+                context.SetStatus("The project's code changed: Build and Reload Code loads it");
+            }
+
+            return;
+        }
+
+        GlobalLogger.Log(LogLevel.Information, $"Editor: the project's code changed, so it rebuilds");
+        _ = RequestCodeReload(asked: false, out _);
+    }
+
+    /// Whether the reload request numbered `request` has been answered, and if so whether new code
+    /// went in and what was said of it. What the code_reload tool waits on.
+    public bool CodeReloadAnswered(int request, out bool loaded, out string message)
+    {
+        loaded = m_reloadLoaded;
+        message = m_reloadMessage;
+        return m_reloadAnswered >= request;
+    }
+
+    /// The reload the request was for has ended, loaded or not: every request the build covered is
+    /// answered, and a request queued behind it starts its build.
+    private void AnswerReload(bool loaded, string message)
+    {
+        m_reloadAnswered = m_reloadCovered;
+        m_reloadLoaded = loaded;
+        m_reloadMessage = message;
+    }
+
+    private void StartQueuedReload()
+    {
+        if (!m_reloadQueued)
+        {
+            return;
+        }
+
+        bool asked = m_reloadQueuedAsked;
+        m_reloadQueued = false;
+        m_reloadQueuedAsked = false;
+        StartReloadBuild(asked);
     }
 
     /// Builds the project's code again and REPLACES the running code with it: what the Build and
@@ -623,28 +815,65 @@ public sealed class EditorSession : IDisposable
     /// builds takes the old code out (ReplaceProjectCode) and puts the new in as the open does.
     public void ReloadProjectCode()
     {
+        if (RequestCodeReload(asked: true, out string why) == 0)
+        {
+            m_services.Context?.SetStatus(why);
+        }
+    }
+
+    /// A reload asked for (the action, the code_reload tool) or started by a change to the code.
+    /// Returns the request's number, which CodeReloadAnswered answers once its reload has ended,
+    /// or 0 with why there is nothing to reload. A request while a build runs waits for the next
+    /// build. A change while a game runs builds now and goes in when play stops; an asked reload
+    /// stops the game.
+    public int RequestCodeReload(bool asked, out string why)
+    {
+        why = string.Empty;
         if (m_project == null)
         {
-            return;
-        }
-
-        EditorContext context = m_services.Context!;
-        if (m_codeBuild != null)
-        {
-            context.SetStatus("The project's code is building already.");
-            return;
+            why = "No project is open.";
+            return 0;
         }
 
         List<string> parts = [];
         ProjectCode.PartProjects(m_project.Directory, m_project.Settings, HostRole.Editor, parts);
         if (parts.Count == 0)
         {
-            context.SetStatus("The project has no code of its own to reload.");
+            why = "The project has no code of its own to reload.";
+            return 0;
+        }
+
+        int request = ++m_reloadRequested;
+        if (m_codeBuild != null)
+        {
+            m_reloadQueued = true;
+            m_reloadQueuedAsked |= asked;
+            m_services.Context?.SetStatus("The project's code is building; it builds again after");
+            return request;
+        }
+
+        StartReloadBuild(asked);
+        return request;
+    }
+
+    private void StartReloadBuild(bool asked)
+    {
+        if (m_project == null)
+        {
             return;
         }
 
+        EditorContext context = m_services.Context!;
+        List<string> parts = [];
+        ProjectCode.PartProjects(m_project.Directory, m_project.Settings, HostRole.Editor, parts);
         EditorProject project = m_project;
         int generation = m_codeGeneration;
+        m_reloadCovered = m_reloadRequested;
+        m_changeSaid = false;
+
+        // A build held for the end of play is older than this one.
+        m_heldBuild = null;
+        m_heldParts = null;
         context.SetStatus("Building the project's code...");
         BehaviorBuildResult? build = null;
         m_codeBuild = context.Tasks.Submit("Build the project's code",
@@ -657,10 +886,25 @@ public sealed class EditorSession : IDisposable
             _ =>
             {
                 m_codeBuild = null;
-                if ((generation == m_codeGeneration) && (build != null))
+                if ((generation != m_codeGeneration) || (build == null))
                 {
-                    ReplaceProjectCode(project, context, parts, build);
+                    return;
                 }
+
+                // A change does not take its types away from a running game: the new code waits
+                // for play to stop. A build that failed has nothing to wait with.
+                if (!asked && build.Succeeded && GameRunPages.AnyHoldsPlaySaves(context))
+                {
+                    m_heldBuild = build;
+                    m_heldParts = parts;
+                    GlobalLogger.Log(LogLevel.Information,
+                        $"Editor: the project's code built; it reloads when play stops");
+                    context.SetStatus("A code reload is pending: it goes in when play stops");
+                    StartQueuedReload();
+                    return;
+                }
+
+                ReplaceProjectCode(project, context, parts, build);
             },
             context.BuildLane);
     }
@@ -683,7 +927,22 @@ public sealed class EditorSession : IDisposable
                 out string fault);
             GlobalLogger.Log(LogLevel.Error, $"Editor: the project's code was not reloaded: {fault}");
             context.SetStatus($"Code not reloaded: {fault}; the last code that built still runs");
+            AnswerReload(false, $"the code did not build, so the last code that built still runs: {fault}");
+            StartQueuedReload();
             return;
+        }
+
+        // What runs the old code stops, and what holds its types is put aside as data: every
+        // game run, then every live scene, captured to restore once the new code is in.
+        List<(Scene Scene, SceneSnapshot Snapshot)> scenes = StopRunsAndCaptureScenes(context);
+
+        // UNDO HISTORY DOES NOT CROSS A RELOAD: a step keeps what it changed as it was (a component
+        // edit its component's type and values), which for the project's own types is the old
+        // code's, and would hold it. The edits themselves are in the captured scenes, and a page
+        // that was not at its saved point stays dirty.
+        foreach (EditorPage page in context.OpenPages)
+        {
+            page.Commands.Clear();
         }
 
         PluginHost? plugins = context.Plugins;
@@ -702,6 +961,8 @@ public sealed class EditorSession : IDisposable
             {
                 GlobalLogger.Log(LogLevel.Error, $"Editor: the project's code was not reloaded: {why}");
                 context.SetStatus($"Code not reloaded: {why}");
+                AnswerReload(false, $"the code was not reloaded: {why}");
+                StartQueuedReload();
                 return;
             }
 
@@ -709,18 +970,178 @@ public sealed class EditorSession : IDisposable
             m_services.OnPluginsChanged?.Invoke();
         }
 
-        if (!UnloadGameBehaviors())
+        BehaviorAssemblyHost? old = m_gameBehaviors;
+        m_gameBehaviors = null;
+        old?.Unload();
+
+        // THE CHECK WAITS A FEW FRAMES: what the editor's views showed of the old code (an
+        // inspector's boxed component, a menu's items) is let go of as each next updates, and a
+        // check in the same frame found the code still held by them.
+        int generation = m_codeGeneration;
+        AwaitUnload(context, old, ReloadSettleFrames, () =>
+        {
+            if (generation == m_codeGeneration)
+            {
+                FinishReplacingCode(project, context, parts, build, scenes, old);
+            }
+        });
+    }
+
+    /// The frames a reload waits between unloading the old code and first checking it went.
+    private const int ReloadSettleFrames = 3;
+
+    /// How long, in frames, the check keeps looking before it calls the old code held. What
+    /// still held it in the runs that reported it (a Game tab's run just stopped, an inspector
+    /// showing a component) had let go by the time a dump was taken.
+    private const int ReloadHoldFrames = 60;
+
+    /// `next` once the old code has gone or ReloadHoldFrames have passed, checking every few
+    /// frames: each check collects, so it is not done every frame.
+    private static void AwaitUnload(EditorContext context, BehaviorAssemblyHost? old, int waited,
+        Action next)
+    {
+        AfterFrames(context, ReloadSettleFrames, () =>
+        {
+            if ((old == null) || old.UnloadCompleted(passes: 2) || (waited >= ReloadHoldFrames))
+            {
+                if (waited > ReloadSettleFrames)
+                {
+                    GlobalLogger.Log(LogLevel.Information,
+                        $"Editor: the old code was checked for {waited} frame(s)");
+                }
+
+                next();
+                return;
+            }
+
+            AwaitUnload(context, old, waited + ReloadSettleFrames, next);
+        });
+    }
+
+    /// The old code checked gone, then the new put in and the scenes restored. Code still held
+    /// means something keeps a type of it: the project reopens, which lets go of everything,
+    /// unless a page has unsaved edits, which reopening would take with it; then the new code
+    /// loads beside the old, which stays in memory until the project reopens.
+    [UnconditionalSuppressMessage("Trimming", "IL2026",
+        Justification = "Editor only: reopening loads the project's code at run time, and the "
+            + "editor is never trimmed or compiled ahead of time.")]
+    private void FinishReplacingCode(EditorProject project, EditorContext context,
+        List<string> parts, BehaviorBuildResult build,
+        List<(Scene Scene, SceneSnapshot Snapshot)> scenes, BehaviorAssemblyHost? old)
+    {
+        bool held = (old != null) && !old.UnloadCompleted();
+        if (held)
         {
             GlobalLogger.Log(LogLevel.Warning,
-                $"Editor: the old code is still held, so the project reopens to load the new");
-            string directory = project.Directory;
-            Close();
-            _ = Open(directory);
+                $"Editor: the project's code did not unload: something still holds one of its types");
+            if (!AnyPageDirty(context))
+            {
+                GlobalLogger.Log(LogLevel.Warning,
+                    $"Editor: the old code is still held, so the project reopens to load the new");
+                string directory = project.Directory;
+                AnswerReload(true, "the old code was still held, so the project reopened with the new");
+                Close();
+                _ = Open(directory);
+                return;
+            }
+
+            GlobalLogger.Log(LogLevel.Warning,
+                $"Editor: the old code is still held; the new code loads beside it, and the old goes when the project reopens (save first)");
+            context.Notify(NoticeKind.Warning,
+                "The project's old code is still held in memory. Save, then reopen the project to let it go.");
+        }
+        else
+        {
+            GlobalLogger.Log(LogLevel.Information, $"Editor: the project's code unloaded");
+        }
+
+        ProjectCodeBuilt(project, context, parts, build, refreshPages: false);
+        RestoreScenes(scenes);
+        GlobalLogger.Log(LogLevel.Information, $"Editor: the project's code reloaded");
+        AnswerReload(true, held
+            ? "the new code loaded beside the old, which is still held until the project reopens"
+            : "the project's code reloaded");
+        StartQueuedReload();
+    }
+
+    /// `next` after `frames` frames: each a task that does nothing, whose completion runs as the
+    /// main thread pumps the pool, once a frame.
+    private static void AfterFrames(EditorContext context, int frames, Action next)
+    {
+        if (frames <= 0)
+        {
+            next();
             return;
         }
 
-        ProjectCodeBuilt(project, context, parts, build);
-        GlobalLogger.Log(LogLevel.Information, $"Editor: the project's code reloaded");
+        _ = context.Tasks.Submit("Wait a frame", _ => Result.Ok,
+            _ => AfterFrames(context, frames - 1, next));
+    }
+
+    private static bool AnyPageDirty(EditorContext context)
+    {
+        foreach (EditorPage page in context.OpenPages)
+        {
+            if (page.IsDirty)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// Every Game tab's run stopped, then every live scene captured (SceneSnapshot): serialized,
+    /// so nothing of the old code's types is held, and restored INTO THE SAME scene objects, so a
+    /// page, its selection and its unsaved edits come back as they were.
+    private List<(Scene Scene, SceneSnapshot Snapshot)> StopRunsAndCaptureScenes(
+        EditorContext context)
+    {
+        foreach (EditorPage page in context.OpenPages)
+        {
+            if (page is IGameRunPage run)
+            {
+                run.StopRun();
+            }
+        }
+
+        List<(Scene Scene, SceneSnapshot Snapshot)> captured = [];
+        SceneSubsystem? subsystem =
+            m_services.EmbeddedHost?.Subsystems.GetSubsystem<SceneSubsystem>();
+        subsystem?.ForEachScene(scene =>
+        {
+            SceneSnapshot? snapshot = SceneSnapshot.Capture(scene);
+            if (snapshot != null)
+            {
+                captured.Add((scene, snapshot));
+            }
+            else
+            {
+                GlobalLogger.Log(LogLevel.Warning,
+                    $"Editor: scene '{scene.Name}' could not be captured for the reload");
+            }
+        });
+        string names = string.Join(", ", captured.ConvertAll(c => $"'{c.Scene.Name}'"));
+        GlobalLogger.Log(LogLevel.Information,
+            $"Editor: {captured.Count} scene(s) captured for the reload: {names}");
+        return captured;
+    }
+
+    /// The captured scenes put back, after the new code's packages are enabled, so their
+    /// components rehydrate through the new managers.
+    [UnconditionalSuppressMessage("Trimming", "IL2026",
+        Justification = "Editor only: a restore remaps a kept prefab override's references by "
+            + "reflection, and the editor is never trimmed or compiled ahead of time.")]
+    private void RestoreScenes(List<(Scene Scene, SceneSnapshot Snapshot)> captured)
+    {
+        foreach ((Scene scene, SceneSnapshot snapshot) in captured)
+        {
+            if (snapshot.Restore(scene, m_resources).IsError)
+            {
+                GlobalLogger.Log(LogLevel.Error,
+                    $"Editor: scene '{scene.Name}' did not restore after the reload");
+            }
+        }
     }
 
     /// The project's code, built: loaded, its packages enabled beside the open's plugins, their
@@ -730,7 +1151,7 @@ public sealed class EditorSession : IDisposable
         Justification = "Editor only: a project's code is loaded at run time by design, and the "
             + "editor is never trimmed or compiled ahead of time.")]
     private void ProjectCodeBuilt(EditorProject project, EditorContext context,
-        List<string> parts, BehaviorBuildResult build)
+        List<string> parts, BehaviorBuildResult build, bool refreshPages = true)
     {
         m_gameBehaviors = BehaviorProjectHost.LoadBuilt(parts, build, BehaviorRegistry.Shared,
             out string fault);
@@ -739,7 +1160,11 @@ public sealed class EditorSession : IDisposable
             GlobalLogger.Log(LogLevel.Information,
                 $"Editor: game behaviours: {m_gameBehaviors.Names.Count} class(es) registered");
             EnableOwnPackages(project, context);
-            RefreshOpenPages(context);
+            if (refreshPages)
+            {
+                RefreshOpenPages(context);
+            }
+
             context.SetStatus(string.Create(CultureInfo.InvariantCulture,
                 $"Project: {project.Name}  ({project.Directory})"));
         }

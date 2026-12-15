@@ -33,19 +33,31 @@ public sealed class PageToolSeams
     /// preference says, the project's Code folder when the file is empty. False when nothing
     /// opened.
     public Func<string, uint, uint, bool>? OpenCode { get; set; }
+
+    /// Starts a build and reload of the project's code: the request's number, or 0 with why there
+    /// is nothing to reload.
+    public CodeReloadStart? ReloadCode { get; set; }
+
+    /// Whether a reload request has been answered: whether new code went in, and what was said.
+    public CodeReloadAnswer? ReloadAnswered { get; set; }
 }
+
+public delegate int CodeReloadStart(out string why);
+
+public delegate bool CodeReloadAnswer(int request, out bool loaded, out string message);
 
 /// The MCP tools over the editor's open PAGES, what only the editor host can serve: page_list,
 /// page_open, page_reload and page_close, over the context's page list and the two actions the
-/// application owns (opening a source asset's page, closing a page with its panel); and code_open,
-/// which opens code where the user's Code Editor preference says. Reload and close are refused while
+/// application owns (opening a source asset's page, closing a page with its panel); code_open,
+/// which opens code where the user's Code Editor preference says; and code_reload, which builds the
+/// project's code and reloads it, answering once the reload has ended. Reload and close are refused while
 /// the page has unsaved changes unless the agent says so explicitly (force, discard): a tool never
 /// waits for a human, so the destructive decision is an argument, and the refusal tells the agent to
 /// ask the user.
 public static class EditorPageTools
 {
     /// How many tools Register registers; a tripwire like EngineTools.EngineToolCount.
-    public const int PageToolCount = 5;
+    public const int PageToolCount = 6;
 
     public static void Register(McpServer server, PageToolSeams seams)
     {
@@ -103,6 +115,51 @@ public static class EditorPageTools
             codeSchema.Build(), ToolAnnotations.Adjusts,
             (JsonValue arguments, JsonValue outResult, out string outError) =>
                 ToolOutcomes.From(OpenCode(seams, arguments, outResult, out outError)));
+
+        server.RegisterTool("code_reload",
+            "Build the project's own code (its game and its own plugin packages) and reload it in the editor, as Project > Build and Reload Code does, and answer once the reload has ended: after writing code, to see it run. A game running in the editor stops first, and each open scene is kept, unsaved edits included. Returns {loaded, message}: loaded false when the build failed (its errors are in log_read at their source lines, and the last code that built still runs). A build takes from seconds to a couple of minutes.",
+            new SchemaBuilder().Build(), ToolAnnotations.Adjusts,
+            (ToolCall call, JsonValue arguments, JsonValue outResult, out string outError) =>
+                ReloadCode(seams, call, outResult, out outError));
+    }
+
+    private static ToolOutcome ReloadCode(PageToolSeams seams, ToolCall call, JsonValue outResult,
+        out string outError)
+    {
+        outError = string.Empty;
+        if ((seams.ReloadCode == null) || (seams.ReloadAnswered == null))
+        {
+            outError = "this editor cannot reload code";
+            return ToolOutcome.Failed;
+        }
+
+        if (!call.IsReentry)
+        {
+            if ((seams.HasProject != null) && !seams.HasProject())
+            {
+                outError = McpTools.NoProject;
+                return ToolOutcome.Failed;
+            }
+
+            int request = seams.ReloadCode(out string why);
+            if (request == 0)
+            {
+                outError = why;
+                return ToolOutcome.Failed;
+            }
+
+            call.State = request;
+            return ToolOutcome.NotFinished;
+        }
+
+        if (!seams.ReloadAnswered((int)call.State!, out bool loaded, out string message))
+        {
+            return ToolOutcome.NotFinished;
+        }
+
+        outResult.Set("loaded", JsonValue.MakeBool(loaded));
+        outResult.Set("message", JsonValue.MakeString(message));
+        return ToolOutcome.Answered;
     }
 
     private static bool OpenPage(PageToolSeams seams, JsonValue arguments, JsonValue outResult,
