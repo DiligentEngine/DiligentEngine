@@ -148,8 +148,9 @@ public sealed class BehaviorClassAssetBuilder : IAssetBuilder
         return Result.Ok;
     }
 
-    /// The project this class is built by: the asset's own when it names one, else the single
-    /// .csproj under the project's Code folder, which is where a game's code lives by convention.
+    /// The project this class is built by: the asset's own when it names one, else the project's
+    /// game project (BehaviorProjectHost.FindProject), which is where a game's code lives by
+    /// convention.
     private static string ProjectFor(BehaviorClassAsset authored, AssetBuildContext? context)
     {
         // A REAL FOLDER IS REQUIRED, which the VFS deliberately hides: dependencies are mount
@@ -164,23 +165,12 @@ public sealed class BehaviorClassAssetBuilder : IAssetBuilder
                 : Path.GetFullPath(authored.ProjectPath);
         }
 
-        if (root.Length == 0)
-        {
-            return string.Empty;
-        }
-
-        // Beside Sources rather than under it: a game's Code folder is a sibling of its content.
-        string code = Path.GetFullPath(Path.Combine(root, "..", "Code"));
-        if (!Directory.Exists(code))
-        {
-            return string.Empty;
-        }
-
-        string[] projects = Directory.GetFiles(code, "*.csproj", SearchOption.TopDirectoryOnly);
-
-        // ONE, OR NONE. With two projects the asset must say which, since picking the first would
-        // be a coin toss an author could not see.
-        return (projects.Length == 1) ? projects[0] : string.Empty;
+        // Beside Sources rather than under it: the project's folder holds both. With no single
+        // game project the asset must say which, since picking the first would be a coin toss an
+        // author could not see.
+        return (root.Length != 0)
+            ? BehaviorProjectHost.FindProject(Path.GetFullPath(Path.Combine(root, "..")))
+            : string.Empty;
     }
 
     /// What the project does have, for a refusal to name: the usual cause of a class not being

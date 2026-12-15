@@ -54,6 +54,33 @@ public class ProjectHostTests
     }
 
     [Fact]
+    public void ASolutionNamesItsGameProject()
+    {
+        // The template's layout: the solution at the root names the game, whose project sits in
+        // its own folder under Code beside the player's.
+        string root = Path.Combine(Scratch, "solution");
+        if (Directory.Exists(root))
+        {
+            Directory.Delete(root, recursive: true);
+        }
+
+        string game = Touch(root, "Code/Mine/Mine.csproj");
+        Touch(root, "Code/Mine.Player/Mine.Player.csproj");
+        Touch(root, "Mine.slnx");
+        Assert.Equal(game, BehaviorProjectHost.FindProject(root));
+
+        // A solution whose game project is missing names nothing; it does not fall back to a
+        // guess among the others.
+        File.Delete(game);
+        Assert.Equal(string.Empty, BehaviorProjectHost.FindProject(root));
+
+        // Two solutions: the choice is not the host's to make.
+        Touch(root, "Code/Mine/Mine.csproj");
+        Touch(root, "Other.slnx");
+        Assert.Equal(string.Empty, BehaviorProjectHost.FindProject(root));
+    }
+
+    [Fact]
     public void CodeThatDoesNotCompileFaultsWithItsDiagnostics()
     {
         string root = Layout("broken", string.Join('\n',
@@ -76,6 +103,14 @@ public class ProjectHostTests
         Assert.Contains(diagnostics,
             d => d.Severity == BehaviorBuildSeverity.Error && d.Line > 0);
         Assert.Equal(0, registry.Count);
+    }
+
+    private static string Touch(string root, string relative)
+    {
+        string path = Path.Combine(root, relative);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, string.Empty);
+        return path;
     }
 
     /// A project laid out as the engine's own project_create does: Code beside Sources.

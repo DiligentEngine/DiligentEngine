@@ -14,9 +14,11 @@ namespace Diligent.Behavior.Pipeline;
 /// do the same: Tools.Mcp validating behavior_add, and play in editor, need the same classes.
 public static class BehaviorProjectHost
 {
-    /// The game project under `projectDirectory`, by the convention the cook uses: the single
-    /// .csproj directly under Code. Empty when there is none, or when there are several and the
-    /// choice is not this function's to make.
+    /// The game project under `projectDirectory`. A project laid out as a solution names its game
+    /// after the solution: `MyGame.slnx` at the root, the game at `Code/MyGame/MyGame.csproj`
+    /// beside its player and its own plugin parts. A project without a solution keeps its code in
+    /// the single .csproj directly under Code. Empty when there is none, or when the choice is not
+    /// this function's to make (two solutions, or several projects directly under Code).
     public static string FindProject(string projectDirectory)
     {
         ArgumentException.ThrowIfNullOrEmpty(projectDirectory);
@@ -25,6 +27,19 @@ public static class BehaviorProjectHost
         if (!Directory.Exists(code))
         {
             return string.Empty;
+        }
+
+        string[] solutions = Directory.GetFiles(projectDirectory, "*.slnx", SearchOption.TopDirectoryOnly);
+        if (solutions.Length > 0)
+        {
+            if (solutions.Length != 1)
+            {
+                return string.Empty;
+            }
+
+            string game = Path.GetFileNameWithoutExtension(solutions[0]);
+            string project = Path.Combine(code, game, game + ".csproj");
+            return File.Exists(project) ? project : string.Empty;
         }
 
         string[] projects = Directory.GetFiles(code, "*.csproj", SearchOption.TopDirectoryOnly);
