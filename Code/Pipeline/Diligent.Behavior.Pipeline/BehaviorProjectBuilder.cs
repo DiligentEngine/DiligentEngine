@@ -145,6 +145,35 @@ public static class BehaviorProjectBuilder
     private static BehaviorBuildResult Run(string target, string label, string configuration,
         string outputDirectory, int timeoutSeconds, CancellationToken cancel)
     {
+        // ONE BUILD AT A TIME in this process. Two builds at once write the same outputs: a game's
+        // own, and inside a checkout the engine's, which every game references by project. The
+        // cook describing a game's classes and the editor reloading its code, or two cook workers,
+        // then fail each other's copies ("being used by another process"). A build waiting here
+        // finds what the one before it built up to date, so the wait is short.
+        try
+        {
+            BuildGate.Wait(cancel);
+        }
+        catch (OperationCanceledException)
+        {
+            return Refused("the build was cancelled before it started");
+        }
+
+        try
+        {
+            return RunAlone(target, label, configuration, outputDirectory, timeoutSeconds, cancel);
+        }
+        finally
+        {
+            _ = BuildGate.Release();
+        }
+    }
+
+    private static readonly SemaphoreSlim BuildGate = new SemaphoreSlim(1, 1);
+
+    private static BehaviorBuildResult RunAlone(string target, string label, string configuration,
+        string outputDirectory, int timeoutSeconds, CancellationToken cancel)
+    {
         string log = Path.Combine(Path.GetTempPath(), $"diligent-build-{Guid.NewGuid():N}.log");
         ProcessStartInfo start = new ProcessStartInfo("dotnet")
         {

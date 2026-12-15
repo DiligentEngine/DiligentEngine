@@ -96,6 +96,23 @@ public class ProjectHostTests
     }
 
     [Fact]
+    public void TwoBuildsAtOnceBothSucceed()
+    {
+        // A cook describing the game's classes and the editor reloading its code build the same
+        // outputs; at once, each failed the other's copies. The builder runs them one at a time.
+        string project = BehaviorProjectHost.FindProject(Layout("together", string.Join('\n',
+        [
+            "using Diligent.Behavior;",
+            "public sealed class Turret : EntityBehavior { }",
+        ])));
+
+        BehaviorBuildResult[] results = new BehaviorBuildResult[2];
+        System.Threading.Tasks.Parallel.For(0, 2,
+            i => results[i] = BehaviorProjectBuilder.Build(project));
+        Assert.All(results, result => Assert.True(result.Succeeded, result.Output));
+    }
+
+    [Fact]
     public void AProjectWithNoCodeIsNotAFault()
     {
         // THE ORDINARY CASE: most projects have no code at all, and an editor must not report

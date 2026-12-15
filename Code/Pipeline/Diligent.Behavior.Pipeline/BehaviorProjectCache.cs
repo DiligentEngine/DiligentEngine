@@ -46,9 +46,9 @@ public static class BehaviorProjectCache
             }
         }
 
-        // OUTSIDE THE LOCK, because a build takes seconds and holding a lock across it would
-        // serialise a cook that has nothing else to wait for. Two cooks of one project may then
-        // build twice, which costs time and breaks nothing.
+        // OUTSIDE THE LOCK, because a build takes seconds. Two cooks of one project may then both
+        // build it; the builder runs one build at a time, so the second finds the first's output
+        // up to date.
         BehaviorAssemblyDescription description = BuildAndDescribe(full);
 
         lock (Gate)
