@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The game: the Engine part of the project's own plugin package (Code/MyGame/Plugin.xml), its
+       behaviours, components and run behaviour. Every host loads it, the player among them. Code
+       for the editor alone goes in an Editor part beside it (MyGame.Editor), for the cook and the
+       tools in a Pipeline or Tooling part, each listed in the manifest; the editor and the tools
+       build and load the ones their role takes. A plugin the game uses is named by its own package
+       beside Diligent.Game (Physics.Engine, Particles.Engine, ...), third-party code by its
+       package. -->
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary. -->
+    <EmbeddedResource Include="../Plugin.xml" LogicalName="MyGame.Engine.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Diligent.Game" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+</Project>
