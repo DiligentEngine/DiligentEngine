@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """render.py [--check | --draft] [--project <dir>] [<Name> ...]: scripts/<Name>.cs.in, with
-{{Type:Name}} placeholders -> Masquerade's Code/<Name>.cs with the asset ids; the behaviours are
-then built (the game's project).
+{{Type:Name}} placeholders -> Masquerade's Code/Masquerade/<Name>.cs with the asset ids; the
+behaviours are then built (the game's project).
 
 With no names, every behaviour template. A placeholder whose asset does not exist yet is a nil id
 under --check (nothing written) and --draft (written: a fresh project's first pass, so the prefabs
@@ -14,8 +14,8 @@ A placeholder is the asset's name prefixed by its kind: {{Scene:Palace}}, {{GUI:
 take their assets as behaviour properties, which maps.py sets.
 
 WHAT THE PORT CHANGED. The game's classes were AngelScript and are C#, so a template is a `.cs.in`
-and what it renders is a file the editor BUILDS rather than one it compiles on the way in: the
-check at the end is `dotnet build` of Code/Masquerade.csproj, where importscripts.py filled the
+and what it renders is a file the editor BUILDS rather than one it compiles on the way in: the check
+at the end is `dotnet build` of Code/Masquerade/Masquerade.csproj, where importscripts.py filled the
 same placeholders into the scripts it imported.
 """
 import glob, os, re, subprocess, sys
@@ -32,8 +32,8 @@ def main():
     args = sys.argv[1:]
     check = "--check" in args
     draft = "--draft" in args
-    code = os.path.join(args[args.index("--project") + 1], "Code") if "--project" in args \
-        else os.path.join(os.path.dirname(HERE), "Code")
+    root = args[args.index("--project") + 1] if "--project" in args else os.path.dirname(HERE)
+    code = os.path.join(root, "Code", "Masquerade")
     project = os.path.join(code, "Masquerade.csproj")
 
     flags = ("--check", "--draft", "--project")

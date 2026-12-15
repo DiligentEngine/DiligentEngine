@@ -14,7 +14,7 @@
 		<object>
 			<string name="fileName"/>
 			<string name="className">Player</string>
-			<string name="projectPath">Code/Masquerade.csproj</string>
+			<string name="projectPath"/>
 			<string name="declaredIn">Player.cs</string>
 		</object>
 	</object>

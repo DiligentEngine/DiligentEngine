@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Code/Masquerade/Masquerade.csproj" />
+  <Project Path="Code/Masquerade.Player/Masquerade.Player.csproj" />
+</Solution>

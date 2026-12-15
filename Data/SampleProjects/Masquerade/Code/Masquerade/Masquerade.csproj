@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Masquerade's own code: the six behaviour classes the editor builds and registers when
+       the project opens, one per file, written by Tools/render.py from the templates in
+       Tools/scripts. -->
+
+  <ItemGroup>
+    <PackageReference Include="Diligent.Game" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+  <!-- The plugins its code names: every guest and hunter is a navigation agent, and the music
+       and every sound are played through the audio plugin's run facade. -->
+  <ItemGroup>
+    <PackageReference Include="Audio.Engine" Version="$(DiligentVersion)" />
+    <PackageReference Include="Navigation.Engine" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+</Project>

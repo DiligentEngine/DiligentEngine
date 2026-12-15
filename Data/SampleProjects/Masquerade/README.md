@@ -46,9 +46,11 @@ half, and buttons on the right to tag, dance, sprint and turn.
 
 - `Project.xml`: the manifest: the start scene, the run behaviour (`Behaviors/Masquerade`), the
   input map, the GUI sheet and the quality levels.
-- `Code/`: the game's own code, six behaviour classes, one per file, which the editor builds into
-  the game's assembly when the project opens. `Tools/render.py` writes them from the templates in
-  `Tools/scripts`, filling in the asset ids they name.
+- `Code/Masquerade/`: the game's own code, six behaviour classes, one per file, which the editor
+  builds into the game's assembly when the project opens. `Tools/render.py` writes them from the
+  templates in `Tools/scripts`, filling in the asset ids they name. `Code/Masquerade.Player/` is its
+  desktop player, and `Masquerade.slnx` with the `Directory.*` files is the solution around them,
+  built against the engine's source inside a checkout.
 - `Sources/`: the raw sources the assets import from: the GUI markup and its sheet, the Blender
   models, the shaders, the pictures and the generated music and sounds.
 - `Content/`: the asset envelopes (`*.xasset`) and their sidecars: the three maps and their
