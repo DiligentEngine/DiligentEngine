@@ -217,8 +217,10 @@ public sealed class EditorSession : IDisposable
 
         EditorProject project = m_project;
         context.SetProject(project);
-        LoadPlugins(project, context);
+        // The project's code before its plugins: its own plugin parts come with it and register
+        // as it loads, so the plugin host finds them.
         LoadGameBehaviors(project, context);
+        LoadPlugins(project, context);
         ConfigureThumbnails();
 
         // What the open-time header scans read: how many envelopes, in files of how many bytes.
@@ -311,10 +313,6 @@ public sealed class EditorSession : IDisposable
         m_services.OnClosing?.Invoke();
         m_closingViews = false;
 
-        // The game's behaviour classes go before the databases, so a reopened project registers
-        // what its next build produced rather than what the last one did.
-        UnloadGameBehaviors();
-
         // Joins a cook in flight before the databases go.
         m_services.Cook!.Shutdown();
 
@@ -367,6 +365,10 @@ public sealed class EditorSession : IDisposable
         context.Plugins = null;
         context.ExportHooks = null;
         m_services.EmbeddedApp?.DestroyPluginHost();
+
+        // The project's code after its plugins, which may be its own parts, so a reopened project
+        // registers what its next build produced rather than what the last one did.
+        UnloadGameBehaviors();
         context.ProjectEditorSettings = null;
         context.OnProjectEditorSettingsSaveRequested = null;
         m_store = null;
@@ -564,9 +566,16 @@ public sealed class EditorSession : IDisposable
         }
     }
 
-    /// Takes the game's classes back out of the shared registry and drops its assembly.
+    /// Takes the game's classes back out of the shared registry, and the project's own plugin
+    /// parts out of the plugin registry, and drops its assemblies.
     private void UnloadGameBehaviors()
     {
+        if (m_gameBehaviors != null)
+        {
+            BehaviorAssemblyHost code = m_gameBehaviors;
+            _ = PluginRegistry.Forget(part => code.Holds(part.GetType().Assembly));
+        }
+
         m_gameBehaviors?.Unload();
         m_gameBehaviors = null;
     }
