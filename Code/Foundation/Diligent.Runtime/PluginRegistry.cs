@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.Loader;
 using System.Text;
 
 namespace Diligent.Runtime;
@@ -20,6 +21,12 @@ public static class PluginRegistry
     private static List<PluginPart>? s_parts;
 
     /// Called as a part's assembly loads.
+    ///
+    /// A PART FROM A COLLECTIBLE CONTEXT LEAVES WITH IT. A project's own parts load into one (the
+    /// editor's load of the project's code, the cook's describe of a game's classes, which runs
+    /// the part's initializer as it makes each class), and a part kept here would keep that
+    /// context alive for good. So the registry forgets a context's parts as it unloads, which is
+    /// the one moment every holder agrees they are done.
     public static void Register(PluginPart part)
     {
         if (part is null)
@@ -28,6 +35,13 @@ public static class PluginRegistry
         }
 
         s_parts ??= [];
+        AssemblyLoadContext? context = AssemblyLoadContext.GetLoadContext(part.GetType().Assembly);
+        if ((context is { IsCollectible: true }) && !s_parts.Exists(p => From(p, context)))
+        {
+            // Once per context: by its own event, so nothing here holds the context itself.
+            context.Unloading += ForgetContext;
+        }
+
         s_parts.Add(part);
     }
 
@@ -35,14 +49,20 @@ public static class PluginRegistry
     public static ReadOnlySpan<PluginPart> Parts =>
         s_parts is not null ? s_parts.ToArray() : ReadOnlySpan<PluginPart>.Empty;
 
-    /// The parts `matches` picks taken back out, answering how many: a project's own parts, which
-    /// came with its code and go before that code unloads, since a part kept here keeps its
-    /// assembly loaded.
+    /// The parts `matches` picks taken back out, answering how many.
     public static int Forget(Predicate<PluginPart> matches)
     {
         ArgumentNullException.ThrowIfNull(matches);
         return (s_parts is not null) ? s_parts.RemoveAll(matches) : 0;
     }
+
+    private static void ForgetContext(AssemblyLoadContext context)
+    {
+        _ = Forget(part => From(part, context));
+    }
+
+    private static bool From(PluginPart part, AssemblyLoadContext context) =>
+        AssemblyLoadContext.GetLoadContext(part.GetType().Assembly) == context;
 
     /// Everything registered dropped, which only a test that stands up its own set wants.
     ///

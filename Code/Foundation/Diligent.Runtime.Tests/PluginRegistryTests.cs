@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.Loader;
 using Diligent.Core;
 using Xunit;
 
@@ -230,6 +233,52 @@ public class PluginRegistryTests : IDisposable
         Assert.Equal(before, PluginRegistry.Parts.Length);
         Assert.NotNull(ProbePart.Of("probe", PluginPartKind.Engine));
         Assert.Equal(0, PluginRegistry.Forget(part => ReferenceEquals(part, own)));
+    }
+
+    /// A part registered from a collectible context (a project's own code loaded by the editor, or
+    /// described by the cook) leaves the registry as that context unloads, so the registry never
+    /// keeps the context alive. The part here is this suite's own TestPart, from a second copy of
+    /// this assembly loaded into a collectible context that shares everything else.
+    [Fact]
+    public void APartFromACollectibleContextLeavesAsItUnloads()
+    {
+        int before = PluginRegistry.Parts.Length;
+        WeakReference alive = RegisterFromCollectible(before);
+
+        for (int attempt = 0; (attempt < 10) && alive.IsAlive; ++attempt)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+
+        Assert.Equal(before, PluginRegistry.Parts.Length);
+        Assert.False(alive.IsAlive);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference RegisterFromCollectible(int before)
+    {
+        SharingContext context = new SharingContext();
+        Assembly copy = context.LoadFromAssemblyPath(typeof(PluginRegistryTests).Assembly.Location);
+        Type partType = copy.GetType("Diligent.Runtime.Tests.TestPart", throwOnError: true)!;
+        PluginRegistry.Register((PluginPart)Activator.CreateInstance(partType, "collectible")!);
+        Assert.True(PluginRegistry.Parts.Length > before);
+
+        // The registry lets go here, as the context's Unloading event is raised.
+        context.Unload();
+        return new WeakReference(context);
+    }
+
+    /// Collectible, and taking nothing but the assembly it is asked to load: the engine's types
+    /// stay the default context's, as the editor's load of a project's code keeps them.
+    private sealed class SharingContext : AssemblyLoadContext
+    {
+        public SharingContext()
+            : base(isCollectible: true)
+        {
+        }
+
+        protected override Assembly? Load(AssemblyName assemblyName) => null;
     }
 
     /// The plugins linked, once each however many parts they have, sorted by id with the version
