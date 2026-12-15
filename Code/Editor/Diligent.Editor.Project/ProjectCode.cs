@@ -25,6 +25,17 @@ public static class ProjectCode
     public static BehaviorAssemblyHost? Load(string projectDirectory, ProjectSettings settings,
         HostRole role, out string fault)
     {
+        List<string> parts = [];
+        PartProjects(projectDirectory, settings, role, parts);
+        return BehaviorProjectHost.Load(parts, BehaviorRegistry.Shared, out fault, out _);
+    }
+
+    /// The projects of the parts `role` takes, appended to `outParts`: what Load builds, for a
+    /// host that builds them itself (the editor, off the frame). A package that does not read is
+    /// logged and left out.
+    public static void PartProjects(string projectDirectory, ProjectSettings settings,
+        HostRole role, List<string> outParts)
+    {
         List<ProjectPackage> packages = [];
         List<string> problems = [];
         ProjectPackages.Packages(projectDirectory, settings, packages, problems);
@@ -33,8 +44,6 @@ public static class ProjectCode
             GlobalLogger.Log(LogLevel.Warning, $"Project: {problem}");
         }
 
-        List<string> parts = [];
-        ProjectPackages.PartProjects(packages, role, parts);
-        return BehaviorProjectHost.Load(parts, BehaviorRegistry.Shared, out fault, out _);
+        ProjectPackages.PartProjects(packages, role, outParts);
     }
 }

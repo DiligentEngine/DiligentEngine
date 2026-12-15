@@ -140,6 +140,17 @@ public sealed class EditorSession : IDisposable
     /// taken back out when it closes or is rebuilt.
     private BehaviorAssemblyHost? m_gameBehaviors;
 
+    /// The build of the project's own code while it runs, off the frame.
+    private TaskHandle? m_codeBuild;
+
+    /// Whether the project's own code is still to come: the cook waits for it, since its builders
+    /// and the classes it describes may be the project's own.
+    private bool m_codeAwaited;
+
+    /// Bumped as a project opens and closes, so a build's completion for one no longer open does
+    /// nothing.
+    private int m_codeGeneration;
+
     /// What the projects' Pipeline parts add to the editor's registries, attached to each project's
     /// plugin host, which goes before it.
     private PipelinePluginServices? m_pipelinePlugins;
@@ -217,10 +228,10 @@ public sealed class EditorSession : IDisposable
 
         EditorProject project = m_project;
         context.SetProject(project);
-        // The project's code before its plugins: its own plugin parts come with it and register
-        // as it loads, so the plugin host finds them.
-        LoadGameBehaviors(project, context);
+        // The plugins the editor links now; the project's own packages once their code has
+        // built, off the frame, so the project opens without waiting for a compiler.
         LoadPlugins(project, context);
+        StartProjectCode(project, context);
         ConfigureThumbnails();
 
         // What the open-time header scans read: how many envelopes, in files of how many bytes.
@@ -244,7 +255,7 @@ public sealed class EditorSession : IDisposable
 
         // Scripted scene loads read the sources.
         app?.SetContentDatabase(project.SourceDb);
-        ReportPluginsNotLoaded(project, context);
+        ReportPluginsNotLoaded(project, context, own: false);
         ApplyGameUiDefaults();
         if ((app?.Gui != null) && (project.Settings.DefaultUiFontId == Guid.Empty)
             && HasFontAssets(project.SourceDb.RootGroup))
@@ -285,9 +296,12 @@ public sealed class EditorSession : IDisposable
             context.SetStatus("Project created with starter content.");
         }
 
-        // The project's line follows the starter content's, always.
-        context.SetStatus(string.Create(CultureInfo.InvariantCulture,
-            $"Project: {project.Name}  ({project.Directory})"));
+        // The project's line follows the starter content's, always; while its code builds, that
+        // says so, and the line comes when it is in.
+        context.SetStatus(m_codeAwaited
+            ? "Building the project's code..."
+            : string.Create(CultureInfo.InvariantCulture,
+                $"Project: {project.Name}  ({project.Directory})"));
         return true;
     }
 
@@ -302,6 +316,12 @@ public sealed class EditorSession : IDisposable
         }
 
         EditorContext context = m_services.Context!;
+
+        // A build of the project's code still running ends without loading anything.
+        ++m_codeGeneration;
+        m_codeAwaited = false;
+        m_codeBuild?.Cancel();
+        m_codeBuild = null;
 
         // The views' state, while they are up.
         SaveStore();
@@ -475,11 +495,18 @@ public sealed class EditorSession : IDisposable
 
     /// Tells the user which of the project's plugins did not load here (missing or refused), each
     /// with why in the log; their entries and settings are kept as written.
-    private static void ReportPluginsNotLoaded(EditorProject project, EditorContext context)
+    private static void ReportPluginsNotLoaded(EditorProject project, EditorContext context,
+        bool own)
     {
         List<string> names = [];
         foreach (EnabledPlugin entry in project.Settings.Plugins)
         {
+            // The project's own packages are reported once their code is in, the rest at open.
+            if ((entry.Path.Length != 0) != own)
+            {
+                continue;
+            }
+
             PluginStatus status = new PluginStatus();
             PluginStatus.Of(entry, context.Plugins, status);
             if ((status.State != PluginState.Missing) && (status.State != PluginState.Refused))
@@ -532,39 +559,117 @@ public sealed class EditorSession : IDisposable
         return false;
     }
 
-    /// Builds the project's own C# code and registers its behaviour classes, so a scene can MAKE
-    /// them.
+    /// Builds the project's own code, the parts of its own plugin packages the editor takes, OFF
+    /// THE FRAME, and loads it when the build ends (ProjectCodeBuilt): its behaviour classes, so a
+    /// scene can MAKE them, and its packages, enabled beside the plugins the open enabled.
     ///
     /// WITHOUT THIS A COOKED CLASS IS NOT A RUNNABLE ONE, which a running editor said plainly: with
     /// the class asset cooked and nothing loaded, it answered "no behavior class 'Turret' is
     /// registered in this build" and disabled the slot, and behavior_list reported none. The cook
     /// describes a class; this makes it exist.
     ///
-    /// A PROJECT WITH NO CODE IS THE ORDINARY CASE and says nothing: most projects have no Code
-    /// folder, and a line about it at every open would be noise. A project whose code does not
-    /// COMPILE is the opposite, and its diagnostics go to the log at their source line.
-    [RequiresUnreferencedCode("Loads a game's own assembly to register its behaviours.")]
-    private void LoadGameBehaviors(EditorProject project, EditorContext context)
+    /// OFF THE FRAME because a build takes seconds when nothing changed and a minute when the
+    /// engine it builds against did, and the editor answered nothing meanwhile. Until it is in,
+    /// the cook waits, and a scene naming the project's components keeps them as records it does
+    /// not know yet, which the refresh after the load resolves.
+    ///
+    /// A PROJECT WITH NO CODE IS THE ORDINARY CASE and says nothing.
+    private void StartProjectCode(EditorProject project, EditorContext context)
     {
         UnloadGameBehaviors();
 
-        // The project's code is its own plugin packages, the game's among them: the parts the
-        // editor takes, loaded as every host loads them.
-        m_gameBehaviors = ProjectCode.Load(project.Directory, project.Settings, HostRole.Editor,
+        List<string> parts = [];
+        ProjectCode.PartProjects(project.Directory, project.Settings, HostRole.Editor, parts);
+        if (parts.Count == 0)
+        {
+            return;
+        }
+
+        int generation = ++m_codeGeneration;
+        m_codeAwaited = true;
+        context.SetStatus("Building the project's code...");
+        BehaviorBuildResult? build = null;
+        m_codeBuild = context.Tasks.Submit("Build the project's code",
+            work =>
+            {
+                // The task's cancellation (the project closing) stops the build itself.
+                build = BehaviorProjectBuilder.BuildAll(parts, "Debug",
+                    BehaviorProjectBuilder.DefaultTimeoutSeconds, work.Token);
+                return Result.Ok;
+            },
+            _ =>
+            {
+                m_codeBuild = null;
+                if ((generation == m_codeGeneration) && (build != null))
+                {
+                    ProjectCodeBuilt(project, context, parts, build);
+                }
+            },
+            context.BuildLane);
+    }
+
+    /// The project's code, built: loaded, its packages enabled beside the open's plugins, their
+    /// content and data laid in, the open pages refreshed so what they show resolves against it,
+    /// and the cook let go.
+    [UnconditionalSuppressMessage("Trimming", "IL2026",
+        Justification = "Editor only: a project's code is loaded at run time by design, and the "
+            + "editor is never trimmed or compiled ahead of time.")]
+    private void ProjectCodeBuilt(EditorProject project, EditorContext context,
+        List<string> parts, BehaviorBuildResult build)
+    {
+        m_gameBehaviors = BehaviorProjectHost.LoadBuilt(parts, build, BehaviorRegistry.Shared,
             out string fault);
         if (m_gameBehaviors != null)
         {
             GlobalLogger.Log(LogLevel.Information,
                 $"Editor: game behaviours: {m_gameBehaviors.Names.Count} class(es) registered");
-            return;
+            EnableOwnPackages(project, context);
+            RefreshOpenPages(context);
+            context.SetStatus(string.Create(CultureInfo.InvariantCulture,
+                $"Project: {project.Name}  ({project.Directory})"));
         }
-
-        if (fault.Length != 0)
+        else if (fault.Length != 0)
         {
             // In the status bar as well as the log: an author who just opened a project and whose
             // behaviours are missing needs to know why without reading a log.
             GlobalLogger.Log(LogLevel.Error, $"Editor: game behaviours: {fault}");
             context.SetStatus($"Game behaviours not loaded: {fault}");
+        }
+
+        ReportPluginsNotLoaded(project, context, own: true);
+
+        // The cook waited for the code; it goes now, the project's own builders in place.
+        m_codeAwaited = false;
+        m_services.Cook?.RequestCook(false);
+    }
+
+    /// The project's own packages, enabled beside the plugins the open enabled, their parts
+    /// registered as the code loaded; their content linked and their data laid as the open's were.
+    private void EnableOwnPackages(EditorProject project, EditorContext context)
+    {
+        PluginHost? plugins = context.Plugins;
+        if (plugins == null)
+        {
+            return;
+        }
+
+        ReadOnlySpan<PluginPart> parts = (m_services.PluginParts != null)
+            ? System.Runtime.InteropServices.CollectionsMarshal.AsSpan(m_services.PluginParts)
+            : PluginRegistry.Parts;
+        ProjectPlugins.Load(plugins, parts, project.Settings.Plugins.FindAll(
+            entry => entry.Path.Length != 0), new PluginLoadReport());
+        project.RelinkPluginContent(new ContentChanges());
+        m_services.EmbeddedApp?.LayProjectPluginData(project.Directory, project.Settings.Plugins);
+    }
+
+    /// Every open page refreshed from its asset, as an outside change refreshes it: what it
+    /// shows of the project's own types resolves now that they are in. A page with unsaved
+    /// changes keeps them, and says so, as it does for an outside change.
+    private static void RefreshOpenPages(EditorContext context)
+    {
+        foreach (EditorPage page in context.OpenPages)
+        {
+            page.OnAssetExternallyModified();
         }
     }
 
@@ -605,7 +710,8 @@ public sealed class EditorSession : IDisposable
         ReadOnlySpan<PluginPart> parts = (m_services.PluginParts != null)
             ? System.Runtime.InteropServices.CollectionsMarshal.AsSpan(m_services.PluginParts)
             : PluginRegistry.Parts;
-        ProjectPlugins.Load(plugins, parts, project.Settings, new PluginLoadReport());
+        ProjectPlugins.Load(plugins, parts, project.Settings.Plugins.FindAll(
+            entry => entry.Path.Length == 0), new PluginLoadReport());
 
         // The enabled plugins' content, linked into the source database (a plugin turned on or
         // off since the project opened comes or goes with its records).
@@ -743,7 +849,8 @@ public sealed class EditorSession : IDisposable
 
         // The build lane's work (an export, an import's writes) reads the databases: mutations and
         // new cooks wait while it has any, as during a cook.
-        cook.ExternalMutationLock = () => context.Tasks.IsLaneBusy(context.BuildLane);
+        cook.ExternalMutationLock = () => context.Tasks.IsLaneBusy(context.BuildLane)
+            || m_codeAwaited;
         cook.OnCookFinished = CookFinished;
 
         // What the settings name cooks though no record refers to it (a plugin's box sheet).

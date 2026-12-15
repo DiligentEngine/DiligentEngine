@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Diligent.Core.Logging;
 using Diligent.Runtime;
 
@@ -15,8 +16,18 @@ public static class ProjectPlugins
     public static void Load(PluginHost host, ReadOnlySpan<PluginPart> parts,
         ProjectSettings settings, PluginLoadReport outReport)
     {
-        ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(settings);
+        Load(host, parts, settings.Plugins, outReport);
+    }
+
+    /// The same over `entries`, a part of the project's list: the plugins a host enables first,
+    /// and the project's own packages it enables beside them once their code is in (a later load
+    /// adds to what is loaded, PluginHost.Load).
+    public static void Load(PluginHost host, ReadOnlySpan<PluginPart> parts,
+        IReadOnlyList<EnabledPlugin> entries, PluginLoadReport outReport)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(outReport);
 
         if (host.AddParts(parts).IsError)
@@ -26,7 +37,7 @@ public static class ProjectPlugins
         }
 
         PluginLoadReport report = new PluginLoadReport();
-        host.Load(settings.Plugins, report);
+        host.Load(entries, report);
         foreach (string id in report.Loaded)
         {
             GlobalLogger.Log(LogLevel.Information,
