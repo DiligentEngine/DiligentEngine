@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Code/Gallery/Gallery.csproj" />
+  <Project Path="Code/Gallery.Player/Gallery.Player.csproj" />
+</Solution>

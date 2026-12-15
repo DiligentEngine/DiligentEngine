@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """behaviors.py <project>: the gallery's camera behaviour, its lesson rows filled in from
-lessons.py, written to <project>/Code/Behaviors.cs.
+lessons.py, written to <project>/Code/Gallery/Behaviors.cs.
 
 This takes the place of the script half of ui.py: the engine has no scripting, so the camera is a
 C# behaviour class the editor builds and registers when the project opens. The template is
@@ -31,7 +31,7 @@ def behaviour():
 
 if __name__ == "__main__":
     project = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..")
-    out = os.path.join(project, "Code")
+    out = os.path.join(project, "Code", "Gallery")
     os.makedirs(out, exist_ok=True)
     path = os.path.join(out, "Behaviors.cs")
     open(path, "w", encoding="utf-8", newline="\n").write(behaviour())

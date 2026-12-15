@@ -39,10 +39,10 @@ def filled(path):
 only = set(sys.argv[1:])
 sheets = []
 # NO SCRIPTS HALF: this engine has no scripting, so the gallery's camera is a behaviour class
-# (Code/Behaviors.cs), built and registered by the editor when the project opens rather than
-# imported as an asset. The {{Type:Name}} filling below goes with it: a behaviour names the
-# document it pushes through a tunable the hall's camera entity sets, so the reference is
-# authored in the scene rather than substituted into a source file.
+# (Code/Gallery/Behaviors.cs), built and registered by the editor when the project opens rather than
+# imported as an asset. The {{Type:Name}} filling below goes with it: a behaviour names the document
+# it pushes through a tunable the hall's camera entity sets, so the reference is authored in the
+# scene rather than substituted into a source file.
 for folder, ext, group in (("ui", ".xml", "UI"), ("ui", ".css", "UI")):
     if not os.path.isdir(os.path.join(HERE, folder)):
         continue
