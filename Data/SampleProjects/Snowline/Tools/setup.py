@@ -3,8 +3,9 @@
 Run controls.py, look.py, importall.py (each course) and sounds.py first; then this:
 - UI/Thumbs/<Course>: the title's course pictures (generated/Thumbs; thumbnails.py remakes them
   from the scenes once those exist).
-- Code/<Name>.cs: the game's behaviour classes, written by render.py (a draft first: a behaviour
-  naming an asset not made yet holds a nil id until the last run of render.py, after course.py).
+- Code/Snowline/<Name>.cs: the game's behaviour classes, written by render.py (a draft first: a
+  behaviour naming an asset not made yet holds a nil id until the last run of render.py, after
+  course.py).
   Their class ASSETS are behaviors.py's, made from what the built assembly registers, and so is
   the project's run behaviour: a script file WAS an asset, and a C# class is not.
 - Scenes/Meadow, Forest, Ridge: the course scenes course.py writes into.

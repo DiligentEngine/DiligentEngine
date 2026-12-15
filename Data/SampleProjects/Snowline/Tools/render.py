@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""render.py [--check | --draft] [--project <dir>] <Name> | ui/<Name>...: scripts/<Name>.cs.in, or
-a screen ui/<Name>.xml (the engine GUI's), with {{Asset}} placeholders -> Snowline's Code/<Name>.cs
-or Sources/<Name>.xml with the asset ids; the behaviours are then built (the game's project).
+"""render.py [--check | --draft] [--project <dir>] <Name> | ui/<Name>...: scripts/<Name>.cs.in, or a
+screen ui/<Name>.xml (the engine GUI's), with {{Asset}} placeholders -> Snowline's
+Code/Snowline/<Name>.cs or Sources/<Name>.xml with the asset ids; the behaviours are then built (the
+game's project).
 
 With no names, every behaviour template. A placeholder whose asset does not exist yet is a nil id
 under --check (nothing written) and --draft (written: a fresh project's first pass, so the prefabs
@@ -16,8 +17,8 @@ name, {{Pop}}. A behaviour names a screen as "{{{GUI:Hud}}}": the id in braces, 
 screen stack takes.
 
 WHAT THE PORT CHANGED. The game's classes were AngelScript and are C#, so a template is a `.cs.in`
-and what it renders is a file the editor BUILDS rather than one it compiles on the way in: the
-check at the end is `dotnet build` of Code/Snowline.csproj, where this called `script_validate`
+and what it renders is a file the editor BUILDS rather than one it compiles on the way in: the check
+at the end is `dotnet build` of Code/Snowline/Snowline.csproj, where this called `script_validate`
 over the MCP. The placeholder syntax is the game's own and is unchanged.
 """
 import glob, os, re, subprocess, sys
@@ -45,8 +46,8 @@ def main():
     check = "--check" in args
     draft = "--draft" in args
     stage = args[args.index("--stage") + 1] if "--stage" in args else None
-    code = os.path.join(args[args.index("--project") + 1], "Code") if "--project" in args \
-        else os.path.join(os.path.dirname(HERE), "Code")
+    root = args[args.index("--project") + 1] if "--project" in args else os.path.dirname(HERE)
+    code = os.path.join(root, "Code", "Snowline")
     project = os.path.join(code, "Snowline.csproj")
 
     flags = ("--check", "--draft", "--stage", "--project")

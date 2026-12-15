@@ -1,0 +1,5 @@
+<Project>
+
+  <Import Project="$(DiligentRoot)/Code/Packages/Diligent.FromSource.targets" Condition="'$(DiligentFromSource)' == 'true'" />
+
+</Project>

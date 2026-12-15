@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Snowline's own code: the thirteen behaviour classes the editor builds and registers when
+       the project opens, one per file, written by Tools/render.py from the templates in
+       Tools/scripts. -->
+
+  <ItemGroup>
+    <PackageReference Include="Diligent.Game" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+  <!-- The plugins its code names: physics and audio, and particles, since the board's spray
+       and powder are particle effects it starts and stops by hand. -->
+  <ItemGroup>
+    <PackageReference Include="Audio.Engine" Version="$(DiligentVersion)" />
+    <PackageReference Include="Particles.Engine" Version="$(DiligentVersion)" />
+    <PackageReference Include="Physics.Engine" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+</Project>

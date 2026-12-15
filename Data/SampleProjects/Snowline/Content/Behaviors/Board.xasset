@@ -14,7 +14,7 @@
 		<object>
 			<string name="fileName"/>
 			<string name="className">Board</string>
-			<string name="projectPath">Code/Snowline.csproj</string>
+			<string name="projectPath"/>
 			<string name="declaredIn">Board.cs</string>
 		</object>
 	</object>
