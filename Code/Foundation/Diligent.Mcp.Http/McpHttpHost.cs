@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Diligent.Core.Logging;
 using Diligent.Http;
 
 namespace Diligent.Mcp.Http;
@@ -209,15 +210,39 @@ public sealed class McpHttpHost : IDisposable
             "{\"error\":\"unknown endpoint - POST /mcp or GET /events\"}");
     }
 
+    /// Whether the request carries this host's token. A refusal is logged with why (no header, not
+    /// a bearer token, a different token, and the length of what came), never the token itself:
+    /// a client refused while it believes it holds the token learns which of those it is.
     private bool Authorized(HttpRequest request)
     {
         const string Prefix = "Bearer ";
         string authorization = request.Header("Authorization");
-        if (!authorization.StartsWith(Prefix, StringComparison.Ordinal))
+        string why;
+        if (authorization.Length == 0)
         {
-            return false;
+            why = "it carried no Authorization header";
+        }
+        else if (!authorization.StartsWith(Prefix, StringComparison.Ordinal))
+        {
+            why = "its Authorization header is not a bearer token";
+        }
+        else if (!string.Equals(authorization[Prefix.Length..], m_token, StringComparison.Ordinal))
+        {
+            // Each token named by the start of its hash, which says nothing of the token: enough
+            // to tell which side differs from the token file.
+            why = $"its token is not this host's (hash {HashStart(authorization[Prefix.Length..])} "
+                + $"against {HashStart(m_token)})";
+        }
+        else
+        {
+            return true;
         }
 
-        return string.Equals(authorization[Prefix.Length..], m_token, StringComparison.Ordinal);
+        GlobalLogger.Log(LogLevel.Warning, $"MCP: refused a request to '{request.Target}': {why}");
+        return false;
     }
+
+    private static string HashStart(string text) =>
+        Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(text)))[..8];
 }
