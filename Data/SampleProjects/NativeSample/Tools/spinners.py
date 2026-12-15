@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """spinners.py: the sample's content, written through the editor's MCP and made the project's
-default scene: the Cube and Plane primitives, a note (the Pipeline part's asset type), the Native
-Behavior assets naming the Engine part's three native behaviors, and the scene Spinners, where the
-Engine part's Spin component turns what it is on.
+default scene: the Cube and Plane primitives, a note (the Pipeline part's asset type), a behaviour
+class asset for each of the game's three behaviours, and the scene Spinners, where the Engine
+part's Spin component turns what it is on.
 
-The game logic is native code with no script: each cube of the row bobs as well (Bobber, an entity
-behavior, its period its own), the scene's behavior is Showcase, and the project's run behavior is
-NativeGame.
+The game's logic is its own C#, beside the Spin component in the package's Engine part
+(Code/NativeSample/NativeSample.Engine/): each cube of the row bobs as well (Bobber, an entity
+behaviour, its period its own), the scene's behaviour is Showcase, and the project's run behaviour
+is NativeGame.
 
 The scene: a floor, a row of cubes before the camera that each spin at their own rate about their
 own axis (up, sideways, a diagonal), and behind them a carousel, a spinning hub whose arms each
@@ -14,6 +15,7 @@ carry a cube that spins as well, so a spin composes with its parent's. A sun and
 light it. Every cube is the Cube primitive on the default material, told apart by its tint.
 """
 import os, sys
+import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from scenegen import Doc, mcp, assets, colour, axis, yaw, pitch, quat_mul
@@ -27,8 +29,8 @@ ROW = [
     ("Backward", 4.0, -0.25, (0, 1, 0), (0.65, 0.35, 0.85), 2.3),
 ]
 BOB_HEIGHT = 0.3
-# The Engine part's native behaviors, each an asset named like its class.
-NATIVE_BEHAVIORS = ["Bobber", "Showcase", "NativeGame"]
+# The game's behaviours, each a class asset named like its class.
+BEHAVIORS = ["Bobber", "Showcase", "NativeGame"]
 CAROUSEL_ARMS = 4
 CAROUSEL_RADIUS = 2.0
 
@@ -44,20 +46,35 @@ def primitive(meshes, label):
     return meshes[label]
 
 
+def behavior_class(found, name):
+    """The class asset for the game's behaviour `name`, made once and kept naming its class. It
+    names no project: the solution names the game's, which builds the class."""
+    guid = found.get(name)
+    if guid is None:
+        guid = mcp("asset_create", {"creator": "Behavior Class", "name": name})["guid"]
+    root = ET.fromstring(mcp("asset_data_read", {"guid": guid})["xml"])
+    body = root.find("object[@name='payload']").find("object")
+    for field, value in (("className", name), ("projectPath", ""), ("declaredIn", name + ".cs")):
+        element = body.find("string[@name='%s']" % field)
+        if element is None:
+            element = ET.SubElement(body, "string", name=field)
+        element.text = value
+    mcp("asset_data_write", {"guid": guid, "xml": ET.tostring(root, encoding="unicode")})
+    return guid
+
+
 def main():
     meshes = named("StaticMeshAsset")
     cube = primitive(meshes, "Cube")
     plane = primitive(meshes, "Plane")
     if "Welcome" not in named("NoteAsset"):
         mcp("asset_create", {"creator": "Native Sample Note", "name": "Welcome"})
-    natives = named("NativeBehaviorAsset")
-    for name in NATIVE_BEHAVIORS:
-        if name not in natives:
-            natives[name] = mcp("asset_create", {"creator": "Native Behavior", "name": name})["guid"]
+    found = named("BehaviorClassAsset")
+    behaviors = {name: behavior_class(found, name) for name in BEHAVIORS}
     scenes = named("SceneDocument")
 
     d = Doc("Spinners")
-    d.scene_behavior(natives["Showcase"])
+    d.scene_behavior(behaviors["Showcase"])
 
     e = d.entity("Floor", scale=(24.0, 1.0, 16.0))
     d.add(e, "mesh", mesh=plane, color=colour(0.32, 0.33, 0.35))
@@ -66,7 +83,7 @@ def main():
         e = d.entity(name, (x, 1.0, 1.5), scale=(0.9, 0.9, 0.9))
         d.add(e, "mesh", mesh=cube, color=colour(*tint))
         d.add(e, "nativesample.Spin", turnsPerSecond=turns, axis=axis(ax, ay, az))
-        d.behaviors(e, (natives["Bobber"], {"height": BOB_HEIGHT, "period": period}))
+        d.behaviors(e, (behaviors["Bobber"], {"height": BOB_HEIGHT, "period": period}))
 
     # The carousel: the hub turns its arms; each arm's cube spins on its own as well.
     hub = d.entity("Carousel", (0.0, 1.4, -4.0))
@@ -86,7 +103,7 @@ def main():
     d.add(cam, "camera")
 
     guid = d.write(scenes.get("Spinners"), group="Scenes")
-    mcp("project_settings_set", {"defaultSceneId": guid, "runBehaviorId": natives["NativeGame"]})
+    mcp("project_settings_set", {"defaultSceneId": guid, "runBehaviorId": behaviors["NativeGame"]})
     print("Spinners", guid)
 
 

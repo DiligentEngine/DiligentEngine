@@ -1,10 +1,8 @@
 <Solution>
-  <Project Path="Code/NativeSample/NativeSample.csproj" />
-  <Project Path="Code/NativeSample.Player/NativeSample.Player.csproj" />
-  <Folder Name="/Plugins/">
-    <Project Path="Plugins/NativeSample/NativeSample.Engine/NativeSample.Engine.csproj" />
-    <Project Path="Plugins/NativeSample/NativeSample.Pipeline/NativeSample.Pipeline.csproj" />
-    <Project Path="Plugins/NativeSample/NativeSample.Tooling/NativeSample.Tooling.csproj" />
-    <Project Path="Plugins/NativeSample/NativeSample.Editor/NativeSample.Editor.csproj" />
+  <Folder Name="/NativeSample/">
+    <Project Path="Code/NativeSample/NativeSample.Engine/NativeSample.Engine.csproj" />
+    <Project Path="Code/NativeSample/NativeSample.Pipeline/NativeSample.Pipeline.csproj" />
+    <Project Path="Code/NativeSample/NativeSample.Tooling/NativeSample.Tooling.csproj" />
+    <Project Path="Code/NativeSample/NativeSample.Editor/NativeSample.Editor.csproj" />
   </Folder>
 </Solution>

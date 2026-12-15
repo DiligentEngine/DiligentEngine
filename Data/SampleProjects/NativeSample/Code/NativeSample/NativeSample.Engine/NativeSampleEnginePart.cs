@@ -16,7 +16,7 @@ namespace NativeSample;
 /// spin component, to every scene, live ones included, where the host offers the engine's service
 /// (a host without one, such as the cook, offers none, and nothing is added). What it adds is
 /// recorded and taken out again when the plugin unloads (the project closing). The part registers
-/// itself as its assembly loads, so the game referencing the package is all it takes; the
+/// itself as its assembly loads, so the host loading the package's parts is all it takes; the
 /// project's entry enables it.
 public sealed class NativeSampleEnginePart : PluginPart
 {
