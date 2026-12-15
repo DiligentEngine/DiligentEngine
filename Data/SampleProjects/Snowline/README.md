@@ -38,11 +38,12 @@ clock for the title; a tap on the menus. They show once the screen is touched.
 
 - `Project.xml`: the manifest: the start scene (`Scenes/Meadow`), the run behaviour
   (`Behaviors/Snowline`), the input map, the GUI style sheet and the quality levels.
-- `Code/Snowline/`: the game's own code, thirteen behaviour classes, one per file, which the editor
-  builds into the game's assembly when the project opens. `Tools/render.py` writes them from the
-  templates in `Tools/scripts`, filling in the asset ids they name. `Code/Snowline.Player/` is its
-  desktop player, and `Snowline.slnx` with the `Directory.*` files is the solution around them,
-  built against the engine's source inside a checkout.
+- `Code/Snowline/`: the game's own plugin package, its manifest `Plugin.xml` enabled in
+  `Project.xml`. Its Engine part, `Snowline.Engine/`, holds the game's thirteen behaviour classes,
+  one per file, which the editor builds and loads when the project opens. `Tools/render.py` writes
+  them from the templates in `Tools/scripts`, filling in the asset ids they name. `Snowline.slnx`
+  with the `Directory.*` files is the solution around the package, built against the engine's source
+  inside a checkout.
 - `Sources/`: the raw sources the assets import from: the UI markup, the generated terrain images
   and textures, the models and the sounds.
 - `Content/`: the asset envelopes (`*.xasset`) and their sidecars: the three course scenes and

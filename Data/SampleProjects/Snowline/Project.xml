@@ -27,7 +27,13 @@
 			<string>2a7f20ba-af82-4d58-b18a-e6c43e9ab167</string>
 		</array>
 		<string name="guiLoadingDocumentId">00000000-0000-0000-0000-000000000000</string>
-		<array name="plugins" count="6">
+		<array name="plugins" count="7">
+			<object>
+				<string name="id">snowline</string>
+				<string name="path">Code/Snowline</string>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
 			<object>
 				<string name="id">terrain</string>
 				<string name="path"/>

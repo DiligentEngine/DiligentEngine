@@ -40,10 +40,11 @@ imported copies live in the project's `Sources/`.
    course line, the rider, the gates, the gems, the kickers, a gap, the medal ghosts, the player's
    ghost, an avalanche and the camera, each placed by the course's rules (`RULES`).
 8. **The behaviours' asset ids**: `render.py` (every template in `scripts/`) fills each one's
-   `{{Asset}}` placeholders with the ids now made, writes the project's `Code/<Name>.cs` and
-   builds the game's project; `render.py --check` reports without writing, and `--project <dir>`
-   writes into another copy of the game. Reopen the project afterwards: a run started before the
-   build is yesterday's assembly with yesterday's ids, and nothing says so.
+   `{{Asset}}` placeholders with the ids now made, writes the project's
+   `Code/Snowline/Snowline.Engine/<Name>.cs` and builds the game's Engine part; `render.py --check`
+   reports without writing, and `--project <dir>` writes into another copy of the game. Reopen the
+   project afterwards: a run started before the build is yesterday's assembly with yesterday's ids,
+   and nothing says so.
 9. **The title's pictures**: `thumbnails.py [course ...]`, a screenshot of each course's scene.
 
 `snowgen.py` is the scene and prefab writer the rest use (every record starts from the running
