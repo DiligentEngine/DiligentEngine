@@ -71,6 +71,12 @@ public sealed class EditorSessionServices
     /// pages, the project's layout, else the default).
     public Action<EditorProject>? OnOpened;
 
+    /// The plugins changed while the editor runs (the project's own packages enabled, or gone with
+    /// their code): what the application built from their registries (the menu bar and its File
+    /// &gt; New) is built again NOW. A menu built earlier holds the actions and creators it showed,
+    /// and one that left kept the code it came from loaded.
+    public Action? OnPluginsChanged;
+
     /// The project is about to close, its services still up, its views' state already saved
     /// (CaptureState): the views go first, what they add as they go written by the close after.
     public Action? OnClosing;
@@ -385,16 +391,19 @@ public sealed class EditorSession : IDisposable
         context.Plugins = null;
         context.ExportHooks = null;
         m_services.EmbeddedApp?.DestroyPluginHost();
+        m_services.OnPluginsChanged?.Invoke();
 
-        // The project's code after its plugins, which may be its own parts, so a reopened project
-        // registers what its next build produced rather than what the last one did.
-        UnloadGameBehaviors();
         context.ProjectEditorSettings = null;
         context.OnProjectEditorSettingsSaveRequested = null;
         m_store = null;
         context.SetProject(null);
         m_project.Dispose();
         m_project = null;
+
+        // The project's code last: after its plugins, which may be its own parts, and after the
+        // project, whose databases hold objects of its types (a note it read). So a reopened
+        // project registers what its next build produced rather than what the last one did.
+        _ = UnloadGameBehaviors();
         context.SetStatus("Project closed.");
     }
 
@@ -576,7 +585,7 @@ public sealed class EditorSession : IDisposable
     /// A PROJECT WITH NO CODE IS THE ORDINARY CASE and says nothing.
     private void StartProjectCode(EditorProject project, EditorContext context)
     {
-        UnloadGameBehaviors();
+        _ = UnloadGameBehaviors();
 
         List<string> parts = [];
         ProjectCode.PartProjects(project.Directory, project.Settings, HostRole.Editor, parts);
@@ -606,6 +615,112 @@ public sealed class EditorSession : IDisposable
                 }
             },
             context.BuildLane);
+    }
+
+    /// Builds the project's code again and REPLACES the running code with it: what the Build and
+    /// Reload Code action runs. The build runs off the frame while the old code keeps running; a
+    /// build that fails reports its errors at their source lines and keeps the old code. One that
+    /// builds takes the old code out (ReplaceProjectCode) and puts the new in as the open does.
+    public void ReloadProjectCode()
+    {
+        if (m_project == null)
+        {
+            return;
+        }
+
+        EditorContext context = m_services.Context!;
+        if (m_codeBuild != null)
+        {
+            context.SetStatus("The project's code is building already.");
+            return;
+        }
+
+        List<string> parts = [];
+        ProjectCode.PartProjects(m_project.Directory, m_project.Settings, HostRole.Editor, parts);
+        if (parts.Count == 0)
+        {
+            context.SetStatus("The project has no code of its own to reload.");
+            return;
+        }
+
+        EditorProject project = m_project;
+        int generation = m_codeGeneration;
+        context.SetStatus("Building the project's code...");
+        BehaviorBuildResult? build = null;
+        m_codeBuild = context.Tasks.Submit("Build the project's code",
+            work =>
+            {
+                build = BehaviorProjectBuilder.BuildAll(parts, "Debug",
+                    BehaviorProjectBuilder.DefaultTimeoutSeconds, work.Token);
+                return Result.Ok;
+            },
+            _ =>
+            {
+                m_codeBuild = null;
+                if ((generation == m_codeGeneration) && (build != null))
+                {
+                    ReplaceProjectCode(project, context, parts, build);
+                }
+            },
+            context.BuildLane);
+    }
+
+    /// A rebuild, built: the old code out and the new in. The project's own packages unload first
+    /// (the loader reverses what they registered), then the code, and its context must be GONE:
+    /// one still held means something keeps a type of the old code, and the new code's types would
+    /// live beside the old ones under the same names. Then the project reopens instead, which
+    /// lets go of everything, and says why.
+    [UnconditionalSuppressMessage("Trimming", "IL2026",
+        Justification = "Editor only: a project's code is loaded at run time by design, and the "
+            + "editor is never trimmed or compiled ahead of time.")]
+    private void ReplaceProjectCode(EditorProject project, EditorContext context,
+        List<string> parts, BehaviorBuildResult build)
+    {
+        if (!build.Succeeded)
+        {
+            // Logged at their source lines; the running code stays.
+            _ = BehaviorProjectHost.LoadBuilt(parts, build, BehaviorRegistry.Shared,
+                out string fault);
+            GlobalLogger.Log(LogLevel.Error, $"Editor: the project's code was not reloaded: {fault}");
+            context.SetStatus($"Code not reloaded: {fault}; the last code that built still runs");
+            return;
+        }
+
+        PluginHost? plugins = context.Plugins;
+        if (plugins != null)
+        {
+            List<string> own = [];
+            foreach (EnabledPlugin entry in project.Settings.Plugins)
+            {
+                if ((entry.Path.Length != 0) && plugins.IsLoaded(entry.Id))
+                {
+                    own.Add(entry.Id);
+                }
+            }
+
+            if (plugins.Unload(own, out string why).IsError)
+            {
+                GlobalLogger.Log(LogLevel.Error, $"Editor: the project's code was not reloaded: {why}");
+                context.SetStatus($"Code not reloaded: {why}");
+                return;
+            }
+
+            project.RelinkPluginContent(new ContentChanges());
+            m_services.OnPluginsChanged?.Invoke();
+        }
+
+        if (!UnloadGameBehaviors())
+        {
+            GlobalLogger.Log(LogLevel.Warning,
+                $"Editor: the old code is still held, so the project reopens to load the new");
+            string directory = project.Directory;
+            Close();
+            _ = Open(directory);
+            return;
+        }
+
+        ProjectCodeBuilt(project, context, parts, build);
+        GlobalLogger.Log(LogLevel.Information, $"Editor: the project's code reloaded");
     }
 
     /// The project's code, built: loaded, its packages enabled beside the open's plugins, their
@@ -660,6 +775,7 @@ public sealed class EditorSession : IDisposable
             entry => entry.Path.Length != 0), new PluginLoadReport());
         project.RelinkPluginContent(new ContentChanges());
         m_services.EmbeddedApp?.LayProjectPluginData(project.Directory, project.Settings.Plugins);
+        m_services.OnPluginsChanged?.Invoke();
     }
 
     /// Every open page refreshed from its asset, as an outside change refreshes it: what it
@@ -675,10 +791,25 @@ public sealed class EditorSession : IDisposable
 
     /// Takes the game's classes back out of the shared registry and drops its assemblies; the
     /// plugin registry forgets the project's own parts as their context unloads.
-    private void UnloadGameBehaviors()
+    private bool UnloadGameBehaviors()
     {
-        m_gameBehaviors?.Unload();
+        BehaviorAssemblyHost? code = m_gameBehaviors;
         m_gameBehaviors = null;
+        if (code == null)
+        {
+            return true;
+        }
+
+        code.Unload();
+        if (code.UnloadCompleted())
+        {
+            GlobalLogger.Log(LogLevel.Information, $"Editor: the project's code unloaded");
+            return true;
+        }
+
+        GlobalLogger.Log(LogLevel.Warning,
+            $"Editor: the project's code did not unload: something still holds one of its types");
+        return false;
     }
 
     /// Enables the plugins the project enables, those this editor links, in the embedded runtime's

@@ -65,6 +65,9 @@ public sealed class ProjectActions
 
     /// Opens the project in its own build's editor, and this editor exits.
     public System.Action? OpenWithThisBuild { get; set; }
+
+    /// Builds the project's own code again and reloads it in this editor.
+    public System.Action? ReloadCode { get; set; }
 }
 
 /// What Game's actions run; they need a project open in Context.
@@ -265,6 +268,10 @@ public static class EditorAppActions
             "Build Project",
             "Build the project's own editor and player, its packages linked in. It starts the build and returns; the build takes minutes and logs 'Build Project: built' when it finishes. Open With This Build then runs it",
             "Project/Build Project", 201)), run.BuildProject);
+        Add(actions, NeedsProject(context, new EditorActionDeclaration("project.reloadCode",
+            "Build and Reload Code",
+            "Build the project's own code and reload it in this editor: its behaviours and its own plugin packages. It starts the build and returns; the editor logs 'the project's code reloaded' when the new code is in, and keeps the last code that built when the build fails",
+            "Project/Build and Reload Code", 199)), run.ReloadCode);
         Add(actions, NeedsProject(context, new EditorActionDeclaration("project.openWithBuild",
             "Open With This Build", "Open the project in its own build's editor, closing this one",
             "Project/Open With This Build", 202)), run.OpenWithThisBuild);

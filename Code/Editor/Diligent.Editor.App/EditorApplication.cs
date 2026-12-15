@@ -1301,6 +1301,13 @@ public sealed class EditorApplication : IApplication, IDisposable
             // The agent surface over this project, if enabled.
             _ = m_mcp?.Start(project);
         };
+        services.OnPluginsChanged = () =>
+        {
+            // The menus again from the registries, and the old ones' widgets let go of at once:
+            // their items hold the actions and creators they showed.
+            m_menus?.Rebuild();
+            m_window.Host?.ForgetGone();
+        };
         services.OnClosing = () =>
         {
             foreach (ulong recognizer in m_logRecognizers)
@@ -2249,6 +2256,7 @@ public sealed class EditorApplication : IApplication, IDisposable
             AddNativeCode = AddNativeCode,
             BuildProject = BuildProject,
             OpenWithThisBuild = OpenWithThisBuild,
+            ReloadCode = () => m_session.ReloadProjectCode(),
         });
 
         // One page's asset: its changes saved first, so what cooks is what it shows.
