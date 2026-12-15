@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
+using Diligent.Content;
+using Diligent.Core.Logging;
 using Diligent.Core.IO;
 using Diligent.Core;
 using Diligent.Core.Serialization;
@@ -9,6 +12,7 @@ using Diligent.Materials;
 using Diligent.Render;
 using Diligent.Resource;
 using Diligent.Scenes;
+using Diligent.VFS;
 using Xunit;
 using static Diligent.Core.Serialization.Serializing;
 
@@ -1171,6 +1175,70 @@ public class VegetationComponentTests
 
         sw.BumpVersion();
         return sw;
+    }
+
+    /// A layer whose mesh is still waiting for the editor's cook draws nothing and says nothing,
+    /// since it draws once the mesh is built; one whose load failed warns, once.
+    [Fact]
+    public void AMeshWaitingForTheCookSaysNothingOneThatFailedWarnsOnce()
+    {
+        string root = "scratch_vegetation_mesh_waits";
+        _ = FileSystem.RemoveDirectoryRecursive(root);
+        _ = FileSystem.CreateDirectory(root);
+        VegetationWarnings log = new VegetationWarnings();
+        GlobalLogger.Init(log);
+        try
+        {
+            using Fixture f = new Fixture(false);
+            f.Manager.SetBuildBudget(100);
+            ContentDatabase db = new ContentDatabase(new NativeFileSystem(root),
+                (stream, mode) => new BinarySerializerContext(stream, mode), "asset");
+            ResourceManager resources = new ResourceManager(db);
+            Guid meshId = new Guid(0x61616161, 0x6262, 0x6363, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6A, 0x6B);
+            bool waits = true;
+            resources.SetAwaitsBuild(id => waits && (id == meshId));
+
+            f.Layer.Mesh = new Ref<StaticMesh>(meshId);
+            f.Layer.Mesh.Bind(resources);
+            Assert.Equal(ResourceState.Unbuilt, f.Layer.Mesh.State);
+            using ExtractedScene snapshot = new ExtractedScene();
+            List<MultiMeshRenderData> sets = [];
+            f.Extract(snapshot, null, sets);
+            Assert.Empty(sets);
+            Assert.Equal(0, log.Lines);
+
+            // Its source went: the rebuild finds nothing, and the layer says so once.
+            waits = false;
+            resources.Reload(meshId);
+            Assert.Equal(ResourceState.Failed, f.Layer.Mesh.State);
+            f.Extract(snapshot, null, sets);
+            f.Extract(snapshot, null, sets);
+            Assert.Empty(sets);
+            Assert.Equal(1, log.Lines);
+        }
+        finally
+        {
+            GlobalLogger.Shutdown();
+            _ = FileSystem.RemoveDirectoryRecursive(root);
+        }
+    }
+
+    private sealed class VegetationWarnings : BaseLogger
+    {
+        public VegetationWarnings()
+            : base(LogLevel.Warning, "Test")
+        {
+        }
+
+        public int Lines { get; private set; }
+
+        protected override void WriteFormatted(LogLevel logLevel, StringBuilder line)
+        {
+            if (line.ToString().Contains("Vegetation:", StringComparison.Ordinal))
+            {
+                Lines++;
+            }
+        }
     }
 
     private static uint TotalInstances(List<MultiMeshRenderData> sets)

@@ -576,16 +576,18 @@ public class TerrainVegetationComponentManager
         StaticMesh? mesh = authored.Mesh.Get;
         if (mesh == null)
         {
-            // A reference that NAMES an asset but resolves to nothing, one deleted, uncooked
-            // or left behind by a stale database, draws nothing: say so once, because a
-            // silently empty layer reads as a broken brush. A nil reference is just an
-            // unfinished layer, so it stays quiet.
-            if ((authored.Mesh.Id != Guid.Empty) && !cache.WarnedNoMesh)
+            // A reference that NAMES an asset whose load failed, one deleted, stale or that
+            // failed to build, draws nothing: say so once, because a silently empty layer reads
+            // as a broken brush. A nil reference is just an unfinished layer, and one not bound
+            // yet, still loading or waiting for the editor's cook draws once its mesh arrives, so
+            // those stay quiet.
+            bool failed = authored.Mesh.IsBound && (authored.Mesh.State == ResourceState.Failed);
+            if ((authored.Mesh.Id != Guid.Empty) && failed && !cache.WarnedNoMesh)
             {
                 cache.WarnedNoMesh = true;
                 string kind = isProp ? "prop" : "procedural";
                 GlobalLogger.Log(LogLevel.Warning,
-                    $"Vegetation: {kind} layer {slot & ~PropSlotBit} '{authored.Name}' has a mesh reference that does not resolve, one deleted, uncooked or stale, so nothing will draw");
+                    $"Vegetation: {kind} layer {slot & ~PropSlotBit} '{authored.Name}' has a mesh reference that does not resolve, one deleted, stale or that failed to build, so nothing will draw");
             }
 
             return null;
