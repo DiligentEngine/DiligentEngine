@@ -7,8 +7,9 @@ by its file, so a sheet and a document may not share a name.
 
 WHAT THE PORT CHANGED. This was importscripts.py, and it imported the game's AngelScript too, one
 asset per file, filling each script's {{Type:Name}} ids on the way in. The game's classes are C#
-now: render.py writes them into Code/Lamplight/ and builds them, and behaviors.py makes the class
-assets the scenes name. The screens go first all the same, so the game's code can name them.
+now: render.py writes them into Code/Lamplight/Lamplight.Engine/ and builds them, and behaviors.py
+makes the class assets the scenes name. The screens go first all the same, so the game's code can
+name them.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))

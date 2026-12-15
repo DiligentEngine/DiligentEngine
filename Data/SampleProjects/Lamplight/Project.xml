@@ -26,7 +26,13 @@
 			<string>8a5f9571-ad11-4989-9a30-fc999f950e85</string>
 		</array>
 		<string name="guiLoadingDocumentId">00000000-0000-0000-0000-000000000000</string>
-		<array name="plugins" count="6">
+		<array name="plugins" count="7">
+			<object>
+				<string name="id">lamplight</string>
+				<string name="path">Code/Lamplight</string>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
 			<object>
 				<string name="id">physics_jolt</string>
 				<string name="path"/>

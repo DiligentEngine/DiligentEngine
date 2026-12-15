@@ -49,11 +49,12 @@ screen is touched.
 
 - `Project.xml`: the manifest: the first level (`Scenes/Gardens`), the run behaviour
   (`Behaviors/Lamplight`), the input map, the GUI sheet and the quality levels.
-- `Code/Lamplight/`: the game's own code, fifteen behaviour classes, one per file, which the
-  editor builds into the game's assembly when the project opens. `Tools/render.py` writes them
-  from the templates in `Tools/scripts`, filling in the asset ids they name.
-  `Code/Lamplight.Player/` is its desktop player, and `Lamplight.slnx` with the `Directory.*`
-  files is the solution around them, built against the engine's source inside a checkout.
+- `Code/Lamplight/`: the game's own plugin package, its manifest `Plugin.xml` enabled in
+  `Project.xml`. Its Engine part, `Lamplight.Engine/`, holds the game's fifteen behaviour classes,
+  one per file, which the editor builds and loads when the project opens. `Tools/render.py` writes
+  them from the templates in `Tools/scripts`, filling in the asset ids they name. `Lamplight.slnx`
+  with the `Directory.*` files is the solution around the package, built against the engine's source
+  inside a checkout.
 - `Sources/`: the raw sources the assets import from: the GUI markup and its sheet, the Blender
   models, the generated sounds and the sky.
 - `Content/`: the asset envelopes (`*.xasset`) and their sidecars: the five level scenes (and a

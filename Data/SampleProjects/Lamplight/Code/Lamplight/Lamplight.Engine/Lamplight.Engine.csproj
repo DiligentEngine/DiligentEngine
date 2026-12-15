@@ -1,8 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Lamplight's own code: the fifteen behaviour classes the editor builds and registers when
-       the project opens, one per file, written by Tools/render.py from the templates in
+  <!-- Lamplight's own code, the Engine part of the project's own plugin package
+       (Code/Lamplight/Plugin.xml): the fifteen behaviour classes the editor builds and registers
+       when the project opens, one per file, written by Tools/render.py from the templates in
        Tools/scripts. -->
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary. -->
+    <EmbeddedResource Include="../Plugin.xml" LogicalName="Lamplight.Engine.Plugin.xml" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Diligent.Game" Version="$(DiligentVersion)" />
