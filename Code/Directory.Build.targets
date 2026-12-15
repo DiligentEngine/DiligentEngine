@@ -92,6 +92,15 @@
              Text="Diligent: linking @(_DiligentWasmArchiveUnique->Count()) native archive(s) from the reference graph: @(_DiligentWasmArchiveUnique->'%(Filename)', ', ')" />
   </Target>
 
+  <!-- WHAT IS PACKED: every library. An executable (a tool, a player, an integration suite) is an
+       application the engine releases or runs, never something a game references, so it is not a
+       package, and neither is a sample's library, which exists for its sample. Here rather than in
+       the props because OutputType is the project's own, set in its body after the props are
+       read. -->
+  <PropertyGroup Condition="'$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe' or $(MSBuildProjectName.StartsWith('Diligent.Samples.'))">
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
   <!-- A NATIVE LIBRARY A BINDING LOADS AT RUN TIME, declared once per platform:
 
            <ItemGroup>

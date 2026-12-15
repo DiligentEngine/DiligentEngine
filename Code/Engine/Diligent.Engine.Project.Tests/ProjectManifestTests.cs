@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Reflection;
 using System.Text;
 using Diligent.Core;
 using Diligent.VFS;
@@ -719,6 +720,20 @@ public sealed class ProjectManifestTests
             $"https://github.com/{Project.EngineVersion.ReleaseRepository}/releases/download/v{Project.EngineVersion.Display}/samples.json");
         Assert.Equal(expected, url);
         Assert.StartsWith("https://github.com/", url, StringComparison.Ordinal);
+    }
+
+    /// The engine's version is written twice, as these constants and as the packages' version
+    /// (VersionPrefix in Code/Directory.Build.props, which every assembly is stamped with), and a
+    /// package of one version holding an engine that says another would be a project restoring
+    /// what it did not ask for. The assembly's informational version is the packages' one.
+    [Fact]
+    public void ThePackagesVersionIsTheEnginesVersion()
+    {
+        string? informational = typeof(Project.EngineVersion).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        Assert.NotNull(informational);
+        string number = informational.Split('-', '+')[0];
+        Assert.Equal(Project.EngineVersion.Version, number);
     }
 
     /// The version a person reads is the compared one with the release's label, if any; the compared

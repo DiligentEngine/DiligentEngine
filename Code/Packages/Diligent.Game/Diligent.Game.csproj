@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- THE ONE REFERENCE A GAME'S CODE TAKES for the engine: a package with no code of its own,
+       whose dependencies are the engine assemblies a game compiles against (scenes, behaviours,
+       runs, resources, input, rendering, animation, GUI and its game kit, settings, replication,
+       splines). Everything they depend on arrives with them. A plugin is not in it: a game names
+       the plugins it uses, each by its own package. -->
+
+  <PropertyGroup>
+    <Description>The engine for a game's code: every engine assembly a game compiles against.</Description>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- NU5128: a package with dependencies and no lib folder is the point of this one. -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Behavior\Diligent.Behavior.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes\Diligent.Scenes.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Run\Diligent.Run.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI\Diligent.GUI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Gamekit\Diligent.GUI.Gamekit.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Net.Replication\Diligent.Net.Replication.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Animation\Diligent.Engine.Animation.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Behavior\Diligent.Engine.Behavior.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.GUI\Diligent.Engine.GUI.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Input\Diligent.Engine.Input.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Run\Diligent.Engine.Run.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Spline\Diligent.Engine.Spline.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -528,6 +528,9 @@
     <Project Path="Integration/Diligent.Integration.Shaders/Diligent.Integration.Shaders.csproj" />
     <Project Path="Integration/Diligent.Integration.TextureCompression/Diligent.Integration.TextureCompression.csproj" />
   </Folder>
+  <Folder Name="/Packages/">
+    <Project Path="Packages/Diligent.Game/Diligent.Game.csproj" />
+  </Folder>
   <Folder Name="/Samples/" />
   <Folder Name="/Tools/">
     <Project Path="Tools/Diligent.Tools.ShaderPack/Diligent.Tools.ShaderPack.csproj" />
