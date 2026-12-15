@@ -56,6 +56,33 @@ public class DiagnosticsTests
         Assert.Empty(unresolved);
     }
 
+    /// The unresolved under some roots are what their builds bound, in turn, that has no
+    /// product: a reference only a product names (a terrain's splat weights) is among them, and
+    /// an unresolved bind nothing under the roots made is not.
+    [Fact]
+    public void TheUnresolvedUnderSomeRootsAreThoseTheirBuildsBound()
+    {
+        using ResourceFixture fixture = new ResourceFixture("scratch_resource_unresolved_under");
+        fixture.Manager.AddFactory(new TestProductFactory());
+
+        Guid parentId = fixture.Author("parent", 3, 3);
+        Guid childId = new Guid(7, 1, 7, [1, 7, 1, 7, 1, 7, 1, 7]); // not built
+        Guid elsewhereId = new Guid(8, 1, 8, [1, 8, 1, 8, 1, 8, 1, 8]);
+        fixture.Manager.AddFactory(new CompositeFactory(childId));
+
+        Assert.NotNull(fixture.Manager.Bind<CompositeProduct>(parentId).Get);
+        Assert.Null(fixture.Manager.Bind<TestProduct>(elsewhereId).Get);
+
+        List<Guid> under = [];
+        fixture.Manager.CollectUnresolvedUnder([parentId], under);
+        Assert.Equal([childId], under);
+
+        // A root that was never bound reaches nothing.
+        under.Clear();
+        fixture.Manager.CollectUnresolvedUnder([new Guid(9, 1, 9, [1, 9, 1, 9, 1, 9, 1, 9])], under);
+        Assert.Empty(under);
+    }
+
     /// A bind of a type no factory builds is a host wiring error, logged; a manager that only
     /// collects references (a scene's reference scan, factory less by design) says nothing, the
     /// bind landing unresolved all the same. The scan of an imported model's prefab logged a line
