@@ -154,6 +154,9 @@ public sealed class EditorSession : IDisposable
 
     private ResourceManager? m_resources;
 
+    // Which references each cook's reload revealed have been asked for.
+    private readonly ReferenceCookRounds m_referenceRounds = new ReferenceCookRounds();
+
     /// The thumbnails' GPU stage while a project is open over an embedded runtime.
     private ThumbnailStage? m_thumbnailStage;
 
@@ -769,6 +772,7 @@ public sealed class EditorSession : IDisposable
     /// Rebuilt products swap in behind their handles (live scenes see them, no reopen), then the
     /// game UI binds again (a fresh checkout's first cook makes what the open-time bind missed;
     /// AFTER the reload, since the game UI borrows the font product itself).
+    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     private void CookFinished()
     {
         // Recipe hashes moved; unchanged ones load from disk.
@@ -782,6 +786,37 @@ public sealed class EditorSession : IDisposable
         }
 
         ApplyGameUiDefaults();
+        CookRevealedReferences();
         m_services.OnCookFinished?.Invoke();
+    }
+
+    /// The reload just now built products that may hold references no earlier bind could see (a
+    /// terrain's splat weights): those with a source and no product cook next, as a page's open
+    /// cooks what it binds, until a round reveals nothing new.
+    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    private void CookRevealedReferences()
+    {
+        if ((m_resources == null) || (m_project == null))
+        {
+            return;
+        }
+
+        List<Guid> unresolved = [];
+        m_resources.CollectUnresolved(unresolved);
+        EditorProject project = m_project;
+        EditorCookService cook = m_services.Cook!;
+        List<Guid> roots = m_referenceRounds.Next(unresolved, id =>
+        {
+            Instance? source = project.SourceDb.GetInstance(id);
+            return (source != null) && (cook.BadgeFor(source) == CookBadge.Missing);
+        });
+        if (roots.Count == 0)
+        {
+            return;
+        }
+
+        GlobalLogger.Log(LogLevel.Information,
+            $"Editor: {roots.Count} more referenced assets wait for the cook");
+        cook.RequestCookFor([.. roots], false);
     }
 }
