@@ -2098,19 +2098,7 @@
 			</object>
 		</object>
 	</array>
-	<array name="systemSettings" count="4">
-		<object>
-			<string name="system"/>
-			<array name="dataVersions" count="1">
-				<u64 name="type">14695981039346656037</u64>
-				<u32 name="version">1</u32>
-			</array>
-			<object name="settings">
-				<string name="class">00000000-0000-0000-0000-000000000000</string>
-				<bool name="enabled">true</bool>
-				<array name="overrides" count="0"/>
-			</object>
-		</object>
+	<array name="systemSettings" count="3">
 		<object>
 			<string name="system">environment</string>
 			<array name="dataVersions" count="1">
