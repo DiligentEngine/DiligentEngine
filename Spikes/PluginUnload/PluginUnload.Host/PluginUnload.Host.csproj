@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The host: loads the probe part's assembly into a collectible context, enables and disables
+       its plugin through the real PluginHost, unloads the context and checks it is collected. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Code\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+    <ProjectReference Include="..\..\..\Code\Foundation\Diligent.Resource\Diligent.Resource.csproj" />
+  </ItemGroup>
+</Project>

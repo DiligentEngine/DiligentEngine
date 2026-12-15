@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The plugin part the spike loads into a collectible context and unloads: it registers what a
+       real part registers, through the engine's own registries. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Code\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\Code\Foundation\Diligent.Resource\Diligent.Resource.csproj" Private="false" />
+    <ProjectReference Include="..\..\..\Code\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Plugin.xml" LogicalName="Plugin.xml" />
+  </ItemGroup>
+</Project>
