@@ -40,6 +40,16 @@
     <ProjectReference Include="@(_DiligentReferenced->'%(ProjectPath)')" Private="$(_DiligentCopiesEngine)" />
   </ItemGroup>
 
+  <!-- AN OUTPUT FOLDER GIVEN TO THE GAME'S BUILD IS THE GAME'S ALONE. `dotnet build -o`, as the
+       editor's build asks, is a global property, and passed on it would build every engine
+       project into the game's folder, beside the game. A default for every project reference,
+       because those the SDK adds for what Diligent.Game brings in carry no metadata of their own. -->
+  <ItemDefinitionGroup Condition="'$(DiligentFromSource)' == 'true'">
+    <ProjectReference>
+      <GlobalPropertiesToRemove>OutputPath;OutDir;_CommandLineDefinedOutputPath</GlobalPropertiesToRemove>
+    </ProjectReference>
+  </ItemDefinitionGroup>
+
   <!-- NOTHING OF THE ENGINE'S BESIDE THE GAME'S LIBRARY. What its references bring in turn is copied beside
        its output, which a package's assemblies, in a library, are not. A copy is worse than
        wasted: the editor's load context for the game takes an engine assembly from beside the

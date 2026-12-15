@@ -49,6 +49,11 @@ public class FromSourceTests
         foreach (JsonElement reference in items.GetProperty("ProjectReference").EnumerateArray())
         {
             Assert.Equal("false", reference.GetProperty("Private").GetString());
+
+            // An output folder given to the game's build stays the game's: the default every
+            // project reference takes, the SDK's own for what Diligent.Game brings in among them.
+            Assert.Contains("OutputPath", reference.GetProperty("GlobalPropertiesToRemove").GetString(),
+                StringComparison.Ordinal);
         }
 
         // A third party's package is left a package.
