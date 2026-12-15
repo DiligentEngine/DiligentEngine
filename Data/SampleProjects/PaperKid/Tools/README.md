@@ -49,7 +49,8 @@ ones remade around behaviour classes.
 - `scripts/*.cs.in` + `render.py`: the game's thirteen behaviour classes with `{{AssetName}}`
   placeholders (a prefab sharing a class's name is `{{Prefab:Name}}`, an animation clip
   `{{Clip:Name}}`); `render.py [<Name>...]` fills in the asset ids, writes the project's
-  `Code/<Name>.cs` and builds `Code/PaperKid.csproj`. `--check` resolves without writing,
+  `Code/PaperKid/PaperKid.Engine/<Name>.cs` and builds
+  `Code/PaperKid/PaperKid.Engine/PaperKid.Engine.csproj`. `--check` resolves without writing,
   `--draft` writes a nil id for an asset not made yet, and `--project <dir>` writes into another
   copy of the game. A name several assets answer to (each model's Walk clip) is refused: such an
   asset is a behaviour property, set where the prefab or the scene is built.
@@ -91,5 +92,5 @@ A fresh build, in order: the Blender scripts, writing their `.glb` files into `<
 `quality.py`, `touch.py`, then bake each block's navigation and cook.
 
 THE EDITOR BUILDS AND LOADS THE GAME'S CODE WHEN IT OPENS THE PROJECT, once: after `render.py`
-writes new ids into `Code/`, reopen the project before playing, or the run is yesterday's
-assembly with yesterday's ids and nothing says so.
+writes new ids into `Code/PaperKid/PaperKid.Engine/`, reopen the project before playing, or the run
+is yesterday's assembly with yesterday's ids and nothing says so.

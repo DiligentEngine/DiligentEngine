@@ -47,11 +47,12 @@ tap on the menus; they show once the screen is touched (`Tools/touch.py` binds t
 
 - `Project.xml`: the manifest: the start scene, the run behaviour, the input map, the GUI style
   sheet, the fonts, the quality levels and the render resolution (1280x720, letterboxed).
-- `Code/PaperKid/`: the game's own code, thirteen behaviour classes, one per file, which the editor
-  builds into the game's assembly when the project opens. `Tools/render.py` writes them from the
-  templates in `Tools/scripts`, filling in the asset ids they name. `Code/PaperKid.Player/` is its
-  desktop player, and `PaperKid.slnx` with the `Directory.*` files is the solution around them,
-  built against the engine's source inside a checkout.
+- `Code/PaperKid/`: the game's own plugin package, its manifest `Plugin.xml` enabled in
+  `Project.xml`. Its Engine part, `PaperKid.Engine/`, holds the game's thirteen behaviour classes,
+  one per file, which the editor builds and loads when the project opens. `Tools/render.py` writes
+  them from the templates in `Tools/scripts`, filling in the asset ids they name. `PaperKid.slnx`
+  with the `Directory.*` files is the solution around the package, built against the engine's source
+  inside a checkout.
 - `Sources/`: the raw sources: the UI markup and its sheet, the toon shader, the fonts, the sound
   effects, the music and the Blender models.
 - `Content/`: the asset envelopes (`*.xasset`) and their sidecars: the five blocks and the title

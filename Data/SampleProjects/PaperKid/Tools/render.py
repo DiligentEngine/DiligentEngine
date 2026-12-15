@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """render.py [--check | --draft] [<Name>...]: scripts/<Name>.cs.in with {{Asset}} placeholders ->
-PaperKid's Code/PaperKid/<Name>.cs with the asset ids, then a build of the game's project.
+PaperKid's Code/PaperKid/PaperKid.Engine/<Name>.cs with the asset ids, then a build of the
+game's Engine part.
 
 With no names, every template. A placeholder whose asset does not exist yet is a nil id under
 --check (nothing written) and --draft (written: a fresh project's first pass, so the kit's prefabs
@@ -8,9 +9,9 @@ find the behaviours' properties before the behaviours can name the prefabs).
 
 WHAT THE PORT CHANGED. The game's classes were AngelScript and are C#, so a template is a `.cs.in`
 and what it renders is a file the editor BUILDS rather than one it compiles on the way in: the check
-at the end is `dotnet build` of Code/PaperKid/PaperKid.csproj, where the Beef called
-`script_validate` over the MCP. The placeholder syntax is the game's own and is unchanged, braced
-ids and all.
+at the end is `dotnet build` of Code/PaperKid/PaperKid.Engine/PaperKid.Engine.csproj, where the
+Beef called `script_validate` over the MCP. The placeholder syntax is the game's own and is
+unchanged, braced ids and all.
 
 A NAME SEVERAL ASSETS ANSWER TO IS REFUSED rather than guessed at (each model brings a Walk clip):
 such an asset is a behaviour property, set where the prefab or the scene is built. The port's own
@@ -27,8 +28,9 @@ from pkgen import assets, NIL
 # elsewhere (a rebuild of the game into a fresh project is exactly that).
 def code_root(argv):
     if "--project" in argv:
-        return os.path.join(argv[argv.index("--project") + 1], "Code", "PaperKid")
-    return os.path.join(os.path.dirname(HERE), "Code", "PaperKid")
+        return os.path.join(argv[argv.index("--project") + 1], "Code", "PaperKid",
+                            "PaperKid.Engine")
+    return os.path.join(os.path.dirname(HERE), "Code", "PaperKid", "PaperKid.Engine")
 
 # By name; a prefab sharing a behaviour's name is written {{Prefab:Name}}, and an animation clip
 # {{Clip:Name}} (the kid's Ride and Throw clips beside the throw's sound).
@@ -39,7 +41,7 @@ def main():
     check = "--check" in sys.argv
     draft = "--draft" in sys.argv
     code = code_root(sys.argv)
-    project = os.path.join(code, "PaperKid.csproj")
+    project = os.path.join(code, "PaperKid.Engine.csproj")
     skip = {"--project"}
     names = [a for i, a in enumerate(sys.argv[1:], 1)
              if not a.startswith("--") and sys.argv[i - 1] not in skip]

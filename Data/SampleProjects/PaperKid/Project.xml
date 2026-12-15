@@ -31,7 +31,13 @@
 			<string>2c71a264-26c7-4df1-811d-b17ab4c39a32</string>
 		</array>
 		<string name="guiLoadingDocumentId">00000000-0000-0000-0000-000000000000</string>
-		<array name="plugins" count="6">
+		<array name="plugins" count="7">
+			<object>
+				<string name="id">paperkid</string>
+				<string name="path">Code/PaperKid</string>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
 			<object>
 				<string name="id">navigation</string>
 				<string name="path"/>

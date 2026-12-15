@@ -2,11 +2,12 @@
 """behaviors.py: a behaviour class asset per class the game's code registers (group Behaviors).
 
 WHAT THIS TAKES THE PLACE OF. The Beef game's gameplay was AngelScript under Content/Scripts, and
-each file WAS an asset: importing the script made it. Here the gameplay is C# in Code/PaperKid/, one
-class per file, built into the game assembly the editor loads, and an entity's Behavior component
-names a class ASSET rather than a file. Nothing creates those assets by itself, so this does: it
-asks the host which classes the game registers (`behavior_list`, which answers from the built
-assembly) and makes the one asset each needs.
+each file WAS an asset: importing the script made it. Here the gameplay is C# in
+Code/PaperKid/PaperKid.Engine/, the Engine part of the game's own package, one class per file, built
+into the part's assembly the editor loads, and an entity's Behavior component names a class ASSET
+rather than a file. Nothing creates those assets by itself, so this does: it asks the host which
+classes the game registers (`behavior_list`, which answers from the built assembly) and makes the
+one asset each needs.
 
 Run it after the project opens and its code builds; it is safe to run again, writing over the
 assets it already made and leaving their ids alone.
