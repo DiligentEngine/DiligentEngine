@@ -39,9 +39,11 @@ public class FromSourceTests
         using JsonDocument evaluated = Evaluate(project);
         JsonElement items = evaluated.RootElement.GetProperty("Items");
 
-        // The engine's packages are its projects, found by name, and copy nothing beside the game.
+        // The engine's packages are its projects, found by name, and copy nothing beside the game;
+        // with them come the engine's generators, as Diligent.Core's package brings them.
         string[] projects = Identities(items, "ProjectReference");
-        Assert.Equal(3, projects.Length);
+        Assert.Equal(4, projects.Length);
+        Assert.Contains(projects, p => p.EndsWith("Code/Foundation/Diligent.Core.Generators/Diligent.Core.Generators.csproj", StringComparison.Ordinal));
         Assert.Contains(projects, p => p.EndsWith("Code/Packages/Diligent.Game/Diligent.Game.csproj", StringComparison.Ordinal));
         Assert.Contains(projects, p => p.EndsWith("Code/Plugins/Particles/Particles.Engine/Particles.Engine.csproj", StringComparison.Ordinal));
         // A package id differs from its project's name only in case: still found.
@@ -83,9 +85,9 @@ public class FromSourceTests
 
         using JsonDocument evaluated = Evaluate(project);
         JsonElement items = evaluated.RootElement.GetProperty("Items");
-        JsonElement reference = Assert.Single(items.GetProperty("ProjectReference").EnumerateArray());
-        Assert.EndsWith("Code/Player/Diligent.Player.DesktopMain/Diligent.Player.DesktopMain.csproj",
-            reference.GetProperty("Identity").GetString()!.Replace('\\', '/'), StringComparison.Ordinal);
+        JsonElement reference = Assert.Single(items.GetProperty("ProjectReference").EnumerateArray(),
+            r => r.GetProperty("Identity").GetString()!.Replace('\\', '/').EndsWith(
+                "Code/Player/Diligent.Player.DesktopMain/Diligent.Player.DesktopMain.csproj", StringComparison.Ordinal));
         Assert.Equal("true", reference.GetProperty("Private").GetString());
     }
 

@@ -38,6 +38,10 @@
     <!-- Not copied beside a library: the editor and the player bring the engine's assemblies
          themselves, as a package's would not be copied into a library's output. -->
     <ProjectReference Include="@(_DiligentReferenced->'%(ProjectPath)')" Private="$(_DiligentCopiesEngine)" />
+    <!-- The engine's generators, as Diligent.Core's package brings them (its analyzers). -->
+    <ProjectReference Include="$(_DiligentSourceRoot)Code/Foundation/Diligent.Core.Generators/Diligent.Core.Generators.csproj"
+                      Condition="'@(_DiligentReferenced)' != ''"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
 
   <!-- AN OUTPUT FOLDER GIVEN TO THE GAME'S BUILD IS THE GAME'S ALONE. `dotnet build -o`, as the

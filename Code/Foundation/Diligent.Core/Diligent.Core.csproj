@@ -17,4 +17,22 @@
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
+  <!-- THE GENERATORS TRAVEL WITH CORE. A project outside the engine declares [Serialized] types,
+       registries and catalogs the same way the engine's own do, and only the generators make them
+       work. Under analyzers/ NuGet adds them to every project that reaches Core, through the
+       packages between as well (Directory.Build.props keeps those passing analyzers on). -->
+  <PropertyGroup>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);DiligentPackGenerators</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
+  <Target Name="DiligentPackGenerators">
+    <MSBuild Projects="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj" Targets="GetTargetPath"
+             Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="_DiligentGenerator" />
+    </MSBuild>
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="@(_DiligentGenerator)" PackagePath="analyzers/dotnet/cs/%(Filename)%(Extension)" />
+    </ItemGroup>
+  </Target>
+
 </Project>
