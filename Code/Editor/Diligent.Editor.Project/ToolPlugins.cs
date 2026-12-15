@@ -79,6 +79,9 @@ public sealed class ToolPlugins : IDisposable
 
     public PluginHost Host => m_host;
 
+    /// The project's own code this tool loaded, null when it has none. BORROWED.
+    public BehaviorAssemblyHost? Code => m_code;
+
     /// The export hooks the tool's plugins added, which its exports run. BORROWED.
     public ExportPluginServices ExportHooks => m_export;
 

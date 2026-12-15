@@ -33,6 +33,9 @@ public sealed class BehaviorAssemblyHost : IDisposable
     private readonly List<string> m_names = [];
     private readonly List<Assembly> m_assemblies = [];
 
+    /// The context the last Unload let go of, to tell whether it went (UnloadCompleted).
+    private WeakReference? m_unloaded;
+
     private BehaviorAssemblyHost()
     {
     }
@@ -148,8 +151,29 @@ public sealed class BehaviorAssemblyHost : IDisposable
         m_assemblies.Clear();
         m_source = 0;
         m_registry = null;
-        m_context?.Unload();
+        if (m_context != null)
+        {
+            m_unloaded = new WeakReference(m_context);
+            m_context.Unload();
+        }
+
         m_context = null;
+    }
+
+    /// Whether the context the last Unload let go of is GONE, collecting up to `passes` times to
+    /// find out: an unload only marks it, and it goes when nothing holds a type of it. A context
+    /// that stays means something still holds the project's code (a live object of one of its
+    /// types, a cache keyed by one), and a rebuild's assemblies would load beside the old ones.
+    /// True when nothing was unloaded.
+    public bool UnloadCompleted(int passes = 10)
+    {
+        for (int pass = 0; (pass < passes) && (m_unloaded?.IsAlive == true); ++pass)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+
+        return m_unloaded?.IsAlive != true;
     }
 
     public void Dispose() => Unload();

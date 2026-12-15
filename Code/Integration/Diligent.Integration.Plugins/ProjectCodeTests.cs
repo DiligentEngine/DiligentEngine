@@ -28,14 +28,13 @@ public class ProjectCodeTests
         Assert.Empty(KindsOf(Id));
 
         // A cook takes the Engine and Pipeline parts: the note's builder is the project's own.
-        using (ToolPlugins cook = new ToolPlugins(HostRole.Cook, project))
-        {
-            Assert.Contains(Id, cook.Report.Loaded);
-            Assert.Null(cook.Report.FindRefusal(Id));
-            Assert.Equal([PluginPartKind.Engine, PluginPartKind.Pipeline], KindsOf(Id));
-        }
+        Diligent.Behavior.Pipeline.BehaviorAssemblyHost code = LoadAndUnload(project,
+            HostRole.Cook, [PluginPartKind.Engine, PluginPartKind.Pipeline]);
 
+        // Gone with the tool's plugins: nothing the load registered still holds the code, so a
+        // rebuild's assemblies would replace it rather than load beside it.
         Assert.Empty(KindsOf(Id));
+        Assert.True(code.UnloadCompleted(), "the project's code did not unload");
 
         // The MCP host takes the Tooling part as well, and still no Editor part.
         using (ToolPlugins mcp = new ToolPlugins(HostRole.Mcp, project))
@@ -46,6 +45,21 @@ public class ProjectCodeTests
         }
 
         Assert.Empty(KindsOf(Id));
+    }
+
+    /// The project's code and its package loaded by a tool of `role`, the parts it takes checked,
+    /// and let go of: in a method of its own, so nothing of the tool outlives it in a local.
+    [System.Runtime.CompilerServices.MethodImpl(
+        System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static Diligent.Behavior.Pipeline.BehaviorAssemblyHost LoadAndUnload(
+        EditorProject project, HostRole role, List<PluginPartKind> kinds)
+    {
+        using ToolPlugins tool = new ToolPlugins(role, project);
+        Assert.Contains(Id, tool.Report.Loaded);
+        Assert.Null(tool.Report.FindRefusal(Id));
+        Assert.Equal(kinds, KindsOf(Id));
+        Assert.NotNull(tool.Code);
+        return tool.Code!;
     }
 
     /// The kinds of `id`'s parts the plugin registry holds, sorted.
