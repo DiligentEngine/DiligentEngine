@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """codeids.py [project]: writes the asset ids the game's code names into
-<project>/Code/SkyHopper/*.cs (the project this folder sits in by default).
+<project>/Code/SkyHopper/SkyHopper.Engine/*.cs (the project this folder sits in by default).
 
 WHY THE PORT NEEDS THIS AND THE SCRIPT DID NOT. The AngelScript held every asset it used as a guid
 constant, and importui.py and the rest kept those ids, because the project already had those
@@ -92,7 +92,7 @@ def main():
     project = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..")
     written, missing = 0, []
     for name, table in IDS.items():
-        path = os.path.join(project, "Code", "SkyHopper", name)
+        path = os.path.join(project, "Code", "SkyHopper", "SkyHopper.Engine", name)
         text = open(path, encoding="utf-8").read()
         for constant, entry in table.items():
             kind, asset, group = (entry + (None,))[:3]
@@ -122,7 +122,7 @@ def main():
 
         open(path, "w", encoding="utf-8", newline="\n").write(text)
 
-    print("wrote %d id(s) into Code/SkyHopper/" % written)
+    print("wrote %d id(s) into Code/SkyHopper/SkyHopper.Engine/" % written)
     for line in missing:
         print("  left alone:", line)
     if missing:

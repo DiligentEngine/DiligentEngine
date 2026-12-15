@@ -1,4 +1,5 @@
 <Solution>
-  <Project Path="Code/SkyHopper/SkyHopper.csproj" />
-  <Project Path="Code/SkyHopper.Player/SkyHopper.Player.csproj" />
+  <Folder Name="/SkyHopper/">
+    <Project Path="Code/SkyHopper/SkyHopper.Engine/SkyHopper.Engine.csproj" />
+  </Folder>
 </Solution>

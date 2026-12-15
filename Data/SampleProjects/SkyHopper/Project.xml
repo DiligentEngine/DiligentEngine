@@ -28,7 +28,13 @@
 			<string>ee104f9f-7bd5-46ff-b163-a64eae8a361c</string>
 		</array>
 		<string name="guiLoadingDocumentId">00000000-0000-0000-0000-000000000000</string>
-		<array name="plugins" count="7">
+		<array name="plugins" count="8">
+			<object>
+				<string name="id">skyhopper</string>
+				<string name="path">Code/SkyHopper</string>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
 			<object>
 				<string name="id">particles</string>
 				<string name="path"/>

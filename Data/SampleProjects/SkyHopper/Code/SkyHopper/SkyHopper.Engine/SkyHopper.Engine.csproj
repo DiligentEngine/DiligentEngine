@@ -1,7 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Sky Hopper's own code: the ten behaviour classes the editor builds and registers when
+  <!-- Sky Hopper's own code, the Engine part of the project's own plugin package
+       (Code/SkyHopper/Plugin.xml): the ten behaviour classes the editor builds and registers when
        the project opens, one per file. -->
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary. -->
+    <EmbeddedResource Include="../Plugin.xml" LogicalName="SkyHopper.Engine.Plugin.xml" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Diligent.Game" Version="$(DiligentVersion)" />

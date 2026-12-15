@@ -19,10 +19,11 @@ scripting ones remade around behaviour classes.
   a project built again draws the engine's default sky until this runs.
 - `settings.py`: the project's startup settings, looked up by name: the first scene, the run
   behaviour, the GUI's fonts, and the 1280x720 letterboxed render target.
-- `codeids.py`: every asset id the game's code names, written into `Code/*.cs`: the screens, the
-  levels, the music and sounds, the effects and the hero's clips. A project built again mints new
-  ids, so the ids the code names are written from what it now holds; each constant names its asset
-  by type and name there, and nothing in the script is a guid.
+- `codeids.py`: every asset id the game's code names, written into
+  `Code/SkyHopper/SkyHopper.Engine/*.cs`: the screens, the levels, the music and sounds, the effects
+  and the hero's clips. A project built again mints new ids, so the ids the code names are written
+  from what it now holds; each constant names its asset by type and name there, and nothing in the
+  script is a guid.
 - `skygen.py`: scene and prefab XML built from the running editor's `component_schema`, so a
   component record starts from the engine's own defaults (PaperKid's generator, with Sky
   Hopper's id namespace, and bool and string script property overrides).
@@ -35,8 +36,9 @@ scripting ones remade around behaviour classes.
   Settings, LevelClear, GameOver, Victory and Fade (`.xml`), styled by `SkyHopperSheet.css`, the
   project's GUI sheet; the icons are the project's vector images (UI/Icons), shown by `<Image
   src="{guid}">`. It checks each with `gui_validate`, imports them into UI, makes the sheet the
-  project's GUI sheet and cooks. A re-import keeps their ids, which `Code/PlatformerGame.cs`
-  pushes the screens by (`codeids.py` writes them there).
+  project's GUI sheet and cooks. A re-import keeps their ids, which
+  `Code/SkyHopper/SkyHopper.Engine/PlatformerGame.cs` pushes the screens by (`codeids.py` writes
+  them there).
 - `ik.py`: the hero's inverse kinematics in every level: foot IK (the rig's detached feet met by
   the shins, the pelvis Body) and an aim of the head (Neck, Head) on the Player, which drive the
   Character model's animator below it. PlayerController turns the feet off in the air; Coin
