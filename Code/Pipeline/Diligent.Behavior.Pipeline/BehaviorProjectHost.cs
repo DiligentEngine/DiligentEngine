@@ -28,7 +28,8 @@ public static class BehaviorProjectHost
             return string.Empty;
         }
 
-        string[] solutions = Directory.GetFiles(projectDirectory, "*.slnx", SearchOption.TopDirectoryOnly);
+        string[] solutions = Directory.GetFiles(projectDirectory, "*.slnx",
+            SearchOption.TopDirectoryOnly);
         if (solutions.Length != 1)
         {
             return string.Empty;
@@ -61,42 +62,10 @@ public static class BehaviorProjectHost
             return null;
         }
 
-        List<string> assemblies = [];
-        List<BehaviorBuildDiagnostic> all = [];
-        foreach (string project in partProjects)
-        {
-            string assembly = Build(project, all, out fault);
-            diagnostics = all;
-            if (assembly.Length == 0)
-            {
-                return null;
-            }
-
-            assemblies.Add(assembly);
-        }
-
-        BehaviorAssemblyHost? host = BehaviorAssemblyHost.Load(assemblies, registry,
-            out string loadFault);
-        if (host == null)
-        {
-            fault = loadFault;
-        }
-
-        return host;
-    }
-
-    /// Builds one of the project's projects, answering its assembly, or empty with why in `fault`.
-    private static string Build(string project, List<BehaviorBuildDiagnostic> diagnostics,
-        out string fault)
-    {
-        fault = string.Empty;
-
-        // The cook's own output directory, so opening a project and cooking it do not build the
-        // same code into two places.
-        string output = Path.Combine(Path.GetDirectoryName(project) ?? ".", "obj", "cook");
-        BehaviorBuildResult build = BehaviorProjectBuilder.Build(project, "Debug", output);
-        diagnostics.AddRange(build.Diagnostics);
-
+        // ONE BUILD FOR ALL THE PARTS: they share the engine they reference, and a build each
+        // would check all of it again each time.
+        BehaviorBuildResult build = BehaviorProjectBuilder.BuildAll(partProjects, "Debug");
+        diagnostics = build.Diagnostics;
         if (!build.Succeeded)
         {
             // EVERY DIAGNOSTIC AT ITS SOURCE LINE: an author whose game does not compile must read
@@ -110,16 +79,30 @@ public static class BehaviorProjectHost
                     $"Behavior: {diagnostic}");
             }
 
-            fault = $"'{Path.GetFileName(project)}' did not build "
-                + $"({build.Diagnostics.Count} diagnostic(s))";
-            return string.Empty;
+            fault = $"the project's code did not build ({build.Diagnostics.Count} diagnostic(s))";
+            return null;
         }
 
-        if (build.AssemblyPath.Length == 0)
+        List<string> assemblies = [];
+        for (int i = 0; i < partProjects.Count; ++i)
         {
-            fault = $"'{Path.GetFileName(project)}' built but produced no assembly to load";
+            if (build.AssemblyPaths[i].Length == 0)
+            {
+                fault = $"'{Path.GetFileName(partProjects[i])}' built but produced no assembly "
+                    + "to load";
+                return null;
+            }
+
+            assemblies.Add(build.AssemblyPaths[i]);
         }
 
-        return build.AssemblyPath;
+        BehaviorAssemblyHost? host = BehaviorAssemblyHost.Load(assemblies, registry,
+            out string loadFault);
+        if (host == null)
+        {
+            fault = loadFault;
+        }
+
+        return host;
     }
 }

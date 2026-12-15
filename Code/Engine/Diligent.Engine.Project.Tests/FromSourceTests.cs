@@ -124,7 +124,7 @@ public class FromSourceTests
             RedirectStandardError = true,
             UseShellExecute = false,
         };
-        foreach (string argument in new[] { "msbuild", project, "-getItem:ProjectReference", "-getItem:PackageReference", "-nologo" })
+        foreach (string argument in new[] { "msbuild", project, "-getItem:ProjectReference", "-getItem:PackageReference", "-nologo", "-nodeReuse:false" })
         {
             start.ArgumentList.Add(argument);
         }

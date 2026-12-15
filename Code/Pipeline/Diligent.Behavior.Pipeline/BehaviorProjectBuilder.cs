@@ -38,9 +38,9 @@ public static class BehaviorProjectBuilder
             return Refused($"no project at '{projectPath}'");
         }
 
-        // FULL PATH, because the working directory below is the project's own: a relative path
-        // would then be resolved against it a second time and MSBuild would answer MSB1009,
-        // "Project file does not exist", about a file that does.
+        // FULL PATH, because the working directory is the project's own: a relative path would
+        // then be resolved against it a second time and MSBuild would answer MSB1009, "Project
+        // file does not exist", about a file that does.
         string fullProjectPath = Path.GetFullPath(projectPath);
 
         // THE OUTPUT DIRECTORY TOO, and for the same reason: `-o` is resolved against the working
@@ -50,27 +50,121 @@ public static class BehaviorProjectBuilder
             ? Path.GetFullPath(outputDirectory)
             : string.Empty;
 
+        BehaviorBuildResult run = Run(fullProjectPath, Path.GetFileName(fullProjectPath),
+            configuration, fullOutputDirectory, timeoutSeconds);
+        if (!run.Succeeded)
+        {
+            return run;
+        }
+
+        string assembly = FindAssembly(fullProjectPath, configuration, fullOutputDirectory);
+        return new BehaviorBuildResult
+        {
+            Succeeded = true,
+            AssemblyPath = assembly,
+            AssemblyPaths = (assembly.Length != 0) ? [assembly] : [],
+            Diagnostics = run.Diagnostics,
+            Output = run.Output,
+            ExitCode = run.ExitCode,
+        };
+    }
+
+    /// Builds `projects` together, in ONE build: the projects of a project's own plugin parts
+    /// share the engine they reference, and a build each would check all of it again each time.
+    /// They go into a solution of their own for the build, written to the temporary folder and
+    /// removed after; each lands in its own output, where the answer's AssemblyPaths find it.
+    public static BehaviorBuildResult BuildAll(IReadOnlyList<string> projects,
+        string configuration = "Debug", int timeoutSeconds = DefaultTimeoutSeconds)
+    {
+        ArgumentNullException.ThrowIfNull(projects);
+        if (projects.Count == 1)
+        {
+            return Build(projects[0], configuration, string.Empty, timeoutSeconds);
+        }
+
+        List<string> full = [];
+        StringBuilder solution = new StringBuilder("<Solution>\n");
+        foreach (string project in projects)
+        {
+            if (!File.Exists(project))
+            {
+                return Refused($"no project at '{project}'");
+            }
+
+            string path = Path.GetFullPath(project);
+            full.Add(path);
+            _ = solution.Append("  <Project Path=\"").Append(path).Append("\" />\n");
+        }
+
+        _ = solution.Append("</Solution>\n");
+        string solutionPath = Path.Combine(Path.GetTempPath(),
+            $"diligent-build-{Guid.NewGuid():N}.slnx");
+        File.WriteAllText(solutionPath, solution.ToString());
+        try
+        {
+            List<string> names = full.ConvertAll(Path.GetFileName)!;
+            BehaviorBuildResult run = Run(solutionPath, string.Join("', '", names), configuration,
+                string.Empty, timeoutSeconds);
+            if (!run.Succeeded)
+            {
+                return run;
+            }
+
+            List<string> assemblies = [];
+            foreach (string project in full)
+            {
+                assemblies.Add(FindAssembly(project, configuration, string.Empty));
+            }
+
+            return new BehaviorBuildResult
+            {
+                Succeeded = true,
+                AssemblyPaths = assemblies,
+                Diagnostics = run.Diagnostics,
+                Output = run.Output,
+                ExitCode = run.ExitCode,
+            };
+        }
+        finally
+        {
+            File.Delete(solutionPath);
+        }
+    }
+
+    /// One `dotnet build` of `target` (a project or a solution, a full path), its diagnostics read
+    /// from a log file once it exits; `label` is what the log line calls it.
+    ///
+    /// NOT FROM ITS OUTPUT, which is the point. MSBuild's worker nodes and the compiler server are
+    /// reused across builds, which is most of what makes a build quick, and they outlive the build
+    /// holding its output: a caller that waited for that output to end waited on them, and a
+    /// finished build held the editor's open until the timeout. So the build's own words go to
+    /// a file logger, the output is drained and never waited on, and the wait is for the process.
+    private static BehaviorBuildResult Run(string target, string label, string configuration,
+        string outputDirectory, int timeoutSeconds)
+    {
+        string log = Path.Combine(Path.GetTempPath(), $"diligent-build-{Guid.NewGuid():N}.log");
         ProcessStartInfo start = new ProcessStartInfo("dotnet")
         {
-            WorkingDirectory = Path.GetDirectoryName(fullProjectPath) ?? ".",
+            WorkingDirectory = Path.GetDirectoryName(target) ?? ".",
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
             CreateNoWindow = true,
         };
 
-        // The canonical diagnostic line is what this parses, and MSBuild prints it at any
-        // verbosity; quiet keeps everything else out of the way.
+        // The canonical diagnostic line is what this parses, and the file logger writes it at
+        // any verbosity; quiet keeps everything else out of the way.
         foreach (string argument in new[]
-            { "build", fullProjectPath, "-c", configuration, "-v", "q", "--nologo" })
+            { "build", target, "-c", configuration, "--nologo", "-noConsoleLogger",
+                "-fileLogger", $"-fileLoggerParameters:LogFile={log};Verbosity=quiet" })
         {
             start.ArgumentList.Add(argument);
         }
 
-        if (fullOutputDirectory.Length != 0)
+        if (outputDirectory.Length != 0)
         {
             start.ArgumentList.Add("-o");
-            start.ArgumentList.Add(fullOutputDirectory);
+            start.ArgumentList.Add(outputDirectory);
         }
 
         StringBuilder output = new StringBuilder();
@@ -83,9 +177,7 @@ public static class BehaviorProjectBuilder
                 return Refused("dotnet could not be started");
             }
 
-            // BOTH STREAMS, READ WHILE IT RUNS. MSBuild writes diagnostics to stdout and the SDK
-            // writes some refusals to stderr; reading one to the end before the other deadlocks a
-            // process that fills the pipe nobody is draining.
+            // DRAINED, so a build that prints more than a pipe holds is never blocked writing it.
             process.OutputDataReceived += (_, e) => Append(output, e.Data);
             process.ErrorDataReceived += (_, e) => Append(output, e.Data);
             process.BeginOutputReadLine();
@@ -106,8 +198,6 @@ public static class BehaviorProjectBuilder
                     $"the build did not finish within {timeoutSeconds} seconds and was stopped");
             }
 
-            // After the exit, so both readers have flushed what the process wrote last.
-            process.WaitForExit();
             exitCode = process.ExitCode;
         }
         catch (System.ComponentModel.Win32Exception)
@@ -116,20 +206,24 @@ public static class BehaviorProjectBuilder
             return Refused("dotnet is not on the PATH, so a game's behaviours cannot be built");
         }
 
-        string text = output.ToString();
+        // The log, and what the process said outside it (a refusal before any logger was up).
+        string text = File.Exists(log) ? File.ReadAllText(log) : string.Empty;
+        File.Delete(log);
+        lock (output)
+        {
+            text += output.ToString();
+        }
+
         List<BehaviorBuildDiagnostic> diagnostics = BehaviorBuildDiagnostics.Parse(text);
         bool succeeded = exitCode == 0;
 
         GlobalLogger.Log(succeeded ? LogLevel.Information : LogLevel.Error,
-            $"Behavior: build of '{Path.GetFileName(projectPath)}' "
+            $"Behavior: build of '{label}' "
             + $"{(succeeded ? "succeeded" : "failed")} with {diagnostics.Count} diagnostic(s)");
 
         return new BehaviorBuildResult
         {
             Succeeded = succeeded,
-            AssemblyPath = succeeded
-                ? FindAssembly(fullProjectPath, configuration, fullOutputDirectory)
-                : string.Empty,
             Diagnostics = diagnostics,
             Output = text,
             ExitCode = exitCode,

@@ -117,10 +117,9 @@ public static class BehaviorProjectCache
     [RequiresUnreferencedCode("Describes a game's own assembly to cook its behaviour classes.")]
     private static BehaviorAssemblyDescription BuildAndDescribe(string projectPath)
     {
-        // Into the project's obj tree rather than its bin: a cook is not a developer's build and
-        // must not replace what one left there.
-        string output = Path.Combine(Path.GetDirectoryName(projectPath) ?? ".", "obj", "cook");
-        BehaviorBuildResult build = BehaviorProjectBuilder.Build(projectPath, "Debug", output);
+        // The project's own output, the one the editor's load of the code builds: the same build,
+        // so a cook after an open finds it up to date rather than building it again elsewhere.
+        BehaviorBuildResult build = BehaviorProjectBuilder.Build(projectPath, "Debug");
         if (!build.Succeeded)
         {
             // EVERY DIAGNOSTIC, AT ITS SOURCE LINE: this is the half of decision 34 an author

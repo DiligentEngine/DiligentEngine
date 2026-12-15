@@ -16,6 +16,10 @@ public sealed class BehaviorBuildResult
     /// output path. Empty otherwise.
     public string AssemblyPath { get; init; } = string.Empty;
 
+    /// The assemblies a build of several projects produced, in the order the projects were
+    /// given; the one of a single project's build otherwise.
+    public IReadOnlyList<string> AssemblyPaths { get; init; } = [];
+
     public IReadOnlyList<BehaviorBuildDiagnostic> Diagnostics { get; init; } = [];
 
     /// Everything the build printed, as it printed it.
