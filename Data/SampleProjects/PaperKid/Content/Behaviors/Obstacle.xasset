@@ -14,7 +14,7 @@
 		<object>
 			<string name="fileName"/>
 			<string name="className">Obstacle</string>
-			<string name="projectPath">Code/PaperKid.csproj</string>
+			<string name="projectPath"/>
 			<string name="declaredIn">Obstacle.cs</string>
 		</object>
 	</object>

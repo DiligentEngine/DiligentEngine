@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- PaperKid's own code: the thirteen behaviour classes the editor builds and registers when
+       the project opens, one per file, written by Tools/render.py from the templates in
+       Tools/scripts. -->
+
+  <ItemGroup>
+    <PackageReference Include="Diligent.Game" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+  <!-- The plugins its code names: physics and audio, and navigation, since the pedestrians
+       and the cars are navigation agents. -->
+  <ItemGroup>
+    <PackageReference Include="Audio.Engine" Version="$(DiligentVersion)" />
+    <PackageReference Include="Navigation.Engine" Version="$(DiligentVersion)" />
+    <PackageReference Include="Physics.Engine" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+</Project>

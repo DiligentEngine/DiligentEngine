@@ -14,7 +14,7 @@
 		<object>
 			<string name="fileName"/>
 			<string name="className">MapMarkers</string>
-			<string name="projectPath">Code/PaperKid.csproj</string>
+			<string name="projectPath"/>
 			<string name="declaredIn">MapMarkers.cs</string>
 		</object>
 	</object>
