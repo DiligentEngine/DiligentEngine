@@ -26,7 +26,13 @@
 			<string>8684f302-3287-419c-a368-0ae4391b40c8</string>
 		</array>
 		<string name="guiLoadingDocumentId">00000000-0000-0000-0000-000000000000</string>
-		<array name="plugins" count="2">
+		<array name="plugins" count="3">
+			<object>
+				<string name="id">gallery</string>
+				<string name="path">Code/Gallery</string>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
 			<object>
 				<string name="id">physics_jolt</string>
 				<string name="path"></string>

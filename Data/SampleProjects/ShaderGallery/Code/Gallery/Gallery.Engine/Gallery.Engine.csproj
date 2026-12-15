@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The gallery's own code, the Engine part of the project's own plugin package
+       (Code/Gallery/Plugin.xml): the camera behaviour the editor builds and registers when the
+       project opens. -->
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary. -->
+    <EmbeddedResource Include="../Plugin.xml" LogicalName="Gallery.Engine.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Diligent.Game" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+</Project>

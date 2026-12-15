@@ -1,4 +1,5 @@
 <Solution>
-  <Project Path="Code/Gallery/Gallery.csproj" />
-  <Project Path="Code/Gallery.Player/Gallery.Player.csproj" />
+  <Folder Name="/Gallery/">
+    <Project Path="Code/Gallery/Gallery.Engine/Gallery.Engine.csproj" />
+  </Folder>
 </Solution>
