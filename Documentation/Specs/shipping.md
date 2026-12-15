@@ -1,7 +1,8 @@
 # Shipping: packages, the launcher, projects and players
 
-**Status: APPROVED, 2026-12-14.** Nothing here is built yet. The phases at the end are the order
-of work, and each one starts with what it has to measure.
+**Status: IN PROGRESS, 2026-12-14.** S0 is done and S1 is built, its CI not yet run; the sections
+after the phases say what each found and built. The phases are the order of work, and each one
+starts with what it has to measure.
 
 How the engine reaches the people who use it, and how their projects reach the engine: what is
 released, what a new project is, how the editor runs a project's own code and plugins, and how a
@@ -183,6 +184,87 @@ MyGame/
 - **S8. Releases:** the editor's per-platform builds, the launcher, the packages on the local
   feed and GitHub Packages, and the release notes, from CI. Publishing to nuget.org is a later
   step.
+
+## S0: what was measured, 2026-12-14
+
+The three spikes, on Linux with the .NET 11 SDK, from a Debug build of master.
+
+1. **A game from packages works, and quickly.** `dotnet pack` of the solution makes 288 packages
+   (52 MB) in 25 s, from the version every project already carries (`0.1.0`, `-dev` in Debug).
+   Lamplight's code, with its 22 engine references turned into package references and a local
+   folder feed, restores from a cold cache in 1.7 s (a closure of 105 packages, 118 MB) and builds
+   in 1.9 s. The stock editor, built from the checkout, opened that project, built it, registered
+   its 15 behaviour classes and played the Gardens: the engine's types are one identity whether a
+   game reaches them by package or by checkout.
+   - **Native libraries are not packed right.** Two bindings carry their `.so` as content files
+     for Linux alone (`miniaudio.Net`, `recastnavigation.Net`), and the rest carry none (`joltc`,
+     `SDL3`). S1 moves every binding to `runtimes/<rid>/native/`, for each platform.
+2. **Unloading works when nothing outside the context holds a type of it.** A plugin part in its
+   own assembly, loaded into a collectible context and enabled and disabled through the real
+   `PluginHost` (a subsystem, a serializable type and a type description), leaves the context
+   collected after two GC passes, the loader reversing its serializable registration, and twenty
+   cycles showed no growth (`Spikes/PluginUnload`). Three findings for S3 and S4:
+   - loading an assembly runs nothing in it, so the editor runs each module's initializer itself
+     (`RuntimeHelpers.RunModuleConstructor`), which is what registers its parts;
+   - `PluginRegistry` keeps every part it is given, so a context's parts have to come back out of
+     it, or the context never goes;
+   - a static cache keyed by `Type` pins the context: one pass of the part's component through
+     `ReferenceIds` kept it alive. Six such dictionaries exist (`ReferenceIds`,
+     `FieldPropertySource`, `FieldCodec`, `HandlePool`), and S4 makes each weak or clears it.
+3. **A web game compiles in from packages and runs.** WebScene's browser entry, its four engine
+   project references and its shared app turned into package references, publishes with Mono
+   compiled ahead of time and emscripten's link in about 100 s, to a 44 MB `wwwroot`, and runs
+   once the native code below is supplied. Two findings:
+   - **the web player project is not a browser build yet:** `Diligent.Player.Web` is a plain
+     project with none of the browser settings, and only the WebScene sample builds for a
+     browser today. S5 moves those settings into the web player's package;
+   - **native code for the browser does not travel in packages, and the build does not say so.**
+     Eleven modules declare a static wasm archive (`WasmNativeArchive`: fonts, images, models,
+     audio codecs, zip, TLS and more), which `Code/Directory.Build.targets` gathers across the
+     project references for emscripten's link, and the browser build also compiles
+     `wgpu_native.c` from `Dependencies/`. A game from packages has neither the items nor the
+     targets, so the link succeeded without them and the page failed at run time, on the
+     built-in font's `stb_truetype`. Adding the archives alone was not enough: the SDK names a
+     linked archive's P/Invoke module after its file (`libstb_truetype`) while the binding
+     imports `stb_truetype`, which the engine's targets also supply (`_WasmPInvokeModules`).
+     With the fourteen archives of the game's closure and their ten module names added by hand,
+     the page runs in the browser (the user's check). S1 carries each archive in its package with
+     the `buildTransitive` targets that hand it to the link and name its module.
+
+## S1: what was built, 2026-12-14
+
+- **A binding's native library is declared once per platform** (`NativeRuntimeLibrary`, with its
+  `RuntimeIdentifier`). A build copies the one for its own platform beside the output, as before;
+  a pack carries every one that exists at `runtimes/<rid>/native/`. A desktop app built from the
+  feed with `Diligent.Game` and `PhysicsJolt.Engine` alone gets sixteen libraries there and loads
+  them. A pack on one machine has that machine's libraries and names the missing ones; a release
+  pack fails on one.
+- **A module's wasm archives travel in its package,** under `native/browser-wasm/`, with a
+  generated `buildTransitive` targets file that adds each to a browser host's link with the
+  module name its binding imports. The S0 web game, rebuilt from a fresh feed with nothing native
+  added by hand, linked the same fourteen archives and module names and runs in the browser (the
+  user's check). `wgpu_native.c` stays with the browser settings in S5, since it compiles against
+  the emdawnwebgpu port the host links.
+- **What is packed:** every library in the solution, 231 packages. An executable (a tool, a
+  player, an integration suite) is an application rather than a reference, and a sample's library
+  exists for its sample; neither is packed.
+- **One meta-package for now, `Diligent.Game`:** the eighteen engine assemblies the sample games
+  compile against. A plugin is one reference already, its engine part bringing its foundation, so
+  it needs none; the players' meta-packages come with S5.
+- **The version.** `Code/Tools/pack.py` packs Release into a folder feed (`Bin/packages`) as
+  `0.1.0-dev.<commit count>`, with the UTC time added when the tree has uncommitted changes, since
+  NuGet caches a version forever; `--release` packs the plain number. A test holds the package
+  version and `EngineVersion` to one number.
+- **CI** (`.github/workflows/packages.yml`) builds the native libraries on a Linux and a Windows
+  runner, cached on a hash of their sources and build scripts, fetches the prebuilt ones (wgpu-native,
+  DXC, SDL3 on Windows: `Dependencies/fetch-prebuilt.py`), and packs. A push to master packs; a tag
+  `v<version>` packs the release and pushes it to the org's GitHub Packages feed, as does a run by
+  hand with `push` set.
+- **The repository moved** to the DiligentEngine organisation and is public, so the feed is the
+  organisation's from its first package and no project's NuGet.config changes later. Reading a
+  GitHub Packages feed still takes a token, public or not; the launcher's answer to that is S7's.
+- **Not yet:** Android's native libraries (S6), macOS (no build of it exists), and a Linux build
+  that runs on an older glibc than the runner's.
 
 ## Open questions
 
