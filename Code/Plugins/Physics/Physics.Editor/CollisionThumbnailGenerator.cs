@@ -49,7 +49,7 @@ public sealed class CollisionThumbnailGenerator : ISceneThumbnailGenerator
         if (shape == null)
         {
             ResourceHandle? handle = m_proxy.Handle;
-            if ((handle == null) || (handle.State == ResourceState.Failed))
+            if ((handle == null) || (handle.State == ResourceState.Failed) || (handle.State == ResourceState.Unbuilt))
             {
                 return ThumbnailStageStep.Failed;
             }

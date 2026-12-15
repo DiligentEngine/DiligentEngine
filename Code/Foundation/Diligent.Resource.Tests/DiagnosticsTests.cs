@@ -93,11 +93,11 @@ public class DiagnosticsTests
         }
     }
 
-    /// An id the database lacks is a broken reference, named in a warning; one the host says only
-    /// waits to be built (an editor's first cook) binds unresolved without one, the host reporting
-    /// the wait once instead.
+    /// An id the database lacks is a broken reference, named in a warning, and Failed; one the host
+    /// says only waits to be built (an editor's first cook) binds unresolved without one, the host
+    /// reporting the wait once instead, and Unbuilt, so a holder can tell it from a fault.
     [Fact]
-    public void AnIdWaitingToBeBuiltBindsQuietlyABrokenReferenceStillWarns()
+    public void AnIdWaitingToBeBuiltBindsQuietlyAndUnbuiltABrokenReferenceWarnsAndIsFailed()
     {
         CountingLogger log = new CountingLogger("bind failed, no content instance");
         GlobalLogger.Init(log);
@@ -110,9 +110,12 @@ public class DiagnosticsTests
             Guid waiting = new Guid(3, 1, 3, [1, 3, 1, 3, 1, 3, 1, 3]);
             Guid broken = new Guid(4, 1, 4, [1, 4, 1, 4, 1, 4, 1, 4]);
 
-            fixture.Manager.SetAwaitsBuild(id => id == waiting);
+            bool stillWaits = true;
+            fixture.Manager.SetAwaitsBuild(id => stillWaits && (id == waiting));
 
-            Assert.Null(fixture.Manager.Bind<TestProduct>(waiting).Get);
+            Proxy<TestProduct> waited = fixture.Manager.Bind<TestProduct>(waiting);
+            Assert.Null(waited.Get);
+            Assert.Equal(ResourceState.Unbuilt, waited.State);
             Assert.Equal(0, log.Lines); // waiting for its build: no warning
 
             List<Guid> unresolved = [];
@@ -121,10 +124,20 @@ public class DiagnosticsTests
             // Still unresolved, so the host can ask for its build.
             Assert.Equal([waiting], unresolved);
 
-            Assert.Null(fixture.Manager.Bind<TestProduct>(broken).Get);
+            Proxy<TestProduct> brokenProxy = fixture.Manager.Bind<TestProduct>(broken);
+            Assert.Null(brokenProxy.Get);
 
             // Not one the host named: a broken reference, warned.
             Assert.Equal(1, log.Lines);
+            Assert.Equal(ResourceState.Failed, brokenProxy.State);
+
+            // A reload while it still waits keeps it Unbuilt; once the host no longer says it waits
+            // (its source went), the rebuild that finds nothing is Failed.
+            fixture.Manager.Reload(waiting);
+            Assert.Equal(ResourceState.Unbuilt, waited.State);
+            stillWaits = false;
+            fixture.Manager.Reload(waiting);
+            Assert.Equal(ResourceState.Failed, waited.State);
         }
         finally
         {

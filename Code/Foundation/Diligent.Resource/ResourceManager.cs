@@ -152,9 +152,9 @@ public sealed class ResourceManager : IDisposable
         }
     }
 
-    /// Names the ids not in the database that only wait to be built. Their binds land unresolved
+    /// Names the ids not in the database that only wait to be built. Their binds land Unbuilt
     /// without a warning each, since the host reports the wait once; an id it does not name is a
-    /// broken reference and still warns. Null: every id the database lacks warns.
+    /// broken reference, still warns and lands Failed. Null: every id the database lacks warns.
     public void SetAwaitsBuild(Func<Guid, bool>? awaits) => m_awaitsBuild = awaits;
 
     /// Registers a factory. Registering a product type twice replaces the first, which is how a
@@ -949,13 +949,12 @@ public sealed class ResourceManager : IDisposable
             {
                 GlobalLogger.Log(LogLevel.Debug,
                     $"Resource: bind waits, {id} is not built yet");
-            }
-            else
-            {
-                GlobalLogger.Log(LogLevel.Warning,
-                    $"Resource: bind failed, no content instance for {id}");
+                handle.SetState(ResourceState.Unbuilt);
+                return;
             }
 
+            GlobalLogger.Log(LogLevel.Warning,
+                $"Resource: bind failed, no content instance for {id}");
             handle.SetState(ResourceState.Failed);
             return;
         }

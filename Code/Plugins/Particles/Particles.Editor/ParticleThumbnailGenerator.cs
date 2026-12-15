@@ -59,7 +59,8 @@ public sealed class ParticleThumbnailGenerator : ISceneThumbnailGenerator
         if (component.EffectAsset.Get == null)
         {
             return (!component.EffectAsset.IsBound
-                || (component.EffectAsset.State == ResourceState.Failed))
+                || (component.EffectAsset.State == ResourceState.Failed)
+                || (component.EffectAsset.State == ResourceState.Unbuilt))
                 ? ThumbnailStageStep.Failed
                 : ThumbnailStageStep.Pending;
         }

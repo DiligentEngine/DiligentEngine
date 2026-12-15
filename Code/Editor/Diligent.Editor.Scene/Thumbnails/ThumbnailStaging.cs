@@ -67,7 +67,7 @@ public static class ThumbnailStaging
         where T : class
     {
         ResourceHandle? handle = proxy.Handle;
-        return ((handle == null) || (handle.State == ResourceState.Failed))
+        return ((handle == null) || (handle.State == ResourceState.Failed) || (handle.State == ResourceState.Unbuilt))
             ? ThumbnailStageStep.Failed
             : ThumbnailStageStep.Pending;
     }
@@ -99,7 +99,7 @@ public static class ThumbnailStaging
                 return;
             }
 
-            if (c.Mesh.IsBound && (c.Mesh.State != ResourceState.Failed))
+            if (c.Mesh.IsBound && (c.Mesh.State != ResourceState.Failed) && (c.Mesh.State != ResourceState.Unbuilt))
             {
                 settled = false;
             }
@@ -117,7 +117,8 @@ public static class ThumbnailStaging
             return true;
         }
 
-        return !reference.IsBound || (reference.State == ResourceState.Failed);
+        return !reference.IsBound || (reference.State == ResourceState.Failed)
+            || (reference.State == ResourceState.Unbuilt);
     }
 
     /// A skinned mesh draws in its rig's rest pose only once an animator feeds it a palette, and

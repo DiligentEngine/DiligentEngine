@@ -149,9 +149,10 @@ public sealed class MaterialFactory : IResourceFactory
 
             if (texture.Get == null)
             {
-                // Still decoding on a worker: the slot stays unbound QUIETLY, because the
-                // recorded edge brings this material back once the texture settles.
-                if (texture.State == ResourceState.Pending)
+                // Still decoding on a worker, or waiting for the cook: the slot stays unbound
+                // QUIETLY, because the recorded edge brings this material back once the texture
+                // settles or is built.
+                if ((texture.State == ResourceState.Pending) || (texture.State == ResourceState.Unbuilt))
                 {
                     continue;
                 }
