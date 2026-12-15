@@ -1,7 +1,7 @@
 # Shipping: packages, the launcher, projects and players
 
-**Status: IN PROGRESS, 2026-12-14.** S0 and S1 are done; the sections after the phases say what
-each found and built. The phases are the order of work, and each one
+**Status: IN PROGRESS, 2026-12-15.** S0, S1 and S2 are done; the sections after the phases say
+what each found and built. The phases are the order of work, and each one
 starts with what it has to measure.
 
 How the engine reaches the people who use it, and how their projects reach the engine: what is
@@ -267,6 +267,36 @@ The three spikes, on Linux with the .NET 11 SDK, from a Debug build of master.
   GitHub Packages feed still takes a token, public or not; the launcher's answer to that is S7's.
 - **Not yet:** Android's native libraries (S6), macOS (no build of it exists), and a Linux build
   that runs on an older glibc than the runner's.
+
+## S2: what was built, 2026-12-15
+
+- **The template** is `Data/Templates/Game`: `MyGame.slnx`, `Directory.Packages.props` with the
+  engine version (`DiligentVersion`), `Directory.Build.props` that finds a checkout above the
+  project and turns `DiligentFromSource` on, `Code/MyGame/MyGame.csproj` naming `Diligent.Game`, and
+  `Code/MyGame.Player/` with a one-line `Main` over `DesktopPlayerMain`. `dotnet new install
+  Data/Templates/Game` makes it `dotnet new diligent-game -n <Game>`, with `--engineVersion`. A
+  game made with it outside the checkout restores from the local feed and builds; the same game
+  inside it builds from source, the first time in 18 s, and its player starts.
+- **`DiligentFromSource`** is `Code/Packages/Diligent.FromSource.targets`. Each engine package a
+  project names becomes a reference to the checkout's project of that name (an id matches its
+  project's name, ignoring case); a third party's package stays a package. A library copies
+  nothing of the engine's beside its output, since the editor's load context would take an engine
+  assembly from there and hold two of its types; an executable, the player, carries the engine. An
+  output folder given to the game's build (`dotnet build -o`, which the editor's build uses) stays
+  the game's: passed on, it built the whole engine into it.
+- **The editor and the cook find the game by its solution:** `<Game>.slnx` at the root names
+  `Code/<Game>/<Game>.csproj`. A project without a solution keeps the single project under `Code/`.
+- **Every sample with code is on it:** Lamplight, Masquerade, PaperKid, the Shader Gallery, Sky
+  Hopper and Snowline, each naming `Diligent.Game` and its plugins by package. Their 58 behaviour
+  class assets no longer store a project path. Each opens in the editor, registers all its classes
+  and cooks with no failures.
+- **Not yet:**
+  - the editor's new project does not apply the template, and a `dotnet new` game has no
+    `Project.xml` (S7's launcher creates projects);
+  - a template player does not run its plugins' module initializers, as the stock player's
+    `LinkedPlugins` does (S5);
+  - the engine's data is not in a package, so a player built from packages needs `--data-root`
+    (open question 2).
 
 ## Open questions
 
