@@ -118,7 +118,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           ./Dependencies/build-shared.ps1
-          Set-Location Dependencies/joltc-Net
+          Set-Location (Join-Path $env:GITHUB_WORKSPACE Dependencies/joltc-Net)
           ./build-native.ps1 make RELEASE
           ./build-native.ps1 build RELEASE
 
