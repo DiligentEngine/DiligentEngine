@@ -1,0 +1,8 @@
+<Project>
+
+  <!-- The engine version, pinned once for every project below. -->
+  <PropertyGroup>
+    <DiligentVersion>0.1.0</DiligentVersion>
+  </PropertyGroup>
+
+</Project>

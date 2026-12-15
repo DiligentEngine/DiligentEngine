@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Sky Hopper's own code: the ten behaviour classes the editor builds and registers when
+       the project opens, one per file. -->
+
+  <ItemGroup>
+    <PackageReference Include="Diligent.Game" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+  <!-- The plugins its code names: physics and audio. -->
+  <ItemGroup>
+    <PackageReference Include="Audio.Engine" Version="$(DiligentVersion)" />
+    <PackageReference Include="Physics.Engine" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+</Project>

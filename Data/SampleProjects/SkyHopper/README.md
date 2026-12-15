@@ -7,9 +7,9 @@ as part of the work. It has also shipped to a Steam Deck through the container b
 
 It is Raptor's Sky Hopper, carried over: the same five levels, art and audio, with its gameplay
 written as BEHAVIOUR CLASSES. This engine has no scripting, so each of the game's ten AngelScript
-classes is C# in `Code/` that the editor builds and registers when the project opens. The levels
-and the effects came over as data, through the engine's own scene and prefab writers; everything a
-script made was made again by running that script.
+classes is C# in `Code/SkyHopper/` that the editor builds and registers when the project opens.
+The levels and the effects came over as data, through the engine's own scene and prefab writers;
+everything a script made was made again by running that script.
 
 ![Sky Hopper, Level 1](../../../Documentation/Images/SkyHopper-Play.png)
 
@@ -41,8 +41,10 @@ tap on the menus; they show once the screen is touched (`Tools/touch.py` binds t
 
 - `Project.xml`: the manifest: the start scene, the run behaviour, the input map, the GUI's
   sheet and fonts, and the render resolution (1280x720, letterboxed).
-- `Code/`: the game's own C# project: one behaviour class per file, built by the editor when the
-  project opens and by the cook for an export.
+- `Code/SkyHopper/`: the game's own C# project: one behaviour class per file, built by the editor
+  when the project opens and by the cook for an export. `Code/SkyHopper.Player/` is its desktop
+  player, and `SkyHopper.slnx` with the `Directory.*` files is the solution around them, built
+  against the engine's source inside a checkout.
 - `Sources/`: the raw sources: the screens (`.xml`) and their sheet, the icons' SVGs, the fonts,
   the audio, and the kit's glTF models.
 - `Content/`: the asset envelopes (`*.xasset`) and their sidecars.

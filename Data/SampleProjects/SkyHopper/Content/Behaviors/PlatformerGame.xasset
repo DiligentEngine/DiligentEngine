@@ -14,7 +14,7 @@
 		<object>
 			<string name="fileName"/>
 			<string name="className">PlatformerGame</string>
-			<string name="projectPath">Code/SkyHopper.csproj</string>
+			<string name="projectPath"/>
 			<string name="declaredIn">PlatformerGame.cs</string>
 		</object>
 	</object>
