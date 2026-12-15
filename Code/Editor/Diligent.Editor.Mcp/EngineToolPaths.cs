@@ -109,11 +109,7 @@ public sealed class ProjectOwner
         Project?.Dispose();
         Project = project;
         McpPluginServices? tools = PluginTools;
-        ReadOnlySpan<PluginPart> parts = (PluginParts != null)
-            ? System.Runtime.InteropServices.CollectionsMarshal.AsSpan(
-                PluginParts as List<PluginPart> ?? [.. PluginParts])
-            : PluginRegistry.Parts;
-        Plugins = new ToolPlugins(HostRole.Mcp, project, parts, PluginRegistries,
+        Plugins = new ToolPlugins(HostRole.Mcp, project, PluginParts, PluginRegistries,
             host => tools?.Attach(host));
         session.Project = project;
         session.PluginParts = PluginParts;

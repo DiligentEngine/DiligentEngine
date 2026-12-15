@@ -12,6 +12,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Pipeline\Diligent.Behavior.Pipeline\Diligent.Behavior.Pipeline.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Composition\Diligent.Engine.Composition.csproj" />
     <ProjectReference Include="..\..\Engine\Diligent.Engine.Project\Diligent.Engine.Project.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Content\Diligent.Content.csproj" />

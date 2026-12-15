@@ -548,21 +548,10 @@ public sealed class EditorSession : IDisposable
     {
         UnloadGameBehaviors();
 
-        // The project's code is its own plugin packages, the game's among them: the parts of each
-        // the editor loads, from the packages its settings enable.
-        List<ProjectPackage> packages = [];
-        List<string> problems = [];
-        ProjectPackages.Packages(project.Directory, project.Settings, packages, problems);
-        foreach (string problem in problems)
-        {
-            GlobalLogger.Log(LogLevel.Warning, $"Editor: {problem}");
-        }
-
-        List<string> parts = [];
-        ProjectPackages.PartProjects(packages, HostRole.Editor, parts);
-
-        m_gameBehaviors = BehaviorProjectHost.Load(parts, BehaviorRegistry.Shared,
-            out string fault, out _);
+        // The project's code is its own plugin packages, the game's among them: the parts the
+        // editor takes, loaded as every host loads them.
+        m_gameBehaviors = ProjectCode.Load(project.Directory, project.Settings, HostRole.Editor,
+            out string fault);
         if (m_gameBehaviors != null)
         {
             GlobalLogger.Log(LogLevel.Information,

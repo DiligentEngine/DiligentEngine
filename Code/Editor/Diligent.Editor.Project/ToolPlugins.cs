@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using Diligent.Behavior.Pipeline;
+using Diligent.Core.Logging;
 using Diligent.Engine.Composition;
 using Diligent.Engine.Project;
 using Diligent.Pipeline.Importer;
@@ -36,12 +39,17 @@ public sealed class ToolPlugins : IDisposable
 
     private readonly PluginLoadReport m_report = new PluginLoadReport();
 
+    /// The project's own code for the tool's role, loaded before the plugins are enabled so its
+    /// parts are among them; null when the project has none.
+    private readonly BehaviorAssemblyHost? m_code;
+
     private bool m_disposed;
 
-    /// Over `parts` (BORROWED; PluginRegistry.Parts in a tool) and `project`'s list, a Pipeline part
-    /// adding to `registries` (BORROWED; those the tool has, the rest null). `attach` hands the host
-    /// what else the tool offers its plugins, before they load.
-    public ToolPlugins(HostRole role, EditorProject project, ReadOnlySpan<PluginPart> parts,
+    /// Over `parts` (BORROWED; null for the plugin registry, read once the project's own code has
+    /// loaded and its parts registered) and `project`'s list, a Pipeline part adding to
+    /// `registries` (BORROWED; those the tool has, the rest null). `attach` hands the host what
+    /// else the tool offers its plugins, before they load.
+    public ToolPlugins(HostRole role, EditorProject project, IReadOnlyList<PluginPart>? parts,
         PipelineRegistries registries = default, Action<PluginHost>? attach = null)
     {
         ArgumentNullException.ThrowIfNull(project);
@@ -51,13 +59,21 @@ public sealed class ToolPlugins : IDisposable
         _ = m_pipeline.Attach(m_host);
         _ = m_export.Attach(m_host);
         attach?.Invoke(m_host);
-        ProjectPlugins.Load(m_host, parts, project.Settings, m_report);
+
+        m_code = ProjectCode.Load(project.Directory, project.Settings, role, out string fault);
+        if (fault.Length != 0)
+        {
+            GlobalLogger.Log(LogLevel.Error, $"Project: its code did not load: {fault}");
+        }
+
+        PluginPart[] available = (parts != null) ? [.. parts] : PluginRegistry.Parts.ToArray();
+        ProjectPlugins.Load(m_host, available, project.Settings, m_report);
     }
 
-    /// Over the parts this binary links.
+    /// Over the parts this binary links and the project's own.
     public ToolPlugins(HostRole role, EditorProject project, PipelineRegistries registries = default,
         Action<PluginHost>? attach = null)
-        : this(role, project, PluginRegistry.Parts, registries, attach)
+        : this(role, project, null, registries, attach)
     {
     }
 
@@ -78,6 +94,9 @@ public sealed class ToolPlugins : IDisposable
 
         m_disposed = true;
         m_host.Unload();
+
+        // The project's code after its plugins, which may be its own parts.
+        m_code?.Unload();
         m_host.Dispose();
         m_subsystems.Dispose();
     }

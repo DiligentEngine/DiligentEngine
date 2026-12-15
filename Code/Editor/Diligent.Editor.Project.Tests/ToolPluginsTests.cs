@@ -106,7 +106,7 @@ public sealed class ToolPluginsTests
             // A plugin this tool does not link stays missing; the project keeps its entry.
             {
                 using ToolPlugins plugins = new ToolPlugins(HostRole.Cook, project,
-                    ReadOnlySpan<PluginPart>.Empty);
+                    Array.Empty<PluginPart>());
                 Assert.NotNull(plugins.Report.FindRefusal("four_parts"));
                 Assert.NotNull(project.Settings.FindPlugin("four_parts"));
             }
