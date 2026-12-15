@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- NativeSample's cook: the note, the game's own asset type, with its builder and File > New's
+       creator. The editor and the command-line tools load it. -->
+
+  <PropertyGroup>
+    <RootNamespace>NativeSample</RootNamespace>
+    <AssemblyName>NativeSample.Pipeline</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="NativeSample.Pipeline.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Diligent.Core" Version="$(DiligentVersion)" />
+    <PackageReference Include="Diligent.Content" Version="$(DiligentVersion)" />
+    <PackageReference Include="Diligent.Runtime" Version="$(DiligentVersion)" />
+    <PackageReference Include="Diligent.Pipeline.Core" Version="$(DiligentVersion)" />
+    <PackageReference Include="Diligent.Pipeline.Importer" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+</Project>

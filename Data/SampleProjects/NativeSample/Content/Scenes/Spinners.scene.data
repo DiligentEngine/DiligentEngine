@@ -374,17 +374,23 @@
 					<u32 name="version">1</u32>
 				</array>
 				<array name="behaviors" count="1">
-					<string name="class">53d0ea23-ca71-6941-ae86-5e9c4105368a</string>
-					<bool name="enabled">true</bool>
-					<f32 name="updateInterval">0</f32>
-					<array name="overrides" count="2">
-						<u64 name="nameHash">1689425963507806754</u64>
-						<u8 name="kind">1</u8>
-						<f64 name="number">0.3</f64>
-						<u64 name="nameHash">371555813819389028</u64>
-						<u8 name="kind">1</u8>
-						<f64 name="number">2.6</f64>
-					</array>
+					<object>
+						<string name="class">53d0ea23-ca71-6941-ae86-5e9c4105368a</string>
+						<bool name="enabled">true</bool>
+						<f32 name="updateInterval">0</f32>
+						<array name="overrides" count="2">
+							<object>
+								<u64 name="nameHash">1689425963507806754</u64>
+								<u8 name="kind">3</u8>
+								<f32 name="float">0.3</f32>
+							</object>
+							<object>
+								<u64 name="nameHash">371555813819389028</u64>
+								<u8 name="kind">3</u8>
+								<f32 name="float">2.6</f32>
+							</object>
+						</array>
+					</object>
 				</array>
 			</object>
 		</object>
@@ -397,17 +403,23 @@
 					<u32 name="version">1</u32>
 				</array>
 				<array name="behaviors" count="1">
-					<string name="class">53d0ea23-ca71-6941-ae86-5e9c4105368a</string>
-					<bool name="enabled">true</bool>
-					<f32 name="updateInterval">0</f32>
-					<array name="overrides" count="2">
-						<u64 name="nameHash">1689425963507806754</u64>
-						<u8 name="kind">1</u8>
-						<f64 name="number">0.3</f64>
-						<u64 name="nameHash">371555813819389028</u64>
-						<u8 name="kind">1</u8>
-						<f64 name="number">1.4</f64>
-					</array>
+					<object>
+						<string name="class">53d0ea23-ca71-6941-ae86-5e9c4105368a</string>
+						<bool name="enabled">true</bool>
+						<f32 name="updateInterval">0</f32>
+						<array name="overrides" count="2">
+							<object>
+								<u64 name="nameHash">1689425963507806754</u64>
+								<u8 name="kind">3</u8>
+								<f32 name="float">0.3</f32>
+							</object>
+							<object>
+								<u64 name="nameHash">371555813819389028</u64>
+								<u8 name="kind">3</u8>
+								<f32 name="float">1.4</f32>
+							</object>
+						</array>
+					</object>
 				</array>
 			</object>
 		</object>
@@ -420,17 +432,23 @@
 					<u32 name="version">1</u32>
 				</array>
 				<array name="behaviors" count="1">
-					<string name="class">53d0ea23-ca71-6941-ae86-5e9c4105368a</string>
-					<bool name="enabled">true</bool>
-					<f32 name="updateInterval">0</f32>
-					<array name="overrides" count="2">
-						<u64 name="nameHash">1689425963507806754</u64>
-						<u8 name="kind">1</u8>
-						<f64 name="number">0.3</f64>
-						<u64 name="nameHash">371555813819389028</u64>
-						<u8 name="kind">1</u8>
-						<f64 name="number">2</f64>
-					</array>
+					<object>
+						<string name="class">53d0ea23-ca71-6941-ae86-5e9c4105368a</string>
+						<bool name="enabled">true</bool>
+						<f32 name="updateInterval">0</f32>
+						<array name="overrides" count="2">
+							<object>
+								<u64 name="nameHash">1689425963507806754</u64>
+								<u8 name="kind">3</u8>
+								<f32 name="float">0.3</f32>
+							</object>
+							<object>
+								<u64 name="nameHash">371555813819389028</u64>
+								<u8 name="kind">3</u8>
+								<f32 name="float">2</f32>
+							</object>
+						</array>
+					</object>
 				</array>
 			</object>
 		</object>
@@ -443,17 +461,23 @@
 					<u32 name="version">1</u32>
 				</array>
 				<array name="behaviors" count="1">
-					<string name="class">53d0ea23-ca71-6941-ae86-5e9c4105368a</string>
-					<bool name="enabled">true</bool>
-					<f32 name="updateInterval">0</f32>
-					<array name="overrides" count="2">
-						<u64 name="nameHash">1689425963507806754</u64>
-						<u8 name="kind">1</u8>
-						<f64 name="number">0.3</f64>
-						<u64 name="nameHash">371555813819389028</u64>
-						<u8 name="kind">1</u8>
-						<f64 name="number">1.7</f64>
-					</array>
+					<object>
+						<string name="class">53d0ea23-ca71-6941-ae86-5e9c4105368a</string>
+						<bool name="enabled">true</bool>
+						<f32 name="updateInterval">0</f32>
+						<array name="overrides" count="2">
+							<object>
+								<u64 name="nameHash">1689425963507806754</u64>
+								<u8 name="kind">3</u8>
+								<f32 name="float">0.3</f32>
+							</object>
+							<object>
+								<u64 name="nameHash">371555813819389028</u64>
+								<u8 name="kind">3</u8>
+								<f32 name="float">1.7</f32>
+							</object>
+						</array>
+					</object>
 				</array>
 			</object>
 		</object>
@@ -466,17 +490,23 @@
 					<u32 name="version">1</u32>
 				</array>
 				<array name="behaviors" count="1">
-					<string name="class">53d0ea23-ca71-6941-ae86-5e9c4105368a</string>
-					<bool name="enabled">true</bool>
-					<f32 name="updateInterval">0</f32>
-					<array name="overrides" count="2">
-						<u64 name="nameHash">1689425963507806754</u64>
-						<u8 name="kind">1</u8>
-						<f64 name="number">0.3</f64>
-						<u64 name="nameHash">371555813819389028</u64>
-						<u8 name="kind">1</u8>
-						<f64 name="number">2.3</f64>
-					</array>
+					<object>
+						<string name="class">53d0ea23-ca71-6941-ae86-5e9c4105368a</string>
+						<bool name="enabled">true</bool>
+						<f32 name="updateInterval">0</f32>
+						<array name="overrides" count="2">
+							<object>
+								<u64 name="nameHash">1689425963507806754</u64>
+								<u8 name="kind">3</u8>
+								<f32 name="float">0.3</f32>
+							</object>
+							<object>
+								<u64 name="nameHash">371555813819389028</u64>
+								<u8 name="kind">3</u8>
+								<f32 name="float">2.3</f32>
+							</object>
+						</array>
+					</object>
 				</array>
 			</object>
 		</object>

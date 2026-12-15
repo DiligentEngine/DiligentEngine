@@ -1,6 +1,7 @@
 <root>
 	<string name="guid">1321af8b-101a-634e-9168-5bdd2ed4ca68</string>
 	<string name="typeName">NativeSample.Notes.NoteAsset</string>
+	<string name="source"/>
 	<array name="dataVersions" count="1">
 		<u64 name="type">11847070626440050197</u64>
 		<u32 name="version">0</u32>

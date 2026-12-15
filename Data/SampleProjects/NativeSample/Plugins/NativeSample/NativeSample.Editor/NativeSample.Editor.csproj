@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- NativeSample's editor: the Project > Native Sample Notes action. Only the editor loads it. -->
+
+  <PropertyGroup>
+    <RootNamespace>NativeSample</RootNamespace>
+    <AssemblyName>NativeSample.Editor</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="NativeSample.Editor.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NativeSample.Pipeline\NativeSample.Pipeline.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Diligent.Content" Version="$(DiligentVersion)" />
+    <PackageReference Include="Diligent.Runtime" Version="$(DiligentVersion)" />
+    <PackageReference Include="Diligent.Editor.Core" Version="$(DiligentVersion)" />
+    <PackageReference Include="Diligent.Editor.Project" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+</Project>

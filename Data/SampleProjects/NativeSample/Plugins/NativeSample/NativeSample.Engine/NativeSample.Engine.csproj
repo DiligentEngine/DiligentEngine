@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- NativeSample's runtime: the Spin component and the manager that turns the entities that
+       carry it. Every host loads it. -->
+
+  <PropertyGroup>
+    <RootNamespace>NativeSample</RootNamespace>
+    <AssemblyName>NativeSample.Engine</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="NativeSample.Engine.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Diligent.Core" Version="$(DiligentVersion)" />
+    <PackageReference Include="Diligent.Runtime" Version="$(DiligentVersion)" />
+    <PackageReference Include="Diligent.Scenes" Version="$(DiligentVersion)" />
+    <PackageReference Include="Diligent.Engine.Composition" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+</Project>

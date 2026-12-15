@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- NativeSample's agent tool: nativesample_notes, the open project's notes with their texts.
+       Every MCP host that loads the plugin serves it. -->
+
+  <PropertyGroup>
+    <RootNamespace>NativeSample</RootNamespace>
+    <AssemblyName>NativeSample.Tooling</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary. -->
+    <EmbeddedResource Include="..\Plugin.xml" LogicalName="NativeSample.Tooling.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NativeSample.Pipeline\NativeSample.Pipeline.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Diligent.Content" Version="$(DiligentVersion)" />
+    <PackageReference Include="Diligent.Json" Version="$(DiligentVersion)" />
+    <PackageReference Include="Diligent.Mcp" Version="$(DiligentVersion)" />
+    <PackageReference Include="Diligent.Runtime" Version="$(DiligentVersion)" />
+    <PackageReference Include="Diligent.Editor.Mcp" Version="$(DiligentVersion)" />
+    <PackageReference Include="Diligent.Editor.Project" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+</Project>
