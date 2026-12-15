@@ -69,6 +69,11 @@ public sealed class PrefabThumbnailGenerator : ISceneThumbnailGenerator
             }
 
             SceneResolve.ResolveSceneResources(scene, resources);
+            if (m_scans.WaitForRevealed(m_context, instance!, resources))
+            {
+                return ThumbnailStageStep.WaitingForCook;
+            }
+
             ThumbnailStaging.AddSun(scene);
             m_spawned = true;
         }

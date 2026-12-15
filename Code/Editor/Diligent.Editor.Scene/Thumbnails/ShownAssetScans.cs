@@ -90,4 +90,40 @@ public sealed class ShownAssetScans
         context.RequestCookFor(waiting);
         return true;
     }
+
+    /// Whether the thumbnail waits for what the shown assets' builds bound in turn that the cook
+    /// has not made yet: references only a product names (a terrain's splat weights), which no
+    /// scan of the document finds and which appear only once the stage has bound it. Asked for as
+    /// the shown assets are, and the thumbnail drawn when the cook finishes.
+    [RequiresUnreferencedCode("The reference scan reads a document's components by reflection.")]
+    public bool WaitForRevealed(EditorContext? context, Instance instance, ResourceManager resources)
+    {
+        ArgumentNullException.ThrowIfNull(resources);
+        if (context == null)
+        {
+            return false;
+        }
+
+        List<Guid> shown = [];
+        Collect(context, instance, shown);
+        List<Guid> unresolved = [];
+        resources.CollectUnresolvedUnder(shown, unresolved);
+
+        List<Guid> waiting = [];
+        foreach (Guid id in unresolved)
+        {
+            if (context.WaitsForCook(id))
+            {
+                waiting.Add(id);
+            }
+        }
+
+        if (waiting.Count == 0)
+        {
+            return false;
+        }
+
+        context.RequestCookFor(waiting);
+        return true;
+    }
 }

@@ -286,6 +286,119 @@ public class SceneThumbnailTests
         }
     }
 
+    /// A reference only a product names (a terrain naming its splat weights) is found by no scan of
+    /// the document: it appears once the stage has bound the shown asset. The thumbnail asks the
+    /// cook for it and waits, as for what it shows.
+    [Fact]
+    public void WhatAShownAssetsProductNamesThatTheCookHasNotMadeIsAskedForAndItWaits()
+    {
+        string dir = CorePath.Join(FileSystem.CurrentDirectory, "scratch_scene_thumb_revealed");
+        _ = FileSystem.RemoveDirectoryRecursive(dir);
+        try
+        {
+            Assert.True(EditorProject.Create(dir, "P").IsOk);
+            EditorProject? project = EditorProject.Open(dir);
+            Assert.NotNull(project);
+            SceneResources.RegisterAll();
+
+            Instance? level = project.SourceDb.RootGroup.CreateInstance("Level",
+                typeof(SceneDocument).FullName!);
+            Assert.NotNull(level);
+            {
+                using Diligent.Scenes.Scene authored = new Diligent.Scenes.Scene("authored");
+                EngineSceneComposition.AddAllSceneManagers(authored);
+                _ = authored.CreateEntity("Crate");
+                Assert.True(SceneStorage.SaveScene(authored, level).IsOk);
+            }
+
+            Guid terrain = new Guid(0xAB01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x01);
+            Guid splat = new Guid(0xAB01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x02);
+            Assert.NotNull(project.SourceDb.RootGroup.CreateInstanceWithId(terrain, "Terrain",
+                typeof(SceneDocument).FullName!));
+
+            bool cooked = false;
+            List<Guid> asked = [];
+            SettingsStore store = new SettingsStore();
+            EditorContext context = new EditorContext();
+            context.SetProject(project);
+            context.ProjectEditorSettings = store;
+            context.SceneRefScanner = (instance, db, outResources, outPrefabs) =>
+            {
+                outResources.Add(terrain);
+                return true;
+            };
+            context.AwaitsCook = id => (id == splat) && !cooked;
+            context.OnCookRequestedFor = roots => asked.AddRange(roots);
+
+            ThumbnailService service = new ThumbnailService();
+            SceneThumbnailGenerators.Register(service, context);
+            service.Configure(CorePath.Join(dir, "thumbs"),
+                id => (id == level.Id) ? level : null, context.Tasks, context.LightLane,
+                id => 0, project.SourcesRoot());
+            Assert.Null(service.Get(level.Id));
+            SceneThumbnailJob job = service.TakeSceneJob();
+            Assert.NotNull(job.Generator);
+
+            ResourceManager resources = new ResourceManager(project.SourceDb);
+            resources.AddFactory(new ParentFactory(splat));
+
+            // The terrain bound, as a scene holding it binds it when the stage resolves its
+            // resources.
+            _ = resources.Bind<SceneDocument>(terrain);
+            {
+                using Diligent.Scenes.Scene stage = new Diligent.Scenes.Scene("stage");
+                EngineSceneComposition.AddAllSceneManagers(stage);
+                ThumbnailFraming framing = new ThumbnailFraming();
+                Assert.Equal(ThumbnailStageStep.WaitingForCook,
+                    job.Generator.Stage(job.Id, stage, resources, ref framing));
+
+                // The cook was asked for the splat, which no scan finds.
+                Assert.Equal(splat, Assert.Single(asked));
+                job.Generator.Unstage(stage);
+            }
+
+            // The cook made it.
+            cooked = true;
+            asked.Clear();
+            {
+                using Diligent.Scenes.Scene stage = new Diligent.Scenes.Scene("stage");
+                EngineSceneComposition.AddAllSceneManagers(stage);
+                ThumbnailFraming framing = new ThumbnailFraming();
+                Assert.NotEqual(ThumbnailStageStep.WaitingForCook,
+                    job.Generator.Stage(job.Id, stage, resources, ref framing));
+                Assert.Empty(asked);
+                job.Generator.Unstage(stage);
+            }
+
+            service.Reset();
+            context.ProjectEditorSettings = null;
+            context.SetProject(null);
+        }
+        finally
+        {
+            _ = FileSystem.RemoveDirectoryRecursive(dir);
+        }
+    }
+
+    /// A shown asset whose product names another: building it binds the child, which the cook has
+    /// not made.
+    private sealed class ParentFactory : IResourceFactory
+    {
+        private readonly Guid m_child;
+
+        public ParentFactory(Guid child) => m_child = child;
+
+        public ulong ProductTypeId => ResourceManager.ProductTypeIdOf<SceneDocument>();
+
+        public Type CookedType => typeof(SceneDocument);
+
+        public object? Create(ResourceManager manager, Instance instance)
+        {
+            _ = manager.Bind<SceneDocument>(m_child);
+            return null;
+        }
+    }
+
     [Fact]
     public void APrefabWithNoProjectFails()
     {
