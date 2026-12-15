@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Threading;
+using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
 
@@ -16,8 +17,9 @@ namespace Diligent.Net.Replication;
 public static class ReplicatedLayout
 {
     /// Harvested layouts, keyed by type. The FieldInfo values are stable, being views onto the
-    /// type's own static data.
-    private static readonly Dictionary<Type, FieldInfo[]> Cache = [];
+    /// type's own static data. WEAK IN ITS KEYS: a type of a project's own code, loaded into a
+    /// collectible context, is let go of with that context; a strong key kept it alive.
+    private static readonly ConditionalWeakTable<Type, FieldInfo[]> Cache = new();
     private static readonly Lock CacheLock = new Lock();
 
     /// Whether the field codec can encode a value of this type.
@@ -87,7 +89,7 @@ public static class ReplicatedLayout
             }
 
             FieldInfo[] harvested = [.. layout];
-            Cache[type] = harvested;
+            Cache.AddOrUpdate(type, harvested);
             return harvested;
         }
     }

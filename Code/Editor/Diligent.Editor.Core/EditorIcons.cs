@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using Diligent.Core;
@@ -31,12 +32,14 @@ public sealed class EditorIcons
 
     private readonly Func<string, bool>? m_exists;
 
-    /// By the type, then by the fallback it was asked with.
-    private readonly Dictionary<Type, Dictionary<string, TypeIcon>> m_cache = [];
+    /// By the type, then by the fallback it was asked with. WEAK IN ITS KEYS: a type of a project's
+    /// own code is let go of with its context, and a strong key kept that context alive.
+    private readonly ConditionalWeakTable<Type, Dictionary<string, TypeIcon>> m_cache = new();
 
-    /// The types ForTypeName looked for, by full name; null is a name no type has.
-    private readonly Dictionary<string, Type?> m_typesByName =
-        new Dictionary<string, Type?>(StringComparer.Ordinal);
+    /// The types ForTypeName found, by full name: only those that never unload, and no misses,
+    /// since a project's type is missing until its code loads and goes when the code unloads.
+    private readonly Dictionary<string, Type> m_typesByName =
+        new Dictionary<string, Type>(StringComparer.Ordinal);
 
     /// ForTypeName's answers for a name no type has, by fallback.
     private readonly Dictionary<string, TypeIcon> m_unnamed =
@@ -82,7 +85,7 @@ public sealed class EditorIcons
         if (!m_cache.TryGetValue(type, out Dictionary<string, TypeIcon>? known))
         {
             known = new Dictionary<string, TypeIcon>(StringComparer.Ordinal);
-            m_cache[type] = known;
+            m_cache.AddOrUpdate(type, known);
         }
         else if (known.TryGetValue(fallback, out TypeIcon? shown))
         {
@@ -149,7 +152,10 @@ public sealed class EditorIcons
             else
             {
                 type = EditorPageRegistry.FindTypeByFullName(typeFullName);
-                m_typesByName[typeFullName] = type;
+                if ((type != null) && !type.Assembly.IsCollectible)
+                {
+                    m_typesByName[typeFullName] = type;
+                }
             }
         }
 

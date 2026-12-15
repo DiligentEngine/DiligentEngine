@@ -7,6 +7,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Editor.Mcp;
 using Diligent.GUI;
@@ -90,9 +91,14 @@ public sealed class FieldPropertySource : IPropertySource
     // property read, by whichever thread builds a grid, and a plain Dictionary written from two of
     // them at once corrupts its own state. Both hold a pure function of the key, so a racing pair
     // computing the same answer twice is waste and nothing worse.
-    private static readonly ConcurrentDictionary<Type, List<Type>> Creatable = new();
+    //
+    // NEITHER HOLDS A PROJECT'S TYPE: a type of a project's own code, loaded into a collectible
+    // context, is let go of with that context, and a cache holding it kept the context alive
+    // after its unload. Creatable is weak in its keys; TypesByName keeps only types that never
+    // unload, and no misses, since a project's type is missing until its code loads.
+    private static readonly ConditionalWeakTable<Type, List<Type>> Creatable = new();
 
-    private static readonly ConcurrentDictionary<string, Type?> TypesByName = new();
+    private static readonly ConcurrentDictionary<string, Type> TypesByName = new();
 
     private readonly Type m_type;
 
@@ -698,7 +704,11 @@ public sealed class FieldPropertySource : IPropertySource
             }
         }
 
-        TypesByName[fullName] = found;
+        if ((found != null) && !found.Assembly.IsCollectible)
+        {
+            TypesByName[fullName] = found;
+        }
+
         return found;
     }
 
@@ -798,7 +808,7 @@ public sealed class FieldPropertySource : IPropertySource
         }
 
         found.Sort((a, b) => string.CompareOrdinal(TypeShownName(a), TypeShownName(b)));
-        Creatable[element] = found;
+        Creatable.AddOrUpdate(element, found);
         return found;
     }
 

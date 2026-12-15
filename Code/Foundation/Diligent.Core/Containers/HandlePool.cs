@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Threading;
 
@@ -72,7 +71,10 @@ public static class HandlePoolIds
     public const uint PoolIdCount = 256;
 
     private static readonly Lock s_lock = new Lock();
-    private static readonly Dictionary<Type, bool[]> s_taken = new Dictionary<Type, bool[]>();
+
+    // WEAK IN ITS KEYS: a type of a project's own code, loaded into a collectible context, is
+    // let go of with that context; a strong key here kept the context alive after its unload.
+    private static readonly ConditionalWeakTable<Type, bool[]> s_taken = new();
 
     /// The lowest id free for handles of <paramref name="tag"/>; 0 when all 255 are taken.
     public static uint Claim(Type tag)
@@ -82,7 +84,7 @@ public static class HandlePoolIds
             if (!s_taken.TryGetValue(tag, out bool[]? taken))
             {
                 taken = new bool[PoolIdCount];
-                s_taken[tag] = taken;
+                s_taken.AddOrUpdate(tag, taken);
             }
 
             for (uint id = 1; id < PoolIdCount; id++)

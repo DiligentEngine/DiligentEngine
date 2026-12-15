@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Diligent.Core;
 
 namespace Diligent.Resource;
@@ -26,7 +27,9 @@ public static class ReferenceIds
     /// How deep a walk follows nested values: a reflected object graph may loop.
     private const int MaxDepth = 8;
 
-    private static readonly Dictionary<Type, List<Step>> Plans = [];
+    // WEAK IN ITS KEYS: a type of a project's own code, loaded into a collectible context, is
+    // let go of with that context; a strong key here kept the context alive after its unload.
+    private static readonly ConditionalWeakTable<Type, List<Step>> Plans = new();
     private static readonly object PlansLock = new object();
 
     /// Adds the ids a value names to the set (nil ids left out).
@@ -140,7 +143,7 @@ public static class ReferenceIds
             }
 
             List<Step> steps = [];
-            Plans[type] = steps;
+            Plans.AddOrUpdate(type, steps);
 
             foreach (FieldInfo field in type.GetFields(
                 BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
