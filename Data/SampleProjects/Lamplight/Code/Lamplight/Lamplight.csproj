@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Lamplight's own code: the fifteen behaviour classes the editor builds and registers when
+       the project opens, one per file, written by Tools/render.py from the templates in
+       Tools/scripts. -->
+
+  <ItemGroup>
+    <PackageReference Include="Diligent.Game" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+  <!-- The plugins its code names: the thief is a physics character and reads what is
+       underfoot, the guards are navigation agents, and every sound is played through the audio
+       plugin's run facade. -->
+  <ItemGroup>
+    <PackageReference Include="Audio.Engine" Version="$(DiligentVersion)" />
+    <PackageReference Include="Navigation.Engine" Version="$(DiligentVersion)" />
+    <PackageReference Include="Physics.Engine" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+</Project>

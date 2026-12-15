@@ -14,7 +14,7 @@
 		<object>
 			<string name="fileName"/>
 			<string name="className">Flicker</string>
-			<string name="projectPath">Code/Lamplight.csproj</string>
+			<string name="projectPath"/>
 			<string name="declaredIn">Flicker.cs</string>
 		</object>
 	</object>
