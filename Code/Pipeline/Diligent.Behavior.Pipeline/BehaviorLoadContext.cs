@@ -1,11 +1,13 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.IO;
 using System.Reflection;
 using System.Runtime.Loader;
 
 namespace Diligent.Behavior.Pipeline;
 
-/// A collectible context for a game's own assembly.
+/// A collectible context for a game's own code: its assembly and what its build brings beside it
+/// (the project's own plugin parts, the third-party libraries they use).
 ///
 /// COLLECTIBLE BECAUSE A REBUILD REPLACES IT, which is the third thing decision 34 owed: an author
 /// edits a behaviour, the editor builds it again, and the previous assembly has to go for the new
@@ -61,7 +63,27 @@ internal sealed class BehaviorLoadContext : AssemblyLoadContext
         }
 
         string? path = m_resolver.ResolveAssemblyToPath(assemblyName);
-        return (path != null) ? LoadFromAssemblyPath(path) : null;
+        return (path != null) ? LoadImage(path) : null;
+    }
+
+    /// The assembly at `path` loaded FROM BYTES, NOT FROM THE PATH: loading by path keeps the file
+    /// open, so Windows locks it and the author's next `dotnet build` fails with MSB3021, "Unable
+    /// to copy file ... because it is being used by another process". Observed exactly that way,
+    /// with the editor holding a game's Game.dll while a rebuild was attempted; a project's own
+    /// plugin parts sit beside the game and are rebuilt with it. The symbols come too when they
+    /// are there, so a stack names its file and line rather than an offset.
+    [RequiresUnreferencedCode("Loads a game's own assembly, or one it brings, at run time.")]
+    public Assembly LoadImage(string path)
+    {
+        using MemoryStream image = new MemoryStream(File.ReadAllBytes(path));
+        string symbolsPath = Path.ChangeExtension(path, ".pdb");
+        if (!File.Exists(symbolsPath))
+        {
+            return LoadFromStream(image);
+        }
+
+        using MemoryStream symbols = new MemoryStream(File.ReadAllBytes(symbolsPath));
+        return LoadFromStream(image, symbols);
     }
 
     protected override IntPtr LoadUnmanagedDll(string unmanagedDllName)

@@ -34,6 +34,61 @@ public class ProjectHostTests
     }
 
     [Fact]
+    public void WhatTheGamesBuildBringsLoadsWithItAndInitializes()
+    {
+        // A library the game's build brings and the game names no type of: a project's own plugin
+        // part, which registers from its module initializer. The compiler drops the reference, so
+        // only the build's .deps.json says it is there.
+        string root = Layout("closure", string.Join('\n',
+        [
+            "using Diligent.Behavior;",
+            "public sealed class Turret : EntityBehavior { }",
+        ]));
+        string library = Path.Combine(root, "Code", "Part");
+        Directory.CreateDirectory(library);
+        File.WriteAllText(Path.Combine(library, "Part.csproj"), string.Join('\n',
+        [
+            "<Project Sdk=\"Microsoft.NET.Sdk\">",
+            "  <PropertyGroup>",
+            "    <TargetFramework>net11.0</TargetFramework>",
+            "    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>",
+            "    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>",
+            "  </PropertyGroup>",
+            "</Project>",
+        ]));
+        File.WriteAllText(Path.Combine(library, "Part.cs"), string.Join('\n',
+        [
+            "internal static class PartRegistration",
+            "{",
+            "    [System.Runtime.CompilerServices.ModuleInitializer]",
+            "    internal static void Register() =>",
+            "        System.AppDomain.CurrentDomain.SetData(\"behavior.closure.probe\", \"registered\");",
+            "}",
+        ]));
+        string game = Path.Combine(root, "Code", "Game.csproj");
+        File.WriteAllText(game, File.ReadAllText(game).Replace("</Project>",
+            "  <ItemGroup>\n    <ProjectReference Include=\"Part/Part.csproj\" />\n  </ItemGroup>\n</Project>",
+            StringComparison.Ordinal));
+        // The game's own sources only: the library's sit below its folder.
+        File.WriteAllText(game, File.ReadAllText(game).Replace("</PropertyGroup>",
+            "</PropertyGroup>\n  <ItemGroup>\n    <Compile Remove=\"Part/**\" />\n  </ItemGroup>",
+            StringComparison.Ordinal));
+
+        AppDomain.CurrentDomain.SetData("behavior.closure.probe", null);
+        BehaviorRegistry registry = new BehaviorRegistry();
+        using BehaviorAssemblyHost? host = BehaviorProjectHost.Load(root, registry,
+            out string fault, out _);
+
+        Assert.True(host != null, fault);
+        Assert.Equal("registered", AppDomain.CurrentDomain.GetData("behavior.closure.probe"));
+        Assert.Contains(host!.Assemblies, a => a.GetName().Name == "Part");
+        Assert.All(host.Assemblies, a => Assert.True(host.Holds(a)));
+
+        // The engine's own assemblies stay shared: a game's base types are the editor's.
+        Assert.False(host.Holds(typeof(EntityBehavior).Assembly));
+    }
+
+    [Fact]
     public void AProjectWithNoCodeIsNotAFault()
     {
         // The ORDINARY case: most projects have no Code folder at all, and an editor must not

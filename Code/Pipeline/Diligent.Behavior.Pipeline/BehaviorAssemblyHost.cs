@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.Loader;
+using System.Text.Json;
 using Diligent.Core.Logging;
 
 namespace Diligent.Behavior.Pipeline;
@@ -27,6 +30,7 @@ public sealed class BehaviorAssemblyHost : IDisposable
     private ulong m_source;
     private BehaviorRegistry? m_registry;
     private readonly List<string> m_names = [];
+    private readonly List<Assembly> m_assemblies = [];
 
     private BehaviorAssemblyHost()
     {
@@ -35,10 +39,19 @@ public sealed class BehaviorAssemblyHost : IDisposable
     /// The classes this host registered, by the name the engine calls them.
     public IReadOnlyList<string> Names => m_names;
 
+    /// What this host loaded into its context: the game's assembly first, then its closure.
+    public IReadOnlyList<Assembly> Assemblies => m_assemblies;
+
+    /// Whether `assembly` came with the game's code, which is what has to let go of everything
+    /// of its (a plugin part it registered) before the code can unload.
+    public bool Holds(Assembly assembly) =>
+        (m_context != null) && (AssemblyLoadContext.GetLoadContext(assembly) == m_context);
+
     public string AssemblyPath { get; private set; } = string.Empty;
 
-    /// Loads `assemblyPath` and registers its behaviour classes into `registry`, or answers null
-    /// with a reason. The caller keeps the host for as long as the classes must stay makeable.
+    /// Loads `assemblyPath` with its closure (LoadClosure) and registers its behaviour classes into
+    /// `registry`, or answers null with a reason. The caller keeps the host for as long as the
+    /// classes must stay makeable.
     [RequiresUnreferencedCode("Loads a game's own assembly and registers its behaviours.")]
     public static BehaviorAssemblyHost? Load(string assemblyPath, BehaviorRegistry registry,
         out string fault)
@@ -63,31 +76,10 @@ public sealed class BehaviorAssemblyHost : IDisposable
         {
             host.m_context = new BehaviorLoadContext(host.AssemblyPath);
 
-            // FROM BYTES, NOT FROM THE PATH, and this is not a detail: loading by path keeps the
-            // file OPEN, so Windows locks it and the author's next `dotnet build` fails with
-            // MSB3021, "Unable to copy file ... because it is being used by another process".
-            // Observed exactly that way, with the editor holding a game's Game.dll while a rebuild
-            // was attempted. The dependency resolver still reads the original path's deps.json, so
-            // a game's own package references resolve as before.
-            //
-            // The symbols come too when they are there, so a stack from a game's behaviour names
-            // its file and line rather than an offset.
-            byte[] image = File.ReadAllBytes(host.AssemblyPath);
-            string symbolsPath = Path.ChangeExtension(host.AssemblyPath, ".pdb");
-            Assembly assembly;
-            using (MemoryStream imageStream = new MemoryStream(image))
-            {
-                if (File.Exists(symbolsPath))
-                {
-                    using MemoryStream symbolStream =
-                        new MemoryStream(File.ReadAllBytes(symbolsPath));
-                    assembly = host.m_context.LoadFromStream(imageStream, symbolStream);
-                }
-                else
-                {
-                    assembly = host.m_context.LoadFromStream(imageStream);
-                }
-            }
+            // From bytes, so the file stays free for the author's next build (LoadImage).
+            Assembly assembly = host.m_context.LoadImage(host.AssemblyPath);
+            host.m_assemblies.Add(assembly);
+            host.LoadClosure();
 
             // ONE SOURCE FOR THE WHOLE ASSEMBLY, so Unload takes exactly these classes out and
             // leaves the host's own (source nought) alone.
@@ -139,6 +131,7 @@ public sealed class BehaviorAssemblyHost : IDisposable
         }
 
         m_names.Clear();
+        m_assemblies.Clear();
         m_source = 0;
         m_registry = null;
         m_context?.Unload();
@@ -150,6 +143,101 @@ public sealed class BehaviorAssemblyHost : IDisposable
     /// SUPPRESSED, as the describer's reflection is: a trimmer cannot see that a game's own type
     /// has a constructor, because a game's assembly is not in the trimmer's view at all. This
     /// assembly is never linked into a player; see the project's own comment.
+    /// THE GAME'S CLOSURE, AS ITS BUILD DESCRIBES IT, loaded beside the game and each module's
+    /// initializer run. A project's own plugin part registers from its module initializer, which
+    /// runs only when something loads the assembly and touches it, and the game names a part it
+    /// uses no type of in no metadata of its own (the compiler drops the reference), so the
+    /// game's .deps.json is the list. What the editor's own application carries (the engine, the
+    /// official plugins) is shared rather than loaded here, so its initializers have run already.
+    [RequiresUnreferencedCode("Loads the libraries a game's own assembly brings.")]
+    private void LoadClosure()
+    {
+        HashSet<string> shared = ApplicationAssemblyNames();
+        string game = Path.GetFileNameWithoutExtension(AssemblyPath);
+        foreach (string name in ClosureOf(AssemblyPath))
+        {
+            if ((name == game) || shared.Contains(name))
+            {
+                continue;
+            }
+
+            Assembly loaded;
+            try
+            {
+                loaded = m_context!.LoadFromAssemblyName(new AssemblyName(name));
+            }
+            catch (FileNotFoundException)
+            {
+                // Listed but not beside the game (a reference-only asset): nothing to load.
+                continue;
+            }
+
+            if (Holds(loaded) && !m_assemblies.Contains(loaded))
+            {
+                m_assemblies.Add(loaded);
+            }
+        }
+
+        foreach (Assembly assembly in m_assemblies)
+        {
+            RuntimeHelpers.RunModuleConstructor(assembly.ManifestModule.ModuleHandle);
+        }
+    }
+
+    /// Every runtime assembly a build's .deps.json lists, by name, the game's own among them.
+    private static List<string> ClosureOf(string assemblyPath)
+    {
+        List<string> names = [];
+        string deps = Path.ChangeExtension(assemblyPath, ".deps.json");
+        if (!File.Exists(deps))
+        {
+            return names;
+        }
+
+        using JsonDocument document = JsonDocument.Parse(File.ReadAllBytes(deps));
+        if (!document.RootElement.TryGetProperty("targets", out JsonElement targets))
+        {
+            return names;
+        }
+
+        foreach (JsonProperty target in targets.EnumerateObject())
+        {
+            foreach (JsonProperty library in target.Value.EnumerateObject())
+            {
+                if (!library.Value.TryGetProperty("runtime", out JsonElement runtime))
+                {
+                    continue;
+                }
+
+                foreach (JsonProperty asset in runtime.EnumerateObject())
+                {
+                    string name = Path.GetFileNameWithoutExtension(asset.Name);
+                    if (!names.Contains(name))
+                    {
+                        names.Add(name);
+                    }
+                }
+            }
+        }
+
+        return names;
+    }
+
+    /// The assemblies the running application carries, by name: its trusted platform list.
+    private static HashSet<string> ApplicationAssemblyNames()
+    {
+        HashSet<string> names = new HashSet<string>(StringComparer.Ordinal);
+        if (AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") is string list)
+        {
+            foreach (string path in list.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+            {
+                _ = names.Add(Path.GetFileNameWithoutExtension(path));
+            }
+        }
+
+        return names;
+    }
+
     [UnconditionalSuppressMessage("Trimming", "IL2070",
         Justification = "Pipeline only: a game's assembly is loaded at run time by design, and "
             + "this assembly is never linked into a trimmed or NativeAOT player.")]
