@@ -55,6 +55,35 @@ public class ChangeSourceTests
         Assert.True(RemoveDirectoryRecursive(Scratch));
     }
 
+    /// A folder the source is told to skip is never walked: its files are neither baselined nor
+    /// reported, however they change.
+    [Fact]
+    public void ASkippedFolderIsNotWalked()
+    {
+        const string root = Scratch + "_skip";
+        _ = RemoveDirectoryRecursive(root);
+        Assert.True(CreateDirectory(root));
+        NativeFileSystem fs = new NativeFileSystem(root);
+        Save(fs, "Game/Turret.cs", 4);
+        Save(fs, "Game/obj/Generated.cs", 4);
+
+        NativeChangeSource watcher = new NativeChangeSource(fs,
+            folder => folder.EndsWith("obj", System.StringComparison.Ordinal));
+        watcher.Track("");
+
+        List<string> changed = [];
+        Save(fs, "Game/obj/Generated.cs", 16);
+        Save(fs, "Game/obj/More.cs", 4);
+        Assert.False(watcher.Poll(changed));
+        Assert.Empty(changed);
+
+        Save(fs, "Game/Turret.cs", 16);
+        Assert.True(watcher.Poll(changed));
+        Assert.Equal(["Game/Turret.cs"], changed);
+
+        Assert.True(RemoveDirectoryRecursive(root));
+    }
+
     /// Tracking a subdirectory watches only that subtree, so an editor can watch one content
     /// group without sweeping the whole mount.
     [Fact]

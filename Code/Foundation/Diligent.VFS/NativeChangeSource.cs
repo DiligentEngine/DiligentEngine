@@ -18,8 +18,18 @@ public sealed class NativeChangeSource : IChangeSource
     private readonly IFileSystem m_fileSystem;
     private readonly List<string> m_roots = [];
     private readonly Dictionary<string, Entry> m_snapshot = [];
+    private readonly Func<string, bool>? m_skipFolder;
 
     public NativeChangeSource(IFileSystem fileSystem) => m_fileSystem = fileSystem;
+
+    /// <paramref name="skipFolder"/> names the folders the walk does not enter (their path within
+    /// the file system): a build's output under a code folder changes on every build, and is not
+    /// what the watch is for.
+    public NativeChangeSource(IFileSystem fileSystem, Func<string, bool> skipFolder)
+    {
+        m_fileSystem = fileSystem;
+        m_skipFolder = skipFolder;
+    }
 
     public void Track(string locator)
     {
@@ -112,6 +122,11 @@ public sealed class NativeChangeSource : IChangeSource
 
             if (entry.IsDirectory)
             {
+                if ((m_skipFolder != null) && m_skipFolder(child))
+                {
+                    continue;
+                }
+
                 Sweep(child, outChanged);
                 continue;
             }
