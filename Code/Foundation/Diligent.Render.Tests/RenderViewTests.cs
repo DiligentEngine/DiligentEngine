@@ -345,6 +345,25 @@ public sealed class RenderViewTests
         Assert.Same(first, pool.Acquire());
     }
 
+    /// Rewinding lets each view go of what it was bound to: a view no frame acquires again must
+    /// not keep its last scene alive through its key and debug lists.
+    [Fact]
+    public void BeginningLetsTheViewsGoOfTheirScene()
+    {
+        RenderViewPool pool = new RenderViewPool();
+        pool.Begin();
+        RenderView view = pool.Acquire();
+        view.SetDebugScene(new object());
+        view.SetDebugView(new object());
+        view.SetSceneKey(new object());
+
+        pool.Begin();
+        Assert.Null(view.SceneKey);
+        Assert.Null(view.DebugScene);
+        Assert.Null(view.DebugViewList);
+        Assert.Null(view.Scene);
+    }
+
     /// The opaque debug and identity slots are carried per view, which is what lets an editor
     /// viewport draw a grid that appears only in it.
     ///

@@ -775,6 +775,62 @@ public sealed class MeshSceneTests
         }
     }
 
+    /// A camera view's grouping stays for its capacity, but lets go of the view once the next
+    /// frame starts: a view gone since (a game tab's run stopped) must not be kept alive by it,
+    /// with its scene and, in an editor that reloads a game's code, that code.
+    [Fact]
+    public void AViewsGroupingLetsGoOfTheViewTheNextFrame()
+    {
+        using RenderFrameFixture fixture = new RenderFrameFixture(64, 64);
+        using MeshRenderer? renderer = fixture.MakeMeshRenderer();
+        if (renderer == null)
+        {
+            return;
+        }
+
+        StaticMesh cube = Primitives.Cube(1.0f);
+        Material material = MaterialPresets.CreatePbr("lit", new Float4(1, 1, 1, 1), 0.0f, 0.5f);
+        MeshScene meshes = new MeshScene();
+        try
+        {
+            Material?[] slots = [material];
+            _ = meshes.Add(new MeshObjectDescription { Mesh = cube, Materials = slots },
+                Float4x4.Identity(), cube.Bounds);
+
+            WeakReference view = GroupForAView(renderer, fixture, meshes);
+            renderer.PrepareFrame(1, 1);
+            renderer.FinishFrame();
+            for (int i = 0; (i < 4) && view.IsAlive; i++)
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+
+            Assert.False(view.IsAlive, "the last frame's grouping still holds its view");
+        }
+        finally
+        {
+            renderer.ForgetMeshScene(meshes);
+        }
+    }
+
+    /// One frame's prepass for a camera view, and a weak reference to the view: in a method of
+    /// its own, so no local outlives it.
+    [System.Runtime.CompilerServices.MethodImpl(
+        System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static WeakReference GroupForAView(MeshRenderer renderer, RenderFrameFixture fixture,
+        MeshScene meshes)
+    {
+        RenderView view = new RenderView();
+        List<ResolvedDraw> draws = [];
+        renderer.PrepareFrame(1, 0);
+        renderer.UploadMeshScene(meshes, fixture.Encoder);
+        renderer.ResolveMeshSceneDepth(new RenderRecordContext { View = view }, meshes,
+            MeshSceneDepthPass.Prepass, draws);
+        renderer.FinishFrame();
+        return new WeakReference(view);
+    }
+
     [Fact]
     public void AMeshScenesRecordsGoToABufferOfItsOwnOnlyWhatChangedAfterTheFirstFrame()
     {

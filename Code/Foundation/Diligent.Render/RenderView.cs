@@ -261,6 +261,16 @@ public sealed class RenderView
 
     public void SetSceneKey(object? key) => SceneKey = key;
 
+    /// Lets go of the frame's snapshot and of the scene's and the view's debug lists and key,
+    /// keeping the buffers: what the pool does as it rewinds. A view is bound again before use.
+    public void Unbind()
+    {
+        m_scene = null;
+        DebugScene = null;
+        DebugViewList = null;
+        SceneKey = null;
+    }
+
     /// The retained meshes this view draws in batches (null: every mesh from the items): the
     /// opaque pass, the depth prepass and the pick pass leave out the items it draws
     /// (MeshScene.DrawnFromMeshScene) and draw its batches, and so do its scene's shadows and a

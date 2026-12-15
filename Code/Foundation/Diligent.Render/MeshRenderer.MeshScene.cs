@@ -768,6 +768,22 @@ public sealed partial class MeshRenderer
 
     /// A pass's grouping of a mesh scene: each drawn batch's visible members as member keys
     /// (DrawItemSorter.MemberKey), sorted, every batch in a region of one array.
+    /// The groupings stay for their capacity, but not what they were grouped for: a view or a
+    /// scene gone since (a game tab's run stopped) would be kept alive by a grouping no frame
+    /// matches again, and with it everything of that scene's, a reloaded game's code included.
+    /// Only a grouping of the current frame is ever matched, so the last frame's let go.
+    private void ForgetLastFramesGroupings()
+    {
+        foreach (MeshSceneGrouping grouping in m_viewGroupings)
+        {
+            grouping.View = null;
+            grouping.Scene = null;
+        }
+
+        m_passGrouping.View = null;
+        m_passGrouping.Scene = null;
+    }
+
     private sealed class MeshSceneGrouping
     {
         public List<ulong> Keys { get; } = [];

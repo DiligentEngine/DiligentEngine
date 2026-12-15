@@ -17,7 +17,18 @@ public sealed class RenderViewPool
 
     public int ActiveCount => m_count;
 
-    public void Begin() => m_count = 0;
+    /// Rewinds the pool, and each view lets go of what it was bound to: a view this frame does
+    /// not acquire would otherwise keep last frame's scene alive (its key and debug lists), a
+    /// scene gone since among them.
+    public void Begin()
+    {
+        for (int i = 0; i < m_count; i++)
+        {
+            m_views[i].Unbind();
+        }
+
+        m_count = 0;
+    }
 
     /// BORROWED: the pool owns what comes back.
     public RenderView Acquire()

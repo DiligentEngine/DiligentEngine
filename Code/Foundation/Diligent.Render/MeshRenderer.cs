@@ -679,6 +679,7 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
     {
         m_ready = false;
         m_frameClock++;
+        ForgetLastFramesGroupings();
         PruneStaleMaterialInstances();
         PruneOverrideInstances();
 
