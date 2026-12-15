@@ -349,7 +349,36 @@ project went (see S3 below). What follows is S2 as built.
   after its client was gone; a cancelled build (the project closing) is stopped. A build where
   nothing changed takes 8 to 20 s inside a checkout, where it checks the engine's projects; the
   first after an engine change takes a minute or two.
-- **Not yet:** live reload (S4); the player generated at export (S5).
+- **Not yet:** the player generated at export (S5).
+
+## S4: what was built, 2026-12-15
+
+- **Build and Reload Code** (the action, and the `code_reload` MCP tool, which answers once the
+  reload has ended) builds the project's code off the frame; a build that fails keeps the old
+  code and logs its errors at their source lines. One that builds stops every game run, captures
+  every live scene, clears the undo history (a step holds the old code's types and values),
+  unloads the project's own packages and their code, checks the old context gone, loads the new
+  and restores the scenes. Unsaved edits survive and the page stays dirty.
+- **The check waits for the old code to go** for up to 60 frames, checking every 3. Code still
+  held after that loads the new code beside the old and says so; with no unsaved page it reopens
+  the project instead. On NativeSample every reload now unloads.
+- **What held the old code,** each found with a dump: a scene that kept the records it read
+  before the code loaded beside the live components (a restore read the saved values back over an
+  edit), so the editor now resolves a scene's records when a package's manager joins it; the mesh
+  renderer's view groupings and the render frame's pooled views, which kept the last frame's view
+  and scene (a stopped game's) alive, and now let go each frame; and a menu bar, styles and caches
+  keyed by type (S3's findings).
+- **What starts a reload:** a watch on `Code/` and `Plugins/` (their `.cs`, `.csproj` and
+  `Plugin.xml`; `bin/` and `obj/` not walked), swept every second on the editor's watch lane,
+  a burst of saves settling into one build after a second of quiet. The built-in code editor
+  saves to disk, so the watch covers it. A change during play builds at once and goes in when
+  play stops; the action and the tool stop play. A request while a build runs gets the next
+  build. The preference (Preferences > Code, Reload code on save, on by default) turns the watch's
+  reloads off; a change is then said once.
+- **One build at a time** in a process: the cook describing a game's classes and the editor's
+  build wrote the same engine outputs at once, and one failed.
+- **Checked on NativeSample only:** an edit with its entity selected kept across a reload, the
+  tool, an outside save, and a save during play. A reload takes about 10 s inside a checkout.
 
 ## Open questions
 
