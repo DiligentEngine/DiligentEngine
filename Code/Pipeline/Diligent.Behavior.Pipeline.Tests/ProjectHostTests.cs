@@ -1,12 +1,14 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using Xunit;
 
 namespace Diligent.Behavior.Pipeline.Tests;
 
-/// A whole project's behaviours: found, built and registered in one call, which is what a host
-/// opening a project wants.
+/// A whole project's behaviours: its code (the parts of its own plugin packages, the game's
+/// among them) found, built and registered in one call, which is what a host opening a project
+/// wants.
 [Collection("BehaviorProjectBuild")]
 public class ProjectHostTests
 {
@@ -22,9 +24,9 @@ public class ProjectHostTests
         ]));
 
         BehaviorRegistry registry = new BehaviorRegistry();
-        using BehaviorAssemblyHost? host = BehaviorProjectHost.Load(root, registry,
-            out string fault,
-            out System.Collections.Generic.IReadOnlyList<BehaviorBuildDiagnostic> diagnostics);
+        using BehaviorAssemblyHost? host = BehaviorProjectHost.Load(
+            [BehaviorProjectHost.FindProject(root)], registry, out string fault,
+            out IReadOnlyList<BehaviorBuildDiagnostic> diagnostics);
 
         Assert.NotNull(host);
         Assert.Equal(string.Empty, fault);
@@ -34,54 +36,27 @@ public class ProjectHostTests
     }
 
     [Fact]
-    public void WhatTheGamesBuildBringsLoadsWithItAndInitializes()
+    public void WhatAPartsBuildBringsLoadsWithItAndInitializes()
     {
-        // A library the game's build brings and the game names no type of: a project's own plugin
-        // part, which registers from its module initializer. The compiler drops the reference, so
-        // only the build's .deps.json says it is there.
+        // A library the game's part's build brings and the part names no type of: its module
+        // initializer still runs, which is how a plugin part registers. The compiler drops the
+        // reference, so only the build's .deps.json says it is there.
         string root = Layout("closure", string.Join('\n',
         [
             "using Diligent.Behavior;",
             "public sealed class Turret : EntityBehavior { }",
         ]));
-        string library = Path.Combine(root, "Code", "Part");
-        Directory.CreateDirectory(library);
-        File.WriteAllText(Path.Combine(library, "Part.csproj"), string.Join('\n',
-        [
-            "<Project Sdk=\"Microsoft.NET.Sdk\">",
-            "  <PropertyGroup>",
-            "    <TargetFramework>net11.0</TargetFramework>",
-            "    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>",
-            "    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>",
-            "  </PropertyGroup>",
-            "</Project>",
-        ]));
-        File.WriteAllText(Path.Combine(library, "Part.cs"), string.Join('\n',
-        [
-            "internal static class PartRegistration",
-            "{",
-            "    [System.Runtime.CompilerServices.ModuleInitializer]",
-            "    internal static void Register() =>",
-            "        System.AppDomain.CurrentDomain.SetData(\"behavior.closure.probe\", \"registered\");",
-            "}",
-        ]));
-        string game = Path.Combine(root, "Code", "Game.csproj");
-        File.WriteAllText(game, File.ReadAllText(game).Replace("</Project>",
-            "  <ItemGroup>\n    <ProjectReference Include=\"Part/Part.csproj\" />\n  </ItemGroup>\n</Project>",
-            StringComparison.Ordinal));
-        // The game's own sources only: the library's sit below its folder.
-        File.WriteAllText(game, File.ReadAllText(game).Replace("</PropertyGroup>",
-            "</PropertyGroup>\n  <ItemGroup>\n    <Compile Remove=\"Part/**\" />\n  </ItemGroup>",
-            StringComparison.Ordinal));
+        _ = WritePart(Path.Combine(root, "Code", "Game", "Library"), "behavior.closure.probe");
+        Reference(BehaviorProjectHost.FindProject(root), "../Library/Library.csproj");
 
         AppDomain.CurrentDomain.SetData("behavior.closure.probe", null);
         BehaviorRegistry registry = new BehaviorRegistry();
-        using BehaviorAssemblyHost? host = BehaviorProjectHost.Load(root, registry,
-            out string fault, out _);
+        using BehaviorAssemblyHost? host = BehaviorProjectHost.Load(
+            [BehaviorProjectHost.FindProject(root)], registry, out string fault, out _);
 
         Assert.True(host != null, fault);
         Assert.Equal("registered", AppDomain.CurrentDomain.GetData("behavior.closure.probe"));
-        Assert.Contains(host!.Assemblies, a => a.GetName().Name == "Part");
+        Assert.Contains(host!.Assemblies, a => a.GetName().Name == "Library");
         Assert.All(host.Assemblies, a => Assert.True(host.Holds(a)));
 
         // The engine's own assemblies stay shared: a game's base types are the editor's.
@@ -89,10 +64,42 @@ public class ProjectHostTests
     }
 
     [Fact]
+    public void EveryPartTheHostTakesLoadsIntoOneContext()
+    {
+        // The game's Engine part and an Editor part of its package, which the Engine part (and so
+        // a player) does not reference: the editor names both. A part one build brings and the
+        // host names again is loaded once.
+        string root = Layout("parts", string.Join('\n',
+        [
+            "using Diligent.Behavior;",
+            "public sealed class Turret : EntityBehavior { }",
+        ]));
+        string engine = BehaviorProjectHost.FindProject(root);
+        string editor = WritePart(Path.Combine(root, "Code", "Game", "Game.Editor"),
+            "behavior.parts.editor");
+        string shared = WritePart(Path.Combine(root, "Code", "Game", "Shared"),
+            "behavior.parts.shared");
+        Reference(engine, "../Shared/Shared.csproj");
+
+        AppDomain.CurrentDomain.SetData("behavior.parts.editor", null);
+        AppDomain.CurrentDomain.SetData("behavior.parts.shared", null);
+        BehaviorRegistry registry = new BehaviorRegistry();
+        using BehaviorAssemblyHost? host = BehaviorProjectHost.Load([engine, editor, shared],
+            registry, out string fault, out _);
+
+        Assert.True(host != null, fault);
+        Assert.Equal("registered", AppDomain.CurrentDomain.GetData("behavior.parts.editor"));
+        Assert.Equal("registered", AppDomain.CurrentDomain.GetData("behavior.parts.shared"));
+        Assert.Single(host!.Assemblies, a => a.GetName().Name == "Game.Editor");
+        Assert.Single(host.Assemblies, a => a.GetName().Name == "Shared");
+        Assert.Contains("Turret", host.Names);
+    }
+
+    [Fact]
     public void AProjectWithNoCodeIsNotAFault()
     {
-        // The ORDINARY case: most projects have no Code folder at all, and an editor must not
-        // report that as something going wrong.
+        // THE ORDINARY CASE: most projects have no code at all, and an editor must not report
+        // that as something going wrong.
         string root = Path.Combine(Scratch, "nocode");
         if (Directory.Exists(root))
         {
@@ -102,35 +109,35 @@ public class ProjectHostTests
         Directory.CreateDirectory(root);
 
         BehaviorRegistry registry = new BehaviorRegistry();
-        Assert.Null(BehaviorProjectHost.Load(root, registry, out string fault, out _));
+        Assert.Null(BehaviorProjectHost.Load([], registry, out string fault, out _));
         Assert.Equal(string.Empty, fault);
         Assert.Equal(0, registry.Count);
         Assert.Equal(string.Empty, BehaviorProjectHost.FindProject(root));
     }
 
     [Fact]
-    public void ASolutionNamesItsGameProject()
+    public void ASolutionNamesItsGamesEnginePart()
     {
-        // The template's layout: the solution at the root names the game, whose project sits in
-        // its own folder under Code beside the player's.
+        // The template's layout: the solution at the root names the game, whose package sits
+        // under Code, its Engine part the code a class with no project of its own is built by.
         string root = Path.Combine(Scratch, "solution");
         if (Directory.Exists(root))
         {
             Directory.Delete(root, recursive: true);
         }
 
-        string game = Touch(root, "Code/Mine/Mine.csproj");
-        Touch(root, "Code/Mine.Player/Mine.Player.csproj");
+        string engine = Touch(root, "Code/Mine/Mine.Engine/Mine.Engine.csproj");
+        Touch(root, "Code/Mine/Mine.Editor/Mine.Editor.csproj");
         Touch(root, "Mine.slnx");
-        Assert.Equal(game, BehaviorProjectHost.FindProject(root));
+        Assert.Equal(engine, BehaviorProjectHost.FindProject(root));
 
-        // A solution whose game project is missing names nothing; it does not fall back to a
+        // A solution whose game has no Engine part names nothing; it does not fall back to a
         // guess among the others.
-        File.Delete(game);
+        File.Delete(engine);
         Assert.Equal(string.Empty, BehaviorProjectHost.FindProject(root));
 
         // Two solutions: the choice is not the host's to make.
-        Touch(root, "Code/Mine/Mine.csproj");
+        Touch(root, "Code/Mine/Mine.Engine/Mine.Engine.csproj");
         Touch(root, "Other.slnx");
         Assert.Equal(string.Empty, BehaviorProjectHost.FindProject(root));
     }
@@ -148,8 +155,8 @@ public class ProjectHostTests
         ]));
 
         BehaviorRegistry registry = new BehaviorRegistry();
-        Assert.Null(BehaviorProjectHost.Load(root, registry, out string fault,
-            out System.Collections.Generic.IReadOnlyList<BehaviorBuildDiagnostic> diagnostics));
+        Assert.Null(BehaviorProjectHost.Load([BehaviorProjectHost.FindProject(root)], registry,
+            out string fault, out IReadOnlyList<BehaviorBuildDiagnostic> diagnostics));
 
         // The fault names the project and the diagnostics carry the place, which is what the
         // editor puts in front of an author.
@@ -160,6 +167,43 @@ public class ProjectHostTests
         Assert.Equal(0, registry.Count);
     }
 
+    /// A library whose module initializer sets `probe` in the app domain's data, as a plugin part
+    /// registers itself: its project, under `folder`, named after the folder.
+    private static string WritePart(string folder, string probe)
+    {
+        string name = Path.GetFileName(folder);
+        Directory.CreateDirectory(folder);
+        string project = Path.Combine(folder, name + ".csproj");
+        File.WriteAllText(project, string.Join('\n',
+        [
+            "<Project Sdk=\"Microsoft.NET.Sdk\">",
+            "  <PropertyGroup>",
+            "    <TargetFramework>net11.0</TargetFramework>",
+            "    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>",
+            "    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>",
+            "  </PropertyGroup>",
+            "</Project>",
+        ]));
+        File.WriteAllText(Path.Combine(folder, name + ".cs"), string.Join('\n',
+        [
+            "internal static class PartRegistration",
+            "{",
+            "    [System.Runtime.CompilerServices.ModuleInitializer]",
+            "    internal static void Register() =>",
+            "        System.AppDomain.CurrentDomain.SetData(\"" + probe + "\", \"registered\");",
+            "}",
+        ]));
+        return project;
+    }
+
+    /// Adds a project reference to `project`, relative to its folder.
+    private static void Reference(string project, string relative)
+    {
+        File.WriteAllText(project, File.ReadAllText(project).Replace("</Project>",
+            "  <ItemGroup>\n    <ProjectReference Include=\"" + relative + "\" />\n  </ItemGroup>\n</Project>",
+            StringComparison.Ordinal));
+    }
+
     private static string Touch(string root, string relative)
     {
         string path = Path.Combine(root, relative);
@@ -168,7 +212,8 @@ public class ProjectHostTests
         return path;
     }
 
-    /// A project laid out as the engine's own project_create does: Code beside Sources.
+    /// A project laid out as the game template makes one: the solution at the root naming the
+    /// game, whose package's Engine part holds `source`.
     private static string Layout(string name, string source)
     {
         string root = Path.Combine(Scratch, name);
@@ -178,20 +223,20 @@ public class ProjectHostTests
         }
 
         Directory.CreateDirectory(Path.Combine(root, "Sources"));
-        string code = Path.Combine(root, "Code");
-        Directory.CreateDirectory(code);
+        File.WriteAllText(Path.Combine(root, "Game.slnx"), "<Solution />\n");
+        string part = Path.Combine(root, "Code", "Game", "Game.Engine");
+        Directory.CreateDirectory(part);
 
         string contract = Path.Combine(
             Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? ".",
             "Diligent.Behavior.dll");
-        File.WriteAllText(Path.Combine(code, "Behaviors.cs"), source);
-        File.WriteAllText(Path.Combine(code, "Game.csproj"), string.Join('\n',
+        File.WriteAllText(Path.Combine(part, "Behaviors.cs"), source);
+        File.WriteAllText(Path.Combine(part, "Game.Engine.csproj"), string.Join('\n',
         [
             "<Project Sdk=\"Microsoft.NET.Sdk\">",
             "  <PropertyGroup>",
             "    <TargetFramework>net11.0</TargetFramework>",
             "    <Nullable>disable</Nullable>",
-            "    <AssemblyName>Game</AssemblyName>",
             "    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>",
             "    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>",
             "  </PropertyGroup>",
@@ -203,6 +248,6 @@ public class ProjectHostTests
             "  </ItemGroup>",
             "</Project>",
         ]));
-        return root;
+        return Path.GetFullPath(root);
     }
 }

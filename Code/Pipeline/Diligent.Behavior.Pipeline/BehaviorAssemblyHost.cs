@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
@@ -10,8 +11,8 @@ using Diligent.Core.Logging;
 
 namespace Diligent.Behavior.Pipeline;
 
-/// A game's built assembly, LOADED AND KEPT, with its behaviour classes registered so the engine
-/// can make them.
+/// A project's built code (its own plugin parts, the game's among them), LOADED AND KEPT, with its
+/// behaviour classes registered so the engine can make them.
 ///
 /// THE DIFFERENCE FROM THE DESCRIBER, which is the distinction this type exists to draw: the
 /// describer loads an assembly, reads what its classes declare, and UNLOADS, because a cook only
@@ -39,53 +40,66 @@ public sealed class BehaviorAssemblyHost : IDisposable
     /// The classes this host registered, by the name the engine calls them.
     public IReadOnlyList<string> Names => m_names;
 
-    /// What this host loaded into its context: the game's assembly first, then its closure.
+    /// What this host loaded into its context: the parts it was given first, then their closures.
     public IReadOnlyList<Assembly> Assemblies => m_assemblies;
 
-    /// Whether `assembly` came with the game's code, which is what has to let go of everything
+    /// Whether `assembly` came with the project's code, which is what has to let go of everything
     /// of its (a plugin part it registered) before the code can unload.
     public bool Holds(Assembly assembly) =>
         (m_context != null) && (AssemblyLoadContext.GetLoadContext(assembly) == m_context);
 
-    public string AssemblyPath { get; private set; } = string.Empty;
-
-    /// Loads `assemblyPath` with its closure (LoadClosure) and registers its behaviour classes into
-    /// `registry`, or answers null with a reason. The caller keeps the host for as long as the
-    /// classes must stay makeable.
-    [RequiresUnreferencedCode("Loads a game's own assembly and registers its behaviours.")]
-    public static BehaviorAssemblyHost? Load(string assemblyPath, BehaviorRegistry registry,
-        out string fault)
+    /// Loads the project's code, `assemblyPaths` (the built parts a host's role takes, the game's
+    /// among them), each with its closure (LoadClosure), into one context, and registers the
+    /// behaviour classes the parts declare into `registry`, or answers null with a reason. The
+    /// caller keeps the host for as long as the classes must stay makeable.
+    [RequiresUnreferencedCode("Loads a project's own code and registers its behaviours.")]
+    public static BehaviorAssemblyHost? Load(IReadOnlyList<string> assemblyPaths,
+        BehaviorRegistry registry, out string fault)
     {
-        ArgumentException.ThrowIfNullOrEmpty(assemblyPath);
+        ArgumentNullException.ThrowIfNull(assemblyPaths);
         ArgumentNullException.ThrowIfNull(registry);
 
         fault = string.Empty;
-        if (!File.Exists(assemblyPath))
+        if (assemblyPaths.Count == 0)
         {
-            fault = $"no assembly at '{assemblyPath}'";
+            fault = "no assembly to load";
             return null;
+        }
+
+        foreach (string path in assemblyPaths)
+        {
+            if (!File.Exists(path))
+            {
+                fault = $"no assembly at '{path}'";
+                return null;
+            }
         }
 
         BehaviorAssemblyHost host = new BehaviorAssemblyHost
         {
-            AssemblyPath = Path.GetFullPath(assemblyPath),
             m_registry = registry,
         };
 
         try
         {
-            host.m_context = new BehaviorLoadContext(host.AssemblyPath);
+            List<Assembly> parts = [];
+            foreach (string path in assemblyPaths)
+            {
+                parts.Add(host.LoadPart(Path.GetFullPath(path)));
+            }
 
-            // From bytes, so the file stays free for the author's next build (LoadImage).
-            Assembly assembly = host.m_context.LoadImage(host.AssemblyPath);
-            host.m_assemblies.Add(assembly);
-            host.LoadClosure();
+            // Every initializer once everything is loaded, so a part's registration finds the
+            // types it names in place.
+            foreach (Assembly loaded in host.m_assemblies)
+            {
+                RuntimeHelpers.RunModuleConstructor(loaded.ManifestModule.ModuleHandle);
+            }
 
-            // ONE SOURCE FOR THE WHOLE ASSEMBLY, so Unload takes exactly these classes out and
-            // leaves the host's own (source nought) alone.
+            // ONE SOURCE FOR THE WHOLE LOAD, so Unload takes exactly these classes out and leaves
+            // the host's own (source nought) alone.
             host.m_source = registry.BeginSource();
 
-            foreach (Type type in assembly.GetTypes())
+            foreach (Type type in parts.SelectMany(part => part.GetTypes()))
             {
                 if (!IsMakeableBehavior(type))
                 {
@@ -100,9 +114,9 @@ public sealed class BehaviorAssemblyHost : IDisposable
                 host.m_names.Add(captured.Name);
             }
 
+            string from = string.Join(", ", parts.Select(part => $"'{part.GetName().Name}'"));
             GlobalLogger.Log(LogLevel.Information,
-                $"Behavior: registered {host.m_names.Count} class(es) from "
-                + $"'{Path.GetFileName(host.AssemblyPath)}'");
+                $"Behavior: registered {host.m_names.Count} class(es) from {from}");
             return host;
         }
         catch (BadImageFormatException e)
@@ -143,20 +157,20 @@ public sealed class BehaviorAssemblyHost : IDisposable
     /// SUPPRESSED, as the describer's reflection is: a trimmer cannot see that a game's own type
     /// has a constructor, because a game's assembly is not in the trimmer's view at all. This
     /// assembly is never linked into a player; see the project's own comment.
-    /// THE GAME'S CLOSURE, AS ITS BUILD DESCRIBES IT, loaded beside the game and each module's
-    /// initializer run. A project's own plugin part registers from its module initializer, which
-    /// runs only when something loads the assembly and touches it, and the game names a part it
-    /// uses no type of in no metadata of its own (the compiler drops the reference), so the
-    /// game's .deps.json is the list. What the editor's own application carries (the engine, the
-    /// official plugins) is shared rather than loaded here, so its initializers have run already.
+    /// THE CLOSURE OF `rootPath` (the game, a part), AS ITS BUILD DESCRIBES IT, loaded into the
+    /// context; Load runs every module's initializer after. A project's own plugin part registers
+    /// from its module initializer, which runs only when something loads the assembly and touches
+    /// it, and the game names a part it uses no type of in no metadata of its own (the compiler
+    /// drops the reference), so the build's .deps.json is the list. What the editor's own
+    /// application carries (the engine, the official plugins) is shared rather than loaded here,
+    /// so its initializers have run already.
     [RequiresUnreferencedCode("Loads the libraries a game's own assembly brings.")]
-    private void LoadClosure()
+    private void LoadClosure(string rootPath)
     {
         HashSet<string> shared = ApplicationAssemblyNames();
-        string game = Path.GetFileNameWithoutExtension(AssemblyPath);
-        foreach (string name in ClosureOf(AssemblyPath))
+        foreach (string name in ClosureOf(rootPath))
         {
-            if ((name == game) || shared.Contains(name))
+            if (shared.Contains(name) || IsLoaded(name))
             {
                 continue;
             }
@@ -177,11 +191,48 @@ public sealed class BehaviorAssemblyHost : IDisposable
                 m_assemblies.Add(loaded);
             }
         }
+    }
 
+    /// One part, from bytes so the file stays free for the author's next build (LoadImage), with
+    /// its closure; its dependencies resolve through its own .deps.json. A part another part's
+    /// build already brought is not loaded twice.
+    [RequiresUnreferencedCode("Loads a project's own plugin part.")]
+    private Assembly LoadPart(string path)
+    {
+        string name = Path.GetFileNameWithoutExtension(path);
+        if (m_context == null)
+        {
+            m_context = new BehaviorLoadContext(path);
+        }
+        else
+        {
+            m_context.AddRoot(path);
+        }
+
+        Assembly? part = m_assemblies.Find(
+            loaded => string.Equals(loaded.GetName().Name, name, StringComparison.Ordinal));
+        if (part == null)
+        {
+            part = m_context.LoadImage(path);
+            m_assemblies.Add(part);
+        }
+
+        LoadClosure(path);
+        return part;
+    }
+
+    /// Whether an assembly of this name is in the context already.
+    private bool IsLoaded(string name)
+    {
         foreach (Assembly assembly in m_assemblies)
         {
-            RuntimeHelpers.RunModuleConstructor(assembly.ManifestModule.ModuleHandle);
+            if (string.Equals(assembly.GetName().Name, name, StringComparison.Ordinal))
+            {
+                return true;
+            }
         }
+
+        return false;
     }
 
     /// Every runtime assembly a build's .deps.json lists, by name, the game's own among them.

@@ -35,7 +35,7 @@ public class AssemblyHostTests
         ]));
 
         BehaviorRegistry registry = new BehaviorRegistry();
-        using BehaviorAssemblyHost? host = BehaviorAssemblyHost.Load(assembly, registry,
+        using BehaviorAssemblyHost? host = BehaviorAssemblyHost.Load([assembly], registry,
             out string fault);
 
         Assert.NotNull(host);
@@ -70,7 +70,7 @@ public class AssemblyHostTests
         // The host's own classes, under source nought, must survive a game's unload.
         registry.Register("Host.Own", () => new HostOwnBehavior());
 
-        BehaviorAssemblyHost? host = BehaviorAssemblyHost.Load(assembly, registry, out _);
+        BehaviorAssemblyHost? host = BehaviorAssemblyHost.Load([assembly], registry, out _);
         Assert.NotNull(host);
         Assert.Equal(2, registry.Count);
 
@@ -94,7 +94,7 @@ public class AssemblyHostTests
         ]));
 
         BehaviorRegistry registry = new BehaviorRegistry();
-        using BehaviorAssemblyHost? host = BehaviorAssemblyHost.Load(assembly, registry, out _);
+        using BehaviorAssemblyHost? host = BehaviorAssemblyHost.Load([assembly], registry, out _);
         Assert.NotNull(host);
         Assert.Contains("Turret", host!.Names);
 
@@ -112,7 +112,7 @@ public class AssemblyHostTests
     public void AMissingAssemblyIsAFaultWithAReason()
     {
         BehaviorRegistry registry = new BehaviorRegistry();
-        Assert.Null(BehaviorAssemblyHost.Load(Path.Combine(Scratch, "NotThere.dll"), registry,
+        Assert.Null(BehaviorAssemblyHost.Load([Path.Combine(Scratch, "NotThere.dll")], registry,
             out string fault));
         Assert.Contains("no assembly at", fault, StringComparison.Ordinal);
         Assert.Equal(0, registry.Count);

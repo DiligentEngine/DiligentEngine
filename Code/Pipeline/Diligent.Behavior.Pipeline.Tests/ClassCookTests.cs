@@ -28,13 +28,14 @@ public class ClassCookTests
     {
         string root = Fresh("cooked");
 
-        // The layout a project has: Sources beside Code, which is where ProjectFor looks when an
-        // asset names no project of its own.
+        // The layout a project has: Sources beside Code, where the solution names the game's
+        // package, whose Engine part ProjectFor builds when an asset names no project of its own.
         string sources = Path.Combine(root, "Sources");
-        string code = Path.Combine(root, "Code");
+        string code = Path.Combine(root, "Code", "Game", "Game.Engine");
         _ = CreateDirectory(sources);
         _ = CreateDirectory(code);
-        WriteGameProject(code, "Game", string.Join('\n',
+        File.WriteAllText(Path.Combine(root, "Game.slnx"), "<Solution />\n");
+        WriteGameProject(code, "Game.Engine", string.Join('\n',
         [
             "using Diligent.Behavior;",
             "",
@@ -95,7 +96,7 @@ public class ClassCookTests
 
         File.AppendAllText(Path.Combine(code, "Behaviors.cs"), Environment.NewLine + "// touched");
         BehaviorProjectCache.Forget();
-        _ = BehaviorProjectCache.Describe(Path.Combine(code, "Game.csproj"));
+        _ = BehaviorProjectCache.Describe(Path.Combine(code, "Game.Engine.csproj"));
         Assert.NotEqual(afterBuild, builder.EnvironmentHash);
 
         BehaviorClassSource cooked =
@@ -117,10 +118,11 @@ public class ClassCookTests
     {
         string root = Fresh("missing");
         string sources = Path.Combine(root, "Sources");
-        string code = Path.Combine(root, "Code");
+        string code = Path.Combine(root, "Code", "Game", "Game.Engine");
         _ = CreateDirectory(sources);
         _ = CreateDirectory(code);
-        WriteGameProject(code, "Game", string.Join('\n',
+        File.WriteAllText(Path.Combine(root, "Game.slnx"), "<Solution />\n");
+        WriteGameProject(code, "Game.Engine", string.Join('\n',
         [
             "using Diligent.Behavior;",
             "public sealed class Director : SceneBehavior { }",

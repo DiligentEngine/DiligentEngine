@@ -548,7 +548,20 @@ public sealed class EditorSession : IDisposable
     {
         UnloadGameBehaviors();
 
-        m_gameBehaviors = BehaviorProjectHost.Load(project.Directory, BehaviorRegistry.Shared,
+        // The project's code is its own plugin packages, the game's among them: the parts of each
+        // the editor loads, from the packages its settings enable.
+        List<ProjectPackage> packages = [];
+        List<string> problems = [];
+        ProjectPackages.Packages(project.Directory, project.Settings, packages, problems);
+        foreach (string problem in problems)
+        {
+            GlobalLogger.Log(LogLevel.Warning, $"Editor: {problem}");
+        }
+
+        List<string> parts = [];
+        ProjectPackages.PartProjects(packages, HostRole.Editor, parts);
+
+        m_gameBehaviors = BehaviorProjectHost.Load(parts, BehaviorRegistry.Shared,
             out string fault, out _);
         if (m_gameBehaviors != null)
         {
@@ -566,16 +579,10 @@ public sealed class EditorSession : IDisposable
         }
     }
 
-    /// Takes the game's classes back out of the shared registry, and the project's own plugin
-    /// parts out of the plugin registry, and drops its assemblies.
+    /// Takes the game's classes back out of the shared registry and drops its assemblies; the
+    /// plugin registry forgets the project's own parts as their context unloads.
     private void UnloadGameBehaviors()
     {
-        if (m_gameBehaviors != null)
-        {
-            BehaviorAssemblyHost code = m_gameBehaviors;
-            _ = PluginRegistry.Forget(part => code.Holds(part.GetType().Assembly));
-        }
-
         m_gameBehaviors?.Unload();
         m_gameBehaviors = null;
     }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
@@ -26,15 +27,19 @@ namespace Diligent.Behavior.Pipeline;
 /// hands resolution back to the default context and keeps one identity per type.
 internal sealed class BehaviorLoadContext : AssemblyLoadContext
 {
-    private readonly AssemblyDependencyResolver m_resolver;
+    private readonly List<AssemblyDependencyResolver> m_resolvers = [];
 
     public BehaviorLoadContext(string assemblyPath)
         : base(name: "Diligent.Behavior.Game", isCollectible: true)
     {
-        // Reads the assembly's .deps.json, which is how a game's own package references resolve
-        // without the editor knowing what they are.
-        m_resolver = new AssemblyDependencyResolver(assemblyPath);
+        AddRoot(assemblyPath);
     }
+
+    /// Another assembly whose dependencies resolve here (a plugin part loaded with the game):
+    /// its .deps.json, which is how its own package references resolve without the editor knowing
+    /// what they are.
+    public void AddRoot(string assemblyPath) =>
+        m_resolvers.Add(new AssemblyDependencyResolver(assemblyPath));
 
     /// SUPPRESSED, NOT SOLVED, and the reason is the module's whole shape. LoadFromAssemblyPath
     /// is [RequiresUnreferencedCode] because a trimmer cannot see what an assembly loaded at run
@@ -62,8 +67,16 @@ internal sealed class BehaviorLoadContext : AssemblyLoadContext
             }
         }
 
-        string? path = m_resolver.ResolveAssemblyToPath(assemblyName);
-        return (path != null) ? LoadImage(path) : null;
+        foreach (AssemblyDependencyResolver resolver in m_resolvers)
+        {
+            string? path = resolver.ResolveAssemblyToPath(assemblyName);
+            if (path != null)
+            {
+                return LoadImage(path);
+            }
+        }
+
+        return null;
     }
 
     /// The assembly at `path` loaded FROM BYTES, NOT FROM THE PATH: loading by path keeps the file
@@ -88,7 +101,15 @@ internal sealed class BehaviorLoadContext : AssemblyLoadContext
 
     protected override IntPtr LoadUnmanagedDll(string unmanagedDllName)
     {
-        string? path = m_resolver.ResolveUnmanagedDllToPath(unmanagedDllName);
-        return (path != null) ? LoadUnmanagedDllFromPath(path) : IntPtr.Zero;
+        foreach (AssemblyDependencyResolver resolver in m_resolvers)
+        {
+            string? path = resolver.ResolveUnmanagedDllToPath(unmanagedDllName);
+            if (path != null)
+            {
+                return LoadUnmanagedDllFromPath(path);
+            }
+        }
+
+        return IntPtr.Zero;
     }
 }

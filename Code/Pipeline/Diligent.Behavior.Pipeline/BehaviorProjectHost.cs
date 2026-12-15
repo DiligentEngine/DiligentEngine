@@ -14,67 +14,93 @@ namespace Diligent.Behavior.Pipeline;
 /// do the same: Tools.Mcp validating behavior_add, and play in editor, need the same classes.
 public static class BehaviorProjectHost
 {
-    /// The game project under `projectDirectory`. A project laid out as a solution names its game
-    /// after the solution: `MyGame.slnx` at the root, the game at `Code/MyGame/MyGame.csproj`
-    /// beside its player and its own plugin parts. A project without a solution keeps its code in
-    /// the single .csproj directly under Code. Empty when there is none, or when the choice is not
-    /// this function's to make (two solutions, or several projects directly under Code).
+    /// The game's code under `projectDirectory`: the Engine part of the game's own package, named
+    /// by the solution at the project's root (`MyGame.slnx` names
+    /// `Code/MyGame/MyGame.Engine/MyGame.Engine.csproj`), which is where a behaviour class with no
+    /// project of its own is built. Empty when there is none, or when two solutions leave the
+    /// choice open.
     public static string FindProject(string projectDirectory)
     {
         ArgumentException.ThrowIfNullOrEmpty(projectDirectory);
 
-        string code = Path.Combine(projectDirectory, "Code");
-        if (!Directory.Exists(code))
+        if (!Directory.Exists(projectDirectory))
         {
             return string.Empty;
         }
 
         string[] solutions = Directory.GetFiles(projectDirectory, "*.slnx", SearchOption.TopDirectoryOnly);
-        if (solutions.Length > 0)
+        if (solutions.Length != 1)
         {
-            if (solutions.Length != 1)
-            {
-                return string.Empty;
-            }
-
-            string game = Path.GetFileNameWithoutExtension(solutions[0]);
-            string project = Path.Combine(code, game, game + ".csproj");
-            return File.Exists(project) ? project : string.Empty;
+            return string.Empty;
         }
 
-        string[] projects = Directory.GetFiles(code, "*.csproj", SearchOption.TopDirectoryOnly);
-        return (projects.Length == 1) ? projects[0] : string.Empty;
+        string game = Path.GetFileNameWithoutExtension(solutions[0]);
+        string project = Path.Combine(projectDirectory, "Code", game, game + ".Engine",
+            game + ".Engine.csproj");
+        return File.Exists(project) ? project : string.Empty;
     }
 
     /// Builds the project's code and registers its behaviour classes, answering the host that owns
-    /// them or null with a reason. A project with no code at all is NOT a fault: most projects have
+    /// them or null with a reason. `partProjects` are the projects of the project's own plugin
+    /// parts the caller's role loads (ProjectPackages.PartProjects), the game's package among
+    /// them: each is built, and all are loaded into one context, where each part registers as an
+    /// official plugin's does. A project with no code at all is NOT a fault: most projects have
     /// none, and answering null with an empty fault says exactly that.
-    [RequiresUnreferencedCode("Loads a game's own assembly and registers its behaviours.")]
-    public static BehaviorAssemblyHost? Load(string projectDirectory, BehaviorRegistry registry,
-        out string fault, out IReadOnlyList<BehaviorBuildDiagnostic> diagnostics)
+    [RequiresUnreferencedCode("Loads a project's own code and registers its behaviours.")]
+    public static BehaviorAssemblyHost? Load(IReadOnlyList<string> partProjects,
+        BehaviorRegistry registry, out string fault,
+        out IReadOnlyList<BehaviorBuildDiagnostic> diagnostics)
     {
-        ArgumentException.ThrowIfNullOrEmpty(projectDirectory);
+        ArgumentNullException.ThrowIfNull(partProjects);
         ArgumentNullException.ThrowIfNull(registry);
 
         fault = string.Empty;
         diagnostics = [];
-
-        string project = FindProject(projectDirectory);
-        if (project.Length == 0)
+        if (partProjects.Count == 0)
         {
             return null;
         }
+
+        List<string> assemblies = [];
+        List<BehaviorBuildDiagnostic> all = [];
+        foreach (string project in partProjects)
+        {
+            string assembly = Build(project, all, out fault);
+            diagnostics = all;
+            if (assembly.Length == 0)
+            {
+                return null;
+            }
+
+            assemblies.Add(assembly);
+        }
+
+        BehaviorAssemblyHost? host = BehaviorAssemblyHost.Load(assemblies, registry,
+            out string loadFault);
+        if (host == null)
+        {
+            fault = loadFault;
+        }
+
+        return host;
+    }
+
+    /// Builds one of the project's projects, answering its assembly, or empty with why in `fault`.
+    private static string Build(string project, List<BehaviorBuildDiagnostic> diagnostics,
+        out string fault)
+    {
+        fault = string.Empty;
 
         // The cook's own output directory, so opening a project and cooking it do not build the
         // same code into two places.
         string output = Path.Combine(Path.GetDirectoryName(project) ?? ".", "obj", "cook");
         BehaviorBuildResult build = BehaviorProjectBuilder.Build(project, "Debug", output);
-        diagnostics = build.Diagnostics;
+        diagnostics.AddRange(build.Diagnostics);
 
         if (!build.Succeeded)
         {
-            // EVERY DIAGNOSTIC AT ITS SOURCE LINE, which is what decision 34 asked for: an author
-            // whose game does not compile must read why in the editor, not hunt for it.
+            // EVERY DIAGNOSTIC AT ITS SOURCE LINE: an author whose game does not compile must read
+            // why in the editor, not hunt for it.
             foreach (BehaviorBuildDiagnostic diagnostic in build.Diagnostics)
             {
                 GlobalLogger.Log(
@@ -86,22 +112,14 @@ public static class BehaviorProjectHost
 
             fault = $"'{Path.GetFileName(project)}' did not build "
                 + $"({build.Diagnostics.Count} diagnostic(s))";
-            return null;
+            return string.Empty;
         }
 
         if (build.AssemblyPath.Length == 0)
         {
             fault = $"'{Path.GetFileName(project)}' built but produced no assembly to load";
-            return null;
         }
 
-        BehaviorAssemblyHost? host = BehaviorAssemblyHost.Load(build.AssemblyPath, registry,
-            out string loadFault);
-        if (host == null)
-        {
-            fault = loadFault;
-        }
-
-        return host;
+        return build.AssemblyPath;
     }
 }
