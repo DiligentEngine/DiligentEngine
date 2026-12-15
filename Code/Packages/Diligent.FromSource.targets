@@ -1,0 +1,64 @@
+<Project>
+
+  <!-- A GAME BUILT FROM THIS CHECKOUT'S SOURCE. A project names the engine by package
+       (`Diligent.Game`, `Particles.Engine`, ...) at the version its Directory.Packages.props pins.
+       Inside an engine checkout, with DiligentFromSource set (the template sets it when it finds a
+       checkout above the project), each such reference becomes a reference to the project in the
+       checkout that packs it, so the samples and the engine's own development build against the
+       source with no packing step. Imported from the project's Directory.Build.targets, after the
+       project's own items.
+
+       A package's id is its project's name: every library under Code/ and Dependencies/ packs
+       under its project file's name (ids and item matching ignore case, so Diligent.Vfs.Pak packs
+       as Diligent.VFS.Pak and still matches). A reference to anything else (a third party's
+       package) is left alone. -->
+
+  <PropertyGroup>
+    <_DiligentSourceRoot>$([MSBuild]::EnsureTrailingSlash('$(DiligentRoot)'))</_DiligentSourceRoot>
+    <!-- A library leaves the engine out of its output; an executable (the game's player) is what
+         carries it, as it would carry a package's assemblies. -->
+    <_DiligentCopiesEngine>false</_DiligentCopiesEngine>
+    <_DiligentCopiesEngine Condition="'$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe'">true</_DiligentCopiesEngine>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(DiligentFromSource)' == 'true'">
+    <_DiligentSourceProject Include="$(_DiligentSourceRoot)Code/**/*.csproj;$(_DiligentSourceRoot)Dependencies/**/*.csproj"
+                            Exclude="$(_DiligentSourceRoot)**/obj/**;$(_DiligentSourceRoot)**/bin/**" />
+    <_DiligentSourceProject Update="@(_DiligentSourceProject)" ProjectPath="%(FullPath)" />
+    <!-- Every engine project by its package id, the project's path carried with it. -->
+    <_DiligentPackage Include="@(_DiligentSourceProject->'%(Filename)')" />
+
+    <!-- Those this project references: every engine package, less those it does not name. -->
+    <_DiligentUnreferenced Include="@(_DiligentPackage)" />
+    <_DiligentUnreferenced Remove="@(PackageReference)" />
+    <_DiligentReferenced Include="@(_DiligentPackage)" />
+    <_DiligentReferenced Remove="@(_DiligentUnreferenced)" />
+
+    <PackageReference Remove="@(_DiligentReferenced)" />
+    <!-- Not copied beside a library: the editor and the player bring the engine's assemblies
+         themselves, as a package's would not be copied into a library's output. -->
+    <ProjectReference Include="@(_DiligentReferenced->'%(ProjectPath)')" Private="$(_DiligentCopiesEngine)" />
+  </ItemGroup>
+
+  <!-- NOTHING OF THE ENGINE'S BESIDE THE GAME'S LIBRARY. What its references bring in turn is copied beside
+       its output, which a package's assemblies, in a library, are not. A copy is worse than
+       wasted: the editor's load context for the game takes an engine assembly from beside the
+       game when the editor has not loaded it yet, and then holds two of its types. -->
+  <Target Name="DiligentFromSourceKeepsTheEngineOut" AfterTargets="ResolveAssemblyReferences"
+          Condition="'$(DiligentFromSource)' == 'true' and '$(_DiligentCopiesEngine)' != 'true'">
+    <PropertyGroup>
+      <_DiligentArtifacts>$([MSBuild]::NormalizeDirectory('$(_DiligentSourceRoot)', 'Bin'))</_DiligentArtifacts>
+    </PropertyGroup>
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)"
+                               Condition="$([System.String]::Copy('%(FullPath)').StartsWith('$(_DiligentArtifacts)'))" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="DiligentFromSourceCheck" BeforeTargets="CollectPackageReferences"
+          Condition="'$(DiligentFromSource)' == 'true'">
+    <Error Condition="!Exists('$(_DiligentSourceRoot)Code/DiligentEngine.slnx')"
+           Text="DiligentFromSource is set, but '$(DiligentRoot)' is not an engine checkout (no Code/DiligentEngine.slnx)." />
+  </Target>
+
+</Project>
