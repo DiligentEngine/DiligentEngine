@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The game: its behaviours, components and its own plugin parts. The editor builds it and
+       loads it when the project opens. A plugin the game uses is named by its own package beside
+       Diligent.Game (Physics.Engine, Particles.Engine, ...), third-party code by its package. -->
+
+  <ItemGroup>
+    <PackageReference Include="Diligent.Game" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+</Project>
