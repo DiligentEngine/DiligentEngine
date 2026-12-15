@@ -1,7 +1,7 @@
 # Shipping: packages, the launcher, projects and players
 
-**Status: IN PROGRESS, 2026-12-15.** S0, S1 and S2 are done; the sections after the phases say
-what each found and built. The phases are the order of work, and each one
+**Status: IN PROGRESS, 2026-12-15.** S0, S1 and S2 are done and S3 is under way; the sections
+after the phases say what each found and built. The phases are the order of work, and each one
 starts with what it has to measure.
 
 How the engine reaches the people who use it, and how their projects reach the engine: what is
@@ -83,32 +83,39 @@ can apply too):
 
 ```
 MyGame/
-  Project.xml                    the engine's manifest, as today
+  Project.xml                    the engine's manifest, as today; it enables the game's package
   Content/  Sources/             the project's data, as today
   MyGame.slnx
   Directory.Packages.props       the engine version, one property, for every project below
-  Code/
-    MyGame/MyGame.csproj         the game: behaviours, components, its own plugin parts
-    MyGame.Player/               the player: a one-line Main per platform family
-  Plugins/<Name>/<Name>.<Part>/  a plugin package of the project's own, ordinary projects
+  Code/MyGame/
+    Plugin.xml                   the game is the project's own plugin package
+    MyGame.Engine/               behaviours, components, the run behaviour: every host
+    MyGame.Editor/               optional, as are MyGame.Pipeline/ and MyGame.Tooling/
+  Plugins/<Name>/<Name>.<Part>/  another plugin package of the project's own, the same shape
 ```
 
 - **The engine version is pinned once,** in `Directory.Packages.props`. `Project.xml`'s
   `engineVersion` stays as the stamp the launcher reads without building anything, and the
   editor keeps the two in step.
-- **A plugin package of the project's own** is a set of ordinary projects, one per part
-  (Engine, Pipeline, Tooling, Editor), referenced by the game. Its manifest stays `Plugin.xml`.
-- **Third-party code** is an ordinary `PackageReference` in the game's project.
+- **The game is a plugin package,** the project's own: its code is a set of ordinary projects,
+  one per part (Engine, Pipeline, Tooling, Editor), and its manifest is `Plugin.xml`, as an
+  official plugin's are. A game needs only its Engine part; its editor-only code (inspectors,
+  editor actions) goes in its Editor part, its asset types in its Pipeline part. Every host loads
+  the parts its role takes, so no editor code reaches the player.
+- **There is no player project.** Export generates it (see Players and export).
+- **Third-party code** is an ordinary `PackageReference` in the part that uses it.
 - **In an engine checkout** one property (`DiligentFromSource`) swaps every engine
   `PackageReference` for a `ProjectReference` into the checkout's `Code/`, so the samples and the
   engine's own development build against source with no packing step.
 
 ### The editor runs a project's code
 
-- **One build, one load.** The editor builds the game's project with `dotnet build` (the SDK on
-  the path, as today) and loads its output into one collectible context: the game's assembly, the
-  project's own plugin parts and the third-party assemblies they bring. The engine's and the
-  official plugins' assemblies stay in the default context and are shared, as they are today.
+- **Build the role's parts, load them together.** The editor finds the parts it takes in the
+  project's own packages (each enabled package with a path, its `Plugin.xml`), builds each with
+  `dotnet build` (the SDK on the path, as today), and loads them into one collectible context with
+  the third-party assemblies they bring. The engine's and the official plugins' assemblies stay in
+  the default context and are shared, as they are today. Behaviour classes are found in the
+  loaded parts.
 - **Parts register from the context.** A part's module initializer runs as its assembly loads,
   so a part loaded into the project's context registers the same way a linked one does. The
   registry learns which context a part came from, so an unload can take exactly those parts out.
@@ -146,9 +153,11 @@ MyGame/
 
 ### Players and export
 
-- **The game is compiled into the player on every platform.** Each player project is a one-line
-  `Main` over the engine's startup (`DesktopPlayerMain` today), referencing the game and the
-  engine's player packages for its platform.
+- **The game is compiled into the player on every platform.** Export generates the player
+  project: a one-line `Main` over the engine's startup (`DesktopPlayerMain` today), referencing the
+  Engine parts of the packages the project enables (the game's, the project's other packages',
+  the official plugins') and the engine's player packages for its platform. Nothing keeps a player
+  project in step with the enabled plugins by hand.
 - **Export is the cook, then `dotnet publish` of the player:** NativeAOT for the desktop, Mono
   ahead of time for the web (the properties the web player needs come from its package, not the
   game's project), and the Android route phase S6 decides. The player links only the official
@@ -270,6 +279,9 @@ The three spikes, on Linux with the .NET 11 SDK, from a Debug build of master.
 
 ## S2: what was built, 2026-12-15
 
+S3 changed the layout this built: the game became the project's own plugin package and the player
+project went (see S3 below). What follows is S2 as built.
+
 - **The template** is `Data/Templates/Game`: `MyGame.slnx`, `Directory.Packages.props` with the
   engine version (`DiligentVersion`), `Directory.Build.props` that finds a checkout above the
   project and turns `DiligentFromSource` on, `Code/MyGame/MyGame.csproj` naming `Diligent.Game`, and
@@ -297,6 +309,34 @@ The three spikes, on Linux with the .NET 11 SDK, from a Debug build of master.
     `LinkedPlugins` does (S5);
   - the engine's data is not in a package, so a player built from packages needs `--data-root`
     (open question 2).
+
+## S3: what was built so far, 2026-12-15
+
+- **The game is the project's own plugin package** (decided while building this phase): its code
+  is `Code/<Game>/`, a `Plugin.xml` and its parts, the Engine part (`<Game>.Engine`) holding the
+  behaviours, components and run behaviour, and `Project.xml` enables it as it enables any
+  package of the project's own. There is no game project and no player project: export generates
+  the player (S5). The template and all seven samples are on this layout. A part class sits in the
+  global namespace, since a namespace named after the game collides with a class of that name.
+- **The editor loads the project's code by role.** `ProjectPackages` walks the enabled packages'
+  manifests and names the part projects a role takes (a player only Engine parts); the editor
+  builds those it takes and loads them into one collectible context, with what each one's
+  `.deps.json` lists that the editor does not carry, from bytes, and runs every module's
+  initializer, so each part registers as an official plugin's does. Behaviour classes are found
+  in the loaded parts. The cook builds a class with no project of its own from the game's Engine
+  part, named by the solution.
+- **The plugin registry never pins a collectible context:** a part registered from one is
+  forgotten as it unloads (its Unloading event). Without this the cook's describe of a game's
+  classes, which runs the part's initializer, left every describe context loaded, warned "did
+  not unload" and spent up to ten forced collections on each.
+- **The engine's generators travel with `Diligent.Core`** under `analyzers/dotnet/cs`, and the
+  engine's project references pass analyzers on when packed, so a game reaching Core through
+  `Diligent.Game` gets them; a source build adds the generator project.
+- **NativeSample is C#:** its package's four parts (the Spin component and its manager, the note
+  asset with its builder and creator, the `nativesample_notes` tool, the notes action) and its
+  three behaviours in the Engine part. Its data moved to the current formats.
+- **Not yet:** live reload (S4); the player generated at export (S5); the command-line cook and
+  MCP hosts load none of a project's own code (`ProjectPackages` names the parts for any role).
 
 ## Open questions
 
