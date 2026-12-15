@@ -142,6 +142,56 @@ public class PluginHostTests
         Log.Clear();
     }
 
+    /// A project's own packages arrive after the host's first load, once the project's code has
+    /// built: a later load enables them beside what is loaded, which counts as their dependencies
+    /// and holds its slots, and they unload as a set without the rest. A set another loaded
+    /// plugin depends on is refused, and nothing unloads.
+    [Fact]
+    public void ALaterLoadAddsToWhatIsLoadedAndASetUnloadsWithoutTheRest()
+    {
+        Log.Clear();
+
+        using SubsystemManager subsystems = new SubsystemManager();
+        Linked linked = new Linked();
+        AddStandardPlugins(linked);
+
+        using PluginHost host = new PluginHost(subsystems, HostRole.Player, "0.1.0");
+        linked.AddTo(host);
+
+        PluginLoadReport first = new PluginLoadReport();
+        host.Load(["alpha", "online_local"], first);
+        Assert.Equal(["alpha", "online_local"], first.Loaded);
+
+        // Beta needs alpha, loaded already; alpha listed again stays as it is; the slot
+        // online_local holds is taken.
+        PluginLoadReport later = new PluginLoadReport();
+        host.Load(["alpha", "gamma", "beta", "online_steam"], later);
+        Assert.Equal(["beta", "gamma"], later.Loaded);
+        Assert.True(RefusedWith(later, "online_steam", "which 'online_local' already provides"));
+        Assert.Equal(
+            [
+                "load:alpha:Engine", "load:online_local:Engine", "load:beta:Engine",
+                "load:gamma:Engine",
+            ],
+            Log);
+
+        // Alpha cannot go while beta, staying, needs it.
+        Assert.True(host.Unload(["alpha"], out string why).IsError);
+        Assert.Contains("'beta' needs 'alpha'", why, StringComparison.Ordinal);
+        Assert.True(host.IsLoaded("alpha"));
+
+        Assert.True(host.Unload(["beta", "gamma"], out _).IsOk);
+        Assert.Equal(["unload:gamma:Engine", "unload:beta:Engine"], Log.GetRange(4, 2));
+        Assert.False(host.IsLoaded("beta"));
+        Assert.False(host.Knows("beta"));
+        Assert.True(host.IsLoaded("alpha"));
+
+        host.Unload();
+        Assert.Equal(["unload:online_local:Engine", "unload:alpha:Engine"], Log.GetRange(6, 2));
+
+        Log.Clear();
+    }
+
     [Fact]
     public void EachRoleLoadsThePartsTheTableGivesItInKindOrder()
     {

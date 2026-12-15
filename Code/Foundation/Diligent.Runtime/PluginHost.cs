@@ -319,14 +319,17 @@ public sealed class PluginHost : IDisposable
     }
 
     /// Enables the plugins the project's entries enable on this host's platform, in the project's
-    /// order, the report appended to <paramref name="outReport"/> and kept (Report). Call once;
-    /// Unload first to enable another set.
+    /// order, the report appended to <paramref name="outReport"/> and kept (Report). Called again,
+    /// it enables further plugins beside those loaded, which count as dependencies and slot
+    /// holders: a project's own packages, once its code has built and its parts are added. An
+    /// entry for a plugin already loaded is left as it is.
     public void Load(IReadOnlyList<EnabledPlugin> enabled, PluginLoadReport outReport)
     {
         ArgumentNullException.ThrowIfNull(enabled);
         ArgumentNullException.ThrowIfNull(outReport);
 
         List<Candidate> accepted = [];
+        List<Candidate> loaded = m_candidates.FindAll(candidate => IsLoaded(candidate.Id));
 
         // Beside accepted: each one's entry.
         List<EnabledPlugin> acceptedEntries = [];
@@ -338,9 +341,9 @@ public sealed class PluginHost : IDisposable
         {
             string id = entry.Id;
             if (FindIn(accepted, id) is not null || report.FindRefusal(id) is not null
-                || report.NotEnabled.Contains(id))
+                || report.NotEnabled.Contains(id) || IsLoaded(id))
             {
-                continue; // listed twice
+                continue; // listed twice, or loaded by an earlier load
             }
 
             Candidate? candidate = Find(id);
@@ -382,7 +385,7 @@ public sealed class PluginHost : IDisposable
             string slot = string.Empty;
             foreach (string provided in candidate.Manifest.Provides)
             {
-                foreach (Candidate other in accepted)
+                foreach (Candidate other in (List<Candidate>)[.. loaded, .. accepted])
                 {
                     foreach (string otherSlot in other.Manifest.Provides)
                     {
@@ -412,7 +415,8 @@ public sealed class PluginHost : IDisposable
             changed = false;
             for (int i = 0; i < accepted.Count; i++)
             {
-                string why = UnmetDependency(accepted[i].Manifest, accepted, report);
+                string why = UnmetDependency(accepted[i].Manifest, [.. loaded, .. accepted],
+                    report);
                 if (why.Length != 0)
                 {
                     Refuse(report, accepted[i].Id, why);
@@ -447,7 +451,7 @@ public sealed class PluginHost : IDisposable
             PluginDependency? failed = null;
             foreach (PluginDependency dependency in manifest.DependsOn)
             {
-                Candidate? provider = ProviderOf(dependency, accepted);
+                Candidate? provider = ProviderOf(dependency, [.. loaded, .. accepted]);
                 if ((provider is null) || !IsLoaded(provider.Id))
                 {
                     failed = dependency;
@@ -473,9 +477,54 @@ public sealed class PluginHost : IDisposable
             report.Loaded.Add(manifest.Id);
         }
 
-        m_report.Clear();
         report.CopyTo(m_report);
         report.CopyTo(outReport);
+    }
+
+    /// Unloads the plugins <paramref name="ids"/> names, in reverse load order, reversing what
+    /// each registered, and forgets their parts: a project's own packages, whose code is going (a
+    /// later load adds the new parts first, AddParts). Refused, with nothing unloaded and why in
+    /// <paramref name="why"/>, when a loaded plugin outside the set depends on one in it.
+    public Result Unload(IReadOnlyList<string> ids, out string why)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        why = string.Empty;
+        HashSet<string> going = new HashSet<string>(ids, StringComparer.Ordinal);
+
+        List<Candidate> loaded = m_candidates.FindAll(candidate => IsLoaded(candidate.Id));
+        foreach (Candidate staying in loaded)
+        {
+            if (going.Contains(staying.Id))
+            {
+                continue;
+            }
+
+            foreach (PluginDependency dependency in staying.Manifest.DependsOn)
+            {
+                Candidate? provider = ProviderOf(dependency, loaded);
+                if ((provider is not null) && going.Contains(provider.Id))
+                {
+                    why = $"plugin '{staying.Id}' needs '{provider.Id}', which would unload";
+                    return ErrorCode.InvalidArgument;
+                }
+            }
+        }
+
+        for (int i = m_loaded.Count - 1; i >= 0; i--)
+        {
+            string id = m_loaded[i];
+            if (!going.Contains(id))
+            {
+                continue;
+            }
+
+            m_loader.Unload(id);
+            _ = m_contexts.RemoveAll(context => context.PluginId == id);
+            m_loaded.RemoveAt(i);
+        }
+
+        _ = m_candidates.RemoveAll(candidate => going.Contains(candidate.Id));
+        return Result.Ok;
     }
 
     /// Unloads every enabled part in reverse load order, reversing what each registered.

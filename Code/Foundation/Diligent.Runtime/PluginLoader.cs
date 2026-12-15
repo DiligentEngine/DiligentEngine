@@ -127,6 +127,24 @@ public sealed class PluginLoader : IDisposable
 
     /// Unloads everything in REVERSE load order, so a part built on another comes down before the
     /// one it was built on: each part's own teardown, then what it registered.
+    /// Unloads the parts of <paramref name="pluginId"/>, in reverse load order, reversing what
+    /// each registered.
+    public void Unload(string pluginId)
+    {
+        for (int i = m_entries.Count - 1; i >= 0; i--)
+        {
+            PluginEntry entry = m_entries[i];
+            if (entry.Context.PluginId != pluginId)
+            {
+                continue;
+            }
+
+            entry.Part.Unload(entry.Context);
+            ReverseRecorded(entry);
+            m_entries.RemoveAt(i);
+        }
+    }
+
     public void UnloadAll()
     {
         for (int i = m_entries.Count - 1; i >= 0; i--)
