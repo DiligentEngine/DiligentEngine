@@ -1,0 +1,169 @@
+# The engine's packages: every platform's native libraries, then one pack of the solution.
+#
+# A push to master packs, to show it still packs. A tag v<version> packs the release, with every
+# platform's libraries required, and pushes it to the org's GitHub Packages feed; running the
+# workflow by hand with `push` set pushes a dev pack (0.1.0-dev.<commits>) the same way.
+#
+# The native libraries are built from Dependencies/ on each platform's runner and cached on a hash
+# of their sources and build scripts, so a run compiles them only when one of those changed. The
+# libraries the engine takes prebuilt (wgpu-native, DXC, SDL3 on Windows) come from their own
+# releases (Dependencies/fetch-prebuilt.py). The wasm archives are tracked in git and need nothing.
+
+name: packages
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      push:
+        description: Push the dev pack to the org's feed
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Everything a native build reads: the sources, the CMake, and the scripts that drive them. Git
+  # pathspecs, with glob magic so that **/ matches no folder too (a binding's own C sits at the top
+  # of its folder); the shell must not expand them first (set -f).
+  NATIVE_INPUTS: >-
+    :(glob)Dependencies/*-Net/**/*.c
+    :(glob)Dependencies/*-Net/**/*.cc
+    :(glob)Dependencies/*-Net/**/*.cpp
+    :(glob)Dependencies/*-Net/**/*.h
+    :(glob)Dependencies/*-Net/**/*.hpp
+    :(glob)Dependencies/*-Net/**/*.inl
+    :(glob)Dependencies/*-Net/**/CMakeLists.txt
+    :(glob)Dependencies/*-Net/**/*.cmake
+    :(glob)Dependencies/*-Net/build-native.*
+    :(glob)Dependencies/build-all-native.*
+
+jobs:
+  natives-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache key
+        id: key
+        shell: bash
+        run: |
+          # hashFiles takes its patterns one by one; the list above is the one place they are named.
+          set -f
+          echo "hash=$(git ls-files -z $NATIVE_INPUTS | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-32)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: Dependencies/*-Net/dist/Release-Linux64
+          key: natives-linux-x64-${{ steps.key.outputs.hash }}
+
+      - name: Build
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y ninja-build
+          bash Dependencies/build-all-native.sh build
+
+      - name: Prebuilt libraries
+        run: python3 Dependencies/fetch-prebuilt.py linux-x64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: natives-linux-x64
+          path: |
+            Dependencies/*-Net/dist/Release-Linux64
+            Dependencies/*-Net/dist/lib/linux-x64
+          if-no-files-found: error
+
+  natives-windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache key
+        id: key
+        shell: bash
+        run: |
+          set -f
+          echo "hash=$(git ls-files -z $NATIVE_INPUTS | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-32)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: Dependencies/*-Net/dist/Release-Win64
+          key: natives-win-x64-${{ steps.key.outputs.hash }}
+
+      - name: Build
+        if: steps.cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: ./Dependencies/build-all-native.ps1 build
+
+      - name: Prebuilt libraries
+        run: python Dependencies/fetch-prebuilt.py win-x64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: natives-win-x64
+          path: |
+            Dependencies/*-Net/dist/Release-Win64
+            Dependencies/*-Net/dist/lib/x64
+            Dependencies/*-Net/dist/bin/x64
+            Dependencies/*-Net/dist/SDL3-*/lib/x64
+          if-no-files-found: error
+
+  pack:
+    needs: [natives-linux, natives-windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The dev version counts the commits.
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: natives-*
+          path: Dependencies
+          merge-multiple: true
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: The tag is the engine's version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(dotnet msbuild Code/Foundation/Diligent.Core/Diligent.Core.csproj -getProperty:VersionPrefix)
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME, engine $version"; exit 1; }
+
+      - name: Pack
+        run: |
+          if [ "${{ startsWith(github.ref, 'refs/tags/v') }}" = true ]; then
+            python3 Code/Tools/pack.py --feed packages --release
+          else
+            python3 Code/Tools/pack.py --feed packages
+          fi
+
+      - name: Push
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.push
+        run: |
+          dotnet nuget push "packages/*.nupkg" \
+            --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
+            --api-key "${{ secrets.GITHUB_TOKEN }}" \
+            --skip-duplicate
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: packages/*.nupkg
+          retention-days: 7
