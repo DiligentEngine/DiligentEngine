@@ -83,7 +83,7 @@ public sealed class GamePackageTests
         Assert.NotNull(reopened.Settings.FindPlugin("nativegame"));
         List<ProjectPackage> packages = [];
         List<string> problems = [];
-        ProjectBuild.Packages(dir, reopened.Settings, packages, problems);
+        ProjectPackages.Packages(dir, reopened.Settings, packages, problems);
         Assert.True((packages.Count == 1) && (problems.Count == 0),
             (problems.Count == 0) ? string.Empty : problems[0]);
         Assert.Single(packages[0].Parts);
@@ -183,7 +183,7 @@ public sealed class GamePackageTests
 
         List<ProjectPackage> packages = [];
         List<string> problems = [];
-        ProjectBuild.Packages(dir, project.Settings, packages, problems);
+        ProjectPackages.Packages(dir, project.Settings, packages, problems);
         Assert.Single(packages);
         Assert.Equal(3, packages[0].Parts.Count);
         Assert.Empty(problems);

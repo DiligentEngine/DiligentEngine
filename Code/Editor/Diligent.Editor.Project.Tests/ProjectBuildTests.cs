@@ -228,7 +228,7 @@ public sealed class ProjectBuildTests
         bed.Settings.Plugins.Add(new EnabledPlugin { Id = "imgui" });
         List<ProjectPackage> packages = [];
         List<string> problems = [];
-        ProjectBuild.Packages(bed.ProjectDirectory, bed.Settings, packages, problems);
+        ProjectPackages.Packages(bed.ProjectDirectory, bed.Settings, packages, problems);
         Assert.True((packages.Count == 1) && (problems.Count == 0),
             "the engine plugin is not a package");
         Assert.Equal("NativeGame", packages[0].Name);

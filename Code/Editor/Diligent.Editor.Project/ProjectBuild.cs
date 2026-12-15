@@ -12,21 +12,6 @@ using IoPath = System.IO.Path;
 
 namespace Diligent.Editor.Project;
 
-/// A package of the project's (an entry with a path: its game code, a project-local plugin) and the
-/// parts its manifest lists, as the project's build links them.
-public sealed class ProjectPackage
-{
-    public string Id = string.Empty;
-
-    /// The package's folder, absolute: Plugins/&lt;Name&gt; under the project.
-    public string Directory = string.Empty;
-
-    /// The folder's name, the prefix of each part's project ("NativeSample.Engine").
-    public string Name = string.Empty;
-
-    public List<PluginPartKind> Parts { get; } = [];
-}
-
 /// A project's own build: the editor and the player linked with the project's packages.
 ///
 /// A game's own code is COMPILED IN, which the Beef explained by its runtime and which is just as
@@ -154,72 +139,6 @@ public static class ProjectBuild
             BuildLayout.ExecutableName(project));
     }
 
-    /// The project's packages: each entry with a path, its manifest read from the folder. A folder
-    /// without a manifest of the entry's id, or a part the manifest lists without its project, is a
-    /// problem in `outProblems`, and the package is left out.
-    public static void Packages(string projectDirectory, ProjectSettings settings,
-        List<ProjectPackage> outPackages, List<string> outProblems)
-    {
-        ArgumentNullException.ThrowIfNull(settings);
-        ArgumentNullException.ThrowIfNull(outPackages);
-        ArgumentNullException.ThrowIfNull(outProblems);
-        foreach (EnabledPlugin entry in settings.Plugins)
-        {
-            if (entry.Path.Length == 0)
-            {
-                continue;
-            }
-
-            // Absolute whatever the project was opened by: the generated projects name each part by
-            // this path, and resolve a relative one against their own folder, not the project's.
-            string directory = IoPath.GetFullPath(IoPath.Join(projectDirectory, entry.Path));
-            PluginManifest manifest = new PluginManifest();
-            if (PluginManifest.Load(directory, manifest).IsError || (manifest.Id != entry.Id))
-            {
-                outProblems.Add(string.Format(CultureInfo.InvariantCulture,
-                    "plugin '{0}': '{1}' holds no Plugin.xml of that id", entry.Id, entry.Path));
-                continue;
-            }
-
-            ProjectPackage package = new ProjectPackage
-            {
-                Id = entry.Id,
-                Directory = directory,
-                Name = IoPath.GetFileName(directory),
-            };
-            bool complete = true;
-            foreach (PluginManifestPart part in manifest.Parts)
-            {
-                if (!PluginPartKinds.Parse(part.Kind).TryGetValue(out PluginPartKind kind))
-                {
-                    outProblems.Add(string.Format(CultureInfo.InvariantCulture,
-                        "plugin '{0}': its manifest lists a part of no kind '{1}'", entry.Id,
-                        part.Kind));
-                    complete = false;
-                    continue;
-                }
-
-                string partProject = IoPath.Join(directory, $"{package.Name}.{part.Kind}",
-                    $"{package.Name}.{part.Kind}.csproj");
-                if (!FileSystem.FileExists(partProject))
-                {
-                    outProblems.Add(string.Format(CultureInfo.InvariantCulture,
-                        "plugin '{0}': its {1} part has no project ({2}.{1}/{2}.{1}.csproj)",
-                        entry.Id, part.Kind, package.Name));
-                    complete = false;
-                    continue;
-                }
-
-                package.Parts.Add(kind);
-            }
-
-            if (complete)
-            {
-                outPackages.Add(package);
-            }
-        }
-    }
-
     /// Writes the project's build under `projectDir`: its solution (the two engine startup projects
     /// by absolute path into `checkout`, the packages' parts, the two executables) and
     /// &lt;Game&gt;Editor and &lt;Game&gt;Player. A file whose content is unchanged is left alone, so a build
@@ -231,7 +150,7 @@ public static class ProjectBuild
         error = string.Empty;
         List<ProjectPackage> packages = [];
         List<string> problems = [];
-        Packages(projectDirectory, settings, packages, problems);
+        ProjectPackages.Packages(projectDirectory, settings, packages, problems);
         if (problems.Count > 0)
         {
             error = problems[0];
