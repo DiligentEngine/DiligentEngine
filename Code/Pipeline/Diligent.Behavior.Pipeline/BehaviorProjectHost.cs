@@ -66,6 +66,22 @@ public static class BehaviorProjectHost
         // would check all of it again each time.
         BehaviorBuildResult build = BehaviorProjectBuilder.BuildAll(partProjects, "Debug");
         diagnostics = build.Diagnostics;
+        return LoadBuilt(partProjects, build, registry, out fault);
+    }
+
+    /// Loads what a build of `partProjects` (BehaviorProjectBuilder.BuildAll) produced, as Load
+    /// does once it has built: the half a host runs on its own thread when the build ran on
+    /// another (the editor's, built off the frame). A build that failed answers null with why,
+    /// its diagnostics logged at their source lines.
+    [RequiresUnreferencedCode("Loads a project's own code and registers its behaviours.")]
+    public static BehaviorAssemblyHost? LoadBuilt(IReadOnlyList<string> partProjects,
+        BehaviorBuildResult build, BehaviorRegistry registry, out string fault)
+    {
+        ArgumentNullException.ThrowIfNull(partProjects);
+        ArgumentNullException.ThrowIfNull(build);
+        ArgumentNullException.ThrowIfNull(registry);
+
+        fault = string.Empty;
         if (!build.Succeeded)
         {
             // EVERY DIAGNOSTIC AT ITS SOURCE LINE: an author whose game does not compile must read
@@ -86,7 +102,7 @@ public static class BehaviorProjectHost
         List<string> assemblies = [];
         for (int i = 0; i < partProjects.Count; ++i)
         {
-            if (build.AssemblyPaths[i].Length == 0)
+            if ((i >= build.AssemblyPaths.Count) || (build.AssemblyPaths[i].Length == 0))
             {
                 fault = $"'{Path.GetFileName(partProjects[i])}' built but produced no assembly "
                     + "to load";

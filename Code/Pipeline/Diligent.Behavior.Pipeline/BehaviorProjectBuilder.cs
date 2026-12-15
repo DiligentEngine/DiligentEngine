@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using System.Threading;
 using Diligent.Core.Logging;
 
 namespace Diligent.Behavior.Pipeline;
@@ -29,7 +30,8 @@ public static class BehaviorProjectBuilder
     /// reloaded, so symbols matter more than speed. `outputDirectory` is where the assembly is
     /// asked to land; empty leaves the project's own.
     public static BehaviorBuildResult Build(string projectPath, string configuration = "Debug",
-        string outputDirectory = "", int timeoutSeconds = DefaultTimeoutSeconds)
+        string outputDirectory = "", int timeoutSeconds = DefaultTimeoutSeconds,
+        CancellationToken cancel = default)
     {
         ArgumentException.ThrowIfNullOrEmpty(projectPath);
 
@@ -51,7 +53,7 @@ public static class BehaviorProjectBuilder
             : string.Empty;
 
         BehaviorBuildResult run = Run(fullProjectPath, Path.GetFileName(fullProjectPath),
-            configuration, fullOutputDirectory, timeoutSeconds);
+            configuration, fullOutputDirectory, timeoutSeconds, cancel);
         if (!run.Succeeded)
         {
             return run;
@@ -74,12 +76,13 @@ public static class BehaviorProjectBuilder
     /// They go into a solution of their own for the build, written to the temporary folder and
     /// removed after; each lands in its own output, where the answer's AssemblyPaths find it.
     public static BehaviorBuildResult BuildAll(IReadOnlyList<string> projects,
-        string configuration = "Debug", int timeoutSeconds = DefaultTimeoutSeconds)
+        string configuration = "Debug", int timeoutSeconds = DefaultTimeoutSeconds,
+        CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(projects);
         if (projects.Count == 1)
         {
-            return Build(projects[0], configuration, string.Empty, timeoutSeconds);
+            return Build(projects[0], configuration, string.Empty, timeoutSeconds, cancel);
         }
 
         List<string> full = [];
@@ -104,7 +107,7 @@ public static class BehaviorProjectBuilder
         {
             List<string> names = full.ConvertAll(Path.GetFileName)!;
             BehaviorBuildResult run = Run(solutionPath, string.Join("', '", names), configuration,
-                string.Empty, timeoutSeconds);
+                string.Empty, timeoutSeconds, cancel);
             if (!run.Succeeded)
             {
                 return run;
@@ -140,7 +143,7 @@ public static class BehaviorProjectBuilder
     /// finished build held the editor's open until the timeout. So the build's own words go to
     /// a file logger, the output is drained and never waited on, and the wait is for the process.
     private static BehaviorBuildResult Run(string target, string label, string configuration,
-        string outputDirectory, int timeoutSeconds)
+        string outputDirectory, int timeoutSeconds, CancellationToken cancel)
     {
         string log = Path.Combine(Path.GetTempPath(), $"diligent-build-{Guid.NewGuid():N}.log");
         ProcessStartInfo start = new ProcessStartInfo("dotnet")
@@ -151,6 +154,11 @@ public static class BehaviorProjectBuilder
             UseShellExecute = false,
             CreateNoWindow = true,
         };
+
+        // NO MSBUILD SERVER: it builds in a process of its own, which a stopped build (a
+        // cancelled one, a closed editor's) leaves building with nobody waiting for it. The
+        // reused worker nodes, the build's own children, are what keep it quick, and they stay.
+        start.Environment["DOTNET_CLI_USE_MSBUILD_SERVER"] = "0";
 
         // The canonical diagnostic line is what this parses, and the file logger writes it at
         // any verbosity; quiet keeps everything else out of the way.
@@ -183,8 +191,17 @@ public static class BehaviorProjectBuilder
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();
 
-            if (!process.WaitForExit(timeoutSeconds * 1000))
+            // In slices, so a cancelled build (its editor closing, its project closed) is
+            // STOPPED, not left to run on: the process tree goes, its worker nodes with it.
+            long deadline = Environment.TickCount64 + (timeoutSeconds * 1000L);
+            while (!process.WaitForExit(100))
             {
+                bool cancelled = cancel.IsCancellationRequested;
+                if (!cancelled && (Environment.TickCount64 < deadline))
+                {
+                    continue;
+                }
+
                 try
                 {
                     process.Kill(entireProcessTree: true);
@@ -194,8 +211,10 @@ public static class BehaviorProjectBuilder
                     // It exited between the wait and the kill, which is the outcome asked for.
                 }
 
-                return Refused(
-                    $"the build did not finish within {timeoutSeconds} seconds and was stopped");
+                File.Delete(log);
+                return Refused(cancelled
+                    ? "the build was cancelled and stopped"
+                    : $"the build did not finish within {timeoutSeconds} seconds and was stopped");
             }
 
             exitCode = process.ExitCode;

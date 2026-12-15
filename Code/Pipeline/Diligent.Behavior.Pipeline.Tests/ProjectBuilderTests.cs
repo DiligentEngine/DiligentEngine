@@ -26,7 +26,8 @@ public class ProjectBuilderTests
             "public sealed class Turret { public float Spin = 2.0f; }");
 
         BehaviorBuildResult result = BehaviorProjectBuilder.Build(project, "Debug",
-            Path.Combine(root, "out"));
+            Path.Combine(root, "out"), BehaviorProjectBuilder.DefaultTimeoutSeconds,
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.Succeeded, result.Output);
         Assert.False(result.HasErrors);
@@ -36,6 +37,29 @@ public class ProjectBuilderTests
         Assert.NotEqual(string.Empty, result.AssemblyPath);
         Assert.True(File.Exists(result.AssemblyPath), result.AssemblyPath);
         Assert.Equal("Game.dll", Path.GetFileName(result.AssemblyPath));
+    }
+
+    /// A build its caller gives up on is STOPPED, not left to run: the editor cancels the build of
+    /// a project's code as the project closes, and a build left behind kept compiling with nobody
+    /// waiting for it. A build already cancelled when it starts stops at once, its process gone.
+    [Fact]
+    public void ACancelledBuildIsStopped()
+    {
+        string root = Fresh("cancelled");
+        string project = WriteProject(root, "Game",
+            "public sealed class Turret { public float Spin = 2.0f; }");
+
+        using System.Threading.CancellationTokenSource cancel =
+            new System.Threading.CancellationTokenSource();
+        cancel.Cancel();
+        System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+        BehaviorBuildResult result = BehaviorProjectBuilder.Build(project, "Debug",
+            Path.Combine(root, "out"), BehaviorProjectBuilder.DefaultTimeoutSeconds, cancel.Token);
+
+        Assert.False(result.Succeeded);
+        Assert.Contains("cancelled", result.Output, StringComparison.Ordinal);
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(10), clock.Elapsed.ToString());
+        Assert.False(File.Exists(Path.Combine(root, "out", "Game.dll")));
     }
 
     [Fact]
@@ -55,7 +79,8 @@ public class ProjectBuilderTests
         ]));
 
         BehaviorBuildResult result = BehaviorProjectBuilder.Build(project, "Debug",
-            Path.Combine(root, "out"));
+            Path.Combine(root, "out"), BehaviorProjectBuilder.DefaultTimeoutSeconds,
+            TestContext.Current.CancellationToken);
 
         Assert.False(result.Succeeded);
         Assert.True(result.HasErrors, result.Output);
@@ -72,7 +97,8 @@ public class ProjectBuilderTests
     public void AMissingProjectIsRefusedWithoutRunningABuild()
     {
         BehaviorBuildResult result = BehaviorProjectBuilder.Build(
-            Path.Combine(Fresh("absent"), "NotThere.csproj"));
+            Path.Combine(Fresh("absent"), "NotThere.csproj"), "Debug", string.Empty,
+            BehaviorProjectBuilder.DefaultTimeoutSeconds, TestContext.Current.CancellationToken);
 
         Assert.False(result.Succeeded);
         Assert.Single(result.Diagnostics);

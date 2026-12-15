@@ -179,7 +179,8 @@ public class AssemblyDescriberTests
         ]));
 
         BehaviorBuildResult build = BehaviorProjectBuilder.Build(project, "Debug",
-            Path.Combine(root, "out"));
+            Path.Combine(root, "out"), BehaviorProjectBuilder.DefaultTimeoutSeconds,
+            TestContext.Current.CancellationToken);
         Assert.True(build.Succeeded, build.Output);
         Assert.NotEqual(string.Empty, build.AssemblyPath);
 
