@@ -182,14 +182,16 @@ public sealed class ExportTemplateTests
         }
 
         Assert.Equal(
-            "name,platform,templateId,playerName,outputSubdir,additionalFiles,config,stageSymbols,kind,pruneToReachable,overridesRender,renderWidth,renderHeight,renderFit,overridesWindow,windowWidth,windowHeight,windowMode,windowResizable,presentMode,overridesOrientation,orientation,includeShaderSource,qualityLevelId,androidApplicationId,androidVersionCode,androidVersionName,androidLabel,androidIcon,androidPackaging,androidKeystore,androidKeyAlias",
+            "name,platform,templateId,playerName,outputSubdir,additionalFiles,config,stageSymbols,pruneToReachable,overridesRender,renderWidth,renderHeight,renderFit,overridesWindow,windowWidth,windowHeight,windowMode,windowResizable,presentMode,overridesOrientation,orientation,includeShaderSource,qualityLevelId,androidApplicationId,androidVersionCode,androidVersionName,androidLabel,androidIcon,androidPackaging,androidKeystore,androidKeyAlias",
             string.Join(',', keys));
 
-        // The Android app's fields are an Android64 preset's alone; the others are every platform's.
+        // The Android app's fields are an Android64 preset's alone, its template among them (every
+        // other platform's player is published); the others are every platform's.
         foreach (FieldInfo field in fields)
         {
             PresetPlatformAttribute? only = field.GetCustomAttribute<PresetPlatformAttribute>();
-            if (field.Name.StartsWith("Android", StringComparison.Ordinal))
+            if (field.Name.StartsWith("Android", StringComparison.Ordinal)
+                || (field.Name == nameof(ExportPreset.TemplateId)))
             {
                 // The version code carries a Range and no platform in the Beef too; every other
                 // Android field names the platform.
@@ -204,6 +206,41 @@ public sealed class ExportTemplateTests
                 Assert.Null(only);
             }
         }
+    }
+
+    /// A preset saved at version 1 carried the export's kind (a template's player or the game's
+    /// own), which every desktop and web export no longer has: it still reads, the fields after
+    /// the kind in their places.
+    [Fact]
+    public void AVersionOnePresetWithItsKindStillReads()
+    {
+        using Scratch scratch = new Scratch("scratch_presets_kind");
+        NativeFileSystem root = new NativeFileSystem(scratch.Path);
+        ExportPresetSet written = new ExportPresetSet();
+        written.Presets.Add(new ExportPreset
+        {
+            Name = "Old",
+            Platform = "Linux64",
+            StageSymbols = true,
+            PruneToReachable = true,
+        });
+        Assert.True(ExportPresetsFile.Save(root, written).IsOk);
+
+        // The preset's own version (the set's comes first) back to 1, and the kind where it stood.
+        string path = IoPath.Join(scratch.Path, ExportPresetsFile.FileName);
+        string text = File.ReadAllText(path, Encoding.UTF8);
+        const string Version = "<u32 name=\"version\">2</u32>";
+        Assert.Contains(Version, text, StringComparison.Ordinal);
+        text = text.Replace(Version, "<u32 name=\"version\">1</u32>", StringComparison.Ordinal);
+        const string Symbols = "<bool name=\"stageSymbols\">true</bool>";
+        text = text.Replace(Symbols, Symbols + "<u8 name=\"kind\">1</u8>", StringComparison.Ordinal);
+        File.WriteAllText(path, text);
+
+        ExportPresetSet loaded = new ExportPresetSet();
+        Assert.True(ExportPresetsFile.Load(root, loaded).IsOk);
+        Assert.Equal("Old", loaded.Presets[0].Name);
+        Assert.True(loaded.Presets[0].StageSymbols);
+        Assert.True(loaded.Presets[0].PruneToReachable, "the field after the kind");
     }
 
     [Fact]

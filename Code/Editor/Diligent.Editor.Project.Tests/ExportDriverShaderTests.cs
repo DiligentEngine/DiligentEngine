@@ -27,25 +27,12 @@ namespace Diligent.Editor.Project.Tests;
 public sealed class ExportDriverShaderTests
 {
     [Fact]
-    public void AWebPresetStagesTheBrowserPlayerAndAWgslShaderPack()
+    public void AWebPresetStagesThePublishedSiteAndAWgslShaderPack()
     {
-        // The whole web path: a Web preset, the imported Web template, the BC and ASTC variant
-        // cooks, the two paks, and a WGSL only shader pack under Data.
+        // The whole web path: a Web preset, its player published, the BC and ASTC variant cooks,
+        // the two paks, and a WGSL only shader pack under Data.
         using ExportProjectFixture fx = new ExportProjectFixture("scratch_export_web");
         string dataRoot = ExportProjectFixture.DataRootPath();
-        string distSrc = IoPath.Join(fx.OutRoot, "webdist");
-        Assert.True(System.IO.Directory.CreateDirectory(distSrc).Exists);
-        string page = $"{BuildLayout.WebPlayerBaseName}.html";
-        foreach (string name in (string[])
-            [page, $"{BuildLayout.WebPlayerBaseName}.js", $"{BuildLayout.WebPlayerBaseName}.wasm"])
-        {
-            File.WriteAllText(IoPath.Join(distSrc, name), "web\n");
-        }
-
-        string templatesRoot = IoPath.Join(fx.OutRoot, "templates");
-        Assert.True(ExportTemplates.Create(distSrc, templatesRoot, TemplateOutput.Install,
-            out _, out _).IsOk);
-        fx.Templates.Refresh(templatesRoot, fx.ToolDirectory);
 
         ExportPreset preset = new ExportPreset
         {
@@ -69,13 +56,11 @@ public sealed class ExportDriverShaderTests
 
         ExportResult result = new ExportResult();
         Core.Result exported = ExportDriver.ExportOne(fx.Project, preset, fx.Templates,
-            fx.Builders, fx.OutRoot, dataRoot, false, result);
+            fx.Builders, fx.OutRoot, dataRoot, false, result, publisher: fx.Publisher);
         Assert.True(exported.IsOk, $"the web export: {exported.Error}");
 
         NativeFileSystem dist = new NativeFileSystem(result.OutputDirectory);
-        Assert.True(dist.Exists(page));
-        Assert.True(dist.Exists($"{BuildLayout.WebPlayerBaseName}.js"));
-        Assert.True(dist.Exists($"{BuildLayout.WebPlayerBaseName}.wasm"));
+        Assert.True(dist.Exists("index.html"), "the published site");
         Assert.True(dist.Exists("Content-bc.pak"));
         Assert.True(dist.Exists("Content-astc.pak"));
         Assert.False(dist.Exists("Content.pak"), "the two web paks, no desktop one");
@@ -127,7 +112,7 @@ public sealed class ExportDriverShaderTests
         ExportPreset preset = ExportProjectFixture.HostPreset("dist", "dist");
         ExportResult result = new ExportResult();
         Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Templates, fx.Builders,
-            fx.OutRoot, dataRoot, false, result).IsOk, result.Refusal);
+            fx.OutRoot, dataRoot, false, result, publisher: fx.Publisher).IsOk, result.Refusal);
         Assert.Equal(0, result.Content.CookFailed);
 
         CookedShaderPack pack = ReadPack(result.OutputDirectory);
@@ -194,7 +179,7 @@ public sealed class ExportDriverShaderTests
             preset.IncludeShaderSource = includeSource;
             ExportResult result = new ExportResult();
             Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Templates, fx.Builders,
-                fx.OutRoot, dataRoot, false, result).IsOk, result.Refusal);
+                fx.OutRoot, dataRoot, false, result, publisher: fx.Publisher).IsOk, result.Refusal);
             Assert.Equal(0, result.Content.CookFailed);
             Assert.Single(result.Content.Shaders);
             return result.OutputDirectory;

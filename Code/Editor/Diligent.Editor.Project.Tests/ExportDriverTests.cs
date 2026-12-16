@@ -207,7 +207,7 @@ public sealed class ExportDriverTests
     }
 
     [Fact]
-    public void ExportOneStagesThePlayerSidecarsAndShaderPackBesideTheContent()
+    public void ExportOneStagesThePublishedPlayerAndShaderPackBesideTheContent()
     {
         using ExportProjectFixture fx = new ExportProjectFixture("scratch_export_one");
         ExportPreset preset = ExportProjectFixture.HostPreset("Host", "host");
@@ -216,68 +216,26 @@ public sealed class ExportDriverTests
         List<string> steps = [];
         Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Templates, fx.Builders,
             fx.OutRoot, ExportProjectFixture.DataRootPath(), false, result,
-            (step, fraction) => steps.Add(step)).IsOk, result.Refusal);
+            (step, fraction) => steps.Add(step), publisher: fx.Publisher).IsOk, result.Refusal);
         Assert.Equal(IoPath.Join(fx.OutRoot, "host"), result.OutputDirectory);
         NativeFileSystem dist = new NativeFileSystem(result.OutputDirectory);
-        Assert.True(dist.Exists(BuildLayout.ExecutableName(BuildLayout.PlayerBaseName)),
-            "the player staged");
-        Assert.True(dist.Exists("libfoo.so"), "the sidecar staged");
+        Assert.True(dist.Exists(ExportStaging.PlayerOutputName(preset.Platform, string.Empty,
+            BuildLayout.PlayerBaseName)), "the player staged, named as the stock player");
+        Assert.True(dist.Exists("libbar.so"), "the publish's library staged");
         Assert.True(dist.Exists(ProjectLayout.DistContentPak));
         Assert.True(dist.Exists(ProjectLayout.DistManifestFile));
         Assert.True(dist.Exists("Project.xml"), "the additional file staged by its base name");
         Assert.True(dist.Exists("Data/Engine/Shaders/shaders.dpak"));
         Assert.True(dist.Exists("Data/.dataroot"));
         Assert.False(dist.Exists(".stage-scenes"), "the staging directory removed");
-        Assert.Equal(5, result.FilesStaged);
+        // The publish's three (the player, its library, a file in a folder of it), the shader pack
+        // and its marker, and the extra file.
+        Assert.Equal(6, result.FilesStaged);
         Assert.Equal(2, result.Content.Cooked);
         Assert.Empty(result.EngineVersionWarning);
         Assert.False(result.Pruning.Pruned);
         Assert.NotEmpty(steps);
         Assert.Equal("Done", steps[^1]);
-    }
-
-    /// Writes a player the way a publish lays one out: the executable, a library, a symbol file and
-    /// the shader compiler, or refuses.
-    private sealed class StandInPublisher : IPlayerPublisher
-    {
-        public string Refusal = string.Empty;
-
-        public string PlayerName = string.Empty;
-
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("As the interface.")]
-        public bool Publish(EditorProject project, ExportPreset preset, string dataRoot,
-            string playerName, string outDirectory, out string refusal)
-        {
-            refusal = Refusal;
-            PlayerName = playerName;
-            if (Refusal.Length != 0)
-            {
-                return false;
-            }
-
-            // A browser build's publish: the site in wwwroot/, and the build's own files beside it.
-            if (preset.Platform == PlayerProject.WebPlatform)
-            {
-                System.IO.Directory.CreateDirectory(IoPath.Join(outDirectory, "wwwroot",
-                    "_framework"));
-                foreach (string file in new[] { "wwwroot/index.html", "wwwroot/main.js",
-                    "wwwroot/_framework/dotnet.native.wasm", "web.config" })
-                {
-                    File.WriteAllText(IoPath.Join(outDirectory, file), "published");
-                }
-
-                return true;
-            }
-
-            System.IO.Directory.CreateDirectory(IoPath.Join(outDirectory, "runtimes"));
-            foreach (string file in new[] { playerName, "libbar.so", playerName + ".pdb",
-                "libdxcompiler.so", "runtimes/extra.json" })
-            {
-                File.WriteAllText(IoPath.Join(outDirectory, file), "published");
-            }
-
-            return true;
-        }
     }
 
     /// A platform whose player is published ships the publish, whatever the preset's kind or the
@@ -364,7 +322,7 @@ public sealed class ExportDriverTests
         string dataRoot = ExportProjectFixture.DataRootPath();
         Assert.True(ExportDriver.ExportOne(fx.Project, preset, noTemplates, fx.Builders,
             fx.OutRoot, dataRoot, false, result, null, true, null, null, null, null, null,
-            true).IsOk, result.Refusal);
+            true, publisher: fx.Publisher).IsOk, result.Refusal);
 
         // What the game reads, and no player: the platform's one pak, the settings and the shader
         // pack.
@@ -382,7 +340,7 @@ public sealed class ExportDriverTests
 
         // Without contentOnly the same preset needs a template, and there is none.
         Assert.True(ExportDriver.ExportOne(fx.Project, preset, noTemplates, fx.Builders,
-            fx.OutRoot, dataRoot, false).IsError);
+            fx.OutRoot, dataRoot, false, publisher: fx.Publisher).IsError);
     }
 
     [Fact]
@@ -395,7 +353,7 @@ public sealed class ExportDriverTests
         ExportResult result = new ExportResult();
         Assert.True(ExportDriver.ExportOne(fx.Project, pruned, fx.Templates, fx.Builders,
             fx.OutRoot, dataRoot, false, result, null, true, null,
-            ExportProjectFixture.Scanner).IsOk, result.Refusal);
+            ExportProjectFixture.Scanner, publisher: fx.Publisher).IsOk, result.Refusal);
         {
             PakFileSystem pak = new PakFileSystem(
                 IoPath.Join(result.OutputDirectory, ProjectLayout.DistContentPak));
@@ -419,7 +377,7 @@ public sealed class ExportDriverTests
         ExportResult fullResult = new ExportResult();
         Assert.True(ExportDriver.ExportOne(fx.Project, full, fx.Templates, fx.Builders,
             fx.OutRoot, dataRoot, false, fullResult, null, true, null,
-            ExportProjectFixture.Scanner).IsOk, fullResult.Refusal);
+            ExportProjectFixture.Scanner, publisher: fx.Publisher).IsOk, fullResult.Refusal);
         {
             PakFileSystem pak = new PakFileSystem(
                 IoPath.Join(fullResult.OutputDirectory, ProjectLayout.DistContentPak));
@@ -438,7 +396,7 @@ public sealed class ExportDriverTests
         blind.PruneToReachable = true;
         ExportResult blindResult = new ExportResult();
         Assert.True(ExportDriver.ExportOne(fx.Project, blind, fx.Templates, fx.Builders,
-            fx.OutRoot, dataRoot, false, blindResult).IsOk, blindResult.Refusal);
+            fx.OutRoot, dataRoot, false, blindResult, publisher: fx.Publisher).IsOk, blindResult.Refusal);
         Assert.False(blindResult.Pruning.Pruned);
     }
 
@@ -607,73 +565,37 @@ public sealed class ExportDriverTests
         Assert.False(CookTarget.For("android").Bc);
     }
 
+    /// The published player's symbols ship only when the preset asks; a platform whose player is
+    /// published elsewhere is refused before anything is written.
     [Fact]
-    public void AForeignEngineVersionWarnsButExportsAndSymbolsStageOnlyWhenOptedIn()
+    public void SymbolsStageOnlyWhenOptedInAndAnotherHostsPlayerIsRefused()
     {
-        using ExportProjectFixture fx = new ExportProjectFixture("scratch_export_foreign");
+        using ExportProjectFixture fx = new ExportProjectFixture("scratch_export_symbols");
         string dataRoot = ExportProjectFixture.DataRootPath();
-
-        // An imported template for the host platform, another engine, with a symbol file.
-        string templatesRoot = IoPath.Join(fx.OutRoot, "templates");
-        string bundle = IoPath.Join(templatesRoot, "diligent-old");
-        Assert.True(System.IO.Directory.CreateDirectory(bundle).Exists);
-        ExportTemplate template = new ExportTemplate
-        {
-            Id = "diligent-old",
-            Platform = BuildLayout.HostPlatformName,
-            Config = BuildLayout.BuildConfigName,
-            EngineVersion = "0.0.1",
-            PlayerBinary = "OldPlayer",
-        };
-        template.Sidecars.Add("libold.so");
-        template.Symbols.Add("OldPlayer.dbg");
-        Assert.True(ExportTemplates.SaveManifest(new NativeFileSystem(bundle), template).IsOk);
-        foreach (string name in (string[])["OldPlayer", "libold.so", "OldPlayer.dbg"])
-        {
-            File.WriteAllText(IoPath.Join(bundle, name), "x\n");
-        }
-
-        fx.Templates.Refresh(templatesRoot, fx.ToolDirectory);
-
-        ExportPreset stripped = ExportProjectFixture.HostPreset("Stripped", "stripped");
-        stripped.TemplateId = "diligent-old";
-        stripped.PlayerName = "MyGame";
-        ExportResult result = new ExportResult();
-        Assert.True(ExportDriver.ExportOne(fx.Project, stripped, fx.Templates, fx.Builders,
-            fx.OutRoot, dataRoot, false, result).IsOk, result.Refusal);
-        Assert.Contains("0.0.1", result.EngineVersionWarning, StringComparison.Ordinal);
-        Assert.Contains(EngineVersion.Version, result.EngineVersionWarning,
-            StringComparison.Ordinal);
-        NativeFileSystem dist = new NativeFileSystem(result.OutputDirectory);
-        // The platform's spelling of it: a Windows target gets .exe, which is what the Beef's
-        // Linux-only run never saw.
-        Assert.True(dist.Exists(ExportStaging.PlayerOutputName(stripped.Platform, "MyGame",
-            "OldPlayer")), "the preset's player name");
-        Assert.True(dist.Exists("libold.so"));
-        Assert.False(dist.Exists("OldPlayer.dbg"), "sidecars yes, symbols no");
-
         ExportPreset withSymbols = ExportProjectFixture.HostPreset("Symbols", "symbols");
-        withSymbols.TemplateId = "diligent-old";
+        withSymbols.PlayerName = "MyGame";
         withSymbols.StageSymbols = true;
         ExportResult symbolResult = new ExportResult();
         Assert.True(ExportDriver.ExportOne(fx.Project, withSymbols, fx.Templates, fx.Builders,
-            fx.OutRoot, dataRoot, false, symbolResult).IsOk, symbolResult.Refusal);
-        Assert.True(FileSystem.FileExists(
-            IoPath.Join(symbolResult.OutputDirectory, "OldPlayer.dbg")));
+            fx.OutRoot, dataRoot, false, symbolResult, publisher: fx.Publisher).IsOk,
+            symbolResult.Refusal);
+        Assert.True(FileSystem.FileExists(IoPath.Join(symbolResult.OutputDirectory, "MyGame.pdb")));
 
-        // No template for the platform: refused before anything is written.
-        ExportPreset nowhere = ExportProjectFixture.HostPreset("Nowhere", "nowhere");
-        nowhere.Platform = "Nonexistent64";
-        Assert.Equal(ErrorCode.NotFound, ExportDriver.ExportOne(fx.Project, nowhere,
-            fx.Templates, fx.Builders, fx.OutRoot, dataRoot, false).Error);
+        // A desktop player is published on its own platform.
+        ExportPreset elsewhere = ExportProjectFixture.HostPreset("Elsewhere", "elsewhere");
+        elsewhere.Platform = OperatingSystem.IsWindows() ? "Linux64" : "Win64";
+        ExportResult refused = new ExportResult();
+        Assert.Equal(ErrorCode.NotSupported, ExportDriver.ExportOne(fx.Project, elsewhere,
+            fx.Templates, fx.Builders, fx.OutRoot, dataRoot, false, refused,
+            publisher: fx.Publisher).Error);
+        Assert.Contains("is published on", refused.Refusal, StringComparison.Ordinal);
+        Assert.False(FileSystem.DirectoryExists(IoPath.Join(fx.OutRoot, "elsewhere")));
     }
 
-    /// A project with a package of its own exports natively, shipping its own player: the project's
-    /// build for the preset's config, newer than every file of its packages, the template giving the
-    /// rest. A template export of it is refused and told to export natively. Never built, or older
-    /// than a package's file, the export is refused before anything is written: Build Project first.
+    /// A project's own package is compiled into the published player like any other plugin: its
+    /// export needs no build of the project's own.
     [Fact]
-    public void AProjectWithAPackageShipsItsOwnBuildsPlayerOrIsRefused()
+    public void AProjectsOwnPackageIsCompiledIntoThePublishedPlayer()
     {
         using ExportProjectFixture fx = new ExportProjectFixture("scratch_export_own_player");
         ExportPreset preset = ExportProjectFixture.HostPreset("Host", "host");
@@ -683,7 +605,6 @@ public sealed class ExportDriverTests
             Id = "export",
             Path = "Plugins/Export",
         });
-        string source = IoPath.Join(fx.ProjectDirectory, "Plugins", "Export", "Plugin.xml");
         Assert.True(System.IO.Directory.CreateDirectory(
             IoPath.Join(fx.ProjectDirectory, "Plugins", "Export")).Exists);
         PluginManifest package = new PluginManifest
@@ -694,109 +615,84 @@ public sealed class ExportDriverTests
         };
         package.Platforms.Add(new PluginPlatform { Platform = BuildLayout.HostPlatformName });
         Assert.True(package.Write().TryGetValue(out string? manifest));
-        File.WriteAllText(source, manifest!);
+        File.WriteAllText(IoPath.Join(fx.ProjectDirectory, "Plugins", "Export", "Plugin.xml"),
+            manifest!);
 
-        // A template export never ships the game's own player: refused, and told to export natively
-        // (it used to switch to the project's player unasked).
-        ExportResult template = new ExportResult();
-        Assert.Equal(ErrorCode.InvalidArgument, ExportDriver.ExportOne(fx.Project, preset,
-            fx.Templates, fx.Builders, fx.OutRoot, dataRoot, false, template).Error);
-        Assert.Contains("needs its own player", template.Refusal, StringComparison.Ordinal);
-        Assert.Contains("make 'Host' a native export", template.Refusal,
-            StringComparison.Ordinal);
-        preset.Kind = ExportKind.Native;
-
-        ExportResult never = new ExportResult();
-        Assert.Equal(ErrorCode.NotFound, ExportDriver.ExportOne(fx.Project, preset, fx.Templates,
-            fx.Builders, fx.OutRoot, dataRoot, false, never).Error);
-        Assert.Contains("Build Project first", never.Refusal, StringComparison.Ordinal);
-        Assert.False(FileSystem.DirectoryExists(IoPath.Join(fx.OutRoot, "host")),
-            "refused before anything is written");
-
-        // Past the file system's timestamp step, so the player is newer than the package.
-        System.Threading.Thread.Sleep(50);
-        string player = ProjectBuild.ExecutablePath(fx.ProjectDirectory, "Export", false,
-            "ShippingRelease");
-        const string Built = "#!own\n";
-        string? buildDir = IoPath.GetDirectoryName(player);
-        Assert.False(string.IsNullOrEmpty(buildDir));
-        Assert.True(System.IO.Directory.CreateDirectory(buildDir!).Exists);
-        File.WriteAllText(player, Built);
         ExportResult result = new ExportResult();
         Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Templates, fx.Builders,
-            fx.OutRoot, dataRoot, false, result).IsOk, result.Refusal);
-        Assert.Equal(Built, File.ReadAllText(IoPath.Join(result.OutputDirectory,
-            BuildLayout.ExecutableName(BuildLayout.PlayerBaseName))));
-        Assert.True(FileSystem.FileExists(IoPath.Join(result.OutputDirectory, "libfoo.so")),
-            "the template's sidecars still");
-        Assert.Contains("own package 'export'", result.PlayerReason, StringComparison.Ordinal);
-
-        System.Threading.Thread.Sleep(50);
-        File.WriteAllText(source, manifest!);
-        Assert.Equal(ErrorCode.InvalidArgument, ExportDriver.ExportOne(fx.Project, preset,
-            fx.Templates, fx.Builders, fx.OutRoot, dataRoot, false).Error);
+            fx.OutRoot, dataRoot, false, result, publisher: fx.Publisher).IsOk, result.Refusal);
+        Assert.Contains("published", result.PlayerReason, StringComparison.Ordinal);
     }
 
-    /// The template's player runs a dist when the template carries every plugin the project enables
-    /// on the preset's platform at a version at least its manifest's, their deploy files beside it;
-    /// otherwise the export is refused before anything is written, naming why: a plugin the template
-    /// lacks or carries older, one enabled where it is not supported. A plugin not enabled on the
-    /// platform asks nothing.
+    /// A template's player (an Android app's) runs a dist when the template carries every plugin the
+    /// project enables on the platform at a version at least its manifest's, their deploy files
+    /// beside it; otherwise the export is refused, naming why: a plugin the template lacks or
+    /// carries older, one enabled where it is not supported. A plugin not enabled on the platform
+    /// asks nothing, and a published player (no template) needs none of it carried.
     [Fact]
-    public void ATemplateCarryingTheProjectsPluginsRunsItsDistAndOneLackingThemIsRefused()
+    public void ATemplateMustCarryTheProjectsPluginsAndAPublishedPlayerNeedsNone()
     {
         using ExportProjectFixture fx = new ExportProjectFixture("scratch_export_plugins");
-        string dataRoot = ExportProjectFixture.DataRootPath();
         string templatesRoot = IoPath.Join(fx.ToolDirectory, "templates");
-        ExportPreset preset = ExportProjectFixture.HostPreset("Host", "host");
-        preset.TemplateId = "meter-template";
+        string platform = BuildLayout.HostPlatformName;
         EnabledPlugin entry = new EnabledPlugin { Id = "meter" };
         fx.Project.Settings.Plugins.Add(entry);
 
-        MeterTemplate(templatesRoot, "1.2.0", "1.0.0");
-        fx.Templates.Refresh(templatesRoot, fx.ToolDirectory);
-        ExportResult result = new ExportResult();
-        Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Templates, fx.Builders,
-            fx.OutRoot, dataRoot, false, result).IsOk, result.Refusal);
-        Assert.Contains("carries every plugin", result.PlayerReason, StringComparison.Ordinal);
-        Assert.True(FileSystem.FileExists(
-            IoPath.Join(result.OutputDirectory, "libmeter.so")),
+        ExportTemplate Meter(string listed, string carried, bool supportsHost = true)
+        {
+            MeterTemplate(templatesRoot, listed, carried, supportsHost);
+            ExportTemplate template = new ExportTemplate();
+            Assert.True(ExportTemplates.LoadManifest(new NativeFileSystem(templatesRoot), template,
+                IoPath.Join("meter-template", ExportTemplates.ManifestFile)).IsOk);
+            template.Directory = IoPath.Join(templatesRoot, "meter-template");
+            return template;
+        }
+
+        PlayerChoice Choose(ExportTemplate? template)
+        {
+            PlayerChoice choice = new PlayerChoice();
+            ExportPlugins.ChoosePlayer(fx.Project, platform, string.Empty, template, choice);
+            return choice;
+        }
+
+        ExportTemplate current = Meter("1.2.0", "1.0.0");
+        PlayerChoice carries = Choose(current);
+        Assert.Equal(string.Empty, carries.Refusal);
+        Assert.Contains("carries every plugin", carries.Reason, StringComparison.Ordinal);
+        string dist = IoPath.Join(fx.OutRoot, "dist");
+        Assert.True(System.IO.Directory.CreateDirectory(dist).Exists);
+        int staged = 0;
+        Assert.True(ExportPlugins.StageDeployFiles(fx.Project, string.Empty, current, carries,
+            platform, dist, ref staged));
+        Assert.True(FileSystem.FileExists(IoPath.Join(dist, "libmeter.so")),
             "its deploy file beside the player");
 
         // Older than the plugin's manifest.
-        MeterTemplate(templatesRoot, "0.9.0", "1.0.0");
-        fx.Templates.Refresh(templatesRoot, fx.ToolDirectory);
-        ExportResult older = new ExportResult();
-        Assert.Equal(ErrorCode.InvalidArgument, ExportDriver.ExportOne(fx.Project, preset,
-            fx.Templates, fx.Builders, fx.OutRoot, dataRoot, false, older).Error);
-        Assert.Contains("carries plugin 'meter' 0.9.0, older than 1.0.0", older.Refusal,
-            StringComparison.Ordinal);
+        Assert.Contains("carries plugin 'meter' 0.9.0, older than 1.0.0",
+            Choose(Meter("0.9.0", "1.0.0")).Refusal, StringComparison.Ordinal);
 
         // Enabled here, which the plugin does not support.
-        MeterTemplate(templatesRoot, "1.0.0", "1.0.0", false);
-        fx.Templates.Refresh(templatesRoot, fx.ToolDirectory);
-        entry.Platforms.Add(BuildLayout.HostPlatformName);
-        ExportResult unsupported = new ExportResult();
-        Assert.Equal(ErrorCode.InvalidArgument, ExportDriver.ExportOne(fx.Project, preset,
-            fx.Templates, fx.Builders, fx.OutRoot, dataRoot, false, unsupported).Error);
-        Assert.Contains("which it does not support", unsupported.Refusal,
+        ExportTemplate unsupported = Meter("1.0.0", "1.0.0", false);
+        entry.Platforms.Add(platform);
+        Assert.Contains("which it does not support", Choose(unsupported).Refusal,
             StringComparison.Ordinal);
 
-        // Not enabled on this platform: nothing asked, nothing deployed.
+        // Not enabled on this platform: nothing asked.
         entry.Platforms.Clear();
         entry.Platforms.Add("Web");
-        ExportResult elsewhere = new ExportResult();
-        Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Templates, fx.Builders,
-            fx.OutRoot, dataRoot, false, elsewhere).IsOk, elsewhere.Refusal);
+        Assert.Equal(string.Empty, Choose(unsupported).Refusal);
 
         // A template that does not carry it.
         entry.Platforms.Clear();
-        preset.TemplateId = string.Empty;
-        fx.Templates.Refresh(string.Empty, fx.ToolDirectory);
-        ExportResult lacking = new ExportResult();
-        Assert.Equal(ErrorCode.InvalidArgument, ExportDriver.ExportOne(fx.Project, preset,
-            fx.Templates, fx.Builders, fx.OutRoot, dataRoot, false, lacking).Error);
-        Assert.Contains("plugin 'meter'", lacking.Refusal, StringComparison.Ordinal);
+        ExportTemplate lacking = Meter("1.2.0", "1.0.0");
+        lacking.Plugins.Clear();
+        Assert.Contains("does not carry plugin 'meter'", Choose(lacking).Refusal,
+            StringComparison.Ordinal);
+
+        // A published player compiles it in; its package is found among the checkout's packages,
+        // and here there is none to find.
+        Assert.Contains("plugin 'meter' is in no package", Choose(null).Refusal,
+            StringComparison.Ordinal);
     }
 
     /// A plugin's export hooks run over the staged dist, in order, the dist there to read; one that
@@ -819,7 +715,7 @@ public sealed class ExportDriverTests
 
         ExportResult result = new ExportResult();
         Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Templates, fx.Builders,
-            fx.OutRoot, dataRoot, false, result, null, true, null, null, null, hooks).IsOk,
+            fx.OutRoot, dataRoot, false, result, null, true, null, null, null, hooks, publisher: fx.Publisher).IsOk,
             result.Refusal);
         Assert.Equal(result.OutputDirectory, seen);
         Assert.False(hooks.AddHook("none", null!));
@@ -832,7 +728,7 @@ public sealed class ExportDriverTests
         ExportResult failed = new ExportResult();
         Assert.Equal(ErrorCode.Internal, ExportDriver.ExportOne(fx.Project, preset, fx.Templates,
             fx.Builders, fx.OutRoot, dataRoot, false, failed, null, true, null, null, null,
-            hooks).Error);
+            hooks, publisher: fx.Publisher).Error);
         Assert.Equal("export hook refuser: no signing key", failed.Refusal);
     }
 
@@ -874,7 +770,7 @@ public sealed class ExportDriverTests
         ];
         List<string> steps = [];
         Assert.True(ExportDriver.ExportAll(fx.Project, presets, fx.Templates, fx.Builders,
-            fx.OutRoot, dataRoot, false, (step, fraction) => steps.Add(step)).IsOk);
+            fx.OutRoot, dataRoot, false, (step, fraction) => steps.Add(step), publisher: fx.Publisher).IsOk);
         Assert.True(FileSystem.DirectoryExists(IoPath.Join(fx.OutRoot, "a")));
         Assert.True(FileSystem.DirectoryExists(IoPath.Join(fx.OutRoot, "b")));
         Assert.StartsWith("A: ", steps[0], StringComparison.Ordinal);
@@ -882,7 +778,7 @@ public sealed class ExportDriverTests
         broken.Platform = "Nonexistent64";
         presets.Add(broken);
         Assert.True(ExportDriver.ExportAll(fx.Project, presets, fx.Templates, fx.Builders,
-            fx.OutRoot, dataRoot, false).IsError);
+            fx.OutRoot, dataRoot, false, publisher: fx.Publisher).IsError);
     }
 
     [Fact]
@@ -937,7 +833,7 @@ public sealed class ExportDriverTests
         preset.PruneToReachable = true;
         ExportResult result = new ExportResult();
         Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Templates, fx.Builders,
-            fx.OutRoot, dataRoot, false, result, null, true, null, null, reachable).IsOk,
+            fx.OutRoot, dataRoot, false, result, null, true, null, null, reachable, publisher: fx.Publisher).IsOk,
             result.Refusal);
         PakFileSystem pak = new PakFileSystem(
             IoPath.Join(result.OutputDirectory, ProjectLayout.DistContentPak));
@@ -994,7 +890,7 @@ public sealed class ExportDriverTests
         ExportResult result = new ExportResult();
         Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Templates, fx.Builders,
             fx.OutRoot, dataRoot, false, result, null, true, null,
-            ExportProjectFixture.Scanner).IsOk, result.Refusal);
+            ExportProjectFixture.Scanner, publisher: fx.Publisher).IsOk, result.Refusal);
         PakFileSystem pak = new PakFileSystem(
             IoPath.Join(result.OutputDirectory, ProjectLayout.DistContentPak));
         ContentDatabase db = OpenDistPak(pak);
@@ -1271,7 +1167,7 @@ public sealed class ExportDriverTests
                 // The content alone: the project's own package needs no player here.
                 Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Templates, fx.Builders,
                     fx.OutRoot, dataRoot, false, result, null, cook, null,
-                    ExportProjectFixture.Scanner, null, null, null, true).IsOk, result.Refusal);
+                    ExportProjectFixture.Scanner, null, null, null, true, publisher: fx.Publisher).IsOk, result.Refusal);
                 PakFileSystem pak = new PakFileSystem(
                     IoPath.Join(result.OutputDirectory, ProjectLayout.DistContentPak));
                 ContentDatabase db = OpenDistPak(pak);

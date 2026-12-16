@@ -81,6 +81,9 @@ public sealed class ExportProjectFixture : IDisposable
 
     public TemplateRegistry Templates { get; } = new TemplateRegistry();
 
+    /// What publishes the player of every export but an Android app's: a stand-in that writes one.
+    public StandInPublisher Publisher { get; } = new StandInPublisher();
+
     public Guid ReferencedMeshId { get; }
 
     public Guid UnreferencedMeshId { get; }
@@ -141,5 +144,49 @@ public sealed class ExportProjectFixture : IDisposable
         collector.CollectUnresolved(outReferences.Resources);
         scene.ForEachPendingPrefabInstance(pending =>
             outReferences.Prefabs.Add(pending.PrefabId));
+    }
+}
+
+/// Writes a player the way a publish lays one out: the executable, a library, a symbol file and
+/// the shader compiler, or refuses.
+public sealed class StandInPublisher : IPlayerPublisher
+{
+    public string Refusal = string.Empty;
+
+    public string PlayerName = string.Empty;
+
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("As the interface.")]
+    public bool Publish(EditorProject project, ExportPreset preset, string dataRoot,
+        string playerName, string outDirectory, out string refusal)
+    {
+        refusal = Refusal;
+        PlayerName = playerName;
+        if (Refusal.Length != 0)
+        {
+            return false;
+        }
+
+        // A browser build's publish: the site in wwwroot/, and the build's own files beside it.
+        if (preset.Platform == PlayerProject.WebPlatform)
+        {
+            System.IO.Directory.CreateDirectory(IoPath.Join(outDirectory, "wwwroot",
+                "_framework"));
+            foreach (string file in new[] { "wwwroot/index.html", "wwwroot/main.js",
+                "wwwroot/_framework/dotnet.native.wasm", "web.config" })
+            {
+                System.IO.File.WriteAllText(IoPath.Join(outDirectory, file), "published");
+            }
+
+            return true;
+        }
+
+        System.IO.Directory.CreateDirectory(IoPath.Join(outDirectory, "runtimes"));
+        foreach (string file in new[] { playerName, "libbar.so", playerName + ".pdb",
+            "libdxcompiler.so", "runtimes/extra.json" })
+        {
+            System.IO.File.WriteAllText(IoPath.Join(outDirectory, file), "published");
+        }
+
+        return true;
     }
 }

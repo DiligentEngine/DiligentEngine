@@ -106,17 +106,6 @@ public enum AndroidPackageKind : byte
     Both,
 }
 
-/// How an export makes its player. A template export copies the template's prebuilt player (no
-/// toolchain needed); a native export ships the game's own player, built from the engine checkout
-/// with the game's native parts linked in (its plugin packages). A project with native parts
-/// exports natively only.
-public enum ExportKind : byte
-{
-    Template,
-
-    Native,
-}
-
 /// A preset field that is one platform's alone (the Android app's id is no desktop's), so an
 /// editor of presets shows it only for a preset of that platform.
 [AttributeUsage(AttributeTargets.Field, AllowMultiple = false)]
@@ -130,9 +119,9 @@ public sealed class PresetPlatformAttribute : Attribute
     public string Platform { get; }
 }
 
-/// One export target: which template, the player and its runtime sidecars, plus the game specific
-/// extras and the output naming. References a template by id or platform, never an absolute path,
-/// so a preset is portable and committable. The CLI and the editor's Export menu both drive the
+/// One export target: the platform, the player's naming, the game specific extras and the output
+/// naming. An Android preset also names its template, by id, never an absolute path, so a preset is
+/// portable and committable. The CLI and the editor's Export menu both drive the
 /// export from these, so a preset produces the SAME dist whichever surface triggers it.
 ///
 /// Each field a preset editor sets is a [Setting]: the MCP preset tools read and set them through
@@ -143,7 +132,7 @@ public sealed class PresetPlatformAttribute : Attribute
 /// so a field of the same name hides the type for the rest of it, and CS0102 refuses the pair
 /// outright when the enum is nested. The enum is `AndroidPackageKind` and the field says what it
 /// is.
-[Serialized(1)]
+[Serialized(2, minReadVersion: 1)]
 public sealed partial class ExportPreset
 {
     /// "Linux64 Desktop"
@@ -154,11 +143,13 @@ public sealed partial class ExportPreset
     [Setting("Platform")]
     public string Platform = string.Empty;
 
-    /// Which template; empty resolves by platform and config.
+    /// The Android app's template; empty resolves by platform and config. Every other platform's
+    /// player is published for the export.
     [Setting("Template")]
+    [PresetPlatform("Android64")]
     public string TemplateId = string.Empty;
 
-    /// The output executable name; empty is the template's player basename.
+    /// The output executable name; empty is the stock player's.
     [Setting("Player name")]
     public string PlayerName = string.Empty;
 
@@ -166,7 +157,7 @@ public sealed partial class ExportPreset
     [Setting("Output subdir")]
     public string OutputSubdir = string.Empty;
 
-    /// Game specific extra files, beyond the template's sidecars, project relative.
+    /// Game specific extra files beside the player, project relative.
     [Setting("Extra files")]
     public List<string> AdditionalFiles = [];
 
@@ -174,14 +165,14 @@ public sealed partial class ExportPreset
     [Setting("Config")]
     public string Config = string.Empty;
 
-    /// Stage the template's symbol files into the dist; the default ships stripped.
+    /// Stage the player's symbol files into the dist; the default ships stripped.
     [Setting("Stage debug symbols")]
     public bool StageSymbols;
 
-    /// The template's player, or the game's own.
-    [Appended]
-    [Setting("Export kind")]
-    public ExportKind Kind = ExportKind.Template;
+    /// Before version 2: whether the export copied a template's player or built the game's own.
+    /// Every desktop and web player is published for its export now; read from older data only.
+    [Retired(2, "kind")]
+    public byte RetiredKind;
 
     /// Ship only the closure of the entry points; the default packs everything, the escape hatch
     /// for a team not managing reachability.
@@ -367,7 +358,6 @@ public sealed partial class ExportPreset
         other.AdditionalFiles.AddRange(AdditionalFiles);
         other.Config = Config;
         other.StageSymbols = StageSymbols;
-        other.Kind = Kind;
         other.PruneToReachable = PruneToReachable;
         other.OverridesRender = OverridesRender;
         other.RenderWidth = RenderWidth;

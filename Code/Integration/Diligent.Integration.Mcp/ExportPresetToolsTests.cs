@@ -74,11 +74,14 @@ public class ExportPresetToolsTests
                 FileExists(Diligent.Core.IO.Path.Join(dir, ExportPresetsFile.FileName)),
                 "a refusal writes nothing");
 
-            // A new preset: kept beside the synthesized one, its overrides as given, and a
-            // template this machine does not have kept but reported unresolved.
+            // A template is an Android app's alone: every other platform's player is published.
+            Assert.Contains("an Android64 preset's alone", CallErr(server, "export_preset_set",
+                With(With(With(Obj(), "name", "Deck"), "platform", "Linux64"), "templateId",
+                    "diligent-nosuch-release-0.0.0")));
+
+            // A new preset: kept beside the synthesized one, its overrides as given.
             {
-                JsonValue args = With(With(With(Obj(), "name", "Deck"), "platform", "Linux64"),
-                    "templateId", "assiduousengine-nosuch-release-0.0.0");
+                JsonValue args = With(With(Obj(), "name", "Deck"), "platform", "Linux64");
                 args = WithBool(args, "overridesRender", true);
                 args = With(With(With(args, "renderWidth", 1280), "renderHeight", 800),
                     "renderFit", "Letterbox");
@@ -89,11 +92,7 @@ public class ExportPresetToolsTests
                 Assert.Equal(2, presets.Count);
                 JsonValue? deck = Named(presets, "name", "Deck");
                 Assert.NotNull(deck);
-                Assert.Equal("assiduousengine-nosuch-release-0.0.0",
-                    deck!.Get("templateId")!.AsString());
-                Assert.True(deck.Get("template")!.IsNull,
-                    "a template this machine lacks does not resolve");
-                Assert.Equal(string.Empty, deck.Get("config")!.AsString());
+                Assert.Equal(string.Empty, deck!.Get("config")!.AsString());
                 Assert.True(deck.Get("overridesRender")!.AsBool()
                     && (deck.Get("renderWidth")!.AsInt() == 1280)
                     && (deck.Get("renderHeight")!.AsInt() == 800));

@@ -22,14 +22,12 @@ namespace Diligent.Editor.Project;
 /// The export: a project into a shippable dist. Cook everything, or the reachable closure of the
 /// entry points when the preset prunes; stage the scenes as binary products; pack the cooked
 /// content, one pak on the desktop and the BC and ASTC siblings on the web; write the dist
-/// manifest; cook the shader pack into the dist's Data; stage the resolved template's player and
-/// sidecars and the preset's extra files. The project's plugins choose the player
-/// (ExportPlugins.ChoosePlayer): its own build's when a package of its own is enabled, refused
-/// until Build Project made it for the preset's config, else the template's when it carries every
-/// plugin enabled there, else none, and the export is refused saying why. The plugins' deploy files
-/// ship beside the player, and their export hooks run over the staged dist. The ONE entry point the
-/// editor's Export menu, the CLI and the MCP host share, so a preset produces the same dist
-/// whichever surface triggers it.
+/// manifest; cook the shader pack into the dist's Data; and stage the player: published for the
+/// export with the game compiled in (PlayerProject, by the caller's IPlayerPublisher), or for an
+/// Android app the resolved template's, built into the app. The project's plugins can refuse the
+/// export (ExportPlugins.ChoosePlayer), their deploy files ship beside the player, and their export
+/// hooks run over the staged dist. The ONE entry point the editor's Export menu, the CLI and the
+/// MCP host share, so a preset produces the same dist whichever surface triggers it.
 ///
 /// ONE CHECK IS GONE WITH THE SCRIPTING: the Beef also ran `ExportPlugins.CheckScriptsOn` here,
 /// which re-checked every script asset against the platform's plugins. There is no script surface
@@ -560,10 +558,10 @@ public static class ExportDriver
         return saved;
     }
 
-    /// Exports one preset into &lt;outRoot&gt;/&lt;subdir&gt;: the template resolved, the content cooked and
-    /// packed, whole or pruned to the closure when the preset asks and a scanner or a precomputed
-    /// root set is at hand, the shader pack cooked from `dataRoot`, the player, the sidecars, the
-    /// symbols when opted in, and the extra files staged. `contentOnly` stages what the game reads
+    /// Exports one preset into &lt;outRoot&gt;/&lt;subdir&gt;: the player published by `publisher` (an
+    /// Android app's from its template in `templates`), the content cooked and packed, whole or
+    /// pruned to the closure when the preset asks and a scanner or a precomputed root set is at
+    /// hand, the shader pack cooked from `dataRoot`, and the extra files staged. `contentOnly` stages what the game reads
     /// and no player: the content pak(s), player.xml and the shader pack, with no template needed
     /// (an Android app's assets, which its own build packs beside the player library).
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
@@ -853,23 +851,35 @@ public static class ExportDriver
         List<Guid>? precomputedReachableRoots, ExportPluginServices? hooks, PluginHost? plugins,
         bool contentOnly, List<Guid>? contentReach, IPlayerPublisher? publisher)
     {
-        // A PUBLISHED PLAYER compiles the game in, whatever the preset's kind or template: it is the
-        // player this platform's export ships when the caller publishes one. The host's template
-        // stands in only for what the export reads of its plugins' packages, which are the same
-        // files whichever platform the player is for.
-        bool publish = (publisher != null) && !contentOnly
-            && PlayerProject.Publishes(preset.Platform);
+        // THE PLAYER: an Android app copies its template's prebuilt player; every other platform's
+        // is published for the export, the game compiled in, by the caller's publisher. Neither is
+        // needed for a content-only export.
+        bool android = ExportAndroid.IsAndroidPlatform(preset.Platform) && !contentOnly;
+        bool publish = !contentOnly && !android;
         bool web = ExportStaging.IsWebPlatform(preset.Platform);
-        ExportTemplate? template = contentOnly
-            ? null
-            : (publish ? templates.Host(BuildLayout.HostPlatformName) : null)
-                ?? templates.Resolve(preset);
-        if ((template == null) && !contentOnly)
+        if (publish && ((publisher == null) || !PlayerProject.Publishes(preset.Platform)))
         {
+            result.Refusal = (publisher == null)
+                ? "this export has no player publisher"
+                : $"a player for {preset.Platform} is published on {preset.Platform} alone, and this is {BuildLayout.HostPlatformName}";
+            GlobalLogger.Log(LogLevel.Error, $"Export: preset '{preset.Name}': {result.Refusal}");
+            return Result.Fail(ErrorCode.NotSupported);
+        }
+
+        ExportTemplate? template = android ? templates.Resolve(preset) : null;
+        if (android && (template == null))
+        {
+            result.Refusal = "no Android template for this preset: import one";
             GlobalLogger.Log(LogLevel.Error,
                 $"Export: no export template for preset '{preset.Name}' (platform '{preset.Platform}') - import one");
             return Result.Fail(ErrorCode.NotFound);
         }
+
+        // Where the engine's plugin packages are: the checkout's, which a published player is
+        // built from.
+        string packagesRoot = ProjectBuild.FindCheckout(dataRoot, out string checkout)
+            ? IoPath.Join(checkout, "Code", "Plugins")
+            : string.Empty;
 
         if ((template != null) && (template.EngineVersion.Length > 0)
             && (template.EngineVersion != EngineVersion.Version))
@@ -891,38 +901,11 @@ public static class ExportDriver
             return Result.Fail(ErrorCode.InvalidArgument);
         }
 
-        // The player this dist runs, and whether the project's plugins let the export go ahead.
+        // Whether the project's plugins let the export go ahead.
         PlayerChoice choice = new PlayerChoice();
-        if (template != null)
+        if (!contentOnly)
         {
-            ExportPlugins.ChoosePlayer(project, template, preset.Platform, choice, publish);
-        }
-
-        // The preset says which kind of export it is: a template export ships the template's player,
-        // so a project that needs its own is refused and told so; a native export always ships the
-        // game's own, which is built for the host's platform alone.
-        if (!publish && (choice.Refusal.Length == 0) && (preset.Kind == ExportKind.Template)
-            && choice.OwnPlayer)
-        {
-            choice.Refusal = string.Format(CultureInfo.InvariantCulture,
-                "{0}, so the game needs its own player: make '{1}' a native export", choice.Reason,
-                preset.Name);
-        }
-
-        if (!publish && (choice.Refusal.Length == 0) && (preset.Kind == ExportKind.Native)
-            && !contentOnly)
-        {
-            if (preset.Platform != BuildLayout.HostPlatformName)
-            {
-                choice.Refusal = string.Format(CultureInfo.InvariantCulture,
-                    "a native export ships the game's own player, which is built for {0} alone",
-                    BuildLayout.HostPlatformName);
-            }
-            else if (!choice.OwnPlayer)
-            {
-                choice.OwnPlayer = true;
-                choice.Reason = "the preset is a native export";
-            }
+            ExportPlugins.ChoosePlayer(project, preset.Platform, packagesRoot, template, choice);
         }
 
         if (choice.Refusal.Length > 0)
@@ -934,17 +917,9 @@ public static class ExportDriver
         }
 
         // An Android app: what its preset gives the app and what its build needs, before any cook.
-        bool android = ExportAndroid.IsAndroidPlatform(preset.Platform) && !contentOnly;
         if (android)
         {
-            if (ExportAndroid.CheckExport(project, preset, template, out string androidWhy)
-                && choice.OwnPlayer)
-            {
-                androidWhy =
-                    "a game with its own native packages does not export to Android yet: the project's player is not built for it";
-            }
-
-            if (androidWhy.Length > 0)
+            if (!ExportAndroid.CheckExport(project, preset, template, out string androidWhy))
             {
                 result.Refusal = androidWhy;
                 GlobalLogger.Log(LogLevel.Error,
@@ -953,39 +928,11 @@ public static class ExportDriver
             }
         }
 
-        // A package of the project's is compiled into the project's own player, so that player
-        // ships, built for the preset's config and newer than every file of the packages; the
-        // template still gives the sidecars.
-        string ownPlayer = string.Empty;
-        if (choice.OwnPlayer && !publish)
-        {
-            string config = ProjectBuild.BuildConfigFor(preset.Config);
-            Result fresh = ProjectBuild.FreshPlayer(project.Directory, project.Settings, config,
-                out ownPlayer);
-            if (fresh.IsError)
-            {
-                result.Refusal = string.Format(CultureInfo.InvariantCulture,
-                    "the project's own player for {0} is {1}: Build Project first", config,
-                    (fresh.Error == ErrorCode.NotFound)
-                        ? "not built"
-                        : "older than the project's packages");
-                GlobalLogger.Log(LogLevel.Error,
-                    $"Export: preset '{preset.Name}': {result.Refusal}");
-                return fresh;
-            }
-        }
-
-        if (publish)
-        {
-            result.PlayerReason = "the game is compiled into a player published for this export";
-            GlobalLogger.Log(LogLevel.Information,
-                $"Export: preset '{preset.Name}': a published player ({result.PlayerReason})");
-        }
-        else if (template != null)
+        if (!contentOnly)
         {
             result.PlayerReason = choice.Reason;
             GlobalLogger.Log(LogLevel.Information,
-                $"Export: preset '{preset.Name}': {(choice.OwnPlayer ? "the project's own" : "the template's")} player ({choice.Reason})");
+                $"Export: preset '{preset.Name}': {choice.Reason}");
         }
 
         string subdir = (preset.OutputSubdir.Length == 0)
@@ -996,17 +943,11 @@ public static class ExportDriver
         // THE PLAYER IS PUBLISHED BEFORE THE COOK, so a game that does not compile refuses the
         // export at once rather than after it; the publish goes to the export's own folder, emptied
         // so nothing of an earlier publish ships.
-        string outName = (template != null)
-            ? ExportStaging.PlayerOutputName(preset.Platform, preset.PlayerName, template.PlayerBinary)
-            : string.Empty;
-
-        // A published web player is a site whose page is index.html, which a server gives for the
-        // folder; the name here is only its assembly's, as a desktop export would name it.
-        if (publish && web)
-        {
-            outName = ExportStaging.PlayerOutputName(BuildLayout.HostPlatformName,
-                preset.PlayerName, template!.PlayerBinary);
-        }
+        // The player is named by the preset, else as the stock player is. A web player is a site
+        // whose page is index.html, which a server gives for the folder; the name is only its
+        // assembly's.
+        string outName = ExportStaging.PlayerOutputName(preset.Platform, preset.PlayerName,
+            BuildLayout.PlayerBaseName);
         string publishDirectory = string.Empty;
         if (publish)
         {
@@ -1202,8 +1143,8 @@ public static class ExportDriver
             return Finish(project, preset, hooks, result, onProgress);
         }
 
+        // Every platform but Android's (which returned above) ships a published player.
         onProgress?.Invoke("Staging player...", 0.93f);
-        if (publish)
         {
             string site = web
                 ? IoPath.Join(publishDirectory, PlayerProject.WebSiteFolder)
@@ -1212,29 +1153,6 @@ public static class ExportDriver
             {
                 return Result.Fail(ErrorCode.Internal);
             }
-        }
-        else if (ownPlayer.Length > 0)
-        {
-            string? parent = IoPath.GetDirectoryName(ownPlayer);
-            if (!ExportTemplates.CopyFile(parent ?? string.Empty, IoPath.GetFileName(ownPlayer),
-                result.OutputDirectory, outName))
-            {
-                GlobalLogger.Log(LogLevel.Error,
-                    $"Export: failed to stage the project's own player '{ownPlayer}'");
-                return Result.Fail(ErrorCode.Internal);
-            }
-        }
-        else if (!ExportTemplates.CopyFile(template!.Directory, template.PlayerBinary,
-            result.OutputDirectory, outName))
-        {
-            GlobalLogger.Log(LogLevel.Error,
-                $"Export: failed to stage player '{template.PlayerBinary}' from {template.Id}");
-            return Result.Fail(ErrorCode.Internal);
-        }
-
-        if (!publish)
-        {
-            result.FilesStaged++;
         }
 
         onProgress?.Invoke("Cooking shaders...", 0.95f);
@@ -1252,56 +1170,10 @@ public static class ExportDriver
                 $"Export: staged Data/{Diligent.Shaders.ShaderSystemHost.ShaderPackPath} ({shaderVariants} variants)");
         }
 
-        // A published player brought its own libraries and symbols; a copied one takes the
-        // template's.
-        List<string> sidecars = publish ? [] : template!.Sidecars;
-        if (sidecars.Count > 0)
-        {
-            onProgress?.Invoke("Staging runtime libs...", 0.96f);
-        }
-
-        foreach (string sidecar in sidecars)
-        {
-            if (ExportStaging.IsDxcRuntimeLib(sidecar))
-            {
-                GlobalLogger.Log(LogLevel.Information,
-                    $"Export: omitting DXC sidecar '{sidecar}' (dist renders from the cooked shader pack)");
-                continue;
-            }
-
-            if (ExportTemplates.CopyFile(template!.Directory, sidecar, result.OutputDirectory,
-                sidecar))
-            {
-                result.FilesStaged++;
-            }
-            else
-            {
-                GlobalLogger.Log(LogLevel.Warning,
-                    $"Export: sidecar '{sidecar}' not found in template '{template.Id}'");
-            }
-        }
-
-        if (preset.StageSymbols && !publish)
-        {
-            foreach (string symbol in template!.Symbols)
-            {
-                if (ExportTemplates.CopyFile(template.Directory, symbol, result.OutputDirectory,
-                    symbol))
-                {
-                    result.FilesStaged++;
-                }
-                else
-                {
-                    GlobalLogger.Log(LogLevel.Warning,
-                        $"Export: symbol file '{symbol}' not found in template '{template.Id}'");
-                }
-            }
-        }
-
         // The deploy files of the plugins the project enables on this platform, beside the player.
         int filesStaged = result.FilesStaged;
-        bool deployed = ExportPlugins.StageDeployFiles(project, template!, choice, preset.Platform,
-            result.OutputDirectory, ref filesStaged);
+        bool deployed = ExportPlugins.StageDeployFiles(project, packagesRoot, template, choice,
+            preset.Platform, result.OutputDirectory, ref filesStaged);
         result.FilesStaged = filesStaged;
         if (!deployed)
         {

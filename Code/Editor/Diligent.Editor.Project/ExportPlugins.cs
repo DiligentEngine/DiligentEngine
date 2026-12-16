@@ -10,12 +10,9 @@ using IoPath = System.IO.Path;
 
 namespace Diligent.Editor.Project;
 
-/// Which player a preset's dist runs, and whether the project's plugins let the export go ahead.
+/// Whether the project's plugins let an export go ahead, and which they enable on its platform.
 public sealed class PlayerChoice
 {
-    /// The project's own player (ProjectBuild's), not the template's.
-    public bool OwnPlayer;
-
     /// Which player and why, for the result and the log.
     public string Reason = string.Empty;
 
@@ -26,28 +23,22 @@ public sealed class PlayerChoice
     public List<string> Enabled { get; } = [];
 }
 
-/// What the project's plugins mean for an export: the player it ships, the refusals, and the
-/// plugins' deploy files beside it.
+/// What the project's plugins mean for an export: the refusals, and the plugins' deploy files
+/// beside the player.
 ///
-/// WHAT THE SCRIPTING TOOK WITH IT. The Beef had two more jobs here, and both were a script
-/// language's: `AbsentPluginTypes` asked every script surface which TYPES a plugin contributed, and
-/// `CheckScriptsOn` then re-checked every script asset with those types hidden, so an export was
-/// refused when a script used a plugin the project did not enable on that platform. There is no
-/// script surface in this engine and a behaviour is C#: a behaviour that uses a plugin's types
-/// names them at compile time, so its assembly would not build without the plugin, and the question
-/// is the compiler's rather than the exporter's. `ChoosePlayer` keeps its own plugin refusals, which
-/// are about the PLAYER and not about scripts; the language loop it ended with went the same way,
-/// since `ProjectSettings.LanguagesBecamePlugins` is empty here.
+/// A plugin's files are found in the project's own package, else the engine checkout's packages
+/// (`packagesRoot`, its Code/Plugins), else, for an export that copies a template's player (an
+/// Android app), the copy the template carries. A published player compiles in every plugin its
+/// project enables, so only a template's player has to carry them.
 public static class ExportPlugins
 {
-    /// The manifest of the plugin `entry` names: its project package's, else the copy the template
-    /// carries (plugins/&lt;id&gt;/ in an imported one, the checkout's package for the host template).
-    /// False when there is none.
-    public static bool FindManifest(EditorProject project, ExportTemplate template,
-        EnabledPlugin entry, PluginManifest manifest)
+    /// The manifest of the plugin `entry` names, false when there is none (see the class for
+    /// where it is looked for).
+    public static bool FindManifest(EditorProject project, EnabledPlugin entry, string packagesRoot,
+        ExportTemplate? template, PluginManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(entry);
-        string directory = PackageDirectory(project, template, entry);
+        string directory = PackageDirectory(project, entry, packagesRoot, template);
         if (directory.Length == 0)
         {
             return false;
@@ -56,51 +47,46 @@ public static class ExportPlugins
         return PluginManifest.Load(directory, manifest).IsOk && (manifest.Id == entry.Id);
     }
 
-    /// Where `entry`'s plugin's files are for an export with `template`: the project's package, the
-    /// template's plugins/&lt;id&gt;/, or for the host template the checkout's package. Empty for none.
-    public static string PackageDirectory(EditorProject project, ExportTemplate template,
-        EnabledPlugin entry)
+    /// Where `entry`'s plugin's files are: the project's package, the template's plugins/&lt;id&gt;/
+    /// when a template is given, else the checkout's package. Empty for none.
+    public static string PackageDirectory(EditorProject project, EnabledPlugin entry,
+        string packagesRoot, ExportTemplate? template)
     {
         ArgumentNullException.ThrowIfNull(project);
-        ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(entry);
         if (entry.Path.Length > 0)
         {
             return IoPath.Join(project.Directory, entry.Path);
         }
 
-        if (template.IsHost)
+        if (template != null)
         {
-            _ = PluginPackages.FindPackage(template.PackagesRoot, entry.Id, out string found);
-            return found;
+            string carried = IoPath.Join(template.Directory, ExportTemplates.PluginsDirectory,
+                entry.Id);
+            return FileSystem.DirectoryExists(carried) ? carried : string.Empty;
         }
 
-        string carried = IoPath.Join(template.Directory, ExportTemplates.PluginsDirectory, entry.Id);
-        return FileSystem.DirectoryExists(carried) ? carried : string.Empty;
+        _ = PluginPackages.FindPackage(packagesRoot, entry.Id, out string found);
+        return found;
     }
 
-    /// The player for `platform`'s dist, or why there is none: the project's own when a package of
-    /// its own is enabled there (a host platform's preset only: another platform's export takes a
-    /// template, and no template carries a project's package); else the template's, when it carries
-    /// every plugin enabled there at a version at least the one the plugin's manifest names. Refused
-    /// for an entry enabled on a platform its plugin does not support, a plugin in no package the
-    /// export can find, and a plugin the template lacks or carries older, each named. For a
-    /// `published` player (compiled for the export) only the first two refuse, and `template` gives
-    /// only where the plugins' packages are.
-    public static void ChoosePlayer(EditorProject project, ExportTemplate template, string platform,
-        PlayerChoice outChoice, bool published = false)
+    /// Whether the project's plugins let an export for `platform` go ahead. Refused for an entry
+    /// enabled on a platform its plugin does not support, and a plugin in no package the export can
+    /// find. With a `template` (whose prebuilt player ships), also for a project's own package
+    /// enabled there, which no template carries, and a plugin the template lacks or carries older,
+    /// each named.
+    public static void ChoosePlayer(EditorProject project, string platform, string packagesRoot,
+        ExportTemplate? template, PlayerChoice outChoice)
     {
         ArgumentNullException.ThrowIfNull(project);
-        ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(outChoice);
         foreach (EnabledPlugin entry in project.Settings.Plugins)
         {
             PluginManifest manifest = new PluginManifest();
-            if (!FindManifest(project, template, entry, manifest))
+            if (!FindManifest(project, entry, packagesRoot, template, manifest))
             {
                 outChoice.Refusal = string.Format(CultureInfo.InvariantCulture,
-                    "plugin '{0}' is in no package the export can find (the project's or the template's)",
-                    entry.Id);
+                    "plugin '{0}' is in no package the export can find", entry.Id);
                 return;
             }
 
@@ -118,32 +104,17 @@ public static class ExportPlugins
             }
 
             outChoice.Enabled.Add(entry.Id);
-
-            // A published player compiles in every plugin enabled on its platform, the project's
-            // own packages among them: no template's player has to carry one.
-            if (published)
+            if (template == null)
             {
                 continue;
             }
 
             if (entry.Path.Length > 0)
             {
-                if (platform != BuildLayout.HostPlatformName)
-                {
-                    outChoice.Refusal = string.Format(CultureInfo.InvariantCulture,
-                        "the project's own package '{0}' is enabled on {1}, whose export takes a template, and a template carries no project package",
-                        entry.Id, platform);
-                    return;
-                }
-
-                if (!outChoice.OwnPlayer)
-                {
-                    outChoice.OwnPlayer = true;
-                    outChoice.Reason =
-                        $"the project's own package '{entry.Id}' is enabled on {platform}";
-                }
-
-                continue;
+                outChoice.Refusal = string.Format(CultureInfo.InvariantCulture,
+                    "the project's own package '{0}' is enabled on {1}, whose export takes a template, and a template carries no project package",
+                    entry.Id, platform);
+                return;
             }
 
             TemplatePlugin? carried = template.FindPlugin(entry.Id);
@@ -168,18 +139,17 @@ public static class ExportPlugins
             }
         }
 
-        if (!outChoice.OwnPlayer)
-        {
-            outChoice.Reason =
-                $"template '{template.Id}' carries every plugin enabled on {platform}";
-        }
+        outChoice.Reason = (template == null)
+            ? "the game is compiled into a player published for this export"
+            : $"template '{template.Id}' carries every plugin enabled on {platform}";
     }
 
     /// The deploy files of the plugins `choice` enables for `platform`, beside the player in
     /// `outDirectory`, from where each plugin's files are (PackageDirectory). False (logged) when a
     /// deploy file a manifest lists is missing.
-    public static bool StageDeployFiles(EditorProject project, ExportTemplate template,
-        PlayerChoice choice, string platform, string outDirectory, ref int staged)
+    public static bool StageDeployFiles(EditorProject project, string packagesRoot,
+        ExportTemplate? template, PlayerChoice choice, string platform, string outDirectory,
+        ref int staged)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(choice);
@@ -190,7 +160,7 @@ public static class ExportPlugins
                 continue;
             }
 
-            string directory = PackageDirectory(project, template, entry);
+            string directory = PackageDirectory(project, entry, packagesRoot, template);
             PluginManifest manifest = new PluginManifest();
             if ((directory.Length == 0) || PluginManifest.Load(directory, manifest).IsError)
             {
