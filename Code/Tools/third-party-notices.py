@@ -51,6 +51,10 @@ COMPONENTS = [
      ["Win32-Net/LICENSE.WindowsSDK"]),
     ("DirectX Shader Compiler (editor and cook tools only)", "https://github.com/microsoft/DirectXShaderCompiler",
      "NCSA, with the notices of what it includes", ["Dxc-Net/LICENSE.TXT", "Dxc-Net/ThirdPartyNotices.txt"]),
+    ("naga (editor and cook tools only)", "https://github.com/gfx-rs/wgpu", "MIT (chosen of MIT OR Apache-2.0)",
+     ["Naga/LICENSE.MIT"]),
+    ("Tint, of Dawn (editor and cook tools only)", "https://dawn.googlesource.com/dawn", "BSD-3-Clause",
+     ["Tint/LICENSE"]),
 ]
 
 RULE = "=" * 80

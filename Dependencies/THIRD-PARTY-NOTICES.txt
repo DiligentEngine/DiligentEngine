@@ -2563,11 +2563,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-
 ================================================================================
-naga
+naga (editor and cook tools only)
 https://github.com/gfx-rs/wgpu
-Licence: MIT (dual licensed MIT OR Apache-2.0)
+Licence: MIT (chosen of MIT OR Apache-2.0)
 ================================================================================
 
 MIT License
@@ -2592,11 +2591,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-
 ================================================================================
-Tint (Dawn)
+Tint, of Dawn (editor and cook tools only)
 https://dawn.googlesource.com/dawn
-Licence: BSD 3-Clause
+Licence: BSD-3-Clause
 ================================================================================
 
 Files: *
