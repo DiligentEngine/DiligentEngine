@@ -429,6 +429,26 @@ The steps:
 6. **The players' packages** (`Diligent.Player.Desktop`, `Diligent.Player.Web`) on the local
    feed, and a project outside the checkout exports from the feed alone.
 
+### S5: built so far, 2026-12-16
+
+- **Steps 1 to 3 are built.** An export on a desktop platform, on that platform, generates the
+  game's player (`PlayerProject`, under `.cache/export/<platform>/`) and publishes it before the
+  cook, then stages everything the publish made in place of a template's player: no shader
+  compiler, no symbols unless asked. A Debug preset is framework-dependent, any other NativeAOT.
+- **Nothing registered a game's behaviour classes in a player before:** only the editor found them,
+  by looking through the code it loaded, so no exported game ran its behaviours. The generated
+  Main registers each class by its type, from the cook's description of the game's code.
+- **NativeAOT needed three things:** `PublishAot` set in the generated project (on the command line
+  it reached the engine's netstandard source generator and failed the publish); each part's
+  assembly a trimming root; and parts loaded by name only under the JIT, since NativeAOT runs every
+  module's initializer at startup and cannot load an assembly by name.
+- **Every sample exports for Linux64 with a NativeAOT player** of 11 to 12 MB, in 36 to 114 s, and
+  each starts its run behaviour and scene with nothing in its log; how each looks and plays is
+  the user's check. A preset naming a template the machine lacks no longer refuses a published
+  export.
+- **The third-party notices ship with every player,** from the player library; the stock player's
+  build had not carried them.
+
 ## Open questions
 
 1. **Package granularity:** one package per assembly with meta-packages over them (proposed), or
