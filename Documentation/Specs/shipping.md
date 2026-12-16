@@ -515,6 +515,13 @@ The steps:
   - a game part outside the checkout does not pass its own references' native archives to the
     link (the engine's reach them through the web player).
 
+## Found playtesting the exports, for later
+
+- **The settings menu's graphics setting does nothing** (PaperKid, NativeAOT export, the user's
+  check, 2026-12-16): its slider always reads High wherever it is set, and nothing changes. The
+  slider has no marks either; a dropdown, or a slider with marks whose label follows it, would
+  say what it picks.
+
 ## Open questions
 
 1. **Package granularity:** one package per assembly with meta-packages over them (proposed), or
