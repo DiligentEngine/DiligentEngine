@@ -376,9 +376,19 @@ project went (see S3 below). What follows is S2 as built.
   build. The preference (Preferences > Code, Reload code on save, on by default) turns the watch's
   reloads off; a change is then said once.
 - **One build at a time** in a process: the cook describing a game's classes and the editor's
-  build wrote the same engine outputs at once, and one failed.
-- **Checked on NativeSample only:** an edit with its entity selected kept across a reload, the
-  tool, an outside save, and a save during play. A reload takes about 10 s inside a checkout.
+  build wrote the same engine outputs at once, and one failed. A cook's workers describing one
+  project's classes wait for the first build and take its description (a game of ten classes had
+  built ten times).
+- **What a run kept after it stopped,** found on the other samples: the engine GUI never disposed
+  a run's screens, so its style manager held every node a run showed and the handlers on them,
+  with the game's behaviours; and the run's network controller kept the message handlers a game
+  registered. A run's screens are now disposed with its tier, and its handlers go with its
+  networking when its game stops. Two reloads no longer overlap: one asked while another is
+  between unloading and finishing waits for it.
+- **Checked on every sample** (NativeSample, Lamplight, Masquerade, PaperKid, the Shader Gallery,
+  Sky Hopper, Snowline): the tool, an outside save and its revert, and a save during play held
+  until play stops, each reload unloading the old code; on NativeSample also an edit with its
+  entity selected kept across a reload. A reload takes about 10 s inside a checkout.
 
 ## Open questions
 
