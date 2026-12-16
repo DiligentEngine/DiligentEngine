@@ -11,6 +11,21 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
+  <!-- THE PACKAGE CARRIES THE BROWSER BUILD: its props and targets as the package's build files,
+       which NuGet imports into whatever references it, and beside them what they name: the JS
+       library, the page, the engine's logo for the page and the WebGPU binding's native half.
+       The targets find each in the package or, in the checkout, in its own place. -->
+  <ItemGroup>
+    <None Update="browser/Diligent.Player.Web.props;browser/Diligent.Player.Web.targets"
+          Pack="true" PackagePath="build/" />
+    <None Update="player.js" Pack="true" PackagePath="" />
+    <None Update="wwwroot/*" Pack="true" PackagePath="wwwroot/" />
+    <None Include="..\..\..\Data\Branding\diligent-logo.svg" Pack="true" PackagePath="wwwroot/"
+          Visible="false" />
+    <None Include="..\..\..\Dependencies\wgpu-Net\native\wgpu_native.c" Pack="true"
+          PackagePath="native/" Visible="false" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Player\Diligent.Player.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />

@@ -112,6 +112,14 @@
        to be given). The archives go under native/browser-wasm/ rather than runtimes/, which NuGet
        would treat as files to copy beside the app. -->
   <Target Name="DiligentPackNativeFiles">
+    <!-- A file a project packs by hand (a None item with Pack="true" and a PackagePath folder,
+         such as the web player's build files and page): with IncludeContentInPack off, NuGet
+         gathers none of them itself. -->
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="@(None)" Condition="'%(None.Pack)' == 'true'"
+                              PackagePath="%(None.PackagePath)%(None.Filename)%(None.Extension)" />
+    </ItemGroup>
+
     <ItemGroup>
       <_DiligentNativeMissing Include="@(NativeRuntimeLibrary)" Condition="!Exists('%(NativeRuntimeLibrary.FullPath)')" />
       <TfmSpecificPackageFile Include="@(NativeRuntimeLibrary)"

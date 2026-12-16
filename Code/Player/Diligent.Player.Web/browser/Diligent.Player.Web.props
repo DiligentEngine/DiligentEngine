@@ -1,7 +1,8 @@
 <Project>
 
   <!-- WHAT A BROWSER BUILD OF THE ENGINE NEEDS, for any executable that runs it in a page: the
-       generated web player imports this, and so do the web samples. Each setting was found the
+       package's build file, so a reference to the web player brings it; the generated web player
+       imports it from the checkout when the engine is its source, and so do the web samples. Each setting was found the
        hard way, and PORT_STATUS decision 25 records how:
 
        - UseMonoRuntime, because .NET 11's browser-wasm defaults to a CoreCLR flavour emscripten

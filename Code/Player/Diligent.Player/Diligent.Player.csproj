@@ -17,10 +17,14 @@
 
   <ItemGroup>
     <!-- Every player ships the licences of what it carries, beside its binary: a stock player's
-         build, a game's published player and the package a player is built from all take it
-         from here. -->
+         build and a game's published player take it from here, from the checkout or from this
+         package. -->
     <None Include="..\..\..\Dependencies\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt"
-          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          Pack="true" PackagePath="" />
+    <!-- From the package, a targets file every project that brings the player in takes (a
+         player references the boot, which references this) places the same file. -->
+    <None Update="buildTransitive/Diligent.Player.targets" Pack="true" PackagePath="buildTransitive/" />
   </ItemGroup>
 
   <ItemGroup>

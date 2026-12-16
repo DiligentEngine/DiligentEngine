@@ -4,13 +4,46 @@
        binding's native half, the page's script fingerprinting, and the native archives of
        everything the executable references, gathered for emscripten's link. -->
 
+  <!-- WHERE THE FILES ARE: this folder is the package's build/ when the player comes from the
+       feed, and Code/Player/Diligent.Player.Web/browser/ in the checkout. The page (wwwroot/) and
+       player.js are one folder up in both; the package carries copies of the binding's
+       wgpu_native.c and the engine's logo, which the checkout has in their own places. -->
+  <PropertyGroup>
+    <_DiligentPlayerWebRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..'))</_DiligentPlayerWebRoot>
+    <_DiligentPlayerCheckout>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', '..', '..'))</_DiligentPlayerCheckout>
+    <_DiligentWgpuNative>$(_DiligentPlayerWebRoot)native/wgpu_native.c</_DiligentWgpuNative>
+    <_DiligentWgpuNative Condition="!Exists('$(_DiligentWgpuNative)')">$(_DiligentPlayerCheckout)Dependencies/wgpu-Net/native/wgpu_native.c</_DiligentWgpuNative>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- Named wgpu_native so Mono tables a P/Invoke module of that name for wgpu.Net's imports,
          and the definer of the wgpu-native extensions a browser has none of, which a build that
-         does not trim leaves undefined at the link. The binding's own file, not a copy; see its
-         comment. -->
-    <NativeFileReference Include="$(MSBuildThisFileDirectory)../../../../Dependencies/wgpu-Net/native/wgpu_native.c" />
+         does not trim leaves undefined at the link. The binding's own file in the checkout; see
+         its comment. -->
+    <NativeFileReference Include="$(_DiligentWgpuNative)" />
   </ItemGroup>
+
+  <!-- THE PLAYER'S PAGE, for a build that asks for it (DiligentPlayerPage: the generated web
+       player; a sample has its own page). Copied into the project's wwwroot/ before the static
+       web assets are found there, and added to what they are found in, since a first build's
+       evaluation saw none of it. -->
+  <Target Name="DiligentPlayerPage" BeforeTargets="ResolveProjectStaticWebAssets"
+          Condition="'$(DiligentPlayerPage)' == 'true'">
+    <ItemGroup>
+      <_DiligentPlayerPageFile Include="$(_DiligentPlayerWebRoot)wwwroot/*" />
+      <_DiligentPlayerPageFile Include="$(_DiligentPlayerCheckout)Data/Branding/diligent-logo.svg"
+                               Condition="!Exists('$(_DiligentPlayerWebRoot)wwwroot/diligent-logo.svg')" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(_DiligentPlayerPageFile)" DestinationFolder="$(MSBuildProjectDirectory)/wwwroot"
+          SkipUnchangedFiles="true" />
+
+    <ItemGroup>
+      <Content Remove="@(_DiligentPlayerPageFile->'wwwroot/%(Filename)%(Extension)')" />
+      <Content Include="@(_DiligentPlayerPageFile->'wwwroot/%(Filename)%(Extension)')" />
+    </ItemGroup>
+  </Target>
+
 
   <ItemGroup>
     <StaticWebAssetFingerprintPattern Include="JS" Pattern="*.js" Expression="#[.{fingerprint}]!" />

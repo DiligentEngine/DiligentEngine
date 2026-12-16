@@ -1,0 +1,11 @@
+<Project>
+
+  <!-- The licences of what a player carries, beside it: the file this package carries at its
+       root, copied as the checkout's build copies it. -->
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)../THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          Visible="false" />
+  </ItemGroup>
+
+</Project>
