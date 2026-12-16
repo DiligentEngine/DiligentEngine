@@ -52,8 +52,9 @@ public static class BehaviorProjectBuilder
             ? Path.GetFullPath(outputDirectory)
             : string.Empty;
 
-        BehaviorBuildResult run = Run(fullProjectPath, Path.GetFileName(fullProjectPath),
-            configuration, fullOutputDirectory, timeoutSeconds, cancel);
+        BehaviorBuildResult run = Run(["build"], fullProjectPath,
+            Path.GetFileName(fullProjectPath), configuration, fullOutputDirectory, timeoutSeconds,
+            cancel);
         if (!run.Succeeded)
         {
             return run;
@@ -69,6 +70,30 @@ public static class BehaviorProjectBuilder
             Output = run.Output,
             ExitCode = run.ExitCode,
         };
+    }
+
+    /// Publishes `projectPath`, an application, for `runtimeIdentifier` into `outputDirectory`: what
+    /// an export does with the player it generates. Framework-dependent unless the project itself
+    /// asks for NativeAOT, which a project sets in its own file and never here: a property given on
+    /// the command line reaches every project the build touches, a source generator's included,
+    /// and NativeAOT there fails the publish. Runs like a build: one at a time, its words from a
+    /// log file, stopped when `cancel` is.
+    public static BehaviorBuildResult Publish(string projectPath, string configuration,
+        string runtimeIdentifier, string outputDirectory,
+        int timeoutSeconds = DefaultTimeoutSeconds, CancellationToken cancel = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(projectPath);
+        ArgumentException.ThrowIfNullOrEmpty(runtimeIdentifier);
+        ArgumentException.ThrowIfNullOrEmpty(outputDirectory);
+        if (!File.Exists(projectPath))
+        {
+            return Refused($"no project at '{projectPath}'");
+        }
+
+        string fullProjectPath = Path.GetFullPath(projectPath);
+        return Run(["publish", "-r", runtimeIdentifier], fullProjectPath,
+            Path.GetFileName(fullProjectPath), configuration, Path.GetFullPath(outputDirectory),
+            timeoutSeconds, cancel);
     }
 
     /// Builds `projects` together, in ONE build: the projects of a project's own plugin parts
@@ -106,7 +131,8 @@ public static class BehaviorProjectBuilder
         try
         {
             List<string> names = full.ConvertAll(Path.GetFileName)!;
-            BehaviorBuildResult run = Run(solutionPath, string.Join("', '", names), configuration,
+            BehaviorBuildResult run = Run(["build"], solutionPath, string.Join("', '", names),
+                configuration,
                 string.Empty, timeoutSeconds, cancel);
             if (!run.Succeeded)
             {
@@ -142,8 +168,9 @@ public static class BehaviorProjectBuilder
     /// holding its output: a caller that waited for that output to end waited on them, and a
     /// finished build held the editor's open until the timeout. So the build's own words go to
     /// a file logger, the output is drained and never waited on, and the wait is for the process.
-    private static BehaviorBuildResult Run(string target, string label, string configuration,
-        string outputDirectory, int timeoutSeconds, CancellationToken cancel)
+    private static BehaviorBuildResult Run(IReadOnlyList<string> command, string target,
+        string label, string configuration, string outputDirectory, int timeoutSeconds,
+        CancellationToken cancel)
     {
         // ONE BUILD AT A TIME in this process. Two builds at once write the same outputs: a game's
         // own, and inside a checkout the engine's, which every game references by project. The
@@ -161,7 +188,8 @@ public static class BehaviorProjectBuilder
 
         try
         {
-            return RunAlone(target, label, configuration, outputDirectory, timeoutSeconds, cancel);
+            return RunAlone(command, target, label, configuration, outputDirectory, timeoutSeconds,
+                cancel);
         }
         finally
         {
@@ -171,8 +199,9 @@ public static class BehaviorProjectBuilder
 
     private static readonly SemaphoreSlim BuildGate = new SemaphoreSlim(1, 1);
 
-    private static BehaviorBuildResult RunAlone(string target, string label, string configuration,
-        string outputDirectory, int timeoutSeconds, CancellationToken cancel)
+    private static BehaviorBuildResult RunAlone(IReadOnlyList<string> command, string target,
+        string label, string configuration, string outputDirectory, int timeoutSeconds,
+        CancellationToken cancel)
     {
         string log = Path.Combine(Path.GetTempPath(), $"diligent-build-{Guid.NewGuid():N}.log");
         ProcessStartInfo start = new ProcessStartInfo("dotnet")
@@ -191,8 +220,13 @@ public static class BehaviorProjectBuilder
 
         // The canonical diagnostic line is what this parses, and the file logger writes it at
         // any verbosity; quiet keeps everything else out of the way.
+        foreach (string argument in command)
+        {
+            start.ArgumentList.Add(argument);
+        }
+
         foreach (string argument in new[]
-            { "build", target, "-c", configuration, "--nologo", "-noConsoleLogger",
+            { target, "-c", configuration, "--nologo", "-noConsoleLogger",
                 "-fileLogger", $"-fileLoggerParameters:LogFile={log};Verbosity=quiet" })
         {
             start.ArgumentList.Add(argument);
@@ -266,7 +300,7 @@ public static class BehaviorProjectBuilder
         bool succeeded = exitCode == 0;
 
         GlobalLogger.Log(succeeded ? LogLevel.Information : LogLevel.Error,
-            $"Behavior: build of '{label}' "
+            $"Behavior: {command[0]} of '{label}' "
             + $"{(succeeded ? "succeeded" : "failed")} with {diagnostics.Count} diagnostic(s)");
 
         return new BehaviorBuildResult
