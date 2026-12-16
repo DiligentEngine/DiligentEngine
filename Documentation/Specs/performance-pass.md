@@ -16,14 +16,15 @@ Line numbers are from master at 3cd5e022 unless said otherwise.
 
 ## Reference branches
 
-Each is a reference, not something to merge as is.
+Each is a reference, not something to merge as is; all three were rebased onto 8fe8bfc1 on
+2026-12-16 with their patches unchanged, and only their tips were tested there.
 
-- `render-draw-merging` (tip ae01def5, on afc8f838): eb8d1284 the shader pack key fix, d669b9c4 bind
-  skipping, ae01def5 merged draws, the material table and per-frame kinds. Only the tip was
+- `render-draw-merging` (tip 392ba675, on 8fe8bfc1): e2951121 the shader pack key fix, 3cdc9cd4 bind
+  skipping, 392ba675 merged draws, the material table and per-frame kinds. Only the tip was
   tested, and it covers the mesh scene path only (bind skipping covers both).
-- `gui-fewer-uploads` (a6ba3271, on 3cd5e022): the UI renderer's uploads.
-- `gui-one-shader` (on `gui-fewer-uploads`): 050b8c4d the box shader's early fill, which
-  cherry-picks onto master alone; 91914cee one UI pipeline, opt-in (on only when the `vg_unified`
+- `gui-fewer-uploads` (b987ae21, on 8fe8bfc1): the UI renderer's uploads.
+- `gui-one-shader` (on `gui-fewer-uploads`): 5c7d4237 the box shader's early fill, which
+  cherry-picks onto master alone; 13a0e695 one UI pipeline, opt-in (on only when the `vg_unified`
   shaders are passed to `VGRenderer.Initialize`), not decided.
 
 ## Draws
@@ -81,7 +82,7 @@ Tests to have with this work: `MeshSceneProbeTests`, the joined-draw and edited-
    window 0.364 to 0.184 ms (Release, Vulkan).
 9. **The box shader's early fill.** `vg_box` returns the premultiplied fill for interior pixels
    (`abs(local) < halfSize - (max(radii, borders) + 2 px)`): editor UI GPU 0.60 to 0.40 ms on
-   Vulkan, about 0.55 to 0.43-0.47 ms on DX12 (GTX 1060). Small and independent: 050b8c4d.
+   Vulkan, about 0.55 to 0.43-0.47 ms on DX12 (GTX 1060). Small and independent: 5c7d4237.
 10. **One UI pipeline** for shapes, text, premultiplied icons, boxes and shadows: draws 285 to 98,
     window CPU 0.183 to 0.102 ms (validated 1.98 to 0.70 ms), but GPU 0.52 ms against 0.40 with 9
     alone. Design notes: icons must be included, 4 texture slots, clips and borders in a storage
