@@ -426,8 +426,8 @@ The steps:
 5. **Templates and `ProjectBuild` retire:** the template registry and dialog,
    `Tools.Export --template`, Build Project and Open With This Build, and `ExportKind`. Android
    keeps its template path until S6 decides its build route.
-6. **The players' packages** (`Diligent.Player.Desktop`, `Diligent.Player.Web`) on the local
-   feed, and a project outside the checkout exports from the feed alone.
+6. **The players' packages** (the desktop boot `Diligent.Player.DesktopMain`, `Diligent.Player.Web`)
+   on the local feed, and a project outside the checkout exports from the feed alone.
 
 ### S5: built so far, 2026-12-16
 
@@ -473,8 +473,27 @@ The steps:
   template is an Android preset's field alone). What the player generator still needs of
   `ProjectBuild` is `EngineCheckout`'s. The Export dialog shows each preset by its platform and
   says how its player is made, or that another desktop's is published there.
+- **Step 6 is built: a project outside the checkout exports from the feed.** The generated player
+  names the engine as the game does: its startup and the official plugins' Engine parts by
+  package at the project's `DiligentVersion`, the project's own parts by path. Inside a checkout
+  the project's `DiligentFromSource` turns those into the checkout's projects, so one generator
+  serves both; build settings written beside the player continue to the project's own and supply
+  the template's default for a project made without it (the editor's new project, the MCP tool's).
+  `Diligent.Player.Web`'s package carries the browser build as its build files, with `player.js`,
+  the page, the logo and `wgpu_native.c`, and the browser targets copy the page into the build, so
+  the generator no longer writes it; `Diligent.Player` carries the third-party notices and a
+  `buildTransitive` targets file that places them beside every player. PaperKid, copied out of the
+  checkout with a `NuGet.config` naming the local feed, exports for Linux64 (a NativeAOT player
+  that starts its run behaviour and scene, nothing in its log) and for the web, every engine
+  assembly restored from the feed; the web dist is not yet run in a browser.
 - **Not yet:**
   - the Export dialog's new card and rows are not yet seen by the user;
+  - the tool that exports is still a checkout's: the official plugins' manifests are read from its
+    `Code/Plugins`, which an editor distribution has elsewhere (S8);
+  - a first web publish (no `wwwroot/` in the generated player yet) also ships an unfingerprinted
+    `main.js`, identical to the fingerprinted one and referenced by nothing; a second does not;
+  - the WebScene browser sample does not link (Jolt's `JPH_RMat4_*` undefined), with or without
+    this step's changes;
   - the samples' Steam Deck presets named the Deck's template, built for its older glibc; a
     published Linux player links this machine's, so the Deck needs its own route;
   - an Android export refuses every game, its own package being one a template cannot carry
