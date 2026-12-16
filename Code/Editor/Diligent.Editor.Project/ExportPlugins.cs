@@ -84,9 +84,11 @@ public static class ExportPlugins
     /// template, and no template carries a project's package); else the template's, when it carries
     /// every plugin enabled there at a version at least the one the plugin's manifest names. Refused
     /// for an entry enabled on a platform its plugin does not support, a plugin in no package the
-    /// export can find, and a plugin the template lacks or carries older, each named.
+    /// export can find, and a plugin the template lacks or carries older, each named. For a
+    /// `published` player (compiled for the export) only the first two refuse, and `template` gives
+    /// only where the plugins' packages are.
     public static void ChoosePlayer(EditorProject project, ExportTemplate template, string platform,
-        PlayerChoice outChoice)
+        PlayerChoice outChoice, bool published = false)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(template);
@@ -116,6 +118,14 @@ public static class ExportPlugins
             }
 
             outChoice.Enabled.Add(entry.Id);
+
+            // A published player compiles in every plugin enabled on its platform, the project's
+            // own packages among them: no template's player has to carry one.
+            if (published)
+            {
+                continue;
+            }
+
             if (entry.Path.Length > 0)
             {
                 if (platform != BuildLayout.HostPlatformName)

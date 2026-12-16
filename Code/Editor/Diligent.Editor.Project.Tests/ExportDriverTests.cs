@@ -255,6 +255,20 @@ public sealed class ExportDriverTests
                 return false;
             }
 
+            // A browser build's publish: the site in wwwroot/, and the build's own files beside it.
+            if (preset.Platform == PlayerProject.WebPlatform)
+            {
+                System.IO.Directory.CreateDirectory(IoPath.Join(outDirectory, "wwwroot",
+                    "_framework"));
+                foreach (string file in new[] { "wwwroot/index.html", "wwwroot/main.js",
+                    "wwwroot/_framework/dotnet.native.wasm", "web.config" })
+                {
+                    File.WriteAllText(IoPath.Join(outDirectory, file), "published");
+                }
+
+                return true;
+            }
+
             System.IO.Directory.CreateDirectory(IoPath.Join(outDirectory, "runtimes"));
             foreach (string file in new[] { playerName, "libbar.so", playerName + ".pdb",
                 "libdxcompiler.so", "runtimes/extra.json" })
@@ -304,6 +318,35 @@ public sealed class ExportDriverTests
         Assert.False(dist.Exists(BuildLayout.ExecutableName(BuildLayout.PlayerBaseName)),
             "nor its player");
         Assert.True(dist.Exists(ProjectLayout.DistContentPak));
+        Assert.True(dist.Exists("Data/Engine/Shaders/shaders.dpak"));
+        Assert.Contains("published", result.PlayerReason, StringComparison.Ordinal);
+    }
+
+    /// A web export publishes from any desktop: the dist is the publish's site (its page, its
+    /// script, the runtime under _framework/) beside the web content, and nothing the publish made
+    /// outside the site.
+    [Fact]
+    public void APublishedWebPlayerShipsItsSiteBesideTheWebContent()
+    {
+        using ExportProjectFixture fx = new ExportProjectFixture("scratch_export_published_web");
+        ExportPreset preset = ExportProjectFixture.HostPreset("Web", "web");
+        preset.Platform = PlayerProject.WebPlatform;
+        preset.TemplateId = "no-such-template";
+        string dataRoot = ExportProjectFixture.DataRootPath();
+
+        StandInPublisher publisher = new StandInPublisher();
+        ExportResult result = new ExportResult();
+        Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Templates, fx.Builders,
+            fx.OutRoot, dataRoot, false, result, publisher: publisher).IsOk, result.Refusal);
+        NativeFileSystem dist = new NativeFileSystem(result.OutputDirectory);
+        Assert.True(dist.Exists("index.html"), "the page");
+        Assert.True(dist.Exists("main.js"), "its boot");
+        Assert.True(dist.Exists("_framework/dotnet.native.wasm"), "the runtime");
+        Assert.False(dist.Exists("web.config"), "nothing from outside the site");
+        Assert.False(dist.Exists("wwwroot"), "the site's files at the dist's root");
+        Assert.True(dist.Exists("Content-bc.pak"));
+        Assert.True(dist.Exists("Content-astc.pak"));
+        Assert.True(dist.Exists(ProjectLayout.DistManifestFile));
         Assert.True(dist.Exists("Data/Engine/Shaders/shaders.dpak"));
         Assert.Contains("published", result.PlayerReason, StringComparison.Ordinal);
     }

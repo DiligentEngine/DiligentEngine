@@ -60,6 +60,53 @@ public sealed class PlayerProjectTests
     {
         Assert.Equal("linux-x64", PlayerProject.RuntimeIdentifier("Linux64"));
         Assert.Equal("win-x64", PlayerProject.RuntimeIdentifier("Win64"));
-        Assert.Equal(string.Empty, PlayerProject.RuntimeIdentifier("Web"));
+        Assert.Equal("browser-wasm", PlayerProject.RuntimeIdentifier("Web"));
+        Assert.Equal(string.Empty, PlayerProject.RuntimeIdentifier("Android64"));
+
+        // The web player publishes from any desktop; another desktop's needs that desktop.
+        Assert.True(PlayerProject.Publishes("Web"));
+        Assert.False(PlayerProject.Publishes("Android64"));
+        Assert.False(PlayerProject.Publishes(OperatingSystem.IsWindows() ? "Linux64" : "Win64"));
+    }
+
+    [Fact]
+    public void TheWebProjectIsABrowserBuildWithTheWebPlayersSettings()
+    {
+        string text = PlayerProject.WebProjectText("Lantern",
+            "/engine/Code/Player/Diligent.Player.Web/Diligent.Player.Web.csproj",
+            ["/game/Code/Lantern/Lantern.Engine/Lantern.Engine.csproj"]);
+
+        Assert.Contains("<Project Sdk=\"Microsoft.NET.Sdk.WebAssembly\">", text,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "<Import Project=\"/engine/Code/Player/Diligent.Player.Web/browser/Diligent.Player.Web.props\" />",
+            text, StringComparison.Ordinal);
+        Assert.Contains(
+            "<Import Project=\"/engine/Code/Player/Diligent.Player.Web/browser/Diligent.Player.Web.targets\" />",
+            text, StringComparison.Ordinal);
+        Assert.Contains("<AssemblyName>Lantern</AssemblyName>", text, StringComparison.Ordinal);
+        Assert.Contains("<TrimmerRootAssembly Include=\"Lantern.Engine\" />", text,
+            StringComparison.Ordinal);
+
+        // The props come before the project's own settings and the targets after them.
+        Assert.True(text.IndexOf(".props", StringComparison.Ordinal)
+            < text.IndexOf("<PropertyGroup>", StringComparison.Ordinal));
+        Assert.True(text.IndexOf(".targets", StringComparison.Ordinal)
+            > text.IndexOf("</ItemGroup>", StringComparison.Ordinal));
+        Assert.DoesNotContain("PublishAot", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheWebMainLoadsThePartsWhateverTheRuntime()
+    {
+        string text = PlayerProject.ProgramText(PlayerProject.WebStartupCall,
+            ["/game/Code/Lantern/Lantern.Engine/Lantern.Engine.csproj"], [],
+            loadPartsAlways: true);
+
+        Assert.DoesNotContain("IsDynamicCodeSupported", text, StringComparison.Ordinal);
+        Assert.Contains("System.Reflection.Assembly.Load(\"Lantern.Engine\")", text,
+            StringComparison.Ordinal);
+        Assert.Contains("return Diligent.Player.Web.WebPlayerMain.Run(args);", text,
+            StringComparison.Ordinal);
     }
 }

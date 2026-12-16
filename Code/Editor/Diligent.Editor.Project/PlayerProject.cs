@@ -26,10 +26,14 @@ public readonly record struct PlayerBehaviorClass(string ClassName, string FullN
 /// finds them by looking through the code it loaded, and naming the type keeps it through
 /// trimming without reflection.
 ///
-/// A Release publish is NativeAOT, a Debug one framework-dependent and quick. The project says so
-/// itself: given on the command line, the property would reach every project the publish builds,
-/// the engine's source generator among them, and fail there. The parts' assemblies are trimming
-/// roots, so their initializers are kept.
+/// On the desktop a Release publish is NativeAOT, a Debug one framework-dependent and quick. The
+/// project says so itself: given on the command line, the property would reach every project the
+/// publish builds, the engine's source generator among them, and fail there. The parts' assemblies
+/// are trimming roots, so their initializers are kept.
+///
+/// The web player is a browser build: the WebAssembly SDK, Mono compiled ahead of time and
+/// emscripten's link, with the settings the web player's browser/ files give and its page
+/// (wwwroot/) copied beside the project. Its publish makes the site, in wwwroot/ under the output.
 public static class PlayerProject
 {
     /// Where the generated players go, under the project.
@@ -41,23 +45,37 @@ public static class PlayerProject
     public const string DesktopStartupProject =
         "Player/Diligent.Player.DesktopMain/Diligent.Player.DesktopMain.csproj";
 
+    /// The web player's startup and project, relative to the checkout's Code/ as the desktop's.
+    public const string WebStartupCall = "Diligent.Player.Web.WebPlayerMain.Run";
+
+    public const string WebStartupProject = "Player/Diligent.Player.Web/Diligent.Player.Web.csproj";
+
+    /// The web platform's tag.
+    public const string WebPlatform = "Web";
+
+    /// The folder a web player's publish puts its site in, under the publish output.
+    public const string WebSiteFolder = "wwwroot";
+
     /// The generated player's folder for `platform`.
     public static string Directory(string projectDirectory, string platform) =>
         IoPath.Join(projectDirectory, ExportDir, platform);
 
     /// The .NET runtime a platform's player is published for; empty for a platform this does not
-    /// publish yet (the web and Android, whose players are built differently).
+    /// publish yet (Android, whose player is built differently).
     public static string RuntimeIdentifier(string platform) => platform switch
     {
         "Linux64" => "linux-x64",
         "Win64" => "win-x64",
+        WebPlatform => "browser-wasm",
         _ => string.Empty,
     };
 
-    /// Whether an export for `platform` publishes its player here: a desktop platform's, on that
-    /// platform, since NativeAOT compiles for the operating system it runs on.
+    /// Whether an export for `platform` publishes its player here: a desktop platform's on that
+    /// platform, since NativeAOT compiles for the operating system it runs on, and the web's from
+    /// any desktop.
     public static bool Publishes(string platform) =>
-        (RuntimeIdentifier(platform).Length != 0) && (platform == PluginHost.HostPlatform);
+        (RuntimeIdentifier(platform).Length != 0)
+        && ((platform == PluginHost.HostPlatform) || (platform == WebPlatform));
 
     /// Writes the player for `platform` and answers its project file. `assemblyName` is the
     /// player's own (the dist's executable is named after it); `classes` the game's behaviour
@@ -77,8 +95,9 @@ public static class PlayerProject
             return Result.Fail(ErrorCode.NotSupported);
         }
 
+        bool web = platform == WebPlatform;
         string code = IoPath.Join(checkout, "Code");
-        string startup = IoPath.Join(code, DesktopStartupProject);
+        string startup = IoPath.Join(code, web ? WebStartupProject : DesktopStartupProject);
         if (!FileSystem.FileExists(startup))
         {
             error = $"no player startup in '{code}'";
@@ -100,15 +119,56 @@ public static class PlayerProject
 
         string folder = IoPath.Join(Directory(projectDirectory, platform), assemblyName);
         projectFile = IoPath.Join(folder, $"{assemblyName}.csproj");
-        if (!ProjectBuild.WriteIfChanged(projectFile, ProjectText(assemblyName, startup, parts))
+        string text = web
+            ? WebProjectText(assemblyName, startup, parts)
+            : ProjectText(assemblyName, startup, parts);
+        if (!ProjectBuild.WriteIfChanged(projectFile, text)
             || !ProjectBuild.WriteIfChanged(IoPath.Join(folder, "Program.cs"),
-                ProgramText(DesktopStartupCall, parts, classes)))
+                ProgramText(web ? WebStartupCall : DesktopStartupCall, parts, classes,
+                    loadPartsAlways: web))
+            || (web && !WritePage(checkout, IoPath.Join(folder, WebSiteFolder), out error)))
         {
-            error = $"could not write the player in '{folder}'";
+            if (error.Length == 0)
+            {
+                error = $"could not write the player in '{folder}'";
+            }
+
             return Result.Fail(ErrorCode.Internal);
         }
 
         return Result.Ok;
+    }
+
+    /// The files of the web player's page, from its project's wwwroot/, and the engine's logo its
+    /// loading card shows.
+    private static bool WritePage(string checkout, string siteFolder, out string error)
+    {
+        error = string.Empty;
+        string page = IoPath.Join(checkout, "Code", IoPath.GetDirectoryName(WebStartupProject)!,
+            WebSiteFolder);
+        List<string> sources = [];
+        _ = FileSystem.ListDirectory(page, (name, isDirectory) =>
+        {
+            if (!isDirectory)
+            {
+                sources.Add(IoPath.Join(page, name.ToString()));
+            }
+        });
+
+        sources.Add(IoPath.Join(checkout, "Data", "Branding", BuildLayout.WebLogoName));
+        foreach (string source in sources)
+        {
+            List<byte> content = [];
+            if (FileSystem.ReadFile(source, content).IsError
+                || !ProjectBuild.WriteIfChanged(IoPath.Join(siteFolder, IoPath.GetFileName(source)),
+                    Encoding.UTF8.GetString(content.ToArray())))
+            {
+                error = $"could not copy the web page's '{IoPath.GetFileName(source)}'";
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// The player's project: the startup and every part by path, the parts as trimming roots,
@@ -136,6 +196,45 @@ public static class PlayerProject
             "    <AllowedReferenceRelatedFileExtensions>.dll.config</AllowedReferenceRelatedFileExtensions>\n");
         _ = text.Append("    <DebugType>none</DebugType>\n");
         _ = text.Append("  </PropertyGroup>\n\n");
+        AppendReferences(text, startupProject, parts);
+        _ = text.Append("</Project>\n");
+        return text.ToString();
+    }
+
+    /// The web player's project: a browser build with the web player's settings (its browser/
+    /// props and targets, which gather the native code the references need for the link), the
+    /// startup and every part by path, the parts as trimming roots.
+    public static string WebProjectText(string assemblyName, string startupProject,
+        IReadOnlyList<string> parts)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+        // Beside the startup's project, with its separators: MSBuild takes either.
+        int slash = startupProject.LastIndexOfAny(['/', '\\']);
+        string build = $"{startupProject[..(slash + 1)]}browser/{IoPath.GetFileNameWithoutExtension(startupProject)}";
+        StringBuilder text = new StringBuilder();
+        _ = text.Append("<Project Sdk=\"Microsoft.NET.Sdk.WebAssembly\">\n\n");
+        _ = text.AppendFormat(CultureInfo.InvariantCulture,
+            "  <Import Project=\"{0}.props\" />\n\n", build);
+        _ = text.Append("  <PropertyGroup>\n");
+        _ = text.Append("    <TargetFramework>net11.0</TargetFramework>\n");
+        _ = text.Append("    <OutputType>Exe</OutputType>\n");
+        _ = text.Append("    <Nullable>enable</Nullable>\n");
+        _ = text.Append("    <ImplicitUsings>disable</ImplicitUsings>\n");
+        _ = text.AppendFormat(CultureInfo.InvariantCulture,
+            "    <AssemblyName>{0}</AssemblyName>\n", assemblyName);
+        _ = text.Append("    <DebugType>none</DebugType>\n");
+        _ = text.Append("  </PropertyGroup>\n\n");
+        AppendReferences(text, startupProject, parts);
+        _ = text.AppendFormat(CultureInfo.InvariantCulture,
+            "  <Import Project=\"{0}.targets\" />\n\n", build);
+        _ = text.Append("</Project>\n");
+        return text.ToString();
+    }
+
+    /// The startup and every part by path, and the parts as trimming roots.
+    private static void AppendReferences(StringBuilder text, string startupProject,
+        IReadOnlyList<string> parts)
+    {
         _ = text.Append("  <ItemGroup>\n");
         _ = text.AppendFormat(CultureInfo.InvariantCulture,
             "    <ProjectReference Include=\"{0}\" />\n", startupProject);
@@ -154,14 +253,14 @@ public static class PlayerProject
         }
 
         _ = text.Append("  </ItemGroup>\n\n");
-        _ = text.Append("</Project>\n");
-        return text.ToString();
     }
 
     /// The player's Main, in the global namespace, where a game's own classes are: a namespace
-    /// named after the game would collide with a class of that name.
+    /// named after the game would collide with a class of that name. `loadPartsAlways` for a
+    /// runtime that never runs a module's initializer before its assembly loads (the web's Mono);
+    /// else the parts load by name only under the JIT.
     public static string ProgramText(string startupCall, IReadOnlyList<string> parts,
-        IReadOnlyList<PlayerBehaviorClass> classes)
+        IReadOnlyList<PlayerBehaviorClass> classes, bool loadPartsAlways = false)
     {
         ArgumentNullException.ThrowIfNull(parts);
         ArgumentNullException.ThrowIfNull(classes);
@@ -170,18 +269,28 @@ public static class PlayerProject
         _ = text.Append("    private static int Main(string[] args)\n    {\n");
         if (parts.Count > 0)
         {
-            _ = text.Append("        // Under NativeAOT every compiled module's initializer runs at startup; under the\n");
-            _ = text.Append("        // JIT a part's runs only when its assembly loads, so there they load by name.\n");
-            _ = text.Append("        if (System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported)\n");
-            _ = text.Append("        {\n");
+            string indent = "        ";
+            if (loadPartsAlways)
+            {
+                _ = text.Append("        // A part's module initializer runs only when its assembly loads, so they load by name.\n");
+            }
+            else
+            {
+                _ = text.Append("        // Under NativeAOT every compiled module's initializer runs at startup; under the\n");
+                _ = text.Append("        // JIT a part's runs only when its assembly loads, so there they load by name.\n");
+                _ = text.Append("        if (System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported)\n");
+                _ = text.Append("        {\n");
+                indent = "            ";
+            }
+
             foreach (string part in parts)
             {
                 _ = text.AppendFormat(CultureInfo.InvariantCulture,
-                    "            System.Runtime.CompilerServices.RuntimeHelpers.RunModuleConstructor(System.Reflection.Assembly.Load(\"{0}\").ManifestModule.ModuleHandle);\n",
-                    AssemblyOf(part));
+                    "{0}System.Runtime.CompilerServices.RuntimeHelpers.RunModuleConstructor(System.Reflection.Assembly.Load(\"{1}\").ManifestModule.ModuleHandle);\n",
+                    indent, AssemblyOf(part));
             }
 
-            _ = text.Append("        }\n\n");
+            _ = text.Append(loadPartsAlways ? "\n" : "        }\n\n");
         }
 
         foreach (PlayerBehaviorClass behavior in classes)

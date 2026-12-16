@@ -855,12 +855,15 @@ public static class ExportDriver
     {
         // A PUBLISHED PLAYER compiles the game in, whatever the preset's kind or template: it is the
         // player this platform's export ships when the caller publishes one. The host's template
-        // stands in only for what the export reads of its plugins' packages.
+        // stands in only for what the export reads of its plugins' packages, which are the same
+        // files whichever platform the player is for.
         bool publish = (publisher != null) && !contentOnly
             && PlayerProject.Publishes(preset.Platform);
+        bool web = ExportStaging.IsWebPlatform(preset.Platform);
         ExportTemplate? template = contentOnly
             ? null
-            : (publish ? templates.Host(preset.Platform) : null) ?? templates.Resolve(preset);
+            : (publish ? templates.Host(BuildLayout.HostPlatformName) : null)
+                ?? templates.Resolve(preset);
         if ((template == null) && !contentOnly)
         {
             GlobalLogger.Log(LogLevel.Error,
@@ -892,7 +895,7 @@ public static class ExportDriver
         PlayerChoice choice = new PlayerChoice();
         if (template != null)
         {
-            ExportPlugins.ChoosePlayer(project, template, preset.Platform, choice);
+            ExportPlugins.ChoosePlayer(project, template, preset.Platform, choice, publish);
         }
 
         // The preset says which kind of export it is: a template export ships the template's player,
@@ -996,6 +999,14 @@ public static class ExportDriver
         string outName = (template != null)
             ? ExportStaging.PlayerOutputName(preset.Platform, preset.PlayerName, template.PlayerBinary)
             : string.Empty;
+
+        // A published web player is a site whose page is index.html, which a server gives for the
+        // folder; the name here is only its assembly's, as a desktop export would name it.
+        if (publish && web)
+        {
+            outName = ExportStaging.PlayerOutputName(BuildLayout.HostPlatformName,
+                preset.PlayerName, template!.PlayerBinary);
+        }
         string publishDirectory = string.Empty;
         if (publish)
         {
@@ -1194,8 +1205,10 @@ public static class ExportDriver
         onProgress?.Invoke("Staging player...", 0.93f);
         if (publish)
         {
-            if (!StagePublished(publishDirectory, result.OutputDirectory, preset.StageSymbols,
-                result))
+            string site = web
+                ? IoPath.Join(publishDirectory, PlayerProject.WebSiteFolder)
+                : publishDirectory;
+            if (!StagePublished(site, result.OutputDirectory, preset.StageSymbols, result))
             {
                 return Result.Fail(ErrorCode.Internal);
             }

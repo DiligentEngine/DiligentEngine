@@ -20,7 +20,8 @@ public interface IPlayerPublisher
 
 /// The player published for the export: PlayerProject's generated project, the game's behaviour
 /// classes described as the cook describes them, published by dotnet for the preset's platform.
-/// A Debug preset publishes framework-dependent; any other a Release NativeAOT player.
+/// On the desktop a Debug preset publishes framework-dependent, any other a Release NativeAOT
+/// player; the web player is always a Release browser build.
 public sealed class PublishedPlayer : IPlayerPublisher
 {
     /// How long a publish may take: a first NativeAOT publish compiles the whole engine.
@@ -53,7 +54,10 @@ public sealed class PublishedPlayer : IPlayerPublisher
             return false;
         }
 
-        string configuration = (preset.EffectiveConfig == "Debug") ? "Debug" : "Release";
+        // The web player is compiled ahead of time whatever the preset (the browser needs it), so
+        // it publishes as Release, the build every browser run has been checked with.
+        string configuration = ((preset.EffectiveConfig == "Debug")
+            && (preset.Platform != PlayerProject.WebPlatform)) ? "Debug" : "Release";
         GlobalLogger.Log(LogLevel.Information,
             $"Export: publishing the player ({configuration}, {PlayerProject.RuntimeIdentifier(preset.Platform)})");
         BehaviorBuildResult published = BehaviorProjectBuilder.Publish(projectFile, configuration,
