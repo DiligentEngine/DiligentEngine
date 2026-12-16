@@ -18,12 +18,16 @@ namespace Diligent.Scenes.Resource;
 /// not its default has to say so.
 [IdReference(typeof(SceneDocument))]
 [Reflect]
-public struct SceneRef : IEquatable<SceneRef>
+public struct SceneRef : IEquatable<SceneRef>, IReferenceId
 {
     /// The scene's id; nil names none.
     public Guid Id;
 
     public SceneRef(Guid id) => Id = id;
+
+    readonly Guid IReferenceId.ReferenceId => Id;
+
+    void IReferenceId.Point(Guid id, ResourceManager? resources) => Id = id;
 
     /// Whether it names a scene.
     public readonly bool IsSet => Id != Guid.Empty;

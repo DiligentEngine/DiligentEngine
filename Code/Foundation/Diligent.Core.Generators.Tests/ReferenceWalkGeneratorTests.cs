@@ -22,6 +22,16 @@ public class ReferenceWalkGeneratorTests
             {
                 public Guid Id;
             }
+
+            public sealed class IdReferenceAttribute : Attribute
+            {
+            }
+
+            [IdReference]
+            public struct SceneRef
+            {
+                public Guid Id;
+            }
         }
 
         namespace Diligent.Scenes
@@ -55,6 +65,7 @@ public class ReferenceWalkGeneratorTests
                 public Diligent.Resource.Ref<Mesh> Skeleton;
                 public Diligent.Scenes.EntityRef Target;
                 public List<Diligent.Scenes.EntityRef>? Meshes;
+                public Diligent.Resource.SceneRef Next;
                 public int Count;
 
                 [Hidden]
@@ -76,6 +87,9 @@ public class ReferenceWalkGeneratorTests
         Assert.Contains("visitor.Resource(ref value.@Skeleton.Id);", text, StringComparison.Ordinal);
         Assert.Contains("visitor.Entity(ref value.@Target.Id);", text, StringComparison.Ordinal);
         Assert.Contains("var list = value.@Meshes;", text, StringComparison.Ordinal);
+
+        // An id reference names an asset nothing binds, visited as one.
+        Assert.Contains("visitor.IdReference(ref value.@Next.Id);", text, StringComparison.Ordinal);
         Assert.DoesNotContain("Cache", text, StringComparison.Ordinal);
 
         // A type that holds no references has no walk.
@@ -227,6 +241,10 @@ public class ReferenceWalkGeneratorTests
         public int Resources { get; private set; }
 
         public void Resource(ref Guid id) => Resources++;
+
+        public void IdReference(ref Guid id)
+        {
+        }
 
         public void Entity(ref Guid id)
         {

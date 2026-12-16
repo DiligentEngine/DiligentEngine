@@ -5,13 +5,16 @@ using System.Runtime.CompilerServices;
 namespace Diligent.Core.Reflection;
 
 /// What a reference walk is told of each reference it meets, by the reference's id, which it may
-/// change: a resource reference (a Ref&lt;T&gt;) and an entity reference (an EntityRef). Both
-/// are named by their guid alone, so this module needs neither type.
+/// change: a resource reference (a Ref&lt;T&gt;), an entity reference (an EntityRef), and an id
+/// reference ([IdReference], an asset named by its guid that nothing binds: a SceneRef). Each is
+/// named by its guid alone, so this module needs none of the types.
 public interface IReferenceVisitor
 {
     void Resource(ref Guid id);
 
     void Entity(ref Guid id);
+
+    void IdReference(ref Guid id);
 }
 
 /// A generated walk over one type's references: its own fields, the structs they hold and the

@@ -16,13 +16,28 @@ namespace Diligent.Resource;
 /// The direct object is BORROWED: whoever created it owns it and must outlive this. A stored
 /// binding is retained and forgotten by the component that holds it, as it was in the Beef, so
 /// the handle knows something is watching it.
-public struct Ref<T> : IResourceId
+public struct Ref<T> : IReferenceId
     where T : class
 {
     /// The serialized identity. Nil means unset, or an object that only exists in code.
     public Guid Id;
 
-    readonly Guid IResourceId.ResourceId => Id;
+    readonly Guid IReferenceId.ReferenceId => Id;
+
+    /// Points it at id, then binds it through resources, or with none drops the stale binding so
+    /// the next resolve binds the new id.
+    void IReferenceId.Point(Guid id, ResourceManager? resources)
+    {
+        Id = id;
+        if (resources is not null)
+        {
+            Rebind(resources);
+        }
+        else
+        {
+            ClearBinding();
+        }
+    }
 
     private Proxy<T> m_proxy;
     private T? m_direct;
@@ -117,9 +132,15 @@ public struct Ref<T> : IResourceId
     }
 }
 
-/// A resource reference's identity, whatever it names: what reads a lone Ref&lt;T&gt; as an
-/// object without naming T.
-internal interface IResourceId
+/// A reference-shaped value's identity, read and pointed elsewhere without naming its type: a
+/// Ref&lt;T&gt; whatever T, or an id reference ([IdReference]). What generic tooling (an agent's
+/// component_set, the inspector's picker) changes, through the value BOXED: a call on the box
+/// changes the box, which the caller writes back where it came from.
+public interface IReferenceId
 {
-    Guid ResourceId { get; }
+    Guid ReferenceId { get; }
+
+    /// Names id instead; a Ref&lt;T&gt; binds it through resources when given (an id reference
+    /// takes the id alone).
+    void Point(Guid id, ResourceManager? resources);
 }

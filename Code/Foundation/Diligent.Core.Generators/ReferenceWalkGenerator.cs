@@ -7,7 +7,8 @@ using Microsoft.CodeAnalysis;
 namespace Diligent.Core.Generators;
 
 /// Emits a reference walk for every type a project declares that holds references: each
-/// resource reference (Ref&lt;T&gt;) and entity reference (EntityRef) it holds, in its own fields,
+/// resource reference (Ref&lt;T&gt;), entity reference (EntityRef) and id reference (a struct
+/// marked [IdReference], such as SceneRef) it holds, in its own fields,
 /// in the structs those hold and in the elements of its lists, visited by reference so a visitor
 /// can change an id in place (a prefab instance remapping its references to its own entities),
 /// and registered with ReferenceWalk from a module initializer.
@@ -35,6 +36,7 @@ public sealed class ReferenceWalkGenerator : IIncrementalGenerator
     private const string WalkTypeName = "Diligent.Core.Reflection.ReferenceWalk";
     private const string WalkedAttributeName = "Diligent.Core.Reflection.ReferenceWalkedAttribute";
     private const string HiddenAttributeName = "Diligent.Core.HiddenAttribute";
+    private const string IdReferenceAttributeName = "Diligent.Resource.IdReferenceAttribute";
 
     private const string Walk = "global::Diligent.Core.Reflection.ReferenceWalk";
     private const string Visitor = "global::Diligent.Core.Reflection.IReferenceVisitor";
@@ -187,13 +189,23 @@ public sealed class ReferenceWalkGenerator : IIncrementalGenerator
                     _ = source.AppendLine($"        visitor.Entity(ref {field}.Id);");
                     break;
 
+                case StepKind.IdReference:
+                    _ = source.AppendLine($"        visitor.IdReference(ref {field}.Id);");
+                    break;
+
                 case StepKind.Struct:
                     _ = source.AppendLine($"        {Walk}.Walk(ref {field}, visitor);");
                     break;
 
                 case StepKind.ResourceList:
                 case StepKind.EntityList:
-                    string call = (step.Kind == StepKind.ResourceList) ? "Resource" : "Entity";
+                case StepKind.IdReferenceList:
+                    string call = step.Kind switch
+                    {
+                        StepKind.ResourceList => "Resource",
+                        StepKind.EntityList => "Entity",
+                        _ => "IdReference",
+                    };
                     _ = source.AppendLine("        {");
                     _ = source.AppendLine($"            var list = {field};");
                     _ = source.AppendLine("            if (list is not null)");
@@ -245,9 +257,11 @@ public sealed class ReferenceWalkGenerator : IIncrementalGenerator
     {
         Resource,
         Entity,
+        IdReference,
         Struct,
         ResourceList,
         EntityList,
+        IdReferenceList,
         StructList,
         ObjectList,
     }
@@ -352,6 +366,10 @@ public sealed class ReferenceWalkGenerator : IIncrementalGenerator
             {
                 kind = StepKind.Entity;
             }
+            else if (IsIdReference(type))
+            {
+                kind = StepKind.IdReference;
+            }
             else if (IsList(type, out ITypeSymbol? element))
             {
                 if (IsHidden(field))
@@ -366,6 +384,10 @@ public sealed class ReferenceWalkGenerator : IIncrementalGenerator
                 else if (IsEntity(element!))
                 {
                     kind = StepKind.EntityList;
+                }
+                else if (IsIdReference(element!))
+                {
+                    kind = StepKind.IdReferenceList;
                 }
                 else if (IsPlainStruct(element!) && Walks(element!))
                 {
@@ -391,7 +413,8 @@ public sealed class ReferenceWalkGenerator : IIncrementalGenerator
 
             // A list is only read, so a readonly one is fine as it is; anything passed by
             // reference has to be writable.
-            bool byReference = kind is StepKind.Resource or StepKind.Entity or StepKind.Struct;
+            bool byReference = kind is StepKind.Resource or StepKind.Entity
+                or StepKind.IdReference or StepKind.Struct;
             bool direct = Accessible(field) && !(byReference && field.IsReadOnly);
             if (!direct)
             {
@@ -473,6 +496,12 @@ public sealed class ReferenceWalkGenerator : IIncrementalGenerator
         private static bool IsEntity(ITypeSymbol type) =>
             type is INamedTypeSymbol named && (named.Name == "EntityRef") && (named.Arity == 0)
                 && (named.ContainingNamespace?.ToDisplayString() == "Diligent.Scenes");
+
+        /// A struct marked [IdReference]: an asset named by its Id alone (a SceneRef).
+        private static bool IsIdReference(ITypeSymbol type) =>
+            (type.TypeKind == TypeKind.Struct)
+                && type.GetAttributes().Any(a =>
+                    a.AttributeClass?.ToDisplayString() == IdReferenceAttributeName);
 
         private static bool IsList(ITypeSymbol type, out ITypeSymbol? element)
         {

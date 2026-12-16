@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 
@@ -196,7 +195,6 @@ public abstract class SceneSystem
     /// those in ResolveResources would load every one with the scene, so they are reported here
     /// instead, for what follows references without loading them (a pruned export's reach). A
     /// system that names nothing it does not bind adds nothing.
-    [RequiresUnreferencedCode("A manager's walk of its components reflects; see open question 6.")]
     public virtual void CollectUnboundReferences(List<Guid> outIds)
     {
     }

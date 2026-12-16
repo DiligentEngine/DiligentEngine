@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
 
@@ -70,45 +70,38 @@ public class SerializableComponentManager<T> : ComponentManager<T>
     public override string SerializationTypeId { get; }
 
     /// The ids its components name by an id reference (a field naming a scene): nothing binds them,
-    /// so a pruned export learns of them here and keeps what they name. A component's own fields,
-    /// read through its reflection; one nested in a struct or a list is not looked into.
-    ///
-    /// The Beef walked the pool once per id bearing field and read the value at the field's OFFSET
-    /// through a pointer into the component. A managed component has no stable address and no
-    /// offset to add, so the component is boxed once per visit and the field read off the box. The
-    /// walk is the same shape: the fields are found once, outside the per component loop.
-    [RequiresUnreferencedCode("Walks the component's fields by reflection; see open question 6.")]
+    /// so a pruned export learns of them here and keeps what they name. Read by each component's
+    /// generated walk (ReferenceWalk), nested structs and lists included.
     public override void CollectUnboundReferences(List<Guid> outIds)
     {
         ArgumentNullException.ThrowIfNull(outIds);
 
-        List<FieldInfo> idFields = [];
-        foreach (FieldInfo field in typeof(T).GetFields(BindingFlags.Public
-            | BindingFlags.NonPublic | BindingFlags.Instance))
+        IdReferences named = new IdReferences(outIds);
+        ForEach((ref T component, EntityHandle owner) => ReferenceWalk.Walk(ref component, named));
+    }
+
+    /// Takes each id reference's id it is shown, nil ones left out.
+    private sealed class IdReferences : IReferenceVisitor
+    {
+        private readonly List<Guid> m_ids;
+
+        public IdReferences(List<Guid> ids) => m_ids = ids;
+
+        public void Resource(ref Guid id)
         {
-            if (ReferenceShape.IsIdReference(field.FieldType))
-            {
-                idFields.Add(field);
-            }
         }
 
-        if (idFields.Count == 0)
+        public void Entity(ref Guid id)
         {
-            return;
         }
 
-        ForEach((ref T component, EntityHandle owner) =>
+        public void IdReference(ref Guid id)
         {
-            object box = component;
-            foreach (FieldInfo field in idFields)
+            if (id != Guid.Empty)
             {
-                if (ReferenceShape.Id(field.GetValue(box)).TryGetValue(out Guid id)
-                    && (id != Guid.Empty))
-                {
-                    outIds.Add(id);
-                }
+                m_ids.Add(id);
             }
-        });
+        }
     }
 
     public override void WriteComponent(ISerializer ar, EntityHandle entity)

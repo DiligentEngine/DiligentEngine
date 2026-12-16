@@ -14,12 +14,13 @@ internal sealed class TestDocument
 
 /// A field naming a TestDocument by its id: an id reference.
 [IdReference(typeof(TestDocument))]
-internal struct TestDocumentRef
+internal struct TestDocumentRef : IReferenceId
 {
-    // Written only through ReferenceShape, by name: that is the point of the shape.
-#pragma warning disable CS0649 // Field is never assigned to
     public Guid Id;
-#pragma warning restore CS0649 // Field is never assigned to
+
+    readonly Guid IReferenceId.ReferenceId => Id;
+
+    void IReferenceId.Point(Guid id, ResourceManager? resources) => Id = id;
 }
 
 /// What a component stores, and what of it reaches the file.
@@ -46,7 +47,7 @@ public class RefTests
         Assert.False(ReferenceShape.IsIdReference(typeof(Guid)));
 
         // The BOX is what Assign writes, so the caller unboxes it back. The Beef wrote through
-        // the value's address; C# reflection has none.
+        // the value's address; a boxed value has none.
         object boxed = new TestDocumentRef();
         Assert.True(ReferenceShape.Assign(boxed, named, fixture.Manager).IsOk);
 

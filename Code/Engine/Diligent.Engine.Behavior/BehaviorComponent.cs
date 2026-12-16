@@ -96,8 +96,6 @@ public sealed class BehaviorComponentManager : ResourceBindingComponentManager<B
 
     /// Every behaviour's asset-valued overrides: a behaviour binds an asset itself when it uses
     /// it, so the post load pass leaves it unbound.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Matches the base, which walks a component\'s fields by reflection.")]
     public override void CollectUnboundReferences(List<Guid> outIds)
     {
         ArgumentNullException.ThrowIfNull(outIds);

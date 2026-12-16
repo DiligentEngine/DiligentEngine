@@ -435,7 +435,7 @@ public sealed class SceneLoadTests
     }
 
     /// Loads `Next` on its first fixed step, as a behaviour's level exit does.
-    private sealed class LevelExit : SceneSystem
+    internal sealed class LevelExit : SceneSystem
     {
         public ApplicationRun? Instance;
 

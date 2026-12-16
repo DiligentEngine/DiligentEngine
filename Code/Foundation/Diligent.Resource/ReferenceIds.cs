@@ -19,9 +19,9 @@ public static class ReferenceIds
     public static void Collect(object? value, HashSet<Guid> outIds)
     {
         ArgumentNullException.ThrowIfNull(outIds);
-        if (value is IResourceId reference)
+        if ((value is IReferenceId reference) && ReferenceShape.IsBound(value.GetType()))
         {
-            Add(reference.ResourceId, outIds);
+            Add(reference.ReferenceId, outIds);
             return;
         }
 
@@ -53,6 +53,10 @@ public static class ReferenceIds
         public void Resource(ref Guid id) => Add(id, m_ids);
 
         public void Entity(ref Guid id)
+        {
+        }
+
+        public void IdReference(ref Guid id)
         {
         }
     }

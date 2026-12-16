@@ -46,6 +46,10 @@ public static class PrefabEntityRefs
         {
         }
 
+        public void IdReference(ref Guid id)
+        {
+        }
+
         public void Entity(ref Guid id)
         {
             if ((id != Guid.Empty) && m_liveBySource.TryGetValue(id, out Guid live))
