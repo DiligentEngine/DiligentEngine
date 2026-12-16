@@ -91,9 +91,10 @@ public sealed partial class RenderFrame
             }
         }
 
+        DrawEmitState state = default;
         foreach (ResolvedDraw draw in CollectionsMarshal.AsSpan(m_pickResolved))
         {
-            DrawEmitter.EmitDraw(pass, draw);
+            DrawEmitter.EmitDraw(pass, draw, ref state);
         }
     }
 
@@ -187,9 +188,10 @@ public sealed partial class RenderFrame
             }
         }
 
+        DrawEmitState state = default;
         foreach (ResolvedDraw draw in CollectionsMarshal.AsSpan(m_prepassResolved))
         {
-            DrawEmitter.EmitDraw(encoder, draw);
+            DrawEmitter.EmitDraw(encoder, draw, ref state);
         }
     }
 
@@ -348,9 +350,10 @@ public sealed partial class RenderFrame
                 }
             }
 
+            DrawEmitState state = default;
             foreach (ResolvedDraw draw in CollectionsMarshal.AsSpan(m_shadowResolved))
             {
-                DrawEmitter.EmitDraw(encoder, draw);
+                DrawEmitter.EmitDraw(encoder, draw, ref state);
             }
         }
     }

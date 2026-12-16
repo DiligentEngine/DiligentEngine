@@ -17,6 +17,10 @@ internal sealed unsafe class RecordingRenderEncoder : IRenderCommandEncoder
 
     public int VertexBufferCount { get; private set; }
 
+    public int IndexBufferCount { get; private set; }
+
+    public int PushConstantCount { get; private set; }
+
     public uint LastIndexCount { get; private set; }
 
     public uint LastInstanceCount { get; private set; }
@@ -26,16 +30,14 @@ internal sealed unsafe class RecordingRenderEncoder : IRenderCommandEncoder
     public void SetBindGroup(uint index, BindGroupHandle group,
         ReadOnlySpan<uint> dynamicOffsets) => BindGroupCount++;
 
-    public void SetPushConstants(ShaderStage stages, uint offset, uint size, void* data)
-    {
-    }
+    public void SetPushConstants(ShaderStage stages, uint offset, uint size, void* data) =>
+        PushConstantCount++;
 
     public void SetVertexBuffer(uint slot, BufferHandle buffer, ulong offset = 0) =>
         VertexBufferCount++;
 
-    public void SetIndexBuffer(BufferHandle buffer, IndexFormat format, ulong offset = 0)
-    {
-    }
+    public void SetIndexBuffer(BufferHandle buffer, IndexFormat format, ulong offset = 0) =>
+        IndexBufferCount++;
 
     public void Draw(uint vertexCount, uint instanceCount = 1, uint firstVertex = 0,
         uint firstInstance = 0) => DrawCount++;
