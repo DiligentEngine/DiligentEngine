@@ -227,11 +227,13 @@ public static class ProjectBuild
     }
 
     /// The Engine parts' projects of the engine's own plugins (the checkout's Code/Plugins) that
-    /// `settings` enables on this host's platform, by absolute path, sorted, appended: what the
-    /// project's player links beside the stock startup. A project's own package is not one of them.
+    /// `settings` enables on `platform` (this host's when null), by absolute path, sorted,
+    /// appended: what the project's player links beside the stock startup. A project's own package
+    /// is not one of them.
     public static void EnginePluginParts(string checkout, ProjectSettings settings,
-        List<string> outParts)
+        List<string> outParts, string? platform = null)
     {
+        string target = platform ?? PluginHost.HostPlatform;
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(outParts);
         string plugins = IoPath.Join(checkout, "Code", "Plugins");
@@ -266,12 +268,12 @@ public static class ProjectBuild
                 continue;
             }
 
-            if ((entry.Platforms.Count > 0) && !entry.Platforms.Contains(PluginHost.HostPlatform))
+            if ((entry.Platforms.Count > 0) && !entry.Platforms.Contains(target))
             {
                 continue;
             }
 
-            if (manifest.FindPlatform(PluginHost.HostPlatform) == null)
+            if (manifest.FindPlatform(target) == null)
             {
                 continue;
             }
@@ -652,7 +654,7 @@ public static class ProjectBuild
     private static string Slashed(string path) => path.Replace('\\', '/');
 
     /// Writes `text` unless the file holds it already, making the folders on the way.
-    private static bool WriteIfChanged(string path, string text)
+    internal static bool WriteIfChanged(string path, string text)
     {
         List<byte> existing = [];
         if (FileSystem.ReadFile(path, existing).IsOk
