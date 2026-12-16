@@ -13,7 +13,7 @@ public static class Program
 {
     public static int Main(string[] args)
     {
-        WindowSettings windowSettings = new WindowSettings
+        WindowSettings windowSettings = WindowSettings.Create() with
         {
             Title = "Input Actions",
             Width = 1280,

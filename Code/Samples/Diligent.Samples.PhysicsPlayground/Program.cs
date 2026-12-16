@@ -15,7 +15,7 @@ public static class Program
 {
     public static int Main(string[] args)
     {
-        WindowSettings windowSettings = new WindowSettings
+        WindowSettings windowSettings = WindowSettings.Create() with
         {
             Title = "Physics Playground",
             Width = 1280,

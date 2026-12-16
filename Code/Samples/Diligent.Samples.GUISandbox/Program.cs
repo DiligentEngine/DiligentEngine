@@ -190,7 +190,7 @@ public static class Program
 
         app.SetScreenshots(ScreenshotOptions.FromArguments(args));
 
-        WindowSettings windowSettings = new WindowSettings
+        WindowSettings windowSettings = WindowSettings.Create() with
         {
             Title = "GUI Sandbox",
             Width = 960,

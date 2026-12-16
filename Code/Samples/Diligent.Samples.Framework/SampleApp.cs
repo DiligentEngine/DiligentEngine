@@ -299,7 +299,7 @@ public abstract class SampleApp : IDisposable
 
     private Result Initialize()
     {
-        WindowSettings settings = new WindowSettings
+        WindowSettings settings = WindowSettings.Create() with
         {
             Title = Title,
             Width = Width,

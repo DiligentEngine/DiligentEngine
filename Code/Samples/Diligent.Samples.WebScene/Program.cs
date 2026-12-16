@@ -26,7 +26,7 @@ public static class Program
         GlobalLogger.Init(new ConsoleLogger(LogLevel.Information, "WebScene"));
         try
         {
-            WindowSettings windowSettings = new WindowSettings
+            WindowSettings windowSettings = WindowSettings.Create() with
             {
                 Title = "WebScene",
                 Width = 1280,

@@ -21,14 +21,14 @@ public sealed class MultiWindowApp : IApplication
 
         // The MAIN window already has its render window from the host's start. This is the
         // second, opened at run time through the same call a detached panel makes.
-        WindowSettings windowSettings = new WindowSettings
+        WindowSettings windowSettings = WindowSettings.Create() with
         {
             Title = "MultiWindow - Detached",
             Width = 480,
             Height = 360,
         };
 
-        m_second = host.OpenWindow(windowSettings, new RenderWindowDesc());
+        m_second = host.OpenWindow(windowSettings, RenderWindowDesc.Create());
         Console.WriteLine("MultiWindow: two windows up - close the main window to exit.");
     }
 
