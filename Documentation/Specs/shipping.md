@@ -494,7 +494,10 @@ The steps:
   each type holding a `Ref<T>` or an `EntityRef`, and field accessors for each component, each
   `[Reflect]` type and the structs they hold (PORT_STATUS, open question 6). Checked by profile
   capture, since no window can be seen from here: bones upload as in a JIT player, the scene
-  still draws its meshes at 25 s, and Block1 logs no track warnings.
+  still draws its meshes at 25 s, and Block1 logs no track warnings. With these fixes all six
+  sample games, exported for Linux64 with NativeAOT players, were played and approved by the
+  user on 2026-12-16 (Lamplight, Masquerade, PaperKid, the Shader Gallery, Sky Hopper,
+  Snowline), each with nothing in its log.
 - **A published player is named after its game** when its preset names none; the stock player's
   name was the default while templates supplied the player.
 - **Not yet:**
