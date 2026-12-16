@@ -251,8 +251,6 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
     /// Answers an unassigned handle for every failure, and does so deliberately: a replicated
     /// spawn that cannot be resolved should produce NO entity rather than half of one, and the
     /// replication that follows applies transform and fields on top of whatever this returns.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A spawned component's entity references are remapped by reflection; see PrefabEntityRefs.")]
     public static EntityHandle ResolveNetworkPrefab(ResourceManager? resources, Scene scene,
         Guid prefab) => PrefabSpawnSystem.SpawnInto(scene, resources, prefab);
 
@@ -1331,8 +1329,6 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
 
     /// Reads the manager WHEN INVOKED, not when wired: it is made or handed over after
     /// construction, and the controller asks for this once.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "The spawn it answers with remaps entity references by reflection; see PrefabEntityRefs.")]
     private Func<Scene, Guid, NetworkId, EntityHandle> MakeSpawnResolver() =>
         (scene, prefab, id) => ResolveNetworkPrefab(Resources, scene, prefab);
 

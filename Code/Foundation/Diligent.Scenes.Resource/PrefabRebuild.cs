@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
@@ -30,8 +29,6 @@ public static class PrefabRebuild
     ///
     /// Its placement and its position among its siblings are kept, because those are
     /// properties of where the instance was PUT rather than of what it was changed into.
-    [RequiresUnreferencedCode("Respawning remaps a component's entity references by "
-        + "reflection; see PrefabEntityRefs.")]
     public static bool Revert(Scene scene, Guid rootEntityId, ReadOnlySpan<byte> payload,
         ScenePrefabs.PayloadResolver? resolver = null)
     {
@@ -100,8 +97,6 @@ public static class PrefabRebuild
     ///
     /// Each instance's overrides are captured BEFORE anything is destroyed, so a failure
     /// part way through cannot leave one stripped of what the user changed.
-    [RequiresUnreferencedCode("Respawning remaps a component's entity references by "
-        + "reflection; see PrefabEntityRefs.")]
     public static uint Rebuild(Scene scene, Guid prefabId, ReadOnlySpan<byte> payload,
         ScenePrefabs.PayloadResolver? resolver = null)
     {

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -211,7 +210,6 @@ public sealed class Scene : IDisposable
     ///
     /// A collected scene is pruned from the list here, which is the one place the weak references
     /// are walked.
-    [RequiresUnreferencedCode("A system's resource walk reflects; see open question 6.")]
     public static void CollectLiveResourceIds(HashSet<Guid> outIds)
     {
         List<Scene> scenes = [];
@@ -238,7 +236,6 @@ public sealed class Scene : IDisposable
 
     /// Makes the live scenes a holder of manager's resources (CollectLiveResourceIds), so what a
     /// loaded scene references is never released from under it. The id removes it.
-    [RequiresUnreferencedCode("A system's resource walk reflects; see open question 6.")]
     public static ulong HoldResources(ResourceManager manager)
     {
         ArgumentNullException.ThrowIfNull(manager);
@@ -281,7 +278,6 @@ public sealed class Scene : IDisposable
 
     /// Adds the resource ids this scene's systems reference (their components, their settings) to
     /// outIds.
-    [RequiresUnreferencedCode("A system's resource walk reflects; see open question 6.")]
     public void CollectResourceIds(HashSet<Guid> outIds)
     {
         foreach (SceneSystem system in m_sortedSystems)

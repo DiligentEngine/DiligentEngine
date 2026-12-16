@@ -14,6 +14,47 @@ namespace Diligent.Engine.Animation.Tests;
 /// proxies, and the picks that land one at a time still start playback.
 public sealed class SkeletalAnimationRefTests
 {
+    /// The animator's references, walked by its generated walk, which the player relies on: a
+    /// prefab instance's meshes and root motion target are remapped to its own entities by it,
+    /// and a scene holds the skeleton and the clip by it. A reflected walk found none of them in
+    /// a NativeAOT player.
+    [Fact]
+    public void TheAnimatorsWalkRemapsItsEntitiesInPlaceAndCollectsItsResources()
+    {
+        Guid template = Guid.NewGuid();
+        Guid live = Guid.NewGuid();
+        Guid outside = Guid.NewGuid();
+        Guid skeletonId = Guid.NewGuid();
+        Guid clipId = Guid.NewGuid();
+
+        using Scene scene = new Scene();
+        SkeletalAnimationComponentManager animators =
+            scene.AddSystem<SkeletalAnimationComponentManager>();
+        EntityHandle rig = scene.CreateEntity("Rig");
+        ref SkeletalAnimationComponent authoring = ref animators.Add(rig);
+        authoring.Skeleton.SetId(skeletonId);
+        authoring.Clip.SetId(clipId);
+        authoring.MeshEntities = [new EntityRef(template), new EntityRef(outside)];
+        authoring.RootMotionTarget = new EntityRef(template);
+
+        Assert.True(Diligent.Core.Reflection.ReferenceWalk.Has<SkeletalAnimationComponent>());
+
+        PrefabEntityRefs.Remap(animators, rig, new System.Collections.Generic.Dictionary<Guid, Guid>
+        {
+            [template] = live,
+        });
+
+        // Remapped where it lives, and a reference outside the prefab left alone.
+        SkeletalAnimationComponent remapped = animators.Get(rig);
+        Assert.Equal(live, remapped.MeshEntities![0].Id);
+        Assert.Equal(outside, remapped.MeshEntities[1].Id);
+        Assert.Equal(live, remapped.RootMotionTarget.Id);
+
+        System.Collections.Generic.HashSet<Guid> held = [];
+        animators.CollectResourceIds(held);
+        Assert.Equal([clipId, skeletonId], [.. System.Linq.Enumerable.Order(held)]);
+    }
+
     [Fact]
     public void ASceneRoundTripResolvesTheSkeletonAndClipThroughProxies()
     {

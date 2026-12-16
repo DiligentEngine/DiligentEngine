@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Resource;
@@ -45,8 +44,6 @@ public class PrefabSpawnSystem : SceneSystem
     /// The Beef defaulted its rotation parameter to the identity quaternion; a C# optional
     /// parameter takes a compile time constant and a struct is not one, so the default is an
     /// overload rather than a parameter. The same split is on the reference taking Spawn below.
-    [RequiresUnreferencedCode("A spawned component's entity references are remapped by "
-        + "reflection; see PrefabEntityRefs.")]
     public EntityHandle Spawn(Guid prefab, Float3 position, EntityHandle parent = default) =>
         Spawn(prefab, position, Quaternion.Identity, parent);
 
@@ -55,15 +52,11 @@ public class PrefabSpawnSystem : SceneSystem
     /// prefab not loaded yet is loaded now, synchronously, so the spawn is never a frame late. An
     /// unassigned handle when the prefab is unknown, deleted, its payload unreadable, or there is
     /// no source.
-    [RequiresUnreferencedCode("A spawned component's entity references are remapped by "
-        + "reflection; see PrefabEntityRefs.")]
     public EntityHandle Spawn(Guid prefab, Float3 position, Quaternion rotation,
         EntityHandle parent = default) =>
         Place(SpawnInto(m_scene, m_resources, prefab, parent), position, rotation);
 
     /// The same unrotated.
-    [RequiresUnreferencedCode("A spawned component's entity references are remapped by "
-        + "reflection; see PrefabEntityRefs.")]
     public EntityHandle Spawn(Ref<PrefabResource> prefab, Float3 position,
         EntityHandle parent = default) =>
         Spawn(prefab, position, Quaternion.Identity, parent);
@@ -71,8 +64,6 @@ public class PrefabSpawnSystem : SceneSystem
     /// Spawns the prefab a reference names, as Spawn by id does: from the prefab it is bound to,
     /// or, when it is not bound yet (or its load is still in flight), bound through the manager
     /// at once.
-    [RequiresUnreferencedCode("A spawned component's entity references are remapped by "
-        + "reflection; see PrefabEntityRefs.")]
     public EntityHandle Spawn(Ref<PrefabResource> prefab, Float3 position, Quaternion rotation,
         EntityHandle parent = default)
     {
@@ -92,8 +83,6 @@ public class PrefabSpawnSystem : SceneSystem
     /// when it is not yet, synchronously: a replicated spawn must produce its entity in the
     /// frame its message arrives, or the replication that follows names nothing. A prefab that
     /// does not load (unknown, deleted, evicted) is refused with the manager's warning.
-    [RequiresUnreferencedCode("A spawned component's entity references are remapped by "
-        + "reflection; see PrefabEntityRefs.")]
     public static EntityHandle SpawnInto(Scene? scene, ResourceManager? resources, Guid prefab,
         EntityHandle parent = default)
     {
@@ -110,8 +99,6 @@ public class PrefabSpawnSystem : SceneSystem
     /// the prefabs it nests resolved through <paramref name="payloads"/> (scoped to this spawn,
     /// so one nesting itself is refused), then the subtree's resources bound. Unassigned when
     /// <paramref name="prefab"/> is null or its payload unreadable.
-    [RequiresUnreferencedCode("A spawned component's entity references are remapped by "
-        + "reflection; see PrefabEntityRefs.")]
     public static EntityHandle SpawnInto(Scene? scene, ResourceManager? resources,
         PrefabPayloads? payloads, PrefabResource? prefab, EntityHandle parent = default)
     {

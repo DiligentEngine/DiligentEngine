@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Resource;
@@ -24,14 +23,10 @@ public static class ScenePrefabs
     /// loaded, binding each one the first time it is placed: a level placing one prefab fifty
     /// times reads it once, and a prefab edited and reloaded places as it now is. What a running
     /// game's scene loads use; the editor's authoring reads its sources instead.
-    [RequiresUnreferencedCode("Respawning applies an instance's overrides, which remaps entity "
-        + "references by reflection; see PrefabEntityRefs.")]
     public static void ResolveScenePrefabs(Scene scene, ResourceManager resources) =>
         ResolveScenePrefabs(scene, new PrefabPayloads(resources).Resolver);
 
     /// Respawns every parked descriptor, applying its deltas.
-    [RequiresUnreferencedCode("Respawning applies an instance's overrides, which remaps entity "
-        + "references by reflection; see PrefabEntityRefs.")]
     public static void ResolveScenePrefabs(Scene scene, PayloadResolver? resolver)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -81,8 +76,6 @@ public static class ScenePrefabs
     /// it. Either way the entities would otherwise be silently lost, so it spawns standalone
     /// and becomes a plain top level instance: a demoted instance is recoverable, a deleted
     /// one is not.
-    [RequiresUnreferencedCode("Respawning applies an instance's overrides, which remaps entity "
-        + "references by reflection; see PrefabEntityRefs.")]
     private static void SpawnOrphanedNested(Scene scene, List<PendingPrefabInstance> pending,
         PayloadResolver? resolver)
     {
@@ -115,8 +108,6 @@ public static class ScenePrefabs
         RestoreSiblingOrder(scene, order);
     }
 
-    [RequiresUnreferencedCode("Respawning applies an instance's overrides, which remaps entity "
-        + "references by reflection; see PrefabEntityRefs.")]
     private static EntityHandle Respawn(Scene scene, PendingPrefabInstance descriptor,
         PayloadResolver? resolver, List<PendingPrefabInstance>? sceneDeltas)
     {

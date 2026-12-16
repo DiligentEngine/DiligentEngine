@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core.Logging;
+using Diligent.Core.Reflection;
 using Diligent.Resource;
 
 namespace Diligent.Scenes;
@@ -212,6 +212,18 @@ public class ComponentManager<T> : ComponentManagerBase, IDisposable
         return true;
     }
 
+    public override bool VisitReferences(EntityHandle entity, IReferenceVisitor visitor)
+    {
+        ref T component = ref Edit(entity);
+        if (Unsafe.IsNullRef(ref component))
+        {
+            return false;
+        }
+
+        ReferenceWalk.Walk(ref component, visitor);
+        return true;
+    }
+
     public override void RemoveComponent(EntityHandle entity)
     {
         // A leaving one too: this is how it leaves.
@@ -374,14 +386,14 @@ public class ComponentManager<T> : ComponentManagerBase, IDisposable
     public void SetMarkCheck(ComponentMatches<T>? stillMatches) => m_markCheck = stillMatches;
 
     /// The settings block's ids, and every component's: each one's Ref&lt;T&gt; fields, read by
-    /// reflection, so whatever re-pointed one since it was bound is seen.
-    [RequiresUnreferencedCode("Walks a component's fields by reflection; see open question 6.")]
+    /// its generated walk, so whatever re-pointed one since it was bound is seen.
     public override void CollectResourceIds(HashSet<Guid> outIds)
     {
         base.CollectResourceIds(outIds);
-        for (int i = 0; i < m_dense.Count; i++)
+        Span<T> components = CollectionsMarshal.AsSpan(m_dense);
+        for (int i = 0; i < components.Length; i++)
         {
-            ReferenceIds.Collect(m_dense[i], outIds);
+            ReferenceIds.Collect(ref components[i], outIds);
         }
     }
 

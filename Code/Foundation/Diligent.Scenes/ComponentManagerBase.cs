@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 
 namespace Diligent.Scenes;
@@ -64,6 +65,10 @@ public abstract class ComponentManagerBase : SceneSystem
     /// asking the Edit form. Taking the value back is the same bargain without an address: the
     /// manager sees every write it hands out.
     public abstract bool SetComponentBoxed(EntityHandle entity, object value);
+
+    /// Walks entity's component's references in place (its generated walk, ReferenceWalk), and
+    /// MARKS it, as a write it hands out: a visitor may change an id. False when it has none.
+    public abstract bool VisitReferences(EntityHandle entity, IReferenceVisitor visitor);
 
     // ---- marking: which components were written, for one consumer that mirrors them ----
     // Off by default: a manager nobody reads marks from keeps no list. On, every write the manager

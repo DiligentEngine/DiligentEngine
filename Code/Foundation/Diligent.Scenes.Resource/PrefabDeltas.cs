@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using Diligent.Core;
 
 namespace Diligent.Scenes.Resource;
@@ -172,8 +171,6 @@ public static class PrefabDeltas
 
     /// Re-applies a descriptor's deltas onto a FRESHLY spawned instance, whose state maps
     /// the template's source ids to the live entities.
-    [RequiresUnreferencedCode("Remapping an override's entity references walks the component's "
-        + "fields by reflection; see PrefabEntityRefs.")]
     public static void Apply(Scene scene, PrefabInstanceState? state, PendingPrefabInstance delta)
     {
         ArgumentNullException.ThrowIfNull(scene);

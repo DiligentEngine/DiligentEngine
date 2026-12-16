@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Diligent.Resource.Tests;
 
-/// What a holder reads out of a value by reflection: every Ref&lt;T&gt; id, in a nested struct, in
+/// What a holder reads out of a value by its generated walk: every Ref&lt;T&gt; id, in a nested struct, in
 /// a list field's elements (an element object's fields too), never a nil id, and never through a
 /// [Hidden] list.
 [Collection("Resource")]

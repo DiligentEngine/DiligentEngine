@@ -162,7 +162,6 @@ public abstract class SceneSystem
     /// What a resource manager asks before it releases anything, so a scene's resources stay
     /// loaded while the scene is. A component manager adds its components' too; a system holding a
     /// resource another way overrides it.
-    [RequiresUnreferencedCode("Walks a settings block's fields by reflection; see open question 6.")]
     public virtual void CollectResourceIds(HashSet<Guid> outIds)
     {
         ArgumentNullException.ThrowIfNull(outIds);

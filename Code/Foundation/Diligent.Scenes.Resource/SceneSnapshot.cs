@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Serialization;
@@ -109,8 +108,6 @@ public sealed class SceneSnapshot
     ///
     /// <paramref name="resources"/> re-binds the component references immediately, which is the
     /// same pass a load runs; leaving it null defers that to the caller.
-    [RequiresUnreferencedCode("Resolving a kept prefab override remaps its entity references by "
-        + "reflection; see PrefabEntityRefs.")]
     public Result Restore(Scene scene, ResourceManager? resources = null)
     {
         ArgumentNullException.ThrowIfNull(scene);

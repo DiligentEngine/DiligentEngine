@@ -221,14 +221,10 @@ public sealed partial class NetworkController
     /// and a player who joins later gets it in the snapshot. The prefab's root needs a networked
     /// transform for its movement to follow. Unassigned on a client, offline, or for a prefab the
     /// scene cannot spawn.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A spawned prefab's entity references are remapped by reflection; see PrefabEntityRefs.")]
     public EntityHandle Spawn(Guid prefab, Float3 position) => SpawnFor(0, prefab, position);
 
     /// Host only: spawns as Spawn does, owned by `player` (nought the host), so that player's
     /// IsMine says yes for it and its owner shows on every peer.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A spawned prefab's entity references are remapped by reflection; see PrefabEntityRefs.")]
     public EntityHandle SpawnFor(int player, Guid prefab, Float3 position)
     {
         NetworkManager? endpoint = NetEndpoint;

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
@@ -174,8 +173,6 @@ public static class SceneResolve
     /// (its plugin absent), applied now that one has joined: the override on the member, and
     /// its references to the prefab's own members remapped to the instance's copies, as at
     /// spawn. An op still without a manager stays parked for the next arrival or the next save.
-    [RequiresUnreferencedCode("Remaps an override's entity references by reflection; see "
-        + "PrefabEntityRefs.")]
     public static void ResolveUnresolvedPrefabOps(Scene scene)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -230,8 +227,6 @@ public static class SceneResolve
     }
 
     /// Every parked record, against everything the scene now has.
-    [RequiresUnreferencedCode("Resolving a prefab override remaps its entity references by "
-        + "reflection; see PrefabEntityRefs.")]
     public static void ResolveAllUnresolvedRecords(Scene scene)
     {
         ArgumentNullException.ThrowIfNull(scene);

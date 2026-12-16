@@ -97,7 +97,7 @@ public sealed class BehaviorComponentManager : ResourceBindingComponentManager<B
     /// Every behaviour's asset-valued overrides: a behaviour binds an asset itself when it uses
     /// it, so the post load pass leaves it unbound.
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Matches the base, which walks a settings block's fields by reflection.")]
+        "Matches the base, which walks a component\'s fields by reflection.")]
     public override void CollectUnboundReferences(List<Guid> outIds)
     {
         ArgumentNullException.ThrowIfNull(outIds);
@@ -117,10 +117,8 @@ public sealed class BehaviorComponentManager : ResourceBindingComponentManager<B
     }
 
     /// Every behaviour's class, and the assets its overrides name: the behaviours are a list the
-    /// reflection walk does not follow, so they are reported here. An asset an override names
+    /// reference walk does not follow, so they are reported here. An asset an override names
     /// stays loaded while the scene is, so a behaviour that binds it when it uses it finds it so.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Matches the base, which walks a settings block's fields by reflection.")]
     public override void CollectResourceIds(HashSet<Guid> outIds)
     {
         ArgumentNullException.ThrowIfNull(outIds);

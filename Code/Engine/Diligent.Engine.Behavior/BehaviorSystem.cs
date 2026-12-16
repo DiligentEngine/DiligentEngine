@@ -141,13 +141,11 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
 
     /// The Level's asset-valued overrides, which a behaviour binds itself.
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Matches the base, which walks a settings block's fields by reflection.")]
+        "Matches the base, which walks a component\'s fields by reflection.")]
     public override void CollectUnboundReferences(List<Guid> outIds) =>
         BehaviorPropertyOverride.CollectAssetIds(m_settings.Overrides, outIds);
 
     /// The Level's class and the assets its overrides name: held while the scene is loaded.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Matches the base, which walks a settings block's fields by reflection.")]
     public override void CollectResourceIds(HashSet<Guid> outIds)
     {
         ArgumentNullException.ThrowIfNull(outIds);

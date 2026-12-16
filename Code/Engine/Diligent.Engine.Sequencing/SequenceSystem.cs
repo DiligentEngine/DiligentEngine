@@ -48,8 +48,6 @@ public sealed class SequenceSystem : SceneSystem, IDisposable
 
     public override void ResolveResources(ResourceManager manager) => m_resources = manager;
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Matches the base, which walks a settings block's fields; this override walks none.")]
     public override void CollectResourceIds(HashSet<Guid> outIds)
     {
         ArgumentNullException.ThrowIfNull(outIds);

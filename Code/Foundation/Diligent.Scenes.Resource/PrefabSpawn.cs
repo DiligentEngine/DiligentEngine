@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
@@ -36,8 +35,6 @@ public static class PrefabSpawn
     /// <paramref name="sceneDeltas"/> are the scene's own records for those nested instances,
     /// layered over the owner's customisation of them. <paramref name="spawnNested"/> false stops
     /// the walk at this level, which is how a nested spawn avoids recursing into itself.
-    [RequiresUnreferencedCode("A spawned component's entity references are remapped by "
-        + "reflection; see PrefabEntityRefs.")]
     public static EntityHandle Spawn(Scene scene, IStream payload, Guid prefabId,
         EntityHandle parent = default, Dictionary<Guid, Guid>? preassigned = null,
         ScenePrefabs.PayloadResolver? resolver = null,
@@ -103,8 +100,6 @@ public static class PrefabSpawn
     ///
     /// Anything else is not the current payload shape. The outer subtree is already live by
     /// then, so the nested instances are skipped loudly rather than the whole spawn failing.
-    [RequiresUnreferencedCode("A spawned component's entity references are remapped by "
-        + "reflection; see PrefabEntityRefs.")]
     private static void SpawnNested(Serializer ar, Scene scene, EntityHandle firstRoot,
         Guid rootGuid, Dictionary<Guid, Guid> liveBySource, bool text,
         ScenePrefabs.PayloadResolver? resolver, List<PendingPrefabInstance>? sceneDeltas,
@@ -175,8 +170,6 @@ public static class PrefabSpawn
         ScenePrefabs.RestoreSiblingOrder(scene, order);
     }
 
-    [RequiresUnreferencedCode("A spawned component's entity references are remapped by "
-        + "reflection; see PrefabEntityRefs.")]
     private static EntityHandle SpawnOneNested(Scene scene, EntityHandle firstRoot, Guid rootGuid,
         PendingPrefabInstance record, Dictionary<Guid, Guid> ownerNamespace,
         ScenePrefabs.PayloadResolver? resolver, List<PendingPrefabInstance>? sceneDeltas)
@@ -394,8 +387,6 @@ public static class PrefabSpawn
         return true;
     }
 
-    [RequiresUnreferencedCode("A spawned component's entity references are remapped by "
-        + "reflection; see PrefabEntityRefs.")]
     private static void ReadComponents(Serializer ar, Scene scene, PrefabInstanceState state,
         Dictionary<Guid, Guid> liveBySource, bool text)
     {
@@ -469,8 +460,6 @@ public static class PrefabSpawn
     /// The baseline is RE-SERIALIZED from the live component rather than kept as the
     /// payload's bytes: a data version bump changes the bytes for identical state, and the
     /// difference would show up as a phantom override on every instance ever placed.
-    [RequiresUnreferencedCode("Remaps the component's entity references by reflection; see "
-        + "PrefabEntityRefs.")]
     private static void CaptureBaseline(PrefabInstanceState state,
         ComponentManagerBase manager, EntityHandle owner, Guid sourceOwner,
         Dictionary<Guid, Guid> liveBySource)
