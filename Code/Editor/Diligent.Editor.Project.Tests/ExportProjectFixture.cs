@@ -16,8 +16,8 @@ using IoPath = System.IO.Path;
 namespace Diligent.Editor.Project.Tests;
 
 /// A project with a cube mesh a scene references, an unreferenced one beside it, the scene as the
-/// default, a mesh builder, a host template made of a stand in player, and the scanner the pruning
-/// needs. The scratch directories are removed with the fixture.
+/// default, a mesh builder, a stand-in player publisher, an empty template registry (an Android
+/// test fills it), and the scanner the pruning needs. The scratch directories are removed with the fixture.
 public sealed class ExportProjectFixture : IDisposable
 {
     public ExportProjectFixture(string name)
@@ -60,13 +60,8 @@ public sealed class ExportProjectFixture : IDisposable
         Assert.True(Project.SaveSettings().IsOk);
         _ = Builders.Register(new StaticMeshAssetBuilder());
 
-        // The host template: a stand in player in the tool directory, with a sidecar.
+        // A scratch folder of the tool's, where a test puts templates.
         Assert.True(FileSystem.CreateDirectory(ToolDirectory));
-        System.IO.File.WriteAllText(
-            IoPath.Join(ToolDirectory, BuildLayout.ExecutableName(BuildLayout.PlayerBaseName)),
-            "#!player\n");
-        System.IO.File.WriteAllText(IoPath.Join(ToolDirectory, "libfoo.so"), "so\n");
-        Templates.Refresh(string.Empty, ToolDirectory);
     }
 
     public string ProjectDirectory { get; }

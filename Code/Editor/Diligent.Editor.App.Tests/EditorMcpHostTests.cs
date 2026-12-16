@@ -40,7 +40,7 @@ public class EditorMcpHostTests
 
             ProjectSession session = new ProjectSession { Project = project };
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                string.Empty, string.Empty);
+                string.Empty);
             EditorContext context = new EditorContext();
 
             // A domain's contribution (registered at boot) reaches the served surface.
@@ -194,7 +194,7 @@ public class EditorMcpHostTests
             BuilderRegistry builders = new BuilderRegistry();
             using EditorMcpHost host = new EditorMcpHost(new EditorContext(), session,
                 new EditorLogBuffer(), builders, new ImporterRegistry(), new EngineToolPaths(),
-                new InlineProjectOperations(session, builders, string.Empty, string.Empty),
+                new InlineProjectOperations(session, builders, string.Empty),
                 "test-stamp");
 
             // No token.

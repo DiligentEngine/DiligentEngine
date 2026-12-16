@@ -58,7 +58,7 @@ public class FullFlowTests
             ProjectSession session = new ProjectSession();
             ProjectOwner owner = new ProjectOwner();
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                string.Empty, string.Empty);
+                string.Empty);
             EngineTools.Register(server, session, builders, importers,
                 new AssetCreatorRegistry(), logBuffer, new EngineToolPaths(), operations);
             ProjectOpenTools.Register(server, session, owner);
@@ -132,7 +132,7 @@ public class FullFlowTests
         // The suite's scratch folder, as a host allows its own.
         AllowScratch(server);
         InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-            string.Empty, string.Empty);
+            string.Empty);
         EngineTools.Register(server, session, builders, importers, new AssetCreatorRegistry(),
             logBuffer, new EngineToolPaths(), operations);
         Assert.Equal(EngineTools.EngineToolCount, server.ToolCount);
@@ -419,7 +419,7 @@ public class FullFlowTests
 
             BuilderRegistry builders = new BuilderRegistry();
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                string.Empty, string.Empty);
+                string.Empty);
             TwoPhaseImporter importer = new TwoPhaseImporter();
             ImportRequest request = new ImportRequest
             {

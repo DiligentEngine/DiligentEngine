@@ -63,7 +63,7 @@ public class ExportFlowTests
             ProjectOpenTools.Register(server, session, owner);
             ProjectInfoTool.Register(server, session);
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                playerDir, dataRoot);
+                dataRoot);
             ProjectExportTool.Register(server, session, operations);
 
             Assert.Contains("project_open", CallErr(server, "project_export", Obj()));

@@ -74,7 +74,7 @@ public class PluginSettingsUsesTests
             ProjectOwner owner = new ProjectOwner();
             ProjectOpenTools.Register(server, session, owner);
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                string.Empty, string.Empty);
+                string.Empty);
             AssetUsesTool.Register(server, session, builders);
             AssetDeleteTool.Register(server, session, builders, operations);
             ProjectHealthTool.Register(server, session, builders);

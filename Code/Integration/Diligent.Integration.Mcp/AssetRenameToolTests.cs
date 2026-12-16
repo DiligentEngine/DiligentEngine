@@ -42,7 +42,7 @@ public class AssetRenameToolTests
             ProjectOwner owner = new ProjectOwner();
             ProjectOpenTools.Register(server, session, owner);
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                string.Empty, string.Empty);
+                string.Empty);
             AssetRenameTool.Register(server, session, operations);
 
             string noProject = CallErr(server, "asset_rename",

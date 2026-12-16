@@ -61,7 +61,7 @@ public class DialogueCookTests
             };
 
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                string.Empty, string.Empty);
+                string.Empty);
             AssetWriteTools.Register(server, session, importers, operations);
             AssetCreateTools.Register(server, session, creators, operations);
             ProjectOpenTools.Register(server, session, owner);

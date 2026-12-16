@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Diligent.Content;
-using Diligent.Core.IO;
 using Diligent.Core.Logging;
 using Diligent.Editor.Project;
 using Diligent.Engine.Composition;
@@ -18,24 +17,18 @@ using CorePath = Diligent.Core.IO.Path;
 namespace Diligent.Tools.Export;
 
 /// The command line exporter: a project into a shippable dist through the ONE entry point the
-/// editor's Export menu and the MCP host share, and the template subcommands.
+/// editor's Export menu and the MCP host share.
 ///
 /// Usage:
 ///   Diligent.Tools.Export &lt;projectDir&gt; [--out &lt;dir&gt;] [--preset &lt;name&gt; | --all] [--rebuild] [--data-root &lt;dir&gt;]
 ///   Diligent.Tools.Export &lt;projectDir&gt; --content-only --platform &lt;name&gt; [--out &lt;dir&gt;] [--preset &lt;name&gt;] [--rebuild]
-///   Diligent.Tools.Export --template list
-///   Diligent.Tools.Export --template import &lt;templateDir&gt;
-///   Diligent.Tools.Export --template create &lt;playerDir&gt; [--install | --out &lt;folder&gt;]
-///                                           [--id &lt;id&gt;] [--name &lt;name&gt;] [--notes &lt;text&gt;] [--plugins-root &lt;dir&gt;]
-///                                           [--icon &lt;desktop|windows|linux|handheld|web|phone | file.svg&gt;]
 ///
-/// The host template is the player built beside this tool; the templates root is the environment's
-/// templates directory, else the user data one. The engine data root, whose Shaders the export
-/// cooks, is found by the Data/.dataroot walk from this tool, or --data-root. A created template
-/// carries an icon: the one --icon names (a built-in one, `handheld` for a handheld build, or an
-/// .svg), else its platform's. --content-only stages what the game reads and no player (the
-/// content pak, player.xml and the shader pack) for a platform named with --platform, Android64
-/// for an Android app's assets, and needs no template.
+/// A desktop or web export publishes its player with the game compiled in; an Android app's is
+/// copied from a template under the templates root (the environment's templates directory, else the
+/// user data one). The engine data root, whose Shaders the export cooks, is found by the
+/// Data/.dataroot walk from this tool, or --data-root. --content-only stages what the game reads
+/// and no player (the content pak, player.xml and the shader pack) for a platform named with
+/// --platform, Android64 for an Android app's assets.
 public static class Program
 {
     // An entry point cannot carry [RequiresUnreferencedCode], which is what the export's own
@@ -53,29 +46,6 @@ public static class Program
         GlobalLogger.Init(new ConsoleLogger(LogLevel.Information, "Export"));
         try
         {
-            if ((args.Length >= 1) && (args[0] == "--template"))
-            {
-                if (args.Length < 2)
-                {
-                    return Usage();
-                }
-
-                switch (args[1])
-                {
-                    case "list":
-                        return TemplateList();
-
-                    case "import":
-                        return (args.Length < 3) ? Usage() : TemplateImport(args[2]);
-
-                    case "create":
-                        return TemplateCreate(args);
-
-                    default:
-                        return Usage();
-                }
-            }
-
             return (args.Length < 1) ? Usage() : Export(args);
         }
         finally
@@ -281,136 +251,11 @@ public static class Program
             usage:
               Diligent.Tools.Export <projectDir> [--out <dir>] [--preset <name> | --all] [--rebuild] [--data-root <dir>]
               Diligent.Tools.Export <projectDir> --content-only --platform <name> [--out <dir>] [--preset <name>] [--rebuild]
-              Diligent.Tools.Export --template list
-              Diligent.Tools.Export --template import <templateDir>
-              Diligent.Tools.Export --template create <playerDir> [--install | --out <folder>]
-                                                       [--id <id>] [--name <name>] [--notes <text>] [--plugins-root <dir>]
-                                                       [--icon <desktop|windows|linux|handheld|web|phone | file.svg>]
             """);
         return 1;
     }
 
-    private static string TemplatesRoot() => ExportTemplates.ResolveRoot(string.Empty);
-
-    /// The bundles under the templates root plus the host player beside this tool.
+    /// An Android app's templates, the bundles under the templates root.
     private static void BuildRegistry(TemplateRegistry registry) =>
-        registry.Refresh(TemplatesRoot(),
-            BuildLayout.PlayerDirectoryBeside(FileSystem.ExecutableDirectory));
-
-    private static int TemplateList()
-    {
-        TemplateRegistry registry = new TemplateRegistry();
-        BuildRegistry(registry);
-        Console.WriteLine($"export templates (root: {TemplatesRoot()}):");
-        for (int i = 0; i < registry.Count; i++)
-        {
-            ExportTemplate template = registry.At(i);
-            string host = template.IsHost ? "  [host]" : string.Empty;
-            Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                $"  {template.Id,-32} {template.Platform,-8} {template.Name}{host}"));
-        }
-
-        return 0;
-    }
-
-    private static int TemplateImport(string sourceDirectory)
-    {
-        string root = TemplatesRoot();
-        if (!ExportTemplates.Import(sourceDirectory, root, out string importedId).IsOk)
-        {
-            Console.Error.WriteLine($"Diligent.Tools.Export: failed to import "
-                + $"'{sourceDirectory}' (no valid {ExportTemplates.ManifestFile}?)");
-            return 1;
-        }
-
-        Console.WriteLine(
-            $"imported template '{importedId}' -> {CorePath.Join(root, importedId)}");
-        return 0;
-    }
-
-    private static int TemplateCreate(string[] args)
-    {
-        if (args.Length < 3)
-        {
-            return Usage();
-        }
-
-        string playerDirectory = args[2];
-        bool install = true;
-        string outFolder = string.Empty;
-
-        // A second bundle for one platform (a handheld build beside the desktop one) takes an
-        // identity of its own, so it sits beside the first instead of replacing it.
-        string id = string.Empty;
-        string name = string.Empty;
-        string notes = string.Empty;
-        string icon = string.Empty;
-        string pluginsRoot = string.Empty;
-        for (int i = 3; i < args.Length; i++)
-        {
-            if (args[i] == "--install")
-            {
-                install = true;
-            }
-            else if ((args[i] == "--out") && (i + 1 < args.Length))
-            {
-                install = false;
-                outFolder = args[++i];
-            }
-            else if ((args[i] == "--id") && (i + 1 < args.Length))
-            {
-                id = args[++i];
-            }
-            else if ((args[i] == "--name") && (i + 1 < args.Length))
-            {
-                name = args[++i];
-            }
-            else if ((args[i] == "--notes") && (i + 1 < args.Length))
-            {
-                notes = args[++i];
-            }
-            else if ((args[i] == "--plugins-root") && (i + 1 < args.Length))
-            {
-                pluginsRoot = args[++i];
-            }
-            else if ((args[i] == "--icon") && (i + 1 < args.Length))
-            {
-                icon = args[++i];
-                if (!icon.EndsWith(".svg", StringComparison.Ordinal)
-                    && (TemplateIcons.BuiltInSvg(icon).Length == 0))
-                {
-                    Console.Error.WriteLine($"unknown icon: {icon} (desktop, windows, linux, "
-                        + "handheld, web, phone, or an .svg file)");
-                    return Usage();
-                }
-            }
-            else
-            {
-                Console.Error.WriteLine($"unknown option: {args[i]}");
-                return Usage();
-            }
-        }
-
-        // The linked plugins' packages, for their files: --plugins-root, else the checkout this
-        // tool's data root is in (a container's build carries the host checkout's plugins).
-        if ((pluginsRoot.Length == 0)
-            && EngineCheckout.Find(DataRoot.FindDataRoot(), out string checkout))
-        {
-            pluginsRoot = CorePath.Join(checkout, "Code/Plugins");
-        }
-
-        TemplateIdentity identity = new TemplateIdentity(id, name, notes, icon, pluginsRoot);
-        string destinationRoot = install ? TemplatesRoot() : outFolder;
-        if (!ExportTemplates.Create(playerDirectory, destinationRoot,
-            install ? TemplateOutput.Install : TemplateOutput.ExportFolder, out string createdId,
-            out string createdDirectory, identity).IsOk)
-        {
-            Console.Error.WriteLine($"Diligent.Tools.Export: failed to create a template from "
-                + $"'{playerDirectory}' (no player binary there?)");
-            return 1;
-        }
-
-        Console.WriteLine($"created template '{createdId}' -> {createdDirectory}");
-        return 0;
-    }
+        registry.Refresh(ExportTemplates.ResolveRoot(string.Empty));
 }

@@ -122,16 +122,6 @@ public delegate void SceneReferenceScanner(Instance instance, ContentDatabase da
 /// A step's name and the fraction of the whole export done.
 public delegate void ExportProgress(string step, float fraction);
 
-/// Where CreateTemplate writes the bundle.
-public enum TemplateOutput
-{
-    /// Into <c>&lt;destRoot&gt;/&lt;id&gt;</c> under the templates root, usable immediately.
-    Install,
-
-    /// Directly into <c>&lt;destRoot&gt;</c>: a self contained bundle to zip and distribute.
-    ExportFolder,
-}
-
 /// The registration of every serializable type in the headless project half (the recent projects
 /// section, the export presets, roots and templates), generated from the declarations. Hosts
 /// without an editor call it themselves; the editor reaches it through EditorSerializables.

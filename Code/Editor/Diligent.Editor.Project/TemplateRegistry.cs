@@ -7,17 +7,15 @@ using Diligent.VFS;
 
 namespace Diligent.Editor.Project;
 
-/// The templates available to an export: every bundle under the templates root, plus the host
-/// implicit template synthesized from the player beside the running tool. An imported template
-/// out-ranks the host for the same platform and config.
+/// The templates available to an Android export: every bundle under the templates root.
 public sealed class TemplateRegistry
 {
     private readonly List<ExportTemplate> m_templates = [];
 
     public int Count => m_templates.Count;
 
-    /// Rescans: the bundles under `templatesRoot`, empty for none, and the host from `playerDir`.
-    public void Refresh(string templatesRoot, string playerDirectory)
+    /// Rescans the bundles under `templatesRoot`, empty for none.
+    public void Refresh(string templatesRoot)
     {
         m_templates.Clear();
         if (!string.IsNullOrEmpty(templatesRoot) && FileSystem.DirectoryExists(templatesRoot))
@@ -40,15 +38,10 @@ public sealed class TemplateRegistry
                     IoPath.Join(name, ExportTemplates.ManifestFile)).IsOk)
                 {
                     template.Directory = IoPath.Join(templatesRoot, name);
-                    template.IsHost = false;
                     m_templates.Add(template);
                 }
             }
         }
-
-        ExportTemplate host = new ExportTemplate();
-        ExportTemplates.SynthesizeHost(playerDirectory, host);
-        m_templates.Add(host);
     }
 
     public ExportTemplate At(int index) => m_templates[index];
@@ -66,38 +59,11 @@ public sealed class TemplateRegistry
         return null;
     }
 
-    /// The exact platform and config, an imported bundle before the host; else the best of the
-    /// platform, preferring Release, imported before host.
+    /// The exact platform and config; else the best of the platform, preferring Release.
     public ExportTemplate? FindBy(string platform, string config)
     {
         string wantConfig = string.IsNullOrEmpty(config) ? "Release" : config;
-        ExportTemplate? exactHost = null;
-        foreach (ExportTemplate template in m_templates)
-        {
-            if ((template.Platform != platform) || (template.EffectiveConfig != wantConfig))
-            {
-                continue;
-            }
-
-            if (template.IsHost)
-            {
-                exactHost = template;
-            }
-            else
-            {
-                return template;
-            }
-        }
-
-        if (exactHost != null)
-        {
-            return exactHost;
-        }
-
-        ExportTemplate? bestImported = null;
-        bool bestImportedRelease = false;
-        ExportTemplate? bestHost = null;
-        bool bestHostRelease = false;
+        ExportTemplate? best = null;
         foreach (ExportTemplate template in m_templates)
         {
             if (template.Platform != platform)
@@ -105,39 +71,19 @@ public sealed class TemplateRegistry
                 continue;
             }
 
-            bool isRelease = template.EffectiveConfig == "Release";
-            if (template.IsHost)
-            {
-                if ((bestHost == null) || (isRelease && !bestHostRelease))
-                {
-                    bestHost = template;
-                    bestHostRelease = isRelease;
-                }
-            }
-            else if ((bestImported == null) || (isRelease && !bestImportedRelease))
-            {
-                bestImported = template;
-                bestImportedRelease = isRelease;
-            }
-        }
-
-        return bestImported ?? bestHost;
-    }
-
-    /// The host's own template for `platform`, the one beside the running tool; null when this
-    /// host is another platform. What a published player's export reads its plugins' packages from,
-    /// whatever template the preset names: the player itself comes from the publish.
-    public ExportTemplate? Host(string platform)
-    {
-        foreach (ExportTemplate template in m_templates)
-        {
-            if (template.IsHost && (template.Platform == platform))
+            if (template.EffectiveConfig == wantConfig)
             {
                 return template;
             }
+
+            if ((best == null) || ((template.EffectiveConfig == "Release")
+                && (best.EffectiveConfig != "Release")))
+            {
+                best = template;
+            }
         }
 
-        return null;
+        return best;
     }
 
     public ExportTemplate? Resolve(ExportPreset preset)

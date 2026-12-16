@@ -7,11 +7,9 @@ using IoPath = System.IO.Path;
 
 namespace Diligent.Editor.Project;
 
-/// An export template carries its own icon: an SVG file in its bundle (IconFile, named by the
-/// manifest's Icon), which the editor reads wherever it shows the template. Creating a template
-/// writes one in: the built-in icon its platform gets, one named (`handheld` for a handheld
-/// build), or any .svg given, so a template made elsewhere shows what its maker chose. The
-/// built-in set is drawn for the engine, no third-party marks.
+/// The icons the editor shows an export preset by: its platform's built-in one, or an Android
+/// template's own (an SVG file in its bundle, IconFile, named by the manifest's Icon). The built-in
+/// set is drawn for the engine, no third-party marks.
 public static class TemplateIcons
 {
     /// The icon's file in a template bundle, the one creating a template writes.
@@ -75,10 +73,6 @@ public static class TemplateIcons
         </svg>
         """;
 
-    /// The built-in icons' names, as `Tools.Export --template create --icon` takes them.
-    public static System.Collections.ObjectModel.ReadOnlyCollection<string> BuiltInNames { get; } =
-        new System.Collections.ObjectModel.ReadOnlyCollection<string>(
-            ["desktop", "windows", "linux", "handheld", "web", "phone"]);
 
     /// A built-in icon's SVG by name; empty when there is no such icon.
     public static string BuiltInSvg(string name) => name switch
@@ -92,16 +86,16 @@ public static class TemplateIcons
         _ => string.Empty,
     };
 
-    /// The built-in icon a template for `platform` gets when its maker names none: the export
-    /// platform's, or the plain desktop for a platform not among them.
+    /// The built-in icon of `platform`: the export platform's, or the plain desktop for a platform
+    /// not among them.
     public static string DefaultName(string platform)
     {
         ExportPlatform? known = ExportPlatform.Find(platform);
         return (known == null) ? "desktop" : known.Value.Icon;
     }
 
-    /// The SVG a template is shown by: the icon file in its bundle, or (the host template, a bundle
-    /// from before icons, an unreadable file) its platform's built-in icon.
+    /// The SVG a template is shown by: the icon file in its bundle, or (a bundle from before icons,
+    /// an unreadable file) its platform's built-in icon.
     public static string SvgFor(ExportTemplate template)
     {
         ArgumentNullException.ThrowIfNull(template);

@@ -39,7 +39,7 @@ public class AssetDeleteToolTests
             ProjectOwner owner = new ProjectOwner();
             ProjectOpenTools.Register(server, session, owner);
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                string.Empty, string.Empty);
+                string.Empty);
             AssetDeleteTool.Register(server, session, builders, operations);
 
             string noProject = CallErr(server, "asset_delete",
@@ -106,7 +106,7 @@ public class AssetDeleteToolTests
             ProjectOwner owner = new ProjectOwner();
             ProjectOpenTools.Register(server, session, owner);
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                string.Empty, string.Empty);
+                string.Empty);
             AssetDeleteTool.Register(server, session, builders, operations);
             _ = CallOk(server, "project_create",
                 With(With(Obj(), "directory", dir), "name", "DeleteSource"));

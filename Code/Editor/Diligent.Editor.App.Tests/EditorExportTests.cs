@@ -137,10 +137,13 @@ public class EditorExportTests
         EditorExport exporter = new EditorExport(services);
         Assert.Equal(ExportTemplates.ResolveRoot(string.Empty), exporter.TemplatesRoot());
 
-        // The main thread's registry always carries the host template, found or not.
+        // The main thread's registry is what the templates root holds, and no template of this
+        // editor's own: a desktop or web player is published for its export.
         TemplateRegistry registry = new TemplateRegistry();
         exporter.BuildTemplateRegistry(registry);
-        Assert.True(registry.Count >= 1);
+        TemplateRegistry fromRoot = new TemplateRegistry();
+        fromRoot.Refresh(ExportTemplates.ResolveRoot(string.Empty));
+        Assert.Equal(fromRoot.Count, registry.Count);
     }
 
     /// The flow the menu takes: a cook first, a second export refused while one is pending, the

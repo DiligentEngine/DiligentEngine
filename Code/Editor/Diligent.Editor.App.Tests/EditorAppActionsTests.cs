@@ -118,8 +118,6 @@ public class EditorAppActionsTests
             new Row("playback.stop", "Stop", "", 0),
             new Row("playback.restart", "Restart", "", 0),
             new Row("edit.preferences", "Preferences...", "Edit/Preferences...", 200),
-            new Row("edit.exportTemplates", "Export Templates...", "Edit/Export Templates...",
-                201),
             new Row("project.settings", "Project Settings...", "Project/Project Settings...",
                 100),
             new Row("project.export", "Export...", "Project/Export...", 300),
@@ -262,8 +260,6 @@ public class EditorAppActionsTests
 
         Assert.True(actions.Execute("edit.preferences", null).IsOk);
         Assert.True(bench.Said("preferences"));
-        Assert.True(actions.Execute("edit.exportTemplates", null).IsOk);
-        Assert.True(bench.Said("exportTemplates"));
         Assert.Empty(bench.Events);
     }
 
@@ -527,7 +523,6 @@ public class EditorAppActionsTests
         EditorAppActions.RegisterEditActions(bench.Actions, new EditActions
         {
             Preferences = bench.Record("preferences"),
-            ExportTemplates = bench.Record("exportTemplates"),
         });
 
         EditorAppActions.RegisterProjectActions(bench.Actions, new ProjectActions

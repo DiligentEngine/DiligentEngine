@@ -141,7 +141,7 @@ public static class Program
             // This host runs the cook, import and export INLINE: the export stages the player
             // from beside this executable and cooks shaders from the data root.
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                BuildLayout.PlayerDirectoryBeside(FileSystem.ExecutableDirectory), dataRoot)
+                dataRoot)
             {
                 // What the pipeline makes after an import (a model's prefab), as the editor's
                 // import has.

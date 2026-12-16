@@ -40,7 +40,7 @@ public class McpSaveTests
             ProjectSession session = new ProjectSession();
             ProjectOwner owner = new ProjectOwner();
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                string.Empty, string.Empty);
+                string.Empty);
             EngineTools.Register(server, session, builders, importers, creators, logBuffer,
                 new EngineToolPaths(), operations);
             ProjectOpenTools.Register(server, session, owner);

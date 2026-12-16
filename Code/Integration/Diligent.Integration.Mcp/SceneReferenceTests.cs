@@ -376,7 +376,7 @@ public class SceneReferenceTests
         ProjectSession session = new ProjectSession();
         McpServer server = new McpServer();
         InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-            string.Empty, string.Empty);
+            string.Empty);
         EngineTools.Register(server, session, builders, importers, new AssetCreatorRegistry(),
             logBuffer, new EngineToolPaths(), operations);
 
@@ -424,7 +424,7 @@ public class SceneReferenceTests
         ProjectSession session = new ProjectSession();
         McpServer server = new McpServer();
         InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-            string.Empty, string.Empty);
+            string.Empty);
         EngineTools.Register(server, session, builders, importers, new AssetCreatorRegistry(),
             logBuffer, new EngineToolPaths(), operations);
 

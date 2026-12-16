@@ -284,13 +284,12 @@ public sealed class EditorExport
         return ExportTemplates.ResolveRoot(overrideRoot);
     }
 
-    /// The templates as the main thread sees them (the Export dialog's list): the host template
-    /// beside this editor plus the bundles under the templates root.
+    /// The templates as the main thread sees them (the Export dialog's list): an Android app's
+    /// bundles under the templates root.
     public void BuildTemplateRegistry(TemplateRegistry outRegistry)
     {
         ArgumentNullException.ThrowIfNull(outRegistry);
-        outRegistry.Refresh(TemplatesRoot(),
-            BuildLayout.PlayerDirectoryBeside(FileSystem.ExecutableDirectory));
+        outRegistry.Refresh(TemplatesRoot());
     }
 
     /// Writes the dialog's presets to the project's export_presets.xml.
@@ -459,7 +458,6 @@ public sealed class EditorExport
         Runtime.PluginHost? plugins = context.Plugins;
 
         // Resolved here, on the main thread (the templates root reads settings).
-        string toolDir = FileSystem.ExecutableDirectory;
         string templatesRoot = TemplatesRoot();
         string dataRoot = m_services.DataRoot;
         string outRoot = Absolutize(CorePath.Join(project.Directory, ProjectLayout.DistDir));
@@ -467,8 +465,7 @@ public sealed class EditorExport
             task =>
             {
                 TemplateRegistry registry = new TemplateRegistry();
-                registry.Refresh(templatesRoot,
-                    BuildLayout.PlayerDirectoryBeside(toolDir));
+                registry.Refresh(templatesRoot);
                 void OnProgress(string step, float fraction)
                 {
                     task.SetStep(step);

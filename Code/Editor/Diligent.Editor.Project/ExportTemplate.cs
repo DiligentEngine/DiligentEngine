@@ -3,11 +3,10 @@ using Diligent.Core.Serialization;
 
 namespace Diligent.Editor.Project;
 
-/// A prebuilt per platform export bundle: a player binary, its runtime sidecars and a
-/// template.xml. Templates live in a machine local templates root, not committed, importable and
-/// removable, decoupled from any one machine's paths; a preset names one by id or by platform and
-/// config. The HOST implicit template is synthesized from the running tool's own build, so a dev
-/// export for the current platform needs no setup.
+/// A prebuilt export bundle for an Android app: a player binary, its runtime sidecars and a
+/// template.xml. Templates live in a machine local templates root, not committed, decoupled from
+/// any one machine's paths; an Android preset names one by id or by platform and config. Every
+/// other platform's player is published for its export and needs none.
 [Serialized(2)]
 public sealed partial class ExportTemplate
 {
@@ -40,8 +39,8 @@ public sealed partial class ExportTemplate
     /// Optional symbol files, staged only when the preset opts in.
     public List<string> Symbols = [];
 
-    /// The template's icon, an SVG file in its bundle (TemplateIcons.IconFile when Create made
-    /// it), which the editor shows it by. Empty in a manifest from before it: the editor shows its
+    /// The template's icon, an SVG file in its bundle (TemplateIcons.IconFile), which the editor
+    /// shows it by. Empty in a manifest from before it: the editor shows its
     /// platform's built-in icon. [Appended], so an older manifest reads as none.
     [Appended]
     public string Icon = string.Empty;
@@ -52,19 +51,9 @@ public sealed partial class ExportTemplate
     [Appended]
     public List<TemplatePlugin> Plugins = [];
 
-    /// The absolute directory the bundle lives in; the host's build directory for the synthesized
-    /// one. Set by the registry.
+    /// The absolute directory the bundle lives in. Set by the registry.
     [NotSerialized]
     public string Directory = string.Empty;
-
-    /// The synthesized host template, against one imported from disk.
-    [NotSerialized]
-    public bool IsHost;
-
-    /// The host template's plugin packages (its checkout's Code/Plugins), since its bundle is a
-    /// build directory with no plugins/ folder; empty for an imported one. Set by the synthesis.
-    [NotSerialized]
-    public string PackagesRoot = string.Empty;
 
     public string EffectiveConfig => (Config.Length == 0) ? "Release" : Config;
 

@@ -257,7 +257,6 @@ public sealed class EditorMcpService : IDisposable
             Tasks = m_services.Context.Tasks,
             Lane = m_services.Context.BuildLane,
             Builders = m_services.Builders,
-            PlayerDir = BuildLayout.PlayerDirectoryBeside(FileSystem.ExecutableDirectory),
             TemplatesRoot = m_services.TemplatesRoot?.Invoke() ?? string.Empty,
             DataRoot = m_services.DataRoot,
         };

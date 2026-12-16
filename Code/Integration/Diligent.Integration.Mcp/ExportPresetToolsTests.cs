@@ -45,14 +45,9 @@ public class ExportPresetToolsTests
                 Assert.Equal(1, listed.Get("presets")!.Count);
                 Assert.Equal(BuildLayout.HostPlatformName,
                     listed.Get("presets")!.At(0)!.Get("platform")!.AsString());
-                bool host = false;
-                JsonValue templates = listed.Get("templates")!;
-                for (int i = 0; i < templates.Count; i++)
-                {
-                    host |= templates.At(i)!.Get("host")!.AsBool();
-                }
-
-                Assert.True(host, "the host template is always there");
+                // A desktop preset's player is published: no template for it.
+                Assert.True(listed.Get("presets")!.At(0)!.Get("template")!.IsNull);
+                Assert.NotNull(listed.Get("templates"));
             }
 
             // Refusals leave nothing written.
@@ -180,7 +175,7 @@ public class ExportPresetToolsTests
             ProjectInfoTool.Register(server, session);
             ExportPresetTools.Register(server, session);
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                string.Empty, string.Empty);
+                string.Empty);
             AssetCreateTools.Register(server, session, creators, operations);
             _ = CallOk(server, "project_create",
                 With(With(Obj(), "directory", dir), "name", "Levels"));

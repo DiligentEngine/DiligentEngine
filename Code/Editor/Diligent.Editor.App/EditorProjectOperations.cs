@@ -34,10 +34,7 @@ public sealed class EditorProjectOperationsSeams
 
     public BuilderRegistry? Builders;
 
-    /// The player and its sidecars beside the executable: the host template.
-    public string PlayerDir = string.Empty;
-
-    /// The resolved templates root (reading it reads settings: main thread).
+    /// The resolved templates root, an Android app's (reading it reads settings: main thread).
     public string TemplatesRoot = string.Empty;
 
     /// The engine data root; the shader cook reads &lt;DataRoot&gt;/Shaders.
@@ -531,7 +528,6 @@ public sealed class EditorProjectOperations : IProjectOperations
         shared.JobDone = false;
         EditorProject project = m_seams.Project!;
         BuilderRegistry builders = m_seams.Builders!;
-        string playerDir = m_seams.PlayerDir;
         string templatesRoot = m_seams.TemplatesRoot;
         string dataRoot = m_seams.DataRoot;
         ExportPluginServices? hooks = m_seams.Context?.ExportHooks;
@@ -541,7 +537,7 @@ public sealed class EditorProjectOperations : IProjectOperations
             task =>
             {
                 TemplateRegistry templates = new TemplateRegistry();
-                templates.Refresh(templatesRoot, playerDir);
+                templates.Refresh(templatesRoot);
                 void OnProgress(string step, float fraction)
                 {
                     task.SetStep(step);

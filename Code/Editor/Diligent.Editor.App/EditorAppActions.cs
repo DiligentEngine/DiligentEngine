@@ -37,8 +37,6 @@ public sealed class EditActions
     /// Opens the per-user preferences dialog.
     public System.Action? Preferences { get; set; }
 
-    /// Opens the export templates manager.
-    public System.Action? ExportTemplates { get; set; }
 }
 
 /// What Project's actions run; most need a project open in Context.
@@ -230,10 +228,6 @@ public static class EditorAppActions
             "Open the per-user editor preferences", "Edit/Preferences...", 200),
             run.Preferences);
 
-        // The templates are the editor's, shared by every project: beside Preferences.
-        Add(actions, new EditorActionDeclaration("edit.exportTemplates", "Export Templates...",
-            "Manage the export templates this editor exports with", "Edit/Export Templates...",
-            201), run.ExportTemplates);
     }
 
     /// Project's actions. Report Resource Memory is always there: it reads the context's resources,

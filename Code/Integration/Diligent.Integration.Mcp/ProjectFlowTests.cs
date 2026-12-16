@@ -253,7 +253,7 @@ public class ProjectFlowTests
             ProjectInfoTool.Register(server, session);
             AssetTools.Register(server, session);
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                string.Empty, string.Empty);
+                string.Empty);
             AssetWriteTools.Register(server, session, importers, operations);
             _ = CallOk(server, "project_create",
                 With(With(Obj(), "directory", dir), "name", "Write"));
@@ -337,7 +337,7 @@ public class ProjectFlowTests
             ProjectOpenTools.Register(server, session, owner);
             ProjectInfoTool.Register(server, session);
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                string.Empty, string.Empty);
+                string.Empty);
             AssetWriteTools.Register(server, session, importers, operations);
             _ = CallOk(server, "project_create",
                 With(With(Obj(), "directory", dir), "name", "Hint"));
@@ -398,7 +398,7 @@ public class ProjectFlowTests
             ProjectOpenTools.Register(server, session, owner);
             AssetTools.Register(server, session);
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                string.Empty, string.Empty);
+                string.Empty);
             AssetWriteTools.Register(server, session, importers, operations);
             AssetCreateTools.Register(server, session, creators, operations);
             _ = CallOk(server, "project_create",
@@ -477,7 +477,7 @@ public class ProjectFlowTests
             ProjectOwner owner = new ProjectOwner();
             ProjectOpenTools.Register(server, session, owner);
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                string.Empty, string.Empty);
+                string.Empty);
             AssetCreateTools.Register(server, session, creators, operations);
             AssetDataTools.Register(server, session);
             int announced = 0;
@@ -599,7 +599,7 @@ public class ProjectFlowTests
             ProjectOpenTools.Register(server, session, owner);
             ProjectInfoTool.Register(server, session);
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                string.Empty, string.Empty);
+                string.Empty);
             AssetCreateTools.Register(server, session, creators, operations);
             int changed = 0;
             session.OnSettingsChanged = () => changed++;
@@ -831,7 +831,7 @@ public class ProjectFlowTests
         BuilderRegistry builders = new BuilderRegistry();
         ImporterRegistry importers = new ImporterRegistry();
         InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-            string.Empty, string.Empty);
+            string.Empty);
         EngineTools.Register(server, session, builders, importers, new AssetCreatorRegistry(),
             new EditorLogBuffer(), new EngineToolPaths(), operations);
 
@@ -891,7 +891,7 @@ public class ProjectFlowTests
             ProjectOpenTools.Register(server, session, owner);
             AssetTools.Register(server, session);
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                string.Empty, string.Empty)
+                string.Empty)
             {
                 OnImported = PipelineRegistration.AfterImport,
             };
@@ -942,7 +942,7 @@ public class ProjectFlowTests
             ProjectOwner owner = new ProjectOwner();
             ProjectOpenTools.Register(server, session, owner);
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                string.Empty, string.Empty);
+                string.Empty);
             AssetWriteTools.Register(server, session, importers, operations);
             ProjectExportTool.Register(server, session, operations);
             PluginTools.Register(server, session);

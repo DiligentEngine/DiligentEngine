@@ -73,9 +73,12 @@ public static class PlayerProject
     /// Whether an export for `platform` publishes its player here: a desktop platform's on that
     /// platform, since NativeAOT compiles for the operating system it runs on, and the web's from
     /// any desktop.
-    public static bool Publishes(string platform) =>
+    public static bool Publishes(string platform) => Publishes(platform, PluginHost.HostPlatform);
+
+    /// Whether an export for `platform` publishes its player on a `host` desktop.
+    public static bool Publishes(string platform, string host) =>
         (RuntimeIdentifier(platform).Length != 0)
-        && ((platform == PluginHost.HostPlatform) || (platform == WebPlatform));
+        && ((platform == host) || (platform == WebPlatform));
 
     /// Writes the player for `platform` and answers its project file. `assemblyName` is the
     /// player's own (the dist's executable is named after it); `classes` the game's behaviour

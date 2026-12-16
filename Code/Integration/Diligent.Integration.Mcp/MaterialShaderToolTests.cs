@@ -43,7 +43,7 @@ public class MaterialShaderToolTests
             ProjectSession session = new ProjectSession();
             ProjectOwner owner = new ProjectOwner();
             InlineProjectOperations operations = new InlineProjectOperations(session, builders,
-                string.Empty, string.Empty);
+                string.Empty);
 
             // The engine's shader library: where the effects' tables (wind.hlsli's Wind) are read
             // from.

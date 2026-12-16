@@ -81,7 +81,7 @@ public sealed class ExportAndroidTests
         using Scratch templates = new Scratch("scratch_android_check_templates");
         FakeTemplate(new ExportTemplate(), IoPath.Join(templates.Path, "android-test"), "Release",
             "#!/bin/sh\n");
-        fx.Templates.Refresh(templates.Path, fx.ToolDirectory);
+        fx.Templates.Refresh(templates.Path);
         preset.TemplateId = "android-test";
         preset.AndroidApplicationId = "game";
         ExportResult result = new ExportResult();
@@ -276,7 +276,7 @@ public sealed class ExportAndroidTests
                 | UnixFileMode.OtherExecute);
         }
 
-        fx.Templates.Refresh(templates.Path, fx.ToolDirectory);
+        fx.Templates.Refresh(templates.Path);
 
         ExportResult result = new ExportResult();
 

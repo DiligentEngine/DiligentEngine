@@ -31,7 +31,7 @@ public class EditorApplicationTests
     private static readonly string[] Registered =
     [
         "file.save", "file.saveAs", "file.exit", "edit.undo", "edit.redo", "page.discardChanges",
-        "edit.preferences", "edit.exportTemplates", "project.settings", "project.export",
+        "edit.preferences", "project.settings", "project.export",
         "project.reportResourceMemory", "build.cookAll", "build.rebuildAll", "build.cookPage",
         "build.rebuildPage", "build.reimportPage", "game.play", "game.playNewInstance",
         "game.openSaves", "game.clearSaves", "view.resetLayout", "view.profiler",
@@ -153,7 +153,7 @@ public class EditorApplicationTests
         Assert.True(actions.Execute("view.screenshot").IsOk);
         Assert.True(actions.Execute("view.commandPalette").IsOk);
         Assert.True(actions.Execute("edit.preferences").IsOk);
-        Assert.True(actions.Execute("edit.exportTemplates").IsOk);
+        Assert.Null(actions.Find("edit.exportTemplates"));
 
         // Reset Layout reaches the dock: unopened, its controller takes the default layout all
         // the same (a panel the layout names unregistered keeps its place).

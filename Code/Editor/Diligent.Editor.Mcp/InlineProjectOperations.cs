@@ -26,17 +26,14 @@ public sealed class InlineProjectOperations : IProjectOperations
 {
     private readonly ProjectSession m_session;
     private readonly BuilderRegistry m_builders;
-    private readonly string m_playerDirectory;
     private readonly string m_dataRoot;
 
-    /// `playerDirectory` is where the player beside the host lives, the export's host template;
-    /// `dataRoot` the engine data root whose Shaders the export cooks.
+    /// `dataRoot` is the engine data root whose Shaders the export cooks.
     public InlineProjectOperations(ProjectSession session, BuilderRegistry builders,
-        string playerDirectory, string dataRoot)
+        string dataRoot)
     {
         m_session = session;
         m_builders = builders;
-        m_playerDirectory = playerDirectory;
         m_dataRoot = dataRoot;
     }
 
@@ -46,12 +43,12 @@ public sealed class InlineProjectOperations : IProjectOperations
     public Action<Instance, ImportOptions?>? OnImported { get; set; }
 
     /// The INLINE export: what the stdio host runs on the calling thread and what the export CLI
-    /// does. Templates from the shared root plus the player beside the host, scene streams
+    /// does. The player published (an Android app's templates from the shared root), scene streams
     /// pre-transcoded over the full composition, the reachability scanner over the same scan
     /// asset_uses runs, then ExportOne with the cook folded in.
     [RequiresUnreferencedCode("An export cooks through the serializable registry.")]
     public static OperationStep RunExport(ProjectSession session, BuilderRegistry builders,
-        string playerDirectory, string dataRoot, ExportRequest request, ExportResult outResult,
+        string dataRoot, ExportRequest request, ExportResult outResult,
         StringBuilder outError)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -59,7 +56,7 @@ public sealed class InlineProjectOperations : IProjectOperations
         ArgumentNullException.ThrowIfNull(outError);
         EditorProject project = session.Project!;
         TemplateRegistry templates = new TemplateRegistry();
-        templates.Refresh(ExportTemplates.ResolveRoot(string.Empty), playerDirectory);
+        templates.Refresh(ExportTemplates.ResolveRoot(string.Empty));
         Dictionary<Guid, List<byte>> sceneStreams = [];
         SceneExportSupport.CollectSceneStreams(project.SourceDb.RootGroup, sceneStreams);
         static void Scanner(Instance instance, ContentDatabase db,
@@ -218,7 +215,7 @@ public sealed class InlineProjectOperations : IProjectOperations
     [RequiresUnreferencedCode("An export cooks through the serializable registry.")]
     public OperationStep Export(ToolCall toolCall, ExportRequest request, ExportResult outResult,
         StringBuilder outError) =>
-        RunExport(m_session, m_builders, m_playerDirectory, m_dataRoot, request, outResult,
+        RunExport(m_session, m_builders, m_dataRoot, request, outResult,
             outError);
 
     /// The Beef divided the raw ticks by 1000, which its Stopwatch counted in microseconds; here

@@ -202,8 +202,6 @@ public sealed class EditorApplication : IApplication, IDisposable
     /// The project m_exportDialog edits. Borrowed: compared, never reached.
     private EditorProject? m_exportProject;
 
-    /// Edit > Export Templates, made the first time it opens.
-    private TemplatesDialog? m_templates;
 
     private EditorMcpService? m_mcp;
 
@@ -1008,9 +1006,6 @@ public sealed class EditorApplication : IApplication, IDisposable
         m_projectSettings?.Detach();
         m_projectSettings = null;
 
-        // Export Templates first: closing it tells the Export dialog under it.
-        m_templates?.Detach();
-        m_templates = null;
         m_exportDialog?.Detach();
         m_exportDialog = null;
 
@@ -1873,45 +1868,6 @@ public sealed class EditorApplication : IApplication, IDisposable
     /// The shell's native dialogs; null with no shell.
     private IDialogService? ShellDialogs() => m_host?.Shell?.Dialogs;
 
-    /// Export Templates over the main window (made the first time), the templates read again;
-    /// `closed` hears when it closes. Nothing with no interface.
-    private void OpenTemplates(System.Action? closed = null)
-    {
-        SceneRoot? root = m_window.Root;
-        if ((root == null) || (m_export == null))
-        {
-            return;
-        }
-
-        if (m_templates == null)
-        {
-            TemplatesDialogSeams seams = new TemplatesDialogSeams
-            {
-                TemplatesRoot = () => m_export.TemplatesRoot(),
-                Refresh = registry => m_export.BuildTemplateRegistry(registry),
-                RevealFolder = folder => ShellDialogs()?.OpenPath(folder),
-            };
-            seams.PickFolder = chosen =>
-            {
-                IDialogService? dialogs = ShellDialogs();
-                if (dialogs == null)
-                {
-                    m_context.Notify(NoticeKind.Error, "File dialogs are unavailable.");
-                    chosen(string.Empty);
-                    return;
-                }
-
-                dialogs.ShowOpenFolder(
-                    paths => chosen((paths.Length > 0) ? paths[0] : string.Empty),
-                    string.Empty, false, 0);
-            };
-            m_templates = new TemplatesDialog(m_context, seams,
-                m_window.LoadMarkup(TemplatesDialog.MarkupPath));
-        }
-
-        _ = m_templates.Open(root, closed);
-    }
-
     /// Project > Add Native Code: asks which parts of the game's package to scaffold (those it has
     /// show checked), then scaffolds them (GamePackage.Scaffold) and says what it did.
     private void AddNativeCode()
@@ -1984,7 +1940,6 @@ public sealed class EditorApplication : IApplication, IDisposable
                 Refresh = registry => m_export.BuildTemplateRegistry(registry),
                 Save = () => m_export.SavePresets(),
                 RunExport = (preset, all) => m_export.Run(preset, all),
-                OpenTemplates = closed => OpenTemplates(closed),
                 Pick = ShowPicker,
                 Notify = message => m_context.Notify(NoticeKind.Warning, message),
                 QualityLevels = outLevels => m_context.Project?.QualityLevels(outLevels),
@@ -2153,7 +2108,6 @@ public sealed class EditorApplication : IApplication, IDisposable
         {
             Context = m_context,
             Preferences = OpenPreferences,
-            ExportTemplates = () => OpenTemplates(),
         });
         EditorAppActions.RegisterProjectActions(actions, new ProjectActions
         {
