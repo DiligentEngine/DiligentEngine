@@ -520,6 +520,17 @@ The steps:
 
 ## Found playtesting the exports, for later
 
+Diligent is paused for the performance pass on the C++ engine (2026-12-16). When it resumes:
+
+- **First, the web export built from the feed in a browser:** a project outside the checkout,
+  exported for the web from the local feed alone, has been checked only by its dist's contents.
+- **The Steam Deck route** (above, under Not yet), later.
+- **Behaviour properties declared like a component's** (the user's request): a behaviour binds
+  each property by hand today, a name and a getter and setter per field
+  (`Properties.Bind("maxSpeed", () => m_maxSpeed, v => m_maxSpeed = v)`, sixteen lines in
+  PaperKid's Bike). It should read as a component does, the fields marked with attributes and the
+  bindings generated, as the field accessors already are.
+
 - **The settings menu's graphics setting does nothing** (PaperKid, NativeAOT export, the user's
   check, 2026-12-16): its slider always reads High wherever it is set, and nothing changes. The
   slider has no marks either; a dropdown, or a slider with marks whose label follows it, would
