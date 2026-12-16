@@ -462,7 +462,9 @@ public sealed class CookedShaderPack
         // The FNV prime spreads the name hash before the small fields are folded in, so two
         // names differing in one bit do not land in adjacent buckets.
         ulong key = unchecked(nameHash * Hashing.FnvPrime);
-        key ^= ((ulong)stage << 16) | ((ulong)flags << 3) | (ulong)format;
+        // The stage above all thirty two bits of the flags: a flag that reached it would make one
+        // stage's variant answer for another's.
+        key ^= ((ulong)stage << 35) | ((ulong)flags << 3) | (ulong)format;
         return key;
     }
 

@@ -280,4 +280,34 @@ public class CookedShaderPackTests
         CookedShaderPack refused = new CookedShaderPack();
         Assert.False(refused.Read(old).IsOk);
     }
+
+    /// One key holds the stage, the flags and the format: no flag, the highest included, may reach
+    /// the stage's bits, or a variant of one stage answers for another stage's.
+    [Fact]
+    public void NoFlagMakesAStagesVariantAnswerForAnothers()
+    {
+        CookedShaderPack pack = new CookedShaderPack();
+        ShaderStage[] stages = [ShaderStage.Vertex, ShaderStage.Fragment, ShaderStage.Compute];
+        byte next = 0;
+        foreach (ShaderStage stage in stages)
+        {
+            pack.Add("s", stage, ShaderFlags.None, CookedShaderFormat.SpirV, [next++]);
+            for (int bit = 0; bit < 32; bit++)
+            {
+                pack.Add("s", stage, (ShaderFlags)(1u << bit), CookedShaderFormat.SpirV, [next++]);
+            }
+        }
+
+        next = 0;
+        foreach (ShaderStage stage in stages)
+        {
+            Assert.Equal(next++, pack.Find("s", stage, ShaderFlags.None,
+                CookedShaderFormat.SpirV).Value.Span[0]);
+            for (int bit = 0; bit < 32; bit++)
+            {
+                Assert.Equal(next++, pack.Find("s", stage, (ShaderFlags)(1u << bit),
+                    CookedShaderFormat.SpirV).Value.Span[0]);
+            }
+        }
+    }
 }
