@@ -394,7 +394,7 @@ public static class Program
         // The linked plugins' packages, for their files: --plugins-root, else the checkout this
         // tool's data root is in (a container's build carries the host checkout's plugins).
         if ((pluginsRoot.Length == 0)
-            && ProjectBuild.FindCheckout(DataRoot.FindDataRoot(), out string checkout))
+            && EngineCheckout.Find(DataRoot.FindDataRoot(), out string checkout))
         {
             pluginsRoot = CorePath.Join(checkout, "Code/Plugins");
         }

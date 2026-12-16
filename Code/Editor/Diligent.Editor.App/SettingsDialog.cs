@@ -207,7 +207,7 @@ public sealed class ProjectSettingsDialog
         }
 
         m_context.SetStatus(pluginsChanged
-            ? "Project settings saved. The plugins changed: they load when the project opens again (a package of the project's in its own build, Project > Build Project)."
+            ? "Project settings saved. The plugins changed: they load when the project opens again (a package of the project's also with Project > Build and Reload Code)."
             : "Project settings saved.");
 
         // Settings-derived session state (the default UI font and theme binds) re-applies now;
@@ -498,7 +498,7 @@ public sealed class ProjectSettingsDialog
                 enabled.DisplayName = "Enabled";
                 enabled.Category = PluginsCategory;
                 enabled.Description =
-                    "Checked, Save enables it in the project; it loads when the project opens again (a package of the project's in its own build: Project > Build Project).";
+                    "Checked, Save enables it in the project; it loads when the project opens again (a package of the project's also with Project > Build and Reload Code).";
                 _ = state.Append("available:");
                 for (int k = 0; k < plugin.Parts.Count; k++)
                 {

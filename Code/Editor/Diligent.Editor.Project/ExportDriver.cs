@@ -877,7 +877,7 @@ public static class ExportDriver
 
         // Where the engine's plugin packages are: the checkout's, which a published player is
         // built from.
-        string packagesRoot = ProjectBuild.FindCheckout(dataRoot, out string checkout)
+        string packagesRoot = EngineCheckout.Find(dataRoot, out string checkout)
             ? IoPath.Join(checkout, "Code", "Plugins")
             : string.Empty;
 

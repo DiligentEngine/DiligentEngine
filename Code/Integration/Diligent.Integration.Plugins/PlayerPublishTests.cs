@@ -24,7 +24,7 @@ public class PlayerPublishTests
     public void AGeneratedPlayerPublishesWithTheGameAndThePluginsItsProjectEnables()
     {
         string dataRoot = DataRoot.FindDataRoot();
-        Assert.True(ProjectBuild.FindCheckout(dataRoot, out string checkout));
+        Assert.True(EngineCheckout.Find(dataRoot, out string checkout));
         string projectDirectory = IoPath.Join(dataRoot, "SampleProjects", "NativeSample");
         using EditorProject project = EditorProject.Open(projectDirectory)!;
         Assert.NotNull(project);

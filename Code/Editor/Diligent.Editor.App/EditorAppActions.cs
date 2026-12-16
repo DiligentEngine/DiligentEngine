@@ -60,12 +60,6 @@ public sealed class ProjectActions
     /// Asks which parts of the game's package to scaffold, then scaffolds them.
     public System.Action? AddNativeCode { get; set; }
 
-    /// Builds the project's own editor and player, its packages linked in, on the build lane.
-    public System.Action? BuildProject { get; set; }
-
-    /// Opens the project in its own build's editor, and this editor exits.
-    public System.Action? OpenWithThisBuild { get; set; }
-
     /// Builds the project's own code again and reloads it in this editor.
     public System.Action? ReloadCode { get; set; }
 }
@@ -264,17 +258,10 @@ public static class EditorAppActions
             "Add Native Code...",
             "Scaffold the game's native code, a plugin package under Plugins/",
             "Project/Add Native Code...", 200)), run.AddNativeCode);
-        Add(actions, NeedsProject(context, new EditorActionDeclaration("project.build",
-            "Build Project",
-            "Build the project's own editor and player, its packages linked in. It starts the build and returns; the build takes minutes and logs 'Build Project: built' when it finishes. Open With This Build then runs it",
-            "Project/Build Project", 201)), run.BuildProject);
         Add(actions, NeedsProject(context, new EditorActionDeclaration("project.reloadCode",
             "Build and Reload Code",
             "Build the project's own code and reload it in this editor: its behaviours and its own plugin packages. It starts the build and returns; the editor logs 'the project's code reloaded' when the new code is in, and keeps the last code that built when the build fails",
             "Project/Build and Reload Code", 199)), run.ReloadCode);
-        Add(actions, NeedsProject(context, new EditorActionDeclaration("project.openWithBuild",
-            "Open With This Build", "Open the project in its own build's editor, closing this one",
-            "Project/Open With This Build", 202)), run.OpenWithThisBuild);
         Add(actions, NeedsProject(context, new EditorActionDeclaration("project.export",
             "Export...", "Open the export presets panel", "Project/Export...", 300)),
             run.ExportPresets);

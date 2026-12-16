@@ -114,7 +114,7 @@ public static class PlayerProject
         }
 
         List<string> parts = [];
-        ProjectBuild.EnginePluginParts(checkout, settings, parts, platform);
+        EngineCheckout.PluginParts(checkout, settings, parts, platform);
         ProjectPackages.PartProjects(packages, HostRole.Player, parts);
 
         string folder = IoPath.Join(Directory(projectDirectory, platform), assemblyName);
@@ -122,8 +122,8 @@ public static class PlayerProject
         string text = web
             ? WebProjectText(assemblyName, startup, parts)
             : ProjectText(assemblyName, startup, parts);
-        if (!ProjectBuild.WriteIfChanged(projectFile, text)
-            || !ProjectBuild.WriteIfChanged(IoPath.Join(folder, "Program.cs"),
+        if (!WriteIfChanged(projectFile, text)
+            || !WriteIfChanged(IoPath.Join(folder, "Program.cs"),
                 ProgramText(web ? WebStartupCall : DesktopStartupCall, parts, classes,
                     loadPartsAlways: web))
             || (web && !WritePage(checkout, IoPath.Join(folder, WebSiteFolder), out error)))
@@ -160,7 +160,7 @@ public static class PlayerProject
         {
             List<byte> content = [];
             if (FileSystem.ReadFile(source, content).IsError
-                || !ProjectBuild.WriteIfChanged(IoPath.Join(siteFolder, IoPath.GetFileName(source)),
+                || !WriteIfChanged(IoPath.Join(siteFolder, IoPath.GetFileName(source)),
                     Encoding.UTF8.GetString(content.ToArray())))
             {
                 error = $"could not copy the web page's '{IoPath.GetFileName(source)}'";
@@ -308,4 +308,39 @@ public static class PlayerProject
     /// A part's assembly: its project's name.
     private static string AssemblyOf(string projectFile) =>
         IoPath.GetFileNameWithoutExtension(projectFile);
+
+    /// Writes `text` unless the file holds it already, making the folders on the way.
+    private static bool WriteIfChanged(string path, string text)
+    {
+        List<byte> existing = [];
+        if (FileSystem.ReadFile(path, existing).IsOk
+            && (Encoding.UTF8.GetString(existing.ToArray()) == text))
+        {
+            return true;
+        }
+
+        string? parent = IoPath.GetDirectoryName(path);
+        if (!string.IsNullOrEmpty(parent) && !MakeDirectories(parent))
+        {
+            return false;
+        }
+
+        return FileSystem.WriteFile(path, Encoding.UTF8.GetBytes(text)).IsOk;
+    }
+
+    private static bool MakeDirectories(string directory)
+    {
+        if (string.IsNullOrEmpty(directory) || FileSystem.DirectoryExists(directory))
+        {
+            return true;
+        }
+
+        string? parent = IoPath.GetDirectoryName(directory);
+        if (!string.IsNullOrEmpty(parent) && !MakeDirectories(parent))
+        {
+            return false;
+        }
+
+        return FileSystem.CreateDirectory(directory) || FileSystem.DirectoryExists(directory);
+    }
 }

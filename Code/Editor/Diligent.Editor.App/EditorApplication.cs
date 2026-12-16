@@ -46,8 +46,8 @@ namespace Diligent.Editor.App;
 /// EditorContext and the services from Editor.Core and Editor.Project, and the EMBEDDED runtime
 /// every scene, preview and Game tab is hosted in: the same DefaultApplication the player runs.
 ///
-/// A project's packages are compiled into its own build, never loaded into this editor: Project >
-/// Build Project makes that build and Open With This Build moves the project to it.
+/// A project's own code and packages are built and loaded into this editor (Project > Build and
+/// Reload Code); an export compiles them into the game's player.
 public sealed class EditorApplication : IApplication, IDisposable
 {
     private readonly EditorAppConfig m_config;
@@ -1954,110 +1954,13 @@ public sealed class EditorApplication : IApplication, IDisposable
 
             m_context.NotifyProjectSettingsChanged();
             m_context.Notify(NoticeKind.Success,
-                "Native code scaffolded in the game's plugin package: Project > Build Project builds it.");
+                "Native code scaffolded in the game's plugin package: Project > Build and Reload Code loads it.");
         };
 
         // The one before is closed: the dialog is modal, so it is asked again only once it is.
         m_nativeCodeDialog?.CloseIfOpen();
         m_nativeCodeDialog = NativeCodeDialog.Open(root,
             m_window.LoadMarkup(NativeCodeDialog.MarkupPath), request);
-    }
-
-    /// Project > Build Project: the project's own editor and player (ProjectBuild.Build) on the
-    /// build lane, the build's output to the Console.
-    private void BuildProject()
-    {
-        EditorProject? project = m_session.Project;
-        if (project == null)
-        {
-            return;
-        }
-
-        if (m_context.Tasks.IsLaneBusy(m_context.BuildLane))
-        {
-            m_context.Notify(NoticeKind.Info,
-                "The build lane is busy: build the project once it is done.");
-            return;
-        }
-
-        // The job's own copies: the session's settings and presets change on this thread meanwhile.
-        ProjectSettings settings = new ProjectSettings();
-        if (ProjectManifest.Copy(project.Settings, settings).IsError)
-        {
-            m_context.Notify(NoticeKind.Error,
-                "Build Project: the project's settings did not copy.");
-            return;
-        }
-
-        ExportPresetSet presets = new ExportPresetSet();
-        VFS.NativeFileSystem projectFs = new VFS.NativeFileSystem(project.Directory);
-        if (ExportPresetsFile.Load(projectFs, presets).IsError)
-        {
-            ExportPresetsFile.Defaults(presets);
-        }
-
-        string projectDir = project.Directory;
-        string dataRoot = m_config.DataRoot;
-        string error = string.Empty;
-        m_context.SetStatus("Building the project...");
-
-        // Said when it starts, not only when it ends: the first build compiles the engine beside
-        // the project's packages, which takes minutes.
-        m_context.Notify(NoticeKind.Info,
-            "Building the project - this takes a few minutes (see Console).");
-        _ = m_context.Tasks.Submit("Build Project", task =>
-        {
-            task.SetStep("build");
-            Result built = ProjectBuild.Build(projectDir, settings, presets, dataRoot,
-                out error);
-            return built;
-        }, result =>
-        {
-            // Main thread.
-            if (result.IsError)
-            {
-                GlobalLogger.Log(LogLevel.Error, $"Build Project: {error}");
-                m_context.Notify(NoticeKind.Error, string.Create(CultureInfo.InvariantCulture,
-                    $"Build Project failed: {error}"));
-                return;
-            }
-
-            m_context.SetStatus("Build Project done: Project > Open With This Build runs it.");
-        }, m_context.BuildLane);
-    }
-
-    /// Project > Open With This Build: starts the project's own editor (Build Project's, in Debug)
-    /// on the project and this editor's data root, serving MCP as this one does, then this one
-    /// exits the usual way, asking about unsaved pages.
-    private void OpenWithThisBuild()
-    {
-        EditorProject? project = m_session.Project;
-        if (project == null)
-        {
-            return;
-        }
-
-        string game = ProjectBuild.GameName(project.Settings.Name);
-        string editor = ProjectBuild.ExecutablePath(project.Directory, game, true, "Debug");
-        if (!FileSystem.FileExists(editor))
-        {
-            m_context.Notify(NoticeKind.Error,
-                "Build Project first: the project's own editor is not built.");
-            return;
-        }
-
-        List<string> args = [];
-        m_config.RelaunchArgs(project.Directory, args);
-        if (!Process.Start(editor, args))
-        {
-            m_context.Notify(NoticeKind.Error, string.Create(CultureInfo.InvariantCulture,
-                $"Could not start '{editor}'."));
-            return;
-        }
-
-        GlobalLogger.Log(LogLevel.Information,
-            $"Editor: the project opened in its own build ({editor}); this editor exits");
-        _ = ConfirmExit();
     }
 
     /// Export over the main window, for the open project (made again for each project: it edits
@@ -2260,8 +2163,6 @@ public sealed class EditorApplication : IApplication, IDisposable
             ExportPresets = OpenExport,
             OpenCodeFolder = () => m_codeOpener.Open(string.Empty, 0, 0),
             AddNativeCode = AddNativeCode,
-            BuildProject = BuildProject,
-            OpenWithThisBuild = OpenWithThisBuild,
             ReloadCode = () => m_session.ReloadProjectCode(),
         });
 

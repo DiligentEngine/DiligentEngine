@@ -35,7 +35,7 @@ public sealed class PublishedPlayer : IPlayerPublisher
         System.ArgumentNullException.ThrowIfNull(project);
         System.ArgumentNullException.ThrowIfNull(preset);
         refusal = string.Empty;
-        if (!ProjectBuild.FindCheckout(dataRoot, out string checkout))
+        if (!EngineCheckout.Find(dataRoot, out string checkout))
         {
             refusal = "a published player is built from an engine checkout, and this editor is in none";
             return false;

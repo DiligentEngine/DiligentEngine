@@ -11,8 +11,8 @@ namespace Diligent.Player.Desktop;
 /// the references in place. The Beef linked its parts into the binary, so its lists live in each
 /// host's BeefProj.toml and nothing else was needed; here the list has to be code.
 ///
-/// The stock player links the Engine parts and Imgui's. A project's own player links only those
-/// its project enables, named by the Program its build writes (ProjectBuild.ProgramText).
+/// The stock player links the Engine parts and Imgui's. An exported game's player links only those
+/// its project enables, named by the Program its export generates (PlayerProject.ProgramText).
 internal static class LinkedPlugins
 {
     /// Runs every linked part's module initializer. Idempotent: a loaded assembly stays loaded,

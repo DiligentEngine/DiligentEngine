@@ -50,9 +50,28 @@ public sealed class GamePackageInfo
 /// scaffold's.
 public static class GamePackage
 {
-    /// The package's name and folder for a project: the project's name as the project's build names
-    /// its executables (ProjectBuild.GameName), so "Sky Hopper" gives SkyHopper.
-    public static string NameFor(string projectName) => ProjectBuild.GameName(projectName);
+    /// The package's name and folder for a project: the project's name with only its letters and
+    /// digits ("Sky Hopper" gives SkyHopper), "Game" in front of one that would not start with a
+    /// letter, so it is a valid assembly and namespace name.
+    public static string NameFor(string projectName)
+    {
+        ArgumentNullException.ThrowIfNull(projectName);
+        StringBuilder name = new StringBuilder(projectName.Length);
+        foreach (char c in projectName)
+        {
+            if (char.IsAsciiLetterOrDigit(c))
+            {
+                _ = name.Append(c);
+            }
+        }
+
+        if ((name.Length == 0) || !char.IsAsciiLetter(name[0]))
+        {
+            _ = name.Insert(0, "Game");
+        }
+
+        return name.ToString();
+    }
 
     /// The game's package of `project` into `outInfo`: its id, name and path always, and its parts
     /// when its Plugin.xml is there. False when it is not.

@@ -49,17 +49,15 @@ public class EditorAppActionsTests
             Settings = bench.Record("settings"),
             AddNativeCode = bench.Record("add-native-code"),
             OpenCodeFolder = bench.Record("open-code-folder"),
-            BuildProject = bench.Record("build"),
-            OpenWithThisBuild = bench.Record("open-with-build"),
         });
 
         Assert.False(actions.IsEnabled("project.settings", null), "no project open");
-        Assert.False(actions.IsEnabled("project.build", null));
-        Assert.False(actions.IsEnabled("project.openWithBuild", null));
-        Assert.Equal("Project/Build Project", actions.Find("project.build")!.MenuPath);
         Assert.False(actions.IsEnabled("project.addNativeCode", null));
-        Assert.True(actions.Find("project.addNativeCode")!.MenuOrder
-            < actions.Find("project.build")!.MenuOrder);
+
+        // A project's player is published by its export: it has no build of its own to make or
+        // open.
+        Assert.Null(actions.Find("project.build"));
+        Assert.Null(actions.Find("project.openWithBuild"));
 
         // Open Code Folder sits between the settings and the native code, changes nothing, and
         // needs a project.
@@ -70,8 +68,6 @@ public class EditorAppActionsTests
         Assert.True(openCode.MenuOrder > actions.Find("project.settings")!.MenuOrder);
         Assert.True(openCode.MenuOrder < actions.Find("project.addNativeCode")!.MenuOrder);
         Assert.False(actions.IsEnabled("project.openCodeFolder", null));
-        Assert.True(actions.Find("project.openWithBuild")!.MenuOrder
-            > actions.Find("project.build")!.MenuOrder);
 
         Result refused = actions.Execute("project.settings", null);
         Assert.True(refused.IsError);
