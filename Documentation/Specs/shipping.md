@@ -399,6 +399,36 @@ project went (see S3 below). What follows is S2 as built.
   - The MCP host has refused a client whose token hash differed from the file's while the file
     was unchanged; the refusal now logs both hashes, and the cause is not found.
 
+## S5: the plan, approved 2026-12-15
+
+What export does today: every surface (the editor, `project_export`, the command-line tool) calls
+`ExportDriver`, which cooks, stages the paks and the shader pack, and copies a player binary from
+an export template or from the project's own player (`ProjectBuild`, Project > Build Project). Since
+S3 every game is its own package, so every game export needs the own player, which only works on
+the host platform and copies its executable alone. No player is published, and none is NativeAOT:
+the libraries are marked AOT-compatible, nothing more. `Diligent.Player.Web` is not a browser
+build; only the WebScene samples carry the browser settings, and nothing builds a web dist.
+
+The steps:
+
+1. **A generated player per export (desktop):** a project under `.cache/export/<platform>/` with
+   a one-line `Main`, the Engine parts the project enables (its game's, its other packages', the
+   official plugins') and the desktop player; the engine by project inside a checkout, by package
+   outside. Export runs `dotnet publish` off the frame, with the code build's log file and cancel.
+2. **Export stages the publish output,** all of it, in place of a template's player; the editor,
+   the MCP tool and the command line keep their surface.
+3. **NativeAOT for Release exports;** Debug exports stay framework-dependent, so a test export takes
+   seconds. The first AOT publish measures what the engine's reflection and trimming warnings
+   cost, reported before anything is fixed broadly.
+4. **The web player becomes a browser build:** the browser settings, `wgpu_native.c` and the JS
+   library move into `Diligent.Player.Web`; the generator makes a web player, and the publish
+   produces `wwwroot`. The WebScene samples reuse it.
+5. **Templates and `ProjectBuild` retire:** the template registry and dialog,
+   `Tools.Export --template`, Build Project and Open With This Build, and `ExportKind`. Android
+   keeps its template path until S6 decides its build route.
+6. **The players' packages** (`Diligent.Player.Desktop`, `Diligent.Player.Web`) on the local
+   feed, and a project outside the checkout exports from the feed alone.
+
 ## Open questions
 
 1. **Package granularity:** one package per assembly with meta-packages over them (proposed), or
