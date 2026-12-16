@@ -506,8 +506,6 @@ The steps:
     To revisit (the user's request, 2026-12-16): giving the page items the SDK's own metadata,
     naming them by full path, removing them from Content after the static web assets take them,
     and naming them at evaluation as linked items each left it there or made it worse;
-  - the WebScene browser sample does not link (Jolt's `JPH_RMat4_*` undefined), with or without
-    this step's changes;
   - the samples' Steam Deck presets named the Deck's template, built for its older glibc; a
     published Linux player links this machine's, so the Deck needs its own route;
   - an Android export refuses every game, its own package being one a template cannot carry
