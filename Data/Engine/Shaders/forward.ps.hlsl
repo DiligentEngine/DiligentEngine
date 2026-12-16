@@ -1,12 +1,29 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026-Present Robert Campbell
 
-// variants: ALPHA_TEST GBUFFER DITHER NO_MOTION
+// variants: ALPHA_TEST GBUFFER DITHER NO_MOTION MATERIAL_TABLE
 // preserve-interface
 // (Keeps every input of forward_vs.hlsli's VSOutput in the interface, read or not: a variant that
 // does not read one (the fade without DITHER) would otherwise leave a vertex output unmatched.)
 #include "lighting.hlsli"
 #include "forward_ps.hlsli"
+#ifdef MATERIAL_TABLE
+// Every material's block (below), by the index its instances carry, so that instances of many
+// materials with the same maps share a draw.
+struct MaterialConstants {
+    float4 BaseColor;
+    float  Metallic;
+    float  Roughness;
+    float  _materialPad0;
+    float  _materialPad1;
+    float4 EmissiveColor;
+    float  OcclusionStrength;
+    float  NormalScale;
+    float  AlphaCutoff;
+    float  _materialPad2;
+};
+StructuredBuffer<MaterialConstants> MaterialTable : register(t5, space2);
+#else
 cbuffer Material : register(b0, space2) {    // data-driven PBR material (inferred from properties)
     float4 BaseColor;
     float  Metallic;
@@ -20,6 +37,7 @@ cbuffer Material : register(b0, space2) {    // data-driven PBR material (inferr
     float  _materialPad2;      // padding (offset 60): the block stays 64 bytes
     // (pre-straggler materials upgrade at load: emissive black, strength/scale 1, cutoff 0.5)
 };
+#endif
 // Standard PBR material maps (the fixed forward set-2 contract, Sedulous-aligned). Unset maps bind a
 // neutral default (flat normal for NormalMap, white for the rest, EmissiveMap too: its factor
 // EmissiveColor is black unless the material glows) so untextured materials are unaffected. All
@@ -43,6 +61,9 @@ struct PSInput {
     float4 prevClip  : TEXCOORD6;
 #endif
     nointerpolation float fade : TEXCOORD7;   // screen-door fade, 0 = solid (read under DITHER)
+#ifdef MATERIAL_TABLE
+    nointerpolation uint materialIndex : TEXCOORD8;
+#endif
 };
 
 
@@ -53,6 +74,17 @@ struct PSInput {
 GBufferOutput main(PSInput input) {
 #else
 float4 main(PSInput input) : SV_Target0 {
+#endif
+#ifdef MATERIAL_TABLE
+    // The block's members under their own names: the rest reads the same either way.
+    const MaterialConstants material = MaterialTable[input.materialIndex];
+    const float4 BaseColor         = material.BaseColor;
+    const float  Metallic          = material.Metallic;
+    const float  Roughness         = material.Roughness;
+    const float4 EmissiveColor     = material.EmissiveColor;
+    const float  OcclusionStrength = material.OcclusionStrength;
+    const float  NormalScale       = material.NormalScale;
+    const float  AlphaCutoff       = material.AlphaCutoff;
 #endif
 #ifdef DITHER
     ScreenDoorFade(input.clip.xy, input.fade);

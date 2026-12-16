@@ -660,43 +660,14 @@ public sealed class MaterialSystem : IMaterialInstanceSink, IDisposable
         }
     }
 
-    private bool UpdateBindGroup(MaterialInstance instance, BindGroupLayoutHandle layout)
+    /// Appends what the instance binds in each of its texture and sampler slots, in declaration
+    /// order: its own, its material's, or what an unbound slot binds instead.
+    public void AppendTextureEntries(MaterialInstance instance, List<BindGroupEntry> entries)
     {
+        ArgumentNullException.ThrowIfNull(instance);
+        ArgumentNullException.ThrowIfNull(entries);
+
         Material material = instance.Material;
-        if (m_device == null)
-        {
-            return false;
-        }
-
-        List<BindGroupEntry> entries = [];
-
-        if (m_uniformBuffers.TryGetValue(instance, out BufferHandle buffer))
-        {
-            entries.Add(BindGroupEntry.BufferEntry(buffer, 0, material.UniformDataSize));
-        }
-
-        // The effect groups' buffers, in the layout's order (GetOrCreateLayout).
-        if (material.EffectGroupCount > 0)
-        {
-            _ = m_effectBuffers.TryGetValue(instance, out List<BufferHandle>? buffers);
-            for (int g = 0; g < material.EffectGroupCount; g++)
-            {
-                MaterialEffectGroup group = material.GetEffectGroup(g);
-                if (group.UniformSize == 0)
-                {
-                    continue;
-                }
-
-                if ((buffers == null) || (g >= buffers.Count) || !buffers[g].IsValid)
-                {
-                    // Never written: the layout's entry would go unfilled.
-                    return false;
-                }
-
-                entries.Add(BindGroupEntry.BufferEntry(buffers[g], 0, group.UniformSize));
-            }
-        }
-
         for (int index = 0; index < material.PropertyCount; index++)
         {
             MaterialPropertyDef property = material.GetProperty(index);
@@ -735,6 +706,46 @@ public sealed class MaterialSystem : IMaterialInstanceSink, IDisposable
                 }
             }
         }
+    }
+
+    private bool UpdateBindGroup(MaterialInstance instance, BindGroupLayoutHandle layout)
+    {
+        Material material = instance.Material;
+        if (m_device == null)
+        {
+            return false;
+        }
+
+        List<BindGroupEntry> entries = [];
+
+        if (m_uniformBuffers.TryGetValue(instance, out BufferHandle buffer))
+        {
+            entries.Add(BindGroupEntry.BufferEntry(buffer, 0, material.UniformDataSize));
+        }
+
+        // The effect groups' buffers, in the layout's order (GetOrCreateLayout).
+        if (material.EffectGroupCount > 0)
+        {
+            _ = m_effectBuffers.TryGetValue(instance, out List<BufferHandle>? buffers);
+            for (int g = 0; g < material.EffectGroupCount; g++)
+            {
+                MaterialEffectGroup group = material.GetEffectGroup(g);
+                if (group.UniformSize == 0)
+                {
+                    continue;
+                }
+
+                if ((buffers == null) || (g >= buffers.Count) || !buffers[g].IsValid)
+                {
+                    // Never written: the layout's entry would go unfilled.
+                    return false;
+                }
+
+                entries.Add(BindGroupEntry.BufferEntry(buffers[g], 0, group.UniformSize));
+            }
+        }
+
+        AppendTextureEntries(instance, entries);
 
         if (entries.Count == 0)
         {

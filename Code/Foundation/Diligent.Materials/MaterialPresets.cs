@@ -49,7 +49,7 @@ public static class MaterialPresets
     public const int BuiltinShadingCount = 3;
 
     /// What every builtin's vertex stage declares (its `// variants` line, which the tests pin
-    /// against the shader files).
+    /// against the shader files). The PBR one declares MATERIAL_TABLE beside them.
     public const ShaderFlags BuiltinVertexVariants =
         ShaderFlags.Skinned | ShaderFlags.Instanced | ShaderFlags.Wind | ShaderFlags.NoMotion;
 
@@ -60,7 +60,7 @@ public static class MaterialPresets
     private static readonly BuiltinShadingInfo[] Builtins =
     [
         new BuiltinShadingInfo(BuiltinShading.Pbr, "forward", "pbr", "PBR",
-            BuiltinVertexVariants),
+            BuiltinVertexVariants | ShaderFlags.MaterialTable),
         new BuiltinShadingInfo(BuiltinShading.Unlit, "unlit", "unlit", "Unlit",
             BuiltinVertexVariants),
         new BuiltinShadingInfo(BuiltinShading.Phong, "phong", "phong", "Phong",

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Materials;
@@ -21,6 +22,10 @@ public sealed partial class MeshRenderer
     /// Action&lt;...&gt; could not carry these.
     private delegate void MeshSceneDraw(MeshRenderData head, GpuMesh mesh, bool skinned,
         ReadOnlySpan<uint> slots, ReadOnlySpan<uint> objects);
+
+    /// A kind's group not resolved yet this pass. The merger's own -1 is a kind that resolved to
+    /// nothing, whose batches are skipped.
+    private const int KindUnresolved = -2;
 
     /// A retained mesh scene's instance records on the GPU, in a buffer of its own laid out as
     /// the instance table is, with an instance bind group over it (set one): its batches draw
@@ -104,7 +109,7 @@ public sealed partial class MeshRenderer
         }
     }
 
-    public override unsafe void ResolveMeshScene(RenderRecordContext context, MeshScene scene,
+    public override void ResolveMeshScene(RenderRecordContext context, MeshScene scene,
         List<ResolvedDraw> outDraws)
     {
         BindGroupHandle instances = MeshSceneInstances(scene);
@@ -120,29 +125,18 @@ public sealed partial class MeshRenderer
         }
 
         RetainedInstances? retained = RetainedOf(scene);
-        GroupMeshScene(context, scene, false, (head, mesh, skinned, slots, objects) =>
+
+        // Batches are by material. Those whose constants the material table serves draw alike when
+        // their textures do, and are drawn together (InstancedDrawMerger compares what they resolve
+        // to). Room for all of them first: the table growing between two of its groups would let
+        // the earlier one go.
+        InstancedDrawMerger merger = m_drawMerger;
+        merger.Clear();
+        MeshSceneBatches batches = BatchesFor(scene);
+        FindForwardKinds(scene, batches);
+        GroupMeshScene(context, scene, false, batches.ForwardKinds, batches.ForwardKindCount, null,
+            (head, mesh, skinned, slots, objects) =>
         {
-            uint count = (uint)slots.Length;
-            DynamicUniformRange offsets = m_offsetsRing.AllocateRange(count, m_offsetsAlign);
-            if (!offsets.Ok)
-            {
-                WarnInstanceRingFull("forward (mesh scene)", count);
-                return;
-            }
-
-            Span<MeshDrawOffsets> offsetData =
-                new Span<MeshDrawOffsets>(offsets.Ptr, (int)count);
-
-            // Each member's own fade (0 in an unfaded batch) and bones, as an item's.
-            for (uint k = 0; k < count; k++)
-            {
-                BoneSlot? bones = skinned ? SceneBones(retained, objects[(int)k]) : null;
-                offsetData[(int)k] = new MeshDrawOffsets(slots[(int)k],
-                    (bones != null) ? bones.Value.Base : 0,
-                    (bones != null) ? bones.Value.PrevBase : 0,
-                    scene.Description(objects[(int)k]).Fade);
-            }
-
             Material? material = head.Material ?? m_defaultMaterial;
             PipelineConfig config = ConfigFor(head, context);
             if (skinned)
@@ -151,10 +145,60 @@ public sealed partial class MeshRenderer
                 config.ShaderFlags |= ShaderFlags.Skinned;
             }
 
+            // One material over the whole mesh: an instance carries one index.
+            uint tableIndex = 0;
+            BindGroupHandle tableGroup = BindGroupHandle.Invalid;
+            if (!skinned && (material != null) && head.SubmeshMaterials.IsEmpty
+                && !head.CategorySlots && MaterialTable.Serves(material, config)
+                && m_materialTable.TryUse(InstanceFor(head, 0, material), m_frameClock,
+                    out tableIndex, out tableGroup))
+            {
+                config.ShaderFlags |= ShaderFlags.MaterialTable;
+            }
+
             EmitInstanced(context, viewOffset, clusterBindGroup, head, mesh, config, material,
-                skinned, offsets.ByteOffset, count, instances, outDraws);
-            m_sceneDraws++;
+                skinned, 0, 0, instances, merger.Open(), tableGroup);
+            int group = merger.Join();
+            NoteKindGroup(head, group);
+            if (group < 0)
+            {
+                return;
+            }
+
+            // Each member's own fade (0 in an unfaded batch) and bones, as an item's; the table's
+            // index in the place of the bones a mesh it serves has none of.
+            for (int k = 0; k < slots.Length; k++)
+            {
+                BoneSlot? bones = skinned ? SceneBones(retained, objects[k]) : null;
+                merger.Add(group, new MeshDrawOffsets(slots[k],
+                    (bones != null) ? bones.Value.Base : tableIndex,
+                    (bones != null) ? bones.Value.PrevBase : 0,
+                    scene.Description(objects[k]).Fade));
+            }
         });
+
+        m_materialTable.Flush();
+        EmitMerged(merger, "forward (mesh scene)", outDraws);
+    }
+
+    /// Writes the merger's instances into the offsets ring, a run a group, and appends its draws.
+    private unsafe void EmitMerged(InstancedDrawMerger merger, string label,
+        List<ResolvedDraw> outDraws)
+    {
+        for (int g = 0; g < merger.GroupCount; g++)
+        {
+            uint count = merger.CountOf(g);
+            DynamicUniformRange offsets = m_offsetsRing.AllocateRange(count, m_offsetsAlign);
+            if (!offsets.Ok)
+            {
+                WarnInstanceRingFull(label, count);
+                continue;
+            }
+
+            merger.Place(g, (MeshDrawOffsets*)offsets.Ptr, offsets.ByteOffset);
+        }
+
+        m_sceneDraws += merger.Emit(outDraws);
     }
 
     public override unsafe void ResolveMeshSceneDepth(RenderRecordContext context, MeshScene scene,
@@ -201,55 +245,226 @@ public sealed partial class MeshRenderer
         string label = (pass == MeshSceneDepthPass.Prepass) ? "depth (mesh scene)"
             : ((pass == MeshSceneDepthPass.Shadow) ? "shadow (mesh scene)" : "pick (mesh scene)");
         RetainedInstances? retained = RetainedOf(scene);
-        GroupMeshScene(context, scene, pass == MeshSceneDepthPass.Shadow,
+
+        // Batches are by material, which most of these draws do not read: those that resolve alike
+        // are drawn together (InstancedDrawMerger).
+        InstancedDrawMerger merger = m_drawMerger;
+        merger.Clear();
+        MeshSceneBatches batches = BatchesFor(scene);
+        GroupMeshScene(context, scene, pass == MeshSceneDepthPass.Shadow, batches.DepthKinds,
+            batches.DepthKindCount, pass,
             (head, mesh, skinned, slots, objects) =>
         {
             if ((pass == MeshSceneDepthPass.Prepass)
                 && (head.Category != RenderCategories.Opaque))
             {
                 // The prepass draws opaque meshes only, as for items.
+                NoteKindGroup(head, -1);
                 return;
             }
 
-            uint count = (uint)slots.Length;
-            DynamicUniformRange offsets = m_offsetsRing.AllocateRange(count, m_offsetsAlign);
-            if (!offsets.Ok)
+            EmitDepthInstanced(context, shadowViewOffset, head, mesh, skinned, 0, 0, instances,
+                pick, merger.Open());
+            int group = merger.Join();
+            NoteKindGroup(head, group);
+            if (group < 0)
             {
-                WarnInstanceRingFull(label, count);
                 return;
             }
 
-            if (pick)
+            for (int k = 0; k < slots.Length; k++)
             {
-                // Each instance writes its own entity (index plus one, generation).
-                Span<MeshPickDrawOffsets> pickOffsetData =
-                    new Span<MeshPickDrawOffsets>(offsets.Ptr, (int)count);
-                for (uint k = 0; k < count; k++)
+                BoneSlot? bones = skinned ? SceneBones(retained, objects[k]) : null;
+                uint boneBase = (bones != null) ? bones.Value.Base : 0;
+                if (pick)
                 {
-                    ulong entity = scene.Description(objects[(int)k]).EntityId;
-                    BoneSlot? bones = skinned ? SceneBones(retained, objects[(int)k]) : null;
-                    pickOffsetData[(int)k] = new MeshPickDrawOffsets(slots[(int)k],
-                        (bones != null) ? bones.Value.Base : 0, EntityTag.Generation(entity),
-                        EntityTag.Index(entity) + 1);
+                    // Each instance writes its own entity (index plus one, generation).
+                    merger.Add(group, PickOffsets(slots[k], boneBase,
+                        scene.DescriptionAt(objects[k]).EntityId));
+                }
+                else
+                {
+                    merger.Add(group, new MeshDrawOffsets(slots[k], boneBase,
+                        (bones != null) ? bones.Value.PrevBase : 0, 0.0f));
                 }
             }
-            else
-            {
-                Span<MeshDrawOffsets> offsetData =
-                    new Span<MeshDrawOffsets>(offsets.Ptr, (int)count);
-                for (uint k = 0; k < count; k++)
-                {
-                    BoneSlot? bones = skinned ? SceneBones(retained, objects[(int)k]) : null;
-                    offsetData[(int)k] = new MeshDrawOffsets(slots[(int)k],
-                        (bones != null) ? bones.Value.Base : 0,
-                        (bones != null) ? bones.Value.PrevBase : 0, 0.0f);
-                }
-            }
-
-            EmitDepthInstanced(context, shadowViewOffset, head, mesh, skinned, offsets.ByteOffset,
-                count, instances, pick, outDraws);
-            m_sceneDraws++;
         });
+
+        EmitMerged(merger, label, outDraws);
+    }
+
+    /// A pick instance's offsets: its slot and bones, and the entity it writes (index plus one,
+    /// generation).
+    private static MeshDrawOffsets PickOffsets(uint slot, uint boneBase, ulong entity) =>
+        Unsafe.BitCast<MeshPickDrawOffsets, MeshDrawOffsets>(new MeshPickDrawOffsets(slot,
+            boneBase, EntityTag.Generation(entity), EntityTag.Index(entity) + 1));
+
+    /// Keeps the group the kind being resolved draws in (m_sceneKind; none for a batch of no
+    /// kind), at the level its head forces.
+    private void NoteKindGroup(MeshRenderData head, int group)
+    {
+        if (m_sceneKind >= 0)
+        {
+            m_kindGroups[(m_sceneKind * (int)MaxSceneLods) + head.ForceLod] = group;
+        }
+    }
+
+    /// Adds a run's visible members to the groups its kind draws in, with nothing resolved. False,
+    /// and nothing added, when one of its members' levels has not been resolved this pass: the
+    /// run then goes the whole way, which resolves it for the rest of its kind. `pass` is null in
+    /// the forward pass, whose instances carry the run's entry in the material table.
+    private bool AddPlainRun(MeshScene scene, MeshSceneGrouping grouping,
+        MeshSceneGrouping.Run run, int kind, uint tableIndex, MeshSceneDepthPass? pass)
+    {
+        ReadOnlySpan<int> groups = CollectionsMarshal.AsSpan(m_kindGroups)
+            .Slice(kind * (int)MaxSceneLods, (int)MaxSceneLods);
+        ReadOnlySpan<ulong> keys = CollectionsMarshal.AsSpan(grouping.Keys)
+            .Slice((int)run.Base, (int)run.Count);
+        foreach (ulong key in keys)
+        {
+            if (groups[(int)DrawItemSorter.MemberKeyLevel(key)] == KindUnresolved)
+            {
+                return false;
+            }
+        }
+
+        ReadOnlySpan<uint> members = scene.BatchMembers(run.Batch);
+        foreach (ulong key in keys)
+        {
+            int group = groups[(int)DrawItemSorter.MemberKeyLevel(key)];
+            if (group < 0)
+            {
+                continue;
+            }
+
+            uint k = DrawItemSorter.MemberKeyIndex(key);
+            uint slot = run.FirstSlot + k;
+            MeshDrawOffsets offsets = pass switch
+            {
+                null => new MeshDrawOffsets(slot, tableIndex, 0,
+                    scene.DescriptionAt(members[(int)k]).Fade),
+                MeshSceneDepthPass.Pick => PickOffsets(slot, 0,
+                    scene.DescriptionAt(members[(int)k]).EntityId),
+                _ => new MeshDrawOffsets(slot, 0, 0, 0.0f),
+            };
+            m_drawMerger.Add(group, offsets);
+        }
+
+        return true;
+    }
+
+    /// The kind a batch's depth like draws are of, or -1 when its own materials must be asked: two
+    /// batches of one kind resolve to the same draws in any depth prepass, shadow or pick pass.
+    /// That holds for a rigid mesh under one opaque material that binds nothing in those passes
+    /// (DepthLikeFor), of which only the faces count.
+    private static int DepthKindOf(MeshSceneBatches batches, MeshBatchView batch)
+    {
+        Material? material = (batch.Materials.Length == 1) ? batch.Materials.Span[0] : null;
+        if ((material == null) || batch.Skinned
+            || (material.Pipeline.BlendMode != BlendMode.Opaque)
+            || (material.EffectGroupCount != 0)
+            || !string.IsNullOrEmpty(material.DepthShaderName)
+            || !string.IsNullOrEmpty(material.PickShaderName)
+            || (RenderCategories.MeshSlotCategory(material, batch.Faded ? 1.0f : 0.0f)
+                != batch.Category))
+        {
+            return -1;
+        }
+
+        DepthKind key = new DepthKind(batch.Mesh!.Uid, batch.Category, batch.Faded,
+            material.Pipeline.CullMode);
+        if (!batches.DepthKindOf.TryGetValue(key, out int kind))
+        {
+            kind = batches.DepthKindCount++;
+            batches.DepthKindOf[key] = kind;
+        }
+
+        return kind;
+    }
+
+    /// Each run's forward kind (-1: none) and its material's entry in the table: batches of one
+    /// depth kind whose materials have the same pipeline state and the same maps forward draw
+    /// alike too. Found by the frame's first forward pass of the scene and kept for its others,
+    /// unless the table grew meanwhile and its groups with it.
+    private void FindForwardKinds(MeshScene scene, MeshSceneBatches batches)
+    {
+        // Room for every batch first: the table growing between two of its groups would let the
+        // earlier one go.
+        m_materialTable.Reserve(scene.BatchIndexEnd);
+        if ((batches.ForwardFrame == m_frameClock)
+            && (batches.ForwardGeneration == m_materialTable.Generation))
+        {
+            return;
+        }
+
+        batches.ForwardFrame = m_frameClock;
+        batches.ForwardGeneration = m_materialTable.Generation;
+        batches.ForwardKinds.Clear();
+        batches.TableIndices.Clear();
+        batches.ForwardKindOf.Clear();
+        batches.ForwardKindStates.Clear();
+        MeshRenderData head = m_sceneHead;
+        for (int r = 0; r < batches.Runs.Count; r++)
+        {
+            int kind = -1;
+            uint tableIndex = 0;
+            int depthKind = batches.DepthKinds[r];
+            if (depthKind >= 0)
+            {
+                MeshBatchView batch = scene.Batch(batches.Runs[r].Batch);
+                Material material = batch.Materials.Span[0]!;
+                SetOwnProperties(head, scene, batch, scene.BatchMembers(batches.Runs[r].Batch));
+                if (MaterialTable.Serves(material, material.Pipeline)
+                    && m_materialTable.TryUse(InstanceFor(head, 0, material), m_frameClock,
+                        out tableIndex, out BindGroupHandle group))
+                {
+                    kind = ForwardKindOf(batches, (depthKind, group.Key), material.Pipeline);
+                }
+            }
+
+            batches.ForwardKinds.Add(kind);
+            batches.TableIndices.Add(tableIndex);
+        }
+    }
+
+    /// The forward kind of a depth kind drawn with one table group under `state`, compared whole.
+    private static int ForwardKindOf(MeshSceneBatches batches, (int Depth, ulong Group) key,
+        in PipelineConfig state)
+    {
+        int first = batches.ForwardKindOf.TryGetValue(key, out int found) ? found : -1;
+        Span<MeshSceneBatches.ForwardState> states =
+            CollectionsMarshal.AsSpan(batches.ForwardKindStates);
+        for (int kind = first; kind >= 0; kind = states[kind].Next)
+        {
+            if (states[kind].Pipeline.Equals(state))
+            {
+                return kind;
+            }
+        }
+
+        batches.ForwardKindStates.Add(new MeshSceneBatches.ForwardState(state, first));
+        batches.ForwardKindOf[key] = batches.ForwardKindCount - 1;
+        return batches.ForwardKindCount - 1;
+    }
+
+    /// Gives a stand in head what its batch's one member overrides, or nothing.
+    private static void SetOwnProperties(MeshRenderData head, MeshScene scene,
+        MeshBatchView batch, ReadOnlySpan<uint> members)
+    {
+        head.EntityId = 0;
+        head.Scene = 0;
+        head.Overrides = default;
+        head.OverrideVersion = 0;
+        if (batch.Alone)
+        {
+            // Its one member's own properties: the forward draws with instances of its own
+            // (InstanceFor), kept by its scene and entity, as its item's would be.
+            ref readonly MeshObjectDescription only = ref scene.DescriptionAt(members[0]);
+            head.Overrides = only.Overrides;
+            head.OverrideVersion = only.OverrideVersion;
+            head.Scene = only.Scene;
+            head.EntityId = only.EntityId;
+        }
     }
 
     /// A mesh scene's records on the GPU, or null before its first upload.
@@ -340,6 +555,9 @@ public sealed partial class MeshRenderer
         // Each batch the batch path draws gets a region as long as its members, at the end of the
         // last.
         batches.Runs.Clear();
+        batches.DepthKinds.Clear();
+        batches.DepthKindOf.Clear();
+        batches.DepthKindCount = 0;
         uint total = 0;
         for (uint b = 0; b < scene.BatchIndexEnd; b++)
         {
@@ -355,7 +573,8 @@ public sealed partial class MeshRenderer
                 continue;
             }
 
-            batches.Runs.Add(new MeshSceneGrouping.Run(b, total, 0));
+            batches.Runs.Add(new MeshSceneGrouping.Run(b, batch.FirstSlot, total, 0));
+            batches.DepthKinds.Add(DepthKindOf(batches, batch));
             total += (uint)scene.BatchMembers(b).Length;
         }
 
@@ -430,18 +649,23 @@ public sealed partial class MeshRenderer
             {
                 GlobalJobSystem.Current!.ParallelFor(chunkJobCount, j =>
                 {
+                    // The level's stand in is this job's own: chunks choose on many threads at
+                    // once.
+                    MeshRenderData lodItem = new MeshRenderData();
                     for (uint c = batches.ChunkJobs[j]; c < batches.ChunkJobs[j + 1]; c++)
                     {
                         GroupChunk(context, scene, grouping, (int)c, frustum, castersOnly,
-                            byDepth);
+                            byDepth, lodItem);
                     }
                 }, 1);
             }
             else
             {
+                MeshRenderData lodItem = new MeshRenderData();
                 for (int c = 0; c < chunkCount; c++)
                 {
-                    GroupChunk(context, scene, grouping, c, frustum, castersOnly, byDepth);
+                    GroupChunk(context, scene, grouping, c, frustum, castersOnly, byDepth,
+                        lodItem);
                 }
             }
 
@@ -503,10 +727,10 @@ public sealed partial class MeshRenderer
 
     /// One chunk of one batch's members: culled, their levels chosen and their keys written into
     /// its own part of its batch's region. This job's alone, so the spans are taken here rather
-    /// than handed in.
+    /// than handed in. `lodItem` is the job's stand in for choosing a level.
     private void GroupChunk(RenderRecordContext context, MeshScene scene,
         MeshSceneGrouping grouping, int c, BoundingFrustum frustum, bool castersOnly,
-        bool byDepth)
+        bool byDepth, MeshRenderData lodItem)
     {
         ReadOnlySpan<Float4> spheres = scene.Spheres;
 
@@ -522,9 +746,6 @@ public sealed partial class MeshRenderer
             CollectionsMarshal.AsSpan(grouping.Remembered)[(int)(run.Base + chunk.First)..];
         ReadOnlySpan<byte> cascades = context.MeshSceneCascades.Span;
 
-        // The level's stand in is this job's own: chunks choose on many threads at once.
-        MeshRenderData lodItem = new MeshRenderData();
-
         // Counted locally and stored once: chunks sit side by side, and a count bumped in place
         // per member would bounce their shared cache lines between the threads.
         uint count = 0;
@@ -532,7 +753,7 @@ public sealed partial class MeshRenderer
         for (uint k = chunk.First; k < chunk.First + chunk.Members; k++)
         {
             uint objectIndex = members[(int)k];
-            MeshObjectDescription description = scene.Description(objectIndex);
+            ref readonly MeshObjectDescription description = ref scene.DescriptionAt(objectIndex);
             Float4 sphere = spheres[(int)objectIndex];
             Float3 center = new Float3(sphere.X, sphere.Y, sphere.Z);
 
@@ -587,9 +808,16 @@ public sealed partial class MeshRenderer
     /// first in a camera pass. A skinned batch's members with bones this frame draw `skinned`,
     /// apart from any without. A camera view's prepass and forward share one grouping
     /// (GroupingFor).
+    ///
+    /// `kinds` names each run's kind (-1: none), of `kindCount`: only the first run of a kind to
+    /// show a level goes to `each`, which notes the group it joined (NoteKindGroup); the rest of
+    /// the kind is added to that group here (AddPlainRun). `pass` is null for the forward.
     private void GroupMeshScene(RenderRecordContext context, MeshScene scene, bool castersOnly,
-        MeshSceneDraw each)
+        List<int> kinds, int kindCount, MeshSceneDepthPass? pass, MeshSceneDraw each)
     {
+        CollectionsMarshal.SetCount(m_kindGroups, kindCount * (int)MaxSceneLods);
+        CollectionsMarshal.AsSpan(m_kindGroups).Fill(KindUnresolved);
+        List<uint>? tableIndices = (pass == null) ? m_sceneBatches[scene].TableIndices : null;
         RetainedInstances? retained = RetainedOf(scene);
         while (m_sceneLodSlots.Count < (int)MaxSceneLods)
         {
@@ -602,9 +830,17 @@ public sealed partial class MeshRenderer
         }
 
         MeshSceneGrouping grouping = GroupingFor(context, scene, castersOnly);
-        foreach (MeshSceneGrouping.Run run in grouping.Runs)
+        for (int r = 0; r < grouping.Runs.Count; r++)
         {
+            MeshSceneGrouping.Run run = grouping.Runs[r];
             if (run.Count == 0)
+            {
+                continue;
+            }
+
+            m_sceneKind = kinds[r];
+            if ((m_sceneKind >= 0) && AddPlainRun(scene, grouping, run, m_sceneKind,
+                (tableIndices != null) ? tableIndices[r] : 0, pass))
             {
                 continue;
             }
@@ -659,27 +895,13 @@ public sealed partial class MeshRenderer
         // category per draw below; the rest as a plain mesh's.
         MeshRenderData head = m_sceneHead;
         head.RendererId = RendererId;
-        head.EntityId = 0;
-        head.Scene = 0;
 
         // A faded batch draws dithered (ConfigFor).
         head.Fade = batch.Faded ? 1.0f : 0.0f;
         head.Mesh = batch.Mesh;
         head.Material = batch.Materials.IsEmpty ? null : batch.Materials.Span[0];
         head.SubmeshMaterials = (batch.Materials.Length > 1) ? batch.Materials : default;
-        head.Overrides = default;
-        head.OverrideVersion = 0;
-        if (batch.Alone)
-        {
-            // Its one member's own properties: the forward draws with instances of its own
-            // (InstanceFor), kept by its scene and entity, as its item's would be.
-            MeshObjectDescription only = scene.Description(members[0]);
-            head.Overrides = only.Overrides;
-            head.OverrideVersion = only.OverrideVersion;
-            head.Scene = only.Scene;
-            head.EntityId = only.EntityId;
-        }
-
+        SetOwnProperties(head, scene, batch, members);
         head.BoneMatrices = default;
         head.PreviousBoneMatrices = default;
         head.BoneSlotted = false;
@@ -817,15 +1039,19 @@ public sealed partial class MeshRenderer
             /// The scene's batch index.
             public uint Batch;
 
+            /// The batch's first slot, which its members' follow.
+            public uint FirstSlot;
+
             /// Its region's first key.
             public uint Base;
 
             /// Its visible members.
             public uint Count;
 
-            public Run(uint batch, uint regionBase, uint count)
+            public Run(uint batch, uint firstSlot, uint regionBase, uint count)
             {
                 Batch = batch;
+                FirstSlot = firstSlot;
                 Base = regionBase;
                 Count = count;
             }
@@ -891,5 +1117,48 @@ public sealed partial class MeshRenderer
 
         /// The m_frameClock they were found in.
         public uint Frame { get; set; } = uint.MaxValue;
+
+        /// Each run's kind in the depth like passes, or -1 (DepthKindOf). Asked again every frame
+        /// rather than kept: a material can be changed at any time, and tells nobody.
+        public List<int> DepthKinds { get; } = [];
+
+        public Dictionary<DepthKind, int> DepthKindOf { get; } = [];
+
+        public int DepthKindCount { get; set; }
+
+        /// Each run's kind in the forward pass, or -1, and its material's entry in the table
+        /// (FindForwardKinds), as of the frame and the table's generation below.
+        public List<int> ForwardKinds { get; } = [];
+
+        public List<uint> TableIndices { get; } = [];
+
+        /// The first kind of a depth kind and a table group; the rest follow by Next.
+        public Dictionary<(int Depth, ulong Group), int> ForwardKindOf { get; } = [];
+
+        public List<ForwardState> ForwardKindStates { get; } = [];
+
+        public int ForwardKindCount => ForwardKindStates.Count;
+
+        public uint ForwardFrame { get; set; } = uint.MaxValue;
+
+        public uint ForwardGeneration { get; set; }
+
+        /// A forward kind's pipeline state, as its materials have it, and the next kind of the
+        /// same depth kind and group, or -1.
+        public readonly struct ForwardState
+        {
+            public readonly PipelineConfig Pipeline;
+            public readonly int Next;
+
+            public ForwardState(in PipelineConfig pipeline, int next)
+            {
+                Pipeline = pipeline;
+                Next = next;
+            }
+        }
     }
+
+    /// What a plain batch's depth like draws follow from (MeshRenderer.DepthKindOf).
+    private readonly record struct DepthKind(ulong Mesh, ushort Category, bool Faded,
+        CullModeConfig CullMode);
 }

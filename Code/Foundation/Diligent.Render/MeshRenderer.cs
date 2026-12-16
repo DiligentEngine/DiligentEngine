@@ -271,6 +271,19 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
     /// The frame's draws from mesh scenes' batches, every pass.
     private uint m_sceneDraws;
 
+    /// Joins a mesh scene's draws, a pass at a time (ResolveMeshScene, ResolveMeshSceneDepth).
+    private readonly InstancedDrawMerger m_drawMerger = new InstancedDrawMerger();
+
+    /// The merger's group each kind of batch draws in this pass, MaxSceneLods entries a kind
+    /// (MeshRenderer.MeshScene.cs, AddPlainRun): KindUnresolved until its first batch resolves.
+    private readonly List<int> m_kindGroups = [];
+
+    /// The kind of the batch being resolved, or -1.
+    private int m_sceneKind = -1;
+
+    /// The constants of the materials a mesh scene's forward draws share a group for.
+    private readonly MaterialTable m_materialTable;
+
     private BindGroupHandle m_shadowViewBindGroup = BindGroupHandle.Invalid;
     private uint m_shadowViewBindGroupGeneration;
     private uint m_shadowViewBindGroupBoneGeneration;
@@ -355,6 +368,7 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
         m_shaders = shaderSystem;
         m_psoCache = psoCache;
         m_materials = materialSystem;
+        m_materialTable = new MaterialTable(device, materialSystem, framesInFlight);
         m_framesInFlight = (framesInFlight < 1) ? 1 : framesInFlight;
         m_clusterSlots.SetFramesInFlight(m_framesInFlight);
         m_meshes = new GpuMeshCache(device, m_framesInFlight);
@@ -682,6 +696,7 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
         ForgetLastFramesGroupings();
         PruneStaleMaterialInstances();
         PruneOverrideInstances();
+        m_materialTable.Prune(m_frameClock, InstanceEvictFrames);
 
         // And the streams of meshes gone or rebuilt in place.
         m_meshes.Tick();
@@ -895,6 +910,7 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
             pair.Value.Instance.Dispose();
         }
 
+        m_materialTable.Dispose();
         m_instances.Clear();
         foreach (KeyValuePair<ulong, OverrideInstance> pair in m_overrideInstances)
         {

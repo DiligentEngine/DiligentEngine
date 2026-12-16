@@ -65,6 +65,9 @@ struct VSOutput {
     float4 prevClip  : TEXCOORD6;   // unjittered previous clip pos (motion vectors)
 #endif
     nointerpolation float fade : TEXCOORD7;   // screen-door fade, 0 = solid (forward.ps DITHER)
+#ifdef FORWARD_MATERIAL_INDEX
+    nointerpolation uint materialIndex : TEXCOORD8;   // into the pixel stage's MaterialTable[]
+#endif
 };
 // The vertex function's name: `main` for the engine's own file per stage; a one file shader that
 // includes this library beside its own pixel function names it (#define FORWARD_VS_ENTRY VSMain).
@@ -158,6 +161,13 @@ VSOutput FORWARD_VS_ENTRY(VSInput input) {
     o.fade      = asfloat(drawOffsets.w);                        // the instance's fade
 #else
     o.fade      = Fade;                                          // the object's fade
+#endif
+#ifdef FORWARD_MATERIAL_INDEX
+  #if defined(INSTANCED) && !defined(SKINNED)
+    o.materialIndex = drawOffsets.y;                             // the bone base's place
+  #else
+    o.materialIndex = 0;                                         // (never drawn so)
+  #endif
 #endif
     return o;
 }

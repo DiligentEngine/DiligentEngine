@@ -42,4 +42,9 @@ public enum ShaderFlags : uint
     /// stage's variants, the stage keeps its motion, so a shader that does not declare it
     /// works as it did; a shader declares it in both stages or neither.
     NoMotion = 4096,
+
+    /// The material's constants come from a table of every material's, by an index each instance
+    /// carries, rather than from a block of its own: instances of many materials share a draw
+    /// (MaterialTable). Not with Skinned, whose bone base the index takes the place of.
+    MaterialTable = 8192,
 }

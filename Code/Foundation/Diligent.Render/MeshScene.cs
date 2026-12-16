@@ -480,6 +480,10 @@ public sealed class MeshScene
     public MeshObjectDescription Description(uint objectIndex) =>
         m_objects[(int)objectIndex].Description;
 
+    /// The same without the copy, for the per member loops: good until an object is added.
+    internal ref readonly MeshObjectDescription DescriptionAt(uint objectIndex) =>
+        ref ObjectAt(objectIndex).Description;
+
     public MeshBatchView Batch(uint batch)
     {
         if (!IsBatch(batch))

@@ -177,6 +177,7 @@ public sealed partial class MeshRenderer
             return;
         }
 
+        m_materialTable.Forget(instance, m_frameClock);
         ReleaseBindGroup(m_materials.DetachBindGroup(instance));
         ReleaseBuffer(m_materials.DetachUniformBuffer(instance));
         ReleaseEffectBuffers(instance);
@@ -236,6 +237,7 @@ public sealed partial class MeshRenderer
 
             // The group may still be bound by a frame in flight: the device keeps it, and the
             // buffer with it, until it is done.
+            m_materialTable.Forget(entry.Instance, m_frameClock);
             ReleaseBindGroup(m_materials.DetachBindGroup(entry.Instance));
             ReleaseBuffer(m_materials.DetachUniformBuffer(entry.Instance));
             ReleaseEffectBuffers(entry.Instance);

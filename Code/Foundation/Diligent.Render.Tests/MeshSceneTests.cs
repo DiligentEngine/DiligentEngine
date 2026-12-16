@@ -766,8 +766,215 @@ public sealed class MeshSceneTests
                 MeshSceneDepthPass.Shadow, second);
             renderer.FinishFrame();
 
-            // Two batches: the new one found.
-            Assert.Equal(2, second.Count);
+            // Two batches: the new one found, and drawn with the first, whose material the pass
+            // reads no more than its own.
+            Assert.Equal(2u, Assert.Single(second).InstanceCount);
+        }
+        finally
+        {
+            renderer.ForgetMeshScene(meshes);
+        }
+    }
+
+    /// Materials a depth like pass does not read share a draw; one whose faces, cut-out or mesh
+    /// differ does not, and every object is drawn once.
+    [Theory]
+    [InlineData(MeshSceneDepthPass.Shadow, 4)]
+    [InlineData(MeshSceneDepthPass.Pick, 4)]
+    [InlineData(MeshSceneDepthPass.Prepass, 3)]
+    public void DepthDrawsJoinAcrossMaterialsThatDrawAlike(MeshSceneDepthPass pass, int draws)
+    {
+        using RenderFrameFixture fixture = new RenderFrameFixture(64, 64);
+        using MeshRenderer? renderer = fixture.MakeMeshRenderer();
+        if (renderer == null)
+        {
+            return;
+        }
+
+        StaticMesh cube = Primitives.Cube(1.0f);
+        StaticMesh sphere = Primitives.Sphere(0.5f, 8, 4);
+        Material red = MaterialPresets.CreatePbr("red", new Float4(1, 0, 0, 1), 0.0f, 0.5f);
+        Material blue = MaterialPresets.CreatePbr("blue", new Float4(0, 0, 1, 1), 0.0f, 0.5f);
+        Material green = MaterialPresets.CreatePbr("green", new Float4(0, 1, 0, 1), 0.0f, 0.5f);
+        Material twoSided = MaterialPresets.CreatePbr("two", new Float4(1, 1, 0, 1), 0.0f, 0.5f);
+        twoSided.Pipeline.CullMode = CullModeConfig.None;
+        Material masked = MaterialPresets.CreatePbr("masked", new Float4(1, 1, 1, 1), 0.0f, 0.5f);
+        masked.Pipeline.BlendMode = BlendMode.Masked;
+        MeshScene meshes = new MeshScene();
+        try
+        {
+            // The sphere between the cubes: joining does not need them side by side.
+            (StaticMesh Mesh, Material Material)[] objects =
+                [(cube, red), (sphere, red), (cube, blue), (cube, twoSided), (cube, masked),
+                (cube, green)];
+            foreach ((StaticMesh mesh, Material material) in objects)
+            {
+                Material?[] slots = [material];
+                _ = meshes.Add(new MeshObjectDescription
+                {
+                    Mesh = mesh,
+                    Materials = slots,
+                    Category = ReferenceEquals(material, masked) ? RenderCategories.Masked
+                        : RenderCategories.Opaque,
+                }, Float4x4.Identity(), mesh.Bounds);
+            }
+
+            List<ResolvedDraw> resolved = [];
+            renderer.PrepareFrame(1, 0);
+            renderer.UploadMeshScene(meshes, fixture.Encoder);
+            renderer.ResolveMeshSceneDepth(new RenderRecordContext(), meshes, pass, resolved);
+            renderer.FinishFrame();
+
+            // The three plain cubes; the sphere, the two sided cube and the masked one alone (the
+            // prepass leaves the masked one out).
+            Assert.Equal(draws, resolved.Count);
+            Assert.Equal(3u, resolved[0].InstanceCount);
+            uint instances = 0;
+            foreach (ResolvedDraw draw in resolved)
+            {
+                instances += draw.InstanceCount;
+            }
+
+            Assert.Equal((uint)draws + 2, instances);
+        }
+        finally
+        {
+            renderer.ForgetMeshScene(meshes);
+        }
+    }
+
+    /// A material changed in place says so to nobody, so what batches draw alike is asked again
+    /// each frame: one given faces of its own leaves the others' draws in every pass, and joins
+    /// them again once it is changed back.
+    [Fact]
+    public void AMaterialChangedInPlaceLeavesItsKindsDraws()
+    {
+        using RenderFrameFixture fixture = new RenderFrameFixture(64, 64);
+        using MeshRenderer? renderer = fixture.MakeMeshRenderer();
+        if (renderer == null)
+        {
+            return;
+        }
+
+        StaticMesh cube = Primitives.Cube(1.0f);
+        Material[] materials = new Material[4];
+        MeshScene meshes = new MeshScene();
+        try
+        {
+            for (int i = 0; i < materials.Length; i++)
+            {
+                materials[i] = MaterialPresets.CreatePbr("m", new Float4(1, 0, 0, 1), 0.0f, 0.5f);
+                Material?[] slots = [materials[i]];
+                _ = meshes.Add(new MeshObjectDescription { Mesh = cube, Materials = slots },
+                    Float4x4.Identity(), cube.Bounds);
+            }
+
+            for (uint frame = 0; frame < 3; frame++)
+            {
+                materials[2].Pipeline.CullMode =
+                    (frame == 1) ? CullModeConfig.None : CullModeConfig.Back;
+                List<ResolvedDraw> forward = [];
+                List<ResolvedDraw> depth = [];
+                renderer.PrepareFrame(1, frame % 2);
+                renderer.UploadMeshScene(meshes, fixture.Encoder);
+                RenderRecordContext context = new RenderRecordContext { View = new RenderView() };
+                renderer.ResolveMeshSceneDepth(context, meshes, MeshSceneDepthPass.Prepass, depth);
+                renderer.ResolveMeshScene(context, meshes, forward);
+                renderer.FinishFrame();
+
+                foreach (List<ResolvedDraw> resolved in (List<ResolvedDraw>[])[depth, forward])
+                {
+                    if (frame == 1)
+                    {
+                        Assert.Equal(2, resolved.Count);
+                        Assert.Equal(3u, resolved[0].InstanceCount);
+                        Assert.Equal(1u, resolved[1].InstanceCount);
+                        Assert.NotEqual(resolved[0].Pso, resolved[1].Pso);
+                    }
+                    else
+                    {
+                        Assert.Single(resolved);
+                        Assert.Equal(4u, resolved[0].InstanceCount);
+                    }
+                }
+            }
+        }
+        finally
+        {
+            renderer.ForgetMeshScene(meshes);
+        }
+    }
+
+    /// Forward draws join across materials that differ in their values alone: they share the
+    /// material table's group, each instance naming its own entry. One with a map of its own, or
+    /// faces of its own, draws apart.
+    [Fact]
+    public void ForwardDrawsJoinAcrossMaterialsWithTheSameMaps()
+    {
+        using RenderFrameFixture fixture = new RenderFrameFixture(64, 64);
+        using MeshRenderer? renderer = fixture.MakeMeshRenderer();
+        if (renderer == null)
+        {
+            return;
+        }
+
+        StaticMesh cube = Primitives.Cube(1.0f);
+        Material red = MaterialPresets.CreatePbr("red", new Float4(1, 0, 0, 1), 0.0f, 0.5f);
+        Material blue = MaterialPresets.CreatePbr("blue", new Float4(0, 0, 1, 1), 0.2f, 0.9f);
+        Material mapped = MaterialPresets.CreatePbr("mapped", new Float4(1, 1, 1, 1), 0.0f, 0.5f);
+        mapped.SetDefaultTexture("AlbedoMap", fixture.ColorView);
+        Material twoSided = MaterialPresets.CreatePbr("two", new Float4(1, 1, 0, 1), 0.0f, 0.5f);
+        twoSided.Pipeline.CullMode = CullModeConfig.None;
+        MaterialPropertyOverride[] overrides =
+        [
+            new MaterialPropertyOverride
+            {
+                Size = 16,
+                Name = "BaseColor",
+                Value = new Float4(0, 1, 0, 1),
+            },
+        ];
+
+        MeshScene meshes = new MeshScene();
+        try
+        {
+            foreach (Material material in (Material[])[red, mapped, blue, twoSided, red])
+            {
+                Material?[] slots = [material];
+                _ = meshes.Add(new MeshObjectDescription { Mesh = cube, Materials = slots },
+                    Float4x4.Identity(), cube.Bounds);
+            }
+
+            // Red, with a colour of its own: an entry of its own, and the same draw.
+            Material?[] redSlot = [red];
+            _ = meshes.Add(new MeshObjectDescription
+            {
+                Mesh = cube,
+                Materials = redSlot,
+                Overrides = overrides,
+                OverrideVersion = 1,
+                EntityId = 7,
+            }, Float4x4.Identity(), cube.Bounds);
+
+            for (uint frame = 0; frame < 3; frame++)
+            {
+                List<ResolvedDraw> resolved = [];
+                renderer.PrepareFrame(1, frame % 2);
+                renderer.UploadMeshScene(meshes, fixture.Encoder);
+                renderer.ResolveMeshScene(new RenderRecordContext { View = new RenderView() },
+                    meshes, resolved);
+                renderer.FinishFrame();
+
+                Assert.Equal(3, resolved.Count);
+                Assert.Equal(4u, resolved[0].InstanceCount);
+                Assert.Equal(1u, resolved[1].InstanceCount);
+                Assert.Equal(1u, resolved[2].InstanceCount);
+
+                // The two sided one shares the maps, so the group, under a pipeline of its own.
+                Assert.NotEqual(resolved[0].MaterialSet, resolved[1].MaterialSet);
+                Assert.Equal(resolved[0].MaterialSet, resolved[2].MaterialSet);
+                Assert.NotEqual(resolved[0].Pso, resolved[2].Pso);
+            }
         }
         finally
         {

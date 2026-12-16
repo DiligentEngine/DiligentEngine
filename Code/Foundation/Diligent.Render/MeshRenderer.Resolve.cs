@@ -556,11 +556,13 @@ public sealed partial class MeshRenderer
     /// The draws of an instanced run or batch, once its draw offsets are written at
     /// `offsetsByteOffset` (`count` of them): its submeshes with their materials, at the level
     /// of detail the head selects, reading the instances from `instances` (the instance table's
-    /// group, or another holder's).
+    /// group, or another holder's). With `tableGroup`, the material table's group the one material
+    /// is drawn from (`config` asks for its variant), in place of the material's own.
     private void EmitInstanced(RenderRecordContext context, uint viewOffset,
         BindGroupHandle clusterBindGroup, MeshRenderData head, GpuMesh mesh, PipelineConfig config,
         Material? material, bool skinned, ulong offsetsByteOffset, uint count,
-        BindGroupHandle instances, List<ResolvedDraw> outDraws)
+        BindGroupHandle instances, List<ResolvedDraw> outDraws,
+        BindGroupHandle tableGroup = default)
     {
         ResolvedDraw template = new ResolvedDraw
         {
@@ -586,7 +588,7 @@ public sealed partial class MeshRenderer
             template.VertexOffset1 = mesh.SkinOffset;
         }
 
-        EmitForward(context, config, template, material, head, mesh, outDraws);
+        EmitForward(context, config, template, material, head, mesh, outDraws, tableGroup);
     }
 
     /// Emits the forward draws for one item: one per submesh where the mesh has its own
@@ -596,7 +598,7 @@ public sealed partial class MeshRenderer
     /// buffer path would draw every level's concatenated indices at once.
     private void EmitForward(RenderRecordContext context, PipelineConfig config,
         ResolvedDraw template, Material? fallback, MeshRenderData md, GpuMesh mesh,
-        List<ResolvedDraw> outDraws)
+        List<ResolvedDraw> outDraws, BindGroupHandle tableGroup = default)
     {
         bool hasChain = (md.Mesh != null) && (md.Mesh.LodCount > 1);
         if ((md.Mesh != null) && (md.Mesh.SubMeshes.Count != 0)
@@ -631,21 +633,22 @@ public sealed partial class MeshRenderer
 
                 EmitForwardSlot(context, config, template, fallback, md, candidate, slot,
                     mesh.IndexOffset + ((ulong)sub.StartIndex * stride), (uint)sub.IndexCount,
-                    outDraws);
+                    outDraws, tableGroup);
             }
 
             return;
         }
 
         EmitForwardSlot(context, config, template, fallback, md, fallback, 0, mesh.IndexOffset,
-            mesh.IndexCount, outDraws);
+            mesh.IndexCount, outDraws, tableGroup);
     }
 
     /// One forward draw: `slot` is the material slot drawn, whose own instance the mesh uses
     /// when it overrides properties there.
     private void EmitForwardSlot(RenderRecordContext context, PipelineConfig config,
         ResolvedDraw template, Material? fallback, MeshRenderData md, Material? candidate,
-        uint slot, ulong indexOffset, uint indexCount, List<ResolvedDraw> outDraws)
+        uint slot, ulong indexOffset, uint indexCount, List<ResolvedDraw> outDraws,
+        BindGroupHandle tableGroup)
     {
         Material? use = candidate ?? fallback;
         if (use == null)
@@ -653,7 +656,8 @@ public sealed partial class MeshRenderer
             return;
         }
 
-        BindGroupLayoutHandle set2 = m_materials.GetOrCreateLayout(use);
+        BindGroupLayoutHandle set2 = tableGroup.IsValid
+            ? m_materialTable.Layout : m_materials.GetOrCreateLayout(use);
         PipelineLayoutHandle layout = GetOrCreatePipelineLayout(set2);
         if (!layout.IsValid)
         {
@@ -669,7 +673,8 @@ public sealed partial class MeshRenderer
 
         ResolvedDraw draw = template;
         draw.Pso = pipeline;
-        draw.MaterialSet = m_materials.PrepareInstance(InstanceFor(md, slot, use), set2);
+        draw.MaterialSet = tableGroup.IsValid ? tableGroup
+            : m_materials.PrepareInstance(InstanceFor(md, slot, use), set2);
         draw.IndexOffset = indexOffset;
         draw.IndexCount = indexCount;
         outDraws.Add(draw);
