@@ -71,8 +71,8 @@ public sealed class SandboxApp : DefaultApplication
     private InputSurface? m_surfaceLeft;
     private InputSurface? m_surfaceRight;
 
-    private FlyCamera m_flyLeft;
-    private FlyCamera m_flyRight;
+    private FlyCamera m_flyLeft = new FlyCamera();
+    private FlyCamera m_flyRight = new FlyCamera();
 
     private float m_floorMetallic;
     private float m_floorRoughness = 0.45f;

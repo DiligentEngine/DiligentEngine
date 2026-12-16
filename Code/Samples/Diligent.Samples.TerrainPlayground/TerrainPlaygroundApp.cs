@@ -55,7 +55,7 @@ public sealed class TerrainPlaygroundApp : DefaultApplication
     /// The subsystem Imgui's part added, null without a graphics device. BORROWED.
     private ImguiSubsystem? m_overlay;
 
-    private FlyCamera m_fly;
+    private FlyCamera m_fly = new FlyCamera();
     private float m_frameSmooth = 0.016f;
 
     // What the panel drives.

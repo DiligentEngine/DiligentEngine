@@ -75,7 +75,7 @@ public sealed class ParticleFXApp : DefaultApplication
     private ResourceManager? m_cookedResources;
     private bool m_haveCooked;
 
-    private FlyCamera m_fly;
+    private FlyCamera m_fly = new FlyCamera();
     private float m_frameSmooth = 0.016f;
     private float m_orbitTime;
     private bool m_softOn = true;

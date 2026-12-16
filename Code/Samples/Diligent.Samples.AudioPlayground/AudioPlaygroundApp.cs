@@ -47,7 +47,7 @@ public sealed class AudioPlaygroundApp : DefaultApplication
     private bool m_haveOneShot;
     private uint m_randomState = 0x12345678;
 
-    private FlyCamera m_fly;
+    private FlyCamera m_fly = new FlyCamera();
 
     public override void Configure(IApplicationHost host)
     {

@@ -76,7 +76,7 @@ public sealed class RenderStressTestApp : DefaultApplication
     private float m_time;
     private float m_frameMs;
 
-    private FlyCamera m_fly;
+    private FlyCamera m_fly = new FlyCamera();
 
     /// Uncapped on purpose: a frame time that tracks the display's refresh measures the
     /// display, not the renderer. It tears, which is fine for a benchmark.

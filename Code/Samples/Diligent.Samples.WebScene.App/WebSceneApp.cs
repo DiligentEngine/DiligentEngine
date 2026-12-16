@@ -75,7 +75,7 @@ public sealed class WebSceneApp : DefaultApplication
 
     private NavigationZoneResource? m_navZone;
 
-    private FlyCamera m_fly;
+    private FlyCamera m_fly = new FlyCamera();
     private float m_time;
     private float m_fpsSmoothed;
     private readonly bool m_showDebugDraw = true;

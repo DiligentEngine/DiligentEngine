@@ -81,7 +81,7 @@ public sealed class AnimatedCrowdApp : DefaultApplication
     private PosePolicy m_posePolicy = PosePolicy.Random;
 
     private Diligent.Core.Random m_random = new Diligent.Core.Random(0x9E3779B97F4A7C15UL);
-    private FlyCamera m_fly;
+    private FlyCamera m_fly = new FlyCamera();
     private float m_frameTimeMs = 16.6f;
     private bool m_showHud = true;
 
