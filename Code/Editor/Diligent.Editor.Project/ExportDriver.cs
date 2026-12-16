@@ -853,7 +853,14 @@ public static class ExportDriver
         List<Guid>? precomputedReachableRoots, ExportPluginServices? hooks, PluginHost? plugins,
         bool contentOnly, List<Guid>? contentReach, IPlayerPublisher? publisher)
     {
-        ExportTemplate? template = contentOnly ? null : templates.Resolve(preset);
+        // A PUBLISHED PLAYER compiles the game in, whatever the preset's kind or template: it is the
+        // player this platform's export ships when the caller publishes one. The host's template
+        // stands in only for what the export reads of its plugins' packages.
+        bool publish = (publisher != null) && !contentOnly
+            && PlayerProject.Publishes(preset.Platform);
+        ExportTemplate? template = contentOnly
+            ? null
+            : (publish ? templates.Host(preset.Platform) : null) ?? templates.Resolve(preset);
         if ((template == null) && !contentOnly)
         {
             GlobalLogger.Log(LogLevel.Error,
@@ -887,12 +894,6 @@ public static class ExportDriver
         {
             ExportPlugins.ChoosePlayer(project, template, preset.Platform, choice);
         }
-
-        // A PUBLISHED PLAYER compiles the game in, whatever the preset's kind: it is the player this
-        // platform's export ships when the caller publishes one, and the kinds below are about the
-        // copied players it replaces.
-        bool publish = (publisher != null) && !contentOnly
-            && PlayerProject.Publishes(preset.Platform);
 
         // The preset says which kind of export it is: a template export ships the template's player,
         // so a project that needs its own is refused and told so; a native export always ships the

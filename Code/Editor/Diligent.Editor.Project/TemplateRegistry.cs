@@ -124,6 +124,22 @@ public sealed class TemplateRegistry
         return bestImported ?? bestHost;
     }
 
+    /// The host's own template for `platform`, the one beside the running tool; null when this
+    /// host is another platform. What a published player's export reads its plugins' packages from,
+    /// whatever template the preset names: the player itself comes from the publish.
+    public ExportTemplate? Host(string platform)
+    {
+        foreach (ExportTemplate template in m_templates)
+        {
+            if (template.IsHost && (template.Platform == platform))
+            {
+                return template;
+            }
+        }
+
+        return null;
+    }
+
     public ExportTemplate? Resolve(ExportPreset preset)
     {
         ArgumentNullException.ThrowIfNull(preset);

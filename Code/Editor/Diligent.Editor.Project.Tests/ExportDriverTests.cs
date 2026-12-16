@@ -266,7 +266,8 @@ public sealed class ExportDriverTests
         }
     }
 
-    /// A platform whose player is published ships the publish, whatever the preset's kind: every
+    /// A platform whose player is published ships the publish, whatever the preset's kind or the
+    /// template it names: every
     /// file it made but the shader compiler and the symbols, and nothing of the template's player.
     /// A publish that fails refuses the export before anything is written.
     [Fact]
@@ -275,6 +276,9 @@ public sealed class ExportDriverTests
         using ExportProjectFixture fx = new ExportProjectFixture("scratch_export_published");
         ExportPreset preset = ExportProjectFixture.HostPreset("Host", "host");
         preset.PlayerName = "Lantern";
+
+        // A template the machine does not have: a published player needs none.
+        preset.TemplateId = "no-such-template";
         string dataRoot = ExportProjectFixture.DataRootPath();
 
         StandInPublisher refusing = new StandInPublisher { Refusal = "the player did not build" };
