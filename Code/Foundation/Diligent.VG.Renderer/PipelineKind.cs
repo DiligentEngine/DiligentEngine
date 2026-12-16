@@ -18,8 +18,12 @@ public enum PipelineKind : byte
     /// Analytic boxes, with their own vertex layout and shaders.
     Box,
 
-    /// Layer composites, which sample a premultiplied target. Keep last: Count follows it.
+    /// Layer composites, which sample a premultiplied target.
     Layer,
+
+    /// Runs of the others in one draw (UnifiedBatch), with a vertex layout and shaders of their
+    /// own. Keep last: Count follows it.
+    Unified,
 }
 
 /// The count of pipeline kinds, as a constant the pipeline tables size themselves by.
@@ -28,5 +32,5 @@ public enum PipelineKind : byte
 /// holds nothing but its members.
 public static class PipelineKinds
 {
-    public const int Count = (int)PipelineKind.Layer + 1;
+    public const int Count = (int)PipelineKind.Unified + 1;
 }

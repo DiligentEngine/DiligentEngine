@@ -968,6 +968,84 @@ public sealed class VGPixelProbeTests
         }
     }
 
+    /// One of everything the unified pipeline draws, over each other and under clips whose edges
+    /// fall between pixels, with more textures than a draw has slots: RenderScene compares it with
+    /// a pipeline each. Off the single texel a solid colour samples, so slots and texcoords show.
+    [Theory]
+    [InlineData(ProbeBackend.Vulkan, VGBlendSpace.Linear, 1u)]
+    [InlineData(ProbeBackend.Vulkan, VGBlendSpace.Encoded, 4u)]
+    [InlineData(ProbeBackend.WebGpu, VGBlendSpace.Linear, 1u)]
+    [InlineData(ProbeBackend.WebGpu, VGBlendSpace.Encoded, 4u)]
+    [InlineData(ProbeBackend.Dx12, VGBlendSpace.Linear, 1u)]
+    [InlineData(ProbeBackend.Dx12, VGBlendSpace.Encoded, 4u)]
+    public void AMixedSceneDrawsTheSameThroughOnePipeline(ProbeBackend kind, VGBlendSpace space,
+        uint sampleCount)
+    {
+        using VGProbeFixture fixture = new VGProbeFixture(kind);
+        if (!fixture.Ready)
+        {
+            Assert.Skip(NotReady(kind));
+            return;
+        }
+
+        OwnedImageData[] pictures = new OwnedImageData[6];
+        for (int i = 0; i < pictures.Length; i++)
+        {
+            byte[] texels = new byte[4 * 4 * 4];
+            for (int t = 0; t < texels.Length; t++)
+            {
+                texels[t] = ((t & 3) == 3) ? (byte)255 : (byte)(((t + 1) * (i + 3) * 37) & 255);
+            }
+
+            pictures[i] = new OwnedImageData(4, 4, PixelFormat.RGBA8, texels,
+                ImageColorSpace.Srgb);
+        }
+
+        CapturedImage? image = VGSceneRenderer.RenderScene(fixture, context =>
+        {
+            for (int i = 0; i < 12; i++)
+            {
+                float x = ((i % 4) * 30) + 2.3f;
+                float y = ((i / 4) * 40) + 3.7f;
+                context.SetBlendMode((i == 7) ? VGBlendMode.Multiply : VGBlendMode.Normal);
+                context.FillBoxShadow(new Rectangle(x + 2, y + 2, 20, 20), new CornerRadii(5.0f),
+                    6.0f, new Color(0.2f, 0.4f, 0.9f, 0.8f));
+                context.DrawBox(new Rectangle(x, y, 24, 24), new CornerRadii(i),
+                    ByteColor(90, (byte)(i * 20), 160), new BorderWidths(1, 2, 3, 1),
+                    ByteColor(240, 200, 40));
+                context.PushClipRect(new Rectangle(x + 1.5f, y + 1.5f, 18.2f, 25.4f));
+                context.DrawImage(pictures[i % 6], new Rectangle(x + 4, y + 4, 16, 16));
+                context.DrawImagePremultiplied(pictures[(i + 3) % 6],
+                    new Rectangle(x + 10, y + 12, 14, 14), new Rectangle(0, 0, 4, 4), 0.6f);
+                context.FillCircle(new Float2(x + 8, y + 26), 7.0f, ByteColor(40, 220, 90));
+                context.FillBoxShadow(new Rectangle(x - 3, y + 8, 12, 12), new CornerRadii(3.0f),
+                    5.0f, new Color(0.0f, 0.0f, 0.0f, 0.9f), true);
+                context.DrawBox(new Rectangle(x - 5, y + 14, 15, 30), new CornerRadii(6.0f),
+                    ByteColor(20, 120, 200), new BorderWidths(2, 1, 1, 2),
+                    ByteColor(250, 250, 250));
+                if (i == 9)
+                {
+                    context.PushState();
+                    context.Rotate(0.1f);
+                    context.DrawBox(new Rectangle(x + 2, y - 4, 40, 14), new CornerRadii(4.0f),
+                        ByteColor(200, 30, 90));
+                    context.PopState();
+                }
+
+                context.PopClip();
+                if (i == 5)
+                {
+                    context.PushLayer(0.5f);
+                    context.DrawBox(new Rectangle(20, 20, 70, 60), new CornerRadii(9.0f),
+                        ByteColor(250, 60, 60));
+                    context.DrawImage(pictures[1], new Rectangle(30, 30, 30, 30));
+                    context.PopLayer();
+                }
+            }
+        }, sampleCount, space);
+        Assert.NotNull(image);
+    }
+
     private static string NotReady(ProbeBackend kind) =>
         $"no usable {kind} device, or no shader directory, on this machine";
 

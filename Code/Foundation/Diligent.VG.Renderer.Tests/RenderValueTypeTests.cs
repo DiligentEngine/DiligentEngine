@@ -174,7 +174,7 @@ public class RenderValueTypeTests
         Assert.Equal(PipelineKinds.Count, Enum.GetValues<PipelineKind>().Length);
 
         // Layer is last, which is what Count is written in terms of.
-        Assert.Equal((int)PipelineKind.Layer, PipelineKinds.Count - 1);
+        Assert.Equal((int)PipelineKind.Unified, PipelineKinds.Count - 1);
     }
 
     /// None is the zero, so a command that names no stencil role is an ordinary colour draw.

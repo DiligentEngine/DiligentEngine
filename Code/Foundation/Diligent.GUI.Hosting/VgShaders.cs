@@ -30,6 +30,10 @@ public struct VgShaderSet
     public ShaderModuleHandle BlurVertex = ShaderModuleHandle.Invalid;
     public ShaderModuleHandle BlurFragment = ShaderModuleHandle.Invalid;
 
+    /// Draws runs of shapes, text, images, boxes and shadows at once (UnifiedBatch).
+    public ShaderModuleHandle UnifiedVertex = ShaderModuleHandle.Invalid;
+    public ShaderModuleHandle UnifiedFragment = ShaderModuleHandle.Invalid;
+
     /// Declared so the field initializers above run: `new VgShaderSet()` is every handle invalid,
     /// which `default` is too here, since Invalid is the zero handle. It is written out because
     /// the Beef wrote it, and because a handle whose Invalid moved would silently change what a
@@ -79,6 +83,8 @@ public sealed class VgShaderLibrary : IDisposable
         m_set.Layer = m_host.GetVariant("vg_layer", Diligent.Shaders.ShaderStage.Fragment, ShaderFlags.None);
         m_set.BlurVertex = m_host.GetVariant("vg_blur", Diligent.Shaders.ShaderStage.Vertex, ShaderFlags.None);
         m_set.BlurFragment = m_host.GetVariant("vg_blur", Diligent.Shaders.ShaderStage.Fragment, ShaderFlags.None);
+        m_set.UnifiedVertex = m_host.GetVariant("vg_unified", Diligent.Shaders.ShaderStage.Vertex, ShaderFlags.None);
+        m_set.UnifiedFragment = m_host.GetVariant("vg_unified", Diligent.Shaders.ShaderStage.Fragment, ShaderFlags.None);
         return m_set.IsUsable;
     }
 

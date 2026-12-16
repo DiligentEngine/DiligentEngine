@@ -8,6 +8,7 @@ using Diligent.Shaders;
 // system's. The alias says which rather than spelling it at ten call sites.
 using ShaderStage = Diligent.Shaders.ShaderStage;
 using Diligent.VG.Renderer;
+using Xunit;
 
 namespace Diligent.VG.Backend.Tests;
 
@@ -22,6 +23,10 @@ internal static class VGSceneRenderer
 {
     public const uint Size = 128;
 
+    /// How far apart the two pipelines' channels may be: a box's colours are decoded by the CPU in
+    /// one and the GPU in the other, which may round apart.
+    private const int Tolerance = 1;
+
     private const TextureFormat TargetFormat = TextureFormat.RGBA8UnormSrgb;
 
     private const TextureFormat DepthStencilFormat = TextureFormat.Depth24PlusStencil8;
@@ -33,10 +38,44 @@ internal static class VGSceneRenderer
     /// device work fails: a caller asserts the image is there, so a null is a skip rather than
     /// a wrong answer. `reused` prepares the scene twice, so the frame drawn is one that found its
     /// geometry already uploaded.
+    ///
+    /// Every scene is drawn twice, by a pipeline per draw mode and by the unified one, and the two
+    /// pictures must agree: what comes back is the unified one's.
     public static CapturedImage? RenderScene(VGProbeFixture fixture, Action<VGContext> record,
         uint sampleCount = 1, VGBlendSpace blendSpace = VGBlendSpace.Linear,
         bool reused = false)
     {
+        CapturedImage? separate = RenderScene(fixture, record, sampleCount, blendSpace, reused,
+            false, out VGRenderStats separateStats);
+        CapturedImage? unified = RenderScene(fixture, record, sampleCount, blendSpace, reused,
+            true, out VGRenderStats unifiedStats);
+        if ((separate == null) || (unified == null))
+        {
+            return null;
+        }
+
+        Assert.True(unifiedStats.Drawn <= separateStats.Drawn, "the unified pipeline adds a draw");
+        for (uint y = 0; y < Size; y++)
+        {
+            for (uint x = 0; x < Size; x++)
+            {
+                for (int channel = 0; channel < 4; channel++)
+                {
+                    int apart = separate.At(x, y)[channel] - unified.At(x, y)[channel];
+                    Assert.True(int.Abs(apart) <= Tolerance,
+                        $"the unified pipeline is {apart} apart at {x}, {y}, channel {channel}");
+                }
+            }
+        }
+
+        return unified;
+    }
+
+    private static CapturedImage? RenderScene(VGProbeFixture fixture, Action<VGContext> record,
+        uint sampleCount, VGBlendSpace blendSpace, bool reused, bool unified,
+        out VGRenderStats stats)
+    {
+        stats = new VGRenderStats();
         ArgumentNullException.ThrowIfNull(fixture);
         ArgumentNullException.ThrowIfNull(record);
 
@@ -78,6 +117,12 @@ internal static class VGSceneRenderer
         ShaderModuleHandle shadowFragment = shaders.GetVariant("vg_shadow",
             ShaderStage.Fragment, ShaderFlags.None);
 
+        ShaderModuleHandle unifiedVertex = shaders.GetVariant("vg_unified", ShaderStage.Vertex,
+            ShaderFlags.None);
+        ShaderModuleHandle unifiedFragment = shaders.GetVariant("vg_unified",
+            ShaderStage.Fragment, ShaderFlags.None);
+        Assert.True(unifiedVertex.IsValid && unifiedFragment.IsValid, "no unified shaders");
+
         // Else boxes would quietly tessellate, layers be opacity pushes and blurred layers
         // stay sharp, and their probes prove nothing.
         if (!boxVertex.IsValid || !boxFragment.IsValid || !layerFragment.IsValid
@@ -96,7 +141,9 @@ internal static class VGSceneRenderer
         using VGRenderer renderer = new VGRenderer();
         if (renderer.Initialize(device, vertex, fragment, drawFormat, 2, distanceField,
             gradRadial, gradConic, targetConfig, shadowFragment, boxVertex, boxFragment,
-            layerFragment, blurVertex, blurFragment).IsError)
+            layerFragment, blurVertex, blurFragment,
+            unified ? unifiedVertex : ShaderModuleHandle.Invalid,
+            unified ? unifiedFragment : ShaderModuleHandle.Invalid).IsError)
         {
             return null;
         }
@@ -253,6 +300,7 @@ internal static class VGSceneRenderer
 
             IRenderPassEncoder pass = encoder.BeginRenderPass(passDesc);
             renderer.Render(pass, Size, Size, 0, slice);
+            stats = renderer.LastRenderStats;
             pass.End();
 
             encoder.TransitionTexture(target, ResourceState.RenderTarget,

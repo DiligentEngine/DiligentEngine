@@ -13,19 +13,12 @@
 // saturate() use), brightness scales it; both are linear in the colour, so they apply to the
 // premultiplied sample as they would to its colour. Shares VGUniforms (b0) and the vertex stage
 // with vg.vs. Resolved via ShaderSystem::GetVariant("vg_layer", Fragment).
+#include "vg_shading.hlsli"
 cbuffer VGUniforms : register(b0) { float4x4 Projection; float DistanceFieldPixelRange; float DistanceFieldAtlasWidth; float DistanceFieldAtlasHeight; float BlendSpace; };
 struct PSInput { float4 Position:SV_Position; float2 TexCoord:TEXCOORD0; float4 Color:COLOR0; float Coverage:COVERAGE; float2 SaturationBrightnessOffset:EFFECT; };
 Texture2D VGTexture : register(t0);
 SamplerState VGSampler : register(s0);
 float4 main(PSInput input) : SV_Target {
-    float4 c = VGTexture.Sample(VGSampler, input.TexCoord);
-    const float saturation = 1.0 - input.SaturationBrightnessOffset.x;
-    const float brightness = 1.0 + input.SaturationBrightnessOffset.y;
-    const float luma = dot(c.rgb, float3(0.2126, 0.7152, 0.0722));
-    // Kept within 0 and the alpha: a premultiplied colour past it would be one past 1, and
-    // saturation above 1 pushes a channel the colour lacks below 0.
-    c.rgb = clamp(lerp(float3(luma, luma, luma), c.rgb, saturation) * brightness, 0.0, c.aaa);
-    // Its colour scaled by the quad's (white for a layer; an icon baked white takes its tint).
-    c.rgb *= input.Color.rgb;
-    return c * (input.Color.a * input.Coverage);
+    return ShadePremultiplied(VGTexture.Sample(VGSampler, input.TexCoord), input.Color, input.Coverage,
+                              input.SaturationBrightnessOffset);
 }

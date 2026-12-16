@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
@@ -44,6 +45,16 @@ public sealed class VGRenderer : IDisposable
 
     /// The dynamic offset alignment, which is larger than the uniforms themselves.
     private const int UniformSlotSize = 256;
+
+    /// The INITIAL capacity of a frame's unified records (UnifiedBatch.Records), about two
+    /// thousand boxes. It grows on demand.
+    private const uint InitialRecordCapacity = 16384;
+
+    /// One record's bytes: four floats.
+    private const uint RecordSize = 16;
+
+    /// The Prepares a rebuilt batch or a set of textures may go unused before it is let go.
+    private const ulong UnifiedIdlePrepares = 240;
 
     private const int BlendVariantCount = 3;
     private const int ClippedBlendCount = 4;
@@ -92,6 +103,24 @@ public sealed class VGRenderer : IDisposable
     /// m_frameUploads.
     private readonly List<int> m_frameSliceCount = [];
 
+    /// Beside m_drawCommands, one for one: which of them the unified pipeline draws, and with what
+    /// textures.
+    private readonly List<UnifiedDraw> m_unifiedDraws = [];
+
+    /// The batches rebuilt for the unified pipeline, one for each drawn lately.
+    private readonly List<UnifiedBatch> m_unifiedBatches = [];
+
+    /// Per frame slot: what the keys of its vertices point to.
+    private readonly List<BufferHandle> m_recordBuffers = [];
+    private readonly List<uint> m_frameRecordCapacity = [];
+    private readonly List<uint> m_frameRecordOffsets = [];
+    private uint m_targetRecordCapacity = InitialRecordCapacity;
+
+    private readonly Dictionary<UnifiedGroupKey, UnifiedGroup> m_unifiedGroups = [];
+
+    /// How many batches were prepared for the unified pipeline, which is what its idle times count.
+    private ulong m_unifiedPrepares;
+
     /// The layers by depth, kept to reuse its storage: Prepare and RenderLayers each fill it.
     private readonly List<int> m_layerOrder = [];
 
@@ -119,6 +148,14 @@ public sealed class VGRenderer : IDisposable
 
     /// Layer composites (VGDrawMode.Layer).
     private ShaderModuleHandle m_layerFragmentModule;
+
+    /// The unified pipeline (vg_unified), optional: without it every command has its own pipeline.
+    private ShaderModuleHandle m_unifiedVertexModule;
+    private ShaderModuleHandle m_unifiedFragmentModule;
+
+    private BindGroupLayoutHandle m_unifiedBindGroupLayout;
+    private PipelineLayoutHandle m_unifiedPipelineLayout;
+    private RenderPipelineHandle m_unifiedPipeline;
 
     private BindGroupLayoutHandle m_bindGroupLayout;
     private PipelineLayoutHandle m_pipelineLayout;
@@ -262,7 +299,9 @@ public sealed class VGRenderer : IDisposable
         ShaderModuleHandle boxFragmentShader = default,
         ShaderModuleHandle layerFragmentShader = default,
         ShaderModuleHandle blurVertexShader = default,
-        ShaderModuleHandle blurFragmentShader = default)
+        ShaderModuleHandle blurFragmentShader = default,
+        ShaderModuleHandle unifiedVertexShader = default,
+        ShaderModuleHandle unifiedFragmentShader = default)
     {
         // Nullable, because a C# default parameter must be a constant and `new VGTargetConfig()`
         // is not one: its field initialisers run. Null means the plain pass, which is what
@@ -284,6 +323,8 @@ public sealed class VGRenderer : IDisposable
         m_boxVertexModule = boxVertexShader;
         m_boxFragmentModule = boxFragmentShader;
         m_layerFragmentModule = layerFragmentShader;
+        m_unifiedVertexModule = unifiedVertexShader;
+        m_unifiedFragmentModule = unifiedFragmentShader;
 
         if (CreateSamplers().IsError)
         {
@@ -333,7 +374,7 @@ public sealed class VGRenderer : IDisposable
         // The analytic box family (VGContext.DrawBox): its own vertex layout and shaders.
         if (boxVertexShader.IsValid && boxFragmentShader.IsValid
             && !CreatePipeline(boxVertexShader, boxFragmentShader, StencilRole.None,
-                VGBlendMode.Normal, false, true).TryGetValue(out m_boxPipeline))
+                layout: VertexLayoutKind.Box).TryGetValue(out m_boxPipeline))
         {
             return ErrorCode.Unknown;
         }
@@ -350,6 +391,15 @@ public sealed class VGRenderer : IDisposable
         if (blurVertexShader.IsValid && blurFragmentShader.IsValid
             && !CreateBlurPipeline(blurVertexShader, blurFragmentShader)
                 .TryGetValue(out m_blurPipeline))
+        {
+            return ErrorCode.Unknown;
+        }
+
+        // The unified pipeline, over a layout of its own.
+        if (unifiedVertexShader.IsValid && unifiedFragmentShader.IsValid
+            && (CreateUnifiedLayout().IsError
+                || !CreatePipeline(unifiedVertexShader, unifiedFragmentShader, StencilRole.None,
+                    layout: VertexLayoutKind.Unified).TryGetValue(out m_unifiedPipeline)))
         {
             return ErrorCode.Unknown;
         }
@@ -371,6 +421,7 @@ public sealed class VGRenderer : IDisposable
         Resize(m_frameIndexOffsets, frameCount);
         Resize(m_frameUniformSlotCount, frameCount);
         Resize(m_frameSliceCount, frameCount);
+        Resize(m_frameRecordOffsets, frameCount);
         m_frameUploads.Clear();
         for (int i = 0; i < frameCount; i++)
         {
@@ -390,11 +441,15 @@ public sealed class VGRenderer : IDisposable
         m_frameIndexOffsets[frameIndex] = 0;
         m_frameUniformSlotCount[frameIndex] = 0;
         m_frameSliceCount[frameIndex] = 0;
+        m_frameRecordOffsets[frameIndex] = 0;
 
         // Any pending growth applies NOW, while this slot is free for reuse.
         GrowFrameBuffers(frameIndex);
+        GrowFrameRecords(frameIndex);
+        ReleaseIdleUnified();
 
         m_drawCommands.Clear();
+        m_unifiedDraws.Clear();
         m_batchTextures.Clear();
         m_layers.Clear();
         ReleaseLayerTargets(frameIndex);
@@ -417,11 +472,19 @@ public sealed class VGRenderer : IDisposable
             return new VGRenderSlice();
         }
 
-        uint vertexBytes = (uint)(batch.Vertices.Count * VGRenderVertex.SizeInBytes);
-        uint indexBytes = (uint)(batch.Indices.Count * sizeof(uint));
+        UnifiedBatch? unified = m_unifiedPipeline.IsValid ? Unify(batch, width, height) : null;
 
-        // The slice's boxes follow its ordinary vertices in the same buffer.
-        uint boxBytes = (uint)(batch.BoxVertices.Count * VGBoxVertex.SizeInBytes);
+        uint vertexBytes = (uint)(batch.Vertices.Count * VGRenderVertex.SizeInBytes);
+        uint indexBytes = (uint)((unified?.Indices.Count ?? batch.Indices.Count) * sizeof(uint));
+
+        // What follows the slice's ordinary vertices in the same buffer: its boxes, or the unified
+        // pipeline's own vertices (the boxes among them) and then a key for each vertex.
+        uint extraBytes = (unified != null)
+            ? (uint)(unified.ExtraVertices.Count * VGRenderVertex.SizeInBytes)
+            : (uint)(batch.BoxVertices.Count * VGBoxVertex.SizeInBytes);
+        uint keyBytes = (uint)((unified?.Keys.Count ?? 0) * UnifiedVertexKey.SizeInBytes);
+        uint recordOffset = m_frameRecordOffsets[frameIndex];
+        uint recordCount = (uint)(unified?.Records.Count ?? 0);
         uint vertexOffset = m_frameVertexOffsets[frameIndex];
         uint indexOffset = m_frameIndexOffsets[frameIndex];
         uint uniformSlot = m_frameUniformSlotCount[frameIndex];
@@ -434,8 +497,9 @@ public sealed class VGRenderer : IDisposable
             return new VGRenderSlice();
         }
 
-        if (!FitsOrGrows(frameIndex, vertexOffset, vertexBytes + boxBytes, indexOffset,
-            indexBytes))
+        if (!FitsOrGrows(frameIndex, vertexOffset, vertexBytes + extraBytes + keyBytes,
+            indexOffset, indexBytes)
+            || !RecordsFitOrGrow(frameIndex, recordOffset + recordCount))
         {
             return new VGRenderSlice();
         }
@@ -528,30 +592,29 @@ public sealed class VGRenderer : IDisposable
 
         UploadedGeometry geometry = new UploadedGeometry(batch.Revision, batch.Vertices.Count,
             batch.Indices.Count, batch.BoxVertices.Count, vertexOffset, indexOffset, uniformSlot,
-            width, height);
-        UploadGeometry(batch, frameIndex, geometry, vertexBytes, layers[layerBase..]);
+            width, height, recordOffset);
+        UploadGeometry(batch, unified, frameIndex, geometry, vertexBytes, extraBytes,
+            layers[layerBase..]);
 
         // The commands index into a SHARED texture list, so their indices are rebased.
         m_batchTextures.AddRange(batch.Textures);
-        foreach (VGCommand original in batch.Commands)
+        if (unified != null)
         {
-            VGCommand command = original;
-            if (command.TextureIndex >= 0)
+            foreach (UnifiedDraw original in unified.Draws)
             {
-                command.TextureIndex += textureBase;
+                UnifiedDraw draw = original;
+                draw.Textures = draw.Textures.Offset(textureBase);
+                AddDrawCommand(draw.Command, textureBase, layerBase);
+                m_unifiedDraws.Add(draw);
             }
-
-            if (command.Layer >= 0)
+        }
+        else
+        {
+            foreach (VGCommand command in batch.Commands)
             {
-                command.Layer += layerBase;
+                AddDrawCommand(command, textureBase, layerBase);
+                m_unifiedDraws.Add(default);
             }
-
-            if (command.CompositeLayer >= 0)
-            {
-                command.CompositeLayer += layerBase;
-            }
-
-            m_drawCommands.Add(command);
         }
 
         VGUniforms uniforms = new VGUniforms
@@ -561,6 +624,7 @@ public sealed class VGRenderer : IDisposable
             DistanceFieldAtlasWidth = batch.DistanceFieldAtlasWidth,
             DistanceFieldAtlasHeight = batch.DistanceFieldAtlasHeight,
             BlendSpace = (m_targetConfig.BlendSpace == VGBlendSpace.Encoded) ? 1.0f : 0.0f,
+            RecordBase = recordOffset,
         };
 
         uint uniformOffset = uniformSlot * UniformSlotSize;
@@ -596,11 +660,20 @@ public sealed class VGRenderer : IDisposable
 
         for (int index = textureBase; index < m_batchTextures.Count; index++)
         {
-            UpdateTextureBindGroup(index, frameIndex, VGGradientSpread.Pad);
+            if (unified != null)
+            {
+                // Its pixels now, outside the pass; the groups are built for the sets drawn.
+                _ = GetOrCreateCachedTexture(m_batchTextures[index]);
+            }
+            else
+            {
+                UpdateTextureBindGroup(index, frameIndex, VGGradientSpread.Pad);
+            }
         }
 
-        m_frameVertexOffsets[frameIndex] = vertexOffset + vertexBytes + boxBytes;
+        m_frameVertexOffsets[frameIndex] = vertexOffset + vertexBytes + extraBytes + keyBytes;
         m_frameIndexOffsets[frameIndex] = indexOffset + indexBytes;
+        m_frameRecordOffsets[frameIndex] = recordOffset + recordCount;
         m_frameUniformSlotCount[frameIndex] = nextUniformSlot;
 
         VGRenderSlice slice = new VGRenderSlice
@@ -608,9 +681,12 @@ public sealed class VGRenderer : IDisposable
             VertexByteOffset = vertexOffset,
             IndexByteOffset = indexOffset,
             BoxVertexByteOffset = vertexOffset + vertexBytes,
+            KeyByteOffset = vertexOffset + vertexBytes + extraBytes,
             UniformByteOffset = uniformOffset,
             DrawCommandStart = commandStart,
             DrawCommandCount = m_drawCommands.Count - commandStart,
+            TextureStart = textureBase,
+            ClippedOut = unified?.ClippedOut ?? 0,
             LayerStart = layerBase,
             LayerCount = m_layers.Count - layerBase,
             IsValid = true,
@@ -619,9 +695,56 @@ public sealed class VGRenderer : IDisposable
         return slice;
     }
 
+    /// One of a slice's commands, its indices rebased onto the frame's shared lists.
+    private void AddDrawCommand(VGCommand command, int textureBase, int layerBase)
+    {
+        if (command.TextureIndex >= 0)
+        {
+            command.TextureIndex += textureBase;
+        }
+
+        if (command.Layer >= 0)
+        {
+            command.Layer += layerBase;
+        }
+
+        if (command.CompositeLayer >= 0)
+        {
+            command.CompositeLayer += layerBase;
+        }
+
+        m_drawCommands.Add(command);
+    }
+
+    /// `batch` rebuilt for the unified pipeline, as an earlier Prepare left it while it is
+    /// unchanged.
+    private UnifiedBatch Unify(VGBatch batch, uint width, uint height)
+    {
+        UnifiedBatch? unified = null;
+        foreach (UnifiedBatch known in m_unifiedBatches)
+        {
+            if (ReferenceEquals(known.Source, batch))
+            {
+                unified = known;
+                break;
+            }
+        }
+
+        if (unified == null)
+        {
+            unified = new UnifiedBatch(batch);
+            m_unifiedBatches.Add(unified);
+        }
+
+        unified.Update(width, height, m_targetConfig.BlendSpace == VGBlendSpace.Encoded);
+        unified.LastUsed = ++m_unifiedPrepares;
+        return unified;
+    }
+
     /// Writes `batch`'s geometry where `geometry` says, unless the slot holds exactly that already.
-    private void UploadGeometry(VGBatch batch, int frameIndex, UploadedGeometry geometry,
-        uint vertexBytes, ReadOnlySpan<PreparedLayer> layers)
+    private void UploadGeometry(VGBatch batch, UnifiedBatch? unified, int frameIndex,
+        UploadedGeometry geometry, uint vertexBytes, uint extraBytes,
+        ReadOnlySpan<PreparedLayer> layers)
     {
         List<UploadedGeometry> uploads = m_frameUploads[frameIndex];
         int slice = m_frameSliceCount[frameIndex]++;
@@ -639,13 +762,29 @@ public sealed class VGRenderer : IDisposable
         GeometryUploadCount++;
         bool written = WriteVertices(batch, m_vertexBuffers[frameIndex], geometry.VertexOffset,
             layers);
-        written &= WriteBuffer<VGBoxVertex>(m_vertexBuffers[frameIndex],
-            geometry.VertexOffset + vertexBytes, CollectionsMarshal.AsSpan(batch.BoxVertices));
+        uint extraOffset = geometry.VertexOffset + vertexBytes;
+        List<uint> indices = batch.Indices;
+        if (unified != null)
+        {
+            written &= WriteBuffer<VGVertex>(m_vertexBuffers[frameIndex], extraOffset,
+                CollectionsMarshal.AsSpan(unified.ExtraVertices));
+            written &= WriteBuffer<UnifiedVertexKey>(m_vertexBuffers[frameIndex],
+                extraOffset + extraBytes, CollectionsMarshal.AsSpan(unified.Keys));
+            written &= WriteBuffer<Float4>(m_recordBuffers[frameIndex],
+                (ulong)geometry.RecordOffset * RecordSize,
+                CollectionsMarshal.AsSpan(unified.Records));
+            indices = unified.Indices;
+        }
+        else
+        {
+            written &= WriteBuffer<VGBoxVertex>(m_vertexBuffers[frameIndex], extraOffset,
+                CollectionsMarshal.AsSpan(batch.BoxVertices));
+        }
 
         // Verbatim: they are relative to the slice's own vertex base, which the vertex buffer
         // offset supplies.
         written &= WriteBuffer<uint>(m_indexBuffers[frameIndex], geometry.IndexOffset,
-            CollectionsMarshal.AsSpan(batch.Indices));
+            CollectionsMarshal.AsSpan(indices));
 
         // Only at its own place in the list: a slice after one that failed is not remembered.
         if (written && (uploads.Count == slice))
@@ -666,7 +805,11 @@ public sealed class VGRenderer : IDisposable
     public void Render(IRenderPassEncoder renderPass, int viewportX, int viewportY, uint width,
         uint height, int frameIndex, VGRenderSlice slice)
     {
-        m_lastRenderStats = new VGRenderStats();
+        m_lastRenderStats = new VGRenderStats
+        {
+            ClippedOut = slice.ClippedOut,
+        };
+
         if (!slice.IsValid || (slice.DrawCommandCount == 0))
         {
             return;
@@ -827,6 +970,7 @@ public sealed class VGRenderer : IDisposable
                 known.BindGroups[i] = BindGroupHandle.Invalid;
             }
 
+            ForgetUnifiedGroups(known.View);
             known.View = view;
             known.External = true;
             known.GpuTexture = TextureHandle.Invalid;
@@ -924,6 +1068,9 @@ public sealed class VGRenderer : IDisposable
         DestroyBuffers(m_uniformBuffers);
         DestroyBuffers(m_indexBuffers);
         DestroyBuffers(m_vertexBuffers);
+        DestroyUnifiedGroups();
+        DestroyBuffers(m_recordBuffers);
+        m_unifiedBatches.Clear();
 
         for (int b = 0; b < BlendVariantCount; b++)
         {
@@ -953,11 +1100,22 @@ public sealed class VGRenderer : IDisposable
         DestroyPipeline(ref m_boxPipeline);
         DestroyPipeline(ref m_layerPipeline);
         DestroyPipeline(ref m_blurPipeline);
+        DestroyPipeline(ref m_unifiedPipeline);
         DestroyPipeline(ref m_stencilWriteNonZero);
         DestroyPipeline(ref m_stencilWriteEvenOdd);
         DestroyPipeline(ref m_coverPipeline);
         DestroyPipeline(ref m_coverGradRadialPipeline);
         DestroyPipeline(ref m_coverGradConicPipeline);
+
+        if (m_unifiedPipelineLayout.IsValid)
+        {
+            m_device.DestroyPipelineLayout(ref m_unifiedPipelineLayout);
+        }
+
+        if (m_unifiedBindGroupLayout.IsValid)
+        {
+            m_device.DestroyBindGroupLayout(ref m_unifiedBindGroupLayout);
+        }
 
         if (m_pipelineLayout.IsValid)
         {
@@ -1122,7 +1280,15 @@ public sealed class VGRenderer : IDisposable
         renderPass.SetIndexBuffer(m_indexBuffers[frameIndex], IndexFormat.UInt32,
             slice.IndexByteOffset);
 
+        if (m_unifiedPipeline.IsValid)
+        {
+            renderPass.SetVertexBuffer(1, m_vertexBuffers[frameIndex], slice.KeyByteOffset);
+        }
+
         Span<uint> dynamicOffsets = [uniformOffset];
+
+        // The unified pipeline's group, none while the other layout's is bound.
+        BindGroupHandle currentUnifiedGroup = BindGroupHandle.Invalid;
 
         // A sentinel below every valid index, so the first command always binds.
         int currentTextureIndex = -2;
@@ -1174,7 +1340,10 @@ public sealed class VGRenderer : IDisposable
             // A stencil phase command with no pipeline is SKIPPED entirely. A context should not
             // emit one without stencil support, but a stale batch must not draw its winding fans
             // as visible colour.
-            RenderPipelineHandle pipeline = PipelineFor(command);
+            bool isUnified = m_unifiedDraws[i].IsUnified;
+            RenderPipelineHandle pipeline = isUnified
+                ? UnifiedPipelineFor(command)
+                : PipelineFor(command);
             if (!pipeline.IsValid)
             {
                 stats.Skipped++;
@@ -1183,8 +1352,8 @@ public sealed class VGRenderer : IDisposable
 
             if (pipeline != currentPipeline)
             {
-                // The bind group stays: every pipeline here is built over the one layout
-                // (m_pipelineLayout), and a swap under the same layout keeps what is bound.
+                // The bind group stays: every pipeline but the unified one is built over the one
+                // layout (m_pipelineLayout), and a swap under the same layout keeps what is bound.
                 renderPass.SetPipeline(pipeline);
                 currentPipeline = pipeline;
             }
@@ -1204,9 +1373,29 @@ public sealed class VGRenderer : IDisposable
                 }
             }
 
-            if (compositeGroup.IsValid)
+            if (isUnified)
+            {
+                BindGroupHandle group = GetUnifiedGroup(m_unifiedDraws[i].Textures, frameIndex,
+                    slice.TextureStart);
+                if (!group.IsValid)
+                {
+                    stats.Skipped++;
+                    continue;
+                }
+
+                if (group != currentUnifiedGroup)
+                {
+                    renderPass.SetBindGroup(0, group, dynamicOffsets);
+                    currentUnifiedGroup = group;
+                }
+
+                // Over the other layout, so the other pipelines' next draw binds its own again.
+                currentTextureIndex = -2;
+            }
+            else if (compositeGroup.IsValid)
             {
                 renderPass.SetBindGroup(0, compositeGroup, dynamicOffsets);
+                currentUnifiedGroup = BindGroupHandle.Invalid;
 
                 // The next texture draw binds its own again.
                 currentTextureIndex = -2;
@@ -1223,6 +1412,7 @@ public sealed class VGRenderer : IDisposable
 
                 currentTextureIndex = command.TextureIndex;
                 currentSpread = command.GradientSpread;
+                currentUnifiedGroup = BindGroupHandle.Invalid;
             }
 
             // A layer's clips are in canvas coordinates; its target starts at its bounds.
@@ -1485,6 +1675,8 @@ public sealed class VGRenderer : IDisposable
             cached.BindGroups[i] = BindGroupHandle.Invalid;
         }
 
+        ForgetUnifiedGroups(cached.View);
+
         // The view and the texture belong to the caller.
         if (cached.External)
         {
@@ -1637,6 +1829,15 @@ public sealed class VGRenderer : IDisposable
             : m_pipeline;
     }
 
+    /// The unified pipeline in a command's blend mode and stencil clip.
+    private RenderPipelineHandle UnifiedPipelineFor(VGCommand command)
+    {
+        bool clipped = command.ClipMode == VGClipMode.Stencil;
+        return ((command.BlendMode != VGBlendMode.Normal) || clipped)
+            ? Variant(PipelineKind.Unified, command.BlendMode, clipped)
+            : m_unifiedPipeline;
+    }
+
     /// The pipeline for a combination, built on FIRST USE.
     ///
     /// Most content never leaves normal and unclipped, so these tables usually stay empty.
@@ -1703,19 +1904,35 @@ public sealed class VGRenderer : IDisposable
                 fragment = m_layerFragmentModule;
                 break;
 
+            case PipelineKind.Unified:
+                fragment = m_unifiedFragmentModule;
+                break;
+
             default:
                 throw new ArgumentOutOfRangeException(nameof(kind), kind,
                     "no fragment shader is named for this pipeline kind");
         }
 
-        bool isBox = kind == PipelineKind.Box;
-        ShaderModuleHandle vertex = isBox ? m_boxVertexModule : m_vertexModule;
+        VertexLayoutKind layout = kind switch
+        {
+            PipelineKind.Box => VertexLayoutKind.Box,
+            PipelineKind.Unified => VertexLayoutKind.Unified,
+            _ => VertexLayoutKind.Shape,
+        };
+
+        ShaderModuleHandle vertex = layout switch
+        {
+            VertexLayoutKind.Box => m_boxVertexModule,
+            VertexLayoutKind.Unified => m_unifiedVertexModule,
+            _ => m_vertexModule,
+        };
+
         bool cannotBuild = !vertex.IsValid || !fragment.IsValid
             || (clipped && (m_targetConfig.DepthStencilFormat == TextureFormat.Undefined));
 
         RenderPipelineHandle built = RenderPipelineHandle.Invalid;
         if (!cannotBuild
-            && !CreatePipeline(vertex, fragment, role, blendMode, clipped, isBox)
+            && !CreatePipeline(vertex, fragment, role, blendMode, clipped, layout)
                 .TryGetValue(out built))
         {
             built = RenderPipelineHandle.Invalid;
@@ -1738,10 +1955,10 @@ public sealed class VGRenderer : IDisposable
         // The default pipeline is a tolerable stand in for a distance field or gradient variant,
         // which degrade to flat colour, but NEVER for a box shadow (it would paint the quadrant
         // quads as flat colour over everything around the box), a box (its vertices are not VG
-        // vertices), nor a layer composite (it would multiply premultiplied colour again). Skip
-        // instead.
-        return (clipped || (kind == PipelineKind.BoxShadow) || isBox
-            || (kind == PipelineKind.Layer))
+        // vertices), a layer composite (it would multiply premultiplied colour again), nor the
+        // unified pipeline (its draws hold all of those). Skip instead.
+        return (clipped || (kind == PipelineKind.BoxShadow)
+            || (layout != VertexLayoutKind.Shape) || (kind == PipelineKind.Layer))
             ? RenderPipelineHandle.Invalid
             : m_pipeline;
     }
@@ -1773,7 +1990,8 @@ public sealed class VGRenderer : IDisposable
 
     private Result<RenderPipelineHandle> CreatePipeline(ShaderModuleHandle vertexShader,
         ShaderModuleHandle fragmentShader, StencilRole role,
-        VGBlendMode blendMode = VGBlendMode.Normal, bool clipped = false, bool isBox = false)
+        VGBlendMode blendMode = VGBlendMode.Normal, bool clipped = false,
+        VertexLayoutKind layout = VertexLayoutKind.Shape)
     {
         if (m_device == null)
         {
@@ -1804,6 +2022,7 @@ public sealed class VGRenderer : IDisposable
             new VertexAttribute(VertexFormat.Float32x4, 120, 9), // border left
         ];
 
+        bool isBox = layout == VertexLayoutKind.Box;
         VertexBufferLayout vertexLayout = new VertexBufferLayout
         {
             Stride = (uint)(isBox ? VGBoxVertex.SizeInBytes : VGRenderVertex.SizeInBytes),
@@ -1811,6 +2030,17 @@ public sealed class VGRenderer : IDisposable
         };
 
         VertexBufferLayout[] vertexBuffers = [vertexLayout];
+        if (layout == VertexLayoutKind.Unified)
+        {
+            VertexAttribute[] keyAttributes = [new VertexAttribute(VertexFormat.Uint32x2, 0, 5)];
+            VertexBufferLayout keyLayout = new VertexBufferLayout
+            {
+                Stride = UnifiedVertexKey.SizeInBytes,
+                Attributes = keyAttributes,
+            };
+
+            vertexBuffers = [vertexLayout, keyLayout];
+        }
 
         ColorTargetState colorTarget = new ColorTargetState
         {
@@ -1828,7 +2058,9 @@ public sealed class VGRenderer : IDisposable
 
         RenderPipelineDesc desc = new RenderPipelineDesc
         {
-            Layout = m_pipelineLayout,
+            Layout = (layout == VertexLayoutKind.Unified)
+                ? m_unifiedPipelineLayout
+                : m_pipelineLayout,
         };
 
         desc.Vertex.Shader = new ProgrammableStage(vertexShader, ShaderStage.Vertex);
@@ -2137,6 +2369,52 @@ public sealed class VGRenderer : IDisposable
         return Result.Ok;
     }
 
+    private Result CreateUnifiedLayout()
+    {
+        if (m_device == null)
+        {
+            return ErrorCode.Unknown;
+        }
+
+        BindGroupLayoutEntry[] entries =
+        [
+            BindGroupLayoutEntry.UniformBuffer(0, ShaderStage.Vertex | ShaderStage.Fragment),
+            BindGroupLayoutEntry.SampledTexture(0, ShaderStage.Fragment),
+            BindGroupLayoutEntry.SampledTexture(1, ShaderStage.Fragment),
+            BindGroupLayoutEntry.SampledTexture(2, ShaderStage.Fragment),
+            BindGroupLayoutEntry.SampledTexture(3, ShaderStage.Fragment),
+            BindGroupLayoutEntry.StorageBuffer(4, ShaderStage.Fragment, readOnly: true,
+                stride: RecordSize),
+            BindGroupLayoutEntry.Sampler(0, ShaderStage.Fragment),
+        ];
+
+        // By slice and layer, as CreateLayouts has it.
+        entries[0].HasDynamicOffset = true;
+
+        BindGroupLayoutDesc layoutDesc = new BindGroupLayoutDesc
+        {
+            Entries = entries,
+        };
+
+        if (!m_device.CreateBindGroupLayout(layoutDesc).TryGetValue(out m_unifiedBindGroupLayout))
+        {
+            return ErrorCode.Unknown;
+        }
+
+        BindGroupLayoutHandle[] layouts = [m_unifiedBindGroupLayout];
+        PipelineLayoutDesc pipelineDesc = new PipelineLayoutDesc
+        {
+            BindGroupLayouts = layouts,
+        };
+
+        if (!m_device.CreatePipelineLayout(pipelineDesc).TryGetValue(out m_unifiedPipelineLayout))
+        {
+            return ErrorCode.Unknown;
+        }
+
+        return Result.Ok;
+    }
+
     private Result CreatePerFrameResources()
     {
         if (m_device == null)
@@ -2176,7 +2454,192 @@ public sealed class VGRenderer : IDisposable
             m_uniformBuffers[i] = uniformBuffer;
         }
 
+        if (!m_unifiedPipeline.IsValid)
+        {
+            return Result.Ok;
+        }
+
+        Resize(m_recordBuffers, m_frameCount);
+        Resize(m_frameRecordCapacity, m_frameCount);
+        for (int i = 0; i < m_frameCount; i++)
+        {
+            if (!CreateRecordBuffer(out BufferHandle recordBuffer))
+            {
+                return ErrorCode.Unknown;
+            }
+
+            m_recordBuffers[i] = recordBuffer;
+            m_frameRecordCapacity[i] = m_targetRecordCapacity;
+        }
+
         return Result.Ok;
+    }
+
+    private bool CreateRecordBuffer(out BufferHandle buffer)
+    {
+        buffer = BufferHandle.Invalid;
+        BufferDesc desc = new BufferDesc
+        {
+            Size = (ulong)m_targetRecordCapacity * RecordSize,
+            Usage = BufferUsage.StorageRead,
+            Memory = MemoryLocation.CpuToGpu,
+        };
+
+        return (m_device != null) && m_device.CreateBuffer(desc).TryGetValue(out buffer);
+    }
+
+    /// Whether the slice's records fit, ending at `end`. When they do not, the target capacity is
+    /// raised and the slice skipped, as FitsOrGrows does.
+    private bool RecordsFitOrGrow(int frameIndex, uint end)
+    {
+        if (!m_unifiedPipeline.IsValid || (end <= m_frameRecordCapacity[frameIndex]))
+        {
+            return true;
+        }
+
+        while (m_targetRecordCapacity < end)
+        {
+            m_targetRecordCapacity *= 2;
+        }
+
+        return false;
+    }
+
+    /// GrowFrameBuffers for the slot's records, which bind groups name, so those go as well.
+    private void GrowFrameRecords(int frameIndex)
+    {
+        if ((m_device == null) || !m_unifiedPipeline.IsValid
+            || (m_frameRecordCapacity[frameIndex] >= m_targetRecordCapacity)
+            || !CreateRecordBuffer(out BufferHandle grown))
+        {
+            return;
+        }
+
+        foreach ((UnifiedGroupKey key, UnifiedGroup group) in m_unifiedGroups)
+        {
+            if (key.Frame == frameIndex)
+            {
+                DestroyUnifiedGroup(key, group);
+            }
+        }
+
+        BufferHandle doomed = m_recordBuffers[frameIndex];
+        if (doomed.IsValid)
+        {
+            m_device.DestroyBuffer(ref doomed);
+        }
+
+        m_recordBuffers[frameIndex] = grown;
+        m_frameRecordCapacity[frameIndex] = m_targetRecordCapacity;
+        m_frameUploads[frameIndex].Clear();
+    }
+
+    // === the unified pipeline's bind groups ===
+
+    /// The group for a draw's textures, built on first use. An unused slot, or a texture with no
+    /// view, takes the batch's white one, since every slot of a layout must be bound.
+    private BindGroupHandle GetUnifiedGroup(UnifiedTextures textures, int frameIndex, int white)
+    {
+        TextureViewHandle fallback = ViewFor(white);
+        if ((m_device == null) || !fallback.IsValid)
+        {
+            return BindGroupHandle.Invalid;
+        }
+
+        TextureViewHandle Slot(int texture)
+        {
+            TextureViewHandle view = (texture < 0) ? fallback : ViewFor(texture);
+            return view.IsValid ? view : fallback;
+        }
+
+        UnifiedGroupKey key = new UnifiedGroupKey(frameIndex, Slot(textures.Slot0),
+            Slot(textures.Slot1), Slot(textures.Slot2), Slot(textures.Slot3));
+        ref UnifiedGroup held = ref CollectionsMarshal.GetValueRefOrNullRef(m_unifiedGroups, key);
+        if (!Unsafe.IsNullRef(ref held))
+        {
+            held.LastUsed = m_unifiedPrepares;
+            return held.Group;
+        }
+
+        BindGroupEntry[] entries =
+        [
+            BindGroupEntry.BufferEntry(m_uniformBuffers[frameIndex], 0,
+                (ulong)Marshal.SizeOf<VGUniforms>()),
+            BindGroupEntry.TextureEntry(key.Slot0),
+            BindGroupEntry.TextureEntry(key.Slot1),
+            BindGroupEntry.TextureEntry(key.Slot2),
+            BindGroupEntry.TextureEntry(key.Slot3),
+            BindGroupEntry.BufferEntry(m_recordBuffers[frameIndex], 0,
+                (ulong)m_frameRecordCapacity[frameIndex] * RecordSize),
+            BindGroupEntry.SamplerEntry(m_sampler),
+        ];
+
+        BindGroupDesc desc = new BindGroupDesc
+        {
+            Layout = m_unifiedBindGroupLayout,
+            Entries = entries,
+        };
+
+        if (!m_device.CreateBindGroup(desc).TryGetValue(out BindGroupHandle group))
+        {
+            return BindGroupHandle.Invalid;
+        }
+
+        m_unifiedGroups.Add(key, new UnifiedGroup { Group = group, LastUsed = m_unifiedPrepares });
+        return group;
+    }
+
+    private TextureViewHandle ViewFor(int texture) => (texture < m_batchTextures.Count)
+        ? (GetOrCreateCachedTexture(m_batchTextures[texture])?.View ?? TextureViewHandle.Invalid)
+        : TextureViewHandle.Invalid;
+
+    /// Drops the groups that name `view`, which is going or is now another image's.
+    private void ForgetUnifiedGroups(TextureViewHandle view)
+    {
+        // Removing while enumerating is allowed: it does not invalidate a dictionary's enumerator.
+        foreach ((UnifiedGroupKey key, UnifiedGroup group) in m_unifiedGroups)
+        {
+            if ((key.Slot0 == view) || (key.Slot1 == view) || (key.Slot2 == view)
+                || (key.Slot3 == view))
+            {
+                DestroyUnifiedGroup(key, group);
+            }
+        }
+    }
+
+    private void DestroyUnifiedGroups()
+    {
+        foreach ((UnifiedGroupKey key, UnifiedGroup group) in m_unifiedGroups)
+        {
+            DestroyUnifiedGroup(key, group);
+        }
+    }
+
+    private void DestroyUnifiedGroup(UnifiedGroupKey key, UnifiedGroup group)
+    {
+        BindGroupHandle handle = group.Group;
+        m_device?.DestroyBindGroup(ref handle);
+        m_unifiedGroups.Remove(key);
+    }
+
+    /// Lets go of the rebuilt batches and the texture sets nothing has drawn in a while.
+    private void ReleaseIdleUnified()
+    {
+        for (int i = m_unifiedBatches.Count - 1; i >= 0; i--)
+        {
+            if ((m_unifiedPrepares - m_unifiedBatches[i].LastUsed) > UnifiedIdlePrepares)
+            {
+                m_unifiedBatches.RemoveAt(i);
+            }
+        }
+
+        foreach ((UnifiedGroupKey key, UnifiedGroup group) in m_unifiedGroups)
+        {
+            if ((m_unifiedPrepares - group.LastUsed) > UnifiedIdlePrepares)
+            {
+                DestroyUnifiedGroup(key, group);
+            }
+        }
     }
 
     private bool CreateGeometryBuffers(out BufferHandle outVertexBuffer,

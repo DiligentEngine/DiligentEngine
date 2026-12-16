@@ -14,7 +14,8 @@ internal sealed class RendererFixture : IDisposable
 {
     public const int FrameCount = 2;
 
-    public RendererFixture(bool withStencil = false, bool withOptionalShaders = false)
+    public RendererFixture(bool withStencil = false, bool withOptionalShaders = false,
+        bool unified = false)
     {
         Backend = NullRhi.CreateBackend();
         Device = Backend.EnumerateAdapters()[0].CreateDevice(new DeviceDesc()).Value;
@@ -35,6 +36,12 @@ internal sealed class RendererFixture : IDisposable
             BlurFragmentShader = CreateModule();
         }
 
+        if (unified)
+        {
+            UnifiedVertexShader = CreateModule();
+            UnifiedFragmentShader = CreateModule();
+        }
+
         VGTargetConfig config = new VGTargetConfig();
         if (withStencil)
         {
@@ -44,7 +51,8 @@ internal sealed class RendererFixture : IDisposable
         Assert.True(Renderer.Initialize(Device, VertexShader, FragmentShader,
             TextureFormat.BGRA8Unorm, FrameCount, DistanceFieldShader, GradRadialShader,
             GradConicShader, config, BoxShadowShader, BoxVertexShader, BoxFragmentShader,
-            LayerFragmentShader, BlurVertexShader, BlurFragmentShader).IsOk);
+            LayerFragmentShader, BlurVertexShader, BlurFragmentShader, UnifiedVertexShader,
+            UnifiedFragmentShader).IsOk);
     }
 
     public IBackend Backend { get; }
@@ -62,6 +70,8 @@ internal sealed class RendererFixture : IDisposable
     public ShaderModuleHandle LayerFragmentShader;
     public ShaderModuleHandle BlurVertexShader;
     public ShaderModuleHandle BlurFragmentShader;
+    public ShaderModuleHandle UnifiedVertexShader;
+    public ShaderModuleHandle UnifiedFragmentShader;
 
     public VGRenderer Renderer { get; } = new VGRenderer();
 
@@ -77,6 +87,8 @@ internal sealed class RendererFixture : IDisposable
     {
         Renderer.Dispose();
 
+        DestroyModule(ref UnifiedFragmentShader);
+        DestroyModule(ref UnifiedVertexShader);
         DestroyModule(ref BlurFragmentShader);
         DestroyModule(ref BlurVertexShader);
         DestroyModule(ref LayerFragmentShader);

@@ -14,4 +14,5 @@ internal readonly record struct UploadedGeometry(
     uint IndexOffset,
     uint UniformSlot,
     uint Width,
-    uint Height);
+    uint Height,
+    uint RecordOffset);
