@@ -52,7 +52,9 @@ public sealed class SkeletalAnimationRefTests
 
         System.Collections.Generic.HashSet<Guid> held = [];
         animators.CollectResourceIds(held);
-        Assert.Equal([clipId, skeletonId], [.. System.Linq.Enumerable.Order(held)]);
+        Assert.Equal(2, held.Count);
+        Assert.Contains(skeletonId, held);
+        Assert.Contains(clipId, held);
     }
 
     [Fact]
