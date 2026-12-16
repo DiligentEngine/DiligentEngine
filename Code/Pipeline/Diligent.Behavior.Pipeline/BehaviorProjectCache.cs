@@ -20,6 +20,10 @@ public static class BehaviorProjectCache
     private static readonly Dictionary<string, Entry> Entries = [];
     private static readonly object Gate = new object();
 
+    /// One lock per project, held across its build: a cook's workers describing that project's
+    /// classes wait for the first and take its answer, rather than each building after it.
+    private static readonly Dictionary<string, object> Building = [];
+
     private sealed class Entry
     {
         public DateTime Newest { get; init; }
@@ -38,25 +42,43 @@ public static class BehaviorProjectCache
         string full = Path.GetFullPath(projectPath);
         DateTime newest = NewestSource(full);
 
+        object project;
         lock (Gate)
         {
             if (Entries.TryGetValue(full, out Entry? entry) && (entry.Newest == newest))
             {
                 return entry.Description;
             }
+
+            if (!Building.TryGetValue(full, out object? found))
+            {
+                found = new object();
+                Building[full] = found;
+            }
+
+            project = found;
         }
 
-        // OUTSIDE THE LOCK, because a build takes seconds. Two cooks of one project may then both
-        // build it; the builder runs one build at a time, so the second finds the first's output
-        // up to date.
-        BehaviorAssemblyDescription description = BuildAndDescribe(full);
-
-        lock (Gate)
+        // THE BUILD HOLDS THE PROJECT'S LOCK, not the cache's, so other projects describe
+        // meanwhile. Whoever waited for it finds its answer here and does not build again.
+        lock (project)
         {
-            Entries[full] = new Entry { Newest = newest, Description = description };
-        }
+            lock (Gate)
+            {
+                if (Entries.TryGetValue(full, out Entry? built) && (built.Newest == newest))
+                {
+                    return built.Description;
+                }
+            }
 
-        return description;
+            BehaviorAssemblyDescription description = BuildAndDescribe(full);
+            lock (Gate)
+            {
+                Entries[full] = new Entry { Newest = newest, Description = description };
+            }
+
+            return description;
+        }
     }
 
     /// A hash of every described project and the state it was described at, which the builder

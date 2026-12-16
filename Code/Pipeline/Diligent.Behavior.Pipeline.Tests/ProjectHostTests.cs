@@ -113,6 +113,25 @@ public class ProjectHostTests
     }
 
     [Fact]
+    public void ACooksWorkersDescribingOneProjectBuildItOnce()
+    {
+        // Each class asset of a game describes its project; a cook's workers do so at once. The
+        // first builds, and the others take its description rather than each building after it.
+        string project = BehaviorProjectHost.FindProject(Layout("describe", string.Join('\n',
+        [
+            "using Diligent.Behavior;",
+            "public sealed class Turret : EntityBehavior { }",
+        ])));
+        BehaviorProjectCache.Forget();
+
+        BehaviorAssemblyDescription[] descriptions = new BehaviorAssemblyDescription[3];
+        System.Threading.Tasks.Parallel.For(0, descriptions.Length,
+            i => descriptions[i] = BehaviorProjectCache.Describe(project));
+        Assert.Equal(string.Empty, descriptions[0].Fault);
+        Assert.All(descriptions, d => Assert.Same(descriptions[0], d));
+    }
+
+    [Fact]
     public void AProjectWithNoCodeIsNotAFault()
     {
         // THE ORDINARY CASE: most projects have no code at all, and an editor must not report
