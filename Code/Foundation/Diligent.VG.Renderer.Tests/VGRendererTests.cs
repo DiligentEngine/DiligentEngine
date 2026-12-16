@@ -135,6 +135,139 @@ public class VGRendererTests
         Assert.Equal(0u, slice.VertexByteOffset);
     }
 
+    /// A batch drawn again unchanged uploads once into each frame slot, and again once it changes:
+    /// cleared and filled, appended to, or marked.
+    [Fact]
+    public void AnUnchangedBatchUploadsOncePerSlot()
+    {
+        using RendererFixture fixture = new RendererFixture();
+        VGRenderer renderer = fixture.Renderer;
+        OwnedImageData white = White();
+        VGBatch batch = new VGBatch();
+        FillBatch(batch, white);
+
+        for (int frame = 0; frame < 6; frame++)
+        {
+            Assert.True(PrepareAlone(renderer, batch, frame % 2).IsValid);
+        }
+
+        Assert.Equal(2ul, renderer.GeometryUploadCount);
+
+        // The same counts, other content.
+        batch.Clear();
+        FillBatch(batch, white);
+        PrepareAlone(renderer, batch, 0);
+        Assert.Equal(3ul, renderer.GeometryUploadCount);
+
+        batch.MarkChanged();
+        PrepareAlone(renderer, batch, 0);
+        Assert.Equal(4ul, renderer.GeometryUploadCount);
+
+        batch.Vertices.Add(VGVertex.Solid(new Float2(0, 0), Color.Red));
+        PrepareAlone(renderer, batch, 0);
+        PrepareAlone(renderer, batch, 0);
+        Assert.Equal(5ul, renderer.GeometryUploadCount);
+    }
+
+    /// A frame whose batch did not change allocates nothing.
+    [Fact]
+    public void PreparingAnUnchangedBatchAllocatesNothing()
+    {
+        using RendererFixture fixture = new RendererFixture();
+        VGRenderer renderer = fixture.Renderer;
+        VGBatch batch = new VGBatch();
+        FillBatch(batch, White(), 64);
+        for (int frame = 0; frame < 4; frame++)
+        {
+            PrepareAlone(renderer, batch, frame % 2);
+        }
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int frame = 0; frame < 64; frame++)
+        {
+            PrepareAlone(renderer, batch, frame % 2);
+        }
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+
+    /// A slice written over is uploaded again when it comes back, even at the offset it had.
+    [Fact]
+    public void ASliceAfterAChangedOneIsUploadedAgain()
+    {
+        using RendererFixture fixture = new RendererFixture();
+        VGRenderer renderer = fixture.Renderer;
+        OwnedImageData white = White();
+        VGBatch small = new VGBatch();
+        VGBatch second = new VGBatch();
+        VGBatch large = new VGBatch();
+        FillBatch(small, white);
+        FillBatch(second, white);
+        FillBatch(large, white, 4);
+
+        renderer.BeginFrame(0);
+        renderer.Prepare(small, 0, 800, 600);
+        renderer.Prepare(second, 0, 800, 600);
+
+        // Both unchanged.
+        renderer.BeginFrame(0);
+        renderer.Prepare(small, 0, 800, 600);
+        renderer.Prepare(second, 0, 800, 600);
+        Assert.Equal(2ul, renderer.GeometryUploadCount);
+
+        // Over the second's bytes.
+        PrepareAlone(renderer, large, 0);
+        Assert.Equal(3ul, renderer.GeometryUploadCount);
+
+        renderer.BeginFrame(0);
+        renderer.Prepare(small, 0, 800, 600);
+        renderer.Prepare(second, 0, 800, 600);
+        Assert.Equal(5ul, renderer.GeometryUploadCount);
+    }
+
+    /// A layer composite's texcoords come from the target's extent, so a new extent uploads.
+    [Fact]
+    public void ANewExtentUploadsAgain()
+    {
+        using RendererFixture fixture = new RendererFixture();
+        VGRenderer renderer = fixture.Renderer;
+        VGBatch batch = new VGBatch();
+        FillBatch(batch, White());
+
+        renderer.BeginFrame(0);
+        renderer.Prepare(batch, 0, 800, 600);
+        renderer.BeginFrame(0);
+        renderer.Prepare(batch, 0, 640, 480);
+        Assert.Equal(2ul, renderer.GeometryUploadCount);
+    }
+
+    /// Buffers made larger hold nothing, so what was in the old ones is uploaded again.
+    [Fact]
+    public void GrownBuffersAreFilledAgain()
+    {
+        using RendererFixture fixture = new RendererFixture();
+        VGRenderer renderer = fixture.Renderer;
+        OwnedImageData white = White();
+        VGBatch small = new VGBatch();
+        FillBatch(small, white);
+        PrepareAlone(renderer, small, 0);
+
+        // Refused, and the slot's buffers grow at its next BeginFrame.
+        VGBatch huge = new VGBatch();
+        FillBatch(huge, white, 200_000);
+        Assert.False(PrepareAlone(renderer, huge, 0).IsValid);
+        ulong before = renderer.GeometryUploadCount;
+
+        Assert.True(PrepareAlone(renderer, small, 0).IsValid);
+        Assert.Equal(before + 1, renderer.GeometryUploadCount);
+    }
+
+    private static VGRenderSlice PrepareAlone(VGRenderer renderer, VGBatch batch, int slot)
+    {
+        renderer.BeginFrame(slot);
+        return renderer.Prepare(batch, slot, 800, 600);
+    }
+
     /// A batch whose indices outgrow the frame's buffers draws once they grow. The growth target
     /// came from the vertices alone, so a batch with few vertices and many indices (the index
     /// buffer holds three a vertex of capacity) asked for the size the buffers already were, and

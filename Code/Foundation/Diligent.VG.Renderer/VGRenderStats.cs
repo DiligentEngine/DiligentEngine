@@ -15,6 +15,9 @@ public struct VGRenderStats
     /// Under a clip that leaves nothing of the target: not drawn.
     public int ClippedOut = 0;
 
+    /// Scissors set: one only where the clip is not the one already set.
+    public int Scissors = 0;
+
     /// Offscreen layers drawn (RenderLayers).
     public int Layers = 0;
 

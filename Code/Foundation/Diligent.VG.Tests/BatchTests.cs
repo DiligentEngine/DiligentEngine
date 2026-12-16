@@ -53,6 +53,24 @@ public class BatchTests
         Assert.Null(batch.GetTextureForCommand(2)); // and so does out of range
     }
 
+    /// A renderer tells two contents apart by the revision, so no two batches share one, and
+    /// clearing or marking a batch changes its own.
+    [Fact]
+    public void ARevisionNamesOneContent()
+    {
+        VGBatch batch = new VGBatch();
+        ulong made = batch.Revision;
+        Assert.NotEqual(made, new VGBatch().Revision);
+        Assert.Equal(made, batch.Revision);
+
+        batch.Clear();
+        ulong cleared = batch.Revision;
+        Assert.NotEqual(made, cleared);
+
+        batch.MarkChanged();
+        Assert.NotEqual(cleared, batch.Revision);
+    }
+
     /// Clearing empties the TEXTURE LIST too, so the caller re-adds the white fallback at index
     /// zero rather than inheriting a stale list.
     [Fact]

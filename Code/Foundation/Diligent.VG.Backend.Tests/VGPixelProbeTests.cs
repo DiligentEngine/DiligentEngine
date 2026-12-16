@@ -1,5 +1,6 @@
 using System;
 using Diligent.Core;
+using Diligent.Imaging;
 using Diligent.RHI.TestSupport;
 using Xunit;
 
@@ -848,6 +849,76 @@ public sealed class VGPixelProbeTests
         builder.LineTo(x0, y1);
         builder.Close();
         return builder.ToPath();
+    }
+
+    /// Boxes, images, fills and a layer in turn, so every draw follows a pipeline switch: each
+    /// still samples its own texture and keeps its own clip, and a frame that reuses the uploaded
+    /// geometry draws the same picture.
+    [Theory]
+    [InlineData(ProbeBackend.Vulkan)]
+    [InlineData(ProbeBackend.WebGpu)]
+    [InlineData(ProbeBackend.Dx12)]
+    public void PipelineSwitchesKeepTheirTexturesAndAReusedFrameIsTheSame(ProbeBackend kind)
+    {
+        using VGProbeFixture fixture = new VGProbeFixture(kind);
+        if (!fixture.Ready)
+        {
+            Assert.Skip(NotReady(kind));
+            return;
+        }
+
+        OwnedImageData red = new OwnedImageData(1, 1, PixelFormat.RGBA8,
+            new byte[] { 255, 0, 0, 255 }, ImageColorSpace.Srgb);
+        OwnedImageData green = new OwnedImageData(1, 1, PixelFormat.RGBA8,
+            new byte[] { 0, 255, 0, 255 }, ImageColorSpace.Srgb);
+
+        void Record(VGContext context)
+        {
+            Color blue = ByteColor(0, 0, 255);
+            context.DrawBox(new Rectangle(0, 0, 20, 20), default, blue);
+            context.DrawImage(red, new Rectangle(30, 0, 20, 20));
+            context.DrawBox(new Rectangle(60, 0, 20, 20), default, blue);
+            context.DrawImage(red, new Rectangle(90, 0, 20, 20));
+            context.DrawBox(new Rectangle(0, 30, 20, 20), default, blue);
+            context.DrawImage(green, new Rectangle(30, 30, 20, 20));
+
+            context.PushClipRect(new Rectangle(60, 30, 10, 20));
+            context.DrawBox(new Rectangle(60, 30, 20, 20), default, blue);
+            context.DrawImage(red, new Rectangle(60, 40, 20, 10));
+            context.PopClip();
+
+            context.PushLayer(1.0f);
+            context.DrawBox(new Rectangle(90, 30, 20, 20), default, blue);
+            context.PopLayer();
+            context.DrawImage(green, new Rectangle(0, 60, 20, 20));
+            context.FillRect(new Rectangle(30, 60, 20, 20), blue);
+        }
+
+        CapturedImage? fresh = VGSceneRenderer.RenderScene(fixture, Record);
+        CapturedImage? reused = VGSceneRenderer.RenderScene(fixture, Record, reused: true);
+        Assert.NotNull(fresh);
+        Assert.NotNull(reused);
+
+        Assert.True(Blue(fresh!, 10, 10), "a box");
+        Assert.True(Red(fresh!, 40, 10), "an image after it");
+        Assert.True(Blue(fresh!, 70, 10), "a box after the image");
+        Assert.True(Red(fresh!, 100, 10), "the same image after the box");
+        Assert.True(Green(fresh!, 40, 40), "another image after a box");
+        Assert.True(Blue(fresh!, 65, 35), "a box under the clip");
+        Assert.True(Red(fresh!, 65, 45), "an image under the clip");
+        Assert.True(Dark(fresh!, 75, 40), "nothing past the clip");
+        Assert.True(Blue(fresh!, 100, 40), "the layer, past the clip that was popped");
+        Assert.True(Green(fresh!, 10, 70), "an image after the layer's composite");
+        Assert.True(Blue(fresh!, 40, 70), "a fill after that image");
+
+        for (uint y = 0; y < Size; y++)
+        {
+            for (uint x = 0; x < Size; x++)
+            {
+                Assert.True(fresh!.At(x, y).SequenceEqual(reused!.At(x, y)),
+                    $"the reused frame differs at {x}, {y}");
+            }
+        }
     }
 
     private static string NotReady(ProbeBackend kind) =>

@@ -31,9 +31,11 @@ internal static class VGSceneRenderer
 
     /// Null when the fixture has no shaders for the vector path, or when any step of the
     /// device work fails: a caller asserts the image is there, so a null is a skip rather than
-    /// a wrong answer.
+    /// a wrong answer. `reused` prepares the scene twice, so the frame drawn is one that found its
+    /// geometry already uploaded.
     public static CapturedImage? RenderScene(VGProbeFixture fixture, Action<VGContext> record,
-        uint sampleCount = 1, VGBlendSpace blendSpace = VGBlendSpace.Linear)
+        uint sampleCount = 1, VGBlendSpace blendSpace = VGBlendSpace.Linear,
+        bool reused = false)
     {
         ArgumentNullException.ThrowIfNull(fixture);
         ArgumentNullException.ThrowIfNull(record);
@@ -187,8 +189,19 @@ internal static class VGSceneRenderer
             context.SetLayers(true);
             record(context);
 
+            if (reused)
+            {
+                renderer.BeginFrame(0);
+                _ = renderer.Prepare(context.GetBatch(), 0, Size, Size);
+            }
+
             renderer.BeginFrame(0);
             VGRenderSlice slice = renderer.Prepare(context.GetBatch(), 0, Size, Size);
+
+            if (reused && (renderer.GeometryUploadCount != 1))
+            {
+                return null;
+            }
 
             if (!pool!.CreateEncoder().TryGetValue(out ICommandEncoder? encoder))
             {

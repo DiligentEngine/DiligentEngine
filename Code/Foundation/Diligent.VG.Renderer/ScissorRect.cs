@@ -1,7 +1,7 @@
 namespace Diligent.VG.Renderer;
 
 /// A scissor rectangle in FRAMEBUFFER coordinates, which is what the encoder takes.
-public struct ScissorRect
+public record struct ScissorRect
 {
     public int X = 0;
     public int Y = 0;

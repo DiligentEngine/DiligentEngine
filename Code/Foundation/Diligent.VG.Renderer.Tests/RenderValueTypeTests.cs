@@ -125,6 +125,24 @@ public class RenderValueTypeTests
         Assert.Equal(new Float2(0, 0), vertex.Effect);
     }
 
+    /// The renderer copies the batch's vertices as bytes, so both layouts must be the same one.
+    [Fact]
+    public void AVertexIsARenderVertexByteForByte()
+    {
+        VGVertex source = new VGVertex
+        {
+            Position = new Float2(3.0f, 4.0f),
+            TexCoord = new Float2(5.0f, 6.0f),
+            Color = new Color(0.1f, 0.2f, 0.3f, 0.4f),
+            Coverage = 0.5f,
+            Effect = new Float2(7.0f, 8.0f),
+        };
+
+        ReadOnlySpan<VGVertex> one = [source];
+        VGRenderVertex copied = MemoryMarshal.Cast<VGVertex, VGRenderVertex>(one)[0];
+        Assert.Equal(new VGRenderVertex(source), copied);
+    }
+
     /// Every field crosses, the colour UNCONVERTED: the vertex shader does the single sRGB decode,
     /// and converting here as well would decode twice.
     [Fact]

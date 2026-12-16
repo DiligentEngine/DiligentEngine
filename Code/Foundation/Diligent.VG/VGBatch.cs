@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading;
 using Diligent.Imaging;
 
 namespace Diligent.VG;
@@ -11,6 +12,14 @@ namespace Diligent.VG;
 /// a buffer being filled, not an object with an invariant to protect.
 public sealed class VGBatch
 {
+    private static ulong s_revisions;
+
+    /// Which content this is: unique among every batch, and new at each Clear. With the same
+    /// revision and the same counts a batch holds the same geometry, so a renderer that uploaded
+    /// it need not upload it again. Appending changes the counts; a writer that edits geometry in
+    /// place calls MarkChanged.
+    public ulong Revision { get; private set; } = Interlocked.Increment(ref s_revisions);
+
     public List<VGVertex> Vertices { get; } = [];
 
     public List<uint> Indices { get; } = [];
@@ -83,7 +92,11 @@ public sealed class VGBatch
         Layers.Clear();
         Textures.Clear();
         EvictedTextures.Clear();
+        MarkChanged();
     }
+
+    /// Says the geometry is no longer what was uploaded: for an edit that leaves the counts alone.
+    public void MarkChanged() => Revision = Interlocked.Increment(ref s_revisions);
 
     public void Reserve(int vertexCount, int indexCount, int commandCount)
     {

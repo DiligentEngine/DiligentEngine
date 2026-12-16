@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Imaging;
 using Diligent.RHI;
@@ -442,6 +443,52 @@ public class VGRenderDispatchTests
         Assert.Equal(2, stats.Drawn);
         Assert.Equal(live - 2, stats.ClippedOut);
         Assert.Equal(0, stats.Skipped);
+    }
+
+    /// Draws that differ only in their pipeline keep the one bind group, and draws under one clip
+    /// the one scissor.
+    [Fact]
+    public void APipelineSwitchKeepsTheBindGroupAndAClipIsSetOnce()
+    {
+        using RendererFixture fixture = new RendererFixture(withOptionalShaders: true);
+        VGBatch batch = new VGBatch();
+        OwnedImageData white = White();
+        OwnedImageData other = White();
+        for (int i = 0; i < 4; i++)
+        {
+            // Alternating: box, quad, box, quad.
+            VGCommand command = new VGCommand
+            {
+                TextureIndex = 0,
+                ClipMode = VGClipMode.Scissor,
+                ClipRect = new Rectangle(0, 0, (i < 3) ? 50 : 60, 50),
+            };
+
+            if ((i % 2) == 0)
+            {
+                FillBoxBatch(batch, white, command);
+            }
+            else
+            {
+                FillBatch(batch, white, command);
+            }
+        }
+
+        DeviceCounters before = fixture.Device.Counters();
+        Dispatch(fixture, batch);
+        DeviceCounters after = fixture.Device.Counters();
+        Assert.Equal(4, fixture.Renderer.LastRenderStats.Drawn);
+        Assert.Equal(1ul, after.BindGroupBinds - before.BindGroupBinds);
+        Assert.Equal(2, fixture.Renderer.LastRenderStats.Scissors);
+
+        // Another texture is another group.
+        batch.Textures[1] = other;
+        Span<VGCommand> commands = CollectionsMarshal.AsSpan(batch.Commands);
+        commands[3].TextureIndex = 1;
+        before = fixture.Device.Counters();
+        Dispatch(fixture, batch);
+        after = fixture.Device.Counters();
+        Assert.Equal(2ul, after.BindGroupBinds - before.BindGroupBinds);
     }
 
     internal static OwnedImageData White() =>
