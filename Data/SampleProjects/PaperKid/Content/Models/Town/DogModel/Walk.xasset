@@ -2599,7 +2599,7 @@
 				<array name="eventTime" count="0"/>
 				<array name="eventName" count="0"/>
 				<string name="rootBone"/>
-				<bool name="rootHorizontal">false</bool>
+				<bool name="rootHorizontal">true</bool>
 				<bool name="rootVertical">false</bool>
 				<bool name="rootYaw">false</bool>
 				<array name="rootTimes" count="0"/>
