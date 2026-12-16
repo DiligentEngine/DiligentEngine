@@ -1,0 +1,115 @@
+# Performance pass: findings
+
+**Status: findings, not started.** Measured or read on 2026-12-15 and 2026-12-16 and kept here for a
+later performance pass. Nothing here is decided; the user chooses what is built and in what order.
+Line numbers are from master at 3cd5e022 unless said otherwise.
+
+## Requirements for the work
+
+- Every applicable path benefits: the extraction path (`ResolveInstanced`, `ResolveDepthInstanced`,
+  which share instance offsets between the prepass and forward through `m_instShareCache`) as well
+  as the mesh scene path, and both keep working.
+- The renderer must run on WebGPU, so no bindless for now; a later bindless path falls back to
+  bindings.
+- Measure first: stress test modes for masked, multi-material and skinned meshes, and a switch
+  forcing the extraction path.
+
+## Reference branches
+
+Each is a reference, not something to merge as is.
+
+- `render-draw-merging` (tip ae01def5, on afc8f838): eb8d1284 the shader pack key fix, d669b9c4 bind
+  skipping, ae01def5 merged draws, the material table and per-frame kinds. Only the tip was
+  tested, and it covers the mesh scene path only (bind skipping covers both).
+- `gui-fewer-uploads` (a6ba3271, on 3cd5e022): the UI renderer's uploads.
+- `gui-one-shader` (on `gui-fewer-uploads`): 050b8c4d the box shader's early fill, which
+  cherry-picks onto master alone; 91914cee one UI pipeline, opt-in (on only when the `vg_unified`
+  shaders are passed to `VGRenderer.Initialize`), not decided.
+
+## Draws
+
+1. **Bind skipping.** `EmitDraw` rebinds everything on every draw. Passing a `DrawEmitState` by
+   ref, reset on a pipeline change and per encoder, skips repeated binds. 2000 spheres: Vulkan with
+   validation 85.9 to 39.9 ms; DX12 with the debug layer 66.6 to 43.9 ms.
+2. **Depth, shadow and pick draws merged across materials,** by what `DepthLikeDraw` resolves to
+   (a `DepthDrawMerger`, mesh scene path only): a further 39.8 to 22.7 ms (Vulkan validated);
+   draws 6472 to 2025 at 2000 spheres.
+3. **A shared material table.** One storage buffer of 64-byte material constants, a per-instance
+   material index (carried in `MeshDrawOffsets.BoneBase` for non-skinned draws), a bind group per
+   distinct texture set, a `MATERIAL_TABLE` forward variant (flag 8192, which needs the pack key
+   fix below), and forward draws joined by the same merger (`InstancedDrawMerger`). 8000 unique
+   spheres: draws 8024 to 25; Vulkan validated 82.0 to 21.1 ms; DX12 GPU 16.9 to 4.6 ms. Built-in
+   PBR forward, non-skinned, one-material meshes only. What remains is the CPU's per-pass grouping
+   (shadow resolve about 8.6 ms at 8000).
+4. **Batch kinds once per frame.** Each plain batch (rigid, one opaque material, no effect groups,
+   no own depth or pick program) gets a depth kind (mesh, category, faded, cull mode) and, on the
+   frame's first forward pass, a forward kind (plus the material table group and `PipelineConfig`
+   equality); each pass resolves one draw per kind and LOD and only appends instances for the
+   rest. Recomputed every frame, because `Material.Pipeline` is a mutable field with no change
+   notice. 8000 unique spheres: about 20 to 8 ms with the same 25 draws.
+5. **Open cases for 3 and 4:** masked (kinds and table variants of `shadow_depth` and `pick_ids`),
+   multi-material (an index per submesh draw; `InstanceSlotsPerFrame`), skinned (`BoneBase` is
+   taken; pack the index with the fade), wind and effects (an effect buffer table), custom shaders
+   (the generator emits the table variant), transparent (little gain), and textures still split
+   draws (no bindless on WebGPU).
+6. **Forward recording chunks.** `ForwardPass.EmitParallel` splits 256 or more draws into one chunk
+   per job slot (20 here). With validation on, a cap of about 4 chunks: Vulkan forward 23.2 to
+   13.4 ms, summed worker time 339 to 30 ms, the cost being the validation layer's core checks.
+   Validation off, 20 chunks stays slightly fastest. It matters only for scenes with 256 or more
+   forward draws after merging.
+
+Tests to have with this work: `MeshSceneProbeTests`, the joined-draw and edited-material
+`MeshSceneTests`, `DrawEmitterTests`, and the pack key test below.
+
+## Shaders
+
+7. **The shader pack key is full (a latent bug).** `CombineKey`
+   (`Code/Foundation/Diligent.Shaders/CookedShaderPack.cs`) packs `stage << 16 | flags << 3 |
+   format`, leaving 13 flag bits; `ShaderFlags` ends at `NoMotion`, bit 12, so a fourteenth flag
+   makes one stage's variant answer for another's with no error. The reference fix shifts the
+   stage to bit 35 (the key in memory only, no format change), with a test of all 32 flag bits per
+   stage.
+
+## UI renderer
+
+8. **Uploads every frame.** `VGRenderer.Prepare` converts and uploads every vertex, box and index
+   each frame even when the batch is reused; `DrawCommands` drops the bound group after each
+   pipeline switch though all its pipelines share one layout; the scissor is set on every draw.
+   The fix on `gui-fewer-uploads`: a per-batch `Revision`, per-slice upload records, the group kept
+   across switches, the scissor set only on a change (start with `VGRenderer.cs`,
+   `UploadedGeometry.cs`, `VGBatch.Revision`). Idle editor `Prepare` 0.17 to 0.008 ms; the whole
+   window 0.364 to 0.184 ms (Release, Vulkan).
+9. **The box shader's early fill.** `vg_box` returns the premultiplied fill for interior pixels
+   (`abs(local) < halfSize - (max(radii, borders) + 2 px)`): editor UI GPU 0.60 to 0.40 ms on
+   Vulkan, about 0.55 to 0.43-0.47 ms on DX12 (GTX 1060). Small and independent: 050b8c4d.
+10. **One UI pipeline** for shapes, text, premultiplied icons, boxes and shadows: draws 285 to 98,
+    window CPU 0.183 to 0.102 ms (validated 1.98 to 0.70 ms), but GPU 0.52 ms against 0.40 with 9
+    alone. Design notes: icons must be included, 4 texture slots, clips and borders in a storage
+    buffer, the clip test kept rare, the fill and interior extent in the vertex, WGSL derivatives
+    before branches. Not checked: the browser, NativeAOT, other GPUs, the user's visual check.
+
+## Allocations
+
+Found by reading the code, not a full audit.
+
+11. **The UI renderer allocates every frame.** `VGRenderer.cs:422` builds a new
+    `List<VGRenderVertex>` for the whole batch in `Prepare`, even for an unchanged batch; `:433` and
+    `:685` (`Prepare` and `RenderLayers`) make a new `List<int>` for the layer order, the second
+    only with layers. Fixed on `gui-fewer-uploads` and `gui-one-shader`: vertices copied straight
+    into the mapped buffer, unchanged batches skipped, the order list a reused member, with a test
+    that an unchanged batch allocates nothing.
+12. **The pipeline config hash allocates on every cache lookup.** `PipelineConfig.ContentHash`
+    (`Code/Foundation/Diligent.Materials/PipelineConfig.cs:120`) calls
+    `Encoding.UTF8.GetBytes(ShaderName)`, a new `byte[]` each time, and `PipelineStateCache.KeyOf`
+    calls it. Not fixed anywhere (`render-draw-merging` only calls it less). Untried fixes: encode
+    into a stack buffer with a fallback for long names (the hash values stay the same), or keep the
+    name's hash with the name.
+13. **One Vulkan memory allocation per resource.** `vkAllocateMemory` per resource in
+    `Code/Foundation/Diligent.RHI.Vulkan`: `VulkanBuffer.cs:109`, `VulkanTexture.cs:131`,
+    `VulkanAccelStruct.cs:69`, `VulkanTransferBatch.cs:352`. Not per frame: at creation, which
+    includes a buffer growing mid-frame, so the likely costs are hitches while loading or growing
+    and the driver's `maxMemoryAllocationCount`. The usual answer is sub-allocating from larger
+    blocks; unmeasured, and the largest of the three to change.
+
+Suggested order for the allocations: 12 (small), then 11 with the UI upload work, then 13 only if a
+measurement supports it.
