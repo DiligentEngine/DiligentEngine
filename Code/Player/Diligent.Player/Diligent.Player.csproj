@@ -16,6 +16,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Every player ships the licences of what it carries, beside its binary: a stock player's
+         build, a game's published player and the package a player is built from all take it
+         from here. -->
+    <None Include="..\..\..\Dependencies\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\Engine\Diligent.Engine.DefaultApp\Diligent.Engine.DefaultApp.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Input.Resource\Diligent.Input.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Vfs.Pak\Diligent.Vfs.Pak.csproj" />
