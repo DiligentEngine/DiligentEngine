@@ -1017,6 +1017,15 @@ public sealed partial class GuiSubsystem : Subsystem, ISceneObserver, IRunListen
             m_runTiers.RemoveAt(i);
             tier.Screens?.Clear();
             tier.Bridge = null;
+
+            // THE TIER'S GUI IS THE RUN'S ALONE and goes with it: disposed, with the screens that
+            // left it (a screen leaves at the next update, which a dropped tier never gets), and
+            // the styles forget them now. Kept, the style manager held every screen a run showed,
+            // and the handlers on them, a reloaded game's old code among what those hold.
+            tier.Root?.Dispose();
+            tier.Root = null;
+            tier.Screens = null;
+            m_styles.ForgetGone();
             break;
         }
 

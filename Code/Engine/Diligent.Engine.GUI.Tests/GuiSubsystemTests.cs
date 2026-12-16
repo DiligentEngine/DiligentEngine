@@ -645,6 +645,47 @@ public sealed class GuiSubsystemTests
         Assert.Equal(0, engine.Gui.RunScreenCount);
     }
 
+    /// A run's screens go with its run, and with them what their handlers hold: the style
+    /// manager had kept every node a run showed, so a game's objects outlived its run (and a
+    /// reloaded game's old code stayed loaded).
+    [Fact]
+    public void WhatARunsScreensHoldGoesWithTheRun()
+    {
+        using GuiTestEngine engine = new GuiTestEngine();
+        using GuiTestRun run = new GuiTestRun();
+        engine.Runs.Add(run);
+        run.Start();
+        engine.Gui.RunScreens = true;
+
+        WeakReference held = PushAScreenHolding(engine, run);
+        engine.Frame();
+        run.Stop();
+        Assert.Equal(0, engine.Gui.RunScreenCount);
+        for (int i = 0; (i < 4) && held.IsAlive; i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+
+        Assert.False(held.IsAlive, "a stopped run's screen still holds what its handler captured");
+    }
+
+    /// A screen on the run's tier with a button whose click handler captures an object, styled by
+    /// a frame; the object, weakly. In a method of its own, so no local outlives it.
+    [System.Runtime.CompilerServices.MethodImpl(
+        System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static WeakReference PushAScreenHolding(GuiTestEngine engine, GuiTestRun run)
+    {
+        object captured = new object();
+        UIWidget menu = GuiTestEngine.MakeMenu("play");
+        Button button = new Button();
+        _ = button.AddEventListener(EventType.MouseClick, _ => GC.KeepAlive(captured));
+        _ = menu.AddChild(button);
+        Assert.NotNull(engine.Gui.ScreensFor(run)!.Push(menu));
+        engine.Frame();
+        return new WeakReference(captured);
+    }
+
     [Fact]
     public void AButtonOnAScreenAGamePushedTakesTheClickTheEmptyOverlayLayerOverItTakesNothing()
     {
