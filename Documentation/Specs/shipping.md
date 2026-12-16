@@ -448,6 +448,27 @@ The steps:
   export.
 - **The third-party notices ship with every player,** from the player library; the stock player's
   build had not carried them.
+- **Step 4 is built: the web player is a browser build.** `Diligent.Player.Web` is a boot library
+  like the desktop's; the browser settings, `wgpu_native.c`, the gathering of the references'
+  native archives and the JS library are its `browser/` props and targets, which the generated web
+  player and the web samples import. An export to the web publishes from any desktop (always
+  Release: the browser needs Mono compiled ahead of time) and stages the publish's `wwwroot` as
+  the dist, its page `index.html`.
+- **The page waits, not the player:** nothing in wasm can wait on the browser, so `main.js` does
+  every wait before Main. It requests the device with the features and limits the backend would
+  ask for, mounts the user data directory (`XDG_DATA_HOME`, which the engine's rule already reads)
+  over IndexedDB and loads it, and fetches the dist, the BC or ASTC pak by the device's features.
+  The player's old fetches and wait loops relied on ASYNCIFY, which does not link here.
+- **PaperKid exports to the web** in about 4 minutes from a cold publish (a 23 MB native module,
+  90 MB of dist with the compressed copies); how it runs in a browser is the user's check.
+- **Not yet:**
+  - the WGSL cook needs naga and tint beside the running executable, and nothing ships them
+    there: the editor and the command-line export fail a web export's shader cook until both are
+    copied beside them by hand;
+  - no test publishes a real web player; the generator and the staging have unit tests, and the
+    export was run by hand;
+  - a game part outside the checkout does not pass its own references' native archives to the
+    link (the engine's reach them through the web player).
 
 ## Open questions
 
