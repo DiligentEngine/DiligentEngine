@@ -471,6 +471,53 @@ public sealed class VGPixelProbeTests
         Assert.True(VeryDark(image, 100, 84), $"{name}: the inside clear");
     }
 
+    /// A box's shader returns the fill early well inside the box: a see-through fill is one colour
+    /// from the middle up to each border, whatever the widths and radii, and the borders keep
+    /// theirs.
+    [Theory]
+    [InlineData(ProbeBackend.Vulkan)]
+    [InlineData(ProbeBackend.WebGpu)]
+    [InlineData(ProbeBackend.Dx12)]
+    public void ABoxesFillIsOneColourUpToItsBorders(ProbeBackend kind)
+    {
+        using VGProbeFixture fixture = new VGProbeFixture(kind);
+        if (!fixture.Ready)
+        {
+            Assert.Skip(NotReady(kind));
+            return;
+        }
+
+        CapturedImage? image = VGSceneRenderer.RenderScene(fixture, context =>
+        {
+            context.DrawBox(new Rectangle(16, 16, 96, 96),
+                new CornerRadii(30.0f, 4.0f, 12.0f, 0.0f), new Color(0.8f, 0.2f, 0.4f, 0.5f),
+                new BorderWidths(3.0f, 9.0f, 5.0f, 1.0f), ByteColor(40, 200, 40));
+        });
+
+        Assert.True((image != null) && image.Valid, "the scene rendered");
+
+        string name = kind.ToString();
+        Assert.False(VeryDark(image!, 64, 64), $"{name}: the fill shows");
+        Assert.False(BoxGreen(image, 64, 64), $"{name}: the fill is not the border");
+
+        // Inside the borders: x from 17 to 102, y from 19 to 106.
+        for (uint x = 17; x < 103; x++)
+        {
+            AssertSameColour(image, x, 64, name);
+        }
+
+        for (uint y = 19; y < 107; y++)
+        {
+            AssertSameColour(image, 64, y, name);
+        }
+
+        Assert.True(BoxGreen(image, 16, 64), $"{name}: the left border");
+        Assert.True(BoxGreen(image, 103, 64), $"{name}: the right border");
+        Assert.True(BoxGreen(image, 64, 18), $"{name}: the top border");
+        Assert.True(BoxGreen(image, 64, 107), $"{name}: the bottom border");
+        Assert.True(VeryDark(image, 18, 18), $"{name}: outside the corner's arc");
+    }
+
     /// A layer fades a group as one, nests, and clips inside. Half of opaque red over black is
     /// byte 188 linear and 128 encoded, where the overlap of two half red shapes would be 225
     /// and 191; a quarter of white (a half layer in a half layer) is 137 and 64. A clip path and
@@ -938,6 +985,17 @@ public sealed class VGPixelProbeTests
 
     private static bool Dark(CapturedImage image, uint x, uint y) =>
         (image.At(x, y)[0] < 40) && (image.At(x, y)[1] < 40) && (image.At(x, y)[2] < 40);
+
+    /// The pixel has the colour of the box's middle, within a rounding step.
+    private static void AssertSameColour(CapturedImage image, uint x, uint y, string name)
+    {
+        for (int channel = 0; channel < 3; channel++)
+        {
+            int difference = image.At(x, y)[channel] - image.At(64, 64)[channel];
+            Assert.True(System.Math.Abs(difference) <= 1,
+                $"{name}: at {x}, {y} channel {channel} is {difference} from the middle's");
+        }
+    }
 
     // The BOX case uses tighter thresholds than the clip cases, which is deliberate: an
     // analytic box has no fringe to tolerate, so a halo of 12 would be a failure there and is
