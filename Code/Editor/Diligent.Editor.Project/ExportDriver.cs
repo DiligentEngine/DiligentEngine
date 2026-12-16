@@ -943,11 +943,14 @@ public static class ExportDriver
         // THE PLAYER IS PUBLISHED BEFORE THE COOK, so a game that does not compile refuses the
         // export at once rather than after it; the publish goes to the export's own folder, emptied
         // so nothing of an earlier publish ships.
-        // The player is named by the preset, else as the stock player is. A web player is a site
-        // whose page is index.html, which a server gives for the folder; the name is only its
+        // The player is named by the preset, else after the game (its name as an identifier:
+        // "Sky Hopper" gives SkyHopper). The stock player's name was the default while a template
+        // supplied the player; it named every game's binary Diligent.Player.Desktop, which a file
+        // manager takes for a .desktop launcher and opens as text. A web player is a site whose
+        // page is index.html, which a server gives for the folder; the name is only its
         // assembly's.
         string outName = ExportStaging.PlayerOutputName(preset.Platform, preset.PlayerName,
-            BuildLayout.PlayerBaseName);
+            GamePackage.NameFor(project.Name));
         string publishDirectory = string.Empty;
         if (publish)
         {

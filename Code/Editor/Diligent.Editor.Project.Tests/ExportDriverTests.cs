@@ -220,7 +220,7 @@ public sealed class ExportDriverTests
         Assert.Equal(IoPath.Join(fx.OutRoot, "host"), result.OutputDirectory);
         NativeFileSystem dist = new NativeFileSystem(result.OutputDirectory);
         Assert.True(dist.Exists(ExportStaging.PlayerOutputName(preset.Platform, string.Empty,
-            BuildLayout.PlayerBaseName)), "the player staged, named as the stock player");
+            GamePackage.NameFor(fx.Project.Name))), "the player staged, named after the game");
         Assert.True(dist.Exists("libbar.so"), "the publish's library staged");
         Assert.True(dist.Exists(ProjectLayout.DistContentPak));
         Assert.True(dist.Exists(ProjectLayout.DistManifestFile));

@@ -101,7 +101,8 @@ public class ExportFlowTests
                 "Data/Engine/Shaders/shaders.dpak")), "the shader pack cooked from the data root");
             Assert.True(exported.Get("filesStaged")!.AsInt() >= 1, "the player staged");
             Assert.True(FileExists(Diligent.Core.IO.Path.Join(outputDir,
-                BuildLayout.ExecutableName(BuildLayout.PlayerBaseName))));
+                BuildLayout.ExecutableName(GamePackage.NameFor("Exportable")))),
+                "the player named after the game");
 
             // The licences the player's binary carries go with it: a sidecar the build lists.
             Assert.True(FileExists(Diligent.Core.IO.Path.Join(outputDir,
