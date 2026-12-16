@@ -460,11 +460,12 @@ The steps:
   over IndexedDB and loads it, and fetches the dist, the BC or ASTC pak by the device's features.
   The player's old fetches and wait loops relied on ASYNCIFY, which does not link here.
 - **PaperKid exports to the web** in about 4 minutes from a cold publish (a 23 MB native module,
-  90 MB of dist with the compressed copies); how it runs in a browser is the user's check.
+  90 MB of dist with the compressed copies), and runs in a phone's browser over HTTPS (the user's
+  check, 2026-12-16).
+- **naga and tint are vendored** under `Dependencies/Naga` and `Dependencies/Tint` (they had never
+  been committed), and the build copies the host's pair beside each executable that cooks (the
+  editor, the export, cook, shader pack and MCP tools), where the WGSL cook looks for them.
 - **Not yet:**
-  - the WGSL cook needs naga and tint beside the running executable, and nothing ships them
-    there: the editor and the command-line export fail a web export's shader cook until both are
-    copied beside them by hand;
   - no test publishes a real web player; the generator and the staging have unit tests, and the
     export was run by hand;
   - a game part outside the checkout does not pass its own references' native archives to the
