@@ -2,7 +2,8 @@
 
   <!-- The material pipeline's suite: a material cooked on a built-in shader and on a custom one
        (laid out by the shader's table), values carried between layouts, the effect groups following
-       a shader's vertex variants, and a tracked sample material read, migrated and cooked. -->
+       a shader's vertex variants, and a stored material of data version three read, migrated and
+       cooked. -->
 
   <PropertyGroup>
     <RootNamespace>Diligent.Materials.Pipeline.Tests</RootNamespace>
@@ -19,6 +20,13 @@
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Materials.Pipeline\Diligent.Materials.Pipeline.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Lamplight's hay material as it was stored at data version three, by the Beef, before the
+         sample was authored again on this engine: what the migration is measured against, kept
+         beside the suite's assembly, since the sample no longer holds such a file. -->
+    <Content Include="HayVersion3.xasset" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

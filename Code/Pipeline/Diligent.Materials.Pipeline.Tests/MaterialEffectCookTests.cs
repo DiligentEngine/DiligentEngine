@@ -23,9 +23,8 @@ public sealed class MaterialEffectCookTests
 {
     private const string Root = "scratch_materials_effects";
 
-    /// What the stored sample names its types, which is the Beef's spelling: the file is tracked
-    /// content, so the case substitutes the names and their hashes rather than rewriting the asset.
-    /// The content migration is its own piece of work.
+    /// What the stored material names its types, which is the Beef's spelling: the case substitutes
+    /// the names and their hashes rather than rewriting the fixture, which is kept as stored.
     private const string BeefAssetType = "Sedulous.Materials.Pipeline.MaterialAsset";
     private const string BeefAssetTypeId = "6954260022368370024";
     private const string BeefSourceTypeId = "14214410887517557523";
@@ -79,16 +78,13 @@ public sealed class MaterialEffectCookTests
         Assert.Empty(source.Effects);
     }
 
-    /// A stored Lamplight material, the file as it is tracked (data version three, the wind in PBR's
-    /// lanes, off): it reads, migrates into a Wind group holding the lanes' values, and cooks to a
-    /// source of today's PBR layout.
+    /// A stored material of data version three (Lamplight's hay as the Beef stored it, the wind in
+    /// PBR's lanes, off): it reads, migrates into a Wind group holding the lanes' values, and cooks
+    /// to a source of today's PBR layout.
     [Fact]
     public void AStoredSampleMaterialReadsMigratesAndCooks()
     {
-        string dataRoot = DataRoot.FindDataRoot();
-        Assert.NotEqual(string.Empty, dataRoot);
-        string stored = Join(dataRoot,
-            "SampleProjects/Lamplight/Content/Models/Grounds/HayBale/Hay.xasset");
+        string stored = System.IO.Path.Join(AppContext.BaseDirectory, "HayVersion3.xasset");
         Assert.True(FileExists(stored), stored);
         string text = System.IO.File.ReadAllText(stored);
         Assert.Contains(BeefAssetType, text, StringComparison.Ordinal);
