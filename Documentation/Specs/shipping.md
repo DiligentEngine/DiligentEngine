@@ -486,12 +486,26 @@ The steps:
   checkout with a `NuGet.config` naming the local feed, exports for Linux64 (a NativeAOT player
   that starts its run behaviour and scene, nothing in its log) and for the web, every engine
   assembly restored from the feed; the web dist is not yet run in a browser.
+- **A NativeAOT player read nothing by reflection** (found 2026-12-16, the user's playtest of an
+  exported PaperKid): no prefab instance's entity references were remapped, so nothing animated;
+  a scene held none of its resources, so its meshes were purged some seconds in; and property
+  tracks found no fields and switched themselves off. None of it logged anything. Two generators
+  now write what those walks read, for every engine project and every game: reference walks for
+  each type holding a `Ref<T>` or an `EntityRef`, and field accessors for each component, each
+  `[Reflect]` type and the structs they hold (PORT_STATUS, open question 6). Checked by profile
+  capture, since no window can be seen from here: bones upload as in a JIT player, the scene
+  still draws its meshes at 25 s, and Block1 logs no track warnings.
+- **A published player is named after its game** when its preset names none; the stock player's
+  name was the default while templates supplied the player.
 - **Not yet:**
   - the Export dialog's new card and rows are not yet seen by the user;
   - the tool that exports is still a checkout's: the official plugins' manifests are read from its
     `Code/Plugins`, which an editor distribution has elsewhere (S8);
   - a first web publish (no `wwwroot/` in the generated player yet) also ships an unfingerprinted
-    `main.js`, identical to the fingerprinted one and referenced by nothing; a second does not;
+    `main.js`, identical to the fingerprinted one and referenced by nothing; a second does not.
+    To revisit (the user's request, 2026-12-16): giving the page items the SDK's own metadata,
+    naming them by full path, removing them from Content after the static web assets take them,
+    and naming them at evaluation as linked items each left it there or made it worse;
   - the WebScene browser sample does not link (Jolt's `JPH_RMat4_*` undefined), with or without
     this step's changes;
   - the samples' Steam Deck presets named the Deck's template, built for its older glibc; a
