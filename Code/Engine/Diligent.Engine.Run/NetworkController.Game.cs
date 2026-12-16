@@ -173,6 +173,17 @@ public sealed partial class NetworkController
     public void OnText(string name, Action<int, string> handler) =>
         Register(name, MessageKind.Text, null, null, handler);
 
+    /// Drops every message handler and the join and leave handlers: the game's, which go when its
+    /// run stops, as its networking does. Kept, a stopped game's handlers stayed on the run with
+    /// all they captured (its behaviours, a reloaded game's old code), and the next game's
+    /// session found them registered.
+    public void ForgetGameHandlers()
+    {
+        m_handlers.Clear();
+        m_onJoin = null;
+        m_onLeave = null;
+    }
+
     /// Calls `handler(player)` when a player joins: on the host a client, on a client itself once
     /// the host has welcomed it. A later one replaces it.
     public void OnJoin(Action<int>? handler)

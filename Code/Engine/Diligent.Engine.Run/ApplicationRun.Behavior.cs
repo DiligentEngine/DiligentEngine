@@ -145,6 +145,9 @@ public sealed partial class ApplicationRun
             // stop: a start stops first, and an app's startup preset hosts or joins before the
             // behaviour launches.
             m_network.StopNetworking();
+
+            // And the handlers the game registered, which hold the game.
+            m_network.ForgetGameHandlers();
         }
 
         // So do its HTTP requests: no answer reaches code that has stopped.

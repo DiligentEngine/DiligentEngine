@@ -38,6 +38,40 @@ public sealed class NetworkControllerTests
         // And it is disposed here holding a live endpoint, which is the teardown path.
     }
 
+    /// A game's handlers go when its run stops (StopRunBehavior forgets them), and with them what
+    /// they captured: a stopped game's ball, say, which held its code loaded.
+    [Fact]
+    public void TheGamesHandlersAreForgottenAndLetGoOfWhatTheyHeld()
+    {
+        using NetworkController controller = new NetworkController();
+        System.WeakReference held = RegisterHolding(controller);
+        Assert.Equal(2, controller.HandlerCount);
+
+        controller.ForgetGameHandlers();
+        Assert.Equal(0, controller.HandlerCount);
+        for (int i = 0; (i < 4) && held.IsAlive; i++)
+        {
+            System.GC.Collect();
+            System.GC.WaitForPendingFinalizers();
+        }
+
+        Assert.False(held.IsAlive, "a forgotten handler still holds what it captured");
+    }
+
+    /// Two message handlers and the join and leave ones, each capturing one object; that object,
+    /// weakly. In a method of its own, so no local outlives it.
+    [System.Runtime.CompilerServices.MethodImpl(
+        System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static System.WeakReference RegisterHolding(NetworkController controller)
+    {
+        object captured = new object();
+        controller.On("tag", _ => System.GC.KeepAlive(captured));
+        controller.OnNumber("score", (_, _) => System.GC.KeepAlive(captured));
+        controller.OnJoin(_ => System.GC.KeepAlive(captured));
+        controller.OnLeave(_ => System.GC.KeepAlive(captured));
+        return new System.WeakReference(captured);
+    }
+
     [Fact]
     public void AFreshEndpointReplicatesTheCachedScene()
     {
