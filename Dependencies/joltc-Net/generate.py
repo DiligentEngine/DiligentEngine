@@ -363,6 +363,35 @@ def resolve(beef, aliases, simple=None):
     return csharp_type(beef)
 
 
+def double_precision_only(cpp_path):
+    """The functions joltc.cpp defines only under JPH_DOUBLE_PRECISION.
+
+    This build of Jolt leaves double precision off (its CMake option's default, which nothing
+    here changes), so they are in no library: the Beef declares them anyway, and a declaration of a
+    function no archive defines is harmless where the import is trimmed away and fails the link
+    where it is not (a browser build that does not trim, the WebScene sample's Debug build, could
+    not link). Read off the C source rather than listed, so a joltc bump keeps them in step.
+    """
+    names = set()
+    depth = 0
+    opened = None
+    for line in io.open(cpp_path, encoding="utf-8"):
+        stripped = line.strip()
+        if stripped.startswith("#if"):
+            depth += 1
+            if opened is None and "JPH_DOUBLE_PRECISION" in stripped:
+                opened = depth
+        elif stripped.startswith("#endif"):
+            if opened == depth:
+                opened = None
+            depth -= 1
+        elif opened is not None:
+            found = re.match(r"^[A-Za-z_][\w\s\*]*\b(JPH_\w+)\s*\(", line)
+            if found:
+                names.add(found.group(1))
+    return names
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     audit = "--audit" in sys.argv
@@ -523,7 +552,10 @@ def main():
     w("public static unsafe partial class JoltCNative")
     w("{")
     w('    private const string LibraryName = "joltc";')
+    not_built = double_precision_only(os.path.join(here, "joltc", "src", "joltc.cpp"))
     for ret, name, params in source.functions():
+        if name in not_built:
+            continue
         w("")
         args = ", ".join("%s %s" % (resolve(t, callbacks, simple_map), ident(p)) for t, p in params)
         w("    [LibraryImport(LibraryName)]")
@@ -557,6 +589,8 @@ def main():
         (r"\[CLink\]\s*public static extern\s+[\w\.\*]+\s+(\w+)\s*\(", "function"),
     ):
         for found in re.findall(pattern, beef, re.M):
+            if found in not_built:
+                continue
             if not re.search(r"\b%s\b" % re.escape(found), produced):
                 missing.append("%s %s" % (kind, found))
 

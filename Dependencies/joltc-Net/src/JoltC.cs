@@ -1965,30 +1965,6 @@ public static unsafe partial class JoltCNative
     public static partial void JPH_Mat4_GetQuaternion(JPH_Mat4* matrix, JPH_Quat* result);
 
     [LibraryImport(LibraryName)]
-    public static partial void JPH_RMat4_Zero(JPH_Mat4* result);
-
-    [LibraryImport(LibraryName)]
-    public static partial void JPH_RMat4_Identity(JPH_Mat4* result);
-
-    [LibraryImport(LibraryName)]
-    public static partial void JPH_RMat4_Rotation(JPH_Mat4* result, JPH_Quat* rotation);
-
-    [LibraryImport(LibraryName)]
-    public static partial void JPH_RMat4_Translation(JPH_Mat4* result, JPH_Vec3* translation);
-
-    [LibraryImport(LibraryName)]
-    public static partial void JPH_RMat4_RotationTranslation(JPH_Mat4* result, JPH_Quat* rotation, JPH_Vec3* translation);
-
-    [LibraryImport(LibraryName)]
-    public static partial void JPH_RMat4_InverseRotationTranslation(JPH_Mat4* result, JPH_Quat* rotation, JPH_Vec3* translation);
-
-    [LibraryImport(LibraryName)]
-    public static partial void JPH_RMat4_Scale(JPH_Mat4* result, JPH_Vec3* scale);
-
-    [LibraryImport(LibraryName)]
-    public static partial void JPH_RMat4_Inversed(JPH_Mat4* m, JPH_Mat4* result);
-
-    [LibraryImport(LibraryName)]
     public static partial JPH_PhysicsMaterial* JPH_PhysicsMaterial_Create(byte* name, uint color);
 
     [LibraryImport(LibraryName)]
