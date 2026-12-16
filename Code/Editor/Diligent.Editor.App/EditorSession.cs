@@ -185,6 +185,10 @@ public sealed class EditorSession : IDisposable
 
     private bool m_reloadQueuedAsked;
 
+    /// A reload between taking the old code out and finishing: another request waits for it, as
+    /// one made during a build does, so two never unload and load over each other.
+    private bool m_replacing;
+
     /// A build a change started while a game ran: it goes in once play stops, rather than taking
     /// its types away from the running game.
     private BehaviorBuildResult? m_heldBuild;
@@ -380,6 +384,7 @@ public sealed class EditorSession : IDisposable
         m_heldBuild = null;
         m_heldParts = null;
         m_reloadQueued = false;
+        m_replacing = false;
         if (m_reloadAnswered < m_reloadRequested)
         {
             m_reloadCovered = m_reloadRequested;
@@ -744,7 +749,7 @@ public sealed class EditorSession : IDisposable
             CodeChanged(context);
         }
 
-        if ((m_heldBuild != null) && (m_heldParts != null)
+        if ((m_heldBuild != null) && (m_heldParts != null) && !m_replacing
             && !GameRunPages.AnyHoldsPlaySaves(context))
         {
             BehaviorBuildResult build = m_heldBuild;
@@ -798,7 +803,7 @@ public sealed class EditorSession : IDisposable
 
     private void StartQueuedReload()
     {
-        if (!m_reloadQueued)
+        if (!m_reloadQueued || m_replacing)
         {
             return;
         }
@@ -844,7 +849,7 @@ public sealed class EditorSession : IDisposable
         }
 
         int request = ++m_reloadRequested;
-        if (m_codeBuild != null)
+        if ((m_codeBuild != null) || m_replacing)
         {
             m_reloadQueued = true;
             m_reloadQueuedAsked |= asked;
@@ -932,6 +937,8 @@ public sealed class EditorSession : IDisposable
             return;
         }
 
+        m_replacing = true;
+
         // What runs the old code stops, and what holds its types is put aside as data: every
         // game run, then every live scene, captured to restore once the new code is in.
         List<(Scene Scene, SceneSnapshot Snapshot)> scenes = StopRunsAndCaptureScenes(context);
@@ -961,6 +968,7 @@ public sealed class EditorSession : IDisposable
             {
                 GlobalLogger.Log(LogLevel.Error, $"Editor: the project's code was not reloaded: {why}");
                 context.SetStatus($"Code not reloaded: {why}");
+                m_replacing = false;
                 AnswerReload(false, $"the code was not reloaded: {why}");
                 StartQueuedReload();
                 return;
@@ -1058,6 +1066,7 @@ public sealed class EditorSession : IDisposable
         ProjectCodeBuilt(project, context, parts, build, refreshPages: false);
         RestoreScenes(scenes);
         GlobalLogger.Log(LogLevel.Information, $"Editor: the project's code reloaded");
+        m_replacing = false;
         AnswerReload(true, held
             ? "the new code loaded beside the old, which is still held until the project reopens"
             : "the project's code reloaded");
