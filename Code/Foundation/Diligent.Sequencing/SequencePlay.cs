@@ -142,8 +142,6 @@ public sealed class SequencePlay
     /// Fills the binding <paramref name="name"/> with <paramref name="entity"/>. False when the
     /// sequence has no such binding. A play running takes it at once: the tracks bound to it
     /// begin again on the new entity.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Begins tracks, which resolve their targets by reflection; see open question 6.")]
     public bool Bind(string name, EntityHandle entity)
     {
         int index = m_sequence.FindBinding(name);
@@ -188,8 +186,6 @@ public sealed class SequencePlay
     }
 
     /// Starts from the beginning and applies time 0 at once.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Begins tracks, which resolve their targets by reflection; see open question 6.")]
     public void Play()
     {
         if (m_begun)
@@ -212,8 +208,6 @@ public sealed class SequencePlay
     }
 
     /// Ends the play: every runner lets go, and puts values back when the finish is Restore.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Releases tracks, which write their targets by reflection; see open question 6.")]
     public void Stop()
     {
         if (m_begun)
@@ -275,19 +269,13 @@ public sealed class SequencePlay
 
     /// Moves the playhead to <paramref name="time"/> without playing what lies between; a hold it
     /// was at is let go. Starts the play first when it is not running.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Begins and evaluates tracks, which reflect over their targets; see open question 6.")]
     public void Seek(float time) => Jump(time, false);
 
     /// The editor's preview: applies <paramref name="time"/> with no events and no sounds.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Begins and evaluates tracks, which reflect over their targets; see open question 6.")]
     public void Pose(float time) => Jump(time, true);
 
     /// Advances by <paramref name="deltaTime"/> seconds (times speed): stops at a hold, wraps or
     /// ends at the end. A hold a runner keeps ends by itself, when the runner lets go.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Evaluates tracks, which reflect over their targets; see open question 6.")]
     public void Advance(float deltaTime)
     {
         if (!m_running || m_finished || m_paused || m_held || !HoldersLetGo())
@@ -335,8 +323,6 @@ public sealed class SequencePlay
     /// Applies <paramref name="step"/> as given, holds and the end left to whoever steps it: a
     /// nested sequence follows its parent's playhead this way. Begins the runners first when
     /// needed.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Begins and evaluates tracks, which reflect over their targets; see open question 6.")]
     public void EvaluateStep(SequenceStep step)
     {
         if (!m_begun)
@@ -349,8 +335,6 @@ public sealed class SequencePlay
         Evaluate(step);
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Begins and evaluates tracks, which reflect over their targets; see open question 6.")]
     private void Jump(float time, bool preview)
     {
         if (!m_begun)
@@ -373,8 +357,6 @@ public sealed class SequencePlay
         });
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Begins tracks, which resolve their targets by reflection; see open question 6.")]
     private void Begin()
     {
         m_startOrder = (ulong)System.Threading.Interlocked.Increment(ref s_startOrders);
@@ -392,8 +374,6 @@ public sealed class SequencePlay
         m_begun = true;
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Begins a track, which resolves its target by reflection; see open question 6.")]
     private void BeginTrack(int index)
     {
         SequenceTrack track = m_sequence.Tracks[index];
@@ -453,8 +433,6 @@ public sealed class SequencePlay
         m_runners.Insert(at, new Running(index, runner));
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Releases tracks, which write their targets by reflection; see open question 6.")]
     private void Release(bool restore)
     {
         // Last first, so a value two tracks changed is restored to what was there before both.
@@ -481,8 +459,6 @@ public sealed class SequencePlay
         m_runners.Clear();
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Evaluates tracks, which write their targets by reflection; see open question 6.")]
     private void Evaluate(SequenceStep step)
     {
         foreach (Running running in m_runners)
@@ -495,8 +471,6 @@ public sealed class SequencePlay
     /// marker, or a runner whose hold still stands there). True when it stopped at one. Step by
     /// step: each step ends at the first hold on the way; a runner's hold that no longer stands
     /// when it is reached (the line was read already) is passed, and the play goes on from there.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Evaluates tracks, which write their targets by reflection; see open question 6.")]
     private bool PlayTo(float to)
     {
         List<SequenceTrackRunner> holding = [];
@@ -584,8 +558,6 @@ public sealed class SequencePlay
         return m_holders.Count == 0;
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Releases tracks, which write their targets by reflection; see open question 6.")]
     private void Finished()
     {
         m_finished = true;

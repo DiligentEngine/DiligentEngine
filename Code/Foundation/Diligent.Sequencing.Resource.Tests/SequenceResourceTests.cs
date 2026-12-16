@@ -43,8 +43,6 @@ internal sealed class PauseFlagTrack : SequenceTrack
 
     public override bool NeedsBinding => false;
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "The base says a kind may reflect; this one does not, and must say so to match.")]
     public override SequenceTrackRunner Begin(SequenceTrackContext context) => new Runner(this);
 
     private sealed class Runner : SequenceTrackRunner
@@ -53,14 +51,10 @@ internal sealed class PauseFlagTrack : SequenceTrack
 
         public Runner(PauseFlagTrack track) => m_track = track;
 
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "The base says a runner may reflect; this one does not, and must say so to match.")]
         public override void Evaluate(SequenceStep sequenceStep)
         {
         }
 
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "The base says a runner may reflect; this one does not, and must say so to match.")]
         public override void Release(bool restore)
         {
         }

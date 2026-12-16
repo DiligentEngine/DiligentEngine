@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 
 namespace Diligent.PropertyAnimation;
 
@@ -13,22 +12,22 @@ namespace Diligent.PropertyAnimation;
 /// cached one is stale the moment anything structural changes underneath it.
 public sealed class PropertyBinding
 {
-    private readonly List<FieldInfo> m_chain = [];
+    private readonly List<FieldAccessor> m_chain = [];
 
     /// The chain, outermost first. Empty means the path did not resolve.
-    public IReadOnlyList<FieldInfo> Chain => m_chain;
+    public IReadOnlyList<FieldAccessor> Chain => m_chain;
 
     public bool IsResolved => m_chain.Count != 0;
 
-    public void Add(FieldInfo field) => m_chain.Add(field);
+    public void Add(FieldAccessor field) => m_chain.Add(field);
 
     public void Clear() => m_chain.Clear();
 }
 
-/// Resolving a dot joined property path against a reflected type, and reading or writing the leaf
-/// through it.
+/// Resolving a dot joined property path against a type, and reading or writing the leaf through
+/// it.
 ///
-/// Reflection ONLY, with no scene dependency at all: the caller hands over a component instance,
+/// Through the type's GENERATED field accessors (FieldAccessors), with no scene dependency at all: the caller hands over a component instance,
 /// and the engine is what binds an entity to a component. That is what lets a headless consumer,
 /// an editor page or a test, evaluate a clip without any of the scene.
 ///
@@ -39,15 +38,15 @@ public sealed class PropertyBinding
 /// no address to walk and no offset to add.
 ///
 /// So the instance is an OBJECT: a real one for a settings block, or a BOX of the component. A
-/// read is `FieldInfo.GetValue` down the chain. A write is the standard nested-struct dance:
+/// read is each accessor's GetBoxed down the chain. A write is the standard nested-struct dance:
 /// descend collecting each level's box, set the leaf on the innermost, then walk back UP storing
 /// each value-type level into its parent, because setting a field on a box mutates that box and
 /// nothing else. The top box is mutated in place, so a caller holding a boxed component writes it
 /// back where it came from; a reference instance needs nothing further.
 ///
-/// Reflection over fields the trimmer cannot see is what the whole module is, hence the
-/// annotations. The generated accessors open question 6 contemplates would replace the reflection
-/// here, and the walk above is the shape they would have to produce.
+/// It reflected, which under NativeAOT found no fields once the trimmer had stripped them: an
+/// exported game's tracks found no 'Position' on Transform and switched themselves off. A type a
+/// path can name has its accessors generated: a component, a [Reflect] type, a struct they hold.
 public static class PropertyBindingResolver
 {
     /// Resolves a dot joined path against a type, walking a nested struct for each intermediate
@@ -55,7 +54,6 @@ public static class PropertyBindingResolver
     ///
     /// Answers an UNRESOLVED binding when a segment is missing, or when an intermediate one is not
     /// something that can be walked into. Pure over the static metadata: no instance is touched.
-    [RequiresUnreferencedCode("Resolves a property path by reflection; see open question 6.")]
     public static void Resolve(Type? componentType, string propertyPath, PropertyBinding outBinding)
     {
         ArgumentNullException.ThrowIfNull(outBinding);
@@ -84,8 +82,7 @@ public static class PropertyBindingResolver
                 return;
             }
 
-            FieldInfo? field = current.GetField(segment,
-                BindingFlags.Public | BindingFlags.Instance);
+            FieldAccessor? field = FieldAccessors.Find(current, segment);
             if (field == null)
             {
                 outBinding.Clear();
@@ -117,7 +114,6 @@ public static class PropertyBindingResolver
     ///
     /// Answers an empty value for an unresolved binding, an absent instance, or a leaf whose type
     /// is not one a track animates.
-    [RequiresUnreferencedCode("Reads a field by reflection; see open question 6.")]
     public static PropertyValue Read(PropertyBinding? binding, object? instance)
     {
         if ((binding == null) || !binding.IsResolved || (instance == null))
@@ -131,8 +127,8 @@ public static class PropertyBindingResolver
             return PropertyValue.Empty;
         }
 
-        FieldInfo leaf = binding.Chain[^1];
-        object? stored = leaf.GetValue(owner);
+        FieldAccessor leaf = binding.Chain[^1];
+        object? stored = leaf.GetBoxed(owner);
         if (stored == null)
         {
             return PropertyValue.Empty;
@@ -169,7 +165,6 @@ public static class PropertyBindingResolver
     ///
     /// The write lands IN the object handed over. When that object is a boxed component, the
     /// caller stores the box back; when it is a settings block, there is nothing more to do.
-    [RequiresUnreferencedCode("Writes a field by reflection; see open question 6.")]
     public static Result Write(PropertyBinding? binding, object? instance, PropertyValue value)
     {
         if ((binding == null) || !binding.IsResolved || (instance == null) || !value.HasValue)
@@ -177,7 +172,7 @@ public static class PropertyBindingResolver
             return Result.Fail(ErrorCode.InvalidArgument);
         }
 
-        FieldInfo leaf = binding.Chain[^1];
+        FieldAccessor leaf = binding.Chain[^1];
         if (!MatchesLeaf(leaf.FieldType, value))
         {
             return Result.Fail(ErrorCode.InvalidArgument);
@@ -191,17 +186,20 @@ public static class PropertyBindingResolver
             return Result.Fail(ErrorCode.InvalidArgument);
         }
 
-        leaf.SetValue(owner, LeafObject(value));
+        if (!leaf.SetBoxed(owner, LeafObject(value)))
+        {
+            return Result.Fail(ErrorCode.InvalidArgument);
+        }
 
         // BACK UP the chain. Setting a field on a box mutates that box alone, so a nested VALUE
         // level has to be stored into the level that holds it, innermost first. A reference level
         // is shared, so it needs nothing.
         for (int i = levels.Count - 2; i >= 0; i--)
         {
-            FieldInfo field = binding.Chain[i];
+            FieldAccessor field = binding.Chain[i];
             if (field.FieldType.IsValueType)
             {
-                field.SetValue(levels[i], levels[i + 1]);
+                _ = field.SetBoxed(levels[i], levels[i + 1]);
             }
         }
 
@@ -230,15 +228,14 @@ public static class PropertyBindingResolver
     /// Walks the chain down to the leaf's OWNER, from the live instance every time. When levels is
     /// given, each level visited is appended to it, which is what the write needs to store the
     /// value-type ones back.
-    [RequiresUnreferencedCode("Walks a property path by reflection; see open question 6.")]
     private static object? WalkToLeafOwner(PropertyBinding binding, object instance,
         List<object>? levels)
     {
         object owner = instance;
-        IReadOnlyList<FieldInfo> chain = binding.Chain;
+        IReadOnlyList<FieldAccessor> chain = binding.Chain;
         for (int i = 0; (i + 1) < chain.Count; i++)
         {
-            object? nested = chain[i].GetValue(owner);
+            object? nested = chain[i].GetBoxed(owner);
             if (nested == null)
             {
                 return null;
@@ -263,7 +260,7 @@ public static class PropertyBindingResolver
             _ => false,
         };
 
-    /// The sampled value as the object a reflected set takes, where the Beef built a Variant.
+    /// The sampled value as the object a boxed set takes, where the Beef built a Variant.
     private static object LeafObject(PropertyValue value) =>
         value.Kind switch
         {

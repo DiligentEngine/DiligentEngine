@@ -54,15 +54,11 @@ public abstract class SequenceTrackRunner : IDisposable
     /// play goes on once it answers false, or when the play is resumed.
     public virtual bool IsHolding => false;
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A kind's runner may write its target by reflection; see open question 6.")]
     public abstract void Evaluate(SequenceStep sequenceStep);
 
     /// The play ended or stopped: let go of what this runner holds (a voice, an override).
     /// <paramref name="restore"/>: also put back every value it changed, as it was before its
     /// first change.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A kind's runner may write its target by reflection; see open question 6.")]
     public abstract void Release(bool restore);
 
     /// The play was paused or resumed (not held: at a hold the playhead waits while what plays, a
@@ -261,8 +257,6 @@ public abstract class SequenceTrack : ISerializable
 
     /// The track's runner for one play, OWNED by the caller; null when it has nothing to do there
     /// (a warning says why when that is a fault).
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A kind may resolve its target by reflection; see open question 6.")]
     public abstract SequenceTrackRunner? Begin(SequenceTrackContext context);
 
     /// Binds the assets the track refers to (a clip, a sound, a nested sequence), after a
@@ -374,8 +368,6 @@ public sealed class KeptSequenceTrack : SequenceTrack
 
     public override bool NeedsBinding => false;
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "The base says a kind may reflect; this one does not, and must say so to match.")]
     public override SequenceTrackRunner? Begin(SequenceTrackContext context) => null;
 
     /// Its own form, for a format other than the one its fields came from (the editor's binary

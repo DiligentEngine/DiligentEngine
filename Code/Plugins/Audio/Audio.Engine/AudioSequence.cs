@@ -178,8 +178,6 @@ public sealed class SoundSequenceTrack : SequenceTrack
         return found;
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "The base says a kind may reflect; this one does not, and must say so to match.")]
     public override SequenceTrackRunner Begin(SequenceTrackContext context) =>
         new SoundRunner(this, context.Scene, context.Entity);
 
@@ -289,8 +287,6 @@ public sealed class SoundSequenceTrack : SequenceTrack
             m_entity = entity;
         }
 
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "The base says a kind may reflect; this one does not, and must say so to match.")]
         public override void Evaluate(SequenceStep step)
         {
             AudioSceneSystem? audio = m_scene?.GetSystem<AudioSceneSystem>();
@@ -368,8 +364,6 @@ public sealed class SoundSequenceTrack : SequenceTrack
         }
 
         /// A sound: nothing to put back, whatever `restore` asks.
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "The base says a kind may reflect; this one does not, and must say so to match.")]
         public override void Release(bool restore)
         {
             StopVoice();

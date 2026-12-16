@@ -196,8 +196,6 @@ public sealed class PropertySequenceTrack : SequenceTrack
     public override Curve? KeyCurve(int channel) =>
         (!IsRotation && (channel < KeyChannelCount)) ? Property.Channels[channel] : null;
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Resolves a property target by reflection; see open question 6.")]
     public override SequenceTrackRunner? Begin(SequenceTrackContext context)
     {
         TrackTarget target = new TrackTarget();
@@ -272,8 +270,6 @@ public sealed class PropertySequenceTrack : SequenceTrack
         /// The entity is there, or the source needs none.
         private bool HasPlace => !m_target.Source!.NeedsEntity || m_scene.IsValid(m_entity);
 
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "Reads and writes a property by reflection; see open question 6.")]
         public override void Evaluate(SequenceStep sequenceStep)
         {
             if (!HasPlace)
@@ -291,8 +287,6 @@ public sealed class PropertySequenceTrack : SequenceTrack
             _ = TrackTargets.Apply(m_scene, m_target, m_entity, m_track, sequenceStep.Time);
         }
 
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "Writes a property by reflection; see open question 6.")]
         public override void Release(bool restore)
         {
             if (restore && m_changed && HasPlace)

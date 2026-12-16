@@ -15,8 +15,6 @@ public sealed class GainSequenceTrack : SequenceTrack
 
     public override float Duration => 2.0f;
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "The base says a kind may reflect; this one does not, and must say so to match.")]
     public override SequenceTrackRunner? Begin(SequenceTrackContext context) => null;
 
     public override void Serialize(ISerializer ar)

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
@@ -205,7 +204,6 @@ public sealed class StateReplication : IReplicationModel
 
     // ---- Capture ----
 
-    [RequiresUnreferencedCode("Replication reads components by reflection; see open question 6.")]
     public void CaptureSnapshot(Scene scene, BitWriter outWriter)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -283,7 +281,6 @@ public sealed class StateReplication : IReplicationModel
     ///
     /// The baseline is "what was last sent to this peer", so this rides RELIABLE ORDERED delivery.
     /// Send the output reliably or the baseline diverges from what the peer holds.
-    [RequiresUnreferencedCode("Replication reads components by reflection; see open question 6.")]
     public int CaptureDelta(Scene scene, uint peerId, BitWriter outWriter)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -486,18 +483,15 @@ public sealed class StateReplication : IReplicationModel
     /// Both the full snapshot and the per peer delta share the entry payload. The only difference
     /// is what the CAPTURE side emits, all-spawn-and-full against changed-only, so apply is one
     /// path.
-    [RequiresUnreferencedCode("Replication writes components by reflection; see open question 6.")]
     public void ApplySnapshot(Scene scene, BitReader reader) =>
         ApplyEntries(scene, reader, null, 0.0);
 
-    [RequiresUnreferencedCode("Replication writes components by reflection; see open question 6.")]
     public void ApplyDelta(Scene scene, BitReader reader) =>
         ApplyEntries(scene, reader, null, 0.0);
 
     /// As ApplyDelta, but also RECORDS each applied interpolatable component at timestampMs, being
     /// the server's capture time, for smooth playback. Components with no interpolatable field are
     /// applied directly rather than buffered.
-    [RequiresUnreferencedCode("Replication writes components by reflection; see open question 6.")]
     public void ApplyDelta(Scene scene, BitReader reader, InterpolationBuffer interpolation,
         double timestampMs) => ApplyEntries(scene, reader, interpolation, timestampMs);
 
@@ -508,7 +502,6 @@ public sealed class StateReplication : IReplicationModel
     /// STATIC, where the Beef had it on the instance: it reads nothing of the model's own state,
     /// the buffer and the scene being handed in, and the analyzer is right that saying so is
     /// better than implying a dependency that is not there.
-    [RequiresUnreferencedCode("Replication writes components by reflection; see open question 6.")]
     public static void SampleInterpolation(Scene scene, InterpolationBuffer interpolation,
         double renderTimeMs)
     {
@@ -561,7 +554,6 @@ public sealed class StateReplication : IReplicationModel
 
     /// The entity's serializable component pools that carry replicated fields. A pool with no wire
     /// tag is skipped: a record a peer cannot name is a record it cannot route.
-    [RequiresUnreferencedCode("Harvests a component's fields by reflection; see open question 6.")]
     private static void CollectReplicatingManagers(Scene scene, EntityHandle entity,
         List<ComponentManagerBase> outManagers)
     {
@@ -590,7 +582,6 @@ public sealed class StateReplication : IReplicationModel
     /// One component's networked state for the entity, as the bytes the wire carries: what a
     /// manager with state of its own writes (IReplicatedStateSource), else its reflected fields
     /// marked replicated. False when it contributes nothing.
-    [RequiresUnreferencedCode("Reads a component's fields by reflection; see open question 6.")]
     private static bool CaptureComponentState(ComponentManagerBase manager, EntityHandle entity,
         List<byte> outState)
     {
@@ -608,7 +599,6 @@ public sealed class StateReplication : IReplicationModel
         return true;
     }
 
-    [RequiresUnreferencedCode("Replication writes components by reflection; see open question 6.")]
     private void ApplyEntries(Scene scene, BitReader reader, InterpolationBuffer? interpolation,
         double timestampMs)
     {
@@ -655,7 +645,6 @@ public sealed class StateReplication : IReplicationModel
         }
     }
 
-    [RequiresUnreferencedCode("Replication writes components by reflection; see open question 6.")]
     private static void ApplyComponentRecords(Scene scene, EntityHandle entity, NetworkId id, uint count,
         BitReader reader, InterpolationBuffer? interpolation, double timestampMs)
     {

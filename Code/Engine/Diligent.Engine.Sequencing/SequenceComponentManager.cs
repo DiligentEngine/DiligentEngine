@@ -17,8 +17,6 @@ public sealed class SequenceComponentManager : ResourceBindingComponentManager<S
 
     public override bool IsSimulationOnly => true;
 
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A sequence drives its targets by reflection by design; see open question 6.")]
     public override void OnUpdate(ScenePhase phase, float deltaTime)
     {
         if ((phase != ScenePhase.Update) || (Scene == null))
@@ -56,8 +54,6 @@ public sealed class SequenceComponentManager : ResourceBindingComponentManager<S
         });
     }
 
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A sequence drives its targets by reflection by design; see open question 6.")]
     public override void OnEntityDestroyed(EntityHandle entity)
     {
         if (Has(entity))
@@ -68,8 +64,6 @@ public sealed class SequenceComponentManager : ResourceBindingComponentManager<S
         base.OnEntityDestroyed(entity);
     }
 
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A sequence drives its targets by reflection by design; see open question 6.")]
     public override void OnEntityActiveChanged(EntityHandle entity, bool active)
     {
         if (active)
@@ -101,8 +95,6 @@ public sealed class SequenceComponentManager : ResourceBindingComponentManager<S
     protected override void OnComponentDestroyed(ref SequenceComponent component,
         EntityHandle entity) => component.Cast = null;
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A sequence drives its targets by reflection by design; see open question 6.")]
     private void Start(ref SequenceComponent component, EntityHandle owner)
     {
         StopPlay(ref component);
@@ -131,8 +123,6 @@ public sealed class SequenceComponentManager : ResourceBindingComponentManager<S
             });
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A sequence drives its targets by reflection by design; see open question 6.")]
     private void StopPlay(ref SequenceComponent component)
     {
         if (component.PlayId == 0)

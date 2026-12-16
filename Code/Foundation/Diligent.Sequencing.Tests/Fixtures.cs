@@ -77,8 +77,6 @@ internal sealed class PauseProbeTrack : SequenceTrack
 
     public override bool NeedsBinding => false;
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "The base says a kind may reflect; this one does not, and must say so to match.")]
     public override SequenceTrackRunner Begin(SequenceTrackContext context) => new Runner(Log!);
 
     private sealed class Runner : SequenceTrackRunner
@@ -87,14 +85,10 @@ internal sealed class PauseProbeTrack : SequenceTrack
 
         public Runner(PauseLog log) => m_log = log;
 
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "The base says a runner may reflect; this one does not, and must say so to match.")]
         public override void Evaluate(SequenceStep sequenceStep)
         {
         }
 
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "The base says a runner may reflect; this one does not, and must say so to match.")]
         public override void Release(bool restore)
         {
         }
@@ -131,8 +125,6 @@ internal sealed class HoldProbeTrack : SequenceTrack
 
     public override bool NeedsBinding => false;
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "The base says a kind may reflect; this one does not, and must say so to match.")]
     public override SequenceTrackRunner Begin(SequenceTrackContext context) => new Runner(Line!);
 
     private sealed class Runner : SequenceTrackRunner
@@ -143,12 +135,8 @@ internal sealed class HoldProbeTrack : SequenceTrack
 
         public override bool IsHolding => !m_line.Read;
 
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "The base says a runner may reflect; this one does not, and must say so to match.")]
         public override void Evaluate(SequenceStep sequenceStep) => m_line.Evaluated++;
 
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "The base says a runner may reflect; this one does not, and must say so to match.")]
         public override void Release(bool restore)
         {
         }

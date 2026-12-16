@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using Diligent.Core;
 using Diligent.Scenes;
 
@@ -70,7 +69,6 @@ public static class TrackTargets
 
     /// Binds target and propertyPath through the source source (`component` when empty) on scene
     /// into outTarget. Not resolved when the source, the target or the path is unknown.
-    [RequiresUnreferencedCode("Resolves a property path by reflection; see open question 6.")]
     public static void Resolve(Scene scene, string source, string target, string propertyPath,
         TrackTarget outTarget)
     {
@@ -103,7 +101,6 @@ public static class TrackTargets
 
     /// Binds track's target on scene, and checks that its property's type is the one its kind
     /// writes (KindMismatch otherwise, since every write would fail).
-    [RequiresUnreferencedCode("Resolves a property path by reflection; see open question 6.")]
     public static void Resolve(Scene scene, PropertyTrack track, TrackTarget outTarget)
     {
         ArgumentNullException.ThrowIfNull(track);
@@ -123,7 +120,6 @@ public static class TrackTargets
 
     /// The target's value (on entity, for a source that needs one); empty when it is not resolved,
     /// or there is nothing to read (the entity has no such component).
-    [RequiresUnreferencedCode("Reads a field by reflection; see open question 6.")]
     public static PropertyValue Read(Scene scene, TrackTarget target, EntityHandle entity)
     {
         ArgumentNullException.ThrowIfNull(target);
@@ -138,7 +134,6 @@ public static class TrackTargets
 
     /// Writes value to the target; false when nothing was written. The transform goes through
     /// SetLocalTransform, so its world matrix follows.
-    [RequiresUnreferencedCode("Writes a field by reflection; see open question 6.")]
     public static bool Write(Scene scene, TrackTarget target, EntityHandle entity,
         PropertyValue value)
     {
@@ -154,7 +149,6 @@ public static class TrackTargets
 
     /// Samples track at time over the target's live value (channels without keys keep it) and
     /// writes it: one track's step for a player. False when nothing was written.
-    [RequiresUnreferencedCode("Reads and writes fields by reflection; see open question 6.")]
     public static bool Apply(Scene scene, TrackTarget target, EntityHandle entity,
         PropertyTrack track, float time)
     {

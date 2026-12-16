@@ -68,8 +68,6 @@ public sealed class NestedSequenceTrack : SequenceTrack
         Length = System.Math.Max(0.0f, length);
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "The nested play's tracks resolve their targets by reflection; see open question 6.")]
     public override SequenceTrackRunner? Begin(SequenceTrackContext context)
     {
         SequenceResource? nested = Nested.Get;
@@ -126,8 +124,6 @@ public sealed class NestedSequenceTrack : SequenceTrack
 
         private bool m_applied;
 
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "Binds the nested play's cast, which begins tracks; see open question 6.")]
         public NestedRunner(Scene scene, NestedSequenceTrack track, SequenceResource nested,
             SequencePlay? parent, ISequenceListener? listener)
         {
@@ -149,8 +145,6 @@ public sealed class NestedSequenceTrack : SequenceTrack
             }
         }
 
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "Steps the nested play, whose tracks write by reflection; see open question 6.")]
         public override void Evaluate(SequenceStep sequenceStep)
         {
             float duration = m_nested.Sequence.Duration;
@@ -216,8 +210,6 @@ public sealed class NestedSequenceTrack : SequenceTrack
             }
         }
 
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "Stops the nested play, whose tracks write by reflection; see open question 6.")]
         public override void Release(bool restore)
         {
             m_play.Finish = restore ? SequenceFinish.Restore : SequenceFinish.Release;

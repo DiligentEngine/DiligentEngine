@@ -117,8 +117,6 @@ public sealed class CameraCutSequenceTrack : SequenceTrack
         return false;
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "The base says a kind may reflect; this one does not, and must say so to match.")]
     public override SequenceTrackRunner? Begin(SequenceTrackContext context)
     {
         CameraComponentManager? cameras = context.Scene?.GetSystem<CameraComponentManager>();
@@ -184,8 +182,6 @@ public sealed class CameraCutSequenceTrack : SequenceTrack
             m_play = play;
         }
 
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "The base says a kind may reflect; this one does not, and must say so to match.")]
         public override void Evaluate(SequenceStep sequenceStep)
         {
             if (m_track.CutsAt(sequenceStep.Time))
@@ -205,8 +201,6 @@ public sealed class CameraCutSequenceTrack : SequenceTrack
         }
 
         /// The view is a claim: nothing to put back, whatever `restore` asks.
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "The base says a kind may reflect; this one does not, and must say so to match.")]
         public override void Release(bool restore)
         {
             if (!m_claiming)
@@ -321,8 +315,6 @@ public sealed class FadeSequenceTrack : SequenceTrack
 
     public override Curve? KeyCurve(int channel) => Amount;
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "The base says a kind may reflect; this one does not, and must say so to match.")]
     public override SequenceTrackRunner? Begin(SequenceTrackContext context)
     {
         PostProcessSystem? post = context.Scene?.GetSystem<PostProcessSystem>();
@@ -417,8 +409,6 @@ public sealed class FadeSequenceTrack : SequenceTrack
             m_play = play;
         }
 
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "The base says a kind may reflect; this one does not, and must say so to match.")]
         public override void Evaluate(SequenceStep sequenceStep)
         {
             ScreenFade fade = new ScreenFade(m_track.Color,
@@ -427,8 +417,6 @@ public sealed class FadeSequenceTrack : SequenceTrack
         }
 
         /// The fade is a claim: nothing to put back, whatever `restore` asks.
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "The base says a kind may reflect; this one does not, and must say so to match.")]
         public override void Release(bool restore) => m_post.FadeClaims.Release(this);
     }
 }

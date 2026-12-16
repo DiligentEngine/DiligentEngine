@@ -1,25 +1,25 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using System.Threading;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Net.Replication;
 
-/// The ordered replicated field layout for a component type, harvested from reflection once and
-/// cached.
+/// The ordered replicated field layout for a component type, harvested once from its generated
+/// field accessors (FieldAccessors) and cached: reflected, the harvest found no fields in a
+/// NativeAOT player once the trimmer had stripped them.
 ///
 /// Both peers derive the layout from the same type, so the order and the set match by
 /// construction: that is the whole reason the wire format carries no field names.
 public static class ReplicatedLayout
 {
-    /// Harvested layouts, keyed by type. The FieldInfo values are stable, being views onto the
-    /// type's own static data. WEAK IN ITS KEYS: a type of a project's own code, loaded into a
+    /// Harvested layouts, keyed by type. The accessors are stable, being the type's registered
+    /// ones. WEAK IN ITS KEYS: a type of a project's own code, loaded into a
     /// collectible context, is let go of with that context; a strong key kept it alive.
-    private static readonly ConditionalWeakTable<Type, FieldInfo[]> Cache = new();
+    private static readonly ConditionalWeakTable<Type, FieldAccessor[]> Cache = new();
     private static readonly Lock CacheLock = new Lock();
 
     /// Whether the field codec can encode a value of this type.
@@ -43,17 +43,16 @@ public static class ReplicatedLayout
     /// so a server and a client harvesting the same type always agree on the field set. Including
     /// it on one side and not the other is a desync, which is far worse than a field that quietly
     /// does not replicate.
-    public static bool IsReplicated(FieldInfo field)
+    public static bool IsReplicated(FieldAccessor field)
     {
         ArgumentNullException.ThrowIfNull(field);
 
-        return (field.GetCustomAttribute<ReplicatedAttribute>() != null)
+        return field.Has<ReplicatedAttribute>()
             && IsFieldTypeSupported(field.FieldType);
     }
 
     /// The layout for a type, in declaration order. Empty for a type with no replicated fields.
-    [RequiresUnreferencedCode("Harvests a component's fields by reflection; see open question 6.")]
-    public static ReadOnlySpan<FieldInfo> Fields(Type? type)
+    public static ReadOnlySpan<FieldAccessor> Fields(Type? type)
     {
         if (type == null)
         {
@@ -62,16 +61,15 @@ public static class ReplicatedLayout
 
         lock (CacheLock)
         {
-            if (Cache.TryGetValue(type, out FieldInfo[]? cached))
+            if (Cache.TryGetValue(type, out FieldAccessor[]? cached))
             {
                 return cached;
             }
 
-            List<FieldInfo> layout = [];
-            foreach (FieldInfo field in type.GetFields(BindingFlags.Public
-                | BindingFlags.Instance))
+            List<FieldAccessor> layout = [];
+            foreach (FieldAccessor field in FieldAccessors.Of(type))
             {
-                if (field.GetCustomAttribute<ReplicatedAttribute>() == null)
+                if (!field.Has<ReplicatedAttribute>())
                 {
                     continue;
                 }
@@ -88,7 +86,7 @@ public static class ReplicatedLayout
                 layout.Add(field);
             }
 
-            FieldInfo[] harvested = [.. layout];
+            FieldAccessor[] harvested = [.. layout];
             Cache.AddOrUpdate(type, harvested);
             return harvested;
         }
@@ -96,10 +94,9 @@ public static class ReplicatedLayout
 
     /// Whether a type has any field worth smoothing. A purely discrete component is applied
     /// directly rather than buffered, because interpolating a bool means nothing.
-    [RequiresUnreferencedCode("Harvests a component's fields by reflection; see open question 6.")]
     public static bool HasInterpolatableField(Type? type)
     {
-        foreach (FieldInfo field in Fields(type))
+        foreach (FieldAccessor field in Fields(type))
         {
             if (FieldInterpolation.IsInterpolatableType(field.FieldType))
             {
@@ -111,13 +108,13 @@ public static class ReplicatedLayout
     }
 }
 
-/// The field codec: one reflected field between memory and the bit stream.
+/// The field codec: one replicated field between memory and the bit stream.
 ///
 /// THE ADDRESSES BECOME VALUES. The Beef read and wrote the field's storage directly at its
 /// offset, to keep Beef's allocating Variant out of a per frame path. A C# component is a struct
 /// in a managed pool with no address to offset, so the codec moves VALUES: the caller reads one
-/// with `FieldInfo.GetValue` and writes one with `SetValue`, as the property animation resolver
-/// does. The boxing that costs is the same boxing open question 6's accessors would remove.
+/// through its field accessor's GetBoxed and writes one with SetBoxed, as the property animation
+/// resolver does.
 public static class FieldCodec
 {
     /// Encodes one field value. False, writing nothing, for an unsupported type.
@@ -308,7 +305,6 @@ public static class FieldCodec
 
     /// Writes every replicated field of the boxed component, in layout order. Returns the field
     /// count written.
-    [RequiresUnreferencedCode("Reads a component's fields by reflection; see open question 6.")]
     public static int WriteState(BitWriter writer, Type? type, object? component)
     {
         if ((type == null) || (component == null))
@@ -317,9 +313,9 @@ public static class FieldCodec
         }
 
         int written = 0;
-        foreach (FieldInfo field in ReplicatedLayout.Fields(type))
+        foreach (FieldAccessor field in ReplicatedLayout.Fields(type))
         {
-            object? value = field.GetValue(component);
+            object? value = field.GetBoxed(component);
             if ((value != null) && WriteValue(writer, field.FieldType, value))
             {
                 written++;
@@ -337,7 +333,6 @@ public static class FieldCodec
     /// Beef decoded into a scratch buffer first so an overflow could not half write the live
     /// field; decoding to a value gives that for nothing, the field being set only once the read
     /// is known good.
-    [RequiresUnreferencedCode("Writes a component's fields by reflection; see open question 6.")]
     public static int ReadState(BitReader reader, Type? type, object? component)
     {
         if ((type == null) || (component == null))
@@ -346,7 +341,7 @@ public static class FieldCodec
         }
 
         int applied = 0;
-        foreach (FieldInfo field in ReplicatedLayout.Fields(type))
+        foreach (FieldAccessor field in ReplicatedLayout.Fields(type))
         {
             object? value = ReadValue(reader, field.FieldType);
             if ((value == null) || !reader.Ok)
@@ -354,7 +349,11 @@ public static class FieldCodec
                 break;
             }
 
-            field.SetValue(component, value);
+            if (!field.SetBoxed(component, value))
+            {
+                break;
+            }
+
             applied++;
         }
 
@@ -362,7 +361,7 @@ public static class FieldCodec
     }
 }
 
-/// Interpolating one reflected field between two received samples.
+/// Interpolating one replicated field between two received samples.
 public static class FieldInterpolation
 {
     /// Whether this field type is smoothly interpolated rather than snapped.

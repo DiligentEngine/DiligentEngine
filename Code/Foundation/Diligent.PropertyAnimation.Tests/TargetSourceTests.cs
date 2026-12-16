@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
 using Xunit;
@@ -13,6 +14,7 @@ namespace Diligent.PropertyAnimation.Tests;
 /// A CLASS, where the Beef had a struct the system handed out by address. SceneSystem.Settings is
 /// an object, so a block an animation writes through has to be one, as the scene port's own
 /// settings fixture does.
+[Reflect]
 public sealed class TestLighting
 {
     public float AmbientIntensity = 1.0f;

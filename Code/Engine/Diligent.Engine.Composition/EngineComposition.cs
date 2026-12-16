@@ -171,6 +171,9 @@ public static class EngineComposition
     public static void RegisterReflectionCatalogs(TypeCatalog? catalog = null)
     {
         TypeCatalog target = catalog ?? GlobalTypeCatalog.Current;
+
+        // Core's, which no domain owns.
+        CoreReflection.RegisterAll(target);
         foreach (DomainModule domain in Modules)
         {
             domain.RegisterReflection(target);

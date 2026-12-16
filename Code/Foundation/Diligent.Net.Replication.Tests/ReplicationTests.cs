@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
 using Diligent.Scenes;
@@ -32,7 +31,7 @@ public class ReplicationTests
     [Fact]
     public void TheLayoutTakesMarkedAndSupportedFieldsOnly()
     {
-        ReadOnlySpan<FieldInfo> layout = ReplicatedLayout.Fields(typeof(Mover));
+        ReadOnlySpan<Diligent.Core.Reflection.FieldAccessor> layout = ReplicatedLayout.Fields(typeof(Mover));
 
         // position, rotation, speed, grounded, health. LocalOnly is unmarked and Tag is of an
         // unsupported type, so both are out.

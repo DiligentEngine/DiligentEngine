@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Net.Replication;
 
@@ -15,7 +14,7 @@ namespace Diligent.Net.Replication;
 ///
 /// A SAMPLE IS A BOXED COPY of the component, where the Beef kept a flat byte copy and read the
 /// fields back out at their offsets. There are no offsets here, so a sample is the box and the
-/// fields come out through their FieldInfo. The box must not be shared with the live component:
+/// fields come out through their field accessors. The box must not be shared with the live component:
 /// `GetComponentBoxed` hands out a fresh copy each call, which is what Record is given.
 public sealed class InterpolationBuffer
 {
@@ -65,7 +64,6 @@ public sealed class InterpolationBuffer
     /// Outside the buffered window the value CLAMPS to the earliest or latest sample. There is no
     /// extrapolation: a guess past the last known state is a position the server never had, and
     /// correcting it later is a visible snap.
-    [RequiresUnreferencedCode("Writes a component's fields by reflection; see open question 6.")]
     public bool Sample(NetworkId id, uint componentTypeHash, double renderTimeMs, Type? type,
         object? destination)
     {
@@ -119,16 +117,16 @@ public sealed class InterpolationBuffer
             t = (span > 1e-9) ? (float)((renderTimeMs - a.Time) / span) : 0.0f;
         }
 
-        foreach (FieldInfo field in ReplicatedLayout.Fields(type))
+        foreach (FieldAccessor field in ReplicatedLayout.Fields(type))
         {
-            object? from = field.GetValue(a.State);
-            object? to = field.GetValue(b.State);
+            object? from = field.GetBoxed(a.State);
+            object? to = field.GetBoxed(b.State);
             if ((from == null) || (to == null))
             {
                 continue;
             }
 
-            field.SetValue(destination, FieldInterpolation.Lerp(field.FieldType, from, to, t));
+            _ = field.SetBoxed(destination, FieldInterpolation.Lerp(field.FieldType, from, to, t));
         }
 
         return true;

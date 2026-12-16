@@ -119,8 +119,6 @@ public sealed class SequencePipelineTests
     {
         public override float Duration => 1.0f;
 
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "The base says a kind may reflect; this one does not, and must say so to match.")]
         public override SequenceTrackRunner? Begin(SequenceTrackContext context) => null;
     }
 

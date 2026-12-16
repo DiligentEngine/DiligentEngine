@@ -126,8 +126,6 @@ public class PropertyAnimatorComponentManager
         return animator.Time;
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Writes a property by reflection; see open question 6.")]
     private void Tick(ref PropertyAnimatorComponent animator, EntityHandle owner,
         float deltaTime)
     {
@@ -192,8 +190,6 @@ public class PropertyAnimatorComponentManager
     /// Resolves each track's target ONCE. A track whose type or path will not resolve, or whose
     /// kind does not match its property, is disabled with one warning: it would be a silent write
     /// failure every frame.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Writes a property by reflection; see open question 6.")]
     private void BuildBindings(ref PropertyAnimatorComponent animator,
         PropertyAnimationClip clip)
     {

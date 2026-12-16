@@ -42,8 +42,6 @@ public readonly struct SequencePlay
 
     /// Fills the sequence's name `name` with `entity` (an actor spawned for the scene). False when
     /// the sequence has no such name or the play has ended.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A sequence drives its targets by reflection by design; see open question 6.")]
     public bool Bind(string name, EntityHandle entity)
     {
         Diligent.Sequencing.SequencePlay? play = Find();
@@ -52,8 +50,6 @@ public readonly struct SequencePlay
 
     /// Starts a play made with the system's Make once its parts are bound, at time 0 on them; on a
     /// play under way, from the start again. False once the play has ended.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A sequence drives its targets by reflection by design; see open question 6.")]
     public bool Start()
     {
         SequenceSystem? system = System();
@@ -61,8 +57,6 @@ public readonly struct SequencePlay
     }
 
     /// Ends the play (its finish decides what it puts back).
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A sequence drives its targets by reflection by design; see open question 6.")]
     public void Stop() => System()?.Stop(m_play);
 
     public void Pause() => Find()?.Pause();
@@ -70,8 +64,6 @@ public readonly struct SequencePlay
     /// Continues after a pause, or from a hold (a line of dialogue answered).
     public void Resume() => Find()?.Resume();
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A sequence drives its targets by reflection by design; see open question 6.")]
     public void Seek(float time) => Find()?.Seek(time);
 
     public void SetSpeed(float speed)

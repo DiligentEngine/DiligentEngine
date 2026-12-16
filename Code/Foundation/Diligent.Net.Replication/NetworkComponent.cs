@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Scenes;
@@ -167,9 +166,7 @@ public interface IReplicationModel
 {
     /// Annotated because an implementation reads components by reflection, and the annotations
     /// have to match across the interface and its implementations.
-    [RequiresUnreferencedCode("A replication model reflects over components; see open question 6.")]
     void CaptureSnapshot(Scene scene, BitWriter outWriter);
 
-    [RequiresUnreferencedCode("A replication model reflects over components; see open question 6.")]
     void ApplySnapshot(Scene scene, BitReader reader);
 }

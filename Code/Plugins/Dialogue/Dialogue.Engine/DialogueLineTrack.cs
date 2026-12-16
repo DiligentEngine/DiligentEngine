@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Globalization;
 using Diligent.Core;
@@ -183,7 +182,6 @@ public sealed class DialogueLineTrack : SequenceTrack
         return at;
     }
 
-    [RequiresUnreferencedCode("A sequence track binds its targets by reflection; see the sequence track's own note.")]
     public override SequenceTrackRunner Begin(SequenceTrackContext context) =>
         new LineRunner(this, context.Scene);
 
@@ -300,7 +298,6 @@ public sealed class DialogueLineTrack : SequenceTrack
         private DialogueRunService? Runner =>
             (m_scene != null) ? RunServices.Get<DialogueRunService>(m_scene.Run) : null;
 
-        [RequiresUnreferencedCode("A sequence track binds its targets by reflection; see the sequence track's own note.")]
         public override void Evaluate(SequenceStep sequenceStep)
         {
             if (sequenceStep.Preview)
@@ -326,7 +323,6 @@ public sealed class DialogueLineTrack : SequenceTrack
             }
         }
 
-        [RequiresUnreferencedCode("A sequence track binds its targets by reflection; see the sequence track's own note.")]
         public override void Release(bool restore)
         {
             EndLine();

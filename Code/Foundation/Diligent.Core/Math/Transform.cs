@@ -1,14 +1,15 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Core;
 
 /// Position, Rotation and Scale, composed as S * R * T.
 ///
-/// The Beef marked this REFLECTED, because a property animation track names the transform as a
-/// target and resolves its path against this type. Beef's reflection is opt in, so a track over an
-/// an unreflected transform would simply not resolve. The C# side's descriptor generation arrives
-/// with Serialization and Reflection; nothing is needed on the type here.
+/// REFLECTED, because a property animation track names the transform as a target and resolves
+/// its path against this type, through the field accessors [Reflect] generates. Without them a
+/// NativeAOT player found no 'Position' on it, and every transform track switched itself off.
+[Reflect]
 [StructLayout(LayoutKind.Sequential)]
 [NoAlloc]
 public struct Transform

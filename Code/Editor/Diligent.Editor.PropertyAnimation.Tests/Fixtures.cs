@@ -1,4 +1,5 @@
 using Diligent.Core;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Editor.PropertyAnimation.Tests;
 
@@ -13,7 +14,9 @@ public struct TestLight
 }
 
 /// A component-like struct: animatable leaves (Float3, Quat, float), a nested Color, and a
-/// non-animatable int the collector must skip.
+/// non-animatable int the collector must skip. [Reflect], since it is no managed component: a
+/// path resolves through the field accessors generated for components and [Reflect] types.
+[Reflect]
 public struct TestComp
 {
     public Float3 Position = new Float3(0.0f, 0.0f, 0.0f);
@@ -36,4 +39,10 @@ public struct PreviewComp
     public PreviewComp()
     {
     }
+}
+
+/// The project's reflect catalog, which [Reflect] asks for.
+[ReflectCatalog]
+public static partial class EditorPropertyAnimationTestReflection
+{
 }

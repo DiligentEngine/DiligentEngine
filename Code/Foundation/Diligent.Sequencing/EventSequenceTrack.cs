@@ -118,8 +118,6 @@ public sealed class EventSequenceTrack : SequenceTrack
         return index;
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "The base says a kind may reflect; this one does not, and must say so to match.")]
     public override SequenceTrackRunner Begin(SequenceTrackContext context) =>
         new EventRunner(this, context.Entity, context.Listener);
 
@@ -174,8 +172,6 @@ public sealed class EventSequenceTrack : SequenceTrack
             m_listener = listener;
         }
 
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "The base says a kind may reflect; this one does not, and must say so to match.")]
         public override void Evaluate(SequenceStep sequenceStep)
         {
             if (sequenceStep.Jumped || sequenceStep.Preview || (m_listener == null))
@@ -192,8 +188,6 @@ public sealed class EventSequenceTrack : SequenceTrack
             }
         }
 
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "The base says a kind may reflect; this one does not, and must say so to match.")]
         public override void Release(bool restore)
         {
         }

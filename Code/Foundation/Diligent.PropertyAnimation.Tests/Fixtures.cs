@@ -1,4 +1,5 @@
 using Diligent.Core;
+using Diligent.Core.Reflection;
 
 namespace Diligent.PropertyAnimation.Tests;
 
@@ -15,12 +16,19 @@ public struct AnimLight
 
 /// A component shaped object with animatable leaf and nested properties.
 ///
-/// The Beef needed [Reflect(.All)] on both of these, its reflection being opt-in. .NET reflects
-/// what is loaded, so there is nothing to opt into.
+/// [Reflect], as the Beef had it: a path resolves through the field accessors generated for a
+/// component, a [Reflect] type and the structs they hold, and this is no managed component.
+[Reflect]
 public sealed class AnimComponent
 {
     public Float3 Position = new Float3(0.0f, 0.0f, 0.0f);
     public Quaternion Rotation = Quaternion.Identity;
     public float Intensity;
     public AnimLight Light = new AnimLight();
+}
+
+/// The project's reflect catalog, which [Reflect] asks for.
+[ReflectCatalog]
+public static partial class PropertyAnimationTestReflection
+{
 }

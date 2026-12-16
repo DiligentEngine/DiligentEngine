@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using Diligent.Core;
 using Diligent.Scenes;
@@ -42,17 +41,14 @@ public abstract class PropertyTargetSource
 
     /// The target's value through its binding; empty when there is none to read (the entity lacks
     /// the component).
-    [RequiresUnreferencedCode("Reads a field by reflection; see open question 6.")]
     public abstract PropertyValue Read(Scene scene, TrackTarget target, EntityHandle entity);
 
     /// The value as the scene shows it, where that is not what Read gives (a settings block on a
     /// shared profile shows the profile's): what an editor keys a new track with. Read by default.
-    [RequiresUnreferencedCode("Reads a field by reflection; see open question 6.")]
     public virtual PropertyValue ReadShown(Scene scene, TrackTarget target, EntityHandle entity) =>
         Read(scene, target, entity);
 
     /// Writes value to the target; false when nothing was written.
-    [RequiresUnreferencedCode("Writes a field by reflection; see open question 6.")]
     public abstract bool Write(Scene scene, TrackTarget target, EntityHandle entity,
         PropertyValue value);
 
@@ -206,7 +202,6 @@ public sealed class ComponentTargetSource : PropertyTargetSource
         return true;
     }
 
-    [RequiresUnreferencedCode("Reads a field by reflection; see open question 6.")]
     public override PropertyValue Read(Scene scene, TrackTarget target, EntityHandle entity)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -224,7 +219,6 @@ public sealed class ComponentTargetSource : PropertyTargetSource
             : PropertyBindingResolver.Read(target.Binding, component);
     }
 
-    [RequiresUnreferencedCode("Writes a field by reflection; see open question 6.")]
     public override bool Write(Scene scene, TrackTarget target, EntityHandle entity,
         PropertyValue value)
     {
@@ -315,7 +309,6 @@ public sealed class SettingsTargetSource : PropertyTargetSource
         return true;
     }
 
-    [RequiresUnreferencedCode("Reads a field by reflection; see open question 6.")]
     public override PropertyValue Read(Scene scene, TrackTarget target, EntityHandle entity)
     {
         ArgumentNullException.ThrowIfNull(target);
@@ -325,7 +318,6 @@ public sealed class SettingsTargetSource : PropertyTargetSource
     }
 
     /// The values in effect: the profile's while the system is on one.
-    [RequiresUnreferencedCode("Reads a field by reflection; see open question 6.")]
     public override PropertyValue ReadShown(Scene scene, TrackTarget target, EntityHandle entity)
     {
         ArgumentNullException.ThrowIfNull(target);
@@ -334,7 +326,6 @@ public sealed class SettingsTargetSource : PropertyTargetSource
         return PropertyBindingResolver.Read(target.Binding, system.EffectiveSettings);
     }
 
-    [RequiresUnreferencedCode("Writes a field by reflection; see open question 6.")]
     public override bool Write(Scene scene, TrackTarget target, EntityHandle entity,
         PropertyValue value)
     {

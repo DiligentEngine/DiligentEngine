@@ -8818,7 +8818,8 @@ Still open, from `PortPlan.md`, and each one blocks something eventually:
    sandbox's string table, and each says in its case that the migration will do it to the file.
    Everything else under `Data/` that carries an envelope is a sample project's, and no ported
    code reads one yet.
-6. **Runtime reflection under NativeAOT: the accessors.** NARROWED, 2026-12-06. The generator
+6. **Runtime reflection under NativeAOT: the accessors.** ANSWERED for the player, 2026-12-16;
+   NARROWED, 2026-12-06. The generator
    this called for EXISTS now, as `ReflectCatalogGenerator`, and the agent tools no longer
    reflect at all. What is left is the half that needs more than names. `ReferenceIds` walks a
    component's fields to answer "which resource ids does this hold", and a SCENE asks it in the
@@ -8842,6 +8843,19 @@ Still open, from `PortPlan.md`, and each one blocks something eventually:
    (`SetComponentBoxed`), and a settings block, being an object, needs nothing further. So what
    remains for the accessors is the COST and the trimming, not the semantics: the walk above is
    correct today and is what they would have to reproduce.
+   ANSWERED FOR THE PLAYER, 2026-12-16, once the player was published NativeAOT and the
+   reflected walks were seen failing silently there: an exported game animated nothing (no
+   prefab instance's EntityRefs were remapped), its scenes lost their meshes some seconds in (a
+   scene held none of its resources), and its property tracks switched themselves off. Two
+   generators now write what those walks read. `ReferenceWalkGenerator` writes, for every type
+   holding a `Ref<T>` or an `EntityRef`, a walk that visits each id by reference (private and
+   readonly fields through UnsafeAccessor), which `PrefabEntityRefs` and `ReferenceIds` use.
+   `MemberAccessGenerator` writes a get and a set per public field for every component (the T of
+   each `ComponentManager<T>`), every [Reflect] type (the opt in for anything else: a settings
+   block, `Transform`) and the structs they hold, which the property binding resolver, the
+   replicated layout and the interpolation buffer use. The generators run over every engine
+   project. What still reflects is the editor's own (the inspector, `ReferenceShape`, the
+   unbound-reference walk a pruned export makes), which is not trimmed.
 
 7. **Who gives a resource hold back? ANSWERED, 2026-12-07: the handle counts LIVING holds.**
    Found porting `Materials.Resource` and fixed the same day. Beef's `ResourceHold` was a

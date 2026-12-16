@@ -187,8 +187,6 @@ public sealed class ClipSequenceTrack : SequenceTrack
         return found;
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "The base says a kind may reflect; this one does not, and must say so to match.")]
     public override SequenceTrackRunner Begin(SequenceTrackContext context) =>
         new ClipRunner(this, context.Scene!, context.Entity);
 
@@ -300,8 +298,6 @@ public sealed class ClipSequenceTrack : SequenceTrack
             m_entity = entity;
         }
 
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "The base says a kind may reflect; this one does not, and must say so to match.")]
         public override void Evaluate(SequenceStep sequenceStep)
         {
             PoseOverlay? overlay = AnimationOverlays.Of(m_scene, m_entity);
@@ -355,8 +351,6 @@ public sealed class ClipSequenceTrack : SequenceTrack
 
         /// A pose laid over the entity: nothing to put back, whatever `restore` asks. Stopped
         /// mid-section, it eases back over the section's blend out.
-        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-            "The base says a kind may reflect; this one does not, and must say so to match.")]
         public override void Release(bool restore)
         {
             if (m_section < 0)

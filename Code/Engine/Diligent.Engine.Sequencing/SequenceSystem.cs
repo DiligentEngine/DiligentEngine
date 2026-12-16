@@ -62,15 +62,11 @@ public sealed class SequenceSystem : SceneSystem, IDisposable
         }
     }
 
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A sequence drives its targets by reflection by design; see open question 6.")]
     public override void OnSceneStopped() => StopAll();
 
     /// Starts a play of the asset `sequence`, loaded through the manager the scene was resolved
     /// with. 0 when there is no manager or no such sequence. For a sequence with no parts to fill:
     /// one with parts is made, bound, then started (Make).
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A sequence drives its targets by reflection by design; see open question 6.")]
     public uint Play(Guid sequence,
         Diligent.Sequencing.SequenceFinish finish = Diligent.Sequencing.SequenceFinish.Release,
         EntityHandle owner = default)
@@ -87,8 +83,6 @@ public sealed class SequenceSystem : SceneSystem, IDisposable
     /// A play of the asset `sequence` made and not started: its parts are filled (Find(id).Bind)
     /// before Start begins it at time 0, so time 0 is applied on them. It waits, stepping nothing,
     /// until Start or Stop. Its id, or 0 when there is no manager or no such sequence.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A sequence drives its targets by reflection by design; see open question 6.")]
     public uint Make(Guid sequence,
         Diligent.Sequencing.SequenceFinish finish = Diligent.Sequencing.SequenceFinish.Release,
         EntityHandle owner = default)
@@ -112,8 +106,6 @@ public sealed class SequenceSystem : SceneSystem, IDisposable
 
     /// Starts the play numbered `id` at time 0 (again from the start when it has begun). False once
     /// it has ended.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A sequence drives its targets by reflection by design; see open question 6.")]
     public bool Start(uint id)
     {
         Diligent.Sequencing.SequencePlay? play = Find(id);
@@ -131,8 +123,6 @@ public sealed class SequenceSystem : SceneSystem, IDisposable
     /// the run's bus. `hold`, when given, keeps the sequence loaded while it plays. `prepare`, when
     /// given, sets the play up (its cast, its speed) before it starts, so time 0 is applied on what
     /// it fills. The play is at time 0 when this returns. Its id, or 0 when there is no sequence.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A sequence drives its targets by reflection by design; see open question 6.")]
     public uint Play(SequenceResource resource, Guid id,
         Diligent.Sequencing.SequenceFinish finish = Diligent.Sequencing.SequenceFinish.Release,
         EntityHandle owner = default, ResourceHandle? hold = null,
@@ -164,8 +154,6 @@ public sealed class SequenceSystem : SceneSystem, IDisposable
     }
 
     /// Ends the play numbered `id` (its finish decides what it puts back).
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A sequence drives its targets by reflection by design; see open question 6.")]
     public void Stop(uint id)
     {
         for (int i = 0; i < m_plays.Count; i++)
@@ -182,8 +170,6 @@ public sealed class SequenceSystem : SceneSystem, IDisposable
     }
 
     /// Ends every play (a skip, a level unloading).
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A sequence drives its targets by reflection by design; see open question 6.")]
     public void StopAll()
     {
         // Last first, so values two plays changed go back to what was there before both.
@@ -200,8 +186,6 @@ public sealed class SequenceSystem : SceneSystem, IDisposable
     ///
     /// The Beef did this in the system's destructor; the scene disposes its systems at its own
     /// teardown, which is where that work belongs here.
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A sequence drives its targets by reflection by design; see open question 6.")]
     public void Dispose()
     {
         foreach (Running running in m_plays)
@@ -213,8 +197,6 @@ public sealed class SequenceSystem : SceneSystem, IDisposable
         m_plays.Clear();
     }
 
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A sequence drives its targets by reflection by design; see open question 6.")]
     public override void OnUpdate(ScenePhase phase, float deltaTime)
     {
         if ((phase != ScenePhase.Update) || (m_plays.Count == 0))
@@ -242,8 +224,6 @@ public sealed class SequenceSystem : SceneSystem, IDisposable
     }
 
     /// A play of `resource` added, not started.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A sequence drives its targets by reflection by design; see open question 6.")]
     private uint Add(SequenceResource resource, Guid id, ResourceHandle? handle,
         Diligent.Sequencing.SequenceFinish finish, EntityHandle owner)
     {
