@@ -13,4 +13,5 @@ DLG0004 | Diligent.Serialization | Warning  | A serialized value type cannot be 
 DLG0005 | Diligent.Serialization | Error    | A serializable registry must be partial
 DLG0006 | Diligent.Reflection    | Error    | A reflect catalog must be partial
 DLG0007 | Diligent.GUI           | Error    | A [GuiReflect] type must be partial
+DLG0009 | Diligent.Reflection    | Warning  | A type holding references cannot be walked
 DLG1001 | Diligent.Performance  | Warning  | A no-alloc body allocates

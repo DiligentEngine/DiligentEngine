@@ -57,6 +57,36 @@ internal static class GeneratorHarness
         return new GeneratorRun(generated, result.Diagnostics, errors);
     }
 
+    /// Compiles source text with a generator attached and LOADS the result, its module
+    /// initializers run, so a case can drive the generated code rather than only read it. Throws
+    /// with the errors when it does not compile.
+    public static System.Reflection.Assembly Load(IIncrementalGenerator generator, string source)
+    {
+        CSharpCompilation compilation = CSharpCompilation.Create(
+            $"Probe{Guid.NewGuid():N}",
+            [CSharpSyntaxTree.ParseText(source)],
+            References,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,
+                nullableContextOptions: NullableContextOptions.Enable, allowUnsafe: true));
+
+        GeneratorDriver driver = CSharpGeneratorDriver.Create(generator);
+        _ = driver.RunGeneratorsAndUpdateCompilation(compilation, out Compilation output,
+            out ImmutableArray<Diagnostic> _);
+
+        using MemoryStream image = new MemoryStream();
+        Microsoft.CodeAnalysis.Emit.EmitResult emitted = output.Emit(image);
+        if (!emitted.Success)
+        {
+            throw new InvalidOperationException(string.Join(Environment.NewLine,
+                emitted.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)));
+        }
+
+        System.Reflection.Assembly assembly = System.Reflection.Assembly.Load(image.ToArray());
+        System.Runtime.CompilerServices.RuntimeHelpers.RunModuleConstructor(
+            assembly.ManifestModule.ModuleHandle);
+        return assembly;
+    }
+
     /// Runs an ANALYZER over source text instead of a generator, and hands back what it said
     /// along with the compilation's own errors, so a probe that does not compile cannot pass as a
     /// clean analysis.

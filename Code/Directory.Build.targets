@@ -54,6 +54,20 @@
        Player/Diligent.Player.Web/browser/Diligent.Player.Web.targets, imported by every browser
        executable, inside this tree or not. -->
 
+  <!-- THE ENGINE'S GENERATORS RUN OVER EVERY PROJECT, as they do over every project that reaches
+       Core's package: a project's reference walks (ReferenceWalkGenerator) are what a scene and a
+       prefab instance use to find the references its types hold, and a type declared where the
+       generators do not run is never walked. Removed first, so a project that names them itself
+       has them once. -->
+  <PropertyGroup>
+    <_DiligentGenerators>$(MSBuildThisFileDirectory)Foundation/Diligent.Core.Generators/Diligent.Core.Generators.csproj</_DiligentGenerators>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Diligent.Core.Generators' and '$(MSBuildProjectName)' != 'Diligent.Core.Generators.Tests'">
+    <ProjectReference Remove="$(_DiligentGenerators)" />
+    <ProjectReference Include="$(_DiligentGenerators)" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
   <!-- WHAT IS PACKED: every library. An executable (a tool, a player, an integration suite) is an
        application the engine releases or runs, never something a game references, so it is not a
        package, and neither is a sample's library, which exists for its sample. Here rather than in

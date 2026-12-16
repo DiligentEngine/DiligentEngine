@@ -61,18 +61,18 @@ public class ReferenceIdsTests
     // The fields the walk reads: some are only there to be passed over, so they are never
     // assigned.
 #pragma warning disable CS0649 // Field is never assigned to
-    private struct Nested
+    internal struct Nested
     {
         public Ref<TestProduct> Inner;
         public int Count;
     }
 
-    private sealed class Layer
+    internal sealed class Layer
     {
         public Ref<TestProduct> Texture;
     }
 
-    private struct Holder
+    internal struct Holder
     {
         public Ref<TestProduct> Mesh;
         public Ref<TestProduct> Unset;
