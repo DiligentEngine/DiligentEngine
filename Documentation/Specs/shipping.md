@@ -465,7 +465,20 @@ The steps:
 - **naga and tint are vendored** under `Dependencies/Naga` and `Dependencies/Tint` (they had never
   been committed), and the build copies the host's pair beside each executable that cooks (the
   editor, the export, cook, shader pack and MCP tools), where the WGSL cook looks for them.
+- **Step 5 is built: templates and `ProjectBuild` retire.** Every desktop and web export publishes
+  its player; a template is read only to build an Android app, until S6 decides that route. Gone:
+  the Export Templates window and its action, `Tools.Export --template` (list, import, create),
+  the host template, creating, importing and removing a bundle, Build Project and Open With This
+  Build, and the preset's export kind (presets move to version 2 and older files still read; a
+  template is an Android preset's field alone). What the player generator still needs of
+  `ProjectBuild` is `EngineCheckout`'s. The Export dialog shows each preset by its platform and
+  says how its player is made, or that another desktop's is published there.
 - **Not yet:**
+  - the Export dialog's new card and rows are not yet seen by the user;
+  - the samples' Steam Deck presets named the Deck's template, built for its older glibc; a
+    published Linux player links this machine's, so the Deck needs its own route;
+  - an Android export refuses every game, its own package being one a template cannot carry
+    (S6);
   - no test publishes a real web player; the generator and the staging have unit tests, and the
     export was run by hand;
   - a game part outside the checkout does not pass its own references' native archives to the
