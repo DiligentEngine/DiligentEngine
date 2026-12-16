@@ -2,6 +2,7 @@ using System;
 using System.Text;
 using Diligent.Core;
 using Diligent.Core.IO;
+using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
 using Diligent.VFS;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
@@ -100,7 +101,15 @@ public sealed class Instance
             // Buffered: a binary envelope reads field by field, and a mount's stream need not
             // buffer at all (a native file's buffers 4 KB at a time).
             BufferedStream buffered = new BufferedStream(stream, 64 * 1024);
-            ISerializable? instance = ReadEnvelope(buffered, false, new StringBuilder());
+            StringBuilder error = new StringBuilder();
+            ISerializable? instance = ReadEnvelope(buffered, false, error);
+
+            // Said, or a type this build lacks looks like a missing asset to whoever asked.
+            if ((instance is null) && (error.Length > 0))
+            {
+                GlobalLogger.Log(LogLevel.Warning,
+                    $"Content: {Name} ({TypeName}, {Id}) did not read: {error}");
+            }
 
             // The object names its source as it stands on disk: keep that, whatever the header
             // said. Most reads find the name already known and change nothing, so parallel reads
