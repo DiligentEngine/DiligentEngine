@@ -236,6 +236,74 @@ public sealed class ExportDriverTests
         Assert.Equal("Done", steps[^1]);
     }
 
+    /// Writes a player the way a publish lays one out: the executable, a library, a symbol file and
+    /// the shader compiler, or refuses.
+    private sealed class StandInPublisher : IPlayerPublisher
+    {
+        public string Refusal = string.Empty;
+
+        public string PlayerName = string.Empty;
+
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("As the interface.")]
+        public bool Publish(EditorProject project, ExportPreset preset, string dataRoot,
+            string playerName, string outDirectory, out string refusal)
+        {
+            refusal = Refusal;
+            PlayerName = playerName;
+            if (Refusal.Length != 0)
+            {
+                return false;
+            }
+
+            System.IO.Directory.CreateDirectory(IoPath.Join(outDirectory, "runtimes"));
+            foreach (string file in new[] { playerName, "libbar.so", playerName + ".pdb",
+                "libdxcompiler.so", "runtimes/extra.json" })
+            {
+                File.WriteAllText(IoPath.Join(outDirectory, file), "published");
+            }
+
+            return true;
+        }
+    }
+
+    /// A platform whose player is published ships the publish, whatever the preset's kind: every
+    /// file it made but the shader compiler and the symbols, and nothing of the template's player.
+    /// A publish that fails refuses the export before anything is written.
+    [Fact]
+    public void APublishedPlayerShipsInPlaceOfTheTemplatesAndARefusedOneStopsTheExport()
+    {
+        using ExportProjectFixture fx = new ExportProjectFixture("scratch_export_published");
+        ExportPreset preset = ExportProjectFixture.HostPreset("Host", "host");
+        preset.PlayerName = "Lantern";
+        string dataRoot = ExportProjectFixture.DataRootPath();
+
+        StandInPublisher refusing = new StandInPublisher { Refusal = "the player did not build" };
+        ExportResult refused = new ExportResult();
+        Assert.False(ExportDriver.ExportOne(fx.Project, preset, fx.Templates, fx.Builders,
+            fx.OutRoot, dataRoot, false, refused, publisher: refusing).IsOk);
+        Assert.Equal("the player did not build", refused.Refusal);
+        Assert.False(FileSystem.DirectoryExists(IoPath.Join(fx.OutRoot, "host")),
+            "refused before anything is written");
+
+        StandInPublisher publisher = new StandInPublisher();
+        ExportResult result = new ExportResult();
+        Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Templates, fx.Builders,
+            fx.OutRoot, dataRoot, false, result, publisher: publisher).IsOk, result.Refusal);
+        Assert.Equal("Lantern", publisher.PlayerName);
+        NativeFileSystem dist = new NativeFileSystem(result.OutputDirectory);
+        Assert.True(dist.Exists("Lantern"), "the published player");
+        Assert.True(dist.Exists("libbar.so"), "its library");
+        Assert.True(dist.Exists("runtimes/extra.json"), "a file in a folder of the publish");
+        Assert.False(dist.Exists("Lantern.pdb"), "no symbols unless the preset asks");
+        Assert.False(dist.Exists("libdxcompiler.so"), "the dist renders from the shader pack");
+        Assert.False(dist.Exists("libfoo.so"), "nothing of the template's");
+        Assert.False(dist.Exists(BuildLayout.ExecutableName(BuildLayout.PlayerBaseName)),
+            "nor its player");
+        Assert.True(dist.Exists(ProjectLayout.DistContentPak));
+        Assert.True(dist.Exists("Data/Engine/Shaders/shaders.dpak"));
+        Assert.Contains("published", result.PlayerReason, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void ExportOneWithContentOnlyStagesTheContentAndTheShaderPackNeedingNoTemplate()
     {

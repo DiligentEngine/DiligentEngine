@@ -554,7 +554,8 @@ public sealed class EditorProjectOperations : IProjectOperations
                     shared.OutRoot, dataRoot, false, shared.Result, OnProgress, false,
                     shared.SceneStreams, null,
                     shared.ReachableValid ? shared.ReachableRoots : null, hooks, plugins, false,
-                    shared.ContentReachValid ? shared.ContentReach : null);
+                    shared.ContentReachValid ? shared.ContentReach : null,
+                    new PublishedPlayer());
             },
             result =>
             {

@@ -207,7 +207,7 @@ public static class Program
         {
             if (!ExportDriver.ExportAll(project, presets.Presets, registry, builders, outRoot,
                 dataRoot, rebuild, null, true, sceneStreams, Scanner, null, plugins.ExportHooks,
-                plugins.Host).IsOk)
+                plugins.Host, publisher: new PublishedPlayer()).IsOk)
             {
                 Console.Error.WriteLine(
                     "Diligent.Tools.Export: one or more presets failed (see log)");
@@ -239,7 +239,7 @@ public static class Program
         ExportResult result = new ExportResult();
         if (!ExportDriver.ExportOne(project, preset, registry, builders, outRoot, dataRoot,
             rebuild, result, null, true, sceneStreams, Scanner, null, plugins.ExportHooks,
-            plugins.Host, contentOnly).IsOk)
+            plugins.Host, contentOnly, publisher: new PublishedPlayer()).IsOk)
         {
             if (result.Refusal.Length != 0)
             {

@@ -479,7 +479,7 @@ public sealed class EditorExport
                 {
                     return ExportDriver.ExportAll(project, presets.Presets, registry, builders,
                         outRoot, dataRoot, false, OnProgress, false, sceneStreams, null,
-                        reachableRoots, hooks, plugins, contentReach);
+                        reachableRoots, hooks, plugins, contentReach, new PublishedPlayer());
                 }
 
                 ExportPreset? preset = presets.Find(presetName);
@@ -487,7 +487,8 @@ public sealed class EditorExport
                     ? Result.Fail(ErrorCode.NotFound)
                     : ExportDriver.ExportOne(project, preset, registry, builders, outRoot,
                         dataRoot, false, null, OnProgress, false, sceneStreams, null,
-                        reachableRoots, hooks, plugins, false, contentReach);
+                        reachableRoots, hooks, plugins, false, contentReach,
+                        new PublishedPlayer());
             },
 
             // The main thread.

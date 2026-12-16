@@ -574,7 +574,7 @@ public static class ExportDriver
         bool cook = true, Dictionary<Guid, List<byte>>? sceneStreams = null,
         SceneReferenceScanner? scanner = null, List<Guid>? precomputedReachableRoots = null,
         ExportPluginServices? hooks = null, PluginHost? plugins = null, bool contentOnly = false,
-        List<Guid>? contentReach = null)
+        List<Guid>? contentReach = null, IPlayerPublisher? publisher = null)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(preset);
@@ -584,7 +584,7 @@ public static class ExportDriver
         {
             return ExportOneInto(project, preset, templates, builders, outRoot, dataRoot, rebuild,
                 result, onProgress, cook, sceneStreams, scanner, precomputedReachableRoots, hooks,
-                plugins, contentOnly, contentReach);
+                plugins, contentOnly, contentReach, publisher);
         }
         finally
         {
@@ -603,7 +603,8 @@ public static class ExportDriver
         bool rebuild, ExportProgress? onProgress = null, bool cook = true,
         Dictionary<Guid, List<byte>>? sceneStreams = null, SceneReferenceScanner? scanner = null,
         List<Guid>? precomputedReachableRoots = null, ExportPluginServices? hooks = null,
-        PluginHost? plugins = null, List<Guid>? contentReach = null)
+        PluginHost? plugins = null, List<Guid>? contentReach = null,
+        IPlayerPublisher? publisher = null)
     {
         ArgumentNullException.ThrowIfNull(presets);
         int ok = 0;
@@ -618,7 +619,7 @@ public static class ExportDriver
             ExportResult result = new ExportResult();
             if (ExportOne(project, preset, templates, builders, outRoot, dataRoot, rebuild, result,
                 Scoped, cook, sceneStreams, scanner, precomputedReachableRoots, hooks, plugins,
-                false, contentReach).IsOk)
+                false, contentReach, publisher).IsOk)
             {
                 ok++;
                 GlobalLogger.Log(LogLevel.Information,
@@ -850,7 +851,7 @@ public static class ExportDriver
         bool rebuild, ExportResult result, ExportProgress? onProgress, bool cook,
         Dictionary<Guid, List<byte>>? sceneStreams, SceneReferenceScanner? scanner,
         List<Guid>? precomputedReachableRoots, ExportPluginServices? hooks, PluginHost? plugins,
-        bool contentOnly, List<Guid>? contentReach)
+        bool contentOnly, List<Guid>? contentReach, IPlayerPublisher? publisher)
     {
         ExportTemplate? template = contentOnly ? null : templates.Resolve(preset);
         if ((template == null) && !contentOnly)
@@ -887,17 +888,25 @@ public static class ExportDriver
             ExportPlugins.ChoosePlayer(project, template, preset.Platform, choice);
         }
 
+        // A PUBLISHED PLAYER compiles the game in, whatever the preset's kind: it is the player this
+        // platform's export ships when the caller publishes one, and the kinds below are about the
+        // copied players it replaces.
+        bool publish = (publisher != null) && !contentOnly
+            && PlayerProject.Publishes(preset.Platform);
+
         // The preset says which kind of export it is: a template export ships the template's player,
         // so a project that needs its own is refused and told so; a native export always ships the
         // game's own, which is built for the host's platform alone.
-        if ((choice.Refusal.Length == 0) && (preset.Kind == ExportKind.Template) && choice.OwnPlayer)
+        if (!publish && (choice.Refusal.Length == 0) && (preset.Kind == ExportKind.Template)
+            && choice.OwnPlayer)
         {
             choice.Refusal = string.Format(CultureInfo.InvariantCulture,
                 "{0}, so the game needs its own player: make '{1}' a native export", choice.Reason,
                 preset.Name);
         }
 
-        if ((choice.Refusal.Length == 0) && (preset.Kind == ExportKind.Native) && !contentOnly)
+        if (!publish && (choice.Refusal.Length == 0) && (preset.Kind == ExportKind.Native)
+            && !contentOnly)
         {
             if (preset.Platform != BuildLayout.HostPlatformName)
             {
@@ -944,7 +953,7 @@ public static class ExportDriver
         // ships, built for the preset's config and newer than every file of the packages; the
         // template still gives the sidecars.
         string ownPlayer = string.Empty;
-        if (choice.OwnPlayer)
+        if (choice.OwnPlayer && !publish)
         {
             string config = ProjectBuild.BuildConfigFor(preset.Config);
             Result fresh = ProjectBuild.FreshPlayer(project.Directory, project.Settings, config,
@@ -962,7 +971,13 @@ public static class ExportDriver
             }
         }
 
-        if (template != null)
+        if (publish)
+        {
+            result.PlayerReason = "the game is compiled into a player published for this export";
+            GlobalLogger.Log(LogLevel.Information,
+                $"Export: preset '{preset.Name}': a published player ({result.PlayerReason})");
+        }
+        else if (template != null)
         {
             result.PlayerReason = choice.Reason;
             GlobalLogger.Log(LogLevel.Information,
@@ -973,6 +988,37 @@ public static class ExportDriver
             ? ExportStaging.SanitizeName(preset.Name)
             : preset.OutputSubdir;
         result.OutputDirectory = IoPath.Join(outRoot, subdir);
+
+        // THE PLAYER IS PUBLISHED BEFORE THE COOK, so a game that does not compile refuses the
+        // export at once rather than after it; the publish goes to the export's own folder, emptied
+        // so nothing of an earlier publish ships.
+        string outName = (template != null)
+            ? ExportStaging.PlayerOutputName(preset.Platform, preset.PlayerName, template.PlayerBinary)
+            : string.Empty;
+        string publishDirectory = string.Empty;
+        if (publish)
+        {
+            onProgress?.Invoke("Publishing the player...", 0.02f);
+            publishDirectory = IoPath.Join(PlayerProject.Directory(project.Directory,
+                preset.Platform), "publish");
+            if (FileSystem.DirectoryExists(publishDirectory))
+            {
+                _ = FileSystem.RemoveDirectoryRecursive(publishDirectory);
+            }
+
+            string playerName = outName.EndsWith(".exe", StringComparison.Ordinal)
+                ? outName[..^4]
+                : outName;
+            if (!publisher!.Publish(project, preset, dataRoot, playerName, publishDirectory,
+                out string publishRefusal))
+            {
+                result.Refusal = publishRefusal;
+                GlobalLogger.Log(LogLevel.Error,
+                    $"Export: preset '{preset.Name}': {result.Refusal}");
+                return Result.Fail(ErrorCode.Internal);
+            }
+        }
+
         _ = FileSystem.CreateDirectory(result.OutputDirectory);
 
         // An Android app carries the game inside it, so its content is exported into the app's work
@@ -1145,9 +1191,15 @@ public static class ExportDriver
         }
 
         onProgress?.Invoke("Staging player...", 0.93f);
-        string outName = ExportStaging.PlayerOutputName(preset.Platform, preset.PlayerName,
-            template!.PlayerBinary);
-        if (ownPlayer.Length > 0)
+        if (publish)
+        {
+            if (!StagePublished(publishDirectory, result.OutputDirectory, preset.StageSymbols,
+                result))
+            {
+                return Result.Fail(ErrorCode.Internal);
+            }
+        }
+        else if (ownPlayer.Length > 0)
         {
             string? parent = IoPath.GetDirectoryName(ownPlayer);
             if (!ExportTemplates.CopyFile(parent ?? string.Empty, IoPath.GetFileName(ownPlayer),
@@ -1158,7 +1210,7 @@ public static class ExportDriver
                 return Result.Fail(ErrorCode.Internal);
             }
         }
-        else if (!ExportTemplates.CopyFile(template.Directory, template.PlayerBinary,
+        else if (!ExportTemplates.CopyFile(template!.Directory, template.PlayerBinary,
             result.OutputDirectory, outName))
         {
             GlobalLogger.Log(LogLevel.Error,
@@ -1166,7 +1218,10 @@ public static class ExportDriver
             return Result.Fail(ErrorCode.Internal);
         }
 
-        result.FilesStaged++;
+        if (!publish)
+        {
+            result.FilesStaged++;
+        }
 
         onProgress?.Invoke("Cooking shaders...", 0.95f);
         {
@@ -1183,12 +1238,15 @@ public static class ExportDriver
                 $"Export: staged Data/{Diligent.Shaders.ShaderSystemHost.ShaderPackPath} ({shaderVariants} variants)");
         }
 
-        if (template.Sidecars.Count > 0)
+        // A published player brought its own libraries and symbols; a copied one takes the
+        // template's.
+        List<string> sidecars = publish ? [] : template!.Sidecars;
+        if (sidecars.Count > 0)
         {
             onProgress?.Invoke("Staging runtime libs...", 0.96f);
         }
 
-        foreach (string sidecar in template.Sidecars)
+        foreach (string sidecar in sidecars)
         {
             if (ExportStaging.IsDxcRuntimeLib(sidecar))
             {
@@ -1197,7 +1255,7 @@ public static class ExportDriver
                 continue;
             }
 
-            if (ExportTemplates.CopyFile(template.Directory, sidecar, result.OutputDirectory,
+            if (ExportTemplates.CopyFile(template!.Directory, sidecar, result.OutputDirectory,
                 sidecar))
             {
                 result.FilesStaged++;
@@ -1209,9 +1267,9 @@ public static class ExportDriver
             }
         }
 
-        if (preset.StageSymbols)
+        if (preset.StageSymbols && !publish)
         {
-            foreach (string symbol in template.Symbols)
+            foreach (string symbol in template!.Symbols)
             {
                 if (ExportTemplates.CopyFile(template.Directory, symbol, result.OutputDirectory,
                     symbol))
@@ -1228,7 +1286,7 @@ public static class ExportDriver
 
         // The deploy files of the plugins the project enables on this platform, beside the player.
         int filesStaged = result.FilesStaged;
-        bool deployed = ExportPlugins.StageDeployFiles(project, template, choice, preset.Platform,
+        bool deployed = ExportPlugins.StageDeployFiles(project, template!, choice, preset.Platform,
             result.OutputDirectory, ref filesStaged);
         result.FilesStaged = filesStaged;
         if (!deployed)
@@ -1238,6 +1296,59 @@ public static class ExportDriver
         }
 
         return Finish(project, preset, hooks, result, onProgress);
+    }
+
+    /// The published player beside the content: every file the publish made, but the DXC compiler
+    /// (the dist renders from the cooked shader pack) and the symbols unless the preset asks for
+    /// them.
+    private static bool StagePublished(string publishDirectory, string outDirectory,
+        bool symbols, ExportResult result)
+    {
+        bool ok = true;
+        CopyTree(publishDirectory, outDirectory, string.Empty, symbols, result, ref ok);
+        return ok;
+    }
+
+    private static void CopyTree(string from, string to, string relative, bool symbols,
+        ExportResult result, ref bool ok)
+    {
+        List<(string Name, bool Folder)> entries = [];
+        _ = FileSystem.ListDirectory(IoPath.Join(from, relative), (name, isDirectory) =>
+        {
+            string entry = name.ToString();
+            if ((entry != ".") && (entry != ".."))
+            {
+                entries.Add((entry, isDirectory));
+            }
+        });
+
+        foreach ((string name, bool folder) in entries)
+        {
+            string path = (relative.Length == 0) ? name : IoPath.Join(relative, name);
+            if (folder)
+            {
+                _ = FileSystem.CreateDirectory(IoPath.Join(to, path));
+                CopyTree(from, to, path, symbols, result, ref ok);
+                continue;
+            }
+
+            if (ExportStaging.IsDxcRuntimeLib(name)
+                || (!symbols && (name.EndsWith(".pdb", StringComparison.Ordinal)
+                    || name.EndsWith(".dbg", StringComparison.Ordinal))))
+            {
+                continue;
+            }
+
+            if (ExportTemplates.CopyFile(from, path, to, path))
+            {
+                result.FilesStaged++;
+            }
+            else
+            {
+                GlobalLogger.Log(LogLevel.Error, $"Export: failed to stage '{path}' of the player");
+                ok = false;
+            }
+        }
     }
 
     /// The dist's last steps, whichever player it runs: the preset's extra files, then the project's

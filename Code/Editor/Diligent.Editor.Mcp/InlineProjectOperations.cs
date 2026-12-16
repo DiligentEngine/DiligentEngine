@@ -69,7 +69,7 @@ public sealed class InlineProjectOperations : IProjectOperations
 
         if (ExportDriver.ExportOne(project, request.Preset!, templates, builders, request.OutRoot,
             dataRoot, request.Rebuild, outResult, null, true, sceneStreams, Scanner, null,
-            session.ExportHooks, session.Plugins).IsError)
+            session.ExportHooks, session.Plugins, publisher: new PublishedPlayer()).IsError)
         {
             _ = (outResult.Refusal.Length > 0)
                 ? outError.Append(CultureInfo.InvariantCulture,
