@@ -4,6 +4,8 @@
        same editor with its packages linked in. -->
 
   <PropertyGroup>
+    <!-- It cooks web shaders: naga and tint beside it (Directory.Build.targets). -->
+    <DiligentWgslTools>true</DiligentWgslTools>
     <RootNamespace>Diligent.Tools.Editor</RootNamespace>
     <AssemblyName>Diligent.Tools.Editor</AssemblyName>
     <OutputType>Exe</OutputType>

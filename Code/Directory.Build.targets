@@ -165,4 +165,25 @@
     </ItemGroup>
   </Target>
 
+  <!-- THE WEB SHADER COOK'S TOOLS, beside the executables that cook: naga translates SPIR-V to WGSL
+       and tint validates it, and the shader pack cooker looks for both beside the running
+       executable. An executable that cooks says DiligentWgslTools; the host's vendored build
+       (Dependencies/Naga, Dependencies/Tint, see their PROVENANCE.md) is copied in. naga has no
+       macOS build, so a Mac cooks no WGSL and the cook says so. -->
+  <PropertyGroup Condition="'$(DiligentWgslTools)' == 'true'">
+    <_DiligentWgslFolder Condition="$([MSBuild]::IsOSPlatform('Windows'))">win-x64</_DiligentWgslFolder>
+    <_DiligentWgslFolder Condition="$([MSBuild]::IsOSPlatform('OSX'))">mac-arm64</_DiligentWgslFolder>
+    <_DiligentWgslFolder Condition="'$(_DiligentWgslFolder)' == ''">linux-x86_64</_DiligentWgslFolder>
+    <_DiligentWgslSuffix Condition="$([MSBuild]::IsOSPlatform('Windows'))">.exe</_DiligentWgslSuffix>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(DiligentWgslTools)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)..\Dependencies\Naga\$(_DiligentWgslFolder)\naga$(_DiligentWgslSuffix)"
+          Condition="Exists('$(MSBuildThisFileDirectory)..\Dependencies\Naga\$(_DiligentWgslFolder)\naga$(_DiligentWgslSuffix)')"
+          Link="naga$(_DiligentWgslSuffix)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)..\Dependencies\Tint\$(_DiligentWgslFolder)\tint$(_DiligentWgslSuffix)"
+          Condition="Exists('$(MSBuildThisFileDirectory)..\Dependencies\Tint\$(_DiligentWgslFolder)\tint$(_DiligentWgslSuffix)')"
+          Link="tint$(_DiligentWgslSuffix)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
 </Project>

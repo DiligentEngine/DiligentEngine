@@ -53,11 +53,19 @@ public sealed class ExportDriverShaderTests
             Platform = "Web",
             OutputSubdir = "web",
         };
-        // The WGSL cook runs the vendored naga and tint, and the cooker looks for them BESIDE THE
-        // RUNNING BINARY (ShaderPackCooker.ConfigureTools): the editor's and the export tool's
-        // builds copy them in, and a test binary has to do the same. The Beef's case printed SKIP
-        // and returned when they were missing; here they are put where the cook looks.
-        Assert.True(VendorWgslTools(), "the vendored naga and tint for this platform");
+        // The WGSL cook runs naga and tint, and the cooker looks for them BESIDE THE RUNNING
+        // BINARY (ShaderPackCooker.ConfigureTools): the build copies the vendored ones beside every
+        // executable that cooks, this suite among them. naga has no macOS build.
+        if (OperatingSystem.IsMacOS())
+        {
+            return;
+        }
+
+        string suffix = OperatingSystem.IsWindows() ? ".exe" : string.Empty;
+        Assert.True(FileSystem.FileExists(IoPath.Join(FileSystem.ExecutableDirectory,
+            "naga" + suffix)), "the build put naga beside the binary");
+        Assert.True(FileSystem.FileExists(IoPath.Join(FileSystem.ExecutableDirectory,
+            "tint" + suffix)), "the build put tint beside the binary");
 
         ExportResult result = new ExportResult();
         Core.Result exported = ExportDriver.ExportOne(fx.Project, preset, fx.Templates,
@@ -233,63 +241,6 @@ public sealed class ExportDriverShaderTests
             Assert.NotEmpty(source.FragmentSource);
             Assert.True(PakHasSource(kept));
         }
-    }
-
-    /// Copies the vendored naga and tint beside this binary, where the shader pack cooker looks
-    /// for them. False when this platform has no build of them (naga has no macOS one).
-    private static bool VendorWgslTools()
-    {
-        string folder = OperatingSystem.IsWindows()
-            ? "win-x64"
-            : (OperatingSystem.IsMacOS() ? "mac-arm64" : "linux-x86_64");
-        foreach (string tool in (string[])["Naga/naga", "Tint/tint"])
-        {
-            string vendor = tool.Split('/')[0];
-            string name = tool.Split('/')[1] + (OperatingSystem.IsWindows() ? ".exe" : string.Empty);
-            string source = RepositoryPath("Bin", $"{vendor}/bin/{folder}/{name}");
-            if (source.Length == 0)
-            {
-                return false;
-            }
-
-            string beside = IoPath.Join(FileSystem.ExecutableDirectory, name);
-            if (!FileSystem.FileExists(beside))
-            {
-                File.Copy(source, beside);
-                if (!OperatingSystem.IsWindows())
-                {
-                    File.SetUnixFileMode(beside,
-                        UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-                }
-            }
-        }
-
-        return true;
-    }
-
-    /// A file of this repository, folder/relative: found by walking up from the test executable,
-    /// whose build folder moves per configuration. Empty when it is not there.
-    private static string RepositoryPath(string folder, string relative)
-    {
-        string directory = FileSystem.ExecutableDirectory;
-        while (directory.Length != 0)
-        {
-            string candidate = IoPath.Join(directory, folder, relative);
-            if (FileSystem.FileExists(candidate))
-            {
-                return candidate;
-            }
-
-            string? parent = IoPath.GetDirectoryName(directory);
-            if ((parent == null) || (parent == directory))
-            {
-                return string.Empty;
-            }
-
-            directory = parent;
-        }
-
-        return string.Empty;
     }
 
     /// The dist's shader pack, read back.

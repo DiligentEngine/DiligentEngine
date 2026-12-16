@@ -5,6 +5,8 @@
        stderr. -->
 
   <PropertyGroup>
+    <!-- It cooks web shaders: naga and tint beside it (Directory.Build.targets). -->
+    <DiligentWgslTools>true</DiligentWgslTools>
     <RootNamespace>Diligent.Tools.Mcp</RootNamespace>
     <AssemblyName>Diligent.Tools.Mcp</AssemblyName>
     <OutputType>Exe</OutputType>

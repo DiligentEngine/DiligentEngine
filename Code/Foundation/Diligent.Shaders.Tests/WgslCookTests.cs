@@ -10,13 +10,10 @@ namespace Diligent.Shaders.Tests;
 
 /// The WGSL cook driving the real naga and tint binaries.
 ///
-/// These shell out for real. A host without the vendored binaries skips, but the point of
+/// These shell out for real, to the binaries vendored for this platform under Dependencies/Naga
+/// and Dependencies/Tint. A host without them (a Mac has no naga build) skips, but the point of
 /// vendoring them is that a development machine has them, and the browser conformance gate is
 /// only worth anything if it actually runs.
-///
-/// The Beef named the linux-x86_64 binaries outright, so this suite skipped its WGSL half on
-/// Windows even though Bin/Naga and Bin/Tint carry a win-x64 build. The platform's folder is
-/// chosen here instead, which is how the gate comes to run on this machine.
 public class WgslCookTests
 {
     /// A self contained pixel shader: a texture, a sampler and a constant buffer, sampling
@@ -68,10 +65,10 @@ public class WgslCookTests
         OperatingSystem.IsWindows() ? tool + ".exe" : tool;
 
     private static string NagaPath() =>
-        RepositoryPath("Bin", $"Naga/bin/{ToolFolder}/{Executable("naga")}");
+        RepositoryPath("Dependencies", $"Naga/{ToolFolder}/{Executable("naga")}");
 
     private static string TintPath() =>
-        RepositoryPath("Bin", $"Tint/bin/{ToolFolder}/{Executable("tint")}");
+        RepositoryPath("Dependencies", $"Tint/{ToolFolder}/{Executable("tint")}");
 
     private static bool ToolsPresent() =>
         FileExists(NagaPath()) && FileExists(TintPath());

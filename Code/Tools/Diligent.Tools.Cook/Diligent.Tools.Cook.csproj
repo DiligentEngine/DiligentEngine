@@ -4,6 +4,8 @@
        cook, the host database and optionally a per target one beside it. -->
 
   <PropertyGroup>
+    <!-- It cooks web shaders: naga and tint beside it (Directory.Build.targets). -->
+    <DiligentWgslTools>true</DiligentWgslTools>
     <RootNamespace>Diligent.Tools.Cook</RootNamespace>
     <AssemblyName>Diligent.Tools.Cook</AssemblyName>
     <OutputType>Exe</OutputType>

@@ -4,6 +4,8 @@
        editor's Export menu and the MCP host share, and the template subcommands. -->
 
   <PropertyGroup>
+    <!-- It cooks web shaders: naga and tint beside it (Directory.Build.targets). -->
+    <DiligentWgslTools>true</DiligentWgslTools>
     <RootNamespace>Diligent.Tools.Export</RootNamespace>
     <AssemblyName>Diligent.Tools.Export</AssemblyName>
     <OutputType>Exe</OutputType>

@@ -5,6 +5,8 @@
        Editor.Core.Tests keeps its own. -->
 
   <PropertyGroup>
+    <!-- It cooks web shaders: naga and tint beside it (Directory.Build.targets). -->
+    <DiligentWgslTools>true</DiligentWgslTools>
     <RootNamespace>Diligent.Editor.Project.Tests</RootNamespace>
     <AssemblyName>Diligent.Editor.Project.Tests</AssemblyName>
     <OutputType>Exe</OutputType>

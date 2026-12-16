@@ -4,6 +4,8 @@
        exporter does. -->
 
   <PropertyGroup>
+    <!-- It cooks web shaders: naga and tint beside it (Directory.Build.targets). -->
+    <DiligentWgslTools>true</DiligentWgslTools>
     <RootNamespace>Diligent.Tools.ShaderPack</RootNamespace>
     <AssemblyName>Diligent.Tools.ShaderPack</AssemblyName>
     <OutputType>Exe</OutputType>
