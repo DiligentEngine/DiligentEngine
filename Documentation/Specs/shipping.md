@@ -389,6 +389,15 @@ project went (see S3 below). What follows is S2 as built.
   Sky Hopper, Snowline): the tool, an outside save and its revert, and a save during play held
   until play stops, each reload unloading the old code; on NativeSample also an edit with its
   entity selected kept across a reload. A reload takes about 10 s inside a checkout.
+- **Not yet:**
+  - Reload on save turned off (a change said once, not reloaded) is checked only by a unit test,
+    not in a running editor.
+  - The built-in code editor's save reaches a reload through the watch on the project's code, with
+    no hook of its own; a save from it has not been tried.
+  - Each reload's build makes the cook sweep its sources again (about 32 files on NativeSample,
+    the code folder's build output among them); it cooks nothing, but the sweep is wasted.
+  - The MCP host has refused a client whose token hash differed from the file's while the file
+    was unchanged; the refusal now logs both hashes, and the cause is not found.
 
 ## Open questions
 
