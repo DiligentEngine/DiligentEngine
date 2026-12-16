@@ -18,6 +18,12 @@ public readonly record struct PlayerBehaviorClass(string ClassName, string FullN
 /// The player an export publishes: a project generated for the export, under
 /// &lt;project&gt;/.cache/export/&lt;platform&gt;/, that compiles the game in.
 ///
+/// It names the engine as the game's own projects do: the platform's startup and the official
+/// plugins' Engine parts by package, at the version the project pins (DiligentVersion). It sits
+/// under the project, so the project's build settings apply to it, and inside an engine checkout
+/// the project's DiligentFromSource turns those packages into the checkout's projects, as it does
+/// for the game. The project's own parts are referenced by path.
+///
 /// Its Main is one call into the platform's startup, after two things only the generated project
 /// can know. Each part it links registers itself from a module initializer: NativeAOT runs every
 /// compiled module's initializer at startup, but under the JIT a module's runs only when its
@@ -32,21 +38,28 @@ public readonly record struct PlayerBehaviorClass(string ClassName, string FullN
 /// are trimming roots, so their initializers are kept.
 ///
 /// The web player is a browser build: the WebAssembly SDK, Mono compiled ahead of time and
-/// emscripten's link, with the settings the web player's browser/ files give and its page
-/// (wwwroot/) copied beside the project. Its publish makes the site, in wwwroot/ under the output.
+/// emscripten's link, with the settings and the page the web player's browser/ files give (the
+/// package's build files, or imported from the checkout when the engine is its source). Its
+/// publish makes the site, in wwwroot/ under the output.
 public static class PlayerProject
 {
     /// Where the generated players go, under the project.
     public const string ExportDir = ".cache/export";
 
-    /// The startup a desktop player's Main calls, and its project relative to the checkout's Code/.
+    /// The startup a desktop player's Main calls, its package, and its project relative to the
+    /// checkout's Code/.
     public const string DesktopStartupCall = "Diligent.Player.DesktopMain.DesktopPlayerMain.Run";
+
+    public const string DesktopStartupPackage = "Diligent.Player.DesktopMain";
 
     public const string DesktopStartupProject =
         "Player/Diligent.Player.DesktopMain/Diligent.Player.DesktopMain.csproj";
 
-    /// The web player's startup and project, relative to the checkout's Code/ as the desktop's.
+    /// The web player's startup, package and project, relative to the checkout's Code/ as the
+    /// desktop's.
     public const string WebStartupCall = "Diligent.Player.Web.WebPlayerMain.Run";
+
+    public const string WebStartupPackage = "Diligent.Player.Web";
 
     public const string WebStartupProject = "Player/Diligent.Player.Web/Diligent.Player.Web.csproj";
 
@@ -82,8 +95,8 @@ public static class PlayerProject
 
     /// Writes the player for `platform` and answers its project file. `assemblyName` is the
     /// player's own (the dist's executable is named after it); `classes` the game's behaviour
-    /// classes. Refused, with why in `error`, for a platform it cannot publish, a problem with a
-    /// package, or a checkout without the startup.
+    /// classes; `checkout` the engine checkout whose official plugins the project may enable.
+    /// Refused, with why in `error`, for a platform it cannot publish or a problem with a package.
     public static Result Generate(string projectDirectory, ProjectSettings settings, string checkout,
         string platform, string assemblyName, IReadOnlyList<PlayerBehaviorClass> classes,
         out string projectFile, out string error)
@@ -98,15 +111,6 @@ public static class PlayerProject
             return Result.Fail(ErrorCode.NotSupported);
         }
 
-        bool web = platform == WebPlatform;
-        string code = IoPath.Join(checkout, "Code");
-        string startup = IoPath.Join(code, web ? WebStartupProject : DesktopStartupProject);
-        if (!FileSystem.FileExists(startup))
-        {
-            error = $"no player startup in '{code}'";
-            return Result.Fail(ErrorCode.NotFound);
-        }
-
         List<ProjectPackage> packages = [];
         List<string> problems = [];
         ProjectPackages.Packages(projectDirectory, settings, packages, problems);
@@ -116,70 +120,85 @@ public static class PlayerProject
             return Result.Fail(ErrorCode.InvalidArgument);
         }
 
-        List<string> parts = [];
-        EngineCheckout.PluginParts(checkout, settings, parts, platform);
-        ProjectPackages.PartProjects(packages, HostRole.Player, parts);
+        // The official plugins' Engine parts by package: each packs under its project's name.
+        List<string> pluginParts = [];
+        EngineCheckout.PluginParts(checkout, settings, pluginParts, platform);
+        List<string> enginePackages = pluginParts.ConvertAll(AssemblyOf);
+        List<string> gameParts = [];
+        ProjectPackages.PartProjects(packages, HostRole.Player, gameParts);
 
+        bool web = platform == WebPlatform;
         string folder = IoPath.Join(Directory(projectDirectory, platform), assemblyName);
         projectFile = IoPath.Join(folder, $"{assemblyName}.csproj");
         string text = web
-            ? WebProjectText(assemblyName, startup, parts)
-            : ProjectText(assemblyName, startup, parts);
+            ? WebProjectText(assemblyName, enginePackages, gameParts)
+            : ProjectText(assemblyName, enginePackages, gameParts);
+        List<string> parts = [.. enginePackages, .. gameParts];
         if (!WriteIfChanged(projectFile, text)
+            || !WriteIfChanged(IoPath.Join(folder, "Directory.Build.props"), BuildPropsText)
+            || !WriteIfChanged(IoPath.Join(folder, "Directory.Build.targets"), BuildTargetsText)
             || !WriteIfChanged(IoPath.Join(folder, "Program.cs"),
                 ProgramText(web ? WebStartupCall : DesktopStartupCall, parts, classes,
-                    loadPartsAlways: web))
-            || (web && !WritePage(checkout, IoPath.Join(folder, WebSiteFolder), out error)))
+                    loadPartsAlways: web)))
         {
-            if (error.Length == 0)
-            {
-                error = $"could not write the player in '{folder}'";
-            }
-
+            error = $"could not write the player in '{folder}'";
             return Result.Fail(ErrorCode.Internal);
         }
 
         return Result.Ok;
     }
 
-    /// The files of the web player's page, from its project's wwwroot/, and the engine's logo its
-    /// loading card shows.
-    private static bool WritePage(string checkout, string siteFolder, out string error)
+    /// The generated player's build settings, beside its project. The project's own settings come
+    /// first: a Directory.Build file here ends MSBuild's walk up, so each continues it to the
+    /// project's. Then what a project made without the game template lacks: the engine as the
+    /// checkout's source when the project is in one, as the template decides, and otherwise a
+    /// plain refusal when it pins no engine version for the packages.
+    public const string BuildPropsText = """
+        <Project>
+
+          <!-- The project's own settings, then the template's default where it sets none. -->
+          <PropertyGroup>
+            <_DiligentProjectProps>$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)..'))</_DiligentProjectProps>
+          </PropertyGroup>
+          <Import Project="$(_DiligentProjectProps)" Condition="'$(_DiligentProjectProps)' != ''" />
+
+          <PropertyGroup>
+            <DiligentRoot Condition="'$(DiligentRoot)' == ''">$([MSBuild]::GetDirectoryNameOfFileAbove('$(MSBuildThisFileDirectory)', 'Code/DiligentEngine.slnx'))</DiligentRoot>
+            <DiligentFromSource Condition="'$(DiligentFromSource)' == '' and '$(DiligentRoot)' != ''">true</DiligentFromSource>
+          </PropertyGroup>
+
+        </Project>
+
+        """;
+
+    public const string BuildTargetsText = """
+        <Project>
+
+          <!-- The project's own targets, then the engine from source where they did not bring it. -->
+          <PropertyGroup>
+            <_DiligentProjectTargets>$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)..'))</_DiligentProjectTargets>
+          </PropertyGroup>
+          <Import Project="$(_DiligentProjectTargets)" Condition="'$(_DiligentProjectTargets)' != ''" />
+          <Import Project="$(DiligentRoot)/Code/Packages/Diligent.FromSource.targets"
+                  Condition="'$(DiligentFromSource)' == 'true' and '$(_DiligentSourceRoot)' == ''" />
+
+          <Target Name="DiligentPlayerNeedsAnEngineVersion" BeforeTargets="CollectPackageReferences"
+                  Condition="'$(DiligentFromSource)' != 'true' and '$(DiligentVersion)' == ''">
+            <Error Text="The project pins no engine version: set DiligentVersion in its Directory.Packages.props, as the game template does." />
+          </Target>
+
+        </Project>
+
+        """;
+
+    /// The desktop player's project: the startup and the official plugins' parts by package, the
+    /// project's own parts by path, every part a trimming root, NativeAOT for Release, and neither
+    /// symbols nor documentation copied beside it.
+    public static string ProjectText(string assemblyName, IReadOnlyList<string> enginePackages,
+        IReadOnlyList<string> gameParts)
     {
-        error = string.Empty;
-        string page = IoPath.Join(checkout, "Code", IoPath.GetDirectoryName(WebStartupProject)!,
-            WebSiteFolder);
-        List<string> sources = [];
-        _ = FileSystem.ListDirectory(page, (name, isDirectory) =>
-        {
-            if (!isDirectory)
-            {
-                sources.Add(IoPath.Join(page, name.ToString()));
-            }
-        });
-
-        sources.Add(IoPath.Join(checkout, "Data", "Branding", BuildLayout.WebLogoName));
-        foreach (string source in sources)
-        {
-            List<byte> content = [];
-            if (FileSystem.ReadFile(source, content).IsError
-                || !WriteIfChanged(IoPath.Join(siteFolder, IoPath.GetFileName(source)),
-                    Encoding.UTF8.GetString(content.ToArray())))
-            {
-                error = $"could not copy the web page's '{IoPath.GetFileName(source)}'";
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /// The player's project: the startup and every part by path, the parts as trimming roots,
-    /// NativeAOT for Release, and neither symbols nor documentation copied beside it.
-    public static string ProjectText(string assemblyName, string startupProject,
-        IReadOnlyList<string> parts)
-    {
-        ArgumentNullException.ThrowIfNull(parts);
+        ArgumentNullException.ThrowIfNull(enginePackages);
+        ArgumentNullException.ThrowIfNull(gameParts);
         StringBuilder text = new StringBuilder();
         _ = text.Append("<Project Sdk=\"Microsoft.NET.Sdk\">\n\n");
         _ = text.Append("  <PropertyGroup>\n");
@@ -199,25 +218,26 @@ public static class PlayerProject
             "    <AllowedReferenceRelatedFileExtensions>.dll.config</AllowedReferenceRelatedFileExtensions>\n");
         _ = text.Append("    <DebugType>none</DebugType>\n");
         _ = text.Append("  </PropertyGroup>\n\n");
-        AppendReferences(text, startupProject, parts);
+        AppendReferences(text, DesktopStartupPackage, enginePackages, gameParts);
         _ = text.Append("</Project>\n");
         return text.ToString();
     }
 
-    /// The web player's project: a browser build with the web player's settings (its browser/
-    /// props and targets, which gather the native code the references need for the link), the
-    /// startup and every part by path, the parts as trimming roots.
-    public static string WebProjectText(string assemblyName, string startupProject,
-        IReadOnlyList<string> parts)
+    /// The web player's project: a browser build with the web player's settings and page, which
+    /// its package's build files bring; when the engine is the checkout's source there is no
+    /// package, so the same files are imported from the checkout. The references and trimming
+    /// roots are the desktop's.
+    public static string WebProjectText(string assemblyName, IReadOnlyList<string> enginePackages,
+        IReadOnlyList<string> gameParts)
     {
-        ArgumentNullException.ThrowIfNull(parts);
-        // Beside the startup's project, with its separators: MSBuild takes either.
-        int slash = startupProject.LastIndexOfAny(['/', '\\']);
-        string build = $"{startupProject[..(slash + 1)]}browser/{IoPath.GetFileNameWithoutExtension(startupProject)}";
+        ArgumentNullException.ThrowIfNull(enginePackages);
+        ArgumentNullException.ThrowIfNull(gameParts);
+        string fromSource = "'$(DiligentFromSource)' == 'true'";
+        string build = $"$(DiligentRoot)/Code/{IoPath.GetDirectoryName(WebStartupProject)!.Replace('\\', '/')}/browser/{WebStartupPackage}";
         StringBuilder text = new StringBuilder();
         _ = text.Append("<Project Sdk=\"Microsoft.NET.Sdk.WebAssembly\">\n\n");
         _ = text.AppendFormat(CultureInfo.InvariantCulture,
-            "  <Import Project=\"{0}.props\" />\n\n", build);
+            "  <Import Project=\"{0}.props\" Condition=\"{1}\" />\n\n", build, fromSource);
         _ = text.Append("  <PropertyGroup>\n");
         _ = text.Append("    <TargetFramework>net11.0</TargetFramework>\n");
         _ = text.Append("    <OutputType>Exe</OutputType>\n");
@@ -226,22 +246,32 @@ public static class PlayerProject
         _ = text.AppendFormat(CultureInfo.InvariantCulture,
             "    <AssemblyName>{0}</AssemblyName>\n", assemblyName);
         _ = text.Append("    <DebugType>none</DebugType>\n");
+        _ = text.Append("    <DiligentPlayerPage>true</DiligentPlayerPage>\n");
         _ = text.Append("  </PropertyGroup>\n\n");
-        AppendReferences(text, startupProject, parts);
+        AppendReferences(text, WebStartupPackage, enginePackages, gameParts);
         _ = text.AppendFormat(CultureInfo.InvariantCulture,
-            "  <Import Project=\"{0}.targets\" />\n\n", build);
+            "  <Import Project=\"{0}.targets\" Condition=\"{1}\" />\n\n", build, fromSource);
         _ = text.Append("</Project>\n");
         return text.ToString();
     }
 
-    /// The startup and every part by path, and the parts as trimming roots.
-    private static void AppendReferences(StringBuilder text, string startupProject,
-        IReadOnlyList<string> parts)
+    /// The startup and the official plugins' parts by package at the project's engine version, the
+    /// project's own parts by path, and every part a trimming root.
+    private static void AppendReferences(StringBuilder text, string startupPackage,
+        IReadOnlyList<string> enginePackages, IReadOnlyList<string> gameParts)
     {
         _ = text.Append("  <ItemGroup>\n");
         _ = text.AppendFormat(CultureInfo.InvariantCulture,
-            "    <ProjectReference Include=\"{0}\" />\n", startupProject);
-        foreach (string part in parts)
+            "    <PackageReference Include=\"{0}\" Version=\"$(DiligentVersion)\" />\n",
+            startupPackage);
+        foreach (string package in enginePackages)
+        {
+            _ = text.AppendFormat(CultureInfo.InvariantCulture,
+                "    <PackageReference Include=\"{0}\" Version=\"$(DiligentVersion)\" />\n",
+                package);
+        }
+
+        foreach (string part in gameParts)
         {
             _ = text.AppendFormat(CultureInfo.InvariantCulture,
                 "    <ProjectReference Include=\"{0}\" />\n", part);
@@ -249,7 +279,13 @@ public static class PlayerProject
 
         _ = text.Append("  </ItemGroup>\n\n");
         _ = text.Append("  <ItemGroup>\n");
-        foreach (string part in parts)
+        foreach (string package in enginePackages)
+        {
+            _ = text.AppendFormat(CultureInfo.InvariantCulture,
+                "    <TrimmerRootAssembly Include=\"{0}\" />\n", package);
+        }
+
+        foreach (string part in gameParts)
         {
             _ = text.AppendFormat(CultureInfo.InvariantCulture,
                 "    <TrimmerRootAssembly Include=\"{0}\" />\n", AssemblyOf(part));
@@ -308,9 +344,11 @@ public static class PlayerProject
         return text.ToString();
     }
 
-    /// A part's assembly: its project's name.
-    private static string AssemblyOf(string projectFile) =>
-        IoPath.GetFileNameWithoutExtension(projectFile);
+    /// A part's assembly: its project's name, or a package id as it is.
+    private static string AssemblyOf(string part) =>
+        part.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)
+            ? IoPath.GetFileNameWithoutExtension(part)
+            : part;
 
     /// Writes `text` unless the file holds it already, making the folders on the way.
     private static bool WriteIfChanged(string path, string text)

@@ -9,26 +9,63 @@ namespace Diligent.Editor.Project.Tests;
 public sealed class PlayerProjectTests
 {
     [Fact]
-    public void TheProjectLinksTheStartupAndEveryPartAndKeepsThePartsThroughTrimming()
+    public void TheProjectNamesTheEngineByPackageAndTheGameByPathAndKeepsThePartsThroughTrimming()
     {
-        string text = PlayerProject.ProjectText("Lantern", "/engine/Code/Startup.csproj",
-            ["/engine/Code/Plugins/Terrain/Terrain.Engine/Terrain.Engine.csproj",
-                "/game/Code/Lantern/Lantern.Engine/Lantern.Engine.csproj"]);
+        string text = PlayerProject.ProjectText("Lantern", ["Terrain.Engine"],
+            ["/game/Code/Lantern/Lantern.Engine/Lantern.Engine.csproj"]);
 
         Assert.Contains("<AssemblyName>Lantern</AssemblyName>", text, StringComparison.Ordinal);
-        Assert.Contains("<ProjectReference Include=\"/engine/Code/Startup.csproj\" />", text,
+
+        // The engine at the version the project pins; inside a checkout the project's own
+        // settings make these the checkout's projects.
+        Assert.Contains(
+            "<PackageReference Include=\"Diligent.Player.DesktopMain\" Version=\"$(DiligentVersion)\" />",
+            text, StringComparison.Ordinal);
+        Assert.Contains(
+            "<PackageReference Include=\"Terrain.Engine\" Version=\"$(DiligentVersion)\" />", text,
             StringComparison.Ordinal);
         Assert.Contains(
             "<ProjectReference Include=\"/game/Code/Lantern/Lantern.Engine/Lantern.Engine.csproj\" />",
             text, StringComparison.Ordinal);
+        Assert.DoesNotContain("<ProjectReference Include=\"/engine", text, StringComparison.Ordinal);
         Assert.Contains("<TrimmerRootAssembly Include=\"Terrain.Engine\" />", text,
             StringComparison.Ordinal);
         Assert.Contains("<TrimmerRootAssembly Include=\"Lantern.Engine\" />", text,
+            StringComparison.Ordinal);
+        Assert.DoesNotContain("<TrimmerRootAssembly Include=\"Diligent.Player", text,
             StringComparison.Ordinal);
 
         // NativeAOT for Release, said by the project, so it never reaches a referenced project.
         Assert.Contains(
             "<PublishAot Condition=\"'$(Configuration)' == 'Release'\">true</PublishAot>", text,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ThePlayersBuildSettingsContinueToTheProjectsAndFallBackToTheCheckout()
+    {
+        foreach (string text in new[] { PlayerProject.BuildPropsText, PlayerProject.BuildTargetsText })
+        {
+            Assert.Contains("GetPathOfFileAbove", text, StringComparison.Ordinal);
+            Assert.Contains("$(MSBuildThisFileDirectory)..", text, StringComparison.Ordinal);
+        }
+
+        Assert.Contains("'Code/DiligentEngine.slnx'", PlayerProject.BuildPropsText,
+            StringComparison.Ordinal);
+
+        // Imported once: not again when the project's own targets brought it.
+        Assert.Contains("'$(_DiligentSourceRoot)' == ''", PlayerProject.BuildTargetsText,
+            StringComparison.Ordinal);
+        Assert.Contains("pins no engine version", PlayerProject.BuildTargetsText,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void MainLoadsAPackagedPartByItsWholeName()
+    {
+        string text = PlayerProject.ProgramText("Startup.Run", ["Terrain.Engine"], []);
+
+        Assert.Contains("System.Reflection.Assembly.Load(\"Terrain.Engine\")", text,
             StringComparison.Ordinal);
     }
 
@@ -70,20 +107,27 @@ public sealed class PlayerProjectTests
     }
 
     [Fact]
-    public void TheWebProjectIsABrowserBuildWithTheWebPlayersSettings()
+    public void TheWebProjectIsABrowserBuildWithTheWebPlayersSettingsAndPage()
     {
-        string text = PlayerProject.WebProjectText("Lantern",
-            "/engine/Code/Player/Diligent.Player.Web/Diligent.Player.Web.csproj",
+        string text = PlayerProject.WebProjectText("Lantern", [],
             ["/game/Code/Lantern/Lantern.Engine/Lantern.Engine.csproj"]);
 
         Assert.Contains("<Project Sdk=\"Microsoft.NET.Sdk.WebAssembly\">", text,
             StringComparison.Ordinal);
         Assert.Contains(
-            "<Import Project=\"/engine/Code/Player/Diligent.Player.Web/browser/Diligent.Player.Web.props\" />",
+            "<PackageReference Include=\"Diligent.Player.Web\" Version=\"$(DiligentVersion)\" />",
+            text, StringComparison.Ordinal);
+
+        // The package brings the browser settings as its build files; from the checkout's source
+        // there is no package, so the project imports the same files from there.
+        Assert.Contains(
+            "<Import Project=\"$(DiligentRoot)/Code/Player/Diligent.Player.Web/browser/Diligent.Player.Web.props\" Condition=\"'$(DiligentFromSource)' == 'true'\" />",
             text, StringComparison.Ordinal);
         Assert.Contains(
-            "<Import Project=\"/engine/Code/Player/Diligent.Player.Web/browser/Diligent.Player.Web.targets\" />",
+            "<Import Project=\"$(DiligentRoot)/Code/Player/Diligent.Player.Web/browser/Diligent.Player.Web.targets\" Condition=\"'$(DiligentFromSource)' == 'true'\" />",
             text, StringComparison.Ordinal);
+        Assert.Contains("<DiligentPlayerPage>true</DiligentPlayerPage>", text,
+            StringComparison.Ordinal);
         Assert.Contains("<AssemblyName>Lantern</AssemblyName>", text, StringComparison.Ordinal);
         Assert.Contains("<TrimmerRootAssembly Include=\"Lantern.Engine\" />", text,
             StringComparison.Ordinal);

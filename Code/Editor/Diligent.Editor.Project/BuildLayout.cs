@@ -9,10 +9,6 @@ public static class BuildLayout
     /// The stock desktop player's name, and a published player's when its preset names none.
     public const string PlayerBaseName = "Diligent.Player.Desktop";
 
-    /// The engine's logo the web page's loading card shows, staged beside the page. It is a file in
-    /// `Data/Branding`, so it keeps the name the data has.
-    public const string WebLogoName = "diligent-logo.svg";
-
     /// The licences of the third-party components a binary carries, which their notices must go
     /// with: beside every player and editor as they build.
     public const string ThirdPartyNotices = "THIRD-PARTY-NOTICES.txt";
