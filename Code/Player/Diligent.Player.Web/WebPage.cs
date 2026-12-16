@@ -3,7 +3,6 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Diligent.Core.Logging;
 
-using static Diligent.Core.IO.FileSystem;
 using static Diligent.Core.SystemPaths;
 
 namespace Diligent.Player.Web;
@@ -14,8 +13,7 @@ namespace Diligent.Player.Web;
 /// `[LibraryImport("*")]` names a symbol the wasm module itself exports, as Shell.Web's
 /// emscripten entry points do, and every call site is behind an `OperatingSystem.IsBrowser()`
 /// guard: .NET resolves an import at its FIRST CALL, so a desktop build that never calls one never
-/// resolves it. That is the run time split this port uses in place of Beef's `#if
-/// BF_PLATFORM_WASM`.
+/// resolves it: a run time split, where a compile time one would need a second project.
 internal static partial class WebPage
 {
     /// `?profile-overlay` in the page's address: the profiler overlay from the start, as the
@@ -23,28 +21,20 @@ internal static partial class WebPage
     public static bool WantsProfilerOverlay =>
         OperatingSystem.IsBrowser() && (PageWantsProfilerOverlay() != 0);
 
-    /// Saves outlive the page: the user data directory (where a game's save and the user's
-    /// settings live) is mounted over the browser's IndexedDB, and what the page stored there
-    /// before is loaded into it, before the game starts reading it. Writers then push changes back
-    /// with PersistUserData. Synchronous under ASYNCIFY, as the fetches are.
-    public static void MountUserData()
+    /// Saves outlive the page: the page (wwwroot/main.js) mounted the user data directory (where a
+    /// game's save and the user's settings live) over the browser's IndexedDB and loaded what it
+    /// stored there before, ahead of Main, because loading is asynchronous and nothing in wasm can
+    /// wait for it. This sets what pushes later writes back, and says where the data is.
+    public static void KeepUserData()
     {
         if (!OperatingSystem.IsBrowser())
         {
             return;
         }
 
-        string directory = GetUserDataDirectory();
-        _ = CreateDirectory(directory);
-        MountUserDataAt(directory);
-        while (UserDataLoaded() == 0)
-        {
-            Sleep(10);
-        }
-
         UserDataPersister = PersistUserDataNow;
         GlobalLogger.Log(LogLevel.Information,
-            $"Player: user data at '{directory}' ({((UserDataPersistent() != 0) ? "kept in the browser's storage" : "in memory for this page")})");
+            $"Player: user data at '{GetUserDataDirectory()}' ({((UserDataPersistent() != 0) ? "kept in the browser's storage" : "in memory for this page")})");
     }
 
     /// `?trace` in the page's address turns on the input trace: the input path logs what it
@@ -76,15 +66,6 @@ internal static partial class WebPage
         }
     }
 
-    [LibraryImport("*", EntryPoint = "diligent_mount_user_data",
-        StringMarshalling = StringMarshalling.Utf8)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    private static partial void MountUserDataAt(string path);
-
-    [LibraryImport("*", EntryPoint = "diligent_user_data_loaded")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    private static partial int UserDataLoaded();
-
     [LibraryImport("*", EntryPoint = "diligent_user_data_persistent")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     private static partial int UserDataPersistent();
@@ -108,63 +89,4 @@ internal static partial class WebPage
     [LibraryImport("*", EntryPoint = "diligent_page_wants_profiler_overlay")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     private static partial int PageWantsProfilerOverlay();
-
-    [LibraryImport("*", EntryPoint = "emscripten_sleep")]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    private static partial void Sleep(uint milliseconds);
-}
-
-/// Pulling the player's dist files out of the serving folder and into the browser's in memory
-/// filesystem.
-///
-/// WHY THE PLAYER FETCHES AT ALL, when the web samples do not: a sample bakes its data into the
-/// package with emcc's --preload-file, because it knows at LINK time exactly what it needs. The
-/// player is one generic binary that runs whichever game is served beside it, so its Content.pak
-/// cannot be baked in. It fetches instead, and skips anything a build did manage to preload.
-///
-/// Synchronous, which only works because the link enables ASYNCIFY: emscripten_wget yields to the
-/// browser while the request runs and resumes here when it lands. Without that flag these calls
-/// hang the page.
-internal static partial class WebDist
-{
-    /// Fetches `name` from the serving folder to the same name locally.
-    ///
-    /// A file that is already there was preloaded into the package, so this leaves it alone: that
-    /// is what lets one entry point serve both a preloaded bundle and a fetched dist.
-    public static void Fetch(string name)
-    {
-        if (FileExists(name))
-        {
-            return;
-        }
-
-        _ = FetchAs(name, name);
-
-        if (!FileExists(name))
-        {
-            GlobalLogger.Log(LogLevel.Error,
-                $"Player: could not fetch '{name}' from the serving folder. Is it next to the player page?");
-        }
-    }
-
-    /// Fetches `source` and saves it locally as `destination`, answering whether it arrived.
-    ///
-    /// The rename is the point: it lets a variant file be mounted under the name the loader
-    /// already opens, so nothing downstream has to know a variant was chosen.
-    public static bool FetchAs(string source, string destination)
-    {
-        if (OperatingSystem.IsBrowser())
-        {
-            _ = Wget(source, destination);
-        }
-
-        return FileExists(destination);
-    }
-
-    /// Returns int, not void: emscripten.h declares it void but libhtml5.a defines it returning
-    /// i32, and wasm-ld warns on the mismatch.
-    [LibraryImport("*", EntryPoint = "emscripten_wget",
-        StringMarshalling = StringMarshalling.Utf8)]
-    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    private static partial int Wget(string url, string file);
 }

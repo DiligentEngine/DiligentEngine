@@ -1,0 +1,62 @@
+<Project>
+
+  <!-- The browser build's items and targets, beside Diligent.Player.Web.props: the WebGPU
+       binding's native half, the page's script fingerprinting, and the native archives of
+       everything the executable references, gathered for emscripten's link. -->
+
+  <ItemGroup>
+    <!-- Named wgpu_native so Mono tables a P/Invoke module of that name for wgpu.Net's imports,
+         and the definer of the wgpu-native extensions a browser has none of, which a build that
+         does not trim leaves undefined at the link. The binding's own file, not a copy; see its
+         comment. -->
+    <NativeFileReference Include="$(MSBuildThisFileDirectory)../../../../Dependencies/wgpu-Net/native/wgpu_native.c" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <StaticWebAssetFingerprintPattern Include="JS" Pattern="*.js" Expression="#[.{fingerprint}]!" />
+  </ItemGroup>
+
+  <!-- The host's half of GetWasmNativeArchives (Code/Directory.Build.targets): collect the
+       closure and give it to the SDK before the step that reads it. Only a project that builds
+       native code needs this, which means a browser host; a library is built for the host, not on
+       its own. -->
+  <Target Name="DiligentCollectWasmNativeArchives"
+          BeforeTargets="_PrepareForBrowserWasmBuildNative"
+          Condition="'$(WasmBuildNative)' == 'true'">
+    <MSBuild Projects="@(ProjectReference)"
+             Targets="GetWasmNativeArchives"
+             SkipNonexistentTargets="true"
+             Condition="'@(ProjectReference)' != ''">
+      <Output TaskParameter="TargetOutputs" ItemName="_DiligentWasmArchiveClosure" />
+    </MSBuild>
+
+    <RemoveDuplicates Inputs="@(_DiligentWasmArchiveClosure)">
+      <Output TaskParameter="Filtered" ItemName="_DiligentWasmArchiveUnique" />
+    </RemoveDuplicates>
+
+    <ItemGroup>
+      <NativeFileReference Include="@(_DiligentWasmArchiveUnique)" />
+    </ItemGroup>
+
+    <!-- THE MODULE NAMES THE BINDINGS IMPORT, beside the file names the SDK takes. The SDK's
+         P/Invoke table names each linked file's module after its FILE NAME, so libstb_truetype.a
+         made a module "libstb_truetype" with nothing in it while the binding imports
+         "stb_truetype", which had no entry at all: every call threw with the bare module name
+         ("Error: stb_truetype"), and miniaudio reported no backend for the same reason. wgpu
+         escaped it only because its reference is wgpu_native.c. A binding's library name is its
+         archive's name without "lib", so that is the default; an archive whose module is named
+         otherwise says so with PInvokeModule metadata (Recast and Detour's five archives serve
+         the one module "recastnavigation-c"). A name nothing imports is harmless. -->
+    <ItemGroup>
+      <_DiligentPInvokeModule Include="%(_DiligentWasmArchiveUnique.PInvokeModule)"
+                              Condition="'%(_DiligentWasmArchiveUnique.PInvokeModule)' != ''" />
+      <_DiligentPInvokeModule Include="$([System.Text.RegularExpressions.Regex]::Replace('%(_DiligentWasmArchiveUnique.Filename)', '^lib', ''))"
+                              Condition="'%(_DiligentWasmArchiveUnique.PInvokeModule)' == ''" />
+      <_WasmPInvokeModules Include="@(_DiligentPInvokeModule)" />
+    </ItemGroup>
+
+    <Message Importance="high"
+             Text="Diligent: linking @(_DiligentWasmArchiveUnique->Count()) native archive(s) from the reference graph: @(_DiligentWasmArchiveUnique->'%(Filename)', ', ')" />
+  </Target>
+
+</Project>

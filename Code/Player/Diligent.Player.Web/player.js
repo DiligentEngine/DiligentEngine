@@ -1,45 +1,22 @@
 // The web player's calls into the page, linked with --js-library. A library function names what
-// it uses (__deps), so the link keeps FS and IDBFS and its minifier renames them consistently,
-// which an eval'd string could not survive.
+// it uses (__deps), so the link keeps FS and its minifier renames it consistently, which an eval'd
+// string could not survive.
 addToLibrary({
-  // The user data directory (a game's save, the user's settings) mounted over the browser's
-  // IndexedDB, and what the page stored there before loaded into it. Module.userDataLoaded says
-  // when; Module.userDataPersistent says the browser kept the mount (a private window that
-  // refuses IndexedDB keeps the directory in memory for the page).
-  diligent_mount_user_data__deps: ['$FS', '$IDBFS', '$UTF8ToString'],
-  diligent_mount_user_data: function (path) {
-    var dir = UTF8ToString(path);
-    Module.userDataLoaded = false;
-    try {
-      FS.mount(IDBFS, {}, dir);
-    } catch (error) {
-      console.warn('saves will last this page only: ' + error);
-      Module.userDataLoaded = true;
-      return;
-    }
-    FS.syncfs(true, function (error) {
-      if (error) {
-        console.warn('saves will last this page only: ' + error);
-      } else {
-        Module.userDataPersistent = true;
-      }
-      Module.userDataLoaded = true;
-    });
-  },
-  diligent_user_data_loaded: function () { return Module.userDataLoaded ? 1 : 0; },
-  diligent_user_data_persistent: function () { return Module.userDataPersistent ? 1 : 0; },
+  // Whether the page (main.js) mounted the user data directory over the browser's IndexedDB; a
+  // private window that refuses it keeps the directory in memory for the page.
+  diligent_user_data_persistent: function () { return globalThis.diligentUserDataPersistent ? 1 : 0; },
 
   // What changed under the mount, pushed to the page's storage; finishes in the background.
   diligent_persist_user_data__deps: ['$FS'],
   diligent_persist_user_data: function () {
-    if (Module.userDataPersistent) {
+    if (globalThis.diligentUserDataPersistent) {
       FS.syncfs(false, function (error) {
         if (error) console.warn('user data was not saved to the browser storage: ' + error);
       });
     }
   },
 
-  // `?trace` in the page's address: the input trace is wanted (shell.html shows it).
+  // `?trace` in the page's address: the input trace is wanted (index.html shows it).
   diligent_page_wants_input_trace: function () {
     return new URLSearchParams(location.search).has('trace') ? 1 : 0;
   },
@@ -50,7 +27,7 @@ addToLibrary({
     return new URLSearchParams(location.search).has('profile-overlay') ? 1 : 0;
   },
 
-  // The page's loading card (shell.html) stays up until the game runs; a page without one has
+  // The page's loading card (index.html) stays up until the game runs; a page without one has
   // nothing to update.
   diligent_page_game_running: function () {
     if (typeof loading !== 'undefined' && loading.done) loading.done();

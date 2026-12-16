@@ -1,42 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
 
-  <!-- The BROWSER entry for WebScene, over the same shared app the desktop entry runs.
+  <!-- The BROWSER entry for WebScene, over the same shared app the desktop entry runs. What a
+       browser build needs is the web player's (its browser/ props and targets, which say why each
+       setting is there); what this one adds is its data, embedded in the module. -->
 
-       Every load bearing property here is WebTriangle's, and PORT_STATUS decision 25 records how
-       each was found: UseMonoRuntime because .NET 11's browser-wasm defaults to a CoreCLR flavour
-       emscripten cannot relink; RunAOTCompilation because Shell.Web hands the browser a function
-       pointer per listener and the interpreter has no trampoline for that signature;
-       EmccExtraCFlags and EmccExtraLDFlags as PROPERTIES, since as items MSBuild drops them
-       silently; and WasmCachePath on the system drive, where a port fetch can write and where
-       emscripten's own relpath between its sources and the port build directory does not cross a
-       mount.
-
-       WHAT THIS ONE ADDS, and all of it the full engine rather than the triangle:
-       the embedded data and the wasm stack. -->
+  <Import Project="..\..\Player\Diligent.Player.Web\browser\Diligent.Player.Web.props" />
 
   <PropertyGroup>
     <RootNamespace>Diligent.Samples.WebScene.Web</RootNamespace>
     <AssemblyName>Diligent.Samples.WebScene.Web</AssemblyName>
     <OutputType>Exe</OutputType>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
 
-    <UseMonoRuntime>true</UseMonoRuntime>
-    <WasmBuildNative>true</WasmBuildNative>
-    <RunAOTCompilation>true</RunAOTCompilation>
-    <InvariantGlobalization>true</InvariantGlobalization>
-
-    <WasmCachePath>$([System.Environment]::GetFolderPath(SpecialFolder.LocalApplicationData))/DiligentEngine/emscripten-cache</WasmCachePath>
-
-<NoWarn>$(NoWarn);IDE0005</NoWarn>
+    <NoWarn>$(NoWarn);IDE0005</NoWarn>
   </PropertyGroup>
 
   <PropertyGroup>
     <!-- The minimal data tree this package carries, staged by the target below. A SAMPLE bakes
          its data INTO THE MODULE with emcc's embed-file option, because it knows at link time exactly
-         what it needs;
-         the player fetches instead, being one generic binary that runs whichever game is served
-         beside it (see WebDist). Both land the same layout, so the engine's one discovery walk
+         what it needs; the web player's page fetches instead, the player running whichever game
+         is served beside it. Both land the same layout, so the engine's one discovery walk
          finds Data/.dataroot in a browser exactly as it does on disk. -->
     <!-- OFF ArtifactsPath, which this tree sets in Directory.Build.props and which is therefore
          set while this project body evaluates. IntermediateOutputPath is NOT: the common targets
@@ -53,45 +36,17 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <EmccExtraCFlags>--use-port=emdawnwebgpu:cpp_bindings=false</EmccExtraCFlags>
-
-    <!-- emdawnwebgpu has to be on BOTH halves: it supplies webgpu.h at compile time and the
-         navigator.gpu binding at link time.
-
-         NO SUSPEND MECHANISM AT ALL, which is the point of the device adoption this page does.
-         Every WebGPU future on the web resolves from a MICROTASK that cannot run while wasm
-         spins, so the engine used to need its stack unwound to request a device, and nothing on
-         this toolchain can unwind a Mono one: `-s ASYNCIFY` will not link against .NET 11's new
-         wasm exception handling, links with that off and then breaks Mono's startup by wrapping
-         its exports in JS, and `-s JSPI` promises only main while .NET enters through
-         mono_wasm_invoke_jsexport. PORT_STATUS has all four measurements. The page awaits the
-         adapter and device instead and hands the device over, the backend adopts it, and nothing
-         inside wasm waits on anything.
-
-         The wasm stack is 2 MB because emscripten's 64 KB default is sized for tiny demos and
-         engine startup overflows it immediately, taking the tab down with no JS exception to
-         read.
-
-         -lwebsocket.js because the engine's networking is in the graph whether or not this scene
-         opens a socket, and the link would otherwise end on an undefined websocket symbol.
-
-         EMBED, NOT PRELOAD (emcc's embed-file option rather than preload-file). A preload is a separate dotnet.native.data the generated
-         loader fetches as the module starts, and under .NET 11's loader that fetch can never
-         succeed: the module ends `var fetch = fetch || undefined;`, a module level var that
+    <!-- EMBED, NOT PRELOAD (emcc's embed-file option rather than preload-file). A preload is a
+         separate dotnet.native.data the generated loader fetches as the module starts, and under
+         .NET 11's loader that fetch can never succeed: the module ends `var fetch = fetch || undefined;`, a module level var that
          shadows the browser's fetch until the runtime assigns its replacement later in the same
          startup, so the loader called undefined and said "Network Error: dotnet.native.data"
          without a request leaving the page. Nor can the page hand the package over: .NET calls
          the factory with a FUNCTION for Module, so getPreloadedPackage from withModuleConfig is
          not on it yet. Embedded, the three files are in the module's own data and nothing is
          fetched; the module is 3 MB larger, which is what the package weighed. -->
-    <EmccExtraLDFlags>--use-port=emdawnwebgpu:cpp_bindings=false -lwebsocket.js -s STACK_SIZE=2097152 -s ALLOW_MEMORY_GROWTH=1 --embed-file "$(WebSceneDataStage)/Data"@Data</EmccExtraLDFlags>
+    <EmccExtraLDFlags>$(EmccExtraLDFlags) --embed-file "$(WebSceneDataStage)/Data"@Data</EmccExtraLDFlags>
   </PropertyGroup>
-
-  <ItemGroup>
-    <!-- The binding's own file, not a copy: it names the P/Invoke module wgpu.Net imports and
-         defines the wgpu-native extensions a browser has none of. See its comment. -->
-    <NativeFileReference Include="..\..\..\Dependencies\wgpu-Net\native\wgpu_native.c" />
-  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Samples.WebScene.App\Diligent.Samples.WebScene.App.csproj" />
@@ -99,10 +54,6 @@
     <ProjectReference Include="..\..\Foundation\Diligent.RHI.WebGPU\Diligent.RHI.WebGPU.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Web\Diligent.Runtime.Web.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Shell.Web\Diligent.Shell.Web.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <StaticWebAssetFingerprintPattern Include="JS" Pattern="*.js" Expression="#[.{fingerprint}]!" />
   </ItemGroup>
 
   <!-- Stages the three files the module embeds, BEFORE the link reads them.
@@ -130,5 +81,7 @@
           DestinationFiles="@(_WebSceneDataFile->'$(WebSceneDataStage)\%(StagePath)')"
           SkipUnchangedFiles="true" />
   </Target>
+
+  <Import Project="..\..\Player\Diligent.Player.Web\browser\Diligent.Player.Web.targets" />
 
 </Project>

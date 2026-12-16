@@ -1,0 +1,53 @@
+<Project>
+
+  <!-- WHAT A BROWSER BUILD OF THE ENGINE NEEDS, for any executable that runs it in a page: the
+       generated web player imports this, and so do the web samples. Each setting was found the
+       hard way, and PORT_STATUS decision 25 records how:
+
+       - UseMonoRuntime, because .NET 11's browser-wasm defaults to a CoreCLR flavour emscripten
+         cannot relink;
+       - RunAOTCompilation, because the web shell hands the browser a function pointer per listener
+         and the interpreter has no trampoline for that signature;
+       - EmccExtraCFlags and EmccExtraLDFlags as PROPERTIES, since as items MSBuild drops them
+         silently;
+       - WasmCachePath under the user's local data: fetching the port writes into the cache, which
+         the SDK ships read-only (under Program Files on Windows; EM_CACHE does not help, the
+         targets set it from this property). And it has to be on the emscripten SDK's drive:
+         building a port takes os.path.relpath between emscripten's sources and the port's build
+         directory, which raises on Windows across drives. LOCALAPPDATA is on the system drive,
+         where the SDK is. The first build fills it, rebuilding emscripten's system libraries once.
+         -->
+
+  <PropertyGroup>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <UseMonoRuntime>true</UseMonoRuntime>
+    <WasmBuildNative>true</WasmBuildNative>
+    <RunAOTCompilation>true</RunAOTCompilation>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <WasmCachePath>$([System.Environment]::GetFolderPath(SpecialFolder.LocalApplicationData))/DiligentEngine/emscripten-cache</WasmCachePath>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- emdawnwebgpu has to be on BOTH halves: it supplies webgpu.h at compile time and the
+         navigator.gpu binding at link time. -->
+    <EmccExtraCFlags>--use-port=emdawnwebgpu:cpp_bindings=false</EmccExtraCFlags>
+
+    <!-- NO SUSPEND MECHANISM AT ALL. Every WebGPU future on the web resolves from a MICROTASK
+         that cannot run while wasm spins, and nothing on this toolchain can unwind a Mono stack:
+         `-s ASYNCIFY` will not link against .NET 11's wasm exception handling, links with that off
+         and then breaks Mono's startup, and `-s JSPI` promises only main while .NET enters through
+         mono_wasm_invoke_jsexport. The page awaits whatever must be waited for (the device, the
+         dist, the stored user data) before Main instead.
+
+         The wasm stack is 2 MB because emscripten's 64 KB default is sized for tiny demos and
+         engine startup overflows it immediately, taking the tab down with no JS exception to
+         read.
+
+         -lwebsocket.js because the engine's networking is in the graph whether or not a game
+         opens a socket; -lidbfs.js for the user data the web player keeps in the browser's
+         storage; player.js for the web player's calls into its page (a function nothing calls is
+         not linked). -->
+    <EmccExtraLDFlags>--use-port=emdawnwebgpu:cpp_bindings=false -lwebsocket.js -lidbfs.js -s STACK_SIZE=2097152 -s ALLOW_MEMORY_GROWTH=1 --js-library "$(MSBuildThisFileDirectory)../player.js"</EmccExtraLDFlags>
+  </PropertyGroup>
+
+</Project>
