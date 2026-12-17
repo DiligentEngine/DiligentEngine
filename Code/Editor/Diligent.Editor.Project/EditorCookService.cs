@@ -443,7 +443,7 @@ public sealed class EditorCookService : IDisposable
             Post(planned);
         }
 
-        m_worker = Task.Run(() =>
+        m_worker = StartWorker(() =>
         {
             CookProgress progress = new CookProgress
             {
@@ -755,7 +755,7 @@ public sealed class EditorCookService : IDisposable
         CookPlan plan = m_plan;
         Guid[] roots = [.. m_planRoots];
         bool force = m_planForce;
-        m_worker = Task.Run(() =>
+        m_worker = StartWorker(() =>
         {
             if (roots.Length == 0)
             {
@@ -891,6 +891,12 @@ public sealed class EditorCookService : IDisposable
             m_queue.Add(message);
         }
     }
+
+    /// A phase on a thread of its own. Not the shared pool's: a cook runs long and blocks, and where
+    /// other work has every pool thread it would wait to start with nothing to say why.
+    private static Task StartWorker(Action phase) =>
+        Task.Factory.StartNew(phase, CancellationToken.None, TaskCreationOptions.LongRunning,
+            TaskScheduler.Default);
 
     private void JoinWorker()
     {

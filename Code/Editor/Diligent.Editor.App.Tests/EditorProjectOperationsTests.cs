@@ -54,6 +54,40 @@ public class EditorProjectOperationsTests
         Assert.Equal(2ul, bench.Cook.Revision);
     }
 
+    /// A cook has threads of its own: it runs while other work has every thread of the shared pool.
+    [Fact]
+    public void ACookRunsWhileTheSharedPoolIsBusy()
+    {
+        using Bench bench = new Bench("mcp_ops_cook_busy");
+        EditorProjectOperations ops = new EditorProjectOperations(bench.Seams());
+        ThreadPool.GetMinThreads(out int threads, out _);
+        using ManualResetEventSlim release = new ManualResetEventSlim();
+        using CountdownEvent left = new CountdownEvent(threads * 2);
+        for (int i = 0; i < threads * 2; i++)
+        {
+            _ = ThreadPool.UnsafeQueueUserWorkItem(_ =>
+            {
+                release.Wait(CancellationToken.None);
+                _ = left.Signal();
+            }, null);
+        }
+
+        CookOutcome outcome = default;
+        StringBuilder error = new StringBuilder();
+        OperationStep step;
+        try
+        {
+            step = Drive(bench, call => ops.Cook(call, false, ref outcome, error), out _);
+        }
+        finally
+        {
+            release.Set();
+            left.Wait(TestContext.Current.CancellationToken);
+        }
+
+        Assert.Equal(OperationStep.Finished, step);
+    }
+
     [Fact]
     public void AnImportRunsTheTwoPhasePathAndLandsItsStream()
     {
