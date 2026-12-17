@@ -65,7 +65,7 @@ public sealed class CutawayWall : EntityBehavior
         MeshComponentManager? meshes = scene.GetSystem<MeshComponentManager>();
         if ((meshes != null) && meshes.Has(Entity))
         {
-            meshes.Get(Entity).Fade = m_fade;
+            meshes.Edit(Entity).Fade = m_fade;
         }
     }
 
