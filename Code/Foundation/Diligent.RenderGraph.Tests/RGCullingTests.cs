@@ -499,4 +499,65 @@ public class RGCullingTests
         Assert.True(graph.Compile().IsOk);
         Assert.Equal(0, graph.CulledPassCount);
     }
+
+    /// A chain of `length` passes, each reading what the one before it wrote, the last one kept.
+    private static void DeclareChain(RenderGraph graph, int length)
+    {
+        graph.BeginFrame(0);
+        RGHandle previous = RGHandle.Invalid;
+        for (int i = 0; i < length; i++)
+        {
+            RGHandle read = previous;
+            RGHandle written = graph.CreateTransient($"Target{i}",
+                new RGTextureDesc(TextureFormat.RGBA8Unorm));
+            bool last = i == (length - 1);
+            _ = graph.AddRenderPass($"Pass{i}", builder =>
+            {
+                if (read.IsValid)
+                {
+                    _ = builder.ReadTexture(read);
+                }
+
+                _ = builder.SetColorTarget(0, written, LoadOp.Clear, StoreOp.Store);
+                if (last)
+                {
+                    _ = builder.NeverCull();
+                }
+            });
+            previous = written;
+        }
+    }
+
+    /// Compiling happens every frame, so what it works in is kept and it makes no garbage.
+    [Fact]
+    public void CompilingAgainAllocatesNothing()
+    {
+        using RenderGraph graph = new RenderGraph(null);
+        DeclareChain(graph, 6);
+        Assert.True(graph.Compile().IsOk);
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        bool compiled = graph.Compile().IsOk;
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.True(compiled);
+        Assert.Equal(0, allocated);
+    }
+
+    /// What is kept from a longer frame is not read by a shorter one, nor the other way.
+    [Fact]
+    public void AFrameOfAnotherLengthOrdersItsOwnPasses()
+    {
+        using RenderGraph graph = new RenderGraph(null);
+        foreach (int length in new[] { 5, 2, 7 })
+        {
+            DeclareChain(graph, length);
+            Assert.True(graph.Compile().IsOk);
+            Assert.Equal(0, graph.CulledPassCount);
+            for (int i = 0; i < length; i++)
+            {
+                Assert.Equal(i, OrderOf(graph, $"Pass{i}"));
+                Assert.Equal((i == 0) ? 0 : 1, graph.Passes[i].Dependencies.Count);
+            }
+        }
+    }
 }
