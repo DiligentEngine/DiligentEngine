@@ -1052,29 +1052,7 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
 
         foreach (KeyValuePair<ulong, MultiMeshSet> pair in m_multiMeshSets)
         {
-            MultiMeshSet set = pair.Value;
-            for (int r = 0; r < MultiMeshSet.MaxFramesInFlight; r++)
-            {
-                if (set.InstanceBindGroups[r].IsValid)
-                {
-                    m_device.DestroyBindGroup(ref set.InstanceBindGroups[r]);
-                }
-            }
-
-            if (set.InstanceBuffer.IsValid)
-            {
-                m_device.DestroyBuffer(ref set.InstanceBuffer);
-            }
-
-            if (set.OffsetsBuffer.IsValid)
-            {
-                m_device.DestroyBuffer(ref set.OffsetsBuffer);
-            }
-
-            if (set.SetBuffer.IsValid)
-            {
-                m_device.DestroyBuffer(ref set.SetBuffer);
-            }
+            ReleaseMultiMeshSet(pair.Value);
         }
 
         m_multiMeshSets.Clear();

@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Diligent.Core;
+using Diligent.Materials;
 using Diligent.Profiling;
 using Diligent.RHI;
 
@@ -65,8 +67,8 @@ public sealed partial class MeshRenderer
         }
     }
 
-    /// A test readback of a set's InstanceSet block for one REGION: its fade window, its count
-    /// and its pick id.
+    /// A test readback of a set's first InstanceSet block for one REGION: its fade window, its
+    /// count, its pick id and its own material's row.
     public unsafe bool ReadMultiMeshInstanceSet(ulong key, uint region,
         out MeshInstanceSetData block)
     {
@@ -87,7 +89,7 @@ public sealed partial class MeshRenderer
             return false;
         }
 
-        block = *(MeshInstanceSetData*)(mapped + (region * ViewSlot));
+        block = *(MeshInstanceSetData*)(mapped + (region * set.Blocks * ViewSlot));
         m_device.Unmap(set.SetBuffer);
         return true;
     }
@@ -225,21 +227,24 @@ public sealed partial class MeshRenderer
         return true;
     }
 
+    /// Releases a set's bind groups, which are then made again before it draws (the device keeps
+    /// them while frames in flight use them).
+    private void ReleaseSetGroups(MultiMeshSet set)
+    {
+        foreach (BindGroupHandle made in set.Groups)
+        {
+            BindGroupHandle group = made;
+            m_device.DestroyBindGroup(ref group);
+        }
+
+        set.Groups.Clear();
+        set.GroupsOffsets = BufferHandle.Invalid;
+    }
+
     /// Releases one set's GPU objects (the device keeps them while frames in flight use them).
     private void ReleaseMultiMeshSet(MultiMeshSet set)
     {
-        for (int r = 0; r < MultiMeshSet.MaxFramesInFlight; r++)
-        {
-            if (!set.InstanceBindGroups[r].IsValid)
-            {
-                continue;
-            }
-
-            m_device.DestroyBindGroup(ref set.InstanceBindGroups[r]);
-        }
-
-        set.ActiveInstanceBindGroup = BindGroupHandle.Invalid;
-
+        ReleaseSetGroups(set);
         if (set.InstanceBuffer.IsValid)
         {
             m_device.DestroyBuffer(ref set.InstanceBuffer);
@@ -257,7 +262,18 @@ public sealed partial class MeshRenderer
 
         set.Capacity = 0;
         set.OffsetsCapacity = 0;
-        set.GroupsOffsets = BufferHandle.Invalid;
+        set.Blocks = 0;
+    }
+
+    /// The material a set's InstanceSet block is for, and the slot its overrides are by: the set's
+    /// own for block nought (the default one when it has none), its submesh slot's for the rest,
+    /// null for an empty slot.
+    private Material? SetBlockMaterial(MultiMeshRenderData multiMesh, uint block, out uint slot)
+    {
+        slot = (block == 0) ? 0 : block - 1;
+        return (block == 0)
+            ? multiMesh.Material ?? m_defaultMaterial
+            : multiMesh.SubmeshMaterials.Span[(int)slot];
     }
 
     /// Drops the sets whose last extraction is further back than the eviction window.
@@ -300,6 +316,7 @@ public sealed partial class MeshRenderer
 
         uint regions = System.Math.Min(m_framesInFlight, MultiMeshSet.MaxFramesInFlight);
         uint region = m_frameIndex % regions;
+        set.Region = region;
 
         // The whole list when the item carries one: a faded set draws a prefix of it.
         uint uploadCount = System.Math.Max(multiMesh.InstanceCount, multiMesh.UploadCount);
@@ -313,11 +330,18 @@ public sealed partial class MeshRenderer
         }
 
         set.Count = multiMesh.InstanceCount;
+        uint blocks = 1 + (uint)multiMesh.SubmeshMaterialCount;
+        if ((!set.SetBuffer.IsValid || (set.Blocks != blocks)) && !MakeSetBlocks(set, blocks))
+        {
+            return;
+        }
 
         // This frame's InstanceSet, in its own region so the GPU's read of the last frame's is
         // untouched: the fade window, the count each instance's rank divides by (the whole list,
-        // of which a faded set draws a prefix), and the one entity the set picks as.
-        if (set.SetBuffer.IsValid)
+        // of which a faded set draws a prefix), the one entity the set picks as, and the row of the
+        // block's material.
+        CollectionsMarshal.SetCount(set.Rows, (int)blocks);
+        CollectionsMarshal.AsSpan(set.Rows).Clear();
         {
             byte* mapped = (byte*)m_device.Map(set.SetBuffer);
             if (mapped != null)
@@ -331,7 +355,21 @@ public sealed partial class MeshRenderer
                     PickGeneration = EntityTag.Generation(multiMesh.EntityId),
                 };
 
-                *(MeshInstanceSetData*)(mapped + (region * ViewSlot)) = block;
+                for (uint b = 0; b < blocks; b++)
+                {
+                    block.MaterialRow = 0;
+                    if (SetBlockMaterial(multiMesh, b, out uint slot) is Material material)
+                    {
+                        MaterialInstance instance = InstanceFor(multiMesh, slot, material);
+                        block.MaterialRow = InTable(instance)
+                            ? instance.Table.ConstantsRow + 1
+                            : 0;
+                    }
+
+                    set.Rows[(int)b] = block.MaterialRow;
+                    *(MeshInstanceSetData*)(mapped + (((region * blocks) + b) * ViewSlot)) = block;
+                }
+
                 m_device.Unmap(set.SetBuffer);
             }
         }
@@ -378,9 +416,9 @@ public sealed partial class MeshRenderer
             return;
         }
 
-        // A set one group per region, each over its own slice of the instance buffer so the
-        // shader's Instances[i] indexes within the bound region, with that region's InstanceSet
-        // and the set's draw offsets: its own when skinned, the shared ramp when not, a window of
+        // Set one groups per region, each over its own slice of the instance buffer so the
+        // shader's Instances[i] indexes within the bound region, one for each InstanceSet block,
+        // with the set's draw offsets: its own when skinned, the shared ramp when not, a window of
         // one part bound at the draw's part by its dynamic offset. Made again when any of them
         // changes.
         BufferHandle offsets = set.Skinned ? set.OffsetsBuffer : m_rampBuffer;
@@ -388,30 +426,41 @@ public sealed partial class MeshRenderer
             * (ulong)Unsafe.SizeOf<MeshDrawOffsets>();
         if (set.InstanceBuffer.IsValid && offsets.IsValid
             && ((set.GroupsOffsets != offsets) || (set.GroupsWindow != window)
-                || (set.GroupsMaterials != MaterialRows())
-                || !set.InstanceBindGroups[(int)region].IsValid)
-            && !MakeMultiMeshGroups(set, offsets, window, regions))
+                || (set.GroupsMaterials != MaterialRows())))
         {
-            return;
+            MakeMultiMeshGroups(set, offsets, window, regions);
         }
-
-        set.ActiveInstanceBindGroup = set.InstanceBindGroups[(int)region];
     }
 
-    /// The set's instance buffer, large enough for `uploadCount` in every region, and its
-    /// InstanceSet block. False when the device refused one: the set draws nothing this frame.
+    /// The set's InstanceSet blocks, one per material slot in each region. False when the device
+    /// refused the buffer: the set draws nothing this frame.
+    private bool MakeSetBlocks(MultiMeshSet set, uint blocks)
+    {
+        ReleaseSetGroups(set);
+        if (set.SetBuffer.IsValid)
+        {
+            m_device.DestroyBuffer(ref set.SetBuffer);
+        }
+
+        set.Blocks = blocks;
+        BufferDesc desc = new BufferDesc
+        {
+            Size = MultiMeshSet.MaxFramesInFlight * blocks * ViewSlot,
+            Usage = BufferUsage.Uniform | BufferUsage.CopyDst,
+            Memory = MemoryLocation.CpuToGpu,
+            Label = "mesh.multimesh.instance-set",
+        };
+
+        return m_device.CreateBuffer(desc).TryGetValue(out set.SetBuffer);
+    }
+
+    /// The set's instance buffer, large enough for `uploadCount` in every region. False when the
+    /// device refused it: the set draws nothing this frame.
     private bool GrowMultiMeshSet(MultiMeshSet set, uint uploadCount, uint regions)
     {
         // A frame in flight may still reference the old buffer and groups: the device keeps
         // them until it is done.
-        for (int r = 0; r < MultiMeshSet.MaxFramesInFlight; r++)
-        {
-            if (set.InstanceBindGroups[r].IsValid)
-            {
-                m_device.DestroyBindGroup(ref set.InstanceBindGroups[r]);
-            }
-        }
-
+        ReleaseSetGroups(set);
         if (set.InstanceBuffer.IsValid)
         {
             m_device.DestroyBuffer(ref set.InstanceBuffer);
@@ -437,29 +486,6 @@ public sealed partial class MeshRenderer
 
         set.InstanceBuffer = buffer;
 
-        // The set's InstanceSet block, one slot per region, kept across a capacity change.
-        if (!set.SetBuffer.IsValid)
-        {
-            BufferDesc setDesc = new BufferDesc
-            {
-                Size = MultiMeshSet.MaxFramesInFlight * ViewSlot,
-                Usage = BufferUsage.Uniform | BufferUsage.CopyDst,
-                Memory = MemoryLocation.CpuToGpu,
-                Label = "mesh.multimesh.instance-set",
-            };
-
-            if (!m_device.CreateBuffer(setDesc).TryGetValue(out BufferHandle setBuffer))
-            {
-                m_device.DestroyBuffer(ref set.InstanceBuffer);
-                set.Capacity = 0;
-                return false;
-            }
-
-            set.SetBuffer = setBuffer;
-        }
-
-        // The groups bind the new buffer: made again below.
-        set.GroupsOffsets = BufferHandle.Invalid;
         set.Capacity = capacity;
 
         // Fresh bytes, so every region is behind.
@@ -506,29 +532,21 @@ public sealed partial class MeshRenderer
         return true;
     }
 
-    /// The set's per region set one groups over `offsets`. False when the device refused one:
-    /// tried again next frame, and the set draws nothing until then.
-    private bool MakeMultiMeshGroups(MultiMeshSet set, BufferHandle offsets, ulong window,
+    /// The set's set one groups over `offsets`, one per InstanceSet block. When the device refused
+    /// one there are none: tried again next frame, and the set draws nothing until then.
+    private void MakeMultiMeshGroups(MultiMeshSet set, BufferHandle offsets, ulong window,
         uint regions)
     {
-        // A frame in flight may still reference the old groups: the device keeps them.
-        for (int r = 0; r < MultiMeshSet.MaxFramesInFlight; r++)
-        {
-            if (set.InstanceBindGroups[r].IsValid)
-            {
-                m_device.DestroyBindGroup(ref set.InstanceBindGroups[r]);
-            }
-        }
-
-        set.GroupsOffsets = BufferHandle.Invalid;
+        ReleaseSetGroups(set);
         BufferHandle materials = MaterialRows();
         ulong regionBytes = (ulong)set.Capacity * (ulong)Unsafe.SizeOf<MeshInstanceData>();
-        for (uint r = 0; r < regions; r++)
+        for (uint at = 0; at < regions * set.Blocks; at++)
         {
             BindGroupEntry[] entries =
             [
-                BindGroupEntry.BufferEntry(set.InstanceBuffer, r * regionBytes, regionBytes),
-                BindGroupEntry.BufferEntry(set.SetBuffer, r * ViewSlot,
+                BindGroupEntry.BufferEntry(set.InstanceBuffer,
+                    (at / set.Blocks) * regionBytes, regionBytes),
+                BindGroupEntry.BufferEntry(set.SetBuffer, at * ViewSlot,
                     (ulong)Unsafe.SizeOf<MeshInstanceSetData>()),
                 BindGroupEntry.BufferEntry(offsets, 0, window),
                 MaterialRowsEntry(materials),
@@ -542,17 +560,16 @@ public sealed partial class MeshRenderer
 
             if (!m_device.CreateBindGroup(bindGroupDesc).TryGetValue(out BindGroupHandle group))
             {
-                set.ActiveInstanceBindGroup = BindGroupHandle.Invalid;
-                return false;
+                ReleaseSetGroups(set);
+                return;
             }
 
-            set.InstanceBindGroups[(int)r] = group;
+            set.Groups.Add(group);
         }
 
         set.GroupsOffsets = offsets;
         set.GroupsMaterials = materials;
         set.GroupsWindow = window;
-        return true;
     }
 
     /// Fills each skinned set's per instance offsets: the instance's index into its own buffer,

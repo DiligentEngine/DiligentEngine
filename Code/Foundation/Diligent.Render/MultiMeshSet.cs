@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Diligent.RHI;
 
@@ -7,15 +8,15 @@ namespace Diligent.Render;
 ///
 /// The instance data is N BUFFERED, one region per frame in flight, so a runtime change can
 /// rewrite this frame's region while the GPU still reads the previous frame's. That is what
-/// makes even a per frame dynamic crowd hazard free without a wait. Each region has its own
-/// bind group; a draw binds this frame's, at its offsets part by a dynamic offset.
+/// makes even a per frame dynamic crowd hazard free without a wait. Each region has bind groups
+/// of its own; a draw binds this frame's, at its offsets part by a dynamic offset.
 ///
 /// A static set uploads once and then costs nothing per frame, which is the whole point of
 /// keeping the buffer rather than filling one each frame.
 ///
-/// The three per region arrays are `[InlineArray]` structs, as the Beef's fixed arrays were: a C#
+/// The per region arrays are `[InlineArray]` structs, as the Beef's fixed arrays were: a C#
 /// class field cannot hold a fixed array any other way, and a separate heap array per set would
-/// be three allocations per crowd.
+/// be two allocations per crowd.
 public sealed class MultiMeshSet
 {
     /// An upper bound on the frames in flight, for the per region arrays.
@@ -23,14 +24,22 @@ public sealed class MultiMeshSet
 
     public BufferHandle InstanceBuffer = BufferHandle.Invalid;
 
-    public BindGroupArray InstanceBindGroups;
-
-    /// This frame's region's group.
-    public BindGroupHandle ActiveInstanceBindGroup = BindGroupHandle.Invalid;
-
-    /// Its InstanceSet block (the fade window, the instance count, the pick id), one view
-    /// slot per region, rewritten each frame the set draws.
+    /// Its InstanceSet blocks (the fade window, the instance count, the pick id, the material's
+    /// row), rewritten each frame the set draws: `Blocks` view slots per region, the first for the
+    /// set's own material and one for each of its submesh slots, which differ by the row alone.
+    /// Each block has a bind group.
     public BufferHandle SetBuffer = BufferHandle.Invalid;
+
+    public uint Blocks;
+
+    /// Region times Blocks, plus the block.
+    public List<BindGroupHandle> Groups { get; } = [];
+
+    /// The MaterialRow each block holds this frame.
+    public List<uint> Rows { get; } = [];
+
+    /// This frame's region.
+    public uint Region;
 
     /// Instances per region.
     public uint Capacity;
@@ -78,10 +87,11 @@ public sealed class MultiMeshSet
     /// The material table's buffer they bind too.
     public BufferHandle GroupsMaterials = BufferHandle.Invalid;
 
-    [InlineArray(MaxFramesInFlight)]
-    public struct BindGroupArray
+    /// This frame's group for `block`; invalid while the set has none.
+    public BindGroupHandle Group(uint block)
     {
-        private BindGroupHandle m_element;
+        int at = (int)((Region * Blocks) + block);
+        return (at < Groups.Count) ? Groups[at] : BindGroupHandle.Invalid;
     }
 
     [InlineArray(MaxFramesInFlight)]

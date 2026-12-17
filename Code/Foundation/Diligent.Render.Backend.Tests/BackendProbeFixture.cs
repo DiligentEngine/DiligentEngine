@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using Diligent.Core;
 using Diligent.RHI;
 using Diligent.RHI.DX12;
@@ -110,6 +111,29 @@ internal sealed class BackendProbeFixture : IDisposable
     public ProbeBackend Kind { get; private set; }
 
     public ShaderSystem? Shaders => Host?.System;
+
+    /// RegisterBufferShader's name.
+    public const string BufferShader = "forward_own_buffer";
+
+    /// The forward shader with its material's constants in a buffer of the material's own: its
+    /// stages' declared variants leave out MATERIAL_TABLE.
+    public void RegisterBufferShader()
+    {
+        ShaderSystem shaders = Shaders!;
+        foreach (Diligent.Shaders.ShaderStage stage in
+            new[] { Diligent.Shaders.ShaderStage.Vertex, Diligent.Shaders.ShaderStage.Fragment })
+        {
+            StringBuilder hlsl = new StringBuilder();
+            StringBuilder entryPoint = new StringBuilder();
+            if (!shaders.SourceProvider!.FetchSource("forward", stage, hlsl, entryPoint))
+            {
+                throw new InvalidOperationException("the forward shader is not served");
+            }
+
+            shaders.RegisterSource(BufferShader, stage, hlsl.ToString(), entryPoint.ToString(),
+                shaders.DeclaredVariants("forward", stage) & ~ShaderFlags.MaterialTable);
+        }
+    }
 
     /// Why a case skipped, naming the backend it asked for.
     public string NotReady() =>

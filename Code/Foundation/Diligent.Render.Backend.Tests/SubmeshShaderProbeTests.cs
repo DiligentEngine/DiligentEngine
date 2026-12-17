@@ -120,6 +120,86 @@ public sealed class SubmeshShaderProbeTests
         }
     }
 
+    /// A set of two PBR slots draws the same picture with its materials' constants in the material
+    /// table as with each slot's in a buffer of its own.
+    [Theory]
+    [InlineData(ProbeBackend.Vulkan)]
+    [InlineData(ProbeBackend.WebGpu)]
+    [InlineData(ProbeBackend.Dx12)]
+    public void ASetsSlotsDrawTheSameFromTheMaterialTableAsFromTheirOwnBuffers(ProbeBackend kind)
+    {
+        using BackendProbeFixture fixture = new BackendProbeFixture(kind);
+        if (!fixture.Ready)
+        {
+            Assert.Skip(fixture.NotReady());
+            return;
+        }
+
+        IDevice device = fixture.Device!;
+        using PipelineStateCache psoCache = new PipelineStateCache(fixture.Shaders!, device);
+        using MaterialSystem materials = new MaterialSystem();
+        Assert.False(materials.Initialize(device).IsError);
+        using MeshRenderer meshRenderer = new MeshRenderer(device, fixture.Shaders!, psoCache,
+            materials, 2);
+        Assert.False(meshRenderer.Initialize().IsError);
+        RendererRegistry registry = new RendererRegistry();
+        registry.Register(meshRenderer);
+        using RenderFrame frame = new RenderFrame(device, registry, 2);
+        fixture.RegisterBufferShader();
+        StaticMesh card = SplitCard();
+
+        Halves Draw(string shader, ulong key)
+        {
+            Float4x4[] transforms =
+            [
+                Float4x4.Translation(new Float3(0.0f, 0.6f, -2.5f)),
+                Float4x4.Translation(new Float3(0.0f, -0.6f, -2.5f)),
+            ];
+            Material red = MaterialPresets.CreatePbr("submesh.red",
+                new Float4(0.9f, 0.1f, 0.1f, 1), 0.0f, 0.9f, shader);
+            Material green = MaterialPresets.CreatePbr("submesh.lit green",
+                new Float4(0.1f, 0.9f, 0.1f, 1), 0.0f, 0.4f, shader);
+            using ExtractedScene scene = new ExtractedScene();
+            scene.SetAmbient(new Float3(0.9f, 0.9f, 0.9f));
+            MultiMeshRenderData set = scene.Add<MultiMeshRenderData>();
+            set.MultiMesh = true;
+            set.Key = key;
+            set.Transforms = transforms;
+            set.InstanceCount = 2;
+            set.UploadCount = 2;
+            set.Version = 1;
+            set.Mesh = card;
+            set.Material = red;
+            set.SubmeshMaterials = new Material?[] { red, green };
+            set.RendererId = meshRenderer.RendererId;
+            set.Category = RenderCategories.Opaque;
+            set.SortBatchKey = SortKeys.BatchKey(card, red);
+            set.WorldCenter = new Float3(0.0f, 0.0f, -2.5f);
+            set.WorldRadius = 2.0f;
+            Halves halves = Render(fixture, frame, scene);
+            Assert.True(meshRenderer.ReadMultiMeshInstanceSet(key, 0,
+                out MeshInstanceSetData block));
+            Assert.Equal(shader == "forward", block.MaterialRow != 0);
+            return halves;
+        }
+
+        Halves buffer = Draw(BackendProbeFixture.BufferShader, 0x5AB6);
+        Halves table = Draw("forward", 0x5AB7);
+        Assert.Equal((int)(Size * Size * 4), buffer.Pixels.Length);
+        Assert.Equal(buffer.Pixels.Length, table.Pixels.Length);
+
+        // Each half is its own slot's colour.
+        Assert.True(table.Right > (int)(Size * Size / 32), $"{kind}: green right ({table.Right})");
+        Assert.Equal(0, table.Left);
+        int worst = 0;
+        for (int i = 0; i < buffer.Pixels.Length; i++)
+        {
+            worst = int.Max(worst, int.Abs(buffer.Pixels[i] - table.Pixels[i]));
+        }
+
+        Assert.True(worst <= 1, $"{kind}: the table draws another picture ({worst})");
+    }
+
     /// A unit card in the XY plane facing +Z, its left half submesh 0 (slot 0) and its right
     /// half submesh 1 (slot 1).
     private static StaticMesh SplitCard()
@@ -256,6 +336,7 @@ public sealed class SubmeshShaderProbeTests
 
             halves.Left = 0;
             halves.Right = 0;
+            halves.Pixels = [.. image.Rgba];
             for (uint y = 0; y < Size; y++)
             {
                 for (uint x = 0; x < Size; x++)
@@ -289,6 +370,7 @@ public sealed class SubmeshShaderProbeTests
     {
         public int Left = -1;
         public int Right = -1;
+        public byte[] Pixels = [];
 
         public Halves()
         {
