@@ -31,6 +31,9 @@ public struct MaterialTableSlot
 
     public BindGroupHandle Textures = BindGroupHandle.Invalid;
 
+    /// The renderer's number for how it draws, its values apart (none: all bits set).
+    public uint Kind = 0xFFFFFFFF;
+
     public MaterialTableSlot()
     {
     }

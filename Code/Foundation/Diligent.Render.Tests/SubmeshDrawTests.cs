@@ -1,6 +1,7 @@
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Materials;
+using Diligent.Shaders;
 using Xunit;
 
 namespace Diligent.Render.Tests;
@@ -94,6 +95,73 @@ public sealed class SubmeshDrawTests
         // The prepass and the forward each draw every submesh.
         ulong single = DrawsOf(Chain(1));
         Assert.Equal(single + (2u * (submeshes - 1)), DrawsOf(Chain(submeshes)));
+    }
+
+    /// A pass resolves the first batch of a kind and adds the others' instances to its draws. A mesh
+    /// of two cut-out slots casts whole when both are one material and slot by slot when they are
+    /// not; a two sided material, or a swaying one, is another kind again. Each scene of several
+    /// draws what its batches draw alone, less the draws they truly share.
+    [Fact]
+    public void AMeshScenesBatchesShareDrawsOnlyWhereTheirsWouldBeTheSame()
+    {
+        using DrawCounter counter = new DrawCounter();
+        if (!counter.Ready)
+        {
+            return;
+        }
+
+        StaticMesh mesh = HalvedCube();
+        ulong DrawsOf(params Material[][] objects)
+        {
+            MeshScene meshes = new MeshScene();
+            for (int n = 0; n < objects.Length; n++)
+            {
+                MeshObjectDescription description = new MeshObjectDescription
+                {
+                    Mesh = mesh,
+                    Materials = objects[n],
+                    Category = RenderCategories.Masked,
+                    EntityId = (ulong)n + 1,
+                };
+                _ = meshes.Add(description,
+                    Float4x4.Translation(new Float3((n * 1.5f) - 1.0f, 0, 0)), mesh.Bounds);
+            }
+
+            return counter.Draws(meshes, true);
+        }
+
+        ulong none = DrawsOf();
+        ulong Alone(Material first, Material second) => DrawsOf([first, second]) - none;
+        ulong Together(Material a0, Material a1, Material b0, Material b1) =>
+            DrawsOf([a0, a1], [b0, b1]) - none;
+
+        Material a = CutOut(0.2f);
+        Material b = CutOut(0.4f);
+        Material c = CutOut(0.6f);
+        Material d = CutOut(0.8f);
+        Material twoSided = CutOut(0.2f);
+        twoSided.Pipeline.CullMode = CullModeConfig.None;
+        Material sways = CutOut(0.2f);
+        sways.AddEffectGroup(counter.Shaders.EffectForFlag(ShaderFlags.Wind)!);
+        sways.SetDefaultFloat("Wind.Strength", 1.0f);
+
+        ulong whole = Alone(a, a);
+        ulong split = Alone(a, b);
+        Assert.True(whole > 0);
+        Assert.True(split > whole, "slot by slot in the cascades");
+
+        // One kind: the same draws.
+        Assert.Equal(split, Together(a, b, c, d));
+        Assert.Equal(whole, Together(a, a, c, c));
+
+        // Whichever comes first, one is cast whole and the other by its slots; the forward shares
+        // its two.
+        Assert.Equal(whole + split - 2, Together(a, a, c, d));
+        Assert.Equal(whole + split - 2, Together(c, d, a, a));
+
+        // Other pipelines: nothing is shared.
+        Assert.Equal(split + Alone(twoSided, twoSided), Together(a, b, twoSided, twoSided));
+        Assert.Equal(split + Alone(sways, sways), Together(a, b, sways, sways));
     }
 
     private static Material CutOut(float cutoff)

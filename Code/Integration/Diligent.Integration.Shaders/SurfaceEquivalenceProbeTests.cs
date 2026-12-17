@@ -336,10 +336,11 @@ public class SurfaceEquivalenceProbeTests
     /// the surface's own pixel stage and cut the whole ball away. `table` false takes MATERIAL_TABLE
     /// out of the surface programs' lattices: their materials' constants, and their wind, then
     /// come from buffers of their own. `ballWind` is the ball's sway. `beside` adds a second masked
-    /// ball of the same mesh, over its cut-off and with a wind of its own.
+    /// ball of the same mesh, over its cut-off and with a wind of its own. `retained` draws the same
+    /// meshes from a mesh scene instead of as items.
     private static void RenderScene(IDevice device, ShaderCheck cooked, bool surface,
         List<byte> outPixels, bool cutOut = false, bool table = true, float ballWind = 0.15f,
-        bool beside = false)
+        bool beside = false, bool retained = false)
     {
         NativeFileSystem dataMount = new NativeFileSystem(DataRoot.FindDataRoot());
         using ShaderSystemHost host = new ShaderSystemHost();
@@ -423,8 +424,6 @@ public class SurfaceEquivalenceProbeTests
         scene.SetAmbient(new Float3(0.15f, 0.15f, 0.18f));
         MeshRenderData b = scene.Add<MeshRenderData>();
         b.World = Float4x4.Translation(new Float3(0.0f, 1.3f, -6.0f));
-        b.WorldCenter = new Float3(0.0f, 1.3f, -6.0f);
-        b.WorldRadius = 1.5f;
         b.Mesh = sphere;
         b.Material = ball;
 
@@ -438,8 +437,6 @@ public class SurfaceEquivalenceProbeTests
             other.Pipeline.BlendMode = BlendMode.Masked;
             MeshRenderData o = scene.Add<MeshRenderData>();
             o.World = Float4x4.Translation(new Float3(1.8f, 1.3f, -6.5f));
-            o.WorldCenter = new Float3(1.8f, 1.3f, -6.5f);
-            o.WorldRadius = 1.5f;
             o.Mesh = sphere;
             o.Material = other;
             o.SortBatchKey = SortKeys.BatchKey(sphere, other);
@@ -448,12 +445,44 @@ public class SurfaceEquivalenceProbeTests
 
         MeshRenderData g = scene.Add<MeshRenderData>();
         g.World = Float4x4.Translation(new Float3(0.0f, 0.0f, -6.0f));
-        g.WorldCenter = new Float3(0.0f, 0.0f, -6.0f);
-        g.WorldRadius = 6.0f;
         g.Mesh = ground;
         g.Material = floor;
         g.SortBatchKey = SortKeys.BatchKey(ground, floor);
         g.Category = RenderCategories.Opaque;
+
+        // Their bounds as extraction gives them, which the shadow is fitted to.
+        foreach (RenderData? item in scene.Items)
+        {
+            MeshRenderData mesh = (MeshRenderData)item!;
+            AABB local = mesh.Mesh!.Bounds;
+            mesh.WorldBounds = new AABB(TransformPoint(local.Min, mesh.World),
+                TransformPoint(local.Max, mesh.World));
+            mesh.WorldCenter = TransformPoint(local.Center(), mesh.World);
+            mesh.WorldRadius = 0.5f * Length(local.Max - local.Min);
+        }
+
+        MeshScene? meshes = null;
+        if (retained)
+        {
+            meshes = new MeshScene();
+            ulong entity = 1;
+            foreach (RenderData? item in scene.Items)
+            {
+                MeshRenderData mesh = (MeshRenderData)item!;
+                MeshObjectDescription description = new MeshObjectDescription
+                {
+                    Mesh = mesh.Mesh,
+                    Materials = new[] { mesh.Material },
+                    Category = mesh.Category,
+                    EntityId = entity++,
+                };
+                Assert.True(meshes.Add(description, mesh.World, mesh.Mesh!.Bounds).IsAssigned);
+            }
+
+            scene.Reset();
+            scene.SetAmbient(new Float3(0.15f, 0.15f, 0.18f));
+        }
+
         GpuLight sun = new GpuLight
         {
             Type = 0.0f,
@@ -548,9 +577,15 @@ public class SurfaceEquivalenceProbeTests
 
                 // Mid-sway: the sphere's top has moved.
                 frame.SetTime(1.25f);
+                meshes?.BeginFrame();
                 frame.Begin(encoder, i % 2);
-                _ = frame.AddView(scene, camera, settings, targetView,
+                RenderView view = frame.AddView(scene, camera, settings, targetView,
                     TextureFormat.RGBA8Unorm, Size, Size);
+                if (meshes != null)
+                {
+                    view.SetMeshScene(meshes);
+                }
+
                 frame.End();
                 ICommandBuffer? commandBuffer = encoder.Finish();
                 if (commandBuffer == null)
@@ -642,6 +677,25 @@ public class SurfaceEquivalenceProbeTests
         int worstBuiltIn = WorstDifference(builtIn, table);
         Assert.True(worstBuiltIn <= 3, $"{kind}: not the built-in's picture ({worstBuiltIn})");
         Assert.True(WorstDifference(alone, table) > 8, $"{kind}: the second ball does draw");
+
+        // From a mesh scene the second ball takes the first's draws, with its own material's values;
+        // from buffers of their own each ball is resolved by itself.
+        List<byte> retainedBuffer = [];
+        RenderScene(device, cooked, true, retainedBuffer, true, false, beside: true,
+            retained: true);
+        Assert.Equal(buffer.Count, retainedBuffer.Count);
+        int worstItems = WorstDifference(retainedBuffer, buffer);
+        Assert.True(worstItems <= 1, $"{kind}: a mesh scene draws other than items ({worstItems})");
+        foreach (bool surface in new[] { true, false })
+        {
+            List<byte> retained = [];
+            RenderScene(device, cooked, surface, retained, true, true, beside: true,
+                retained: true);
+            Assert.Equal(buffer.Count, retained.Count);
+            int worstKind = WorstDifference(retained, retainedBuffer);
+            Assert.True(worstKind <= (surface ? 1 : 3),
+                $"{kind}, surface {surface}: a kind draws another picture ({worstKind})");
+        }
     }
 
     /// The pixels a scene covers (not the black clear).

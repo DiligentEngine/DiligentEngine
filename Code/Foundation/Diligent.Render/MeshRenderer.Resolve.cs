@@ -41,6 +41,7 @@ public sealed partial class MeshRenderer
         {
             Material? material = ((sub.MaterialIndex >= 0) && (sub.MaterialIndex < slots.Length))
                 ? slots[sub.MaterialIndex] : null;
+            uint slot = (material != null) ? (uint)sub.MaterialIndex : 0;
 
             // An unresolved slot draws as slot zero, as the forward does.
             material ??= slot0;
@@ -52,7 +53,7 @@ public sealed partial class MeshRenderer
             }
 
             outRanges.Add(new DepthLikeRange(material, (uint)sub.StartIndex,
-                (uint)sub.IndexCount, false));
+                (uint)sub.IndexCount, false, slot));
         }
 
         if (chain || filter || (outRanges.Count == 0))
@@ -709,6 +710,7 @@ public sealed partial class MeshRenderer
             draw.MaterialSet = instance.Table.Textures;
             m_drawMerger.Open().Add(draw);
             int group = m_drawMerger.Join();
+            NoteKindDraw(group, slot, true);
             uint row = instance.Table.ConstantsRow;
             foreach (MeshDrawOffsets record in CollectionsMarshal.AsSpan(m_runRecords))
             {
@@ -808,6 +810,7 @@ public sealed partial class MeshRenderer
             return;
         }
 
+        m_depthRecords.Clear();
         for (int k = 0; k < (int)count; k++)
         {
             MeshRenderData md = (MeshRenderData)items[first + k].Data!;
@@ -827,20 +830,20 @@ public sealed partial class MeshRenderer
     }
 
     /// Resolves a run's or a batch's depth like draws into m_depthDraws and m_depthReads; false when
-    /// it has none. Its instances' records then go into m_depthRecords, and MergeDepthRun joins it.
+    /// it has none. With its instances' records in m_depthRecords, MergeDepthRun joins it.
     private bool OpenDepthRun(RenderRecordContext context, uint shadowViewOffset,
         MeshRenderData head, GpuMesh mesh, bool skinned, BindGroupHandle instances, bool pick)
     {
         m_depthDraws.Clear();
         m_depthReads.Clear();
-        m_depthRecords.Clear();
         EmitDepthInstanced(context, shadowViewOffset, head, mesh, skinned, 0, 0, instances, pick,
             m_depthDraws, pick ? null : m_depthReads);
         return m_depthDraws.Count > 0;
     }
 
     /// Puts the run's draws and records into m_drawMerger: the draws that read the material table
-    /// each with records of its own, which carry its material, the rest over one set of them.
+    /// each with records of its own, which carry its material, the rest over one set of them. Their
+    /// groups are noted in a mesh scene's pass (NoteKindDraw).
     private void MergeDepthRun()
     {
         bool ReadsTable(int draw) => (draw < m_depthReads.Count) && m_depthReads[draw].Table;
@@ -857,6 +860,7 @@ public sealed partial class MeshRenderer
         int group = m_drawMerger.Join();
         if (group >= 0)
         {
+            NoteKindDraw(group, 0, false);
             foreach (MergedInstance record in m_depthRecords)
             {
                 m_drawMerger.Add(group, record);
@@ -873,6 +877,7 @@ public sealed partial class MeshRenderer
             m_drawMerger.Open().Add(m_depthDraws[i]);
             group = m_drawMerger.Join();
             DepthTableRead read = m_depthReads[i];
+            NoteKindDraw(group, read.Slot, true);
             foreach (MergedInstance record in m_depthRecords)
             {
                 m_drawMerger.Add(group,
@@ -1091,6 +1096,7 @@ public sealed partial class MeshRenderer
             }
 
             outDraws.Add(draw);
+            read.Slot = range.Slot;
             reads?.Add(read);
         }
     }
@@ -1247,6 +1253,9 @@ public sealed partial class MeshRenderer
         public bool Table;
         public float Cutoff;
         public uint Row;
+
+        /// The material's, in its mesh.
+        public uint Slot;
     }
 
     /// One range of a mesh's depth like draw: its material and its indices (`Whole`: the mesh's
@@ -1258,12 +1267,17 @@ public sealed partial class MeshRenderer
         public uint IndexCount;
         public bool Whole;
 
-        public DepthLikeRange(Material? material, uint startIndex, uint indexCount, bool whole)
+        /// The slot the material is of.
+        public uint Slot;
+
+        public DepthLikeRange(Material? material, uint startIndex, uint indexCount, bool whole,
+            uint slot = 0)
         {
             Material = material;
             StartIndex = startIndex;
             IndexCount = indexCount;
             Whole = whole;
+            Slot = slot;
         }
     }
 }

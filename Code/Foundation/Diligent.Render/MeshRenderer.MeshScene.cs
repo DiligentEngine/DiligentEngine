@@ -14,13 +14,9 @@ namespace Diligent.Render;
 /// sorted per pass, and the batch draws the forward and the depth only passes take from them.
 public sealed partial class MeshRenderer
 {
-    /// What GroupMeshScene hands each drawable batch, level of detail and category to.
-    ///
-    /// A DELEGATE TYPE of its own, where the Beef wrote the signature inline: a span is a ref
-    /// struct, which C# allows as a delegate's parameter but not as a type argument, so
-    /// Action&lt;...&gt; could not carry these.
-    private delegate void MeshSceneDraw(MeshRenderData head, GpuMesh mesh, bool skinned,
-        ReadOnlySpan<uint> slots, ReadOnlySpan<uint> objects);
+    /// What GroupMeshScene hands each batch's draws to. A delegate type of its own, as a ref struct
+    /// is no type argument.
+    private delegate void MeshSceneDraw(in SceneBatchDraw draw);
 
     /// A retained mesh scene's instance records on the GPU, in a buffer of its own laid out as
     /// the instance table is, with an instance bind group over it (set one): its batches draw
@@ -131,32 +127,59 @@ public sealed partial class MeshRenderer
         RetainedInstances? retained = RetainedOf(scene);
         m_drawMerger.Clear();
         int drawnBefore = outDraws.Count;
-        GroupMeshScene(context, scene, false, (head, mesh, skinned, slots, objects) =>
+        MeshSceneBatches batches = BatchesFor(scene);
+        BeginKindDraws();
+        GroupMeshScene(context, scene, false, (in SceneBatchDraw draw) =>
         {
-            CollectionsMarshal.SetCount(m_runRecords, slots.Length);
+            CollectionsMarshal.SetCount(m_runRecords, draw.Slots.Length);
             Span<MeshDrawOffsets> records = CollectionsMarshal.AsSpan(m_runRecords);
 
-            // Each member's own fade (0 in an unfaded batch) and bones, as an item's.
-            for (int k = 0; k < slots.Length; k++)
+            // Each member's own fade and bones, as an item's.
+            for (int k = 0; k < records.Length; k++)
             {
-                BoneSlot? bones = skinned ? SceneBones(retained, objects[k]) : null;
-                records[k] = new MeshDrawOffsets(slots[k],
+                BoneSlot? bones = draw.Skinned ? SceneBones(retained, draw.Objects[k]) : null;
+                records[k] = new MeshDrawOffsets(draw.Slots[k],
                     (bones != null) ? bones.Value.Base : 0,
                     (bones != null) ? bones.Value.PrevBase : 0,
-                    scene.Description(objects[k]).Fade);
+                    draw.Faded ? scene.Description(draw.Objects[k]).Fade : 0.0f);
+            }
+
+            RunKind kind = batches.Kinds[draw.Run];
+            if (FindKindDraws(kind.Forward, draw, out ReadOnlySpan<KindDraw> kept))
+            {
+                foreach (KindDraw like in kept)
+                {
+                    uint row = batches.SlotValues[kind.FirstValue + (int)like.Slot].Row;
+                    foreach (MeshDrawOffsets record in records)
+                    {
+                        m_drawMerger.Add(like.Group, new MeshTableDrawOffsets(record, row));
+                    }
+                }
+
+                return;
+            }
+
+            // Looked up for each rather than kept: an upload may move what it points at.
+            MeshRenderData head = BatchHead(scene, draw);
+            if (!m_meshes.GetOrUpload(head.Mesh).TryGetValue(out GpuMesh mesh))
+            {
+                return;
             }
 
             Material? material = head.Material ?? m_defaultMaterial;
             PipelineConfig config = ConfigFor(head, context);
-            if (skinned)
+            if (draw.Skinned)
             {
                 config.VertexLayout = VertexLayoutType.SkinnedMesh;
                 config.ShaderFlags |= ShaderFlags.Skinned;
             }
 
+            int firstDraw = m_kindDraws.Count;
             EmitInstanced(context, viewOffset, clusterBindGroup, head, mesh, config, material,
-                skinned, null, instances, outDraws);
+                draw.Skinned, null, instances, outDraws);
+            KeepKindDraws(kind.Forward, draw, firstDraw);
         });
+        EndKindDraws();
         _ = EmitMerged("forward (mesh scene)", outDraws);
         m_sceneDraws += (uint)(outDraws.Count - drawnBefore);
     }
@@ -210,42 +233,84 @@ public sealed partial class MeshRenderer
         // materials that a depth like pass draws alike) are joined: one draw over all their
         // instances, which go into the offsets ring together.
         m_drawMerger.Clear();
+        MeshSceneBatches batches = BatchesFor(scene);
+        BeginKindDraws();
         GroupMeshScene(context, scene, pass == MeshSceneDepthPass.Shadow,
-            (head, mesh, skinned, slots, objects) =>
+            (in SceneBatchDraw draw) =>
         {
             if ((pass == MeshSceneDepthPass.Prepass)
-                && (head.Category != RenderCategories.Opaque))
+                && (draw.Category != RenderCategories.Opaque))
             {
                 // The prepass draws opaque meshes only, as for items.
                 return;
             }
 
-            if (!OpenDepthRun(context, shadowViewOffset, head, mesh, skinned, instances, pick))
+            m_depthRecords.Clear();
+            for (int k = 0; k < draw.Slots.Length; k++)
             {
-                return;
-            }
-
-            for (int k = 0; k < slots.Length; k++)
-            {
-                BoneSlot? bones = skinned ? SceneBones(retained, objects[k]) : null;
+                BoneSlot? bones = draw.Skinned ? SceneBones(retained, draw.Objects[k]) : null;
                 uint boneBase = (bones != null) ? bones.Value.Base : 0;
                 if (pick)
                 {
                     // Each instance writes its own entity (index plus one, generation).
-                    ulong entity = scene.Description(objects[k]).EntityId;
-                    m_depthRecords.Add(MergedInstance.From(new MeshPickDrawOffsets(slots[k],
+                    ulong entity = scene.Description(draw.Objects[k]).EntityId;
+                    m_depthRecords.Add(MergedInstance.From(new MeshPickDrawOffsets(draw.Slots[k],
                         boneBase, EntityTag.Generation(entity), EntityTag.Index(entity) + 1)));
                 }
                 else
                 {
-                    m_depthRecords.Add(MergedInstance.From(new MeshDrawOffsets(slots[k], boneBase,
-                        (bones != null) ? bones.Value.PrevBase : 0, 0.0f)));
+                    m_depthRecords.Add(MergedInstance.From(new MeshDrawOffsets(draw.Slots[k],
+                        boneBase, (bones != null) ? bones.Value.PrevBase : 0, 0.0f)));
                 }
             }
 
-            MergeDepthRun();
+            // The pick binds each material's own set, so it resolves each batch.
+            RunKind kinds = batches.Kinds[draw.Run];
+            uint kind = pick ? NoKind : kinds.Depth;
+            if (FindKindDraws(kind, draw, out ReadOnlySpan<KindDraw> kept))
+            {
+                AddDepthRecords(batches, kinds.FirstValue, kept);
+                return;
+            }
+
+            MeshRenderData head = BatchHead(scene, draw);
+            if (!m_meshes.GetOrUpload(head.Mesh).TryGetValue(out GpuMesh mesh))
+            {
+                return;
+            }
+
+            int firstDraw = m_kindDraws.Count;
+            if (OpenDepthRun(context, shadowViewOffset, head, mesh, draw.Skinned, instances, pick))
+            {
+                MergeDepthRun();
+            }
+
+            KeepKindDraws(kind, draw, firstDraw);
         });
+        EndKindDraws();
         m_sceneDraws += EmitMerged(label, outDraws);
+    }
+
+    /// Adds m_depthRecords to a resolved kind's draws, with a batch's own materials' values.
+    private void AddDepthRecords(MeshSceneBatches batches, int firstValue,
+        ReadOnlySpan<KindDraw> draws)
+    {
+        foreach (KindDraw like in draws)
+        {
+            SlotValue value = batches.SlotValues[firstValue + (int)like.Slot];
+            foreach (MergedInstance record in m_depthRecords)
+            {
+                if (like.Table)
+                {
+                    m_drawMerger.Add(like.Group,
+                        new MeshDepthTableDrawOffsets(record, value.Cutoff, value.Row));
+                }
+                else
+                {
+                    m_drawMerger.Add(like.Group, record);
+                }
+            }
+        }
     }
 
     /// A mesh scene's records on the GPU, or null before its first upload.
@@ -354,6 +419,11 @@ public sealed partial class MeshRenderer
             batches.Runs.Add(new MeshSceneGrouping.Run(b, total, 0));
             total += (uint)scene.BatchMembers(b).Length;
         }
+
+        // No kinds until FindRunKinds finds them.
+        CollectionsMarshal.SetCount(batches.Kinds, batches.Runs.Count);
+        CollectionsMarshal.AsSpan(batches.Kinds).Fill(new RunKind());
+        batches.SlotValues.Clear();
 
         // Each batch's members in chunks of GroupChunkMembers, so one large batch spreads across
         // the job system too. A chunk writes its visible members into its own part of its batch's
@@ -578,67 +648,122 @@ public sealed partial class MeshRenderer
 
     /// A mesh scene's batches the batch path draws (MeshScene.BatchPathDraws), culled against the
     /// context's view (shadow casters alone when castersOnly): for each batch and level of detail
-    /// with visible members, a stand in head (the batch's mesh and materials, the level forced) per
-    /// opaque or masked category its slots draw in, the members' slots and their objects, nearest
-    /// first in a camera pass. A skinned batch's members with bones this frame draw `skinned`,
-    /// apart from any without. A camera view's prepass and forward share one grouping
-    /// (GroupingFor).
+    /// with visible members, a draw per opaque or masked category its slots draw in, with the
+    /// members' slots and their objects, nearest first in a camera pass. A skinned batch's members
+    /// with bones this frame draw `Skinned`, apart from any without. A camera view's prepass and
+    /// forward share one grouping (GroupingFor).
     private void GroupMeshScene(RenderRecordContext context, MeshScene scene, bool castersOnly,
         MeshSceneDraw each)
     {
         RetainedInstances? retained = RetainedOf(scene);
-        while (m_sceneLodSlots.Count < (int)MaxSceneLods)
-        {
-            m_sceneLodSlots.Add([]);
-        }
-
-        while (m_sceneLodObjects.Count < (int)MaxSceneLods)
-        {
-            m_sceneLodObjects.Add([]);
-        }
-
         MeshSceneGrouping grouping = GroupingFor(context, scene, castersOnly);
-        foreach (MeshSceneGrouping.Run run in grouping.Runs)
+        for (int r = 0; r < grouping.Runs.Count; r++)
         {
+            MeshSceneGrouping.Run run = grouping.Runs[r];
             if (run.Count == 0)
             {
                 continue;
             }
 
             MeshBatchView batch = scene.Batch(run.Batch);
-
-            // Looked up again rather than kept: an upload between the passes may move what it
-            // points at.
-            if (!m_meshes.GetOrUpload(batch.Mesh).TryGetValue(out GpuMesh gpuMesh))
+            bool skinned = false;
+            if (batch.Skinned)
             {
-                continue;
-            }
-
-            ReadOnlySpan<uint> members = scene.BatchMembers(run.Batch);
-            for (int lod = 0; lod < (int)MaxSceneLods; lod++)
-            {
-                m_sceneLodSlots[lod].Clear();
-                m_sceneLodObjects[lod].Clear();
-            }
-
-            for (uint i = 0; i < run.Count; i++)
-            {
-                ulong key = grouping.Keys[(int)(run.Base + i)];
-                uint k = DrawItemSorter.MemberKeyIndex(key);
-                int lod = (int)DrawItemSorter.MemberKeyLevel(key);
-                m_sceneLodSlots[lod].Add(batch.FirstSlot + k);
-                m_sceneLodObjects[lod].Add(members[(int)k]);
-            }
-
-            for (int lod = 0; lod < (int)MaxSceneLods; lod++)
-            {
-                List<uint> slots = m_sceneLodSlots[lod];
-                if (slots.Count == 0)
+                if (!m_meshes.GetOrUpload(batch.Mesh).TryGetValue(out GpuMesh gpuMesh))
                 {
                     continue;
                 }
 
-                EmitBatchLod(scene, batch, members, gpuMesh, lod, retained, each);
+                skinned = gpuMesh.SkinBuffer.IsValid;
+            }
+
+            // A mesh split by category draws once per opaque or masked category, each its own
+            // slots' submeshes (CategorySlots), as extraction's items of it do; its blended slots
+            // are the items'.
+            SceneBatchDraw draw = new SceneBatchDraw
+            {
+                Run = r,
+                Batch = run.Batch,
+                Split = MeshScene.BatchSplitsCategories(batch),
+                Faded = batch.Faded,
+            };
+            ReadOnlySpan<uint> members = scene.BatchMembers(run.Batch);
+
+            // The keys are sorted by level first: each level's members are together.
+            for (uint first = 0; first < run.Count;)
+            {
+                draw.Level = DrawItemSorter.MemberKeyLevel(grouping.Keys[(int)(run.Base + first)]);
+                m_sceneSlots.Clear();
+                m_sceneObjects.Clear();
+                for (; first < run.Count; first++)
+                {
+                    ulong key = grouping.Keys[(int)(run.Base + first)];
+                    if (DrawItemSorter.MemberKeyLevel(key) != draw.Level)
+                    {
+                        break;
+                    }
+
+                    uint k = DrawItemSorter.MemberKeyIndex(key);
+                    m_sceneSlots.Add(batch.FirstSlot + k);
+                    m_sceneObjects.Add(members[(int)k]);
+                }
+
+                DrawBatchLevel(batch, skinned, retained, ref draw, each);
+            }
+        }
+    }
+
+    /// The batch's members at one level (m_sceneSlots, m_sceneObjects), a draw per opaque or masked
+    /// category its slots draw in, skinned members apart from the rest.
+    private void DrawBatchLevel(MeshBatchView batch, bool skinned, RetainedInstances? retained,
+        ref SceneBatchDraw draw, MeshSceneDraw each)
+    {
+        ReadOnlySpan<ushort> drawn = [RenderCategories.Opaque, RenderCategories.Masked];
+        foreach (ushort category in drawn)
+        {
+            if (draw.Split ? !MeshScene.BatchDrawsIn(batch, category)
+                : (category != batch.Category))
+            {
+                continue;
+            }
+
+            draw.Category = category;
+            if (!skinned)
+            {
+                draw.Skinned = false;
+                draw.Slots = CollectionsMarshal.AsSpan(m_sceneSlots);
+                draw.Objects = CollectionsMarshal.AsSpan(m_sceneObjects);
+                each(draw);
+                continue;
+            }
+
+            // Skinned: the members with bones this frame draw skinned; any the bone pool
+            // could not take draw in the bind pose, never with another skeleton's bones.
+            m_sceneSkinnedSlots.Clear();
+            m_sceneSkinnedObjects.Clear();
+            m_sceneBindSlots.Clear();
+            m_sceneBindObjects.Clear();
+            for (int k = 0; k < m_sceneObjects.Count; k++)
+            {
+                bool boned = SceneBones(retained, m_sceneObjects[k]) != null;
+                (boned ? m_sceneSkinnedSlots : m_sceneBindSlots).Add(m_sceneSlots[k]);
+                (boned ? m_sceneSkinnedObjects : m_sceneBindObjects).Add(m_sceneObjects[k]);
+            }
+
+            if (m_sceneSkinnedSlots.Count != 0)
+            {
+                draw.Skinned = true;
+                draw.Slots = CollectionsMarshal.AsSpan(m_sceneSkinnedSlots);
+                draw.Objects = CollectionsMarshal.AsSpan(m_sceneSkinnedObjects);
+                each(draw);
+            }
+
+            if (m_sceneBindSlots.Count != 0)
+            {
+                draw.Skinned = false;
+                draw.Slots = CollectionsMarshal.AsSpan(m_sceneBindSlots);
+                draw.Objects = CollectionsMarshal.AsSpan(m_sceneBindObjects);
+                each(draw);
             }
         }
     }
@@ -679,71 +804,36 @@ public sealed partial class MeshRenderer
         return head;
     }
 
-    /// One batch's one level of detail: the stand in head every member of it shares, then a draw
-    /// per opaque or masked category its slots draw in, skinned members apart from the rest.
-    private void EmitBatchLod(MeshScene scene, MeshBatchView batch, ReadOnlySpan<uint> members,
-        GpuMesh gpuMesh, int lod, RetainedInstances? retained, MeshSceneDraw each)
+    /// The same for members of it drawn together: the level forced, the category's slots alone.
+    private MeshRenderData BatchHead(MeshScene scene, in SceneBatchDraw draw)
     {
-        List<uint> slots = m_sceneLodSlots[lod];
-        List<uint> objects = m_sceneLodObjects[lod];
+        MeshRenderData head = BatchHead(scene, scene.Batch(draw.Batch),
+            scene.BatchMembers(draw.Batch));
+        head.ForceLod = (int)draw.Level;
+        head.Category = draw.Category;
+        head.CategorySlots = draw.Split;
+        return head;
+    }
 
-        // The level forced; the category per draw below.
-        MeshRenderData head = BatchHead(scene, batch, members);
-        head.ForceLod = lod;
+    /// Members of one batch a pass draws together: at one level of detail, in one category, and all
+    /// with bones this frame (`Skinned`) or none.
+    private ref struct SceneBatchDraw
+    {
+        /// The batch's run in MeshSceneBatches, and its index in the scene.
+        public int Run;
+        public uint Batch;
 
-        // A mesh split by category draws once per opaque or masked category, each its own
-        // slots' submeshes (CategorySlots), as extraction's items of it do; its blended
-        // slots are the items'.
-        bool split = MeshScene.BatchSplitsCategories(batch);
-        ReadOnlySpan<ushort> drawn = [RenderCategories.Opaque, RenderCategories.Masked];
-        foreach (ushort category in drawn)
-        {
-            if (split ? !MeshScene.BatchDrawsIn(batch, category) : (category != batch.Category))
-            {
-                continue;
-            }
+        public uint Level;
+        public ushort Category;
 
-            head.Category = category;
-            head.CategorySlots = split;
-            if (!batch.Skinned || !gpuMesh.SkinBuffer.IsValid)
-            {
-                each(head, gpuMesh, false, CollectionsMarshal.AsSpan(slots),
-                    CollectionsMarshal.AsSpan(objects));
-                continue;
-            }
+        /// Its slots draw in several categories: this one's alone.
+        public bool Split;
+        public bool Skinned;
+        public bool Faded;
 
-            // Skinned: the members with bones this frame draw skinned; any the bone pool
-            // could not take draw in the bind pose, never with another skeleton's bones.
-            m_sceneSkinnedSlots.Clear();
-            m_sceneSkinnedObjects.Clear();
-            m_sceneBindSlots.Clear();
-            m_sceneBindObjects.Clear();
-            for (int k = 0; k < objects.Count; k++)
-            {
-                if (SceneBones(retained, objects[k]) != null)
-                {
-                    m_sceneSkinnedSlots.Add(slots[k]);
-                    m_sceneSkinnedObjects.Add(objects[k]);
-                }
-                else
-                {
-                    m_sceneBindSlots.Add(slots[k]);
-                    m_sceneBindObjects.Add(objects[k]);
-                }
-            }
-
-            if (m_sceneSkinnedSlots.Count != 0)
-            {
-                each(head, gpuMesh, true, CollectionsMarshal.AsSpan(m_sceneSkinnedSlots),
-                    CollectionsMarshal.AsSpan(m_sceneSkinnedObjects));
-            }
-
-            if (m_sceneBindSlots.Count != 0)
-            {
-                each(head, gpuMesh, false, CollectionsMarshal.AsSpan(m_sceneBindSlots),
-                    CollectionsMarshal.AsSpan(m_sceneBindObjects));
-            }
-        }
+        /// The members' instance slots, and their objects.
+        public ReadOnlySpan<uint> Slots;
+        public ReadOnlySpan<uint> Objects;
     }
 
     /// A retained mesh scene's records on the GPU (UploadMeshScene).
@@ -893,6 +983,11 @@ public sealed partial class MeshRenderer
         /// The chunks as jobs of about GroupChunkMembers members (DrawItemSorter.SplitByWeight):
         /// each job's first, then the count.
         public List<uint> ChunkJobs { get; } = [];
+
+        /// Each run's kinds, and its materials' values, a slot each.
+        public List<RunKind> Kinds { get; } = [];
+
+        public List<SlotValue> SlotValues { get; } = [];
 
         /// The runs' members, together.
         public uint Members { get; set; }

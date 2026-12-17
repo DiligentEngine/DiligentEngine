@@ -74,25 +74,29 @@ public sealed partial class MeshRenderer
             }
         }
 
+        BeginBatchKinds();
         foreach (MeshScene scene in m_frameMeshScenes)
         {
-            for (uint b = 0; b < scene.BatchIndexEnd; b++)
+            MeshSceneBatches batches = BatchesFor(scene);
+            for (int r = 0; r < batches.Runs.Count; r++)
             {
-                if (!scene.IsBatch(b))
+                uint b = batches.Runs[r].Batch;
+                ReadOnlySpan<uint> members = scene.BatchMembers(b);
+                if (members.IsEmpty)
                 {
                     continue;
                 }
 
                 MeshBatchView batch = scene.Batch(b);
-                ReadOnlySpan<uint> members = scene.BatchMembers(b);
-                if (!members.IsEmpty && MeshScene.BatchPathDraws(batch))
-                {
-                    ExtraRecords extra = PrepareMeshMaterials(BatchHead(scene, batch, members));
-                    more += (ulong)extra.Forward * (ulong)members.Length;
-                    moreDepth += (ulong)extra.Depth * (ulong)members.Length;
-                }
+                ExtraRecords extra = PrepareMeshMaterials(BatchHead(scene, batch, members));
+                more += (ulong)extra.Forward * (ulong)members.Length;
+                moreDepth += (ulong)extra.Depth * (ulong)members.Length;
+                FindRunKinds(batches, r, batch);
             }
         }
+
+        // Borrowed: an instance evicted later is not kept alive here.
+        m_slotInstances.Clear();
 
         if (more > 0)
         {
@@ -104,13 +108,16 @@ public sealed partial class MeshRenderer
     }
 
     /// The same for what one mesh draws with; answers its submesh draws past the first, each with
-    /// instance records of its own.
+    /// instance records of its own. The instances it draws its slots with are in m_slotInstances.
     private ExtraRecords PrepareMeshMaterials(MeshRenderData md)
     {
         MaterialInstance own = InstanceFor(md, 0, md.Material ?? m_defaultMaterial!);
         PrepareTableMaterial(own);
         bool depth = DepthReadsTable(own);
         ReadOnlySpan<Material?> slots = md.SubmeshMaterials.Span;
+        m_slotInstances.Clear();
+        CollectionsMarshal.SetCount(m_slotInstances, int.Max(slots.Length, 1));
+        m_slotInstances[0] = own;
         for (int slot = 0; slot < slots.Length; slot++)
         {
             if (slots[slot] is Material material)
@@ -118,6 +125,7 @@ public sealed partial class MeshRenderer
                 MaterialInstance instance = InstanceFor(md, (uint)slot, material);
                 PrepareTableMaterial(instance);
                 depth = depth || DepthReadsTable(instance);
+                m_slotInstances[slot] = instance;
             }
         }
 
