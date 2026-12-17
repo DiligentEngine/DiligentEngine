@@ -1,3 +1,4 @@
+using System;
 using System.Globalization;
 using Diligent.RHI;
 using Diligent.Shaders;
@@ -55,6 +56,20 @@ public class PipelineConfigTests
         // The state itself is identical: only the permutation differs.
         Assert.Equal(plain.BlendMode, skinned.BlendMode);
         Assert.Equal(plain.DepthMode, skinned.DepthMode);
+    }
+
+    /// The cache asks for the key on every lookup, many times a frame.
+    [Fact]
+    public void TheKeyIsMadeWithoutAllocating()
+    {
+        PipelineConfig config = PipelineConfig.ForOpaqueMesh("forward");
+        ulong first = config.ContentHash;
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        ulong second = config.ContentHash;
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.Equal(first, second);
+        Assert.Equal(0, allocated);
     }
 
     /// Every field that changes the pipeline has to change the key, or a cache serves the wrong
