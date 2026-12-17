@@ -8,9 +8,10 @@ namespace Diligent.Behavior.Resource;
 /// One tunable a behaviour class exposes, as the asset records it: what an inspector shows and
 /// what an instance starts at before any authored override.
 ///
-/// The class itself declares its tunables in code (BehaviorProperties), so this is a DESCRIPTION,
-/// written by whatever produced the asset. It carries the inspector's half, which code does not:
-/// the tooltip and, for an asset reference, which product type the picker filters by.
+/// The class itself declares its tunables (BehaviorProperties), so this is a DESCRIPTION, written
+/// by whatever produced the asset. It carries the inspector's half too, which the running class
+/// does not need: the tooltip, how the row shows and, for an asset reference, which product type
+/// the picker filters by.
 public sealed class BehaviorPropertyDescriptor : ISerializable
 {
     public string Name = string.Empty;
@@ -21,7 +22,7 @@ public sealed class BehaviorPropertyDescriptor : ISerializable
 
     public BehaviorValueKind Kind = BehaviorValueKind.None;
 
-    /// Asset only: the product type name, "AudioClip".
+    /// Asset only: the product type's name, full or short; empty when the property does not say.
     public string AssetType = string.Empty;
 
     public BehaviorValue Default = BehaviorValue.None;
@@ -33,6 +34,8 @@ public sealed class BehaviorPropertyDescriptor : ISerializable
     /// networked entity's behaviour and peers write it in. Numbers, bools, text and vectors; an
     /// entity or asset reference means nothing on another machine.
     public bool Replicated;
+
+    public BehaviorPropertyDisplay Display = new BehaviorPropertyDisplay();
 
     public void Serialize(ISerializer ar)
     {
@@ -49,6 +52,8 @@ public sealed class BehaviorPropertyDescriptor : ISerializable
         BehaviorValueIo.Serialize(ar, ref Default);
         Serializing.Serialize(ar, "description", ref Description);
         SerializeValue(ar, "replicated", ref Replicated);
+        ar.Key("display");
+        ((ISerializable)Display).Serialize(ar);
 
         // Derived from the name rather than stored: two records that disagreed would key their
         // overrides differently, and the name is the authority.
@@ -124,6 +129,7 @@ public sealed class BehaviorClass
                 Default = property.Default,
                 Description = property.Description,
                 Replicated = property.Replicated,
+                Display = property.Display,
             });
         }
     }

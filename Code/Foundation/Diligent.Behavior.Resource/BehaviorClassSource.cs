@@ -14,7 +14,9 @@ namespace Diligent.Behavior.Resource;
 /// language id, none of which exists here; a reader that tried to accept both would be pretending
 /// the two are one format. A project's behaviour assets are cooked from its code, so they are
 /// reproduced rather than migrated.
-[Serialized(1)]
+///
+/// VERSION 2 added how each property shows (BehaviorPropertyDisplay).
+[Serialized(2)]
 public sealed partial class BehaviorClassSource
 {
     /// The class in the game's assembly, by the name its registration uses. Empty for a module.

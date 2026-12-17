@@ -36,7 +36,8 @@ public sealed class BehaviorClassAssetBuilder : IAssetBuilder
     /// paths produced two dependencies with empty names.
     public bool ScanReadsOnlyTheAsset => true;
 
-    public int Version => 1;
+    /// 2: how each property shows.
+    public int Version => 2;
 
     /// What the build compiles against beyond the mount: the state of every game project this cook
     /// has described. IAssetBuilder documents this property for exactly that, naming a script cook
@@ -139,8 +140,11 @@ public sealed class BehaviorClassAssetBuilder : IAssetBuilder
                 Name = property.Name,
                 Hash = BehaviorPropertyNames.HashOf(property.Name),
                 Kind = property.Kind,
+                AssetType = property.AssetType,
                 Default = property.Default,
+                Description = property.Description,
                 Replicated = property.Replicated,
+                Display = property.Display,
             });
         }
 

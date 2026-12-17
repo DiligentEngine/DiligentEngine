@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Diligent.Behavior.Resource;
 
 namespace Diligent.Behavior.Pipeline;
 
@@ -16,6 +17,14 @@ public sealed class BehaviorPropertyDescription
     /// `private float m_spin = 2.0f;` and bound a getter to it, so the only way to learn 2.0 is to
     /// make one and read it. There is nowhere else for it to be.
     public BehaviorValue Default { get; init; } = BehaviorValue.None;
+
+    /// The full name of the type an asset reference points at; empty for any other property, and
+    /// for a reference that does not say.
+    public string AssetType { get; init; } = string.Empty;
+
+    public string Description { get; init; } = string.Empty;
+
+    public BehaviorPropertyDisplay Display { get; init; } = new BehaviorPropertyDisplay();
 }
 
 /// One behaviour class in a game's assembly, described well enough to cook.

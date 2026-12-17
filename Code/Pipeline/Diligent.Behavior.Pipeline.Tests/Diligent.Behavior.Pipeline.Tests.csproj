@@ -22,6 +22,8 @@
          makes the shared-identity case real: a game must derive from the SAME EntityBehavior the
          editor knows. -->
     <ProjectReference Include="..\..\Foundation\Diligent.Behavior\Diligent.Behavior.csproj" />
+    <!-- As a game's own project has it: what makes a [BehaviorProperty] field a property. -->
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>
