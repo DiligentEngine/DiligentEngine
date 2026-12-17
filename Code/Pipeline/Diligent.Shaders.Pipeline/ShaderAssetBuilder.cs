@@ -50,7 +50,8 @@ public sealed class ShaderAssetBuilder : IAssetBuilder
     /// lattices declare NO_MOTION (a view nothing reads motion vectors in skips them). 7: a
     /// properties block expands to its material table form too, and a surface shader's forward
     /// lattices declare MATERIAL_TABLE (materials that differ only by constants draw together).
-    public int Version => 7;
+    /// 8: and so do its depth program's.
+    public int Version => 8;
 
     public Result Build(Asset asset, AssetBuildContext context)
     {

@@ -144,6 +144,24 @@ public class SurfaceEquivalenceProbeTests
         }
     }
 
+    /// Two cut-outs of one mesh, one under its cut-off everywhere and one over it, which the shadow
+    /// draws together from the material table: each keeps its own threshold and its own sway, in
+    /// the surface's depth program and in the built-in one, as from buffers of their own.
+    [Fact]
+    public void CutOutsDrawnTogetherInAShadowEachKeepTheirOwnThresholdAndSway()
+    {
+        using (ShaderCompiler compiler = new ShaderCompiler())
+        {
+            if (compiler.Initialize().IsError)
+            {
+                Assert.Skip("no DXC runtime");
+                return;
+            }
+        }
+
+        ForEachBackend(CookSurfacePbr(string.Empty), CutOutTableProbe);
+    }
+
     private static void ForEachBackend(ShaderCheck cooked,
         Action<IDevice, ShaderCheck, Backend> probe)
     {
@@ -317,9 +335,11 @@ public class SurfaceEquivalenceProbeTests
     /// material whose alpha is under its cut-off everywhere, so its depth and shadow draws run
     /// the surface's own pixel stage and cut the whole ball away. `table` false takes MATERIAL_TABLE
     /// out of the surface programs' lattices: their materials' constants, and their wind, then
-    /// come from buffers of their own. `ballWind` is the ball's sway.
+    /// come from buffers of their own. `ballWind` is the ball's sway. `beside` adds a second masked
+    /// ball of the same mesh, over its cut-off and with a wind of its own.
     private static void RenderScene(IDevice device, ShaderCheck cooked, bool surface,
-        List<byte> outPixels, bool cutOut = false, bool table = true, float ballWind = 0.15f)
+        List<byte> outPixels, bool cutOut = false, bool table = true, float ballWind = 0.15f,
+        bool beside = false)
     {
         NativeFileSystem dataMount = new NativeFileSystem(DataRoot.FindDataRoot());
         using ShaderSystemHost host = new ShaderSystemHost();
@@ -411,6 +431,21 @@ public class SurfaceEquivalenceProbeTests
         // As extraction sets it.
         b.SortBatchKey = SortKeys.BatchKey(sphere, ball);
         b.Category = cutOut ? RenderCategories.Masked : RenderCategories.Opaque;
+        if (beside)
+        {
+            Material other = PbrMaterial("other", new Float4(0.2f, 0.6f, 0.3f, 0.9f), 0.1f, 0.6f,
+                surface, cooked, wind, 0.5f);
+            other.Pipeline.BlendMode = BlendMode.Masked;
+            MeshRenderData o = scene.Add<MeshRenderData>();
+            o.World = Float4x4.Translation(new Float3(1.8f, 1.3f, -6.5f));
+            o.WorldCenter = new Float3(1.8f, 1.3f, -6.5f);
+            o.WorldRadius = 1.5f;
+            o.Mesh = sphere;
+            o.Material = other;
+            o.SortBatchKey = SortKeys.BatchKey(sphere, other);
+            o.Category = RenderCategories.Masked;
+        }
+
         MeshRenderData g = scene.Add<MeshRenderData>();
         g.World = Float4x4.Translation(new Float3(0.0f, 0.0f, -6.0f));
         g.WorldCenter = new Float3(0.0f, 0.0f, -6.0f);
@@ -585,6 +620,28 @@ public class SurfaceEquivalenceProbeTests
         }
 
         Assert.True(WorstDifference(tables[0], tables[1]) > 8, $"{kind}: the ball sways");
+    }
+
+    private static void CutOutTableProbe(IDevice device, ShaderCheck cooked, Backend kind)
+    {
+        List<byte> buffer = [];
+        RenderScene(device, cooked, true, buffer, true, false, beside: true);
+        List<byte> table = [];
+        RenderScene(device, cooked, true, table, true, true, beside: true);
+        List<byte> builtIn = [];
+        RenderScene(device, cooked, false, builtIn, true, true, beside: true);
+        List<byte> alone = [];
+        RenderScene(device, cooked, true, alone, true, true);
+        foreach (List<byte> image in new[] { buffer, table, builtIn, alone })
+        {
+            Assert.Equal((int)(Size * Size * 4), image.Count);
+        }
+
+        int worst = WorstDifference(buffer, table);
+        Assert.True(worst <= 1, $"{kind}: the table draws another picture ({worst})");
+        int worstBuiltIn = WorstDifference(builtIn, table);
+        Assert.True(worstBuiltIn <= 3, $"{kind}: not the built-in's picture ({worstBuiltIn})");
+        Assert.True(WorstDifference(alone, table) > 8, $"{kind}: the second ball does draw");
     }
 
     /// The pixels a scene covers (not the black clear).

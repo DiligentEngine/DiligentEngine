@@ -802,10 +802,8 @@ public sealed partial class MeshRenderer
             return;
         }
 
-        EmitDepthInstanced(context, shadowViewOffset, head, mesh, skinned, 0, 0,
-            m_instanceBindGroup, pick, m_drawMerger.Open());
-        int group = m_drawMerger.Join();
-        if (group < 0)
+        if (!OpenDepthRun(context, shadowViewOffset, head, mesh, skinned, m_instanceBindGroup,
+            pick))
         {
             return;
         }
@@ -815,13 +813,70 @@ public sealed partial class MeshRenderer
             MeshRenderData md = (MeshRenderData)items[first + k].Data!;
             if (pick)
             {
-                m_drawMerger.Add(group, new MeshPickDrawOffsets(md.InstanceSlot,
+                m_depthRecords.Add(MergedInstance.From(new MeshPickDrawOffsets(md.InstanceSlot,
                     (skinned && md.BoneSlotted) ? md.BoneBase : 0,
-                    EntityTag.Generation(md.EntityId), EntityTag.Index(md.EntityId) + 1));
+                    EntityTag.Generation(md.EntityId), EntityTag.Index(md.EntityId) + 1)));
             }
             else
             {
-                m_drawMerger.Add(group, DepthOffsetsOf(md, skinned));
+                m_depthRecords.Add(MergedInstance.From(DepthOffsetsOf(md, skinned)));
+            }
+        }
+
+        MergeDepthRun();
+    }
+
+    /// Resolves a run's or a batch's depth like draws into m_depthDraws and m_depthReads; false when
+    /// it has none. Its instances' records then go into m_depthRecords, and MergeDepthRun joins it.
+    private bool OpenDepthRun(RenderRecordContext context, uint shadowViewOffset,
+        MeshRenderData head, GpuMesh mesh, bool skinned, BindGroupHandle instances, bool pick)
+    {
+        m_depthDraws.Clear();
+        m_depthReads.Clear();
+        m_depthRecords.Clear();
+        EmitDepthInstanced(context, shadowViewOffset, head, mesh, skinned, 0, 0, instances, pick,
+            m_depthDraws, pick ? null : m_depthReads);
+        return m_depthDraws.Count > 0;
+    }
+
+    /// Puts the run's draws and records into m_drawMerger: the draws that read the material table
+    /// each with records of its own, which carry its material, the rest over one set of them.
+    private void MergeDepthRun()
+    {
+        bool ReadsTable(int draw) => (draw < m_depthReads.Count) && m_depthReads[draw].Table;
+
+        List<ResolvedDraw> shared = m_drawMerger.Open();
+        for (int i = 0; i < m_depthDraws.Count; i++)
+        {
+            if (!ReadsTable(i))
+            {
+                shared.Add(m_depthDraws[i]);
+            }
+        }
+
+        int group = m_drawMerger.Join();
+        if (group >= 0)
+        {
+            foreach (MergedInstance record in m_depthRecords)
+            {
+                m_drawMerger.Add(group, record);
+            }
+        }
+
+        for (int i = 0; i < m_depthDraws.Count; i++)
+        {
+            if (!ReadsTable(i))
+            {
+                continue;
+            }
+
+            m_drawMerger.Open().Add(m_depthDraws[i]);
+            group = m_drawMerger.Join();
+            DepthTableRead read = m_depthReads[i];
+            foreach (MergedInstance record in m_depthRecords)
+            {
+                m_drawMerger.Add(group,
+                    new MeshDepthTableDrawOffsets(record, read.Cutoff, read.Row));
             }
         }
     }
@@ -858,10 +913,12 @@ public sealed partial class MeshRenderer
     }
 
     /// The depth like pass's draws of an instanced run or batch (depth prepass, shadows, pick),
-    /// once its draw offsets are written at `offsetsByteOffset`.
+    /// once its draw offsets are written at `offsetsByteOffset`. With `reads`, which takes an entry a
+    /// draw, a draw reads its material from the material table where it can.
     private void EmitDepthInstanced(RenderRecordContext context, uint shadowViewOffset,
         MeshRenderData head, GpuMesh mesh, bool skinned, ulong offsetsByteOffset, uint count,
-        BindGroupHandle instances, bool pick, List<ResolvedDraw> outDraws)
+        BindGroupHandle instances, bool pick, List<ResolvedDraw> outDraws,
+        List<DepthTableRead>? reads = null)
     {
         ResolvedDraw draw = new ResolvedDraw
         {
@@ -889,7 +946,7 @@ public sealed partial class MeshRenderer
             draw.VertexOffset1 = mesh.SkinOffset;
         }
 
-        EmitDepthRanges(context, draw, head, mesh, pick, skinned, outDraws);
+        EmitDepthRanges(context, draw, head, mesh, pick, skinned, outDraws, reads);
     }
 
     /// The submeshes a depth like draw of `md` resolves per slot: the view's level of a detail
@@ -920,10 +977,14 @@ public sealed partial class MeshRenderer
     /// The depth like pipeline and material set (set two) of a draw of `material` onto `draw`;
     /// false when no pipeline is had. With `depthStream` (the mesh has one), a shadow or depth
     /// prepass draw of the built in program reads it, and `usesDepthStream` says so: the caller
-    /// binds the stream.
+    /// binds the stream. With `wantsTable`, a material in the material table is read there where its
+    /// program does, and `read` says what the records carry.
     private bool DepthLikeDraw(RenderRecordContext context, Material? material, bool pick,
-        bool skinned, bool depthStream, ref ResolvedDraw draw, out bool usesDepthStream)
+        bool skinned, bool depthStream, bool wantsTable, ref ResolvedDraw draw,
+        out bool usesDepthStream, out DepthTableRead read)
     {
+        read = default;
+        draw.AlphaThreshold = -1.0f;
         DepthLikeChoice choice = DepthLikeFor(context, material, pick);
         PipelineConfig config = choice.Config;
         usesDepthStream = ChooseDepthLikeStream(ref config, skinned, depthStream, pick);
@@ -932,11 +993,49 @@ public sealed partial class MeshRenderer
         BindGroupHandle materialSet = BindGroupHandle.Invalid;
         if (choice.MaterialSet && (material != null))
         {
-            BindGroupLayoutHandle set2 = m_materials.GetOrCreateLayout(material);
-            layout = GetOrCreateShadowMaskedLayout(set2);
-            materialSet = m_materials.PrepareInstance(InstanceFor(material), set2);
+            bool builtIn = string.Equals(config.ShaderName, "shadow_depth",
+                    StringComparison.Ordinal)
+                || string.Equals(config.ShaderName, "pick_ids", StringComparison.Ordinal);
+            bool cutOut = config.ShaderFlags.HasFlag(ShaderFlags.AlphaTest);
+            MaterialInstance instance = InstanceFor(material);
+            if (wantsTable && InTable(instance) && instance.Table.Depth)
+            {
+                // Its effects and constants are the table's, and a cut-out's threshold is in the
+                // records: the set is its textures, which the built-in program samples for a
+                // cut-out alone.
+                read = new DepthTableRead
+                {
+                    Table = true,
+                    Cutoff = instance.Table.Cutoff,
+                    Row = instance.Table.ConstantsRow,
+                };
+                config.ShaderFlags |= ShaderFlags.MaterialTable;
+                if (!builtIn || cutOut)
+                {
+                    layout = GetOrCreateShadowMaskedLayout(
+                        m_materials.GetOrCreateLayout(material));
+                    materialSet = instance.Table.Textures;
+                }
+            }
+            else
+            {
+                BindGroupLayoutHandle set2 = m_materials.GetOrCreateLayout(material);
+                layout = GetOrCreateShadowMaskedLayout(set2);
+                materialSet = m_materials.PrepareInstance(instance, set2);
+
+                // A built in program cuts out at the material's own threshold, as its forward draw
+                // does; a material's own program reads its cutoff itself.
+                if (cutOut && builtIn)
+                {
+                    draw.AlphaThreshold = CutoutThreshold(instance);
+                }
+            }
+
             if (!layout.IsValid)
             {
+                read = default;
+                draw.AlphaThreshold = -1.0f;
+
                 // No layout over the material's set: the built-in program, without it.
                 layout = plain;
                 materialSet = BindGroupHandle.Invalid;
@@ -959,32 +1058,22 @@ public sealed partial class MeshRenderer
 
         // Set two: the material (a cut-out, wind, or its own program).
         draw.MaterialSet = materialSet;
-
-        // A built in program cuts out at the material's own threshold, as its forward draw does;
-        // a material's own program reads its cutoff itself.
-        draw.AlphaThreshold = -1.0f;
-        if (materialSet.IsValid && config.ShaderFlags.HasFlag(ShaderFlags.AlphaTest)
-            && (string.Equals(config.ShaderName, "shadow_depth", StringComparison.Ordinal)
-                || string.Equals(config.ShaderName, "pick_ids", StringComparison.Ordinal)))
-        {
-            draw.AlphaThreshold = CutoutThreshold(InstanceFor(material!));
-        }
-
         return true;
     }
 
     /// Appends `template` once per range, each with its range's pipeline, material set and
     /// indices.
     private void EmitDepthLike(RenderRecordContext context, ResolvedDraw template, GpuMesh mesh,
-        List<DepthLikeRange> ranges, bool pick, bool skinned, List<ResolvedDraw> outDraws)
+        List<DepthLikeRange> ranges, bool pick, bool skinned, List<ResolvedDraw> outDraws,
+        List<DepthTableRead>? reads)
     {
         ulong stride = (mesh.IndexFormat == IndexFormat.UInt16) ? 2UL : 4UL;
         bool depthStream = mesh.DepthBuffer.IsValid;
         foreach (DepthLikeRange range in ranges)
         {
             ResolvedDraw draw = template;
-            if (!DepthLikeDraw(context, range.Material, pick, skinned, depthStream, ref draw,
-                out bool usesDepthStream))
+            if (!DepthLikeDraw(context, range.Material, pick, skinned, depthStream,
+                reads != null, ref draw, out bool usesDepthStream, out DepthTableRead read))
             {
                 continue;
             }
@@ -1002,18 +1091,20 @@ public sealed partial class MeshRenderer
             }
 
             outDraws.Add(draw);
+            reads?.Add(read);
         }
     }
 
     /// Each submesh of `md` with its own slot's material, as the forward draws it (a masked slot
     /// cuts its holes in the prepass and the shadows), in the view's level for a detail chain.
     private void EmitDepthRanges(RenderRecordContext context, ResolvedDraw template,
-        MeshRenderData md, GpuMesh mesh, bool pick, bool skinned, List<ResolvedDraw> outDraws)
+        MeshRenderData md, GpuMesh mesh, bool pick, bool skinned, List<ResolvedDraw> outDraws,
+        List<DepthTableRead>? reads = null)
     {
         bool chain = (md.Mesh != null) && (md.Mesh.LodCount > 1);
         DepthLikeRanges(context, md.Material, md.SubmeshMaterials.Span,
             DepthLikeSubMeshes(context, md, chain), chain, pick, m_depthRanges, md);
-        EmitDepthLike(context, template, mesh, m_depthRanges, pick, skinned, outDraws);
+        EmitDepthLike(context, template, mesh, m_depthRanges, pick, skinned, outDraws, reads);
     }
 
     /// The forward draw for an instanced set: this set's own persistent instances and the
@@ -1147,6 +1238,15 @@ public sealed partial class MeshRenderer
         /// Where its records are in the buffer its draws bind, once they are there: the prepass's
         /// range, a set's own, or written by the first draw that binds its material's own buffer.
         public uint? WrittenAt;
+    }
+
+    /// What a depth or shadow draw reads of its material from the material table (`Table` false: it
+    /// binds the material's own set, or none): the lanes its instances' records carry.
+    private struct DepthTableRead
+    {
+        public bool Table;
+        public float Cutoff;
+        public uint Row;
     }
 
     /// One range of a mesh's depth like draw: its material and its indices (`Whole`: the mesh's

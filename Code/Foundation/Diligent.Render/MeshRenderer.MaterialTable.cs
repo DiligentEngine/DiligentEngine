@@ -28,6 +28,7 @@ public sealed partial class MeshRenderer
         // A submesh's draw has instance records of its own (each with its material's row), where a
         // run's submeshes shared one set: room for them past what PrepareFrame counted.
         ulong more = 0;
+        ulong moreDepth = 0;
         foreach (ExtractedScene scene in scenes)
         {
             if (scene == null)
@@ -64,7 +65,9 @@ public sealed partial class MeshRenderer
                     || (last.OverrideCount > 0) || (last.SubmeshMaterialCount > 0)
                     || !ReferenceEquals(md.Material, last.Material))
                 {
-                    more += PrepareMeshMaterials(md);
+                    ExtraRecords extra = PrepareMeshMaterials(md);
+                    more += extra.Forward;
+                    moreDepth += extra.Depth;
                 }
 
                 last = md;
@@ -84,35 +87,57 @@ public sealed partial class MeshRenderer
                 ReadOnlySpan<uint> members = scene.BatchMembers(b);
                 if (!members.IsEmpty && MeshScene.BatchPathDraws(batch))
                 {
-                    more += (ulong)PrepareMeshMaterials(BatchHead(scene, batch, members))
-                        * (ulong)members.Length;
+                    ExtraRecords extra = PrepareMeshMaterials(BatchHead(scene, batch, members));
+                    more += (ulong)extra.Forward * (ulong)members.Length;
+                    moreDepth += (ulong)extra.Depth * (ulong)members.Length;
                 }
             }
         }
 
         if (more > 0)
         {
-            ulong slots = m_drawSlots + (more * m_viewCount * (1 + m_captureFacePasses));
+            ulong cameras = (ulong)m_viewCount * (1 + m_captureFacePasses);
+            ulong slots = m_drawSlots + (more * cameras)
+                + (moreDepth * (cameras + ShadowCascades.Count + m_localShadowPassCount));
             _ = m_offsetsRing.MakeRoom((uint)slots * OffsetsAlignSlots);
         }
     }
 
-    /// The same for what one mesh draws with; answers its submesh draws past the first.
-    private uint PrepareMeshMaterials(MeshRenderData md)
+    /// The same for what one mesh draws with; answers its submesh draws past the first, each with
+    /// instance records of its own.
+    private ExtraRecords PrepareMeshMaterials(MeshRenderData md)
     {
-        Material first = md.Material ?? m_defaultMaterial!;
-        PrepareTableMaterial(InstanceFor(md, 0, first));
+        MaterialInstance own = InstanceFor(md, 0, md.Material ?? m_defaultMaterial!);
+        PrepareTableMaterial(own);
+        bool depth = DepthReadsTable(own);
         ReadOnlySpan<Material?> slots = md.SubmeshMaterials.Span;
         for (int slot = 0; slot < slots.Length; slot++)
         {
             if (slots[slot] is Material material)
             {
-                PrepareTableMaterial(InstanceFor(md, (uint)slot, material));
+                MaterialInstance instance = InstanceFor(md, (uint)slot, material);
+                PrepareTableMaterial(instance);
+                depth = depth || DepthReadsTable(instance);
             }
         }
 
-        int submeshes = ((md.Mesh != null) && !slots.IsEmpty) ? md.Mesh.SubMeshes.Count : 1;
-        return (uint)int.Max(submeshes, 1) - 1;
+        // A level of a detail chain draws its submeshes one by one too.
+        int submeshes = ((md.Mesh != null) && (!slots.IsEmpty || (md.Mesh.LodCount > 1)))
+            ? md.Mesh.SubMeshes.Count
+            : 1;
+        uint extra = (uint)int.Max(submeshes, 1) - 1;
+        return new ExtraRecords { Forward = extra, Depth = depth ? extra : 0 };
+    }
+
+    /// Whether a depth or shadow pass reads the material from the table: one it draws with no
+    /// material at all has nothing to read.
+    private static bool DepthReadsTable(MaterialInstance instance)
+    {
+        Material material = instance.Material;
+        return instance.Table.Ready && instance.Table.Depth
+            && ((material.Pipeline.BlendMode == BlendMode.Masked)
+                || !string.IsNullOrEmpty(material.DepthShaderName)
+                || (MaterialEffectFlags(material) != ShaderFlags.None));
     }
 
     private void PrepareTableMaterial(MaterialInstance instance)
@@ -130,10 +155,7 @@ public sealed partial class MeshRenderer
         uint rows = MaterialTable.RowsFor(m_constants.Count);
         string shader = instance.Material.Pipeline.ShaderName;
         if ((rows == 0)
-            || !m_shaders.DeclaredVariants(shader, ShaderStage.Vertex)
-                .HasFlag(ShaderFlags.MaterialTable)
-            || !m_shaders.DeclaredVariants(shader, ShaderStage.Fragment)
-                .HasFlag(ShaderFlags.MaterialTable))
+            || !DeclaresTable(shader))
         {
             ReleaseTableRows(instance);
             return;
@@ -150,7 +172,16 @@ public sealed partial class MeshRenderer
         m_materialTable.Write(slot.Row, CollectionsMarshal.AsSpan(m_constants));
         slot.Textures = m_materials.PrepareTextureGroup(instance);
         slot.Ready = slot.Textures.IsValid && (slot.Row + rows < MeshTableDrawOffsets.MaxRows);
+        string depth = instance.Material.DepthShaderName;
+        slot.Depth = DeclaresTable(string.IsNullOrEmpty(depth) ? "shadow_depth" : depth);
+        slot.Cutoff = CutoutThreshold(instance);
     }
+
+    /// Whether both stages of a shader read the material table.
+    private bool DeclaresTable(string shader) =>
+        m_shaders.DeclaredVariants(shader, ShaderStage.Vertex).HasFlag(ShaderFlags.MaterialTable)
+        && m_shaders.DeclaredVariants(shader, ShaderStage.Fragment)
+            .HasFlag(ShaderFlags.MaterialTable);
 
     /// Whether the instance's draws read its values from the table; else they bind its own
     /// buffers.
@@ -194,6 +225,14 @@ public sealed partial class MeshRenderer
         slot.Row = MaterialTable.NoRow;
         slot.RowCount = 0;
         slot.Ready = false;
+    }
+
+    /// A mesh's submesh draws past the first: in the forward, and in a depth or shadow pass (none
+    /// unless one of its materials is read from the table there).
+    private struct ExtraRecords
+    {
+        public uint Forward;
+        public uint Depth;
     }
 
     /// What set one binds as the material table: a row nothing reads until there is one.
