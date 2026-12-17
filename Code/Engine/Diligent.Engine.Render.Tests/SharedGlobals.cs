@@ -8,7 +8,10 @@ namespace Diligent.Engine.Render.Tests;
 /// from under another class's jobs, and a class asserting there is none would see another's.
 ///
 /// The renderer's own suite has one of these for the same reason.
-[CollectionDefinition(Name)]
+///
+/// And none of it runs beside any other class: one that waits on the pool from its own thread takes
+/// this collection's jobs, and the two outside threads then share a slot's scratch.
+[CollectionDefinition(Name, DisableParallelization = true)]
 public sealed class SharedGlobals
 {
     public const string Name = "the process wide render state";
