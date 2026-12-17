@@ -55,7 +55,7 @@ public class SurfaceEquivalenceProbeTests
     }
 
     /// A surface shader's properties read from the material table draw what its materials' own
-    /// buffers draw: in Surface(), and in a Vertex() that reads them. The ball, less rough than the
+    /// buffers draw: in Surface(), in a Vertex() that reads them, and in the sway. The ball, less rough than the
     /// floor, is raised by a different amount, so constants missing from the vertex stage would move
     /// it.
     [Fact]
@@ -316,8 +316,8 @@ public class SurfaceEquivalenceProbeTests
     /// read back. Empty when the frame could not be built. `cutOut` makes the ball a masked
     /// material whose alpha is under its cut-off everywhere, so its depth and shadow draws run
     /// the surface's own pixel stage and cut the whole ball away. `table` false takes MATERIAL_TABLE
-    /// out of the surface programs' lattices: their materials' constants then come from buffers of
-    /// their own. `ballWind` is the ball's sway (an active effect keeps its material's own buffers).
+    /// out of the surface programs' lattices: their materials' constants, and their wind, then
+    /// come from buffers of their own. `ballWind` is the ball's sway.
     private static void RenderScene(IDevice device, ShaderCheck cooked, bool surface,
         List<byte> outPixels, bool cutOut = false, bool table = true, float ballWind = 0.15f)
     {
@@ -532,8 +532,7 @@ public class SurfaceEquivalenceProbeTests
 
             if (surface)
             {
-                // The floor never sways, so its constants are in the table whenever its shader
-                // reads them there; the ball's as well when it does not sway either.
+                // The constants are in the table exactly when the programs read them there.
                 Assert.Equal(table, meshRenderer.Materials.RowCount > 0);
             }
 
@@ -565,19 +564,27 @@ public class SurfaceEquivalenceProbeTests
         }
     }
 
-    /// The surface programs reading their constants from the material table against the same ones
-    /// reading each material's own buffer.
+    /// The surface programs reading their values from the material table against the same ones
+    /// reading each material's own buffers, the ball still and swaying, which does move it.
     private static void TableProbe(IDevice device, ShaderCheck cooked, Backend kind)
     {
-        List<byte> buffer = [];
-        RenderScene(device, cooked, true, buffer, false, false, 0.0f);
-        List<byte> table = [];
-        RenderScene(device, cooked, true, table, false, true, 0.0f);
-        Assert.Equal((int)(Size * Size * 4), buffer.Count);
-        Assert.Equal(buffer.Count, table.Count);
-        Assert.True(LitPixels(buffer) > (Size * Size / 4), $"{kind}: the scene fills the frame");
-        int worst = WorstDifference(buffer, table);
-        Assert.True(worst <= 1, $"{kind}: the table draws another picture ({worst})");
+        List<List<byte>> tables = [];
+        foreach (float wind in new[] { 0.0f, 0.4f })
+        {
+            List<byte> buffer = [];
+            RenderScene(device, cooked, true, buffer, false, false, wind);
+            List<byte> table = [];
+            RenderScene(device, cooked, true, table, false, true, wind);
+            Assert.Equal((int)(Size * Size * 4), buffer.Count);
+            Assert.Equal(buffer.Count, table.Count);
+            Assert.True(LitPixels(buffer) > (Size * Size / 4),
+                $"{kind}: the scene fills the frame");
+            int worst = WorstDifference(buffer, table);
+            Assert.True(worst <= 1, $"{kind}, wind {wind}: another picture ({worst})");
+            tables.Add(table);
+        }
+
+        Assert.True(WorstDifference(tables[0], tables[1]) > 8, $"{kind}: the ball sways");
     }
 
     /// The pixels a scene covers (not the black clear).

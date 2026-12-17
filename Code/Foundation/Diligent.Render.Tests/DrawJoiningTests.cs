@@ -3,6 +3,7 @@ using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.RHI;
+using Diligent.Shaders;
 using Xunit;
 
 using static Diligent.Core.Math;
@@ -94,6 +95,38 @@ public sealed class DrawJoiningTests
         Assert.Equal(extraWithout, extraWith);
     }
 
+    /// Each one's wind is in the table too, in the row before its constants, so materials that sway
+    /// by winds of their own join in the forward. The prepass binds each one's wind, so it draws
+    /// them apart whatever their shader: a forward without the table adds as much again.
+    [Fact]
+    public void MaterialsThatSwayByTheirOwnWindJoinInTheForward()
+    {
+        using Scenes scenes = new Scenes();
+        if (!scenes.Ready)
+        {
+            return;
+        }
+
+        Assert.Equal(scenes.ItemDraws(Cubes.SharedSway, false) + (CubeCount - 1),
+            scenes.ItemDraws(Cubes.OwnSway, false));
+        Assert.Equal(scenes.ItemDraws(Cubes.SharedBufferSway, false) + (2u * (CubeCount - 1)),
+            scenes.ItemDraws(Cubes.OwnBufferSway, false));
+
+        // The constants' second row holds the roughness.
+        MaterialTable table = scenes.Table;
+        for (int n = 0; n < CubeCount; n++)
+        {
+            bool found = false;
+            for (uint row = 0; ((row + 2) < table.RowCount) && !found; row++)
+            {
+                found = (table.Row(row).X == Scenes.StrengthOf(n)) && (table.Row(row).Y == 3.0f)
+                    && (table.Row(row + 2).Y == Scenes.RoughnessOf(n));
+            }
+
+            Assert.True(found, $"material {n}'s wind is before its constants");
+        }
+    }
+
     /// What the eight cubes draw with.
     private enum Cubes
     {
@@ -109,6 +142,12 @@ public sealed class DrawJoiningTests
         /// The same two with a shader whose materials bind buffers of their own.
         SharedBuffer,
         OwnBuffer,
+
+        /// As the four above, swaying.
+        SharedSway,
+        OwnSway,
+        SharedBufferSway,
+        OwnBufferSway,
     }
 
     /// The cubes drawn through a whole frame, as items or from a mesh scene.
@@ -121,6 +160,8 @@ public sealed class DrawJoiningTests
         private readonly StaticMesh m_cube = Primitives.Cube(1.0f);
         private readonly List<Material> m_own = [];
         private readonly List<Material> m_bound = [];
+        private readonly List<Material> m_sway = [];
+        private readonly List<Material> m_boundSway = [];
         private uint m_frameIndex;
 
         public Scenes()
@@ -143,12 +184,20 @@ public sealed class DrawJoiningTests
                 m_own.Add(MaterialPresets.CreatePbr("own", color, 0.0f, 0.5f));
                 m_bound.Add(MaterialPresets.CreatePbr("bound", color, 0.0f, 0.5f,
                     RenderFrameFixture.BufferShader));
+                m_sway.Add(Swaying(n, "forward"));
+                m_boundSway.Add(Swaying(n, RenderFrameFixture.BufferShader));
             }
 
             Ready = true;
         }
 
         public bool Ready { get; }
+
+        public MaterialTable Table => m_meshes!.Materials;
+
+        public static float StrengthOf(int n) => 0.5f + n;
+
+        public static float RoughnessOf(int n) => 0.125f * (n + 1);
 
         public ulong ItemDraws(Cubes cubes, bool sun)
         {
@@ -221,11 +270,25 @@ public sealed class DrawJoiningTests
         private static Float4x4 WorldOf(int n) =>
             Float4x4.Translation(new Float3(n - 4.0f, 0, 0));
 
+        private Material Swaying(int n, string shader)
+        {
+            Material material = MaterialPresets.CreatePbr("sway", new Float4(1, 1, 1, 1), 0.0f,
+                RoughnessOf(n), shader);
+            material.AddEffectGroup(m_fixture.Shaders!.EffectForFlag(ShaderFlags.Wind)!);
+            material.SetDefaultFloat("Wind.Strength", StrengthOf(n));
+            material.SetDefaultFloat("Wind.Speed", 3.0f);
+            return material;
+        }
+
         private Material MaterialOf(int n, Cubes cubes) => cubes switch
         {
             Cubes.Own => m_own[n],
             Cubes.OwnBuffer => m_bound[n],
             Cubes.SharedBuffer => m_bound[0],
+            Cubes.OwnSway => m_sway[n],
+            Cubes.SharedSway => m_sway[0],
+            Cubes.OwnBufferSway => m_boundSway[n],
+            Cubes.SharedBufferSway => m_boundSway[0],
             _ => m_own[0],
         };
 

@@ -341,21 +341,49 @@ public sealed class MaterialSystem : IMaterialInstanceSink, IDisposable
     /// How many texture groups are kept (tests, measurements).
     public int TextureGroupCount => m_textureGroups.Count;
 
-    /// The instance's constants as its buffer would hold them (colours linear), in whole sixteen
-    /// byte rows.
-    public static void EncodeConstants(MaterialInstance instance, List<byte> outConstants)
+    /// The instance's values as its buffers would hold them (colours linear), in whole sixteen byte
+    /// rows: its effect groups', the first group last, then its own constants, so a shader finds
+    /// both from where the constants begin (ShaderProperties.GenerateEffectDeclaration). Answers
+    /// that place, in rows.
+    public static uint EncodeConstants(MaterialInstance instance, List<byte> outConstants)
     {
         ArgumentNullException.ThrowIfNull(instance);
         ArgumentNullException.ThrowIfNull(outConstants);
 
         Material material = instance.Material;
-        CollectionsMarshal.SetCount(outConstants, (int)((material.UniformDataSize + 15u) & ~15u));
+        ReadOnlySpan<MaterialEffectGroup> groups = material.EffectGroups;
+        uint own = 0;
+        foreach (MaterialEffectGroup group in groups)
+        {
+            // A whole row already.
+            own += group.UniformSize;
+        }
+
+        CollectionsMarshal.SetCount(outConstants,
+            (int)(own + ((material.UniformDataSize + 15u) & ~15u)));
         Span<byte> constants = CollectionsMarshal.AsSpan(outConstants);
         constants.Clear();
+        uint at = own;
+        for (int g = 0; g < groups.Length; g++)
+        {
+            at -= groups[g].UniformSize;
+            Span<byte> values = instance.EffectData(g);
+            if ((values.Length != 0) && (values.Length <= groups[g].UniformSize))
+            {
+                MaterialUniforms.EncodeForGpu(
+                    CollectionsMarshal.AsSpan((List<MaterialPropertyDef>)groups[g].Properties),
+                    values,
+                    constants.Slice((int)at, (int)groups[g].UniformSize));
+            }
+        }
+
         if (instance.UniformData.Length != 0)
         {
-            MaterialUniforms.EncodeForGpu(material.Properties, instance.UniformData, constants);
+            MaterialUniforms.EncodeForGpu(material.Properties, instance.UniformData,
+                constants[(int)own..]);
         }
+
+        return own / 16;
     }
 
     // ---- IMaterialInstanceSink ----

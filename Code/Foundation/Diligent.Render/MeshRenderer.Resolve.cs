@@ -681,7 +681,7 @@ public sealed partial class MeshRenderer
             draw.MaterialSet = instance.Table.Textures;
             m_drawMerger.Open().Add(draw);
             int group = m_drawMerger.Join();
-            uint row = instance.Table.Row;
+            uint row = instance.Table.ConstantsRow;
             foreach (MeshDrawOffsets record in CollectionsMarshal.AsSpan(m_runRecords))
             {
                 m_drawMerger.Add(group, new MeshTableDrawOffsets(record, row));
