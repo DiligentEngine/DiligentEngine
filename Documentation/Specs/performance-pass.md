@@ -126,12 +126,9 @@ Found by reading the code, not a full audit.
     only with layers. Fixed on `gui-fewer-uploads` and `gui-one-shader`: vertices copied straight
     into the mapped buffer, unchanged batches skipped, the order list a reused member, with a test
     that an unchanged batch allocates nothing.
-12. **The pipeline config hash allocates on every cache lookup.** `PipelineConfig.ContentHash`
-    (`Code/Foundation/Diligent.Materials/PipelineConfig.cs:120`) calls
-    `Encoding.UTF8.GetBytes(ShaderName)`, a new `byte[]` each time, and `PipelineStateCache.KeyOf`
-    calls it. Not fixed anywhere (`render-draw-merging` only calls it less). Untried fixes: encode
-    into a stack buffer with a fallback for long names (the hash values stay the same), or keep the
-    name's hash with the name.
+12. **The pipeline config hash allocated on every cache lookup**, a `byte[]` of the shader's name.
+    Fixed: `PipelineConfig.ContentHash` hashes the name with `Hashing.HashText`, which gives the
+    same value, with a test that the key is made without allocating.
 13. **One Vulkan memory allocation per resource.** `vkAllocateMemory` per resource in
     `Code/Foundation/Diligent.RHI.Vulkan`: `VulkanBuffer.cs:109`, `VulkanTexture.cs:131`,
     `VulkanAccelStruct.cs:69`, `VulkanTransferBatch.cs:352`. Not per frame: at creation, which
@@ -141,6 +138,11 @@ Found by reading the code, not a full audit.
 14. **The render graph's compile made its lists anew every frame**: each pass's reads and writes,
     and the ordering's working lists. Fixed: they are kept between frames and gathered once, with a
     test that compiling again allocates nothing.
+15. **Grouping a mesh scene made a `MeshRenderData` per chunk**, to ask for its level of detail, and
+    closures even where it stayed on one thread. Fixed: the level is chosen for a small struct, and
+    the closures are made only for the job system, with a test that nothing is made per chunk.
+16. **A behaviour's update cost a closure and a delegate every frame.** Fixed: the call takes what
+    it passes on as state, as fixed updates and messages do, with a test that a frame allocates
+    nothing per behaviour.
 
-Suggested order for the allocations: 12 (small), then 11 with the UI upload work, then 13 only if a
-measurement supports it.
+Left of these: 13, only if a measurement supports it.

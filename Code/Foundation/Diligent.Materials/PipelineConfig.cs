@@ -117,7 +117,7 @@ public struct PipelineConfig : IEquatable<PipelineConfig>
     {
         get
         {
-            ulong hash = Hashing.HashBytes(System.Text.Encoding.UTF8.GetBytes(ShaderName));
+            ulong hash = Hashing.HashText(ShaderName);
 
             // Unchecked throughout: this folds arbitrary content and MUST be allowed to wrap.
             // Trapping arithmetic here would take the pipeline cache down on a hash.
