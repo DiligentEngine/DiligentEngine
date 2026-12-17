@@ -41,7 +41,7 @@ public sealed class TrackMark : EntityBehavior
 
             float left = m_life - m_age;
             float k = (left < m_fade) ? ((left > 0.0f) ? (left / m_fade) : 0.0f) : 1.0f;
-            decals.Get(decal).Color = new Color(colour.R, colour.G, colour.B, m_alpha * k);
+            decals.Edit(decal).Color = new Color(colour.R, colour.G, colour.B, m_alpha * k);
         }
 
         if (m_age >= m_life)

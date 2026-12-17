@@ -119,7 +119,7 @@ public sealed class Door : EntityBehavior
             TwoBoneIkComponentManager? iks = scene.GetSystem<TwoBoneIkComponentManager>();
             if ((iks != null) && iks.Has(m_thief))
             {
-                iks.Get(m_thief).Weight = picking ? 1.0f : 0.0f;
+                iks.Edit(m_thief).Weight = picking ? 1.0f : 0.0f;
             }
         }
 

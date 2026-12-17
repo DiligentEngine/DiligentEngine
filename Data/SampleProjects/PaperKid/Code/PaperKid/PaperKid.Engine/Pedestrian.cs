@@ -127,7 +127,7 @@ public sealed class Pedestrian : EntityBehavior
                 scene.GetSystem<SkeletalAnimationComponentManager>();
             if ((animators != null) && animators.Has(m_figure))
             {
-                animators.Get(m_figure).Speed = pace / m_walkMetres;
+                animators.Edit(m_figure).Speed = pace / m_walkMetres;
             }
         }
     }
@@ -137,7 +137,7 @@ public sealed class Pedestrian : EntityBehavior
         NavAgentComponentManager? agents = Scene?.GetSystem<NavAgentComponentManager>();
         if ((agents != null) && agents.Has(Entity))
         {
-            agents.Get(Entity).MaxSpeed = speed;
+            agents.Edit(Entity).MaxSpeed = speed;
         }
     }
 
@@ -165,7 +165,7 @@ public sealed class Pedestrian : EntityBehavior
             z = along;
         }
 
-        agents.Get(Entity).Navigate(new Float3(x, 0.0f, z));
+        agents.Edit(Entity).Navigate(new Float3(x, 0.0f, z));
         m_walking = true;
     }
 }

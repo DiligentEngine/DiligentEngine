@@ -71,7 +71,7 @@ public sealed class Stroller : EntityBehavior
 
         animators.SetClip(m_model, m_walkClip);
         animators.Play(m_model);
-        animators.Get(m_model).Speed = m_speed / m_walkMetres;
+        animators.Edit(m_model).Speed = m_speed / m_walkMetres;
     }
 
     public override void OnUpdate(float deltaTime)

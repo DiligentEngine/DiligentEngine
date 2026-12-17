@@ -54,7 +54,7 @@ public sealed class Vehicle : EntityBehavior
             return;
         }
 
-        ref NavAgentComponent agent = ref agents.Get(Entity);
+        ref readonly NavAgentComponent agent = ref agents.Get(Entity);
         if (agent.Finished)
         {
             Advance();
@@ -76,7 +76,7 @@ public sealed class Vehicle : EntityBehavior
         NavAgentComponentManager? agents = Scene?.GetSystem<NavAgentComponentManager>();
         if ((agents != null) && agents.Has(Entity))
         {
-            agents.Get(Entity).MaxSpeed = speed;
+            agents.Edit(Entity).MaxSpeed = speed;
         }
     }
 
@@ -86,7 +86,7 @@ public sealed class Vehicle : EntityBehavior
         NavAgentComponentManager? agents = Scene?.GetSystem<NavAgentComponentManager>();
         if ((agents != null) && agents.Has(Entity))
         {
-            agents.Get(Entity).Navigate(Corner(m_corner));
+            agents.Edit(Entity).Navigate(Corner(m_corner));
         }
     }
 

@@ -209,7 +209,7 @@ public sealed class Pet : EntityBehavior
         SkeletalAnimationComponentManager? animators = Animators();
         if (animators != null)
         {
-            animators.Get(m_model).Speed = speed;
+            animators.Edit(m_model).Speed = speed;
         }
     }
 

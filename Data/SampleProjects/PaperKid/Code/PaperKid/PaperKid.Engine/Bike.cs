@@ -260,7 +260,7 @@ public sealed class Bike : EntityBehavior
         CharacterComponentManager? characters = scene.GetSystem<CharacterComponentManager>();
         if ((characters != null) && characters.Has(Entity))
         {
-            characters.Get(Entity).Move(forward.X * m_speed, forward.Z * m_speed);
+            characters.Edit(Entity).Move(forward.X * m_speed, forward.Z * m_speed);
         }
 
         // Lean into the turn (a positive roll tips the top toward screen right from behind, the
@@ -321,7 +321,7 @@ public sealed class Bike : EntityBehavior
             }
         }
 
-        animators.Get(m_kid).Speed = pace;
+        animators.Edit(m_kid).Speed = pace;
     }
 
     private void StartThrowClip()

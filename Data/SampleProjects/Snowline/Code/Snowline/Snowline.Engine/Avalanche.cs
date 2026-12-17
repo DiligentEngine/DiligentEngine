@@ -114,7 +114,7 @@ public sealed class Avalanche : EntityBehavior
             m_released = true;
             m_speed = m_startSpeed;
             {
-                ref PathFollowComponent follow = ref follows.Get(Entity);
+                ref PathFollowComponent follow = ref follows.Edit(Entity);
                 follow.Distance = rider - m_lead;
                 follow.Playing = true;
             }
@@ -143,7 +143,7 @@ public sealed class Avalanche : EntityBehavior
 
         m_speed += m_gather * deltaTime;
         m_speed = (m_speed > m_topSpeed) ? m_topSpeed : m_speed;
-        follows.Get(Entity).Speed = m_speed;
+        follows.Edit(Entity).Speed = m_speed;
 
         float gap = rider - follows.Get(Entity).Distance;
         BehaviorSystem? bus = scene.GetSystem<BehaviorSystem>();
@@ -193,7 +193,7 @@ public sealed class Avalanche : EntityBehavior
         PathFollowComponentManager? follows = Follows();
         if (follows != null)
         {
-            ref PathFollowComponent follow = ref follows.Get(Entity);
+            ref PathFollowComponent follow = ref follows.Edit(Entity);
             follow.Speed = 0.0f;
             follow.Distance = 0.0f;
         }
@@ -212,7 +212,7 @@ public sealed class Avalanche : EntityBehavior
         PathFollowComponentManager? follows = Follows();
         if (follows != null)
         {
-            follows.Get(Entity).Speed = 0.0f;
+            follows.Edit(Entity).Speed = 0.0f;
         }
 
         EntityHandle front = Child("Front");

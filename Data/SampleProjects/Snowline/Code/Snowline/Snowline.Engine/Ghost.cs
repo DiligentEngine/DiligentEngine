@@ -50,7 +50,7 @@ public sealed class Ghost : EntityBehavior
             PathFollowComponentManager? follows = Follows();
             if (follows != null)
             {
-                ref PathFollowComponent follow = ref follows.Get(Entity);
+                ref PathFollowComponent follow = ref follows.Edit(Entity);
                 follow.Distance = 0.0f;
                 follow.Speed = 0.0f;
                 follow.Playing = true;
@@ -71,7 +71,7 @@ public sealed class Ghost : EntityBehavior
 
         m_time += deltaTime;
         float cruise = m_finishDistance / (m_seconds - (m_rampSeconds * 0.5f));
-        follows.Get(Entity).Speed = (m_time < m_rampSeconds)
+        follows.Edit(Entity).Speed = (m_time < m_rampSeconds)
             ? (cruise * m_time / m_rampSeconds)
             : cruise;
         Settle();

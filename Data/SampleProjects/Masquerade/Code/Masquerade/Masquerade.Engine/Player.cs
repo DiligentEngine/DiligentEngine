@@ -167,7 +167,7 @@ public sealed class Player : EntityBehavior
             DecalComponentManager? decals = scene.GetSystem<DecalComponentManager>();
             if (ring.IsAssigned && (decals != null) && decals.Has(ring))
             {
-                decals.Get(ring).Visible = own;
+                decals.Edit(ring).Visible = own;
                 m_ringShown = own;
             }
         }
@@ -220,7 +220,7 @@ public sealed class Player : EntityBehavior
         {
             if (!m_handedOver)
             {
-                agents.Get(Entity).Stop(); // walking since the scene loaded: the host's now
+                agents.Edit(Entity).Stop(); // walking since the scene loaded: the host's now
                 m_handedOver = true;
             }
 
@@ -258,13 +258,13 @@ public sealed class Player : EntityBehavior
             }
 
             float pace = Min(pull, 1.0f) * speed;
-            agents.Get(Entity).Move(dx / pull * pace, dz / pull * pace);
+            agents.Edit(Entity).Move(dx / pull * pace, dz / pull * pace);
             m_moving = true;
             Face(scene, dx, dz, deltaTime);
         }
         else
         {
-            agents.Get(Entity).Move(0.0f, 0.0f);
+            agents.Edit(Entity).Move(0.0f, 0.0f);
             m_moving = false;
         }
 
@@ -307,7 +307,7 @@ public sealed class Player : EntityBehavior
         {
             if (members.Has(child))
             {
-                members.Get(child).Clip = (uint)m_activity;
+                members.Edit(child).Clip = (uint)m_activity;
             }
         }
     }

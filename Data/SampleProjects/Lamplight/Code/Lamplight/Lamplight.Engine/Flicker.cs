@@ -46,6 +46,6 @@ public sealed class Flicker : EntityBehavior
         m_time += deltaTime * m_rate;
         float wave = (0.5f * Sin(m_time * 2.3f)) + (0.3f * Sin((m_time * 5.1f) + 1.3f))
             + (0.2f * Sin((m_time * 13.7f) + 0.4f));
-        lights.Get(Entity).Intensity = m_base * (1.0f + (m_amount * wave));
+        lights.Edit(Entity).Intensity = m_base * (1.0f + (m_amount * wave));
     }
 }

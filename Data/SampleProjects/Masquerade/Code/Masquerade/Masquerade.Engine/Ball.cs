@@ -578,7 +578,7 @@ public sealed class Ball : EntityBehavior
         NavAgentComponentManager? agents = scene.GetSystem<NavAgentComponentManager>();
         if ((agents != null) && agents.Has(m_hunters[seat]))
         {
-            agents.Get(m_hunters[seat]).Warp(at);
+            agents.Edit(m_hunters[seat]).Warp(at);
         }
 
         m_costume[seat] = (m_costume[seat] + s_random.NextInt(1, Costumes - 1)) % Costumes;
@@ -746,7 +746,7 @@ public sealed class Ball : EntityBehavior
             EntityHandle flare = scene.FindChildByName(m_hunters[h], "Flare");
             if (flare.IsAssigned && (lights != null) && lights.Has(flare))
             {
-                lights.Get(flare).Intensity = on ? (6.0f + (4.0f * Sin(m_pulse * 12.0f))) : 0.0f;
+                lights.Edit(flare).Intensity = on ? (6.0f + (4.0f * Sin(m_pulse * 12.0f))) : 0.0f;
             }
         }
     }
@@ -766,7 +766,7 @@ public sealed class Ball : EntityBehavior
         {
             if (members.Has(child))
             {
-                members.Get(child).Tint = new Color(1.0f, 1.0f, 1.0f, on ? 0.0f : 1.0f);
+                members.Edit(child).Tint = new Color(1.0f, 1.0f, 1.0f, on ? 0.0f : 1.0f);
             }
         }
     }

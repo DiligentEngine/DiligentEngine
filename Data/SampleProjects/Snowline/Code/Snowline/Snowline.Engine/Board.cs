@@ -308,7 +308,7 @@ public sealed class Board : EntityBehavior
             // for it. Integrating this frame (the long first one after the scene loads) gave the
             // first run a head start the clock never saw, and a restarted one would carry the last
             // run's speed.
-            characters.Get(Entity).Drive(new Float3(0.0f, 0.0f, 0.0f));
+            characters.Edit(Entity).Drive(new Float3(0.0f, 0.0f, 0.0f));
             m_driven = new Float3(0.0f, 0.0f, 0.0f);
             m_fromRest = false;
             return;
@@ -415,7 +415,7 @@ public sealed class Board : EntityBehavior
 
         m_crashDue = false;
         NearMiss(at, v);
-        characters.Get(Entity).Drive(v);
+        characters.Edit(Entity).Drive(v);
         m_driven = v;
         Face(v, deltaTime, grounded);
         Track(at, v, grounded, deltaTime);
@@ -472,7 +472,7 @@ public sealed class Board : EntityBehavior
             return;
         }
 
-        characters.Get(Entity).SetPosition(m_start);
+        characters.Edit(Entity).SetPosition(m_start);
         scene.SetLocalRotation(Entity, m_startRotation);
         m_yaw = StartYaw();
         m_fromRest = true;

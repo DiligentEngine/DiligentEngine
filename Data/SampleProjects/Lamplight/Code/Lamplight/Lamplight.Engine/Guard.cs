@@ -148,7 +148,7 @@ public sealed class Guard : EntityBehavior
             if (m_awareness >= 0.5f)
             {
                 m_state = Suspicious;
-                agents.Get(Entity).Stop();
+                agents.Edit(Entity).Stop();
             }
             else if (agents.Get(Entity).Finished)
             {
@@ -171,7 +171,7 @@ public sealed class Guard : EntityBehavior
         else if (m_state == Chase)
         {
             Float3 t = scene.GetWorldPosition(m_thief);
-            agents.Get(Entity).NavigateAt(t, m_runSpeed, 0.5f);
+            agents.Edit(Entity).NavigateAt(t, m_runSpeed, 0.5f);
             if (FlatDistance(scene.GetWorldPosition(Entity), t) <= m_catchDistance)
             {
                 // Caught: once (stand down now; the event reaches everyone next frame).
@@ -188,7 +188,7 @@ public sealed class Guard : EntityBehavior
             if (m_awareness >= 0.5f)
             {
                 m_state = Suspicious;
-                agents.Get(Entity).Stop();
+                agents.Edit(Entity).Stop();
             }
             else if (agents.Get(Entity).Finished)
             {
@@ -249,7 +249,7 @@ public sealed class Guard : EntityBehavior
             return;
         }
 
-        ref GuiBillboardComponent board = ref boards.Get(m_meter);
+        ref GuiBillboardComponent board = ref boards.Edit(m_meter);
         bool shown = (m_awareness > 0.02f) || (m_state == Chase);
         board.Visible = shown;
         Node? panel = board.Root;
@@ -293,7 +293,7 @@ public sealed class Guard : EntityBehavior
         NavAgentComponentManager? agents = Scene?.GetSystem<NavAgentComponentManager>();
         if ((agents != null) && agents.Has(Entity))
         {
-            agents.Get(Entity).Stop();
+            agents.Edit(Entity).Stop();
         }
 
         GoPatrol();
@@ -397,7 +397,7 @@ public sealed class Guard : EntityBehavior
             return;
         }
 
-        agents.Get(Entity).NavigateAt(scene.GetWorldPosition(point), speed, 0.3f);
+        agents.Edit(Entity).NavigateAt(scene.GetWorldPosition(point), speed, 0.3f);
     }
 
     private void GoSearch(Float3 at)
@@ -407,7 +407,7 @@ public sealed class Guard : EntityBehavior
         NavAgentComponentManager? agents = Scene?.GetSystem<NavAgentComponentManager>();
         if ((agents != null) && agents.Has(Entity))
         {
-            agents.Get(Entity).NavigateAt(at, m_walkSpeed, 0.6f);
+            agents.Edit(Entity).NavigateAt(at, m_walkSpeed, 0.6f);
         }
     }
 

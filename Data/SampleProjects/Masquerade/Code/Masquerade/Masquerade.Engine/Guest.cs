@@ -204,7 +204,7 @@ public sealed class Guest : EntityBehavior
         {
             // Joined: the host moves this guest now, so its own agent (walking since the scene
             // loaded) stops, or it would fight the replicated transform.
-            agents.Get(Entity).Stop();
+            agents.Edit(Entity).Stop();
             m_handedOver = true;
         }
 
@@ -221,7 +221,7 @@ public sealed class Guest : EntityBehavior
         NavAgentComponentManager? agents = Agents;
         if ((agents != null) && agents.Has(Entity))
         {
-            agents.Get(Entity).NavigateAt(at, m_walkSpeed * 1.3f, 0.3f);
+            agents.Edit(Entity).NavigateAt(at, m_walkSpeed * 1.3f, 0.3f);
         }
 
         m_activity = Walk;
@@ -241,7 +241,7 @@ public sealed class Guest : EntityBehavior
         NavAgentComponentManager? agents = Agents;
         if ((agents != null) && agents.Has(Entity))
         {
-            agents.Get(Entity).Stop();
+            agents.Edit(Entity).Stop();
         }
     }
 
@@ -257,7 +257,7 @@ public sealed class Guest : EntityBehavior
 
         if (members.Has(Entity))
         {
-            members.Get(Entity).Clip = clip;
+            members.Edit(Entity).Clip = clip;
             return;
         }
 
@@ -266,7 +266,7 @@ public sealed class Guest : EntityBehavior
         {
             if (members.Has(child))
             {
-                members.Get(child).Clip = clip;
+                members.Edit(child).Clip = clip;
             }
         }
     }
@@ -292,7 +292,7 @@ public sealed class Guest : EntityBehavior
         {
             if (Arrived(scene, agents, deltaTime))
             {
-                agents.Get(Entity).Stop();
+                agents.Edit(Entity).Stop();
                 m_going = false;
                 m_activity = m_settle;
                 m_stay = (m_cue == StrollCue) ? s_random.NextFloat(m_stayMin, m_stayMax) : 1.0e9f;
@@ -332,7 +332,7 @@ public sealed class Guest : EntityBehavior
         m_check = 1.0f;
         m_walked = 0.0f;
         m_settle = (m_cue == GatherCue) ? Talk : ((s_random.NextFloat(0.0f, 1.0f) < 0.6f) ? Talk : Idle);
-        agents.Get(Entity).NavigateAt(at, m_walkSpeed, 0.4f);
+        agents.Edit(Entity).NavigateAt(at, m_walkSpeed, 0.4f);
         m_activity = Walk;
         m_going = true;
     }
@@ -347,7 +347,7 @@ public sealed class Guest : EntityBehavior
             if (m_asideFor <= 0.0f)
             {
                 m_aside = false;
-                agents.Get(Entity).Stop();
+                agents.Edit(Entity).Stop();
                 m_activity = m_asideActivity;
             }
 
@@ -392,7 +392,7 @@ public sealed class Guest : EntityBehavior
             float side = (((v.X * dz) - (v.Z * dx)) > 0.0f) ? 1.0f : -1.0f;
             float ox = -v.Z / speed * side;
             float oz = v.X / speed * side;
-            agents.Get(Entity).NavigateAt(new Float3(p.X + (ox * 0.9f), p.Y, p.Z + (oz * 0.9f)),
+            agents.Edit(Entity).NavigateAt(new Float3(p.X + (ox * 0.9f), p.Y, p.Z + (oz * 0.9f)),
                 1.4f, 0.1f);
             m_asideActivity = m_activity;
             m_activity = Walk;

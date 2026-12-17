@@ -101,7 +101,7 @@ public sealed class Thief : EntityBehavior
             return;
         }
 
-        ref CharacterComponent body = ref characters.Get(Entity);
+        ref CharacterComponent body = ref characters.Edit(Entity);
         bool crouched = input.IsDown("Sneak");
         m_sinceThrow += deltaTime;
         if (input.WasPressed("Throw") && (m_sinceThrow >= m_throwEvery))
@@ -163,7 +163,7 @@ public sealed class Thief : EntityBehavior
         CharacterComponentManager? characters = Scene?.GetSystem<CharacterComponentManager>();
         if ((characters != null) && characters.Has(Entity))
         {
-            characters.Get(Entity).SetPosition(m_checkpoint);
+            characters.Edit(Entity).SetPosition(m_checkpoint);
         }
     }
 

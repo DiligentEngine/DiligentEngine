@@ -89,7 +89,7 @@ public sealed class Lamp : EntityBehavior
         LightComponentManager? lights = scene.GetSystem<LightComponentManager>();
         if (m_light.IsAssigned && (lights != null) && lights.Has(m_light))
         {
-            lights.Get(m_light).Enabled = m_lit;
+            lights.Edit(m_light).Enabled = m_lit;
         }
 
         MeshComponentManager? meshes = scene.GetSystem<MeshComponentManager>();
