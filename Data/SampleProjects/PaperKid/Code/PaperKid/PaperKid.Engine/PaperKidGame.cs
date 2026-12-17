@@ -402,6 +402,7 @@ public sealed class PaperKidGame : RunBehavior
         BindVolume("master", AudioBus.Master);
         BindVolume("music", AudioBus.Music);
         BindVolume("effects", AudioBus.Effects);
+        BindQuality();
         Wire("settings-back-btn", EventType.MouseClick, _ => SettingsBack());
         m_phase = Phase.Settings;
     }
@@ -487,6 +488,47 @@ public sealed class PaperKidGame : RunBehavior
     private void ShowVolume(string row, float level) =>
         SetText(row + "-value",
             ((int)((level * 100.0f) + 0.5f)).ToString(CultureInfo.InvariantCulture) + "%");
+
+    /// The graphics row: a step per quality level the game offers, at the one it plays at. A step
+    /// switches at once, and the player keeps the choice for the next run.
+    private void BindQuality()
+    {
+        QualityLevels? levels = FindService<QualityLevels>();
+        if ((levels == null) || (Find("quality-slider") is not Slider slider))
+        {
+            return;
+        }
+
+        string current = levels.Current();
+        int at = 0;
+        for (int i = 0; i < levels.Count(); i++)
+        {
+            if (levels.Label(i) == current)
+            {
+                at = i;
+            }
+        }
+
+        slider.Max = (levels.Count() > 0) ? (levels.Count() - 1) : 0.0;
+        slider.Value = at;
+        SetText("quality-value", current);
+        Wire("quality-slider", EventType.Input, _ => QualityChanged());
+    }
+
+    private void QualityChanged()
+    {
+        QualityLevels? levels = FindService<QualityLevels>();
+        if ((levels == null) || (Find("quality-slider") is not Slider slider))
+        {
+            return;
+        }
+
+        int index = (int)(slider.Value + 0.5);
+        if ((index >= 0) && (index < levels.Count()) && levels.Set(levels.Label(index)))
+        {
+            SetText("quality-value", levels.Label(index));
+        }
+    }
 
     private void ShowGameOver(bool won)
     {

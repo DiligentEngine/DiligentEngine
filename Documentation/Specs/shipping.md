@@ -532,10 +532,10 @@ What playing the exported games turned up, and where each stands:
   and writes the field is generated (`BehaviorPropertyGenerator`), and how it shows is cooked into
   the class. `Properties.Bind` stays for a value that is not one field. `Category` does nothing on
   one yet: the property grid groups only its top rows, and a behaviour's are under the behaviour.
-- **The settings menu's graphics setting does nothing** (PaperKid, NativeAOT export, the user's
-  check, 2026-12-16): its slider always reads High wherever it is set, and nothing changes. The
-  slider has no marks either; a dropdown, or a slider with marks whose label follows it, would
-  say what it picks.
+- **The settings menu's graphics setting did nothing** (PaperKid, NativeAOT export, the user's
+  check, 2026-12-16; fixed 2026-12-17): the game never bound the slider to the run's quality
+  levels. It does now, as Sky Hopper does: the slider starts at the level played at, a step
+  switches at once and the label follows it. The slider still has no marks.
 
 ## Open questions
 
