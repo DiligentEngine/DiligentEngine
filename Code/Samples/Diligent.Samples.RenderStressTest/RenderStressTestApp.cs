@@ -27,9 +27,11 @@ namespace Diligent.Samples.RenderStressTest;
 /// Measuring, for numbers that compare across builds: `--spheres N` starts with N spheres,
 /// `--bob` starts them moving (`--bob-count N` moves only the first N, the rest at rest),
 /// `--unique` gives each its own material (no batching), `--taa` starts with TAA on (motion
-/// vectors written), and the base app's `--measure N` (with `--measure-out &lt;file&gt;`) averages
-/// N frames from the profiler and exits. Measure a Release build; Debug says nothing about
-/// speed.
+/// vectors written), `--masked` makes the sphere materials alpha tested (the masked depth and
+/// shadow variants), `--multi-material` draws each sphere as two submeshes with a material each,
+/// and the base app's `--measure N` (with `--measure-out &lt;file&gt;`) averages N frames from the
+/// profiler and exits, and its `--no-mesh-scene` draws through per frame extraction instead of
+/// the retained mesh scene. Measure a Release build; Debug says nothing about speed.
 public sealed class RenderStressTestApp : DefaultApplication
 {
     private const int SpheresPerBatch = 8000;
@@ -51,6 +53,9 @@ public sealed class RenderStressTestApp : DefaultApplication
     private StaticMesh? m_sphere;
     private StaticMesh? m_groundMesh;
     private Material? m_sharedMaterial;
+
+    /// --multi-material's other half; null without it.
+    private Material? m_secondMaterial;
     private Material? m_groundMaterial;
     private EntityHandle m_multiMeshEntity = EntityHandle.Invalid;
 
@@ -73,6 +78,12 @@ public sealed class RenderStressTestApp : DefaultApplication
 
     /// --taa: the measure starts with TAA on, a view that reads motion vectors.
     private bool m_startTaa;
+
+    /// --masked: alpha tested sphere materials.
+    private bool m_masked;
+
+    /// --multi-material: two submeshes, a material each.
+    private bool m_multiMaterial;
     private float m_time;
     private float m_frameMs;
 
@@ -134,6 +145,14 @@ public sealed class RenderStressTestApp : DefaultApplication
                 // A material per sphere: every sphere draws alone.
                 m_unique = true;
             }
+            else if (args[i] == "--masked")
+            {
+                m_masked = true;
+            }
+            else if (args[i] == "--multi-material")
+            {
+                m_multiMaterial = true;
+            }
             else if (args[i] == "--taa")
             {
                 // A view that reads motion vectors.
@@ -165,7 +184,20 @@ public sealed class RenderStressTestApp : DefaultApplication
         // renderer collapse the grid into a single instanced draw.
         m_sharedMaterial = MaterialPresets.CreatePbr("stress.shared",
             new Float4(0.7f, 0.7f, 0.7f, 1.0f), 0.1f, 0.4f);
+        ApplyMasked(m_sharedMaterial);
         m_sphere = Primitives.Sphere(0.5f, 16, 8);
+        if (m_multiMaterial)
+        {
+            // Two submeshes, the halves of its triangles, each drawn with its own material.
+            int indices = (int)m_sphere.IndexCount;
+            int half = (indices / 6) * 3;
+            m_sphere.SubMeshes.Clear();
+            m_sphere.SubMeshes.Add(new SubMesh(0, half, 0, PrimitiveType.Triangles));
+            m_sphere.SubMeshes.Add(new SubMesh(half, indices - half, 1, PrimitiveType.Triangles));
+            m_secondMaterial = MaterialPresets.CreatePbr("stress.second",
+                new Float4(0.9f, 0.5f, 0.2f, 1.0f), 0.0f, 0.6f);
+            ApplyMasked(m_secondMaterial);
+        }
 
         MeshComponentManager? meshes = m_scene.GetSystem<MeshComponentManager>();
         if (meshes != null)
@@ -625,21 +657,35 @@ public sealed class RenderStressTestApp : DefaultApplication
 
     private void AssignSphereMaterial(ref MeshComponent mesh, int index)
     {
+        Material first = m_sharedMaterial!;
         if (m_unique)
         {
             float hue = (index % 360) / 360.0f;
             Float3 colour = HueRamp.HsvToRgb(hue, 0.8f, 0.9f);
-            Material material = MaterialPresets.CreatePbr("stress.unique",
+            first = MaterialPresets.CreatePbr("stress.unique",
                 new Float4(colour.X, colour.Y, colour.Z, 1.0f), 0.1f, 0.4f);
-            mesh.SetMaterial(material);
-            m_uniqueMaterials.Add(material);
+            ApplyMasked(first);
+            m_uniqueMaterials.Add(first);
+        }
+
+        if (m_secondMaterial != null)
+        {
+            mesh.SetMaterials([first, m_secondMaterial]);
         }
         else
         {
-            mesh.SetMaterial(m_sharedMaterial!);
+            mesh.SetMaterial(first);
         }
 
         mesh.Color = new Color(1.0f, 1.0f, 1.0f, 1.0f);
+    }
+
+    private void ApplyMasked(Material material)
+    {
+        if (m_masked)
+        {
+            material.Pipeline.BlendMode = BlendMode.Masked;
+        }
     }
 
     /// Rebuilt from scratch rather than patched, so the material count tracks the mode exactly:
