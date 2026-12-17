@@ -277,7 +277,7 @@ public class ShaderBlockLayoutTests
             R("FadeStart", nameof(MeshInstanceSetData.FadeStart)),
             R("FadeEnd", nameof(MeshInstanceSetData.FadeEnd)),
             R("InstanceCount", nameof(MeshInstanceSetData.InstanceCount)),
-            R("_setPad0", nameof(MeshInstanceSetData.Pad0)),
+            R("SetMaterialRow", nameof(MeshInstanceSetData.MaterialRow)),
             R("SetPickIndex", nameof(MeshInstanceSetData.PickIndex)),
             R("SetPickGeneration", nameof(MeshInstanceSetData.PickGeneration)),
             R("_setPad1", nameof(MeshInstanceSetData.Pad1)),

@@ -18,7 +18,8 @@ public sealed partial class MeshRenderer
     /// Every drawn material's constants, as the shaders read them (for tests and measures).
     public MaterialTable Materials => m_materialTable;
 
-    /// Puts the constants of every material this frame's opaque and masked meshes draw with into
+    /// Puts the constants of every material this frame's instanced sets, and its opaque and masked
+    /// meshes, draw with into
     /// the material table, and their textures in shared groups, where their shader reads them there.
     private void PrepareMaterials(ReadOnlySpan<ExtractedScene> scenes)
     {
@@ -32,6 +33,15 @@ public sealed partial class MeshRenderer
             if (scene == null)
             {
                 continue;
+            }
+
+            // A set has a block for each of its materials, so its draws take no more room.
+            foreach (uint index in scene.MultiMeshItems)
+            {
+                if (SetOf(scene, index) is MultiMeshRenderData set)
+                {
+                    _ = PrepareMeshMaterials(set);
+                }
             }
 
             MeshRenderData? last = null;

@@ -639,7 +639,8 @@ public sealed partial class MeshRenderer
     /// One forward draw: `slot` is the material slot drawn, whose own instance the mesh uses
     /// when it overrides properties there. Where the material's constants are in the material table
     /// it joins m_drawMerger, the run's records after its group's, each with the material's row;
-    /// any other draws the records as they are, with the material's own buffer.
+    /// an instanced set's takes the row from the slot's InstanceSet block, its records being
+    /// shared. Any other draws the records as they are, with the material's own buffer.
     private void EmitForwardSlot(RenderRecordContext context, PipelineConfig config,
         ResolvedDraw template, Material? fallback, MeshRenderData md, Material? candidate,
         uint slot, ulong indexOffset, uint indexCount, ref ForwardRun run,
@@ -660,7 +661,23 @@ public sealed partial class MeshRenderer
 
         PipelineConfig own = SlotConfigFor(md, config, candidate, context);
         MaterialInstance instance = InstanceFor(md, slot, use);
-        bool table = run.Joins && InTable(instance);
+        uint block = 0;
+        bool table = InTable(instance);
+        if (run.Set != null)
+        {
+            ReadOnlySpan<Material?> slots = md.SubmeshMaterials.Span;
+            block = ((slot < slots.Length) && ReferenceEquals(slots[(int)slot], use))
+                ? slot + 1
+                : 0;
+
+            // Only by the row the block went up with.
+            table = table && (run.Set.Rows[(int)block] == instance.Table.ConstantsRow + 1);
+        }
+        else
+        {
+            table = table && run.Joins;
+        }
+
         if (table)
         {
             own.ShaderFlags |= ShaderFlags.MaterialTable;
@@ -676,6 +693,17 @@ public sealed partial class MeshRenderer
         draw.Pso = pipeline;
         draw.IndexOffset = indexOffset;
         draw.IndexCount = indexCount;
+        if (run.Set != null)
+        {
+            draw.DrawSet = run.Set.Group(block);
+            draw.DrawOffset = run.WrittenAt!.Value;
+            draw.MaterialSet = table
+                ? instance.Table.Textures
+                : m_materials.PrepareInstance(instance, set2);
+            outDraws.Add(draw);
+            return;
+        }
+
         if (table)
         {
             draw.MaterialSet = instance.Table.Textures;
@@ -1000,7 +1028,7 @@ public sealed partial class MeshRenderer
             return;
         }
 
-        if (!set.ActiveInstanceBindGroup.IsValid || (set.Count == 0))
+        if (!set.Group(0).IsValid || (set.Count == 0))
         {
             return;
         }
@@ -1022,8 +1050,8 @@ public sealed partial class MeshRenderer
             config.ShaderFlags |= ShaderFlags.Skinned;
         }
 
-        // Set one: this set's persistent instances, and its draw offsets: its own this frame when
-        // skinned, the shared ramp's forward part when not. By what the groups bind, not by
+        // Set one (its group is the material slot's, EmitForwardSlot): this set's persistent
+        // instances, and its draw offsets: its own this frame when skinned, the shared ramp's forward part when not. By what the groups bind, not by
         // `skinned`: a skinned set whose mesh lost its skin stream still binds its own offsets.
         bool ownOffsets = set.OffsetsBuffer.IsValid && (set.GroupsOffsets == set.OffsetsBuffer);
         ResolvedDraw template = new ResolvedDraw
@@ -1031,7 +1059,6 @@ public sealed partial class MeshRenderer
             ViewSet = m_viewBindGroup,
             ViewOffset = viewOffset,
             ViewDynamic = true,
-            DrawSet = set.ActiveInstanceBindGroup,
             DrawDynamic = true,
             DrawOffset = ownOffsets ? set.OffsetsByteOffset : 0,
             ClusterSet = clusterBindGroup,
@@ -1049,7 +1076,7 @@ public sealed partial class MeshRenderer
         }
 
         // The set's own records, where they are.
-        ForwardRun run = new ForwardRun { WrittenAt = template.DrawOffset };
+        ForwardRun run = new ForwardRun { Set = set, WrittenAt = template.DrawOffset };
         EmitForward(context, config, template, material, multiMesh, mesh, ref run, outDraws);
     }
 
@@ -1063,7 +1090,7 @@ public sealed partial class MeshRenderer
             return;
         }
 
-        if (!set.ActiveInstanceBindGroup.IsValid || (set.Count == 0))
+        if (!set.Group(0).IsValid || (set.Count == 0))
         {
             return;
         }
@@ -1087,7 +1114,7 @@ public sealed partial class MeshRenderer
             ViewSet = m_shadowViewBindGroup,
             ViewOffset = shadowViewOffset,
             ViewDynamic = true,
-            DrawSet = set.ActiveInstanceBindGroup,
+            DrawSet = set.Group(0),
             DrawDynamic = true,
             DrawOffset = (ownOffsets ? set.OffsetsByteOffset : 0) + (pick ? part : 0),
             VertexBuffer0 = mesh.VertexBuffer,
@@ -1113,6 +1140,9 @@ public sealed partial class MeshRenderer
     {
         /// Its draws may join others' (m_drawMerger).
         public bool Joins;
+
+        /// The instanced set whose records they are; null for a run or a batch.
+        public MultiMeshSet? Set;
 
         /// Where its records are in the buffer its draws bind, once they are there: the prepass's
         /// range, a set's own, or written by the first draw that binds its material's own buffer.
