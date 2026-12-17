@@ -6,7 +6,7 @@
 The engine draws a guide to them once the screen is touched. The map's other bindings stay as
 they are; its touch bindings are replaced, so this can run again after a change. Regions are
 x, y, width, height, normalized over the screen; codes are the engine's enums' values
-(Sedulous.Input BindingSource).
+(Diligent.Input BindingSource).
 """
 import os, sys
 import xml.etree.ElementTree as ET

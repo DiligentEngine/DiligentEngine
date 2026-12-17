@@ -34,14 +34,7 @@ editor writes; `MCP_PORT` picks another port).
 (the scene document writer), `materialvalues.py` (a material's values, textures and modes by
 property name) and `mcp.py` (the MCP client) are the helpers the others share.
 
-## The port
-
-These are Raptor's gallery tools, ported: `mcp.py`, `scenegen.py`, `controls.py` and
-`importscripts.py` take the same changes as Lamplight's here (short asset type names, this engine's
-input map and settings layout), `materialvalues.py` finds the material's fields one level deeper,
-and `scripts/Gallery.as.in` is written in this engine's AngelScript API. `generated/` was filled
-from Raptor's built copies (its `Sources/` textures and exhibits) rather than by running
-`textures.py` and Blender again; either gives the same files.
+## Checking the content
 
 `compare-accepted.txt` is the other half of `Code/Tools/comparecontent.py`, which checks this
 project's authored values against the ones the gallery shipped with: a difference that has been

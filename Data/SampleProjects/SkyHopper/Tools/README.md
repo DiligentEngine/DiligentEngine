@@ -2,9 +2,7 @@
 
 Sky Hopper is built through the engine editor's MCP tools (open the project with
 `Diligent.Tools.Editor <this project> --mcp`, which listens on 7405, the port `mcp.py` uses unless
-`MCP_PORT` says otherwise). These scripts drive them; none of this is game content. They are
-Raptor's Sky Hopper tools, ported to this engine's asset envelopes and schema keys, with the
-scripting ones remade around behaviour classes.
+`MCP_PORT` says otherwise). These scripts drive them; none of this is game content.
 
 - `mcp.py`: a small MCP client (`python3 mcp.py http <tool> '<json args>'`, or `--list`).
 - `behaviors.py`: one behaviour class asset per class the game's code registers (group

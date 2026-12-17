@@ -5,12 +5,8 @@ agent gets making a game with them, where every missing or wrong tool was fixed 
 as part of the work. It has also shipped to a Steam Deck through the container build
 (`Code/Tools/SteamDeck/`).
 
-It is Raptor's Sky Hopper, carried over: the same five levels, art and audio, with its gameplay
-written as BEHAVIOUR CLASSES. This engine has no scripting, so each of the game's ten AngelScript
-classes is C# in `Code/SkyHopper/SkyHopper.Engine/` that the editor builds and registers when
-the project opens.
-The levels and the effects came over as data, through the engine's own scene and prefab writers;
-everything a script made was made again by running that script.
+Its gameplay is ten BEHAVIOUR CLASSES, C# in `Code/SkyHopper/SkyHopper.Engine/` that the editor
+builds and registers when the project opens.
 
 ![Sky Hopper, Level 1](../../../Documentation/Images/SkyHopper-Play.png)
 

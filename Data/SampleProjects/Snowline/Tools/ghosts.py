@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from snowgen import mcp, assets
 
-ALPHA_BLEND = 2  # Sedulous.Materials BlendMode.AlphaBlend
+ALPHA_BLEND = 2  # Diligent.Materials BlendMode.AlphaBlend
 OPACITY = 0.6
 GLOW = 0.7       # the emissive colour's share of the base colour
 

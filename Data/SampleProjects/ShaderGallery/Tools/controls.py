@@ -7,8 +7,8 @@ project's default.
 - Look: the mouse while its right button is held (LookHold), or the right stick (LookStick): two
   actions, since the mouse moves in pixels a frame and the stick in -1 to 1.
 - TogglePanel: H, or the north button (Y): the lesson list shown or hidden.
-Codes are the engine's enums' values (Sedulous.Shell KeyCode, MouseButton and GamepadButton,
-Sedulous.Input StickCode and BindingSource).
+Codes are the engine's enums' values (Diligent.Shell KeyCode, MouseButton and GamepadButton,
+Diligent.Input StickCode and BindingSource).
 """
 import os, sys
 import xml.etree.ElementTree as ET

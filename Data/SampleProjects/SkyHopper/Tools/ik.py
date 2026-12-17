@@ -11,8 +11,8 @@ gets two components, which drive the model's animator below it:
   hero (within 55 degrees of its facing, 35 above or below); the head's own limits sit just past
   those, and a target beyond them releases the look.
 
-`ik.py` writes every level; `ik.py Level2` one. A rerun rewrites the same values. Raptor's ik.py,
-with this engine's component ids and field names (as entity_inspect shows them).
+`ik.py` writes every level; `ik.py Level2` one. A rerun rewrites the same values. Component ids
+and field names are as entity_inspect shows them.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

@@ -13,7 +13,7 @@ project's default.
   Interact largest in the bottom-right corner, Throw beside it, Sneak above it, Run above Throw
   (both held), the two turns above those; Pause small under the HUD's top-left. The engine draws
   them (each zone is its button) once the screen is touched.
-Codes are the engine's enums' values (Sedulous.Shell KeyCode and GamepadButton, Sedulous.Input
+Codes are the engine's enums' values (Diligent.Shell KeyCode and GamepadButton, Diligent.Input
 StickCode).
 """
 import os, sys
