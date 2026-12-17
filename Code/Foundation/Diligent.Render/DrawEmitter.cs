@@ -9,10 +9,14 @@ public static class DrawEmitter
     /// Emits one resolved draw into any recording surface, a live pass or an off thread bundle
     /// alike.
     ///
-    /// PURE COMMAND EMISSION: it touches no shared state, so several of these can run at once. A
+    /// It records only what `state`, the encoder's own, says differs from the draw before.
+    ///
+    /// PURE COMMAND EMISSION: it touches no shared state, so several of these can run at once, each
+    /// encoder with its own state. A
     /// draw with no pipeline or no indices is skipped rather than recorded, since the path is
     /// indexed only.
-    public static unsafe void EmitDraw(IRenderCommandEncoder encoder, ResolvedDraw draw)
+    public static unsafe void EmitDraw(IRenderCommandEncoder encoder, ResolvedDraw draw,
+        ref DrawEmitState state)
     {
         ArgumentNullException.ThrowIfNull(encoder);
 
@@ -21,9 +25,12 @@ public static class DrawEmitter
             return;
         }
 
-        encoder.SetPipeline(draw.Pso);
+        if (state.TakePipeline(draw.Pso))
+        {
+            encoder.SetPipeline(draw.Pso);
+        }
 
-        if (draw.ViewSet.IsValid)
+        if (draw.ViewSet.IsValid && state.View.Take(draw.ViewSet, draw.ViewDynamic, draw.ViewOffset))
         {
             if (draw.ViewDynamic)
             {
@@ -36,7 +43,7 @@ public static class DrawEmitter
             }
         }
 
-        if (draw.DrawSet.IsValid)
+        if (draw.DrawSet.IsValid && state.Draw.Take(draw.DrawSet, draw.DrawDynamic, draw.DrawOffset))
         {
             if (draw.DrawDynamic)
             {
@@ -49,17 +56,17 @@ public static class DrawEmitter
             }
         }
 
-        if (draw.MaterialSet.IsValid)
+        if (draw.MaterialSet.IsValid && state.Material.Take(draw.MaterialSet, false, 0))
         {
             encoder.SetBindGroup(2, draw.MaterialSet, default);
         }
 
-        if (draw.ClusterSet.IsValid)
+        if (draw.ClusterSet.IsValid && state.Cluster.Take(draw.ClusterSet, false, 0))
         {
             encoder.SetBindGroup(3, draw.ClusterSet, default);
         }
 
-        if (draw.AlphaThreshold >= 0.0f)
+        if ((draw.AlphaThreshold >= 0.0f) && state.TakeAlphaThreshold(draw.AlphaThreshold))
         {
             GpuCutoutPush push = new GpuCutoutPush
             {
@@ -68,17 +75,21 @@ public static class DrawEmitter
             encoder.SetPushConstants(ShaderStage.Fragment, 0, (uint)sizeof(GpuCutoutPush), &push);
         }
 
-        if (draw.VertexBuffer0.IsValid)
+        if (draw.VertexBuffer0.IsValid && state.Vertex0.Take(draw.VertexBuffer0, draw.VertexOffset0))
         {
             encoder.SetVertexBuffer(0, draw.VertexBuffer0, draw.VertexOffset0);
         }
 
-        if (draw.VertexBuffer1.IsValid)
+        if (draw.VertexBuffer1.IsValid && state.Vertex1.Take(draw.VertexBuffer1, draw.VertexOffset1))
         {
             encoder.SetVertexBuffer(1, draw.VertexBuffer1, draw.VertexOffset1);
         }
 
-        encoder.SetIndexBuffer(draw.IndexBuffer, draw.IndexFormat, draw.IndexOffset);
+        if (state.TakeIndex(draw.IndexBuffer, draw.IndexOffset, draw.IndexFormat))
+        {
+            encoder.SetIndexBuffer(draw.IndexBuffer, draw.IndexFormat, draw.IndexOffset);
+        }
+
         encoder.DrawIndexed(draw.IndexCount, draw.InstanceCount, 0, 0, 0);
     }
 }

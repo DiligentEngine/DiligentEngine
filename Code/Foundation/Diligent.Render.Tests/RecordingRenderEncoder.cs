@@ -15,7 +15,18 @@ internal sealed unsafe class RecordingRenderEncoder : IRenderCommandEncoder
 
     public int BindGroupCount { get; private set; }
 
+    /// The binds of each group index.
+    public int[] GroupCounts { get; } = new int[4];
+
+    public int PushCount { get; private set; }
+
     public int VertexBufferCount { get; private set; }
+
+    public int IndexBufferCount { get; private set; }
+
+    /// Everything a draw set before it was issued.
+    public int BindCount => PipelineCount + BindGroupCount + PushCount + VertexBufferCount
+        + IndexBufferCount;
 
     public uint LastIndexCount { get; private set; }
 
@@ -24,18 +35,20 @@ internal sealed unsafe class RecordingRenderEncoder : IRenderCommandEncoder
     public void SetPipeline(RenderPipelineHandle pipeline) => PipelineCount++;
 
     public void SetBindGroup(uint index, BindGroupHandle group,
-        ReadOnlySpan<uint> dynamicOffsets) => BindGroupCount++;
-
-    public void SetPushConstants(ShaderStage stages, uint offset, uint size, void* data)
+        ReadOnlySpan<uint> dynamicOffsets)
     {
+        BindGroupCount++;
+        GroupCounts[index]++;
     }
+
+    public void SetPushConstants(ShaderStage stages, uint offset, uint size, void* data) =>
+        PushCount++;
 
     public void SetVertexBuffer(uint slot, BufferHandle buffer, ulong offset = 0) =>
         VertexBufferCount++;
 
-    public void SetIndexBuffer(BufferHandle buffer, IndexFormat format, ulong offset = 0)
-    {
-    }
+    public void SetIndexBuffer(BufferHandle buffer, IndexFormat format, ulong offset = 0) =>
+        IndexBufferCount++;
 
     public void Draw(uint vertexCount, uint instanceCount = 1, uint firstVertex = 0,
         uint firstInstance = 0) => DrawCount++;

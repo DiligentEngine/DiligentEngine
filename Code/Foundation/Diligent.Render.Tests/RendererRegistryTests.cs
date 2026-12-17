@@ -168,7 +168,8 @@ public sealed class RendererRegistryTests
     {
         RecordingRenderEncoder recorder = new RecordingRenderEncoder();
 
-        DrawEmitter.EmitDraw(recorder, default);
+        DrawEmitState state = default;
+        DrawEmitter.EmitDraw(recorder, default, ref state);
         Assert.Equal(0, recorder.DrawCount);
         Assert.Equal(0, recorder.PipelineCount);
     }

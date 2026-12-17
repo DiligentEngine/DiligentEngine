@@ -457,9 +457,10 @@ public sealed class ForwardPass : IDisposable
             IRenderBundleEncoder? bundleEncoder = encoder.CreateRenderBundleEncoder(desc);
             if (bundleEncoder != null)
             {
+                DrawEmitState state = default;
                 foreach (ResolvedDraw draw in CollectionsMarshal.AsSpan(m_resolved))
                 {
-                    DrawEmitter.EmitDraw(bundleEncoder, draw);
+                    DrawEmitter.EmitDraw(bundleEncoder, draw, ref state);
                 }
 
                 m_bundles.Add(bundleEncoder.Finish());
@@ -518,9 +519,12 @@ public sealed class ForwardPass : IDisposable
 
             int first = c * grain;
             int last = System.Math.Min((c + 1) * grain, total);
+
+            // This chunk's bundle's own.
+            DrawEmitState state = default;
             for (int k = first; k < last; k++)
             {
-                DrawEmitter.EmitDraw(bundleEncoder, m_resolved[k]);
+                DrawEmitter.EmitDraw(bundleEncoder, m_resolved[k], ref state);
             }
 
             m_bundles[c] = bundleEncoder.Finish();
