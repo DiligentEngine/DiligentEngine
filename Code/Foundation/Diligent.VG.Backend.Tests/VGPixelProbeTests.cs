@@ -470,6 +470,52 @@ public sealed class VGPixelProbeTests
         Assert.True(VeryDark(image, 100, 84), $"{name}: the inside clear");
     }
 
+    /// A box's fill well inside it: the shader returns the fill early once a pixel is past every
+    /// border and corner, so a see through fill has to come out one colour from the middle up to
+    /// each border, with a different width and radius on every side and corner, and the borders
+    /// keep theirs.
+    [Theory]
+    [InlineData(ProbeBackend.Vulkan)]
+    [InlineData(ProbeBackend.WebGpu)]
+    [InlineData(ProbeBackend.Dx12)]
+    public void ABoxsFillIsOneColourUpToItsBorders(ProbeBackend kind)
+    {
+        using VGProbeFixture fixture = new VGProbeFixture(kind);
+        if (!fixture.Ready)
+        {
+            Assert.Skip(NotReady(kind));
+            return;
+        }
+
+        CapturedImage? image = VGSceneRenderer.RenderScene(fixture, context =>
+            context.DrawBox(new Rectangle(16, 16, 96, 96),
+                new CornerRadii(30.0f, 4.0f, 12.0f, 0.0f), new Color(0.8f, 0.2f, 0.4f, 0.5f),
+                new BorderWidths(3.0f, 9.0f, 5.0f, 1.0f), ByteColor(40, 200, 40)));
+
+        Assert.True((image != null) && image.Valid, "the scene rendered");
+
+        string name = kind.ToString();
+        Assert.False(VeryDark(image!, 64, 64), $"{name}: the fill shows");
+        Assert.False(BoxGreen(image, 64, 64), $"{name}: the middle is the fill's");
+
+        // Inside the borders (left 1, right 9, top 3, bottom 5): x 17 to 102, y 19 to 106.
+        for (uint x = 17; x < 103; x++)
+        {
+            Assert.True(AsTheMiddle(image, x, 64), $"{name}: the fill at x {x}");
+        }
+
+        for (uint y = 19; y < 107; y++)
+        {
+            Assert.True(AsTheMiddle(image, 64, y), $"{name}: the fill at y {y}");
+        }
+
+        Assert.True(BoxGreen(image, 16, 64), $"{name}: the left border");
+        Assert.True(BoxGreen(image, 103, 64), $"{name}: the right border");
+        Assert.True(BoxGreen(image, 64, 18), $"{name}: the top border");
+        Assert.True(BoxGreen(image, 64, 107), $"{name}: the bottom border");
+        Assert.True(VeryDark(image, 18, 18), $"{name}: outside the top left corner's arc");
+    }
+
     /// A layer fades a group as one, nests, and clips inside. Half of opaque red over black is
     /// byte 188 linear and 128 encoded, where the overlap of two half red shapes would be 225
     /// and 191; a quarter of white (a half layer in a half layer) is 137 and 64. A clip path and
@@ -879,6 +925,22 @@ public sealed class VGPixelProbeTests
 
     private static bool BoxGreen(CapturedImage image, uint x, uint y) =>
         (image.At(x, y)[1] > 180) && (image.At(x, y)[0] < 100);
+
+    /// The pixel within two of the one in the middle, in every channel.
+    private static bool AsTheMiddle(CapturedImage image, uint x, uint y)
+    {
+        Span<byte> here = image.At(x, y);
+        Span<byte> middle = image.At(Size / 2, Size / 2);
+        for (int c = 0; c < 4; c++)
+        {
+            if (System.Math.Abs(here[c] - middle[c]) > 2)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     private static bool VeryDark(CapturedImage image, uint x, uint y) =>
         (image.At(x, y)[0] < 12) && (image.At(x, y)[1] < 12) && (image.At(x, y)[2] < 12);
