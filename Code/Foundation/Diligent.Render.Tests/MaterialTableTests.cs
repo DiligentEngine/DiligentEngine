@@ -1,5 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
+using Diligent.Geometry;
+using Diligent.Materials;
 using Diligent.RHI;
 using Diligent.RHI.Null;
 using Xunit;
@@ -131,5 +133,100 @@ public sealed class MaterialTableTests
             m_device.Destroy();
             m_backend.Destroy();
         }
+    }
+
+    /// A drawn material's constants are in the renderer's table, nothing goes up again while
+    /// nothing changes, and a material let go gives its rows to the next one drawn.
+    [Fact]
+    public void ADrawnMaterialsConstantsAreInTheTableAndGoWithTheMaterial()
+    {
+        using RenderFrameFixture fixture = new RenderFrameFixture(256, 256);
+        using MeshRenderer? renderer = fixture.MakeMeshRenderer();
+        if (renderer == null)
+        {
+            return;
+        }
+
+        RendererRegistry registry = new RendererRegistry();
+        registry.Register(renderer);
+        using RenderFrame frame = new RenderFrame(fixture.Device!, registry, 2);
+        StaticMesh cube = Primitives.Cube(1.0f);
+        uint frameIndex = 0;
+        void Draw(params Material[] materials)
+        {
+            using ExtractedScene scene = new ExtractedScene();
+            foreach (Material material in materials)
+            {
+                MeshRenderData data = scene.Add<MeshRenderData>();
+                data.Mesh = cube;
+                data.Material = material;
+                data.SortBatchKey = SortKeys.BatchKey(data.Mesh, data.Material);
+                data.Category = RenderCategories.Opaque;
+            }
+
+            frame.Begin(fixture.Encoder, frameIndex++ % 2);
+            _ = frame.AddView(scene, RenderFrameFixture.LookingAtTheOrigin(12.0f),
+                new ViewSettings(), fixture.ColorView, TextureFormat.BGRA8Unorm, 256, 256);
+            frame.End();
+        }
+
+        // Roughness is the second scalar after the colour (forward.ps.hlsl): the second row's y.
+        MaterialTable table = renderer.Materials;
+        bool Holds(float roughness)
+        {
+            for (uint row = 0; row < table.RowCount; row++)
+            {
+                if (table.Row(row).Y == roughness)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        Material first = MaterialPresets.CreatePbr("first", 0.0f, 0.25f);
+        Material second = MaterialPresets.CreatePbr("second", 0.0f, 0.75f);
+        Draw(first, second);
+        Assert.True(Holds(0.25f));
+        Assert.True(Holds(0.75f));
+        uint rows = table.RowCount;
+        Assert.Equal(2 * MaterialTable.RowsFor((int)first.UniformDataSize), rows);
+
+        // Neither has textures of its own.
+        Assert.Equal(1, fixture.Materials!.TextureGroupCount);
+
+        Draw(first, second);
+        Assert.Equal(0u, table.FrameStats.Written);
+
+        // The second is let go once nothing has drawn it for long enough.
+        for (int i = 0; i < 260; i++)
+        {
+            Draw(first);
+        }
+
+        Material third = MaterialPresets.CreatePbr("third", 0.0f, 0.5f);
+        Draw(first, third);
+        Assert.True(Holds(0.25f));
+        Assert.True(Holds(0.5f));
+        Assert.False(Holds(0.75f));
+        Assert.Equal(rows, table.RowCount);
+    }
+
+    /// A material's row and the fade share a lane without touching.
+    [Fact]
+    public void ARowAndAFadeShareALaneWithoutTouching()
+    {
+        const uint RowMask = MeshTableDrawOffsets.MaxRows - 1;
+
+        // Solid stays exactly nought.
+        Assert.Equal(5u, MeshTableDrawOffsets.Pack(5, 0.0f));
+        uint last = MeshTableDrawOffsets.Pack(RowMask, 1.0f);
+        Assert.Equal(RowMask, last & RowMask);
+        Assert.Equal(MeshTableDrawOffsets.FadeSteps, last >> MeshTableDrawOffsets.RowBits);
+        uint half = MeshTableDrawOffsets.Pack(7, 0.5f);
+        Assert.Equal(7u, half & RowMask);
+        Assert.InRange((half >> MeshTableDrawOffsets.RowBits)
+            / (float)MeshTableDrawOffsets.FadeSteps, 0.499f, 0.501f);
     }
 }

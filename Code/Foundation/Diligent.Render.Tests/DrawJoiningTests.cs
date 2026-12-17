@@ -13,13 +13,13 @@ namespace Diligent.Render.Tests;
 /// one mesh, counted by the device's draws.
 public sealed class DrawJoiningTests
 {
-    private const int Cubes = 8;
+    private const int CubeCount = 8;
 
-    /// A shadow cascade binds no material for a plain opaque mesh, so it draws cubes with a
-    /// material each as one, as it does eight of one material: what distinct materials cost over a
-    /// shared one is the same with the sun's shadow as without.
+    /// Cubes whose materials differ by their constants alone are drawn in every pass as cubes of one
+    /// material are: the prepass and a shadow cascade bind no material for a plain opaque mesh, and
+    /// the forward reads each one's constants from the material table.
     [Fact]
-    public void AShadowJoinsCastersWhoseMaterialsDifferButDrawAlikeInDepth()
+    public void ItemsOfMaterialsThatDifferByConstantsDrawAsOne()
     {
         using Scenes scenes = new Scenes();
         if (!scenes.Ready)
@@ -27,19 +27,38 @@ public sealed class DrawJoiningTests
             return;
         }
 
-        ulong extraWithout = scenes.ItemDraws(true, false) - scenes.ItemDraws(false, false);
-        ulong extraWith = scenes.ItemDraws(true, true) - scenes.ItemDraws(false, true);
-        Assert.True(extraWithout > 0, "the forward and its prepass draw each material apart");
-        Assert.True(scenes.ItemDraws(false, true) > scenes.ItemDraws(false, false),
-            "the sun's cascades do draw");
+        ulong shared = scenes.ItemDraws(Cubes.Shared, false);
+        Assert.True(shared > 0);
+        Assert.Equal(shared, scenes.ItemDraws(Cubes.Own, false));
+        ulong lit = scenes.ItemDraws(Cubes.Shared, true);
+        Assert.True(lit > shared, "the sun's cascades do draw");
+        Assert.Equal(lit, scenes.ItemDraws(Cubes.Own, true));
+    }
+
+    /// Drawn by a shader that does not read the table, each material binds a buffer of its own: the
+    /// forward draws them apart, and so does the prepass, whose ranges it reuses; the cascades
+    /// still join them, so a material each costs the same with the sun's shadow as without.
+    [Fact]
+    public void ItemsOfAShaderWithItsOwnBufferDrawApartInTheForwardAndJoinInAShadow()
+    {
+        using Scenes scenes = new Scenes();
+        if (!scenes.Ready)
+        {
+            return;
+        }
+
+        ulong extraWithout = scenes.ItemDraws(Cubes.OwnBuffer, false)
+            - scenes.ItemDraws(Cubes.SharedBuffer, false);
+        ulong extraWith = scenes.ItemDraws(Cubes.OwnBuffer, true)
+            - scenes.ItemDraws(Cubes.SharedBuffer, true);
+        Assert.Equal(2u * (CubeCount - 1), extraWithout);
         Assert.Equal(extraWithout, extraWith);
     }
 
-    /// As for items, from a retained mesh scene, whose prepass joins them too: the extra a material
-    /// each costs is the same with the sun's shadow as without, and less than a draw a cube for
-    /// each pass.
+    /// As for items, from a retained mesh scene. An object's overrides are constants too: each
+    /// object with its own still draws with the rest.
     [Fact]
-    public void AMeshScenesDepthLikePassesJoinObjectsWhoseMaterialsDifferButDrawAlike()
+    public void AMeshScenesObjectsOfMaterialsThatDifferByConstantsDrawAsOne()
     {
         using Scenes scenes = new Scenes();
         if (!scenes.Ready)
@@ -47,14 +66,49 @@ public sealed class DrawJoiningTests
             return;
         }
 
-        ulong shared = scenes.MeshSceneDraws(false, false);
-        ulong extraWithout = scenes.MeshSceneDraws(true, false) - shared;
-        ulong extraWith = scenes.MeshSceneDraws(true, true) - scenes.MeshSceneDraws(false, true);
+        ulong shared = scenes.MeshSceneDraws(Cubes.Shared, false);
         Assert.True(shared > 0);
-        Assert.True(extraWithout > 0, "the forward draws each material apart");
-        Assert.True(extraWithout < 2 * (Cubes - 1), "the prepass joins them");
-        Assert.True(scenes.MeshSceneDraws(false, true) > shared, "the sun's cascades do draw");
+        Assert.Equal(shared, scenes.MeshSceneDraws(Cubes.Own, false));
+        Assert.Equal(shared, scenes.MeshSceneDraws(Cubes.Overridden, false));
+        ulong lit = scenes.MeshSceneDraws(Cubes.Shared, true);
+        Assert.True(lit > shared, "the sun's cascades do draw");
+        Assert.Equal(lit, scenes.MeshSceneDraws(Cubes.Own, true));
+    }
+
+    /// With a buffer a material, a mesh scene's forward draws them apart; its prepass joins them,
+    /// so the extra is a forward's alone.
+    [Fact]
+    public void AMeshScenesObjectsOfAShaderWithItsOwnBufferDrawApartInTheForwardAlone()
+    {
+        using Scenes scenes = new Scenes();
+        if (!scenes.Ready)
+        {
+            return;
+        }
+
+        ulong extraWithout = scenes.MeshSceneDraws(Cubes.OwnBuffer, false)
+            - scenes.MeshSceneDraws(Cubes.SharedBuffer, false);
+        ulong extraWith = scenes.MeshSceneDraws(Cubes.OwnBuffer, true)
+            - scenes.MeshSceneDraws(Cubes.SharedBuffer, true);
+        Assert.Equal((ulong)(CubeCount - 1), extraWithout);
         Assert.Equal(extraWithout, extraWith);
+    }
+
+    /// What the eight cubes draw with.
+    private enum Cubes
+    {
+        /// One material, its constants in the table.
+        Shared,
+
+        /// A material each.
+        Own,
+
+        /// One material, and an override of its roughness each.
+        Overridden,
+
+        /// The same two with a shader whose materials bind buffers of their own.
+        SharedBuffer,
+        OwnBuffer,
     }
 
     /// The cubes drawn through a whole frame, as items or from a mesh scene.
@@ -66,6 +120,7 @@ public sealed class DrawJoiningTests
         private readonly RenderFrame? m_frame;
         private readonly StaticMesh m_cube = Primitives.Cube(1.0f);
         private readonly List<Material> m_own = [];
+        private readonly List<Material> m_bound = [];
         private uint m_frameIndex;
 
         public Scenes()
@@ -76,15 +131,18 @@ public sealed class DrawJoiningTests
                 return;
             }
 
+            m_fixture.RegisterBufferShader();
             RendererRegistry registry = new RendererRegistry();
             registry.Register(m_meshes);
             m_shadows = new ShadowSystem(m_fixture.Device!, 2);
             Assert.True(ShadowSystem.Initialize().IsOk);
             m_frame = new RenderFrame(m_fixture.Device!, registry, 2, null, null, m_shadows);
-            for (int n = 0; n < Cubes; n++)
+            for (int n = 0; n < CubeCount; n++)
             {
-                m_own.Add(MaterialPresets.CreatePbr("own",
-                    new Float4(n / (float)Cubes, 0.5f, 0.5f, 1.0f), 0.0f, 0.5f));
+                Float4 color = new Float4(n / (float)CubeCount, 0.5f, 0.5f, 1.0f);
+                m_own.Add(MaterialPresets.CreatePbr("own", color, 0.0f, 0.5f));
+                m_bound.Add(MaterialPresets.CreatePbr("bound", color, 0.0f, 0.5f,
+                    RenderFrameFixture.BufferShader));
             }
 
             Ready = true;
@@ -92,10 +150,10 @@ public sealed class DrawJoiningTests
 
         public bool Ready { get; }
 
-        public ulong ItemDraws(bool distinct, bool sun)
+        public ulong ItemDraws(Cubes cubes, bool sun)
         {
             using ExtractedScene scene = new ExtractedScene();
-            for (int n = 0; n < Cubes; n++)
+            for (int n = 0; n < CubeCount; n++)
             {
                 MeshRenderData data = scene.Add<MeshRenderData>();
                 data.EntityId = (ulong)n + 1;
@@ -103,7 +161,7 @@ public sealed class DrawJoiningTests
                 data.WorldCenter = new Float3(n - 4.0f, 0, 0);
                 data.WorldRadius = 1.0f;
                 data.Mesh = m_cube;
-                data.Material = MaterialOf(n, distinct);
+                data.Material = MaterialOf(n, cubes);
                 data.SortBatchKey = SortKeys.BatchKey(data.Mesh, data.Material);
                 data.Category = RenderCategories.Opaque;
             }
@@ -111,18 +169,33 @@ public sealed class DrawJoiningTests
             return Draws(scene, sun, null);
         }
 
-        public ulong MeshSceneDraws(bool distinct, bool sun)
+        public ulong MeshSceneDraws(Cubes cubes, bool sun)
         {
             MeshScene meshes = new MeshScene();
             try
             {
-                for (int n = 0; n < Cubes; n++)
+                for (int n = 0; n < CubeCount; n++)
                 {
                     MeshObjectDescription description = new MeshObjectDescription
                     {
                         Mesh = m_cube,
-                        Materials = new Material?[] { MaterialOf(n, distinct) },
+                        Materials = new Material?[] { MaterialOf(n, cubes) },
+                        EntityId = (ulong)n + 1,
                     };
+                    if (cubes == Cubes.Overridden)
+                    {
+                        description.Overrides = new[]
+                        {
+                            new MaterialPropertyOverride
+                            {
+                                Name = "Roughness",
+                                Size = sizeof(float),
+                                Value = new Float4(0.125f * n, 0, 0, 0),
+                            },
+                        };
+                        description.OverrideVersion = 1;
+                    }
+
                     _ = meshes.Add(description, WorldOf(n), m_cube.Bounds);
                 }
 
@@ -148,7 +221,13 @@ public sealed class DrawJoiningTests
         private static Float4x4 WorldOf(int n) =>
             Float4x4.Translation(new Float3(n - 4.0f, 0, 0));
 
-        private Material MaterialOf(int n, bool distinct) => m_own[distinct ? n : 0];
+        private Material MaterialOf(int n, Cubes cubes) => cubes switch
+        {
+            Cubes.Own => m_own[n],
+            Cubes.OwnBuffer => m_bound[n],
+            Cubes.SharedBuffer => m_bound[0],
+            _ => m_own[0],
+        };
 
         private ulong Draws(ExtractedScene scene, bool sun, MeshScene? meshes)
         {

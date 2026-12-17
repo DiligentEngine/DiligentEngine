@@ -173,6 +173,7 @@ public sealed partial class MeshRenderer
         ReleaseBindGroup(m_materials.DetachBindGroup(instance));
         ReleaseBuffer(m_materials.DetachUniformBuffer(instance));
         ReleaseEffectBuffers(instance);
+        ReleaseTableRows(instance);
         instance.Dispose();
     }
 
@@ -232,6 +233,7 @@ public sealed partial class MeshRenderer
             ReleaseBindGroup(m_materials.DetachBindGroup(entry.Instance));
             ReleaseBuffer(m_materials.DetachUniformBuffer(entry.Instance));
             ReleaseEffectBuffers(entry.Instance);
+            ReleaseTableRows(entry.Instance);
             _ = m_instances.Remove(key);
             entry.Instance.Dispose();
         }

@@ -51,6 +51,7 @@ public sealed class MaterialInstance : IDisposable
     // exactly what dirty means.
     private bool m_uniformDirty = true;
     private bool m_bindGroupDirty = true;
+    private MaterialTableSlot m_table = new MaterialTableSlot();
 
     public MaterialInstance(Material material)
     {
@@ -92,6 +93,10 @@ public sealed class MaterialInstance : IDisposable
 
     public bool IsBindGroupDirty => m_bindGroupDirty;
 
+    /// Moves with every change of a value, texture or sampler: what was made from the instance is
+    /// out of date when its revision is not this one.
+    public uint Revision { get; private set; } = 1;
+
     /// The layout the system inferred, which pipeline creation needs.
     public BindGroupLayoutHandle BindGroupLayout => m_bindGroupLayout;
 
@@ -117,7 +122,7 @@ public sealed class MaterialInstance : IDisposable
 
         m_textures[index] = texture;
         m_overrides.Set(index);
-        m_bindGroupDirty = true;
+        MarkBindGroupDirty();
     }
 
     public void SetSampler(string name, SamplerHandle sampler)
@@ -130,7 +135,7 @@ public sealed class MaterialInstance : IDisposable
 
         m_samplers[index] = sampler;
         m_overrides.Set(index);
-        m_bindGroupDirty = true;
+        MarkBindGroupDirty();
     }
 
     // ---- effective values: the override, else the material's default ----
@@ -184,7 +189,7 @@ public sealed class MaterialInstance : IDisposable
 
         if (changed)
         {
-            m_uniformDirty = true;
+            MarkUniformDirty();
         }
     }
 
@@ -203,7 +208,7 @@ public sealed class MaterialInstance : IDisposable
                 {
                     defaults.Slice((int)effect.Offset, (int)effect.Size)
                         .CopyTo(target[(int)effect.Offset..]);
-                    m_uniformDirty = true;
+                    MarkUniformDirty();
                 }
             }
 
@@ -227,17 +232,17 @@ public sealed class MaterialInstance : IDisposable
                     .CopyTo(CollectionsMarshal.AsSpan(m_uniformData)[(int)def.Offset..]);
             }
 
-            m_uniformDirty = true;
+            MarkUniformDirty();
         }
         else if (def.IsTexture)
         {
             _ = m_textures.Remove(index);
-            m_bindGroupDirty = true;
+            MarkBindGroupDirty();
         }
         else if (def.IsSampler)
         {
             _ = m_samplers.Remove(index);
-            m_bindGroupDirty = true;
+            MarkBindGroupDirty();
         }
 
         m_overrides.Clear(index);
@@ -249,9 +254,21 @@ public sealed class MaterialInstance : IDisposable
 
     public void ClearBindGroupDirty() => m_bindGroupDirty = false;
 
-    public void MarkUniformDirty() => m_uniformDirty = true;
+    public void MarkUniformDirty()
+    {
+        Revision++;
+        m_uniformDirty = true;
+    }
 
-    public void MarkBindGroupDirty() => m_bindGroupDirty = true;
+    public void MarkBindGroupDirty()
+    {
+        Revision++;
+        m_bindGroupDirty = true;
+    }
+
+    // ---- wiring, used only by the renderer that draws with the instance ----
+
+    public ref MaterialTableSlot Table => ref m_table;
 
     // ---- wiring, used only by the material system ----
 
@@ -289,7 +306,7 @@ public sealed class MaterialInstance : IDisposable
                 if (((int)effect.Offset + size) <= values.Length)
                 {
                     MemoryMarshal.Write(values[(int)effect.Offset..], in value);
-                    m_uniformDirty = true;
+                    MarkUniformDirty();
                 }
             }
 
@@ -314,6 +331,6 @@ public sealed class MaterialInstance : IDisposable
         MemoryMarshal.Write(CollectionsMarshal.AsSpan(m_uniformData)[(int)def.Offset..],
             in value);
         m_overrides.Set(index);
-        m_uniformDirty = true;
+        MarkUniformDirty();
     }
 }

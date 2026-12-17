@@ -388,6 +388,7 @@ public sealed partial class MeshRenderer
             * (ulong)Unsafe.SizeOf<MeshDrawOffsets>();
         if (set.InstanceBuffer.IsValid && offsets.IsValid
             && ((set.GroupsOffsets != offsets) || (set.GroupsWindow != window)
+                || (set.GroupsMaterials != MaterialRows())
                 || !set.InstanceBindGroups[(int)region].IsValid)
             && !MakeMultiMeshGroups(set, offsets, window, regions))
         {
@@ -520,6 +521,7 @@ public sealed partial class MeshRenderer
         }
 
         set.GroupsOffsets = BufferHandle.Invalid;
+        BufferHandle materials = MaterialRows();
         ulong regionBytes = (ulong)set.Capacity * (ulong)Unsafe.SizeOf<MeshInstanceData>();
         for (uint r = 0; r < regions; r++)
         {
@@ -529,6 +531,7 @@ public sealed partial class MeshRenderer
                 BindGroupEntry.BufferEntry(set.SetBuffer, r * ViewSlot,
                     (ulong)Unsafe.SizeOf<MeshInstanceSetData>()),
                 BindGroupEntry.BufferEntry(offsets, 0, window),
+                MaterialRowsEntry(materials),
             ];
 
             BindGroupDesc bindGroupDesc = new BindGroupDesc
@@ -547,6 +550,7 @@ public sealed partial class MeshRenderer
         }
 
         set.GroupsOffsets = offsets;
+        set.GroupsMaterials = materials;
         set.GroupsWindow = window;
         return true;
     }

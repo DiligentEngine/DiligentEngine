@@ -51,7 +51,8 @@ public static class MaterialPresets
     /// What every builtin's vertex stage declares (its `// variants` line, which the tests pin
     /// against the shader files).
     public const ShaderFlags BuiltinVertexVariants =
-        ShaderFlags.Skinned | ShaderFlags.Instanced | ShaderFlags.Wind | ShaderFlags.NoMotion;
+        ShaderFlags.Skinned | ShaderFlags.Instanced | ShaderFlags.Wind | ShaderFlags.NoMotion
+        | ShaderFlags.MaterialTable;
 
     /// The builtin shaders a material may be drawn with, and how each is known: by its shader's
     /// name (what a material source stores), a short name (what an agent types) and a label (what

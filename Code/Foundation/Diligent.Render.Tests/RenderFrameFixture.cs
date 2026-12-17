@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using Diligent.Core;
 using Diligent.Materials;
 using Diligent.Materials.PipelineCache;
@@ -6,6 +7,7 @@ using Diligent.RHI;
 using Diligent.RHI.Null;
 using Diligent.Shaders;
 using Diligent.VFS;
+using Xunit;
 
 namespace Diligent.Render.Tests;
 
@@ -136,6 +138,27 @@ internal sealed class RenderFrameFixture : IDisposable
     public TextureViewHandle ColorView => m_colorView;
 
     public ICommandEncoder Encoder => m_encoder!;
+
+    /// RegisterBufferShader's name.
+    public const string BufferShader = "forward_own_buffer";
+
+    /// The forward shader with its material's constants in a buffer of the material's own: its
+    /// stages' declared variants leave out MATERIAL_TABLE, as a shader that declares its own block
+    /// does.
+    public void RegisterBufferShader()
+    {
+        foreach (Diligent.Shaders.ShaderStage stage in
+            new[] { Diligent.Shaders.ShaderStage.Vertex, Diligent.Shaders.ShaderStage.Fragment })
+        {
+            StringBuilder hlsl = new StringBuilder();
+            StringBuilder entryPoint = new StringBuilder();
+            Assert.True(m_provider!.FetchSource("forward", stage, hlsl, entryPoint));
+            ShaderFlags declared = Shaders!.DeclaredVariants("forward", stage);
+            Assert.True(declared.HasFlag(ShaderFlags.MaterialTable));
+            Shaders.RegisterSource(BufferShader, stage, hlsl.ToString(), entryPoint.ToString(),
+                declared & ~ShaderFlags.MaterialTable);
+        }
+    }
 
     /// A renderer on this fixture's systems, initialised; null when it could not be brought up
     /// (no shaders on this machine), which skips the case as the Beef's early return did.

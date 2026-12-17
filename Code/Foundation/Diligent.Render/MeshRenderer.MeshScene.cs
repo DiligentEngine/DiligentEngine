@@ -41,11 +41,19 @@ public sealed partial class MeshRenderer
         retained.Gpu.Upload(encoder, m_frameIndex, scene.Records, scene.ChangedSlots,
             ref retained.Stats);
         m_sceneBytes += retained.Stats.Bytes;
+        EnsureMeshSceneGroup(retained);
+    }
+
+    /// Set one over a mesh scene's records, made again when a buffer it binds is.
+    private void EnsureMeshSceneGroup(RetainedInstances retained)
+    {
         BufferHandle buffer = retained.Gpu.Buffer;
         BufferHandle offsets = m_offsetsRing.Buffer;
-        if (!buffer.IsValid || !offsets.IsValid
+        BufferHandle materials = MaterialRows();
+        if (!buffer.IsValid || !offsets.IsValid || !materials.IsValid
             || (retained.Group.IsValid && (retained.GroupGeneration == retained.Gpu.Generation)
-                && (retained.GroupOffsetsGeneration == m_offsetsRing.Generation)))
+                && (retained.GroupOffsetsGeneration == m_offsetsRing.Generation)
+                && (retained.GroupMaterials == materials)))
         {
             return;
         }
@@ -55,7 +63,7 @@ public sealed partial class MeshRenderer
         // at each draw's own run (the dynamic offset).
         ReleaseBindGroup(retained.Group);
         retained.Group = BindGroupHandle.Invalid;
-        if (!CreateInstanceGroup(buffer, retained.Gpu.Capacity, offsets)
+        if (!CreateInstanceGroup(buffer, retained.Gpu.Capacity, offsets, materials)
             .TryGetValue(out BindGroupHandle created))
         {
             return;
@@ -64,6 +72,7 @@ public sealed partial class MeshRenderer
         retained.Group = created;
         retained.GroupGeneration = retained.Gpu.Generation;
         retained.GroupOffsetsGeneration = m_offsetsRing.Generation;
+        retained.GroupMaterials = materials;
     }
 
     /// The instance bind group over a mesh scene's records: invalid before its first upload.
@@ -104,7 +113,7 @@ public sealed partial class MeshRenderer
         }
     }
 
-    public override unsafe void ResolveMeshScene(RenderRecordContext context, MeshScene scene,
+    public override void ResolveMeshScene(RenderRecordContext context, MeshScene scene,
         List<ResolvedDraw> outDraws)
     {
         BindGroupHandle instances = MeshSceneInstances(scene);
@@ -120,27 +129,21 @@ public sealed partial class MeshRenderer
         }
 
         RetainedInstances? retained = RetainedOf(scene);
+        m_drawMerger.Clear();
+        int drawnBefore = outDraws.Count;
         GroupMeshScene(context, scene, false, (head, mesh, skinned, slots, objects) =>
         {
-            uint count = (uint)slots.Length;
-            DynamicUniformRange offsets = m_offsetsRing.AllocateRange(count, m_offsetsAlign);
-            if (!offsets.Ok)
-            {
-                WarnInstanceRingFull("forward (mesh scene)", count);
-                return;
-            }
-
-            Span<MeshDrawOffsets> offsetData =
-                new Span<MeshDrawOffsets>(offsets.Ptr, (int)count);
+            CollectionsMarshal.SetCount(m_runRecords, slots.Length);
+            Span<MeshDrawOffsets> records = CollectionsMarshal.AsSpan(m_runRecords);
 
             // Each member's own fade (0 in an unfaded batch) and bones, as an item's.
-            for (uint k = 0; k < count; k++)
+            for (int k = 0; k < slots.Length; k++)
             {
-                BoneSlot? bones = skinned ? SceneBones(retained, objects[(int)k]) : null;
-                offsetData[(int)k] = new MeshDrawOffsets(slots[(int)k],
+                BoneSlot? bones = skinned ? SceneBones(retained, objects[k]) : null;
+                records[k] = new MeshDrawOffsets(slots[k],
                     (bones != null) ? bones.Value.Base : 0,
                     (bones != null) ? bones.Value.PrevBase : 0,
-                    scene.Description(objects[(int)k]).Fade);
+                    scene.Description(objects[k]).Fade);
             }
 
             Material? material = head.Material ?? m_defaultMaterial;
@@ -152,9 +155,10 @@ public sealed partial class MeshRenderer
             }
 
             EmitInstanced(context, viewOffset, clusterBindGroup, head, mesh, config, material,
-                skinned, offsets.ByteOffset, count, instances, outDraws);
-            m_sceneDraws++;
+                skinned, null, instances, outDraws);
         });
+        _ = EmitMerged("forward (mesh scene)", outDraws);
+        m_sceneDraws += (uint)(outDraws.Count - drawnBefore);
     }
 
     public override unsafe void ResolveMeshSceneDepth(RenderRecordContext context, MeshScene scene,
@@ -205,7 +209,7 @@ public sealed partial class MeshRenderer
         // Batches whose draws are the same but for the instances they read (objects of different
         // materials that a depth like pass draws alike) are joined: one draw over all their
         // instances, which go into the offsets ring together.
-        m_depthMerger.Clear();
+        m_drawMerger.Clear();
         GroupMeshScene(context, scene, pass == MeshSceneDepthPass.Shadow,
             (head, mesh, skinned, slots, objects) =>
         {
@@ -217,8 +221,8 @@ public sealed partial class MeshRenderer
             }
 
             EmitDepthInstanced(context, shadowViewOffset, head, mesh, skinned, 0, 0, instances,
-                pick, m_depthMerger.Open());
-            int group = m_depthMerger.Join();
+                pick, m_drawMerger.Open());
+            int group = m_drawMerger.Join();
             if (group < 0)
             {
                 return;
@@ -232,17 +236,17 @@ public sealed partial class MeshRenderer
                 {
                     // Each instance writes its own entity (index plus one, generation).
                     ulong entity = scene.Description(objects[k]).EntityId;
-                    m_depthMerger.Add(group, new MeshPickDrawOffsets(slots[k], boneBase,
+                    m_drawMerger.Add(group, new MeshPickDrawOffsets(slots[k], boneBase,
                         EntityTag.Generation(entity), EntityTag.Index(entity) + 1));
                 }
                 else
                 {
-                    m_depthMerger.Add(group, new MeshDrawOffsets(slots[k], boneBase,
+                    m_drawMerger.Add(group, new MeshDrawOffsets(slots[k], boneBase,
                         (bones != null) ? bones.Value.PrevBase : 0, 0.0f));
                 }
             }
         });
-        m_sceneDraws += EmitMergedDepth(label, outDraws);
+        m_sceneDraws += EmitMerged(label, outDraws);
     }
 
     /// A mesh scene's records on the GPU, or null before its first upload.
@@ -640,16 +644,11 @@ public sealed partial class MeshRenderer
         }
     }
 
-    /// One batch's one level of detail: the stand in head every member of it shares, then a draw
-    /// per opaque or masked category its slots draw in, skinned members apart from the rest.
-    private void EmitBatchLod(MeshScene scene, MeshBatchView batch, ReadOnlySpan<uint> members,
-        GpuMesh gpuMesh, int lod, RetainedInstances? retained, MeshSceneDraw each)
+    /// A mesh scene's stand in head for a batch, shared by every member: the batch's mesh and
+    /// materials, its one member's overrides when it draws alone, and the rest as a plain mesh's.
+    private MeshRenderData BatchHead(MeshScene scene, MeshBatchView batch,
+        ReadOnlySpan<uint> members)
     {
-        List<uint> slots = m_sceneLodSlots[lod];
-        List<uint> objects = m_sceneLodObjects[lod];
-
-        // What every member shares: the batch's mesh and materials, the level forced; the
-        // category per draw below; the rest as a plain mesh's.
         MeshRenderData head = m_sceneHead;
         head.RendererId = RendererId;
         head.EntityId = 0;
@@ -677,8 +676,21 @@ public sealed partial class MeshRenderer
         head.PreviousBoneMatrices = default;
         head.BoneSlotted = false;
         head.LodBias = 0.0f;
-        head.ForceLod = lod;
         head.MultiMesh = false;
+        return head;
+    }
+
+    /// One batch's one level of detail: the stand in head every member of it shares, then a draw
+    /// per opaque or masked category its slots draw in, skinned members apart from the rest.
+    private void EmitBatchLod(MeshScene scene, MeshBatchView batch, ReadOnlySpan<uint> members,
+        GpuMesh gpuMesh, int lod, RetainedInstances? retained, MeshSceneDraw each)
+    {
+        List<uint> slots = m_sceneLodSlots[lod];
+        List<uint> objects = m_sceneLodObjects[lod];
+
+        // The level forced; the category per draw below.
+        MeshRenderData head = BatchHead(scene, batch, members);
+        head.ForceLod = lod;
 
         // A mesh split by category draws once per opaque or masked category, each its own
         // slots' submeshes (CategorySlots), as extraction's items of it do; its blended
@@ -750,6 +762,9 @@ public sealed partial class MeshRenderer
 
         /// The offsets ring's, which the group binds too.
         public uint GroupOffsetsGeneration { get; set; }
+
+        /// The material table's buffer, likewise.
+        public BufferHandle GroupMaterials { get; set; } = BufferHandle.Invalid;
 
         public InstanceTableFrameStats Stats;
 

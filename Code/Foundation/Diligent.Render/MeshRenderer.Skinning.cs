@@ -30,6 +30,20 @@ public sealed partial class MeshRenderer
             return;
         }
 
+        PrepareMaterials(scenes);
+
+        // Their changed rows, before any pass reads one.
+        m_materialTable.Upload(encoder, m_frameIndex);
+
+        // The table's buffer or the offsets ring may be a new one since the scenes' records went up.
+        foreach (MeshScene scene in m_frameMeshScenes)
+        {
+            if (RetainedOf(scene) is RetainedInstances retained)
+            {
+                EnsureMeshSceneGroup(retained);
+            }
+        }
+
         // Every plain mesh's record, before any pass reads one.
         UploadInstances(scenes, encoder);
         UploadMultiMeshes(scenes);

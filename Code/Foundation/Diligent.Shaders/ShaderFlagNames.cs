@@ -13,7 +13,7 @@ namespace Diligent.Shaders;
 public static class ShaderFlagNames
 {
     /// A ReadOnlySpan over a static array, not the Beef's fixed sized array: a caller reads
-    /// it and the shape stays a sequence of thirteen, while nothing can write to the one
+    /// it and the shape stays a sequence of its own length, while nothing can write to the one
     /// table every consumer shares.
     private static readonly ShaderFlagName[] TableStorage =
     [
@@ -30,6 +30,7 @@ public static class ShaderFlagNames
         new ShaderFlagName(ShaderFlags.Dither, "DITHER"),
         new ShaderFlagName(ShaderFlags.DepthStream, "DEPTH_STREAM"),
         new ShaderFlagName(ShaderFlags.NoMotion, "NO_MOTION"),
+        new ShaderFlagName(ShaderFlags.MaterialTable, "MATERIAL_TABLE"),
     ];
 
     public static ReadOnlySpan<ShaderFlagName> Table => TableStorage;

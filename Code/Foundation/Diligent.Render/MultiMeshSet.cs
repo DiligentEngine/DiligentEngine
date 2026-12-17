@@ -75,6 +75,9 @@ public sealed class MultiMeshSet
 
     public ulong GroupsWindow;
 
+    /// The material table's buffer they bind too.
+    public BufferHandle GroupsMaterials = BufferHandle.Invalid;
+
     [InlineArray(MaxFramesInFlight)]
     public struct BindGroupArray
     {

@@ -1,0 +1,212 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using Diligent.Core.Logging;
+using Diligent.Materials;
+using Diligent.Profiling;
+using Diligent.RHI;
+using Diligent.Shaders;
+
+using ShaderStage = Diligent.Shaders.ShaderStage;
+
+namespace Diligent.Render;
+
+/// MeshRenderer: the drawn materials' constants in the material table, for the shaders that read
+/// them there (ShaderFlags.MaterialTable).
+public sealed partial class MeshRenderer
+{
+    /// Every drawn material's constants, as the shaders read them (for tests and measures).
+    public MaterialTable Materials => m_materialTable;
+
+    /// Puts the constants of every material this frame's opaque and masked meshes draw with into
+    /// the material table, and their textures in shared groups, where their shader reads them there.
+    private void PrepareMaterials(ReadOnlySpan<ExtractedScene> scenes)
+    {
+        using ProfileScopeToken scope = GlobalProfiler.ProfileScope("mesh.materials");
+
+        // A submesh's draw has instance records of its own (each with its material's row), where a
+        // run's submeshes shared one set: room for them past what PrepareFrame counted.
+        ulong more = 0;
+        foreach (ExtractedScene scene in scenes)
+        {
+            if (scene == null)
+            {
+                continue;
+            }
+
+            MeshRenderData? last = null;
+            foreach (RenderData? data in scene.Items)
+            {
+                if ((data == null) || (data.RendererId != RendererId)
+                    || (data.Category == RenderCategories.Transparent))
+                {
+                    continue;
+                }
+
+                MeshRenderData md = (MeshRenderData)data;
+                if (md.MultiMesh)
+                {
+                    continue;
+                }
+
+                // Neighbours mostly draw with the same material, prepared already.
+                if ((last == null) || (md.OverrideCount > 0) || (md.SubmeshMaterialCount > 0)
+                    || (last.OverrideCount > 0) || (last.SubmeshMaterialCount > 0)
+                    || !ReferenceEquals(md.Material, last.Material))
+                {
+                    more += PrepareMeshMaterials(md);
+                }
+
+                last = md;
+            }
+        }
+
+        foreach (MeshScene scene in m_frameMeshScenes)
+        {
+            for (uint b = 0; b < scene.BatchIndexEnd; b++)
+            {
+                if (!scene.IsBatch(b))
+                {
+                    continue;
+                }
+
+                MeshBatchView batch = scene.Batch(b);
+                ReadOnlySpan<uint> members = scene.BatchMembers(b);
+                if (!members.IsEmpty && MeshScene.BatchPathDraws(batch))
+                {
+                    more += (ulong)PrepareMeshMaterials(BatchHead(scene, batch, members))
+                        * (ulong)members.Length;
+                }
+            }
+        }
+
+        if (more > 0)
+        {
+            ulong slots = m_drawSlots + (more * m_viewCount * (1 + m_captureFacePasses));
+            _ = m_offsetsRing.MakeRoom((uint)slots * OffsetsAlignSlots);
+        }
+    }
+
+    /// The same for what one mesh draws with; answers its submesh draws past the first.
+    private uint PrepareMeshMaterials(MeshRenderData md)
+    {
+        Material first = md.Material ?? m_defaultMaterial!;
+        PrepareTableMaterial(InstanceFor(md, 0, first));
+        ReadOnlySpan<Material?> slots = md.SubmeshMaterials.Span;
+        for (int slot = 0; slot < slots.Length; slot++)
+        {
+            if (slots[slot] is Material material)
+            {
+                PrepareTableMaterial(InstanceFor(md, (uint)slot, material));
+            }
+        }
+
+        int submeshes = ((md.Mesh != null) && !slots.IsEmpty) ? md.Mesh.SubMeshes.Count : 1;
+        return (uint)int.Max(submeshes, 1) - 1;
+    }
+
+    private void PrepareTableMaterial(MaterialInstance instance)
+    {
+        ref MaterialTableSlot slot = ref instance.Table;
+        if ((slot.Revision == instance.Revision) && (slot.ShaderChanges == m_shaders.Changes))
+        {
+            return;
+        }
+
+        slot.Revision = instance.Revision;
+        slot.ShaderChanges = m_shaders.Changes;
+        slot.Ready = false;
+        MaterialSystem.EncodeConstants(instance, m_constants);
+        uint rows = MaterialTable.RowsFor(m_constants.Count);
+        string shader = instance.Material.Pipeline.ShaderName;
+        if ((rows == 0)
+            || !m_shaders.DeclaredVariants(shader, ShaderStage.Vertex)
+                .HasFlag(ShaderFlags.MaterialTable)
+            || !m_shaders.DeclaredVariants(shader, ShaderStage.Fragment)
+                .HasFlag(ShaderFlags.MaterialTable))
+        {
+            ReleaseTableRows(instance);
+            return;
+        }
+
+        if (slot.RowCount != rows)
+        {
+            ReleaseTableRows(instance);
+            slot.Row = m_materialTable.Allocate(rows);
+            slot.RowCount = rows;
+        }
+
+        m_materialTable.Write(slot.Row, CollectionsMarshal.AsSpan(m_constants));
+        slot.Textures = m_materials.PrepareTextureGroup(instance);
+        slot.Ready = slot.Textures.IsValid && (slot.Row + rows < MeshTableDrawOffsets.MaxRows);
+    }
+
+    /// Whether the instance's draws read its constants from the table; else they bind its own
+    /// buffer.
+    private bool InTable(MaterialInstance instance)
+    {
+        ref MaterialTableSlot slot = ref instance.Table;
+
+        // An effect's values are in a buffer of the instance's own, which the shared group leaves
+        // out.
+        return slot.Ready && (slot.Revision == instance.Revision)
+            && (slot.ShaderChanges == m_shaders.Changes)
+            && (MaterialEffectFlags(instance.Material) == ShaderFlags.None);
+    }
+
+    /// Whether every submesh `md` draws reads its material from the table.
+    private bool DrawsFromTable(MeshRenderData md)
+    {
+        if (!InTable(InstanceFor(md, 0, md.Material ?? m_defaultMaterial!)))
+        {
+            return false;
+        }
+
+        ReadOnlySpan<Material?> slots = md.SubmeshMaterials.Span;
+        for (int slot = 0; slot < slots.Length; slot++)
+        {
+            if ((slots[slot] is Material material)
+                && !InTable(InstanceFor(md, (uint)slot, material)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// Gives back the instance's rows.
+    private void ReleaseTableRows(MaterialInstance instance)
+    {
+        ref MaterialTableSlot slot = ref instance.Table;
+        if (slot.RowCount > 0)
+        {
+            m_materialTable.Free(slot.Row, slot.RowCount);
+        }
+
+        slot.Row = MaterialTable.NoRow;
+        slot.RowCount = 0;
+        slot.Ready = false;
+    }
+
+    /// What set one binds as the material table: a row nothing reads until there is one.
+    private BufferHandle MaterialRows() =>
+        m_materialTable.Buffer.IsValid ? m_materialTable.Buffer : m_noMaterialsBuffer;
+
+    /// The table's entry in set one, over the whole of `rows` (MaterialRows).
+    private BindGroupEntry MaterialRowsEntry(BufferHandle rows) =>
+        BindGroupEntry.BufferEntry(rows, 0, m_device.Describe(rows)?.Size ?? 0);
+
+    private bool CreateNoMaterialsBuffer()
+    {
+        BufferDesc desc = new BufferDesc
+        {
+            Size = MaterialTable.RowBytes,
+            Usage = BufferUsage.StorageRead | BufferUsage.CopyDst,
+            Memory = MemoryLocation.CpuToGpu,
+            Label = "mesh.materials.none",
+        };
+
+        return m_device.CreateBuffer(desc).TryGetValue(out m_noMaterialsBuffer);
+    }
+}

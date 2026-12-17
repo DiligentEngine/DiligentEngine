@@ -217,6 +217,7 @@ public sealed partial class RenderFrame
         foreach (Renderer renderer in m_registry.Unique)
         {
             renderer.SetSceneLights(sceneLights);
+            renderer.SetViewCount((uint)m_views.ActiveCount);
         }
 
         // Each view draws its own cascades from its scene's caster list, so the shadow passes'

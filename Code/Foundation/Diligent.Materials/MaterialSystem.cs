@@ -26,6 +26,9 @@ public sealed class MaterialSystem : IMaterialInstanceSink, IDisposable
     /// ShaderProperties.EffectRegister).
     private const uint FirstEffectBinding = 1;
 
+    /// The most constants a material of a texture group may have.
+    private const uint UnreadUniformBytes = 16384;
+
     private readonly Dictionary<ulong, BindGroupLayoutHandle> m_layoutCache = [];
     private readonly Dictionary<ulong, SamplerHandle> m_samplerCache = [];
     private readonly Dictionary<MaterialInstance, BufferHandle> m_uniformBuffers = [];
@@ -35,6 +38,18 @@ public sealed class MaterialSystem : IMaterialInstanceSink, IDisposable
     private readonly Dictionary<MaterialInstance, List<BufferHandle>> m_effectBuffers = [];
 
     private readonly Dictionary<MaterialInstance, BindGroupHandle> m_bindGroups = [];
+
+    /// The texture groups (PrepareTextureGroup), by their textures and samplers, and each
+    /// instance's.
+    private readonly Dictionary<ulong, TextureGroup> m_textureGroups = [];
+    private readonly Dictionary<MaterialInstance, ulong> m_textureGroupOf = [];
+
+    /// PrepareTextureGroup's scratch: a group's entries, and what tells it from another.
+    private readonly List<BindGroupEntry> m_entries = [];
+    private readonly List<ulong> m_identity = [];
+
+    /// Bound where a texture group's layout has a constant buffer no shader reads.
+    private BufferHandle m_unreadUniforms;
 
     private IDevice? m_device;
     private IQueue? m_queue;
@@ -258,6 +273,91 @@ public sealed class MaterialSystem : IMaterialInstanceSink, IDisposable
             ? group
             : BindGroupHandle.Invalid;
 
+    /// A bind group over the instance's textures and samplers alone, one for every instance with the
+    /// same ones: for a shader that reads its constants elsewhere (ShaderFlags.MaterialTable), so
+    /// materials that differ only by them bind the same group. It has the material's own layout, its
+    /// constant buffers' places filled by one buffer nothing reads. Kept until the last instance that
+    /// uses it changes its textures or goes. Invalid when it could not be made.
+    public BindGroupHandle PrepareTextureGroup(MaterialInstance instance)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+
+        Material material = instance.Material;
+        BindGroupLayoutHandle layout = GetOrCreateLayout(material);
+        if (!layout.IsValid || (material.UniformDataSize > UnreadUniformBytes)
+            || !EnsureUnreadUniforms())
+        {
+            return BindGroupHandle.Invalid;
+        }
+
+        instance.SetSink(this);
+        m_entries.Clear();
+        m_identity.Clear();
+        m_identity.Add(layout.Key);
+        if (!GatherEntries(instance, m_entries, m_identity))
+        {
+            return BindGroupHandle.Invalid;
+        }
+
+        ReadOnlySpan<ulong> identity = CollectionsMarshal.AsSpan(m_identity);
+        ulong key = Hashing.HashBytes(MemoryMarshal.AsBytes(identity));
+        if (m_textureGroupOf.TryGetValue(instance, out ulong held))
+        {
+            if (held == key)
+            {
+                return m_textureGroups[key].Group;
+            }
+
+            ReleaseTextureGroup(instance);
+        }
+
+        if (!m_textureGroups.TryGetValue(key, out TextureGroup? group))
+        {
+            BindGroupDesc desc = new BindGroupDesc
+            {
+                Layout = layout,
+                Entries = m_entries.ToArray(),
+            };
+
+            if (!m_device!.CreateBindGroup(desc).TryGetValue(out BindGroupHandle created))
+            {
+                return BindGroupHandle.Invalid;
+            }
+
+            group = new TextureGroup(created, identity.ToArray());
+            m_textureGroups[key] = group;
+        }
+        else if (!identity.SequenceEqual(group.Identity))
+        {
+            // Other textures hashed here: the instance draws with its own group.
+            return BindGroupHandle.Invalid;
+        }
+
+        group.Users++;
+        m_textureGroupOf[instance] = key;
+        return group.Group;
+    }
+
+    /// How many texture groups are kept (tests, measurements).
+    public int TextureGroupCount => m_textureGroups.Count;
+
+    /// The instance's constants as its buffer would hold them (colours linear), in whole sixteen
+    /// byte rows.
+    public static void EncodeConstants(MaterialInstance instance, List<byte> outConstants)
+    {
+        ArgumentNullException.ThrowIfNull(instance);
+        ArgumentNullException.ThrowIfNull(outConstants);
+
+        Material material = instance.Material;
+        CollectionsMarshal.SetCount(outConstants, (int)((material.UniformDataSize + 15u) & ~15u));
+        Span<byte> constants = CollectionsMarshal.AsSpan(outConstants);
+        constants.Clear();
+        if (instance.UniformData.Length != 0)
+        {
+            MaterialUniforms.EncodeForGpu(material.Properties, instance.UniformData, constants);
+        }
+    }
+
     // ---- IMaterialInstanceSink ----
 
     /// Frees the instance's GPU resources IMMEDIATELY.
@@ -273,6 +373,7 @@ public sealed class MaterialSystem : IMaterialInstanceSink, IDisposable
             return;
         }
 
+        ReleaseTextureGroup(instance);
         if (m_bindGroups.Remove(instance, out BindGroupHandle group))
         {
             m_device.DestroyBindGroup(ref group);
@@ -660,17 +761,23 @@ public sealed class MaterialSystem : IMaterialInstanceSink, IDisposable
         }
     }
 
-    private bool UpdateBindGroup(MaterialInstance instance, BindGroupLayoutHandle layout)
+    /// The instance's bind group entries, in its layout's order. With an `identity` they are a
+    /// texture group's: the constant buffers are the unread one, and `identity` takes every texture's
+    /// and sampler's handle.
+    private bool GatherEntries(MaterialInstance instance, List<BindGroupEntry> entries,
+        List<ulong>? identity)
     {
         Material material = instance.Material;
-        if (m_device == null)
+        bool textureGroup = identity != null;
+        if (textureGroup)
         {
-            return false;
+            if (material.UniformDataSize > 0)
+            {
+                entries.Add(BindGroupEntry.BufferEntry(m_unreadUniforms, 0,
+                    material.UniformDataSize));
+            }
         }
-
-        List<BindGroupEntry> entries = [];
-
-        if (m_uniformBuffers.TryGetValue(instance, out BufferHandle buffer))
+        else if (m_uniformBuffers.TryGetValue(instance, out BufferHandle buffer))
         {
             entries.Add(BindGroupEntry.BufferEntry(buffer, 0, material.UniformDataSize));
         }
@@ -684,6 +791,18 @@ public sealed class MaterialSystem : IMaterialInstanceSink, IDisposable
                 MaterialEffectGroup group = material.GetEffectGroup(g);
                 if (group.UniformSize == 0)
                 {
+                    continue;
+                }
+
+                if (textureGroup)
+                {
+                    if (group.UniformSize > UnreadUniformBytes)
+                    {
+                        return false;
+                    }
+
+                    entries.Add(BindGroupEntry.BufferEntry(m_unreadUniforms, 0,
+                        group.UniformSize));
                     continue;
                 }
 
@@ -714,6 +833,7 @@ public sealed class MaterialSystem : IMaterialInstanceSink, IDisposable
                 if (view.IsValid)
                 {
                     entries.Add(BindGroupEntry.TextureEntry(view));
+                    identity?.Add(view.Key);
                 }
             }
             else if (property.IsSampler)
@@ -732,11 +852,55 @@ public sealed class MaterialSystem : IMaterialInstanceSink, IDisposable
                 if (sampler.IsValid)
                 {
                     entries.Add(BindGroupEntry.SamplerEntry(sampler));
+                    identity?.Add(sampler.Key);
                 }
             }
         }
 
-        if (entries.Count == 0)
+        return entries.Count != 0;
+    }
+
+    private bool EnsureUnreadUniforms()
+    {
+        if (m_unreadUniforms.IsValid)
+        {
+            return true;
+        }
+
+        BufferDesc desc = new BufferDesc
+        {
+            Size = UnreadUniformBytes,
+            Usage = BufferUsage.Uniform,
+            Memory = MemoryLocation.CpuToGpu,
+            Label = "material.unread",
+        };
+
+        return (m_device != null)
+            && m_device.CreateBuffer(desc).TryGetValue(out m_unreadUniforms);
+    }
+
+    /// Lets go of the instance's texture group, destroyed with its last user.
+    private void ReleaseTextureGroup(MaterialInstance instance)
+    {
+        if (!m_textureGroupOf.Remove(instance, out ulong key)
+            || !m_textureGroups.TryGetValue(key, out TextureGroup? group))
+        {
+            return;
+        }
+
+        if (--group.Users == 0)
+        {
+            // The device keeps it for the frames in flight.
+            BindGroupHandle doomed = group.Group;
+            m_device!.DestroyBindGroup(ref doomed);
+            _ = m_textureGroups.Remove(key);
+        }
+    }
+
+    private bool UpdateBindGroup(MaterialInstance instance, BindGroupLayoutHandle layout)
+    {
+        List<BindGroupEntry> entries = [];
+        if ((m_device == null) || !GatherEntries(instance, entries, null))
         {
             return false;
         }
@@ -839,6 +1003,19 @@ public sealed class MaterialSystem : IMaterialInstanceSink, IDisposable
             m_device.DestroySampler(ref sampler);
         }
 
+        foreach (TextureGroup entry in m_textureGroups.Values)
+        {
+            BindGroupHandle doomed = entry.Group;
+            m_device.DestroyBindGroup(ref doomed);
+        }
+
+        if (m_unreadUniforms.IsValid)
+        {
+            m_device.DestroyBuffer(ref m_unreadUniforms);
+        }
+
+        m_textureGroups.Clear();
+        m_textureGroupOf.Clear();
         m_effectBuffers.Clear();
         m_bindGroups.Clear();
         m_uniformBuffers.Clear();
@@ -894,5 +1071,22 @@ public sealed class MaterialSystem : IMaterialInstanceSink, IDisposable
 
         m_device = null;
         m_queue = null;
+    }
+
+    /// A bind group shared by every instance with the same textures and samplers.
+    private sealed class TextureGroup
+    {
+        public TextureGroup(BindGroupHandle group, ulong[] identity)
+        {
+            Group = group;
+            Identity = identity;
+        }
+
+        public BindGroupHandle Group { get; }
+
+        /// The layout's, textures' and samplers' handles.
+        public ulong[] Identity { get; }
+
+        public uint Users { get; set; }
     }
 }
