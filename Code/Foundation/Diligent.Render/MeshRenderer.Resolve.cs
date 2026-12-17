@@ -130,7 +130,8 @@ public sealed partial class MeshRenderer
             return;
         }
 
-        // A blended run is never instanced: its back to front order has to dominate.
+        // Blended items are runs of one, each joining only the one before it: their back to front
+        // order has to dominate.
         bool allowInstancing = items[0].Data!.Category != RenderCategories.Transparent;
         m_drawMerger.Clear();
 
@@ -145,6 +146,11 @@ public sealed partial class MeshRenderer
             {
                 if (m_meshes.GetOrUpload(head.Mesh).TryGetValue(out GpuMesh setMesh))
                 {
+                    if (!allowInstancing)
+                    {
+                        EmitMergedSoFar(outDraws);
+                    }
+
                     ResolveMultiMesh(context, viewOffset, clusterBindGroup,
                         (MultiMeshRenderData)head, setMesh, outDraws);
                 }
@@ -575,10 +581,10 @@ public sealed partial class MeshRenderer
             template.VertexOffset1 = mesh.SkinOffset;
         }
 
-        // A transparent draw keeps its place in the sorted order, so it does not join another.
+        // A transparent draw keeps its place in the sorted order: it joins only the one before it.
         ForwardRun run = new ForwardRun
         {
-            Joins = head.Category != RenderCategories.Transparent,
+            AnyOrder = head.Category != RenderCategories.Transparent,
             WrittenAt = written,
         };
 
@@ -674,10 +680,6 @@ public sealed partial class MeshRenderer
             // Only by the row the block went up with.
             table = table && (run.Set.Rows[(int)block] == instance.Table.ConstantsRow + 1);
         }
-        else
-        {
-            table = table && run.Joins;
-        }
 
         if (table)
         {
@@ -709,7 +711,7 @@ public sealed partial class MeshRenderer
         {
             draw.MaterialSet = instance.Table.Textures;
             m_drawMerger.Open().Add(draw);
-            int group = m_drawMerger.Join();
+            int group = run.AnyOrder ? m_drawMerger.Join() : m_drawMerger.JoinLast();
             NoteKindDraw(group, slot, true);
             uint row = instance.Table.ConstantsRow;
             foreach (MeshDrawOffsets record in CollectionsMarshal.AsSpan(m_runRecords))
@@ -727,6 +729,11 @@ public sealed partial class MeshRenderer
 
         draw.DrawOffset = run.WrittenAt!.Value;
         draw.MaterialSet = m_materials.PrepareInstance(instance, set2);
+        if (!run.AnyOrder)
+        {
+            EmitMergedSoFar(outDraws);
+        }
+
         outDraws.Add(draw);
     }
 
@@ -915,6 +922,17 @@ public sealed partial class MeshRenderer
 
         _ = m_drawMerger.Emit(outDraws);
         return placed;
+    }
+
+    /// Appends the forward draws merged until now and starts over: before a draw that joins none,
+    /// where the order is seen (transparent).
+    private void EmitMergedSoFar(List<ResolvedDraw> outDraws)
+    {
+        if (m_drawMerger.GroupCount > 0)
+        {
+            _ = EmitMerged("forward", outDraws);
+            m_drawMerger.Clear();
+        }
     }
 
     /// The depth like pass's draws of an instanced run or batch (depth prepass, shadows, pick),
@@ -1235,8 +1253,8 @@ public sealed partial class MeshRenderer
     /// An instanced run or batch as its forward draws are emitted, its records in m_runRecords.
     private struct ForwardRun
     {
-        /// Its draws may join others' (m_drawMerger).
-        public bool Joins;
+        /// Its draws may join any others' (m_drawMerger), else only the ones just before them.
+        public bool AnyOrder;
 
         /// The instanced set whose records they are; null for a run or a batch.
         public MultiMeshSet? Set;
