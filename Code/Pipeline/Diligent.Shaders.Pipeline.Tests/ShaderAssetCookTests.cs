@@ -247,10 +247,12 @@ public sealed class ShaderAssetCookTests
             Result result = Cook(toon, dataRoot, out ShaderSource? source);
             Assert.True(result.IsOk, $"the toon cooks: {errors.Text}");
             Assert.NotNull(source);
-            Assert.Equal((uint)(ShaderFlags.Skinned | ShaderFlags.Instanced),
+            Assert.Equal((uint)(ShaderFlags.Skinned | ShaderFlags.Instanced
+                    | ShaderFlags.MaterialTable),
                 source.VertexVariantMask);
             Assert.Equal(
-                (uint)(ShaderFlags.AlphaTest | ShaderFlags.GBuffer | ShaderFlags.Dither),
+                (uint)(ShaderFlags.AlphaTest | ShaderFlags.GBuffer | ShaderFlags.Dither
+                    | ShaderFlags.MaterialTable),
                 source.FragmentVariantMask);
             Assert.NotEmpty(source.PropertyNames);
         }

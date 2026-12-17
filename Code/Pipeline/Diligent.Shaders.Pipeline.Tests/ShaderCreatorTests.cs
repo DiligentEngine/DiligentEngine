@@ -37,7 +37,8 @@ public sealed class ShaderCreatorTests
         Assert.Equal(6, check.Block.Properties.Count);
 
         // WIND: the starter sways by its material's Wind group.
-        Assert.Equal(ShaderFlags.Skinned | ShaderFlags.Instanced | ShaderFlags.Wind,
+        Assert.Equal(ShaderFlags.Skinned | ShaderFlags.Instanced | ShaderFlags.Wind
+                | ShaderFlags.MaterialTable,
             check.VertexMask);
     }
 

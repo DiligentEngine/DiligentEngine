@@ -308,9 +308,9 @@ public class WgslCookTests
             Assert.Equal("PSMain", pack.EntryPoint("toon", ShaderStage.Fragment));
             Assert.Equal(fragmentMask, pack.DeclaredMask("toon", ShaderStage.Fragment));
 
-            // Every variant of every stage, in every format: 4 vertex and 8 fragment per
-            // format.
-            Assert.Equal(12 * formats.Count, report.VariantsCooked);
+            // Every variant of every stage, in every format: 8 vertex and 16 fragment
+            // per format.
+            Assert.Equal(24 * formats.Count, report.VariantsCooked);
             foreach (CookedShaderFormat format in formats)
             {
                 Assert.True(pack.Find("toon", ShaderStage.Vertex,

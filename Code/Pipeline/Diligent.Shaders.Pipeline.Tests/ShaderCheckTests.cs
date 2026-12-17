@@ -148,6 +148,24 @@ public sealed class ShaderCheckTests
         Assert.True(shared.IsOk);
     }
 
+    /// One stage passes on the row the other reads, and a pixel stage that never loads its
+    /// properties would draw with zeros.
+    [Fact]
+    public void TheMaterialTableIsBothStagesAndThePixelStageLoadsItsProperties()
+    {
+        ShaderCheck one = new ShaderCheck();
+        one.Run("// variants(vertex): MATERIAL_TABLE\n// variants(fragment): GBUFFER\n",
+            "a.hlsl");
+        Assert.Contains("MATERIAL_TABLE in one stage's variants only",
+            Assert.Single(one.Errors).Message, StringComparison.Ordinal);
+
+        ShaderCheck unread = new ShaderCheck();
+        unread.Run("// variants: MATERIAL_TABLE\nproperties\n{\n    float Glow = 1;\n}\n",
+            "a.hlsl");
+        Assert.Contains("never loads its properties", Assert.Single(unread.Errors).Message,
+            StringComparison.Ordinal);
+    }
+
     [Fact]
     public void AnErrorUnderAFlagIsTheFullChecksNamedWithItsFlag()
     {

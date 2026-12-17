@@ -219,7 +219,7 @@ public static class ShaderProperties
         ArgumentNullException.ThrowIfNull(block);
         ArgumentNullException.ThrowIfNull(outHlsl);
 
-        AppendCbuffer(outHlsl, "Material", "register(b0, space2)", block.Properties);
+        AppendMaterialConstants(outHlsl, block.Properties);
         foreach (ShaderProperty property in block.Properties)
         {
             if (property.Size != 0)
@@ -667,6 +667,66 @@ public static class ShaderProperties
 
             outHlsl.Append(CultureInfo.InvariantCulture,
                 $"    {RowOf(property.Type).Hlsl} {property.Name}; // offset {property.Offset}\n");
+        }
+    }
+
+    /// The same constants read from the material table (MATERIAL_TABLE, material_table.hlsli): a
+    /// global of each property's name and type, and LOAD_MATERIAL(row), which fills them from the
+    /// rows the block's buffer would hold. Without the variant, or constants, LOAD_MATERIAL is
+    /// nothing and drops its argument, so a stage writes the one line either way.
+    private static void AppendMaterialConstants(StringBuilder outHlsl,
+        List<ShaderProperty> properties)
+    {
+        StringBuilder globals = new StringBuilder();
+        foreach (ShaderProperty property in properties)
+        {
+            if (property.Size != 0)
+            {
+                globals.Append(CultureInfo.InvariantCulture,
+                    $"static {RowOf(property.Type).Hlsl} {property.Name};\n");
+            }
+        }
+
+        if (globals.Length == 0)
+        {
+            outHlsl.Append("#define LOAD_MATERIAL(row)\n");
+            return;
+        }
+
+        outHlsl.Append("#ifdef MATERIAL_TABLE\n#include \"material_table.hlsli\"\n");
+        outHlsl.Append(globals);
+        outHlsl.Append("void LoadMaterialConstants(uint _materialRow) {\n");
+        AppendRowLoads(outHlsl, properties, string.Empty, 0);
+        outHlsl.Append(
+            "}\n#define LOAD_MATERIAL(row) LoadMaterialConstants(row)\n#else\n");
+        AppendCbuffer(outHlsl, "Material", "register(b0, space2)", properties);
+        outHlsl.Append("#define LOAD_MATERIAL(row)\n#endif\n");
+    }
+
+    /// Fills each uniform, named `prefix` and its name, from the material table's rows, the first of
+    /// them at `_materialRow` and then `first` (which may come before it).
+    private static void AppendRowLoads(StringBuilder outHlsl, List<ShaderProperty> properties,
+        string prefix, int first)
+    {
+        foreach (ShaderProperty property in properties)
+        {
+            if (property.Size == 0)
+            {
+                continue;
+            }
+
+            int row = first + (int)(property.Offset / 16);
+            string lanes = "xyzw".Substring((int)(property.Offset % 16) / 4,
+                (int)RowOf(property.Type).Components);
+            string value = string.Create(CultureInfo.InvariantCulture,
+                $"MaterialRows[_materialRow {(row < 0 ? '-' : '+')} {int.Abs(row)}u].{lanes}");
+            if (property.Type == ShaderPropertyType.Int)
+            {
+                value = $"asint({value})";
+            }
+
+            outHlsl.Append(CultureInfo.InvariantCulture,
+                $"    {prefix}{property.Name} = {value};\n");
         }
     }
 

@@ -47,8 +47,10 @@ public sealed class ShaderAssetBuilder : IAssetBuilder
     /// carries programs beside the main one (a surface shader's depth and pick). 5: a surface
     /// shader's vertex lattices declare WIND (its material's Wind group sways it), and an effect
     /// block expands to a ConstantBuffer read as `Wind.Strength`. 6: a surface shader's forward
-    /// lattices declare NO_MOTION (a view nothing reads motion vectors in skips them).
-    public int Version => 6;
+    /// lattices declare NO_MOTION (a view nothing reads motion vectors in skips them). 7: a
+    /// properties block expands to its material table form too, and a surface shader's forward
+    /// lattices declare MATERIAL_TABLE (materials that differ only by constants draw together).
+    public int Version => 7;
 
     public Result Build(Asset asset, AssetBuildContext context)
     {

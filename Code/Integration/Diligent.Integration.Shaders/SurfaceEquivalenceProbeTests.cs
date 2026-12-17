@@ -51,24 +51,30 @@ public class SurfaceEquivalenceProbeTests
             }
         }
 
-        ShaderCheck cooked = CookSurfacePbr(string.Empty);
-        foreach (Backend kind in new[] { Backend.Vulkan, Backend.WebGpu, Backend.Dx12 })
+        ForEachBackend(CookSurfacePbr(string.Empty), Probe);
+    }
+
+    /// A surface shader's properties read from the material table draw what its materials' own
+    /// buffers draw: in Surface(), and in a Vertex() that reads them. The ball, less rough than the
+    /// floor, is raised by a different amount, so constants missing from the vertex stage would move
+    /// it.
+    [Fact]
+    public void ItsPropertiesFromTheMaterialTableDrawWhatItsOwnBufferDraws()
+    {
+        using (ShaderCompiler compiler = new ShaderCompiler())
         {
-            IBackend? backend = CreateBackend(kind);
-            if (backend == null)
+            if (compiler.Initialize().IsError)
             {
-                continue;
+                Assert.Skip("no DXC runtime");
+                return;
             }
-
-            IDevice? device = RhiTestSupport.MakeTestDevice(backend);
-            if (device != null)
-            {
-                Probe(device, cooked, kind);
-                device.Destroy();
-            }
-
-            backend.Destroy();
         }
+
+        ShaderCheck cooked = CookSurfacePbr(string.Empty, false,
+            "\nvoid Vertex(inout VertexInput v) {\n"
+            + "    v.position.y += Roughness * 0.5 + BaseColor.r * 0.25;\n"
+            + "}\n");
+        ForEachBackend(cooked, TableProbe);
     }
 
     /// A masked surface's depth and pick pixel stages run its Surface() at the view's camera and
@@ -138,6 +144,28 @@ public class SurfaceEquivalenceProbeTests
         }
     }
 
+    private static void ForEachBackend(ShaderCheck cooked,
+        Action<IDevice, ShaderCheck, Backend> probe)
+    {
+        foreach (Backend kind in new[] { Backend.Vulkan, Backend.WebGpu, Backend.Dx12 })
+        {
+            IBackend? backend = CreateBackend(kind);
+            if (backend == null)
+            {
+                continue;
+            }
+
+            IDevice? device = RhiTestSupport.MakeTestDevice(backend);
+            if (device != null)
+            {
+                probe(device, cooked, kind);
+                device.Destroy();
+            }
+
+            backend.Destroy();
+        }
+    }
+
     private static IBackend? CreateBackend(Backend kind)
     {
         switch (kind)
@@ -171,7 +199,9 @@ public class SurfaceEquivalenceProbeTests
     /// `timedAlpha`: the cut-out also reads Time() (the depth and pick views' clock), through a
     /// factor that is always one but that the compiler cannot fold, as a dissolve does; otherwise
     /// the depth pixel stage reads nothing of the view's buffer and its layout goes untested.
-    private static ShaderCheck CookSurfacePbr(string library, bool timedAlpha = false)
+    /// `appended` follows the surface's text.
+    private static ShaderCheck CookSurfacePbr(string library, bool timedAlpha = false,
+        string appended = "")
     {
         string dataRoot = DataRoot.FindDataRoot();
         Assert.NotEqual(string.Empty, dataRoot);
@@ -190,6 +220,7 @@ public class SurfaceEquivalenceProbeTests
                 StringComparison.Ordinal);
         }
 
+        text += appended;
         ShaderCheckOptions options = new ShaderCheckOptions
         {
             ShaderLibrary = library,
@@ -284,9 +315,11 @@ public class SurfaceEquivalenceProbeTests
     /// The scene drawn twice at one time (the second frame's previous time equals its own) and
     /// read back. Empty when the frame could not be built. `cutOut` makes the ball a masked
     /// material whose alpha is under its cut-off everywhere, so its depth and shadow draws run
-    /// the surface's own pixel stage and cut the whole ball away.
+    /// the surface's own pixel stage and cut the whole ball away. `table` false takes MATERIAL_TABLE
+    /// out of the surface programs' lattices: their materials' constants then come from buffers of
+    /// their own. `ballWind` is the ball's sway (an active effect keeps its material's own buffers).
     private static void RenderScene(IDevice device, ShaderCheck cooked, bool surface,
-        List<byte> outPixels, bool cutOut = false)
+        List<byte> outPixels, bool cutOut = false, bool table = true, float ballWind = 0.15f)
     {
         NativeFileSystem dataMount = new NativeFileSystem(DataRoot.FindDataRoot());
         using ShaderSystemHost host = new ShaderSystemHost();
@@ -299,10 +332,11 @@ public class SurfaceEquivalenceProbeTests
         foreach (ShaderCheckProgram program in cooked.Programs)
         {
             string name = SurfaceName + program.Suffix;
+            ShaderFlags dropped = table ? ShaderFlags.None : ShaderFlags.MaterialTable;
             shaders.RegisterSource(name, Diligent.Shaders.ShaderStage.Vertex, program.Text,
-                program.VertexEntryPoint, program.VertexMask);
+                program.VertexEntryPoint, program.VertexMask & ~dropped);
             shaders.RegisterSource(name, Diligent.Shaders.ShaderStage.Fragment, program.Text,
-                program.FragmentEntryPoint, program.FragmentMask);
+                program.FragmentEntryPoint, program.FragmentMask & ~dropped);
         }
 
         if (surface)
@@ -353,7 +387,7 @@ public class SurfaceEquivalenceProbeTests
         Assert.NotNull(wind);
 
         Material ball = PbrMaterial("ball", new Float4(0.8f, 0.3f, 0.2f, 1.0f), 0.2f, 0.4f,
-            surface, cooked, wind, 0.15f);
+            surface, cooked, wind, ballWind);
 
         // Stays put.
         Material floor = PbrMaterial("floor", new Float4(0.7f, 0.7f, 0.7f, 1.0f), 0.0f, 0.8f,
@@ -496,6 +530,13 @@ public class SurfaceEquivalenceProbeTests
                 pool.DestroyEncoder(ref encoder);
             }
 
+            if (surface)
+            {
+                // The floor never sways, so its constants are in the table whenever its shader
+                // reads them there; the ball's as well when it does not sway either.
+                Assert.Equal(table, meshRenderer.Materials.RowCount > 0);
+            }
+
             CapturedImage image = RhiTestSupport.Readback(device, target, Size, Size);
             device.WaitIdle();
             if (image.Valid)
@@ -522,6 +563,45 @@ public class SurfaceEquivalenceProbeTests
 
             device.DestroyTexture(ref target);
         }
+    }
+
+    /// The surface programs reading their constants from the material table against the same ones
+    /// reading each material's own buffer.
+    private static void TableProbe(IDevice device, ShaderCheck cooked, Backend kind)
+    {
+        List<byte> buffer = [];
+        RenderScene(device, cooked, true, buffer, false, false, 0.0f);
+        List<byte> table = [];
+        RenderScene(device, cooked, true, table, false, true, 0.0f);
+        Assert.Equal((int)(Size * Size * 4), buffer.Count);
+        Assert.Equal(buffer.Count, table.Count);
+        Assert.True(LitPixels(buffer) > (Size * Size / 4), $"{kind}: the scene fills the frame");
+        int worst = WorstDifference(buffer, table);
+        Assert.True(worst <= 1, $"{kind}: the table draws another picture ({worst})");
+    }
+
+    /// The pixels a scene covers (not the black clear).
+    private static uint LitPixels(List<byte> image)
+    {
+        uint lit = 0;
+        for (int i = 0; i < image.Count; i += 4)
+        {
+            lit += ((image[i] + image[i + 1] + image[i + 2]) > 15) ? 1u : 0u;
+        }
+
+        return lit;
+    }
+
+    /// The largest channel difference between two pictures.
+    private static int WorstDifference(List<byte> a, List<byte> b)
+    {
+        int worst = 0;
+        for (int i = 0; i < a.Count; i++)
+        {
+            worst = ((i % 4) == 3) ? worst : int.Max(worst, int.Abs(a[i] - b[i]));
+        }
+
+        return worst;
     }
 
     private static void Probe(IDevice device, ShaderCheck cooked, Backend kind)
