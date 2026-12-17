@@ -22,12 +22,12 @@ public sealed class InstanceTable : IDisposable
 
     /// Above this many runs of changed slots, one copy covers them all, from the first to the last:
     /// scattered changes would otherwise record a copy each.
-    public const uint MaxCopyRuns = GpuInstanceBuffer.MaxCopyRuns;
+    public const uint MaxCopyRuns = GpuRecordBuffer<MeshInstanceData>.MaxCopyRuns;
 
-    public const uint InitialSlots = GpuInstanceBuffer.InitialSlots;
+    public const uint InitialSlots = GpuRecordBuffer<MeshInstanceData>.InitialSlots;
 
     /// The table the passes bind.
-    private readonly GpuInstanceBuffer m_gpu;
+    private readonly GpuRecordBuffer<MeshInstanceData> m_gpu;
 
     /// Every slot's record, as the table holds it after Upload.
     private readonly List<MeshInstanceData> m_mirror = [];
@@ -60,7 +60,7 @@ public sealed class InstanceTable : IDisposable
     private InstanceTableFrameStats m_stats = new InstanceTableFrameStats();
 
     public InstanceTable(IDevice device, uint framesInFlight) =>
-        m_gpu = new GpuInstanceBuffer(device, framesInFlight, "mesh.instances");
+        m_gpu = new GpuRecordBuffer<MeshInstanceData>(device, framesInFlight, "mesh.instances");
 
     /// The table the passes bind (whole, as `Instances`); made again when it grows.
     public BufferHandle Buffer => m_gpu.Buffer;

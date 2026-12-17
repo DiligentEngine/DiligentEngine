@@ -7,12 +7,14 @@ using Diligent.RHI;
 
 namespace Diligent.Render;
 
-/// A GPU buffer of instance records, brought up to date from a CPU copy once a frame: only the
+/// A GPU buffer of records of one kind, brought up to date from a CPU copy once a frame: only the
 /// changed records are copied, through a staging ring, as runs of neighbouring slots (or one span
 /// over them all when they scatter too far), between a transition from shader reads to the copy and
 /// back. Outgrown, it is made again twice as large (Generation moves, so a bind group over it is
-/// made again) and filled whole. The instance table and each retained mesh scene keep one.
-public sealed class GpuInstanceBuffer : IDisposable
+/// made again) and filled whole. The instance table and each retained mesh scene keep one of instance
+/// records, and the material table one of its rows.
+public sealed class GpuRecordBuffer<TRecord> : IDisposable
+    where TRecord : unmanaged
 {
     public const uint InitialSlots = 1024;
 
@@ -36,14 +38,14 @@ public sealed class GpuInstanceBuffer : IDisposable
     private uint m_generation;
 
     /// `label` names the buffer; its staging ring is `label` with ".staging" after it.
-    public GpuInstanceBuffer(IDevice device, uint framesInFlight, string label)
+    public GpuRecordBuffer(IDevice device, uint framesInFlight, string label)
     {
         ArgumentNullException.ThrowIfNull(device);
 
         m_device = device;
         m_label = label;
         m_staging = new DynamicUniformRing(device, framesInFlight,
-            (ulong)Unsafe.SizeOf<MeshInstanceData>(), BufferUsage.CopySrc, label + ".staging");
+            (ulong)Unsafe.SizeOf<TRecord>(), BufferUsage.CopySrc, label + ".staging");
     }
 
     public BufferHandle Buffer => m_buffer;
@@ -56,7 +58,7 @@ public sealed class GpuInstanceBuffer : IDisposable
     /// Copies the `changed` slots of `records` (every slot in use, by slot) to the GPU, or all of
     /// them when the buffer is made again. A frame with nothing changed records nothing.
     public unsafe void Upload(ICommandEncoder encoder, uint frameIndex,
-        ReadOnlySpan<MeshInstanceData> records, ReadOnlySpan<uint> changed,
+        ReadOnlySpan<TRecord> records, ReadOnlySpan<uint> changed,
         ref InstanceTableFrameStats stats)
     {
         ArgumentNullException.ThrowIfNull(encoder);
@@ -146,8 +148,8 @@ public sealed class GpuInstanceBuffer : IDisposable
                 return;
             }
 
-            StageRecords(records, runs, (MeshInstanceData*)staged.Ptr, total);
-            ulong stride = (ulong)Unsafe.SizeOf<MeshInstanceData>();
+            StageRecords(records, runs, (TRecord*)staged.Ptr, total);
+            ulong stride = (ulong)Unsafe.SizeOf<TRecord>();
             encoder.TransitionBuffer(m_buffer,
                 grow ? ResourceState.Undefined : ResourceState.ShaderRead, ResourceState.CopyDst);
             stats.Transitions++;
@@ -180,10 +182,10 @@ public sealed class GpuInstanceBuffer : IDisposable
         m_staging.Dispose();
     }
 
-    private static unsafe void StageRange(ReadOnlySpan<MeshInstanceData> records,
-        MeshInstanceData* staged, Run run) =>
+    private static unsafe void StageRange(ReadOnlySpan<TRecord> records,
+        TRecord* staged, Run run) =>
         records.Slice((int)run.First, (int)run.Count)
-            .CopyTo(new Span<MeshInstanceData>(staged + run.Staged, (int)run.Count));
+            .CopyTo(new Span<TRecord>(staged + run.Staged, (int)run.Count));
 
     private void AppendRuns(List<Run> runs)
     {
@@ -204,8 +206,8 @@ public sealed class GpuInstanceBuffer : IDisposable
 
     /// The runs' records into staging, in pieces the job system copies at once when there are
     /// enough of them: a frame where every mesh moved stages megabytes.
-    private static unsafe void StageRecords(ReadOnlySpan<MeshInstanceData> records, List<Run> runs,
-        MeshInstanceData* staged, uint total)
+    private static unsafe void StageRecords(ReadOnlySpan<TRecord> records, List<Run> runs,
+        TRecord* staged, uint total)
     {
         if ((total < 2 * StagePieceRecords) || !GlobalJobSystem.Has)
         {
@@ -229,11 +231,11 @@ public sealed class GpuInstanceBuffer : IDisposable
 
         // The records span cannot be captured by a lambda, so the pointer and length travel
         // instead: a span is a ref struct, and C# forbids one in a closure.
-        MeshInstanceData* source = (MeshInstanceData*)Unsafe.AsPointer(
+        TRecord* source = (TRecord*)Unsafe.AsPointer(
             ref MemoryMarshal.GetReference(records));
         int length = records.Length;
         GlobalJobSystem.Current!.ParallelFor(pieces.Count,
-            i => StageRange(new ReadOnlySpan<MeshInstanceData>(source, length), staged, pieces[i]),
+            i => StageRange(new ReadOnlySpan<TRecord>(source, length), staged, pieces[i]),
             1);
     }
 
@@ -253,7 +255,7 @@ public sealed class GpuInstanceBuffer : IDisposable
 
         BufferDesc desc = new BufferDesc
         {
-            Size = capacity * (ulong)Unsafe.SizeOf<MeshInstanceData>(),
+            Size = capacity * (ulong)Unsafe.SizeOf<TRecord>(),
             Usage = BufferUsage.StorageRead | BufferUsage.CopyDst,
             Memory = MemoryLocation.GpuOnly,
             Label = m_label,
