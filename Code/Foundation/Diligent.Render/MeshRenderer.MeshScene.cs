@@ -201,6 +201,11 @@ public sealed partial class MeshRenderer
         string label = (pass == MeshSceneDepthPass.Prepass) ? "depth (mesh scene)"
             : ((pass == MeshSceneDepthPass.Shadow) ? "shadow (mesh scene)" : "pick (mesh scene)");
         RetainedInstances? retained = RetainedOf(scene);
+
+        // Batches whose draws are the same but for the instances they read (objects of different
+        // materials that a depth like pass draws alike) are joined: one draw over all their
+        // instances, which go into the offsets ring together.
+        m_depthMerger.Clear();
         GroupMeshScene(context, scene, pass == MeshSceneDepthPass.Shadow,
             (head, mesh, skinned, slots, objects) =>
         {
@@ -211,45 +216,33 @@ public sealed partial class MeshRenderer
                 return;
             }
 
-            uint count = (uint)slots.Length;
-            DynamicUniformRange offsets = m_offsetsRing.AllocateRange(count, m_offsetsAlign);
-            if (!offsets.Ok)
+            EmitDepthInstanced(context, shadowViewOffset, head, mesh, skinned, 0, 0, instances,
+                pick, m_depthMerger.Open());
+            int group = m_depthMerger.Join();
+            if (group < 0)
             {
-                WarnInstanceRingFull(label, count);
                 return;
             }
 
-            if (pick)
+            for (int k = 0; k < slots.Length; k++)
             {
-                // Each instance writes its own entity (index plus one, generation).
-                Span<MeshPickDrawOffsets> pickOffsetData =
-                    new Span<MeshPickDrawOffsets>(offsets.Ptr, (int)count);
-                for (uint k = 0; k < count; k++)
+                BoneSlot? bones = skinned ? SceneBones(retained, objects[k]) : null;
+                uint boneBase = (bones != null) ? bones.Value.Base : 0;
+                if (pick)
                 {
-                    ulong entity = scene.Description(objects[(int)k]).EntityId;
-                    BoneSlot? bones = skinned ? SceneBones(retained, objects[(int)k]) : null;
-                    pickOffsetData[(int)k] = new MeshPickDrawOffsets(slots[(int)k],
-                        (bones != null) ? bones.Value.Base : 0, EntityTag.Generation(entity),
-                        EntityTag.Index(entity) + 1);
+                    // Each instance writes its own entity (index plus one, generation).
+                    ulong entity = scene.Description(objects[k]).EntityId;
+                    m_depthMerger.Add(group, new MeshPickDrawOffsets(slots[k], boneBase,
+                        EntityTag.Generation(entity), EntityTag.Index(entity) + 1));
+                }
+                else
+                {
+                    m_depthMerger.Add(group, new MeshDrawOffsets(slots[k], boneBase,
+                        (bones != null) ? bones.Value.PrevBase : 0, 0.0f));
                 }
             }
-            else
-            {
-                Span<MeshDrawOffsets> offsetData =
-                    new Span<MeshDrawOffsets>(offsets.Ptr, (int)count);
-                for (uint k = 0; k < count; k++)
-                {
-                    BoneSlot? bones = skinned ? SceneBones(retained, objects[(int)k]) : null;
-                    offsetData[(int)k] = new MeshDrawOffsets(slots[(int)k],
-                        (bones != null) ? bones.Value.Base : 0,
-                        (bones != null) ? bones.Value.PrevBase : 0, 0.0f);
-                }
-            }
-
-            EmitDepthInstanced(context, shadowViewOffset, head, mesh, skinned, offsets.ByteOffset,
-                count, instances, pick, outDraws);
-            m_sceneDraws++;
         });
+        m_sceneDraws += EmitMergedDepth(label, outDraws);
     }
 
     /// A mesh scene's records on the GPU, or null before its first upload.

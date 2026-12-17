@@ -425,6 +425,10 @@ public sealed partial class MeshRenderer
 
         uint shadowViewOffset = shadowView.ByteOffset;
 
+        // Runs whose draws are the same but for their instances (items of different materials that
+        // a depth like pass draws alike) are joined into one draw, placed once every run is
+        // resolved.
+        m_depthMerger.Clear();
         int i = 0;
         while (i < items.Length)
         {
@@ -479,6 +483,8 @@ public sealed partial class MeshRenderer
 
             i = j;
         }
+
+        _ = EmitMergedDepth("depth/shadow", outDraws);
     }
 
     /// The instanced path: one draw for a run sharing a mesh and material.
@@ -675,6 +681,8 @@ public sealed partial class MeshRenderer
         outDraws.Add(draw);
     }
 
+    /// A run of items: into m_depthMerger, its instances after its group's, unless the pass feeds
+    /// the forward (the camera's prepass), whose runs keep ranges of their own.
     private unsafe void ResolveDepthInstanced(RenderRecordContext context, uint shadowViewOffset,
         ReadOnlySpan<DrawItem> items, int first, uint count, GpuMesh mesh,
         List<ResolvedDraw> outDraws, bool pick)
@@ -689,58 +697,92 @@ public sealed partial class MeshRenderer
             return;
         }
 
-        DynamicUniformRange offsets = m_offsetsRing.AllocateRange(count, m_offsetsAlign);
-        if (!offsets.Ok)
+        // The camera's prepass FEEDS the forward, which reuses each run's draw offsets for its own
+        // draws, run by run: a run binds them at a dynamic offset, which has to keep the ring's
+        // alignment, so it keeps a range of its own and is not joined.
+        if (context.FillInstanceCache)
         {
-            WarnInstanceRingFull("depth/shadow", count);
+            DynamicUniformRange offsets = m_offsetsRing.AllocateRange(count, m_offsetsAlign);
+            if (!offsets.Ok)
+            {
+                WarnInstanceRingFull("depth/shadow", count);
+                return;
+            }
+
+            Span<MeshDrawOffsets> offsetData =
+                new Span<MeshDrawOffsets>(offsets.Ptr, (int)count);
+            for (int k = 0; k < (int)count; k++)
+            {
+                offsetData[k] = DepthOffsetsOf((MeshRenderData)items[first + k].Data!, skinned);
+            }
+
+            if (context.View != null)
+            {
+                m_instShareCache[(context.View, head)] = new InstShare
+                {
+                    OffsetsByteOffset = offsets.ByteOffset,
+                    Count = count,
+                };
+            }
+
+            EmitDepthInstanced(context, shadowViewOffset, head, mesh, skinned, offsets.ByteOffset,
+                count, m_instanceBindGroup, pick, outDraws);
             return;
         }
 
-        // One ring entry per instance in either pass's layout (both sixteen bytes): the pick fill
-        // is the pass's own, never shared with the forward, which reads the previous bone base.
-        Span<MeshDrawOffsets> offsetData = new Span<MeshDrawOffsets>(offsets.Ptr, (int)count);
-        Span<MeshPickDrawOffsets> pickOffsetData =
-            new Span<MeshPickDrawOffsets>(offsets.Ptr, (int)count);
-
-        // When this prepass FEEDS the forward, the forward reuses its draw offsets: each names
-        // the item's record in the instance table.
-        bool feedsForward = context.FillInstanceCache;
-
-        for (uint k = 0; k < count; k++)
+        EmitDepthInstanced(context, shadowViewOffset, head, mesh, skinned, 0, 0,
+            m_instanceBindGroup, pick, m_depthMerger.Open());
+        int group = m_depthMerger.Join();
+        if (group < 0)
         {
-            MeshRenderData md = (MeshRenderData)items[first + (int)k].Data!;
+            return;
+        }
 
-            uint boneBase = 0;
-            uint prevBase = 0;
-            if (skinned && md.BoneSlotted)
-            {
-                boneBase = md.BoneBase;
-                prevBase = md.PrevBoneBase;
-            }
-
+        for (int k = 0; k < (int)count; k++)
+        {
+            MeshRenderData md = (MeshRenderData)items[first + k].Data!;
             if (pick)
             {
-                pickOffsetData[(int)k] = new MeshPickDrawOffsets(md.InstanceSlot, boneBase,
-                    EntityTag.Generation(md.EntityId), EntityTag.Index(md.EntityId) + 1);
+                m_depthMerger.Add(group, new MeshPickDrawOffsets(md.InstanceSlot,
+                    (skinned && md.BoneSlotted) ? md.BoneBase : 0,
+                    EntityTag.Generation(md.EntityId), EntityTag.Index(md.EntityId) + 1));
             }
             else
             {
-                offsetData[(int)k] = new MeshDrawOffsets(md.InstanceSlot, boneBase, prevBase,
-                    0.0f);
+                m_depthMerger.Add(group, DepthOffsetsOf(md, skinned));
             }
         }
+    }
 
-        if (feedsForward && (context.View != null))
+    /// An item's record in the depth prepass and the shadows.
+    private static MeshDrawOffsets DepthOffsetsOf(MeshRenderData md, bool skinned)
+    {
+        bool bones = skinned && md.BoneSlotted;
+        return new MeshDrawOffsets(md.InstanceSlot, bones ? md.BoneBase : 0,
+            bones ? md.PrevBoneBase : 0, 0.0f);
+    }
+
+    /// Places m_depthMerger's groups in the offsets ring and appends the joined draws; answers how
+    /// many groups were placed.
+    private unsafe uint EmitMergedDepth(string label, List<ResolvedDraw> outDraws)
+    {
+        uint placed = 0;
+        for (int g = 0; g < m_depthMerger.GroupCount; g++)
         {
-            m_instShareCache[(context.View, head)] = new InstShare
+            uint count = m_depthMerger.CountOf(g);
+            DynamicUniformRange offsets = m_offsetsRing.AllocateRange(count, m_offsetsAlign);
+            if (!offsets.Ok)
             {
-                OffsetsByteOffset = offsets.ByteOffset,
-                Count = count,
-            };
+                WarnInstanceRingFull(label, count);
+                continue;
+            }
+
+            m_depthMerger.Place(g, offsets.Ptr, offsets.ByteOffset);
+            placed++;
         }
 
-        EmitDepthInstanced(context, shadowViewOffset, head, mesh, skinned, offsets.ByteOffset,
-            count, m_instanceBindGroup, pick, outDraws);
+        _ = m_depthMerger.Emit(outDraws);
+        return placed;
     }
 
     /// The depth like pass's draws of an instanced run or batch (depth prepass, shadows, pick),
