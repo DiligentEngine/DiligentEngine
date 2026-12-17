@@ -127,7 +127,9 @@ public static class Primitives
             }
         }
 
-        mesh.Indices.Resize(seg * rng * 6);
+        // Two triangles a quad, and one in the rings at the poles, where a quad's pole edge has no
+        // length.
+        mesh.Indices.Resize(seg * (rng - 1) * 6);
         uint sphereRowStride = seg + 1;
         for (uint r = 0; r < rng; r++)
         {
@@ -141,8 +143,14 @@ public static class Primitives
                 // Counter clockwise seen from OUTSIDE. Getting the last two swapped reverses the
                 // front face inward, and back face culling then hides the entire outer shell,
                 // which is a confusing thing to debug from a screenshot.
-                mesh.Indices.AddTriangle(i0, i1, i2);
-                mesh.Indices.AddTriangle(i1, i3, i2);
+                if (r != 0)
+                {
+                    mesh.Indices.AddTriangle(i0, i1, i2);
+                }
+                if (r != rng - 1)
+                {
+                    mesh.Indices.AddTriangle(i1, i3, i2);
+                }
             }
         }
 

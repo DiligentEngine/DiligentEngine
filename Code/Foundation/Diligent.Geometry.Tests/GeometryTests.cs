@@ -226,7 +226,9 @@ public class GeometryTests
         Assert.True(Near(cube.Bounds.Max.Z, 1.0f));
 
         StaticMesh sphere = Primitives.Sphere(1.0f, 16, 8);
-        Assert.Equal(16u * 8u * 6u, sphere.IndexCount);
+
+        // One triangle a segment in each ring at a pole, two in the others.
+        Assert.Equal(16u * 7u * 6u, sphere.IndexCount);
         foreach (StaticMeshVertex vertex in sphere.Vertices)
         {
             // Every point sits on the radius.
@@ -285,7 +287,7 @@ public class GeometryTests
         StaticMesh sphere = Primitives.Sphere(1.0f, 0, 0);
 
         // Clamped to three segments and two rings.
-        Assert.Equal(3u * 2u * 6u, sphere.IndexCount);
+        Assert.Equal(3u * 1u * 6u, sphere.IndexCount);
 
         StaticMesh cylinder = Primitives.Cylinder(0.5f, 1.0f, 1);
         Assert.True(cylinder.VertexCount > 0);
@@ -450,7 +452,8 @@ public class GeometryTests
     }
 
     /// Every sphere triangle winds counter clockwise seen from OUTSIDE, so its geometric face
-    /// normal points away from the centre.
+    /// normal points away from the centre, and has an area: the rings at the poles have one triangle
+    /// a segment, not a second one collapsed onto the pole.
     ///
     /// Worth testing directly because getting it backwards is invisible in every other
     /// measurement: the vertices are still on the radius, the counts are still right, and the only
@@ -472,13 +475,9 @@ public class GeometryTests
             Float3 faceNormal = Cross(p1 - p0, p2 - p0);
             Float3 centroid = (p0 + p1 + p2) * (1.0f / 3.0f);
 
-            // A degenerate triangle at the poles has no meaningful normal; the ones with area have
-            // to point outward.
-            if (LengthSquared(faceNormal) <= 0.000001f)
-            {
-                continue;
-            }
-
+            Assert.True(LengthSquared(faceNormal) > 0.000001f, string.Create(
+                CultureInfo.InvariantCulture,
+                $"triangle {t} has no area"));
             Assert.True(Dot(faceNormal, centroid) > 0.0f, string.Create(
                 CultureInfo.InvariantCulture,
                 $"triangle {t} winds inward, so culling would hide it"));
