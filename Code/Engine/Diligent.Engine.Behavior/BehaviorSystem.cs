@@ -422,12 +422,14 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
             {
                 float banked = behavior.UpdateAccumulator;
                 behavior.UpdateAccumulator = 0.0f;
-                _ = Invoke(behavior, entity, b => b.OnUpdate(banked), "OnUpdate");
+                _ = Invoke(behavior, entity, static (b, time) => b.OnUpdate(time), banked,
+                    "OnUpdate");
             }
         }
         else
         {
-            _ = Invoke(behavior, entity, b => b.OnUpdate(deltaTime), "OnUpdate");
+            _ = Invoke(behavior, entity, static (b, time) => b.OnUpdate(time), deltaTime,
+                "OnUpdate");
         }
     }
 
@@ -473,8 +475,8 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
                     continue;
                 }
 
-                _ = Invoke(behavior, entity, b => b.OnFixedUpdate(fixedDeltaTime),
-                    "OnFixedUpdate");
+                _ = Invoke(behavior, entity, static (b, time) => b.OnFixedUpdate(time),
+                    fixedDeltaTime, "OnFixedUpdate");
             }
         }
     }
@@ -527,7 +529,13 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
 
     /// One dispatch. A fault disables this behaviour and is logged; true when it may go on.
     private bool Invoke(AttachedBehavior behavior, EntityHandle entity,
-        Action<Diligent.Behavior.Behavior> call, string what)
+        Action<Diligent.Behavior.Behavior> call, string what) =>
+        Invoke(behavior, entity, static (b, only) => only(b), call, what);
+
+    /// One dispatch with what it passes on handed over as `state`, so a call made every frame need
+    /// not capture it: a capture is a new closure and delegate a behaviour a frame.
+    private bool Invoke<TState>(AttachedBehavior behavior, EntityHandle entity,
+        Action<Diligent.Behavior.Behavior, TState> call, TState state, string what)
     {
         Diligent.Behavior.Behavior? instance = behavior.Instance;
         if (instance == null)
@@ -548,7 +556,7 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
         {
             using (ProfileScope(behavior.BoundClass?.ProfileName ?? "Behavior"))
             {
-                call(instance);
+                call(instance, state);
             }
         }
         catch (Exception e)
@@ -676,9 +684,9 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
                 continue;
             }
 
-            PendingMessage message = pending;
             _ = Invoke(behavior, pending.Target,
-                b => b.Messages.Deliver(message.Name, message.Args), message.Name);
+                static (b, message) => b.Messages.Deliver(message.Name, message.Args), pending,
+                pending.Name);
         }
     }
 
@@ -779,7 +787,8 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
                 }
 
                 _ = Invoke(behavior, entity,
-                    b => b.Messages.Deliver(published.Name, published.Payload), published.Name);
+                    static (b, message) => b.Messages.Deliver(message.Name, message.Payload),
+                    published, published.Name);
             }
         }
     }

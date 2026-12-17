@@ -72,6 +72,14 @@ public sealed class TestOrb : EntityBehavior
     public override void OnDestroy() => Destroys++;
 }
 
+/// Counts its updates and does nothing else.
+public sealed class TestCounter : EntityBehavior
+{
+    public int Updates;
+
+    public override void OnUpdate(float deltaTime) => Updates++;
+}
+
 /// Sends to another entity from its update, once: the deferred delivery is what this proves.
 public sealed class TestSender : EntityBehavior
 {

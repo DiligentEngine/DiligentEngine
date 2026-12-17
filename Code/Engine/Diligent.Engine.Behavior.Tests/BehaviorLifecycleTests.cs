@@ -51,6 +51,33 @@ public sealed class BehaviorLifecycleTests
     }
 
     /// A behaviour that faults itself is disabled with its reason, and nothing of it runs again.
+    /// A frame updates every behaviour, so reaching one must not cost a closure and a delegate.
+    [Fact]
+    public void AFrameAllocatesNothingPerBehaviour()
+    {
+        Assert.Equal(StepAllocation(1), StepAllocation(64));
+    }
+
+    private static long StepAllocation(int behaviors)
+    {
+        using BehaviorPlayScene play = new BehaviorPlayScene();
+        BehaviorClass counter = play.Class<TestCounter>("Game.Counter");
+        EntityHandle last = EntityHandle.Invalid;
+        for (int i = 0; i < behaviors; i++)
+        {
+            last = play.Add(counter);
+        }
+
+        play.Start();
+        play.Step(2, 0.25f);
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        play.Step(1, 0.25f);
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.Equal(3, play.Instance<TestCounter>(last).Updates);
+        return allocated;
+    }
+
     [Fact]
     public void AnExceptionFromAGamesCodeDisablesItRatherThanEndingTheHost()
     {
