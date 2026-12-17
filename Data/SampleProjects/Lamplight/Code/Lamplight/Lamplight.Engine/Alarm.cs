@@ -10,24 +10,22 @@ using Diligent.Scenes;
 /// it rests a while before it can ring again.
 public sealed class Alarm : EntityBehavior
 {
-    /// The thief.
+    [BehaviorProperty]
+    [Description("The thief.")]
     private EntityHandle m_thief = EntityHandle.Invalid;
 
-    /// How loud: a noise of loudness 1 is heard 14 m away.
+    [BehaviorProperty]
+    [Description("How loud: a noise of loudness 1 is heard 14 m away.")]
     private float m_loudness = 40.0f;
 
-    /// Seconds before it can ring again.
+    [BehaviorProperty]
+    [Description("Seconds before it can ring again.")]
     private float m_rest = 8.0f;
 
     private float m_resting;
 
     public Alarm()
     {
-        Properties.Bind("thief", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_thief), value => m_thief = value.AsEntity());
-        Properties.Bind("loudness", () => m_loudness, v => m_loudness = v);
-        Properties.Bind("rest", () => m_rest, v => m_rest = v);
-
         Messages.Subscribe("Spotted", _ => Spotted());
     }
 

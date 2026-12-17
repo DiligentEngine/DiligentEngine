@@ -1,4 +1,5 @@
 using Diligent.Behavior;
+using Diligent.Core;
 using Diligent.Engine.Behavior;
 using Diligent.Scenes;
 
@@ -6,16 +7,14 @@ using Diligent.Scenes;
 /// Checkpoint event with where to stand, which Thief keeps). Once each.
 public sealed class Checkpoint : EntityBehavior
 {
-    /// The thief.
+    [BehaviorProperty]
+    [Description("The thief.")]
     private EntityHandle m_thief = EntityHandle.Invalid;
 
     private bool m_reached;
 
     public Checkpoint()
     {
-        Properties.Bind("thief", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_thief), value => m_thief = value.AsEntity());
-
         // A trigger carries the other entity alone.
         Messages.SubscribeArgs("triggerEnter", args => TriggerEnter(args[0].AsEntity()));
     }

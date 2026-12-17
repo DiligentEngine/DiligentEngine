@@ -5,6 +5,7 @@ using Diligent.Engine.GUI;
 using Diligent.Engine.Input;
 using Diligent.Engine.Render;
 using Diligent.GUI;
+using Diligent.Materials;
 using Diligent.Scenes;
 
 /// Lamp: an oil lamp the thief can put out and light again. In reach, the HUD says which, and the
@@ -13,53 +14,43 @@ using Diligent.Scenes;
 /// the renderer and the light meter say. Lit at the start unless `lit` is off.
 public sealed class Lamp : EntityBehavior
 {
-    /// The thief.
+    [BehaviorProperty]
+    [Description("The thief.")]
     private EntityHandle m_thief = EntityHandle.Invalid;
 
-    /// The lamp's light.
+    [BehaviorProperty]
+    [Description("The lamp's light.")]
     private EntityHandle m_light = EntityHandle.Invalid;
 
-    /// How near the thief must stand to reach it (m).
+    [BehaviorProperty]
+    [Description("How near the thief must stand to reach it (m).")]
     private float m_reach = 1.6f;
 
-    /// Lit at the start.
+    [BehaviorProperty]
+    [Description("Lit at the start.")]
     private bool m_lit = true;
 
-    /// The material slot of the flame.
+    [BehaviorProperty]
+    [Description("The material slot of the flame.")]
     private int m_flameSlot = 1;
 
-    /// The material slot of the chimney.
+    [BehaviorProperty]
+    [Description("The material slot of the chimney.")]
     private int m_chimneySlot = 2;
 
+    [BehaviorProperty, References(typeof(Material))]
     private Guid m_flameLit;
 
+    [BehaviorProperty, References(typeof(Material))]
     private Guid m_flameOut;
 
+    [BehaviorProperty, References(typeof(Material))]
     private Guid m_chimneyLit;
 
+    [BehaviorProperty, References(typeof(Material))]
     private Guid m_chimneyOut;
 
     private bool m_prompting;
-
-    public Lamp()
-    {
-        Properties.Bind("thief", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_thief), value => m_thief = value.AsEntity());
-        Properties.Bind("light", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_light), value => m_light = value.AsEntity());
-        Properties.Bind("reach", () => m_reach, v => m_reach = v);
-        Properties.Bind("lit", () => m_lit, v => m_lit = v);
-        Properties.Bind("flameSlot", () => m_flameSlot, v => m_flameSlot = v);
-        Properties.Bind("chimneySlot", () => m_chimneySlot, v => m_chimneySlot = v);
-        BindMaterial("flameLit", () => m_flameLit, v => m_flameLit = v);
-        BindMaterial("flameOut", () => m_flameOut, v => m_flameOut = v);
-        BindMaterial("chimneyLit", () => m_chimneyLit, v => m_chimneyLit = v);
-        BindMaterial("chimneyOut", () => m_chimneyOut, v => m_chimneyOut = v);
-    }
-
-    private void BindMaterial(string name, Func<Guid> read, Action<Guid> write) =>
-        Properties.Bind(name, BehaviorValueKind.Asset, () => BehaviorValue.FromAsset(read()),
-            value => write(value.AsAsset()));
 
     public override void OnStart() => Apply();
 

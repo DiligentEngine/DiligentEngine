@@ -8,13 +8,16 @@ using Diligent.Scenes;
 /// loud enough to draw a guard who hears it (Guard) away to look. Gone a while after.
 public sealed class Pebble : EntityBehavior
 {
-    /// How loud its landing is (0..1).
+    [BehaviorProperty]
+    [Description("How loud its landing is (0..1).")]
     private float m_loudness = 1.0f;
 
-    /// Landing slower than this (m/s) is not a clack.
+    [BehaviorProperty]
+    [Description("Landing slower than this (m/s) is not a clack.")]
     private float m_hardLanding = 1.5f;
 
-    /// Seconds before the pebble is gone.
+    [BehaviorProperty]
+    [Description("Seconds before the pebble is gone.")]
     private float m_lifetime = 6.0f;
 
     private float m_age;
@@ -23,10 +26,6 @@ public sealed class Pebble : EntityBehavior
 
     public Pebble()
     {
-        Properties.Bind("loudness", () => m_loudness, v => m_loudness = v);
-        Properties.Bind("hardLanding", () => m_hardLanding, v => m_hardLanding = v);
-        Properties.Bind("lifetime", () => m_lifetime, v => m_lifetime = v);
-
         // A contact carries the other entity, the point, the normal and the speed, in that order.
         Messages.SubscribeArgs("contactBegin",
             args => ContactBegin(args[1].AsFloat3(), args[3].AsFloat()));

@@ -19,28 +19,36 @@ public sealed class Thief : EntityBehavior
 {
     private const float Pi = 3.14159265f;
 
-    /// The camera whose facing makes forward.
+    [BehaviorProperty]
+    [Description("The camera whose facing makes forward.")]
     private EntityHandle m_camera = EntityHandle.Invalid;
 
-    /// Sneaking speed (m/s): crouched, silent.
+    [BehaviorProperty]
+    [Description("Sneaking speed (m/s): crouched, silent.")]
     private float m_sneakSpeed = 1.0f;
 
-    /// Walking speed (m/s).
+    [BehaviorProperty]
+    [Description("Walking speed (m/s).")]
     private float m_walkSpeed = 1.6f;
 
-    /// Running speed (m/s): loud.
+    [BehaviorProperty]
+    [Description("Running speed (m/s): loud.")]
     private float m_runSpeed = 4.5f;
 
-    /// How fast the body turns toward where it goes.
+    [BehaviorProperty]
+    [Description("How fast the body turns toward where it goes.")]
     private float m_turnRate = 10.0f;
 
-    /// The pebble thrown (Prefabs/Pebble).
+    [BehaviorProperty, References(typeof(PrefabResource))]
+    [Description("The pebble thrown (Prefabs/Pebble).")]
     private Guid m_pebble;
 
-    /// How fast a pebble leaves the hand (m/s).
+    [BehaviorProperty]
+    [Description("How fast a pebble leaves the hand (m/s).")]
     private float m_throwSpeed = 7.0f;
 
-    /// Seconds between throws.
+    [BehaviorProperty]
+    [Description("Seconds between throws.")]
     private float m_throwEvery = 0.8f;
 
     private float m_yaw;
@@ -54,17 +62,6 @@ public sealed class Thief : EntityBehavior
 
     public Thief()
     {
-        Properties.Bind("camera", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_camera), value => m_camera = value.AsEntity());
-        Properties.Bind("sneakSpeed", () => m_sneakSpeed, v => m_sneakSpeed = v);
-        Properties.Bind("walkSpeed", () => m_walkSpeed, v => m_walkSpeed = v);
-        Properties.Bind("runSpeed", () => m_runSpeed, v => m_runSpeed = v);
-        Properties.Bind("turnRate", () => m_turnRate, v => m_turnRate = v);
-        Properties.Bind("pebble", BehaviorValueKind.Asset,
-            () => BehaviorValue.FromAsset(m_pebble), value => m_pebble = value.AsAsset());
-        Properties.Bind("throwSpeed", () => m_throwSpeed, v => m_throwSpeed = v);
-        Properties.Bind("throwEvery", () => m_throwEvery, v => m_throwEvery = v);
-
         Messages.Subscribe("Caught", _ => Caught());
         Messages.Subscribe("Checkpoint", value => Checkpoint(value.AsFloat3()));
         Messages.Subscribe("Picking", value => Picking(value.AsFloat3()));

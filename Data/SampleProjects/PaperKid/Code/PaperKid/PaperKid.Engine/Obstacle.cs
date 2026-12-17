@@ -7,19 +7,15 @@ using Diligent.Scenes;
 /// it can be hit again, so one bump is one crash.
 public sealed class Obstacle : EntityBehavior
 {
+    [BehaviorProperty]
     private float m_radius = 1.0f;
 
+    [BehaviorProperty]
     private float m_cooldown = 2.0f;
 
     private EntityHandle m_bike = EntityHandle.Invalid;
 
     private float m_wait;
-
-    public Obstacle()
-    {
-        Properties.Bind("radius", () => m_radius, v => m_radius = v);
-        Properties.Bind("cooldown", () => m_cooldown, v => m_cooldown = v);
-    }
 
     public override void OnStart() =>
         m_bike = Scene?.FindEntityByName("Bike") ?? EntityHandle.Invalid;

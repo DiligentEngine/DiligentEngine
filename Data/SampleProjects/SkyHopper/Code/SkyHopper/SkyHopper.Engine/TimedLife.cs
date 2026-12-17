@@ -5,12 +5,10 @@ using Diligent.Scenes;
 /// prefab carries so whoever spawns it can forget it.
 public sealed class TimedLife : EntityBehavior
 {
+    [BehaviorProperty]
     private float m_seconds = 3.0f;
 
     private float m_age;
-
-    public TimedLife() =>
-        Properties.Bind("seconds", () => m_seconds, v => m_seconds = v);
 
     public override void OnUpdate(float deltaTime)
     {

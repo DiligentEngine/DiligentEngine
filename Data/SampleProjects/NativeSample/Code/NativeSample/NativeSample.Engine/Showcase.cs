@@ -5,12 +5,8 @@ using Diligent.Core.Logging;
 /// long it has run.
 public sealed class Showcase : SceneBehavior
 {
+    [BehaviorProperty]
     private string m_title = "Spinners";
-
-    public Showcase()
-    {
-        Properties.Bind("title", () => m_title, v => m_title = v);
-    }
 
     /// Seconds since the scene started.
     public float Seconds { get; private set; }

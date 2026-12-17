@@ -20,12 +20,16 @@ public sealed class Gem : EntityBehavior
     /// Audio/GemChime (sounds.py): the chime of a gem taken.
     private static readonly Guid GemChime = new Guid("7ec30d2b-5b73-4f96-a402-dc4df06f92c6");
 
+    [BehaviorProperty]
     private float m_radius = 1.4f;
 
+    [BehaviorProperty]
     private float m_spinSpeed = 2.5f;
 
+    [BehaviorProperty]
     private float m_bobHeight = 0.15f;
 
+    [BehaviorProperty]
     private int m_value = 1;
 
     private EntityHandle m_rider = EntityHandle.Invalid;
@@ -38,11 +42,6 @@ public sealed class Gem : EntityBehavior
 
     public Gem()
     {
-        Properties.Bind("radius", () => m_radius, v => m_radius = v);
-        Properties.Bind("spinSpeed", () => m_spinSpeed, v => m_spinSpeed = v);
-        Properties.Bind("bobHeight", () => m_bobHeight, v => m_bobHeight = v);
-        Properties.Bind("value", () => m_value, v => m_value = v);
-
         // A new run: the gem is back for the taking.
         Messages.Subscribe("RunRestart", _ =>
         {

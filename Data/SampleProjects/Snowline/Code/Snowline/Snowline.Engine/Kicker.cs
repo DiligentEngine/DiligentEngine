@@ -17,12 +17,16 @@ using static Diligent.Core.Math;
 /// off the lip's angle.
 public sealed class Kicker : EntityBehavior
 {
+    [BehaviorProperty]
     private float m_run = 3.88f;
 
+    [BehaviorProperty]
     private float m_lipHeight = 1.4f;
 
+    [BehaviorProperty]
     private float m_lipAngle = 29.0f;
 
+    [BehaviorProperty]
     private float m_width = 5.0f;
 
     private EntityHandle m_rider = EntityHandle.Invalid;
@@ -34,11 +38,6 @@ public sealed class Kicker : EntityBehavior
 
     public Kicker()
     {
-        Properties.Bind("run", () => m_run, v => m_run = v);
-        Properties.Bind("lipHeight", () => m_lipHeight, v => m_lipHeight = v);
-        Properties.Bind("lipAngle", () => m_lipAngle, v => m_lipAngle = v);
-        Properties.Bind("width", () => m_width, v => m_width = v);
-
         // A new run: the kicker waits for the rider again.
         Messages.Subscribe("RunRestart", _ =>
         {

@@ -47,20 +47,28 @@ public sealed class Level : SceneBehavior
 
     private const float TicksFrom = 10.0f;
 
+    [BehaviorProperty]
     private float m_timeLimit = 120.0f;
 
+    [BehaviorProperty]
     private int m_quota = 4;
 
+    [BehaviorProperty]
     private int m_papers = 8;
 
+    [BehaviorProperty]
     private float m_paperGrace = 3.0f;
 
+    [BehaviorProperty]
     private float m_trafficSpeed = 6.0f;
 
+    [BehaviorProperty]
     private float m_pedestrianSpeed = 1.6f;
 
+    [BehaviorProperty]
     private float m_crashPenalty = 5.0f;
 
+    [BehaviorProperty]
     private float m_ring = 24.0f;
 
     private float m_timeLeft;
@@ -86,15 +94,6 @@ public sealed class Level : SceneBehavior
 
     public Level()
     {
-        Properties.Bind("timeLimit", () => m_timeLimit, v => m_timeLimit = v);
-        Properties.Bind("quota", () => m_quota, v => m_quota = v);
-        Properties.Bind("papers", () => m_papers, v => m_papers = v);
-        Properties.Bind("paperGrace", () => m_paperGrace, v => m_paperGrace = v);
-        Properties.Bind("trafficSpeed", () => m_trafficSpeed, v => m_trafficSpeed = v);
-        Properties.Bind("pedestrianSpeed", () => m_pedestrianSpeed, v => m_pedestrianSpeed = v);
-        Properties.Bind("crashPenalty", () => m_crashPenalty, v => m_crashPenalty = v);
-        Properties.Bind("ring", () => m_ring, v => m_ring = v);
-
         Messages.Subscribe("BikeCrashed", _ => BikeCrashed());
         Messages.Subscribe("PaperThrown", _ => PaperThrown());
         Messages.Subscribe("Delivered", _ => Delivered());

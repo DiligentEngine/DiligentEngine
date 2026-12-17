@@ -61,70 +61,103 @@ public sealed class Board : EntityBehavior
 
     private static readonly Guid TreeHitSound = new Guid("a05efa32-873a-45bb-aefc-dcce144d513f");
 
+    [BehaviorProperty]
     private EntityHandle m_course = EntityHandle.Invalid;
 
+    [BehaviorProperty]
     private bool m_autopilot;
 
+    [BehaviorProperty]
     private float m_lookAhead = 15.0f;
 
+    [BehaviorProperty]
     private float m_autopilotSpin;
 
+    [BehaviorProperty]
     private bool m_autopilotGrab;
 
+    [BehaviorProperty]
     private float m_gazeAhead = 12.0f;
 
+    [BehaviorProperty]
     private float m_lookEase = 4.0f;
 
+    [BehaviorProperty]
     private float m_carveRate = 80.0f;
 
+    [BehaviorProperty]
     private float m_carveScrub = 0.35f;
 
+    [BehaviorProperty]
     private float m_scrubSpeed = 12.0f;
 
+    [BehaviorProperty]
     private float m_friction = 0.04f;
 
+    [BehaviorProperty]
     private float m_drag = 0.0025f;
 
+    [BehaviorProperty]
     private float m_tuckDrag = 0.45f;
 
+    [BehaviorProperty]
     private float m_tuckTurn = 0.5f;
 
+    [BehaviorProperty]
     private float m_jumpSpeed = 5.5f;
 
+    [BehaviorProperty]
     private float m_spinRate = 540.0f;
 
+    [BehaviorProperty]
     private float m_minAir = 0.35f;
 
+    [BehaviorProperty]
     private float m_landTolerance = 35.0f;
 
+    [BehaviorProperty]
     private float m_landBurst = 3.0f;
 
+    [BehaviorProperty]
     private float m_crashKeep = 0.25f;
 
+    [BehaviorProperty]
     private float m_crashTime = 1.2f;
 
+    [BehaviorProperty]
     private float m_hitLoss = 5.0f;
 
+    [BehaviorProperty]
     private int m_treesGroup = 2;
 
+    [BehaviorProperty]
     private float m_nearMissReach = 2.2f;
 
+    [BehaviorProperty]
     private float m_nearMissSpeed = 9.0f;
 
+    [BehaviorProperty, References(typeof(PrefabResource))]
     private Guid m_trackMark;
 
+    [BehaviorProperty]
     private float m_trackSpacing = 1.5f;
 
+    [BehaviorProperty]
     private float m_trackSpeed = 2.0f;
 
+    [BehaviorProperty]
     private float m_sprayCarve = 0.45f;
 
+    [BehaviorProperty]
     private float m_spraySpeed = 6.0f;
 
+    [BehaviorProperty]
     private float m_windSpeed = 25.0f;
 
+    [BehaviorProperty]
     private float m_windVolume = 0.7f;
 
+    [BehaviorProperty]
     private float m_fullLean = 40.0f;
 
     private Float3 m_start;
@@ -195,42 +228,6 @@ public sealed class Board : EntityBehavior
 
     public Board()
     {
-        Properties.Bind("course", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_course), value => m_course = value.AsEntity());
-        Properties.Bind("autopilot", () => m_autopilot, v => m_autopilot = v);
-        Properties.Bind("lookAhead", () => m_lookAhead, v => m_lookAhead = v);
-        Properties.Bind("autopilotSpin", () => m_autopilotSpin, v => m_autopilotSpin = v);
-        Properties.Bind("autopilotGrab", () => m_autopilotGrab, v => m_autopilotGrab = v);
-        Properties.Bind("gazeAhead", () => m_gazeAhead, v => m_gazeAhead = v);
-        Properties.Bind("lookEase", () => m_lookEase, v => m_lookEase = v);
-        Properties.Bind("carveRate", () => m_carveRate, v => m_carveRate = v);
-        Properties.Bind("carveScrub", () => m_carveScrub, v => m_carveScrub = v);
-        Properties.Bind("scrubSpeed", () => m_scrubSpeed, v => m_scrubSpeed = v);
-        Properties.Bind("friction", () => m_friction, v => m_friction = v);
-        Properties.Bind("drag", () => m_drag, v => m_drag = v);
-        Properties.Bind("tuckDrag", () => m_tuckDrag, v => m_tuckDrag = v);
-        Properties.Bind("tuckTurn", () => m_tuckTurn, v => m_tuckTurn = v);
-        Properties.Bind("jumpSpeed", () => m_jumpSpeed, v => m_jumpSpeed = v);
-        Properties.Bind("spinRate", () => m_spinRate, v => m_spinRate = v);
-        Properties.Bind("minAir", () => m_minAir, v => m_minAir = v);
-        Properties.Bind("landTolerance", () => m_landTolerance, v => m_landTolerance = v);
-        Properties.Bind("landBurst", () => m_landBurst, v => m_landBurst = v);
-        Properties.Bind("crashKeep", () => m_crashKeep, v => m_crashKeep = v);
-        Properties.Bind("crashTime", () => m_crashTime, v => m_crashTime = v);
-        Properties.Bind("hitLoss", () => m_hitLoss, v => m_hitLoss = v);
-        Properties.Bind("treesGroup", () => m_treesGroup, v => m_treesGroup = v);
-        Properties.Bind("nearMissReach", () => m_nearMissReach, v => m_nearMissReach = v);
-        Properties.Bind("nearMissSpeed", () => m_nearMissSpeed, v => m_nearMissSpeed = v);
-        Properties.Bind("trackMark", BehaviorValueKind.Asset,
-            () => BehaviorValue.FromAsset(m_trackMark), value => m_trackMark = value.AsAsset());
-        Properties.Bind("trackSpacing", () => m_trackSpacing, v => m_trackSpacing = v);
-        Properties.Bind("trackSpeed", () => m_trackSpeed, v => m_trackSpeed = v);
-        Properties.Bind("sprayCarve", () => m_sprayCarve, v => m_sprayCarve = v);
-        Properties.Bind("spraySpeed", () => m_spraySpeed, v => m_spraySpeed = v);
-        Properties.Bind("windSpeed", () => m_windSpeed, v => m_windSpeed = v);
-        Properties.Bind("windVolume", () => m_windVolume, v => m_windVolume = v);
-        Properties.Bind("fullLean", () => m_fullLean, v => m_fullLean = v);
-
         // The game starts the next run (the finish card's Jump): back to the top, at rest, facing
         // down the course as at the start, the first gate next.
         Messages.Subscribe("RunRestart", _ => RunRestart());

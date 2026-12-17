@@ -11,13 +11,12 @@ public sealed class Goal : EntityBehavior
     /// FX/FxConfetti: the celebration at the flag.
     private static readonly Guid Confetti = new Guid("64e192f4-cf9f-497d-9511-e570fc140b3c");
 
+    [BehaviorProperty]
     private float m_radius = 1.8f;
 
     private EntityHandle m_player;
 
     private bool m_reached;
-
-    public Goal() => Properties.Bind("radius", () => m_radius, v => m_radius = v);
 
     public override void OnStart() =>
         m_player = Scene?.FindEntityByName("Player") ?? EntityHandle.Invalid;

@@ -8,6 +8,7 @@ using Diligent.Engine.Render;
 using Diligent.Engine.Run;
 using Diligent.Net.Replication;
 using Diligent.Scenes;
+using Diligent.Scenes.Resource;
 using Navigation;
 using Random = Diligent.Core.Random;
 using static Diligent.Core.Math;
@@ -77,54 +78,70 @@ public sealed class Ball : EntityBehavior
     private readonly EntityHandle[] m_seats =
         [EntityHandle.Invalid, EntityHandle.Invalid, EntityHandle.Invalid, EntityHandle.Invalid];
 
-    /// The crowd: a child per costume, in the costume order, its guests under it.
+    [BehaviorProperty]
+    [Description("The crowd: a child per costume, in the costume order, its guests under it.")]
     private EntityHandle m_crowd = EntityHandle.Invalid;
 
-    /// The places guests go: its children (where the tagged reappear).
+    [BehaviorProperty("spots")]
+    [Description("The places guests go: its children (where the tagged reappear).")]
     private EntityHandle m_spotsRoot = EntityHandle.Invalid;
 
-    /// Seconds in a round.
+    [BehaviorProperty]
+    [Description("Seconds in a round.")]
     private float m_roundSeconds = 240.0f;
 
-    /// How near a tag reaches (m).
+    [BehaviorProperty]
+    [Description("How near a tag reaches (m).")]
     private float m_tagReach = 1.6f;
 
-    /// Seconds a wrong tag shows the tagger.
+    [BehaviorProperty]
+    [Description("Seconds a wrong tag shows the tagger.")]
     private float m_revealSeconds = 4.0f;
 
-    /// Points for tagging your target.
+    [BehaviorProperty]
+    [Description("Points for tagging your target.")]
     private int m_targetPoints = 100;
 
-    /// Points lost for tagging anyone else.
+    [BehaviorProperty]
+    [Description("Points lost for tagging anyone else.")]
     private int m_missPoints = 25;
 
-    /// Moving faster than this (m/s) is sprinting.
+    [BehaviorProperty]
+    [Description("Moving faster than this (m/s) is sprinting.")]
     private float m_sprintSpeed = 1.7f;
 
-    /// How far a bot watches for its target standing out (m).
+    [BehaviorProperty]
+    [Description("How far a bot watches for its target standing out (m).")]
     private float m_watchRange = 16.0f;
 
-    /// Shortest wait before a bot guesses (s).
+    [BehaviorProperty]
+    [Description("Shortest wait before a bot guesses (s).")]
     private float m_guessMin = 20.0f;
 
-    /// Longest wait before a bot guesses (s).
+    [BehaviorProperty]
+    [Description("Longest wait before a bot guesses (s).")]
     private float m_guessMax = 45.0f;
 
-    /// A bot gives up walking up to someone after this (s).
+    [BehaviorProperty]
+    [Description("A bot gives up walking up to someone after this (s).")]
     private float m_approachGiveUp = 15.0f;
 
-    /// Where players' hunters go (guests make way for its children).
+    [BehaviorProperty]
+    [Description("Where players' hunters go (guests make way for its children).")]
     private EntityHandle m_players = EntityHandle.Invalid;
 
-    /// The hunter the host spawns for a joining player.
+    [BehaviorProperty, References(typeof(PrefabResource))]
+    [Description("The hunter the host spawns for a joining player.")]
     private Guid m_hunterPrefab;
 
     // ---- replicated: the host's, which every peer reads ----
 
-    /// Seconds left in the round.
+    [BehaviorProperty(Replicated = true)]
+    [Description("Seconds left in the round.")]
     private float m_timeLeft;
 
-    /// The round is over.
+    [BehaviorProperty(Replicated = true)]
+    [Description("The round is over.")]
     private bool m_over;
 
     private readonly int[] m_scores = [0, 0, 0, 0];
@@ -137,7 +154,8 @@ public sealed class Ball : EntityBehavior
     /// Each seat's target seat.
     private readonly int[] m_targets = [1, 2, 3, 0];
 
-    /// Which seats' masks flare (a bit a seat).
+    [BehaviorProperty(Replicated = true)]
+    [Description("Which seats' masks flare (a bit a seat).")]
     private int m_flaring;
 
     // ---- this peer's ----
@@ -220,32 +238,10 @@ public sealed class Ball : EntityBehavior
                 value => m_seats[seat] = value.AsEntity());
         }
 
-        Properties.Bind("crowd", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_crowd), value => m_crowd = value.AsEntity());
-        Properties.Bind("spots", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_spotsRoot), value => m_spotsRoot = value.AsEntity());
-        Properties.Bind("roundSeconds", () => m_roundSeconds, v => m_roundSeconds = v);
-        Properties.Bind("tagReach", () => m_tagReach, v => m_tagReach = v);
-        Properties.Bind("revealSeconds", () => m_revealSeconds, v => m_revealSeconds = v);
-        Properties.Bind("targetPoints", () => m_targetPoints, v => m_targetPoints = v);
-        Properties.Bind("missPoints", () => m_missPoints, v => m_missPoints = v);
-        Properties.Bind("sprintSpeed", () => m_sprintSpeed, v => m_sprintSpeed = v);
-        Properties.Bind("watchRange", () => m_watchRange, v => m_watchRange = v);
-        Properties.Bind("guessMin", () => m_guessMin, v => m_guessMin = v);
-        Properties.Bind("guessMax", () => m_guessMax, v => m_guessMax = v);
-        Properties.Bind("approachGiveUp", () => m_approachGiveUp, v => m_approachGiveUp = v);
-        Properties.Bind("players", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_players), value => m_players = value.AsEntity());
-        Properties.Bind("hunterPrefab", BehaviorValueKind.Asset,
-            () => BehaviorValue.FromAsset(m_hunterPrefab), value => m_hunterPrefab = value.AsAsset());
-
-        Properties.Bind("timeLeft", () => m_timeLeft, v => m_timeLeft = v, replicated: true);
-        Properties.Bind("over", () => m_over, v => m_over = v, replicated: true);
         BindSeats("score", m_scores);
         BindSeats("owner", m_owners);
         BindSeats("costume", m_costumes);
         BindSeats("target", m_targets);
-        Properties.Bind("flaring", () => m_flaring, v => m_flaring = v, replicated: true);
 
         // A player's hunter announcing itself (Player, on every peer), so the seats can find it.
         Messages.Subscribe("Hunter", value => m_known.Add(value.AsEntity()));

@@ -20,6 +20,7 @@ public sealed class PlayerGhost : EntityBehavior
     /// x, y, z, yaw.
     private const int SampleSize = 4;
 
+    [BehaviorProperty]
     private float m_sampleRate = 10.0f;
 
     private EntityHandle m_rider = EntityHandle.Invalid;
@@ -42,8 +43,6 @@ public sealed class PlayerGhost : EntityBehavior
 
     public PlayerGhost()
     {
-        Properties.Bind("sampleRate", () => m_sampleRate, v => m_sampleRate = v);
-
         Messages.Subscribe("RunStarted", _ =>
         {
             m_started = true;

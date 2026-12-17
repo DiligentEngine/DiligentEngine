@@ -1,4 +1,5 @@
 using System;
+using Diligent.Animation;
 using Diligent.Core;
 using Diligent.Behavior;
 using Diligent.Engine.Animation;
@@ -21,32 +22,46 @@ public sealed class Pet : EntityBehavior
 {
     private static Random s_choice = Random.FromSystemEntropy();
 
+    [BehaviorProperty]
     private float m_xMin = -12.0f;
 
+    [BehaviorProperty]
     private float m_xMax = -6.0f;
 
+    [BehaviorProperty]
     private float m_zMin = 9.0f;
 
+    [BehaviorProperty]
     private float m_zMax = 13.0f;
 
+    [BehaviorProperty]
     private float m_speed = 0.8f;
 
+    [BehaviorProperty]
     private float m_walkMetres = 0.55f;
 
+    [BehaviorProperty, References(typeof(AnimationClip))]
     private Guid m_walkClip;
 
+    [BehaviorProperty, References(typeof(AnimationClip))]
     private Guid m_idleClip;
 
+    [BehaviorProperty, References(typeof(AnimationClip))]
     private Guid m_sitClip;
 
+    [BehaviorProperty]
     private float m_sitSeconds = 4.0f;
 
+    [BehaviorProperty, References(typeof(AnimationClip))]
     private Guid m_lieClip;
 
+    [BehaviorProperty]
     private float m_lieSeconds = 5.0f;
 
+    [BehaviorProperty, References(typeof(AnimationClip))]
     private Guid m_ownClip;
 
+    [BehaviorProperty]
     private float m_ownSeconds = 3.0f;
 
     private EntityHandle m_model = EntityHandle.Invalid;
@@ -62,28 +77,6 @@ public sealed class Pet : EntityBehavior
 
     /// Seconds left of what it is doing where it stands.
     private float m_left;
-
-    public Pet()
-    {
-        Properties.Bind("xMin", () => m_xMin, v => m_xMin = v);
-        Properties.Bind("xMax", () => m_xMax, v => m_xMax = v);
-        Properties.Bind("zMin", () => m_zMin, v => m_zMin = v);
-        Properties.Bind("zMax", () => m_zMax, v => m_zMax = v);
-        Properties.Bind("speed", () => m_speed, v => m_speed = v);
-        Properties.Bind("walkMetres", () => m_walkMetres, v => m_walkMetres = v);
-        BindClip("walkClip", () => m_walkClip, v => m_walkClip = v);
-        BindClip("idleClip", () => m_idleClip, v => m_idleClip = v);
-        BindClip("sitClip", () => m_sitClip, v => m_sitClip = v);
-        Properties.Bind("sitSeconds", () => m_sitSeconds, v => m_sitSeconds = v);
-        BindClip("lieClip", () => m_lieClip, v => m_lieClip = v);
-        Properties.Bind("lieSeconds", () => m_lieSeconds, v => m_lieSeconds = v);
-        BindClip("ownClip", () => m_ownClip, v => m_ownClip = v);
-        Properties.Bind("ownSeconds", () => m_ownSeconds, v => m_ownSeconds = v);
-    }
-
-    private void BindClip(string name, Func<Guid> read, Action<Guid> write) =>
-        Properties.Bind(name, BehaviorValueKind.Asset,
-            () => BehaviorValue.FromAsset(read()), value => write(value.AsAsset()));
 
     public override void OnStart()
     {

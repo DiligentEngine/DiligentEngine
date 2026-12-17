@@ -6,6 +6,7 @@ using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Input;
 using Diligent.Engine.Physics;
+using Diligent.Physics.Resource;
 using Diligent.Scenes;
 using static Diligent.Core.Math;
 
@@ -15,59 +16,51 @@ using static Diligent.Core.Math;
 /// silent; a run is louder than a walk, and gravel louder than boards, grass softer.
 public sealed class Footsteps : EntityBehavior
 {
-    /// Boards (Surfaces/Wood).
+    [BehaviorProperty, References(typeof(PhysicalMaterial))]
+    [Description("Boards (Surfaces/Wood).")]
     private Guid m_wood;
 
-    /// Flags (Surfaces/Stone).
+    [BehaviorProperty, References(typeof(PhysicalMaterial))]
+    [Description("Flags (Surfaces/Stone).")]
     private Guid m_stone;
 
+    [BehaviorProperty, References(typeof(PhysicalMaterial))]
     private Guid m_gravel;
 
+    [BehaviorProperty, References(typeof(PhysicalMaterial))]
     private Guid m_grass;
 
-    /// Metres a step, sneaking.
+    [BehaviorProperty]
+    [Description("Metres a step, sneaking.")]
     private float m_sneakStride = 0.6f;
 
-    /// Metres a step, walking.
+    [BehaviorProperty]
+    [Description("Metres a step, walking.")]
     private float m_walkStride = 0.8f;
 
-    /// Metres a step, running.
+    [BehaviorProperty]
+    [Description("Metres a step, running.")]
     private float m_runStride = 1.35f;
 
-    /// Faster than this (m/s) is a run.
+    [BehaviorProperty]
+    [Description("Faster than this (m/s) is a run.")]
     private float m_runSpeed = 3.0f;
 
-    /// How loud a walking step is (0..1, on boards).
+    [BehaviorProperty]
+    [Description("How loud a walking step is (0..1, on boards).")]
     private float m_walkNoise = 0.4f;
 
-    /// How loud a running step is (0..1, on boards).
+    [BehaviorProperty]
+    [Description("How loud a running step is (0..1, on boards).")]
     private float m_runNoise = 1.0f;
 
-    /// From the thief's centre down to the floor (m).
+    [BehaviorProperty]
+    [Description("From the thief's centre down to the floor (m).")]
     private float m_footDrop = 0.9f;
 
     private float m_travel;
 
     private int m_take;
-
-    public Footsteps()
-    {
-        BindSurface("wood", () => m_wood, v => m_wood = v);
-        BindSurface("stone", () => m_stone, v => m_stone = v);
-        BindSurface("gravel", () => m_gravel, v => m_gravel = v);
-        BindSurface("grass", () => m_grass, v => m_grass = v);
-        Properties.Bind("sneakStride", () => m_sneakStride, v => m_sneakStride = v);
-        Properties.Bind("walkStride", () => m_walkStride, v => m_walkStride = v);
-        Properties.Bind("runStride", () => m_runStride, v => m_runStride = v);
-        Properties.Bind("runSpeed", () => m_runSpeed, v => m_runSpeed = v);
-        Properties.Bind("walkNoise", () => m_walkNoise, v => m_walkNoise = v);
-        Properties.Bind("runNoise", () => m_runNoise, v => m_runNoise = v);
-        Properties.Bind("footDrop", () => m_footDrop, v => m_footDrop = v);
-    }
-
-    private void BindSurface(string name, Func<Guid> read, Action<Guid> write) =>
-        Properties.Bind(name, BehaviorValueKind.Asset, () => BehaviorValue.FromAsset(read()),
-            value => write(value.AsAsset()));
 
     public override void OnUpdate(float deltaTime)
     {

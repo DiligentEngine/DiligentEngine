@@ -12,17 +12,13 @@ using Diligent.Scenes;
 /// centre stands 2.5 m above their origin).
 public sealed class Hazard : EntityBehavior
 {
+    [BehaviorProperty]
     private float m_radius = 1.1f;
 
+    [BehaviorProperty]
     private float m_touchHeight = 2.6f;
 
     private EntityHandle m_player;
-
-    public Hazard()
-    {
-        Properties.Bind("radius", () => m_radius, v => m_radius = v);
-        Properties.Bind("touchHeight", () => m_touchHeight, v => m_touchHeight = v);
-    }
 
     public override void OnStart() =>
         m_player = Scene?.FindEntityByName("Player") ?? EntityHandle.Invalid;

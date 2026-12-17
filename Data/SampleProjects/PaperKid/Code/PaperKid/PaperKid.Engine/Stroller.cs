@@ -1,4 +1,5 @@
 using System;
+using Diligent.Animation;
 using Diligent.Core;
 using Diligent.Behavior;
 using Diligent.Engine.Animation;
@@ -16,16 +17,22 @@ public sealed class Stroller : EntityBehavior
 {
     private static Random s_where = Random.FromSystemEntropy();
 
+    [BehaviorProperty]
     private float m_xFrom = -30.0f;
 
+    [BehaviorProperty]
     private float m_xTo = 30.0f;
 
+    [BehaviorProperty]
     private float m_speed = 1.4f;
 
+    [BehaviorProperty]
     private float m_pause = 6.0f;
 
+    [BehaviorProperty, References(typeof(AnimationClip))]
     private Guid m_walkClip;
 
+    [BehaviorProperty]
     private float m_walkMetres = 1.3f;
 
     private float m_x;
@@ -33,17 +40,6 @@ public sealed class Stroller : EntityBehavior
     private float m_wait;
 
     private EntityHandle m_model = EntityHandle.Invalid;
-
-    public Stroller()
-    {
-        Properties.Bind("xFrom", () => m_xFrom, v => m_xFrom = v);
-        Properties.Bind("xTo", () => m_xTo, v => m_xTo = v);
-        Properties.Bind("speed", () => m_speed, v => m_speed = v);
-        Properties.Bind("pause", () => m_pause, v => m_pause = v);
-        Properties.Bind("walkClip", BehaviorValueKind.Asset,
-            () => BehaviorValue.FromAsset(m_walkClip), value => m_walkClip = value.AsAsset());
-        Properties.Bind("walkMetres", () => m_walkMetres, v => m_walkMetres = v);
-    }
 
     public override void OnStart()
     {

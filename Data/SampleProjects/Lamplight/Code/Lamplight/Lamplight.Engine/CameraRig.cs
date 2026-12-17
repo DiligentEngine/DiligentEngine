@@ -11,22 +11,28 @@ public sealed class CameraRig : EntityBehavior
 {
     private const float Pi = 3.14159265f;
 
-    /// The thief to follow.
+    [BehaviorProperty]
+    [Description("The thief to follow.")]
     private EntityHandle m_target = EntityHandle.Invalid;
 
-    /// Distance back from the thief, along the floor (m).
+    [BehaviorProperty]
+    [Description("Distance back from the thief, along the floor (m).")]
     private float m_distance = 6.5f;
 
-    /// Height above the thief (m).
+    [BehaviorProperty]
+    [Description("Height above the thief (m).")]
     private float m_height = 7.0f;
 
-    /// Aim this far above the thief's feet (m).
+    [BehaviorProperty]
+    [Description("Aim this far above the thief's feet (m).")]
     private float m_lookHeight = 0.8f;
 
-    /// How quickly it catches up with the thief.
+    [BehaviorProperty]
+    [Description("How quickly it catches up with the thief.")]
     private float m_follow = 6.0f;
 
-    /// How quickly it swings to a new quarter.
+    [BehaviorProperty]
+    [Description("How quickly it swings to a new quarter.")]
     private float m_swing = 7.0f;
 
     /// 0 = looking north (-Z), then quarters clockwise.
@@ -36,17 +42,6 @@ public sealed class CameraRig : EntityBehavior
     private float m_yaw;
 
     private Float3 m_focus = new Float3(0.0f, 0.0f, 0.0f);
-
-    public CameraRig()
-    {
-        Properties.Bind("target", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_target), value => m_target = value.AsEntity());
-        Properties.Bind("distance", () => m_distance, v => m_distance = v);
-        Properties.Bind("height", () => m_height, v => m_height = v);
-        Properties.Bind("lookHeight", () => m_lookHeight, v => m_lookHeight = v);
-        Properties.Bind("follow", () => m_follow, v => m_follow = v);
-        Properties.Bind("swing", () => m_swing, v => m_swing = v);
-    }
 
     public override void OnStart()
     {

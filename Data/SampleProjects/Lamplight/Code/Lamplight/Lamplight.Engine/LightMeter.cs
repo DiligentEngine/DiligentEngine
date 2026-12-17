@@ -14,22 +14,28 @@ using static Diligent.Core.Math;
 /// meter and the guards still read the dark.
 public sealed class LightMeter : EntityBehavior
 {
-    /// Where the light is read, above the thief's centre (m): the chest.
+    [BehaviorProperty]
+    [Description("Where the light is read, above the thief's centre (m): the chest.")]
     private float m_chestHeight = 0.4f;
 
-    /// The light (luminance) that fills half the meter.
+    [BehaviorProperty]
+    [Description("The light (luminance) that fills half the meter.")]
     private float m_halfLight = 0.15f;
 
-    /// How quickly the meter follows the light.
+    [BehaviorProperty]
+    [Description("How quickly the meter follows the light.")]
     private float m_follow = 6.0f;
 
-    /// Below this much light (the meter's 0..1) the glow comes up.
+    [BehaviorProperty]
+    [Description("Below this much light (the meter's 0..1) the glow comes up.")]
     private float m_glowBelow = 0.3f;
 
-    /// The glow's strength in full dark (its EmissiveColor intensity).
+    [BehaviorProperty]
+    [Description("The glow's strength in full dark (its EmissiveColor intensity).")]
     private float m_glowStrength = 0.03f;
 
-    /// How many material slots the figure has.
+    [BehaviorProperty]
+    [Description("How many material slots the figure has.")]
     private int m_slots = 7;
 
     private float m_shown;
@@ -38,16 +44,6 @@ public sealed class LightMeter : EntityBehavior
 
     /// The glow last set.
     private float m_glow = -1.0f;
-
-    public LightMeter()
-    {
-        Properties.Bind("chestHeight", () => m_chestHeight, v => m_chestHeight = v);
-        Properties.Bind("halfLight", () => m_halfLight, v => m_halfLight = v);
-        Properties.Bind("follow", () => m_follow, v => m_follow = v);
-        Properties.Bind("glowBelow", () => m_glowBelow, v => m_glowBelow = v);
-        Properties.Bind("glowStrength", () => m_glowStrength, v => m_glowStrength = v);
-        Properties.Bind("slots", () => m_slots, v => m_slots = v);
-    }
 
     /// How lit, 0..1: the luminance over itself plus `halfLight`, so the dark between the lamps
     /// reads near empty, moonlight about half and standing under a lamp near full.

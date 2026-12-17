@@ -16,10 +16,13 @@ using Diligent.Scenes;
 /// ("RunStarted"), and a new run ("RunRestart") starts it over.
 public sealed class Ghost : EntityBehavior
 {
+    [BehaviorProperty]
     private int m_medal;
 
+    [BehaviorProperty]
     private float m_finishDistance;
 
+    [BehaviorProperty]
     private float m_rampSeconds = 3.0f;
 
     /// The medal's time.
@@ -35,10 +38,6 @@ public sealed class Ghost : EntityBehavior
 
     public Ghost()
     {
-        Properties.Bind("medal", () => m_medal, v => m_medal = v);
-        Properties.Bind("finishDistance", () => m_finishDistance, v => m_finishDistance = v);
-        Properties.Bind("rampSeconds", () => m_rampSeconds, v => m_rampSeconds = v);
-
         Messages.Subscribe("MedalGold", value => Take(0, (int)value.AsInt()));
         Messages.Subscribe("MedalSilver", value => Take(1, (int)value.AsInt()));
         Messages.Subscribe("MedalBronze", value => Take(2, (int)value.AsInt()));

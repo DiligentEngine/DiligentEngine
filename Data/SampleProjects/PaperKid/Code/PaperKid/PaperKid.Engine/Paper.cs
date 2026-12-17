@@ -13,6 +13,7 @@ public sealed class Paper : EntityBehavior
     /// FX/FxPuff: the dust where a paper lands.
     private static readonly Guid FxPuff = new Guid("4853debf-2938-4c6e-aca9-400ca73a47c3");
 
+    [BehaviorProperty]
     private float m_lifetime = 6.0f;
 
     private float m_age;
@@ -21,8 +22,6 @@ public sealed class Paper : EntityBehavior
 
     public Paper()
     {
-        Properties.Bind("lifetime", () => m_lifetime, v => m_lifetime = v);
-
         // A trigger carries the other entity alone; a contact carries the other entity, the point,
         // the normal and the speed, in that order.
         Messages.SubscribeArgs("triggerEnter", args => Send(args[0].AsEntity(), "PaperArrived"));

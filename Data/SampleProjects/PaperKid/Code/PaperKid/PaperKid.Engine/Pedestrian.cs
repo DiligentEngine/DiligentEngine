@@ -1,4 +1,5 @@
 using System;
+using Diligent.Animation;
 using Diligent.Core;
 using Diligent.Behavior;
 using Diligent.Engine.Animation;
@@ -18,14 +19,19 @@ public sealed class Pedestrian : EntityBehavior
 {
     private static Random s_where = Random.FromSystemEntropy();
 
+    [BehaviorProperty]
     private float m_speed = 1.6f;
 
+    [BehaviorProperty]
     private float m_inner = 18.0f;
 
+    [BehaviorProperty]
     private float m_outer = 31.0f;
 
+    [BehaviorProperty, References(typeof(AnimationClip))]
     private Guid m_walkClip;
 
+    [BehaviorProperty]
     private float m_walkMetres = 1.3f;
 
     private bool m_walking;
@@ -37,13 +43,6 @@ public sealed class Pedestrian : EntityBehavior
 
     public Pedestrian()
     {
-        Properties.Bind("speed", () => m_speed, v => m_speed = v);
-        Properties.Bind("inner", () => m_inner, v => m_inner = v);
-        Properties.Bind("outer", () => m_outer, v => m_outer = v);
-        Properties.Bind("walkClip", BehaviorValueKind.Asset,
-            () => BehaviorValue.FromAsset(m_walkClip), value => m_walkClip = value.AsAsset());
-        Properties.Bind("walkMetres", () => m_walkMetres, v => m_walkMetres = v);
-
         Messages.Subscribe("PedestrianSpeed", value =>
         {
             m_speed = value.AsFloat();

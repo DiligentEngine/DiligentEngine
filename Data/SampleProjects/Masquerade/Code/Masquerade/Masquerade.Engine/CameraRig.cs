@@ -14,37 +14,48 @@ public sealed class CameraRig : EntityBehavior
 {
     private const float Pi = 3.14159265f;
 
-    /// The player to follow.
+    [BehaviorProperty]
+    [Description("The player to follow.")]
     private EntityHandle m_target = EntityHandle.Invalid;
 
-    /// Distance back from the player, along the floor (m).
+    [BehaviorProperty]
+    [Description("Distance back from the player, along the floor (m).")]
     private float m_distance = 6.5f;
 
-    /// Height above the player (m).
+    [BehaviorProperty]
+    [Description("Height above the player (m).")]
     private float m_height = 7.0f;
 
-    /// Aim this far above the player's feet (m).
+    [BehaviorProperty]
+    [Description("Aim this far above the player's feet (m).")]
     private float m_lookHeight = 0.8f;
 
-    /// How quickly it catches up with the player.
+    [BehaviorProperty]
+    [Description("How quickly it catches up with the player.")]
     private float m_follow = 6.0f;
 
-    /// How quickly it swings to a new quarter.
+    [BehaviorProperty]
+    [Description("How quickly it swings to a new quarter.")]
     private float m_swing = 7.0f;
 
-    /// Behind the title: distance from the dais (m).
+    [BehaviorProperty]
+    [Description("Behind the title: distance from the dais (m).")]
     private float m_titleDistance = 12.0f;
 
-    /// Behind the title: height above the floor (m).
+    [BehaviorProperty]
+    [Description("Behind the title: height above the floor (m).")]
     private float m_titleHeight = 7.5f;
 
-    /// Behind the title: aim this far above the dais, so it sits below the menu (m).
+    [BehaviorProperty]
+    [Description("Behind the title: aim this far above the dais, so it sits below the menu (m).")]
     private float m_titleLook = 4.0f;
 
-    /// Behind the title: how far it sweeps each side of the dais's front (radians).
+    [BehaviorProperty]
+    [Description("Behind the title: how far it sweeps each side of the dais's front (radians).")]
     private float m_titleSweep = 0.7f;
 
-    /// Behind the title: how fast it sweeps (radians of its cycle a second).
+    [BehaviorProperty]
+    [Description("Behind the title: how fast it sweeps (radians of its cycle a second).")]
     private float m_titleTurn = 0.12f;
 
     /// 0 = looking north (-Z), then quarters clockwise.
@@ -63,19 +74,6 @@ public sealed class CameraRig : EntityBehavior
 
     public CameraRig()
     {
-        Properties.Bind("target", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_target), value => m_target = value.AsEntity());
-        Properties.Bind("distance", () => m_distance, v => m_distance = v);
-        Properties.Bind("height", () => m_height, v => m_height = v);
-        Properties.Bind("lookHeight", () => m_lookHeight, v => m_lookHeight = v);
-        Properties.Bind("follow", () => m_follow, v => m_follow = v);
-        Properties.Bind("swing", () => m_swing, v => m_swing = v);
-        Properties.Bind("titleDistance", () => m_titleDistance, v => m_titleDistance = v);
-        Properties.Bind("titleHeight", () => m_titleHeight, v => m_titleHeight = v);
-        Properties.Bind("titleLook", () => m_titleLook, v => m_titleLook = v);
-        Properties.Bind("titleSweep", () => m_titleSweep, v => m_titleSweep = v);
-        Properties.Bind("titleTurn", () => m_titleTurn, v => m_titleTurn = v);
-
         Messages.Subscribe("Follow", value => Follow(value.AsEntity()));
         Messages.Subscribe("TitleView", value => TitleView(value.AsFloat()));
     }

@@ -10,12 +10,16 @@ using static Diligent.Core.Math;
 /// Tools/course.py at the course line's end, facing up the course, with its course's times.
 public sealed class Finish : EntityBehavior
 {
+    [BehaviorProperty]
     private float m_heading;
 
+    [BehaviorProperty]
     private float m_gold = 50.0f;
 
+    [BehaviorProperty]
     private float m_silver = 56.0f;
 
+    [BehaviorProperty]
     private float m_bronze = 64.0f;
 
     private EntityHandle m_rider = EntityHandle.Invalid;
@@ -28,11 +32,6 @@ public sealed class Finish : EntityBehavior
 
     public Finish()
     {
-        Properties.Bind("heading", () => m_heading, v => m_heading = v);
-        Properties.Bind("gold", () => m_gold, v => m_gold = v);
-        Properties.Bind("silver", () => m_silver, v => m_silver = v);
-        Properties.Bind("bronze", () => m_bronze, v => m_bronze = v);
-
         // A new run: the line waits for the rider again.
         Messages.Subscribe("RunRestart", _ =>
         {

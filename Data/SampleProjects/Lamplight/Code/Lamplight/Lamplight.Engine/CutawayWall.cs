@@ -10,45 +10,39 @@ using Diligent.Scenes;
 /// keeps casting its whole shadow, so what is behind it stays as dark as it was.
 public sealed class CutawayWall : EntityBehavior
 {
-    /// The camera.
+    [BehaviorProperty]
+    [Description("The camera.")]
     private EntityHandle m_camera = EntityHandle.Invalid;
 
-    /// The thief.
+    [BehaviorProperty]
+    [Description("The thief.")]
     private EntityHandle m_thief = EntityHandle.Invalid;
 
-    /// The piece's face direction (its normal), x.
+    [BehaviorProperty]
+    [Description("The piece's face direction (its normal), x.")]
     private float m_normalX;
 
-    /// The piece's face direction (its normal), z.
+    [BehaviorProperty]
+    [Description("The piece's face direction (its normal), z.")]
     private float m_normalZ = 1.0f;
 
-    /// Half the piece's length along its face (m).
+    [BehaviorProperty]
+    [Description("Half the piece's length along its face (m).")]
     private float m_halfLength = 1.0f;
 
-    /// How much wider than the piece the line may pass and still fade it (m).
+    [BehaviorProperty]
+    [Description("How much wider than the piece the line may pass and still fade it (m).")]
     private float m_margin = 1.0f;
 
-    /// How far it fades while in the way (1 = gone).
+    [BehaviorProperty]
+    [Description("How far it fades while in the way (1 = gone).")]
     private float m_cutaway = 0.85f;
 
-    /// How quickly it fades in or out (per second).
+    [BehaviorProperty]
+    [Description("How quickly it fades in or out (per second).")]
     private float m_speed = 4.0f;
 
     private float m_fade;
-
-    public CutawayWall()
-    {
-        Properties.Bind("camera", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_camera), value => m_camera = value.AsEntity());
-        Properties.Bind("thief", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_thief), value => m_thief = value.AsEntity());
-        Properties.Bind("normalX", () => m_normalX, v => m_normalX = v);
-        Properties.Bind("normalZ", () => m_normalZ, v => m_normalZ = v);
-        Properties.Bind("halfLength", () => m_halfLength, v => m_halfLength = v);
-        Properties.Bind("margin", () => m_margin, v => m_margin = v);
-        Properties.Bind("cutaway", () => m_cutaway, v => m_cutaway = v);
-        Properties.Bind("speed", () => m_speed, v => m_speed = v);
-    }
 
     public override void OnUpdate(float deltaTime)
     {

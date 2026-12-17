@@ -71,36 +71,52 @@ public sealed class Bike : EntityBehavior
     /// The pitch each sound is nudged by, so repeats do not sound the same.
     private static Random s_pitch = Random.FromSystemEntropy();
 
+    [BehaviorProperty]
     private float m_maxSpeed = 11.0f;
 
+    [BehaviorProperty]
     private float m_reverseSpeed = 3.5f;
 
+    [BehaviorProperty]
     private float m_acceleration = 10.0f;
 
+    [BehaviorProperty]
     private float m_braking = 22.0f;
 
+    [BehaviorProperty]
     private float m_coastDeceleration = 5.0f;
 
+    [BehaviorProperty]
     private float m_turnSpeedDegrees = 120.0f;
 
+    [BehaviorProperty]
     private float m_minSteerFraction = 0.3f;
 
+    [BehaviorProperty]
     private float m_throwSpeed = 9.0f;
 
+    [BehaviorProperty]
     private float m_throwArc = 0.55f;
 
+    [BehaviorProperty]
     private float m_autoAim = 0.85f;
 
+    [BehaviorProperty]
     private float m_aimRange = 16.0f;
 
+    [BehaviorProperty]
     private int m_zoneGroup = 2;
 
+    [BehaviorProperty]
     private float m_crashTime = 1.5f;
 
+    [BehaviorProperty]
     private float m_crashControl = 0.25f;
 
+    [BehaviorProperty]
     private float m_knockback = 4.0f;
 
+    [BehaviorProperty]
     private float m_maxLean = 14.0f;
 
     /// Radians; 0 faces +Z.
@@ -140,23 +156,6 @@ public sealed class Bike : EntityBehavior
 
     public Bike()
     {
-        Properties.Bind("maxSpeed", () => m_maxSpeed, v => m_maxSpeed = v);
-        Properties.Bind("reverseSpeed", () => m_reverseSpeed, v => m_reverseSpeed = v);
-        Properties.Bind("acceleration", () => m_acceleration, v => m_acceleration = v);
-        Properties.Bind("braking", () => m_braking, v => m_braking = v);
-        Properties.Bind("coastDeceleration", () => m_coastDeceleration, v => m_coastDeceleration = v);
-        Properties.Bind("turnSpeedDegrees", () => m_turnSpeedDegrees, v => m_turnSpeedDegrees = v);
-        Properties.Bind("minSteerFraction", () => m_minSteerFraction, v => m_minSteerFraction = v);
-        Properties.Bind("throwSpeed", () => m_throwSpeed, v => m_throwSpeed = v);
-        Properties.Bind("throwArc", () => m_throwArc, v => m_throwArc = v);
-        Properties.Bind("autoAim", () => m_autoAim, v => m_autoAim = v);
-        Properties.Bind("aimRange", () => m_aimRange, v => m_aimRange = v);
-        Properties.Bind("zoneGroup", () => m_zoneGroup, v => m_zoneGroup = v);
-        Properties.Bind("crashTime", () => m_crashTime, v => m_crashTime = v);
-        Properties.Bind("crashControl", () => m_crashControl, v => m_crashControl = v);
-        Properties.Bind("knockback", () => m_knockback, v => m_knockback = v);
-        Properties.Bind("maxLean", () => m_maxLean, v => m_maxLean = v);
-
         Messages.Subscribe("PapersLeft", value => m_papers = (int)value.AsInt());
         Messages.Subscribe("Crashed", Crashed);
         Messages.Subscribe("QuotaMet", _ => QuotaMet());

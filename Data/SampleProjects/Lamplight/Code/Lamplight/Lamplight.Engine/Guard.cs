@@ -35,52 +35,69 @@ public sealed class Guard : EntityBehavior
 
     private const int Search = 3;
 
-    /// The thief.
+    [BehaviorProperty]
+    [Description("The thief.")]
     private EntityHandle m_thief = EntityHandle.Invalid;
 
-    /// The round: its children are the points walked in turn.
+    [BehaviorProperty]
+    [Description("The round: its children are the points walked in turn.")]
     private EntityHandle m_route = EntityHandle.Invalid;
 
-    /// The lantern's spot light (a child): its cone and range are what he sees.
+    [BehaviorProperty]
+    [Description("The lantern's spot light (a child): its cone and range are what he sees.")]
     private EntityHandle m_lantern = EntityHandle.Invalid;
 
-    /// The meter over his head (a GUI billboard: a mark and a bar).
+    [BehaviorProperty]
+    [Description("The meter over his head (a GUI billboard: a mark and a bar).")]
     private EntityHandle m_meter = EntityHandle.Invalid;
 
-    /// Walking speed (m/s): the Walk clip's.
+    [BehaviorProperty]
+    [Description("Walking speed (m/s): the Walk clip's.")]
     private float m_walkSpeed = 1.2f;
 
-    /// Running speed (m/s): the Run clip's.
+    [BehaviorProperty]
+    [Description("Running speed (m/s): the Run clip's.")]
     private float m_runSpeed = 4.0f;
 
-    /// Eye height (m).
+    [BehaviorProperty]
+    [Description("Eye height (m).")]
     private float m_eyeHeight = 1.6f;
 
-    /// Seconds to see a fully lit thief at arm's length.
+    [BehaviorProperty]
+    [Description("Seconds to see a fully lit thief at arm's length.")]
     private float m_noticeSeconds = 1.2f;
 
-    /// The light (luminance) that counts as half lit.
+    [BehaviorProperty]
+    [Description("The light (luminance) that counts as half lit.")]
     private float m_halfLight = 0.15f;
 
-    /// How fast awareness drains, unseen (per second).
+    [BehaviorProperty]
+    [Description("How fast awareness drains, unseen (per second).")]
     private float m_forget = 0.4f;
 
-    /// Catches the thief within this (m).
+    [BehaviorProperty]
+    [Description("Catches the thief within this (m).")]
     private float m_catchDistance = 1.0f;
 
-    /// How far away a noise of loudness 1 is heard (m).
+    [BehaviorProperty]
+    [Description("How far away a noise of loudness 1 is heard (m).")]
     private float m_hearing = 14.0f;
 
-    /// Seconds spent looking round at a searched place.
+    [BehaviorProperty]
+    [Description("Seconds spent looking round at a searched place.")]
     private float m_searchSeconds = 4.0f;
 
-    /// Within this (m) he feels the thief, cone or no cone: bumped into, he notices.
+    [BehaviorProperty]
+    [Description("Within this (m) he feels the thief, cone or no cone: bumped into, he notices.")]
     private float m_touch = 1.2f;
 
-    /// Seconds after a catch the guards leave the thief be (he is back at his checkpoint).
+    [BehaviorProperty]
+    [Description("Seconds after a catch the guards leave the thief be (he is back at his "
+        + "checkpoint).")]
     private float m_grace = 3.0f;
 
-    /// The guards' collision group: their own rays look past it.
+    [BehaviorProperty]
+    [Description("The guards' collision group: their own rays look past it.")]
     private int m_group = 2;
 
     private int m_state = Patrol;
@@ -105,27 +122,6 @@ public sealed class Guard : EntityBehavior
 
     public Guard()
     {
-        Properties.Bind("thief", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_thief), value => m_thief = value.AsEntity());
-        Properties.Bind("route", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_route), value => m_route = value.AsEntity());
-        Properties.Bind("lantern", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_lantern), value => m_lantern = value.AsEntity());
-        Properties.Bind("meter", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_meter), value => m_meter = value.AsEntity());
-        Properties.Bind("walkSpeed", () => m_walkSpeed, v => m_walkSpeed = v);
-        Properties.Bind("runSpeed", () => m_runSpeed, v => m_runSpeed = v);
-        Properties.Bind("eyeHeight", () => m_eyeHeight, v => m_eyeHeight = v);
-        Properties.Bind("noticeSeconds", () => m_noticeSeconds, v => m_noticeSeconds = v);
-        Properties.Bind("halfLight", () => m_halfLight, v => m_halfLight = v);
-        Properties.Bind("forget", () => m_forget, v => m_forget = v);
-        Properties.Bind("catchDistance", () => m_catchDistance, v => m_catchDistance = v);
-        Properties.Bind("hearing", () => m_hearing, v => m_hearing = v);
-        Properties.Bind("searchSeconds", () => m_searchSeconds, v => m_searchSeconds = v);
-        Properties.Bind("touch", () => m_touch, v => m_touch = v);
-        Properties.Bind("grace", () => m_grace, v => m_grace = v);
-        Properties.Bind("group", () => m_group, v => m_group = v);
-
         Messages.Subscribe("Noise", value => Noise(value.AsFloat4()));
         Messages.Subscribe("Caught", _ => StandDown());
     }

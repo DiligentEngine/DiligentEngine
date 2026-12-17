@@ -22,24 +22,34 @@ using Particles;
 /// ("RunRestart") puts it back to wait.
 public sealed class Avalanche : EntityBehavior
 {
+    [BehaviorProperty]
     private EntityHandle m_course = EntityHandle.Invalid;
 
+    [BehaviorProperty]
     private float m_release = 300.0f;
 
+    [BehaviorProperty]
     private float m_lead = 35.0f;
 
+    [BehaviorProperty]
     private float m_startSpeed = 15.0f;
 
+    [BehaviorProperty]
     private float m_topSpeed = 22.5f;
 
+    [BehaviorProperty]
     private float m_gather = 3.0f;
 
+    [BehaviorProperty]
     private float m_reach = 4.0f;
 
+    [BehaviorProperty]
     private float m_passSeconds = 2.5f;
 
+    [BehaviorProperty]
     private float m_hearFrom = 60.0f;
 
+    [BehaviorProperty]
     private float m_rumbleVolume = 0.9f;
 
     private EntityHandle m_rider = EntityHandle.Invalid;
@@ -59,18 +69,6 @@ public sealed class Avalanche : EntityBehavior
 
     public Avalanche()
     {
-        Properties.Bind("course", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_course), value => m_course = value.AsEntity());
-        Properties.Bind("release", () => m_release, v => m_release = v);
-        Properties.Bind("lead", () => m_lead, v => m_lead = v);
-        Properties.Bind("startSpeed", () => m_startSpeed, v => m_startSpeed = v);
-        Properties.Bind("topSpeed", () => m_topSpeed, v => m_topSpeed = v);
-        Properties.Bind("gather", () => m_gather, v => m_gather = v);
-        Properties.Bind("reach", () => m_reach, v => m_reach = v);
-        Properties.Bind("passSeconds", () => m_passSeconds, v => m_passSeconds = v);
-        Properties.Bind("hearFrom", () => m_hearFrom, v => m_hearFrom = v);
-        Properties.Bind("rumbleVolume", () => m_rumbleVolume, v => m_rumbleVolume = v);
-
         // Over the line: the snow settles behind the rider.
         Messages.Subscribe("RunFinished", _ =>
         {

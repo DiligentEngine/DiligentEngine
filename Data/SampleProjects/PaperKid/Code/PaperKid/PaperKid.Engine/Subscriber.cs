@@ -33,13 +33,13 @@ public sealed class Subscriber : EntityBehavior
     /// played five times.
     private static Random s_pitch = Random.FromSystemEntropy();
 
+    [BehaviorProperty]
     private int m_value = 100;
 
     private bool m_delivered;
 
     public Subscriber()
     {
-        Properties.Bind("value", () => m_value, v => m_value = v);
         Messages.Subscribe("PaperArrived", OnPaperArrived);
     }
 

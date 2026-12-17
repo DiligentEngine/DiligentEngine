@@ -18,24 +18,34 @@ using static Diligent.Core.Math;
 /// damped.
 public sealed class Gate : EntityBehavior
 {
+    [BehaviorProperty]
     private int m_index;
 
+    [BehaviorProperty]
     private float m_halfWidth = 4.0f;
 
+    [BehaviorProperty]
     private float m_heading;
 
+    [BehaviorProperty]
     private float m_brushAlong = 0.9f;
 
+    [BehaviorProperty]
     private float m_brushOut = 0.8f;
 
+    [BehaviorProperty]
     private float m_brushIn = 0.4f;
 
+    [BehaviorProperty]
     private float m_brushPush = 0.05f;
 
+    [BehaviorProperty]
     private float m_flagSpring = 0.9f;
 
+    [BehaviorProperty]
     private float m_flagDamping = 0.15f;
 
+    [BehaviorProperty]
     private float m_flagReach = 0.3f;
 
     private EntityHandle m_rider = EntityHandle.Invalid;
@@ -66,17 +76,6 @@ public sealed class Gate : EntityBehavior
 
     public Gate()
     {
-        Properties.Bind("index", () => m_index, v => m_index = v);
-        Properties.Bind("halfWidth", () => m_halfWidth, v => m_halfWidth = v);
-        Properties.Bind("heading", () => m_heading, v => m_heading = v);
-        Properties.Bind("brushAlong", () => m_brushAlong, v => m_brushAlong = v);
-        Properties.Bind("brushOut", () => m_brushOut, v => m_brushOut = v);
-        Properties.Bind("brushIn", () => m_brushIn, v => m_brushIn = v);
-        Properties.Bind("brushPush", () => m_brushPush, v => m_brushPush = v);
-        Properties.Bind("flagSpring", () => m_flagSpring, v => m_flagSpring = v);
-        Properties.Bind("flagDamping", () => m_flagDamping, v => m_flagDamping = v);
-        Properties.Bind("flagReach", () => m_flagReach, v => m_flagReach = v);
-
         // A new run: the gate waits for the rider again.
         Messages.Subscribe("RunRestart", _ =>
         {

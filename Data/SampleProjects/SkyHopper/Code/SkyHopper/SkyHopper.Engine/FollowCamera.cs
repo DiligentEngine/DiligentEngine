@@ -17,11 +17,22 @@ public sealed class FollowCamera : EntityBehavior
     /// game code will meet.
     private static Random s_jitter = Random.FromSystemEntropy();
 
+    [BehaviorProperty]
     private EntityHandle m_target;
+
+    [BehaviorProperty]
     private float m_distance = 11.0f;
+
+    [BehaviorProperty]
     private float m_height = 6.0f;
+
+    [BehaviorProperty]
     private float m_lookHeight = 1.0f;
+
+    [BehaviorProperty]
     private float m_positionSmoothing = 5.0f;
+
+    [BehaviorProperty]
     private float m_shakeDecay = 6.0f;
 
     /// The shake's strength now (m), set by "Shake" and decaying to nothing.
@@ -32,15 +43,6 @@ public sealed class FollowCamera : EntityBehavior
 
     public FollowCamera()
     {
-        Properties.Bind("target", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_target), v => m_target = v.AsEntity());
-        Properties.Bind("distance", () => m_distance, v => m_distance = v);
-        Properties.Bind("height", () => m_height, v => m_height = v);
-        Properties.Bind("lookHeight", () => m_lookHeight, v => m_lookHeight = v);
-        Properties.Bind("positionSmoothing", () => m_positionSmoothing,
-            v => m_positionSmoothing = v);
-        Properties.Bind("shakeDecay", () => m_shakeDecay, v => m_shakeDecay = v);
-
         // Something jolted the view: a hit, a landing from high up. Strength in metres.
         Messages.Subscribe("Shake", value =>
         {

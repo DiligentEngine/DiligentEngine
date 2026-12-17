@@ -1,4 +1,5 @@
 using Diligent.Behavior;
+using Diligent.Core;
 using Diligent.Engine.Behavior;
 using Diligent.Scenes;
 
@@ -6,14 +7,12 @@ using Diligent.Scenes;
 /// game (Lamplight) ends the level if he carries the target, or tells him to find it.
 public sealed class Exit : EntityBehavior
 {
-    /// The thief.
+    [BehaviorProperty]
+    [Description("The thief.")]
     private EntityHandle m_thief = EntityHandle.Invalid;
 
     public Exit()
     {
-        Properties.Bind("thief", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_thief), value => m_thief = value.AsEntity());
-
         // A trigger carries the other entity alone.
         Messages.SubscribeArgs("triggerEnter", args => TriggerEnter(args[0].AsEntity()));
     }

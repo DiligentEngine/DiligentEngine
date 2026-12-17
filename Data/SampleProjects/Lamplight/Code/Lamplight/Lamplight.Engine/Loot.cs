@@ -10,33 +10,28 @@ using static Diligent.Core.Math;
 /// (Lamplight) knows the thief may now leave by the exit.
 public sealed class Loot : EntityBehavior
 {
-    /// The thief.
+    [BehaviorProperty]
+    [Description("The thief.")]
     private EntityHandle m_thief = EntityHandle.Invalid;
 
-    /// What it is worth.
+    [BehaviorProperty]
+    [Description("What it is worth.")]
     private int m_value = 10;
 
-    /// The level's target: carried to the exit, it ends the level.
+    [BehaviorProperty]
+    [Description("The level's target: carried to the exit, it ends the level.")]
     private bool m_target;
 
-    /// How near the thief takes it (m).
+    [BehaviorProperty]
+    [Description("How near the thief takes it (m).")]
     private float m_reach = 0.9f;
 
-    /// How fast it turns, to catch the eye (turns a second).
+    [BehaviorProperty]
+    [Description("How fast it turns, to catch the eye (turns a second).")]
     private float m_spin = 0.6f;
 
     /// Degrees.
     private float m_turn;
-
-    public Loot()
-    {
-        Properties.Bind("thief", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_thief), value => m_thief = value.AsEntity());
-        Properties.Bind("value", () => m_value, v => m_value = v);
-        Properties.Bind("target", () => m_target, v => m_target = v);
-        Properties.Bind("reach", () => m_reach, v => m_reach = v);
-        Properties.Bind("spin", () => m_spin, v => m_spin = v);
-    }
 
     public override void OnUpdate(float deltaTime)
     {

@@ -42,31 +42,41 @@ public sealed class Guest : EntityBehavior
 
     private static Random s_random = Random.FromSystemEntropy();
 
-    /// The places guests wander to: its children.
+    [BehaviorProperty("spots")]
+    [Description("The places guests wander to: its children.")]
     private EntityHandle m_spotsRoot = EntityHandle.Invalid;
 
-    /// The players guests make way for: its children.
+    [BehaviorProperty]
+    [Description("The players guests make way for: its children.")]
     private EntityHandle m_players = EntityHandle.Invalid;
 
-    /// How near a player coming at a standing guest makes it step aside (m).
+    [BehaviorProperty]
+    [Description("How near a player coming at a standing guest makes it step aside (m).")]
     private float m_makeWayRange = 1.3f;
 
-    /// Walking speed (m/s): the Walk clip's.
+    [BehaviorProperty]
+    [Description("Walking speed (m/s): the Walk clip's.")]
     private float m_walkSpeed = 1.0f;
 
-    /// How far from a place a guest stands (m), so groups spread round it.
+    [BehaviorProperty]
+    [Description("How far from a place a guest stands (m), so groups spread round it.")]
     private float m_spread = 2.0f;
 
-    /// Shortest stop at a place (s).
+    [BehaviorProperty]
+    [Description("Shortest stop at a place (s).")]
     private float m_stayMin = 8.0f;
 
-    /// Longest stop at a place (s).
+    [BehaviorProperty]
+    [Description("Longest stop at a place (s).")]
     private float m_stayMax = 24.0f;
 
-    /// How often the next place is a near one (0 to 1).
+    [BehaviorProperty]
+    [Description("How often the next place is a near one (0 to 1).")]
     private float m_nearChance = 0.85f;
 
-    /// What the guest is doing (0 idle, 1 walk, 2 talk, 3 dance): the clip it plays. Replicated.
+    [BehaviorProperty(Replicated = true)]
+    [Description("What the guest is doing (0 idle, 1 walk, 2 talk, 3 dance): the clip it plays. "
+        + "Replicated.")]
     private int m_activity;
 
     private int m_cue = StrollCue;
@@ -118,18 +128,6 @@ public sealed class Guest : EntityBehavior
 
     public Guest()
     {
-        Properties.Bind("spots", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_spotsRoot), value => m_spotsRoot = value.AsEntity());
-        Properties.Bind("players", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_players), value => m_players = value.AsEntity());
-        Properties.Bind("makeWayRange", () => m_makeWayRange, v => m_makeWayRange = v);
-        Properties.Bind("walkSpeed", () => m_walkSpeed, v => m_walkSpeed = v);
-        Properties.Bind("spread", () => m_spread, v => m_spread = v);
-        Properties.Bind("stayMin", () => m_stayMin, v => m_stayMin = v);
-        Properties.Bind("stayMax", () => m_stayMax, v => m_stayMax = v);
-        Properties.Bind("nearChance", () => m_nearChance, v => m_nearChance = v);
-        Properties.Bind("activity", () => m_activity, v => m_activity = v, replicated: true);
-
         Messages.Subscribe("Cue", value => Cue((int)value.AsInt()));
         Messages.Subscribe("Approach", value => Approach(value.AsFloat3()));
         Messages.Subscribe("Resume", _ => Resume());

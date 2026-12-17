@@ -26,28 +26,30 @@ public sealed class Coin : EntityBehavior
 
     private static float s_lookNearest;
 
+    [BehaviorProperty]
     private float m_radius = 1.3f;
+
+    [BehaviorProperty]
     private float m_spinSpeed = 3.0f;
+
+    [BehaviorProperty]
     private float m_bobHeight = 0.2f;
+
+    [BehaviorProperty]
     private int m_value = 1;
+
+    [BehaviorProperty]
     private float m_lookRadius = 7.0f;
+
+    [BehaviorProperty]
     private float m_lookTurn = 55.0f;
+
+    [BehaviorProperty]
     private float m_lookPitch = 35.0f;
 
     private EntityHandle m_player;
     private Float3 m_home;
     private float m_time;
-
-    public Coin()
-    {
-        Properties.Bind("radius", () => m_radius, v => m_radius = v);
-        Properties.Bind("spinSpeed", () => m_spinSpeed, v => m_spinSpeed = v);
-        Properties.Bind("bobHeight", () => m_bobHeight, v => m_bobHeight = v);
-        Properties.Bind("value", () => m_value, v => m_value = v);
-        Properties.Bind("lookRadius", () => m_lookRadius, v => m_lookRadius = v);
-        Properties.Bind("lookTurn", () => m_lookTurn, v => m_lookTurn = v);
-        Properties.Bind("lookPitch", () => m_lookPitch, v => m_lookPitch = v);
-    }
 
     public override void OnStart()
     {

@@ -1,5 +1,6 @@
 using System;
 using Diligent.Behavior;
+using Diligent.Core;
 using Diligent.Engine.Audio;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Run;
@@ -27,16 +28,20 @@ public sealed class Orchestra : EntityBehavior
 
     private static readonly Guid DanceMusic = new Guid("e40044f8-8b57-46d5-827d-3d94c63b6ea2");
 
-    /// Seconds of strolling.
+    [BehaviorProperty]
+    [Description("Seconds of strolling.")]
     private float m_strollSeconds = 40.0f;
 
-    /// Seconds of gathering to talk.
+    [BehaviorProperty]
+    [Description("Seconds of gathering to talk.")]
     private float m_gatherSeconds = 20.0f;
 
-    /// Seconds of dancing.
+    [BehaviorProperty]
+    [Description("Seconds of dancing.")]
     private float m_danceSeconds = 25.0f;
 
-    /// The cue playing now (0 stroll, 1 gather, 2 dance). Replicated.
+    [BehaviorProperty(Replicated = true)]
+    [Description("The cue playing now (0 stroll, 1 gather, 2 dance). Replicated.")]
     private int m_cue;
 
     private float m_left;
@@ -44,14 +49,6 @@ public sealed class Orchestra : EntityBehavior
     private int m_told = -1;
 
     private int m_step;
-
-    public Orchestra()
-    {
-        Properties.Bind("strollSeconds", () => m_strollSeconds, v => m_strollSeconds = v);
-        Properties.Bind("gatherSeconds", () => m_gatherSeconds, v => m_gatherSeconds = v);
-        Properties.Bind("danceSeconds", () => m_danceSeconds, v => m_danceSeconds = v);
-        Properties.Bind("cue", () => m_cue, v => m_cue = v, replicated: true);
-    }
 
     private bool IsClient => FindService<NetworkController>()?.IsClient ?? false;
 

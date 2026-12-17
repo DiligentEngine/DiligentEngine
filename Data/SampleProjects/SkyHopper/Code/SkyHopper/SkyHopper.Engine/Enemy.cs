@@ -29,14 +29,31 @@ public sealed class Enemy : EntityBehavior
     /// Audio/impactSoft_heavy_000 (Kenney Impact Sounds, CC0): an enemy stomped flat.
     private static readonly Guid SquashSound = new Guid("4d675143-944b-44ef-a561-a1e5d69a4922");
 
+    [BehaviorProperty]
     private float m_patrolDistance = 3.0f;
+
+    [BehaviorProperty]
     private float m_speed = 2.0f;
+
+    [BehaviorProperty]
     private float m_radius = 1.1f;
+
+    [BehaviorProperty]
     private float m_touchHeight = 1.8f;
+
+    [BehaviorProperty]
     private float m_stompSpeed = 1.0f;
+
+    [BehaviorProperty]
     private string m_walkClip = string.Empty;
+
+    [BehaviorProperty]
     private float m_hoverHeight;
+
+    [BehaviorProperty]
     private float m_hoverSpeed = 2.0f;
+
+    [BehaviorProperty]
     private bool m_patrolAlongZ;
 
     private EntityHandle m_player;
@@ -45,19 +62,6 @@ public sealed class Enemy : EntityBehavior
     private float m_direction = 1.0f;
     private float m_lastPlayerY;
     private float m_time;
-
-    public Enemy()
-    {
-        Properties.Bind("patrolDistance", () => m_patrolDistance, v => m_patrolDistance = v);
-        Properties.Bind("speed", () => m_speed, v => m_speed = v);
-        Properties.Bind("radius", () => m_radius, v => m_radius = v);
-        Properties.Bind("touchHeight", () => m_touchHeight, v => m_touchHeight = v);
-        Properties.Bind("stompSpeed", () => m_stompSpeed, v => m_stompSpeed = v);
-        Properties.Bind("walkClip", () => m_walkClip, v => m_walkClip = v);
-        Properties.Bind("hoverHeight", () => m_hoverHeight, v => m_hoverHeight = v);
-        Properties.Bind("hoverSpeed", () => m_hoverSpeed, v => m_hoverSpeed = v);
-        Properties.Bind("patrolAlongZ", () => m_patrolAlongZ, v => m_patrolAlongZ = v);
-    }
 
     public override void OnStart()
     {

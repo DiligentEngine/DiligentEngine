@@ -20,26 +20,27 @@ public sealed class Pickup : EntityBehavior
     /// Audio/powerUp7 (Kenney Digital Audio, CC0), played higher than a coin's.
     private static readonly Guid TakenSound = new Guid("35a2d742-1c8b-4f6e-9782-9a6cc528010b");
 
+    [BehaviorProperty]
     private string m_takenEvent = "LifeCollected";
+
+    [BehaviorProperty]
     private int m_value = 1;
+
+    [BehaviorProperty]
     private float m_radius = 1.3f;
+
+    [BehaviorProperty]
     private float m_spinSpeed = 2.0f;
+
+    [BehaviorProperty]
     private float m_bobHeight = 0.25f;
+
+    [BehaviorProperty]
     private float m_chimePitch = 1.3f;
 
     private EntityHandle m_player;
     private Float3 m_home;
     private float m_time;
-
-    public Pickup()
-    {
-        Properties.Bind("takenEvent", () => m_takenEvent, v => m_takenEvent = v);
-        Properties.Bind("value", () => m_value, v => m_value = v);
-        Properties.Bind("radius", () => m_radius, v => m_radius = v);
-        Properties.Bind("spinSpeed", () => m_spinSpeed, v => m_spinSpeed = v);
-        Properties.Bind("bobHeight", () => m_bobHeight, v => m_bobHeight = v);
-        Properties.Bind("chimePitch", () => m_chimePitch, v => m_chimePitch = v);
-    }
 
     public override void OnStart()
     {

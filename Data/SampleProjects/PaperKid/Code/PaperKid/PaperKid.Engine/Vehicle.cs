@@ -10,8 +10,10 @@ using static Diligent.Core.Math;
 /// Level sets the speed ("TrafficSpeed").
 public sealed class Vehicle : EntityBehavior
 {
+    [BehaviorProperty]
     private int m_direction = 1;
 
+    [BehaviorProperty]
     private float m_speed = 6.0f;
 
     private int m_corner;
@@ -20,8 +22,6 @@ public sealed class Vehicle : EntityBehavior
 
     public Vehicle()
     {
-        Properties.Bind("direction", () => m_direction, v => m_direction = v);
-        Properties.Bind("speed", () => m_speed, v => m_speed = v);
         Messages.Subscribe("TrafficSpeed", value =>
         {
             m_speed = value.AsFloat();

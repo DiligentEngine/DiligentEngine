@@ -8,20 +8,16 @@ using Diligent.Scenes;
 /// the rider stays a few seconds long.
 public sealed class TrackMark : EntityBehavior
 {
+    [BehaviorProperty]
     private float m_life = 6.0f;
 
+    [BehaviorProperty]
     private float m_fade = 2.0f;
 
     private float m_age;
 
     /// The decal's alpha as authored, read at the first update.
     private float m_alpha = -1.0f;
-
-    public TrackMark()
-    {
-        Properties.Bind("life", () => m_life, v => m_life = v);
-        Properties.Bind("fade", () => m_fade, v => m_fade = v);
-    }
 
     public override void OnUpdate(float deltaTime)
     {

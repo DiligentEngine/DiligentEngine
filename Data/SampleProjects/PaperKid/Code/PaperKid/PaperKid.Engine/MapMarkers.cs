@@ -17,12 +17,16 @@ public sealed class MapMarkers : EntityBehavior
     /// The HUD has this many subscriber dots (map-sub-0 ...).
     private const int Dots = 8;
 
+    [BehaviorProperty]
     private EntityHandle m_bike = EntityHandle.Invalid;
 
+    [BehaviorProperty]
     private float m_span = 84.0f;
 
+    [BehaviorProperty]
     private float m_mapSize = 200.0f;
 
+    [BehaviorProperty]
     private int m_zoneGroup = 2;
 
     private readonly List<EntityHandle> m_zones = [];
@@ -31,15 +35,6 @@ public sealed class MapMarkers : EntityBehavior
     private readonly List<int> m_waiting = [];
 
     private bool m_found;
-
-    public MapMarkers()
-    {
-        Properties.Bind("bike", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_bike), value => m_bike = value.AsEntity());
-        Properties.Bind("span", () => m_span, v => m_span = v);
-        Properties.Bind("mapSize", () => m_mapSize, v => m_mapSize = v);
-        Properties.Bind("zoneGroup", () => m_zoneGroup, v => m_zoneGroup = v);
-    }
 
     /// The TOP SCREEN FIRST, then anywhere: a HUD just replaced is still in the tree while it
     /// leaves, with the same ids, and would be found first.

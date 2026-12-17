@@ -7,21 +7,17 @@ using static Diligent.Core.Math;
 /// seconds long, `height` metres from the middle to either end.
 public sealed class Bobber : EntityBehavior
 {
-    /// Metres from the middle of the bob to either end.
+    [BehaviorProperty]
+    [Description("Metres from the middle of the bob to either end.")]
     private float m_height = 0.25f;
 
-    /// Seconds for one whole bob.
+    [BehaviorProperty]
+    [Description("Seconds for one whole bob.")]
     private float m_period = 2.0f;
 
     private Float3 m_base;
 
     private float m_time;
-
-    public Bobber()
-    {
-        Properties.Bind("height", () => m_height, v => m_height = v);
-        Properties.Bind("period", () => m_period, v => m_period = v);
-    }
 
     public override void OnStart()
     {

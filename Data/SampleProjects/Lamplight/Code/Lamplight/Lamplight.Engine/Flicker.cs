@@ -9,21 +9,17 @@ using static Diligent.Core.Math;
 /// torch put out, Lamp) it stays off.
 public sealed class Flicker : EntityBehavior
 {
-    /// How far the intensity wanders, as a share of its own.
+    [BehaviorProperty]
+    [Description("How far the intensity wanders, as a share of its own.")]
     private float m_amount = 0.18f;
 
-    /// How fast it wanders.
+    [BehaviorProperty]
+    [Description("How fast it wanders.")]
     private float m_rate = 1.0f;
 
     private float m_base;
 
     private float m_time;
-
-    public Flicker()
-    {
-        Properties.Bind("amount", () => m_amount, v => m_amount = v);
-        Properties.Bind("rate", () => m_rate, v => m_rate = v);
-    }
 
     public override void OnStart()
     {

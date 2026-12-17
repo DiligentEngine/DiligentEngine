@@ -18,31 +18,40 @@ public sealed class Door : EntityBehavior
 {
     private const float Pi = 3.14159265f;
 
-    /// The thief (it carries the hand's two-bone IK).
+    [BehaviorProperty]
+    [Description("The thief (it carries the hand's two-bone IK).")]
     private EntityHandle m_thief = EntityHandle.Invalid;
 
-    /// Locked at the start.
+    [BehaviorProperty]
+    [Description("Locked at the start.")]
     private bool m_locked = true;
 
-    /// Seconds of holding Interact to pick the lock.
+    [BehaviorProperty]
+    [Description("Seconds of holding Interact to pick the lock.")]
     private float m_pickSeconds = 3.0f;
 
-    /// How near the lock the thief must stand (m): within an arm's reach.
+    [BehaviorProperty]
+    [Description("How near the lock the thief must stand (m): within an arm's reach.")]
     private float m_reach = 0.8f;
 
-    /// The door's yaw when shut (degrees; the leaf runs along +X from the hinge).
+    [BehaviorProperty]
+    [Description("The door's yaw when shut (degrees; the leaf runs along +X from the hinge).")]
     private float m_shutYaw;
 
-    /// The lock's distance along the leaf from the hinge (m).
+    [BehaviorProperty]
+    [Description("The lock's distance along the leaf from the hinge (m).")]
     private float m_lockAlong = 0.94f;
 
-    /// The lock's height (m).
+    [BehaviorProperty]
+    [Description("The lock's height (m).")]
     private float m_lockHeight = 1.0f;
 
-    /// How far it swings open (degrees).
+    [BehaviorProperty]
+    [Description("How far it swings open (degrees).")]
     private float m_openAngle = 100.0f;
 
-    /// How fast it swings (degrees a second).
+    [BehaviorProperty]
+    [Description("How fast it swings (degrees a second).")]
     private float m_swingSpeed = 160.0f;
 
     private float m_angle;
@@ -57,17 +66,6 @@ public sealed class Door : EntityBehavior
 
     public Door()
     {
-        Properties.Bind("thief", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_thief), value => m_thief = value.AsEntity());
-        Properties.Bind("locked", () => m_locked, v => m_locked = v);
-        Properties.Bind("pickSeconds", () => m_pickSeconds, v => m_pickSeconds = v);
-        Properties.Bind("reach", () => m_reach, v => m_reach = v);
-        Properties.Bind("shutYaw", () => m_shutYaw, v => m_shutYaw = v);
-        Properties.Bind("lockAlong", () => m_lockAlong, v => m_lockAlong = v);
-        Properties.Bind("lockHeight", () => m_lockHeight, v => m_lockHeight = v);
-        Properties.Bind("openAngle", () => m_openAngle, v => m_openAngle = v);
-        Properties.Bind("swingSpeed", () => m_swingSpeed, v => m_swingSpeed = v);
-
         Messages.Subscribe("Knock", value => Knock(value.AsFloat3()));
     }
 

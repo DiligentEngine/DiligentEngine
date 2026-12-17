@@ -16,11 +16,14 @@ using static Diligent.Core.Math;
 /// it touches down, so the distance is the one flown.
 public sealed class Gap : EntityBehavior
 {
+    [BehaviorProperty]
     private float m_heading;
 
     /// `short` is a keyword here, where it was a field name there.
+    [BehaviorProperty("short")]
     private float m_shortOf = 13.5f;
 
+    [BehaviorProperty]
     private float m_reach = 30.0f;
 
     private EntityHandle m_rider = EntityHandle.Invalid;
@@ -35,10 +38,6 @@ public sealed class Gap : EntityBehavior
 
     public Gap()
     {
-        Properties.Bind("heading", () => m_heading, v => m_heading = v);
-        Properties.Bind("short", () => m_shortOf, v => m_shortOf = v);
-        Properties.Bind("reach", () => m_reach, v => m_reach = v);
-
         // A new run: the gap waits for the rider again.
         Messages.Subscribe("RunRestart", _ =>
         {

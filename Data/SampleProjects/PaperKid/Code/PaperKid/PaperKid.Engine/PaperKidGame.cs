@@ -123,6 +123,9 @@ public sealed class PaperKidGame : RunBehavior
     /// The score when the current block started.
     private int m_banked;
 
+    // A property so a playtest can watch the run: drive.py reads it through `runBehavior`, and a
+    // property is the only thing it can see there.
+    [BehaviorProperty]
     private int m_delivered;
 
     /// Where Settings goes back to.
@@ -139,11 +142,6 @@ public sealed class PaperKidGame : RunBehavior
 
     public PaperKidGame()
     {
-        // BOUND SO A PLAYTEST CAN WATCH THE RUN: drive.py probes it through `runBehavior`, where
-        // the Beef's probe read the script's member directly. A tunable is the only thing a probe
-        // can see here, so what a playtest watches has to be one.
-        Properties.Bind("delivered", () => m_delivered, v => m_delivered = v);
-
         Messages.Subscribe("Delivered", value => Delivered((int)value.AsInt()));
         Messages.Subscribe("QuotaMet", value => QuotaMet((int)value.AsInt()));
         Messages.Subscribe("LevelFailed", value => LevelFailed((int)value.AsInt()));

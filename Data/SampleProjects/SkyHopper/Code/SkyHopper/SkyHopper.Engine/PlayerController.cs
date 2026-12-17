@@ -46,18 +46,43 @@ public sealed class PlayerController : EntityBehavior
     private static readonly Guid HurtSound = new Guid("43f9b3a6-f395-4193-abda-ef7d4221f894");
     private static readonly Guid FallSound = new Guid("bebee0ce-83ac-4849-bb41-8db476d51902");
 
+    [BehaviorProperty]
     private float m_moveSpeed = 7.0f;
+
+    [BehaviorProperty]
     private float m_acceleration = 40.0f;
+
+    [BehaviorProperty]
     private float m_airAcceleration = 12.0f;
+
+    [BehaviorProperty]
     private float m_jumpSpeed = 9.5f;
+
+    [BehaviorProperty]
     private float m_coyoteTime = 0.12f;
+
+    [BehaviorProperty]
     private float m_jumpBuffer = 0.12f;
+
+    [BehaviorProperty]
     private float m_turnSpeed = 14.0f;
+
+    [BehaviorProperty]
     private float m_killHeight = -15.0f;
+
+    [BehaviorProperty]
     private float m_safeGroundTime = 0.4f;
+
+    [BehaviorProperty]
     private float m_bounceSpeed = 8.0f;
+
+    [BehaviorProperty]
     private float m_respawnDelay = 0.8f;
+
+    [BehaviorProperty]
     private float m_graceTime = 1.2f;
+
+    [BehaviorProperty]
     private float m_safeMargin = 0.7f;
 
     // ---- runtime ----
@@ -97,20 +122,6 @@ public sealed class PlayerController : EntityBehavior
 
     public PlayerController()
     {
-        Properties.Bind("moveSpeed", () => m_moveSpeed, v => m_moveSpeed = v);
-        Properties.Bind("acceleration", () => m_acceleration, v => m_acceleration = v);
-        Properties.Bind("airAcceleration", () => m_airAcceleration, v => m_airAcceleration = v);
-        Properties.Bind("jumpSpeed", () => m_jumpSpeed, v => m_jumpSpeed = v);
-        Properties.Bind("coyoteTime", () => m_coyoteTime, v => m_coyoteTime = v);
-        Properties.Bind("jumpBuffer", () => m_jumpBuffer, v => m_jumpBuffer = v);
-        Properties.Bind("turnSpeed", () => m_turnSpeed, v => m_turnSpeed = v);
-        Properties.Bind("killHeight", () => m_killHeight, v => m_killHeight = v);
-        Properties.Bind("safeGroundTime", () => m_safeGroundTime, v => m_safeGroundTime = v);
-        Properties.Bind("bounceSpeed", () => m_bounceSpeed, v => m_bounceSpeed = v);
-        Properties.Bind("respawnDelay", () => m_respawnDelay, v => m_respawnDelay = v);
-        Properties.Bind("graceTime", () => m_graceTime, v => m_graceTime = v);
-        Properties.Bind("safeMargin", () => m_safeMargin, v => m_safeMargin = v);
-
         // Came down on an enemy: bounce off it, in the air as on the ground.
         Messages.Subscribe("Bounce", Bounce);
 

@@ -11,20 +11,28 @@ public sealed class FollowCamera : EntityBehavior
 {
     private static Random s_shakeJitter = Random.FromSystemEntropy();
 
+    [BehaviorProperty]
     private EntityHandle m_target = EntityHandle.Invalid;
 
+    [BehaviorProperty]
     private float m_distance = 8.0f;
 
+    [BehaviorProperty]
     private float m_height = 3.4f;
 
+    [BehaviorProperty]
     private float m_lookHeight = 1.2f;
 
+    [BehaviorProperty]
     private float m_positionSmoothing = 4.5f;
 
+    [BehaviorProperty]
     private float m_shakeTime = 0.35f;
 
+    [BehaviorProperty]
     private float m_shakeAmount = 0.35f;
 
+    [BehaviorProperty]
     private float m_snapDistance = 40.0f;
 
     /// The follow works on an UNSHAKEN position; a crash's shake is added only to where the camera
@@ -38,16 +46,6 @@ public sealed class FollowCamera : EntityBehavior
 
     public FollowCamera()
     {
-        Properties.Bind("target", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_target), value => m_target = value.AsEntity());
-        Properties.Bind("distance", () => m_distance, v => m_distance = v);
-        Properties.Bind("height", () => m_height, v => m_height = v);
-        Properties.Bind("lookHeight", () => m_lookHeight, v => m_lookHeight = v);
-        Properties.Bind("positionSmoothing", () => m_positionSmoothing, v => m_positionSmoothing = v);
-        Properties.Bind("shakeTime", () => m_shakeTime, v => m_shakeTime = v);
-        Properties.Bind("shakeAmount", () => m_shakeAmount, v => m_shakeAmount = v);
-        Properties.Bind("snapDistance", () => m_snapDistance, v => m_snapDistance = v);
-
         // A new run puts the rider back at the top: the camera goes straight behind it again. Its
         // lag would otherwise seat it on the side it was last on (downhill, at the finish), facing
         // the rider. On the next update, once the board has turned the rider back down the course.

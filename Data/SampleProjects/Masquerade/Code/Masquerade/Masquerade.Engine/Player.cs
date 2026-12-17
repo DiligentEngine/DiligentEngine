@@ -33,28 +33,37 @@ public sealed class Player : EntityBehavior
 
     private const int Dance = 3;
 
-    /// The camera whose facing makes forward.
+    [BehaviorProperty]
+    [Description("The camera whose facing makes forward.")]
     private EntityHandle m_camera = EntityHandle.Invalid;
 
-    /// The crowd: its children's children are the guests it pushes past.
+    [BehaviorProperty]
+    [Description("The crowd: its children's children are the guests it pushes past.")]
     private EntityHandle m_crowd = EntityHandle.Invalid;
 
-    /// Nearer than this to a guest (m) is pressing against it.
+    [BehaviorProperty]
+    [Description("Nearer than this to a guest (m) is pressing against it.")]
     private float m_pressDistance = 0.55f;
 
-    /// Its pace while pressing against a guest (of the full).
+    [BehaviorProperty]
+    [Description("Its pace while pressing against a guest (of the full).")]
     private float m_pressPace = 0.5f;
 
-    /// Walking speed (m/s): a guest's, the Walk clip's.
+    [BehaviorProperty]
+    [Description("Walking speed (m/s): a guest's, the Walk clip's.")]
     private float m_walkSpeed = 1.0f;
 
-    /// Sprinting speed (m/s).
+    [BehaviorProperty]
+    [Description("Sprinting speed (m/s).")]
     private float m_sprintSpeed = 3.0f;
 
-    /// What the player is doing (0 idle, 1 walk, 2 talk, 3 dance): the clip it plays. Replicated.
+    [BehaviorProperty(Replicated = true)]
+    [Description("What the player is doing (0 idle, 1 walk, 2 talk, 3 dance): the clip it plays. "
+        + "Replicated.")]
     private int m_activity;
 
-    /// Sprinting now (a hunter sees it). Replicated.
+    [BehaviorProperty(Replicated = true)]
+    [Description("Sprinting now (a hunter sees it). Replicated.")]
     private bool m_sprinting;
 
     private float m_yaw;
@@ -83,17 +92,6 @@ public sealed class Player : EntityBehavior
 
     public Player()
     {
-        Properties.Bind("camera", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_camera), value => m_camera = value.AsEntity());
-        Properties.Bind("crowd", BehaviorValueKind.Entity,
-            () => BehaviorValue.FromEntity(m_crowd), value => m_crowd = value.AsEntity());
-        Properties.Bind("pressDistance", () => m_pressDistance, v => m_pressDistance = v);
-        Properties.Bind("pressPace", () => m_pressPace, v => m_pressPace = v);
-        Properties.Bind("walkSpeed", () => m_walkSpeed, v => m_walkSpeed = v);
-        Properties.Bind("sprintSpeed", () => m_sprintSpeed, v => m_sprintSpeed = v);
-        Properties.Bind("activity", () => m_activity, v => m_activity = v, replicated: true);
-        Properties.Bind("sprinting", () => m_sprinting, v => m_sprinting = v, replicated: true);
-
         // The host: a remote player's stick (x, z), sprint and dance, from Ball.
         Messages.Subscribe("Input", value =>
         {

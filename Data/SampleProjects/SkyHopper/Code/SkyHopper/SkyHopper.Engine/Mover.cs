@@ -9,28 +9,27 @@ using Diligent.Scenes;
 /// entity, the hazard hurts wherever the mover has taken it.
 public sealed class Mover : EntityBehavior
 {
+    [BehaviorProperty]
     private Float3 m_axis = new Float3(1.0f, 0.0f, 0.0f);
+
+    [BehaviorProperty]
     private float m_distance = 2.0f;
+
+    [BehaviorProperty]
     private float m_rate = 1.0f;
+
+    [BehaviorProperty]
     private float m_phase;
+
+    [BehaviorProperty]
     private Float3 m_spinAxis = new Float3(0.0f, 0.0f, 1.0f);
+
+    [BehaviorProperty]
     private float m_spinSpeed;
 
     private Float3 m_home;
     private Quaternion m_rest = Quaternion.Identity;
     private float m_time;
-
-    public Mover()
-    {
-        Properties.Bind("axis", BehaviorValueKind.Float3,
-            () => BehaviorValue.FromFloat3(m_axis), v => m_axis = v.AsFloat3());
-        Properties.Bind("distance", () => m_distance, v => m_distance = v);
-        Properties.Bind("rate", () => m_rate, v => m_rate = v);
-        Properties.Bind("phase", () => m_phase, v => m_phase = v);
-        Properties.Bind("spinAxis", BehaviorValueKind.Float3,
-            () => BehaviorValue.FromFloat3(m_spinAxis), v => m_spinAxis = v.AsFloat3());
-        Properties.Bind("spinSpeed", () => m_spinSpeed, v => m_spinSpeed = v);
-    }
 
     public override void OnStart()
     {
