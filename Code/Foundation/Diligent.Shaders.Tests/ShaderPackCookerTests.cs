@@ -298,6 +298,76 @@ public class ShaderPackCookerTests
         }
     }
 
+    /// However many threads cook, the pack's bytes and the errors are the same, in the same order:
+    /// in every format, with a shader whose every variant fails among them.
+    [Fact]
+    public void ManyThreadsCookThePackOneDoes()
+    {
+        ShaderCompiler? compiler = MakeCompiler();
+        if (compiler == null)
+        {
+            Assert.Skip("no DXC runtime");
+        }
+
+        using (compiler)
+        {
+            string corpus = MakeCorpusDirectory("threads");
+            try
+            {
+                for (int i = 0; i < 6; i++)
+                {
+                    WriteShader(corpus, $"stage{i}.vs.hlsl", $$"""
+                        // variants: SKINNED INSTANCED
+                        float4 main(uint id : SV_VertexID) : SV_Position
+                        {
+                        #if defined(SKINNED) && defined(INSTANCED)
+                            return float4(id, {{i}}, 3, 1);
+                        #elif defined(SKINNED)
+                            return float4(id, {{i}}, 2, 1);
+                        #elif defined(INSTANCED)
+                            return float4(id, {{i}}, 1, 1);
+                        #else
+                            return float4(id, {{i}}, 0, 1);
+                        #endif
+                        }
+                        """);
+                }
+
+                WriteShader(corpus, "broken.vs.hlsl",
+                    "// variants: SKINNED INSTANCED\n"
+                    + "#if defined(SKINNED) || defined(INSTANCED)\n#endif\nnot hlsl @#$\n");
+
+                (byte[] oneBytes, ShaderCookReport one) = CookWith(compiler, corpus, 0);
+                (byte[] manyBytes, ShaderCookReport many) = CookWith(compiler, corpus, 8);
+
+                // Two formats at least cook wherever DXC is (WGSL wants its tools too).
+                Assert.True(one.VariantsCooked >= 48);
+                Assert.True(one.Errors.Count >= 12);
+                Assert.Equal(one.VariantsCooked, many.VariantsCooked);
+                Assert.Equal(one.Errors, many.Errors);
+                Assert.True(oneBytes.AsSpan().SequenceEqual(manyBytes));
+            }
+            finally
+            {
+                _ = RemoveDirectoryRecursive(corpus);
+            }
+        }
+    }
+
+    private static (byte[] Bytes, ShaderCookReport Report) CookWith(ShaderCompiler compiler,
+        string corpus, int workers)
+    {
+        ShaderCookOptions options = SpirvOnly(corpus, corpus,
+            [CookedShaderFormat.SpirV, CookedShaderFormat.Dxil, CookedShaderFormat.Wgsl]);
+        options.Workers = workers;
+        CookedShaderPack pack = new CookedShaderPack();
+        ShaderCookReport report = new ShaderCookReport();
+        ShaderPackCooker.CookEngineShaders(compiler, options, pack, report);
+        MemoryStream bytes = new MemoryStream();
+        Assert.True(pack.Write(bytes).IsOk);
+        return (bytes.Bytes.ToArray(), report);
+    }
+
     /// A shader DXC refuses is reported with its diagnostic, and the rest of the corpus still
     /// cooks: one broken shader must not hide the others.
     [Fact]

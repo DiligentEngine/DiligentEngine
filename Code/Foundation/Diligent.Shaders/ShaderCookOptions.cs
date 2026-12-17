@@ -1,3 +1,5 @@
+using Diligent.Core;
+
 namespace Diligent.Shaders;
 
 /// What a corpus cook should produce and where from.
@@ -31,4 +33,8 @@ public struct ShaderCookOptions
     /// native WebGPU, and naga rejects the SPIR-V 1.4 and later instructions a vulkan1.3
     /// compile emits. A 1.3 pack panics wgpu at pipeline creation.
     public string SpirvTargetEnvironment = "vulkan1.1";
+
+    /// How many threads cook variants beside the calling one: JobSystem.Auto for one a core, 0 for
+    /// the calling thread alone. The pack's bytes are the same either way.
+    public int Workers = JobSystem.Auto;
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using System.Threading;
 using Diligent.Core;
 using Diligent.Core.IO;
 
@@ -28,6 +29,9 @@ public sealed class WgslTranslator
     /// for good.
     private const int ToolTimeoutMilliseconds = 120000;
 
+    /// Every translator's, so two over one scratch directory never share a path.
+    private static ulong s_counter;
+
     private readonly ShaderCompiler m_compiler;
 
     private readonly string m_scratchDirectory;
@@ -38,8 +42,6 @@ public sealed class WgslTranslator
 
     private bool m_validate = true;
 
-    private ulong m_counter;
-
     /// The compiler is BORROWED and must outlive this. The scratch directory must exist and
     /// be writable.
     public WgslTranslator(ShaderCompiler compiler, string scratchDirectory)
@@ -47,6 +49,15 @@ public sealed class WgslTranslator
         m_compiler = compiler;
         m_scratchDirectory = scratchDirectory;
     }
+
+    /// A translator like this one over another compiler, for another thread.
+    public WgslTranslator Over(ShaderCompiler compiler) =>
+        new WgslTranslator(compiler, m_scratchDirectory)
+        {
+            m_nagaPath = m_nagaPath,
+            m_tintPath = m_tintPath,
+            m_validate = m_validate,
+        };
 
     public bool HasNaga => m_nagaPath.Length != 0;
 
@@ -152,7 +163,7 @@ public sealed class WgslTranslator
             return;
         }
 
-        ulong id = m_counter++;
+        ulong id = Interlocked.Increment(ref s_counter);
         string spirvPath = ScratchPath(id, ".spv");
         string wgslPath = ScratchPath(id, ".wgsl");
         try
