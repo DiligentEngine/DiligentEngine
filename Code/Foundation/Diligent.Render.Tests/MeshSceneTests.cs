@@ -766,8 +766,8 @@ public sealed class MeshSceneTests
                 MeshSceneDepthPass.Shadow, second);
             renderer.FinishFrame();
 
-            // Two batches: the new one found.
-            Assert.Equal(2, second.Count);
+            // Two batches, the new one found: a shadow draws both materials alike, in one draw.
+            Assert.Equal(2u, Assert.Single(second).InstanceCount);
         }
         finally
         {

@@ -123,6 +123,9 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
     /// A depth like draw's ranges, reused.
     private readonly List<DepthLikeRange> m_depthRanges = [];
 
+    /// A depth like pass's runs, joined where they draw alike.
+    private readonly InstancedDrawMerger m_depthMerger = new InstancedDrawMerger();
+
     /// This frame's items whose records the table already held, refreshed across the job system,
     /// and the slot each wrote (InstanceTable.NoSlot for none). Kept between frames for their
     /// capacity.
