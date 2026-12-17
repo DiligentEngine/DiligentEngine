@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Graphics;
+using Diligent.RenderGraph;
 using Diligent.RHI;
 using Diligent.VG;
 using Diligent.VG.Renderer;
@@ -44,6 +45,10 @@ public sealed class GuiWindowData : IRenderWindowData, IDisposable
     /// Update's verdict: the panes draw this frame, else the last batch is encoded.
     public bool NeedsFrame { get; set; } = true;
 
+    /// The window's UI on the GPU (its layers and its pass) as the profiler's `gui.window`: one a
+    /// window, since a timer measures one pass a frame.
+    public GpuPassTimer GpuTimer { get; } = new GpuPassTimer("gui.window");
+
     /// The frame size its sizes were last logged at.
     public uint LoggedWidth { get; set; }
 
@@ -61,6 +66,7 @@ public sealed class GuiWindowData : IRenderWindowData, IDisposable
         }
 
         m_disposed = true;
+        GpuTimer.Dispose();
         Renderer.Dispose();
         Targets?.Dispose();
         Targets = null;

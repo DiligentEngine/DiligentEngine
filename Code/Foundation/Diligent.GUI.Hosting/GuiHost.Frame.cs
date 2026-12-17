@@ -203,6 +203,20 @@ public sealed partial class GuiHost
 
         LogSizes(ref frame, data);
 
+        // The UI's GPU work from here (its layers, then its pass) is `gui.window` in the profiler;
+        // what the window's nodes recorded above (a hosted view) is their own.
+        if (m_device.Raw != null)
+        {
+            data.GpuTimer.Begin(m_device.Raw, commands, frame.FrameIndex, m_device.FramesInFlight);
+        }
+
+        EncodeWindow(ref frame, commands, data);
+        data.GpuTimer.End(commands);
+    }
+
+    // The window's batch on the GPU: its upload, its layers and its pass.
+    private void EncodeWindow(ref FrameContext frame, ICommandEncoder commands, GuiWindowData data)
+    {
         VGBatch batch = data.Canvas!.GetBatch();
         int slot = (int)frame.FrameIndex;
         data.Renderer.BeginFrame(slot);

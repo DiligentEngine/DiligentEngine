@@ -5,7 +5,9 @@ using Diligent.Core.Logging;
 using Diligent.Engine.Scenes;
 using Diligent.Materials;
 using Diligent.Materials.PipelineCache;
+using Diligent.Profiling;
 using Diligent.Render;
+using Diligent.RenderGraph;
 using Diligent.Resource;
 using Diligent.RHI;
 using Diligent.Runtime;
@@ -194,6 +196,14 @@ public sealed class RenderSubsystem : Subsystem, ISceneObserver, ISceneRenderer,
     private TextureViewHandle m_overlayDsView = TextureViewHandle.Invalid;
     private uint m_overlayDsWidth;
     private uint m_overlayDsHeight;
+
+    /// The screen overlays on the GPU as the profiler's `gui.screen`: a timer for each
+    /// RenderOverlays call of a frame, in call order (an editor draws a game's overlays once for
+    /// each view of it), since a timer measures one pass a frame.
+    private readonly List<GpuPassTimer> m_overlayTimers = [];
+
+    private ulong m_overlayTimerFrame = ulong.MaxValue;
+    private int m_overlayTimersUsed;
 
     /// The data mount is BORROWED: the application resolves the data root, owns the mount and
     /// outlives every subsystem it hands it to.
@@ -1327,6 +1337,9 @@ public sealed class RenderSubsystem : Subsystem, ISceneObserver, ISceneRenderer,
             PreRotation = preRotation,
         };
 
+        GpuPassTimer timer = OverlayTimer();
+        timer.Begin(m_device, encoder, frameIndex, m_framesInFlight);
+
         // Each overlay's work that needs passes of its own goes first, outside the shared one.
         foreach (IScreenOverlay overlay in m_screenOverlays.Items)
         {
@@ -1334,17 +1347,17 @@ public sealed class RenderSubsystem : Subsystem, ISceneObserver, ISceneRenderer,
         }
 
         IRenderPassEncoder? renderPass = encoder.BeginRenderPass(pass);
-        if (renderPass == null)
+        if (renderPass != null)
         {
-            return;
+            foreach (IScreenOverlay overlay in m_screenOverlays.Items)
+            {
+                overlay.Render(renderPass, view);
+            }
+
+            renderPass.End();
         }
 
-        foreach (IScreenOverlay overlay in m_screenOverlays.Items)
-        {
-            overlay.Render(renderPass, view);
-        }
-
-        renderPass.End();
+        timer.End(encoder);
     }
 
     // ---- bring up ---------------------------------------------------------------------------
@@ -1582,6 +1595,7 @@ public sealed class RenderSubsystem : Subsystem, ISceneObserver, ISceneRenderer,
         // Feeders let go of their scenes' lists; the buffers go before the renderer.
         ForgetMeshScenes();
         ReleaseOverlayDepth();
+        ReleaseOverlayTimers();
 
         // EXPLICITLY ORDERED, as the Beef ordered it rather than leaving it to the field
         // destructors.
@@ -1663,6 +1677,7 @@ public sealed class RenderSubsystem : Subsystem, ISceneObserver, ISceneRenderer,
     {
         Shutdown();
         ReleaseOverlayDepth();
+        ReleaseOverlayTimers();
         m_shaderHost.Dispose();
     }
 
@@ -1736,6 +1751,35 @@ public sealed class RenderSubsystem : Subsystem, ISceneObserver, ISceneRenderer,
 
     /// Destroys the screen overlay attachment outright rather than retiring it: the device is
     /// idle, or never used it, so nothing is still reading it.
+    /// This RenderOverlays call's timer: the frame's next, made when first needed.
+    private GpuPassTimer OverlayTimer()
+    {
+        ulong frame = GlobalProfiler.Current?.CurrentFrameNumber ?? m_frameNumber;
+        if (frame != m_overlayTimerFrame)
+        {
+            m_overlayTimerFrame = frame;
+            m_overlayTimersUsed = 0;
+        }
+
+        if (m_overlayTimersUsed == m_overlayTimers.Count)
+        {
+            m_overlayTimers.Add(new GpuPassTimer("gui.screen"));
+        }
+
+        return m_overlayTimers[m_overlayTimersUsed++];
+    }
+
+    private void ReleaseOverlayTimers()
+    {
+        foreach (GpuPassTimer timer in m_overlayTimers)
+        {
+            timer.Dispose();
+        }
+
+        m_overlayTimers.Clear();
+        m_overlayTimersUsed = 0;
+    }
+
     private void ReleaseOverlayDepth()
     {
         if (m_overlayDsView.IsValid)

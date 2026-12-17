@@ -27,6 +27,7 @@
     <ProjectReference Include="..\..\Foundation\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Render\Diligent.Render.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Render.Api\Diligent.Render.Api.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RenderGraph\Diligent.RenderGraph.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Shaders\Diligent.Shaders.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Shaders.System\Diligent.Shaders.System.csproj" />

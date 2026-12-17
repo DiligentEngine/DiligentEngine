@@ -4,6 +4,7 @@ using Diligent.Geometry;
 using Diligent.Materials;
 using Diligent.Materials.PipelineCache;
 using Diligent.Profiling;
+using Diligent.RenderGraph;
 using Diligent.RHI;
 using Diligent.RHI.TestSupport;
 using Diligent.Shaders;
@@ -93,6 +94,126 @@ public sealed class GpuProfileProbeTests
         finally
         {
             GlobalProfiler.Shutdown();
+        }
+    }
+
+    /// GPU work recorded outside any graph, timed by GpuPassTimer: a clear of a small target as
+    /// `gui.window` once a frame, and as `gui.screen` twice a frame by two timers (two views of a
+    /// game). Each frame's passes come back under those names, inside the frame's CPU span.
+    [Theory]
+    [InlineData(ProbeBackend.Vulkan)]
+    [InlineData(ProbeBackend.WebGpu)]
+    [InlineData(ProbeBackend.Dx12)]
+    public void WorkTimedOutsideAGraphComesBackUnderItsNameOnceForEachTimer(ProbeBackend kind)
+    {
+        using BackendProbeFixture fixture = new BackendProbeFixture(kind);
+        if (!fixture.Ready)
+        {
+            Assert.Skip(fixture.NotReady());
+            return;
+        }
+
+        IDevice device = fixture.Device!;
+        if (!device.Features.TimestampQueries)
+        {
+            Assert.Skip($"{kind}: no encoder timestamps, the timers measure nothing");
+            return;
+        }
+
+        TextureHandle target = device.CreateTexture(new TextureDesc
+        {
+            Format = TextureFormat.RGBA8Unorm,
+            Width = 16,
+            Height = 16,
+            Usage = TextureUsage.RenderTarget,
+            Label = "gputimer.target",
+        }).Value;
+        TextureViewHandle view = device.CreateTextureView(target, new TextureViewDesc
+        {
+            Format = TextureFormat.RGBA8Unorm,
+        }).Value;
+        ICommandPool? pool = device.CreateCommandPool(QueueType.Graphics).Value;
+        IFence? fence = device.CreateFence(0).Value;
+        IQueue queue = device.GetQueue(QueueType.Graphics, 0);
+
+        Profiler profiler = new Profiler();
+        GlobalProfiler.Init(profiler);
+        try
+        {
+            using GpuPassTimer window = new GpuPassTimer("gui.window");
+            using GpuPassTimer screenA = new GpuPassTimer("gui.screen");
+            using GpuPassTimer screenB = new GpuPassTimer("gui.screen");
+            profiler.Arm();
+            ulong firstFrame = 0;
+            for (uint i = 0; i < Frames; i++)
+            {
+                profiler.BeginFrame();
+                if (i == 0)
+                {
+                    firstFrame = profiler.CurrentFrameNumber;
+                }
+
+                ICommandEncoder? encoder = pool.CreateEncoder().Value;
+                if (i == 0)
+                {
+                    encoder.TransitionTexture(target, ResourceState.Undefined,
+                        ResourceState.RenderTarget);
+                }
+
+                foreach (GpuPassTimer timer in (GpuPassTimer[])[window, screenA, screenB])
+                {
+                    timer.Begin(device, encoder, i % 2, 2);
+                    RenderPassDesc pass = new RenderPassDesc();
+                    pass.ColorAttachments.Add(new ColorAttachment
+                    {
+                        View = view,
+                        LoadOp = LoadOp.Clear,
+                        StoreOp = StoreOp.Store,
+                    });
+                    encoder.BeginRenderPass(pass)?.End();
+                    timer.End(encoder);
+                }
+
+                ICommandBuffer[] buffers = [encoder.Finish()];
+                queue.Submit(buffers, fence, (ulong)i + 1);
+                _ = fence.Wait((ulong)i + 1, ulong.MaxValue);
+                pool.DestroyEncoder(ref encoder);
+                profiler.EndFrame();
+            }
+
+            profiler.Disarm();
+
+            // A slot's passes arrive when it comes round, two frames on.
+            long slack = ProfileClock.TicksPerSecond / 500; // 2 ms
+            uint framesWithGpu = 0;
+            uint windows = 0;
+            uint screens = 0;
+            for (ulong k = firstFrame; k < firstFrame + Frames - 2; k++)
+            {
+                FrameRecord? record = profiler.Frame(k);
+                Assert.NotNull(record);
+                framesWithGpu += record.GpuValid ? 1u : 0u;
+                foreach (GpuPassEvent pass in record.Gpu)
+                {
+                    windows += (pass.Name == profiler.InternName("gui.window")) ? 1u : 0u;
+                    screens += (pass.Name == profiler.InternName("gui.screen")) ? 1u : 0u;
+                    Assert.True(pass.BeginTick + slack >= record.BeginTick);
+                    Assert.True(pass.EndTick <= record.EndTick + slack);
+                }
+            }
+
+            Assert.Equal(Frames - 2, framesWithGpu);
+            Assert.Equal(Frames - 2, windows);
+            Assert.Equal(2 * (Frames - 2), screens);
+        }
+        finally
+        {
+            GlobalProfiler.Shutdown();
+            device.WaitIdle();
+            device.DestroyFence(ref fence);
+            device.DestroyCommandPool(ref pool);
+            device.DestroyTextureView(ref view);
+            device.DestroyTexture(ref target);
         }
     }
 

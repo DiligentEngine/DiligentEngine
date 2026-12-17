@@ -29,6 +29,7 @@
     <ProjectReference Include="..\Diligent.Imaging\Diligent.Imaging.csproj" />
     <ProjectReference Include="..\Diligent.Input\Diligent.Input.csproj" />
     <ProjectReference Include="..\Diligent.Profiling\Diligent.Profiling.csproj" />
+    <ProjectReference Include="..\Diligent.RenderGraph\Diligent.RenderGraph.csproj" />
     <ProjectReference Include="..\Diligent.RHI\Diligent.RHI.csproj" />
     <ProjectReference Include="..\Diligent.RHI.Capture\Diligent.RHI.Capture.csproj" />
     <ProjectReference Include="..\Diligent.Shaders\Diligent.Shaders.csproj" />
