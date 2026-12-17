@@ -162,6 +162,23 @@ public class SurfaceEquivalenceProbeTests
         ForEachBackend(CookSurfacePbr(string.Empty), CutOutTableProbe);
     }
 
+    /// Glass balls one behind another, the middle one from the material table and the others from
+    /// buffers of their own, then all from the table: blended farthest first either way.
+    [Fact]
+    public void GlassBlendsInDepthOrderFromTheMaterialTableAndBesideIt()
+    {
+        using (ShaderCompiler compiler = new ShaderCompiler())
+        {
+            if (compiler.Initialize().IsError)
+            {
+                Assert.Skip("no DXC runtime");
+                return;
+            }
+        }
+
+        ForEachBackend(CookSurfacePbr(string.Empty), GlassTableProbe);
+    }
+
     private static void ForEachBackend(ShaderCheck cooked,
         Action<IDevice, ShaderCheck, Backend> probe)
     {
@@ -337,10 +354,12 @@ public class SurfaceEquivalenceProbeTests
     /// out of the surface programs' lattices: their materials' constants, and their wind, then
     /// come from buffers of their own. `ballWind` is the ball's sway. `beside` adds a second masked
     /// ball of the same mesh, over its cut-off and with a wind of its own. `retained` draws the same
-    /// meshes from a mesh scene instead of as items.
+    /// meshes from a mesh scene instead of as items. `glass` blends both balls, one behind the other
+    /// with a third between them in the built-in shader, which reads the material table whether or
+    /// not the surface does.
     private static void RenderScene(IDevice device, ShaderCheck cooked, bool surface,
         List<byte> outPixels, bool cutOut = false, bool table = true, float ballWind = 0.15f,
-        bool beside = false, bool retained = false)
+        bool beside = false, bool retained = false, bool glass = false)
     {
         NativeFileSystem dataMount = new NativeFileSystem(DataRoot.FindDataRoot());
         using ShaderSystemHost host = new ShaderSystemHost();
@@ -420,6 +439,13 @@ public class SurfaceEquivalenceProbeTests
             ball.Pipeline.BlendMode = BlendMode.Masked;
         }
 
+        if (glass)
+        {
+            ball.SetDefaultFloat4("BaseColor", new Float4(0.8f, 0.3f, 0.2f, 0.5f));
+            ball.Pipeline.BlendMode = BlendMode.AlphaBlend;
+        }
+
+        ushort blended = glass ? RenderCategories.Transparent : RenderCategories.Masked;
         using ExtractedScene scene = new ExtractedScene();
         scene.SetAmbient(new Float3(0.15f, 0.15f, 0.18f));
         MeshRenderData b = scene.Add<MeshRenderData>();
@@ -429,18 +455,31 @@ public class SurfaceEquivalenceProbeTests
 
         // As extraction sets it.
         b.SortBatchKey = SortKeys.BatchKey(sphere, ball);
-        b.Category = cutOut ? RenderCategories.Masked : RenderCategories.Opaque;
+        b.Category = (cutOut || glass) ? blended : RenderCategories.Opaque;
         if (beside)
         {
             Material other = PbrMaterial("other", new Float4(0.2f, 0.6f, 0.3f, 0.9f), 0.1f, 0.6f,
                 surface, cooked, wind, 0.5f);
-            other.Pipeline.BlendMode = BlendMode.Masked;
+            other.Pipeline.BlendMode = glass ? BlendMode.AlphaBlend : BlendMode.Masked;
             MeshRenderData o = scene.Add<MeshRenderData>();
             o.World = Float4x4.Translation(new Float3(1.8f, 1.3f, -6.5f));
             o.Mesh = sphere;
             o.Material = other;
             o.SortBatchKey = SortKeys.BatchKey(sphere, other);
-            o.Category = RenderCategories.Masked;
+            o.Category = blended;
+            if (glass)
+            {
+                o.World = Float4x4.Translation(new Float3(0.9f, 1.3f, -7.5f));
+                Material between = PbrMaterial("between", new Float4(0.1f, 0.2f, 0.9f, 0.6f),
+                    0.0f, 0.5f, false, cooked, wind, 0.0f);
+                between.Pipeline.BlendMode = BlendMode.AlphaBlend;
+                MeshRenderData m = scene.Add<MeshRenderData>();
+                m.World = Float4x4.Translation(new Float3(0.5f, 1.3f, -6.8f));
+                m.Mesh = sphere;
+                m.Material = between;
+                m.SortBatchKey = SortKeys.BatchKey(sphere, between);
+                m.Category = blended;
+            }
         }
 
         MeshRenderData g = scene.Add<MeshRenderData>();
@@ -600,7 +639,8 @@ public class SurfaceEquivalenceProbeTests
                 pool.DestroyEncoder(ref encoder);
             }
 
-            if (surface)
+            // The glass's middle ball is in the table either way.
+            if (surface && !glass)
             {
                 // The constants are in the table exactly when the programs read them there.
                 Assert.Equal(table, meshRenderer.Materials.RowCount > 0);
@@ -696,6 +736,25 @@ public class SurfaceEquivalenceProbeTests
             Assert.True(worstKind <= (surface ? 1 : 3),
                 $"{kind}, surface {surface}: a kind draws another picture ({worstKind})");
         }
+    }
+
+    private static void GlassTableProbe(IDevice device, ShaderCheck cooked, Backend kind)
+    {
+        List<byte> buffer = [];
+        RenderScene(device, cooked, true, buffer, table: false, beside: true, glass: true);
+        List<byte> table = [];
+        RenderScene(device, cooked, true, table, table: true, beside: true, glass: true);
+        List<byte> alone = [];
+        RenderScene(device, cooked, true, alone, table: true, beside: false, glass: true);
+        foreach (List<byte> image in new[] { buffer, table, alone })
+        {
+            Assert.Equal((int)(Size * Size * 4), image.Count);
+        }
+
+        int worst = WorstDifference(buffer, table);
+        Assert.True(worst <= 1, $"{kind}: the table blends another picture ({worst})");
+        Assert.True(WorstDifference(alone, table) > 8,
+            $"{kind}: the balls behind do show through");
     }
 
     /// The pixels a scene covers (not the black clear).

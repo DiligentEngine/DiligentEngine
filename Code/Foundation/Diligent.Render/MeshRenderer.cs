@@ -23,8 +23,8 @@ namespace Diligent.Render;
 /// shared per view block and its instances from the instance table (every mesh's record, kept
 /// across frames) indexed by the draw's offsets, a storage buffer bound at the draw's own run and
 /// read at SV_InstanceID: every instanced draw starts at instance nought, where that index counts
-/// from nought on every backend. A transparent draw is never batched with another, because its
-/// back to front order has to dominate.
+/// from nought on every backend. A transparent draw joins only the one sorted just before it,
+/// because its back to front order has to dominate.
 ///
 /// ONE CLASS IN NINE FILES, as the Beef's one file of four thousand lines: the frame contract and
 /// the rings here, then the instance table, the retained mesh scenes, the skinning pool, the

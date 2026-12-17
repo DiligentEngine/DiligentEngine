@@ -164,6 +164,63 @@ public sealed class SubmeshDrawTests
         Assert.Equal(split + Alone(sways, sways), Together(a, b, sways, sways));
     }
 
+    /// Blended draws are seen in their order, farthest first. Two whose materials differ only by
+    /// values are one draw when nothing is sorted between them, and draws apart when something is:
+    /// another pipeline, or a material with buffers of its own.
+    [Fact]
+    public void TransparentMeshesJoinOnlyTheirNeighbourInDepth()
+    {
+        using DrawCounter counter = new DrawCounter();
+        if (!counter.Ready)
+        {
+            return;
+        }
+
+        StaticMesh cube = Primitives.Cube(1.0f);
+        static Material Glass(float red, string shader = "forward")
+        {
+            Material material = MaterialPresets.CreatePbr("glass", new Float4(red, 1, 1, 0.5f),
+                0.0f, 0.5f, shader);
+            material.Pipeline.BlendMode = BlendMode.AlphaBlend;
+            material.Pipeline.DepthMode = DepthMode.ReadOnly;
+            return material;
+        }
+
+        // Nearest first, so the order drawn is the list's reversed.
+        ulong DrawsOf(params Material[] panes)
+        {
+            using ExtractedScene scene = new ExtractedScene();
+            for (int n = 0; n < panes.Length; n++)
+            {
+                MeshRenderData data = scene.Add<MeshRenderData>();
+                data.EntityId = (ulong)n + 1;
+                data.World = Float4x4.Translation(new Float3(0, 0, -2.0f * n));
+                data.WorldCenter = new Float3(0, 0, -2.0f * n);
+                data.WorldRadius = 1.0f;
+                data.Mesh = cube;
+                data.Material = panes[n];
+                data.SortBatchKey = SortKeys.BatchKey(cube, panes[n]);
+                data.Category = RenderCategories.Transparent;
+            }
+
+            return counter.Draws(scene, false);
+        }
+
+        Material a = Glass(0.2f);
+        Material b = Glass(0.4f);
+        Material c = Glass(0.6f);
+        Material twoSided = Glass(0.2f);
+        twoSided.Pipeline.CullMode = CullModeConfig.None;
+        Material bound = Glass(0.2f, RenderFrameFixture.BufferShader);
+
+        ulong none = DrawsOf();
+        Assert.Equal(1u, DrawsOf(a) - none);
+        Assert.Equal(1u, DrawsOf(a, b, c) - none);
+        Assert.Equal(2u, DrawsOf(a, b, twoSided) - none);
+        Assert.Equal(3u, DrawsOf(a, twoSided, b) - none);
+        Assert.Equal(3u, DrawsOf(a, bound, b) - none);
+    }
+
     private static Material CutOut(float cutoff)
     {
         Material material = MaterialPresets.CreatePbr("cut", new Float4(1, 1, 1, 1));

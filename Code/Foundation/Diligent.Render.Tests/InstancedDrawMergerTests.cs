@@ -51,6 +51,27 @@ public sealed unsafe class InstancedDrawMergerTests
         // A run that resolved to nothing joins nothing.
         _ = merger.Open();
         Assert.Equal(-1, merger.Join());
+        Assert.Equal(-1, merger.JoinLast());
+    }
+
+    [Fact]
+    public void WhereTheOrderIsSeenARunJoinsOnlyTheGroupBeforeIt()
+    {
+        InstancedDrawMerger merger = new InstancedDrawMerger();
+        int Next(BindGroupHandle material)
+        {
+            merger.Open().Add(new ResolvedDraw { MaterialSet = material, IndexCount = 36 });
+            return merger.JoinLast();
+        }
+
+        BindGroupHandle other = new BindGroupHandle(41, Generation);
+        Assert.Equal(0, Next(BindGroupHandle.Invalid));
+        Assert.Equal(0, Next(BindGroupHandle.Invalid));
+        Assert.Equal(1, Next(other));
+
+        // Not one further back, though it draws the same.
+        Assert.Equal(2, Next(BindGroupHandle.Invalid));
+        Assert.Equal(3, merger.GroupCount);
     }
 
     private static int Run(InstancedDrawMerger merger, BindGroupHandle material, float threshold)

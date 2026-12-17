@@ -25,8 +25,8 @@ public struct MergedInstance
 /// (its faces, a cut-out, a depth program of its own) keeps its runs apart.
 ///
 /// Used from one thread, a pass at a time, and kept for its capacity: Clear, then for each run
-/// Open, resolve its draws into the list Open answers (no instances yet), Join, and Add its
-/// instances to the group; then Place each group's instances and Emit.
+/// Open, resolve its draws into the list Open answers (no instances yet), Join (or JoinLast, where
+/// the order drawn is seen), and Add its instances to the group; then Place each group's instances and Emit.
 public sealed unsafe class InstancedDrawMerger
 {
     private readonly List<ResolvedDraw> m_draws = [];
@@ -89,6 +89,33 @@ public sealed unsafe class InstancedDrawMerger
         int id = m_groups.Count - 1;
         m_groupByHash[hash] = id;
         return id;
+    }
+
+    /// As Join, but only the group before it can take the run, so draws whose order is seen keep it:
+    /// instances of one draw are drawn in theirs.
+    public int JoinLast()
+    {
+        int length = m_draws.Count - m_openFirst;
+        if (length == 0)
+        {
+            return -1;
+        }
+
+        int last = m_groups.Count - 1;
+        if ((last >= 0)
+            && Same(m_openFirst, length, m_groups[last].FirstDraw, m_groups[last].DrawCount))
+        {
+            m_draws.RemoveRange(m_openFirst, length);
+            return last;
+        }
+
+        m_groups.Add(new Group
+        {
+            FirstDraw = m_openFirst,
+            DrawCount = length,
+            NextOfHash = -1,
+        });
+        return last + 1;
     }
 
     /// Adds an instance to a group, after those already in it. `TRecord` is the pass's own sixteen
