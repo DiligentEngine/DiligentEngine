@@ -2,11 +2,8 @@ using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Materials;
-using Diligent.RHI;
 using Diligent.Shaders;
 using Xunit;
-
-using static Diligent.Core.Math;
 
 namespace Diligent.Render.Tests;
 
@@ -187,10 +184,7 @@ public sealed class DrawJoiningTests
     /// The cubes drawn through a whole frame, as items or from a mesh scene.
     private sealed class Scenes : System.IDisposable
     {
-        private readonly RenderFrameFixture m_fixture = new RenderFrameFixture(256, 256);
-        private readonly MeshRenderer? m_meshes;
-        private readonly ShadowSystem? m_shadows;
-        private readonly RenderFrame? m_frame;
+        private readonly DrawCounter m_counter = new DrawCounter();
         private readonly StaticMesh m_cube = Primitives.Cube(1.0f);
         private readonly List<Material> m_own = [];
         private readonly List<Material> m_bound = [];
@@ -198,22 +192,14 @@ public sealed class DrawJoiningTests
         private readonly List<Material> m_boundSway = [];
         private readonly List<Material> m_cut = [];
         private readonly List<Material> m_boundCut = [];
-        private uint m_frameIndex;
 
         public Scenes()
         {
-            m_meshes = m_fixture.MakeMeshRenderer();
-            if (m_meshes == null)
+            if (!m_counter.Ready)
             {
                 return;
             }
 
-            m_fixture.RegisterBufferShader();
-            RendererRegistry registry = new RendererRegistry();
-            registry.Register(m_meshes);
-            m_shadows = new ShadowSystem(m_fixture.Device!, 2);
-            Assert.True(ShadowSystem.Initialize().IsOk);
-            m_frame = new RenderFrame(m_fixture.Device!, registry, 2, null, null, m_shadows);
             for (int n = 0; n < CubeCount; n++)
             {
                 Float4 color = new Float4(n / (float)CubeCount, 0.5f, 0.5f, 1.0f);
@@ -225,13 +211,11 @@ public sealed class DrawJoiningTests
                 m_cut.Add(CutOut(n, "forward"));
                 m_boundCut.Add(CutOut(n, RenderFrameFixture.BufferShader));
             }
-
-            Ready = true;
         }
 
-        public bool Ready { get; }
+        public bool Ready => m_counter.Ready;
 
-        public MaterialTable Table => m_meshes!.Materials;
+        public MaterialTable Table => m_counter.Meshes.Materials;
 
         public static float StrengthOf(int n) => 0.5f + n;
 
@@ -255,57 +239,41 @@ public sealed class DrawJoiningTests
                     : RenderCategories.Opaque;
             }
 
-            return Draws(scene, sun, null);
+            return m_counter.Draws(scene, sun);
         }
 
         public ulong MeshSceneDraws(Cubes cubes, bool sun)
         {
             MeshScene meshes = new MeshScene();
-            try
+            for (int n = 0; n < CubeCount; n++)
             {
-                for (int n = 0; n < CubeCount; n++)
+                MeshObjectDescription description = new MeshObjectDescription
                 {
-                    MeshObjectDescription description = new MeshObjectDescription
+                    Mesh = m_cube,
+                    Materials = new Material?[] { MaterialOf(n, cubes) },
+                    EntityId = (ulong)n + 1,
+                };
+                if (cubes == Cubes.Overridden)
+                {
+                    description.Overrides = new[]
                     {
-                        Mesh = m_cube,
-                        Materials = new Material?[] { MaterialOf(n, cubes) },
-                        EntityId = (ulong)n + 1,
-                    };
-                    if (cubes == Cubes.Overridden)
-                    {
-                        description.Overrides = new[]
+                        new MaterialPropertyOverride
                         {
-                            new MaterialPropertyOverride
-                            {
-                                Name = "Roughness",
-                                Size = sizeof(float),
-                                Value = new Float4(0.125f * n, 0, 0, 0),
-                            },
-                        };
-                        description.OverrideVersion = 1;
-                    }
-
-                    _ = meshes.Add(description, WorldOf(n), m_cube.Bounds);
+                            Name = "Roughness",
+                            Size = sizeof(float),
+                            Value = new Float4(0.125f * n, 0, 0, 0),
+                        },
+                    };
+                    description.OverrideVersion = 1;
                 }
 
-                // The first frame uploads the scene; the second is measured.
-                using ExtractedScene scene = new ExtractedScene();
-                _ = Draws(scene, sun, meshes);
-                return Draws(scene, sun, meshes);
+                _ = meshes.Add(description, WorldOf(n), m_cube.Bounds);
             }
-            finally
-            {
-                m_meshes!.ForgetMeshScene(meshes);
-            }
+
+            return m_counter.Draws(meshes, sun);
         }
 
-        public void Dispose()
-        {
-            m_frame?.Dispose();
-            m_shadows?.Dispose();
-            m_meshes?.Dispose();
-            m_fixture.Dispose();
-        }
+        public void Dispose() => m_counter.Dispose();
 
         private static Float4x4 WorldOf(int n) =>
             Float4x4.Translation(new Float3(n - 4.0f, 0, 0));
@@ -314,7 +282,7 @@ public sealed class DrawJoiningTests
         {
             Material material = MaterialPresets.CreatePbr("sway", new Float4(1, 1, 1, 1), 0.0f,
                 RoughnessOf(n), shader);
-            material.AddEffectGroup(m_fixture.Shaders!.EffectForFlag(ShaderFlags.Wind)!);
+            material.AddEffectGroup(m_counter.Shaders.EffectForFlag(ShaderFlags.Wind)!);
             material.SetDefaultFloat("Wind.Strength", StrengthOf(n));
             material.SetDefaultFloat("Wind.Speed", 3.0f);
             return material;
@@ -344,31 +312,5 @@ public sealed class DrawJoiningTests
             Cubes.SharedBufferCut => m_boundCut[0],
             _ => m_own[0],
         };
-
-        private ulong Draws(ExtractedScene scene, bool sun, MeshScene? meshes)
-        {
-            if (sun)
-            {
-                scene.SetDirectionalShadow(new DirectionalShadow
-                {
-                    Direction = Normalized(new Float3(0.3f, -1.0f, 0.2f)),
-                    Valid = true,
-                });
-            }
-
-            meshes?.BeginFrame();
-            ViewCamera camera = RenderFrameFixture.LookingAtTheOrigin(12.0f);
-            ulong before = m_fixture.Device!.Counters().Draws;
-            m_frame!.Begin(m_fixture.Encoder, m_frameIndex++ % 2);
-            RenderView view = m_frame.AddView(scene, camera, new ViewSettings(),
-                m_fixture.ColorView, TextureFormat.BGRA8Unorm, 256, 256);
-            if (meshes != null)
-            {
-                view.SetMeshScene(meshes);
-            }
-
-            m_frame.End();
-            return m_fixture.Device.Counters().Draws - before;
-        }
     }
 }
