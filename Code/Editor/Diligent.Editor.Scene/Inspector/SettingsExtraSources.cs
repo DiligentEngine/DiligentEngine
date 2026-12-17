@@ -73,7 +73,9 @@ public sealed class LevelScriptSource : IPropertySource
 
         if (parent.Length == 0)
         {
-            BehaviorPropertyRows.Describe(type, outInfos);
+            SceneBehaviorSettings? settings = Settings();
+            BehaviorPropertyRows.Describe(type, (settings != null) ? [settings.Overrides] : [],
+                outInfos);
             return;
         }
 
@@ -103,7 +105,7 @@ public sealed class LevelScriptSource : IPropertySource
 
         BehaviorPropertyOverride? over = settings.FindOverride(property.Hash);
         return BehaviorPropertyRows.ToGrid((over != null) ? over.Value : property.Default,
-            property.Kind, part);
+            property, part);
     }
 
     public override void BeginEdit(ReadOnlySpan<char> path)
@@ -134,14 +136,13 @@ public sealed class LevelScriptSource : IPropertySource
         }
 
         ulong hash = property.Hash;
-        BehaviorValueKind kind = property.Kind;
         BehaviorValue fallback = property.Default;
         Variant value = write.Value;
         Mutate(settings =>
         {
             BehaviorPropertyOverride? over = settings.FindOverride(hash);
             settings.SetOverride(hash, BehaviorPropertyRows.FromGrid(
-                (over != null) ? over.Value : fallback, kind, part, value));
+                (over != null) ? over.Value : fallback, property, part, value));
         });
     }
 
@@ -158,7 +159,7 @@ public sealed class LevelScriptSource : IPropertySource
         BehaviorPropertyRows.ParseRow(path, out string row, out int part);
         BehaviorPropertyDescriptor? property = BehaviorPropertyRows.Find(type, row);
         return (property != null)
-            ? BehaviorPropertyRows.ToGrid(property.Default, property.Kind, part)
+            ? BehaviorPropertyRows.ToGrid(property.Default, property, part)
             : new Variant();
     }
 
@@ -227,7 +228,11 @@ public sealed class LevelScriptSource : IPropertySource
         SceneBehaviorSettings? settings = Settings();
         ulong hash = Mix(14695981039346656037UL,
             (settings != null) ? (ulong)settings.BehaviorClass.Id.GetHashCode() : 0);
-        return Mix(hash, (Class() != null) ? 1UL : 0UL);
+        BehaviorClass? type = Class();
+        hash = Mix(hash, (type != null) ? 1UL : 0UL);
+        return ((type != null) && (settings != null))
+            ? BehaviorPropertyRows.MixVisible(hash, type, settings.Overrides)
+            : hash;
     }
 
     private static ulong Mix(ulong hash, ulong value) => (hash ^ value) * 1099511628211UL;

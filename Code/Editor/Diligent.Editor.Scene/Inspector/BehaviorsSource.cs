@@ -186,7 +186,7 @@ public sealed class BehaviorsSource : IPropertySource
         BehaviorClass? bound = ClassOf(first[place.Behavior]);
         if (bound != null)
         {
-            BehaviorPropertyRows.Describe(bound, outInfos);
+            BehaviorPropertyRows.Describe(bound, OverridesOf(place.Behavior), outInfos);
         }
     }
 
@@ -229,7 +229,7 @@ public sealed class BehaviorsSource : IPropertySource
 
         BehaviorPropertyOverride? over = behavior.FindOverride(property.Hash);
         return BehaviorPropertyRows.ToGrid((over != null) ? over.Value : property.Default,
-            property.Kind, place.Part);
+            property, place.Part);
     }
 
     public override void BeginEdit(ReadOnlySpan<char> path)
@@ -316,7 +316,6 @@ public sealed class BehaviorsSource : IPropertySource
         }
 
         ulong hash = property.Hash;
-        BehaviorValueKind kind = property.Kind;
         BehaviorValue fallback = property.Default;
         int part = place.Part;
         Variant value = write.Value;
@@ -330,7 +329,7 @@ public sealed class BehaviorsSource : IPropertySource
             AttachedBehavior behavior = behaviors[index];
             BehaviorPropertyOverride? over = behavior.FindOverride(hash);
             behavior.SetOverride(hash, BehaviorPropertyRows.FromGrid(
-                (over != null) ? over.Value : fallback, kind, part, value));
+                (over != null) ? over.Value : fallback, property, part, value));
         });
     }
 
@@ -407,7 +406,7 @@ public sealed class BehaviorsSource : IPropertySource
 
         BehaviorPropertyDescriptor? property = PropertyOf(place.Behavior, place.Row);
         return (property != null)
-            ? BehaviorPropertyRows.ToGrid(property.Default, property.Kind, place.Part)
+            ? BehaviorPropertyRows.ToGrid(property.Default, property, place.Part)
             : new Variant();
     }
 
@@ -504,6 +503,22 @@ public sealed class BehaviorsSource : IPropertySource
         return (count == int.MaxValue) ? 0 : count;
     }
 
+    // What each entity's behaviour at `index` overrides.
+    private List<List<BehaviorPropertyOverride>> OverridesOf(int index)
+    {
+        List<List<BehaviorPropertyOverride>> overrides = [];
+        for (int o = 0; o < m_entities.Count; o++)
+        {
+            List<AttachedBehavior>? behaviors = BehaviorsOf(o);
+            if ((behaviors != null) && (index < behaviors.Count))
+            {
+                overrides.Add(behaviors[index].Overrides);
+            }
+        }
+
+        return overrides;
+    }
+
     private BehaviorClass? ClassOf(AttachedBehavior behavior)
     {
         if (behavior.BehaviorClass.Get != null)
@@ -546,7 +561,12 @@ public sealed class BehaviorsSource : IPropertySource
             foreach (AttachedBehavior behavior in behaviors)
             {
                 hash = (hash ^ (ulong)behavior.BehaviorClass.Id.GetHashCode()) * 1099511628211UL;
-                hash = (hash ^ ((ClassOf(behavior) != null) ? 1UL : 0UL)) * 1099511628211UL;
+                BehaviorClass? type = ClassOf(behavior);
+                hash = (hash ^ ((type != null) ? 1UL : 0UL)) * 1099511628211UL;
+                if (type != null)
+                {
+                    hash = BehaviorPropertyRows.MixVisible(hash, type, behavior.Overrides);
+                }
             }
         }
 
@@ -641,38 +661,59 @@ public sealed class BehaviorsSource : IPropertySource
 }
 
 /// A behaviour class's properties as a grid's rows (a behaviour's, a level's): each row named
-/// `p&lt;hash&gt;`, its kind from the property's, a vector its three parts; values to and from the
-/// grid's.
+/// `p&lt;hash&gt;`, its kind from the property's, a vector its parts, shown as its field's
+/// attributes say (BehaviorPropertyDisplay); values to and from the grid's.
 ///
 /// THE BEEF'S KINDS WERE THE SCRIPT RUNTIME'S (`BehaviorPropertyType`, with Vec3 and Color). Here a
 /// tunable carries a `BehaviorValueKind`: Float3 is the Beef's Vec3 (a group of three), and Float4
-/// is the Beef's Color (one colour row), which is what a four-vector tunable is for.
+/// is the Beef's Color (one colour row), unless its field is a Float4 that is no colour.
 public static class BehaviorPropertyRows
 {
-    private static readonly string[] Parts3 = ["x", "y", "z"];
+    private static readonly string[] PartNames = ["x", "y", "z", "w"];
 
-    // The product types behaviour properties name, by name (null: none of that name).
-    private static readonly Dictionary<string, Type?> AssetTypes = [];
-
-    /// The rows of `type`'s properties.
+    /// The rows of `type`'s properties; `objects` is what each selected object overrides, which a
+    /// [VisibleWhen] property's row shows by.
     [UnconditionalSuppressMessage("Trimming", "IL2026",
         Justification = "An asset property's product type is named by the behaviour's asset; the editor is not trimmed.")]
-    public static void Describe(BehaviorClass type, List<PropertyInfo> outInfos)
+    public static void Describe(BehaviorClass type,
+        IReadOnlyList<List<BehaviorPropertyOverride>> objects, List<PropertyInfo> outInfos)
     {
         ArgumentNullException.ThrowIfNull(type);
+        ArgumentNullException.ThrowIfNull(objects);
         ArgumentNullException.ThrowIfNull(outInfos);
 
         foreach (BehaviorPropertyDescriptor property in type.Properties)
         {
+            BehaviorPropertyDisplay display = property.Display;
+            if (display.Hidden)
+            {
+                continue;
+            }
+
             PropertyInfo info = new PropertyInfo();
             switch (property.Kind)
             {
                 case BehaviorValueKind.Float:
                     info.Kind = PropertyKind.Float;
+
+                    // A ranged float slides over its range, as a component's does.
+                    info.Hint = display.HasRange ? "slider" : string.Empty;
                     break;
 
                 case BehaviorValueKind.Int:
                     info.Kind = PropertyKind.Integer;
+                    if (display.ChoiceNames.Count != 0)
+                    {
+                        info.Kind = display.ChoicesAreFlags
+                            ? PropertyKind.Flags
+                            : PropertyKind.Enum;
+                        for (int i = 0; i < display.ChoiceNames.Count; i++)
+                        {
+                            info.AddChoice(ReadablePropertyName(display.ChoiceNames[i]),
+                                display.ChoiceValues[i]);
+                        }
+                    }
+
                     break;
 
                 case BehaviorValueKind.Bool:
@@ -684,7 +725,17 @@ public static class BehaviorPropertyRows
                     break;
 
                 case BehaviorValueKind.Float4:
-                    info.Kind = PropertyKind.Color;
+                    if (display.IsColor)
+                    {
+                        info.Kind = PropertyKind.Color;
+                        info.ShowsAlpha = display.ShowsAlpha;
+                    }
+                    else
+                    {
+                        info.Kind = PropertyKind.Group;
+                        info.Hint = "Float4";
+                    }
+
                     break;
 
                 case BehaviorValueKind.Float3:
@@ -700,7 +751,7 @@ public static class BehaviorPropertyRows
 
                 case BehaviorValueKind.Asset:
                     info.Kind = PropertyKind.Reference;
-                    info.ReferenceType = AssetType(property.AssetType);
+                    info.ReferenceType = FieldPropertySource.TypeNamed(property.AssetType);
                     break;
 
                 default:
@@ -708,29 +759,100 @@ public static class BehaviorPropertyRows
             }
 
             info.Name = RowOf(property);
-            info.DisplayName = property.Name;
+            info.DisplayName = (display.DisplayName.Length != 0)
+                ? display.DisplayName
+                : ReadablePropertyName(property.Name);
             info.Description = property.Description;
+            info.ReadOnly = display.ReadOnly;
+            info.HasRange = display.HasRange;
+            info.Min = display.Min;
+            info.Max = display.Max;
+            info.Step = display.Step;
+            foreach (List<BehaviorPropertyOverride> overrides in objects)
+            {
+                info.Visible = info.Visible && IsVisible(type, property, overrides);
+            }
+
             outInfos.Add(info);
         }
     }
 
-    /// A vector property's parts (`x`, `y`, `z`), under its row; none for any other.
+    /// Whether `property` shows on an object that overrides `overrides`: the value its condition
+    /// names meets it. One whose condition names no property of the class always shows.
+    public static bool IsVisible(BehaviorClass type, BehaviorPropertyDescriptor property,
+        List<BehaviorPropertyOverride> overrides)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        ArgumentNullException.ThrowIfNull(property);
+        ArgumentNullException.ThrowIfNull(overrides);
+
+        string condition = property.Display.VisibleWhen;
+        if (condition.Length == 0)
+        {
+            return true;
+        }
+
+        BehaviorPropertyDescriptor? other =
+            type.FindProperty(VisibleCondition.PropertyOf(condition));
+        if (other == null)
+        {
+            return true;
+        }
+
+        BehaviorPropertyOverride? over = overrides.Find(o => o.Hash == other.Hash);
+        BehaviorValue value = (over != null) ? over.Value : other.Default;
+        long held = (other.Kind == BehaviorValueKind.Bool)
+            ? (value.AsBool() ? 1 : 0)
+            : value.AsInt();
+        return VisibleCondition.Met(condition, held);
+    }
+
+    /// `hash` with which of the conditional properties show: a source whose signature has it tells
+    /// the grid of a row that comes or goes with another's value.
+    public static ulong MixVisible(ulong hash, BehaviorClass type,
+        List<BehaviorPropertyOverride> overrides)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+
+        foreach (BehaviorPropertyDescriptor property in type.Properties)
+        {
+            if (property.Display.VisibleWhen.Length != 0)
+            {
+                hash = (hash ^ (IsVisible(type, property, overrides) ? 2UL : 1UL))
+                    * 1099511628211UL;
+            }
+        }
+
+        return hash;
+    }
+
+    /// How many parts a property's row has under it: a vector's, nought for any other.
+    private static int PartCount(BehaviorPropertyDescriptor property) => property.Kind switch
+    {
+        BehaviorValueKind.Float3 => 3,
+        BehaviorValueKind.Float4 => property.Display.IsColor ? 0 : 4,
+        _ => 0,
+    };
+
+    /// A vector property's parts (`x`, `y`, `z` and a Float4's `w`), under its row; none for any
+    /// other.
     public static void Parts(BehaviorPropertyDescriptor property, List<PropertyInfo> outInfos)
     {
         ArgumentNullException.ThrowIfNull(property);
         ArgumentNullException.ThrowIfNull(outInfos);
 
-        if (property.Kind != BehaviorValueKind.Float3)
-        {
-            return;
-        }
-
-        foreach (string part in Parts3)
+        int count = PartCount(property);
+        for (int i = 0; i < count; i++)
         {
             outInfos.Add(new PropertyInfo
             {
-                Name = part,
+                Name = PartNames[i],
                 Kind = PropertyKind.Float,
+                ReadOnly = property.Display.ReadOnly,
+                HasRange = property.Display.HasRange,
+                Min = property.Display.Min,
+                Max = property.Display.Max,
+                Step = property.Display.Step,
             });
         }
     }
@@ -766,9 +888,9 @@ public static class BehaviorPropertyRows
         if (dot < rest.Length)
         {
             ReadOnlySpan<char> part = rest[(dot + 1)..];
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < PartNames.Length; i++)
             {
-                if (part.SequenceEqual(Parts3[i]))
+                if (part.SequenceEqual(PartNames[i]))
                 {
                     outPart = i;
                 }
@@ -795,9 +917,12 @@ public static class BehaviorPropertyRows
         new Variant((id == Guid.Empty) ? string.Empty : id.ToString("D"));
 
     /// A row's value: `value` as the property's kind (`part` a vector's, else -1).
-    public static Variant ToGrid(BehaviorValue value, BehaviorValueKind kind, int part)
+    public static Variant ToGrid(BehaviorValue value, BehaviorPropertyDescriptor property,
+        int part)
     {
-        switch (kind)
+        ArgumentNullException.ThrowIfNull(property);
+
+        switch (property.Kind)
         {
             case BehaviorValueKind.Float:
                 return new Variant((double)value.AsFloat());
@@ -812,7 +937,19 @@ public static class BehaviorPropertyRows
                 return new Variant(value.AsText());
 
             case BehaviorValueKind.Float4:
-                return new Variant(ColorOf(value.AsFloat4()));
+            {
+                Float4 four = value.AsFloat4();
+                return part switch
+                {
+                    0 => new Variant((double)four.X),
+                    1 => new Variant((double)four.Y),
+                    2 => new Variant((double)four.Z),
+                    3 => new Variant((double)four.W),
+                    _ => property.Display.IsColor
+                        ? new Variant(ColorOf(four))
+                        : new Variant(),
+                };
+            }
 
             case BehaviorValueKind.Float3:
             {
@@ -838,9 +975,12 @@ public static class BehaviorPropertyRows
     }
 
     /// `write` over `old` as the property's kind.
-    public static BehaviorValue FromGrid(BehaviorValue old, BehaviorValueKind kind, int part,
-        Variant write)
+    public static BehaviorValue FromGrid(BehaviorValue old, BehaviorPropertyDescriptor property,
+        int part, Variant write)
     {
+        ArgumentNullException.ThrowIfNull(property);
+
+        BehaviorValueKind kind = property.Kind;
         switch (kind)
         {
             case BehaviorValueKind.Float:
@@ -856,7 +996,32 @@ public static class BehaviorPropertyRows
                 return BehaviorValue.FromText(write.AsString);
 
             case BehaviorValueKind.Float4:
-                return BehaviorValue.FromFloat4(Float4Of(write.AsColor));
+            {
+                Float4 four = (part < 0) ? Float4Of(write.AsColor) : old.AsFloat4();
+                switch (part)
+                {
+                    case 0:
+                        four.X = (float)write.AsFloat;
+                        break;
+
+                    case 1:
+                        four.Y = (float)write.AsFloat;
+                        break;
+
+                    case 2:
+                        four.Z = (float)write.AsFloat;
+                        break;
+
+                    case 3:
+                        four.W = (float)write.AsFloat;
+                        break;
+
+                    default:
+                        break;
+                }
+
+                return BehaviorValue.FromFloat4(four);
+            }
 
             case BehaviorValueKind.Float3:
             {
@@ -901,47 +1066,5 @@ public static class BehaviorPropertyRows
             default:
                 return old;
         }
-    }
-
-    // The product type a behaviour's asset property names ("AudioClip"), found by its name.
-    [RequiresUnreferencedCode("Finds a product type by the name a behaviour property carries.")]
-    private static Type? AssetType(string name)
-    {
-        if (name.Length == 0)
-        {
-            return null;
-        }
-
-        if (AssetTypes.TryGetValue(name, out Type? known))
-        {
-            return known;
-        }
-
-        Type? type = null;
-        foreach (System.Reflection.Assembly assembly in
-            AppDomain.CurrentDomain.GetAssemblies())
-        {
-            foreach (Type candidate in assembly.GetTypes())
-            {
-                if (candidate.IsGenericTypeDefinition || (candidate.FullName == null))
-                {
-                    continue;
-                }
-
-                if (AssetTypeNames.Matches(candidate.FullName, name))
-                {
-                    type = candidate;
-                    break;
-                }
-            }
-
-            if (type != null)
-            {
-                break;
-            }
-        }
-
-        AssetTypes[name] = type;
-        return type;
     }
 }

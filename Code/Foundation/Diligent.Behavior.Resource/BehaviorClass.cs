@@ -22,7 +22,7 @@ public sealed class BehaviorPropertyDescriptor : ISerializable
 
     public BehaviorValueKind Kind = BehaviorValueKind.None;
 
-    /// Asset only: the product type's name, full or short; empty when the property does not say.
+    /// Asset only: the product type's full name; empty when the property does not say.
     public string AssetType = string.Empty;
 
     public BehaviorValue Default = BehaviorValue.None;

@@ -1737,7 +1737,12 @@ public static class SceneMcpTools
                 string name = (desc != null)
                     ? desc.Name
                     : string.Create(CultureInfo.InvariantCulture, $"#{over.Hash}");
-                properties.Set(name, ComponentJson.BehaviorJson(over.Value, scene));
+
+                // An enum's by its enumerator, as a component's is.
+                int choice = desc?.Display.ChoiceValues.IndexOf(over.Value.AsInt()) ?? -1;
+                properties.Set(name, (choice >= 0)
+                    ? JsonValue.MakeString(desc!.Display.ChoiceNames[choice])
+                    : ComponentJson.BehaviorJson(over.Value, scene));
             }
 
             json.Set("properties", properties);

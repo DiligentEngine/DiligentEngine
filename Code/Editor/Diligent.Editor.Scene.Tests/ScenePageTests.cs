@@ -2267,7 +2267,7 @@ public class ScenePageTests
         List<Diligent.GUI.PropertyInfo> rows = [];
         source.GetProperties(string.Empty, rows);
         Assert.Equal(2, rows.Count);
-        Assert.Equal("speed", rows[0].DisplayName);
+        Assert.Equal("Speed", rows[0].DisplayName);
         Assert.Equal(PropertyKind.Float, rows[0].Kind);
         Assert.Equal(PropertyKind.Group, rows[1].Kind);
 
@@ -2299,6 +2299,121 @@ public class ScenePageTests
         // The test's class goes before the scene.
         Settings().BehaviorClass.SetDirect(null);
         page.OnClose();
+    }
+
+    /// A behaviour's property shows as its field's attributes say, like a component's field, and
+    /// one that shows only for another's value comes and goes with it.
+    [Fact]
+    public void BehaviorsAPropertyShowsAsItsFieldsAttributesSayAndAConditionalOneComesAndGoes()
+    {
+        using Bed bed = new Bed("scratch_scene_page_behavior_display");
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneEditContext edit = page.EditContext;
+        edit.AddComponent(bed.Crate, typeof(BehaviorComponent));
+        BehaviorComponentManager manager = page.LiveScene!.GetSystem<BehaviorComponentManager>()!;
+        BehaviorClass type = new BehaviorClass { ClassName = "Guard" };
+        void Expose(string name, BehaviorValue value, BehaviorPropertyDisplay display,
+            string assetType = "") =>
+            type.Properties.Add(new BehaviorPropertyDescriptor
+            {
+                Name = name,
+                Hash = BehaviorPropertyNames.HashOf(name),
+                Kind = value.Kind,
+                Default = value,
+                AssetType = assetType,
+                Description = $"The {name}",
+                Display = display,
+            });
+
+        Expose("topSpeed", BehaviorValue.FromFloat(2.0f), new BehaviorPropertyDisplay
+        {
+            HasRange = true,
+            Min = 1.0f,
+            Max = 9.0f,
+            Step = 0.5f,
+        });
+        Expose("mode", BehaviorValue.FromInt(0), new BehaviorPropertyDisplay
+        {
+            ChoiceNames = ["Idle", "HuntsPlayer"],
+            ChoiceValues = [0, 5],
+        });
+        Expose("reach", BehaviorValue.FromFloat(1.0f), new BehaviorPropertyDisplay
+        {
+            DisplayName = "Arm Length",
+            VisibleWhen = "mode=5",
+        });
+        Expose("kills", BehaviorValue.FromInt(0), new BehaviorPropertyDisplay { ReadOnly = true });
+        Expose("secret", BehaviorValue.FromBool(false),
+            new BehaviorPropertyDisplay { Hidden = true });
+        Expose("plane", BehaviorValue.FromFloat4(new Float4(1.0f, 2.0f, 3.0f, 4.0f)),
+            new BehaviorPropertyDisplay { IsColor = false });
+        Expose("next", BehaviorValue.FromAsset(Guid.Empty), new BehaviorPropertyDisplay(),
+            typeof(BehaviorClass).FullName!);
+
+        List<AttachedBehavior> Attached() =>
+            manager.Get(page.LiveScene.FindEntity(bed.Crate)).Behaviors!;
+        AttachedBehavior guard = new AttachedBehavior();
+        guard.BehaviorClass.SetDirect(type);
+        Attached().Add(guard);
+
+        BehaviorsSource source = new BehaviorsSource(edit, bed.Context, [bed.Crate]);
+        List<Diligent.GUI.PropertyInfo> Rows()
+        {
+            List<Diligent.GUI.PropertyInfo> rows = [];
+            source.GetProperties("behaviors.0", rows);
+
+            // After its class, whether it is enabled and its interval.
+            return rows[3..];
+        }
+
+        List<Diligent.GUI.PropertyInfo> rows = Rows();
+        Assert.Equal(
+            ["Top Speed", "Mode", "Arm Length", "Kills", "Plane", "Next"],
+            rows.ConvertAll(r => r.DisplayName));
+        Assert.Equal("slider", rows[0].Hint);
+        Assert.Equal((1.0, 9.0, 0.5), (rows[0].Min, rows[0].Max, rows[0].Step));
+        Assert.Equal("The topSpeed", rows[0].Description);
+        Assert.Equal(PropertyKind.Enum, rows[1].Kind);
+        Assert.Equal("Hunts Player", rows[1].Choices[1].Name);
+        Assert.Equal(5, rows[1].Choices[1].Value);
+        Assert.False(rows[2].Visible);
+        Assert.True(rows[3].ReadOnly);
+        Assert.Equal(PropertyKind.Group, rows[4].Kind);
+        Assert.Equal(typeof(BehaviorClass), rows[5].ReferenceType);
+
+        // A Float4 that is no colour: four parts, each its own.
+        List<Diligent.GUI.PropertyInfo> parts = [];
+        source.GetProperties($"behaviors.0.{rows[4].Name}", parts);
+        Assert.Equal(["x", "y", "z", "w"], parts.ConvertAll(r => r.Name));
+        Assert.Equal(4.0, source.GetValue($"behaviors.0.{rows[4].Name}.w", 0).AsFloat);
+
+        // The mode it shows for: the row comes, and the undo takes it away again.
+        ulong mode = BehaviorPropertyNames.HashOf("mode");
+        guard.SetOverride(mode, BehaviorValue.FromInt(5));
+        RowNotices notices = new RowNotices();
+        source.Client = notices;
+        source.Refresh();
+        Assert.Equal(1, notices.Properties);
+        Assert.True(Rows()[2].Visible);
+        guard.RemoveOverride(mode);
+        source.Refresh();
+        Assert.Equal(2, notices.Properties);
+        Assert.False(Rows()[2].Visible);
+
+        guard.BehaviorClass.SetDirect(null);
+        page.OnClose();
+    }
+
+    /// Counts what a source tells its grid of its rows.
+    private sealed class RowNotices : IPropertySourceClient
+    {
+        public int Properties { get; private set; }
+
+        public void OnPropertiesChanged() => Properties++;
+
+        public void OnValuesChanged()
+        {
+        }
     }
 
     [Fact]

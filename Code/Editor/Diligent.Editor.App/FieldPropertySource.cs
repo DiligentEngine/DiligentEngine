@@ -680,9 +680,9 @@ public sealed class FieldPropertySource : IPropertySource
         return references.Target ?? TypeNamed(references.TargetName);
     }
 
-    // The type of a full name, or null; scanned once a name and remembered.
+    /// The type of a full name, or null; scanned once a name and remembered.
     [RequiresUnreferencedCode("Finds a type by the name an attribute carries.")]
-    private static Type? TypeNamed(string? fullName)
+    public static Type? TypeNamed(string? fullName)
     {
         if (string.IsNullOrEmpty(fullName))
         {
@@ -1271,27 +1271,6 @@ public sealed class FieldPropertySource : IPropertySource
         }
     }
 
-    // Whether `value` meets the condition after its name (`eq` is where its `=` is, if any):
-    // nonzero, or one of the integers listed.
-    private static bool Matches(string condition, int eq, long value)
-    {
-        if (eq == condition.Length)
-        {
-            return value != 0;
-        }
-
-        foreach (string listed in condition[(eq + 1)..].Split(','))
-        {
-            if (long.TryParse(listed.Trim(), CultureInfo.InvariantCulture, out long number)
-                && (number == value))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     private static float AngleOf(Quaternion rotation, int euler)
     {
         CoreMath.ToYawPitchRoll(rotation, out float yaw, out float pitch, out float roll);
@@ -1791,37 +1770,21 @@ public sealed class FieldPropertySource : IPropertySource
         }
     }
 
-    // `visibleWhen` ("prop", or "prop=1,2" of its raw integer): a sibling's value, in every object.
-    // A condition that does not read so (no name, an empty or non-integer value) hides nothing.
+    // Whether the sibling a [VisibleWhen] condition names meets it, in every object.
     private bool Holds(string group, string condition)
     {
-        int eq = condition.IndexOf('=', StringComparison.Ordinal);
-        if (eq == 0)
+        string name = VisibleCondition.PropertyOf(condition);
+        if (name.Length == 0)
         {
             return true;
         }
 
-        if (eq < 0)
-        {
-            eq = condition.Length;
-        }
-
-        foreach (string listed in condition[System.Math.Min(eq + 1, condition.Length)..]
-            .Split(','))
-        {
-            if ((eq < condition.Length)
-                && !long.TryParse(listed.Trim(), CultureInfo.InvariantCulture, out _))
-            {
-                return true;
-            }
-        }
-
-        string sibling = Toolkit.JoinPropertyPath(group, condition.AsSpan(0, eq));
+        string sibling = Toolkit.JoinPropertyPath(group, name);
         for (int i = 0; i < m_count; i++)
         {
             Variant value = GetValue(sibling, i);
             long held = (value.Kind == VariantType.Bool) ? (value.AsBool ? 1 : 0) : value.AsInt;
-            if (!Matches(condition, eq, held))
+            if (!VisibleCondition.Met(condition, held))
             {
                 return false;
             }

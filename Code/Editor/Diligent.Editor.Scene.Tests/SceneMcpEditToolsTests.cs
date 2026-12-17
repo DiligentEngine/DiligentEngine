@@ -1,7 +1,11 @@
 using System;
 using System.Globalization;
+using Diligent.Behavior;
+using Diligent.Behavior.Resource;
+using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
+using Diligent.Core.Serialization;
 using Diligent.Editor.Camera;
 using Diligent.Editor.Core;
 using Diligent.Editor.ViewportTools;
@@ -9,7 +13,9 @@ using Diligent.Engine.Behavior;
 using Diligent.Engine.Composition;
 using Diligent.Json;
 using Diligent.Mcp;
+using Diligent.Resource;
 using Diligent.Scenes;
+using Diligent.VFS;
 using Xunit;
 
 namespace Diligent.Editor.Scene.Tests;
@@ -156,6 +162,73 @@ public class SceneMcpEditToolsTests
 
         Answer gone = Call(server, "entity_delete", "{\"entity\":\"Nobody\"}");
         Assert.False(gone.Ok);
+    }
+
+    /// A behaviour's enum property is written and shown by its enumerator, and one its code marks
+    /// read only or hidden is not written.
+    [Fact]
+    public void ABehaviorsEnumIsByNameAndAReadOnlyPropertyIsRefused()
+    {
+        const string Root = "scratch_scene_mcp_behavior";
+        _ = FileSystem.RemoveDirectoryRecursive(Root);
+        Assert.True(FileSystem.CreateDirectory(Root));
+        SerializableRegistry serializables = new SerializableRegistry();
+        BehaviorResources.RegisterAll(serializables);
+        ContentDatabase database = new ContentDatabase(new NativeFileSystem(Root),
+            (stream, mode) => new BinarySerializerContext(stream, mode), "asset", serializables);
+        Instance stored = database.RootGroup.CreateInstance("Guard",
+            "Diligent.Behavior.Resource.BehaviorClassSource")!;
+        BehaviorClassSource guard = new BehaviorClassSource
+        {
+            ClassName = "Guard",
+            Kind = BehaviorKind.Entity,
+        };
+        guard.Properties.Add(new BehaviorPropertyDescriptor
+        {
+            Name = "mode",
+            Kind = BehaviorValueKind.Int,
+            Default = BehaviorValue.FromInt(0),
+            Display = new BehaviorPropertyDisplay
+            {
+                ChoiceNames = ["Idle", "Hunting"],
+                ChoiceValues = [0, 5],
+            },
+        });
+        guard.Properties.Add(new BehaviorPropertyDescriptor
+        {
+            Name = "kills",
+            Kind = BehaviorValueKind.Int,
+            Default = BehaviorValue.FromInt(0),
+            Display = new BehaviorPropertyDisplay { ReadOnly = true },
+        });
+        Assert.True(stored.WriteObject(guard).IsOk);
+
+        using ResourceManager resources = new ResourceManager(database);
+        resources.AddFactory(new BehaviorClassFactory());
+        EditorContext context = new EditorContext { Resources = resources };
+        EditablePage page = (EditablePage)context.AdoptPage(new EditablePage(Guid.NewGuid()))!;
+        context.SetActivePage(page);
+        McpServer server = new McpServer();
+        SceneMcpTools.Register(server, context);
+
+        Assert.True(Call(server, "entity_create", "{\"name\":\"Gate\"}").Ok);
+        Answer added = Call(server, "behavior_add", string.Create(CultureInfo.InvariantCulture,
+            $"{{\"entity\":\"Gate\",\"class\":\"{stored.Id}\",\"properties\":{{\"mode\":\"Hunting\"}}}}"));
+        Assert.True(added.Ok, added.Error);
+        JsonValue components = added.Payload!.Get("entity")!.Get("components")!;
+        JsonValue? shown = null;
+        for (int i = 0; i < components.Count; i++)
+        {
+            shown ??= components.At(i)!.Get("behaviors")?.At(0)!.Get("properties")!.Get("mode");
+        }
+
+        Assert.Equal("Hunting", shown!.AsString());
+        Answer unknown = Call(server, "behavior_set",
+            "{\"entity\":\"Gate\",\"properties\":{\"mode\":\"Sleeping\"}}");
+        Assert.Contains("takes one of: Idle, Hunting", unknown.Error, StringComparison.Ordinal);
+        Answer locked = Call(server, "behavior_set",
+            "{\"entity\":\"Gate\",\"properties\":{\"kills\":3}}");
+        Assert.Contains("marks it read only", locked.Error, StringComparison.Ordinal);
     }
 
     /// A tools/call's answer: the payload when it succeeded, else the error text.

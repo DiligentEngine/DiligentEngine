@@ -130,8 +130,8 @@ public static class SceneMcpEditTools
             "Attach a behaviour (an entity behaviour class) to an entity on a scene page, adding "
             + "its Behavior component when it has none, with `properties` set over the class's "
             + "defaults: one undo step. The class must be cooked (asset_cook): its properties and "
-            + "their types come from the cooked class. Returns the entity as entity_inspect shows "
-            + "it and the behaviour's index.",
+            + "their types come from the cooked class, an enum's value by its enumerator. Returns "
+            + "the entity as entity_inspect shows it and the behaviour's index.",
             behaviorAdd.Build(), ToolAnnotations.Creates,
             (JsonValue arguments, JsonValue outResult, out string outError) =>
                 ToolOutcomes.From(AddBehavior(context, arguments, outResult, out outError)));
@@ -827,6 +827,13 @@ public static class SceneMcpEditTools
                 return false;
             }
 
+            if (desc.Display.ReadOnly || desc.Display.Hidden)
+            {
+                outError = $"{behaviorClass.ClassName}.{name} is not edited: its code marks it "
+                    + (desc.Display.Hidden ? "hidden" : "read only");
+                return false;
+            }
+
             BehaviorValue parsed = BehaviorValue.None;
             bool ok = false;
             switch (desc.Kind)
@@ -845,6 +852,21 @@ public static class SceneMcpEditTools
                     if (ok)
                     {
                         parsed = BehaviorValue.FromInt(value!.AsInt());
+                    }
+                    else if ((desc.Display.ChoiceNames.Count != 0) && (value != null)
+                        && value.IsString)
+                    {
+                        // An enumerator, by its name.
+                        int choice = desc.Display.ChoiceNames.IndexOf(value.AsString());
+                        if (choice < 0)
+                        {
+                            outError = $"{behaviorClass.ClassName}.{name} takes one of: "
+                                + string.Join(", ", desc.Display.ChoiceNames);
+                            return false;
+                        }
+
+                        ok = true;
+                        parsed = BehaviorValue.FromInt(desc.Display.ChoiceValues[choice]);
                     }
 
                     break;
