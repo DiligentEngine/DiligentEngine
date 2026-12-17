@@ -98,8 +98,8 @@ public sealed class MeshSceneFeederTests
 
         // The resource arriving behind the reference: nothing writes the component, so nothing
         // marks it, and the pending list is what finds it.
-        w.Meshes.Get(late).Mesh.SetDirect(w.Cube);
-        w.Meshes.Get(late).SetMaterial(w.Lit);
+        w.Meshes.EditUnmarked(late).Mesh.SetDirect(w.Cube);
+        w.Meshes.EditUnmarked(late).SetMaterial(w.Lit);
         w.Check("resolved late");
         Assert.True(w.Retained.IsValid(w.Feeder.ObjectOf(late)));
         w.Stage.DestroyEntity(parent);
@@ -419,7 +419,7 @@ public sealed class MeshSceneFeederTests
         w.Check("in step");
 
         // A material swapped unheard: the same bounds, so the material is what differs.
-        w.Meshes.Get(c).SetMaterial(w.Other);
+        w.Meshes.EditUnmarked(c).SetMaterial(w.Other);
         w.Feeder.Sync();
         using ExtractedScene swapped = new ExtractedScene();
         RenderExtract.ExtractSceneInto(w.Stage, swapped);
@@ -431,7 +431,7 @@ public sealed class MeshSceneFeederTests
         w.Check("the material heard");
 
         // Written past the manager (no mark): the mesh scene keeps the old colour and mesh.
-        w.Meshes.Get(a).Color = new Color(0.1f, 0.9f, 0.1f, 1.0f);
+        w.Meshes.EditUnmarked(a).Color = new Color(0.1f, 0.9f, 0.1f, 1.0f);
         w.Feeder.Sync();
         using ExtractedScene stale = new ExtractedScene();
         RenderExtract.ExtractSceneInto(w.Stage, stale);
@@ -439,13 +439,13 @@ public sealed class MeshSceneFeederTests
         Assert.Contains("colour", first, StringComparison.Ordinal);
 
         // A mesh swapped unheard.
-        w.Meshes.Get(b).Mesh.SetDirect(w.Tall);
+        w.Meshes.EditUnmarked(b).Mesh.SetDirect(w.Tall);
         using ExtractedScene staler = new ExtractedScene();
         RenderExtract.ExtractSceneInto(w.Stage, staler);
         Assert.Equal(2u, w.Feeder.Compare(staler));
 
         // Hidden unheard: shows one too many.
-        w.Meshes.Get(b).Visible = false;
+        w.Meshes.EditUnmarked(b).Visible = false;
         using ExtractedScene hidden = new ExtractedScene();
         RenderExtract.ExtractSceneInto(w.Stage, hidden);
         Assert.Equal(2u, w.Feeder.Compare(hidden, out string hiddenFirst));

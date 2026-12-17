@@ -298,7 +298,7 @@ public sealed class SkeletalAnimationRefTests
     {
         EntityHandle found = EntityHandle.Invalid;
         scene.GetSystem<SkeletalAnimationComponentManager>()!
-            .ForEach((ref SkeletalAnimationComponent component, EntityHandle owner) =>
+            .ForEach((in SkeletalAnimationComponent component, EntityHandle owner) =>
                 found = owner);
         return found;
     }

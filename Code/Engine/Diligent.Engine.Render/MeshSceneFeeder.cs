@@ -138,7 +138,7 @@ public sealed class MeshSceneFeeder : IDisposable
         if ((m_resources != null) && (m_resources.ProductGeneration != m_productGeneration))
         {
             m_productGeneration = m_resources.ProductGeneration;
-            manager.ForEach((ref MeshComponent component, EntityHandle entity) =>
+            manager.ForEachUnmarked((ref MeshComponent component, EntityHandle entity) =>
                 AddOrSet(entity, ref component));
         }
 
@@ -146,7 +146,7 @@ public sealed class MeshSceneFeeder : IDisposable
         {
             foreach (EntityHandle entity in manager.Marked())
             {
-                ref MeshComponent component = ref manager.Get(entity);
+                ref MeshComponent component = ref manager.EditUnmarked(entity);
                 if (!Unsafe.IsNullRef(ref component))
                 {
                     AddOrSet(entity, ref component);
@@ -169,7 +169,7 @@ public sealed class MeshSceneFeeder : IDisposable
                     continue;
                 }
 
-                ref MeshComponent component = ref manager.Get(entity);
+                ref MeshComponent component = ref manager.EditUnmarked(entity);
                 if (!Unsafe.IsNullRef(ref component) && (IsSkinned(entity) != m_held[i].Skinned))
                 {
                     AddOrSet(entity, ref component);
@@ -189,7 +189,7 @@ public sealed class MeshSceneFeeder : IDisposable
                     continue;
                 }
 
-                ref MeshComponent component = ref manager.Get(entity);
+                ref MeshComponent component = ref manager.EditUnmarked(entity);
                 if (!Unsafe.IsNullRef(ref component))
                 {
                     ToPlace(entity, ref component);
@@ -205,7 +205,7 @@ public sealed class MeshSceneFeeder : IDisposable
                     continue;
                 }
 
-                ref MeshComponent component = ref manager.Get(entity);
+                ref MeshComponent component = ref manager.EditUnmarked(entity);
                 if (Unsafe.IsNullRef(ref component))
                 {
                     continue;
@@ -238,7 +238,7 @@ public sealed class MeshSceneFeeder : IDisposable
                 continue;
             }
 
-            ref MeshComponent component = ref manager.Get(entity);
+            ref MeshComponent component = ref manager.EditUnmarked(entity);
             if (Unsafe.IsNullRef(ref component))
             {
                 continue;
@@ -264,7 +264,7 @@ public sealed class MeshSceneFeeder : IDisposable
                 continue;
             }
 
-            ref MeshComponent component = ref manager.Get(entity);
+            ref MeshComponent component = ref manager.EditUnmarked(entity);
             if (!Unsafe.IsNullRef(ref component))
             {
                 AddOrSet(entity, ref component);
@@ -451,7 +451,7 @@ public sealed class MeshSceneFeeder : IDisposable
         // Each mesh is asked when described.
         m_posedVersion = m_scene.SkinningPaletteVersion();
         manager.SetMarking(true);
-        manager.ForEach((ref MeshComponent component, EntityHandle entity) =>
+        manager.ForEachUnmarked((ref MeshComponent component, EntityHandle entity) =>
             AddOrSet(entity, ref component));
         manager.ClearMarked();
         m_scene.ClearMoved(m_moved);

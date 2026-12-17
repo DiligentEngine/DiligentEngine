@@ -52,10 +52,11 @@ public sealed class TextureRefTests
 
         EntityHandle spriteOwner = EntityHandle.Invalid;
         loaded.GetSystem<SpriteComponentManager>()!.ForEach(
-            (ref SpriteComponent component, EntityHandle entity) => spriteOwner = entity);
+            (in SpriteComponent component, EntityHandle entity) => spriteOwner = entity);
         Assert.True(spriteOwner.IsAssigned);
-        ref SpriteComponent read = ref loaded.GetSystem<SpriteComponentManager>()!.Get(spriteOwner);
-        Assert.False(Unsafe.IsNullRef(ref read));
+        ref readonly SpriteComponent read =
+            ref loaded.GetSystem<SpriteComponentManager>()!.Get(spriteOwner);
+        Assert.False(Unsafe.IsNullRef(in read));
         Assert.Equal(spriteTexture, read.TextureAsset.Id);
         Assert.True(IsNear(read.Size.X, 2.0f));
         Assert.True(read.Additive);
@@ -65,11 +66,11 @@ public sealed class TextureRefTests
 
         EntityHandle decalOwner = EntityHandle.Invalid;
         loaded.GetSystem<DecalComponentManager>()!.ForEach(
-            (ref DecalComponent component, EntityHandle entity) => decalOwner = entity);
+            (in DecalComponent component, EntityHandle entity) => decalOwner = entity);
         Assert.True(decalOwner.IsAssigned);
-        ref DecalComponent readDecal =
+        ref readonly DecalComponent readDecal =
             ref loaded.GetSystem<DecalComponentManager>()!.Get(decalOwner);
-        Assert.False(Unsafe.IsNullRef(ref readDecal));
+        Assert.False(Unsafe.IsNullRef(in readDecal));
         Assert.Equal(decalTexture, readDecal.TextureAsset.Id);
         Assert.True(IsNear(readDecal.FadeEnd, 0.5f));
     }

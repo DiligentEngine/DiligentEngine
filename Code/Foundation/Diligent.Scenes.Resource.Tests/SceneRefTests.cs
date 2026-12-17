@@ -62,8 +62,8 @@ public class SceneRefTests
         SceneSerializer.SerializeScene(reader, loaded, ScenePrefabMode.Referenced, true,
             SceneStreamEncoding.Binary);
 
-        ref LevelExit back = ref loadedExits.Get(loaded.FindEntityByName("Door"));
-        Assert.False(System.Runtime.CompilerServices.Unsafe.IsNullRef(ref back));
+        ref readonly LevelExit back = ref loadedExits.Get(loaded.FindEntityByName("Door"));
+        Assert.False(System.Runtime.CompilerServices.Unsafe.IsNullRef(in back));
         Assert.Equal(level, back.Next.Id);
     }
 }

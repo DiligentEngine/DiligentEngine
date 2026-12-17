@@ -92,7 +92,7 @@ public class SceneRoundTripTests
         Assert.Equal(2u, manager.Count);
         Assert.Equal(55.0f, manager.Get(player).Value);
         Assert.Equal(7, manager.Get(enemy).Armour);
-        Assert.True(Unsafe.IsNullRef(ref manager.Get(target.FindEntityByName("Weapon"))));
+        Assert.True(Unsafe.IsNullRef(in manager.Get(target.FindEntityByName("Weapon"))));
 
         Assert.Equal(-3.5f, world.Block.Gravity);
         Assert.Equal(3.0f, world.Block.Wind.Z);

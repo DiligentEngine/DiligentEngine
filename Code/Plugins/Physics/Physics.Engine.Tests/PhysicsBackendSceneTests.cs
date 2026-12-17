@@ -139,7 +139,7 @@ public sealed class PhysicsBackendSceneTests
             play.Colliders.Add(flat).Shape = ShapeKind.Plane;
             // A fast body: made, without continuous collision.
             EntityHandle bullet = play.AddBox(6.0f);
-            play.Bodies.Get(bullet).ContinuousCollision = true;
+            play.Bodies.Edit(bullet).ContinuousCollision = true;
             // A hinge to the world, and a fixed joint: the hinge not made.
             EntityHandle door = play.AddBox(9.0f);
             play.Joints.Add(door).Kind = JointKind.Hinge;
@@ -161,7 +161,7 @@ public sealed class PhysicsBackendSceneTests
                 play.Bodies.Get(bullet).Body));
             Assert.False(play.Joints.Get(door).Joint.IsValid);
             Assert.True(play.Joints.Get(post).Joint.IsValid);
-            ref CharacterComponent character = ref play.Characters.Get(hero);
+            ref readonly CharacterComponent character = ref play.Characters.Get(hero);
             Assert.False(character.Character.IsValid);
             Assert.False(character.Grounded, "a script reads the failure value");
         }
@@ -173,7 +173,7 @@ public sealed class PhysicsBackendSceneTests
         using (PhysicsPlayScene play = new PhysicsPlayScene())
         {
             EntityHandle bullet = play.AddBox(6.0f);
-            play.Bodies.Get(bullet).ContinuousCollision = true;
+            play.Bodies.Edit(bullet).ContinuousCollision = true;
             play.Start();
             play.Step(1);
             Assert.True(((PhysicsWorld)play.Physics.World!).IsContinuous(

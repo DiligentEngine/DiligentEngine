@@ -117,7 +117,7 @@ public sealed class TerrainSplatTool : IViewportTool
             }
 
             bool any = false;
-            manager.ForEach((ref TerrainComponent component, EntityHandle owner) =>
+            manager.ForEach((in TerrainComponent component, EntityHandle owner) =>
             {
                 if (any)
                 {
@@ -321,7 +321,7 @@ public sealed class TerrainSplatTool : IViewportTool
         Float3 rayOrigin = input.Ray.Origin;
         Float3 rayDirection = input.Ray.Direction;
         float bestDistance = float.MaxValue;
-        manager.ForEach((ref TerrainComponent component, EntityHandle owner) =>
+        manager.ForEach((in TerrainComponent component, EntityHandle owner) =>
         {
             TerrainResource? res = component.Terrain.Get;
             SplatWeights? weights = res?.Weights.Get;

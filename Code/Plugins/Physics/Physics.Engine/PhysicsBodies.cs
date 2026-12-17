@@ -54,7 +54,7 @@ public static class PhysicsBodies
     /// it).
     ///
     /// With `features`, a collider of a shape kind the backend lacks is left out (said in the log).
-    public static bool Describe(Scene scene, ref RigidBodyComponent component, EntityHandle entity,
+    public static bool Describe(Scene scene, in RigidBodyComponent component, EntityHandle entity,
         BodyDesc outDesc, BodyBuffers buffers, ISharedCookedShapes? sharedShapes = null,
         PhysicsFeatures? features = null)
     {
@@ -384,7 +384,7 @@ public static class PhysicsBodies
         }
 
         Quaternion bodyInverse = Inverse(bodyRotation);
-        colliders.ForEach((ref ColliderComponent extra, EntityHandle child) =>
+        colliders.ForEach((in ColliderComponent extra, EntityHandle child) =>
         {
             if (!IsDescendantOf(scene, child, entity))
             {

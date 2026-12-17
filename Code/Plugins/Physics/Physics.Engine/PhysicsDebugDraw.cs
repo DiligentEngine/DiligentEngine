@@ -38,11 +38,11 @@ public static class PhysicsDebugDraw
         }
 
         RigidBodyComponentManager? bodies = scene.GetSystem<RigidBodyComponentManager>();
-        bodies?.ForEach((ref RigidBodyComponent component, EntityHandle entity) =>
-            DrawBody(scene, world, draw, ref component, entity));
+        bodies?.ForEach((in RigidBodyComponent component, EntityHandle entity) =>
+            DrawBody(scene, world, draw, in component, entity));
 
         CharacterComponentManager? characters = scene.GetSystem<CharacterComponentManager>();
-        characters?.ForEach((ref CharacterComponent component, EntityHandle entity) =>
+        characters?.ForEach((in CharacterComponent component, EntityHandle entity) =>
         {
             if (!component.Character.IsValid)
             {
@@ -62,7 +62,7 @@ public static class PhysicsDebugDraw
     }
 
     private static void DrawBody(Scene scene, IPhysicsWorld world, DebugDraw draw,
-        ref RigidBodyComponent component, EntityHandle entity)
+        in RigidBodyComponent component, EntityHandle entity)
     {
         if (!component.Body.IsValid)
         {

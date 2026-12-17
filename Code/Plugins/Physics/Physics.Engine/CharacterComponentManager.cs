@@ -17,7 +17,7 @@ public class CharacterComponentManager : SerializableComponentManager<CharacterC
 
     public void SetReleaser(IPhysicsReleaser releaser) => m_releaser = releaser;
 
-    public bool HasCharacter(EntityHandle entity) => !Unsafe.IsNullRef(ref Get(entity));
+    public bool HasCharacter(EntityHandle entity) => !Unsafe.IsNullRef(in Get(entity));
 
     public void MoveCharacter(EntityHandle entity, Float3 velocity)
     {

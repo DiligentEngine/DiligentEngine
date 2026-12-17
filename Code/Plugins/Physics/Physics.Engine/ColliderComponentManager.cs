@@ -13,8 +13,8 @@ public class ColliderComponentManager : ResourceBindingComponentManager<Collider
     public bool EntityBounds(Scene scene, EntityHandle entity, out AABB outBounds)
     {
         outBounds = AABB.Empty();
-        ref ColliderComponent c = ref Get(entity);
-        return !Unsafe.IsNullRef(ref c)
+        ref readonly ColliderComponent c = ref Get(entity);
+        return !Unsafe.IsNullRef(in c)
             && ShapeBounds.World(scene, entity, c.Shape, c.HalfExtents, c.Radius, c.HalfHeight,
                 c.CollisionShape.Get, out outBounds);
     }

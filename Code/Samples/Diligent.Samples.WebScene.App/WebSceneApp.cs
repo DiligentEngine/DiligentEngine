@@ -278,8 +278,8 @@ public sealed class WebSceneApp : DefaultApplication
             return;
         }
 
-        ref GuiCanvasComponent canvas = ref canvases.Get(m_hudEntity);
-        if (System.Runtime.CompilerServices.Unsafe.IsNullRef(ref canvas)
+        ref readonly GuiCanvasComponent canvas = ref canvases.Get(m_hudEntity);
+        if (System.Runtime.CompilerServices.Unsafe.IsNullRef(in canvas)
             || (canvas.Root == null))
         {
             return;

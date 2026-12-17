@@ -30,7 +30,7 @@ public sealed class PathFollowComponentManager : SerializableComponentManager<Pa
             return;
         }
 
-        ForEach((ref PathFollowComponent follow, EntityHandle owner) =>
+        ForEachEdit((ref PathFollowComponent follow, EntityHandle owner) =>
         {
             if (!follow.Playing || follow.Spline.IsNil || !m_scene.IsEffectivelyActive(owner))
             {

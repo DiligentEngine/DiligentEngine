@@ -90,7 +90,7 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
         {
             int count = (m_level != null) ? 1 : 0;
             BehaviorComponentManager? components = Scene?.GetSystem<BehaviorComponentManager>();
-            components?.ForEach((ref BehaviorComponent component, EntityHandle entity) =>
+            components?.ForEach((in BehaviorComponent component, EntityHandle entity) =>
             {
                 if (component.Behaviors == null)
                 {
@@ -304,7 +304,7 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
         // Snapshot the owners: a behaviour may destroy entities (a swap remove moves pool slots)
         // or spawn new ones (picked up next tick, the deferred start).
         m_tickOwners.Clear();
-        components.ForEach((ref BehaviorComponent component, EntityHandle owner) =>
+        components.ForEach((in BehaviorComponent component, EntityHandle owner) =>
             m_tickOwners.Add(owner));
 
         foreach (EntityHandle entity in m_tickOwners)
@@ -443,7 +443,7 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
         }
 
         m_tickOwners.Clear();
-        components.ForEach((ref BehaviorComponent component, EntityHandle owner) =>
+        components.ForEach((in BehaviorComponent component, EntityHandle owner) =>
             m_tickOwners.Add(owner));
 
         foreach (EntityHandle entity in m_tickOwners)
@@ -604,7 +604,7 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
     private void DestroyAllInstances()
     {
         BehaviorComponentManager? components = Scene?.GetSystem<BehaviorComponentManager>();
-        components?.ForEach((ref BehaviorComponent component, EntityHandle entity) =>
+        components?.ForEach((in BehaviorComponent component, EntityHandle entity) =>
         {
             if (component.Behaviors == null)
             {
@@ -748,7 +748,7 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
         }
 
         m_tickOwners.Clear();
-        components.ForEach((ref BehaviorComponent component, EntityHandle owner) =>
+        components.ForEach((in BehaviorComponent component, EntityHandle owner) =>
             m_tickOwners.Add(owner));
         foreach (EntityHandle entity in m_tickOwners)
         {

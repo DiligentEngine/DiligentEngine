@@ -26,7 +26,7 @@ public sealed class LayerSet
             return;
         }
 
-        manager.ForEach((ref TerrainComponent component, EntityHandle owner) =>
+        manager.ForEach((in TerrainComponent component, EntityHandle owner) =>
         {
             if (outSet.Count > 0)
             {

@@ -81,7 +81,7 @@ public sealed class AudioSerializationTests
         AudioSourceComponentManager loadedSources =
             loaded.GetSystem<AudioSourceComponentManager>()!;
         Assert.True(loadedSources.Has(loadedEmitter));
-        ref AudioSourceComponent reloaded = ref loadedSources.Get(loadedEmitter);
+        ref readonly AudioSourceComponent reloaded = ref loadedSources.Get(loadedEmitter);
 
         Assert.Equal(clipId, reloaded.Clip.Id);
         Assert.Equal(cueId, reloaded.Cue.Id);

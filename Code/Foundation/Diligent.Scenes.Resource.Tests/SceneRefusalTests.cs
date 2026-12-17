@@ -94,7 +94,7 @@ public class SceneRefusalTests
 
         Assert.True(reader.Status.IsError);
         Assert.Equal(ErrorCode.NotSupported, reader.Status.Error);
-        Assert.False(Unsafe.IsNullRef(ref manager.Get(entity)));
+        Assert.False(Unsafe.IsNullRef(in manager.Get(entity)));
         Assert.Equal(100.0f, manager.Get(entity).Value);
     }
 

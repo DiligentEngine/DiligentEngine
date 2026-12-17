@@ -89,7 +89,7 @@ public sealed class SplineComponentTests
         Assert.Equal(0.0f, splines.Get(loaded).Curve!.Points[0].Position.X);
 
         // The inspector's rows: the loop flag goes through the curve and rebuilds its arc length.
-        ref SplineComponent three = ref splines.Get(loaded);
+        ref SplineComponent three = ref splines.Edit(loaded);
         three.Curve!.UpdateAutoHandles();
         three.Curve.RebuildArcLength();
         float open = three.Curve.Length;

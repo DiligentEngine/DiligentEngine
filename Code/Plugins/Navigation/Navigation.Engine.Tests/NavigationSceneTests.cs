@@ -745,7 +745,7 @@ public class NavigationSceneTests
         scene.UpdateTransforms();
         scene.Start();
         int joined = 0;
-        Agents(scene).ForEach((ref NavAgentComponent agent, EntityHandle entity) =>
+        Agents(scene).ForEach((in NavAgentComponent agent, EntityHandle entity) =>
         {
             if (agent.AgentId.IsValid)
             {

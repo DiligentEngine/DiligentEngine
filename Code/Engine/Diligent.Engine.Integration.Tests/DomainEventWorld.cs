@@ -113,7 +113,7 @@ public sealed class DomainEventWorld : IDisposable
             _ = components.Add(entity);
         }
 
-        ref BehaviorComponent component = ref components.Get(entity);
+        ref BehaviorComponent component = ref components.Edit(entity);
         component.Behaviors ??= [];
         AttachedBehavior attached = new AttachedBehavior();
         attached.BehaviorClass.SetDirect(behaviorClass);

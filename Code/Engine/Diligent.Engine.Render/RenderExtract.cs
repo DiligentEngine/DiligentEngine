@@ -423,7 +423,7 @@ public static class RenderExtract
                 continue;
             }
 
-            ref MeshComponent component = ref meshes.Get(entity);
+            ref MeshComponent component = ref meshes.EditUnmarked(entity);
             if (Unsafe.IsNullRef(ref component) || !scene.IsEffectivelyActive(entity)
                 || !component.Visible || (component.Mesh.Get == null))
             {
@@ -478,7 +478,7 @@ public static class RenderExtract
             scene.GetSystem<InstanceMemberComponentManager>();
         if (members != null)
         {
-            members.ForEach((ref InstanceMemberComponent member, EntityHandle entity) =>
+            members.ForEach((in InstanceMemberComponent member, EntityHandle entity) =>
             {
                 if (!scene.IsEffectivelyActive(entity)
                     || (member.InstancedMesh.Id == Guid.Empty))
@@ -492,8 +492,8 @@ public static class RenderExtract
                     return;
                 }
 
-                ref InstancedMeshComponent set = ref sets.Get(target);
-                if (Unsafe.IsNullRef(ref set) || (set.MemberWorld == null)
+                ref readonly InstancedMeshComponent set = ref sets.Get(target);
+                if (Unsafe.IsNullRef(in set) || (set.MemberWorld == null)
                     || (set.MemberClips == null) || (set.MemberTints == null))
                 {
                     return;
@@ -527,7 +527,7 @@ public static class RenderExtract
             return;
         }
 
-        sprites.ForEach((ref SpriteComponent component, EntityHandle entity) =>
+        sprites.ForEach((in SpriteComponent component, EntityHandle entity) =>
         {
             if (!scene.IsEffectivelyActive(entity) || !component.Visible)
             {
@@ -586,7 +586,7 @@ public static class RenderExtract
             return;
         }
 
-        decals.ForEach((ref DecalComponent component, EntityHandle entity) =>
+        decals.ForEach((in DecalComponent component, EntityHandle entity) =>
         {
             if (!scene.IsEffectivelyActive(entity) || !component.Visible)
             {
@@ -641,7 +641,7 @@ public static class RenderExtract
             return;
         }
 
-        cameras.ForEach((ref CameraComponent component, EntityHandle entity) =>
+        cameras.ForEach((in CameraComponent component, EntityHandle entity) =>
         {
             Texture? target = component.Target.Get;
             if ((target == null) || !target.GpuTexture.IsValid
@@ -715,8 +715,8 @@ public static class RenderExtract
         EntityHandle claimed = cameras.ClaimedView;
         if (claimed.IsAssigned && scene.IsValid(claimed) && scene.IsEffectivelyActive(claimed))
         {
-            ref CameraComponent component = ref cameras.Get(claimed);
-            if (!Unsafe.IsNullRef(ref component) && !component.HasTarget)
+            ref readonly CameraComponent component = ref cameras.Get(claimed);
+            if (!Unsafe.IsNullRef(in component) && !component.HasTarget)
             {
                 found = true;
                 picked = claimed;
@@ -725,7 +725,7 @@ public static class RenderExtract
 
         if (!found)
         {
-            cameras.ForEach((ref CameraComponent component, EntityHandle entity) =>
+            cameras.ForEach((in CameraComponent component, EntityHandle entity) =>
             {
                 // An INACTIVE primary is skipped, so the choice falls through to the next one
                 // rather than the scene losing its camera. So is one with a target, which draws
@@ -748,8 +748,8 @@ public static class RenderExtract
 
         // The component again, by the entity: the Beef kept the pointer it chose, which a C# pool
         // does not hand out beyond the walk.
-        ref CameraComponent chosen = ref cameras.Get(picked);
-        if (Unsafe.IsNullRef(ref chosen))
+        ref readonly CameraComponent chosen = ref cameras.Get(picked);
+        if (Unsafe.IsNullRef(in chosen))
         {
             return false;
         }
@@ -838,7 +838,7 @@ public static class RenderExtract
         }
 
         Float3 sum = total;
-        lights.ForEach((ref LightComponent component, EntityHandle entity) =>
+        lights.ForEach((in LightComponent component, EntityHandle entity) =>
         {
             if (!scene.IsEffectivelyActive(entity) || !component.Enabled)
             {
@@ -900,7 +900,7 @@ public static class RenderExtract
         List<ShadowCandidate> candidates = [];
         bool haveShadow = false;
 
-        lights.ForEach((ref LightComponent component, EntityHandle entity) =>
+        lights.ForEach((in LightComponent component, EntityHandle entity) =>
         {
             if (!scene.IsEffectivelyActive(entity) || !component.Enabled)
             {
@@ -1117,7 +1117,7 @@ public static class RenderExtract
         }
 
         uint count = 0;
-        probes.ForEach((ref ReflectionProbeComponent component, EntityHandle entity) =>
+        probes.ForEach((in ReflectionProbeComponent component, EntityHandle entity) =>
         {
             if (!scene.IsEffectivelyActive(entity) || !component.Enabled
                 || (count >= RenderLimits.MaxReflectionProbes))

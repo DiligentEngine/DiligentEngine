@@ -67,7 +67,7 @@ public class PrefabOverrideQueryTests
         Assert.False(PrefabOverrides.IsTransformOverridden(scene, root));
 
         // Modified.
-        manager.Get(spawned).Value = 1.0f;
+        manager.Edit(spawned).Value = 1.0f;
         Assert.True(PrefabOverrides.IsComponentOverridden(scene, root, manager));
 
         // Added, where the template gave none.
@@ -91,7 +91,7 @@ public class PrefabOverrideQueryTests
     {
         using Scene scene = new Scene();
         EntityHandle spawned = SpawnTurret(scene, out HealthManager manager);
-        manager.Get(spawned).Value = 77.0f;
+        manager.Edit(spawned).Value = 77.0f;
 
         Assert.True(PrefabOverrides.FindMember(scene, scene.GetEntityId(spawned),
             out PrefabMemberInfo member));

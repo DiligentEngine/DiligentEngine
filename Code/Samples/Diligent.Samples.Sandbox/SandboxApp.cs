@@ -879,7 +879,7 @@ public sealed class SandboxApp : DefaultApplication
             int bone = ModelPlacement.RigidMeshBone(model.Nodes, i,
                 name => skeleton.FindBone(name) >= 0);
             if ((bone < 0) || !System.Runtime.CompilerServices.Unsafe.IsNullRef(
-                ref attachments.Get(entities[bone])))
+                in attachments.Get(entities[bone])))
             {
                 continue;
             }
@@ -1245,8 +1245,8 @@ public sealed class SandboxApp : DefaultApplication
             return;
         }
 
-        ref AnimationGraphComponent component = ref graphs.Get(m_graphCharacter);
-        if (!System.Runtime.CompilerServices.Unsafe.IsNullRef(ref component))
+        ref readonly AnimationGraphComponent component = ref graphs.Get(m_graphCharacter);
+        if (!System.Runtime.CompilerServices.Unsafe.IsNullRef(in component))
         {
             component.Player?.SetTrigger("Next");
         }

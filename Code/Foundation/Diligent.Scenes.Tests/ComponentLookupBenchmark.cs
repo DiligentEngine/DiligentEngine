@@ -70,8 +70,8 @@ public class ComponentLookupBenchmark
             float sum = 0.0f;
             foreach (EntityHandle entity in order)
             {
-                ref Payload payload = ref manager.Get(entity);
-                if (!Unsafe.IsNullRef(ref payload))
+                ref readonly Payload payload = ref manager.Get(entity);
+                if (!Unsafe.IsNullRef(in payload))
                 {
                     sum += payload.Value;
                 }

@@ -156,7 +156,7 @@ public class PrefabUnresolvedOpTests
         HealthManager healthManager = scene.AddSystem<HealthManager>();
         SceneResolve.ResolveAllUnresolvedRecords(scene);
         Assert.Empty(state.UnresolvedComponentOps);
-        Assert.False(Unsafe.IsNullRef(ref healthManager.Get(spawned)));
+        Assert.False(Unsafe.IsNullRef(in healthManager.Get(spawned)));
         Assert.Equal(50.0f, healthManager.Get(spawned).Value);
         Assert.Equal(state.LiveIds[0], healthManager.Get(spawned).Target.Id);
     }
@@ -169,7 +169,7 @@ public class PrefabUnresolvedOpTests
         using Scene scene = new Scene();
         HealthManager manager = scene.AddSystem<HealthManager>();
         EntityHandle spawned = PrefabSpawn.Spawn(scene, payload, PrefabId);
-        manager.Get(spawned).Value = 50.0f;
+        manager.Edit(spawned).Value = 50.0f;
         Save(scene, outBuffer, encoding);
     }
 

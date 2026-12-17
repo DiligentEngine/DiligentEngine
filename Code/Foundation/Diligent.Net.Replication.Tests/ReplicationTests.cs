@@ -148,10 +148,10 @@ public class ReplicationTests
         Assert.True(reader.Ok);
         Assert.Equal(2, clientReplication.NetworkedCount);
 
-        ref Mover mirrorA = ref clientMovers.Get(clientReplication.FindEntity(idA));
-        ref Mover mirrorB = ref clientMovers.Get(clientReplication.FindEntity(idB));
-        Assert.False(Unsafe.IsNullRef(ref mirrorA));
-        Assert.False(Unsafe.IsNullRef(ref mirrorB));
+        ref readonly Mover mirrorA = ref clientMovers.Get(clientReplication.FindEntity(idA));
+        ref readonly Mover mirrorB = ref clientMovers.Get(clientReplication.FindEntity(idB));
+        Assert.False(Unsafe.IsNullRef(in mirrorA));
+        Assert.False(Unsafe.IsNullRef(in mirrorB));
         Assert.True(Near(mirrorA.Position, new Float3(1.0f, 2.0f, 3.0f)));
         Assert.True(Near(mirrorA.Speed, 10.0f));
         Assert.Equal(100, mirrorA.Health);
@@ -950,7 +950,7 @@ public class ReplicationTests
     {
         List<uint> owners = [];
         client.GetSystem<NetworkComponentManager>()!
-            .ForEach((ref NetworkComponent component, EntityHandle entity) =>
+            .ForEach((in NetworkComponent component, EntityHandle entity) =>
                 owners.Add(component.Owner));
         return owners;
     }
@@ -961,7 +961,7 @@ public class ReplicationTests
     {
         Mood seen = default;
         bool any = false;
-        moods.ForEach((ref Mood mood, EntityHandle entity) =>
+        moods.ForEach((in Mood mood, EntityHandle entity) =>
         {
             seen = mood;
             any = true;

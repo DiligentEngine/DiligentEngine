@@ -703,7 +703,7 @@ public sealed class IkComponentTests
             return ref c;
         }
 
-        public ref TwoBoneIkComponent LegOf(string name) =>
+        public ref readonly TwoBoneIkComponent LegOf(string name) =>
             ref Level.GetSystem<TwoBoneIkComponentManager>()!
                 .Get(Level.FindEntityByName(name));
 

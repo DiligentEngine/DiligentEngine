@@ -55,7 +55,7 @@ public static class NavigationDebugDraw
         }
 
         List<Float3> triangles = [];
-        zones.ForEach((ref NavMeshZoneComponent zone, EntityHandle entity) =>
+        zones.ForEach((in NavMeshZoneComponent zone, EntityHandle entity) =>
         {
             NavigationZoneResource? product = zone.Zone.Get;
             if ((product == null) || !product.IsValid)
@@ -125,7 +125,7 @@ public static class NavigationDebugDraw
             return;
         }
 
-        agents.ForEach((ref NavAgentComponent agent, EntityHandle entity) =>
+        agents.ForEach((in NavAgentComponent agent, EntityHandle entity) =>
         {
             Float3 position = scene.GetWorldPosition(entity);
             if (agent.HasTarget)

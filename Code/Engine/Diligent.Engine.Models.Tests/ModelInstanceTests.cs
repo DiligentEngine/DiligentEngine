@@ -47,7 +47,7 @@ public sealed class ModelInstanceTests
         MeshComponentManager meshes = scene.GetSystem<MeshComponentManager>()!;
         Assert.False(meshes.Has(root));
         Assert.True(meshes.Has(body));
-        ref MeshComponent component = ref meshes.Get(body);
+        ref readonly MeshComponent component = ref meshes.Get(body);
         Assert.Same(model.Mesh(0), component.Mesh.Get);
         Assert.Equal(2, component.Materials!.Count);
         Assert.Same(model.Materials[1].Get, component.Materials[0].Get);
@@ -138,7 +138,7 @@ public sealed class ModelInstanceTests
         SkeletalAnimationComponentManager animators =
             scene.GetSystem<SkeletalAnimationComponentManager>()!;
         Assert.True(animators.Has(instance.Root));
-        ref SkeletalAnimationComponent animator = ref animators.Get(instance.Root);
+        ref readonly SkeletalAnimationComponent animator = ref animators.Get(instance.Root);
         Assert.Same(model.Skeleton.Get, animator.Skeleton.Get);
         Assert.Same(model.Animations[0].Get, animator.Clip.Get);
         Assert.True(instance.Animated);
@@ -167,7 +167,7 @@ public sealed class ModelInstanceTests
         SkeletalAnimationComponentManager animators =
             scene.GetSystem<SkeletalAnimationComponentManager>()!;
         Assert.True(animators.Has(instance.Root));
-        ref SkeletalAnimationComponent animator = ref animators.Get(instance.Root);
+        ref readonly SkeletalAnimationComponent animator = ref animators.Get(instance.Root);
         Assert.Same(model.Skeleton.Get, animator.Skeleton.Get);
         Assert.Null(animator.Clip.Get);
         Assert.False(instance.Animated);
@@ -262,7 +262,7 @@ public sealed class ModelInstanceTests
         Assert.NotEqual(first.Root, second.Root);
         MeshComponentManager meshes = scene.GetSystem<MeshComponentManager>()!;
         List<EntityHandle> drawn = [];
-        meshes.ForEach((ref MeshComponent component, EntityHandle entity) => drawn.Add(entity));
+        meshes.ForEach((in MeshComponent component, EntityHandle entity) => drawn.Add(entity));
         Assert.Equal(2, drawn.Count);
         foreach (EntityHandle entity in drawn)
         {

@@ -472,7 +472,7 @@ public class ParticleEffectRefTests
     private static EntityHandle Sole(ParticleEffectComponentManager manager)
     {
         EntityHandle found = EntityHandle.Invalid;
-        manager.ForEach((ref ParticleEffectComponent component, EntityHandle owner) =>
+        manager.ForEach((in ParticleEffectComponent component, EntityHandle owner) =>
             found = owner);
         return found;
     }

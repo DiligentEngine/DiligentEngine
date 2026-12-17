@@ -46,7 +46,7 @@ public struct SculptPick
         Float3 rayOrigin = input.Ray.Origin;
         Float3 rayDirection = input.Ray.Direction;
         float bestDistance = float.MaxValue;
-        manager.ForEach((ref TerrainComponent component, EntityHandle owner) =>
+        manager.ForEach((in TerrainComponent component, EntityHandle owner) =>
         {
             TerrainResource? resource = component.Terrain.Get;
             Diligent.Heightfield.Heightfield? grid = resource?.Heightfield.Get;
@@ -105,7 +105,7 @@ public struct SculptPick
         }
 
         bool any = false;
-        manager.ForEach((ref TerrainComponent component, EntityHandle owner) =>
+        manager.ForEach((in TerrainComponent component, EntityHandle owner) =>
         {
             if (any)
             {

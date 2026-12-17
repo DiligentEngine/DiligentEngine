@@ -186,20 +186,20 @@ public sealed class SequenceSystemTests
 
         stage.Frame(0.5f);
         Assert.True(components.Get(stage.Actor).PlayId == 0, "no autoplay");
-        components.Get(stage.Actor).Play();
+        components.Edit(stage.Actor).Play();
         stage.Frame(0.25f);
         Assert.True(Near(stage.X, 2.5f));
 
         // Again: from the start.
-        components.Get(stage.Actor).Play();
+        components.Edit(stage.Actor).Play();
         stage.Frame(0.25f);
         Assert.True(Near(stage.X, 2.5f));
-        components.Get(stage.Actor).Stop();
+        components.Edit(stage.Actor).Stop();
         stage.Frame(0.1f);
         Assert.Equal(0u, components.Get(stage.Actor).PlayId);
         Assert.True(Near(stage.X, 0.0f), "restored");
 
-        components.Get(stage.Actor).Play();
+        components.Edit(stage.Actor).Play();
         stage.Frame(0.25f);
         uint running = components.Get(stage.Actor).PlayId;
         Assert.NotNull(stage.Sequences.Find(running));
@@ -208,7 +208,7 @@ public sealed class SequenceSystemTests
             "disabling the entity stops it");
 
         stage.World.SetActive(stage.Actor, true);
-        components.Get(stage.Actor).Play();
+        components.Edit(stage.Actor).Play();
         stage.Frame(0.25f);
         uint again = components.Get(stage.Actor).PlayId;
         Assert.NotNull(stage.Sequences.Find(again));

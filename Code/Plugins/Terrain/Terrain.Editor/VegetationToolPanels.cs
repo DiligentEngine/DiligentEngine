@@ -201,7 +201,7 @@ public static class VegetationToolPanels
         }
 
         uint planes = 0;
-        manager.ForEach((ref TerrainVegetationComponent component, EntityHandle owner) =>
+        manager.ForEach((in TerrainVegetationComponent component, EntityHandle owner) =>
         {
             VegetationMask? mask = component.Mask.Get;
             if ((planes == 0) && (mask != null) && !mask.IsEmpty)
@@ -233,7 +233,7 @@ public static class VegetationToolPanels
             return;
         }
 
-        manager.ForEach((ref TerrainVegetationComponent component, EntityHandle owner) =>
+        manager.ForEach((in TerrainVegetationComponent component, EntityHandle owner) =>
         {
             if (component.ProceduralLayers == null)
             {
@@ -278,7 +278,7 @@ public static class VegetationToolPanels
         }
 
         bool taken = false;
-        manager.ForEach((ref TerrainVegetationComponent component, EntityHandle owner) =>
+        manager.ForEach((in TerrainVegetationComponent component, EntityHandle owner) =>
         {
             if (taken || (component.PropLayers == null) || (component.PropLayers.Count == 0))
             {

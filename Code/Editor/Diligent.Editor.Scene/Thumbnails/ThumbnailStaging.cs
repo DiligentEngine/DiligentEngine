@@ -92,7 +92,7 @@ public static class ThumbnailStaging
         }
 
         bool settled = true;
-        meshes.ForEach((ref MeshComponent c, EntityHandle owner) =>
+        meshes.ForEach((in MeshComponent c, EntityHandle owner) =>
         {
             if ((c.Mesh.Id == Guid.Empty) || (c.Mesh.Get != null))
             {
@@ -134,14 +134,14 @@ public static class ThumbnailStaging
 
         SkeletalAnimationComponentManager? clips =
             stage.GetSystem<SkeletalAnimationComponentManager>();
-        clips?.ForEach((ref SkeletalAnimationComponent c, EntityHandle owner) =>
+        clips?.ForEach((in SkeletalAnimationComponent c, EntityHandle owner) =>
         {
             any = true;
             settled = settled && RefSettled(c.Skeleton);
         });
 
         AnimationGraphComponentManager? graphs = stage.GetSystem<AnimationGraphComponentManager>();
-        graphs?.ForEach((ref AnimationGraphComponent c, EntityHandle owner) =>
+        graphs?.ForEach((in AnimationGraphComponent c, EntityHandle owner) =>
         {
             any = true;
             settled = settled && RefSettled(c.Skeleton) && RefSettled(c.Graph);
@@ -173,7 +173,7 @@ public static class ThumbnailStaging
             return bounds;
         }
 
-        meshes.ForEach((ref MeshComponent c, EntityHandle entity) =>
+        meshes.ForEach((in MeshComponent c, EntityHandle entity) =>
         {
             Geometry.StaticMesh? mesh = c.Mesh.Get;
             if ((mesh == null) || !mesh.Bounds.IsValid())

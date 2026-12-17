@@ -60,7 +60,7 @@ public class PrefabRebuildTests
 
         Transform placed = new Transform { Position = new Float3(3, 4, 5) };
         scene.SetLocalTransform(spawned, placed);
-        manager.Get(spawned).Value = 1.0f;
+        manager.Edit(spawned).Value = 1.0f;
 
         Assert.True(PrefabRebuild.Revert(scene, rootId, bytes));
 
@@ -103,7 +103,7 @@ public class PrefabRebuildTests
         EntityHandle second = PrefabSpawn.Spawn(scene, StreamOver(bytes), PrefabId);
 
         // One of them is customised.
-        manager.Get(first).Value = 42.0f;
+        manager.Edit(first).Value = 42.0f;
         Guid firstId = scene.GetEntityId(first);
         Guid secondId = scene.GetEntityId(second);
 

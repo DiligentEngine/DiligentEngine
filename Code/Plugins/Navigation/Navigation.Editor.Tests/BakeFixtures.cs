@@ -109,14 +109,14 @@ public static class BakeFixtures
             z.CellSize, verts, indices);
         if (outTriangles > 0)
         {
-            NavigationBakeParams parameters = ParamsOf(ref z);
+            NavigationBakeParams parameters = ParamsOf(in z);
             _ = NavigationMeshBuilder.Build(verts.ToArray(), indices.ToArray(), parameters,
                 outBlob);
         }
     }
 
     /// The bake parameters a zone component carries, as NavigationBake's own are.
-    public static NavigationBakeParams ParamsOf(ref NavMeshZoneComponent zone) =>
+    public static NavigationBakeParams ParamsOf(in NavMeshZoneComponent zone) =>
         new NavigationBakeParams
         {
             CellSize = zone.CellSize,

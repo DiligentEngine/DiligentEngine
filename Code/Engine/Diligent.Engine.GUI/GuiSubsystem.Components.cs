@@ -336,7 +336,7 @@ public sealed partial class GuiSubsystem
         }
 
         Float2 viewport = new Float2(view.ViewportWidth, view.ViewportHeight);
-        billboards.ForEach((ref GuiBillboardComponent c, EntityHandle entity) =>
+        billboards.ForEach((in GuiBillboardComponent c, EntityHandle entity) =>
         {
             if ((c.Root == null) || !c.Root.Displayed)
             {

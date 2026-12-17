@@ -80,8 +80,8 @@ public class AnimationGraphComponentManager
     /// From the request until the one-shot has blended out.
     public bool IsPlayingOneShot(EntityHandle entity)
     {
-        ref AnimationGraphComponent component = ref Get(entity);
-        return !Unsafe.IsNullRef(ref component)
+        ref readonly AnimationGraphComponent component = ref Get(entity);
+        return !Unsafe.IsNullRef(in component)
             && OneShots.IsPlaying(component.OneShot, component.Player?.Overlay);
     }
 
@@ -139,8 +139,8 @@ public class AnimationGraphComponentManager
             return false;
         }
 
-        ref AnimationGraphComponent component = ref Get(animator);
-        if (Unsafe.IsNullRef(ref component) || (component.Player == null))
+        ref readonly AnimationGraphComponent component = ref Get(animator);
+        if (Unsafe.IsNullRef(in component) || (component.Player == null))
         {
             return false;
         }
@@ -177,8 +177,8 @@ public class AnimationGraphComponentManager
 
     private AnimationGraphPlayer? Player(EntityHandle entity)
     {
-        ref AnimationGraphComponent component = ref Get(entity);
-        return !Unsafe.IsNullRef(ref component) ? component.Player : null;
+        ref readonly AnimationGraphComponent component = ref Get(entity);
+        return !Unsafe.IsNullRef(in component) ? component.Player : null;
     }
 
     private void Tick(MeshComponentManager meshes, ref AnimationGraphComponent component,

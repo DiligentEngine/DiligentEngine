@@ -91,8 +91,8 @@ public class BoneAttachmentComponentManager
             Scene!.GetSystem<AnimationGraphComponentManager>();
         if (graphs != null)
         {
-            ref AnimationGraphComponent graph = ref graphs.Get(animator);
-            if (!Unsafe.IsNullRef(ref graph))
+            ref readonly AnimationGraphComponent graph = ref graphs.Get(animator);
+            if (!Unsafe.IsNullRef(in graph))
             {
                 return (graph.Player != null) ? graph.Player.GetSkinningMatrices() : default;
             }
@@ -102,8 +102,8 @@ public class BoneAttachmentComponentManager
             Scene.GetSystem<SkeletalAnimationComponentManager>();
         if (clips != null)
         {
-            ref SkeletalAnimationComponent clip = ref clips.Get(animator);
-            if (!Unsafe.IsNullRef(ref clip))
+            ref readonly SkeletalAnimationComponent clip = ref clips.Get(animator);
+            if (!Unsafe.IsNullRef(in clip))
             {
                 return (clip.Player != null) ? clip.Player.GetSkinningMatrices() : default;
             }
@@ -128,8 +128,8 @@ public class BoneAttachmentComponentManager
     {
         // The component again, by its entity: the Beef kept the pointer its ordering pass
         // collected, which a C# pool does not hand out beyond the walk.
-        ref BoneAttachmentComponent component = ref Get(owner);
-        if (Unsafe.IsNullRef(ref component))
+        ref readonly BoneAttachmentComponent component = ref Get(owner);
+        if (Unsafe.IsNullRef(in component))
         {
             return;
         }

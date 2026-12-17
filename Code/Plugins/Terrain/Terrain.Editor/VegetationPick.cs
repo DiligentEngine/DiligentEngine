@@ -66,7 +66,7 @@ public struct VegetationPick
         }
 
         bool any = false;
-        manager.ForEach((ref TerrainVegetationComponent component, EntityHandle owner) =>
+        manager.ForEach((in TerrainVegetationComponent component, EntityHandle owner) =>
         {
             if (any)
             {
@@ -106,7 +106,7 @@ public struct VegetationPick
         }
 
         float bestDistance = float.MaxValue;
-        manager.ForEach((ref TerrainVegetationComponent component, EntityHandle owner) =>
+        manager.ForEach((in TerrainVegetationComponent component, EntityHandle owner) =>
         {
             VegetationMask? mask = component.Mask.Get;
             if (requireMask && ((mask == null) || mask.IsEmpty))

@@ -301,7 +301,7 @@ public class PlayerApplication : DefaultApplication
         }
 
         bool hasCamera = false;
-        cameras.ForEach((ref CameraComponent component, EntityHandle owner) => hasCamera = true);
+        cameras.ForEach((in CameraComponent component, EntityHandle owner) => hasCamera = true);
         if (hasCamera)
         {
             return;

@@ -31,7 +31,7 @@ public struct SplineComponent : ISerializable
     // through the curve so its arc length table follows, and the point count.
 
     [InspectorProperty("closed", "SetClosed")]
-    public bool IsClosed() => Curve?.Closed ?? false;
+    public readonly bool IsClosed() => Curve?.Closed ?? false;
 
     public void SetClosed(bool closed)
     {
@@ -43,7 +43,7 @@ public struct SplineComponent : ISerializable
     }
 
     [InspectorProperty("pointCount")]
-    public uint PointCount() => (uint)(Curve?.Points.Count ?? 0);
+    public readonly uint PointCount() => (uint)(Curve?.Points.Count ?? 0);
 
     /// What a spline added with no points starts as: a short segment along the entity's local X, so
     /// the viewport tool has points to grab and the gizmo shows a curve at once. Also the runtime's

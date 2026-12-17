@@ -467,8 +467,8 @@ public sealed class NavigationSceneSystem : SceneSystem
         for (int i = 0; i < m_zones.Count; ++i)
         {
             NavigationRuntimeZone runtime = m_zones[i];
-            ref NavMeshZoneComponent component = ref zones.Get(runtime.Entity);
-            bool present = !Unsafe.IsNullRef(ref component);
+            ref readonly NavMeshZoneComponent component = ref zones.Get(runtime.Entity);
+            bool present = !Unsafe.IsNullRef(in component);
             NavigationZoneResource? now = present ? component.Zone.Get : null;
             if (ReferenceEquals(now, runtime.BuiltFrom))
             {

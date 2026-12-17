@@ -426,8 +426,8 @@ public sealed class PhysicsPlaygroundApp : DefaultApplication
             return;
         }
 
-        ref GuiCanvasComponent canvas = ref canvases.Get(m_hudEntity);
-        if (System.Runtime.CompilerServices.Unsafe.IsNullRef(ref canvas)
+        ref readonly GuiCanvasComponent canvas = ref canvases.Get(m_hudEntity);
+        if (System.Runtime.CompilerServices.Unsafe.IsNullRef(in canvas)
             || (canvas.Root == null))
         {
             return;
@@ -461,8 +461,8 @@ public sealed class PhysicsPlaygroundApp : DefaultApplication
             return;
         }
 
-        ref GuiWorldPanelComponent panel = ref panels.Get(m_kioskEntity);
-        if (System.Runtime.CompilerServices.Unsafe.IsNullRef(ref panel)
+        ref readonly GuiWorldPanelComponent panel = ref panels.Get(m_kioskEntity);
+        if (System.Runtime.CompilerServices.Unsafe.IsNullRef(in panel)
             || (panel.Root == null))
         {
             return;
@@ -527,8 +527,8 @@ public sealed class PhysicsPlaygroundApp : DefaultApplication
         CameraComponentManager? cameras = m_scene!.GetSystem<CameraComponentManager>();
         if (cameras != null)
         {
-            ref CameraComponent camera = ref cameras.Get(m_camera);
-            if (!System.Runtime.CompilerServices.Unsafe.IsNullRef(ref camera))
+            ref readonly CameraComponent camera = ref cameras.Get(m_camera);
+            if (!System.Runtime.CompilerServices.Unsafe.IsNullRef(in camera))
             {
                 fovY = camera.FovYRadians;
             }
@@ -651,8 +651,8 @@ public sealed class PhysicsPlaygroundApp : DefaultApplication
             m_scene!.GetSystem<CharacterComponentManager>();
         if (characters != null)
         {
-            ref CharacterComponent hero = ref characters.Get(m_hero);
-            if (!System.Runtime.CompilerServices.Unsafe.IsNullRef(ref hero))
+            ref readonly CharacterComponent hero = ref characters.Get(m_hero);
+            if (!System.Runtime.CompilerServices.Unsafe.IsNullRef(in hero))
             {
                 ImguiUi.Text($"character: {(hero.Grounded ? "grounded" : "airborne")}");
             }

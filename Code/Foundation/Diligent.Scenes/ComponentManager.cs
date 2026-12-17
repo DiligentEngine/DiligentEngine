@@ -9,7 +9,11 @@ using Diligent.Resource;
 
 namespace Diligent.Scenes;
 
-/// What a walk over a pool is handed: the component, by reference so a write lands in the pool,
+/// What a walk reading a pool is handed: the component, read-only, and the entity that owns it.
+public delegate void ComponentReader<T>(in T component, EntityHandle owner)
+    where T : struct;
+
+/// What a walk writing a pool is handed: the component, by reference so a write lands in the pool,
 /// and the entity that owns it.
 public delegate void ComponentVisitor<T>(ref T component, EntityHandle owner)
     where T : struct;
@@ -170,9 +174,10 @@ public class ComponentManager<T> : ComponentManagerBase, IDisposable
     }
 
     /// The live component for entity TO READ, or a NULL REF when it is absent or the handle is
-    /// stale (Unsafe.IsNullRef tells). A write goes through Edit, so every write is one the manager
-    /// can see.
-    public ref T Get(EntityHandle entity) => ref Find(entity);
+    /// stale (Unsafe.IsNullRef tells). Read-only, so a write has to go through Edit, where the
+    /// manager sees it: a field assigned through this does not compile, and a method of T that may
+    /// write is refused by the engine's analyzer (DLG1002), since it would write to a copy.
+    public ref readonly T Get(EntityHandle entity) => ref Find(entity);
 
     /// The live component for entity TO WRITE, or a null ref when it is absent or the handle is
     /// stale. Marks it, when marking is on.
@@ -187,6 +192,12 @@ public class ComponentManager<T> : ComponentManagerBase, IDisposable
         MarkIndex(index);
         return ref CollectionsMarshal.AsSpan(m_dense)[(int)index];
     }
+
+    /// The live component for entity to write, as Edit gives it, its writes unseen: for a system
+    /// keeping runtime state derived from the component, as ForEachUnmarked is. A consumer that
+    /// wrote its own caches through Edit would hear of them as changes. Named so the choice shows
+    /// where it is made.
+    public ref T EditUnmarked(EntityHandle entity) => ref Find(entity);
 
     public override object? GetComponentBoxed(EntityHandle entity)
     {
@@ -301,8 +312,20 @@ public class ComponentManager<T> : ComponentManagerBase, IDisposable
     }
 
     /// Visits every component TO READ with its owning entity, dense and with no holes, passing by
-    /// those leaving (MarkLeaving), one marked during the walk included.
-    public void ForEach(ComponentVisitor<T> fn) => VisitEach(fn, false);
+    /// those leaving (MarkLeaving), one marked during the walk included. Read-only as Get is: a
+    /// write goes through ForEachEdit.
+    public void ForEach(ComponentReader<T> fn)
+    {
+        ArgumentNullException.ThrowIfNull(fn);
+
+        for (int i = 0; i < m_dense.Count; i++)
+        {
+            if ((m_leaving.Count == 0) || !IsLeaving(m_owners[i]))
+            {
+                fn(in CollectionsMarshal.AsSpan(m_dense)[i], m_owners[i]);
+            }
+        }
+    }
 
     /// Visits every component TO WRITE, as ForEach does; each visited counts as written.
     public void ForEachEdit(ComponentVisitor<T> fn) => VisitEach(fn, m_marking);

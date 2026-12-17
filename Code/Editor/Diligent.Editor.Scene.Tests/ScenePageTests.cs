@@ -1523,7 +1523,7 @@ public class ScenePageTests
 
         clips.Add(scene.FindEntity(rider)).Skeleton.SetDirect(skeleton);
         legs.Add(scene.FindEntity(leg)).MidBone = "Knee";
-        ref TwoBoneIkComponent Live() => ref legs.Get(scene.FindEntity(leg));
+        ref readonly TwoBoneIkComponent Live() => ref legs.Get(scene.FindEntity(leg));
 
         edit.EntitySelection.Set(leg);
         page.OnUpdate(bed.Host, 1.0f / 60.0f);
@@ -1651,7 +1651,7 @@ public class ScenePageTests
             page.LiveScene!.GetSystem<SequenceComponentManager>();
         Assert.NotNull(components);
 
-        ref SequenceComponent component = ref components.Get(page.LiveScene.FindEntity(bed.Crate));
+        ref SequenceComponent component = ref components.Edit(page.LiveScene.FindEntity(bed.Crate));
         component.Cast ??= [];
         component.Cast.Add(new SequenceCastEntry { Name = "Hero", Self = true });
 
@@ -1875,12 +1875,12 @@ public class ScenePageTests
         RigidBodyComponentManager? bodies = page.LiveScene!.GetSystem<RigidBodyComponentManager>();
         Assert.NotNull(bodies);
 
-        bodies.Get(page.LiveScene.FindEntity(bed.Crate)).Shape = Diligent.Physics.ShapeKind.Cooked;
+        bodies.Edit(page.LiveScene.FindEntity(bed.Crate)).Shape = Diligent.Physics.ShapeKind.Cooked;
         page.OnUpdate(bed.Host, 1.0f / 60.0f);
         Assert.Equal(PhysicsSceneEditor.NoColliderText,
             inspector.ExtraText("Rigid Body", "Collision"));
 
-        bodies.Get(page.LiveScene.FindEntity(bed.Crate)).Shape = Diligent.Physics.ShapeKind.Box;
+        bodies.Edit(page.LiveScene.FindEntity(bed.Crate)).Shape = Diligent.Physics.ShapeKind.Box;
         page.OnUpdate(bed.Host, 1.0f / 60.0f);
         Assert.Equal(string.Empty, inspector.ExtraText("Rigid Body", "Collision"));
         page.OnClose();
@@ -1928,7 +1928,7 @@ public class ScenePageTests
         Assert.True(inspector.AddComponent("RigidBodyComponent"));
         RigidBodyComponentManager? bodies = page.LiveScene!.GetSystem<RigidBodyComponentManager>();
         Assert.NotNull(bodies);
-        bodies.Get(page.LiveScene.FindEntity(bed.Crate)).ContinuousCollision = true;
+        bodies.Edit(page.LiveScene.FindEntity(bed.Crate)).ContinuousCollision = true;
         page.OnUpdate(bed.Host, 1.0f / 60.0f);
         Assert.NotNull(PhysicsScene.ActiveBackend());
         string before = Diligent.Physics.PhysicsBackends.Active!.Id;
@@ -1941,7 +1941,7 @@ public class ScenePageTests
         Assert.Equal(
             "The 'no-ccd' physics backend has no continuous collision: this body runs without it.",
             inspector.ExtraText("Rigid Body", PhysicsSceneEditor.BackendNoticeName));
-        bodies.Get(page.LiveScene.FindEntity(bed.Crate)).ContinuousCollision = false;
+        bodies.Edit(page.LiveScene.FindEntity(bed.Crate)).ContinuousCollision = false;
         page.OnUpdate(bed.Host, 1.0f / 60.0f);
         Assert.Equal(string.Empty,
             inspector.ExtraText("Rigid Body", PhysicsSceneEditor.BackendNoticeName));
@@ -1962,7 +1962,7 @@ public class ScenePageTests
         BehaviorsSource source = new BehaviorsSource(edit, bed.Context, [bed.Crate]);
         BehaviorComponentManager? manager = page.LiveScene!.GetSystem<BehaviorComponentManager>();
         Assert.NotNull(manager);
-        ref BehaviorComponent Component() =>
+        ref readonly BehaviorComponent Component() =>
             ref manager.Get(page.LiveScene.FindEntity(bed.Crate));
 
         List<Diligent.GUI.PropertyInfo> top = [];
@@ -2889,7 +2889,8 @@ public class ScenePageTests
 
             MeshComponentManager? meshes = page.LiveScene!.GetSystem<MeshComponentManager>();
             Assert.NotNull(meshes);
-            ref MeshComponent Mesh() => ref meshes.Get(page.LiveScene.FindEntity(bed.Crate));
+            ref readonly MeshComponent Mesh() =>
+                ref meshes.Get(page.LiveScene.FindEntity(bed.Crate));
             Assert.Null(Mesh().Mesh.Get);
 
             string path = inspector.PathOf("Mesh", "Mesh");
@@ -3038,7 +3039,7 @@ public class ScenePageTests
         Diligent.Scenes.Scene scene = page.LiveScene!;
         CameraComponentManager? cameras = scene.GetSystem<CameraComponentManager>();
         Assert.NotNull(cameras);
-        cameras.Get(scene.FindEntity(eye)).Aspect = 1.0f;
+        cameras.Edit(scene.FindEntity(eye)).Aspect = 1.0f;
         page.OnUpdate(bed.Host, 1.0f / 60.0f);
         Assert.Equal(SceneCameraPreview.PictureWidth, preview.PictureSize.Y);
 
@@ -3533,7 +3534,7 @@ public class ScenePageTests
     ///
     /// THE BEEF TOOK ITS ADDRESS and read through the pointer; the port asks the manager for the
     /// component by reference, which is the same read without an address.
-    private static ref LightComponent LightOf(SceneEditorPage page, Guid entity)
+    private static ref readonly LightComponent LightOf(SceneEditorPage page, Guid entity)
     {
         LightComponentManager? lights =
             page.EditContext.FindManager(typeof(LightComponent)) as LightComponentManager;
@@ -3542,7 +3543,7 @@ public class ScenePageTests
     }
 
     /// The scene's instance member on `entity`, by reference as LightOf is.
-    private static ref InstanceMemberComponent MemberOf(SceneEditorPage page, Guid entity)
+    private static ref readonly InstanceMemberComponent MemberOf(SceneEditorPage page, Guid entity)
     {
         InstanceMemberComponentManager? members =
             page.EditContext.FindManager(typeof(InstanceMemberComponent))

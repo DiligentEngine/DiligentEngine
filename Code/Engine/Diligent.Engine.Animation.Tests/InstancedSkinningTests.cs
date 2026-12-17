@@ -46,7 +46,7 @@ public sealed class InstancedSkinningTests
         skinning.PoseCount = 3;
 
         level.Update(1.0f / 30.0f);
-        ref InstancedMeshComponent mesh =
+        ref readonly InstancedMeshComponent mesh =
             ref level.GetSystem<InstancedMeshComponentManager>()!.Get(crowd);
         Assert.False(mesh.PosePool.IsEmpty);
 
@@ -96,7 +96,7 @@ public sealed class InstancedSkinningTests
         level.Update(1.0f / 30.0f);
 
         // The target by id.
-        ref InstancedMeshComponent fed = ref sets.Get(masks);
+        ref readonly InstancedMeshComponent fed = ref sets.Get(masks);
         Assert.False(fed.PosePool.IsEmpty);
         Assert.Equal(2u, fed.PoseCount);
 
@@ -138,7 +138,7 @@ public sealed class InstancedSkinningTests
 
         InstancedSkinningComponent? read = null;
         loaded.GetSystem<InstancedSkinningComponentManager>()!
-            .ForEach((ref InstancedSkinningComponent component, EntityHandle owner) =>
+            .ForEach((in InstancedSkinningComponent component, EntityHandle owner) =>
                 read = component);
         Assert.NotNull(read);
         InstancedSkinningComponent skinningRead = read.Value;

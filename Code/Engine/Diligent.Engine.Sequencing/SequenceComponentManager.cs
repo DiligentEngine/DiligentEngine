@@ -25,7 +25,7 @@ public sealed class SequenceComponentManager : ResourceBindingComponentManager<S
         }
 
         SequenceSystem? system = Scene.GetSystem<SequenceSystem>();
-        ForEach((ref SequenceComponent component, EntityHandle owner) =>
+        ForEachEdit((ref SequenceComponent component, EntityHandle owner) =>
         {
             if (!Scene.IsEffectivelyActive(owner))
             {
@@ -58,7 +58,7 @@ public sealed class SequenceComponentManager : ResourceBindingComponentManager<S
     {
         if (Has(entity))
         {
-            StopPlay(ref Get(entity));
+            StopPlay(ref Edit(entity));
         }
 
         base.OnEntityDestroyed(entity);
@@ -73,7 +73,7 @@ public sealed class SequenceComponentManager : ResourceBindingComponentManager<S
 
         if (Has(entity))
         {
-            StopPlay(ref Get(entity));
+            StopPlay(ref Edit(entity));
         }
     }
 
@@ -81,7 +81,7 @@ public sealed class SequenceComponentManager : ResourceBindingComponentManager<S
 
         // The system stops every play itself; the components only forget theirs, so the next run
         // autoplays again.
-        ForEach((ref SequenceComponent component, EntityHandle owner) =>
+        ForEachEdit((ref SequenceComponent component, EntityHandle owner) =>
         {
             component.PlayId = 0;
             component.StartPending = false;

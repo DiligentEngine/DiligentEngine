@@ -47,8 +47,8 @@ public class SkeletalAnimationComponentManager
     /// manual re-trigger.
     public void Play(EntityHandle entity)
     {
-        ref SkeletalAnimationComponent component = ref Get(entity);
-        if (Unsafe.IsNullRef(ref component) || (component.Player == null))
+        ref readonly SkeletalAnimationComponent component = ref Get(entity);
+        if (Unsafe.IsNullRef(in component) || (component.Player == null))
         {
             return;
         }
@@ -120,8 +120,8 @@ public class SkeletalAnimationComponentManager
     /// From the request until the one-shot has blended out.
     public bool IsPlayingOneShot(EntityHandle entity)
     {
-        ref SkeletalAnimationComponent component = ref Get(entity);
-        return !Unsafe.IsNullRef(ref component)
+        ref readonly SkeletalAnimationComponent component = ref Get(entity);
+        return !Unsafe.IsNullRef(in component)
             && OneShots.IsPlaying(component.OneShot, component.Player?.Overlay);
     }
 
@@ -179,8 +179,8 @@ public class SkeletalAnimationComponentManager
             return false;
         }
 
-        ref SkeletalAnimationComponent component = ref Get(animator);
-        if (Unsafe.IsNullRef(ref component) || (component.Player == null))
+        ref readonly SkeletalAnimationComponent component = ref Get(animator);
+        if (Unsafe.IsNullRef(in component) || (component.Player == null))
         {
             return false;
         }
@@ -219,8 +219,8 @@ public class SkeletalAnimationComponentManager
 
     private AnimationPlayer? Player(EntityHandle entity)
     {
-        ref SkeletalAnimationComponent component = ref Get(entity);
-        return !Unsafe.IsNullRef(ref component) ? component.Player : null;
+        ref readonly SkeletalAnimationComponent component = ref Get(entity);
+        return !Unsafe.IsNullRef(in component) ? component.Player : null;
     }
 
     private void Tick(MeshComponentManager meshes, ref SkeletalAnimationComponent component,

@@ -97,7 +97,7 @@ public sealed class BehaviorPlayScene : IDisposable
             _ = Components.Add(entity);
         }
 
-        ref BehaviorComponent component = ref Components.Get(entity);
+        ref BehaviorComponent component = ref Components.Edit(entity);
         component.Behaviors ??= [];
         AttachedBehavior attached = new AttachedBehavior();
         attached.BehaviorClass.SetDirect(behaviorClass);

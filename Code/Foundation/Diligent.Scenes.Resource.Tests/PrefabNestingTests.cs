@@ -73,7 +73,7 @@ public class PrefabNestingTests
         Assert.True(nested.IsAssigned);
 
         // The outer prefab's author customises the inner instance.
-        manager.Get(nested).Value = innerOverride;
+        manager.Edit(nested).Value = innerOverride;
 
         Assert.True(PrefabCapture.Capture(scene, root, outer, SceneStreamEncoding.Binary).IsOk);
         _ = outer.Seek(0, System.IO.SeekOrigin.Begin);
@@ -180,7 +180,7 @@ public class PrefabNestingTests
             scene.FindPrefabInstanceByRoot(scene.GetEntityId(nested));
         Assert.NotNull(nestedState);
 
-        manager.Get(nested).Value = 999.0f;
+        manager.Edit(nested).Value = 999.0f;
 
         PendingPrefabInstance delta = PrefabDeltas.Compute(scene, nestedState);
         Assert.Single(delta.ComponentOps);
@@ -200,7 +200,7 @@ public class PrefabNestingTests
 
         // One scene level edit of the nested instance.
         EntityHandle nested = scene.GetFirstChild(spawned);
-        manager.Get(nested).Value = 999.0f;
+        manager.Edit(nested).Value = 999.0f;
         Guid nestedId = scene.GetEntityId(nested);
         Guid outerId = scene.GetEntityId(spawned);
 

@@ -649,7 +649,7 @@ public sealed class AudioSubsystem : Subsystem, ISceneObserver, IRunListener, ID
         Float3 forward = new Float3(0, 0, -1);
         Float3 up = new Float3(0, 1, 0);
 
-        cameras.ForEach((ref CameraComponent camera, EntityHandle entity) =>
+        cameras.ForEach((in CameraComponent camera, EntityHandle entity) =>
         {
             if (found)
             {

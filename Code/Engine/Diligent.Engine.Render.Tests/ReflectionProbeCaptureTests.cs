@@ -80,8 +80,8 @@ public sealed class ReflectionProbeCaptureTests
 
         // A version 1 record loads.
         Assert.True(reader.IsOk);
-        ref ReflectionProbeComponent probe = ref probes.Get(entity);
-        Assert.False(Unsafe.IsNullRef(ref probe));
+        ref readonly ReflectionProbeComponent probe = ref probes.Get(entity);
+        Assert.False(Unsafe.IsNullRef(in probe));
         Assert.Equal(4.0f, probe.HalfExtents.Z);
         Assert.Equal(1.5f, probe.Intensity);
         Assert.Equal(7u, probe.Priority);

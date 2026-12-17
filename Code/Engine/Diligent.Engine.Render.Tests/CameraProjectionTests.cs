@@ -82,7 +82,7 @@ public sealed class CameraProjectionTests
         }
 
         Assert.Equal(1u, cameras.ComponentCount);
-        ref CameraComponent read = ref cameras.Get(cameras.Owners[0]);
+        ref readonly CameraComponent read = ref cameras.Get(cameras.Owners[0]);
         Assert.Equal(CameraProjection.Orthographic, read.Projection);
         Assert.True(IsNear(read.OrthoHeight, 64.0f));
     }

@@ -74,8 +74,8 @@ public sealed class InstancedMeshRefTests
 
         Assert.Equal(1u, loadedSets.ComponentCount);
         EntityHandle owner = loadedSets.Owners[0];
-        ref InstancedMeshComponent read = ref loadedSets.Get(owner);
-        Assert.False(Unsafe.IsNullRef(ref read));
+        ref readonly InstancedMeshComponent read = ref loadedSets.Get(owner);
+        Assert.False(Unsafe.IsNullRef(in read));
         Assert.Equal(meshId, read.Mesh.Id);
         Assert.Equal(2, read.Materials!.Count);
         Assert.Equal(materialId, read.Materials[0].Id);
@@ -141,7 +141,7 @@ public sealed class InstancedMeshRefTests
         reader.PopVersionScope();
         Assert.True(reader.IsOk);
 
-        ref InstancedMeshComponent component = ref sets.Get(entity);
+        ref readonly InstancedMeshComponent component = ref sets.Get(entity);
         Assert.Equal(meshId, component.Mesh.Id);
 
         // The one material is slot 0.
@@ -189,7 +189,7 @@ public sealed class InstancedMeshRefTests
 
         // A version 1 record loads.
         Assert.True(reader.IsOk);
-        ref InstanceMemberComponent member = ref members.Get(entity);
+        ref readonly InstanceMemberComponent member = ref members.Get(entity);
         Assert.Equal(crowdId, member.InstancedMesh.Id);
         Assert.Equal(2u, member.Clip);
 

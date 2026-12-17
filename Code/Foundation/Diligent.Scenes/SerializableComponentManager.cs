@@ -77,7 +77,8 @@ public class SerializableComponentManager<T> : ComponentManager<T>
         ArgumentNullException.ThrowIfNull(outIds);
 
         IdReferences named = new IdReferences(outIds);
-        ForEach((ref T component, EntityHandle owner) => ReferenceWalk.Walk(ref component, named));
+        ForEachUnmarked((ref T component, EntityHandle owner) =>
+            ReferenceWalk.Walk(ref component, named));
     }
 
     /// Takes each id reference's id it is shown, nil ones left out.

@@ -700,7 +700,7 @@ public sealed class ModelFilePreview : IImportPreview, IImportPreviewFrames, IIm
         }
 
         AABB bounds = AABB.Empty();
-        meshes.ForEach((ref MeshComponent component, EntityHandle entity) =>
+        meshes.ForEach((in MeshComponent component, EntityHandle entity) =>
         {
             Diligent.Geometry.StaticMesh? mesh = component.Mesh.Get;
             if ((mesh == null) || !mesh.Bounds.IsValid()

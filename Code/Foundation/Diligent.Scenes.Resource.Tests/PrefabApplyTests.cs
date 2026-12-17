@@ -40,7 +40,7 @@ public class PrefabApplyTests
             scene.FindPrefabInstanceByRoot(scene.GetEntityId(spawned));
         Assert.NotNull(state);
 
-        manager.Get(spawned).Value = 77.0f;
+        manager.Edit(spawned).Value = 77.0f;
 
         Core.IO.MemoryStream applied = new Core.IO.MemoryStream();
         Assert.True(PrefabApply
@@ -81,10 +81,10 @@ public class PrefabApplyTests
         Guid secondRootId = scene.GetEntityId(second);
 
         // The second instance has an override of its own.
-        manager.Get(second).Value = 5.0f;
+        manager.Edit(second).Value = 5.0f;
 
         // The FIRST is applied back to the prefab.
-        manager.Get(first).Value = 77.0f;
+        manager.Edit(first).Value = 77.0f;
         Core.IO.MemoryStream applied = new Core.IO.MemoryStream();
         Assert.True(PrefabApply
             .CaptureAsTemplate(scene, firstState, applied, null, SceneStreamEncoding.Binary)

@@ -156,8 +156,8 @@ public sealed class ModelPreviewTests
             SkeletalAnimationComponentManager? animators =
                 level.GetSystem<SkeletalAnimationComponentManager>();
             Assert.NotNull(animators);
-            ref SkeletalAnimationComponent animator = ref animators!.Get(instance.Root);
-            Assert.False(System.Runtime.CompilerServices.Unsafe.IsNullRef(ref animator));
+            ref readonly SkeletalAnimationComponent animator = ref animators!.Get(instance.Root);
+            Assert.False(System.Runtime.CompilerServices.Unsafe.IsNullRef(in animator));
             Assert.NotNull(animator.MeshEntities);
             Assert.Equal(instance.Skinned.Count, animator.MeshEntities.Count);
 

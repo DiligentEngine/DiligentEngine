@@ -171,7 +171,7 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
         if (!all && (Scene != null))
         {
             Scene.GetSystem<RigidBodyComponentManager>()?.ForEach(
-                (ref RigidBodyComponent component, EntityHandle entity) =>
+                (in RigidBodyComponent component, EntityHandle entity) =>
                 {
                     ResourceHandle? handle = component.CollisionShape.Handle;
                     if ((component.Shape == ShapeKind.Cooked) && (handle != null))
@@ -180,7 +180,7 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
                     }
                 });
             Scene.GetSystem<ColliderComponentManager>()?.ForEach(
-                (ref ColliderComponent component, EntityHandle entity) =>
+                (in ColliderComponent component, EntityHandle entity) =>
                 {
                     ResourceHandle? handle = component.CollisionShape.Handle;
                     if ((component.Shape == ShapeKind.Cooked) && (handle != null))
@@ -591,7 +591,7 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
 
             // A KINEMATIC body follows the scene, moved by velocity toward this step's target
             // rather than teleported, so what it pushes is pushed rather than penetrated.
-            bodies.ForEach((ref RigidBodyComponent component, EntityHandle entity) =>
+            bodies.ForEach((in RigidBodyComponent component, EntityHandle entity) =>
             {
                 if (!component.Body.IsValid
                     || (component.EffectiveMotion != MotionKind.Kinematic))
@@ -608,7 +608,7 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
 
             // Held forces (SetForce): the world clears a force after each step, so a force a
             // caller holds is added again before every step it should act in.
-            bodies.ForEach((ref RigidBodyComponent component, EntityHandle entity) =>
+            bodies.ForEach((in RigidBodyComponent component, EntityHandle entity) =>
             {
                 if (component.Body.IsValid && (component.EffectiveMotion == MotionKind.Dynamic)
                     && ((component.HeldForce.X != 0.0f) || (component.HeldForce.Y != 0.0f)
@@ -621,7 +621,7 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
             // The motor fields are LIVE, so an inspector edit or a gameplay change applies on the
             // next step rather than at the next rebuild.
             Scene.GetSystem<JointComponentManager>()?.ForEach(
-                (ref JointComponent component, EntityHandle entity) =>
+                (in JointComponent component, EntityHandle entity) =>
                 {
                     if (component.Joint.IsValid)
                     {
@@ -693,7 +693,7 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
         });
 
         Scene.GetSystem<CharacterComponentManager>()?.ForEach(
-            (ref CharacterComponent component, EntityHandle entity) =>
+            (in CharacterComponent component, EntityHandle entity) =>
             {
                 if (!component.Character.IsValid)
                 {
@@ -793,8 +793,8 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
             return Guid.Empty;
         }
 
-        ref RigidBodyComponent component = ref bodies.Get(entity);
-        return Unsafe.IsNullRef(ref component) ? Guid.Empty : component.Material.Id;
+        ref readonly RigidBodyComponent component = ref bodies.Get(entity);
+        return Unsafe.IsNullRef(in component) ? Guid.Empty : component.Material.Id;
     }
 
     /// The standard recipe: grounded is a planar move plus a one shot jump, and airborne keeps the
@@ -1061,7 +1061,7 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
         }
 
         BodyDesc desc = new BodyDesc();
-        if (!PhysicsBodies.Describe(Scene!, ref component, entity, desc, m_bodyBuffers, this,
+        if (!PhysicsBodies.Describe(Scene!, in component, entity, desc, m_bodyBuffers, this,
             m_features))
         {
             return;
@@ -1219,8 +1219,8 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
             return;
         }
 
-        ref RigidBodyComponent own = ref bodies.Get(entity);
-        if (Unsafe.IsNullRef(ref own))
+        ref readonly RigidBodyComponent own = ref bodies.Get(entity);
+        if (Unsafe.IsNullRef(in own))
         {
             if (logFailures)
             {
@@ -1243,13 +1243,13 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
         if (!component.TargetEntity.IsNil)
         {
             EntityHandle named = Scene.FindEntity(component.TargetEntity.Id);
-            ref RigidBodyComponent targetBody = ref Unsafe.NullRef<RigidBodyComponent>();
+            ref readonly RigidBodyComponent targetBody = ref Unsafe.NullRef<RigidBodyComponent>();
             if (named.IsAssigned)
             {
                 targetBody = ref bodies.Get(named);
             }
 
-            if (Unsafe.IsNullRef(ref targetBody))
+            if (Unsafe.IsNullRef(in targetBody))
             {
                 if (logFailures)
                 {
@@ -1276,8 +1276,8 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
             EntityHandle parent = Scene.GetParent(entity);
             while (parent.IsAssigned)
             {
-                ref RigidBodyComponent parentBody = ref bodies.Get(parent);
-                if (!Unsafe.IsNullRef(ref parentBody) && parentBody.Body.IsValid)
+                ref readonly RigidBodyComponent parentBody = ref bodies.Get(parent);
+                if (!Unsafe.IsNullRef(in parentBody) && parentBody.Body.IsValid)
                 {
                     target = parentBody.Body;
                     break;
@@ -1324,8 +1324,8 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
             return false;
         }
 
-        ref RigidBodyComponent own = ref bodies.Get(entity);
-        return !Unsafe.IsNullRef(ref own) && own.Body.IsValid;
+        ref readonly RigidBodyComponent own = ref bodies.Get(entity);
+        return !Unsafe.IsNullRef(in own) && own.Body.IsValid;
     }
 
     /// Destroys the joints that hold `body`, leaving their components without one: the joint pass
@@ -1404,8 +1404,8 @@ public class PhysicsSceneSystem : SceneSystem, ISceneRayQuery, IPhysicsReleaser,
             return false;
         }
 
-        ref RigidBodyComponent body = ref bodies.Get(target);
-        return !Unsafe.IsNullRef(ref body) && body.Body.IsValid;
+        ref readonly RigidBodyComponent body = ref bodies.Get(target);
+        return !Unsafe.IsNullRef(in body) && body.Body.IsValid;
     }
 
     /// Reconciles the world against the effective active EDGES, one latch per component.

@@ -85,7 +85,7 @@ public sealed class BehaviorComponentManager : ResourceBindingComponentManager<B
             _ = Add(entity);
         }
 
-        ref BehaviorComponent component = ref Get(entity);
+        ref BehaviorComponent component = ref Edit(entity);
         component.Behaviors ??= [];
         AttachedBehavior behavior = new AttachedBehavior();
         behavior.BehaviorClass.SetId(behaviorClass);
@@ -100,7 +100,7 @@ public sealed class BehaviorComponentManager : ResourceBindingComponentManager<B
     {
         ArgumentNullException.ThrowIfNull(outIds);
 
-        ForEach((ref BehaviorComponent component, EntityHandle owner) =>
+        ForEach((in BehaviorComponent component, EntityHandle owner) =>
         {
             if (component.Behaviors == null)
             {
@@ -123,7 +123,7 @@ public sealed class BehaviorComponentManager : ResourceBindingComponentManager<B
 
         base.CollectResourceIds(outIds);
         List<Guid> assets = [];
-        ForEach((ref BehaviorComponent component, EntityHandle owner) =>
+        ForEach((in BehaviorComponent component, EntityHandle owner) =>
         {
             if (component.Behaviors == null)
             {

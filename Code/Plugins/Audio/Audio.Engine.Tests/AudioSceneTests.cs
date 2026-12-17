@@ -21,7 +21,7 @@ public sealed class AudioSceneTests
         play.Start();
 
         Assert.True(play.Sources.Has(entity));
-        ref AudioSourceComponent component = ref play.Sources.Get(entity);
+        ref readonly AudioSourceComponent component = ref play.Sources.Get(entity);
         Assert.True(component.Voice.IsValid);
         Assert.True(play.Engine.IsPlaying(component.Voice));
         Assert.NotEqual(0ul, play.Audio.SceneGroup);
@@ -87,7 +87,7 @@ public sealed class AudioSceneTests
         play.Frame();
 
         Assert.True(play.Sources.Has(entity));
-        ref AudioSourceComponent component = ref play.Sources.Get(entity);
+        ref readonly AudioSourceComponent component = ref play.Sources.Get(entity);
         Assert.True(play.Engine.GetVoiceStatus(component.Voice, out VoiceStatus status));
         Assert.True(Near(status.Position.X, 1.0f));
         Assert.True(Near(component.PreviousPosition.X, 1.0f));
@@ -284,7 +284,7 @@ public sealed class AudioSceneTests
         foreach (EntityHandle entity in entities)
         {
             Assert.True(play.Sources.Has(entity));
-            ref AudioSourceComponent component = ref play.Sources.Get(entity);
+            ref readonly AudioSourceComponent component = ref play.Sources.Get(entity);
             Assert.True(component.Voice.IsValid);
             Assert.True(play.Engine.IsPlaying(component.Voice));
             voices.Add(component.Voice);
@@ -305,11 +305,11 @@ public sealed class AudioSceneTests
         using AudioPlayScene play = new AudioPlayScene();
         AudioClip clip = AudioPlayScene.AddClip(1.0f);
         EntityHandle entity = play.AddSource(clip, new Float3(1.0f, 0.0f, 0.0f));
-        play.Sources.Get(entity).ReverbSend = 0.4f;
+        play.Sources.Edit(entity).ReverbSend = 0.4f;
         play.Start();
 
         Assert.True(play.Sources.Has(entity));
-        ref AudioSourceComponent component = ref play.Sources.Get(entity);
+        ref readonly AudioSourceComponent component = ref play.Sources.Get(entity);
         Assert.True(component.Voice.IsValid);
         Assert.True(play.Engine.GetVoiceStatus(component.Voice, out VoiceStatus status));
         Assert.True(Near(status.ReverbSend, 0.4f));
@@ -335,7 +335,7 @@ public sealed class AudioSceneTests
 
         AudioClip clip = AudioPlayScene.AddClip(1.0f);
         EntityHandle entity = play.AddSource(clip, new Float3(0.0f, 0.0f, 0.0f));
-        play.Sources.Get(entity).BusName = "drums";
+        play.Sources.Edit(entity).BusName = "drums";
         play.Start();
 
         Assert.True(play.Sources.Has(entity));
@@ -374,7 +374,7 @@ public sealed class AudioSceneTests
 
         EntityHandle entity = play.AddSource(fallback, new Float3(0, 0, 0), false, false);
         {
-            ref AudioSourceComponent component = ref play.Sources.Get(entity);
+            ref AudioSourceComponent component = ref play.Sources.Edit(entity);
             component.Cue.SetDirect(cue);
             component.SourceType = AudioSourceType.Cue;
         }

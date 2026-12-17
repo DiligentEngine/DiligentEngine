@@ -108,7 +108,7 @@ public static class NavigationEditorTools
             }
 
             zoneEntity = edit.Resolve(id);
-            if ((zones == null) || Unsafe.IsNullRef(ref zones.Get(zoneEntity)))
+            if ((zones == null) || Unsafe.IsNullRef(in zones.Get(zoneEntity)))
             {
                 outError =
                     $"'{arguments.Get("entity")?.AsString()}' has no navigation zone component";
@@ -135,7 +135,7 @@ public static class NavigationEditorTools
             }
         }
 
-        ref NavMeshZoneComponent zone = ref zones!.Get(zoneEntity);
+        ref readonly NavMeshZoneComponent zone = ref zones!.Get(zoneEntity);
         Instance? target = (zone.Zone.Id == Guid.Empty)
             ? null
             : context.Project.SourceDb?.GetInstance(zone.Zone.Id);
@@ -195,8 +195,8 @@ public static class NavigationEditorTools
                         continue;
                     }
 
-                    ref NavMeshZoneComponent zone = ref zones.Get(entity);
-                    if (Unsafe.IsNullRef(ref zone))
+                    ref readonly NavMeshZoneComponent zone = ref zones.Get(entity);
+                    if (Unsafe.IsNullRef(in zone))
                     {
                         continue;
                     }

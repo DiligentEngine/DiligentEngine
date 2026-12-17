@@ -191,7 +191,7 @@ public sealed class TargetCameraTests
         }
 
         Assert.Equal(1u, cameras.ComponentCount);
-        ref CameraComponent read = ref cameras.Get(cameras.Owners[0]);
+        ref readonly CameraComponent read = ref cameras.Get(cameras.Owners[0]);
         Assert.Equal(texture, read.Target.Id);
         Assert.Equal(2u, read.TargetInterval);
     }

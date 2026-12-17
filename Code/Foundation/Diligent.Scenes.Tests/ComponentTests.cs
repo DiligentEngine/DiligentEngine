@@ -57,11 +57,11 @@ public class ComponentTests
         Assert.True(manager.Has(E(0)));
         Assert.Equal(1u, manager.Count);
         Assert.Equal(42.0f, manager.Get(E(0)).Value);
-        Assert.True(Absent(ref manager.Get(E(1))), "a different entity has none");
+        Assert.True(Absent(in manager.Get(E(1))), "a different entity has none");
 
         manager.RemoveComponent(E(0));
         Assert.False(manager.Has(E(0)));
-        Assert.True(Absent(ref manager.Get(E(0))));
+        Assert.True(Absent(in manager.Get(E(0))));
         Assert.Equal(0u, manager.Count);
     }
 
@@ -86,14 +86,14 @@ public class ComponentTests
         // only way a caller ever asks.
         Assert.Equal(10.0f, manager.Get(E(0)).Value);
         Assert.Equal(30.0f, manager.Get(E(2)).Value);
-        Assert.True(Absent(ref manager.Get(E(1))));
+        Assert.True(Absent(in manager.Get(E(1))));
 
         // And every dense slot's owner resolves back to that same slot.
         int seen = 0;
-        manager.ForEach((ref Health component, EntityHandle owner) =>
+        manager.ForEach((in Health component, EntityHandle owner) =>
         {
             seen++;
-            Assert.True(Unsafe.AreSame(ref manager.Get(owner), ref component));
+            Assert.True(Unsafe.AreSame(in manager.Get(owner), in component));
         });
         Assert.Equal(2, seen);
     }
@@ -111,7 +111,7 @@ public class ComponentTests
         manager.Add(E(5, 2)).Value = 2.0f;
 
         Assert.Equal(2.0f, manager.Get(E(5, 2)).Value);
-        Assert.True(Absent(ref manager.Get(E(5, 1))), "the stale handle reads as absent");
+        Assert.True(Absent(in manager.Get(E(5, 1))), "the stale handle reads as absent");
         Assert.False(manager.Has(E(5, 1)));
     }
 
@@ -175,15 +175,15 @@ public class ComponentTests
         Assert.True(scene.FindManagerByComponentType(typeof(int)) == null, "no manager, no answer");
 
         // The reference a caching handle would have kept.
-        ref Health stale = ref manager.Get(e2);
-        Assert.False(Absent(ref stale));
+        ref Health stale = ref manager.Edit(e2);
+        Assert.False(Absent(in stale));
         Assert.Equal(30.0f, stale.Value);
 
         // Removing ANOTHER entity's component moves e2's within the pool.
         manager.RemoveComponent(e1);
 
-        ref Health afterRemove = ref manager.Get(e2);
-        Assert.False(Absent(ref afterRemove));
+        ref Health afterRemove = ref manager.Edit(e2);
+        Assert.False(Absent(in afterRemove));
         Assert.True(afterRemove.Value == 30.0f, "re-resolving still finds the real one");
         Assert.False(Unsafe.AreSame(ref afterRemove, ref stale),
             "and it moved, so the cached one was wrong");
@@ -194,14 +194,14 @@ public class ComponentTests
             manager.Add(scene.CreateEntity("filler")).Value = 1.0f;
         }
 
-        ref Health afterGrowth = ref manager.Get(e2);
-        Assert.False(Absent(ref afterGrowth));
+        ref Health afterGrowth = ref manager.Edit(e2);
+        Assert.False(Absent(in afterGrowth));
         Assert.Equal(30.0f, afterGrowth.Value);
 
         // And once the component is gone, re-resolving is a clean null ref rather than a reference
         // to whatever now occupies that slot.
         manager.RemoveComponent(e2);
-        Assert.True(Absent(ref manager.Get(e2)));
+        Assert.True(Absent(in manager.Get(e2)));
     }
 
     /// A destroy hook that removes and adds components of its own manager, as a behaviour's
@@ -227,9 +227,9 @@ public class ComponentTests
         Assert.Equal(2u, manager.Count);
         Assert.False(manager.Has(E(0)));
         Assert.False(manager.Has(E(2)));
-        Assert.False(Absent(ref manager.Get(E(1))));
+        Assert.False(Absent(in manager.Get(E(1))));
         Assert.Equal(2.0f, manager.Get(E(1)).Value);
-        Assert.False(Absent(ref manager.Get(E(3))));
+        Assert.False(Absent(in manager.Get(E(3))));
         Assert.Equal(99.0f, manager.Get(E(3)).Value);
     }
 
@@ -272,7 +272,7 @@ public class ComponentTests
         manager.SetMarking(true);
         Assert.True(manager.Marked().IsEmpty);
         _ = manager.Get(E(0)).Value;
-        manager.ForEach((ref Health component, EntityHandle owner) => { });
+        manager.ForEach((in Health component, EntityHandle owner) => { });
         Span<Health> unmarked = manager.DenseUnmarked;
         for (int i = 0; i < unmarked.Length; i++)
         {
@@ -280,6 +280,9 @@ public class ComponentTests
         }
 
         manager.ForEachUnmarked((ref Health component, EntityHandle owner) => { });
+        manager.EditUnmarked(E(2)).Value = 7.0f;
+        Assert.Equal(7.0f, manager.Get(E(2)).Value);
+        Assert.True(Absent(in manager.EditUnmarked(E(9))), "absent, as Edit gives it");
         object? box = manager.GetComponentBoxed(E(1));
         Assert.True(manager.Marked().IsEmpty, "reads and the unmarked forms do not mark");
 
@@ -336,7 +339,7 @@ public class ComponentTests
         manager.Edit(E(0)).Value = 1.0f;
         manager.Remove(E(0));
         Assert.True(manager.Marked().IsEmpty);
-        Assert.False(Absent(ref manager.Get(E(2))));
+        Assert.False(Absent(in manager.Get(E(2))));
 
         // The last one marked, then another removed before it.
         manager.Edit(E(2)).Value = 2.0f;
@@ -400,8 +403,8 @@ public class ComponentTests
 
     /// Absence is a NULL REF, which is the pattern the framework itself uses for this
     /// (CollectionsMarshal.GetValueRefOrNullRef). The Beef compared a `T*` with null.
-    private static bool Absent<T>(ref T slot)
-        where T : struct => Unsafe.IsNullRef(ref slot);
+    private static bool Absent<T>(in T slot)
+        where T : struct => Unsafe.IsNullRef(in slot);
 
     private static bool Listed(ReadOnlySpan<EntityHandle> marked, EntityHandle entity)
     {

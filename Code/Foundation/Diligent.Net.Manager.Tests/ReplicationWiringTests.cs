@@ -74,7 +74,7 @@ public class ReplicationWiringTests
 
         // A server side change propagates on the next ticks, with nothing re-sent that did not
         // change.
-        serverMovers.Get(entity).Health = 99;
+        serverMovers.Edit(entity).Health = 99;
         for (int i = 0; (i < 200) && (clientMovers.Get(mirror).Health != 99); i++)
         {
             Pump(network, server, client);

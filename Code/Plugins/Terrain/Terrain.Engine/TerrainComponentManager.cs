@@ -213,8 +213,8 @@ public class TerrainComponentManager : ResourceBindingComponentManager<TerrainCo
 
         using (ProfileScope("Terrain.Extract"))
         {
-            ForEach((ref TerrainComponent component, EntityHandle owner) =>
-                ExtractTerrain(ref component, owner, snapshot));
+            ForEach((in TerrainComponent component, EntityHandle owner) =>
+                ExtractTerrain(in component, owner, snapshot));
         }
     }
 
@@ -227,7 +227,7 @@ public class TerrainComponentManager : ResourceBindingComponentManager<TerrainCo
             terrainWorld);
     }
 
-    private void ExtractTerrain(ref TerrainComponent component, EntityHandle owner,
+    private void ExtractTerrain(in TerrainComponent component, EntityHandle owner,
         ExtractedScene snapshot)
     {
         if (!component.Visible || ((m_scene != null) && !m_scene.IsEffectivelyActive(owner)))

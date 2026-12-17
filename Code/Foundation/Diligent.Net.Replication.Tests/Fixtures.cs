@@ -93,8 +93,8 @@ public sealed class MoodManager : SerializableComponentManager<Mood>, IReplicate
     {
         ArgumentNullException.ThrowIfNull(outState);
 
-        ref Mood mood = ref Get(entity);
-        if (Unsafe.IsNullRef(ref mood) || (mood.Value < 0))
+        ref readonly Mood mood = ref Get(entity);
+        if (Unsafe.IsNullRef(in mood) || (mood.Value < 0))
         {
             // A negative mood: nothing to send.
             return false;
@@ -111,7 +111,7 @@ public sealed class MoodManager : SerializableComponentManager<Mood>, IReplicate
 
     public void ReadReplicatedState(EntityHandle entity, ReadOnlySpan<byte> state)
     {
-        ref Mood mood = ref Get(entity);
+        ref Mood mood = ref Edit(entity);
         if (Unsafe.IsNullRef(ref mood) || (state.Length != 4))
         {
             return;

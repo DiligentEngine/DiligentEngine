@@ -96,13 +96,13 @@ public static class NavigationBake
             return result;
         }
 
-        ref NavMeshZoneComponent zone = ref zones.Get(zoneEntity);
-        if (Unsafe.IsNullRef(ref zone))
+        ref readonly NavMeshZoneComponent zone = ref zones.Get(zoneEntity);
+        if (Unsafe.IsNullRef(in zone))
         {
             return result;
         }
 
-        if (!ParamsFor(ref zone, parallelBake).AreUsable)
+        if (!ParamsFor(in zone, parallelBake).AreUsable)
         {
             result.UnusableCells = true;
             return result;
@@ -116,7 +116,7 @@ public static class NavigationBake
         NavigationZoneAsset asset = new NavigationZoneAsset();
         if (result.TriangleCount > 0)
         {
-            NavigationBakeParams parameters = ParamsFor(ref zone, parallelBake);
+            NavigationBakeParams parameters = ParamsFor(in zone, parallelBake);
 
             // Tiled: small zones come out as one tile, large ones split, and the per-tile
             // primitive can regenerate a single tile later. The stages are captured every editor
@@ -164,13 +164,13 @@ public static class NavigationBake
             return result;
         }
 
-        ref NavMeshZoneComponent zone = ref zones.Get(zoneEntity);
-        if (Unsafe.IsNullRef(ref zone))
+        ref readonly NavMeshZoneComponent zone = ref zones.Get(zoneEntity);
+        if (Unsafe.IsNullRef(in zone))
         {
             return result;
         }
 
-        if (!ParamsFor(ref zone, parallelBake).AreUsable)
+        if (!ParamsFor(in zone, parallelBake).AreUsable)
         {
             // Nothing rebaked; a full bake says why.
             return result;
@@ -201,7 +201,7 @@ public static class NavigationBake
             return result;
         }
 
-        NavigationBakeParams parameters = ParamsFor(ref zone, parallelBake);
+        NavigationBakeParams parameters = ParamsFor(in zone, parallelBake);
 
         // The edited region in zone-local space, the grid's frame, padded by the bake's border
         // apron so tiles whose border overlapped the edit also refresh.
@@ -270,7 +270,7 @@ public static class NavigationBake
         return result;
     }
 
-    private static NavigationBakeParams ParamsFor(ref NavMeshZoneComponent zone,
+    private static NavigationBakeParams ParamsFor(in NavMeshZoneComponent zone,
         bool parallelBake)
     {
         NavigationBakeParams parameters = new NavigationBakeParams

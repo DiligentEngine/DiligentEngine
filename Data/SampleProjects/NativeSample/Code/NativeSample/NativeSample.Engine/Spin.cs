@@ -51,7 +51,7 @@ public sealed class SpinManager : SerializableComponentManager<SpinComponent>
             return;
         }
 
-        ForEach((ref SpinComponent spin, EntityHandle owner) =>
+        ForEach((in SpinComponent spin, EntityHandle owner) =>
         {
             if (!scene.IsEffectivelyActive(owner))
             {

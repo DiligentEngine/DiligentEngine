@@ -32,8 +32,8 @@ public class PrefabResourceTests
 
             Assert.Equal("Turret", scene.GetEntityName(root));
             Assert.Equal(1u, scene.GetChildCount(root));
-            ref Ammo rounds = ref ammo.Get(root);
-            return Unsafe.IsNullRef(ref rounds) ? -2 : rounds.Rounds;
+            ref readonly Ammo rounds = ref ammo.Get(root);
+            return Unsafe.IsNullRef(in rounds) ? -2 : rounds.Rounds;
         }
         finally
         {

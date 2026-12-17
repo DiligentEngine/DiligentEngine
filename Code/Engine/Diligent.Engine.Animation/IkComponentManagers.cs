@@ -82,8 +82,8 @@ public static class IkScene
             scene.GetSystem<AnimationGraphComponentManager>();
         if (graphs != null)
         {
-            ref AnimationGraphComponent graph = ref graphs.Get(entity);
-            if (!Unsafe.IsNullRef(ref graph))
+            ref readonly AnimationGraphComponent graph = ref graphs.Get(entity);
+            if (!Unsafe.IsNullRef(in graph))
             {
                 outLink.Entity = entity;
                 outLink.Stack = graph.Player?.Modifiers;
@@ -97,8 +97,8 @@ public static class IkScene
             scene.GetSystem<SkeletalAnimationComponentManager>();
         if (clips != null)
         {
-            ref SkeletalAnimationComponent clip = ref clips.Get(entity);
-            if (!Unsafe.IsNullRef(ref clip))
+            ref readonly SkeletalAnimationComponent clip = ref clips.Get(entity);
+            if (!Unsafe.IsNullRef(in clip))
             {
                 outLink.Entity = entity;
                 outLink.Stack = clip.Player?.Modifiers;
@@ -154,8 +154,8 @@ public static class IkScene
         {
             if (graphs != null)
             {
-                ref AnimationGraphComponent graph = ref graphs.Get(e);
-                if (!Unsafe.IsNullRef(ref graph))
+                ref readonly AnimationGraphComponent graph = ref graphs.Get(e);
+                if (!Unsafe.IsNullRef(in graph))
                 {
                     found.Skeleton = graph.Skeleton.Get;
                     found.ModelEntity = ModelEntity(scene, graph.MeshEntities, e);
@@ -165,8 +165,8 @@ public static class IkScene
 
             if (clips != null)
             {
-                ref SkeletalAnimationComponent clip = ref clips.Get(e);
-                if (!Unsafe.IsNullRef(ref clip))
+                ref readonly SkeletalAnimationComponent clip = ref clips.Get(e);
+                if (!Unsafe.IsNullRef(in clip))
                 {
                     found.Skeleton = clip.Skeleton.Get;
                     found.ModelEntity = ModelEntity(scene, clip.MeshEntities, e);
@@ -490,9 +490,9 @@ public abstract class IkComponentManagerBase<T> : SerializableComponentManager<T
     /// Draws every component asking for it (DebugDraw) into `draw`.
     public void DrawDebug(DebugDraw draw)
     {
-        ForEach((ref T component, EntityHandle owner) =>
+        ForEach((in T component, EntityHandle owner) =>
         {
-            IkCommon common = Common(ref component);
+            IkCommon common = Common(in component);
             if (common.DebugDraw)
             {
                 IkScene.Draw(draw, common.Runtime);
@@ -500,7 +500,7 @@ public abstract class IkComponentManagerBase<T> : SerializableComponentManager<T
         });
     }
 
-    protected abstract IkCommon Common(ref T component);
+    protected abstract IkCommon Common(in T component);
 
     /// The chain's bones by name; `failed` says what did not resolve when the answer is not
     /// Solving. A STRING OUT rather than the Beef's appended String, which the caller owned.
@@ -532,7 +532,7 @@ public abstract class IkComponentManagerBase<T> : SerializableComponentManager<T
 
     private void Step(ref T component, EntityHandle owner, float deltaTime)
     {
-        IkCommon common = Common(ref component);
+        IkCommon common = Common(in component);
         IkRuntime? runtime = common.Runtime;
         if (runtime == null)
         {
@@ -647,7 +647,7 @@ public class TwoBoneIkComponentManager : IkComponentManagerBase<TwoBoneIkCompone
         component.Runtime = null;
     }
 
-    protected override IkCommon Common(ref TwoBoneIkComponent c) => new IkCommon
+    protected override IkCommon Common(in TwoBoneIkComponent c) => new IkCommon
     {
         Runtime = c.Runtime,
         Active = c.Active,
@@ -747,7 +747,7 @@ public class AimIkComponentManager : IkComponentManagerBase<AimIkComponent>
         component.Bones = null;
     }
 
-    protected override IkCommon Common(ref AimIkComponent c) => new IkCommon
+    protected override IkCommon Common(in AimIkComponent c) => new IkCommon
     {
         Runtime = c.Runtime,
         Active = c.Active,
@@ -755,7 +755,7 @@ public class AimIkComponentManager : IkComponentManagerBase<AimIkComponent>
         FadeSeconds = c.FadeSeconds,
         Order = c.Order,
         DebugDraw = c.DebugDraw,
-        HeldOff = HeldOff(ref c),
+        HeldOff = HeldOff(in c),
     };
 
     protected override IkStatus Resolve(ref AimIkComponent c, Skeleton skeleton,
@@ -842,7 +842,7 @@ public class AimIkComponentManager : IkComponentManagerBase<AimIkComponent>
     }
 
     /// Released past its limits: its last solve found the target beyond them.
-    private static bool HeldOff(ref AimIkComponent c)
+    private static bool HeldOff(in AimIkComponent c)
     {
         IkModifier? m = c.Runtime?.Modifier;
         return (c.BeyondLimits == AimBeyondLimits.Release) && (m != null) && m.Solved
@@ -868,7 +868,7 @@ public class FootIkComponentManager : IkComponentManagerBase<FootIkComponent>
         component.Legs = null;
     }
 
-    protected override IkCommon Common(ref FootIkComponent c) => new IkCommon
+    protected override IkCommon Common(in FootIkComponent c) => new IkCommon
     {
         Runtime = c.Runtime,
         Active = c.Active,

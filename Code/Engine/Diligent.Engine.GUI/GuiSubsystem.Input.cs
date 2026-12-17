@@ -208,7 +208,7 @@ public sealed partial class GuiSubsystem
                 out Float3 direction);
             GuiInputTarget carried = found;
             float carriedNearest = nearest;
-            panels.ForEach((ref GuiWorldPanelComponent c, EntityHandle entity) =>
+            panels.ForEach((in GuiWorldPanelComponent c, EntityHandle entity) =>
             {
                 if (!c.Interactive || !c.Visible || (c.RenderRoot == null)
                     || !tier.Scene!.IsEffectivelyActive(entity))

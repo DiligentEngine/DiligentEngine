@@ -171,7 +171,7 @@ public class TerrainVegetationComponentManager
 
         uint budget = m_buildBudget;
 
-        ForEach((ref TerrainVegetationComponent component, EntityHandle owner) =>
+        ForEach((in TerrainVegetationComponent component, EntityHandle owner) =>
         {
             // Hidden or inactive: the layers keep their caches, marked seen, and draw nothing.
             bool active = component.Visible && m_scene!.IsEffectivelyActive(owner);
@@ -256,7 +256,7 @@ public class TerrainVegetationComponentManager
         }
 
         bool ready = true;
-        ForEach((ref TerrainVegetationComponent component, EntityHandle owner) =>
+        ForEach((in TerrainVegetationComponent component, EntityHandle owner) =>
         {
             List<ProceduralVegetationLayer> procedural = component.ProceduralLayers ?? [];
             List<PropVegetationLayer> props = component.PropLayers ?? [];

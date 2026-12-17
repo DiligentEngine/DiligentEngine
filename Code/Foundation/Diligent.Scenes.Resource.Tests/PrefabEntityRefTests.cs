@@ -60,7 +60,7 @@ public class PrefabEntityRefTests
 
         PrefabEntityRefs.Remap(manager, entity, map);
 
-        ref Cast remapped = ref manager.Get(entity);
+        ref readonly Cast remapped = ref manager.Get(entity);
         Assert.Equal(liveId, remapped.Lead.Entity.Id);
         Assert.NotNull(remapped.Rows);
         Assert.Equal(liveId, remapped.Rows[0].Entity.Id);
@@ -91,7 +91,7 @@ public class PrefabEntityRefTests
 
         PrefabEntityRefs.Remap(manager, entity, map);
 
-        ref Cast remapped = ref manager.Get(entity);
+        ref readonly Cast remapped = ref manager.Get(entity);
         Assert.NotNull(remapped.Members);
         Assert.NotNull(remapped.Members[0]);
         Assert.Equal(liveId, remapped.Members[0]!.Entity.Id);
@@ -186,12 +186,12 @@ public class PrefabEntityRefTests
         delta.ComponentOps.Add(op);
 
         PrefabDeltas.Apply(scene, state, delta);
-        Assert.False(Unsafe.IsNullRef(ref manager.Get(member)));
+        Assert.False(Unsafe.IsNullRef(in manager.Get(member)));
         Assert.Equal(scene.GetEntityId(other), manager.Get(member).Target.Id);
 
         // An editor written override names a live entity outside the prefab: untouched.
         Guid outsider = Id(99);
-        manager.Get(scratch).Target = new EntityRef(outsider);
+        manager.Edit(scratch).Target = new EntityRef(outsider);
         op.Blob.Clear();
         SceneStreamFormat.ComponentToBlob(manager, scratch, op.Blob);
         PrefabDeltas.Apply(scene, state, delta);

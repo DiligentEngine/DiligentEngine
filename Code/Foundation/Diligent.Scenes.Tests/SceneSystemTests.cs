@@ -417,7 +417,7 @@ public class SceneSystemTests
         Assert.True(remover.DestroyedDuring == 0, "its hook waits for the step's end");
         Assert.Equal(1, health.Destroyed);
         Assert.Equal(1u, health.Count);
-        Assert.False(Unsafe.IsNullRef(ref health.Get(b)));
+        Assert.False(Unsafe.IsNullRef(in health.Get(b)));
         Assert.Equal(2.0f, health.Get(b).Value);
 
         // Outside a step it leaves at once.
@@ -463,7 +463,7 @@ public class SceneSystemTests
         remover.Target = a;
         remover.GiveBack = true;
         scene.Update(1.0f / 60.0f);
-        Assert.False(Unsafe.IsNullRef(ref health.Get(a)));
+        Assert.False(Unsafe.IsNullRef(in health.Get(a)));
         Assert.True(health.Get(a).Value == 7.0f, "its values kept");
         Assert.True(health.Destroyed == 0, "never destroyed");
         Assert.Equal(1u, health.Count);
@@ -627,9 +627,9 @@ public class SceneSystemTests
 
             Had = m_scene.RemoveComponent(Health, Target);
             HasAfter = Health.Has(Target);
-            GetAfter = !Unsafe.IsNullRef(ref Health.Get(Target));
+            GetAfter = !Unsafe.IsNullRef(in Health.Get(Target));
             int walked = 0;
-            Health.ForEach((ref Health component, EntityHandle owner) => walked++);
+            Health.ForEach((in Health component, EntityHandle owner) => walked++);
             WalkedAfter = walked;
             DestroyedDuring = Health.Destroyed;
             if (GiveBack)

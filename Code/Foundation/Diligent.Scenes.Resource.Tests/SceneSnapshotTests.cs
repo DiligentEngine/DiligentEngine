@@ -70,7 +70,7 @@ public class SceneSnapshotTests
         Assert.True(bare.UnresolvedSettingsRecords.IsEmpty);
         EntityHandle hero = bare.FindEntityByName("Hero");
         Assert.True(hero.IsAssigned);
-        Assert.False(Unsafe.IsNullRef(ref manager.Get(hero)));
+        Assert.False(Unsafe.IsNullRef(in manager.Get(hero)));
         Assert.Equal(64.0f, manager.Get(hero).Value);
         Assert.Equal(-4.25f, world.Block.Gravity);
     }
@@ -97,7 +97,7 @@ public class SceneSnapshotTests
         HealthManager first = scene.AddSystem<HealthManager>();
         SceneResolve.ResolveUnresolvedComponents(scene, first);
         EntityHandle hero = scene.FindEntityByName("Hero");
-        first.Get(hero).Value = 99.0f;
+        first.Edit(hero).Value = 99.0f;
 
         SceneSnapshot? snapshot = SceneSnapshot.Capture(scene);
         Assert.NotNull(snapshot);
@@ -136,7 +136,7 @@ public class SceneSnapshotTests
         Assert.NotNull(snapshot);
 
         // Play: things move, die and are born.
-        manager.Get(player).Value = 1.0f;
+        manager.Edit(player).Value = 1.0f;
         scene.DestroyEntity(weapon);
         _ = scene.CreateEntity("Bullet");
         world.Block.Gravity = 0.0f;
@@ -192,7 +192,7 @@ public class SceneSnapshotTests
         using Scene scene = new Scene();
         HealthManager manager = scene.AddSystem<HealthManager>();
         EntityHandle spawned = PrefabSpawn.Spawn(scene, payload, PrefabId);
-        manager.Get(spawned).Value = 33.0f;
+        manager.Edit(spawned).Value = 33.0f;
         Guid spawnedId = scene.GetEntityId(spawned);
 
         SceneSnapshot? snapshot = SceneSnapshot.Capture(scene);

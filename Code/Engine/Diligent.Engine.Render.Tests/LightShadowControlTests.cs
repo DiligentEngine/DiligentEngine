@@ -88,7 +88,7 @@ public sealed class LightShadowControlTests
         }
 
         Assert.Equal(1u, lights.ComponentCount);
-        ref LightComponent read = ref lights.Get(lights.Owners[0]);
+        ref readonly LightComponent read = ref lights.Get(lights.Owners[0]);
         Assert.True(IsNear(read.ShadowNormalBias, 0.75f));
         Assert.True(IsNear(read.ShadowDepthBiasScale, 1.5f));
         Assert.True(IsNear(read.ShadowStrength, 0.25f));

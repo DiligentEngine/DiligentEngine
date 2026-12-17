@@ -290,7 +290,7 @@ public static class ReplicationScene
 
         NetworkedTransformComponentManager? manager =
             scene.GetSystem<NetworkedTransformComponentManager>();
-        manager?.ForEach((ref NetworkedTransform component, Scenes.EntityHandle entity) =>
+        manager?.ForEach((in NetworkedTransform component, Scenes.EntityHandle entity) =>
         {
             // Frozen locally too: the flag is scene data on both sides.
             if (!scene.IsEffectivelyActive(entity))

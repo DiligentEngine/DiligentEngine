@@ -87,7 +87,7 @@ public class PrefabTests
         Assert.NotEqual(target.GetEntityId(first), target.GetEntityId(second));
         Assert.Equal(2, target.PrefabInstanceCount);
 
-        manager.Get(first).Value = 5.0f;
+        manager.Edit(first).Value = 5.0f;
         Assert.Equal(200.0f, manager.Get(second).Value);
     }
 
@@ -133,7 +133,7 @@ public class PrefabTests
         Assert.NotNull(state);
 
         // A changed component value.
-        manager.Get(spawned).Value = 42.0f;
+        manager.Edit(spawned).Value = 42.0f;
 
         // A moved member.
         EntityHandle barrel = target.GetFirstChild(spawned);
@@ -215,7 +215,7 @@ public class PrefabTests
             target.FindPrefabInstanceByRoot(target.GetEntityId(spawned));
         Assert.NotNull(state);
 
-        manager.Get(spawned).Value = 42.0f;
+        manager.Edit(spawned).Value = 42.0f;
         EntityHandle barrel = target.GetFirstChild(spawned);
         Transform moved = new Transform { Position = new Float3(9, 9, 9) };
         target.SetLocalTransform(barrel, moved);

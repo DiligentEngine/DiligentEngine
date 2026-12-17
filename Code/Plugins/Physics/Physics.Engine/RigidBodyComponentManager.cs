@@ -38,8 +38,8 @@ public class RigidBodyComponentManager : ResourceBindingComponentManager<RigidBo
     public bool EntityBounds(Scene scene, EntityHandle entity, out AABB outBounds)
     {
         outBounds = AABB.Empty();
-        ref RigidBodyComponent c = ref Get(entity);
-        return !Unsafe.IsNullRef(ref c)
+        ref readonly RigidBodyComponent c = ref Get(entity);
+        return !Unsafe.IsNullRef(in c)
             && ShapeBounds.World(scene, entity, c.Shape, c.HalfExtents, c.Radius, c.HalfHeight,
                 c.CollisionShape.Get, out outBounds);
     }
@@ -56,7 +56,7 @@ public class RigidBodyComponentManager : ResourceBindingComponentManager<RigidBo
         List<BodyDesc> bodies = [];
         foreach (EntityHandle entity in Owners)
         {
-            ref RigidBodyComponent component = ref Get(entity);
+            ref readonly RigidBodyComponent component = ref Get(entity);
             if ((component.Motion != MotionKind.Static) || component.IsTrigger
                 || !scene.IsEffectivelyActive(entity))
             {
@@ -64,7 +64,7 @@ public class RigidBodyComponentManager : ResourceBindingComponentManager<RigidBo
             }
 
             BodyDesc desc = new BodyDesc();
-            if (PhysicsBodies.Describe(scene, ref component, entity, desc, buffers))
+            if (PhysicsBodies.Describe(scene, in component, entity, desc, buffers))
             {
                 bodies.Add(desc);
             }

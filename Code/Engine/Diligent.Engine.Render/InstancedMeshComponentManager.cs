@@ -20,10 +20,10 @@ public class InstancedMeshComponentManager
     public bool EntityBounds(Scene scene, EntityHandle entity, out AABB outBounds)
     {
         outBounds = AABB.Empty();
-        ref InstancedMeshComponent set = ref Get(entity);
+        ref readonly InstancedMeshComponent set = ref Get(entity);
 
         // Empty, or not measured by extraction yet.
-        if (Unsafe.IsNullRef(ref set) || (set.Count == 0) || (set.CachedRadius <= 0.0f))
+        if (Unsafe.IsNullRef(in set) || (set.Count == 0) || (set.CachedRadius <= 0.0f))
         {
             return false;
         }

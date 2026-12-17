@@ -227,8 +227,8 @@ public sealed class MeshRefTests
         Assert.True(meshes.SetMesh(entity, meshId));
         Assert.True(meshes.SetMaterial(entity, redId));
 
-        ref MeshComponent component = ref meshes.Get(entity);
-        Assert.False(Unsafe.IsNullRef(ref component));
+        ref readonly MeshComponent component = ref meshes.Get(entity);
+        Assert.False(Unsafe.IsNullRef(in component));
         Assert.Equal(meshId, component.Mesh.Id);
 
         // No manager, so nothing bound.

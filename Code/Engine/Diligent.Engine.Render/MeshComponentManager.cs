@@ -34,7 +34,7 @@ public class MeshComponentManager : ResourceBindingComponentManager<MeshComponen
         SceneSurfaceHit found = new SceneSurfaceHit();
         bool any = false;
         float reach = maxDistance;
-        ForEach((ref MeshComponent component, EntityHandle entity) =>
+        ForEach((in MeshComponent component, EntityHandle entity) =>
         {
             StaticMesh? mesh = component.Mesh.Get;
             if ((mesh == null) || (mesh.Vertices.Count == 0) || !scene.IsEffectivelyActive(entity))
@@ -94,8 +94,8 @@ public class MeshComponentManager : ResourceBindingComponentManager<MeshComponen
         ArgumentNullException.ThrowIfNull(scene);
 
         outBounds = AABB.Empty();
-        ref MeshComponent component = ref Get(entity);
-        StaticMesh? mesh = !Unsafe.IsNullRef(ref component) ? component.Mesh.Get : null;
+        ref readonly MeshComponent component = ref Get(entity);
+        StaticMesh? mesh = !Unsafe.IsNullRef(in component) ? component.Mesh.Get : null;
         if ((mesh == null) || !mesh.Bounds.IsValid())
         {
             return false;

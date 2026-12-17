@@ -195,7 +195,7 @@ public sealed class ExportDriverTests
         SceneResolve.ResolveSceneResources(scene, resources);
         Guid found = Guid.Empty;
         StaticMesh? mesh = null;
-        meshes.ForEach((ref MeshComponent c, EntityHandle owner) =>
+        meshes.ForEach((in MeshComponent c, EntityHandle owner) =>
         {
             found = c.Mesh.Id;
             mesh = c.Mesh.Get;

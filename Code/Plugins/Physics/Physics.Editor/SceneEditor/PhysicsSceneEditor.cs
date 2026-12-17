@@ -83,8 +83,8 @@ public static class PhysicsSceneEditor
                 RigidBodyComponentManager? manager = scene.GetSystem<RigidBodyComponentManager>();
                 if (manager != null)
                 {
-                    ref RigidBodyComponent c = ref manager.Get(e);
-                    if (!Unsafe.IsNullRef(ref c))
+                    ref readonly RigidBodyComponent c = ref manager.Get(e);
+                    if (!Unsafe.IsNullRef(in c))
                     {
                         PhysicsUnsupported.RigidBody(backend, features, c, outWhy);
                     }
@@ -96,8 +96,8 @@ public static class PhysicsSceneEditor
                 ColliderComponentManager? manager = scene.GetSystem<ColliderComponentManager>();
                 if (manager != null)
                 {
-                    ref ColliderComponent c = ref manager.Get(e);
-                    if (!Unsafe.IsNullRef(ref c))
+                    ref readonly ColliderComponent c = ref manager.Get(e);
+                    if (!Unsafe.IsNullRef(in c))
                     {
                         PhysicsUnsupported.Collider(backend, features, c, outWhy);
                     }
@@ -109,8 +109,8 @@ public static class PhysicsSceneEditor
                 JointComponentManager? manager = scene.GetSystem<JointComponentManager>();
                 if (manager != null)
                 {
-                    ref JointComponent c = ref manager.Get(e);
-                    if (!Unsafe.IsNullRef(ref c))
+                    ref readonly JointComponent c = ref manager.Get(e);
+                    if (!Unsafe.IsNullRef(in c))
                     {
                         PhysicsUnsupported.Joint(backend, features, c, outWhy);
                     }

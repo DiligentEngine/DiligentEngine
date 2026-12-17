@@ -211,8 +211,8 @@ public sealed class ParticleEffectComponentManager
             m_tintUsed = 0;
             m_trailUsed = 0;
 
-            ForEach((ref ParticleEffectComponent component, EntityHandle owner) =>
-                ExtractComponent(ref component, owner, snapshot));
+            ForEach((in ParticleEffectComponent component, EntityHandle owner) =>
+                ExtractComponent(in component, owner, snapshot));
         }
     }
 
@@ -295,7 +295,7 @@ public sealed class ParticleEffectComponentManager
 
     /// A system's texture: the cooked resource's own per system one, which follows a hot
     /// reload, or the raw view code set on the component.
-    private static TextureViewHandle SystemTextureView(ref ParticleEffectComponent component,
+    private static TextureViewHandle SystemTextureView(in ParticleEffectComponent component,
         int systemIndex)
     {
         ParticleEffectResource? resource = component.EffectAsset.Get;
@@ -345,7 +345,7 @@ public sealed class ParticleEffectComponentManager
         component.Instance.Update(deltaTime, m_cameraPos);
     }
 
-    private void ExtractComponent(ref ParticleEffectComponent component, EntityHandle owner,
+    private void ExtractComponent(in ParticleEffectComponent component, EntityHandle owner,
         ExtractedScene snapshot)
     {
         // A frozen effect does not RENDER either, which is what makes deactivation read as
@@ -374,13 +374,13 @@ public sealed class ParticleEffectComponentManager
 
             if (system.RenderMode == ParticleRenderMode.Mesh)
             {
-                ExtractMeshSystem(system, ref component, owner, s, snapshot);
+                ExtractMeshSystem(system, in component, owner, s, snapshot);
                 continue;
             }
 
             if (system.RenderMode == ParticleRenderMode.Trail)
             {
-                ExtractTrailSystem(system, ref component, s, snapshot);
+                ExtractTrailSystem(system, in component, s, snapshot);
                 continue;
             }
 
@@ -393,7 +393,7 @@ public sealed class ParticleEffectComponentManager
             // A light mode system illuminates the scene as well as drawing its billboards.
             if (system.RenderMode == ParticleRenderMode.Light)
             {
-                ExtractLights(system, ref component, snapshot);
+                ExtractLights(system, in component, snapshot);
             }
 
             ParticleBillboardInstance[] scratch = AcquireScratch(alive);
@@ -415,7 +415,7 @@ public sealed class ParticleEffectComponentManager
             data.RendererId = m_billboardRendererId;
             data.Instances = new ReadOnlyMemory<ParticleBillboardInstance>(scratch, 0, alive);
             data.Count = (uint)alive;
-            data.Texture = SystemTextureView(ref component, s);
+            data.Texture = SystemTextureView(in component, s);
             data.Blend = system.BlendMode;
 
             Float3 center = (boundsMin + boundsMax) * 0.5f;
@@ -541,7 +541,7 @@ public sealed class ParticleEffectComponentManager
     /// buffer machinery a scattered set uses, with a bumped version each frame because the
     /// transforms are new every frame.
     private void ExtractMeshSystem(ParticleSystem system,
-        ref ParticleEffectComponent component, EntityHandle owner, int systemIndex,
+        in ParticleEffectComponent component, EntityHandle owner, int systemIndex,
         ExtractedScene snapshot)
     {
         // The references come BOUND on the attached resource's systems, which is the live
@@ -687,7 +687,7 @@ public sealed class ParticleEffectComponentManager
 
     /// A point light per particle, capped and evenly strided so the set stays under the
     /// forward pass's budget, coloured by the particle and faded by its alpha.
-    private void ExtractLights(ParticleSystem system, ref ParticleEffectComponent component,
+    private void ExtractLights(ParticleSystem system, in ParticleEffectComponent component,
         ExtractedScene snapshot)
     {
         CPUStream<Float3>? positions = system.Streams.Positions;
@@ -740,7 +740,7 @@ public sealed class ParticleEffectComponentManager
     /// faces the camera. The width tapers along the trail and the alpha fades with each
     /// point's age.
     private void ExtractTrailSystem(ParticleSystem system,
-        ref ParticleEffectComponent component, int systemIndex, ExtractedScene snapshot)
+        in ParticleEffectComponent component, int systemIndex, ExtractedScene snapshot)
     {
         int maxPoints = system.TrailMaxPoints;
         int alive = system.AliveCount;
@@ -843,7 +843,7 @@ public sealed class ParticleEffectComponentManager
         data.RendererId = m_billboardRendererId;
         data.Vertices = new ReadOnlyMemory<TrailVertex>(vertices.ToArray());
         data.VertexCount = (uint)vertices.Count;
-        data.Texture = SystemTextureView(ref component, systemIndex);
+        data.Texture = SystemTextureView(in component, systemIndex);
         data.Blend = system.BlendMode;
 
         Float3 center = (boundsMin + boundsMax) * 0.5f;

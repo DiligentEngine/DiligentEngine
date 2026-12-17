@@ -126,7 +126,7 @@ public class PrefabPersistenceTests
         EntityHandle spawned = PrefabSpawn.Spawn(scene, payload, PrefabId);
 
         // One edit of each kind that has to persist.
-        manager.Get(spawned).Value = 42.0f;
+        manager.Edit(spawned).Value = 42.0f;
         EntityHandle barrel = scene.GetFirstChild(spawned);
         Transform moved = new Transform { Position = new Float3(9, 9, 9) };
         scene.SetLocalTransform(barrel, moved);
@@ -215,7 +215,7 @@ public class PrefabPersistenceTests
         using Scene scene = new Scene();
         HealthManager manager = scene.AddSystem<HealthManager>();
         EntityHandle spawned = PrefabSpawn.Spawn(scene, payload, PrefabId);
-        manager.Get(spawned).Value = 7.0f;
+        manager.Edit(spawned).Value = 7.0f;
 
         using Scene loaded = new Scene();
         HealthManager loadedManager = loaded.AddSystem<HealthManager>();

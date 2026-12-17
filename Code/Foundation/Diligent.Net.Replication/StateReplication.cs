@@ -220,7 +220,7 @@ public sealed class StateReplication : IReplicationModel
         List<Guid> prefabs = [];
         List<uint> owners = [];
         List<EntityHandle> handles = [];
-        manager.ForEach((ref NetworkComponent component, EntityHandle entity) =>
+        manager.ForEach((in NetworkComponent component, EntityHandle entity) =>
         {
             if (!component.Id.IsValid)
             {
@@ -319,7 +319,7 @@ public sealed class StateReplication : IReplicationModel
         Float3 viewer = new Float3(0, 0, 0);
         if ((m_relevance == null) && (m_relevanceRadius > 0.0f))
         {
-            manager.ForEach((ref NetworkComponent component, EntityHandle entity) =>
+            manager.ForEach((in NetworkComponent component, EntityHandle entity) =>
             {
                 if (!byDistance && component.Id.IsValid && (component.Owner == peerId))
                 {
@@ -331,7 +331,7 @@ public sealed class StateReplication : IReplicationModel
 
         float reachSq = m_relevanceRadius * m_relevanceRadius;
 
-        manager.ForEach((ref NetworkComponent component, EntityHandle entity) =>
+        manager.ForEach((in NetworkComponent component, EntityHandle entity) =>
         {
             if (!component.Id.IsValid)
             {
@@ -509,7 +509,7 @@ public sealed class StateReplication : IReplicationModel
         ArgumentNullException.ThrowIfNull(interpolation);
 
         NetworkComponentManager? manager = scene.GetSystem<NetworkComponentManager>();
-        manager?.ForEach((ref NetworkComponent component, EntityHandle entity) =>
+        manager?.ForEach((in NetworkComponent component, EntityHandle entity) =>
         {
             // Inactive: no sampling, because the state is frozen.
             if (!component.Id.IsValid || !scene.IsEffectivelyActive(entity))

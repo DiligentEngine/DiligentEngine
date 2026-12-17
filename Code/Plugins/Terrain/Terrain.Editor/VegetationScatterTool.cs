@@ -141,7 +141,7 @@ public sealed class VegetationScatterTool : IViewportTool
             }
 
             bool any = false;
-            manager.ForEach((ref TerrainVegetationComponent component, EntityHandle owner) =>
+            manager.ForEach((in TerrainVegetationComponent component, EntityHandle owner) =>
                 any |= (component.PropLayers != null) && (component.PropLayers.Count != 0));
             return any;
         }

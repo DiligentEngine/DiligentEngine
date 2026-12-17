@@ -177,7 +177,7 @@ public sealed class AudioSceneSystem : SceneSystem, IAudioReleaser
             return default;
         }
 
-        return PlayComponent(ref sources.Get(entity), entity);
+        return PlayComponent(ref sources.Edit(entity), entity);
     }
 
     public void Stop(EntityHandle entity)
@@ -188,7 +188,7 @@ public sealed class AudioSceneSystem : SceneSystem, IAudioReleaser
             return;
         }
 
-        ref AudioSourceComponent component = ref sources.Get(entity);
+        ref AudioSourceComponent component = ref sources.Edit(entity);
         m_engine?.Stop(component.Voice);
         component.Voice = default;
         component.HasPreviousPosition = false;
@@ -216,7 +216,7 @@ public sealed class AudioSceneSystem : SceneSystem, IAudioReleaser
             return;
         }
 
-        ref AudioSourceComponent component = ref sources.Get(entity);
+        ref AudioSourceComponent component = ref sources.Edit(entity);
         component.Volume = volume;
         if ((m_engine != null) && m_engine.IsValidHandle(component.Voice))
         {
@@ -233,7 +233,7 @@ public sealed class AudioSceneSystem : SceneSystem, IAudioReleaser
             return;
         }
 
-        ref AudioSourceComponent component = ref sources.Get(entity);
+        ref AudioSourceComponent component = ref sources.Edit(entity);
         component.Pitch = pitch;
         if ((m_engine != null) && m_engine.IsValidHandle(component.Voice))
         {
@@ -258,7 +258,7 @@ public sealed class AudioSceneSystem : SceneSystem, IAudioReleaser
             return;
         }
 
-        ref AudioSourceComponent component = ref sources.Get(entity);
+        ref AudioSourceComponent component = ref sources.Edit(entity);
         component.Clip.SetId(id);
 
         // Rebound even with no manager: the rebind CLEARS the direct override, so a swapped
@@ -517,7 +517,7 @@ public sealed class AudioSceneSystem : SceneSystem, IAudioReleaser
             m_scene!.GetSystem<AudioReverbZoneComponentManager>();
         if (m_listenerValid && (zones != null))
         {
-            zones.ForEach((ref AudioReverbZoneComponent zone, EntityHandle entity) =>
+            zones.ForEach((in AudioReverbZoneComponent zone, EntityHandle entity) =>
             {
                 if (!zone.Enabled || (zone.Radius <= 0.0f) || (zone.WetLevel <= 0.0f))
                 {

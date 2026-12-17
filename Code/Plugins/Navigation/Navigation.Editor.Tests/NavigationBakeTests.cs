@@ -332,7 +332,7 @@ public class NavigationBakeTests
     /// there was nothing to bake or no walkable surface.
     private static int BakeCollected(Scene scene, EntityHandle zoneEntity, List<byte> outBlob)
     {
-        ref NavMeshZoneComponent zone =
+        ref readonly NavMeshZoneComponent zone =
             ref scene.GetSystem<NavMeshZoneComponentManager>()!.Get(zoneEntity);
         List<Float3> verts = [];
         List<uint> indices = [];
@@ -345,7 +345,7 @@ public class NavigationBakeTests
         }
 
         _ = NavigationMeshBuilder.BuildTiled(verts.ToArray(), indices.ToArray(),
-            BakeFixtures.ParamsOf(ref zone), outBlob);
+            BakeFixtures.ParamsOf(in zone), outBlob);
         return triangles;
     }
 

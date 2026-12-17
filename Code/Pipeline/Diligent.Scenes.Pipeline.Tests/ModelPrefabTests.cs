@@ -88,7 +88,7 @@ public sealed class ModelPrefabTests
             int meshCount = 0;
             bool sawStatic = false;
             bool sawSkinned = false;
-            meshes.ForEach((ref MeshComponent c, EntityHandle e) =>
+            meshes.ForEach((in MeshComponent c, EntityHandle e) =>
             {
                 meshCount++;
                 if (c.Mesh.Id == meshStatic)
@@ -112,7 +112,7 @@ public sealed class ModelPrefabTests
 
             // One animator for the whole model, on the root, feeding the skinned mesh only.
             int animCount = 0;
-            anims.ForEach((ref SkeletalAnimationComponent c, EntityHandle e) =>
+            anims.ForEach((in SkeletalAnimationComponent c, EntityHandle e) =>
             {
                 animCount++;
                 Assert.Equal(skeleton, c.Skeleton.Id);
@@ -121,8 +121,8 @@ public sealed class ModelPrefabTests
                 Assert.Single(c.MeshEntities!);
                 EntityHandle fed = level.FindEntity(c.MeshEntities![0].Id);
                 Assert.True(fed.IsAssigned);
-                ref MeshComponent fedMesh = ref meshes.Get(fed);
-                Assert.False(Unsafe.IsNullRef(ref fedMesh));
+                ref readonly MeshComponent fedMesh = ref meshes.Get(fed);
+                Assert.False(Unsafe.IsNullRef(in fedMesh));
                 Assert.Equal(meshSkinned, fedMesh.Mesh.Id);
             });
             Assert.Equal(1, animCount);
@@ -205,16 +205,16 @@ public sealed class ModelPrefabTests
                 EntityHandle root = PrefabSpawn.Spawn(level, payload, generated.Instance.Id);
                 Assert.True(root.IsAssigned);
                 int count = 0;
-                anims.ForEach((ref SkeletalAnimationComponent c, EntityHandle e) =>
+                anims.ForEach((in SkeletalAnimationComponent c, EntityHandle e) =>
                 {
                     count++;
                     Assert.Equal(root, e);
                     Assert.Equal(skeleton, c.Skeleton.Id);
                     Assert.True(c.Clip.Id == Guid.Empty, "no clip: the rest pose");
                     Assert.Single(c.MeshEntities!);
-                    ref MeshComponent fed =
+                    ref readonly MeshComponent fed =
                         ref meshes.Get(level.FindEntity(c.MeshEntities![0].Id));
-                    Assert.False(Unsafe.IsNullRef(ref fed));
+                    Assert.False(Unsafe.IsNullRef(in fed));
                     Assert.Equal(meshSkinned, fed.Mesh.Id);
                 });
                 return count;
@@ -462,7 +462,7 @@ public sealed class ModelPrefabTests
 
             bool sawNarrow = false;
             bool sawWhole = false;
-            meshes.ForEach((ref MeshComponent c, EntityHandle e) =>
+            meshes.ForEach((in MeshComponent c, EntityHandle e) =>
             {
                 if (c.Mesh.Id == meshNarrow)
                 {
@@ -575,7 +575,7 @@ public sealed class ModelPrefabTests
         Assert.Equal(4.0f, loaded.GetLocalTransform(body).Position.X);
 
         int meshCount = 0;
-        meshes.ForEach((ref MeshComponent c, EntityHandle e) =>
+        meshes.ForEach((in MeshComponent c, EntityHandle e) =>
         {
             meshCount++;
             Assert.Equal(meshStatic, c.Mesh.Id);
@@ -711,13 +711,13 @@ public sealed class ModelPrefabTests
             RigidBodyComponentManager bodies = level.AddSystem<RigidBodyComponentManager>();
             EntityHandle root = PrefabSpawn.Spawn(level, payload, generated.Instance.Id);
             Assert.True(root.IsAssigned);
-            colliders.ForEach((ref ColliderComponent c, EntityHandle e) =>
+            colliders.ForEach((in ColliderComponent c, EntityHandle e) =>
             {
                 seen.ColliderCount++;
                 seen.ColliderShape = c.CollisionShape.Id;
                 seen.ColliderNode = level.GetEntityName(e);
             });
-            bodies.ForEach((ref RigidBodyComponent b, EntityHandle e) =>
+            bodies.ForEach((in RigidBodyComponent b, EntityHandle e) =>
             {
                 seen.BodyCount++;
                 seen.BodyOnRoot = (e == root) && (b.Motion == MotionKind.Static);
