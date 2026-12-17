@@ -543,7 +543,7 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
                     (uint)Unsafe.SizeOf<MeshInstanceData>()),
                 BindGroupLayoutEntry.UniformBuffer(1, ShaderStage.Vertex),
                 offsetsEntry,
-                BindGroupLayoutEntry.StorageBuffer(3, ShaderStage.Fragment, true,
+                BindGroupLayoutEntry.StorageBuffer(3, ShaderStage.Vertex | ShaderStage.Fragment, true,
                     MaterialTable.RowBytes),
             ];
 

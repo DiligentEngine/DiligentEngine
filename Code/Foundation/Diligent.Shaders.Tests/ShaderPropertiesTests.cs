@@ -176,6 +176,51 @@ public class ShaderPropertiesTests
     /// The expanded source is what the compiler sees: the block becomes the set-2
     /// declarations, and #line keeps every later line's number, so a mistake after the block
     /// is reported where its author sees it.
+    /// Under MATERIAL_TABLE the constants are read from the rows and lanes their buffer would hold.
+    [Fact]
+    public void TheConstantsReadFromTheMaterialTableKeepTheirBuffersRowsAndLanes()
+    {
+        StringBuilder expanded = new StringBuilder();
+        ShaderPropertiesBlock block = new ShaderPropertiesBlock();
+        ShaderProperties.Expand(
+            "properties\n"
+            + "{\n"
+            + "    Color   Tint;\n"
+            + "    float   Strength = 2;\n"
+            + "    float2  Scroll;\n"
+            + "    int     Steps = 3;\n"
+            + "    float3  Axis;\n"
+            + "    float   Last;\n"
+            + "    Texture Map;\n"
+            + "}\n", "a.hlsl", expanded, block);
+        Assert.True(block.IsOk);
+        string text = expanded.ToString();
+        foreach (string line in new[]
+        {
+            "Tint = MaterialRows[_materialRow + 0u].xyzw;",
+            "Strength = MaterialRows[_materialRow + 1u].x;",
+            "Scroll = MaterialRows[_materialRow + 1u].yz;",
+            "Steps = asint(MaterialRows[_materialRow + 1u].w);",
+            "Axis = MaterialRows[_materialRow + 2u].xyz;",
+            "Last = MaterialRows[_materialRow + 2u].w;",
+
+            // Without the variant.
+            "cbuffer Material : register(b0, space2)",
+            "Texture2D Map : register(t0, space2);",
+        })
+        {
+            Assert.Contains(line, text, StringComparison.Ordinal);
+        }
+
+        // Textures alone: nothing to load, in either form.
+        StringBuilder textures = new StringBuilder();
+        ShaderProperties.Expand("properties\n{\n    Texture Map;\n}\n", "a.hlsl", textures,
+            new ShaderPropertiesBlock());
+        Assert.Contains("#define LOAD_MATERIAL(row)\n", textures.ToString(),
+            StringComparison.Ordinal);
+        Assert.DoesNotContain("MaterialRows", textures.ToString(), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void TheExpandedSourceCompilesAndKeepsTheAuthorsLineNumbers()
     {

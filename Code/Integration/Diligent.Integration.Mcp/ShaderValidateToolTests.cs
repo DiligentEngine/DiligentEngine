@@ -45,8 +45,8 @@ public class ShaderValidateToolTests
         Assert.Null(properties.At(0)!.Get("range"));
 
         // SKINNED INSTANCED WIND, and ALPHA_TEST GBUFFER DITHER.
-        Assert.Equal(3, good.Get("vertexVariants")!.Count);
-        Assert.Equal(3, good.Get("fragmentVariants")!.Count);
+        Assert.Equal(4, good.Get("vertexVariants")!.Count);
+        Assert.Equal(4, good.Get("fragmentVariants")!.Count);
         Assert.Equal("ALPHA_TEST", good.Get("fragmentVariants")!.At(0)!.AsString());
         Assert.Equal("lowLevel", good.Get("kind")!.AsString());
 

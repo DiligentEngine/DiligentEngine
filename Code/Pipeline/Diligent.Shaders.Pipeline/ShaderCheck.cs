@@ -13,13 +13,16 @@ public sealed class ShaderCheck
 {
     /// A surface shader's lattices: the template's, the same for every surface shader. WIND in each
     /// vertex lattice: the engine's vertex stages sway by the material's Wind group, so every
-    /// surface shader can sway, its shadow and pick with it. NO_MOTION in both forward stages, as
-    /// the engine's own forward pair: a view nothing reads motion vectors in skips them.
+    /// surface shader can sway, its shadow and pick with it. NO_MOTION and MATERIAL_TABLE in both
+    /// forward stages, as the engine's own forward pair: a view nothing reads motion vectors in
+    /// skips them, and materials that differ only by their constants draw together.
     public const ShaderFlags SurfaceForwardVertexMask =
-        ShaderFlags.Skinned | ShaderFlags.Instanced | ShaderFlags.Wind | ShaderFlags.NoMotion;
+        ShaderFlags.Skinned | ShaderFlags.Instanced | ShaderFlags.Wind | ShaderFlags.NoMotion
+        | ShaderFlags.MaterialTable;
 
     public const ShaderFlags SurfaceForwardFragmentMask =
-        ShaderFlags.AlphaTest | ShaderFlags.GBuffer | ShaderFlags.Dither | ShaderFlags.NoMotion;
+        ShaderFlags.AlphaTest | ShaderFlags.GBuffer | ShaderFlags.Dither | ShaderFlags.NoMotion
+        | ShaderFlags.MaterialTable;
 
     public const ShaderFlags SurfaceDepthVertexMask =
         ShaderFlags.Skinned | ShaderFlags.Instanced | ShaderFlags.AlphaTest | ShaderFlags.Wind;
@@ -292,6 +295,24 @@ public sealed class ShaderCheck
             {
                 Fail(file, 0,
                     "declares NO_MOTION in one stage's variants only: declare it in both or neither");
+                return;
+            }
+
+            // MATERIAL_TABLE likewise: the vertex stage passes on the row the pixel stage reads. And
+            // a pixel stage that never loads its constants would draw with zeros.
+            bool table = FragmentMask.HasFlag(ShaderFlags.MaterialTable);
+            if (VertexMask.HasFlag(ShaderFlags.MaterialTable) != table)
+            {
+                Fail(file, 0,
+                    "declares MATERIAL_TABLE in one stage's variants only: declare it in both or neither");
+                return;
+            }
+
+            if (table && (Block.UniformSize > 0)
+                && !text.Contains("LOAD_MATERIAL(", StringComparison.Ordinal))
+            {
+                Fail(file, 0,
+                    "declares MATERIAL_TABLE but never loads its properties: begin the pixel stage with LOAD_MATERIAL(input.materialRow);");
                 return;
             }
 
