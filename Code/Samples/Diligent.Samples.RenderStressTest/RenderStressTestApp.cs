@@ -28,10 +28,11 @@ namespace Diligent.Samples.RenderStressTest;
 /// `--bob` starts them moving (`--bob-count N` moves only the first N, the rest at rest),
 /// `--unique` gives each its own material (no batching), `--taa` starts with TAA on (motion
 /// vectors written), `--masked` makes the sphere materials alpha tested (the masked depth and
-/// shadow variants), `--multi-material` draws each sphere as two submeshes with a material each,
-/// and the base app's `--measure N` (with `--measure-out &lt;file&gt;`) averages N frames from the
-/// profiler and exits, and its `--no-mesh-scene` draws through per frame extraction instead of
-/// the retained mesh scene. Measure a Release build; Debug says nothing about speed.
+/// shadow variants), `--blended` makes them transparent (sorted by depth, no shadows),
+/// `--multi-material` draws each sphere as two submeshes with a material each, and the base app's
+/// `--measure N` (with `--measure-out &lt;file&gt;`) averages N frames from the profiler and exits,
+/// and its `--no-mesh-scene` draws through per frame extraction instead of the retained mesh
+/// scene. Measure a Release build; Debug says nothing about speed.
 public sealed class RenderStressTestApp : DefaultApplication
 {
     private const int SpheresPerBatch = 8000;
@@ -81,6 +82,9 @@ public sealed class RenderStressTestApp : DefaultApplication
 
     /// --masked: alpha tested sphere materials.
     private bool m_masked;
+
+    /// --blended: transparent sphere materials.
+    private bool m_blended;
 
     /// --multi-material: two submeshes, a material each.
     private bool m_multiMaterial;
@@ -149,6 +153,10 @@ public sealed class RenderStressTestApp : DefaultApplication
             {
                 m_masked = true;
             }
+            else if (args[i] == "--blended")
+            {
+                m_blended = true;
+            }
             else if (args[i] == "--multi-material")
             {
                 m_multiMaterial = true;
@@ -184,7 +192,7 @@ public sealed class RenderStressTestApp : DefaultApplication
         // renderer collapse the grid into a single instanced draw.
         m_sharedMaterial = MaterialPresets.CreatePbr("stress.shared",
             new Float4(0.7f, 0.7f, 0.7f, 1.0f), 0.1f, 0.4f);
-        ApplyMasked(m_sharedMaterial);
+        ApplyBlend(m_sharedMaterial);
         m_sphere = Primitives.Sphere(0.5f, 16, 8);
         if (m_multiMaterial)
         {
@@ -196,7 +204,7 @@ public sealed class RenderStressTestApp : DefaultApplication
             m_sphere.SubMeshes.Add(new SubMesh(half, indices - half, 1, PrimitiveType.Triangles));
             m_secondMaterial = MaterialPresets.CreatePbr("stress.second",
                 new Float4(0.9f, 0.5f, 0.2f, 1.0f), 0.0f, 0.6f);
-            ApplyMasked(m_secondMaterial);
+            ApplyBlend(m_secondMaterial);
         }
 
         MeshComponentManager? meshes = m_scene.GetSystem<MeshComponentManager>();
@@ -664,7 +672,7 @@ public sealed class RenderStressTestApp : DefaultApplication
             Float3 colour = HueRamp.HsvToRgb(hue, 0.8f, 0.9f);
             first = MaterialPresets.CreatePbr("stress.unique",
                 new Float4(colour.X, colour.Y, colour.Z, 1.0f), 0.1f, 0.4f);
-            ApplyMasked(first);
+            ApplyBlend(first);
             m_uniqueMaterials.Add(first);
         }
 
@@ -680,9 +688,14 @@ public sealed class RenderStressTestApp : DefaultApplication
         mesh.Color = new Color(1.0f, 1.0f, 1.0f, 1.0f);
     }
 
-    private void ApplyMasked(Material material)
+    private void ApplyBlend(Material material)
     {
-        if (m_masked)
+        if (m_blended)
+        {
+            material.Pipeline.BlendMode = BlendMode.AlphaBlend;
+            material.Pipeline.DepthMode = DepthMode.ReadOnly;
+        }
+        else if (m_masked)
         {
             material.Pipeline.BlendMode = BlendMode.Masked;
         }
