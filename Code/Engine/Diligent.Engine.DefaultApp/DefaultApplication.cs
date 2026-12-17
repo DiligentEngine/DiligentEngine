@@ -619,7 +619,7 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "A behaviour's properties and its scene's components are reached by reflection; see open question 6.")]
     public bool StartRunBehavior(BehaviorClass? behaviorClass) =>
-        m_instance.StartRunBehavior(behaviorClass);
+        m_instance.StartRunBehavior(behaviorClass, Resources);
 
     public void StopRunBehavior() => m_instance.StopRunBehavior();
 

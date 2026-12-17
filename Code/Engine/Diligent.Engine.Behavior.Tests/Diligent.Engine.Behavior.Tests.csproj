@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Engine.Behavior\Diligent.Engine.Behavior.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>

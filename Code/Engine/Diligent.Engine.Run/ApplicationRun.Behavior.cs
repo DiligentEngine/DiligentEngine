@@ -6,6 +6,7 @@ using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Engine.Behavior;
 using Diligent.Input;
+using Diligent.Resource;
 using Diligent.Run;
 using Diligent.Scenes;
 
@@ -53,8 +54,9 @@ public sealed partial class ApplicationRun
     /// Starts the run behaviour: its configure, then its start. Each tick calls its update, and the
     /// stop calls its stop; what it subscribed to is subscribed on the run bus. False when the
     /// class did not load or instantiate, logged. A class of another kind is refused, the fault
-    /// saying which kind it is. A second start stops the first.
-    public bool StartRunBehavior(BehaviorClass? behaviorClass)
+    /// saying which kind it is. A second start stops the first. The assets its references name are
+    /// bound through `resources` before it starts; null leaves them unbound.
+    public bool StartRunBehavior(BehaviorClass? behaviorClass, ResourceManager? resources)
     {
         StopRunBehavior();
         m_behaviorFault = string.Empty;
@@ -95,6 +97,7 @@ public sealed partial class ApplicationRun
         }
 
         BehaviorApplyRun(behavior, behaviorClass);
+        behavior.Properties.BindAssets(resources);
         SubscribeBehaviorHandlers(behavior);
         _ = InvokeBehavior(b => b.OnStart(), "OnStart");
         if (m_behavior != null)

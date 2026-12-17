@@ -356,7 +356,8 @@ public sealed partial class GameEditorPage
             return;
         }
 
-        if ((m_applicationRun == null) || !m_applicationRun.StartRunBehavior(behaviorClass))
+        if ((m_applicationRun == null)
+            || !m_applicationRun.StartRunBehavior(behaviorClass, m_context.Resources))
         {
             m_context.Notify(NoticeKind.Error,
                 "Game: the run behavior did not start (see Console).");

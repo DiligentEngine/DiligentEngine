@@ -3,12 +3,13 @@ using System.Collections.Generic;
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
 using Diligent.Core.Logging;
+using Diligent.Resource;
 using Diligent.Scenes;
 
 namespace Diligent.Engine.Behavior;
 
 /// Putting the author's values into a fresh object: the class's defaults first, then the overrides
-/// the author set, each by the name hash the two agree on.
+/// the author set, each by the name hash the two agree on; then binding the assets they name.
 ///
 /// The Beef wrote these through the script runtime's property path, and its native path wrote a
 /// field it had matched by reflection. Here the OBJECT ITSELF says what it exposes
@@ -17,9 +18,11 @@ namespace Diligent.Engine.Behavior;
 internal static class BehaviorApply
 {
     /// Applies `behaviorClass`'s defaults and then `overrides` to `instance`. `where` names the
-    /// entity or the scene in a warning, as the Beef's did.
+    /// entity or the scene in a warning, as the Beef's did. The assets its references name are
+    /// bound through `resources` (null: left unbound), so its start finds them.
     public static void All(Diligent.Behavior.Behavior instance, BehaviorClass behaviorClass,
-        List<BehaviorPropertyOverride> overrides, Scene? scene, string where)
+        List<BehaviorPropertyOverride> overrides, Scene? scene, ResourceManager? resources,
+        string where)
     {
         ArgumentNullException.ThrowIfNull(instance);
         ArgumentNullException.ThrowIfNull(behaviorClass);
@@ -41,6 +44,8 @@ internal static class BehaviorApply
         {
             Write(instance, behaviorClass, entry.Hash, entry.Value, scene, where);
         }
+
+        instance.Properties.BindAssets(resources);
     }
 
     /// One value into the property `hash` names. An entity reference is authored as a guid and

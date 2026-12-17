@@ -34,6 +34,10 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
     private const int MaxMessagesPerDrain = 4096;
 
     private readonly List<EntityHandle> m_tickOwners = [];
+
+    /// BORROWED, from the last resolve: what the behaviours' assets bind through. Null until then.
+    private ResourceManager? m_resources;
+
     private readonly List<PendingMessage> m_messages = [];
 
     /// The bus subscriptions, one per event name anything in this scene listens for.
@@ -136,8 +140,11 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
         OnRunStopped?.Invoke();
     }
 
-    public override void ResolveResources(ResourceManager manager) =>
+    public override void ResolveResources(ResourceManager manager)
+    {
+        m_resources = manager;
         m_settings.BehaviorClass.Bind(manager);
+    }
 
     /// The Level's asset-valued overrides, which a behaviour binds itself.
     public override void CollectUnboundReferences(List<Guid> outIds) =>
@@ -514,7 +521,7 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
         }
 
         BehaviorApply.All(behavior.Instance, behaviorClass, behavior.Overrides, Scene,
-            Scene!.GetEntityName(entity));
+            m_resources, Scene!.GetEntityName(entity));
         SubscribeListener(behavior.Instance);
     }
 
@@ -834,7 +841,8 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
                 return;
             }
 
-            BehaviorApply.All(m_level, levelClass, m_settings.Overrides, Scene, Scene!.Name);
+            BehaviorApply.All(m_level, levelClass, m_settings.Overrides, Scene, m_resources,
+                Scene!.Name);
             SubscribeListener(m_level);
         }
 
