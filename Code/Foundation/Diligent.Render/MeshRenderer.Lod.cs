@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core;
 using Diligent.Geometry;
 using Diligent.Lod;
 
@@ -12,7 +13,8 @@ public sealed partial class MeshRenderer
     /// item, so a view's prepass and forward always agree within a frame.
     private uint SelectLod(RenderRecordContext context, MeshRenderData md)
     {
-        LodChoice choice = ChooseLod(context, md);
+        LodChoice choice = ChooseLod(context, new LodSubject(md.Mesh, md.WorldCenter,
+            md.WorldRadius, md.LodBias, md.ForceLod, md.EntityId));
         if (choice.Remember)
         {
             RememberLod(choice.Key, choice.Level);
@@ -23,18 +25,19 @@ public sealed partial class MeshRenderer
 
     /// SelectLod's first half, so many threads can choose while one remembers (RememberLod): it
     /// only READS the hysteresis memory, and touches nothing else of the renderer's.
-    private LodChoice ChooseLod(RenderRecordContext context, MeshRenderData md)
+    private LodChoice ChooseLod(RenderRecordContext context, in LodSubject subject)
     {
-        StaticMesh? mesh = md.Mesh;
+        StaticMesh? mesh = subject.Mesh;
         if ((mesh == null) || (mesh.LodCount <= 1))
         {
             return new LodChoice(0);
         }
 
         uint maxLod = (uint)(mesh.LodCount - 1);
-        if (md.ForceLod >= 0)
+        if (subject.ForceLod >= 0)
         {
-            return new LodChoice(((uint)md.ForceLod < maxLod) ? (uint)md.ForceLod : maxLod);
+            return new LodChoice(((uint)subject.ForceLod < maxLod)
+                ? (uint)subject.ForceLod : maxLod);
         }
 
         if (context.View == null)
@@ -45,13 +48,14 @@ public sealed partial class MeshRenderer
             return new LodChoice(maxLod);
         }
 
-        float coverage = MeshLod.LodCoverageFor(context.View.Camera, md.WorldCenter,
-            md.WorldRadius, md.LodBias);
+        float coverage = MeshLod.LodCoverageFor(context.View.Camera, subject.WorldCenter,
+            subject.WorldRadius, subject.LodBias);
         uint selection = MeshLod.PickLodLevel(mesh, coverage);
 
         // Keyed per view and item: the entity where there is one, else the mesh's own identity,
         // which covers a preview with no entity behind it.
-        LodKey key = new LodKey(context.View, (md.EntityId != 0) ? md.EntityId : mesh.Uid);
+        LodKey key = new LodKey(context.View,
+            (subject.EntityId != 0) ? subject.EntityId : mesh.Uid);
 
         if (m_lodLast.TryGetValue(key, out uint last))
         {
@@ -73,6 +77,10 @@ public sealed partial class MeshRenderer
 
         m_lodLast[key] = level;
     }
+
+    /// What a level is chosen for: an item, or a mesh scene's member.
+    private readonly record struct LodSubject(StaticMesh? Mesh, Float3 WorldCenter,
+        float WorldRadius, float LodBias, int ForceLod, ulong EntityId);
 
     /// What a remembered level is kept under: the view and the item.
     ///
