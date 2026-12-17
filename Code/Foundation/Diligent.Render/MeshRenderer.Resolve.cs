@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Geometry;
@@ -130,6 +131,7 @@ public sealed partial class MeshRenderer
 
         // A blended run is never instanced: its back to front order has to dominate.
         bool allowInstancing = items[0].Data!.Category != RenderCategories.Transparent;
+        m_drawMerger.Clear();
 
         int i = 0;
         while (i < items.Length)
@@ -195,6 +197,8 @@ public sealed partial class MeshRenderer
 
             i = j;
         }
+
+        _ = EmitMerged("forward", outDraws);
     }
 
     /// Re-emits this view's draws as DEPTH ONLY casters, the context's matrix being the
@@ -428,7 +432,7 @@ public sealed partial class MeshRenderer
         // Runs whose draws are the same but for their instances (items of different materials that
         // a depth like pass draws alike) are joined into one draw, placed once every run is
         // resolved.
-        m_depthMerger.Clear();
+        m_drawMerger.Clear();
         int i = 0;
         while (i < items.Length)
         {
@@ -484,11 +488,11 @@ public sealed partial class MeshRenderer
             i = j;
         }
 
-        _ = EmitMergedDepth("depth/shadow", outDraws);
+        _ = EmitMerged("depth/shadow", outDraws);
     }
 
     /// The instanced path: one draw for a run sharing a mesh and material.
-    private unsafe void ResolveInstanced(RenderRecordContext context, uint viewOffset,
+    private void ResolveInstanced(RenderRecordContext context, uint viewOffset,
         BindGroupHandle clusterBindGroup, ReadOnlySpan<DrawItem> items, int first, uint count,
         MeshRenderData head, GpuMesh mesh, List<ResolvedDraw> outDraws)
     {
@@ -506,67 +510,46 @@ public sealed partial class MeshRenderer
             config.ShaderFlags |= ShaderFlags.Skinned;
         }
 
-        // The camera prepass already filled this group's instances and offsets, the same
-        // objects in the same order, and recorded the range: REUSE it rather than filling it
-        // again. A miss, from no prepass or a changed count, falls back to a fresh fill. A faded
-        // run is never prepassed, and a solid group of the same mesh and material must not
-        // lend it its range. Keyed by the run's first item: runs of one mesh and material split
-        // by their slots, skinning or fade would share a key by those.
-        ulong offsetsByteOffset;
-        bool faded = head.Fade > 0.0f;
+        if (!RunHasSlots(items, first, count))
+        {
+            return;
+        }
 
-        if (!faded && (context.View != null)
+        CollectionsMarshal.SetCount(m_runRecords, (int)count);
+        Span<MeshDrawOffsets> records = CollectionsMarshal.AsSpan(m_runRecords);
+        for (int k = 0; k < records.Length; k++)
+        {
+            MeshRenderData md = (MeshRenderData)items[first + k].Data!;
+            bool boned = skinned && md.BoneSlotted;
+            records[k] = new MeshDrawOffsets(md.InstanceSlot, boned ? md.BoneBase : 0,
+                boned ? md.PrevBoneBase : 0, md.Fade);
+        }
+
+        // The camera prepass already wrote this run's records, the same objects in the same order,
+        // and recorded the range, which a draw with no material row in its records REUSES. A faded
+        // run is never prepassed, and a solid group of the same mesh and material must not lend it
+        // its range. Keyed by the run's first item: runs of one mesh and material split by their
+        // slots, skinning or fade would share a key by those.
+        uint? written = null;
+        if ((head.Fade <= 0.0f) && (context.View != null)
             && m_instShareCache.TryGetValue((context.View, head), out InstShare shared)
             && (shared.Count == count))
         {
-            offsetsByteOffset = shared.OffsetsByteOffset;
-        }
-        else
-        {
-            if (!RunHasSlots(items, first, count))
-            {
-                return;
-            }
-
-            DynamicUniformRange offsets = m_offsetsRing.AllocateRange(count, m_offsetsAlign);
-            if (!offsets.Ok)
-            {
-                WarnInstanceRingFull("forward", count);
-                return;
-            }
-
-            Span<MeshDrawOffsets> offsetData =
-                new Span<MeshDrawOffsets>(offsets.Ptr, (int)count);
-            for (uint k = 0; k < count; k++)
-            {
-                MeshRenderData md = (MeshRenderData)items[first + (int)k].Data!;
-                uint boneBase = 0;
-                uint prevBase = 0;
-                if (skinned && md.BoneSlotted)
-                {
-                    boneBase = md.BoneBase;
-                    prevBase = md.PrevBoneBase;
-                }
-
-                offsetData[(int)k] = new MeshDrawOffsets(md.InstanceSlot, boneBase, prevBase,
-                    md.Fade);
-            }
-
-            offsetsByteOffset = offsets.ByteOffset;
+            written = (uint)shared.OffsetsByteOffset;
         }
 
         EmitInstanced(context, viewOffset, clusterBindGroup, head, mesh, config, material, skinned,
-            offsetsByteOffset, count, m_instanceBindGroup, outDraws);
+            written, m_instanceBindGroup, outDraws);
     }
 
-    /// The draws of an instanced run or batch, once its draw offsets are written at
-    /// `offsetsByteOffset` (`count` of them): its submeshes with their materials, at the level
-    /// of detail the head selects, reading the instances from `instances` (the instance table's
-    /// group, or another holder's).
+    /// The draws of an instanced run or batch of m_runRecords: its submeshes with their materials,
+    /// at the level of detail the head selects, reading the instances from `instances` (the instance
+    /// table's group, or another holder's). `written` is where the records are in the offsets ring
+    /// when they are there already.
     private void EmitInstanced(RenderRecordContext context, uint viewOffset,
         BindGroupHandle clusterBindGroup, MeshRenderData head, GpuMesh mesh, PipelineConfig config,
-        Material? material, bool skinned, ulong offsetsByteOffset, uint count,
-        BindGroupHandle instances, List<ResolvedDraw> outDraws)
+        Material? material, bool skinned, uint? written, BindGroupHandle instances,
+        List<ResolvedDraw> outDraws)
     {
         ResolvedDraw template = new ResolvedDraw
         {
@@ -575,15 +558,14 @@ public sealed partial class MeshRenderer
             ViewDynamic = true,
             DrawSet = instances,
 
-            // Set one: the instances (whole), and this run's draw offsets (DrawOffsets).
+            // Set one: the instances (whole), and each draw's own offsets (DrawOffsets).
             DrawDynamic = true,
-            DrawOffset = (uint)offsetsByteOffset,
             ClusterSet = clusterBindGroup,
             VertexBuffer0 = mesh.VertexBuffer,
             VertexOffset0 = mesh.VertexOffset,
             IndexBuffer = mesh.IndexBuffer,
             IndexFormat = mesh.IndexFormat,
-            InstanceCount = count,
+            InstanceCount = (uint)m_runRecords.Count,
         };
 
         if (skinned)
@@ -592,7 +574,14 @@ public sealed partial class MeshRenderer
             template.VertexOffset1 = mesh.SkinOffset;
         }
 
-        EmitForward(context, config, template, material, head, mesh, outDraws);
+        // A transparent draw keeps its place in the sorted order, so it does not join another.
+        ForwardRun run = new ForwardRun
+        {
+            Joins = head.Category != RenderCategories.Transparent,
+            WrittenAt = written,
+        };
+
+        EmitForward(context, config, template, material, head, mesh, ref run, outDraws);
     }
 
     /// Emits the forward draws for one item: one per submesh where the mesh has its own
@@ -602,7 +591,7 @@ public sealed partial class MeshRenderer
     /// buffer path would draw every level's concatenated indices at once.
     private void EmitForward(RenderRecordContext context, PipelineConfig config,
         ResolvedDraw template, Material? fallback, MeshRenderData md, GpuMesh mesh,
-        List<ResolvedDraw> outDraws)
+        ref ForwardRun run, List<ResolvedDraw> outDraws)
     {
         bool hasChain = (md.Mesh != null) && (md.Mesh.LodCount > 1);
         if ((md.Mesh != null) && (md.Mesh.SubMeshes.Count != 0)
@@ -610,7 +599,7 @@ public sealed partial class MeshRenderer
         {
             ReadOnlySpan<SubMesh> subMeshes = hasChain
                 ? md.Mesh.SubMeshesForLod(SelectLod(context, md))
-                : System.Runtime.InteropServices.CollectionsMarshal.AsSpan(md.Mesh.SubMeshes);
+                : CollectionsMarshal.AsSpan(md.Mesh.SubMeshes);
             ReadOnlySpan<Material?> slots = md.SubmeshMaterials.Span;
             ulong stride = (mesh.IndexFormat == IndexFormat.UInt16) ? 2UL : 4UL;
 
@@ -637,21 +626,24 @@ public sealed partial class MeshRenderer
 
                 EmitForwardSlot(context, config, template, fallback, md, candidate, slot,
                     mesh.IndexOffset + ((ulong)sub.StartIndex * stride), (uint)sub.IndexCount,
-                    outDraws);
+                    ref run, outDraws);
             }
 
             return;
         }
 
         EmitForwardSlot(context, config, template, fallback, md, fallback, 0, mesh.IndexOffset,
-            mesh.IndexCount, outDraws);
+            mesh.IndexCount, ref run, outDraws);
     }
 
     /// One forward draw: `slot` is the material slot drawn, whose own instance the mesh uses
-    /// when it overrides properties there.
+    /// when it overrides properties there. Where the material's constants are in the material table
+    /// it joins m_drawMerger, the run's records after its group's, each with the material's row;
+    /// any other draws the records as they are, with the material's own buffer.
     private void EmitForwardSlot(RenderRecordContext context, PipelineConfig config,
         ResolvedDraw template, Material? fallback, MeshRenderData md, Material? candidate,
-        uint slot, ulong indexOffset, uint indexCount, List<ResolvedDraw> outDraws)
+        uint slot, ulong indexOffset, uint indexCount, ref ForwardRun run,
+        List<ResolvedDraw> outDraws)
     {
         Material? use = candidate ?? fallback;
         if (use == null)
@@ -667,6 +659,13 @@ public sealed partial class MeshRenderer
         }
 
         PipelineConfig own = SlotConfigFor(md, config, candidate, context);
+        MaterialInstance instance = InstanceFor(md, slot, use);
+        bool table = run.Joins && InTable(instance);
+        if (table)
+        {
+            own.ShaderFlags |= ShaderFlags.MaterialTable;
+        }
+
         RenderPipelineHandle pipeline = m_psoCache.GetPipeline(own, layout, context.ColorFormat);
         if (!pipeline.IsValid)
         {
@@ -675,13 +674,56 @@ public sealed partial class MeshRenderer
 
         ResolvedDraw draw = template;
         draw.Pso = pipeline;
-        draw.MaterialSet = m_materials.PrepareInstance(InstanceFor(md, slot, use), set2);
         draw.IndexOffset = indexOffset;
         draw.IndexCount = indexCount;
+        if (table)
+        {
+            draw.MaterialSet = instance.Table.Textures;
+            m_drawMerger.Open().Add(draw);
+            int group = m_drawMerger.Join();
+            uint row = instance.Table.Row;
+            foreach (MeshDrawOffsets record in CollectionsMarshal.AsSpan(m_runRecords))
+            {
+                m_drawMerger.Add(group, new MeshTableDrawOffsets(record, row));
+            }
+
+            return;
+        }
+
+        if (!PlaceRun(ref run))
+        {
+            return;
+        }
+
+        draw.DrawOffset = run.WrittenAt!.Value;
+        draw.MaterialSet = m_materials.PrepareInstance(instance, set2);
         outDraws.Add(draw);
     }
 
-    /// A run of items: into m_depthMerger, its instances after its group's, unless the pass feeds
+    /// The run's records in the offsets ring as they are, written by the first draw that needs
+    /// them. False when the ring is full.
+    private unsafe bool PlaceRun(ref ForwardRun run)
+    {
+        if (run.WrittenAt.HasValue)
+        {
+            return true;
+        }
+
+        uint count = (uint)m_runRecords.Count;
+        DynamicUniformRange offsets = m_offsetsRing.AllocateRange(count, m_offsetsAlign);
+        if (!offsets.Ok)
+        {
+            WarnInstanceRingFull("forward", count);
+            return false;
+        }
+
+        CollectionsMarshal.AsSpan(m_runRecords)
+            .CopyTo(new Span<MeshDrawOffsets>(offsets.Ptr, (int)count));
+        run.WrittenAt = offsets.ByteOffset;
+        return true;
+    }
+
+    /// A run of items: into m_drawMerger, its instances after its group's, unless the pass feeds
     /// the forward (the camera's prepass), whose runs keep ranges of their own.
     private unsafe void ResolveDepthInstanced(RenderRecordContext context, uint shadowViewOffset,
         ReadOnlySpan<DrawItem> items, int first, uint count, GpuMesh mesh,
@@ -699,8 +741,10 @@ public sealed partial class MeshRenderer
 
         // The camera's prepass FEEDS the forward, which reuses each run's draw offsets for its own
         // draws, run by run: a run binds them at a dynamic offset, which has to keep the ring's
-        // alignment, so it keeps a range of its own and is not joined.
-        if (context.FillInstanceCache)
+        // alignment, so it keeps a range of its own and is not joined. A run whose materials are in
+        // the material table has records of its own in the forward, with their rows, so its prepass
+        // is joined as a shadow's is.
+        if (context.FillInstanceCache && !DrawsFromTable(head))
         {
             DynamicUniformRange offsets = m_offsetsRing.AllocateRange(count, m_offsetsAlign);
             if (!offsets.Ok)
@@ -731,8 +775,8 @@ public sealed partial class MeshRenderer
         }
 
         EmitDepthInstanced(context, shadowViewOffset, head, mesh, skinned, 0, 0,
-            m_instanceBindGroup, pick, m_depthMerger.Open());
-        int group = m_depthMerger.Join();
+            m_instanceBindGroup, pick, m_drawMerger.Open());
+        int group = m_drawMerger.Join();
         if (group < 0)
         {
             return;
@@ -743,13 +787,13 @@ public sealed partial class MeshRenderer
             MeshRenderData md = (MeshRenderData)items[first + k].Data!;
             if (pick)
             {
-                m_depthMerger.Add(group, new MeshPickDrawOffsets(md.InstanceSlot,
+                m_drawMerger.Add(group, new MeshPickDrawOffsets(md.InstanceSlot,
                     (skinned && md.BoneSlotted) ? md.BoneBase : 0,
                     EntityTag.Generation(md.EntityId), EntityTag.Index(md.EntityId) + 1));
             }
             else
             {
-                m_depthMerger.Add(group, DepthOffsetsOf(md, skinned));
+                m_drawMerger.Add(group, DepthOffsetsOf(md, skinned));
             }
         }
     }
@@ -762,14 +806,14 @@ public sealed partial class MeshRenderer
             bones ? md.PrevBoneBase : 0, 0.0f);
     }
 
-    /// Places m_depthMerger's groups in the offsets ring and appends the joined draws; answers how
+    /// Places m_drawMerger's groups in the offsets ring and appends the joined draws; answers how
     /// many groups were placed.
-    private unsafe uint EmitMergedDepth(string label, List<ResolvedDraw> outDraws)
+    private unsafe uint EmitMerged(string label, List<ResolvedDraw> outDraws)
     {
         uint placed = 0;
-        for (int g = 0; g < m_depthMerger.GroupCount; g++)
+        for (int g = 0; g < m_drawMerger.GroupCount; g++)
         {
-            uint count = m_depthMerger.CountOf(g);
+            uint count = m_drawMerger.CountOf(g);
             DynamicUniformRange offsets = m_offsetsRing.AllocateRange(count, m_offsetsAlign);
             if (!offsets.Ok)
             {
@@ -777,11 +821,11 @@ public sealed partial class MeshRenderer
                 continue;
             }
 
-            m_depthMerger.Place(g, offsets.Ptr, offsets.ByteOffset);
+            m_drawMerger.Place(g, offsets.Ptr, offsets.ByteOffset);
             placed++;
         }
 
-        _ = m_depthMerger.Emit(outDraws);
+        _ = m_drawMerger.Emit(outDraws);
         return placed;
     }
 
@@ -842,7 +886,7 @@ public sealed partial class MeshRenderer
             return default;
         }
 
-        return System.Runtime.InteropServices.CollectionsMarshal.AsSpan(md.Mesh.SubMeshes);
+        return CollectionsMarshal.AsSpan(md.Mesh.SubMeshes);
     }
 
     /// The depth like pipeline and material set (set two) of a draw of `material` onto `draw`;
@@ -1004,7 +1048,9 @@ public sealed partial class MeshRenderer
             template.VertexOffset1 = mesh.SkinOffset;
         }
 
-        EmitForward(context, config, template, material, multiMesh, mesh, outDraws);
+        // The set's own records, where they are.
+        ForwardRun run = new ForwardRun { WrittenAt = template.DrawOffset };
+        EmitForward(context, config, template, material, multiMesh, mesh, ref run, outDraws);
     }
 
     /// The depth only draw for an instanced caster, in the camera prepass and in every cascade:
@@ -1060,6 +1106,17 @@ public sealed partial class MeshRenderer
         }
 
         EmitDepthRanges(context, draw, multiMesh, mesh, pick, skinned, outDraws);
+    }
+
+    /// An instanced run or batch as its forward draws are emitted, its records in m_runRecords.
+    private struct ForwardRun
+    {
+        /// Its draws may join others' (m_drawMerger).
+        public bool Joins;
+
+        /// Where its records are in the buffer its draws bind, once they are there: the prepass's
+        /// range, a set's own, or written by the first draw that binds its material's own buffer.
+        public uint? WrittenAt;
     }
 
     /// One range of a mesh's depth like draw: its material and its indices (`Whole`: the mesh's

@@ -123,8 +123,8 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
     /// A depth like draw's ranges, reused.
     private readonly List<DepthLikeRange> m_depthRanges = [];
 
-    /// A depth like pass's runs, joined where they draw alike.
-    private readonly InstancedDrawMerger m_depthMerger = new InstancedDrawMerger();
+    /// A pass's runs, joined where they draw alike.
+    private readonly InstancedDrawMerger m_drawMerger = new InstancedDrawMerger();
 
     /// This frame's items whose records the table already held, refreshed across the job system,
     /// and the slot each wrote (InstanceTable.NoSlot for none). Kept between frames for their
@@ -217,6 +217,20 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
     /// reads it by slot (MeshDrawOffsets.InstanceIndex).
     private readonly InstanceTable m_instanceTable;
 
+    /// Every drawn material's constants, for the shaders that read them there.
+    private readonly MaterialTable m_materialTable;
+
+    /// Bound in the table's place while it has no buffer.
+    private BufferHandle m_noMaterialsBuffer = BufferHandle.Invalid;
+
+    /// Scratch: a material's constants, encoded; and the records of the run being resolved.
+    private readonly List<byte> m_constants = [];
+    private readonly List<MeshDrawOffsets> m_runRecords = [];
+
+    /// SetViewCount, and the offsets ring's slots for this frame's draws (PrepareFrame).
+    private uint m_viewCount = 1;
+    private uint m_drawSlots;
+
     private uint m_frameIndex;
 
     /// A monotonically rising count of frames prepared, which the instance eviction clocks on.
@@ -286,6 +300,9 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
 
     /// The offsets ring's generation m_instanceBindGroup binds.
     private uint m_instanceBindGroupOffsetsGeneration;
+
+    /// The material table it binds.
+    private BufferHandle m_instanceBindGroupMaterials = BufferHandle.Invalid;
 
     /// The device's storage buffer offset alignment, in bytes: where each draw's offsets run
     /// starts, since a draw binds its run as a dynamic offset into the instance set.
@@ -367,6 +384,7 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
         m_shadowViewRing = new DynamicUniformRing(device, framesInFlight, ViewSlot,
             BufferUsage.Uniform | BufferUsage.CopyDst, "mesh.shadowView");
         m_instanceTable = new InstanceTable(device, framesInFlight);
+        m_materialTable = new MaterialTable(device, framesInFlight);
         m_offsetsRing = new DynamicUniformRing(device, framesInFlight,
             (ulong)Unsafe.SizeOf<MeshDrawOffsets>(),
             BufferUsage.StorageRead | BufferUsage.CopyDst, "mesh.offsets");
@@ -525,6 +543,8 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
                     (uint)Unsafe.SizeOf<MeshInstanceData>()),
                 BindGroupLayoutEntry.UniformBuffer(1, ShaderStage.Vertex),
                 offsetsEntry,
+                BindGroupLayoutEntry.StorageBuffer(3, ShaderStage.Fragment, true,
+                    MaterialTable.RowBytes),
             ];
 
             BindGroupLayoutDesc desc = new BindGroupLayoutDesc
@@ -539,7 +559,7 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
         }
 
         // The InstanceSet every per frame instanced batch binds: no fade, each instance its own id.
-        if (!CreateNoFadeSet())
+        if (!CreateNoFadeSet() || !CreateNoMaterialsBuffer())
         {
             return ErrorCode.Unknown;
         }
@@ -641,6 +661,8 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
 
     public override void SetSceneLights(uint lights) => m_sceneLights = lights;
 
+    public override void SetViewCount(uint views) => m_viewCount = System.Math.Max(views, 1);
+
     /// This frame's probes. An invalid view falls back to the stand ins and a count of nought,
     /// which keeps the shading on the global environment's reflection.
     public override void SetProbes(TextureViewHandle cubeArray, BufferHandle probeBuffer,
@@ -701,10 +723,10 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
         // camera's own, so meshes vanished with their shadows still drawn. Each run starts on the
         // storage offset alignment, so a run may skip up to that many slots less one: room for
         // every run to skip them (each run at least one slot).
-        uint drawCap = InstanceSlotsPerFrame(maxDraws, m_shadowCasterDraws,
+        m_drawSlots = InstanceSlotsPerFrame(maxDraws, m_shadowCasterDraws,
             (uint)ShadowCascades.Count + m_localShadowPassCount,
-            m_captureFacePasses + m_pickPasses)
-            * OffsetsAlignSlots;
+            m_captureFacePasses + m_pickPasses);
+        uint drawCap = m_drawSlots * OffsetsAlignSlots;
 
         // A pick pass takes a shadow view slot each, as a shadow pass does.
         uint shadowViewCap = MaxShadowPasses + m_pickPasses;
@@ -795,6 +817,7 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
         m_localShadowRing.Dispose();
         m_boneRing.Dispose();
         m_instanceTable.Dispose();
+        m_materialTable.Dispose();
         m_meshes.Dispose();
         m_defaultMaterial = null;
     }
@@ -944,6 +967,11 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
         if (m_noFadeSetBuffer.IsValid)
         {
             m_device.DestroyBuffer(ref m_noFadeSetBuffer);
+        }
+
+        if (m_noMaterialsBuffer.IsValid)
+        {
+            m_device.DestroyBuffer(ref m_noMaterialsBuffer);
         }
 
         if (m_boneDevice.IsValid)

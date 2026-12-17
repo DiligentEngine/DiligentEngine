@@ -95,6 +95,12 @@ public abstract class Renderer
     {
     }
 
+    /// How many views this frame draws: each draws its scene's meshes again. Called before
+    /// PrepareFrame.
+    public virtual void SetViewCount(uint views)
+    {
+    }
+
     /// This frame's probes: the prefiltered cube array, the metadata, and how many are active.
     public virtual void SetProbes(TextureViewHandle cubeArray, BufferHandle probeBuffer, uint count)
     {

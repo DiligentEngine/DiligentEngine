@@ -42,4 +42,10 @@ public enum ShaderFlags : uint
     /// stage's variants, the stage keeps its motion, so a shader that does not declare it
     /// works as it did; a shader declares it in both stages or neither.
     NoMotion = 4096,
+
+    /// The material's constants come from the renderer's one buffer of every material's, at a row
+    /// each instance carries, not from a buffer of the material's own: draws that differ only by
+    /// their constants are then one draw. A shader declares it in both forward stages; one that
+    /// does not keeps its material's buffer.
+    MaterialTable = 8192,
 }

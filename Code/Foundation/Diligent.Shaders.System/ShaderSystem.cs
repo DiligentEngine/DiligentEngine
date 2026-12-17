@@ -145,6 +145,7 @@ public sealed class ShaderSystem : IDisposable
         ArgumentNullException.ThrowIfNull(hlsl);
 
         ulong key = SourceKey(name, stage);
+        Changes++;
         m_sources[key] = new Source { Hlsl = hlsl, EntryPoint = entryPoint };
 
         // Explicit registration overrides whatever a provider fetch had decided.
@@ -177,6 +178,7 @@ public sealed class ShaderSystem : IDisposable
     public void SetSourceProvider(IShaderSourceProvider? provider)
     {
         m_provider = provider;
+        Changes++;
         m_effectsScanned = false;
     }
 
@@ -186,6 +188,7 @@ public sealed class ShaderSystem : IDisposable
     public void SetCookedPack(CookedShaderPack? pack)
     {
         m_pack = pack;
+        Changes++;
         m_effectsScanned = false;
     }
 
@@ -263,6 +266,7 @@ public sealed class ShaderSystem : IDisposable
     /// Drops the cached source text for every stage of a shader.
     public void RemoveSource(string name)
     {
+        Changes++;
         ShaderStage[] stages =
             [ShaderStage.Vertex, ShaderStage.Fragment, ShaderStage.Compute];
         foreach (ShaderStage stage in stages)
@@ -385,6 +389,10 @@ public sealed class ShaderSystem : IDisposable
         m_versions.TryGetValue(ShaderFlagNames.ShaderNameHash(name), out ulong version)
             ? version
             : 0;
+
+    /// Moves when any shader is registered or reloaded: what was kept of their declared variants
+    /// is to be asked again.
+    public ulong Changes { get; private set; }
 
     public void Dispose() => DestroyAll();
 
@@ -687,9 +695,12 @@ public sealed class ShaderSystem : IDisposable
     private static ulong SourceKey(string name, ShaderStage stage) =>
         unchecked(ShaderFlagNames.ShaderNameHash(name) * Hashing.FnvPrime) ^ (ulong)stage;
 
-    private void BumpVersion(ulong nameHash) =>
+    private void BumpVersion(ulong nameHash)
+    {
+        Changes++;
         m_versions[nameHash] =
             m_versions.TryGetValue(nameHash, out ulong version) ? version + 1 : 1;
+    }
 
     /// A stage's source and the name of its function in it.
     private sealed class Source

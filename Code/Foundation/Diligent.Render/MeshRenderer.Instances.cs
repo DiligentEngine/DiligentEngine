@@ -126,9 +126,11 @@ public sealed partial class MeshRenderer
             return false;
         }
 
+        BufferHandle materials = MaterialRows();
         if (m_instanceBindGroup.IsValid
             && (m_instanceBindGroupGeneration == m_instanceTable.Generation)
-            && (m_instanceBindGroupOffsetsGeneration == m_offsetsRing.Generation))
+            && (m_instanceBindGroupOffsetsGeneration == m_offsetsRing.Generation)
+            && (m_instanceBindGroupMaterials == materials))
         {
             return true;
         }
@@ -139,7 +141,7 @@ public sealed partial class MeshRenderer
             m_device.DestroyBindGroup(ref m_instanceBindGroup);
         }
 
-        if (!CreateInstanceGroup(table, m_instanceTable.Capacity, offsets)
+        if (!CreateInstanceGroup(table, m_instanceTable.Capacity, offsets, materials)
             .TryGetValue(out m_instanceBindGroup))
         {
             return false;
@@ -147,15 +149,16 @@ public sealed partial class MeshRenderer
 
         m_instanceBindGroupGeneration = m_instanceTable.Generation;
         m_instanceBindGroupOffsetsGeneration = m_offsetsRing.Generation;
+        m_instanceBindGroupMaterials = materials;
         return true;
     }
 
-    /// Set one over a table of instance records: the records whole, the unfaded InstanceSet, and
-    /// a frame region of the offsets ring bound at each draw's own run (the dynamic offset). The
-    /// instance table's group and each retained mesh scene's are the same shape, so they are made
-    /// in one place.
+    /// Set one over a table of instance records: the records whole, the unfaded InstanceSet, a
+    /// frame region of the offsets ring bound at each draw's own run (the dynamic offset), and the
+    /// material table. The instance table's group and each retained mesh scene's are the same shape,
+    /// so they are made in one place.
     private Result<BindGroupHandle> CreateInstanceGroup(BufferHandle records, uint capacity,
-        BufferHandle offsets)
+        BufferHandle offsets, BufferHandle materials)
     {
         BufferDesc? setDesc = m_device.Describe(m_noFadeSetBuffer);
         if (setDesc == null)
@@ -171,6 +174,7 @@ public sealed partial class MeshRenderer
 
             // A frame region's bytes, at each draw's own run (the dynamic offset).
             BindGroupEntry.BufferEntry(offsets, 0, m_offsetsRing.RegionBytes),
+            MaterialRowsEntry(materials),
         ];
 
         BindGroupDesc desc = new BindGroupDesc

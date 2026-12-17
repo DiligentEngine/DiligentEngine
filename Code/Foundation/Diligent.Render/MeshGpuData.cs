@@ -193,6 +193,40 @@ public struct MeshDrawOffsets
     }
 }
 
+/// A forward draw's per instance entry where its material's constants are in the material table (the
+/// MATERIAL_TABLE variant): the last lane holds the material's first row in the low 22 bits and the
+/// screen door fade above it, in 1023 steps. The same sixteen bytes as MeshDrawOffsets.
+[StructLayout(LayoutKind.Sequential)]
+public struct MeshTableDrawOffsets
+{
+    public const int RowBits = 22;
+    public const uint MaxRows = 1u << RowBits;
+    public const uint FadeSteps = (1u << (32 - RowBits)) - 1;
+
+    /// Into the draw's Instances[].
+    public uint InstanceIndex;
+
+    /// The instance's first bone matrix (skinned); nought otherwise.
+    public uint BoneBase;
+
+    /// Last frame's bone base, for the motion vectors.
+    public uint PrevBoneBase;
+
+    /// The material's row and the fade (Pack).
+    public uint Material;
+
+    public MeshTableDrawOffsets(MeshDrawOffsets run, uint row)
+    {
+        InstanceIndex = run.InstanceIndex;
+        BoneBase = run.BoneBase;
+        PrevBoneBase = run.PrevBoneBase;
+        Material = Pack(row, run.Fade);
+    }
+
+    public static uint Pack(uint row, float fade) =>
+        row | ((uint)((System.Math.Clamp(fade, 0.0f, 1.0f) * FadeSteps) + 0.5f) << RowBits);
+}
+
 /// The pick pass's per instance entry (DrawOffsets in pick_ids_vs.hlsli): the instance and bone
 /// base, then the entity's id. Its instanced fill writes them per draw; a MultiMesh set's pick draw
 /// binds the pick part of the ramp or of the set's offsets, whose ids are nought (the set picks as
