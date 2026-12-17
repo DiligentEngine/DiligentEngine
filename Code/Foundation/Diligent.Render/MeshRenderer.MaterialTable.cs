@@ -116,7 +116,7 @@ public sealed partial class MeshRenderer
         slot.Revision = instance.Revision;
         slot.ShaderChanges = m_shaders.Changes;
         slot.Ready = false;
-        MaterialSystem.EncodeConstants(instance, m_constants);
+        uint constants = MaterialSystem.EncodeConstants(instance, m_constants);
         uint rows = MaterialTable.RowsFor(m_constants.Count);
         string shader = instance.Material.Pipeline.ShaderName;
         if ((rows == 0)
@@ -136,22 +136,19 @@ public sealed partial class MeshRenderer
             slot.RowCount = rows;
         }
 
+        slot.ConstantsRow = slot.Row + constants;
         m_materialTable.Write(slot.Row, CollectionsMarshal.AsSpan(m_constants));
         slot.Textures = m_materials.PrepareTextureGroup(instance);
         slot.Ready = slot.Textures.IsValid && (slot.Row + rows < MeshTableDrawOffsets.MaxRows);
     }
 
-    /// Whether the instance's draws read its constants from the table; else they bind its own
-    /// buffer.
+    /// Whether the instance's draws read its values from the table; else they bind its own
+    /// buffers.
     private bool InTable(MaterialInstance instance)
     {
         ref MaterialTableSlot slot = ref instance.Table;
-
-        // An effect's values are in a buffer of the instance's own, which the shared group leaves
-        // out.
         return slot.Ready && (slot.Revision == instance.Revision)
-            && (slot.ShaderChanges == m_shaders.Changes)
-            && (MaterialEffectFlags(instance.Material) == ShaderFlags.None);
+            && (slot.ShaderChanges == m_shaders.Changes);
     }
 
     /// Whether every submesh `md` draws reads its material from the table.

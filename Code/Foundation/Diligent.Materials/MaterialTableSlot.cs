@@ -3,13 +3,16 @@ using Diligent.RHI;
 namespace Diligent.Materials;
 
 /// Where a material instance is in the material table of the renderer that draws with it: its
-/// constants' rows, and its textures' shared group. The renderer's own bookkeeping, kept on the
+/// values' rows, its effects' before its own constants, and its textures' shared group. The renderer's own bookkeeping, kept on the
 /// instance so a draw finds it without a lookup.
 public struct MaterialTableSlot
 {
     /// Its first row (no row: all bits set), and how many it has.
     public uint Row = 0xFFFFFFFF;
     public uint RowCount = 0;
+
+    /// Where its own constants begin: the row its draws carry.
+    public uint ConstantsRow = 0;
 
     /// The MaterialInstance.Revision the rows and the group were made from.
     public uint Revision = 0;

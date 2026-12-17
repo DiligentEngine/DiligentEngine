@@ -356,6 +356,11 @@ public static class ShaderProperties
     /// would then refuse a property of its own named Speed or Height. A ConstantBuffer of T
     /// packs its struct by the cbuffer rules, so the offsets are PackCbufferMember's. Nothing
     /// for an effect with no uniforms.
+    ///
+    /// Under MATERIAL_TABLE it is a global of the struct instead, which LoadNameEffect(row) fills
+    /// from the rows that end where the material's own constants begin (`row`, the one its draw
+    /// carries): found without knowing how many rows those take. Without the variant the call is
+    /// nothing, so a vertex stage writes the one line either way.
     public static void GenerateEffectDeclaration(ShaderEffect effect, StringBuilder outHlsl)
     {
         ArgumentNullException.ThrowIfNull(effect);
@@ -377,7 +382,16 @@ public static class ShaderProperties
         AppendUniformMembers(outHlsl, effect.Properties);
         outHlsl.Append("};\n");
         outHlsl.Append(CultureInfo.InvariantCulture,
+            $"#ifdef MATERIAL_TABLE\n#include \"material_table.hlsli\"\nstatic {structName} {effect.Name};\n");
+        outHlsl.Append(CultureInfo.InvariantCulture,
+            $"void Load{structName}(uint _materialRow) {{\n");
+        AppendRowLoads(outHlsl, effect.Properties, effect.Name + ".",
+            -(int)((effect.UniformSize + 15) / 16));
+        outHlsl.Append("}\n#else\n");
+        outHlsl.Append(CultureInfo.InvariantCulture,
             $"ConstantBuffer<{structName}> {effect.Name} : {EffectRegister};\n");
+        outHlsl.Append(CultureInfo.InvariantCulture,
+            $"#define Load{structName}(row)\n#endif\n");
     }
 
     /// The struct an effect's parameters are declared in: NameEffect.
