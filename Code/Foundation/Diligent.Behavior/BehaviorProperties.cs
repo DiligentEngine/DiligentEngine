@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
+using Diligent.Resource;
 
 namespace Diligent.Behavior;
 
@@ -9,14 +10,37 @@ namespace Diligent.Behavior;
 /// it.
 public sealed class BehaviorPropertyBinding
 {
+    private readonly Func<BehaviorValue>? m_read;
+    private readonly Action<BehaviorValue>? m_write;
+
+    /// The behaviour whose field this is; null for one declared in code.
+    private readonly Behavior? m_owner;
+
+    /// BORROWED: what the field's asset is bound through, once it has been.
+    private ResourceManager? m_resources;
+
+    /// Keeps the asset loaded while the behaviour lives.
+    private ResourceHold? m_hold;
+
     public BehaviorPropertyBinding(string name, BehaviorValueKind kind,
         Func<BehaviorValue> read, Action<BehaviorValue> write, bool replicated)
     {
         Name = name;
+        Hash = BehaviorPropertyNames.HashOf(name);
         Kind = kind;
-        Read = read;
-        Write = write;
+        m_read = read;
+        m_write = write;
         Replicated = replicated;
+    }
+
+    internal BehaviorPropertyBinding(BehaviorField field, Behavior owner)
+    {
+        Name = field.Name;
+        Hash = field.Hash;
+        Kind = field.Kind;
+        Replicated = field.Replicated;
+        Field = field;
+        m_owner = owner;
     }
 
     public string Name { get; }
@@ -27,25 +51,66 @@ public sealed class BehaviorPropertyBinding
     /// in (BehaviorReplication).
     public bool Replicated { get; }
 
-    public Func<BehaviorValue> Read { get; }
-
-    public Action<BehaviorValue> Write { get; }
+    /// The [BehaviorProperty] field it is; null for one declared in code.
+    public BehaviorField? Field { get; }
 
     /// The name's hash, which an override is keyed by so a rename is detectable rather than
     /// silently orphaning the value.
-    public ulong Hash => BehaviorPropertyNames.HashOf(Name);
+    public ulong Hash { get; }
+
+    public BehaviorValue Read() => (Field != null) ? Field.Read(m_owner!) : m_read!();
+
+    public void Write(BehaviorValue value)
+    {
+        if (Field == null)
+        {
+            m_write!(value);
+            return;
+        }
+
+        Field.Write(m_owner!, value);
+        BindAsset(m_resources);
+    }
+
+    /// Binds the asset a Ref&lt;T&gt; field refers to through `resources`, now and whenever another
+    /// is written; nothing for any other property.
+    internal void BindAsset(ResourceManager? resources)
+    {
+        m_resources = resources;
+        if ((Field == null) || (resources == null) || (Kind != BehaviorValueKind.Asset))
+        {
+            return;
+        }
+
+        ResourceHold.Replace(ref m_hold, Field.Bind(m_owner!, resources));
+    }
 }
 
-/// The tunables one behaviour exposes, in the order it declared them.
+/// The tunables one behaviour exposes: its [BehaviorProperty] fields, a base class's first, then
+/// what it declares in code, in that order.
 ///
-/// DECLARED, not reflected, for the same reason the messages are: the player cannot read a field by
-/// name. The Beef harvested `[BehaviorProperty]` fields at cook time and wrote values through the
-/// script runtime's property path; here a behaviour hands over a getter and a setter, which is one
-/// line per tunable and gives the inspector, the authored overrides and the replication the same
-/// list without any of them reflecting.
+/// NEITHER IS REFLECTED, for the same reason the messages are not: the player cannot read a field
+/// by name. The fields' accessors are generated, and one declared in code hands over a getter and
+/// a setter, so the inspector, the authored overrides and the replication have the same list
+/// without any of them reflecting.
 public sealed class BehaviorProperties
 {
     private readonly List<BehaviorPropertyBinding> m_bindings = [];
+
+    public BehaviorProperties()
+    {
+    }
+
+    /// The fields `owner`'s class marks.
+    internal BehaviorProperties(Behavior owner)
+    {
+        List<BehaviorField> fields = [];
+        BehaviorFields.Collect(owner.GetType(), fields);
+        foreach (BehaviorField field in fields)
+        {
+            Set(new BehaviorPropertyBinding(field, owner));
+        }
+    }
 
     public IReadOnlyList<BehaviorPropertyBinding> Bindings => m_bindings;
 
@@ -59,11 +124,24 @@ public sealed class BehaviorProperties
         ArgumentNullException.ThrowIfNull(read);
         ArgumentNullException.ThrowIfNull(write);
 
-        BehaviorPropertyBinding binding =
-            new BehaviorPropertyBinding(name, kind, read, write, replicated);
+        Set(new BehaviorPropertyBinding(name, kind, read, write, replicated));
+    }
+
+    /// Binds the assets its Ref&lt;T&gt; fields refer to, as a component's are: after the author's
+    /// values are in, and before the behaviour starts.
+    internal void BindAssets(ResourceManager? resources)
+    {
+        foreach (BehaviorPropertyBinding binding in m_bindings)
+        {
+            binding.BindAsset(resources);
+        }
+    }
+
+    private void Set(BehaviorPropertyBinding binding)
+    {
         for (int i = 0; i < m_bindings.Count; i++)
         {
-            if (string.Equals(m_bindings[i].Name, name, StringComparison.Ordinal))
+            if (string.Equals(m_bindings[i].Name, binding.Name, StringComparison.Ordinal))
             {
                 m_bindings[i] = binding;
                 return;

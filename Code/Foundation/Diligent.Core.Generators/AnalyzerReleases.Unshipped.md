@@ -14,4 +14,7 @@ DLG0005 | Diligent.Serialization | Error    | A serializable registry must be pa
 DLG0006 | Diligent.Reflection    | Error    | A reflect catalog must be partial
 DLG0007 | Diligent.GUI           | Error    | A [GuiReflect] type must be partial
 DLG0009 | Diligent.Reflection    | Warning  | A type holding references cannot be walked
+DLG0010 | Diligent.Behavior      | Error    | A behaviour property's type is not one a property holds
+DLG0011 | Diligent.Behavior      | Error    | A behaviour property's field cannot be reached
+DLG0012 | Diligent.Behavior      | Error    | Two behaviour properties of a class have one name
 DLG1001 | Diligent.Performance  | Warning  | A no-alloc body allocates

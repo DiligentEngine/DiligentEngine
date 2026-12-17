@@ -35,14 +35,16 @@ public abstract class Behavior
     private IBehaviorServices? m_services;
     private IBehaviorMessageSink? m_messages;
     private string m_faultReason = string.Empty;
+    private BehaviorProperties? m_properties;
 
     /// The messages and bus events this behaviour listens for. Declared in Start, or in the
     /// constructor; the engine reads the set to gate delivery and to subscribe the scene's bus.
     public BehaviorMessages Messages { get; } = new BehaviorMessages();
 
-    /// The tunables an author overrides and a networked entity replicates. Declared as the
-    /// messages are, and read by the engine when it applies an override.
-    public BehaviorProperties Properties { get; } = new BehaviorProperties();
+    /// The tunables an author overrides and a networked entity replicates: the fields its class
+    /// marks [BehaviorProperty], and any it declares in code as the messages are. Read by the
+    /// engine when it applies an override.
+    public BehaviorProperties Properties => m_properties ??= new BehaviorProperties(this);
 
     /// Why it faulted; empty while it has not.
     public string FaultReason => m_faultReason;

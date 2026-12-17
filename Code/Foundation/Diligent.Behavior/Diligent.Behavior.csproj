@@ -20,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Diligent.Resource\Diligent.Resource.csproj" />
     <ProjectReference Include="..\Diligent.Scenes\Diligent.Scenes.csproj" />
     <ProjectReference Include="..\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
