@@ -280,4 +280,35 @@ public class CookedShaderPackTests
         CookedShaderPack refused = new CookedShaderPack();
         Assert.False(refused.Read(old).IsOk);
     }
+
+    /// Each stage and flag bit stored with a blob naming the pair, then each found as itself. The
+    /// key held the stage at bit 16, inside the flags' field, so flag bit 13 of one stage was the
+    /// next stage's: the second Add replaced the first, and a lookup answered with another stage's
+    /// variant and no error.
+    [Fact]
+    public void EveryStagesVariantOfEveryFlagBitIsItsOwnEntry()
+    {
+        ShaderStage[] stages = [ShaderStage.Vertex, ShaderStage.Fragment, ShaderStage.Compute];
+        CookedShaderPack pack = new CookedShaderPack();
+        for (int s = 0; s < stages.Length; s++)
+        {
+            for (int bit = 0; bit < 32; bit++)
+            {
+                pack.Add("probe", stages[s], (ShaderFlags)(1u << bit), CookedShaderFormat.SpirV,
+                    [(byte)s, (byte)bit]);
+            }
+        }
+
+        Assert.Equal(stages.Length * 32, pack.Count);
+        for (int s = 0; s < stages.Length; s++)
+        {
+            for (int bit = 0; bit < 32; bit++)
+            {
+                Assert.True(pack.Find("probe", stages[s], (ShaderFlags)(1u << bit),
+                    CookedShaderFormat.SpirV).TryGetValue(out ReadOnlyMemory<byte> found));
+                byte[] expected = [(byte)s, (byte)bit];
+                Assert.Equal(expected, found.ToArray());
+            }
+        }
+    }
 }

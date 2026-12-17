@@ -456,13 +456,17 @@ public sealed class CookedShaderPack
     private static ulong MaskKey(ulong nameHash, ShaderStage stage) =>
         (nameHash << 4) ^ (ulong)stage;
 
+    /// The format in bits 0 to 2, every one of the 32 flag bits in 3 to 34, the stage from 35: each
+    /// in its own field. The stage sat at bit 16, inside the flags' field, so a fourteenth flag
+    /// would have made one stage's variant answer for another's with no error. The key is the
+    /// index's in memory alone; nothing stored changes.
     private static ulong CombineKey(ulong nameHash, ShaderStage stage, ShaderFlags flags,
         CookedShaderFormat format)
     {
         // The FNV prime spreads the name hash before the small fields are folded in, so two
         // names differing in one bit do not land in adjacent buckets.
         ulong key = unchecked(nameHash * Hashing.FnvPrime);
-        key ^= ((ulong)stage << 16) | ((ulong)flags << 3) | (ulong)format;
+        key ^= ((ulong)stage << 35) | ((ulong)flags << 3) | (ulong)format;
         return key;
     }
 
