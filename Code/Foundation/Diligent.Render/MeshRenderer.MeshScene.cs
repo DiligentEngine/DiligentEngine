@@ -494,14 +494,8 @@ public sealed partial class MeshRenderer
             int chunkJobCount = (chunkCount > 0) ? batches.ChunkJobs.Count - 1 : 0;
             if (parallel && (chunkJobCount > 1))
             {
-                GlobalJobSystem.Current!.ParallelFor(chunkJobCount, j =>
-                {
-                    for (uint c = batches.ChunkJobs[j]; c < batches.ChunkJobs[j + 1]; c++)
-                    {
-                        GroupChunk(context, scene, grouping, (int)c, frustum, castersOnly,
-                            byDepth);
-                    }
-                }, 1);
+                GroupChunksInJobs(context, scene, grouping, batches.ChunkJobs, chunkJobCount,
+                    frustum, castersOnly, byDepth);
             }
             else
             {
@@ -543,19 +537,9 @@ public sealed partial class MeshRenderer
                 }
             }
 
-            // The sorts likewise, a job holding runs of about GroupChunkMembers visible members.
-            DrawItemSorter.SplitByWeight((uint)runCount, GroupChunkMembers,
-                r => grouping.Runs[(int)r].Count, grouping.RunJobs);
-            int runJobCount = (runCount > 0) ? grouping.RunJobs.Count - 1 : 0;
-            if (parallel && (runJobCount > 1))
+            if (parallel && (runCount > 1))
             {
-                GlobalJobSystem.Current!.ParallelFor(runJobCount, j =>
-                {
-                    for (uint r = grouping.RunJobs[j]; r < grouping.RunJobs[j + 1]; r++)
-                    {
-                        SortRun(grouping, (int)r, byDepth);
-                    }
-                }, 1);
+                SortRunsInJobs(grouping, byDepth);
             }
             else
             {
@@ -565,6 +549,36 @@ public sealed partial class MeshRenderer
                 }
             }
         }
+    }
+
+    /// BuildGrouping's chunks across the job system. A method of its own, as SortRunsInJobs is: a
+    /// grouping small enough to stay on one thread then makes none of the closures.
+    private void GroupChunksInJobs(RenderRecordContext context, MeshScene scene,
+        MeshSceneGrouping grouping, List<uint> jobs, int jobCount, BoundingFrustum frustum,
+        bool castersOnly, bool byDepth)
+    {
+        GlobalJobSystem.Current!.ParallelFor(jobCount, j =>
+        {
+            for (uint c = jobs[j]; c < jobs[j + 1]; c++)
+            {
+                GroupChunk(context, scene, grouping, (int)c, frustum, castersOnly, byDepth);
+            }
+        }, 1);
+    }
+
+    /// The batches' sorts across the job system, a job holding runs of about GroupChunkMembers
+    /// visible members.
+    private static void SortRunsInJobs(MeshSceneGrouping grouping, bool byDepth)
+    {
+        DrawItemSorter.SplitByWeight((uint)grouping.Runs.Count, GroupChunkMembers,
+            r => grouping.Runs[(int)r].Count, grouping.RunJobs);
+        GlobalJobSystem.Current!.ParallelFor(grouping.RunJobs.Count - 1, j =>
+        {
+            for (uint r = grouping.RunJobs[j]; r < grouping.RunJobs[j + 1]; r++)
+            {
+                SortRun(grouping, (int)r, byDepth);
+            }
+        }, 1);
     }
 
     /// One chunk of one batch's members: culled, their levels chosen and their keys written into
@@ -588,9 +602,6 @@ public sealed partial class MeshRenderer
             CollectionsMarshal.AsSpan(grouping.Remembered)[(int)(run.Base + chunk.First)..];
         ReadOnlySpan<byte> cascades = context.MeshSceneCascades.Span;
 
-        // The level's stand in is this job's own: chunks choose on many threads at once.
-        MeshRenderData lodItem = new MeshRenderData();
-
         // Counted locally and stored once: chunks sit side by side, and a count bumped in place
         // per member would bounce their shared cache lines between the threads.
         uint count = 0;
@@ -613,13 +624,8 @@ public sealed partial class MeshRenderer
                 continue;
             }
 
-            lodItem.Mesh = batch.Mesh;
-            lodItem.WorldCenter = center;
-            lodItem.WorldRadius = sphere.W;
-            lodItem.LodBias = description.LodBias;
-            lodItem.ForceLod = description.ForceLod;
-            lodItem.EntityId = description.EntityId;
-            LodChoice choice = ChooseLod(context, lodItem);
+            LodChoice choice = ChooseLod(context, new LodSubject(batch.Mesh, center, sphere.W,
+                description.LodBias, description.ForceLod, description.EntityId));
             if (choice.Remember)
             {
                 remembered[(int)rememberedCount++] =

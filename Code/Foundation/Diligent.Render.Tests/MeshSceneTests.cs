@@ -775,6 +775,65 @@ public sealed class MeshSceneTests
         }
     }
 
+    /// A pass over many objects allocates what one over a few does: their chunks are culled and
+    /// their levels chosen without making anything per chunk.
+    [Fact]
+    public void APassAllocatesNothingPerChunk()
+    {
+        using RenderFrameFixture fixture = new RenderFrameFixture(64, 64);
+        using MeshRenderer? renderer = fixture.MakeMeshRenderer();
+        if (renderer == null)
+        {
+            return;
+        }
+
+        long one = ShadowPassAllocation(renderer, fixture, 0, 1000);
+        long three = ShadowPassAllocation(renderer, fixture, 1, 10000);
+        Assert.Equal(one, three);
+    }
+
+    /// The bytes a warmed shadow pass allocates over one batch of `objects`, which go in chunks of
+    /// 4096.
+    private static long ShadowPassAllocation(MeshRenderer renderer, RenderFrameFixture fixture,
+        uint frame, int objects)
+    {
+        StaticMesh cube = Primitives.Cube(1.0f);
+        MeshScene meshes = new MeshScene();
+        try
+        {
+            MeshObjectDescription description = new MeshObjectDescription
+            {
+                Mesh = cube,
+                Materials = new Material?[]
+                {
+                    MaterialPresets.CreatePbr("red", new Float4(1, 0, 0, 1), 0.0f, 0.5f),
+                },
+            };
+            for (int i = 0; i < objects; i++)
+            {
+                _ = meshes.Add(description, Float4x4.Identity(), cube.Bounds);
+            }
+
+            List<ResolvedDraw> draws = [];
+            RenderRecordContext context = new RenderRecordContext();
+            renderer.PrepareFrame(20000, frame);
+            renderer.UploadMeshScene(meshes, fixture.Encoder);
+            renderer.ResolveMeshSceneDepth(context, meshes, MeshSceneDepthPass.Shadow, draws);
+            Assert.Equal((uint)objects, Assert.Single(draws).InstanceCount);
+
+            draws.Clear();
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            renderer.ResolveMeshSceneDepth(context, meshes, MeshSceneDepthPass.Shadow, draws);
+            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            renderer.FinishFrame();
+            return allocated;
+        }
+        finally
+        {
+            renderer.ForgetMeshScene(meshes);
+        }
+    }
+
     /// A camera view's grouping stays for its capacity, but lets go of the view once the next
     /// frame starts: a view gone since (a game tab's run stopped) must not be kept alive by it,
     /// with its scene and, in an editor that reloads a game's code, that code.
