@@ -82,7 +82,7 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
     /// system.
     private const int ParallelRefreshItems = 4096;
 
-    /// GroupMeshScene's levels of detail, at most.
+    /// A mesh scene's levels of detail, at most.
     private const uint MaxSceneLods = 8;
 
     /// Visible members below which a grouping sorts on one thread: a job costs more than it saves.
@@ -177,9 +177,9 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
     private readonly List<uint> m_sceneBindSlots = [];
     private readonly List<uint> m_sceneBindObjects = [];
 
-    /// GroupMeshScene's scratch: a batch's visible members' slots and objects, by level of detail.
-    private readonly List<List<uint>> m_sceneLodSlots = [];
-    private readonly List<List<uint>> m_sceneLodObjects = [];
+    /// GroupMeshScene's scratch: the slots and objects of a batch's visible members at one level.
+    private readonly List<uint> m_sceneSlots = [];
+    private readonly List<uint> m_sceneObjects = [];
 
     /// Each mesh scene's batches this frame, by its scene (BORROWED keys); dropped with the
     /// scene's records (ForgetMeshScene).
