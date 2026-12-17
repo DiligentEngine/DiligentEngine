@@ -14,7 +14,10 @@ namespace Diligent.Render.Tests;
 ///
 /// It was named for the job system alone when the mesh scene landed; the frame bytes suite is
 /// what brought the profiler under the same rule.
-[CollectionDefinition(Name)]
+///
+/// And none of it runs beside any other class: one that waits on the pool from its own thread takes
+/// this collection's jobs, and the two outside threads then share a slot's scratch.
+[CollectionDefinition(Name, DisableParallelization = true)]
 public sealed class SharedGlobals
 {
     public const string Name = "the process wide render state";
