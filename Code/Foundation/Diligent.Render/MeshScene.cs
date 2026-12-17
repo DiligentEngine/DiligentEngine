@@ -267,7 +267,7 @@ public sealed class MeshScene
     /// changes, the moved) are appended afterwards on the calling thread, in placement order.
     ///
     /// The placements span cannot be handed to a job, a ref struct not being allowed in a closure,
-    /// so the pointer and length travel instead, as GpuInstanceBuffer's staging does.
+    /// so the pointer and length travel instead, as GpuRecordBuffer's staging does.
     public unsafe void SetTransforms(ReadOnlySpan<MeshPlacement> placements)
     {
         int count = placements.Length;

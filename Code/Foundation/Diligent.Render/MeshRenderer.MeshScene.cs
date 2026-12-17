@@ -739,9 +739,10 @@ public sealed partial class MeshRenderer
     private sealed class RetainedInstances
     {
         public RetainedInstances(IDevice device, uint framesInFlight) =>
-            Gpu = new GpuInstanceBuffer(device, framesInFlight, "mesh.scene.instances");
+            Gpu = new GpuRecordBuffer<MeshInstanceData>(device, framesInFlight,
+                "mesh.scene.instances");
 
-        public GpuInstanceBuffer Gpu { get; }
+        public GpuRecordBuffer<MeshInstanceData> Gpu { get; }
 
         public BindGroupHandle Group { get; set; } = BindGroupHandle.Invalid;
 
