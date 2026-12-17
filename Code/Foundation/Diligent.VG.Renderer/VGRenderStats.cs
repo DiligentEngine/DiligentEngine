@@ -18,6 +18,9 @@ public struct VGRenderStats
     /// Offscreen layers drawn (RenderLayers).
     public int Layers = 0;
 
+    /// Scissors set: one only where the clip is not the one already set.
+    public int Scissors = 0;
+
     public VGRenderStats()
     {
     }

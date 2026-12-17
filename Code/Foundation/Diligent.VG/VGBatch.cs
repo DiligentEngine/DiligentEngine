@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading;
 using Diligent.Imaging;
 
 namespace Diligent.VG;
@@ -11,6 +12,9 @@ namespace Diligent.VG;
 /// a buffer being filled, not an object with an invariant to protect.
 public sealed class VGBatch
 {
+    /// The revisions handed out so far, over every batch of the process.
+    private static ulong s_revisions;
+
     public List<VGVertex> Vertices { get; } = [];
 
     public List<uint> Indices { get; } = [];
@@ -43,6 +47,13 @@ public sealed class VGBatch
 
     public float DistanceFieldAtlasHeight { get; set; } = 512.0f;
 
+    /// Which content this is: unique among every batch, and new at each Clear. With the same
+    /// revision and the same counts a batch holds the same geometry, so a renderer that uploaded
+    /// it need not upload it again (a window whose GUI did not change draws its last batch again).
+    /// Appending changes the counts; a writer that edits geometry in place after it was drawn
+    /// calls MarkChanged.
+    public ulong Revision { get; private set; } = Interlocked.Increment(ref s_revisions);
+
     public int CommandCount => Commands.Count;
 
     public int VertexCount => Vertices.Count;
@@ -72,10 +83,14 @@ public sealed class VGBatch
         return null;
     }
 
+    /// Says the geometry is no longer what was uploaded: an edit that leaves the counts alone.
+    public void MarkChanged() => Revision = Interlocked.Increment(ref s_revisions);
+
     /// Empties everything for reuse, the TEXTURE LIST INCLUDED. The caller re-adds what it needs,
     /// starting with the white fallback at index zero.
     public void Clear()
     {
+        MarkChanged();
         Vertices.Clear();
         Indices.Clear();
         Commands.Clear();

@@ -53,6 +53,29 @@ public class BatchTests
         Assert.Null(batch.GetTextureForCommand(2)); // and so does out of range
     }
 
+    /// A renderer that uploaded a batch compares its revision and counts to skip uploading it
+    /// again, so two batches never share one, and a Clear or an in place edit always gives a new
+    /// one.
+    [Fact]
+    public void ARevisionNamesTheContentNewAtEachClearAndUniqueAmongBatches()
+    {
+        VGBatch a = new VGBatch();
+        VGBatch b = new VGBatch();
+        Assert.NotEqual(a.Revision, b.Revision);
+
+        ulong first = a.Revision;
+        a.Vertices.Add(new VGVertex());
+        Assert.Equal(first, a.Revision); // appending changes the counts, which are compared too
+
+        a.Clear();
+        ulong cleared = a.Revision;
+        Assert.NotEqual(first, cleared);
+        Assert.NotEqual(b.Revision, cleared);
+
+        a.MarkChanged();
+        Assert.NotEqual(cleared, a.Revision);
+    }
+
     /// Clearing empties the TEXTURE LIST too, so the caller re-adds the white fallback at index
     /// zero rather than inheriting a stale list.
     [Fact]
