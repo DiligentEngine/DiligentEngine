@@ -4,6 +4,18 @@ using System.Runtime.InteropServices;
 
 namespace Diligent.Render;
 
+/// A run's per instance record in the pass's layout: sixteen bytes in every pass (the draw offsets,
+/// or the pick's with the entity).
+[InlineArray(4)]
+public struct MergedInstance
+{
+    private uint m_word;
+
+    public static MergedInstance From<TRecord>(TRecord record)
+        where TRecord : unmanaged =>
+        Unsafe.BitCast<TRecord, MergedInstance>(record);
+}
+
 /// A pass's instanced runs, joined where they record the same commands.
 ///
 /// Meshes batch by material, but many draws do not differ by it: the depth prepass, the shadows
@@ -84,7 +96,7 @@ public sealed unsafe class InstancedDrawMerger
     public void Add<TRecord>(int group, TRecord record)
         where TRecord : unmanaged
     {
-        m_entries.Add(new Entry(group, Unsafe.BitCast<TRecord, MergedInstance>(record)));
+        m_entries.Add(new Entry(group, MergedInstance.From(record)));
         CollectionsMarshal.AsSpan(m_groups)[group].Count++;
     }
 
@@ -196,14 +208,6 @@ public sealed unsafe class InstancedDrawMerger
         public uint Written;
         public uint ByteOffset;
         public MergedInstance* At;
-    }
-
-    /// A run's per instance record in the pass's layout: sixteen bytes in every pass (the draw
-    /// offsets, or the pick's with the entity).
-    [InlineArray(4)]
-    private struct MergedInstance
-    {
-        private uint m_word;
     }
 
     private readonly struct Entry

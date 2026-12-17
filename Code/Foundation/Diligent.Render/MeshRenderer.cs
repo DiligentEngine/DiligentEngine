@@ -126,6 +126,12 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
     /// A pass's runs, joined where they draw alike.
     private readonly InstancedDrawMerger m_drawMerger = new InstancedDrawMerger();
 
+    /// The run or batch a depth like pass is resolving: its draws, what each reads of its material
+    /// (none for a pick), and its instances' records.
+    private readonly List<ResolvedDraw> m_depthDraws = [];
+    private readonly List<DepthTableRead> m_depthReads = [];
+    private readonly List<MergedInstance> m_depthRecords = [];
+
     /// This frame's items whose records the table already held, refreshed across the job system,
     /// and the slot each wrote (InstanceTable.NoSlot for none). Kept between frames for their
     /// capacity.

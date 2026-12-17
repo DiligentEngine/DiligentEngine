@@ -229,6 +229,31 @@ public struct MeshTableDrawOffsets
         row | ((uint)((System.Math.Clamp(fade, 0.0f, 1.0f) * FadeSteps) + 0.5f) << RowBits);
 }
 
+/// A depth prepass's or a shadow's per instance entry under MATERIAL_TABLE (shadow_depth_vs.hlsli),
+/// which reads neither the previous bones nor the fade. The same sixteen bytes as MeshDrawOffsets.
+[StructLayout(LayoutKind.Sequential)]
+public struct MeshDepthTableDrawOffsets
+{
+    /// Into the draw's Instances[].
+    public uint InstanceIndex;
+
+    /// The instance's first bone matrix (skinned); nought otherwise.
+    public uint BoneBase;
+
+    /// What the built-in program tests a cut-out's albedo alpha against.
+    public float Cutoff;
+
+    public uint MaterialRow;
+
+    public MeshDepthTableDrawOffsets(MergedInstance run, float cutoff, uint materialRow)
+    {
+        InstanceIndex = run[0];
+        BoneBase = run[1];
+        Cutoff = cutoff;
+        MaterialRow = materialRow;
+    }
+}
+
 /// The pick pass's per instance entry (DrawOffsets in pick_ids_vs.hlsli): the instance and bone
 /// base, then the entity's id. Its instanced fill writes them per draw; a MultiMesh set's pick draw
 /// binds the pick part of the ramp or of the set's offsets, whose ids are nought (the set picks as

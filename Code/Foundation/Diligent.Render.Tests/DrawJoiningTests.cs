@@ -96,10 +96,10 @@ public sealed class DrawJoiningTests
     }
 
     /// Each one's wind is in the table too, in the row before its constants, so materials that sway
-    /// by winds of their own join in the forward. The prepass binds each one's wind, so it draws
-    /// them apart whatever their shader: a forward without the table adds as much again.
+    /// by winds of their own draw as one does, in the prepass and the forward; from their own
+    /// buffers they draw apart in both.
     [Fact]
-    public void MaterialsThatSwayByTheirOwnWindJoinInTheForward()
+    public void MaterialsThatSwayByTheirOwnWindDrawAsOne()
     {
         using Scenes scenes = new Scenes();
         if (!scenes.Ready)
@@ -107,7 +107,7 @@ public sealed class DrawJoiningTests
             return;
         }
 
-        Assert.Equal(scenes.ItemDraws(Cubes.SharedSway, false) + (CubeCount - 1),
+        Assert.Equal(scenes.ItemDraws(Cubes.SharedSway, false),
             scenes.ItemDraws(Cubes.OwnSway, false));
         Assert.Equal(scenes.ItemDraws(Cubes.SharedBufferSway, false) + (2u * (CubeCount - 1)),
             scenes.ItemDraws(Cubes.OwnBufferSway, false));
@@ -125,6 +125,34 @@ public sealed class DrawJoiningTests
 
             Assert.True(found, $"material {n}'s wind is before its constants");
         }
+    }
+
+    /// Cut-outs, each with a threshold of its own, join in every pass from the table, the cascades
+    /// with the rest, as items and from a mesh scene; from their own buffers they draw apart in the
+    /// cascades too.
+    [Fact]
+    public void CutOutsWithThresholdsOfTheirOwnDrawAsOne()
+    {
+        using Scenes scenes = new Scenes();
+        if (!scenes.Ready)
+        {
+            return;
+        }
+
+        ulong plain = scenes.ItemDraws(Cubes.SharedCut, false);
+        ulong lit = scenes.ItemDraws(Cubes.SharedCut, true);
+        Assert.True(lit > plain, "the sun's cascades do draw");
+        Assert.Equal(plain, scenes.ItemDraws(Cubes.OwnCut, false));
+        Assert.Equal(lit, scenes.ItemDraws(Cubes.OwnCut, true));
+        ulong meshLit = scenes.MeshSceneDraws(Cubes.SharedCut, true);
+        Assert.True(meshLit > scenes.MeshSceneDraws(Cubes.SharedCut, false));
+        Assert.Equal(meshLit, scenes.MeshSceneDraws(Cubes.OwnCut, true));
+
+        ulong extraWithout = scenes.ItemDraws(Cubes.OwnBufferCut, false)
+            - scenes.ItemDraws(Cubes.SharedBufferCut, false);
+        ulong extraWith = scenes.ItemDraws(Cubes.OwnBufferCut, true)
+            - scenes.ItemDraws(Cubes.SharedBufferCut, true);
+        Assert.True(extraWith > extraWithout);
     }
 
     /// What the eight cubes draw with.
@@ -148,6 +176,12 @@ public sealed class DrawJoiningTests
         OwnSway,
         SharedBufferSway,
         OwnBufferSway,
+
+        /// And as cut-outs.
+        SharedCut,
+        OwnCut,
+        SharedBufferCut,
+        OwnBufferCut,
     }
 
     /// The cubes drawn through a whole frame, as items or from a mesh scene.
@@ -162,6 +196,8 @@ public sealed class DrawJoiningTests
         private readonly List<Material> m_bound = [];
         private readonly List<Material> m_sway = [];
         private readonly List<Material> m_boundSway = [];
+        private readonly List<Material> m_cut = [];
+        private readonly List<Material> m_boundCut = [];
         private uint m_frameIndex;
 
         public Scenes()
@@ -186,6 +222,8 @@ public sealed class DrawJoiningTests
                     RenderFrameFixture.BufferShader));
                 m_sway.Add(Swaying(n, "forward"));
                 m_boundSway.Add(Swaying(n, RenderFrameFixture.BufferShader));
+                m_cut.Add(CutOut(n, "forward"));
+                m_boundCut.Add(CutOut(n, RenderFrameFixture.BufferShader));
             }
 
             Ready = true;
@@ -212,7 +250,9 @@ public sealed class DrawJoiningTests
                 data.Mesh = m_cube;
                 data.Material = MaterialOf(n, cubes);
                 data.SortBatchKey = SortKeys.BatchKey(data.Mesh, data.Material);
-                data.Category = RenderCategories.Opaque;
+                data.Category = (data.Material.Pipeline.BlendMode == BlendMode.Masked)
+                    ? RenderCategories.Masked
+                    : RenderCategories.Opaque;
             }
 
             return Draws(scene, sun, null);
@@ -280,6 +320,15 @@ public sealed class DrawJoiningTests
             return material;
         }
 
+        private static Material CutOut(int n, string shader)
+        {
+            Material material = MaterialPresets.CreatePbr("cut", new Float4(1, 1, 1, 1), 0.0f,
+                0.5f, shader);
+            material.Pipeline.BlendMode = BlendMode.Masked;
+            material.SetDefaultFloat("AlphaCutoff", 0.1f * (n + 1));
+            return material;
+        }
+
         private Material MaterialOf(int n, Cubes cubes) => cubes switch
         {
             Cubes.Own => m_own[n],
@@ -289,6 +338,10 @@ public sealed class DrawJoiningTests
             Cubes.SharedSway => m_sway[0],
             Cubes.OwnBufferSway => m_boundSway[n],
             Cubes.SharedBufferSway => m_boundSway[0],
+            Cubes.OwnCut => m_cut[n],
+            Cubes.SharedCut => m_cut[0],
+            Cubes.OwnBufferCut => m_boundCut[n],
+            Cubes.SharedBufferCut => m_boundCut[0],
             _ => m_own[0],
         };
 

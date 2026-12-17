@@ -220,10 +220,7 @@ public sealed partial class MeshRenderer
                 return;
             }
 
-            EmitDepthInstanced(context, shadowViewOffset, head, mesh, skinned, 0, 0, instances,
-                pick, m_drawMerger.Open());
-            int group = m_drawMerger.Join();
-            if (group < 0)
+            if (!OpenDepthRun(context, shadowViewOffset, head, mesh, skinned, instances, pick))
             {
                 return;
             }
@@ -236,15 +233,17 @@ public sealed partial class MeshRenderer
                 {
                     // Each instance writes its own entity (index plus one, generation).
                     ulong entity = scene.Description(objects[k]).EntityId;
-                    m_drawMerger.Add(group, new MeshPickDrawOffsets(slots[k], boneBase,
-                        EntityTag.Generation(entity), EntityTag.Index(entity) + 1));
+                    m_depthRecords.Add(MergedInstance.From(new MeshPickDrawOffsets(slots[k],
+                        boneBase, EntityTag.Generation(entity), EntityTag.Index(entity) + 1)));
                 }
                 else
                 {
-                    m_drawMerger.Add(group, new MeshDrawOffsets(slots[k], boneBase,
-                        (bones != null) ? bones.Value.PrevBase : 0, 0.0f));
+                    m_depthRecords.Add(MergedInstance.From(new MeshDrawOffsets(slots[k], boneBase,
+                        (bones != null) ? bones.Value.PrevBase : 0, 0.0f)));
                 }
             }
+
+            MergeDepthRun();
         });
         m_sceneDraws += EmitMerged(label, outDraws);
     }

@@ -25,9 +25,18 @@ public sealed class ShaderCheck
         | ShaderFlags.MaterialTable;
 
     public const ShaderFlags SurfaceDepthVertexMask =
+        ShaderFlags.Skinned | ShaderFlags.Instanced | ShaderFlags.AlphaTest | ShaderFlags.Wind
+        | ShaderFlags.MaterialTable;
+
+    public const ShaderFlags SurfaceDepthFragmentMask =
+        ShaderFlags.AlphaTest | ShaderFlags.MaterialTable;
+
+    /// The pick's records hold the entity in the lanes the table's would take, so it binds each
+    /// material's own constants.
+    public const ShaderFlags SurfacePickVertexMask =
         ShaderFlags.Skinned | ShaderFlags.Instanced | ShaderFlags.AlphaTest | ShaderFlags.Wind;
 
-    public const ShaderFlags SurfaceDepthFragmentMask = ShaderFlags.AlphaTest;
+    public const ShaderFlags SurfacePickFragmentMask = ShaderFlags.AlphaTest;
 
     private const string RedefinitionPrefix = "redefinition of '";
 
@@ -350,8 +359,8 @@ public sealed class ShaderCheck
                     SurfaceForwardFragmentMask),
                 (ShaderSource.DepthProgramSuffix, "depth.hlsli", SurfaceDepthVertexMask,
                     SurfaceDepthFragmentMask),
-                (ShaderSource.PickProgramSuffix, "pick.hlsli", SurfaceDepthVertexMask,
-                    SurfaceDepthFragmentMask),
+                (ShaderSource.PickProgramSuffix, "pick.hlsli", SurfacePickVertexMask,
+                    SurfacePickFragmentMask),
             ];
             foreach ((string Suffix, string Pass, ShaderFlags VertexMask, ShaderFlags FragmentMask)
                 pass in passes)
