@@ -29,7 +29,7 @@ public struct ProgrammableStage
     /// The entry point this stage runs: the one it names, else its module's own. Empty when
     /// neither says, which a backend refuses (a module of several entries needs the stage to
     /// choose).
-    public string? ResolvedEntryPoint(IDevice device)
+    public readonly string? ResolvedEntryPoint(IDevice device)
     {
         if (!string.IsNullOrEmpty(EntryPoint))
         {
@@ -40,6 +40,6 @@ public struct ProgrammableStage
     }
 
     /// The same, for a backend that holds the module itself: moduleEntryPoint is its own.
-    public string? ResolvedEntryPoint(string? moduleEntryPoint) =>
+    public readonly string? ResolvedEntryPoint(string? moduleEntryPoint) =>
         string.IsNullOrEmpty(EntryPoint) ? moduleEntryPoint : EntryPoint;
 }

@@ -18,3 +18,4 @@ DLG0010 | Diligent.Behavior      | Error    | A behaviour property's type is not
 DLG0011 | Diligent.Behavior      | Error    | A behaviour property's field cannot be reached
 DLG0012 | Diligent.Behavior      | Error    | Two behaviour properties of a class have one name
 DLG1001 | Diligent.Performance  | Warning  | A no-alloc body allocates
+DLG1002 | Diligent.Correctness   | Error    | A method that may write is called on a read-only reference
