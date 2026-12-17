@@ -1,8 +1,42 @@
-# Performance pass: findings
+# Performance pass
 
-**Status: findings, not started.** Measured or read on 2026-12-15 and 2026-12-16 and kept here for a
-later performance pass. Nothing here is decided; the user chooses what is built and in what order.
-Line numbers are from master at 3cd5e022 unless said otherwise.
+**Status: the draws, the shader pack key and the UI renderer are built on the `performance-pass`
+branch, tested, not yet measured there.** The findings it started from, read or measured on 2026-12-15
+and 2026-12-16, are kept below; their line numbers are from master at 3cd5e022 and their timings from
+the reference branches, not from this one.
+
+## What is built
+
+| Finding | State |
+|---|---|
+| 1 Bind skipping | Built, every draw of every pass. |
+| 2 Depth, shadow and pick draws merged | Built, items and mesh scenes alike (`InstancedDrawMerger`). |
+| 3 Material table | Built for every mesh material path, see below. |
+| 4 Batch kinds | Built for mesh scenes (`MeshRenderer.BatchKinds.cs`), forward, depth and shadows. |
+| 5 Open cases | Built but for textures, which still split draws. |
+| 6 Forward recording chunks | Not built: wants a measurement with merged draws first. |
+| 7 Shader pack key | Fixed, with its test. |
+| 8, 11 UI uploads and allocations | Built: an unchanged batch is not uploaded again. |
+| 9 Box shader early fill | Built. |
+| 10 One UI pipeline | Not built, not decided. |
+| 12 Pipeline config hash | Not built. |
+| 13 Vulkan memory sub-allocation | Not built: wants a measurement first. |
+
+The material table is one storage buffer of 16 byte rows in set one. A draw's instance records carry
+their material's row, so objects whose materials differ by values alone are one draw:
+
+- **Who reads it:** the built-in forward shaders, custom shaders (`LOAD_MATERIAL` from the generated
+  block), the wind effect, instanced sets (the row is in their `InstanceSet` block), and the depth and
+  shadow programs of cut-outs and swaying materials. A shader opts in by declaring `MATERIAL_TABLE` in
+  both stages; one that does not keeps its materials' own buffers and draws as before.
+- **Who does not, by choice:** the pick pass, and the depth draws of instanced sets.
+- **Transparent meshes** join only the draw sorted just before them, so back to front order holds.
+- **Textures** still split draws: each distinct texture set is a bind group, as WebGPU has no bindless.
+
+Custom shaders recook once, as their generated programs gained the variant.
+
+`Code/Tools/perf-scenes.sh` runs the set of scenes to measure; RenderStressTest takes `--masked`,
+`--multi-material`, `--unique` and `--blended`.
 
 ## Requirements for the work
 
@@ -16,16 +50,9 @@ Line numbers are from master at 3cd5e022 unless said otherwise.
 
 ## Reference branches
 
-Each is a reference, not something to merge as is; all three were rebased onto 8fe8bfc1 on
-2026-12-16 with their patches unchanged, and only their tips were tested there.
-
-- `render-draw-merging` (tip 392ba675, on 8fe8bfc1): e2951121 the shader pack key fix, 3cdc9cd4 bind
-  skipping, 392ba675 merged draws, the material table and per-frame kinds. Only the tip was
-  tested, and it covers the mesh scene path only (bind skipping covers both).
-- `gui-fewer-uploads` (b987ae21, on 8fe8bfc1): the UI renderer's uploads.
-- `gui-one-shader` (on `gui-fewer-uploads`): 5c7d4237 the box shader's early fill, which
-  cherry-picks onto master alone; 13a0e695 one UI pipeline, opt-in (on only when the `vg_unified`
-  shaders are passed to `VGRenderer.Initialize`), not decided.
+The timings below come from `render-draw-merging`, `gui-fewer-uploads` and `gui-one-shader`, earlier
+trials that cover fewer paths. `performance-pass` was built apart from them and takes none of their
+commits.
 
 ## Draws
 
