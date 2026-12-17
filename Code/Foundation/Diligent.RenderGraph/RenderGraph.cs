@@ -34,6 +34,19 @@ public sealed class RenderGraph : IDisposable
     /// Per resource: the execution position it takes its final state after, or -1.
     private readonly List<int> m_finalAfter = [];
 
+    // What compiling works in, kept between frames: a graph is compiled every frame, and lists made
+    // anew each time would be garbage every frame.
+
+    /// Per pass: what it reads, and what it writes.
+    private readonly List<List<RGResourceAccess>> m_inputs = [];
+    private readonly List<List<RGResourceAccess>> m_outputs = [];
+    private readonly ReadCoverage m_coverage = new ReadCoverage();
+
+    /// Per pass: the passes that wait for it, and how many it still waits for.
+    private readonly List<List<int>> m_dependents = [];
+    private readonly List<int> m_waitingFor = [];
+    private readonly List<int> m_ready = [];
+
     private readonly BarrierSolver m_barrierSolver = new BarrierSolver();
     private readonly TransientTexturePool? m_texturePool;
 
@@ -168,6 +181,7 @@ public sealed class RenderGraph : IDisposable
         }
 
         BuildResourceReferences();
+        GatherAccesses();
         CullPasses();
         BuildDependencies();
         if (TopologicalSort().IsError)
@@ -809,6 +823,32 @@ public sealed class RenderGraph : IDisposable
         }
     }
 
+    /// Each pass's reads and writes, gathered once for the culling and the ordering.
+    private void GatherAccesses()
+    {
+        ClearEach(m_inputs, m_passes.Count);
+        ClearEach(m_outputs, m_passes.Count);
+        for (int i = 0; i < m_passes.Count; i++)
+        {
+            m_passes[i].GetInputs(m_inputs[i]);
+            m_passes[i].GetOutputs(m_outputs[i]);
+        }
+    }
+
+    /// Empties the first `count` lists, adding those missing; each keeps its capacity.
+    private static void ClearEach<T>(List<List<T>> lists, int count)
+    {
+        while (lists.Count < count)
+        {
+            lists.Add([]);
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            lists[i].Clear();
+        }
+    }
+
     /// Culls everything, then keeps what has to live: passes that said so, passes writing an
     /// imported resource with a final state, and then everything a live pass reads from,
     /// propagated backward until it settles.
@@ -829,18 +869,15 @@ public sealed class RenderGraph : IDisposable
 
         // A pass writing an imported resource that was promised a final state stays: the promise
         // is to whoever owns that resource, not to the graph.
-        List<RGResourceAccess> outputs = [];
-        foreach (RenderGraphPass pass in m_passes)
+        for (int passIndex = 0; passIndex < m_passes.Count; passIndex++)
         {
+            RenderGraphPass pass = m_passes[passIndex];
             if (!pass.IsCulled)
             {
                 continue;
             }
 
-            outputs.Clear();
-            pass.GetOutputs(outputs);
-
-            foreach (RGResourceAccess output in outputs)
+            foreach (RGResourceAccess output in m_outputs[passIndex])
             {
                 if (!output.Handle.IsValid
                     || (output.Handle.Index >= (uint)m_resources.Count))
@@ -859,23 +896,18 @@ public sealed class RenderGraph : IDisposable
 
         // Backward propagation: a live pass keeps alive whichever upstream writers produced what
         // it reads, and those keep their own upstreams, until nothing changes.
-        List<RGResourceAccess> inputs = [];
-        List<RGResourceAccess> candidateOutputs = [];
         bool changed = true;
         while (changed)
         {
             changed = false;
-            foreach (RenderGraphPass pass in m_passes)
+            for (int passIndex = 0; passIndex < m_passes.Count; passIndex++)
             {
-                if (pass.IsCulled)
+                if (m_passes[passIndex].IsCulled)
                 {
                     continue;
                 }
 
-                inputs.Clear();
-                pass.GetInputs(inputs);
-
-                foreach (RGResourceAccess input in inputs)
+                foreach (RGResourceAccess input in m_inputs[passIndex])
                 {
                     if (!input.Handle.IsValid
                         || (input.Handle.Index >= (uint)m_resources.Count))
@@ -891,12 +923,9 @@ public sealed class RenderGraph : IDisposable
                             continue;
                         }
 
-                        candidateOutputs.Clear();
-                        candidate.GetOutputs(candidateOutputs);
-
                         // The resource's own mip and layer counts: a range's count of 0 means "to
                         // the end", which the default of one mip read as nothing past mip 0.
-                        if (AnyOverlap(candidateOutputs, input))
+                        if (AnyOverlap(m_outputs[i], input))
                         {
                             candidate.IsCulled = false;
                             changed = true;
@@ -917,21 +946,6 @@ public sealed class RenderGraph : IDisposable
     {
         int passCount = m_passes.Count;
 
-        // Each live pass's accesses, gathered once.
-        List<List<RGResourceAccess>> inputs = [];
-        List<List<RGResourceAccess>> outputs = [];
-        ReadCoverage coverage = new ReadCoverage();
-        for (int i = 0; i < passCount; i++)
-        {
-            inputs.Add([]);
-            outputs.Add([]);
-            if (!m_passes[i].IsCulled)
-            {
-                m_passes[i].GetInputs(inputs[i]);
-                m_passes[i].GetOutputs(outputs[i]);
-            }
-        }
-
         for (int passIndex = 0; passIndex < passCount; passIndex++)
         {
             RenderGraphPass pass = m_passes[passIndex];
@@ -940,7 +954,7 @@ public sealed class RenderGraph : IDisposable
                 continue;
             }
 
-            foreach (RGResourceAccess read in inputs[passIndex])
+            foreach (RGResourceAccess read in m_inputs[passIndex])
             {
                 if (!IsTrackedAccess(read))
                 {
@@ -950,17 +964,17 @@ public sealed class RenderGraph : IDisposable
                 // Every writer it reads from, nearest first, until each subresource it reads has
                 // its last one: a range written in parts by several passes (a cascade per layer, a
                 // mip each) orders the reader after all of them, not after the nearest alone.
-                CoverageOf(read, coverage);
-                for (int j = passIndex - 1; (j >= 0) && (coverage.Left > 0); j--)
+                CoverageOf(read, m_coverage);
+                for (int j = passIndex - 1; (j >= 0) && (m_coverage.Left > 0); j--)
                 {
-                    if (!m_passes[j].IsCulled && Cover(coverage, outputs[j], read))
+                    if (!m_passes[j].IsCulled && Cover(m_coverage, m_outputs[j], read))
                     {
                         AddDependencyIfNew(pass, new PassHandle((uint)j));
                     }
                 }
             }
 
-            foreach (RGResourceAccess write in outputs[passIndex])
+            foreach (RGResourceAccess write in m_outputs[passIndex])
             {
                 if (!IsTrackedAccess(write))
                 {
@@ -974,8 +988,8 @@ public sealed class RenderGraph : IDisposable
                         continue;
                     }
 
-                    bool wrote = AnyOverlap(outputs[j], write);
-                    if (wrote || AnyOverlap(inputs[j], write))
+                    bool wrote = AnyOverlap(m_outputs[j], write);
+                    if (wrote || AnyOverlap(m_inputs[j], write))
                     {
                         AddDependencyIfNew(pass, new PassHandle((uint)j));
                     }
@@ -1098,11 +1112,11 @@ public sealed class RenderGraph : IDisposable
         m_executionOrder.Clear();
         int passCount = m_passes.Count;
 
-        int[] inDegree = new int[passCount];
-        List<List<int>> adjacency = [];
+        ClearEach(m_dependents, passCount);
+        m_waitingFor.Clear();
         for (int i = 0; i < passCount; i++)
         {
-            adjacency.Add([]);
+            m_waitingFor.Add(0);
         }
 
         for (int i = 0; i < passCount; i++)
@@ -1117,34 +1131,34 @@ public sealed class RenderGraph : IDisposable
             {
                 if (dependency.IsValid && (dependency.Index < (uint)passCount))
                 {
-                    adjacency[(int)dependency.Index].Add(i);
-                    inDegree[i]++;
+                    m_dependents[(int)dependency.Index].Add(i);
+                    m_waitingFor[i]++;
                 }
             }
         }
 
-        List<int> queue = [];
+        m_ready.Clear();
         for (int i = 0; i < passCount; i++)
         {
-            if (!m_passes[i].IsCulled && (inDegree[i] == 0))
+            if (!m_passes[i].IsCulled && (m_waitingFor[i] == 0))
             {
-                queue.Add(i);
+                m_ready.Add(i);
             }
         }
 
-        while (queue.Count > 0)
+        while (m_ready.Count > 0)
         {
-            int node = queue[0];
-            queue.RemoveAt(0);
+            int node = m_ready[0];
+            m_ready.RemoveAt(0);
 
             m_executionOrder.Add(node);
             m_passes[node].ExecutionOrder = m_executionOrder.Count - 1;
 
-            foreach (int neighbour in adjacency[node])
+            foreach (int neighbour in m_dependents[node])
             {
-                if (--inDegree[neighbour] == 0)
+                if (--m_waitingFor[neighbour] == 0)
                 {
-                    queue.Add(neighbour);
+                    m_ready.Add(neighbour);
                 }
             }
         }

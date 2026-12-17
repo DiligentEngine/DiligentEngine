@@ -138,6 +138,9 @@ Found by reading the code, not a full audit.
     includes a buffer growing mid-frame, so the likely costs are hitches while loading or growing
     and the driver's `maxMemoryAllocationCount`. The usual answer is sub-allocating from larger
     blocks; unmeasured, and the largest of the three to change.
+14. **The render graph's compile made its lists anew every frame**: each pass's reads and writes,
+    and the ordering's working lists. Fixed: they are kept between frames and gathered once, with a
+    test that compiling again allocates nothing.
 
 Suggested order for the allocations: 12 (small), then 11 with the UI upload work, then 13 only if a
 measurement supports it.
