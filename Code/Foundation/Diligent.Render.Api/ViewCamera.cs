@@ -44,4 +44,29 @@ public struct ViewCamera
 
     /// Row vector, so the view applies FIRST.
     public readonly Float4x4 ViewProjection => View * Projection;
+
+    /// The world ray under `point` on this view, the point 0 to 1 across and down from the view's
+    /// top left: from the near plane, its direction unit length, perspective or orthographic
+    /// alike. `reach` is how far it runs to the far plane. A point outside 0 to 1 (over a letterbox
+    /// bar) is a ray outside the view. Ask an UNJITTERED camera, as a pointer sees it.
+    public readonly Ray RayThrough(Float2 point, out float reach)
+    {
+        Float4x4 inverse = Math.Inverse(ViewProjection);
+        float ndcX = (point.X * 2.0f) - 1.0f;
+        float ndcY = 1.0f - (point.Y * 2.0f);
+        Float3 origin = Unproject(inverse, ndcX, ndcY, Diligent.Core.Projection.NdcDepthNear);
+        Float3 along = Unproject(inverse, ndcX, ndcY, Diligent.Core.Projection.NdcDepthFar) - origin;
+        reach = Math.Length(along);
+        return new Ray(origin, (reach > 0.0f) ? (along / reach) : new Float3(0.0f, 0.0f, 1.0f));
+    }
+
+    /// The same, without how far it reaches.
+    public readonly Ray RayThrough(Float2 point) => RayThrough(point, out _);
+
+    private static Float3 Unproject(Float4x4 inverse, float x, float y, float depth)
+    {
+        Float4 clip = new Float4(x, y, depth, 1.0f) * inverse;
+        float w = (clip.W != 0.0f) ? clip.W : 1.0f;
+        return new Float3(clip.X / w, clip.Y / w, clip.Z / w);
+    }
 }

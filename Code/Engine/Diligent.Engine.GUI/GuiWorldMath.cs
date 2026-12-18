@@ -23,13 +23,9 @@ public static class GuiWorldMath
     public static void GuiPointerRay(ViewCamera camera, Float2 pointer, Float2 viewSize,
         out Float3 origin, out Float3 direction)
     {
-        Float4x4 inverse = Math.Inverse(camera.ViewProjection);
-        float ndcX = ((pointer.X / viewSize.X) * 2.0f) - 1.0f;
-        float ndcY = 1.0f - ((pointer.Y / viewSize.Y) * 2.0f);
-
-        origin = Unproject(inverse, ndcX, ndcY, Projection.NdcDepthNear);
-        Float3 far = Unproject(inverse, ndcX, ndcY, Projection.NdcDepthFar);
-        direction = Math.Normalized(far - origin);
+        Ray ray = camera.RayThrough(new Float2(pointer.X / viewSize.X, pointer.Y / viewSize.Y));
+        origin = ray.Origin;
+        direction = ray.Direction;
     }
 
     /// The ray against a panel of `sizeMeters` in the plane of `panelWorld`, which its world right
@@ -119,13 +115,5 @@ public static class GuiWorldMath
         }
 
         return placement;
-    }
-
-    private static Float3 Unproject(Float4x4 inverse, float ndcX, float ndcY, float z)
-    {
-        // Row vectors, so the point goes on the left.
-        Float4 clip = new Float4(ndcX, ndcY, z, 1.0f) * inverse;
-        float w = (clip.W != 0.0f) ? clip.W : 1.0f;
-        return new Float3(clip.X / w, clip.Y / w, clip.Z / w);
     }
 }

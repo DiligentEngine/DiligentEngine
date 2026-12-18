@@ -968,6 +968,9 @@ public sealed class RenderSubsystem : Subsystem, ISceneObserver, ISceneRenderer,
             {
                 clearColor = cameraClear;
                 cameraEntity = picked;
+
+                // A game's view ray goes through it.
+                scene.GetSystem<CameraComponentManager>()?.SetDrawnCamera(camera);
             }
         }
 
