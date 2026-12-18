@@ -18,7 +18,7 @@
        entry, the app's Gradle project and SDL's Java glue. The targets find each in the package
        or, in the checkout, in its own place. -->
   <ItemGroup>
-    <None Update="android/Diligent.Player.Android.props;android/Diligent.Player.Android.targets"
+    <None Update="android/Diligent.Player.Android.props;android/Diligent.Player.Android.targets;android/Diligent.Android.props;android/Diligent.Android.targets"
           Pack="true" PackagePath="build/" />
     <None Update="native/AndroidMain.c" Pack="true" PackagePath="native/" />
     <!-- Its own Include, so each file's folder is counted from app/ rather than the project's. A

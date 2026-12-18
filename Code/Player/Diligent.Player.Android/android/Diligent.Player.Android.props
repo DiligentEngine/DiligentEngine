@@ -5,30 +5,16 @@
        Android player imports it from the checkout when the engine is its source. It applies to a
        build for linux-bionic-arm64 (`dotnet publish -r linux-bionic-arm64`) and to nothing else.
 
-       The player is one shared library, libmain.so, compiled ahead of time: SDL's Java activity
-       loads it and calls SDL_main, and there is no .NET runtime on the phone to load assemblies
-       into. linux-bionic is not a target NativeAOT supports, so it is asked for twice
-       (DisableUnsupportedError) and built from the runtime pack. Its framework is Linux's build,
-       which is why RunningSystem.IsAndroid exists and why nothing here may reach OpenSSL.
+       What any program built for a phone needs is Diligent.Android.props; the player's own part
+       is that it is one shared library, libmain.so: SDL's Java activity loads it and calls
+       SDL_main. -->
 
-       The compiler and linker are the Android NDK's, at ANDROID_NDK_HOME, for API 33, the app's
-       floor. NativeAOT compiles for the operating system it runs on, so the NDK named is its Linux
-       host build. -->
+  <Import Project="$(MSBuildThisFileDirectory)Diligent.Android.props" />
 
   <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'linux-bionic-arm64'">
-    <PublishAot>true</PublishAot>
     <NativeLib>Shared</NativeLib>
-    <SelfContained>true</SelfContained>
-    <DisableUnsupportedError>true</DisableUnsupportedError>
-    <PublishAotUsingRuntimePack>true</PublishAotUsingRuntimePack>
-    <InvariantGlobalization>true</InvariantGlobalization>
     <!-- NativeAOT names a shared library lib$(TargetName).so, and SDL's activity loads libmain.so. -->
     <TargetName>main</TargetName>
-
-    <_DiligentNdkTools>$(ANDROID_NDK_HOME)/toolchains/llvm/prebuilt/linux-x86_64</_DiligentNdkTools>
-    <CppCompilerAndLinker Condition="'$(CppCompilerAndLinker)' == ''">$(_DiligentNdkTools)/bin/aarch64-linux-android33-clang</CppCompilerAndLinker>
-    <SysRoot Condition="'$(SysRoot)' == ''">$(_DiligentNdkTools)/sysroot</SysRoot>
-    <ObjCopyName Condition="'$(ObjCopyName)' == ''">$(_DiligentNdkTools)/bin/llvm-objcopy</ObjCopyName>
   </PropertyGroup>
 
 </Project>

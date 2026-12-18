@@ -1,0 +1,29 @@
+<Project>
+
+  <!-- WHAT ANY EXECUTABLE BUILT FOR A PHONE NEEDS, the Android player and the engine's test suites
+       run there (Code/Tools/android-tests.sh) alike. It applies to a build for linux-bionic-arm64
+       (`dotnet publish -r linux-bionic-arm64`) and to nothing else.
+
+       A phone has no .NET runtime to load assemblies into, so the program is compiled ahead of
+       time. linux-bionic is not a target NativeAOT supports, so it is asked for twice
+       (DisableUnsupportedError) and built from the runtime pack. Its framework is Linux's build,
+       which is why RunningSystem.IsAndroid exists and why nothing here may reach OpenSSL.
+
+       The compiler and linker are the Android NDK's, at ANDROID_NDK_HOME, for API 33, the app's
+       floor. NativeAOT compiles for the operating system it runs on, so the NDK named is its Linux
+       host build. -->
+
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'linux-bionic-arm64'">
+    <PublishAot>true</PublishAot>
+    <SelfContained>true</SelfContained>
+    <DisableUnsupportedError>true</DisableUnsupportedError>
+    <PublishAotUsingRuntimePack>true</PublishAotUsingRuntimePack>
+    <InvariantGlobalization>true</InvariantGlobalization>
+
+    <_DiligentNdkTools>$(ANDROID_NDK_HOME)/toolchains/llvm/prebuilt/linux-x86_64</_DiligentNdkTools>
+    <CppCompilerAndLinker Condition="'$(CppCompilerAndLinker)' == ''">$(_DiligentNdkTools)/bin/aarch64-linux-android33-clang</CppCompilerAndLinker>
+    <SysRoot Condition="'$(SysRoot)' == ''">$(_DiligentNdkTools)/sysroot</SysRoot>
+    <ObjCopyName Condition="'$(ObjCopyName)' == ''">$(_DiligentNdkTools)/bin/llvm-objcopy</ObjCopyName>
+  </PropertyGroup>
+
+</Project>
