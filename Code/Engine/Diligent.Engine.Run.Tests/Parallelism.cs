@@ -1,4 +1,5 @@
-using Xunit;
+using Xunit.Sdk;
+using Xunit.v3;
 
 // THE SUITE RUNS SERIAL, assembly wide, and it is three separate reasons rather than a
 // convenience.
@@ -18,4 +19,4 @@ using Xunit;
 //
 // THE SAVES WRITE TO A SCRATCH FOLDER under the suite's working directory, and two cases sharing
 // a folder is a flake waiting to happen.
-[assembly: CollectionBehavior(DisableTestParallelization = true)]
+[assembly: Parallelization(Mode = ParallelMode.None)]

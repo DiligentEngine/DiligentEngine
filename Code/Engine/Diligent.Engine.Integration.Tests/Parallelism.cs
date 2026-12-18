@@ -1,4 +1,5 @@
-using Xunit;
+using Xunit.Sdk;
+using Xunit.v3;
 
 // THE SUITE RUNS SERIAL, assembly wide, and Jolt is the reason: its allocator, factory and type
 // registry are PROCESS WIDE, and two worlds standing up and tearing down at once free its temp
@@ -9,4 +10,4 @@ using Xunit;
 // The engine's own physics suites use a collection for this; an assembly attribute is the same
 // thing for a suite this small, and it also keeps the animation cases, which stand up their own
 // contexts and subsystems, from overlapping.
-[assembly: CollectionBehavior(DisableTestParallelization = true)]
+[assembly: Parallelization(Mode = ParallelMode.None)]

@@ -1,4 +1,6 @@
 using Xunit;
+using Xunit.Sdk;
+using Xunit.v3;
 
 // These suites each stand up REAL devices, and one of them arms the PROCESS WIDE profiler:
 // GpuProfileProbeTests installs a global profiler and then asserts that every GPU pass of frame
@@ -9,4 +11,4 @@ using Xunit;
 //
 // Serialising the assembly also keeps three backends' devices from being created at once, which
 // is what the DX12 suites needed for the debug layer.
-[assembly: CollectionBehavior(DisableTestParallelization = true)]
+[assembly: Parallelization(Mode = ParallelMode.None)]

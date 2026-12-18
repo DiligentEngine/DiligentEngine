@@ -1,4 +1,6 @@
 using Xunit;
+using Xunit.Sdk;
+using Xunit.v3;
 
 // SERIAL, for the whole assembly, which is not a convenience.
 //
@@ -10,4 +12,4 @@ using Xunit;
 //
 // The global logger the layer drains into is process wide for the same reason, so this settles
 // both. The WebGPU suites could get away with a collection per hazard; this one cannot.
-[assembly: CollectionBehavior(DisableTestParallelization = true)]
+[assembly: Parallelization(Mode = ParallelMode.None)]

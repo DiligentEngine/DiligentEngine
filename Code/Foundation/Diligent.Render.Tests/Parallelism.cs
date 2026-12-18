@@ -1,4 +1,6 @@
 using Xunit;
+using Xunit.Sdk;
+using Xunit.v3;
 
 // THE ASSEMBLY IS SERIALISED, because the collection could not keep up with the suite.
 //
@@ -22,4 +24,4 @@ using Xunit;
 //
 // SharedGlobals is left in place: it still documents which globals are shared and why, and its
 // ordering is now subsumed by this rather than contradicted.
-[assembly: CollectionBehavior(DisableTestParallelization = true)]
+[assembly: Parallelization(Mode = ParallelMode.None)]
