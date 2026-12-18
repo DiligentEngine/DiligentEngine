@@ -170,7 +170,7 @@ public static class Program
         host.Plan(hostPlan, rebuild);
         Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"cook plan (host): {hostPlan.Dirty.Count} dirty, {hostPlan.UpToDate} up to date, "
-            + $"{hostPlan.Orphans.Count} orphan(s), {hostPlan.Unbuildable} without builders, "
+            + $"{hostPlan.Orphans.Count} orphan(s), {hostPlan.Staged} staged, {hostPlan.Unbuildable} without builders, "
             + $"{hostPlan.Unreadable} unreadable"));
         if (dryRun && hostOnly)
         {

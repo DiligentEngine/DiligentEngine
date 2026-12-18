@@ -184,6 +184,10 @@ public static class PipelineRegistration
         // The behaviour class cook: a game's own C# project built, described and written
         // as the class an entity's slot names (decision 34's third part).
         _ = registry.Register(new BehaviorClassAssetBuilder());
+
+        // Scenes and prefabs are not built: their streams ship as the sources hold them.
+        registry.RegisterStaged(typeof(SceneDocument));
+        registry.RegisterStaged(typeof(PrefabDocument));
     }
 
     /// What the pipeline makes once an import has landed, beyond what the importer itself made: a

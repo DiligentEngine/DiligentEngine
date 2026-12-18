@@ -307,7 +307,15 @@ public sealed partial class CookDriver
         IAssetBuilder? builder = m_builders.FindByTypeName(instance.TypeName);
         if (builder == null)
         {
-            plan.Unbuildable++;
+            if (m_builders.IsStaged(instance.TypeName))
+            {
+                plan.Staged++;
+            }
+            else
+            {
+                plan.Unbuildable++;
+            }
+
             return;
         }
 

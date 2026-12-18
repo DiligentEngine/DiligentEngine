@@ -20,9 +20,13 @@ public sealed class CookPlan
     /// being neither reached nor cooked before.
     public int HeldBack;
 
-    /// Instances with no registered builder, which is information rather than a problem: a project
-    /// holds plenty of things nothing cooks (scenes and prefabs are staged, not built).
+    /// Instances of a type no builder builds and none stages as it is: nothing can cook them, and
+    /// an export ships without them.
     public int Unbuildable;
+
+    /// Instances of a type staged as it is rather than built (scenes and prefabs: their streams
+    /// ship as the sources hold them; BuilderRegistry.RegisterStaged).
+    public int Staged;
 
     /// Instances with a builder whose source did not read (an unknown type, another data version,
     /// not an asset): they cannot cook, and an export would ship without them.

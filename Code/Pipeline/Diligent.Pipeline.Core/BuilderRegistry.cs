@@ -19,7 +19,26 @@ public sealed class BuilderRegistry
 
     private ulong m_nextKey = 1;
 
+    /// The names of the source types staged as they are rather than built.
+    private readonly List<string> m_staged = [];
+
     public int Count => m_builders.Count;
+
+    /// Names a source type that ships as its source holds it rather than through a builder (a
+    /// scene or prefab document, whose stream an export stages as it is): the cook counts its
+    /// instances as staged, not as sources nothing can build.
+    public void RegisterStaged(Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        string name = type.FullName ?? string.Empty;
+        if ((name.Length > 0) && !m_staged.Contains(name))
+        {
+            m_staged.Add(name);
+        }
+    }
+
+    /// Whether the source type named `typeName` is staged as it is (RegisterStaged).
+    public bool IsStaged(string typeName) => m_staged.Contains(typeName);
 
     /// Registers the builder; its key for Unregister (0, nothing added, for null).
     public ulong Register(IAssetBuilder? builder)
