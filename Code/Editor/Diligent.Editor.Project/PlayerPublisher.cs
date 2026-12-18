@@ -82,13 +82,7 @@ public sealed class PublishedPlayer : IPlayerPublisher
             PlayerProject.RuntimeIdentifier(preset.Platform), outDirectory, TimeoutSeconds);
         if (!published.Succeeded)
         {
-            foreach (BehaviorBuildDiagnostic diagnostic in published.Diagnostics)
-            {
-                GlobalLogger.Log((diagnostic.Severity == BehaviorBuildSeverity.Error)
-                    ? LogLevel.Error
-                    : LogLevel.Warning, $"Export: {diagnostic}");
-            }
-
+            // The publish logged every diagnostic at its source line.
             refusal = $"the player did not build ({published.Diagnostics.Count} diagnostic(s), see the log)";
             return false;
         }

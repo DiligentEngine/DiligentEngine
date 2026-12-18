@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using Diligent.Core.Logging;
 
 namespace Diligent.Behavior.Pipeline;
 
@@ -144,18 +143,8 @@ public static class BehaviorProjectCache
         BehaviorBuildResult build = BehaviorProjectBuilder.Build(projectPath, "Debug");
         if (!build.Succeeded)
         {
-            // EVERY DIAGNOSTIC, AT ITS SOURCE LINE: this is the half of decision 34 an author
-            // sees, and a cook saying only "the build failed" would leave them to find out why
-            // somewhere else.
-            foreach (BehaviorBuildDiagnostic diagnostic in build.Diagnostics)
-            {
-                GlobalLogger.Log(
-                    (diagnostic.Severity == BehaviorBuildSeverity.Error)
-                        ? LogLevel.Error
-                        : LogLevel.Warning,
-                    $"Behavior: {diagnostic}");
-            }
-
+            // The build logged every diagnostic at its source line, so the cook's fault need only
+            // say it failed.
             return new BehaviorAssemblyDescription
             {
                 Fault = $"the build failed with {build.Diagnostics.Count} diagnostic(s)",

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using Diligent.Core.Logging;
 
 namespace Diligent.Behavior.Pipeline;
 
@@ -84,17 +83,7 @@ public static class BehaviorProjectHost
         fault = string.Empty;
         if (!build.Succeeded)
         {
-            // EVERY DIAGNOSTIC AT ITS SOURCE LINE: an author whose game does not compile must read
-            // why in the editor, not hunt for it.
-            foreach (BehaviorBuildDiagnostic diagnostic in build.Diagnostics)
-            {
-                GlobalLogger.Log(
-                    (diagnostic.Severity == BehaviorBuildSeverity.Error)
-                        ? LogLevel.Error
-                        : LogLevel.Warning,
-                    $"Behavior: {diagnostic}");
-            }
-
+            // The build logged every diagnostic at its source line.
             fault = $"the project's code did not build ({build.Diagnostics.Count} diagnostic(s))";
             return null;
         }

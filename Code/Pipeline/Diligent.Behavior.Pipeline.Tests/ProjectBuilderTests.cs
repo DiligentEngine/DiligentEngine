@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using Diligent.Core.Logging;
 using Xunit;
 
 namespace Diligent.Behavior.Pipeline.Tests;
@@ -93,6 +95,40 @@ public class ProjectBuilderTests
         Assert.StartsWith("CS", error.Code, StringComparison.Ordinal);
     }
 
+    /// A build that succeeds with a warning says what the warning is, at its source line, not only
+    /// how many there were.
+    [Fact]
+    public void ABuildThatSucceedsLogsItsWarnings()
+    {
+        string root = Fresh("warns");
+        string project = WriteProject(root, "Game", string.Join('\n',
+        [
+            "public sealed class Turret",
+            "{",
+            "    public void Fire() { int unused = 0; }",
+            "}",
+        ]));
+
+        CaptureLogger capture = new CaptureLogger();
+        GlobalLogger.Init(capture);
+        BehaviorBuildResult result;
+        try
+        {
+            result = BehaviorProjectBuilder.Build(project, "Debug", Path.Combine(root, "out"),
+                BehaviorProjectBuilder.DefaultTimeoutSeconds, TestContext.Current.CancellationToken);
+        }
+        finally
+        {
+            GlobalLogger.Shutdown();
+        }
+
+        Assert.True(result.Succeeded, result.Output);
+        BehaviorBuildDiagnostic warning = Assert.Single(result.Diagnostics);
+        Assert.Equal(BehaviorBuildSeverity.Warning, warning.Severity);
+        Assert.Contains(capture.Warnings, line => line.Contains(warning.Code, StringComparison.Ordinal)
+            && line.Contains("Behavior.cs", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void AMissingProjectIsRefusedWithoutRunningABuild()
     {
@@ -120,6 +156,29 @@ public class ProjectBuilderTests
 
         Directory.CreateDirectory(path);
         return path;
+    }
+
+    /// The warnings logged while it is the global logger.
+    private sealed class CaptureLogger : ILogger
+    {
+        public LogLevel MinimumLogLevel { get; set; } = LogLevel.Trace;
+
+        public string Name => "capture";
+
+        public List<string> Warnings { get; } = [];
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Write(LogLevel logLevel, ReadOnlySpan<char> message)
+        {
+            if (logLevel == LogLevel.Warning)
+            {
+                lock (Warnings)
+                {
+                    Warnings.Add(message.ToString());
+                }
+            }
+        }
     }
 
     /// A game-shaped project: one source file, nothing referenced, the engine's own target

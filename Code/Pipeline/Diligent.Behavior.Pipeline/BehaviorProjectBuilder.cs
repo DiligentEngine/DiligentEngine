@@ -303,6 +303,17 @@ public static class BehaviorProjectBuilder
             $"Behavior: {command[0]} of '{label}' "
             + $"{(succeeded ? "succeeded" : "failed")} with {diagnostics.Count} diagnostic(s)");
 
+        // Every diagnostic at its source line, whatever the outcome: an author whose game does not
+        // compile reads why in the editor, and a warning in a build that succeeded is read too.
+        foreach (BehaviorBuildDiagnostic diagnostic in diagnostics)
+        {
+            GlobalLogger.Log(
+                (diagnostic.Severity == BehaviorBuildSeverity.Error)
+                    ? LogLevel.Error
+                    : LogLevel.Warning,
+                $"Behavior: {diagnostic}");
+        }
+
         return new BehaviorBuildResult
         {
             Succeeded = succeeded,
