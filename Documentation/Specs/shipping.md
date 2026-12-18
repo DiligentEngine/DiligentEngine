@@ -360,8 +360,9 @@ project went (see S3 below). What follows is S2 as built.
   unloads the project's own packages and their code, checks the old context gone, loads the new
   and restores the scenes. Unsaved edits survive and the page stays dirty.
 - **The check waits for the old code to go** for up to 60 frames, checking every 3. Code still
-  held after that loads the new code beside the old and says so; with no unsaved page it reopens
-  the project instead. On NativeSample every reload now unloads.
+  held after that loads the new code beside the old and says so; the old stays in memory until
+  the project closes. A reload never reopens the project: that stopped the MCP host with it, and
+  `code_reload`'s agent never heard back. On NativeSample every reload now unloads.
 - **What held the old code,** each found with a dump: a scene that kept the records it read
   before the code loaded beside the live components (a restore read the saved values back over an
   edit), so the editor now resolves a scene's records when a package's manager joins it; the mesh

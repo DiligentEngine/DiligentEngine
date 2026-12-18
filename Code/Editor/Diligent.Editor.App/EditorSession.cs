@@ -1027,12 +1027,10 @@ public sealed class EditorSession : IDisposable
     }
 
     /// The old code checked gone, then the new put in and the scenes restored. Code still held
-    /// means something keeps a type of it: the project reopens, which lets go of everything,
-    /// unless a page has unsaved edits, which reopening would take with it; then the new code
-    /// loads beside the old, which stays in memory until the project reopens.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Editor only: reopening loads the project's code at run time, and the "
-            + "editor is never trimmed or compiled ahead of time.")]
+    /// means something keeps a type of it, which is a leak to fix where it is: the new code loads
+    /// beside the old all the same, and the old stays in memory until the project closes. The
+    /// reload always ends here, in the project it began in, so whoever asked for it (code_reload's
+    /// agent among them) hears how it went.
     private void FinishReplacingCode(EditorProject project, EditorContext context,
         List<string> parts, BehaviorBuildResult build,
         List<(Scene Scene, SceneSnapshot Snapshot)> scenes, BehaviorAssemblyHost? old)
@@ -1041,22 +1039,9 @@ public sealed class EditorSession : IDisposable
         if (held)
         {
             GlobalLogger.Log(LogLevel.Warning,
-                $"Editor: the project's code did not unload: something still holds one of its types");
-            if (!AnyPageDirty(context))
-            {
-                GlobalLogger.Log(LogLevel.Warning,
-                    $"Editor: the old code is still held, so the project reopens to load the new");
-                string directory = project.Directory;
-                AnswerReload(true, "the old code was still held, so the project reopened with the new");
-                Close();
-                _ = Open(directory);
-                return;
-            }
-
-            GlobalLogger.Log(LogLevel.Warning,
-                $"Editor: the old code is still held; the new code loads beside it, and the old goes when the project reopens (save first)");
+                $"Editor: the project's old code did not unload: something still holds one of its types. The new code loads beside it; the old stays in memory until the project closes");
             context.Notify(NoticeKind.Warning,
-                "The project's old code is still held in memory. Save, then reopen the project to let it go.");
+                "The project's old code is still held in memory. It goes when the project closes.");
         }
         else
         {
@@ -1068,7 +1053,7 @@ public sealed class EditorSession : IDisposable
         GlobalLogger.Log(LogLevel.Information, $"Editor: the project's code reloaded");
         m_replacing = false;
         AnswerReload(true, held
-            ? "the new code loaded beside the old, which is still held until the project reopens"
+            ? "the new code loaded beside the old, which something still holds until the project closes"
             : "the project's code reloaded");
         StartQueuedReload();
     }
@@ -1085,19 +1070,6 @@ public sealed class EditorSession : IDisposable
 
         _ = context.Tasks.Submit("Wait a frame", _ => Result.Ok,
             _ => AfterFrames(context, frames - 1, next));
-    }
-
-    private static bool AnyPageDirty(EditorContext context)
-    {
-        foreach (EditorPage page in context.OpenPages)
-        {
-            if (page.IsDirty)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// Every Game tab's run stopped, then every live scene captured (SceneSnapshot): serialized,
