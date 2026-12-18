@@ -319,9 +319,9 @@ public sealed partial class EditorProject : IDisposable
             ProjectSeed.UpgradeToQualityLevels(project, msaaBeforeLevels);
         }
 
-        // An older project's files, flat under Sources/ with its code among them, into their
-        // groups' folders, code under Code/.
-        PlaceFilesAtOpen(project);
+        // An older project's files go into their groups' folders once the host has registered
+        // the types they are read as (PlaceAllFiles): not here, before the pipeline's and the
+        // plugins' types are known.
         EnableLanguagesInUse(project);
         return project;
     }

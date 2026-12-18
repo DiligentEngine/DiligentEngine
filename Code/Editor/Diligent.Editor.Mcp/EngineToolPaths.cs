@@ -111,6 +111,9 @@ public sealed class ProjectOwner
         McpPluginServices? tools = PluginTools;
         Plugins = new ToolPlugins(HostRole.Mcp, project, PluginParts, PluginRegistries,
             host => tools?.Attach(host));
+
+        // Every type the project's files are read as is registered now.
+        project.PlaceAllFiles();
         session.Project = project;
         session.PluginParts = PluginParts;
         session.Plugins = Plugins.Host;

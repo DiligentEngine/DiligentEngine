@@ -108,7 +108,7 @@ public sealed class ProjectFilePlacementTests
     /// too. Opened, each file moves into its group's folder, code under Code/, and its asset
     /// follows (id kept, the import ledger's origin carried); a folder already at Sources/Code,
     /// which Code/ would hide, is renamed and the asset naming a file in it follows; opening again
-    /// moves nothing more.
+    /// moves nothing more. The host places them (PlaceAllFiles) once its types are registered.
     [Fact]
     public void AnOlderProjectsFilesMoveIntoTheirGroupsFoldersWhenItOpens()
     {
@@ -150,6 +150,7 @@ public sealed class ProjectFilePlacementTests
         {
             using EditorProject? project = EditorProject.Open(dir);
             Assert.NotNull(project);
+            project.PlaceAllFiles();
             ContentDatabase db = project.SourceDb;
             Assert.Equal("Code/Hero.ad", FileNameOf(db.GetInstance(heroId)));
             Assert.True(FileSystem.FileExists(IoPath.Join(code, "Hero.ad")));
@@ -180,6 +181,7 @@ public sealed class ProjectFilePlacementTests
         // Again: nothing left to move.
         using EditorProject? again = EditorProject.Open(dir);
         Assert.NotNull(again);
+        again.PlaceAllFiles();
         Assert.Equal("Code/Hero.ad", FileNameOf(again.SourceDb.GetInstance(heroId)));
         Assert.Equal(0, again.PlaceInGroupFolders(
             [again.SourceDb.GetInstance(heroId)!, again.SourceDb.GetInstance(tilesId)!]));
@@ -226,6 +228,7 @@ public sealed class ProjectFilePlacementTests
         CountedAsset.Made = 0;
         using EditorProject? reopened = EditorProject.Open(dir);
         Assert.NotNull(reopened);
+        reopened.PlaceAllFiles();
         Assert.True(FileSystem.FileExists(IoPath.Join(sources, "Art", "Lone.png")),
             "the named one was placed");
         Assert.Equal("Art/Lone.png", FileNameOf(reopened.SourceDb.GetInstance(loneId)));
@@ -238,6 +241,38 @@ public sealed class ProjectFilePlacementTests
         Assert.Equal(20, all.Count);
         Assert.Equal(0, reopened.PlaceInGroupFolders(all.ToArray()));
         Assert.Equal(0, CountedAsset.Made);
+    }
+
+    /// Opening a project reads no asset and moves no file: its assets' types may not be registered
+    /// yet (a plugin's, the pipeline's), and an asset of an unknown type does not read. The host
+    /// places the files once they are.
+    [Fact]
+    public void OpeningReadsNoAssetAndTheHostPlacesTheFiles()
+    {
+        Register();
+        using Scratch scratch = new Scratch("scratch_editor_place_on_open");
+        string dir = scratch.Path;
+        Assert.True(EditorProject.Create(dir, "P").IsOk);
+        string sources = IoPath.Join(dir, ProjectLayout.SourcesDir);
+        Guid loneId;
+        {
+            using EditorProject? project = EditorProject.Open(dir);
+            Assert.NotNull(project);
+            Group? art = project.SourceDb.RootGroup.CreateGroup("Art");
+            loneId = Add(art, "Lone", new CountedAsset(), "Lone.png");
+            WriteText(IoPath.Join(sources, "Lone.png"), "png");
+        }
+
+        CountedAsset.Made = 0;
+        using EditorProject? reopened = EditorProject.Open(dir);
+        Assert.NotNull(reopened);
+        Assert.Equal(0, CountedAsset.Made);
+        Assert.True(FileSystem.FileExists(IoPath.Join(sources, "Lone.png")));
+
+        reopened.PlaceAllFiles();
+        Assert.True(CountedAsset.Made > 0);
+        Assert.True(FileSystem.FileExists(IoPath.Join(sources, "Art", "Lone.png")));
+        Assert.Equal("Art/Lone.png", FileNameOf(reopened.SourceDb.GetInstance(loneId)));
     }
 
     /// Files follow their groups: a move into another group moves the file into that group's folder

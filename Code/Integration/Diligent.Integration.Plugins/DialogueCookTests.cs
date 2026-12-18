@@ -157,10 +157,10 @@ public class DialogueCookTests
 
             // A file naming a mood the keeper lacks does not cook, nor one jumping to a
             // conversation the other file lacks.
-            _ = AddDialogueFile(session.Project!, session.Project!.SourceDb.RootGroup, "Wrong",
+            _ = AddDialogueFile(session.Project!, "Wrong",
                 "conversation wrong\n"
                 + "@ keeper angry: Out!\n", castId, assetsId);
-            _ = AddDialogueFile(session.Project, session.Project.SourceDb.RootGroup, "Astray",
+            _ = AddDialogueFile(session.Project, "Astray",
                 "conversation astray\n"
                 + "@ visitor: This way.\n"
                 + "jump nowhere in lane\n", castId, assetsId);
@@ -399,7 +399,7 @@ public class DialogueCookTests
         }
 
         // A jump within the file names no file; a file whose source is gone reads as an error.
-        Guid loop = AddDialogueFile(session.Project!, session.Project!.SourceDb.RootGroup, "Loop",
+        Guid loop = AddDialogueFile(session.Project!, "Loop",
             "conversation loop\n"
             + "@ visitor: Round again.\n"
             + "jump loop\n", castId, assetsId);
@@ -408,7 +408,7 @@ public class DialogueCookTests
         Assert.Equal("loop", JsonValue.Parse(text).Get("conversations")!.At(0)!.Get("jumps")!
             .At(0)!.AsString());
 
-        Assert.True(DeleteFile(session.Project.SourceFile("Dialogue/Loop.dialogue")));
+        Assert.True(DeleteFile(session.Project!.SourceFile("Dialogue/Loop.dialogue")));
         Assert.False(Call(server, DialogueToolingPart.ReadTool,
             Arguments("asset", loop.ToString()), out text), "its source is gone");
         Assert.Contains("missing", text);
@@ -480,9 +480,14 @@ public class DialogueCookTests
 
     /// A dialogue file in the project's sources and its asset, naming `cast` and `assets`; its
     /// guid.
-    private static Guid AddDialogueFile(EditorProject project, Group group, string name,
-        string text, Guid cast, Guid assets)
+    /// A dialogue file in Sources/Dialogue/ and its asset in the Dialogue group, whose folder
+    /// that is, so opening the project leaves it where it is.
+    private static Guid AddDialogueFile(EditorProject project, string name, string text,
+        Guid cast, Guid assets)
     {
+        Group root = project.SourceDb.RootGroup;
+        Group? group = root.GetGroup("Dialogue") ?? root.CreateGroup("Dialogue");
+        Assert.NotNull(group);
         string fileName = $"Dialogue/{name}.dialogue";
         string path = project.SourceFile(fileName);
         _ = CreateDirectory(Diligent.Core.IO.Path.Parent(path).ToString());
@@ -533,7 +538,7 @@ public class DialogueCookTests
         Instance listInstance = root.CreateInstance("Dialogue Assets",
             typeof(DialogueAssetListAsset).FullName!)!;
 
-        Guid gate = AddDialogueFile(project, root, "Gate",
+        Guid gate = AddDialogueFile(project, "Gate",
             "conversation gate\n"
             + "@ keeper worried: Who goes there?\n"
             + "choice\n"
@@ -547,7 +552,7 @@ public class DialogueCookTests
             + "cue lights dim\n"
             + "jump lane in lane\n",
             castInstance.Id, listInstance.Id);
-        lane = AddDialogueFile(project, root, "Lane",
+        lane = AddDialogueFile(project, "Lane",
             "conversation gate\n"
             + "@ visitor: The other gate.\n"
             + "jump lane in lane\n"

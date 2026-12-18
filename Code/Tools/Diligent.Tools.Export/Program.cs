@@ -150,6 +150,9 @@ public static class Program
             Console.Error.WriteLine($"Diligent.Tools.Export: {refusal.Reason}");
         }
 
+        // Every type the project's files are read as is registered now.
+        project.PlaceAllFiles();
+
         // The scene streams pre-transcoded over the FULL manager set, and the scanner the pruning
         // walks with; both from the engine's scene surface.
         Dictionary<Guid, List<byte>> sceneStreams = [];

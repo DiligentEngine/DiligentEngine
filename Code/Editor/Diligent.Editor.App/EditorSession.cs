@@ -289,6 +289,9 @@ public sealed class EditorSession : IDisposable
         // The plugins the editor links now; the project's own packages once their code has
         // built, off the frame, so the project opens without waiting for a compiler.
         LoadPlugins(project, context);
+
+        // Every type the project's files are read as is registered now.
+        project.PlaceAllFiles();
         StartProjectCode(project, context);
         ConfigureThumbnails();
 

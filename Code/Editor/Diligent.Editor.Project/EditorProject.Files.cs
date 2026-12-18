@@ -362,8 +362,13 @@ public sealed partial class EditorProject
     /// among them. Puts every asset's file in its group's folder (PlaceInGroupFolders: code under
     /// Code/); a folder already at Sources/Code, which Code/ would hide, is renamed first and the
     /// assets naming files in it follow. Nothing to do once every file is in place.
-    internal static void PlaceFilesAtOpen(EditorProject project)
+    ///
+    /// A host runs it once after opening, when the types the project's assets are read as are
+    /// registered (the pipeline's and the enabled plugins'): an asset of a type not registered
+    /// does not read, and its file would stay where it is.
+    public void PlaceAllFiles()
     {
+        EditorProject project = this;
         const string Code = SourceGroups.Code;
         string sourcesRoot = project.SourcesRoot();
         List<Instance> instances = [];

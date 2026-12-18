@@ -139,6 +139,9 @@ public static class Program
             Console.Error.WriteLine($"Diligent.Tools.Cook: {refusal.Reason}");
         }
 
+        // Every type the project's files are read as is registered now.
+        project.PlaceAllFiles();
+
         NativeFileSystem sourcesMount = new NativeFileSystem(project.SourcesRoot());
         project.LinkSourceFolders(sourcesMount);
 
