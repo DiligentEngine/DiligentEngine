@@ -25,4 +25,10 @@
          collects the closure from the reference graph. -->
     <WasmNativeArchive Include="$(DiligentWasmArchives)\stb_image-Net\dist\Release-wasm32\libstb_image.a" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- And for an Android host, the same libraries built for the phone: a player there is one
+         library compiled ahead of time, so they are linked into it as on the web. -->
+    <AndroidNativeArchive Include="$(DiligentAndroidArchives)\stb_image-Net\dist\Release-Android64\libstb_image.a" />
+  </ItemGroup>
 </Project>

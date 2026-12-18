@@ -29,15 +29,17 @@ Cooked/
 # Shader packs are build output. A checkout compiles on demand without one.
 /Data/Engine/Shaders/*.dpak
 
-# The native dependencies' prebuilt artifacts, of which ONE PLATFORM IS TRACKED: wasm32.
+# The native dependencies' prebuilt artifacts, of which TWO PLATFORMS ARE TRACKED: wasm32 and
+# Android.
 #
-# A desktop or Android artifact is produced by the machine that needs it, through
-# build-all-native or build-shared, and CoreCLR loads it at run time; a wasm archive is linked
-# INTO a browser host at build time (Code/Directory.Build.targets collects them from the reference
-# graph), there is no loader in a browser to find one with, and producing one needs the emscripten
-# toolchain rather than a C compiler. 22 archives, 16MB, against 544MB for every platform, which is
-# why this is the one worth carrying. It also makes build-all-native's `status` meaningful for
-# wasm: it reads git to tell a stale archive from a current one.
+# A desktop artifact is produced by the machine that needs it, through build-all-native or
+# build-shared, and CoreCLR loads it at run time. A wasm or Android archive is linked INTO a host at
+# build time (Code/Directory.Build.targets collects them from the reference graph): a browser has no
+# loader to find one with, and an Android player is one library. Producing one needs the emscripten
+# toolchain or the NDK and every library's CMake build, where an Android export needs only the
+# NDK's linker. 22 wasm archives, 18MB, and 17 Android ones, 22MB, against 544MB for every
+# platform, which is why these are the ones worth carrying. It also makes build-all-native's
+# `status` meaningful for them: it reads git to tell a stale archive from a current one.
 #
 # Ignoring the CONTENTS rather than the folder, because git cannot re-include a path whose parent
 # directory is excluded.
@@ -46,9 +48,13 @@ Dependencies/*/*/dist/**
 !Dependencies/*/dist/
 !Dependencies/*/dist/Release-wasm32/
 !Dependencies/*/dist/Release-wasm32/**
+!Dependencies/*/dist/Release-Android64/
+!Dependencies/*/dist/Release-Android64/**
 !Dependencies/*/*/dist/
 !Dependencies/*/*/dist/Release-wasm32/
 !Dependencies/*/*/dist/Release-wasm32/**
+!Dependencies/*/*/dist/Release-Android64/
+!Dependencies/*/*/dist/Release-Android64/**
 
 # Native dependency build trees, the intermediates under each library.
 Dependencies/*/build-debug/

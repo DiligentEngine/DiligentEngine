@@ -27,4 +27,11 @@
     <ProjectReference Include="..\..\..\Dependencies\SDL3-Net\SDL3.Net.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- SDL for an Android host, linked into its library. Whole, as nothing in the engine calls
+         most of what the app needs from it: SDL's Java activity calls its JNI functions by name,
+         and its entry calls SDL_main. -->
+    <AndroidNativeArchive Include="$(DiligentAndroidArchives)\SDL3-Net\dist\Release-Android64\libSDL3.a" WholeArchive="true" />
+  </ItemGroup>
+
 </Project>

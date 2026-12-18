@@ -24,4 +24,10 @@
          links them. Code/Directory.Build.targets collects the closure. -->
     <WasmNativeArchive Include="$(DiligentWasmArchives)\miniaudio-Net\dist\Release-wasm32\libminiaudio.a" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- And for an Android host, the same libraries built for the phone: a player there is one
+         library compiled ahead of time, so they are linked into it as on the web. -->
+    <AndroidNativeArchive Include="$(DiligentAndroidArchives)\miniaudio-Net\dist\Release-Android64\libminiaudio.a" />
+  </ItemGroup>
 </Project>

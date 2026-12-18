@@ -40,4 +40,11 @@
     <WasmNativeArchive Include="$(DiligentWasmArchives)\joltc-Net\dist\Release-wasm32\libjoltc.a" />
     <WasmNativeArchive Include="$(DiligentWasmArchives)\joltc-Net\dist\Release-wasm32\libJolt.a" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- And for an Android host, the same libraries built for the phone: a player there is one
+         library compiled ahead of time, so they are linked into it as on the web. -->
+    <AndroidNativeArchive Include="$(DiligentAndroidArchives)\joltc-Net\dist\Release-Android64\libjoltc.a" />
+    <AndroidNativeArchive Include="$(DiligentAndroidArchives)\joltc-Net\dist\Release-Android64\libJolt.a" />
+  </ItemGroup>
 </Project>

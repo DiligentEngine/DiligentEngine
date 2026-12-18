@@ -54,6 +54,32 @@
        Player/Diligent.Player.Web/browser/Diligent.Player.Web.targets, imported by every browser
        executable, inside this tree or not. -->
 
+  <!-- THE SAME FOR ANDROID: a player there is one shared library compiled ahead of time, and the
+       libraries it calls are linked into it, chosen by the same walk of the references. A module
+       declares its archives as AndroidNativeArchive; metadata PInvokeModule names the module its
+       binding imports when that is not the archive's name without "lib", and WholeArchive keeps
+       every object of one whose functions are called from outside (SDL's, from Java). The host's
+       half is the Android player's build targets:
+       Player/Diligent.Player.Android/android/Diligent.Player.Android.targets. -->
+  <PropertyGroup>
+    <DiligentAndroidArchives>$(MSBuildThisFileDirectory)..\Dependencies</DiligentAndroidArchives>
+  </PropertyGroup>
+
+  <Target Name="GetAndroidNativeArchives" Returns="@(_AndroidNativeArchiveClosure)">
+    <MSBuild Projects="@(ProjectReference)"
+             Targets="GetAndroidNativeArchives"
+             SkipNonexistentTargets="true"
+             BuildInParallel="$(BuildInParallel)"
+             Condition="'@(ProjectReference)' != ''">
+      <Output TaskParameter="TargetOutputs" ItemName="_AndroidNativeArchiveFromReferences" />
+    </MSBuild>
+
+    <ItemGroup>
+      <_AndroidNativeArchiveClosure Include="@(AndroidNativeArchive);@(_AndroidNativeArchiveFromReferences)" />
+      <_AndroidNativeArchiveClosure Remove="@(_AndroidNativeArchiveClosure)" Condition="'%(Identity)' == ''" />
+    </ItemGroup>
+  </Target>
+
   <!-- THE ENGINE'S GENERATORS RUN OVER EVERY PROJECT, as they do over every project that reaches
        Core's package: a project's reference walks (ReferenceWalkGenerator) are what a scene and a
        prefab instance use to find the references its types hold, and a type declared where the
@@ -117,8 +143,8 @@
     </ItemGroup>
   </Target>
 
-  <!-- THE PACKAGE'S NATIVE FILES: the run time libraries by platform, and the wasm archives with
-       the targets that link them.
+  <!-- THE PACKAGE'S NATIVE FILES: the run time libraries by platform, and the wasm and Android
+       archives with the targets that link them.
 
        A browser host from packages has no project graph to walk, so each package that declares
        archives carries a buildTransitive targets file that adds them to the link, with the module
@@ -155,34 +181,49 @@
                            Condition="'%(WasmNativeArchive.PInvokeModule)' != ''" />
       <_DiligentWasmModule Include="$([System.Text.RegularExpressions.Regex]::Replace('%(WasmNativeArchive.Filename)', '^lib', ''))"
                            Condition="'%(WasmNativeArchive.PInvokeModule)' == ''" />
-
-      <_DiligentWasmTargetsLine Include="&lt;Project&gt;" />
-      <_DiligentWasmTargetsLine Include="&lt;ItemGroup Condition=&quot;'%24(RuntimeIdentifier)' == 'browser-wasm'&quot;&gt;" />
-      <_DiligentWasmTargetsLine Include="&lt;NativeFileReference Include=&quot;%24(MSBuildThisFileDirectory)../native/browser-wasm/%(WasmNativeArchive.Filename)%(WasmNativeArchive.Extension)&quot; /&gt;" />
     </ItemGroup>
 
     <RemoveDuplicates Inputs="@(_DiligentWasmModule)" Condition="'@(WasmNativeArchive)' != ''">
       <Output TaskParameter="Filtered" ItemName="_DiligentWasmModuleUnique" />
     </RemoveDuplicates>
 
-    <PropertyGroup Condition="'@(WasmNativeArchive)' != ''">
-      <_DiligentWasmTargetsFile>$(IntermediateOutputPath)$(PackageId).buildTransitive.targets</_DiligentWasmTargetsFile>
-    </PropertyGroup>
-
-    <ItemGroup Condition="'@(WasmNativeArchive)' != ''">
-      <_DiligentWasmTargetsLine Include="@(_DiligentWasmModuleUnique->'&lt;_WasmPInvokeModules Include=&quot;%(Identity)&quot; /&gt;')" />
-      <_DiligentWasmTargetsLine Include="&lt;/ItemGroup&gt;" />
-      <_DiligentWasmTargetsLine Include="&lt;/Project&gt;" />
+    <!-- An Android host from packages: the archives under native/android-arm64/, given back to
+         the host as its own AndroidNativeArchive items, their metadata kept. -->
+    <ItemGroup Condition="'@(AndroidNativeArchive)' != ''">
+      <TfmSpecificPackageFile Include="@(AndroidNativeArchive)"
+                              PackagePath="native/android-arm64/%(AndroidNativeArchive.Filename)%(AndroidNativeArchive.Extension)" />
     </ItemGroup>
 
-    <WriteLinesToFile Condition="'@(WasmNativeArchive)' != ''"
-                      File="$(_DiligentWasmTargetsFile)"
-                      Lines="@(_DiligentWasmTargetsLine)"
+    <PropertyGroup Condition="'@(WasmNativeArchive)' != '' or '@(AndroidNativeArchive)' != ''">
+      <_DiligentNativeTargetsFile>$(IntermediateOutputPath)$(PackageId).buildTransitive.targets</_DiligentNativeTargetsFile>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(_DiligentNativeTargetsFile)' != ''">
+      <_DiligentNativeTargetsLine Include="&lt;Project&gt;" />
+    </ItemGroup>
+    <ItemGroup Condition="'@(WasmNativeArchive)' != ''">
+      <_DiligentNativeTargetsLine Include="&lt;ItemGroup Condition=&quot;'%24(RuntimeIdentifier)' == 'browser-wasm'&quot;&gt;" />
+      <_DiligentNativeTargetsLine Include="@(WasmNativeArchive->'&lt;NativeFileReference Include=&quot;%24(MSBuildThisFileDirectory)../native/browser-wasm/%(Filename)%(Extension)&quot; /&gt;')" />
+      <_DiligentNativeTargetsLine Include="@(_DiligentWasmModuleUnique->'&lt;_WasmPInvokeModules Include=&quot;%(Identity)&quot; /&gt;')" />
+      <_DiligentNativeTargetsLine Include="&lt;/ItemGroup&gt;" />
+    </ItemGroup>
+    <ItemGroup Condition="'@(AndroidNativeArchive)' != ''">
+      <_DiligentNativeTargetsLine Include="&lt;ItemGroup Condition=&quot;'%24(RuntimeIdentifier)' == 'linux-bionic-arm64'&quot;&gt;" />
+      <_DiligentNativeTargetsLine Include="@(AndroidNativeArchive->'&lt;AndroidNativeArchive Include=&quot;%24(MSBuildThisFileDirectory)../native/android-arm64/%(Filename)%(Extension)&quot; PInvokeModule=&quot;%(PInvokeModule)&quot; WholeArchive=&quot;%(WholeArchive)&quot; /&gt;')" />
+      <_DiligentNativeTargetsLine Include="&lt;/ItemGroup&gt;" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(_DiligentNativeTargetsFile)' != ''">
+      <_DiligentNativeTargetsLine Include="&lt;/Project&gt;" />
+    </ItemGroup>
+
+    <WriteLinesToFile Condition="'$(_DiligentNativeTargetsFile)' != ''"
+                      File="$(_DiligentNativeTargetsFile)"
+                      Lines="@(_DiligentNativeTargetsLine)"
                       Overwrite="true"
                       WriteOnlyWhenDifferent="true" />
 
-    <ItemGroup Condition="'@(WasmNativeArchive)' != ''">
-      <TfmSpecificPackageFile Include="$(_DiligentWasmTargetsFile)"
+    <ItemGroup Condition="'$(_DiligentNativeTargetsFile)' != ''">
+      <TfmSpecificPackageFile Include="$(_DiligentNativeTargetsFile)"
                               PackagePath="buildTransitive/$(PackageId).targets" />
     </ItemGroup>
   </Target>

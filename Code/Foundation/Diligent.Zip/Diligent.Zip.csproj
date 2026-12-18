@@ -22,4 +22,10 @@
          collects the closure from the reference graph. -->
     <WasmNativeArchive Include="$(DiligentWasmArchives)\zlib-Net\dist\Release-wasm32\libzlib-c.a" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- And for an Android host, the same libraries built for the phone: a player there is one
+         library compiled ahead of time, so they are linked into it as on the web. -->
+    <AndroidNativeArchive Include="$(DiligentAndroidArchives)\zlib-Net\dist\Release-Android64\libzlib-c.a" />
+  </ItemGroup>
 </Project>

@@ -37,4 +37,14 @@
     <WasmNativeArchive Include="$(DiligentWasmArchives)\recastnavigation-Net\dist\Release-wasm32\libDetourTileCache-c.a" />
     <WasmNativeArchive Include="$(DiligentWasmArchives)\recastnavigation-Net\dist\Release-wasm32\libDebugUtils-c.a" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- And for an Android host, the same libraries built for the phone: a player there is one
+         library compiled ahead of time, so they are linked into it as on the web. -->
+    <AndroidNativeArchive Include="$(DiligentAndroidArchives)\recastnavigation-Net\dist\Release-Android64\libRecast-c.a" PInvokeModule="recastnavigation-c" />
+    <AndroidNativeArchive Include="$(DiligentAndroidArchives)\recastnavigation-Net\dist\Release-Android64\libDetour-c.a" />
+    <AndroidNativeArchive Include="$(DiligentAndroidArchives)\recastnavigation-Net\dist\Release-Android64\libDetourCrowd-c.a" />
+    <AndroidNativeArchive Include="$(DiligentAndroidArchives)\recastnavigation-Net\dist\Release-Android64\libDetourTileCache-c.a" />
+    <AndroidNativeArchive Include="$(DiligentAndroidArchives)\recastnavigation-Net\dist\Release-Android64\libDebugUtils-c.a" />
+  </ItemGroup>
 </Project>

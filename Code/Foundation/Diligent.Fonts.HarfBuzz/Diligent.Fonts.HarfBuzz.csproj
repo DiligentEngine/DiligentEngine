@@ -27,4 +27,10 @@
          collects the closure from the reference graph. -->
     <WasmNativeArchive Include="$(DiligentWasmArchives)\harfbuzz-Net\dist\Release-wasm32\libharfbuzz.a" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- And for an Android host, the same libraries built for the phone: a player there is one
+         library compiled ahead of time, so they are linked into it as on the web. -->
+    <AndroidNativeArchive Include="$(DiligentAndroidArchives)\harfbuzz-Net\dist\Release-Android64\libharfbuzz.a" />
+  </ItemGroup>
 </Project>
