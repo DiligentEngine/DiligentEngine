@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using Diligent.Core.IO;
+using Diligent.Core;
 
 namespace Diligent.Net.Tls;
 
@@ -57,7 +58,7 @@ public static class TlsSystemRoots
             return "none: the browser does TLS";
         }
 
-        if (OperatingSystem.IsAndroid())
+        if (RunningSystem.IsAndroid)
         {
             foreach (string folder in AndroidFolders)
             {

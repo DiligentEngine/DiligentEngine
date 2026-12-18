@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 
 namespace Diligent.Core;
@@ -11,12 +12,29 @@ namespace Diligent.Core;
 /// enumerate. The framework's RandomNumberGenerator is a wrapper over those same two OS calls, so
 /// the platform ifdefs and the 256 byte chunking that getentropy needs are gone rather than
 /// translated.
-public static class SystemEntropy
+///
+/// Android is the exception. A player built for linux-bionic carries Linux's framework, whose
+/// RandomNumberGenerator is OpenSSL's and aborts the process where there is no libssl, as on every
+/// phone. There the draw is bionic's arc4random_buf, which reads the kernel and cannot fail.
+public static partial class SystemEntropy
 {
     /// Fills <paramref name="destination"/> from the OS. False when the OS refused; the buffer is
     /// unspecified then.
     public static bool Fill(Span<byte> destination)
     {
+        if (RunningSystem.IsAndroid)
+        {
+            unsafe
+            {
+                fixed (byte* bytes = destination)
+                {
+                    BionicRandomFill(bytes, (nuint)destination.Length);
+                }
+            }
+
+            return true;
+        }
+
         try
         {
             RandomNumberGenerator.Fill(destination);
@@ -30,4 +48,7 @@ public static class SystemEntropy
             return false;
         }
     }
+
+    [LibraryImport("libc", EntryPoint = "arc4random_buf")]
+    private static unsafe partial void BionicRandomFill(byte* destination, nuint length);
 }

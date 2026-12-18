@@ -195,7 +195,7 @@ public sealed unsafe class SDL3Window : IWindow
                 native.System = WindowSystem.Cocoa;
                 native.Window = (nint)Property(props, SDL.SDL_PROP_WINDOW_COCOA_WINDOW_POINTER);
             }
-            else if (OperatingSystem.IsAndroid())
+            else if (RunningSystem.IsAndroid)
             {
                 // Null while the app is in the background: its surface is gone until it
                 // returns.

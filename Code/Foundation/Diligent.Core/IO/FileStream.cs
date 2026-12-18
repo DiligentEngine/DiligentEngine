@@ -288,7 +288,7 @@ public sealed partial class FileStream : IStream, IDisposable
                 ref range) != 0;
         }
 
-        if (OperatingSystem.IsLinux() || OperatingSystem.IsAndroid())
+        if (OperatingSystem.IsLinux() || RunningSystem.IsAndroid)
         {
             // An open file description lock, NOT flock. Both belong to the open file description,
             // so a second open conflicts, in this process or another, and the lock goes with the
@@ -321,7 +321,7 @@ public sealed partial class FileStream : IStream, IDisposable
             return;
         }
 
-        if (OperatingSystem.IsLinux() || OperatingSystem.IsAndroid())
+        if (OperatingSystem.IsLinux() || RunningSystem.IsAndroid)
         {
             OfdLock range = OfdRange(LockUnlockRange);
             _ = FcntlLock(FileDescriptor(m_file), SetOfdLock, ref range);

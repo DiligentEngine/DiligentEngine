@@ -97,7 +97,7 @@ public static class SystemPaths
 
         // An app's host sets XDG_DATA_HOME to its internal storage before anything asks. Without
         // it (a test run from adb's shell, whose HOME is not writable), the temp folder.
-        if (root.Length == 0 && OperatingSystem.IsAndroid())
+        if (root.Length == 0 && RunningSystem.IsAndroid)
         {
             root = System.IO.Path.GetTempPath();
         }

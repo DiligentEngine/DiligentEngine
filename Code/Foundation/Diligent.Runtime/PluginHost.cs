@@ -136,7 +136,7 @@ public sealed class PluginHost : IDisposable
             }
 
             // Android before Linux: a .NET build for Android is also a Linux one.
-            return OperatingSystem.IsAndroid() ? "Android64" : "Linux64";
+            return RunningSystem.IsAndroid ? "Android64" : "Linux64";
         }
     }
 

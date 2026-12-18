@@ -71,7 +71,7 @@ public static class GpuGraphics
                 // Android has no wgpu-native library, which is why the Beef compiled this arm
                 // out there. A browser reaches WebGPU through emdawnwebgpu instead, so a browser
                 // is not refused.
-                if (OperatingSystem.IsAndroid())
+                if (RunningSystem.IsAndroid)
                 {
                     GlobalLogger.Log(LogLevel.Error,
                         $"GpuGraphics.CreateDevice: WebGPU is not available on Android");

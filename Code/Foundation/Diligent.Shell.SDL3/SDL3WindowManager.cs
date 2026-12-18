@@ -299,7 +299,7 @@ public sealed unsafe class SDL3WindowManager : IWindowManager
             flags |= SDL.SDL_WINDOW_HIDDEN;
         }
 
-        if (OperatingSystem.IsAndroid())
+        if (RunningSystem.IsAndroid)
         {
             // A phone's window is the screen, whatever the settings ask: fullscreen, which
             // SDL's activity makes immersive (the status and navigation bars hidden until

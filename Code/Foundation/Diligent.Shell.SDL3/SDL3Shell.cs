@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using SDL3;
+using Diligent.Core;
 
 namespace Diligent.Shell.SDL3;
 
@@ -51,7 +52,7 @@ public sealed unsafe class SDL3Shell : IShell, IDisposable
             SetHint(SDL.SDL_HINT_IME_IMPLEMENTED_UI, "composition");
         }
 
-        if (OperatingSystem.IsAndroid())
+        if (RunningSystem.IsAndroid)
         {
             // The back button comes to the app as a key (KeyCode.Back), where by default
             // Android's activity takes it; what the game does not handle goes back to it

@@ -98,7 +98,7 @@ public sealed class ApplicationHost : IApplicationHost, IDisposable
                 return "Web";
             }
 
-            if (OperatingSystem.IsAndroid())
+            if (RunningSystem.IsAndroid)
             {
                 return "Android64";
             }

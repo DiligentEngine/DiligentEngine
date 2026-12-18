@@ -106,12 +106,12 @@ public sealed unsafe class VulkanBackend : IBackend
         {
             extensions.Add(VulkanNative.VK_KHR_WIN32_SURFACE_EXTENSION_NAME);
         }
-        else if (OperatingSystem.IsAndroid())
+        else if (RunningSystem.IsAndroid)
         {
             // Every Android loader with Vulkan has it: the platform's one window surface.
             extensions.Add(VulkanNative.VK_KHR_ANDROID_SURFACE_EXTENSION_NAME);
         }
-        else if (OperatingSystem.IsLinux())
+        else if (RunningSystem.IsLinux)
         {
             // Asked for rather than assumed: enabling an extension the loader does not have
             // fails instance creation outright, and a machine may have only one of these.
@@ -330,7 +330,7 @@ public sealed unsafe class VulkanBackend : IBackend
             result = VulkanNative.vkCreateWin32SurfaceKHR(m_instance, &createInfo, null,
                 &surface);
         }
-        else if (OperatingSystem.IsAndroid())
+        else if (RunningSystem.IsAndroid)
         {
             // The ANativeWindow the shell holds for the app's surface; there is no display.
             VkAndroidSurfaceCreateInfoKHR createInfo = new VkAndroidSurfaceCreateInfoKHR();
@@ -338,7 +338,7 @@ public sealed unsafe class VulkanBackend : IBackend
             result = VulkanNative.vkCreateAndroidSurfaceKHR(m_instance, &createInfo, null,
                 &surface);
         }
-        else if (OperatingSystem.IsLinux())
+        else if (RunningSystem.IsLinux)
         {
             // The platform the SHELL reports is authoritative, because it is the video driver
             // that actually made the window. Handing an X11 Display to the Wayland entry point
