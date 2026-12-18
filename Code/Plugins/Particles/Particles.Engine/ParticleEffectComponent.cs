@@ -21,7 +21,7 @@ namespace Particles;
 /// The instance, the clone and the caches are the MANAGER'S to make and drop, as they were when
 /// a component could not own heap data at all: the manager is still where an attach and a
 /// destroy happen.
-[SerializableComponent("particle_effect")]
+[SerializableComponent("particle_effect", 2, 1)]
 [DisplayName("Particle Effect")]
 [Category("Effects")]
 [Description("Plays a particle effect at the entity: billboards, trails, meshes or lights.")]
@@ -56,6 +56,16 @@ public struct ParticleEffectComponent : ISerializable, IComponentResources
     public float LightRange = 4.0f;
 
     public bool Visible = true;
+
+    /// Emits as soon as the effect attaches. Off, it waits for Play: an attack's effect that
+    /// starts idle.
+    [Description("Emits as soon as the effect loads. Off, it waits for Play.")]
+    public bool AutoPlay = true;
+
+    /// What Play, Stop or Restart last asked for. Kept so that a call made before the effect
+    /// attaches (from a behaviour's start) or across a re-attach (a reload) still holds.
+    [Hidden]
+    public ParticlePlayRequest PlayRequest;
 
     // ---- the cooked path ----
 
@@ -105,5 +115,20 @@ public struct ParticleEffectComponent : ISerializable, IComponentResources
         SerializeValue(ar, "lightIntensity", ref LightIntensity);
         SerializeValue(ar, "lightRange", ref LightRange);
         SerializeValue(ar, "visible", ref Visible);
+
+        // Data version 2: autoPlay; a version 1 record reads as playing.
+        if ((ar.Mode == SerializeMode.Write) || (ar.Version >= 2))
+        {
+            SerializeValue(ar, "autoPlay", ref AutoPlay);
+        }
     }
+}
+
+/// What a particle effect's player last asked of it.
+public enum ParticlePlayRequest : byte
+{
+    /// Nothing yet: the component's AutoPlay decides.
+    None,
+    Play,
+    Stop,
 }

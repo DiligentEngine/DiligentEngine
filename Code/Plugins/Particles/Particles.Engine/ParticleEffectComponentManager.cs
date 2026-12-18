@@ -95,6 +95,7 @@ public sealed class ParticleEffectComponentManager
         ref ParticleEffectComponent component = ref Edit(entity);
         component.Effect = effect;
         component.Instance = new ParticleEffectInstance(effect);
+        HoldUnlessPlaying(ref component);
     }
 
     /// (Re)clones a cooked effect as this component's live one.
@@ -115,6 +116,7 @@ public sealed class ParticleEffectComponentManager
 
         component.Effect = component.OwnedEffect;
         component.Instance = new ParticleEffectInstance(component.OwnedEffect);
+        HoldUnlessPlaying(ref component);
     }
 
     // ---- the control surface ----
@@ -122,16 +124,18 @@ public sealed class ParticleEffectComponentManager
     // They belong here, beside the components, and match the shape AudioSceneSystem already
     // uses for a sound source. Each is a no-op on an entity with no effect attached yet.
 
-    /// Begins, or resumes, emission on the entity's effect.
-    public void Play(EntityHandle entity) => Instance(entity)?.Play();
+    /// Begins, or resumes, emission on the entity's effect. Before the effect attaches, it
+    /// attaches playing.
+    public void Play(EntityHandle entity) => Request(entity, ParticlePlayRequest.Play)?.Play();
 
-    /// Stops emitting. Live particles finish out rather than vanishing.
-    public void Stop(EntityHandle entity) => Instance(entity)?.Stop();
+    /// Stops emitting. Live particles finish out rather than vanishing. Before the effect
+    /// attaches, it attaches stopped.
+    public void Stop(EntityHandle entity) => Request(entity, ParticlePlayRequest.Stop)?.Stop();
 
     /// Resets to empty and begins emitting fresh, which is how a one shot re triggers.
     public void Restart(EntityHandle entity)
     {
-        ParticleEffectInstance? instance = Instance(entity);
+        ParticleEffectInstance? instance = Request(entity, ParticlePlayRequest.Play);
         if (instance == null)
         {
             return;
@@ -314,6 +318,32 @@ public sealed class ParticleEffectComponentManager
 
     private ParticleEffectInstance? Instance(EntityHandle entity) =>
         Has(entity) ? Get(entity).Instance : null;
+
+    /// Records what the player asked for and hands back the instance to apply it to, null
+    /// while no effect is attached.
+    private ParticleEffectInstance? Request(EntityHandle entity, ParticlePlayRequest request)
+    {
+        if (!Has(entity))
+        {
+            return null;
+        }
+
+        ref ParticleEffectComponent component = ref Edit(entity);
+        component.PlayRequest = request;
+        return component.Instance;
+    }
+
+    /// A fresh instance emits; this stops it when the player asked it to, or when nothing has
+    /// been asked and the component does not play on its own.
+    private static void HoldUnlessPlaying(ref ParticleEffectComponent component)
+    {
+        bool play = (component.PlayRequest == ParticlePlayRequest.Play)
+            || ((component.PlayRequest == ParticlePlayRequest.None) && component.AutoPlay);
+        if (!play)
+        {
+            component.Instance?.Stop();
+        }
+    }
 
     private void Simulate(ref ParticleEffectComponent component, EntityHandle owner,
         float deltaTime)

@@ -10,6 +10,7 @@ using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 using Xunit;
 using static Diligent.Core.Math;
+using static Diligent.Core.Serialization.Serializing;
 
 namespace Particles.Tests;
 
@@ -175,6 +176,131 @@ public class ParticleEffectRefTests
                 Length(live.Streams.Positions![i] - new Float3(12, 3, -40)) < 0.1f,
                 $"particle {i} at the entity, not the origin");
         }
+    }
+
+    private static ParticleEffectResource SteadyEffect()
+    {
+        ParticleEffectResource resource = new ParticleEffectResource();
+        ParticleSystem system = resource.Effect.AddSystem(64);
+        system.Emitter.IsEmitting = true;
+        system.Emitter.SpawnRate = 100.0f;
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(10.0f, 10.0f);
+        return resource;
+    }
+
+    /// An effect with AutoPlay off attaches idle and starts on Play.
+    [Fact]
+    public void AnEffectThatDoesNotAutoPlayWaitsForPlay()
+    {
+        ParticleResources.RegisterAll();
+
+        using Scene scene = new Scene();
+        ParticleEffectComponentManager manager =
+            scene.AddSystem<ParticleEffectComponentManager>();
+        EntityHandle entity = scene.CreateEntity("Charge");
+        ref ParticleEffectComponent component = ref manager.Add(entity);
+        component.AutoPlay = false;
+        component.EffectAsset.SetDirect(SteadyEffect());
+
+        scene.Update(0.1f);
+        scene.Update(0.1f);
+        Assert.NotNull(manager.Get(entity).Instance);
+        Assert.Equal(0, Alive(manager, entity));
+        Assert.False(manager.IsPlaying(entity));
+
+        manager.Play(entity);
+        scene.Update(0.1f);
+        Assert.True(Alive(manager, entity) > 0);
+    }
+
+    /// Play and Stop called before the effect attaches, as a behaviour's start does, hold when
+    /// it attaches, and again when it re-attaches.
+    [Fact]
+    public void PlayAndStopBeforeTheEffectAttachesHoldWhenItDoes()
+    {
+        ParticleResources.RegisterAll();
+
+        using Scene scene = new Scene();
+        ParticleEffectComponentManager manager =
+            scene.AddSystem<ParticleEffectComponentManager>();
+        EntityHandle stopped = scene.CreateEntity("Stopped");
+        manager.Add(stopped).EffectAsset.SetDirect(SteadyEffect());
+        EntityHandle played = scene.CreateEntity("Played");
+        ref ParticleEffectComponent idle = ref manager.Add(played);
+        idle.AutoPlay = false;
+        idle.EffectAsset.SetDirect(SteadyEffect());
+
+        manager.Stop(stopped);
+        manager.Play(played);
+        scene.Update(0.1f);
+        Assert.Equal(0, Alive(manager, stopped));
+        Assert.True(Alive(manager, played) > 0);
+
+        // A reload swaps the effect: the stopped one stays stopped.
+        manager.Edit(stopped).EffectAsset.SetDirect(SteadyEffect());
+        scene.Update(0.1f);
+        Assert.Equal(0, Alive(manager, stopped));
+    }
+
+    /// AutoPlay persists; a record written before it existed reads as playing.
+    [Fact]
+    public void AutoPlayRoundTripsAndAnOlderRecordPlays()
+    {
+        MemoryStream blob = new MemoryStream();
+        using (Scene authored = new Scene())
+        {
+            ParticleEffectComponentManager manager =
+                authored.AddSystem<ParticleEffectComponentManager>();
+            manager.Add(authored.CreateEntity("Idle")).AutoPlay = false;
+
+            BinarySerializer writer = new BinarySerializer(blob, SerializeMode.Write);
+            SceneSerializer.SerializeScene(writer, authored);
+            Assert.True(writer.IsOk);
+        }
+
+        using Scene loaded = new Scene();
+        ParticleEffectComponentManager loadedManager =
+            loaded.AddSystem<ParticleEffectComponentManager>();
+        _ = blob.Seek(0, System.IO.SeekOrigin.Begin);
+        SceneSerializer.SerializeScene(new BinarySerializer(blob, SerializeMode.Read), loaded);
+        Assert.False(loadedManager.Get(Sole(loadedManager)).AutoPlay);
+
+        // A version 1 record, as a scene saved before AutoPlay holds it.
+        MemoryStream v1 = new MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(v1, SerializeMode.Write);
+            VersionedPayload.Begin(writer, TypeId.Of("particle_effect"), 1);
+            Guid nil = Guid.Empty;
+            SerializeValue(writer, "effect", ref nil);
+            SerializeValue(writer, "mesh", ref nil);
+            SerializeValue(writer, "material", ref nil);
+            float meshScale = 1.0f;
+            SerializeValue(writer, "meshScale", ref meshScale);
+            float lightIntensity = 4.0f;
+            SerializeValue(writer, "lightIntensity", ref lightIntensity);
+            float lightRange = 4.0f;
+            SerializeValue(writer, "lightRange", ref lightRange);
+            bool visible = true;
+            SerializeValue(writer, "visible", ref visible);
+            VersionedPayload.End(writer);
+            uint written = 77;
+            SerializeValue(writer, "trailing", ref written);
+            Assert.True(writer.IsOk);
+        }
+
+        using Scene older = new Scene();
+        ParticleEffectComponentManager olderManager =
+            older.AddSystem<ParticleEffectComponentManager>();
+        EntityHandle entity = older.CreateEntity("Emitter");
+        _ = v1.Seek(0, System.IO.SeekOrigin.Begin);
+        BinarySerializer reader = new BinarySerializer(v1, SerializeMode.Read);
+        olderManager.ReadComponent(reader, entity);
+        uint trailing = 0;
+        SerializeValue(reader, "trailing", ref trailing);
+
+        Assert.True(reader.IsOk);
+        Assert.True(olderManager.Get(entity).AutoPlay);
+        Assert.Equal(77u, trailing);
     }
 
     /// The manager's playback controls. Stop lets what is alive run out; SetPaused freezes it
