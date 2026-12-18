@@ -1,0 +1,17 @@
+<Project>
+
+  <!-- Inside an engine checkout the game builds against its source: DiligentFromSource turns each
+       engine package reference into a reference to the checkout's project (Directory.Build.targets).
+       Set DiligentRoot to build against a checkout elsewhere, or DiligentFromSource to false to
+       build from packages inside one. -->
+  <PropertyGroup>
+    <DiligentRoot Condition="'$(DiligentRoot)' == ''">$([MSBuild]::GetDirectoryNameOfFileAbove('$(MSBuildThisFileDirectory)', 'Code/DiligentEngine.slnx'))</DiligentRoot>
+    <DiligentFromSource Condition="'$(DiligentFromSource)' == '' and '$(DiligentRoot)' != ''">true</DiligentFromSource>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

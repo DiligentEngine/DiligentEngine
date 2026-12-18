@@ -1,0 +1,14 @@
+<root>
+	<string name="guid">6905da78-9e1f-4443-bb64-c3b2b2cdacc5</string>
+	<string name="typeName">Diligent.Scenes.Resource.SceneDocument</string>
+	<string name="source"/>
+	<array name="dataVersions" count="1">
+		<u64 name="type">7860364097731110695</u64>
+		<u32 name="version">0</u32>
+	</array>
+	<object name="payload">
+		<object>
+			<string name="name">Battle</string>
+		</object>
+	</object>
+</root>

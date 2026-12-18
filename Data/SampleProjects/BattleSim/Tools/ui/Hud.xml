@@ -1,0 +1,23 @@
+<!-- The battle's HUD (BattleManager fills it): whose turn it is and what to do along the top, and
+     at the foot, on a player's turn, the acting fighter's four skills (the original's skill
+     buttons, here with their names) over the chosen skill's description. It lies over the stage
+     and takes no pointer itself but on its buttons, so the clicks on the fighters' plates go
+     through. -->
+<Screen class="hud-screen" blocks="false" back="none">
+  <Panel class="hud">
+    <Panel class="hud-top">
+      <Label id="turn-label" class="turn-label" text="Battle start!"/>
+      <Label id="hint" class="hint" text=""/>
+    </Panel>
+    <Panel class="hud-fill"/>
+    <Panel id="skills" class="skills">
+      <Label id="skill-desc" class="skill-desc" text=""/>
+      <Panel class="skill-row">
+        <Button id="skill-0" class="skill" text="Skill 1"/>
+        <Button id="skill-1" class="skill" text="Skill 2"/>
+        <Button id="skill-2" class="skill" text="Skill 3"/>
+        <Button id="skill-3" class="skill" text="Skill 4"/>
+      </Panel>
+    </Panel>
+  </Panel>
+</Screen>

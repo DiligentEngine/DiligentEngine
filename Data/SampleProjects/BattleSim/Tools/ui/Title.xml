@@ -1,0 +1,13 @@
+<!-- The title screen (BattleSimGame): the game's name over the stage, where the six fighters
+     idle, with Fight! (the Battle scene) and Quit. The original had none: it opened in its battle. -->
+<Screen class="pops title-screen" back="none" nav-default="fight-btn">
+  <Panel class="title">
+    <Label class="title-name" text="Battle Sim"/>
+    <Label class="title-sub" text="Julius, Thor and Slime against Golem and two Slimes"/>
+    <Panel class="menu">
+      <Button id="fight-btn" class="menu-btn go" text="Fight!"/>
+      <Button id="quit-btn" class="menu-btn" text="Quit"/>
+    </Panel>
+    <Label class="title-help" text="On your turn: pick a skill, then click an enemy"/>
+  </Panel>
+</Screen>

@@ -1,0 +1,12 @@
+<!-- The lose screen (BattleSimGame), over the battle's last frame: Play again starts the
+     battle afresh, Quit leaves. The original stopped where its battle ended. -->
+<Screen class="pops result-screen" back="none" nav-default="again-btn">
+  <Panel class="result lose">
+    <Label class="result-title" text="Defeat"/>
+    <Label class="result-sub" text="Your team has fallen."/>
+    <Panel class="menu">
+      <Button id="again-btn" class="menu-btn go" text="Play again"/>
+      <Button id="quit-btn" class="menu-btn" text="Quit"/>
+    </Panel>
+  </Panel>
+</Screen>

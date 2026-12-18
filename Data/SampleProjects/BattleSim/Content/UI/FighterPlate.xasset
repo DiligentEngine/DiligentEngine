@@ -1,0 +1,14 @@
+<root>
+	<string name="guid">7d35994e-059f-4907-af26-1ae6d5c70f5c</string>
+	<string name="typeName">Diligent.GUI.Pipeline.GuiDocumentAsset</string>
+	<string name="source">UI/FighterPlate.xml</string>
+	<array name="dataVersions" count="1">
+		<u64 name="type">13631969146066177486</u64>
+		<u32 name="version">0</u32>
+	</array>
+	<object name="payload">
+		<object>
+			<string name="fileName">UI/FighterPlate.xml</string>
+		</object>
+	</object>
+</root>

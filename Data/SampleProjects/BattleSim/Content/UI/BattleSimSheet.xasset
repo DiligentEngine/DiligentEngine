@@ -1,0 +1,15 @@
+<root>
+	<string name="guid">fdeec9cb-76d3-4131-91b6-70d899c6fc49</string>
+	<string name="typeName">Diligent.GUI.Pipeline.GuiStyleSheetAsset</string>
+	<string name="source">UI/BattleSimSheet.css</string>
+	<array name="dataVersions" count="1">
+		<u64 name="type">6571574812919718693</u64>
+		<u32 name="version">0</u32>
+	</array>
+	<object name="payload">
+		<object>
+			<string name="fileName">UI/BattleSimSheet.css</string>
+			<string name="previewMarkup"/>
+		</object>
+	</object>
+</root>

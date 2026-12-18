@@ -1,0 +1,14 @@
+<root>
+	<string name="guid">fb37c835-0b36-4b08-98b6-45edc8a96fa0</string>
+	<string name="typeName">Diligent.GUI.Pipeline.GuiDocumentAsset</string>
+	<string name="source">UI/Lose.xml</string>
+	<array name="dataVersions" count="1">
+		<u64 name="type">13631969146066177486</u64>
+		<u32 name="version">0</u32>
+	</array>
+	<object name="payload">
+		<object>
+			<string name="fileName">UI/Lose.xml</string>
+		</object>
+	</object>
+</root>

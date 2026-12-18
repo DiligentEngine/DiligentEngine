@@ -1,0 +1,79 @@
+/* BattleSim's look on the engine GUI, the project's GUI sheet: the screens (Title, Hud, Win, Lose)
+   and the fighters' plates (FighterPlate, a billboard over each fighter). Placeholder art: flat
+   panels in a dark slate and gold, the bars in the original's green (hit points) and yellow (turn). */
+
+@keyframes pop-in { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+@keyframes pulse { from { opacity: 1; } to { opacity: 0.55; } }
+screen.pops:entering { animation: pop-in 0.3s ease-out; }
+
+label { color: #F4F1E8; }
+
+/* ---- the menus: the title and the results ---- */
+
+.title { flex-grow: 1; flex-direction: column; justify-content: center; align-items: center; gap: 14px;
+         background-color: rgba(10, 14, 28, 0.45); }
+.title-name { font-size: 84px; color: #FFD866; text-shadow: 0 4px 10px rgba(0, 0, 0, 0.9); }
+.title-sub { font-size: 24px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9); }
+.title-help { font-size: 20px; color: #C9D2E6; margin-top: 26px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9); }
+.menu { flex-direction: row; gap: 28px; margin-top: 30px; }
+button.menu-btn { width: 240px; height: 64px; font-size: 28px; color: #F4F1E8;
+                  background-color: #2B3650; border: 3px solid #8FA2C8; border-radius: 10px; }
+button.menu-btn.go { background-color: #8A5A12; border: 3px solid #FFD866; }
+button.menu-btn:hover { background-color: #3D4C70; }
+button.menu-btn.go:hover { background-color: #A8701A; }
+button.menu-btn:active { opacity: 0.75; }
+button.menu-btn:focus-visible { border: 3px solid #FFFFFF; }
+
+.result { flex-grow: 1; flex-direction: column; justify-content: center; align-items: center; gap: 12px;
+          background-color: rgba(0, 0, 0, 0.5); }
+.result-title { font-size: 96px; text-shadow: 0 4px 12px rgba(0, 0, 0, 0.9); }
+.result.win .result-title { color: #FFD866; }
+.result.lose .result-title { color: #E0524A; }
+.result-sub { font-size: 28px; }
+
+/* ---- the battle's HUD: it takes no pointer but on its buttons ---- */
+
+screen.hud-screen { pointer-events: none; }
+.hud { flex-grow: 1; flex-direction: column; align-items: stretch; pointer-events: none; }
+.hud-top { flex-direction: column; align-items: center; padding-top: 16px; gap: 4px; pointer-events: none; }
+.turn-label { font-size: 34px; color: #FFD866; text-shadow: 0 3px 6px rgba(0, 0, 0, 0.9); pointer-events: none; }
+.hint { font-size: 22px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9); pointer-events: none; }
+.hud-fill { flex-grow: 1; pointer-events: none; }
+.skills { flex-direction: column; align-items: center; gap: 8px; padding-bottom: 18px; pointer-events: none; }
+.skill-desc { font-size: 20px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9); pointer-events: none; }
+.skill-row { flex-direction: row; gap: 14px; pointer-events: none; }
+button.skill { width: 200px; height: 58px; font-size: 24px; color: #F4F1E8;
+               background-color: rgba(30, 40, 64, 0.92); border: 3px solid #6F80A8; border-radius: 8px; }
+button.skill:hover { background-color: rgba(52, 66, 100, 0.95); }
+button.skill.chosen { background-color: rgba(138, 90, 18, 0.95); border: 3px solid #FFD866; }
+button.skill:active { opacity: 0.75; }
+
+/* ---- a fighter's plate (a billboard, hung by its foot at the fighter's feet) ---- */
+
+.plate { flex-direction: column; align-items: center; width: 150px; }
+.dmg { font-size: 34px; color: #FF6B5E; text-shadow: 0 2px 4px rgba(0, 0, 0, 1); height: 40px;
+       pointer-events: none; }
+.plate-card { flex-direction: column; align-items: center; gap: 3px; padding: 5px 8px;
+              background-color: rgba(12, 16, 30, 0.72); border: 2px solid rgba(143, 162, 200, 0.6);
+              border-radius: 7px; pointer-events: none; }
+.plate.enemy .plate-card { border: 2px solid rgba(224, 82, 74, 0.7); }
+.plate.ally .plate-card { border: 2px solid rgba(110, 190, 255, 0.7); }
+.plate.acting .plate-card { border: 3px solid #FFD866; background-color: rgba(60, 44, 10, 0.8); }
+.plate.acting .plate-name { color: #FFD866; }
+.plate.targetable .plate-card { border: 2px solid #FFD866; animation: pulse 0.6s ease-in-out infinite alternate; }
+.plate-name { font-size: 17px; pointer-events: none; }
+.hp-bar { width: 120px; height: 12px; pointer-events: none; }
+.hp-bar::track { background-color: #3A1F22; }
+.hp-bar::fill { background-color: #4CC85A; }
+.hp-text { font-size: 13px; color: #C9D2E6; pointer-events: none; }
+.turn-bar { width: 120px; height: 6px; pointer-events: none; }
+.turn-bar::track { background-color: #2A2A1C; }
+.turn-bar::fill { background-color: #F2C94C; }
+
+/* The pick area over the body, sized to the fighter at the camera's distance. */
+.pick { margin-top: 10px; border: 2px solid transparent; border-radius: 10px; }
+.plate.small .pick { width: 80px; height: 72px; }
+.plate.medium .pick { width: 80px; height: 165px; }
+.plate.large .pick { width: 120px; height: 180px; }
+.plate.targetable .pick:hover { border: 2px solid rgba(255, 216, 102, 0.8);
+                                background-color: rgba(255, 216, 102, 0.12); }
