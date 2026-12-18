@@ -208,7 +208,7 @@ public sealed class AnimationPlayer
 
         if (overlaid)
         {
-            m_oneShotEnded = Overlay.Update(deltaTime) || m_oneShotEnded;
+            m_oneShotEnded = Overlay.Update(deltaTime, m_eventHandler) || m_oneShotEnded;
             m_matricesDirty = true;
         }
 

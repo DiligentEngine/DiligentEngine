@@ -201,7 +201,7 @@ public sealed class AnimationGraphPlayer
         Span<BoneTransform> final = CollectionsMarshal.AsSpan(m_finalPoses);
         if (Overlay.Active)
         {
-            m_oneShotEnded = Overlay.Update(deltaTime) || m_oneShotEnded;
+            m_oneShotEnded = Overlay.Update(deltaTime, m_eventHandler) || m_oneShotEnded;
             Overlay.Apply(m_skeleton, final);
         }
 

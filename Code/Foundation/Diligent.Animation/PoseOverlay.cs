@@ -42,8 +42,10 @@ public struct OneShotSettings
 ///    (a crossfade when a player's clip changes: the old clip's last pose eases into the new clip).
 ///
 /// A player owns one and applies it after its own pose and before its pose modifiers, so inverse
-/// kinematics still holds a foot to the ground during a one-shot. A one-shot moves no root and
-/// fires no clip events: it is a look laid over the character, not its locomotion.
+/// kinematics still holds a foot to the ground during a one-shot. A one-shot moves no root: it is
+/// a look laid over the character, not its locomotion. It fires its clip's events as it passes
+/// them (an attack's hit), through the player's handler; one driven from outside or being stopped
+/// fires none.
 public sealed class PoseOverlay
 {
     /// The pose a fade starts from.
@@ -184,9 +186,10 @@ public sealed class PoseOverlay
         m_holdSeconds = seconds;
     }
 
-    /// Advances by deltaTime. True when a one-shot ended in this step (it played its last loop and
-    /// blended out, or a stop finished blending it out).
-    public bool Update(float deltaTime)
+    /// Advances by deltaTime, firing through `handler` the one-shot's clip events it passes. True
+    /// when a one-shot ended in this step (it played its last loop and blended out, or a stop
+    /// finished blending it out).
+    public bool Update(float deltaTime, AnimationEventHandler? handler = null)
     {
         bool ended = m_endedNow;
         m_endedNow = false;
@@ -201,7 +204,13 @@ public sealed class PoseOverlay
             return ended;
         }
 
+        float from = m_time;
         m_time += deltaTime * m_settings.Speed;
+        if (!m_stopping)
+        {
+            FireEvents(from, m_time, handler);
+        }
+
         if (m_stopping)
         {
             m_stopLeft = float.Max(0.0f, m_stopLeft - deltaTime);
@@ -291,6 +300,39 @@ public sealed class PoseOverlay
     {
         Resize(list, pose.Length);
         pose.CopyTo(CollectionsMarshal.AsSpan(list));
+    }
+
+    /// Fires the events between two of its times (all plays, in clip seconds), in order: each
+    /// after `from` and up to `to`, as a clip player fires them, and none past its last play. A
+    /// later play's event at its start fires as that play begins.
+    private void FireEvents(float from, float to, AnimationEventHandler? handler)
+    {
+        AnimationClip clip = m_clip!;
+        float duration = clip.Duration;
+        if ((handler == null) || (clip.Events.Count == 0) || (duration <= 0.0f))
+        {
+            return;
+        }
+
+        int first = (int)MathF.Floor(from / duration);
+        int last = (int)MathF.Floor(to / duration);
+        if (m_settings.Loops >= 0)
+        {
+            to = float.Min(to, TotalSeconds());
+            last = int.Min(last, m_settings.Loops);
+        }
+
+        for (int play = first; play <= last; play++)
+        {
+            foreach (AnimationEvent fired in clip.Events)
+            {
+                float at = (play * duration) + fired.Time;
+                if ((at > from) && (at <= to))
+                {
+                    handler(fired.Name, fired.Time);
+                }
+            }
+        }
     }
 
     /// All its plays, in clip seconds; -1 while it loops until stopped.

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
 
@@ -76,6 +77,38 @@ public class PoseOverlayTests
         Assert.Equal(0, Run(player, 0.1f));
         player.Overlay.StopOneShot(0.0f);
         Assert.Equal(1, Run(player, 0.01f));
+    }
+
+    /// A one-shot fires its clip's events through the player's handler as it passes them, each
+    /// play's, its first event included, and none past its last play; a stopping one fires none.
+    [Fact]
+    public void AOneShotFiresItsClipsEventsEachPlay()
+    {
+        Skeleton skeleton = OneBone();
+        AnimationClip stand = Holding("Stand", 1.0f, true, 0.0f);
+        stand.AddEvent(0.7f, "Step");
+        AnimationClip slash = Holding("Slash", 0.5f, false, 1.0f);
+        slash.AddEvent(0.0f, "Swing");
+        slash.AddEvent(0.25f, "Hit");
+        AnimationPlayer player = new AnimationPlayer(skeleton);
+        List<string> heard = [];
+        player.SetEventHandler((name, time) => heard.Add(name));
+        player.Play(stand);
+        player.Update(0.01f);
+
+        // Twice: the second play's swing fires as it starts, the first play's never (it is the
+        // starting time, as a clip's).
+        player.Overlay.PlayOneShot(slash, new OneShotSettings(1.0f, 0.0f, 0.0f, 1));
+        _ = Run(player, 1.2f);
+        Assert.Equal(["Hit", "Swing", "Step", "Hit"], heard);
+
+        // Stopped before its hit: no hit.
+        heard.Clear();
+        player.Overlay.PlayOneShot(slash, new OneShotSettings(1.0f, 0.0f, 0.0f, 0));
+        _ = Run(player, 0.1f);
+        player.Overlay.StopOneShot(0.3f);
+        _ = Run(player, 0.4f);
+        Assert.DoesNotContain("Hit", heard);
     }
 
     [Fact]

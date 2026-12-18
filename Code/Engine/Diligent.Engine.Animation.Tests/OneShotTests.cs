@@ -208,6 +208,38 @@ public sealed class OneShotTests
         subsystem.OnDestroying(stage.Level);
     }
 
+    /// A one-shot's clip events reach the listeners as the animator's own do: an attack played
+    /// over the idle drives its hit.
+    [Fact]
+    public void AOneShotsClipEventsReachTheListeners()
+    {
+        using Stage stage = new Stage();
+        AnimationClip stand = new AnimationClip("Stand", 1.0f, true);
+        Hold(stand, 0.0f);
+        AnimationClip slash = new AnimationClip("Slash", 0.5f, false);
+        Hold(slash, 1.0f);
+        slash.AddEvent(0.25f, "Hit");
+        stage.Animator(stand);
+
+        AnimationSubsystem subsystem = new AnimationSubsystem();
+        Listener listener = new Listener();
+        stage.Level.AddEntityEventSink(listener);
+        subsystem.OnSystemsReady(stage.Level);
+        stage.Run(0.05f);
+
+        ref SkeletalAnimationComponent animator = ref stage.Animators.Edit(stage.Hero);
+        animator.OneShot.Clip.SetDirect(slash);
+        animator.OneShot.Settings = new OneShotSettings(1.0f, 0.1f, 0.1f, 0);
+        animator.OneShot.Pending = true;
+
+        stage.Run(0.4f);
+        subsystem.Update(0.0f);
+        Assert.Equal(["Hit"], listener.Events);
+
+        stage.Level.RemoveEntityEventSink(listener);
+        subsystem.OnDestroying(stage.Level);
+    }
+
     /// The names games' handlers are written against (onAnimationFinished, onAnimationEvent): a
     /// rename here is a break in every game.
     [Fact]
