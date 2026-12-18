@@ -79,8 +79,10 @@ public sealed class GuiTestEngine : IDisposable
 
     /// `existingRun` is added to the runs BEFORE the subsystems start, for a case about a run
     /// that was already there when the GUI came up (a project opened in the editor): the fixture
-    /// otherwise makes every run after startup, which is the easy half of that path.
-    public GuiTestEngine(RunBase? existingRun = null)
+    /// otherwise makes every run after startup, which is the easy half of that path. With
+    /// `withoutData`, the GUI has no data mount, as a player whose data folder holds only the
+    /// shader pack.
+    public GuiTestEngine(RunBase? existingRun = null, bool withoutData = false)
     {
         if (existingRun != null)
         {
@@ -97,7 +99,7 @@ public sealed class GuiTestEngine : IDisposable
         Claiming = Context.RegisterSubsystem(new GuiClaimingSubsystem(Input));
 
         string dataRoot = DataRoot.FindDataRoot();
-        if (!string.IsNullOrEmpty(dataRoot))
+        if (!withoutData && !string.IsNullOrEmpty(dataRoot))
         {
             DataMount = new NativeFileSystem(dataRoot);
         }

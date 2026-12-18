@@ -17,6 +17,13 @@
     <Compile Include="..\..\Foundation\Diligent.Run\Aliases.cs" Link="Aliases.Run.cs" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The built-in font, so every host has one with no data file to ship: a project that names
+         no default font draws with it. Roboto, Apache-2.0; its licence is in the third-party
+         notices. -->
+    <EmbeddedResource Include="..\..\..\Data\Engine\Fonts\roboto\Roboto-Regular.ttf" LogicalName="Diligent.Engine.GUI.Roboto-Regular.ttf" />
+  </ItemGroup>
+
   <PropertyGroup>
     <!-- The linked RHI aliases declare every handle and this module uses two, so the rest read as
          unnecessary usings. Suppressed as Diligent.Render.Api does. -->

@@ -59,7 +59,10 @@ namespace Diligent.Engine.GUI;
 /// their lifecycle: a run's tier goes with its session.
 public sealed partial class GuiSubsystem : Subsystem, ISceneObserver, IRunListener, IDisposable
 {
-    private const string BuiltInFont = "Engine/Fonts/roboto/Roboto-Regular.ttf";
+    /// The built-in font, carried in this assembly: every host has it, an exported game's player
+    /// included, whose data folder holds only the shader pack. A project that names no default
+    /// font draws its text with it, as the editor always did.
+    private const string BuiltInFont = "Diligent.Engine.GUI.Roboto-Regular.ttf";
 
     /// The project's earlier services, kept to the end: a label measured with one holds its
     /// CachedFont (borrowed) until it is styled again, so freeing the service at once left those
@@ -89,7 +92,7 @@ public sealed partial class GuiSubsystem : Subsystem, ISceneObserver, IRunListen
     /// input subsystem's), told again when its bindings' version moves.
     private readonly InputPrompts m_prompts = new InputPrompts();
 
-    /// BORROWED from the application: the VG shaders and the built-in font come from it.
+    /// BORROWED from the application: the VG shaders come from it.
     private readonly IFileSystem? m_dataFileSystem;
 
     /// The built-in font; the project's, when it names a default.
@@ -174,8 +177,7 @@ public sealed partial class GuiSubsystem : Subsystem, ISceneObserver, IRunListen
     private readonly List<Diligent.Shell.MouseStep> m_mappedSteps =
         new List<Diligent.Shell.MouseStep>();
 
-    /// The data mount is BORROWED for the subsystem's life: the VG shaders and the built-in font
-    /// come from it.
+    /// The data mount is BORROWED for the subsystem's life: the VG shaders come from it.
     public GuiSubsystem(IFileSystem? dataFileSystem)
     {
         // No run: its accessors answer the shared tier, which is what ScreenRootFor does with none.
@@ -786,12 +788,10 @@ public sealed partial class GuiSubsystem : Subsystem, ISceneObserver, IRunListen
         BidiAlgorithm.Install();
         m_fonts = new TrueTypeFontService();
 
-        // The built-in font through the data mount (in a dev tree and any dist that stages it); the
-        // project's own fonts come with the player's settings.
+        // The built-in font, from this assembly; the project's own fonts come with its settings.
         if (!LoadBuiltInFont())
         {
-            GlobalLogger.Log(LogLevel.Information,
-                $"GUI: built-in font '{BuiltInFont}' not in the data root: GUI text needs the project's fonts");
+            GlobalLogger.Log(LogLevel.Error, $"GUI: the built-in font did not load");
         }
 
         m_context.FontService = m_fonts;
@@ -1254,43 +1254,22 @@ public sealed partial class GuiSubsystem : Subsystem, ISceneObserver, IRunListen
 
     private bool LoadBuiltInFont()
     {
-        if ((m_dataFileSystem == null) || !m_dataFileSystem.Exists(BuiltInFont))
-        {
-            return false;
-        }
-
-        IStream? stream = m_dataFileSystem.Open(BuiltInFont, Core.IO.FileMode.Read);
+        using System.IO.Stream? stream = typeof(GuiSubsystem).Assembly
+            .GetManifestResourceStream(BuiltInFont);
         if (stream == null)
         {
             return false;
         }
 
-        try
+        byte[] bytes = new byte[stream.Length];
+        stream.ReadExactly(bytes);
+        if (m_fonts!.LoadFontFromMemory("Roboto", bytes) != FontLoadResult.Success)
         {
-            long size = stream.Size();
-            if (size <= 0)
-            {
-                return false;
-            }
-
-            byte[] bytes = new byte[size];
-            if (stream.Read(bytes) != (int)size)
-            {
-                return false;
-            }
-
-            if (m_fonts!.LoadFontFromMemory("Roboto", bytes) != FontLoadResult.Success)
-            {
-                return false;
-            }
-
-            m_fonts.SetDefaultFamily("Roboto");
-            return true;
+            return false;
         }
-        finally
-        {
-            (stream as IDisposable)?.Dispose();
-        }
+
+        m_fonts.SetDefaultFamily("Roboto");
+        return true;
     }
 
     /// Styles a popup's subtree as it opens, before the dispatcher measures it, so a screen or

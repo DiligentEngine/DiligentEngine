@@ -246,6 +246,19 @@ public sealed class GuiSubsystemTests
         engine.Scenes.DestroyScene(level);
     }
 
+    /// The built-in font is the GUI's own, not a data file: with no data mount (an exported
+    /// player's data folder has none) it still serves, so a project naming no default font draws
+    /// text.
+    [Fact]
+    public void TheBuiltInFontServesWithNoDataMount()
+    {
+        using GuiTestEngine engine = new GuiTestEngine(withoutData: true);
+        IFontService? fonts = engine.Gui.Fonts;
+        Assert.NotNull(fonts);
+        Assert.Equal("Roboto", fonts.DefaultFontFamily);
+        Assert.NotNull(fonts.GetFont("Roboto", 24.0f));
+    }
+
     [Fact]
     public void TheProjectsFontsADefaultAndOthersEachAFamilyElseTheBuiltInFont()
     {

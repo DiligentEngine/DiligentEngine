@@ -111,8 +111,8 @@ public static class ProjectOpenTools
             return false;
         }
 
-        // The starter content, as the editor's New Project seeds it: without it a project made here
-        // had no default UI font, and its exported game showed no text.
+        // The starter content, as the editor's New Project seeds it: Roboto as the default UI font,
+        // the sky and the primitives.
         bool seeded = false;
         if (seedRoot.Length > 0)
         {

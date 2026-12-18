@@ -318,9 +318,9 @@ public sealed class EditorSession : IDisposable
         if ((app?.Gui != null) && (project.Settings.DefaultUiFontId == Guid.Empty)
             && HasFontAssets(project.SourceDb.RootGroup))
         {
-            // A project with fonts and no default renders no game-UI text: the fix is named.
-            GlobalLogger.Log(LogLevel.Warning,
-                $"UI: game UI has no default font, set Project Settings > Default UI font (the project has fonts, but none is the default, so game-UI text will not render)");
+            // A project with fonts and no default draws with the built-in one: the setting is named.
+            GlobalLogger.Log(LogLevel.Information,
+                $"UI: the project has fonts but none is the default UI font, so game UI text draws with the built-in font; set Project Settings > Default UI font to use one of them");
         }
 
         context.OnProjectSettingsChanged = () =>

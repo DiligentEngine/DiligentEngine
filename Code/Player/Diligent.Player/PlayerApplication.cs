@@ -743,8 +743,8 @@ public class PlayerApplication : DefaultApplication
         }
         else
         {
-            GlobalLogger.Log(LogLevel.Warning,
-                $"Player: no default UI font is set in the project, so game UI text will not render in a distribution");
+            GlobalLogger.Log(LogLevel.Information,
+                $"Player: the project names no default UI font; game UI text draws with the built-in font");
         }
 
         List<Font?> others = [];
