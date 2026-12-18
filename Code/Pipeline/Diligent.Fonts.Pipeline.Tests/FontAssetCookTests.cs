@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using Diligent.Content;
+using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Fonts.HarfBuzz;
 using Diligent.Fonts.Resource;
 using Diligent.Pipeline.Core;
+using Diligent.Pipeline.Importer;
 using Diligent.Resource;
 using Diligent.VFS;
 using Diligent.Xml;
@@ -365,6 +367,40 @@ public sealed class FontAssetCookTests
         Assert.True(importer.Accepts("ttc"));
         Assert.False(importer.Accepts("png"));
         Assert.False(importer.Accepts("xasset"));
+    }
+
+    /// An imported font bakes a distance field, sharp at every size, named for its file.
+    [Fact]
+    public void AnImportedFontBakesADistanceField()
+    {
+        MakeRoots();
+        try
+        {
+            if (!FontTestFile.StageInto(SourceRoot, SourceName))
+            {
+                // No data in this checkout, so nothing to import.
+                return;
+            }
+
+            FontsPipeline.RegisterAll();
+            NativeFileSystem dbMount = new NativeFileSystem(CookedRoot);
+            SerializerFactory serializers =
+                (stream, mode) => new BinarySerializerContext(stream, mode);
+            ContentDatabase sourceDb = new ContentDatabase(dbMount, serializers, "asset");
+            ImportContext context = new ImportContext(new NativeFileSystem(SourceRoot));
+            Result<Instance> made = new FontAssetImporter().Import(
+                Diligent.Core.IO.Path.Join(SourceRoot, SourceName), context, sourceDb.RootGroup,
+                null, null, null);
+            Assert.True(made.IsOk);
+            FontAsset? asset = made.Value.ReadObject() as FontAsset;
+            Assert.NotNull(asset);
+            Assert.Equal(FontBakeMode.DistanceField, asset!.Mode);
+            Assert.Equal("test", asset.Family);
+        }
+        finally
+        {
+            RemoveRoots();
+        }
     }
 
     /// A source file that is not there is an ERROR rather than an empty font.

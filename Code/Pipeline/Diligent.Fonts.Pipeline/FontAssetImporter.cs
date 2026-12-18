@@ -42,6 +42,10 @@ public sealed class FontAssetImporter : IFileImporter
             // A sensible default; the cook falls back to the file's own family when this is empty,
             // and the author can replace it with either.
             Family = stem,
+
+            // One bake sharp at every size: a raster ramp stops at its largest size, and a game's
+            // title is often past it.
+            Mode = FontBakeMode.DistanceField,
         };
         asset.FileName.Set(fileName);
 
