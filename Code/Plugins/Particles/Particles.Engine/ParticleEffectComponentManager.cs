@@ -517,7 +517,7 @@ public sealed class ParticleEffectComponentManager
             }
 
             instance.Velocity = velocity;
-            instance.Stretch = stretch ? 0.1f : 0.0f;
+            instance.Stretch = stretch ? system.StretchScale : 0.0f;
 
             boundsMin = new Float3(Min(boundsMin.X, position.X), Min(boundsMin.Y, position.Y),
                 Min(boundsMin.Z, position.Z));

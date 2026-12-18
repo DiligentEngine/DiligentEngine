@@ -26,7 +26,8 @@ public sealed class ParticleEffectAsset : Asset, ISerializable
     /// envelope of its own) kept the effect's links, each into a system on every other system's
     /// births or deaths: its legacy reader moves them onto the systems (SerializeEffect's
     /// effectLinks), which a keyed backend (the source assets' text) can tell has no envelope.
-    public const uint DataVersion = 1;
+    /// Two: each system its stretch scale; an older asset's systems keep 0.1.
+    public const uint DataVersion = 2;
 
     /// The edit time texture reference for each system, as an asset PATH, which is a SOFT
     /// reference. The build resolves each to the cooked texture's identity. Empty means
@@ -67,8 +68,9 @@ public sealed class ParticleEffectAsset : Asset, ISerializable
             FileName.Serialize(ar);
 
             // A version 0 asset's effect-level links read onto its systems.
+            bool reading = ar.Mode == SerializeMode.Read;
             ParticleEffectSerialization.SerializeEffect(ar, Effect,
-                (ar.Mode == SerializeMode.Read) && (ar.Version < 1));
+                reading && (ar.Version < 1), !reading || (ar.Version >= 2));
             ar.Key("texturePaths");
             SerializeList(ar, m_systemTexturePaths);
         }

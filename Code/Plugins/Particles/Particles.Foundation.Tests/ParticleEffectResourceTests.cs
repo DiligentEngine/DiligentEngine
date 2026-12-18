@@ -43,6 +43,7 @@ public class ParticleEffectResourceTests
             Assert.Equal(ParticleBlendMode.Additive, fountain.BlendMode);
             Assert.True(fountain.SortParticles);
             Assert.Equal(1.25f, fountain.SoftDistance, 0.001f);
+            Assert.Equal(0.35f, fountain.StretchScale, 0.001f);
             Assert.Equal(250.0f, fountain.Emitter.SpawnRate, 0.001f);
             Assert.Equal(4, fountain.InitializerCount);
             Assert.Equal(2, fountain.BehaviorCount);
@@ -331,7 +332,7 @@ public class ParticleEffectResourceTests
         resource.Serialize(reader);
         Assert.False(reader.IsPayloadOk, "an old product is refused");
         Assert.Equal(0, resource.Effect.SystemCount);
-        Assert.Equal(2u, ParticleEffectResource.DataVersion);
+        Assert.Equal(3u, ParticleEffectResource.DataVersion);
     }
 
     [Fact]
@@ -461,6 +462,7 @@ public class ParticleEffectResourceTests
         fountain.RenderMode = ParticleRenderMode.Billboard;
         fountain.SortParticles = true;
         fountain.SoftDistance = 1.25f;
+        fountain.StretchScale = 0.35f;
         fountain.Emitter.Mode = EmissionMode.Continuous;
         fountain.Emitter.SpawnRate = 250.0f;
         fountain.AddInitializer<PositionInitializer>().Shape = EmissionShape.Cone(0.4f, 0.35f);

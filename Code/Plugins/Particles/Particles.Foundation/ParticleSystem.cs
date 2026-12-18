@@ -65,6 +65,14 @@ public sealed class ParticleSystem
     [VisibleWhen("SoftParticles")]
     public float SoftDistance = 0.6f;
 
+    /// How much a stretched billboard lengthens with speed: its length is its size times one
+    /// plus its speed times this.
+    [DisplayName("Stretch")]
+    [Description("Length added per unit of speed, as a share of the size")]
+    [Range(0, 2, 0.01f)]
+    [VisibleWhen("RenderMode=1")]
+    public float StretchScale = 0.1f;
+
     [VisibleWhen("RenderMode=5")]
     public TrailSettings Trail = TrailSettings.Default();
 

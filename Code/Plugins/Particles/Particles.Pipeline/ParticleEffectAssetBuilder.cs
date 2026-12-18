@@ -18,8 +18,9 @@ public sealed class ParticleEffectAssetBuilder : IAssetBuilder
     /// slot nought the whole mesh. The strict reader needs the new keys, so stale products have
     /// to re-cook. Five: curves of Core's keys and gradients, and size over lifetime as size,
     /// separateAxes and sizeY (the product's data version 1). Six: each system its sub-emitters
-    /// (the product's data version 2).
-    public int Version => 6;
+    /// (the product's data version 2). Seven: each system its stretch scale (the product's data
+    /// version 3).
+    public int Version => 7;
 
     /// What each system draws with is a runtime REFERENCE (the factory binds it at load): its
     /// texture, its mesh and its materials, by id, or a texture by its edit time path. Declared

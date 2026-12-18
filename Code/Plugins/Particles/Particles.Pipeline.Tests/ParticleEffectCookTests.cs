@@ -191,14 +191,60 @@ public class ParticleEffectCookTests
         }
     }
 
-    /// Its builder's version moved with the product's (each system its sub-emitters), which is
+    /// Its builder's version moved with the product's (each system its stretch scale), which is
     /// what cooks the old products again: the recipe folds the version in.
     [Fact]
     public void TheBuildersVersionMovedWithTheProducts()
     {
-        Assert.Equal(6, new ParticleEffectAssetBuilder().Version);
-        Assert.Equal(2u, ParticleEffectResource.DataVersion);
-        Assert.Equal(1u, ParticleEffectAsset.DataVersion);
+        Assert.Equal(7, new ParticleEffectAssetBuilder().Version);
+        Assert.Equal(3u, ParticleEffectResource.DataVersion);
+        Assert.Equal(2u, ParticleEffectAsset.DataVersion);
+    }
+
+    /// A system's stretch scale persists; a version 1 asset, written before it, reads with the
+    /// 0.1 its stretched billboards drew with, and nothing after it shifts.
+    [Fact]
+    public void AStretchScalePersistsAndAVersionOneAssetKeepsTheOldOne()
+    {
+        Register();
+        MemoryStream buffer = new MemoryStream();
+        XmlSerializerContext writeContext = new XmlSerializerContext(buffer, SerializeMode.Write);
+        ParticleEffectAsset asset = new ParticleEffectAsset();
+        ParticleSystem rain = asset.Effect.AddSystem(16);
+        rain.RenderMode = ParticleRenderMode.StretchedBillboard;
+        rain.StretchScale = 0.5f;
+        rain.Trail.MaxPoints = 23;
+        asset.Serialize(writeContext.Serializer);
+        writeContext.Flush(buffer);
+        string text = Encoding.UTF8.GetString(buffer.Bytes);
+
+        ParticleEffectAsset read = ReadText(text);
+        Assert.Equal(0.5f, read.Effect.GetSystem(0)!.StretchScale);
+
+        // The same asset as version 1 wrote it: no stretch, the payload's version 1.
+        string stretchLine = "<f32 name=\"stretch\">0.5</f32>";
+        string version = "<u32 name=\"version\">2</u32>";
+        Assert.Contains(stretchLine, text, StringComparison.Ordinal);
+        Assert.Contains(version, text, StringComparison.Ordinal);
+        string older = text.Replace(stretchLine, string.Empty, StringComparison.Ordinal)
+            .Replace(version, "<u32 name=\"version\">1</u32>", StringComparison.Ordinal);
+
+        ParticleEffectAsset readOlder = ReadText(older);
+        Assert.Equal(0.1f, readOlder.Effect.GetSystem(0)!.StretchScale);
+        Assert.Equal(23, readOlder.Effect.GetSystem(0)!.Trail.MaxPoints);
+    }
+
+    private static ParticleEffectAsset ReadText(string text)
+    {
+        MemoryStream stream = new MemoryStream();
+        _ = stream.Write(Encoding.UTF8.GetBytes(text));
+        _ = stream.Seek(0, System.IO.SeekOrigin.Begin);
+        XmlSerializerContext readContext = new XmlSerializerContext(stream, SerializeMode.Read);
+        ParticleEffectAsset read = new ParticleEffectAsset();
+        read.Serialize(readContext.Serializer);
+        Assert.True(readContext.Serializer.IsPayloadOk);
+        Assert.Equal(1, read.Effect.SystemCount);
+        return read;
     }
 
     /// PaperKid's Sparkle as git had it before the asset had an envelope of its own (its data
