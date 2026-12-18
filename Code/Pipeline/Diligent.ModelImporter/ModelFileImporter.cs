@@ -62,8 +62,8 @@ public sealed class ModelFileImporter : IFileImporter
         return options;
     }
 
-    /// A clip's root motion: as its asset has it from an earlier import into `group`, else the
-    /// file's Root motion default (travel and turn).
+    /// A clip's looping and root motion: as its asset has them from an earlier import into
+    /// `group`, else not looping and the file's Root motion default (travel and turn).
     public object? PartSettings(string sourcePath, ImportOptions? options, ImportPlanEntry part,
         Group? group)
     {
@@ -86,6 +86,7 @@ public sealed class ModelFileImporter : IFileImporter
         if ((clip != null)
             && (clip.ReadObject() is Animation.Pipeline.AnimationClipAsset before))
         {
+            settings.Loop = before.Source.IsLooping;
             settings.Travel = before.Source.RootHorizontal;
             settings.Vertical = before.Source.RootVertical;
             settings.Turn = before.Source.RootYaw;

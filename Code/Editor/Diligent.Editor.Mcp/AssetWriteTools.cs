@@ -46,6 +46,8 @@ public static class AssetWriteTools
             "which importer to use when several claim the extension, by label (the result of an unhinted import lists them)");
         _ = importSchema.Map("options",
             "the importer's settings, as the import window shows them: {\"<setting>\": value}, a flag true or false, a number, or a choice by its value's name (a model's \"Up axis\": \"Z\"), the setting named by its label, case and spaces ignored (a model's: Scale, Up axis, Textures, Materials, Animations, Generate prefab, Generate scene, Generate collision, Convex collision, Generate LODs, Root motion); an unknown one is refused with the importer's list, unnamed settings keep their defaults, and the result lists every setting's value");
+        _ = importSchema.Map("parts",
+            "each part's own settings, as the import window's part details show them: {\"<part>\": {\"<setting>\": value}}, the part by its name in the file, its settings by label as `options` takes them (a model's clips: Loop, Root travel, Root height, Root turn); a part not named imports as it would, its earlier import's settings or the file's defaults (a clip new to the project does not loop), and the result lists each named part's settings");
         _ = importSchema.Str("name",
             "the asset's name (a single-asset importer's; default: the file's stem)");
         _ = importSchema.Str("onConflict",
@@ -155,46 +157,8 @@ public static class AssetWriteTools
                         return ToolOutcome.Failed;
                     }
 
-                    Type type = found.Field.FieldType;
-                    if (type == typeof(bool))
+                    if (!SetFromJson(found, key, value, out outError))
                     {
-                        if ((value == null) || !value.IsBool)
-                        {
-                            outError = string.Create(CultureInfo.InvariantCulture,
-                                $"option '{key}' takes true or false");
-                            return ToolOutcome.Failed;
-                        }
-
-                        found.SetValue(value.AsBool());
-                    }
-                    else if (type == typeof(float))
-                    {
-                        if ((value == null) || !value.IsNumber)
-                        {
-                            outError = string.Create(CultureInfo.InvariantCulture,
-                                $"option '{key}' takes a number");
-                            return ToolOutcome.Failed;
-                        }
-
-                        found.SetValue((float)value.AsNumber());
-                    }
-                    else if (type.IsEnum)
-                    {
-                        // By a case's name only (an Enum.Parse would take a number too).
-                        if (!FieldJson.EnumValueOf(type, value, out long data)
-                            || ((value != null) && !value.IsString))
-                        {
-                            outError = string.Create(CultureInfo.InvariantCulture,
-                                $"option '{key}' takes {SettingFields.ChoiceNames(type)}");
-                            return ToolOutcome.Failed;
-                        }
-
-                        SettingFields.WriteChoice(found.Owner, found.Field, data);
-                    }
-                    else
-                    {
-                        outError = string.Create(CultureInfo.InvariantCulture,
-                            $"option '{key}' is not one asset_import sets");
                         return ToolOutcome.Failed;
                     }
 
@@ -243,6 +207,28 @@ public static class AssetWriteTools
             named.Selection.Entries[0].TargetName = wanted;
         }
 
+        // Each part's own settings (a clip's Loop), as the import window's part details set them.
+        JsonValue partsApplied = JsonValue.MakeObject();
+        JsonValue? askedParts = arguments.Get("parts");
+        if (askedParts != null)
+        {
+            if (!askedParts.IsObject)
+            {
+                outError = "`parts` takes an object of parts, each an object of settings: "
+                    + "{\"Attack\": {\"Loop\": false}}";
+                return ToolOutcome.Failed;
+            }
+
+            named ??= new ImportOptions();
+            Group partGroup = McpTools.ResolveGroupPath(session.Project!.SourceDb.RootGroup,
+                request.GroupPath);
+            if (!SetPartSettings(importer, source, named, partGroup, askedParts, partsApplied,
+                out outError))
+            {
+                return ToolOutcome.Failed;
+            }
+        }
+
         request.Options = named;
 
         // The clash, refused here with what holds the name (the importer refuses too).
@@ -288,28 +274,12 @@ public static class AssetWriteTools
         outResult.Set("importer", JsonValue.MakeString(importer.Label));
         if (settings.Count > 0)
         {
-            JsonValue applied = JsonValue.MakeObject();
-            foreach (ImportSetting setting in settings)
-            {
-                string label = ImportOptions.SettingLabel(setting.Field);
-                object? value = setting.GetValue();
-                Type type = setting.Field.FieldType;
-                if (type == typeof(bool))
-                {
-                    applied.Set(label, JsonValue.MakeBool((value is bool flag) && flag));
-                }
-                else if (type == typeof(float))
-                {
-                    applied.Set(label,
-                        JsonValue.MakeNumber((value is float number) ? number : 0.0f));
-                }
-                else if (type.IsEnum)
-                {
-                    applied.Set(label, JsonValue.MakeString(value?.ToString() ?? string.Empty));
-                }
-            }
+            outResult.Set("options", SettingsJson(settings));
+        }
 
-            outResult.Set("options", applied);
+        if (partsApplied.Count > 0)
+        {
+            outResult.Set("parts", partsApplied);
         }
 
         if (claimants.Count > 1)
@@ -327,6 +297,173 @@ public static class AssetWriteTools
         }
 
         return ToolOutcome.Answered;
+    }
+
+    /// Sets `found` from its JSON value: a flag true or false, a number, or a choice by its case's
+    /// name. False, with why, for a value of the wrong kind or a setting of another type.
+    [RequiresUnreferencedCode("Writes an importer's settings by reflection.")]
+    private static bool SetFromJson(ImportSetting found, string key, JsonValue? value,
+        out string outError)
+    {
+        outError = string.Empty;
+        Type type = found.Field.FieldType;
+        if (type == typeof(bool))
+        {
+            if ((value == null) || !value.IsBool)
+            {
+                outError = string.Create(CultureInfo.InvariantCulture,
+                    $"option '{key}' takes true or false");
+                return false;
+            }
+
+            found.SetValue(value.AsBool());
+        }
+        else if (type == typeof(float))
+        {
+            if ((value == null) || !value.IsNumber)
+            {
+                outError = string.Create(CultureInfo.InvariantCulture,
+                    $"option '{key}' takes a number");
+                return false;
+            }
+
+            found.SetValue((float)value.AsNumber());
+        }
+        else if (type.IsEnum)
+        {
+            // By a case's name only (an Enum.Parse would take a number too).
+            if (!FieldJson.EnumValueOf(type, value, out long data)
+                || ((value != null) && !value.IsString))
+            {
+                outError = string.Create(CultureInfo.InvariantCulture,
+                    $"option '{key}' takes {SettingFields.ChoiceNames(type)}");
+                return false;
+            }
+
+            SettingFields.WriteChoice(found.Owner, found.Field, data);
+        }
+        else
+        {
+            outError = string.Create(CultureInfo.InvariantCulture,
+                $"option '{key}' is not one asset_import sets");
+            return false;
+        }
+
+
+        return true;
+    }
+
+    /// The settings and their values, each under its label.
+    [RequiresUnreferencedCode("Reads an importer's settings by reflection.")]
+    private static JsonValue SettingsJson(List<ImportSetting> settings)
+    {
+        JsonValue applied = JsonValue.MakeObject();
+        foreach (ImportSetting setting in settings)
+        {
+            string label = ImportOptions.SettingLabel(setting.Field);
+            object? value = setting.GetValue();
+            Type type = setting.Field.FieldType;
+            if (type == typeof(bool))
+            {
+                applied.Set(label, JsonValue.MakeBool((value is bool flag) && flag));
+            }
+            else if (type == typeof(float))
+            {
+                applied.Set(label, JsonValue.MakeNumber((value is float number) ? number : 0.0f));
+            }
+            else if (type.IsEnum)
+            {
+                applied.Set(label, JsonValue.MakeString(value?.ToString() ?? string.Empty));
+            }
+        }
+
+        return applied;
+    }
+
+    /// Puts each part `asked` names, by its name in the file, on the options' selection with its
+    /// own settings: as the part would import (its earlier import's, else the file's defaults),
+    /// then the call's by label. The parts and their settings go into `outApplied`.
+    [RequiresUnreferencedCode("Writes a part's settings by reflection.")]
+    private static bool SetPartSettings(IFileImporter importer, string source,
+        ImportOptions options, Group group, JsonValue asked, JsonValue outApplied,
+        out string outError)
+    {
+        outError = string.Empty;
+        ImportPlan plan = new ImportPlan();
+        importer.DescribeImport(source, options, null, plan);
+
+        // The parts that have settings of their own, for the answer to a name it does not know.
+        List<string> named = [];
+        foreach (ImportPlanEntry entry in plan.Entries)
+        {
+            if (importer.PartSettings(source, options, entry, group) != null)
+            {
+                named.Add(entry.SourceName);
+            }
+        }
+
+        for (int i = 0; i < asked.Count; i++)
+        {
+            string name = new string(asked.KeyAt(i));
+            JsonValue? values = asked.Get(name);
+            ImportPlanEntry? part = null;
+            object? own = null;
+            foreach (ImportPlanEntry entry in plan.Entries)
+            {
+                if (entry.SourceName == name)
+                {
+                    own = importer.PartSettings(source, options, entry, group);
+                    if (own != null)
+                    {
+                        part = entry;
+                        break;
+                    }
+                }
+            }
+
+            if ((part == null) || (own == null))
+            {
+                outError = (named.Count == 0)
+                    ? string.Create(CultureInfo.InvariantCulture,
+                        $"no part of this file has settings of its own, so there is no '{name}'")
+                    : string.Create(CultureInfo.InvariantCulture,
+                        $"this file has no part '{name}' with settings; its parts that have them are: {string.Join(", ", named)}");
+                return false;
+            }
+
+            if ((values == null) || !values.IsObject)
+            {
+                outError = string.Create(CultureInfo.InvariantCulture,
+                    $"part '{name}' takes an object of settings: {{\"Loop\": false}}");
+                return false;
+            }
+
+            List<ImportSetting> settings = [];
+            ImportOptions.SettingsOf(own, settings);
+            for (int k = 0; k < values.Count; k++)
+            {
+                string key = new string(values.KeyAt(k));
+                if (!ImportOptions.FindLabelled(settings, key, out ImportSetting found))
+                {
+                    outError = string.Create(CultureInfo.InvariantCulture,
+                        $"part '{name}' has no setting '{key}'; its settings are: {SettingLabels(settings)}");
+                    return false;
+                }
+
+                if (!SetFromJson(found, key, values.Get(key), out outError))
+                {
+                    return false;
+                }
+            }
+
+            ImportPlanEntry chosen = new ImportPlanEntry(part.Kind, part.SourceName,
+                part.TargetName);
+            chosen.SetSettings(own);
+            options.Selection.Add(chosen);
+            outApplied.Set(name, SettingsJson(settings));
+        }
+
+        return true;
     }
 
     private static string Labels(List<IFileImporter> importers, IFileImporter? except)

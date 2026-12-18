@@ -70,7 +70,7 @@ public sealed class ModelImportOptions : ImportOptions
     /// plays in place; each clip sets its own (ClipImportSettings), and a re-import keeps what each
     /// clip says.
     [DisplayName("Root motion")]
-    [Description("The default for each new clip: it moves the character by its root's travel and turn, and plays in place (each clip sets its own in the import window and on its page; a re-import keeps what the clip says)")]
+    [Description("The default for each new clip: it moves the character by its root's travel and turn, and plays in place (each clip sets its own in the import window, with asset_import's parts and on its page; a re-import keeps what the clip says)")]
     public bool RootMotion;
 
     public override void Serialize(ISerializer ar)

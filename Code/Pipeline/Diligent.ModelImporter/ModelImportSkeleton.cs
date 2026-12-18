@@ -120,6 +120,7 @@ internal static class ModelImportSkeleton
             if (options.SelectionSettings(ImportResourceKind.AnimationClip, clipName)
                 is ClipImportSettings own)
             {
+                asset.Source.IsLooping = own.Loop;
                 asset.Source.RootHorizontal = own.Travel;
                 asset.Source.RootVertical = own.Vertical;
                 asset.Source.RootYaw = own.Turn;

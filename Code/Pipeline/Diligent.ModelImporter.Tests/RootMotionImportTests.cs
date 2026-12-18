@@ -49,14 +49,14 @@ public sealed class RootMotionImportTests
             Assert.Equal(skeleton.Id, walk.Skeleton);
             Assert.True(Abs(Dot(walk.RestRotation, Turn)) > 1.0f - 1.0e-5f);
             Assert.False(walk.Source.RootMotionAny, "off unless asked");
-            Assert.True(walk.Source.IsLooping, "a model file does not say: a clip loops");
+            Assert.False(walk.Source.IsLooping, "a model file does not say: a clip plays once");
             Assert.Empty(walk.Source.EventTime);
 
             // Authored on the clip, kept by a re-import: its root motion, its looping and its
             // events (the file has neither), an event held inside the clip.
             walk.Source.RootHorizontal = true;
             walk.Source.RootBone = "Hips";
-            walk.Source.IsLooping = false;
+            walk.Source.IsLooping = true;
             walk.Source.EventTime.Add(0.0f);
             walk.Source.EventName.Add("step");
             walk.Source.EventTime.Add(walk.Source.Duration + 5.0f);
@@ -79,7 +79,7 @@ public sealed class RootMotionImportTests
             Assert.True(kept.Source.RootHorizontal);
             Assert.False(kept.Source.RootYaw, "the clip's, not the option's");
             Assert.Equal("Hips", kept.Source.RootBone);
-            Assert.False(kept.Source.IsLooping);
+            Assert.True(kept.Source.IsLooping);
             Assert.Equal(2, kept.Source.EventTime.Count);
             Assert.Equal(2, kept.Source.EventName.Count);
             Assert.Equal("step", kept.Source.EventName[0]);
@@ -95,7 +95,7 @@ public sealed class RootMotionImportTests
             Assert.NotNull(run);
             Assert.True(run.Source.RootHorizontal);
             Assert.True(run.Source.RootYaw);
-            Assert.True(run.Source.IsLooping, "not authored: as imported");
+            Assert.False(run.Source.IsLooping, "not authored: as imported");
         }
 
         // Its own settings in the review (the import window's clip details): they start as the clip
@@ -111,8 +111,10 @@ public sealed class RootMotionImportTests
         Assert.True(own.Travel, "as the clip has it");
         Assert.False(own.Turn);
         Assert.False(own.Vertical);
+        Assert.True(own.Loop, "as the clip has it");
         own.Travel = false;
         own.Vertical = true;
+        own.Loop = false;
         LoadedModel third = new LoadedModel();
         Prepare(third.Model, true);
         Assert.True(importer.Import(dropped, fixture.Context, fixture.RootGroup, reviewed, third,
@@ -123,6 +125,7 @@ public sealed class RootMotionImportTests
             Assert.False(walkSet.Source.RootHorizontal);
             Assert.True(walkSet.Source.RootVertical);
             Assert.False(walkSet.Source.RootYaw);
+            Assert.False(walkSet.Source.IsLooping, "set in the review");
             Assert.True(walkSet.Source.RootBone == "Hips",
                 "what the review does not set stays");
         }
@@ -132,6 +135,7 @@ public sealed class RootMotionImportTests
             Assert.NotNull(runAfter);
             Assert.True(runAfter.Source.RootHorizontal, "not set in the review: its own");
             Assert.True(runAfter.Source.RootYaw);
+            Assert.False(runAfter.Source.IsLooping, "not set in the review: its own");
         }
 
         // A part of another kind has no settings of its own; root motion among the file's settings

@@ -184,10 +184,32 @@ public class ImportOptions : ISerializable
     [RequiresUnreferencedCode("Walks the options' fields by reflection; see open question 6.")]
     public bool FindSetting(string label, out ImportSetting outSetting)
     {
-        outSetting = default;
-        string wanted = Squeeze(label);
         List<ImportSetting> settings = [];
         GetSettings(settings);
+        return FindLabelled(settings, label, out outSetting);
+    }
+
+    /// The settings of a part's own settings object (IFileImporter.PartSettings), as the import
+    /// window draws them.
+    [RequiresUnreferencedCode("Walks the settings' fields by reflection; see open question 6.")]
+    public static void SettingsOf(object owner, List<ImportSetting> outSettings)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        ArgumentNullException.ThrowIfNull(outSettings);
+
+        AppendSettings(owner, outSettings);
+    }
+
+    /// The one of `settings` labelled `label`, case and spaces ignored; false when there is none.
+    [RequiresUnreferencedCode("Reads [DisplayName] off a field; see open question 6.")]
+    public static bool FindLabelled(List<ImportSetting> settings, string label,
+        out ImportSetting outSetting)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(label);
+
+        outSetting = default;
+        string wanted = Squeeze(label);
         foreach (ImportSetting setting in settings)
         {
             if (Squeeze(SettingLabel(setting.Field)) == wanted)

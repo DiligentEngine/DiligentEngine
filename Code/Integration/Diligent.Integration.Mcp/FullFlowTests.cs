@@ -368,6 +368,39 @@ public class FullFlowTests
                     .Get("result")!.Get("content")!.At(0)!.Get("text")!.AsString());
             }
 
+            // A part's own settings: a clip by its name in the file, a setting by its label; the
+            // import gets the clip on its selection with them, and the result lists them.
+            {
+                string root = DataRoot.FindDataRoot();
+                Assert.True(root.Length != 0);
+                string copied = Diligent.Core.IO.Path.Join(dir, "Fox.gltf");
+                Copy(DataRoot.DataPath(root, "Tests/Models/FoxNested/glTF/Fox.gltf"), copied);
+                Copy(DataRoot.DataPath(root, "Tests/Models/FoxNested/glTF/Fox.bin"),
+                    Diligent.Core.IO.Path.Join(dir, "Fox.bin"));
+                string source = copied.Replace("\\", "/", StringComparison.Ordinal);
+                JsonValue result = Answered(server, ToolCallLine("asset_import",
+                    "{\"source\":\"" + source + "\",\"parts\":{\"Run\":{\"loop\":true,\"Root travel\":false}}}"))
+                    .Get("result")!;
+                Assert.False(result.Get("isError")?.AsBool() ?? false,
+                    result.Get("content")!.At(0)!.Get("text")!.AsString());
+                JsonValue payload = JsonValue.Parse(
+                    result.Get("content")!.At(0)!.Get("text")!.AsString());
+                Assert.True(payload.Get("parts")!.Get("Run")!.Get("Loop")!.AsBool());
+                Assert.False(payload.Get("parts")!.Get("Run")!.Get("Root travel")!.AsBool());
+                _ = Assert.Single(slow.SawClips);
+                Assert.True(slow.SawClips["Run"].Loop);
+                Assert.False(slow.SawClips["Run"].Travel);
+
+                Assert.StartsWith("this file has no part 'Jump' with settings; its parts that have them are: ",
+                    Answered(server, ToolCallLine("asset_import",
+                        "{\"source\":\"" + source + "\",\"parts\":{\"Jump\":{\"Loop\":true}}}"))
+                    .Get("result")!.Get("content")!.At(0)!.Get("text")!.AsString());
+                Assert.StartsWith("part 'Run' has no setting 'Wings'; its settings are: Loop",
+                    Answered(server, ToolCallLine("asset_import",
+                        "{\"source\":\"" + source + "\",\"parts\":{\"Run\":{\"Wings\":true}}}"))
+                    .Get("result")!.Get("content")!.At(0)!.Get("text")!.AsString());
+            }
+
             // project_export: the preset is resolved by the tool (the synthesized host preset
             // here), the work by the operations.
             string export = ToolCallLine("project_export", "{}");
@@ -448,6 +481,13 @@ public class FullFlowTests
         }
     }
 
+    private static void Copy(string from, string to)
+    {
+        List<byte> bytes = [];
+        Assert.True(ReadFile(from, bytes).IsOk, from);
+        Assert.True(WriteFile(to, bytes.ToArray()).IsOk, to);
+    }
+
     private static void Write(string path, string text) =>
         Assert.True(WriteFile(path, System.Text.Encoding.UTF8.GetBytes(text)).IsOk);
 
@@ -487,6 +527,9 @@ public class FullFlowTests
 
         public float SawScale { get; private set; } = 1.0f;
 
+        /// The clips on the last model import's selection, with their own settings.
+        public Dictionary<string, ClipImportSettings> SawClips { get; } = [];
+
         public ModelUpAxis SawUpAxis { get; private set; } = ModelUpAxis.Y;
 
         public OperationStep Cook(ToolCall call, bool force, ref CookOutcome outOutcome,
@@ -522,6 +565,14 @@ public class FullFlowTests
                 SawPrefab = model.GeneratePrefab;
                 SawScale = model.Scale;
                 SawUpAxis = model.UpAxis;
+                SawClips.Clear();
+                foreach (ImportPlanEntry entry in model.Selection.Entries)
+                {
+                    if (entry.Settings is ClipImportSettings clip)
+                    {
+                        SawClips[entry.SourceName] = clip;
+                    }
+                }
             }
 
             if (ImportEntries < AnswerOnEntry)
