@@ -1,0 +1,111 @@
+<Project>
+
+  <!-- The Android build's targets, beside Diligent.Player.Android.props: the native entry compiled,
+       the native archives of everything the player references linked in, the symbols SDL's Java
+       side calls exported, and the app's Gradle project put beside the published library. -->
+
+  <!-- WHERE THE FILES ARE: this folder is the package's build/ when the player comes from the
+       feed, and Code/Player/Diligent.Player.Android/android/ in the checkout. The native entry
+       (native/) and the Gradle project (app/) are one folder up in both; SDL's Java glue is the
+       package's sdl-java/, and in the checkout the vendored SDL's. -->
+  <PropertyGroup>
+    <_DiligentPlayerAndroidRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..'))</_DiligentPlayerAndroidRoot>
+    <_DiligentPlayerCheckout>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', '..', '..'))</_DiligentPlayerCheckout>
+    <_DiligentSdlJava>$(_DiligentPlayerAndroidRoot)sdl-java/</_DiligentSdlJava>
+    <_DiligentSdlJava Condition="!Exists('$(_DiligentSdlJava)')">$(_DiligentPlayerCheckout)Dependencies/SDL3-Net/SDL/android-project/app/src/main/java/</_DiligentSdlJava>
+  </PropertyGroup>
+
+  <!-- THE LINK, before NativeAOT reads what it links (SetupOSSpecificProps). -->
+  <Target Name="DiligentAndroidLink" BeforeTargets="SetupOSSpecificProps"
+          Condition="'$(RuntimeIdentifier)' == 'linux-bionic-arm64'">
+    <Error Condition="'$(ANDROID_NDK_HOME)' == '' or !Exists('$(CppCompilerAndLinker)')"
+           Text="An Android player is built with the Android NDK: set ANDROID_NDK_HOME to it (no compiler at '$(CppCompilerAndLinker)')." />
+
+    <!-- The native entry, compiled by the NDK's clang the link uses. -->
+    <PropertyGroup>
+      <_DiligentAndroidMainObject>$(IntermediateOutputPath)AndroidMain.o</_DiligentAndroidMainObject>
+    </PropertyGroup>
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <Exec Command="&quot;$(CppCompilerAndLinker)&quot; -c -fPIC -O2 &quot;$(_DiligentPlayerAndroidRoot)native/AndroidMain.c&quot; -o &quot;$(_DiligentAndroidMainObject)&quot;" />
+
+    <!-- The archives: the closure of the references (Code/Directory.Build.targets), and from
+         packages, the AndroidNativeArchive items each package's build file gave this project. -->
+    <MSBuild Projects="@(ProjectReference)"
+             Targets="GetAndroidNativeArchives"
+             SkipNonexistentTargets="true"
+             Condition="'@(ProjectReference)' != ''">
+      <Output TaskParameter="TargetOutputs" ItemName="_DiligentAndroidArchiveClosure" />
+    </MSBuild>
+    <ItemGroup>
+      <_DiligentAndroidArchiveClosure Include="@(AndroidNativeArchive)" />
+    </ItemGroup>
+    <RemoveDuplicates Inputs="@(_DiligentAndroidArchiveClosure)">
+      <Output TaskParameter="Filtered" ItemName="_DiligentAndroidArchive" />
+    </RemoveDuplicates>
+    <ItemGroup>
+      <_DiligentAndroidArchiveMissing Include="@(_DiligentAndroidArchive)" Condition="!Exists('%(FullPath)')" />
+    </ItemGroup>
+    <Error Condition="'@(_DiligentAndroidArchiveMissing)' != ''"
+           Text="No Android build of %(_DiligentAndroidArchiveMissing.Identity): build it with Dependencies/build-all-native.sh android." />
+
+    <ItemGroup>
+      <NativeLibrary Include="$(_DiligentAndroidMainObject)" />
+      <NativeLibrary Include="@(_DiligentAndroidArchive)" Condition="'%(_DiligentAndroidArchive.WholeArchive)' != 'true'" />
+      <!-- Every object of an archive whose functions are called from outside: SDL's, from Java. -->
+      <LinkerArg Include="-Wl,--whole-archive;@(_DiligentAndroidArchive);-Wl,--no-whole-archive"
+                 Condition="'%(_DiligentAndroidArchive.WholeArchive)' == 'true'" />
+
+      <!-- A call into one reaches the code in the library rather than a dlopen of a file the app
+           does not carry. The module a binding imports is its archive's name without "lib", or
+           what PInvokeModule says (Recast and Detour's archives serve one module). -->
+      <_DiligentAndroidModule Include="%(_DiligentAndroidArchive.PInvokeModule)"
+                              Condition="'%(_DiligentAndroidArchive.PInvokeModule)' != ''" />
+      <_DiligentAndroidModule Include="$([System.Text.RegularExpressions.Regex]::Replace('%(_DiligentAndroidArchive.Filename)', '^lib', ''))"
+                              Condition="'%(_DiligentAndroidArchive.PInvokeModule)' == ''" />
+      <DirectPInvoke Include="@(_DiligentAndroidModule)" />
+
+      <!-- The C++ runtime the archives need, linked in: the driver is clang, not clang++, so it adds
+           none, and no-undefined makes a missing symbol fail here rather than at the phone's load. -->
+      <LinkerArg Include="-lc++_static;-lc++abi;-Wl,--no-undefined" />
+      <NativeSystemLibrary Include="android;log;aaudio;OpenSLES" />
+
+      <!-- What is called by name from outside: SDL_main by SDL's activity, JNI_OnLoad and SDL's
+           JNI functions by Java. DiligentMain, the managed entry, NativeAOT exports itself. -->
+      <IlcArg Include="--export-dynamic-symbol:SDL_main;--export-dynamic-symbol:JNI_OnLoad;--export-dynamic-symbol:Java_org_libsdl_app_*" />
+    </ItemGroup>
+
+    <Message Importance="high"
+             Text="Diligent: linking @(_DiligentAndroidArchive->Count()) native archive(s) into the Android player: @(_DiligentAndroidArchive->'%(Filename)', ', ')" />
+  </Target>
+
+  <!-- The app's floor, API 33 (its Vulkan 1.3, and AAudio from 26), over the API 24 NativeAOT
+       links for: clang takes the last target it is given, so this comes after NativeAOT's. -->
+  <Target Name="DiligentAndroidApiLevel" AfterTargets="SetupOSSpecificProps"
+          Condition="'$(RuntimeIdentifier)' == 'linux-bionic-arm64'">
+    <ItemGroup>
+      <LinkerArg Include="--target=aarch64-linux-android33" />
+    </ItemGroup>
+  </Target>
+
+  <!-- THE APP'S GRADLE PROJECT, beside the published library, where the export builds the app
+       from, with SDL's Java glue in its sdl-java/, where the project looks first: the player and
+       the project that packages it come from the same engine. -->
+  <Target Name="DiligentAndroidApp" AfterTargets="Publish"
+          Condition="'$(RuntimeIdentifier)' == 'linux-bionic-arm64'">
+    <ItemGroup>
+      <_DiligentAndroidAppFile Include="$(_DiligentPlayerAndroidRoot)app/**"
+                               Exclude="$(_DiligentPlayerAndroidRoot)app/.gradle/**;$(_DiligentPlayerAndroidRoot)app/local.properties" />
+    </ItemGroup>
+    <ItemGroup>
+      <_DiligentSdlJavaFile Include="$(_DiligentSdlJava)**/*.java" />
+    </ItemGroup>
+    <Error Condition="'@(_DiligentSdlJavaFile)' == ''" Text="No SDL Java glue at '$(_DiligentSdlJava)'." />
+    <Copy SourceFiles="@(_DiligentAndroidAppFile)"
+          DestinationFiles="@(_DiligentAndroidAppFile->'$(PublishDir)android-app/%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_DiligentSdlJavaFile)"
+          DestinationFiles="@(_DiligentSdlJavaFile->'$(PublishDir)android-app/sdl-java/%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

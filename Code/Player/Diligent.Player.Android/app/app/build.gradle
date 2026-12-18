@@ -2,37 +2,37 @@ plugins {
     id 'com.android.application'
 }
 
-// What the app is built from: the engine's checkout (Tools/android-app.sh), or an export
-// template's copy of this project, which carries SDL's Java glue beside it in sdl-java/.
+// What the app is built from: the copy of this project an Android player's publish puts beside the
+// library, which carries SDL's Java glue in sdl-java/, or the engine's checkout.
 def repoRoot = file("${rootDir}/../../../..")
-def staged = file(providers.gradleProperty('sedulousStaged').getOrElse("${repoRoot}/Code/build/android-app/default"))
+def staged = file(providers.gradleProperty('diligentStaged').getOrElse("${repoRoot}/Bin/android-app/default"))
 def sdlJava = file("${rootDir}/sdl-java").exists() ? file("${rootDir}/sdl-java")
-                                                   : file("${repoRoot}/Dependencies/SDL3-Beef/SDL/android-project/app/src/main/java")
+                                                   : file("${repoRoot}/Dependencies/SDL3-Net/SDL/android-project/app/src/main/java")
 def property = { String name, String fallback -> providers.gradleProperty(name).getOrElse(fallback) }
 
 // The game's identity and how it is held, as the export's preset gives them (the defaults are the
 // development app's).
-def applicationIdValue = property('sedulousApplicationId', 'com.sedulous.player')
-def labelValue = property('sedulousLabel', 'Sedulous Player')
-def orientationValue = property('sedulousOrientation', 'fullUser') // android:screenOrientation
+def applicationIdValue = property('diligentApplicationId', 'com.diligent.player')
+def labelValue = property('diligentLabel', 'Diligent Player')
+def orientationValue = property('diligentOrientation', 'fullUser') // android:screenOrientation
 // The launcher icon the export staged (res/mipmap-xxxhdpi/ic_launcher.png), else the platform's.
 def hasIcon = new File(staged, 'res/mipmap-xxxhdpi/ic_launcher.png').exists()
 
 // A release keystore, when the preset names one; its passwords come from the environment, so they
 // are never in a project file or on a command line.
-def keystorePath = property('sedulousKeystore', '')
-def keyAliasValue = property('sedulousKeyAlias', '')
+def keystorePath = property('diligentKeystore', '')
+def keyAliasValue = property('diligentKeyAlias', '')
 
 android {
-    namespace 'com.sedulous.player'
+    namespace 'com.diligent.player'
     compileSdk 36
 
     defaultConfig {
         applicationId applicationIdValue
         minSdk 33 // Android 13: its libvulkan exports the Vulkan 1.3 calls the RHI makes
         targetSdk 36
-        versionCode property('sedulousVersionCode', '1').toInteger()
-        versionName property('sedulousVersionName', '0.1')
+        versionCode property('diligentVersionCode', '1').toInteger()
+        versionName property('diligentVersionName', '0.1')
         resValue 'string', 'app_name', labelValue
         manifestPlaceholders = [
             screenOrientation: orientationValue,

@@ -1,4 +1,4 @@
-package com.sedulous.player;
+package com.diligent.player;
 
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;

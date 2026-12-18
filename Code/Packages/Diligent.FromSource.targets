@@ -16,9 +16,10 @@
   <PropertyGroup>
     <_DiligentSourceRoot>$([MSBuild]::EnsureTrailingSlash('$(DiligentRoot)'))</_DiligentSourceRoot>
     <!-- A library leaves the engine out of its output; an executable (the game's player) is what
-         carries it, as it would carry a package's assemblies. -->
+         carries it, as it would carry a package's assemblies, and so does the native library an
+         Android player is. -->
     <_DiligentCopiesEngine>false</_DiligentCopiesEngine>
-    <_DiligentCopiesEngine Condition="'$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe'">true</_DiligentCopiesEngine>
+    <_DiligentCopiesEngine Condition="'$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe' or '$(NativeLib)' == 'Shared'">true</_DiligentCopiesEngine>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(DiligentFromSource)' == 'true'">

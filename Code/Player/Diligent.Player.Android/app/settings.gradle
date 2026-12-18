@@ -1,5 +1,5 @@
 // The Android player's app: SDL's Java activity running the player from libmain.so.
-// Tools/android-app.sh stages what it carries (the native library, the game and the engine's data)
+// Code/Tools/android-app.sh stages what it carries (the native library, the game and the engine's data)
 // and builds it.
 pluginManagement {
     repositories {
@@ -15,5 +15,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = 'SedulousPlayer'
+rootProject.name = 'DiligentPlayer'
 include ':app'

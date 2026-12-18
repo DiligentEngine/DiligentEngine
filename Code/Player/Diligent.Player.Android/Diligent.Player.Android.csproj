@@ -1,31 +1,35 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The ANDROID entry for the player: the game and the engine's data are read in place from the
+  <!-- The ANDROID boot for the player: the game and the engine's data are read in place from the
        app's APK, and the user's data and temporary files go to the app's own storage, which the
-       activity names. -->
+       activity names. A library, as the desktop's and the web's boots are: an export generates the
+       player, one shared library with the game compiled in, which takes its build from android/
+       (Diligent.Player.Android.props and .targets), its native entry from native/ and its app from
+       app/, SDL's Java activity in a Gradle project. -->
 
   <PropertyGroup>
     <RootNamespace>Diligent.Player.Android</RootNamespace>
     <AssemblyName>Diligent.Player.Android</AssemblyName>
-    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+
+  <!-- THE PACKAGE CARRIES THE PHONE'S BUILD: its props and targets as the package's build files,
+       which NuGet imports into whatever references it, and beside them what they name: the native
+       entry, the app's Gradle project and SDL's Java glue. The targets find each in the package
+       or, in the checkout, in its own place. -->
+  <ItemGroup>
+    <None Update="android/Diligent.Player.Android.props;android/Diligent.Player.Android.targets"
+          Pack="true" PackagePath="build/" />
+    <None Update="native/AndroidMain.c" Pack="true" PackagePath="native/" />
+    <None Update="app/**" Pack="true" PackagePath="app/%(RecursiveDir)" />
+    <None Remove="app/.gradle/**;app/local.properties" />
+    <None Include="..\..\..\Dependencies\SDL3-Net\SDL\android-project\app\src\main\java\**\*.java"
+          Pack="true" PackagePath="sdl-java/%(RecursiveDir)" Visible="false" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Player.DesktopMain\Diligent.Player.DesktopMain.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.VFS.Zip\Diligent.VFS.Zip.csproj" />
-  </ItemGroup>
-
-  <!-- THE PLUGINS THIS HOST LINKS, named again in LinkedPlugins.cs: a part registers as its
-       assembly loads, and an assembly nothing uses never loads. The division is the Beef's -->
-  <ItemGroup>
-    <ProjectReference Include="..\..\Plugins\Dialogue\Dialogue.Engine\Dialogue.Engine.csproj" />
-    <ProjectReference Include="..\..\Plugins\Particles\Particles.Engine\Particles.Engine.csproj" />
-    <ProjectReference Include="..\..\Plugins\Terrain\Terrain.Engine\Terrain.Engine.csproj" />
-    <ProjectReference Include="..\..\Plugins\Navigation\Navigation.Engine\Navigation.Engine.csproj" />
-    <ProjectReference Include="..\..\Plugins\Physics\Physics.Engine\Physics.Engine.csproj" />
-    <ProjectReference Include="..\..\Plugins\PhysicsJolt\PhysicsJolt.Engine\PhysicsJolt.Engine.csproj" />
-    <ProjectReference Include="..\..\Plugins\Audio\Audio.Engine\Audio.Engine.csproj" />
-    <ProjectReference Include="..\..\Plugins\AudioMiniaudio\AudioMiniaudio.Engine\AudioMiniaudio.Engine.csproj" />
   </ItemGroup>
 
 </Project>

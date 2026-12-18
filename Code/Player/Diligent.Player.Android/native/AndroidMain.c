@@ -1,22 +1,17 @@
-// The Android player's native entry. SDL's Java activity loads libmain.so and calls SDL_main, which
-// hands the activity's arguments to the managed main (Diligent.Player.Android's
-// Program.Main).
-//
-// THE PORT KEEPS THIS AS IT STANDS, including the `BeefMain` symbol it still calls: what a .NET
-// Android build names its entry point depends on how that build is done (a NativeAOT shared
-// library exporting its own main, or the Android workload's own activity), and that is not
-// decided yet. The logcat forwarding below is the part worth keeping either way.
-// stdout and stderr go nowhere in an app, so each is piped to logcat (tag "Sedulous") first, stderr
+// The Android player's native entry. SDL's Java activity loads libmain.so (the game's player compiled
+// ahead of time into one shared library, SDL and the native libraries linked in), finds SDL_main in it
+// by name and calls it, which hands the activity's arguments to the managed entry, DiligentMain (the
+// generated player's, which AndroidPlayerMain.Enter serves). No SDL header is needed for that, so a
+// build from the package compiles this file alone.
+// stdout and stderr go nowhere in an app, so each is piped to logcat (tag "Diligent") first, stderr
 // at error priority: the player's log and every Console line arrive there, a line per entry.
-#include <SDL3/SDL.h>
-#include <SDL3/SDL_main.h>
 #include <android/log.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
 
-extern int BeefMain(int argc, char** argv);
+extern int DiligentMain(int argc, char** argv);
 
 typedef struct
 {
@@ -40,7 +35,7 @@ static void* ForwardToLogcat(void* argument)
         while ((n > 0) && ((line[n - 1] == '\n') || (line[n - 1] == '\r')))
             line[--n] = '\0';
         if (n > 0)
-            __android_log_write(forward->priority, "Sedulous", line);
+            __android_log_write(forward->priority, "Diligent", line);
     }
     return NULL;
 }
@@ -59,11 +54,11 @@ static void Redirect(int target, Forward* forward)
         pthread_detach(thread);
 }
 
-int SDL_main(int argc, char* argv[])
+__attribute__((visibility("default"))) int SDL_main(int argc, char* argv[])
 {
     setvbuf(stdout, NULL, _IOLBF, 0);
     setvbuf(stderr, NULL, _IONBF, 0);
     Redirect(STDOUT_FILENO, &sOut);
     Redirect(STDERR_FILENO, &sErr);
-    return BeefMain(argc, argv);
+    return DiligentMain(argc, argv);
 }
