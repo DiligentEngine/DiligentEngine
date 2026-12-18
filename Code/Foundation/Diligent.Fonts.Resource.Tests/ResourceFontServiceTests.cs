@@ -33,10 +33,10 @@ public sealed class ResourceFontServiceTests
         Assert.Equal(12.0f, at12.Font.PixelHeight);
         Assert.NotNull(at12.Shaper);
 
-        // Closest, through the default family, for a size nothing was baked at.
-        CachedFont? at100 = service.GetFont(100.0f);
-        Assert.NotNull(at100);
-        Assert.Equal(24.0f, at100.Font.PixelHeight);
+        // Closest, through the default family, for a size within the ramp nothing was baked at.
+        CachedFont? at20 = service.GetFont(20.0f);
+        Assert.NotNull(at20);
+        Assert.Equal(24.0f, at20.Font.PixelHeight);
 
         // A family nobody registered falls back to the default rather than returning null, so a
         // missing font renders in something rather than not at all.
@@ -147,10 +147,10 @@ public sealed class ResourceFontServiceTests
         Assert.Equal(8.0f, shaped.Value);
     }
 
-    /// A coverage family does NOT get scaled views: a coverage atlas is sharp only near the size
-    /// it was baked at, so an unbaked size resolves to the nearest bake as it is.
+    /// A coverage family gets no scaled view within its ramp: a coverage atlas is sharp only near
+    /// the sizes it was baked at, so an unbaked size there resolves to the nearest bake as it is.
     [Fact]
-    public void CoverageFamiliesDoNotSynthesize()
+    public void CoverageFamiliesDoNotSynthesizeWithinTheirRamp()
     {
         using FontFixture fixture = new FontFixture("scratch_fontsvc_nosynth");
 
@@ -166,6 +166,35 @@ public sealed class ResourceFontServiceTests
         Assert.NotNull(at16);
         Assert.Equal(12.0f, at16.Font.PixelHeight);
         Assert.Equal(before, service.EntryCount);
+    }
+
+    /// Past a coverage family's largest bake, the size asked for is drawn scaled up from that bake
+    /// (softer, but the size asked for), once per size: a title drew at the largest bake, far too
+    /// small.
+    [Fact]
+    public void ACoverageSizePastTheLargestBakeIsScaledUpFromIt()
+    {
+        using FontFixture fixture = new FontFixture("scratch_fontsvc_coverage_up");
+
+        Guid id = fixture.Cook("font", FontResourcePixels.Coverage,
+            FontFixture.CoveragePixels());
+
+        Proxy<Font> proxy = fixture.Manager.Bind<Font>(id);
+        using ResourceFontService service = new ResourceFontService();
+        service.AddFont(proxy.Get);
+
+        int before = service.EntryCount;
+        CachedFont? at48 = service.GetFont("TestFamily", 48.0f);
+        Assert.NotNull(at48);
+        Assert.Equal(48.0f, at48.Font.PixelHeight);
+        Assert.Equal(before + 1, service.EntryCount);
+
+        // Its glyphs come from the largest bake's atlas texture, at twice its size.
+        Assert.Same(service.GetAtlasTexture("TestFamily", 24.0f), service.GetAtlasTexture(at48));
+
+        // Asked again: the same view, no new one.
+        Assert.Same(at48, service.GetFont("TestFamily", 48.0f));
+        Assert.Equal(before + 1, service.EntryCount);
     }
 
     /// Nothing registered resolves to nothing, rather than crashing on an empty table.

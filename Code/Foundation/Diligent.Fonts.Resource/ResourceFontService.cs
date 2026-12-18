@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Diligent.Core.Logging;
 using Diligent.Fonts.TrueType;
 using Diligent.Imaging;
 using Diligent.Resource;
@@ -126,13 +127,25 @@ public sealed class ResourceFontService : IFontService, IDisposable
             return null;
         }
 
-        // A distance field serves every size from ONE bake, so rather than hand back the
-        // bake-size tables, synthesize a scaled view for the size actually asked for. A coverage
-        // atlas cannot do this: it is sharp only near the size it was baked at.
-        if ((entry.Cached?.Atlas is not null)
-            && (entry.Cached.Atlas.Mode == AtlasMode.DistanceField)
-            && (entry.PixelHeight != pixelHeight))
+        if ((entry.Cached?.Atlas is null) || (entry.PixelHeight == pixelHeight))
         {
+            return entry.Cached;
+        }
+
+        // A distance field serves every size from ONE bake, so rather than hand back the
+        // bake-size tables, synthesize a scaled view for the size actually asked for.
+        if (entry.Cached.Atlas.Mode == AtlasMode.DistanceField)
+        {
+            return SynthesizeScaled(entry, pixelHeight);
+        }
+
+        // A coverage atlas is sharp only near the sizes it was baked at, so a size within its
+        // ramp takes the nearest bake as it is. A size past the largest is drawn scaled up from
+        // it: softer, but the size asked for, where the largest bake drew a title far too small.
+        if (!HasBakeAtLeast(entry.Family, pixelHeight))
+        {
+            GlobalLogger.Log(LogLevel.Information,
+                $"Fonts: '{entry.Family}' has no bake as large as {pixelHeight} px, so its text there is scaled up from {entry.PixelHeight} px and drawn softer; a distance-field bake is sharp at every size");
             return SynthesizeScaled(entry, pixelHeight);
         }
 
@@ -238,8 +251,24 @@ public sealed class ResourceFontService : IFontService, IDisposable
         return best;
     }
 
-    /// A per-size view over a distance field base, CACHED so the next request for this size finds
-    /// it exactly rather than building another.
+    /// Whether `family` has a base bake at least `pixelHeight` tall: a size below one is within
+    /// its ramp.
+    private bool HasBakeAtLeast(string family, float pixelHeight)
+    {
+        foreach (ServiceEntry entry in m_entries)
+        {
+            if (!entry.OwnsViews && string.Equals(entry.Family, family, StringComparison.Ordinal)
+                && (entry.PixelHeight >= pixelHeight))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// A per-size view over a base bake (a distance field's, or a coverage ramp's largest), CACHED
+    /// so the next request for this size finds it exactly rather than building another.
     ///
     /// The views borrow the base's product-owned font and atlas; the CachedFont owns the two
     /// wrappers and the shaper, which is what OwnsViews records.
