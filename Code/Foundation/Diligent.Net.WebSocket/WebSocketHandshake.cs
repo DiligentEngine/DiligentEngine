@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Security.Cryptography;
 using System.Text;
 using Diligent.Http;
 
@@ -8,13 +7,9 @@ namespace Diligent.Net.WebSocket;
 
 /// The upgrade handshake: validation, the accept value, and the two responses.
 ///
-/// THE BEEF CARRIED ITS OWN SHA-1 AND BASE64, 147 lines of them, hand rolled on the grounds that
-/// both are tiny and fixed by the RFC and that the accept value is an echo rather than a secret.
-/// That reasoning does not survive a platform that ships both: `SHA1.HashData` and
-/// `Convert.ToBase64String` are the same two functions, and the standing rule is that where .NET
-/// has the facility, the hand written version goes. Their two vector tests are kept, now aimed at
-/// ComputeAccept, because what they pin is WHICH encoding the handshake needs (standard base64
-/// with padding, not base64url) and that is still worth a test.
+/// SHA-1 is the handshake's own, not the framework's: the framework's is the platform's
+/// cryptography, which on a phone's runtime (linux-bionic) is an OpenSSL the phone does not have,
+/// so answering a WebSocket there would abort. Base64 is the framework's, which is plain code.
 public static class WebSocketHandshake
 {
     /// Fixed by RFC 6455 and concatenated to the client's key VERBATIM, with no decoding.
@@ -22,17 +17,108 @@ public static class WebSocketHandshake
     private const string MagicGuid = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 
     /// The Sec-WebSocket-Accept value for a client's Sec-WebSocket-Key.
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "CA5350",
-        Justification = "RFC 6455 names SHA-1 for the accept value, so no other hash answers a "
-            + "browser. It is an ECHO rather than a secret: the client proves nothing by "
-            + "computing it, and SHA-1's broken collision resistance buys an attacker nothing "
-            + "here. The Beef hand rolled SHA-1 for the same reason.")]
     public static string ComputeAccept(string clientKey)
     {
         ArgumentNullException.ThrowIfNull(clientKey);
 
-        byte[] input = Encoding.UTF8.GetBytes(clientKey + MagicGuid);
-        return Convert.ToBase64String(SHA1.HashData(input));
+        Span<byte> digest = stackalloc byte[Sha1Size];
+        Sha1(Encoding.UTF8.GetBytes(clientKey + MagicGuid), digest);
+        return Convert.ToBase64String(digest);
+    }
+
+    /// A SHA-1 digest is 20 bytes.
+    public const int Sha1Size = 20;
+
+    /// SHA-1 (RFC 3174) of <paramref name="data"/> into <paramref name="outDigest"/>, 20 bytes. For
+    /// the handshake's inputs, not a general hashing service: RFC 6455 names SHA-1 for the accept
+    /// value, which is an echo rather than a secret, so its broken collision resistance buys an
+    /// attacker nothing here.
+    public static void Sha1(ReadOnlySpan<byte> data, Span<byte> outDigest)
+    {
+        if (outDigest.Length < Sha1Size)
+        {
+            throw new ArgumentException($"A SHA-1 digest is {Sha1Size} bytes.", nameof(outDigest));
+        }
+
+        uint h0 = 0x67452301;
+        uint h1 = 0xEFCDAB89;
+        uint h2 = 0x98BADCFE;
+        uint h3 = 0x10325476;
+        uint h4 = 0xC3D2E1F0;
+
+        // Padded message: data, 0x80, zeros, then the 64 bit big endian bit length.
+        int paddedLength = ((data.Length + 8) / 64 + 1) * 64;
+        byte[] padded = new byte[paddedLength];
+        data.CopyTo(padded);
+        padded[data.Length] = 0x80;
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt64BigEndian(
+            padded.AsSpan(paddedLength - 8), (ulong)data.Length * 8);
+
+        Span<uint> w = stackalloc uint[80];
+        for (int block = 0; block < paddedLength; block += 64)
+        {
+            for (int i = 0; i < 16; i++)
+            {
+                w[i] = System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(
+                    padded.AsSpan(block + (i * 4)));
+            }
+
+            for (int i = 16; i < 80; i++)
+            {
+                w[i] = System.Numerics.BitOperations.RotateLeft(
+                    w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
+            }
+
+            uint a = h0;
+            uint b = h1;
+            uint c = h2;
+            uint d = h3;
+            uint e = h4;
+            for (int i = 0; i < 80; i++)
+            {
+                uint f;
+                uint k;
+                if (i < 20)
+                {
+                    f = (b & c) | (~b & d);
+                    k = 0x5A827999;
+                }
+                else if (i < 40)
+                {
+                    f = b ^ c ^ d;
+                    k = 0x6ED9EBA1;
+                }
+                else if (i < 60)
+                {
+                    f = (b & c) | (b & d) | (c & d);
+                    k = 0x8F1BBCDC;
+                }
+                else
+                {
+                    f = b ^ c ^ d;
+                    k = 0xCA62C1D6;
+                }
+
+                uint temp = System.Numerics.BitOperations.RotateLeft(a, 5) + f + e + k + w[i];
+                e = d;
+                d = c;
+                c = System.Numerics.BitOperations.RotateLeft(b, 30);
+                b = a;
+                a = temp;
+            }
+
+            h0 += a;
+            h1 += b;
+            h2 += c;
+            h3 += d;
+            h4 += e;
+        }
+
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(outDigest, h0);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(outDigest[4..], h1);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(outDigest[8..], h2);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(outDigest[12..], h3);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(outDigest[16..], h4);
     }
 
     /// Whether a COMPLETE parsed request is a valid upgrade, answering the client's key in

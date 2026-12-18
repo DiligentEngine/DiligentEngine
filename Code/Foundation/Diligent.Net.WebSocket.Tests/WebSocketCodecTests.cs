@@ -10,10 +10,8 @@ namespace Diligent.Net.WebSocket.Tests;
 /// The handshake maths and the frame codec, checked against the RFC's own vectors.
 public class WebSocketCodecTests
 {
-    /// The Beef hashed three inputs through its own SHA-1. The hash is .NET's now, so what is
-    /// worth pinning is that ComputeAccept runs the RFC's hash over the RFC's input: the vector
-    /// is the accept value for a key whose SHA-1 is the RFC 3174 "abc" digest's neighbour, and
-    /// the digest itself is checked directly so a wrong hash cannot hide behind a right base64.
+    /// The handshake's SHA-1 against RFC 3174's vectors, checked directly so a wrong hash cannot
+    /// hide behind a right base64.
     [Fact]
     public void Sha1MatchesTheRfc3174Vectors()
     {
@@ -24,6 +22,28 @@ public class WebSocketCodecTests
             Sha1Hex("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"));
 
         Assert.Equal("da39a3ee5e6b4b0d3255bfef95601890afd80709", Sha1Hex(""));
+    }
+
+    /// Every length across the padding's edges (55, 56 and 64 bytes and their neighbours), and
+    /// longer, agrees with the platform's SHA-1.
+    [Fact]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "CA5350",
+        Justification = "The platform's SHA-1 is the reference the handshake's own is checked against.")]
+    public void Sha1AgreesWithThePlatformsAtEveryLength()
+    {
+        byte[] data = new byte[200];
+        for (int i = 0; i < data.Length; i++)
+        {
+            data[i] = (byte)((i * 131) + 7);
+        }
+
+        byte[] digest = new byte[WebSocketHandshake.Sha1Size];
+        for (int length = 0; length <= data.Length; length++)
+        {
+            ReadOnlySpan<byte> input = data.AsSpan(0, length);
+            WebSocketHandshake.Sha1(input, digest);
+            Assert.Equal(System.Security.Cryptography.SHA1.HashData(input), digest);
+        }
     }
 
     /// The vectors exist to pin the PADDING, which is where an encoder usually goes wrong, and
@@ -246,10 +266,12 @@ public class WebSocketCodecTests
     private static string Text(WsFrame frame) =>
         Encoding.UTF8.GetString(frame.Payload.ToArray());
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "CA5350",
-        Justification = "The vector the handshake's accept value rests on. See ComputeAccept.")]
-    private static string Sha1Hex(string text) => Convert.ToHexStringLower(
-        System.Security.Cryptography.SHA1.HashData(Encoding.UTF8.GetBytes(text)));
+    private static string Sha1Hex(string text)
+    {
+        byte[] digest = new byte[WebSocketHandshake.Sha1Size];
+        WebSocketHandshake.Sha1(Encoding.UTF8.GetBytes(text), digest);
+        return Convert.ToHexStringLower(digest);
+    }
 
     private static string Base64(string text) =>
         Convert.ToBase64String(Encoding.UTF8.GetBytes(text));

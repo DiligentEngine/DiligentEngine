@@ -548,12 +548,8 @@ The steps:
   the MCP preset tools' `template` and `templates`, and the export's checks of a template's
   plugins. A preset of version 2 or before and an editor settings file of version 1 still read,
   their template fields dropped. `BeefRT-Android` went with them.
-- **Not yet:**
-  - the WebSocket handshake's SHA-1 is the framework's, which is OpenSSL on this runtime and
-    would abort on a phone that opened a WebSocket (`Sha256` is the engine's own now, so the
-    reliable transport's handshake runs there);
-  - the Android test scripts still drive the old build, and `Code/Tools/android-app.sh` exports
-    one game at a time.
+- **Not yet:** the Android test scripts still drive the old build, and `Code/Tools/android-app.sh`
+  exports one game at a time.
 
 ## Found playtesting the exports, for later
 
