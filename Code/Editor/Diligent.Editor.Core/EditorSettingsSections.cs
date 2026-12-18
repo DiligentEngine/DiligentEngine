@@ -275,13 +275,32 @@ public interface IGameRunPage
     /// A run is going, or waits on the cook to start.
     bool HoldsPlaySaves { get; }
 
+    /// A run is going (not only waiting to start).
+    bool IsRunning { get; }
+
     /// Stops the run, if one is going: what a reload of the project's code does first, since a
-    /// run's behaviours are that code's.
+    /// run's behaviours are that code's. A Play still waiting to start keeps waiting, and starts
+    /// on the new code.
     void StopRun();
 }
 
 public static class GameRunPages
 {
+    /// Whether a Game tab's run is going, so a change to the code waits for play to stop.
+    public static bool AnyRunning(EditorContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        foreach (EditorPage page in context.OpenPages)
+        {
+            if ((page is IGameRunPage run) && run.IsRunning)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// Whether a Game tab's run holds play in editor's saves now, so what would write them waits.
     public static bool AnyHoldsPlaySaves(EditorContext context)
     {

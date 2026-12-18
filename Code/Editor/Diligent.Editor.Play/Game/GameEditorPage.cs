@@ -107,7 +107,7 @@ public sealed partial class GameEditorPage : UIEditorPage, IPieInstancePage, IGa
     private string m_sceneTitle = string.Empty;
     private bool m_running;
 
-    /// Play latched, waiting for the cook to go idle.
+    /// Play latched, waiting for the cook to go idle and the project's code to be in.
     private bool m_pendingPlay;
 
     /// The game asked to exit (Run.RequestExit); the run stops on the next OnUpdate.
@@ -316,7 +316,7 @@ public sealed partial class GameEditorPage : UIEditorPage, IPieInstancePage, IGa
     /// Nothing here is a document.
     public override Result Save() => Result.Ok;
 
-    /// Asks for a cook and starts once it is idle.
+    /// Asks for a cook and starts once it is idle and the project's code is in.
     public void Play()
     {
         if (m_running || m_pendingPlay)
@@ -326,7 +326,11 @@ public sealed partial class GameEditorPage : UIEditorPage, IPieInstancePage, IGa
 
         m_context.RequestCook(false);
         m_pendingPlay = true;
-        if (m_context.IsCookBusy)
+        if (m_context.IsCodeBusy)
+        {
+            m_context.SetStatus("Game: waiting for the project's code...");
+        }
+        else if (m_context.IsCookBusy)
         {
             m_context.SetStatus("Game: waiting for cook...");
         }
@@ -350,7 +354,7 @@ public sealed partial class GameEditorPage : UIEditorPage, IPieInstancePage, IGa
             Stop();
         }
 
-        if (m_pendingPlay && !m_context.IsCookBusy)
+        if (m_pendingPlay && !m_context.IsCookBusy && !m_context.IsCodeBusy)
         {
             m_pendingPlay = false;
             StartRunNow();

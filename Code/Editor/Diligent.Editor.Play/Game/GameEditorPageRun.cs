@@ -21,9 +21,16 @@ namespace Diligent.Editor.Play;
 /// map, and following the scene the game switches to.
 public sealed partial class GameEditorPage
 {
-    /// The interface's StopRun, which CA1716 renamed: the page's own method keeps the Beef's name,
-    /// which is what the bar's Stop button and OnClose call.
-    public void StopRun() => Stop();
+    /// The interface's StopRun, a reload's: the run going stops, and a Play still waiting keeps
+    /// waiting (on the code the reload brings, as on the cook). The bar's Stop button and OnClose
+    /// call Stop, which cancels a waiting Play too.
+    public void StopRun()
+    {
+        if (m_running || (m_scene != null))
+        {
+            TearDownRun();
+        }
+    }
 
     public void Stop()
     {

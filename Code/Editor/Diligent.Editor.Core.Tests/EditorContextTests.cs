@@ -289,6 +289,20 @@ public sealed class EditorContextTests
     }
 
     [Fact]
+    public void IsCodeBusyDefaultsToNotBusyAndReadsTheWiredQuery()
+    {
+        EditorContext context = new EditorContext();
+
+        // Unwired is never busy, so a deferred start never hangs.
+        Assert.False(context.IsCodeBusy);
+        bool busy = true;
+        context.CodeBusy = () => busy;
+        Assert.True(context.IsCodeBusy);
+        busy = false;
+        Assert.False(context.IsCodeBusy);
+    }
+
+    [Fact]
     public void IsCookBusyDefaultsToNotBusyAndReadsTheWiredQuery()
     {
         EditorContext context = new EditorContext();

@@ -76,6 +76,30 @@ public class GamePageTests
         Assert.Equal("Stopped", state.Text);
     }
 
+    /// Play waits for the project's code as for the cook: a build or a reload in progress holds the
+    /// start, the reload's stop leaves the waiting Play waiting, and it starts once the code is in.
+    [Fact]
+    public void PlayWaitsForTheProjectsCodeAndAReloadKeepsItWaiting()
+    {
+        using Bed bed = new Bed("scratch_game_page_code_wait");
+        bool building = true;
+        bed.Context.CodeBusy = () => building;
+        bed.Page.Play();
+        bed.Page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(bed.Page.IsStarting);
+        Assert.False(bed.Page.IsRunning);
+
+        // The reload stops what runs; this Play has not started, so it keeps waiting.
+        bed.Page.StopRun();
+        bed.Page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.True(bed.Page.IsStarting);
+
+        // The code is in: the start goes.
+        building = false;
+        bed.Page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.False(bed.Page.IsStarting);
+    }
+
     [Fact]
     public void TheResolutionsInTheDropdownAPickAndThePhoneKeptWithTheProject()
     {

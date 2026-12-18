@@ -428,6 +428,7 @@ public sealed class EditorSession : IDisposable
         WriteStore();
         context.OnCookRequested = null;
         context.CookBusy = null;
+        context.CodeBusy = null;
         context.AwaitsCook = null;
         context.OnCookRequestedFor = null;
         context.OnFavoritesChanged = null;
@@ -750,7 +751,7 @@ public sealed class EditorSession : IDisposable
         }
 
         if ((m_heldBuild != null) && (m_heldParts != null) && !m_replacing
-            && !GameRunPages.AnyHoldsPlaySaves(context))
+            && !GameRunPages.AnyRunning(context))
         {
             BehaviorBuildResult build = m_heldBuild;
             List<string> parts = m_heldParts;
@@ -898,7 +899,7 @@ public sealed class EditorSession : IDisposable
 
                 // A change does not take its types away from a running game: the new code waits
                 // for play to stop. A build that failed has nothing to wait with.
-                if (!asked && build.Succeeded && GameRunPages.AnyHoldsPlaySaves(context))
+                if (!asked && build.Succeeded && GameRunPages.AnyRunning(context))
                 {
                     m_heldBuild = build;
                     m_heldParts = parts;
@@ -917,8 +918,8 @@ public sealed class EditorSession : IDisposable
     /// A rebuild, built: the old code out and the new in. The project's own packages unload first
     /// (the loader reverses what they registered), then the code, and its context must be GONE:
     /// one still held means something keeps a type of the old code, and the new code's types would
-    /// live beside the old ones under the same names. Then the project reopens instead, which
-    /// lets go of everything, and says why.
+    /// live beside the old ones under the same names: the new code then loads beside the old, and
+    /// says so (FinishReplacingCode).
     [UnconditionalSuppressMessage("Trimming", "IL2026",
         Justification = "Editor only: a project's code is loaded at run time by design, and the "
             + "editor is never trimmed or compiled ahead of time.")]
@@ -1366,6 +1367,9 @@ public sealed class EditorSession : IDisposable
         // Cook-gated starts (play waits for the cook): anything in flight, or a request still
         // waiting to re-issue.
         context.CookBusy = () => cook.IsReady && !cook.IsIdle;
+
+        // Play waits for the project's code as well: building, going in, or the open's first load.
+        context.CodeBusy = () => (m_codeBuild != null) || m_replacing || m_codeAwaited;
 
         // A view drawn before the project was cooked (a scene's thumbnail) asks for what it shows,
         // and waits while the cook has not made it. A cook that ran and failed is not waited on.

@@ -262,6 +262,12 @@ public sealed class EditorContext : IAssetEditSink
 
     public bool IsCookBusy => (CookBusy != null) && CookBusy();
 
+    /// Whether the project's code is building or going in, wired by the session; a Play waits for
+    /// it, as for the cook, so the game runs the code just written. Unwired is never busy.
+    public Func<bool>? CodeBusy { get; set; }
+
+    public bool IsCodeBusy => (CodeBusy != null) && CodeBusy();
+
     /// The app owns the project; the context borrows it. Null is no project open.
     public void SetProject(EditorProject? project)
     {
