@@ -114,6 +114,17 @@
              CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- A SUITE BUILT FOR A PHONE (Code/Tools/android-tests.sh) is built as any program for a phone
+       is, the Android player included: compiled ahead of time with the NDK. Per project, so the
+       analyzers a suite references are not compiled for it. -->
+  <Import Project="$(MSBuildThisFileDirectory)Player/Diligent.Player.Android/android/Diligent.Android.props"
+          Condition="$(MSBuildProjectName.EndsWith('.Tests')) and '$(RuntimeIdentifier)' == 'linux-bionic-arm64'" />
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests')) and '$(RuntimeIdentifier)' == 'linux-bionic-arm64'">
+    <!-- xunit insists on a launcher, and none exists for linux-bionic: the build takes Linux's,
+         which the compiled executable replaces in the publish. -->
+    <AppHostRuntimeIdentifier>linux-arm64</AppHostRuntimeIdentifier>
+  </PropertyGroup>
+
   <!-- A PACKAGE'S DEPENDENCIES PASS ON ITS ANALYZERS. Packed, a project reference becomes a
        dependency that excludes the analyzers and build files beneath it unless the reference says
        otherwise, and the engine's generators sit in Diligent.Core's package: a game reaching Core

@@ -94,6 +94,21 @@
     <ProjectReference Include="$(_DiligentGenerators)" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
+  <!-- A SUITE BUILT FOR A PHONE takes xunit's ahead-of-time packages, which find the tests with a
+       source generator rather than by reflection (the props say why a phone's suite is compiled
+       ahead of time). Here rather than in the props because the reference is the project's own,
+       made in its body after the props are read. -->
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'linux-bionic-arm64'">
+    <PackageReference Remove="xunit.v3.mtp-off" />
+    <PackageReference Include="xunit.v3.aot.mtp-off" Condition="$(MSBuildProjectName.EndsWith('.Tests'))" />
+    <!-- VSTest's halves: the phone runs the suite's own executable, with no test host. -->
+    <PackageReference Remove="xunit.runner.visualstudio" />
+    <PackageReference Remove="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+  <!-- And it links the native libraries it reaches, as the Android player does. -->
+  <Import Project="$(MSBuildThisFileDirectory)Player/Diligent.Player.Android/android/Diligent.Android.targets"
+          Condition="$(MSBuildProjectName.EndsWith('.Tests')) and '$(RuntimeIdentifier)' == 'linux-bionic-arm64'" />
+
   <!-- WHAT IS PACKED: every library. An executable (a tool, a player, an integration suite) is an
        application the engine releases or runs, never something a game references, so it is not a
        package, and neither is a sample's library, which exists for its sample. Here rather than in

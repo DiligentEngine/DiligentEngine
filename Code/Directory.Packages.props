@@ -12,6 +12,8 @@
          its filters: .NET 10's refuses a suite on the Microsoft Testing Platform unless the whole
          repository moves to its new command line. -->
     <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.4" />
+    <!-- The same, compiled ahead of time: what a suite built for a phone takes instead. -->
+    <PackageVersion Include="xunit.v3.aot.mtp-off" Version="4.0.4" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
 

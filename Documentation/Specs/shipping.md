@@ -548,8 +548,17 @@ The steps:
   the MCP preset tools' `template` and `templates`, and the export's checks of a template's
   plugins. A preset of version 2 or before and an editor settings file of version 1 still read,
   their template fields dropped. `BeefRT-Android` went with them.
-- **Not yet:** the Android test scripts still drive the old build, and `Code/Tools/android-app.sh`
-  exports one game at a time.
+- **The suites run on a phone** (2026-12-18): `Code/Tools/android-tests.sh` publishes each suite
+  compiled ahead of time for linux-bionic-arm64, built as the player is (the shared
+  `Diligent.Android.props` and `.targets` beside the player's own: NativeAOT with the NDK, the
+  native archives linked in), and runs it over adb from `/data/local/tmp/diligent-tests` with the
+  engine's data beside it. The suites are on xunit 4, the first that compiles a suite ahead of
+  time. xunit names its tests with the platform's SHA-256, which is OpenSSL's on this runtime, so
+  the runs alone load an OpenSSL the script builds with the NDK from openssl.org's source. The
+  seven default suites (Core, Json, Messaging, VFS, VFS.Zip, Content, Scenes) pass on the phone;
+  the first run found the Core tests asking `OperatingSystem.IsAndroid()` and the zip suite with
+  no zlib linked in. The Beef test scripts went.
+- **Not yet:** `Code/Tools/android-app.sh` exports one game at a time.
 
 ## Found playtesting the exports, for later
 
