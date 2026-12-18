@@ -760,11 +760,10 @@ public sealed class ProjectManifestTests
         Assert.Equal($"{display} (local build, 2026-11-05T15:03:00Z)",
             Project.EngineVersion.BuildIdentity("2026-11-05T15:03:00Z", 0));
 
-        // This build's: its number's form, and the test executable's stamp.
-        string stamp = Project.EngineVersion.ExecutableStamp();
-        Assert.True((stamp.Length != 0) && (stamp != "unknown"),
-            "a desktop test reads its executable's time");
-        Assert.EndsWith("Z", stamp, StringComparison.Ordinal);
+        // This build's: its number's form, and the stamp compiled into it, the commit (this
+        // checkout has git) and when it was built.
+        string stamp = Project.EngineVersion.BuildStamp();
+        Assert.Matches(@"^[0-9a-f]{7,}(-dirty\.[0-9a-f]{8})? @ \d{4}-\d{2}-\d{2} \d{2}:\d{2}$", stamp);
         string identity = Project.EngineVersion.BuildIdentity();
         Assert.StartsWith($"{display} (", identity, StringComparison.Ordinal);
         Assert.EndsWith($", {stamp})", identity, StringComparison.Ordinal);

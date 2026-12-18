@@ -6,7 +6,7 @@ using Diligent.GUI;
 namespace Diligent.Editor.App;
 
 /// Help &gt; About: the engine's name and this build's identity (the version with its label, its build
-/// number or "local build", the executable's stamp), and a Copy Version button beside OK that hands
+/// number or "local build", the build stamp), and a Copy Version button beside OK that hands
 /// the same line to the caller to put on the clipboard, so a report names the exact build.
 public static class AboutBox
 {

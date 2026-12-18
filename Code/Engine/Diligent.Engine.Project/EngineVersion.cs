@@ -1,4 +1,3 @@
-using System;
 using System.Globalization;
 
 namespace Diligent.Engine.Project;
@@ -56,39 +55,21 @@ public static class EngineVersion
             $"https://github.com/{ReleaseRepository}/releases/download/v{Display}/{file}");
 
     /// How a build names itself to a person: the version, then its build number (or "local build"
-    /// for 0) and `stamp` (ExecutableStamp). "0.1.0-beta (build 3, 2026-11-05T15:03:00Z)", or
-    /// "0.1.0-beta (local build, 2026-11-05T15:03:00Z)". The startup log and --version write it, so
-    /// a report names the exact build.
+    /// for 0) and `stamp` (BuildStamp). "0.1.0-beta (build 3, 5036ba87f @ 2026-11-05 15:03)", or
+    /// "0.1.0-beta (local build, 5036ba87f-dirty.1a2b3c4d @ 2026-11-05 15:03)". The startup log and
+    /// --version write it, so a report names the exact build.
     public static string BuildIdentity(string stamp, uint buildNumber) =>
         (buildNumber == 0)
             ? string.Create(CultureInfo.InvariantCulture, $"{Display} (local build, {stamp})")
             : string.Create(CultureInfo.InvariantCulture,
                 $"{Display} (build {buildNumber}, {stamp})");
 
-    /// This build's identity: BuildIdentity over BuildNumber and the executable's stamp.
-    public static string BuildIdentity() => BuildIdentity(ExecutableStamp(), BuildNumber);
+    /// This build's identity: BuildIdentity over BuildNumber and BuildStamp.
+    public static string BuildIdentity() => BuildIdentity(BuildStamp(), BuildNumber);
 
-    /// When the running executable was written (UTC, ISO 8601): what was linked, whatever was or
-    /// was not recompiled into it. "unknown" where it cannot be read (a browser's).
-    public static string ExecutableStamp()
-    {
-        try
-        {
-            string? exe = Environment.ProcessPath;
-            if (!string.IsNullOrEmpty(exe) && System.IO.File.Exists(exe))
-            {
-                return System.IO.File.GetLastWriteTimeUtc(exe)
-                    .ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
-            }
-        }
-        catch (System.IO.IOException)
-        {
-            // Unreadable: the answer below.
-        }
-        catch (UnauthorizedAccessException)
-        {
-        }
-
-        return "unknown";
-    }
+    /// The commit this build was made from, "-dirty." and a fingerprint of its uncommitted changes
+    /// when it had any, and when that was first built (UTC): "5036ba87f @ 2026-11-05 15:03".
+    /// Compiled in, so every platform names its own build (a phone's executable is the system's
+    /// app launcher, whose file date says nothing of the game); "nogit" for a tree with no git.
+    public static string BuildStamp() => GeneratedBuildStamp.Text;
 }

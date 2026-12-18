@@ -158,7 +158,7 @@ public static class Program
 
             // The build stamp is the executable's own write time: what was linked, whatever was
             // or was not recompiled into it.
-            McpHostInfo.Register(server, Engine.Project.EngineVersion.ExecutableStamp(),
+            McpHostInfo.Register(server, Engine.Project.EngineVersion.BuildStamp(),
                 outState =>
                 {
                     outState.Set("projectOpen", JsonValue.MakeBool(session.IsOpen));

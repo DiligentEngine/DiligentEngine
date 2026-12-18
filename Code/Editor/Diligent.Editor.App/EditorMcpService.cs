@@ -179,7 +179,7 @@ public sealed class EditorMcpService : IDisposable
 
     /// The build identity host_info reports: the executable's write time (the About box shows the
     /// same).
-    public static string BuildStamp() => Engine.Project.EngineVersion.ExecutableStamp();
+    public static string BuildStamp() => Engine.Project.EngineVersion.BuildStamp();
 
     /// The host for the project manager, with no project: started when enabled and none runs, so
     /// showing the manager again never restarts one. False when it is not enabled, or could not
