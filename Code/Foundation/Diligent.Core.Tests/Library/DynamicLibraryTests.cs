@@ -23,9 +23,9 @@ public unsafe class DynamicLibraryTests
                 return "kernel32.dll";
             }
 
-            // Android is Linux as far as OperatingSystem is concerned, and its libc is unversioned,
-            // so it has to be asked about first.
-            if (OperatingSystem.IsAndroid())
+            // Android is Linux as far as OperatingSystem is concerned (on a phone's runtime it
+            // says Linux outright), and its libc is unversioned, so it has to be asked about first.
+            if (RunningSystem.IsAndroid)
             {
                 return "libc.so";
             }

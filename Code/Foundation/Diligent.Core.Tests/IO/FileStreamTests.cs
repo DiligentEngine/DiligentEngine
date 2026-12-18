@@ -298,14 +298,20 @@ public class FileStreamTests
     /// call), and a short read was returned as the whole, which callers took for failure. A pipe
     /// whose writer pauses between two parts gives the same short read without 2 GiB of disk.
     ///
-    /// Linux only, and unexercised on a Windows machine: there is no FIFO to open. It uses the
-    /// framework's Process rather than Core's, which is not ported yet.
+    /// Linux only, and unexercised on a Windows machine: there is no FIFO to open, and on a phone
+    /// none may be made. It uses the framework's Process rather than Core's, which is not ported
+    /// yet.
     [Fact]
     public void AReadKeepsGoingPastAShortReadUntilItIsWhole()
     {
         if (!OperatingSystem.IsLinux())
         {
             Assert.Skip("a FIFO is a Linux thing");
+        }
+
+        if (RunningSystem.IsAndroid)
+        {
+            Assert.Skip("a phone's SELinux refuses a FIFO to adb's shell, which runs the suites");
         }
 
         _ = RemoveDirectoryRecursive(Scratch);
