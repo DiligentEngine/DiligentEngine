@@ -222,7 +222,7 @@ public static partial class Math
             return false;
         }
 
-        float dist = -(Dot(plane.Normal, ray.Position) + plane.D) / nDotDir;
+        float dist = -(Dot(plane.Normal, ray.Origin) + plane.D) / nDotDir;
         if (ApproxZero(dist))
         {
             outT = 0.0f;
@@ -242,7 +242,7 @@ public static partial class Math
     {
         outT = 0.0f;
         float r2 = sphere.Radius * sphere.Radius;
-        Float3 offset = sphere.Center - ray.Position;
+        Float3 offset = sphere.Center - ray.Origin;
         float offLen2 = LengthSquared(offset);
         if (offLen2 < r2)
         {
@@ -279,15 +279,15 @@ public static partial class Math
 
         if (ApproxZero(ray.Direction.X))
         {
-            if ((ray.Position.X < bounds.Min.X) || (ray.Position.X > bounds.Max.X))
+            if ((ray.Origin.X < bounds.Min.X) || (ray.Origin.X > bounds.Max.X))
             {
                 return false;
             }
         }
         else
         {
-            mn = (bounds.Min.X - ray.Position.X) / ray.Direction.X;
-            mx = (bounds.Max.X - ray.Position.X) / ray.Direction.X;
+            mn = (bounds.Min.X - ray.Origin.X) / ray.Direction.X;
+            mx = (bounds.Max.X - ray.Origin.X) / ray.Direction.X;
             if (mn > mx)
             {
                 (mn, mx) = (mx, mn);
@@ -299,15 +299,15 @@ public static partial class Math
 
         if (ApproxZero(ray.Direction.Y))
         {
-            if ((ray.Position.Y < bounds.Min.Y) || (ray.Position.Y > bounds.Max.Y))
+            if ((ray.Origin.Y < bounds.Min.Y) || (ray.Origin.Y > bounds.Max.Y))
             {
                 return false;
             }
         }
         else
         {
-            float y0 = (bounds.Min.Y - ray.Position.Y) / ray.Direction.Y;
-            float y1 = (bounds.Max.Y - ray.Position.Y) / ray.Direction.Y;
+            float y0 = (bounds.Min.Y - ray.Origin.Y) / ray.Direction.Y;
+            float y1 = (bounds.Max.Y - ray.Origin.Y) / ray.Direction.Y;
             if (y0 > y1)
             {
                 (y0, y1) = (y1, y0);
@@ -328,15 +328,15 @@ public static partial class Math
 
         if (ApproxZero(ray.Direction.Z))
         {
-            if ((ray.Position.Z < bounds.Min.Z) || (ray.Position.Z > bounds.Max.Z))
+            if ((ray.Origin.Z < bounds.Min.Z) || (ray.Origin.Z > bounds.Max.Z))
             {
                 return false;
             }
         }
         else
         {
-            float z0 = (bounds.Min.Z - ray.Position.Z) / ray.Direction.Z;
-            float z1 = (bounds.Max.Z - ray.Position.Z) / ray.Direction.Z;
+            float z0 = (bounds.Min.Z - ray.Origin.Z) / ray.Direction.Z;
+            float z1 = (bounds.Max.Z - ray.Origin.Z) / ray.Direction.Z;
             if (z0 > z1)
             {
                 (z0, z1) = (z1, z0);
@@ -373,7 +373,7 @@ public static partial class Math
     public static bool Intersects(in BoundingFrustum f, Ray ray, out float outT)
     {
         outT = 0.0f;
-        if (f.Contains(ray.Position) == ContainmentType.Contains)
+        if (f.Contains(ray.Origin) == ContainmentType.Contains)
         {
             outT = 0.0f;
             return true;
@@ -385,7 +385,7 @@ public static partial class Math
         {
             Float3 n = f.Planes[i].Normal;
             float dirDotN = Dot(ray.Direction, n);
-            float posDotN = Dot(ray.Position, n) + f.Planes[i].D;
+            float posDotN = Dot(ray.Origin, n) + f.Planes[i].D;
 
             if (ApproxNonZero(dirDotN))
             {

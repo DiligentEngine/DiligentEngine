@@ -3,22 +3,25 @@ using System.Runtime.InteropServices;
 
 namespace Diligent.Core;
 
-/// A Position and a Direction.
+/// An Origin and a Direction.
 [StructLayout(LayoutKind.Sequential)]
 [NoAlloc]
 public struct Ray
 {
-    public Float3 Position;
+    public Float3 Origin;
     public Float3 Direction;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public Ray(Float3 position, Float3 direction)
+    public Ray(Float3 origin, Float3 direction)
     {
-        Position = position;
+        Origin = origin;
         Direction = direction;
     }
 
     public readonly Ray Interpolate(Ray target, float t) => new Ray(
-        Math.Lerp(Position, target.Position, t),
+        Math.Lerp(Origin, target.Origin, t),
         Math.Lerp(Direction, target.Direction, t));
+
+    /// The point `distance` along the ray (a world distance when Direction is unit length).
+    public readonly Float3 PointAt(float distance) => Origin + (Direction * distance);
 }

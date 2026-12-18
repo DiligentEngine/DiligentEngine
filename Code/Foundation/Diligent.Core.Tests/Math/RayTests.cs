@@ -13,11 +13,19 @@ public class RayTests
         Ray b = new Ray(new Float3(10.0f, 0.0f, 0.0f), Float3.UnitY);
 
         Ray mid = a.Interpolate(b, 0.5f);
-        Assert.True(NearlyEqual(mid.Position, new Float3(5.0f, 0.0f, 0.0f)));
+        Assert.True(NearlyEqual(mid.Origin, new Float3(5.0f, 0.0f, 0.0f)));
         Assert.True(NearlyEqual(mid.Direction, new Float3(0.5f, 0.5f, 0.0f)));
 
-        Assert.True(NearlyEqual(a.Interpolate(b, 0.0f).Position, a.Position));
-        Assert.True(NearlyEqual(a.Interpolate(b, 1.0f).Position, b.Position));
+        Assert.True(NearlyEqual(a.Interpolate(b, 0.0f).Origin, a.Origin));
+        Assert.True(NearlyEqual(a.Interpolate(b, 1.0f).Origin, b.Origin));
+    }
+
+    [Fact]
+    public void APointAlongTheRayIsItsDistanceFromTheOrigin()
+    {
+        Ray ray = new Ray(new Float3(1.0f, 2.0f, 3.0f), new Float3(0.0f, 0.0f, -1.0f));
+        Assert.True(NearlyEqual(ray.PointAt(4.0f), new Float3(1.0f, 2.0f, -1.0f)));
+        Assert.True(NearlyEqual(ray.PointAt(0.0f), ray.Origin));
     }
 
     [Fact]

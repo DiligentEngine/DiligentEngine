@@ -165,7 +165,7 @@ public struct BoundingFrustum
     /// Where a ray meets a plane.
     private static Float3 PlanePoint(Plane p, Ray r)
     {
-        float dist = (-p.D - Math.Dot(p.Normal, r.Position)) / Math.Dot(p.Normal, r.Direction);
-        return r.Position + (r.Direction * dist);
+        float dist = (-p.D - Math.Dot(p.Normal, r.Origin)) / Math.Dot(p.Normal, r.Direction);
+        return r.Origin + (r.Direction * dist);
     }
 }
