@@ -23,8 +23,8 @@ namespace Diligent.Editor.Project;
 /// entry points when the preset prunes; stage the scenes as binary products; pack the cooked
 /// content, one pak on the desktop and the BC and ASTC siblings on the web; write the dist
 /// manifest; cook the shader pack into the dist's Data; and stage the player: published for the
-/// export with the game compiled in (PlayerProject, by the caller's IPlayerPublisher), or for an
-/// Android app the resolved template's, built into the app. The project's plugins can refuse the
+/// export with the game compiled in (PlayerProject, by the caller's IPlayerPublisher), for an
+/// Android app as the library built into the app. The project's plugins can refuse the
 /// export (ExportPlugins.ChoosePlayer), their deploy files ship beside the player, and their export
 /// hooks run over the staged dist. The ONE entry point the editor's Export menu, the CLI and the
 /// MCP host share, so a preset produces the same dist whichever surface triggers it.
@@ -558,12 +558,12 @@ public static class ExportDriver
         return saved;
     }
 
-    /// Exports one preset into &lt;outRoot&gt;/&lt;subdir&gt;: the player published by `publisher` (an
-    /// Android app's from its template in `templates`), the content cooked and packed, whole or
+    /// Exports one preset into &lt;outRoot&gt;/&lt;subdir&gt;: the player published by `publisher` (for
+    /// an Android app, the library the app loads), the content cooked and packed, whole or
     /// pruned to the closure when the preset asks and a scanner or a precomputed root set is at
     /// hand, the shader pack cooked from `dataRoot`, and the extra files staged. `contentOnly` stages what the game reads
-    /// and no player: the content pak(s), player.xml and the shader pack, with no template needed
-    /// (an Android app's assets, which its own build packs beside the player library).
+    /// and no player: the content pak(s), player.xml and the shader pack (an Android app's assets,
+    /// which its own build packs beside the player library).
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "An export cooks through the serializable registry; see open question 6.")]
     public static Result ExportOne(EditorProject project, ExportPreset preset,
@@ -851,28 +851,20 @@ public static class ExportDriver
         List<Guid>? precomputedReachableRoots, ExportPluginServices? hooks, PluginHost? plugins,
         bool contentOnly, List<Guid>? contentReach, IPlayerPublisher? publisher)
     {
-        // THE PLAYER: an Android app copies its template's prebuilt player; every other platform's
-        // is published for the export, the game compiled in, by the caller's publisher. Neither is
-        // needed for a content-only export.
+        // THE PLAYER is published for the export, the game compiled in, by the caller's publisher:
+        // an Android app's as the library the app loads. None is needed for a content-only export.
         bool android = ExportAndroid.IsAndroidPlatform(preset.Platform) && !contentOnly;
-        bool publish = !contentOnly && !android;
+        bool publish = !contentOnly;
         bool web = ExportStaging.IsWebPlatform(preset.Platform);
         if (publish && ((publisher == null) || !PlayerProject.Publishes(preset.Platform)))
         {
             result.Refusal = (publisher == null)
                 ? "this export has no player publisher"
-                : $"a player for {preset.Platform} is published on {preset.Platform} alone, and this is {BuildLayout.HostPlatformName}";
+                : android
+                    ? $"an Android player is published on {PlayerProject.AndroidHost} alone, and this is {BuildLayout.HostPlatformName}"
+                    : $"a player for {preset.Platform} is published on {preset.Platform} alone, and this is {BuildLayout.HostPlatformName}";
             GlobalLogger.Log(LogLevel.Error, $"Export: preset '{preset.Name}': {result.Refusal}");
             return Result.Fail(ErrorCode.NotSupported);
-        }
-
-        ExportTemplate? template = android ? templates.Resolve(preset) : null;
-        if (android && (template == null))
-        {
-            result.Refusal = "no Android template for this preset: import one";
-            GlobalLogger.Log(LogLevel.Error,
-                $"Export: no export template for preset '{preset.Name}' (platform '{preset.Platform}') - import one");
-            return Result.Fail(ErrorCode.NotFound);
         }
 
         // Where the engine's plugin packages are: the checkout's, which a published player is
@@ -880,16 +872,6 @@ public static class ExportDriver
         string packagesRoot = EngineCheckout.Find(dataRoot, out string checkout)
             ? IoPath.Join(checkout, "Code", "Plugins")
             : string.Empty;
-
-        if ((template != null) && (template.EngineVersion.Length > 0)
-            && (template.EngineVersion != EngineVersion.Version))
-        {
-            GlobalLogger.Log(LogLevel.Warning,
-                $"Export: template '{template.Id}' was built against engine {template.EngineVersion} but this build is {EngineVersion.Version} - exporting anyway");
-            result.EngineVersionWarning = string.Format(CultureInfo.InvariantCulture,
-                "Template '{0}' targets engine {1} (this build is {2}).", template.Id,
-                template.EngineVersion, EngineVersion.Version);
-        }
 
         // A preset starts at one of the project's quality levels, or the export would ship a level
         // the game's options menu does not know: refused before any cook.
@@ -905,7 +887,7 @@ public static class ExportDriver
         PlayerChoice choice = new PlayerChoice();
         if (!contentOnly)
         {
-            ExportPlugins.ChoosePlayer(project, preset.Platform, packagesRoot, template, choice);
+            ExportPlugins.ChoosePlayer(project, preset.Platform, packagesRoot, null, choice);
         }
 
         if (choice.Refusal.Length > 0)
@@ -919,7 +901,7 @@ public static class ExportDriver
         // An Android app: what its preset gives the app and what its build needs, before any cook.
         if (android)
         {
-            if (!ExportAndroid.CheckExport(project, preset, template, out string androidWhy))
+            if (!ExportAndroid.CheckExport(project, preset, out string androidWhy))
             {
                 result.Refusal = androidWhy;
                 GlobalLogger.Log(LogLevel.Error,
@@ -1120,8 +1102,8 @@ public static class ExportDriver
             GlobalLogger.Log(LogLevel.Information,
                 $"Export: the app's shader pack has {appVariants} variants");
             onProgress?.Invoke("Staging the Android app...", 0.9f);
-            Result staged = ExportAndroid.StageApp(project, preset, template!, contentDirectory,
-                dataRoot, workDirectory);
+            Result staged = ExportAndroid.StageApp(project, preset, publishDirectory,
+                contentDirectory, dataRoot, workDirectory);
             if (staged.IsError)
             {
                 return staged;
@@ -1129,7 +1111,7 @@ public static class ExportDriver
 
             onProgress?.Invoke("Building the Android app with Gradle (this can take a while)...",
                 0.92f);
-            Result built = ExportAndroid.BuildApp(project, preset, template!, workDirectory,
+            Result built = ExportAndroid.BuildApp(project, preset, workDirectory,
                 result.OutputDirectory, result);
             if (built.IsError)
             {
@@ -1175,7 +1157,7 @@ public static class ExportDriver
 
         // The deploy files of the plugins the project enables on this platform, beside the player.
         int filesStaged = result.FilesStaged;
-        bool deployed = ExportPlugins.StageDeployFiles(project, packagesRoot, template, choice,
+        bool deployed = ExportPlugins.StageDeployFiles(project, packagesRoot, null, choice,
             preset.Platform, result.OutputDirectory, ref filesStaged);
         result.FilesStaged = filesStaged;
         if (!deployed)

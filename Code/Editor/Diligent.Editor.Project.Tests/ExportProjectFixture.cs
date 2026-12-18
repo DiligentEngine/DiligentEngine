@@ -150,6 +150,10 @@ public sealed class StandInPublisher : IPlayerPublisher
 
     public string PlayerName = string.Empty;
 
+    /// The Gradle wrapper an Android publish's app project carries: a script that stands in for
+    /// Gradle.
+    public string AndroidWrapper = "#!/bin/sh\n";
+
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("As the interface.")]
     public bool Publish(EditorProject project, ExportPreset preset, string dataRoot,
         string playerName, string outDirectory, out string refusal)
@@ -170,6 +174,28 @@ public sealed class StandInPublisher : IPlayerPublisher
                 "wwwroot/_framework/dotnet.native.wasm", "web.config" })
             {
                 System.IO.File.WriteAllText(IoPath.Join(outDirectory, file), "published");
+            }
+
+            return true;
+        }
+
+        // An Android publish: the library, the notices and the app's Gradle project beside it.
+        if (preset.Platform == PlayerProject.AndroidPlatform)
+        {
+            string app = IoPath.Join(outDirectory, PlayerProject.AndroidAppFolder);
+            System.IO.Directory.CreateDirectory(IoPath.Join(app, "app"));
+            System.IO.File.WriteAllText(IoPath.Join(outDirectory, PlayerProject.AndroidLibrary),
+                "ELF");
+            System.IO.File.WriteAllText(IoPath.Join(outDirectory, ExportAndroid.NoticesFile),
+                "notices");
+            System.IO.File.WriteAllText(IoPath.Join(app, "settings.gradle"), "// settings");
+            System.IO.File.WriteAllText(IoPath.Join(app, "app", "build.gradle"), "// app");
+            string wrapper = IoPath.Join(app, OperatingSystem.IsWindows() ? "gradlew.bat" : "gradlew");
+            System.IO.File.WriteAllText(wrapper, AndroidWrapper);
+            if (!OperatingSystem.IsWindows())
+            {
+                System.IO.File.SetUnixFileMode(wrapper, System.IO.UnixFileMode.UserRead
+                    | System.IO.UnixFileMode.UserWrite | System.IO.UnixFileMode.UserExecute);
             }
 
             return true;

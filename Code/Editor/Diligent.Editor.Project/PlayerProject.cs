@@ -41,6 +41,12 @@ public readonly record struct PlayerBehaviorClass(string ClassName, string FullN
 /// emscripten's link, with the settings and the page the web player's browser/ files give (the
 /// package's build files, or imported from the checkout when the engine is its source). Its
 /// publish makes the site, in wwwroot/ under the output.
+///
+/// The Android player is one shared library, libmain.so, compiled ahead of time for linux-bionic
+/// with the Android NDK, its native archives linked in, with the build the Android player's
+/// android/ files give (from its package or the checkout, as the web's). Its entry is native:
+/// SDL's activity calls the library's DiligentMain. Its publish puts the app's Gradle project
+/// beside the library, in android-app/.
 public static class PlayerProject
 {
     /// Where the generated players go, under the project.
@@ -66,6 +72,27 @@ public static class PlayerProject
     /// The web platform's tag.
     public const string WebPlatform = "Web";
 
+    /// The Android player's startup, package and project, relative to the checkout's Code/.
+    public const string AndroidStartupCall = "Diligent.Player.Android.AndroidPlayerMain.Run";
+
+    public const string AndroidStartupPackage = "Diligent.Player.Android";
+
+    public const string AndroidStartupProject =
+        "Player/Diligent.Player.Android/Diligent.Player.Android.csproj";
+
+    /// The Android platform's tag.
+    public const string AndroidPlatform = "Android64";
+
+    /// The folder an Android player's publish puts the app's Gradle project in, under the output.
+    public const string AndroidAppFolder = "android-app";
+
+    /// The library an Android player's publish makes, which the app carries under this name.
+    public const string AndroidLibrary = "libmain.so";
+
+    /// The desktop an Android player is published on: NativeAOT compiles for the operating system
+    /// it runs on, and the NDK named is its Linux build.
+    public const string AndroidHost = "Linux64";
+
     /// The folder a web player's publish puts its site in, under the publish output.
     public const string WebSiteFolder = "wwwroot";
 
@@ -74,24 +101,26 @@ public static class PlayerProject
         IoPath.Join(projectDirectory, ExportDir, platform);
 
     /// The .NET runtime a platform's player is published for; empty for a platform this does not
-    /// publish yet (Android, whose player is built differently).
+    /// publish.
     public static string RuntimeIdentifier(string platform) => platform switch
     {
         "Linux64" => "linux-x64",
         "Win64" => "win-x64",
         WebPlatform => "browser-wasm",
+        AndroidPlatform => "linux-bionic-arm64",
         _ => string.Empty,
     };
 
     /// Whether an export for `platform` publishes its player here: a desktop platform's on that
-    /// platform, since NativeAOT compiles for the operating system it runs on, and the web's from
-    /// any desktop.
+    /// platform, since NativeAOT compiles for the operating system it runs on, the web's from any
+    /// desktop, and Android's from Linux.
     public static bool Publishes(string platform) => Publishes(platform, PluginHost.HostPlatform);
 
     /// Whether an export for `platform` publishes its player on a `host` desktop.
     public static bool Publishes(string platform, string host) =>
         (RuntimeIdentifier(platform).Length != 0)
-        && ((platform == host) || (platform == WebPlatform));
+        && ((platform == host) || (platform == WebPlatform)
+            || ((platform == AndroidPlatform) && (host == AndroidHost)));
 
     /// Writes the player for `platform` and answers its project file. `assemblyName` is the
     /// player's own (the dist's executable is named after it); `classes` the game's behaviour
@@ -128,18 +157,22 @@ public static class PlayerProject
         ProjectPackages.PartProjects(packages, HostRole.Player, gameParts);
 
         bool web = platform == WebPlatform;
+        bool android = platform == AndroidPlatform;
         string folder = IoPath.Join(Directory(projectDirectory, platform), assemblyName);
         projectFile = IoPath.Join(folder, $"{assemblyName}.csproj");
         string text = web
             ? WebProjectText(assemblyName, enginePackages, gameParts)
-            : ProjectText(assemblyName, enginePackages, gameParts);
+            : android
+                ? AndroidProjectText(assemblyName, enginePackages, gameParts)
+                : ProjectText(assemblyName, enginePackages, gameParts);
+        string startupCall = web ? WebStartupCall : android ? AndroidStartupCall : DesktopStartupCall;
         List<string> parts = [.. enginePackages, .. gameParts];
         if (!WriteIfChanged(projectFile, text)
             || !WriteIfChanged(IoPath.Join(folder, "Directory.Build.props"), BuildPropsText)
             || !WriteIfChanged(IoPath.Join(folder, "Directory.Build.targets"), BuildTargetsText)
             || !WriteIfChanged(IoPath.Join(folder, "Program.cs"),
-                ProgramText(web ? WebStartupCall : DesktopStartupCall, parts, classes,
-                    loadPartsAlways: web)))
+                ProgramText(startupCall, parts, classes, loadPartsAlways: web,
+                    nativeEntry: android)))
         {
             error = $"could not write the player in '{folder}'";
             return Result.Fail(ErrorCode.Internal);
@@ -255,6 +288,42 @@ public static class PlayerProject
         return text.ToString();
     }
 
+    /// The Android player's project: a library, the native one its build files make of it, with
+    /// the Android player's settings and link, which its package's build files bring; when the
+    /// engine is the checkout's source there is no package, so the same files are imported from the
+    /// checkout. The references and trimming roots are the desktop's.
+    public static string AndroidProjectText(string assemblyName,
+        IReadOnlyList<string> enginePackages, IReadOnlyList<string> gameParts)
+    {
+        ArgumentNullException.ThrowIfNull(enginePackages);
+        ArgumentNullException.ThrowIfNull(gameParts);
+        string fromSource = "'$(DiligentFromSource)' == 'true'";
+        string build = $"$(DiligentRoot)/Code/{IoPath.GetDirectoryName(AndroidStartupProject)!.Replace('\\', '/')}/android/{AndroidStartupPackage}";
+        StringBuilder text = new StringBuilder();
+        _ = text.Append("<Project Sdk=\"Microsoft.NET.Sdk\">\n\n");
+        _ = text.AppendFormat(CultureInfo.InvariantCulture,
+            "  <Import Project=\"{0}.props\" Condition=\"{1}\" />\n\n", build, fromSource);
+        _ = text.Append("  <PropertyGroup>\n");
+        _ = text.Append("    <TargetFramework>net11.0</TargetFramework>\n");
+        _ = text.Append("    <OutputType>Library</OutputType>\n");
+        _ = text.Append("    <Nullable>enable</Nullable>\n");
+        _ = text.Append("    <ImplicitUsings>disable</ImplicitUsings>\n");
+        _ = text.Append("    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>\n");
+        _ = text.AppendFormat(CultureInfo.InvariantCulture,
+            "    <AssemblyName>{0}</AssemblyName>\n", assemblyName);
+        _ = text.Append("    <PublishDocumentationFiles>false</PublishDocumentationFiles>\n");
+        _ = text.Append(
+            "    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>\n");
+        _ = text.Append(
+            "    <AllowedReferenceRelatedFileExtensions>.dll.config</AllowedReferenceRelatedFileExtensions>\n");
+        _ = text.Append("  </PropertyGroup>\n\n");
+        AppendReferences(text, AndroidStartupPackage, enginePackages, gameParts);
+        _ = text.AppendFormat(CultureInfo.InvariantCulture,
+            "  <Import Project=\"{0}.targets\" Condition=\"{1}\" />\n\n", build, fromSource);
+        _ = text.Append("</Project>\n");
+        return text.ToString();
+    }
+
     /// The startup and the official plugins' parts by package at the project's engine version, the
     /// project's own parts by path, and every part a trimming root.
     private static void AppendReferences(StringBuilder text, string startupPackage,
@@ -297,14 +366,24 @@ public static class PlayerProject
     /// The player's Main, in the global namespace, where a game's own classes are: a namespace
     /// named after the game would collide with a class of that name. `loadPartsAlways` for a
     /// runtime that never runs a module's initializer before its assembly loads (the web's Mono);
-    /// else the parts load by name only under the JIT.
+    /// else the parts load by name only under the JIT. `nativeEntry` for a player that is a native
+    /// library (Android's): its entry is DiligentMain, which the native code calls, and which hands
+    /// its arguments to Main through the Android startup.
     public static string ProgramText(string startupCall, IReadOnlyList<string> parts,
-        IReadOnlyList<PlayerBehaviorClass> classes, bool loadPartsAlways = false)
+        IReadOnlyList<PlayerBehaviorClass> classes, bool loadPartsAlways = false,
+        bool nativeEntry = false)
     {
         ArgumentNullException.ThrowIfNull(parts);
         ArgumentNullException.ThrowIfNull(classes);
         StringBuilder text = new StringBuilder();
         _ = text.Append("internal static class GeneratedPlayer\n{\n");
+        if (nativeEntry)
+        {
+            _ = text.Append("    [System.Runtime.InteropServices.UnmanagedCallersOnly(EntryPoint = \"DiligentMain\")]\n");
+            _ = text.Append("    private static unsafe int NativeMain(int argc, byte** argv) =>\n");
+            _ = text.Append("        Diligent.Player.Android.AndroidPlayerMain.Enter(argc, argv, &Main);\n\n");
+        }
+
         _ = text.Append("    private static int Main(string[] args)\n    {\n");
         if (parts.Count > 0)
         {

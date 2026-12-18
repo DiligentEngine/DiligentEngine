@@ -512,11 +512,43 @@ The steps:
   - the samples' Steam Deck presets named the Deck's template, built for its older glibc; a
     published Linux player links this machine's, so the Deck needs its own route;
   - an Android export refuses every game, its own package being one a template cannot carry
-    (S6);
+    (S6; built 2026-12-17, below);
   - no test publishes a real web player; the generator and the staging have unit tests, and the
     export was run by hand;
   - a game part outside the checkout does not pass its own references' native archives to the
     link (the engine's reach them through the web player).
+
+## S6: built, 2026-12-17
+
+- **The route is a NativeAOT shared library** for `linux-bionic-arm64`, `libmain.so`, which SDL's
+  Java activity loads and enters through `SDL_main`. The native entry (`native/AndroidMain.c`)
+  sends stdout and stderr to logcat and calls the managed `DiligentMain` the generated player
+  exports. The user chose it over the platform workload's activity.
+- **Every Android export publishes the game's own player,** as the desktop and the web do; the
+  prebuilt Android player and its template are no longer shipped. `PlayerProject` writes an
+  Android project (a library whose `Main` is entered from `DiligentMain`), and
+  `Diligent.Player.Android` is now the library it is built on: its package carries the build
+  files that link NativeAOT for the phone with the NDK, the native entry, the app's Gradle project
+  and SDL's Java glue. The publish puts the Gradle project beside the library and the export
+  builds the APK from it. Publishing needs a Linux host and an NDK (`ANDROID_NDK_HOME`, or the
+  newest under the SDK's `ndk/`).
+- **The native libraries are linked into the library:** each binding names its Android archive
+  (`AndroidNativeArchive`), a closure target gathers them over project references, SDL's whole,
+  and the packages carry them under `native/android-arm64/`. The 17 archives are tracked like the
+  wasm ones. Five bindings have no Android build and are the editor's alone (the distance field
+  baker, FBX, glTF, geometry processing, texture compression).
+- **What the first runs on a Pixel 6 found:** the `linux-bionic` runtime is .NET's Linux build,
+  so `OperatingSystem.IsAndroid()` is false there and the engine asks `RunningSystem.IsAndroid`;
+  and its cryptography is OpenSSL, which a phone lacks, so the engine's entropy reads
+  `arc4random_buf` there. Sky Hopper, exported from its Android preset, starts its run behaviour
+  and its first level, and the user played a level on the phone.
+- **Not yet:**
+  - `Sha256` uses the framework's, which is OpenSSL on this runtime and would abort on a phone;
+    the reliable transport is its user;
+  - the template code the Android export no longer reads (the registry, the template icons, the
+    Preferences' Android templates and the unused parameters) is still in the tree;
+  - the Android test scripts still drive the old build, and `Code/Tools/android-app.sh` exports
+    one game at a time.
 
 ## Found playtesting the exports, for later
 

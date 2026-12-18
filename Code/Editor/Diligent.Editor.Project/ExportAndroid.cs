@@ -10,20 +10,21 @@ using IoPath = System.IO.Path;
 
 namespace Diligent.Editor.Project;
 
-/// The Android export: the template carries the player as the library the app loads and the app's
-/// Gradle project (android/, SDL's Java glue in android/sdl-java/); the export copies the project
+/// The Android export: the game's own player is published for it (PlayerProject), the library the
+/// app loads, and the publish puts the app's Gradle project beside it; the export copies the project
 /// into the project's cache, stages what the app carries beside it (the player as libmain.so, the
 /// content and the engine's data as assets, the icon as a resource), runs the project's Gradle
 /// wrapper with the preset's values and copies the APK or bundle out.
 ///
-/// THE GRADLE PROPERTIES KEEP THEIR NAMES (`-Psedulous...`), because they are the template's: the
-/// app project that reads them is a file in `Data`, carried by a template built from it, and
-/// renaming the properties here would stop every template already made from building. They are
-/// renamed when that project is.
+/// The Gradle properties (`-Pdiligent...`) are the app project's, which comes with the Android
+/// player (Code/Player/Diligent.Player.Android/app), so a rename here goes with a rename there.
 public static class ExportAndroid
 {
-    /// The template's folder that holds the app's Gradle project.
-    public const string TemplateProject = "android/";
+    /// The variable that names the Android NDK, which the player is built with.
+    public const string NdkVariable = "ANDROID_NDK_HOME";
+
+    /// The third-party notices every player carries, and every app in its assets.
+    public const string NoticesFile = "THIRD-PARTY-NOTICES.txt";
 
     public const string StorePasswordVariable = "ANDROID_KEYSTORE_PASSWORD";
 
@@ -47,10 +48,9 @@ public static class ExportAndroid
 
     /// Why an Android preset cannot export, in `why`, or true when it can: its application id, its
     /// icon, its keystore (there, with its key's alias and its password in
-    /// ANDROID_KEYSTORE_PASSWORD), the Android SDK (ANDROID_HOME) Gradle needs, and, given one, a
-    /// template carrying the app's project. Checked before anything is cooked.
-    public static bool CheckExport(EditorProject project, ExportPreset preset,
-        ExportTemplate? template, out string why)
+    /// ANDROID_KEYSTORE_PASSWORD), the Android SDK (ANDROID_HOME) Gradle needs, and the NDK the
+    /// player is built with (FindNdk). Checked before anything is cooked.
+    public static bool CheckExport(EditorProject project, ExportPreset preset, out string why)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(preset);
@@ -106,36 +106,63 @@ public static class ExportAndroid
             return false;
         }
 
-        if (template != null)
+        if (!FindNdk(sdk, out _))
         {
-            bool hasProject = false;
-            foreach (string sidecar in template.Sidecars)
-            {
-                hasProject |= sidecar.StartsWith(TemplateProject, StringComparison.Ordinal);
-            }
-
-            if (!hasProject)
-            {
-                why = $"template '{template.Id}' carries no Android app project";
-                return false;
-            }
+            why = string.Format(CultureInfo.InvariantCulture,
+                "an Android export builds the player with the Android NDK: set {0} to it, or install one under the SDK's ndk/",
+                NdkVariable);
+            return false;
         }
 
         why = string.Empty;
         return true;
     }
 
-    /// Readies the app's build in `workDirectory`: the template's Gradle project in project/, and in
-    /// staged/ what the app carries: the player as jniLibs/arm64-v8a/libmain.so, the exported game
-    /// (`contentDirectory`: its packs and player.xml) in assets/Game, its shader pack and the
-    /// engine's other data (from `dataRoot`) in assets/Data, the template's notices in assets, and
-    /// the preset's icon as res/mipmap-xxxhdpi/ic_launcher.png.
+    /// The Android NDK: ANDROID_NDK_HOME when it names one, else the newest under the SDK's ndk/
+    /// (`sdk`, ANDROID_HOME). An NDK is a folder with the LLVM toolchain the player links with.
+    public static bool FindNdk(string sdk, out string ndk)
+    {
+        ndk = Environment.GetEnvironmentVariable(NdkVariable) ?? string.Empty;
+        if ((ndk.Length > 0) && IsNdk(ndk))
+        {
+            return true;
+        }
+
+        ndk = string.Empty;
+        string root = IoPath.Join(sdk, "ndk");
+        if (string.IsNullOrEmpty(sdk) || !FileSystem.DirectoryExists(root))
+        {
+            return false;
+        }
+
+        Version newest = new Version(0, 0);
+        foreach (string candidate in System.IO.Directory.GetDirectories(root))
+        {
+            if (Version.TryParse(IoPath.GetFileName(candidate), out Version? version)
+                && (version > newest) && IsNdk(candidate))
+            {
+                newest = version;
+                ndk = candidate;
+            }
+        }
+
+        return ndk.Length > 0;
+    }
+
+    private static bool IsNdk(string folder) =>
+        FileSystem.DirectoryExists(IoPath.Join(folder, "toolchains", "llvm", "prebuilt"));
+
+    /// Readies the app's build in `workDirectory`: the Gradle project the player's publish
+    /// (`publishDirectory`) put beside it in project/, and in staged/ what the app carries: the
+    /// player as jniLibs/arm64-v8a/libmain.so, the exported game (`contentDirectory`: its packs and
+    /// player.xml) in assets/Game, its shader pack and the engine's other data (from `dataRoot`) in
+    /// assets/Data, the player's notices in assets, and the preset's icon as
+    /// res/mipmap-xxxhdpi/ic_launcher.png.
     public static Result StageApp(EditorProject project, ExportPreset preset,
-        ExportTemplate template, string contentDirectory, string dataRoot, string workDirectory)
+        string publishDirectory, string contentDirectory, string dataRoot, string workDirectory)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(preset);
-        ArgumentNullException.ThrowIfNull(template);
         string gradleProject = IoPath.Join(workDirectory, "project");
         string staged = IoPath.Join(workDirectory, "staged");
         string assets = IoPath.Join(staged, "assets");
@@ -151,26 +178,17 @@ public static class ExportAndroid
             }
         }
 
-        // The app's Gradle project, from the template.
-        foreach (string sidecar in template.Sidecars)
+        // The app's Gradle project, from beside the published player.
+        if (!CopyTree(IoPath.Join(publishDirectory, PlayerProject.AndroidAppFolder), gradleProject))
         {
-            if (!sidecar.StartsWith(TemplateProject, StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            if (!ExportTemplates.CopyFile(template.Directory, sidecar, gradleProject,
-                sidecar[TemplateProject.Length..]))
-            {
-                GlobalLogger.Log(LogLevel.Error,
-                    $"Export: the Android project's '{sidecar}' did not copy from template '{template.Id}'");
-                return Result.Fail(ErrorCode.NotFound);
-            }
+            GlobalLogger.Log(LogLevel.Error,
+                $"Export: the published player has no app project in '{PlayerProject.AndroidAppFolder}/'");
+            return Result.Fail(ErrorCode.NotFound);
         }
 
         // The player, as the library the app's activity loads.
-        if (!ExportTemplates.CopyFile(template.Directory, template.PlayerBinary,
-            IoPath.Join(staged, "jniLibs", "arm64-v8a"), "libmain.so"))
+        if (!ExportTemplates.CopyFile(publishDirectory, PlayerProject.AndroidLibrary,
+            IoPath.Join(staged, "jniLibs", "arm64-v8a"), PlayerProject.AndroidLibrary))
         {
             return Result.Fail(ErrorCode.NotFound);
         }
@@ -190,14 +208,10 @@ public static class ExportAndroid
 
         // The report stays beside the dist.
         _ = FileSystem.DeleteFile(IoPath.Join(game, "export-report.txt"));
-        foreach (string sidecar in template.Sidecars)
+        // The notices, which every app carries, as the published player has them.
+        if (!ExportTemplates.CopyFile(publishDirectory, NoticesFile, assets, NoticesFile))
         {
-            // The notices, which every app carries.
-            if (!sidecar.StartsWith(TemplateProject, StringComparison.Ordinal)
-                && !ExportTemplates.CopyFile(template.Directory, sidecar, assets, sidecar))
-            {
-                return Result.Fail(ErrorCode.NotFound);
-            }
+            return Result.Fail(ErrorCode.NotFound);
         }
 
         // The launcher icon.
@@ -213,36 +227,35 @@ public static class ExportAndroid
 
     /// The Gradle wrapper's arguments for the app staged in `workDirectory`: its project, the
     /// preset's values as properties (id, version, name, orientation, keystore and alias) and the
-    /// tasks its package asks for, Debug for a Debug template and Release otherwise.
+    /// tasks its package asks for, Debug for a Debug preset and Release otherwise.
     public static void GradleArguments(EditorProject project, ExportPreset preset,
-        ExportTemplate template, string workDirectory, List<string> outArguments)
+        string workDirectory, List<string> outArguments)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(preset);
-        ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(outArguments);
-        string variant = (template.Config == "Debug") ? "Debug" : "Release";
+        string variant = (preset.EffectiveConfig == "Debug") ? "Debug" : "Release";
         outArguments.Add("-p");
         outArguments.Add(IoPath.Join(workDirectory, "project"));
 
         // An export leaves no Gradle running.
         outArguments.Add("--no-daemon");
         outArguments.Add("--quiet");
-        outArguments.Add($"-PsedulousStaged={IoPath.Join(workDirectory, "staged")}");
-        outArguments.Add($"-PsedulousApplicationId={preset.AndroidApplicationId}");
-        outArguments.Add(string.Format(CultureInfo.InvariantCulture, "-PsedulousVersionCode={0}",
+        outArguments.Add($"-PdiligentStaged={IoPath.Join(workDirectory, "staged")}");
+        outArguments.Add($"-PdiligentApplicationId={preset.AndroidApplicationId}");
+        outArguments.Add(string.Format(CultureInfo.InvariantCulture, "-PdiligentVersionCode={0}",
             preset.AndroidVersionCode));
-        outArguments.Add($"-PsedulousVersionName={preset.AndroidVersionName}");
+        outArguments.Add($"-PdiligentVersionName={preset.AndroidVersionName}");
         outArguments.Add(
-            $"-PsedulousLabel={((preset.AndroidLabel.Length == 0) ? project.Settings.Name : preset.AndroidLabel)}");
-        outArguments.Add($"-PsedulousOrientation={ScreenOrientationOf(project, preset)}");
+            $"-PdiligentLabel={((preset.AndroidLabel.Length == 0) ? project.Settings.Name : preset.AndroidLabel)}");
+        outArguments.Add($"-PdiligentOrientation={ScreenOrientationOf(project, preset)}");
         if (preset.AndroidKeystore.Length > 0)
         {
             // Absolute, as the work folder is: Gradle would look under its own project.
             string keystore = IoPath.GetFullPath(IoPath.Join(project.Directory,
                 preset.AndroidKeystore));
-            outArguments.Add($"-PsedulousKeystore={keystore}");
-            outArguments.Add($"-PsedulousKeyAlias={preset.AndroidKeyAlias}");
+            outArguments.Add($"-PdiligentKeystore={keystore}");
+            outArguments.Add($"-PdiligentKeyAlias={preset.AndroidKeyAlias}");
         }
 
         if (preset.AndroidPackaging != AndroidPackageKind.Bundle)
@@ -260,13 +273,12 @@ public static class ExportAndroid
     /// `outputDirectory` as &lt;name&gt;.apk / &lt;name&gt;.aab (the preset's player name, else the
     /// project's).
     public static Result BuildApp(EditorProject project, ExportPreset preset,
-        ExportTemplate template, string workDirectory, string outputDirectory, ExportResult result)
+        string workDirectory, string outputDirectory, ExportResult result)
     {
         ArgumentNullException.ThrowIfNull(preset);
-        ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(result);
         List<string> arguments = [];
-        GradleArguments(project, preset, template, workDirectory, arguments);
+        GradleArguments(project, preset, workDirectory, arguments);
         string wrapper = IoPath.Join(workDirectory, "project",
             OperatingSystem.IsWindows() ? "gradlew.bat" : "gradlew");
         ProcessResult built = new ProcessResult();
@@ -280,7 +292,7 @@ public static class ExportAndroid
         }
 
         // Gradle's outputs, under the staged folder (the project's build.gradle puts them there).
-        string variant = (template.Config == "Debug") ? "debug" : "release";
+        string variant = (preset.EffectiveConfig == "Debug") ? "debug" : "release";
         string outputs = IoPath.Join(workDirectory, "staged", "gradle", "app", "outputs");
         string name = AppName(project, preset);
         if (preset.AndroidPackaging != AndroidPackageKind.Bundle)

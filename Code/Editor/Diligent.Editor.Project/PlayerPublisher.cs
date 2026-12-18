@@ -21,7 +21,8 @@ public interface IPlayerPublisher
 /// The player published for the export: PlayerProject's generated project, the game's behaviour
 /// classes described as the cook describes them, published by dotnet for the preset's platform.
 /// On the desktop a Debug preset publishes framework-dependent, any other a Release NativeAOT
-/// player; the web player is always a Release browser build.
+/// player; the web player is always a Release browser build, and the Android player a Release
+/// NativeAOT library, built with the NDK ExportAndroid.FindNdk finds.
 public sealed class PublishedPlayer : IPlayerPublisher
 {
     /// How long a publish may take: a first NativeAOT publish compiles the whole engine.
@@ -54,10 +55,27 @@ public sealed class PublishedPlayer : IPlayerPublisher
             return false;
         }
 
-        // The web player is compiled ahead of time whatever the preset (the browser needs it), so
-        // it publishes as Release, the build every browser run has been checked with.
+        // The web and Android players are compiled ahead of time whatever the preset (neither
+        // platform runs a JIT for them), so they publish as Release, the build every run there has
+        // been checked with.
+        bool android = preset.Platform == PlayerProject.AndroidPlatform;
         string configuration = ((preset.EffectiveConfig == "Debug")
-            && (preset.Platform != PlayerProject.WebPlatform)) ? "Debug" : "Release";
+            && (preset.Platform != PlayerProject.WebPlatform) && !android) ? "Debug" : "Release";
+
+        // The Android player's build reads the NDK from ANDROID_NDK_HOME (its build files), which
+        // names the one found, the newest under the SDK when the variable named none.
+        if (android)
+        {
+            if (!ExportAndroid.FindNdk(System.Environment.GetEnvironmentVariable("ANDROID_HOME")
+                ?? string.Empty, out string ndk))
+            {
+                refusal = "an Android player is built with the Android NDK, and there is none";
+                return false;
+            }
+
+            System.Environment.SetEnvironmentVariable(ExportAndroid.NdkVariable, ndk);
+        }
+
         GlobalLogger.Log(LogLevel.Information,
             $"Export: publishing the player ({configuration}, {PlayerProject.RuntimeIdentifier(preset.Platform)})");
         BehaviorBuildResult published = BehaviorProjectBuilder.Publish(projectFile, configuration,

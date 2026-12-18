@@ -98,12 +98,69 @@ public sealed class PlayerProjectTests
         Assert.Equal("linux-x64", PlayerProject.RuntimeIdentifier("Linux64"));
         Assert.Equal("win-x64", PlayerProject.RuntimeIdentifier("Win64"));
         Assert.Equal("browser-wasm", PlayerProject.RuntimeIdentifier("Web"));
-        Assert.Equal(string.Empty, PlayerProject.RuntimeIdentifier("Android64"));
+        Assert.Equal("linux-bionic-arm64", PlayerProject.RuntimeIdentifier("Android64"));
+        Assert.Equal(string.Empty, PlayerProject.RuntimeIdentifier("Switch"));
 
-        // The web player publishes from any desktop; another desktop's needs that desktop.
+        // The web player publishes from any desktop, Android's from Linux; another desktop's needs
+        // that desktop.
         Assert.True(PlayerProject.Publishes("Web"));
-        Assert.False(PlayerProject.Publishes("Android64"));
+        Assert.True(PlayerProject.Publishes("Android64", "Linux64"));
+        Assert.False(PlayerProject.Publishes("Android64", "Win64"));
         Assert.False(PlayerProject.Publishes(OperatingSystem.IsWindows() ? "Linux64" : "Win64"));
+    }
+
+    [Fact]
+    public void TheAndroidProjectIsANativeLibraryWithTheAndroidPlayersBuild()
+    {
+        string text = PlayerProject.AndroidProjectText("Lantern", ["Terrain.Engine"],
+            ["/game/Code/Lantern/Lantern.Engine/Lantern.Engine.csproj"]);
+
+        Assert.Contains("<OutputType>Library</OutputType>", text, StringComparison.Ordinal);
+        Assert.Contains("<AllowUnsafeBlocks>true</AllowUnsafeBlocks>", text,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "<PackageReference Include=\"Diligent.Player.Android\" Version=\"$(DiligentVersion)\" />",
+            text, StringComparison.Ordinal);
+        Assert.Contains(
+            "<Import Project=\"$(DiligentRoot)/Code/Player/Diligent.Player.Android/android/Diligent.Player.Android.props\" Condition=\"'$(DiligentFromSource)' == 'true'\" />",
+            text, StringComparison.Ordinal);
+        Assert.Contains(
+            "<Import Project=\"$(DiligentRoot)/Code/Player/Diligent.Player.Android/android/Diligent.Player.Android.targets\" Condition=\"'$(DiligentFromSource)' == 'true'\" />",
+            text, StringComparison.Ordinal);
+        Assert.Contains("<TrimmerRootAssembly Include=\"Lantern.Engine\" />", text,
+            StringComparison.Ordinal);
+        Assert.Contains("<TrimmerRootAssembly Include=\"Terrain.Engine\" />", text,
+            StringComparison.Ordinal);
+
+        // NativeAOT and the link are the build files' to set, for the Android build alone.
+        Assert.DoesNotContain("PublishAot", text, StringComparison.Ordinal);
+        Assert.True(text.IndexOf(".props", StringComparison.Ordinal)
+            < text.IndexOf("<PropertyGroup>", StringComparison.Ordinal));
+        Assert.True(text.IndexOf(".targets", StringComparison.Ordinal)
+            > text.IndexOf("</ItemGroup>", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void TheAndroidMainIsTheLibrarysNativeEntry()
+    {
+        string text = PlayerProject.ProgramText(PlayerProject.AndroidStartupCall,
+            ["Terrain.Engine"], [new PlayerBehaviorClass("Lamp", "Lantern.Lamp")],
+            nativeEntry: true);
+
+        Assert.Contains("[System.Runtime.InteropServices.UnmanagedCallersOnly(EntryPoint = \"DiligentMain\")]",
+            text, StringComparison.Ordinal);
+        Assert.Contains("Diligent.Player.Android.AndroidPlayerMain.Enter(argc, argv, &Main);", text,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "Diligent.Behavior.BehaviorRegistry.Shared.Register<global::Lantern.Lamp>(\"Lamp\");",
+            text, StringComparison.Ordinal);
+        Assert.Contains("return Diligent.Player.Android.AndroidPlayerMain.Run(args);", text,
+            StringComparison.Ordinal);
+
+        // A desktop or web Main has no native entry.
+        Assert.DoesNotContain("UnmanagedCallersOnly",
+            PlayerProject.ProgramText(PlayerProject.DesktopStartupCall, [], []),
+            StringComparison.Ordinal);
     }
 
     [Fact]

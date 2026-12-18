@@ -4783,7 +4783,10 @@ module by decision 34, and its row below says what that means.
       `BeefMain`. What a .NET Android build names its entry point depends on how that build is done
       (a NativeAOT shared library exporting its own main, or the Android workload's own activity),
       which is not decided, and the file says so where it is. The logcat forwarding in it is worth
-      keeping either way. OPEN: the Android build itself.
+      keeping either way. BUILT 2026-12-17: the project is now the library a game's own Android
+      player is published on (NativeAOT for `linux-bionic-arm64`, entered from `DiligentMain`), and
+      its package carries the phone's build files, the native entry, the Gradle app and SDL's Java
+      glue (the shipping spec, S6).
 - [x] `Engine.Player.Desktop` (19 code, 0 tests; measured 19 code lines, 18 in C#). COMPLETE.
       The desktop executable: one call to the boot in DesktopMain, as the Beef's was, after naming
       the official plugins' Engine parts it links (`LinkedPlugins`), which the boot library does
@@ -5214,10 +5217,8 @@ scripting decision does not port. The script MCP tools and the script creators w
       members are static, CA1822 being right that they read no store.
 
       THE TEMPLATE ID PREFIX IS `diligent` and the compiler name `.NET`, renamed with the tree. The
-      Gradle properties an Android export passes KEEP their `-Psedulous` names: the app project that
-      reads them is a file in `Data`, carried by every template already built from it, and renaming
-      the properties here would stop those templates building. They are renamed when that project
-      is.
+      Gradle properties an Android export passes are `-Pdiligent` names since 2026-12-17, when
+      the app project moved into the Android player's package and templates stopped carrying it.
 
       ITS SUITES ARE ACROSS AS `Editor.Project.Tests`, beside the library, all 134 cases of them
       (measured 2026-12-14): `ProjectBuildTests` (12), `ProjectRegistryTests` (13),
