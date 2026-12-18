@@ -29,11 +29,25 @@ public sealed class SaveFile
 
     private bool m_changed;
 
+    /// MarkChanged, made once rather than at every Values.
+    private readonly Action m_markChanged;
+
+    public SaveFile() => m_markChanged = MarkChanged;
+
     public bool IsOpen => m_path.Length != 0;
 
     public string Path => m_path;
 
-    public SaveValues Values => m_store.Section<SaveValues>();
+    /// The game's values. A change to them marks the file, so the next flush writes it.
+    public SaveValues Values
+    {
+        get
+        {
+            SaveValues values = m_store.Section<SaveValues>();
+            values.SetOnChanged(m_markChanged);
+            return values;
+        }
+    }
 
     /// The player's own bindings of the game's controls, a section of their own beside the values
     /// (so clearing the values keeps them); the global store's alone. Open replaces the store: ask

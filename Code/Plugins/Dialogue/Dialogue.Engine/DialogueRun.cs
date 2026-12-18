@@ -264,9 +264,9 @@ public sealed class DialogueRunHost : IDialogueHost
         {
             WriteScratch(key, value ? "true" : "false");
         }
-        else if (save.Values.SetBool(key, value))
+        else
         {
-            save.MarkChanged();
+            _ = save.Values.SetBool(key, value);
         }
     }
 
@@ -285,10 +285,7 @@ public sealed class DialogueRunHost : IDialogueHost
             return;
         }
 
-        if ((text.Length == 0) ? save.Values.Remove(key) : save.Values.SetText(key, text))
-        {
-            save.MarkChanged();
-        }
+        _ = (text.Length == 0) ? save.Values.Remove(key) : save.Values.SetText(key, text);
     }
 
     public string ActionLabel(string action)

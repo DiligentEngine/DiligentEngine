@@ -58,6 +58,32 @@ public class SaveValuesTests
         Assert.Equal(0, values.Count);
     }
 
+    /// Every setter, a removal and a clear tell the owner when they change something, and only
+    /// then.
+    [Fact]
+    public void AChangeIsReportedToTheOwnerAndNothingElseIs()
+    {
+        SaveValues values = new SaveValues();
+        int told = 0;
+        values.SetOnChanged(() => told++);
+        _ = values.SetInt("a", 1);
+        _ = values.SetInt("a", 1);
+        _ = values.SetFloat("b", 2.0f);
+        _ = values.SetBool("c", true);
+        _ = values.SetText("d", "e");
+        _ = values.SetFloats("f", [1.0f, 2.0f]);
+        _ = values.SetFloats("f", [1.0f, 2.0f]);
+        Assert.Equal(5, told);
+        _ = values.Remove("a");
+        _ = values.Remove("a");
+        _ = values.Clear();
+        _ = values.Clear();
+        Assert.Equal(7, told);
+        values.SetOnChanged(null);
+        _ = values.SetInt("g", 3);
+        Assert.Equal(7, told);
+    }
+
     [Fact]
     public void SaveValuesRoundTripAsASectionThroughTheBinaryBackend() =>
         RoundTrip((stream, mode) => new BinarySerializerContext(stream, mode));

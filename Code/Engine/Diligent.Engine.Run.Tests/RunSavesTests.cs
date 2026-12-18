@@ -281,6 +281,34 @@ public sealed class RunSavesTests
         Assert.Single(names);
     }
 
+    /// A game that writes straight to the global store's values, with nothing else changed in the
+    /// run, still has them written: the values mark their file themselves.
+    [Fact]
+    public void ValuesWrittenStraightToTheGlobalStoreAreWritten()
+    {
+        string folder = FreshFolder("straight");
+        RunSaves saves = new RunSaves();
+        saves.SetClock(() => m_now);
+        saves.Open(folder);
+        Assert.True(saves.Global.Values.SetInt("best", 4210));
+        Assert.True(saves.Global.HasChanges);
+        Assert.True(saves.Flush());
+
+        SaveFile reread = new SaveFile();
+        _ = reread.Open(File(folder, "global.save.xml"));
+        Assert.Equal(4210, reread.Values.GetInt("best", 0));
+
+        // So is a removal, and a value set to what it already was is no change to write.
+        saves.Open(folder);
+        Assert.False(saves.Global.Values.SetInt("best", 4210));
+        Assert.False(saves.Global.HasChanges);
+        Assert.True(saves.Global.Values.Remove("best"));
+        Assert.True(saves.Flush());
+        SaveFile after = new SaveFile();
+        _ = after.Open(File(folder, "global.save.xml"));
+        Assert.False(after.Values.Has("best"));
+    }
+
     [Fact]
     public void WithNoFolderTheGlobalStoreLastsTheRunAndThereAreNoSlots()
     {
@@ -315,10 +343,7 @@ public sealed class RunSavesTests
     {
         SaveFile? file = saves.Resolve(handle);
         Assert.NotNull(file);
-        if (file.Values.SetInt(key, value))
-        {
-            file.MarkChanged();
-        }
+        _ = file.Values.SetInt(key, value);
     }
 
     private static int GetInt(RunSaves saves, SaveStoreHandle handle, string key)

@@ -55,14 +55,14 @@ public readonly struct SaveStore
     public void Remove(string key)
     {
         SaveFile? file = Store(true);
-        Changed(file, (file != null) && file.Values.Remove(key));
+        _ = file?.Values.Remove(key);
     }
 
     /// Forgets every value in the store.
     public void Clear()
     {
         SaveFile? file = Store(true);
-        Changed(file, (file != null) && file.Values.Clear());
+        _ = file?.Values.Clear();
     }
 
     public int GetInt(string key, int fallback)
@@ -74,7 +74,7 @@ public readonly struct SaveStore
     public void SetInt(string key, int value)
     {
         SaveFile? file = Store(true);
-        Changed(file, (file != null) && file.Values.SetInt(key, value));
+        _ = file?.Values.SetInt(key, value);
     }
 
     /// A value saved as an int reads as a float too.
@@ -87,7 +87,7 @@ public readonly struct SaveStore
     public void SetFloat(string key, float value)
     {
         SaveFile? file = Store(true);
-        Changed(file, (file != null) && file.Values.SetFloat(key, value));
+        _ = file?.Values.SetFloat(key, value);
     }
 
     public bool GetBool(string key, bool fallback)
@@ -99,7 +99,7 @@ public readonly struct SaveStore
     public void SetBool(string key, bool value)
     {
         SaveFile? file = Store(true);
-        Changed(file, (file != null) && file.Values.SetBool(key, value));
+        _ = file?.Values.SetBool(key, value);
     }
 
     public string GetString(string key, string fallback)
@@ -111,7 +111,7 @@ public readonly struct SaveStore
     public void SetString(string key, string value)
     {
         SaveFile? file = Store(true);
-        Changed(file, (file != null) && file.Values.SetText(key, value));
+        _ = file?.Values.SetText(key, value);
     }
 
     /// A list of numbers, saved whole (a recorded run).
@@ -123,9 +123,8 @@ public readonly struct SaveStore
             return;
         }
 
-        Changed(file,
-            file.Values.SetFloats(key,
-                System.Runtime.InteropServices.CollectionsMarshal.AsSpan(values)));
+        _ = file.Values.SetFloats(key,
+            System.Runtime.InteropServices.CollectionsMarshal.AsSpan(values));
     }
 
     /// Fills `outValues` with the list under `key`; false, and empty, when there is none (or the
@@ -159,14 +158,6 @@ public readonly struct SaveStore
         }
 
         return saves.Flush(Handle);
-    }
-
-    private static void Changed(SaveFile? file, bool changed)
-    {
-        if ((file != null) && changed)
-        {
-            file.MarkChanged();
-        }
     }
 
     /// The store this reaches; null (and a warning once) when it is gone. `write`: refused for a
