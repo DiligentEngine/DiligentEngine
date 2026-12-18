@@ -1,0 +1,14 @@
+<root>
+	<string name="guid">e43f540b-0a1c-4d49-a50d-04ee575a4ba5</string>
+	<string name="typeName">Diligent.GUI.Pipeline.GuiDocumentAsset</string>
+	<string name="source">UI/Start.xml</string>
+	<array name="dataVersions" count="1">
+		<u64 name="type">13631969146066177486</u64>
+		<u32 name="version">0</u32>
+	</array>
+	<object name="payload">
+		<object>
+			<string name="fileName">UI/Start.xml</string>
+		</object>
+	</object>
+</root>

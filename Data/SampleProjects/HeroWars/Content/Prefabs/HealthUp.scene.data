@@ -1,0 +1,80 @@
+<root>
+	<u32 name="magic">3586350318</u32>
+	<u32 name="version">3</u32>
+	<string name="name">HealthUp</string>
+	<array name="entities" count="1">
+		<string name="id">e378c507-a93b-587c-9a98-c8dd54bc0659</string>
+		<string name="name">HealthUp</string>
+		<u8 name="active">1</u8>
+		<string name="parent">00000000-0000-0000-0000-000000000000</string>
+		<object name="position">
+			<f32 name="x">0</f32>
+			<f32 name="y">0</f32>
+			<f32 name="z">0</f32>
+		</object>
+		<object name="rotation">
+			<f32 name="x">0</f32>
+			<f32 name="y">0</f32>
+			<f32 name="z">0</f32>
+			<f32 name="w">1</f32>
+		</object>
+		<object name="scale">
+			<f32 name="x">1</f32>
+			<f32 name="y">1</f32>
+			<f32 name="z">1</f32>
+		</object>
+	</array>
+	<array name="components" count="2">
+		<object>
+			<string name="owner">e378c507-a93b-587c-9a98-c8dd54bc0659</string>
+			<string name="type">behavior</string>
+			<object name="data">
+				<array name="dataVersions" count="1">
+					<u64 name="type">17472135722874785959</u64>
+					<u32 name="version">1</u32>
+				</array>
+				<array name="behaviors" count="1">
+					<object>
+						<string name="class">43c35c89-fa02-40a5-b0c9-bb3fc83fce63</string>
+						<bool name="enabled">true</bool>
+						<f32 name="updateInterval">0</f32>
+						<array name="overrides" count="0"/>
+					</object>
+				</array>
+			</object>
+		</object>
+		<object>
+			<string name="owner">e378c507-a93b-587c-9a98-c8dd54bc0659</string>
+			<string name="type">sprite</string>
+			<object name="data">
+				<array name="dataVersions" count="1">
+					<u64 name="type">808562231713425148</u64>
+					<u32 name="version">1</u32>
+				</array>
+				<string name="texture">359fec65-8e0b-4579-a1c9-be4caafda03d</string>
+				<object name="size">
+					<f32 name="x">0.22</f32>
+					<f32 name="y">0.21</f32>
+				</object>
+				<object name="uvRect">
+					<f32 name="x">0</f32>
+					<f32 name="y">0</f32>
+					<f32 name="z">1</f32>
+					<f32 name="w">1</f32>
+				</object>
+				<object name="tint">
+					<f32 name="r">1</f32>
+					<f32 name="g">1</f32>
+					<f32 name="b">1</f32>
+					<f32 name="a">1</f32>
+				</object>
+				<u32 name="orientation">0</u32>
+				<bool name="additive">false</bool>
+				<bool name="visible">true</bool>
+			</object>
+		</object>
+	</array>
+	<array name="systemSettings" count="0"/>
+	<u8 name="prefabMode">4</u8>
+	<array name="prefabInstances" count="0"/>
+</root>

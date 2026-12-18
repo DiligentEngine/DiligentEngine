@@ -1,0 +1,14 @@
+<!-- The game over (HeroWarsGame fills it): the original's GameOverUi page, its Retry and Exit
+     buttons on Kenney's button art, with the run's score and the high score above them (the
+     original showed those on the HUD only). Enter or the pad's A is Retry, Escape or B is Exit. -->
+<Screen class="pops" nav-default="retry-btn" back="none">
+  <Panel class="over">
+    <Label class="over-title" text="Game Over"/>
+    <Label id="over-score" class="over-line" text="Score: 0"/>
+    <Label id="over-high" class="over-line" text="High Score: 0"/>
+    <Panel class="over-buttons">
+      <Button id="retry-btn" class="kenney retry" text="Retry"/>
+      <Button id="exit-btn" class="kenney exit" text="Exit"/>
+    </Panel>
+  </Panel>
+</Screen>

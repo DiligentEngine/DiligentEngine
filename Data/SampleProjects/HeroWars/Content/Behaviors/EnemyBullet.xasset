@@ -1,0 +1,21 @@
+<root>
+	<string name="guid">e9a52a41-a3d0-41a3-b7e0-74ee6a2e4f25</string>
+	<string name="typeName">Diligent.Behavior.Pipeline.BehaviorClassAsset</string>
+	<string name="source"/>
+	<array name="dataVersions" count="1">
+		<u64 name="type">1215223968487908909</u64>
+		<u32 name="version">0</u32>
+	</array>
+	<object name="payload">
+		<array name="dataVersions" count="1">
+			<u64 name="type">1215223968487908909</u64>
+			<u32 name="version">1</u32>
+		</array>
+		<object>
+			<string name="fileName"/>
+			<string name="className">EnemyBullet</string>
+			<string name="projectPath"/>
+			<string name="declaredIn">EnemyBullet.cs</string>
+		</object>
+	</object>
+</root>

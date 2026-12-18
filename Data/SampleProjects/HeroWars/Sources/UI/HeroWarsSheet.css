@@ -1,0 +1,41 @@
+/* HeroWars' look on the engine GUI, the project's GUI sheet: the original's white text (240, 240,
+   240) in Kenney's kenvector future (the project's default UI font), at the original's 20 px on a
+   640x480 screen scaled to the 960x720 render target. The start screen's galaxy and the buttons'
+   art are textures, named here as {{Texture:<name>}} and filled in by importui.py. */
+
+@keyframes blink { from { opacity: 1; } to { opacity: 0.1; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+screen.pops:entering { animation: pop-in 0.3s ease-out; }
+
+label { color: #F0F0F0; }
+
+/* ---- the start screen ---- */
+
+.start-backdrop { flex-grow: 1; flex-direction: column; justify-content: flex-end; align-items: center;
+                  padding-bottom: 210px;
+                  background-image: url("922f6cf5-c46b-4216-bf1c-04556ce0f6f1"); background-size: cover;
+                  background-position: center; }
+/* The original faded it 0.005 a frame between 1 and 0.1: three seconds each way. */
+.start-text { font-size: 30px; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+              animation: blink 3s linear infinite alternate; }
+
+/* ---- the HUD: the original's lines at 25, 12 / 34 / 58 px of a 640x480 screen ---- */
+
+.hud { flex-grow: 1; flex-direction: column; align-items: flex-start; padding-left: 37px; padding-top: 16px;
+       gap: 6px; pointer-events: none; }
+.hud-line { font-size: 26px; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8); }
+
+/* ---- the game over ---- */
+
+.over { flex-grow: 1; flex-direction: column; justify-content: center; align-items: center; gap: 14px;
+        background-color: rgba(0, 0, 0, 0.35); }
+.over-title { font-size: 64px; color: #F0F0F0; margin-bottom: 18px; }
+.over-line { font-size: 28px; }
+.over-buttons { flex-direction: row; gap: 40px; margin-top: 40px; }
+button.kenney { width: 294px; height: 80px; font-size: 30px; border: 0px solid transparent;
+                background-color: transparent; background-size: 100% 100%; }
+button.retry { color: #1D3CB2; background-image: url("dc94d2b0-7ac6-439a-990a-41a71dbdc965"); }
+button.exit { color: #1D3CB2; background-image: url("a07c9a59-6207-4601-a563-b05c46136bde"); }
+button.kenney:hover { opacity: 0.85; }
+button.kenney:active { opacity: 0.7; }
+button.kenney:focus-visible { border: 3px solid #FFE58A; }

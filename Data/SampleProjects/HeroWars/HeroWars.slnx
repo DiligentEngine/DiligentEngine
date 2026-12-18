@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/HeroWars/">
+    <Project Path="Code/HeroWars/HeroWars.Engine/HeroWars.Engine.csproj" />
+  </Folder>
+</Solution>

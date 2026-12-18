@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The game: the Engine part of the project's own plugin package (Code/HeroWars/Plugin.xml), its
+       behaviours, components and run behaviour. Every host loads it, the player among them. Code
+       for the editor alone goes in an Editor part beside it (HeroWars.Editor), for the cook and the
+       tools in a Pipeline or Tooling part, each listed in the manifest; the editor and the tools
+       build and load the ones their role takes. A plugin the game uses is named by its own package
+       beside Diligent.Game (Physics.Engine, Particles.Engine, ...), third-party code by its
+       package. -->
+
+  <ItemGroup>
+    <!-- The package's manifest, read from the binary. -->
+    <EmbeddedResource Include="../Plugin.xml" LogicalName="HeroWars.Engine.Plugin.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Diligent.Game" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+  <!-- The plugins its code names: audio (RunAudio, for the shots, the explosions and the music). -->
+  <ItemGroup>
+    <PackageReference Include="Audio.Engine" Version="$(DiligentVersion)" />
+  </ItemGroup>
+
+</Project>

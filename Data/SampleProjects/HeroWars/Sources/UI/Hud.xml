@@ -1,0 +1,9 @@
+<!-- The HUD (HeroWarsGame fills it): the original's GameHUD page, three lines at the top left,
+     High Score, Score and Health. It lies over the game and takes none of its input. -->
+<Screen blocks="false" back="none">
+  <Panel class="hud">
+    <Label id="hud-high" class="hud-line" text="High Score: 0"/>
+    <Label id="hud-score" class="hud-line" text="Score: 0"/>
+    <Label id="hud-health" class="hud-line" text="Health: 10"/>
+  </Panel>
+</Screen>

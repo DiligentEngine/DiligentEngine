@@ -1,0 +1,66 @@
+<root>
+	<array name="dataVersions" count="1">
+		<u64 name="type">1950599372568842144</u64>
+		<u32 name="version">18</u32>
+	</array>
+	<object>
+		<string name="name">HeroWars</string>
+		<string name="engineVersion">0.1.0</string>
+		<string name="defaultSceneId">6c41aeb5-7263-4d21-8ebd-456bd7e77bb4</string>
+		<string name="defaultScene">Scenes/Start</string>
+		<string name="runBehavior">Behaviors/HeroWarsGame</string>
+		<string name="defaultInputMapId">3daadd5b-c2a7-49aa-b352-4d9d44cc2b9b</string>
+		<string name="runBehaviorId">1c41899a-0d46-4534-a18b-7e88deec1bf7</string>
+		<string name="defaultUiFontId">bb5d5afc-85fb-47e2-b807-2721b7f11a23</string>
+		<array name="uiFontIds" count="0"/>
+		<u32 name="renderWidth">960</u32>
+		<u32 name="renderHeight">720</u32>
+		<i32 name="renderFit">1</i32>
+		<u32 name="windowWidth">960</u32>
+		<u32 name="windowHeight">720</u32>
+		<u8 name="windowMode">0</u8>
+		<bool name="windowResizable">true</bool>
+		<u8 name="presentMode">0</u8>
+		<i32 name="orientation">0</i32>
+		<array name="guiStyleSheetIds" count="1">
+			<string>38f803fa-45f1-45a0-bb41-5e6bdbad0d74</string>
+		</array>
+		<string name="guiLoadingDocumentId">00000000-0000-0000-0000-000000000000</string>
+		<array name="plugins" count="5">
+			<object>
+				<string name="id">herowars</string>
+				<string name="path">Code/HeroWars</string>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+			<object>
+				<string name="id">physics_jolt</string>
+				<string name="path"/>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+			<object>
+				<string name="id">physics</string>
+				<string name="path"/>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+			<object>
+				<string name="id">audio_miniaudio</string>
+				<string name="path"/>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+			<object>
+				<string name="id">audio</string>
+				<string name="path"/>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+		</array>
+		<array name="qualityLevelIds" count="0"/>
+		<string name="defaultQualityId">00000000-0000-0000-0000-000000000000</string>
+		<array name="mcpFolders" count="0"/>
+		<array name="disabledPlugins" count="0"/>
+	</object>
+</root>

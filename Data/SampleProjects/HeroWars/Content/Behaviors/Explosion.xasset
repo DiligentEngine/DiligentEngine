@@ -1,0 +1,21 @@
+<root>
+	<string name="guid">741b623b-68ea-437f-ac48-1e1a75611ff6</string>
+	<string name="typeName">Diligent.Behavior.Pipeline.BehaviorClassAsset</string>
+	<string name="source"/>
+	<array name="dataVersions" count="1">
+		<u64 name="type">1215223968487908909</u64>
+		<u32 name="version">0</u32>
+	</array>
+	<object name="payload">
+		<array name="dataVersions" count="1">
+			<u64 name="type">1215223968487908909</u64>
+			<u32 name="version">1</u32>
+		</array>
+		<object>
+			<string name="fileName"/>
+			<string name="className">Explosion</string>
+			<string name="projectPath"/>
+			<string name="declaredIn">Explosion.cs</string>
+		</object>
+	</object>
+</root>

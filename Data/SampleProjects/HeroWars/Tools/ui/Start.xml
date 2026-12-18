@@ -1,0 +1,9 @@
+<!-- The start screen (HeroWarsGame): the original's StartUi page, the galaxy picture filling the
+     screen and the prompt blinking over it (the sheet's animation; the original faded it in code).
+     The Start action (a click, Enter, Space, the pad's A or Start) starts the game. Styled by
+     HeroWarsSheet.css. -->
+<Screen class="start" back="none">
+  <Panel class="start-backdrop">
+    <Label id="start-text" class="start-text" text="Click or press Enter to start"/>
+  </Panel>
+</Screen>

@@ -1,0 +1,23 @@
+<root>
+	<string name="guid">49987d0f-a0fc-4740-8fa6-ed083ea48760</string>
+	<string name="typeName">Diligent.Audio.Pipeline.AudioClipAsset</string>
+	<string name="source">Audio/explosion.mp3</string>
+	<array name="dataVersions" count="1">
+		<u64 name="type">13305565599957890961</u64>
+		<u32 name="version">0</u32>
+	</array>
+	<object name="payload">
+		<object>
+			<string name="fileName">Audio/explosion.mp3</string>
+			<bool name="stream">false</bool>
+			<bool name="keepCompressed">false</bool>
+			<bool name="forceMono">false</bool>
+			<bool name="loop">false</bool>
+			<u64 name="loopStartFrame">0</u64>
+			<u64 name="loopEndFrame">0</u64>
+			<bool name="trimTrailingSilence">false</bool>
+			<bool name="normalize">false</bool>
+			<f32 name="gain">1</f32>
+		</object>
+	</object>
+</root>
