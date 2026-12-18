@@ -64,7 +64,7 @@ public sealed unsafe class VulkanBackend : IBackend
         }
         catch (Exception e)
         {
-            Log($"VulkanBackend: the Vulkan loader could not be loaded ({e.Message})");
+            RhiLog.Error($"VulkanBackend: the Vulkan loader could not be loaded ({e.Message})");
             return ErrorCode.Unknown;
         }
 
@@ -73,7 +73,7 @@ public sealed unsafe class VulkanBackend : IBackend
         bool validation = enableValidation;
         if (validation && !HasValidationLayer())
         {
-            Log("[Vulkan] validation was asked for, but VK_LAYER_KHRONOS_validation is not "
+            RhiLog.Warning("[Vulkan] validation was asked for, but VK_LAYER_KHRONOS_validation is not "
                 + "installed: running without it");
             validation = false;
         }
@@ -84,13 +84,13 @@ public sealed unsafe class VulkanBackend : IBackend
         // command, and a profile taken with it on measures the layer rather than the engine.
         if (validation)
         {
-            Log("[Vulkan] validation layers: ENABLED - this build has device validation "
+            RhiLog.Information("[Vulkan] validation layers: ENABLED - this build has device validation "
                 + "enabled, which is known to be slow. For real numbers use a build with "
                 + "device validation disabled (Release, or --no-gpu-validation).");
         }
         else
         {
-            Log("[Vulkan] validation layers: DISABLED");
+            RhiLog.Information("[Vulkan] validation layers: DISABLED");
         }
 
         using VulkanStrings.Utf8 applicationName = new VulkanStrings.Utf8("Diligent");
@@ -159,7 +159,7 @@ public sealed unsafe class VulkanBackend : IBackend
         VkResult result = VulkanNative.vkCreateInstance(&createInfo, null, &instance);
         if (result != VkResult.VK_SUCCESS)
         {
-            Log($"VulkanBackend: vkCreateInstance failed ({result})");
+            RhiLog.Error($"VulkanBackend: vkCreateInstance failed ({result})");
             return ErrorCode.Unknown;
         }
 
@@ -266,7 +266,7 @@ public sealed unsafe class VulkanBackend : IBackend
 
         if (!m_hasXlib && !m_hasWayland)
         {
-            Log("VulkanBackend: no surface extension available, needing xlib or wayland");
+            RhiLog.Error("VulkanBackend: no surface extension available, needing xlib or wayland");
             return false;
         }
 
@@ -315,7 +315,7 @@ public sealed unsafe class VulkanBackend : IBackend
     {
         if (windowHandle == 0)
         {
-            Log("VulkanBackend: the window handle is null");
+            RhiLog.Error("VulkanBackend: the window handle is null");
             return ErrorCode.Unknown;
         }
 
@@ -377,12 +377,12 @@ public sealed unsafe class VulkanBackend : IBackend
         else
         {
             // No window surface here yet: the failure below says so.
-            Log("VulkanBackend: window surfaces are not supported on this platform");
+            RhiLog.Error("VulkanBackend: window surfaces are not supported on this platform");
         }
 
         if (result != VkResult.VK_SUCCESS)
         {
-            Log($"VulkanBackend: surface creation failed ({result})");
+            RhiLog.Error($"VulkanBackend: surface creation failed ({result})");
             return ErrorCode.Unknown;
         }
 
@@ -509,7 +509,6 @@ public sealed unsafe class VulkanBackend : IBackend
         return 0;
     }
 
-    private static void Log(string message) => Console.Error.WriteLine(message);
 }
 
 /// Bringing the Vulkan backend up.
