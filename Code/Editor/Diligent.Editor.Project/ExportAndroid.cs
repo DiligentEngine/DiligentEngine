@@ -279,10 +279,18 @@ public static class ExportAndroid
         ArgumentNullException.ThrowIfNull(result);
         List<string> arguments = [];
         GradleArguments(project, preset, workDirectory, arguments);
-        string wrapper = IoPath.Join(workDirectory, "project",
-            OperatingSystem.IsWindows() ? "gradlew.bat" : "gradlew");
+        // Through sh elsewhere: the wrapper is gradlew.sh, and a copy out of the player's package
+        // has lost its execute bit.
         ProcessResult built = new ProcessResult();
-        Process.Run(wrapper, arguments, built);
+        if (OperatingSystem.IsWindows())
+        {
+            Process.Run(IoPath.Join(workDirectory, "project", "gradlew.bat"), arguments, built);
+        }
+        else
+        {
+            arguments.Insert(0, IoPath.Join(workDirectory, "project", "gradlew.sh"));
+            Process.Run("sh", arguments, built);
+        }
         if (built.ExitCode != 0)
         {
             GlobalLogger.Log(LogLevel.Error,

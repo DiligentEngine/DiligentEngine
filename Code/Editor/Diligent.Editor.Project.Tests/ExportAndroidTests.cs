@@ -161,7 +161,7 @@ public sealed class ExportAndroidTests
         Assert.True(workFs.Exists("project/app/build.gradle"));
         Assert.True(workFs.Exists(OperatingSystem.IsWindows()
             ? "project/gradlew.bat"
-            : "project/gradlew"));
+            : "project/gradlew.sh"));
         Assert.True(workFs.Exists("staged/jniLibs/arm64-v8a/libmain.so"));
         Assert.True(workFs.Exists($"staged/assets/Game/{ProjectLayout.DistContentPak}"));
         Assert.True(workFs.Exists($"staged/assets/Game/{ProjectLayout.DistManifestFile}"));

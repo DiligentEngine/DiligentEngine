@@ -21,8 +21,12 @@
     <None Update="android/Diligent.Player.Android.props;android/Diligent.Player.Android.targets"
           Pack="true" PackagePath="build/" />
     <None Update="native/AndroidMain.c" Pack="true" PackagePath="native/" />
-    <None Update="app/**" Pack="true" PackagePath="app/%(RecursiveDir)" />
-    <None Remove="app/.gradle/**;app/local.properties" />
+    <!-- Its own Include, so each file's folder is counted from app/ rather than the project's. A
+         file there has an extension (the wrapper is gradlew.sh): pack nests a file without one
+         under a folder of its name. The checkout's .gitignore and Gradle's local files stay out. -->
+    <None Remove="app/**" />
+    <None Include="app/**" Exclude="app/.gitignore;app/.gradle/**;app/local.properties"
+          Pack="true" PackagePath="app/%(RecursiveDir)" />
     <None Include="..\..\..\Dependencies\SDL3-Net\SDL\android-project\app\src\main\java\**\*.java"
           Pack="true" PackagePath="sdl-java/%(RecursiveDir)" Visible="false" />
   </ItemGroup>

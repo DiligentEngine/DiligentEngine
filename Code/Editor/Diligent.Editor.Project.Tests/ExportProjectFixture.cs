@@ -180,13 +180,11 @@ public sealed class StandInPublisher : IPlayerPublisher
                 "notices");
             System.IO.File.WriteAllText(IoPath.Join(app, "settings.gradle"), "// settings");
             System.IO.File.WriteAllText(IoPath.Join(app, "app", "build.gradle"), "// app");
-            string wrapper = IoPath.Join(app, OperatingSystem.IsWindows() ? "gradlew.bat" : "gradlew");
+            // Not executable, as a copy out of the player's package is not: the export runs it
+            // through sh.
+            string wrapper = IoPath.Join(app,
+                OperatingSystem.IsWindows() ? "gradlew.bat" : "gradlew.sh");
             System.IO.File.WriteAllText(wrapper, AndroidWrapper);
-            if (!OperatingSystem.IsWindows())
-            {
-                System.IO.File.SetUnixFileMode(wrapper, System.IO.UnixFileMode.UserRead
-                    | System.IO.UnixFileMode.UserWrite | System.IO.UnixFileMode.UserExecute);
-            }
 
             return true;
         }
