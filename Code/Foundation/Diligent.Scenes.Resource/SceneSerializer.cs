@@ -149,7 +149,11 @@ public static class SceneSerializer
                 string name = scene.GetEntityName(entity);
                 byte active = scene.IsActive(entity) ? (byte)1 : (byte)0;
                 EntityHandle parent = scene.GetParent(entity);
-                Guid parentId = parent.IsAssigned ? scene.GetEntityId(parent) : Guid.Empty;
+
+                // A link a load parked for a member not respawned yet is written as it was read.
+                Guid parentId = parent.IsAssigned
+                    ? scene.GetEntityId(parent)
+                    : scene.PendingParent(id);
                 Transform transform = scene.GetLocalTransform(entity);
 
                 SerializeValue(ar, "id", ref id);
@@ -216,6 +220,12 @@ public static class SceneSerializer
                 if (child.IsAssigned && parent.IsAssigned)
                 {
                     scene.SetParent(child, parent);
+                }
+                else if (child.IsAssigned)
+                {
+                    // A member of an instance, which respawns after the entities: its
+                    // resolve pass makes the link.
+                    scene.AddPendingParent(ids[i], parents[i]);
                 }
             }
         }

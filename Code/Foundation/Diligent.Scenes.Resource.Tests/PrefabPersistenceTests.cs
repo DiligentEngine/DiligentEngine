@@ -113,6 +113,41 @@ public class PrefabPersistenceTests
         Assert.Equal(1, loaded.PrefabInstanceCount);
     }
 
+    /// An entity someone parented under a member comes back under it: its parent is not in the
+    /// stream's entities but respawns from the prefab, after them.
+    [Fact]
+    public void AnEntityUnderAMemberIsUnderItAgainOnceTheInstanceRespawns()
+    {
+        Core.IO.MemoryStream payload = new Core.IO.MemoryStream();
+        CapturePayload(payload);
+
+        using Scene scene = new Scene();
+        _ = scene.AddSystem<HealthManager>();
+        EntityHandle spawned = PrefabSpawn.Spawn(scene, payload, PrefabId);
+        EntityHandle barrel = scene.GetFirstChild(spawned);
+        EntityHandle flash = scene.CreateEntity("Flash");
+        scene.SetParent(flash, barrel);
+        Guid flashId = scene.GetEntityId(flash);
+        Guid barrelId = scene.GetEntityId(barrel);
+
+        using Scene loaded = new Scene();
+        _ = loaded.AddSystem<HealthManager>();
+        RoundTrip(scene, loaded);
+
+        // Loaded and saved again with no resolve between, as a transcode does: the link is
+        // still in the stream.
+        using Scene transcoded = new Scene();
+        _ = transcoded.AddSystem<HealthManager>();
+        RoundTrip(loaded, transcoded);
+
+        _ = payload.Seek(0, System.IO.SeekOrigin.Begin);
+        ScenePrefabs.ResolveScenePrefabs(transcoded, ResolverOver(payload));
+
+        EntityHandle loadedFlash = transcoded.FindEntity(flashId);
+        Assert.True(loadedFlash.IsAssigned);
+        Assert.Equal(barrelId, transcoded.GetEntityId(transcoded.GetParent(loadedFlash)));
+    }
+
     /// What the user changed on an instance survives the round trip, and what they did not
     /// touch comes from the template.
     [Fact]

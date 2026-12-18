@@ -66,6 +66,10 @@ public sealed class Scene : IDisposable
 
     private readonly List<PendingPrefabInstance> m_pendingPrefabs = [];
 
+    /// Child guid -> the parent guid a load could not link yet: a member of a parked instance,
+    /// there once the instance respawns.
+    private readonly Dictionary<Guid, Guid> m_pendingParents = [];
+
     /// The entity event sinks, BORROWED, in the order added.
     private readonly List<IEntityEventSink> m_entityEventSinks = [];
 
@@ -663,6 +667,30 @@ public sealed class Scene : IDisposable
 
         outPending.AddRange(m_pendingPrefabs);
         m_pendingPrefabs.Clear();
+    }
+
+    /// Parks a parent link a load could not make: `parent` is not in the scene yet.
+    public void AddPendingParent(Guid child, Guid parent) => m_pendingParents[child] = parent;
+
+    /// The parent a load parked for `child`, or the empty guid.
+    public Guid PendingParent(Guid child) =>
+        m_pendingParents.TryGetValue(child, out Guid parent) ? parent : Guid.Empty;
+
+    /// Makes every parked parent link whose two ends are now in the scene, and drops it. A
+    /// link to a parent that never came back is dropped too: the child stays a root.
+    public void LinkPendingParents()
+    {
+        foreach ((Guid childId, Guid parentId) in m_pendingParents)
+        {
+            EntityHandle child = FindEntity(childId);
+            EntityHandle parent = FindEntity(parentId);
+            if (child.IsAssigned && parent.IsAssigned && !GetParent(child).IsAssigned)
+            {
+                SetParent(child, parent);
+            }
+        }
+
+        m_pendingParents.Clear();
     }
 
     /// A NON consuming walk of the parked descriptors, so a load then save with no resolve in
