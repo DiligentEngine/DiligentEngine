@@ -611,7 +611,7 @@ public sealed class EditorApplication : IApplication, IDisposable
     public void StopParts()
     {
         m_session.Close();
-        m_mcp?.Stop();
+        m_mcp?.Stop("the editor closed");
         m_mcp = null;
 
         // Joins a cook in flight.
@@ -1323,8 +1323,9 @@ public sealed class EditorApplication : IApplication, IDisposable
             // Their resources while the project's services live.
             m_pages.CloseAll();
 
-            // No agent call may run against services that are going away.
-            m_mcp?.Stop();
+            // No agent call may run against services that are going away; one still waiting is
+            // told why it ends.
+            m_mcp?.Stop("the project closed");
             m_export?.SetProject(null);
             m_creation.SetProject(null);
         };

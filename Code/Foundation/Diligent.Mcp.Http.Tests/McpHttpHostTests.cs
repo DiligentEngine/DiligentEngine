@@ -439,6 +439,52 @@ public class McpHttpHostTests
         Assert.Equal(3, disposed.Value);
     }
 
+    /// A call still waiting when the host stops is answered: an error result under its own id
+    /// that says why, its state released, rather than a connection closed on it unexplained.
+    [Fact]
+    public void ACallWaitingWhenTheHostStopsIsToldWhy()
+    {
+        McpServer server = new McpServer();
+        Counter disposed = new Counter();
+        server.RegisterTool("forever", "never finishes", new SchemaBuilder().Build(),
+            ToolAnnotations.ReadOnly,
+            (ToolCall call, JsonValue arguments, JsonValue outResult, out string outError) =>
+            {
+                outError = string.Empty;
+                call.State ??= new Ticket(disposed);
+                return ToolOutcome.NotFinished;
+            });
+
+        using McpHttpHost host = new McpHttpHost(server);
+        Assert.True(host.Start(Configured()));
+        ushort port = host.BoundPort;
+
+        int status = 0;
+        string body = string.Empty;
+        Thread client = new Thread(() => status = Fetch(port, Post(Token,
+            "{\"jsonrpc\":\"2.0\",\"id\":11,\"method\":\"tools/call\","
+            + "\"params\":{\"name\":\"forever\",\"arguments\":{}}}"), out body));
+        client.Start();
+        for (int i = 0; (i < PumpLimit) && (server.CallsInFlight < 1); i++)
+        {
+            _ = host.Pump();
+            Thread.Sleep(1);
+        }
+
+        Assert.Equal(1, server.CallsInFlight);
+        host.Stop("the project closed");
+        client.Join();
+
+        Assert.Equal(200, status);
+        JsonValue response = JsonValue.Parse(body);
+        Assert.Equal(11, response.Get("id")?.AsInt());
+        Assert.True(response.Get("result")?.Get("isError")?.AsBool());
+        Assert.Equal("the project closed, before this call finished",
+            response.Get("result")?.Get("content")?.At(0)?.Get("text")?.AsString());
+        Assert.Equal(0, server.CallsInFlight);
+        Assert.Equal(1, disposed.Value);
+    }
+
     private static McpHttpConfig Configured()
     {
         McpHttpConfig config = McpHttpConfig.Create();

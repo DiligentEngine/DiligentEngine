@@ -186,6 +186,36 @@ public sealed class McpServer
         }
     }
 
+    /// The host is stopping with this call unfinished: it ends with an error result saying `why`,
+    /// its state disposed, and the response line to send its caller is returned. `line` is the
+    /// call's message, for its id. Null when the id names no call in flight.
+    public string? StopCall(ulong callId, string line, string why)
+    {
+        if (callId == 0)
+        {
+            return null;
+        }
+
+        for (int i = 0; i < m_calls.Count; i++)
+        {
+            if (m_calls[i].Call.Id != callId)
+            {
+                continue;
+            }
+
+            JsonParseResult parsed = new JsonParseResult();
+            JsonParser.Parse(line, parsed);
+            JsonValue? id = (parsed.Ok && (parsed.Value != null) && parsed.Value.IsObject)
+                ? parsed.Value.Get("id")
+                : null;
+            Report(m_calls[i], ToolCallPhase.Finished, true, why);
+            EndCall(i);
+            return MakeResult(id, MakeContent(true, why)).ToString();
+        }
+
+        return null;
+    }
+
     /// Registers a static resource.
     public void RegisterResource(string uri, string name, string mimeType, string description,
         Resource.Reader reader) =>

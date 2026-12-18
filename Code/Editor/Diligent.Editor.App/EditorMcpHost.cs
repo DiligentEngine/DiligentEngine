@@ -156,6 +156,9 @@ public sealed class EditorMcpHost : IDisposable
 
     public void Stop() => m_http.Stop();
 
+    /// Stops, answering each call still waiting with an error that gives `why`.
+    public void Stop(string why) => m_http.Stop(why);
+
     /// One pump of the transport: answers a waiting call, re-enters a not finished one. Once per
     /// frame, on the main thread.
     public void Pump() => m_http.Pump();

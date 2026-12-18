@@ -36,6 +36,10 @@ public sealed class HttpServer : IDisposable
     private RequestHandler? m_handler;
     private StreamHandler? m_streamHandler;
 
+    /// The last word for a request still waiting when the server stops: what it answers is sent
+    /// before the connection closes. Null, or none set: the request is abandoned instead.
+    private StopHandler? m_stopHandler;
+
     /// Told of a request that was answered not yet and will never be answered: its peer left, or
     /// the server stopped.
     private AbandonHandler? m_abandonHandler;
@@ -51,6 +55,8 @@ public sealed class HttpServer : IDisposable
     public delegate void StreamHandler(HttpRequest request, SseStream stream);
 
     public delegate void AbandonHandler(HttpRequest request);
+
+    public delegate HttpResponse? StopHandler(HttpRequest request);
 
     public bool IsRunning => m_listener != null;
 
@@ -98,7 +104,19 @@ public sealed class HttpServer : IDisposable
     {
         foreach (Connection connection in m_connections)
         {
-            NotifyAbandoned(connection);
+            // A waiting peer hears that it will not be answered rather than seeing the connection
+            // close on it unexplained.
+            HttpResponse? last = (connection.Pending && (connection.Request != null)
+                && (m_stopHandler != null)) ? m_stopHandler(connection.Request) : null;
+            if (last != null)
+            {
+                WriteResponse(connection.Socket!, last);
+            }
+            else
+            {
+                NotifyAbandoned(connection);
+            }
+
             connection.Dispose();
         }
 
@@ -125,6 +143,10 @@ public sealed class HttpServer : IDisposable
     /// Called for a pending request (one the handler answered not yet) that will not be handed
     /// back: its peer left while it waited, or the server stopped.
     public void SetAbandonHandler(AbandonHandler? handler) => m_abandonHandler = handler;
+
+    /// Called, as the server stops, for each request still waiting: what it answers is sent, and
+    /// the request counts as answered rather than abandoned; null abandons it.
+    public void SetStopHandler(StopHandler? handler) => m_stopHandler = handler;
 
     /// Called when a handler answered with the event stream marker. The consumer keeps the stream
     /// for as long as it likes.

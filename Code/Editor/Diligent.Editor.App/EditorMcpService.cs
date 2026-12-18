@@ -395,7 +395,7 @@ public sealed class EditorMcpService : IDisposable
     {
         m_userStarted = false;
         IsStopHeld = true;
-        Stop();
+        Stop("the MCP host was stopped in the editor");
     }
 
     /// The MCP preferences changed: the user's own Start or Stop no longer holds, and the host
@@ -427,7 +427,11 @@ public sealed class EditorMcpService : IDisposable
     /// (no agent call may run against services that are going away).
     public void Dispose() => Stop();
 
-    public void Stop()
+    public void Stop() => Stop("the MCP host stopped");
+
+    /// Stops, answering each call still waiting with an error that gives `why` ("the project
+    /// closed"), so no agent is left with a connection closed unexplained.
+    public void Stop(string why)
     {
         if ((m_host != null) && m_host.IsRunning)
         {
@@ -441,6 +445,7 @@ public sealed class EditorMcpService : IDisposable
             m_services.PluginTools.DetachServer(m_host.Server);
         }
 
+        m_host?.Stop(why);
         m_host?.Dispose();
         m_host = null;
         m_operations = null;

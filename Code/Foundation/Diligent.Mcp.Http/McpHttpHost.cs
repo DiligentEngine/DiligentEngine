@@ -54,6 +54,9 @@ public sealed class McpHttpHost : IDisposable
     /// a sweep on either side now leaves the other side's reference intact by construction.
     private readonly List<SseStream> m_listeners = [];
 
+    /// Why the host is stopping, for the calls it ends unfinished.
+    private string m_stopReason = "the MCP host stopped";
+
     private string m_token = string.Empty;
 
     public McpHttpHost(McpServer server) => m_server = server;
@@ -90,6 +93,15 @@ public sealed class McpHttpHost : IDisposable
 
         // A call waiting on a tool whose caller left ends there: the tool's state for it goes.
         m_http.SetAbandonHandler(request => m_server.AbandonCall(request.Sequence));
+
+        // A call still waiting when the host stops ends with an error saying why, so its agent is
+        // told rather than left with a closed connection.
+        m_http.SetStopHandler(request =>
+        {
+            string? line = m_server.StopCall(request.Sequence, request.BodyText,
+                $"{m_stopReason}, before this call finished");
+            return (line != null) ? HttpResponse.Json(200, line) : null;
+        });
         m_http.SetStreamHandler((request, stream) =>
         {
             // Confirmed immediately: a client treats the first bytes as proof the stream is live,
@@ -101,8 +113,13 @@ public sealed class McpHttpHost : IDisposable
         return true;
     }
 
-    public void Stop()
+    public void Stop() => Stop("the MCP host stopped");
+
+    /// Stops, answering each call still waiting with an error that gives `why` ("the project
+    /// closed").
+    public void Stop(string why)
     {
+        m_stopReason = why;
         foreach (SseStream listener in m_listeners)
         {
             listener.Close();

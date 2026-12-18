@@ -514,6 +514,47 @@ public class HttpServerTests
         Assert.Equal(2, abandoned.Count);
     }
 
+    [Fact]
+    public void ARequestWaitingWhenTheServerStopsGetsTheStopHandlersAnswer()
+    {
+        using HttpServer server = new HttpServer();
+        Assert.True(server.Start(HttpServerConfig.Create()));
+        ushort port = server.BoundPort;
+
+        List<ulong> abandoned = [];
+        server.SetAbandonHandler(request => abandoned.Add(request.Sequence));
+        server.SetHandler(_ => null);
+        server.SetStopHandler(request => HttpResponse.Json(503,
+            string.Create(CultureInfo.InvariantCulture, $"{{\"stopped\":\"{request.Target}\"}}")));
+
+        HttpResponse? outcome = null;
+        Thread client = new Thread(() =>
+        {
+            if (HttpClient.Fetch("127.0.0.1", port, new HttpRequest("GET", "/wait"),
+                out HttpResponse? got, out _))
+            {
+                outcome = got;
+            }
+        });
+
+        client.Start();
+        for (int i = 0; (i < PumpLimit) && (server.PendingRequestCount == 0); i++)
+        {
+            _ = server.Pump();
+            Thread.Sleep(1);
+        }
+
+        Assert.Equal(1, server.PendingRequestCount);
+        server.Stop();
+        client.Join();
+
+        // Answered by the stop, so not abandoned.
+        Assert.NotNull(outcome);
+        Assert.Equal(503, outcome.Status);
+        Assert.Equal("{\"stopped\":\"/wait\"}", outcome.BodyText);
+        Assert.Empty(abandoned);
+    }
+
     /// Pumps until the flag flips or the patience runs out.
     private static void PumpUntil(HttpServer server, ref bool done)
     {
