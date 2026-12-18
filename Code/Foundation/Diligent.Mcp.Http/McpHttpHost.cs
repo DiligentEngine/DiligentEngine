@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Http;
 
@@ -260,6 +261,5 @@ public sealed class McpHttpHost : IDisposable
     }
 
     private static string HashStart(string text) =>
-        Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(
-            System.Text.Encoding.UTF8.GetBytes(text)))[..8];
+        Sha256.Of(System.Text.Encoding.UTF8.GetBytes(text)).ToString()[..8];
 }

@@ -379,12 +379,10 @@ public sealed class SampleDownload : IDisposable
         State = DownloadState.Done;
     }
 
-    /// Dispose by another name: a download under way is cancelled, which deletes what it wrote,
-    /// and the hash goes with it.
+    /// Dispose by another name: a download under way is cancelled, which deletes what it wrote.
     public void Dispose()
     {
         Cancel();
-        m_hash.Dispose();
     }
 
     private void Fail(string why)

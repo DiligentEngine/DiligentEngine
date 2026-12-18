@@ -549,8 +549,9 @@ The steps:
   plugins. A preset of version 2 or before and an editor settings file of version 1 still read,
   their template fields dropped. `BeefRT-Android` went with them.
 - **Not yet:**
-  - `Sha256` uses the framework's, which is OpenSSL on this runtime and would abort on a phone;
-    the reliable transport is its user;
+  - the WebSocket handshake's SHA-1 is the framework's, which is OpenSSL on this runtime and
+    would abort on a phone that opened a WebSocket (`Sha256` is the engine's own now, so the
+    reliable transport's handshake runs there);
   - the Android test scripts still drive the old build, and `Code/Tools/android-app.sh` exports
     one game at a time.
 

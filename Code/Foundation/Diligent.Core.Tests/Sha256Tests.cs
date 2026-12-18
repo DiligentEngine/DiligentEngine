@@ -29,7 +29,7 @@ public class Sha256Tests
     [Fact]
     public void FedInPiecesTheSameDigestAsAtOnce()
     {
-        using Sha256 million = new Sha256();
+        Sha256 million = new Sha256();
         byte[] thousand = Encoding.UTF8.GetBytes(new string('a', 1000));
         for (int i = 0; i < 1000; i++)
         {
@@ -50,7 +50,7 @@ public class Sha256Tests
         byte[] text = Encoding.UTF8.GetBytes(builder.ToString());
         Sha256Digest whole = Sha256.Of(text);
 
-        using Sha256 pieces = new Sha256();
+        Sha256 pieces = new Sha256();
         int at = 0;
         foreach (int size in new[] { 1, 63, 65, 171 })
         {
@@ -65,6 +65,34 @@ public class Sha256Tests
     /// The digest is a value: it compares, hashes and round trips through its 32 bytes. The Beef
     /// held a byte array and compared it a byte at a time; this holds four words, so the round
     /// trip through bytes is worth pinning.
+    /// Every length across the padding's edges (55, 56 and 64 bytes and their neighbours), and
+    /// longer, agrees with the platform's SHA-256, whole and fed one odd piece at a time.
+    [Fact]
+    public void EveryLengthAgreesWithThePlatformsDigest()
+    {
+        byte[] data = new byte[300];
+        for (int i = 0; i < data.Length; i++)
+        {
+            data[i] = (byte)((i * 131) + 7);
+        }
+
+        for (int length = 0; length <= data.Length; length++)
+        {
+            ReadOnlySpan<byte> input = data.AsSpan(0, length);
+            Sha256Digest expected = Sha256Digest.FromBytes(
+                System.Security.Cryptography.SHA256.HashData(input));
+            Assert.Equal(expected, Sha256.Of(input));
+
+            Sha256 pieces = new Sha256();
+            for (int at = 0; at < length; at += 13)
+            {
+                pieces.Update(input[at..Math.Min(at + 13, length)]);
+            }
+
+            Assert.Equal(expected, pieces.Finish());
+        }
+    }
+
     [Fact]
     public void ADigestRoundTripsThroughItsBytes()
     {
