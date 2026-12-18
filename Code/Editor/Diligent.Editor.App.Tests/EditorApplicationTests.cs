@@ -132,7 +132,8 @@ public class EditorApplicationTests
 
         // Exit asks the host at once with no page unsaved; the cooks, Project Settings, Export
         // and the Game tab need a project, Save and Save As a page; About, the screenshot, the
-        // palette, Preferences and Export Templates do nothing with no interface and no window.
+        // palette and Preferences do nothing with no interface and no window, and there is no
+        // Export Templates.
         Assert.True(actions.Execute("file.exit").IsOk);
         Assert.Equal(1, host.Exits);
         Assert.True(Refused(actions, "file.saveAs"));

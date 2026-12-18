@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
@@ -13,19 +14,13 @@ using IoPath = System.IO.Path;
 
 namespace Diligent.Editor.Project.Tests;
 
-/// The export presets, templates and roots: the files round trip and refuse another data version,
-/// the host synthesizes from a player directory, the registry resolves by id, by platform and
-/// config with the host as the fallback, bundles create, import and remove, and the roots set
-/// toggles idempotently.
-///
-/// WHAT THE BUILD DIRECTORIES LOOK LIKE CHANGED, since `BuildLayout` is a rewrite: a build's
-/// directory is `&lt;anything&gt;/&lt;Project&gt;/&lt;config&gt;` with the config lowercase, where the Beef's was
-/// `&lt;build&gt;/&lt;Config&gt;_&lt;Platform&gt;/&lt;Project&gt;`. The cases are the Beef's; the paths they lay down are
-/// this engine's.
+/// The export presets and roots: the files round trip, older presets still read and another data
+/// version is refused, the presets controller edits and saves, a player's plugin lines read, and
+/// the roots set toggles idempotently.
 ///
 /// THREE OF THE BEEF'S CASES ARE Editor.Core's: the two about an unreadable `EditorSettingsStore`
 /// and the one about `EditorExportSettings` round tripping. They go with that row.
-public sealed class ExportTemplateTests
+public sealed class ExportPresetTests
 {
     [Fact]
     public void ThePresetSetRoundTripsThroughExportPresetsXml()
@@ -39,7 +34,6 @@ public sealed class ExportTemplateTests
         ExportPresetsFile.Defaults(defaults);
         Assert.Single(defaults.Presets);
         Assert.Equal(BuildLayout.HostPlatformName, defaults.Presets[0].Platform);
-        Assert.Empty(defaults.Presets[0].TemplateId);
 
         ExportPresetSet written = new ExportPresetSet();
         written.Presets.Add(new ExportPreset
@@ -55,7 +49,6 @@ public sealed class ExportTemplateTests
             Config = "Debug",
             StageSymbols = true,
             PruneToReachable = true,
-            TemplateId = "diligent-win64-0.1.0",
             PlayerName = "MyGame.exe",
             OutputSubdir = "Win64",
             OverridesOrientation = true,
@@ -89,7 +82,6 @@ public sealed class ExportTemplateTests
         Assert.Equal("1.0", loaded.Presets[0].AndroidVersionName);
         Assert.Equal(AndroidPackageKind.Apk, loaded.Presets[0].AndroidPackaging);
         Assert.Equal("Linux Desktop", loaded.Presets[0].Name);
-        Assert.Empty(loaded.Presets[0].TemplateId);
         Assert.Empty(loaded.Presets[0].PlayerName);
         Assert.False(loaded.Presets[0].PruneToReachable);
 
@@ -99,7 +91,6 @@ public sealed class ExportTemplateTests
         Assert.Equal("Debug", win.Config);
         Assert.True(win.StageSymbols);
         Assert.True(win.PruneToReachable);
-        Assert.Equal("diligent-win64-0.1.0", win.TemplateId);
         Assert.Equal("MyGame.exe", win.PlayerName);
         Assert.Equal(["icon.ico", "config.xml"], win.AdditionalFiles);
         Assert.True(win.OverridesOrientation);
@@ -182,16 +173,15 @@ public sealed class ExportTemplateTests
         }
 
         Assert.Equal(
-            "name,platform,templateId,playerName,outputSubdir,additionalFiles,config,stageSymbols,pruneToReachable,overridesRender,renderWidth,renderHeight,renderFit,overridesWindow,windowWidth,windowHeight,windowMode,windowResizable,presentMode,overridesOrientation,orientation,includeShaderSource,qualityLevelId,androidApplicationId,androidVersionCode,androidVersionName,androidLabel,androidIcon,androidPackaging,androidKeystore,androidKeyAlias",
+            "name,platform,playerName,outputSubdir,additionalFiles,config,stageSymbols,pruneToReachable,overridesRender,renderWidth,renderHeight,renderFit,overridesWindow,windowWidth,windowHeight,windowMode,windowResizable,presentMode,overridesOrientation,orientation,includeShaderSource,qualityLevelId,androidApplicationId,androidVersionCode,androidVersionName,androidLabel,androidIcon,androidPackaging,androidKeystore,androidKeyAlias",
             string.Join(',', keys));
 
-        // The Android app's fields are an Android64 preset's alone, its template among them (every
-        // other platform's player is published); the others are every platform's.
+        // The Android app's fields are an Android64 preset's alone; the others are every
+        // platform's.
         foreach (FieldInfo field in fields)
         {
             PresetPlatformAttribute? only = field.GetCustomAttribute<PresetPlatformAttribute>();
-            if (field.Name.StartsWith("Android", StringComparison.Ordinal)
-                || (field.Name == nameof(ExportPreset.TemplateId)))
+            if (field.Name.StartsWith("Android", StringComparison.Ordinal))
             {
                 // The version code carries a Range and no platform in the Beef too; every other
                 // Android field names the platform.
@@ -229,9 +219,9 @@ public sealed class ExportTemplateTests
         // The preset's own version (the set's comes first) back to 1, and the kind where it stood.
         string path = IoPath.Join(scratch.Path, ExportPresetsFile.FileName);
         string text = File.ReadAllText(path, Encoding.UTF8);
-        const string Version = "<u32 name=\"version\">2</u32>";
+        const string Version = "<u32 name=\"version\">3</u32>";
         Assert.Contains(Version, text, StringComparison.Ordinal);
-        text = text.Replace(Version, "<u32 name=\"version\">1</u32>", StringComparison.Ordinal);
+        text = PresetVersion(text, Version, 1);
         const string Symbols = "<bool name=\"stageSymbols\">true</bool>";
         text = text.Replace(Symbols, Symbols + "<u8 name=\"kind\">1</u8>", StringComparison.Ordinal);
         File.WriteAllText(path, text);
@@ -241,6 +231,44 @@ public sealed class ExportTemplateTests
         Assert.Equal("Old", loaded.Presets[0].Name);
         Assert.True(loaded.Presets[0].StageSymbols);
         Assert.True(loaded.Presets[0].PruneToReachable, "the field after the kind");
+    }
+
+    /// A preset saved at version 2 named an Android app's export template, which no export reads
+    /// now: it still reads, the fields after it in their places, and a save writes no template.
+    [Fact]
+    public void AVersionTwoPresetWithItsTemplateStillReads()
+    {
+        using Scratch scratch = new Scratch("scratch_presets_template");
+        NativeFileSystem root = new NativeFileSystem(scratch.Path);
+        ExportPresetSet written = new ExportPresetSet();
+        written.Presets.Add(new ExportPreset
+        {
+            Name = "Phone",
+            Platform = "Android64",
+            PlayerName = "Game",
+        });
+        Assert.True(ExportPresetsFile.Save(root, written).IsOk);
+
+        string path = IoPath.Join(scratch.Path, ExportPresetsFile.FileName);
+        string text = File.ReadAllText(path, Encoding.UTF8);
+        const string Version = "<u32 name=\"version\">3</u32>";
+        Assert.Contains(Version, text, StringComparison.Ordinal);
+        Assert.DoesNotContain("templateId", text, StringComparison.Ordinal);
+        text = PresetVersion(text, Version, 2);
+        const string Platform = "<string name=\"platform\">Android64</string>";
+        text = text.Replace(Platform,
+            Platform + "<string name=\"templateId\">diligent-android64-release-0.1.0</string>",
+            StringComparison.Ordinal);
+        File.WriteAllText(path, text);
+
+        ExportPresetSet loaded = new ExportPresetSet();
+        Assert.True(ExportPresetsFile.Load(root, loaded).IsOk);
+        Assert.Equal("Android64", loaded.Presets[0].Platform);
+        Assert.Equal("Game", loaded.Presets[0].PlayerName);
+
+        Assert.True(ExportPresetsFile.Save(root, loaded).IsOk);
+        Assert.DoesNotContain("templateId", File.ReadAllText(path, Encoding.UTF8),
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -256,43 +284,6 @@ public sealed class ExportTemplateTests
         RewriteVersion(IoPath.Join(scratch.Path, ExportPresetsFile.FileName));
         ExportPresetSet loaded = new ExportPresetSet();
         Assert.True(ExportPresetsFile.Load(root, loaded).IsError);
-
-        // The same for a template manifest.
-        ExportTemplate template = new ExportTemplate { Id = "sample-legacy" };
-        Assert.True(ExportTemplates.SaveManifest(root, template).IsOk);
-        RewriteVersion(IoPath.Join(scratch.Path, ExportTemplates.ManifestFile));
-        Assert.True(ExportTemplates.LoadManifest(root, new ExportTemplate()).IsError);
-    }
-
-    [Fact]
-    public void TemplateXmlRoundTrips()
-    {
-        using Scratch scratch = new Scratch("scratch_template");
-        NativeFileSystem root = new NativeFileSystem(scratch.Path);
-        ExportTemplate t = new ExportTemplate
-        {
-            Id = "diligent-win64-release-0.1.0",
-            Name = "Windows Desktop Release 0.1.0",
-            Platform = "Win64",
-            Config = "Release",
-            Compiler = ".NET",
-            EngineVersion = "0.1.0",
-            PlayerBinary = "Diligent.Player.Desktop.exe",
-        };
-        t.Sidecars.Add("SDL3.dll");
-        t.Sidecars.Add("dxcompiler.dll");
-        t.Symbols.Add("Diligent.Player.Desktop.pdb");
-        Assert.True(ExportTemplates.SaveManifest(root, t).IsOk);
-        ExportTemplate loaded = new ExportTemplate();
-        Assert.True(ExportTemplates.LoadManifest(root, loaded).IsOk);
-        Assert.Equal("diligent-win64-release-0.1.0", loaded.Id);
-        Assert.Equal("Win64", loaded.Platform);
-        Assert.Equal("Release", loaded.Config);
-        Assert.Equal(".NET", loaded.Compiler);
-        Assert.Equal("Diligent.Player.Desktop.exe", loaded.PlayerBinary);
-        Assert.Equal(["SDL3.dll", "dxcompiler.dll"], loaded.Sidecars);
-        Assert.Equal(["Diligent.Player.Desktop.pdb"], loaded.Symbols);
-        Assert.Empty(loaded.Directory);
     }
 
     /// A player's --plugins lines are the plugins it links; anything else it prints (an older
@@ -300,104 +291,14 @@ public sealed class ExportTemplateTests
     [Fact]
     public void APlayersPluginLinesAreItsPluginsAndNothingElseIs()
     {
-        List<TemplatePlugin> plugins = [];
-        ExportTemplates.ParsePlugins(
+        List<PlayerPlugin> plugins = [];
+        ExportFiles.ParsePlugins(
             "imgui|0.1.0\nnativesample|0.2.0\r\nPlayer 0.1.0-beta (local build)\n\n", plugins);
         Assert.Equal(2, plugins.Count);
         Assert.Equal("imgui", plugins[0].Id);
         Assert.Equal("0.1.0", plugins[0].Version);
         Assert.Equal("nativesample", plugins[1].Id);
         Assert.Equal("0.2.0", plugins[1].Version);
-    }
-
-    [Fact]
-    public void TheRegistryResolvesByIdAndByPlatform()
-    {
-        using Scratch root = new Scratch("scratch_templates_root");
-        string foreignPlatform = ForeignPlatform();
-        NativeFileSystem rootFs = new NativeFileSystem(root.Path);
-        ExportTemplate foreign = new ExportTemplate
-        {
-            Id = "diligent-foreign-0.1.0",
-            Platform = foreignPlatform,
-            PlayerBinary = "Diligent.Player.Desktop",
-        };
-        Assert.True(FileSystem.CreateDirectory(IoPath.Join(root.Path, "foreign-template")));
-        Assert.True(ExportTemplates.SaveManifest(rootFs, foreign,
-            "foreign-template/template.xml").IsOk);
-
-        TemplateRegistry registry = new TemplateRegistry();
-        registry.Refresh(root.Path);
-        Assert.Equal(1, registry.Count);
-        ExportTemplate? byId = registry.FindById("diligent-foreign-0.1.0");
-        Assert.NotNull(byId);
-        Assert.Equal(IoPath.Join(root.Path, "foreign-template"), byId.Directory);
-        Assert.Same(byId, registry.FindBy(foreignPlatform, "Release"));
-        Assert.Same(byId, registry.FindBy(foreignPlatform, string.Empty));
-        ExportPreset preset = new ExportPreset { Platform = foreignPlatform };
-        Assert.Same(byId, registry.Resolve(preset));
-        preset.TemplateId = "diligent-foreign-0.1.0";
-        Assert.Same(byId, registry.Resolve(preset));
-        Assert.Null(registry.Resolve(new ExportPreset { Platform = "Nonexistent64" }));
-    }
-
-    [Fact]
-    public void FindByResolvesExactAndFallsBackPreferringRelease()
-    {
-        using Scratch root = new Scratch("scratch_findby_root");
-        string platform = ForeignPlatform();
-        NativeFileSystem rootFs = new NativeFileSystem(root.Path);
-        foreach ((string Id, string Config, string Subdir) each in
-            new[] { ("diligent-dbg", "Debug", "dbg"), ("diligent-rel", "Release", "rel") })
-        {
-            ExportTemplate t = new ExportTemplate
-            {
-                Id = each.Id,
-                Platform = platform,
-                Config = each.Config,
-                PlayerBinary = "Diligent.Player.Desktop",
-            };
-            Assert.True(FileSystem.CreateDirectory(IoPath.Join(root.Path, each.Subdir)));
-            Assert.True(ExportTemplates.SaveManifest(rootFs, t,
-                $"{each.Subdir}/template.xml").IsOk);
-        }
-
-        TemplateRegistry registry = new TemplateRegistry();
-        registry.Refresh(root.Path);
-        ExportTemplate? dbg = registry.FindById("diligent-dbg");
-        ExportTemplate? rel = registry.FindById("diligent-rel");
-        Assert.NotNull(dbg);
-        Assert.NotNull(rel);
-        Assert.Same(dbg, registry.FindBy(platform, "Debug"));
-        Assert.Same(rel, registry.FindBy(platform, "Release"));
-        Assert.Same(rel, registry.FindBy(platform, "Profile"));
-        Assert.Same(rel, registry.FindBy(platform, string.Empty));
-        Assert.Same(dbg, registry.Resolve(new ExportPreset
-        {
-            Platform = platform,
-            Config = "Debug",
-        }));
-    }
-
-    [Fact]
-    public void ResolveRootPrefersAnExplicitOverride()
-    {
-        Assert.Equal("/explicit/templates", ExportTemplates.ResolveRoot("/explicit/templates"));
-        Assert.NotEmpty(ExportTemplates.ResolveRoot(string.Empty));
-    }
-
-    [Fact]
-    public void EngineMatchesFlagsAMismatchAndPassesThisEnginesAndUnstamped()
-    {
-        Assert.True(ExportTemplates.EngineMatches(new ExportTemplate
-        {
-            EngineVersion = EngineVersion.Version,
-        }));
-        Assert.True(ExportTemplates.EngineMatches(new ExportTemplate()));
-        Assert.False(ExportTemplates.EngineMatches(new ExportTemplate
-        {
-            EngineVersion = "9.9.9",
-        }));
     }
 
     [Fact]
@@ -487,40 +388,15 @@ public sealed class ExportTemplateTests
             ExportRootsFile.Load(fs, new ExportRootsSet(), "missing.xml").Error);
     }
 
-    /// A build directory of this engine's layout: `&lt;base&gt;/bin/&lt;Player&gt;/&lt;config&gt;`.
-    private static string BuildDirectory(string basePath, string config)
+    /// The preset's own data version in a presets file's `text` set to `version`: the last of the
+    /// file's `current` version lines, the set's own coming first.
+    private static string PresetVersion(string text, string current, int version)
     {
-        string dir = IoPath.Join(basePath, "bin", BuildLayout.PlayerBaseName, config);
-        Assert.True(MakeDirectories(dir));
-        return dir;
-    }
-
-    private static bool MakeDirectories(string directory) =>
-        System.IO.Directory.CreateDirectory(directory).Exists;
-
-    private static void SaveText(string directory, string name, string text)
-    {
-        string path = IoPath.Join(directory, name);
-        string? parent = IoPath.GetDirectoryName(path);
-        if (!string.IsNullOrEmpty(parent))
-        {
-            _ = MakeDirectories(parent);
-        }
-
-        File.WriteAllText(path, text);
-    }
-
-    private static string ForeignPlatform() =>
-        (BuildLayout.HostPlatformName == "Win64") ? "Linux64" : "Win64";
-
-    /// The icon the bundle's manifest names, as the editor reads it.
-    private static string BundledIcon(string bundle)
-    {
-        ExportTemplate manifest = new ExportTemplate();
-        Assert.True(ExportTemplates.LoadManifest(new NativeFileSystem(bundle), manifest).IsOk);
-        Assert.Equal(TemplateIcons.IconFile, manifest.Icon);
-        manifest.Directory = bundle;
-        return TemplateIcons.SvgFor(manifest);
+        int at = text.LastIndexOf(current, StringComparison.Ordinal);
+        Assert.True(at > text.IndexOf(current, StringComparison.Ordinal), "the set's and the preset's");
+        return string.Concat(text.AsSpan(0, at),
+            string.Create(CultureInfo.InvariantCulture, $"<u32 name=\"version\">{version}</u32>"),
+            text.AsSpan(at + current.Length));
     }
 
     /// Rewrites a payload's data version to 1, so the envelope refuses it.

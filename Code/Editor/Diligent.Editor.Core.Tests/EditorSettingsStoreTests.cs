@@ -17,7 +17,7 @@ namespace Diligent.Editor.Core.Tests;
 /// environment they name.
 ///
 /// THESE FOUR CASES CAME FROM THE BEEF'S `ExportTemplateTests` AND `ExportAndroidTests`, which this
-/// port split across the two halves: the template and export driver cases are Editor.Project's, and
+/// port split across the two halves: the preset and export driver cases are Editor.Project's, and
 /// these, over `EditorSettingsStore` and `EditorExportSettings`, belong to this half's types.
 public sealed class EditorSettingsStoreTests
 {
@@ -29,11 +29,19 @@ public sealed class EditorSettingsStoreTests
         Assert.True(FileSystem.CreateDirectory(scratch.Path));
         NativeFileSystem fs = new NativeFileSystem(scratch.Path);
         SettingsStore store = new SettingsStore();
-        store.Section<EditorExportSettings>().TemplatesRoot = "/shared/templates";
+        EditorExportSettings export = store.Section<EditorExportSettings>();
+        export.AndroidSdk = "/opt/android-sdk";
+        export.JavaHome = "/opt/jdk";
+
+        // The templates' folder is retired: never written, so it does not come back.
+        export.TemplatesRoot = "/shared/templates";
         Assert.True(EditorSettingsStore.Save(fs, store).IsOk);
         SettingsStore loaded = new SettingsStore();
         Assert.True(EditorSettingsStore.Load(fs, loaded).IsOk);
-        Assert.Equal("/shared/templates", loaded.Find<EditorExportSettings>()!.TemplatesRoot);
+        EditorExportSettings read = loaded.Find<EditorExportSettings>()!;
+        Assert.Equal("/opt/android-sdk", read.AndroidSdk);
+        Assert.Equal("/opt/jdk", read.JavaHome);
+        Assert.Empty(read.TemplatesRoot);
     }
 
     [Fact]

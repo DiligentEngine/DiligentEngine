@@ -111,7 +111,7 @@ public sealed class PluginHost : IDisposable
 
     public string Platform => m_platform;
 
-    /// The platform tag of the running build, as the export templates and manifests name it.
+    /// The platform tag of the running build, as export presets and manifests name it.
     ///
     /// Beef decided this at COMPILE time with its platform defines; .NET asks the runtime, which
     /// answers the same question for a build that runs where it was built and the right one for a

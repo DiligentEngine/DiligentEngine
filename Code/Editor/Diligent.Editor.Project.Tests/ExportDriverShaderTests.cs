@@ -55,8 +55,7 @@ public sealed class ExportDriverShaderTests
             "tint" + suffix)), "the build put tint beside the binary");
 
         ExportResult result = new ExportResult();
-        Core.Result exported = ExportDriver.ExportOne(fx.Project, preset, fx.Templates,
-            fx.Builders, fx.OutRoot, dataRoot, false, result, publisher: fx.Publisher);
+        Core.Result exported = ExportDriver.ExportOne(fx.Project, preset, fx.Builders, fx.OutRoot, dataRoot, false, result, publisher: fx.Publisher);
         Assert.True(exported.IsOk, $"the web export: {exported.Error}");
 
         NativeFileSystem dist = new NativeFileSystem(result.OutputDirectory);
@@ -111,7 +110,7 @@ public sealed class ExportDriverShaderTests
 
         ExportPreset preset = ExportProjectFixture.HostPreset("dist", "dist");
         ExportResult result = new ExportResult();
-        Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Templates, fx.Builders,
+        Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Builders,
             fx.OutRoot, dataRoot, false, result, publisher: fx.Publisher).IsOk, result.Refusal);
         Assert.Equal(0, result.Content.CookFailed);
 
@@ -178,7 +177,7 @@ public sealed class ExportDriverShaderTests
             ExportPreset preset = ExportProjectFixture.HostPreset(subdir, subdir);
             preset.IncludeShaderSource = includeSource;
             ExportResult result = new ExportResult();
-            Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Templates, fx.Builders,
+            Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Builders,
                 fx.OutRoot, dataRoot, false, result, publisher: fx.Publisher).IsOk, result.Refusal);
             Assert.Equal(0, result.Content.CookFailed);
             Assert.Single(result.Content.Shaders);

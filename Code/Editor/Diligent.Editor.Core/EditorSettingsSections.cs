@@ -126,15 +126,15 @@ public sealed partial class EditorMcpSettings
     }
 }
 
-/// The editor level export preferences, a settings section, NOT project local: the templates root
-/// override. Non empty wins over $DILIGENT_TEMPLATES_DIR and the built in &lt;user-data&gt;/templates
-/// default, pointing the editor at a shared or checked out templates directory.
-///
-/// It also holds the tools an Android export runs: the Android SDK's folder and a JDK's, each empty
-/// (the default) for the environment's (ANDROID_HOME, JAVA_HOME or java on the PATH).
-[Serialized(1)]
+/// The editor level export preferences, a settings section, NOT project local: the tools an
+/// Android export runs, the Android SDK's folder and a JDK's, each empty (the default) for the
+/// environment's (ANDROID_HOME, JAVA_HOME or java on the PATH).
+[Serialized(2, minReadVersion: 1)]
 public sealed partial class EditorExportSettings
 {
+    /// The export templates' folder, which a section of version 1 held. No export reads a template
+    /// now, so it is read from such a file alone and never written.
+    [Retired(2)]
     public string TemplatesRoot = string.Empty;
 
     /// "" means $ANDROID_HOME.

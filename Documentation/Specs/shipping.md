@@ -542,11 +542,14 @@ The steps:
   and its cryptography is OpenSSL, which a phone lacks, so the engine's entropy reads
   `arc4random_buf` there. Sky Hopper, exported from its Android preset, starts its run behaviour
   and its first level, and the user played a level on the phone.
+- **Export templates are gone,** the last reader of them being the Android export: the registry and
+  the manifest, the Export dialog's template row and its card, the Preferences' templates folder,
+  the MCP preset tools' `template` and `templates`, and the export's checks of a template's
+  plugins. A preset of version 2 or before and an editor settings file of version 1 still read,
+  their template fields dropped. `BeefRT-Android` went with them.
 - **Not yet:**
   - `Sha256` uses the framework's, which is OpenSSL on this runtime and would abort on a phone;
     the reliable transport is its user;
-  - the template code the Android export no longer reads (the registry, the template icons, the
-    Preferences' Android templates and the unused parameters) is still in the tree;
   - the Android test scripts still drive the old build, and `Code/Tools/android-app.sh` exports
     one game at a time.
 

@@ -18,7 +18,7 @@ namespace Diligent.Editor.App;
 // modal window of the editor's markup (Data/Editor/Preferences.xml), a tab per category. Appearance
 // holds the look's inputs: the scheme, the accent (one of the editor's or any #rrggbb), the
 // density, less motion and the UI scale, and whether axis views are orthographic; each change of
-// the look shows at once. Export holds the templates' folder, Code the editor code opens in
+// the look shows at once. Export holds the Android SDK and JDK, Code the editor code opens in
 // (built-in, a preset such as VS Code, or a command), Agent access the MCP host (on, its port, its
 // token), Game preview the sizes the Game tab offers. Shortcuts lists every action with its chord:
 // a click captures the next keys, Reset goes back to the declaration's. Then a tab per category
@@ -394,8 +394,7 @@ public sealed class EditorPreferencesDialog
         Find<Button>("pref-preview-add")?.SetOnClick(() => AddPreview("Custom", 1920, 1080));
 
         // The Export tab's folders: Browse fills its field with the folder picked.
-        foreach (string field in (string[])["pref-templates-root", "pref-android-sdk",
-            "pref-java-home"])
+        foreach (string field in (string[])["pref-android-sdk", "pref-java-home"])
         {
             string id = field;
             Find<Button>(string.Create(CultureInfo.InvariantCulture,
@@ -508,15 +507,6 @@ public sealed class EditorPreferencesDialog
         }
 
         EditorExportSettings? exportSettings = user?.Find<EditorExportSettings>();
-        TextField? root = Find<TextField>("pref-templates-root");
-        if (root != null)
-        {
-            root.Text = (exportSettings != null) ? exportSettings.TemplatesRoot : string.Empty;
-
-            // Empty, the default is what it takes, so the default is what it shows.
-            root.Placeholder = ExportTemplates.DefaultRoot();
-        }
-
         TextField? sdk = Find<TextField>("pref-android-sdk");
         if (sdk != null)
         {
@@ -569,31 +559,20 @@ public sealed class EditorPreferencesDialog
         }
     }
 
-    // Into the store: the templates' folder, the MCP host (the host then follows it), the preview
+    // Into the store: the Android SDK and JDK, the MCP host (the host then follows it), the preview
     // resolutions. The axis views' check goes with the look.
     private void SaveSettings()
     {
         SettingsStore user = m_services.User!;
 
-        // The export section: the templates' folder and the Android SDK and JDK an export runs,
-        // marked changed once.
-        TextField? root = Find<TextField>("pref-templates-root");
+        // The export section: the Android SDK and JDK an export runs, marked changed once.
         TextField? sdk = Find<TextField>("pref-android-sdk");
         TextField? jdk = Find<TextField>("pref-java-home");
-        if ((root != null) || ((sdk != null) && (jdk != null)))
+        if ((sdk != null) && (jdk != null))
         {
             EditorExportSettings exportSettings = user.Section<EditorExportSettings>();
-            if (root != null)
-            {
-                exportSettings.TemplatesRoot = root.Text;
-            }
-
-            if ((sdk != null) && (jdk != null))
-            {
-                exportSettings.AndroidSdk = sdk.Text.Trim();
-                exportSettings.JavaHome = jdk.Text.Trim();
-            }
-
+            exportSettings.AndroidSdk = sdk.Text.Trim();
+            exportSettings.JavaHome = jdk.Text.Trim();
             user.MarkChanged<EditorExportSettings>();
             m_services.ExportChanged?.Invoke();
         }

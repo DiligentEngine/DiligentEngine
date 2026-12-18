@@ -38,16 +38,15 @@ public class ExportPresetToolsTests
                 With(With(Obj(), "directory", dir), "name", "Presets"));
             _ = CallOk(server, "project_open", With(Obj(), "directory", dir));
 
-            // No file: the synthesized host preset, and the host template beside it.
+            // No file: the synthesized host preset.
             {
                 JsonValue listed = CallOk(server, "export_presets", Obj());
                 Assert.True(listed.Get("synthesized")!.AsBool());
                 Assert.Equal(1, listed.Get("presets")!.Count);
                 Assert.Equal(BuildLayout.HostPlatformName,
                     listed.Get("presets")!.At(0)!.Get("platform")!.AsString());
-                // A desktop preset's player is published: no template for it.
-                Assert.True(listed.Get("presets")!.At(0)!.Get("template")!.IsNull);
-                Assert.NotNull(listed.Get("templates"));
+                Assert.Null(listed.Get("presets")!.At(0)!.Get("template"));
+                Assert.Null(listed.Get("templates"));
             }
 
             // Refusals leave nothing written.
@@ -69,10 +68,10 @@ public class ExportPresetToolsTests
                 FileExists(Diligent.Core.IO.Path.Join(dir, ExportPresetsFile.FileName)),
                 "a refusal writes nothing");
 
-            // A template is an Android app's alone: every other platform's player is published.
-            Assert.Contains("an Android64 preset's alone", CallErr(server, "export_preset_set",
-                With(With(With(Obj(), "name", "Deck"), "platform", "Linux64"), "templateId",
-                    "diligent-nosuch-release-0.0.0")));
+            // A preset names no template: every player is published for its export.
+            Assert.StartsWith("export_preset_set: no argument 'templateId'",
+                CallRefusedArgument(server, "export_preset_set",
+                    With(With(Obj(), "name", "Deck"), "templateId", "diligent-nosuch-0.0.0")));
 
             // A new preset: kept beside the synthesized one, its overrides as given.
             {

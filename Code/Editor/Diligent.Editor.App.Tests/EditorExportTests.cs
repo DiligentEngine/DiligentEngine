@@ -11,7 +11,6 @@ using Diligent.Editor.Project;
 using Diligent.Pipeline.Core;
 using Diligent.VFS;
 using Xunit;
-using SettingsStore = Diligent.Settings.Settings;
 
 namespace Diligent.Editor.App.Tests;
 
@@ -32,14 +31,13 @@ public sealed class ExportBrokenBuilder : IAssetBuilder
 }
 
 /// EditorExport: an export asks for a project and runs one at a time; it cooks first, then hands
-/// the job to the job service, whose failure is a notice; the templates' folder is the user's
-/// override when there is one; the presets save to the project and are read back when it opens
+/// the job to the job service, whose failure is a notice; the presets save to the project and are read back when it opens
 /// again; a resource report with no project is a line in the log, not a fault. A cook that fails
 /// an asset stops the export.
 public class EditorExportTests
 {
     [Fact]
-    public void AnExportWithNoProjectSaysToOpenOneAndTheTemplatesFollowTheOverride()
+    public void AnExportWithNoProjectSaysToOpenOne()
     {
         using Bench bench = new Bench();
         EditorExport exporter = new EditorExport(bench.Services());
@@ -47,9 +45,6 @@ public class EditorExportTests
         exporter.Run("Linux", false);
         Assert.Equal("Open a project first.", bench.Last);
         Assert.False(exporter.IsPending);
-
-        bench.User.Section<EditorExportSettings>().TemplatesRoot = "/shared/templates";
-        Assert.Equal("/shared/templates", exporter.TemplatesRoot());
 
         // No project: said in the log.
         EditorExport.ReportResourceMemory(null);
@@ -124,26 +119,6 @@ public class EditorExportTests
             Environment.SetEnvironmentVariable(ExportAndroid.StorePasswordVariable,
                 was ?? string.Empty);
         }
-    }
-
-    /// No user settings at all reads as no override: the root is the CLI's own resolution.
-    [Fact]
-    public void NoUserSettingsResolveTheTemplatesAsTheCliDoes()
-    {
-        using Bench bench = new Bench();
-        EditorExportServices services = bench.Services();
-        services.UserSettings = null;
-
-        EditorExport exporter = new EditorExport(services);
-        Assert.Equal(ExportTemplates.ResolveRoot(string.Empty), exporter.TemplatesRoot());
-
-        // The main thread's registry is what the templates root holds, and no template of this
-        // editor's own: a desktop or web player is published for its export.
-        TemplateRegistry registry = new TemplateRegistry();
-        exporter.BuildTemplateRegistry(registry);
-        TemplateRegistry fromRoot = new TemplateRegistry();
-        fromRoot.Refresh(ExportTemplates.ResolveRoot(string.Empty));
-        Assert.Equal(fromRoot.Count, registry.Count);
     }
 
     /// The flow the menu takes: a cook first, a second export refused while one is pending, the
@@ -318,8 +293,6 @@ public class EditorExportTests
 
         internal TaskLane Lane { get; }
 
-        internal SettingsStore User { get; } = new SettingsStore();
-
         internal List<string> Said { get; } = [];
 
         internal EditorProject? Project { get; private set; }
@@ -348,7 +321,6 @@ public class EditorExportTests
                 Tasks = Tasks,
                 Lane = Lane,
                 Builders = Builders,
-                UserSettings = User,
             };
 
         public void Dispose()

@@ -15,12 +15,8 @@ using static Diligent.Integration.Mcp.McpCalls;
 
 namespace Diligent.Integration.Mcp;
 
-/// project_export: a REAL dist from an authored project, the player staged from a stand in host
-/// build, plus the refusals: no project, an unknown preset.
-///
-/// A COLLECTION of its own: it sets the export templates root in the environment, which is one
-/// per process.
-[Collection("ExportTemplates")]
+/// project_export: a REAL dist from an authored project, its player published, plus the refusals:
+/// no project, an unknown preset.
 [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
     Justification = "The tools read settings, options and scene components by reflection; a suite is never trimmed.")]
 public class ExportFlowTests
@@ -29,25 +25,8 @@ public class ExportFlowTests
     public void ProjectExportMakesARealDistFromAnAuthoredProject()
     {
         string dir = Scratch("mcp_export_project");
-
-        // A stand in player directory beside the "host tool", as the build lays them out.
-        string playerDir = Scratch("mcp_export_player");
-
-        // An empty templates root, so the export takes the host template (this build's player and
-        // its sidecars) and never a template installed on the machine running the suite.
-        string templatesRoot = Scratch("mcp_export_templates");
         try
         {
-            _ = CreateDirectory(templatesRoot);
-            System.Environment.SetEnvironmentVariable(ExportTemplates.RootEnvironmentVariable,
-                templatesRoot);
-            _ = CreateDirectory(playerDir);
-            _ = WriteFile(Diligent.Core.IO.Path.Join(playerDir,
-                    BuildLayout.ExecutableName(BuildLayout.PlayerBaseName)),
-                System.Text.Encoding.UTF8.GetBytes("#!player\n"));
-            _ = WriteFile(
-                Diligent.Core.IO.Path.Join(playerDir, BuildLayout.ThirdPartyNotices),
-                System.Text.Encoding.UTF8.GetBytes("notices\n"));
             string dataRoot = DataRoot.FindDataRoot();
             Assert.NotEqual(string.Empty, dataRoot);
 
@@ -73,7 +52,7 @@ public class ExportFlowTests
             create.Set("languages", JsonValue.MakeArray());
             _ = CallOk(server, "project_create", create);
             _ = CallOk(server, "project_open", With(Obj(), "directory", dir));
-            // Nor physics, which a new project enables: the staged template's player links neither.
+            // Nor physics, which a new project enables: the player needs neither.
             session.Project!.Settings.Plugins.Clear();
             Assert.True(session.Project.SaveSettings().IsOk);
 
@@ -112,10 +91,6 @@ public class ExportFlowTests
         }
         finally
         {
-            System.Environment.SetEnvironmentVariable(ExportTemplates.RootEnvironmentVariable,
-                string.Empty);
-            _ = RemoveDirectoryRecursive(templatesRoot);
-            _ = RemoveDirectoryRecursive(playerDir);
             _ = RemoveDirectoryRecursive(dir);
         }
     }

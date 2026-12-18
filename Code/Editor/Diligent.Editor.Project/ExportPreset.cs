@@ -8,10 +8,9 @@ using Diligent.Settings;
 
 namespace Diligent.Editor.Project;
 
-/// A platform a game exports to: its tag (the platform name a template, a preset and a plugin
-/// package's platforms use), the built-in icon its templates get unless their maker names another,
-/// and how its build names the player made from a base name: an executable, a page, or the library
-/// an Android app loads.
+/// A platform a game exports to: its tag (the platform name a preset and a plugin package's
+/// platforms use), the built-in icon the editor shows its presets by, and how its build names the
+/// player made from a base name: an executable, a page, or the library an Android app loads.
 public readonly struct ExportPlatform : IEquatable<ExportPlatform>
 {
     public ExportPlatform(string tag, string icon, string playerPrefix, string playerSuffix)
@@ -132,7 +131,7 @@ public sealed class PresetPlatformAttribute : Attribute
 /// so a field of the same name hides the type for the rest of it, and CS0102 refuses the pair
 /// outright when the enum is nested. The enum is `AndroidPackageKind` and the field says what it
 /// is.
-[Serialized(2, minReadVersion: 1)]
+[Serialized(3, minReadVersion: 1)]
 public sealed partial class ExportPreset
 {
     /// "Linux64 Desktop"
@@ -143,13 +142,13 @@ public sealed partial class ExportPreset
     [Setting("Platform")]
     public string Platform = string.Empty;
 
-    /// The Android app's template; empty resolves by platform and config. Every other platform's
-    /// player is published for the export.
-    [Setting("Template")]
-    [PresetPlatform("Android64")]
+    /// The Android app's export template, which a preset of version 2 or before named. Every
+    /// player is published for its export now, so it is read from such a file alone and never
+    /// written.
+    [Retired(3)]
     public string TemplateId = string.Empty;
 
-    /// The output executable name; empty is the stock player's.
+    /// The output executable name; empty is the game's name.
     [Setting("Player name")]
     public string PlayerName = string.Empty;
 
@@ -351,7 +350,6 @@ public sealed partial class ExportPreset
         ArgumentNullException.ThrowIfNull(other);
         other.Name = Name;
         other.Platform = Platform;
-        other.TemplateId = TemplateId;
         other.PlayerName = PlayerName;
         other.OutputSubdir = OutputSubdir;
         other.AdditionalFiles.Clear();

@@ -17,8 +17,8 @@ namespace Diligent.Editor.App.Tests;
 /// once; Save into the store, marked changed and persisted; Cancel, Escape, its close button, or
 /// the dialog going while open, putting the look back as it was with the store unchanged; the
 /// Shortcuts tab's edits staged, applied on Save (a chord another action holds refused, named),
-/// forgotten on Cancel, Reset going back to the declaration's; the orthographic check, the
-/// templates' folder (empty: the default shown), the code editor (a preset's commands shown, the
+/// forgotten on Cancel, Reset going back to the declaration's; the orthographic check, the Android
+/// SDK and JDK (empty: the environment's), the code editor (a preset's commands shown, the
 /// user's own kept), the MCP host's fields (a port out of range kept, said; the host told on
 /// Save), the preview resolutions (added, removed) and the contributed categories' tabs (shared by
 /// a category, their checks applied as they change).
@@ -447,7 +447,7 @@ public class PreferencesDialogTests
     }
 
     [Fact]
-    public void TheOtherTabsAxisViewsTemplatesTheMcpHostABadPortKeptPreviewSizes()
+    public void TheOtherTabsAxisViewsTheMcpHostABadPortKeptPreviewSizes()
     {
         using Bed bed = new Bed();
         bed.Store.Section<EditorMcpSettings>().Port = 7500;
@@ -460,7 +460,6 @@ public class PreferencesDialogTests
         Assert.Equal(7, tabs.PageCount);
 
         CheckBox ortho = Part<CheckBox>(window, "pref-auto-ortho");
-        TextField root = Part<TextField>(window, "pref-templates-root");
         CheckBox enabled = Part<CheckBox>(window, "pref-mcp-enabled");
         TextField port = Part<TextField>(window, "pref-mcp-port");
         Assert.True(ortho.Checked);
@@ -485,14 +484,12 @@ public class PreferencesDialogTests
         Assert.False(bed.Snapping);
 
         Assert.True(ortho.HandleActivate());
-        root.Text = "/opt/templates";
         Assert.True(enabled.HandleActivate());
 
         // Below the range.
         port.Text = "80";
         Assert.True(bed.Dialog.Save());
         Assert.False(bed.Store.Find<EditorUiSettings>()!.AutoOrthographic);
-        Assert.Equal("/opt/templates", bed.Store.Find<EditorExportSettings>()!.TemplatesRoot);
 
         EditorMcpSettings? mcp = bed.Store.Find<EditorMcpSettings>();
         Assert.NotNull(mcp);
@@ -529,53 +526,6 @@ public class PreferencesDialogTests
         Assert.True(bed.Ui.AutoOrthographic);
         Assert.True(bed.Dialog.Open(bed.Root));
         Assert.True(ortho.Checked);
-    }
-
-    /// The templates' folder: what the store has; empty, the default shown in its place, and an
-    /// emptied field stored empty (the default then taken, not written down).
-    [Fact]
-    public void AnEmptyTemplatesFieldShowsTheDefaultAndIsStoredEmpty()
-    {
-        using Bed bed = new Bed();
-        string defaultRoot = Project.ExportTemplates.DefaultRoot();
-        Assert.NotEqual(string.Empty, defaultRoot);
-        Assert.True(bed.Dialog.Open(bed.Root));
-
-        TextField root = Part<TextField>(bed.Window, "pref-templates-root");
-        Assert.Equal(string.Empty, root.Text);
-        Assert.Equal(defaultRoot, root.Placeholder);
-        bed.Dialog.Cancel();
-
-        bed.Store.Section<EditorExportSettings>().TemplatesRoot = "/srv/templates";
-        Assert.True(bed.Dialog.Open(bed.Root));
-        Assert.Equal("/srv/templates", root.Text);
-        Assert.Equal(defaultRoot, root.Placeholder);
-        root.Text = string.Empty;
-        Assert.True(bed.Dialog.Save());
-        Assert.Equal(string.Empty, bed.Store.Find<EditorExportSettings>()!.TemplatesRoot);
-    }
-
-    /// Browse beside the templates' folder: the system's folder dialog fills the field, starting
-    /// at the folder it names, else the default its placeholder shows.
-    [Fact]
-    public void BrowseFillsTheTemplatesFolderStartingAtTheFolderItNames()
-    {
-        using Bed bed = new Bed();
-        Assert.True(bed.Dialog.Open(bed.Root));
-
-        TextField root = Part<TextField>(bed.Window, "pref-templates-root");
-        Button browse = Part<Button>(bed.Window, "pref-templates-root-browse");
-
-        Assert.True(browse.HandleActivate());
-        Assert.Equal(root.Placeholder, bed.FolderFrom);
-        Assert.Equal("/picked/folder", root.Text);
-
-        root.Text = "/srv/templates";
-        Assert.True(browse.HandleActivate());
-        Assert.Equal("/srv/templates", bed.FolderFrom);
-        Assert.Equal("/picked/folder", root.Text);
-        Assert.True(bed.Dialog.Save());
-        Assert.Equal("/picked/folder", bed.Store.Find<EditorExportSettings>()!.TemplatesRoot);
     }
 
     /// The Android SDK and JDK an export runs: empty, the environment's; Browse fills a field from

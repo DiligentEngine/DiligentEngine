@@ -17,12 +17,11 @@ namespace Diligent.Editor.App;
 // Export: Project > Export, a window over its markup (Data/Editor/Export.xml). The project's export
 // presets on the left (add, duplicate, remove after asking), each by its platform's icon, warned of
 // when this machine cannot export it; the selected one on the right under a card saying how its
-// player is made (published for the export, the game compiled in; for an Android app, the template
-// it copies) or why it cannot be, its settings on the property grid as Project Settings' are: a
-// section per category (General: its name, platform, config, an Android app's template, player and
-// output folder; Content: the extra files as a list, symbols, pruning, shader source; Display: its
-// own render size, window and orientation, each shown only when the preset overrides it). An
-// Android template picked by name decides the config. Edits apply as they are made and are saved
+// player is made (published for the export, the game compiled in) or why it cannot be here, its
+// settings on the property grid as Project Settings' are: a section per category (General: its
+// name, platform, config, player and output folder; Content: the extra files as a list, symbols,
+// pruning, shader source; Display: its own render size, window and orientation, each shown only
+// when the preset overrides it). Edits apply as they are made and are saved
 // when the selection moves, an export starts or it closes. Export runs the selected preset, Export
 // All every one. What it needs from outside comes through ExportDialogSeams, so a test drives it
 // without a window system.
@@ -95,9 +94,6 @@ public sealed class ExportDialogSeams
     /// Appends the project's quality levels, in its order: the ones a preset may start at.
     public System.Action<List<ProjectQualityLevel>>? QualityLevels;
 
-    /// Fills the registry with the templates this host sees (an Android app's).
-    public System.Action<TemplateRegistry>? Refresh;
-
     /// Persists the presets (the controller the dialog edits) to the project.
     public System.Action? Save;
 
@@ -158,9 +154,7 @@ public sealed class ExportDialog
 
     private readonly Window? m_window;
 
-    private readonly TemplateRegistry m_registry = new TemplateRegistry();
-
-    /// One drawable each, by template id and folder, or by platform.
+    /// One drawable each, by platform.
     private readonly Dictionary<string, Drawable?> m_icons = [];
 
     /// The platform row's choices, by index, and the config row's.
@@ -279,17 +273,6 @@ public sealed class ExportDialog
         }
     }
 
-    /// The Android template the selected preset resolves to here, or null (any other platform's
-    /// player is published, with no template). Borrowed.
-    public ExportTemplate? Resolved
-    {
-        get
-        {
-            int index = SelectedIndex;
-            return (index >= 0) ? TemplateOf(m_presets.At(index)) : null;
-        }
-    }
-
     /// Whether this machine can export the selected preset.
     public bool CanExportSelected
     {
@@ -317,7 +300,7 @@ public sealed class ExportDialog
 
     public Button? ExportButton => m_export;
 
-    /// Opens it over `root`, the templates read again and the first preset selected; false with no
+    /// Opens it over `root`, the first preset selected; false with no
     /// markup or one open.
     [RequiresUnreferencedCode("Reads the preset's fields by reflection.")]
     public bool Open(Node root)
@@ -328,7 +311,6 @@ public sealed class ExportDialog
         }
 
         m_root = root;
-        m_seams.Refresh?.Invoke(m_registry);
         m_icons.Clear();
         m_model.Reset();
         Select(0);
@@ -626,16 +608,14 @@ public sealed class ExportDialog
     /// `run` given to the button `id` (dropped when the markup has none).
     private void OnClick(string id, System.Action run) => Find<Button>(id)?.SetOnClick(run);
 
-    /// An Android preset's template here, or null; every other platform's player is published.
-    private ExportTemplate? TemplateOf(ExportPreset preset) =>
-        ExportAndroid.IsAndroidPlatform(preset.Platform) ? m_registry.Resolve(preset) : null;
-
-    /// Whether this machine can export `preset`: an Android app with a template here, any other
-    /// platform's when this machine publishes its player.
+    /// Whether this machine can export `preset`: whether it publishes the platform's player.
     private bool CanExport(ExportPreset preset) =>
-        ExportAndroid.IsAndroidPlatform(preset.Platform)
-            ? (m_registry.Resolve(preset) != null)
-            : PlayerProject.Publishes(preset.Platform, m_seams.HostPlatform);
+        PlayerProject.Publishes(preset.Platform, m_seams.HostPlatform);
+
+    /// The desktop that publishes `platform`'s player: Android's is published on Linux, a
+    /// desktop's on itself.
+    private static string PublishingHost(string platform) =>
+        ExportAndroid.IsAndroidPlatform(platform) ? PlayerProject.AndroidHost : platform;
 
     /// Why this machine cannot export `preset`; empty when it can.
     private string WhyNot(ExportPreset preset)
@@ -645,29 +625,22 @@ public sealed class ExportDialog
             return string.Empty;
         }
 
-        return ExportAndroid.IsAndroidPlatform(preset.Platform)
-            ? "No Android template here"
-            : string.Create(CultureInfo.InvariantCulture,
-                $"Exports from {((preset.Platform.Length == 0) ? "?" : preset.Platform)}");
+        return string.Create(CultureInfo.InvariantCulture,
+            $"Exports from {((preset.Platform.Length == 0) ? "?" : PublishingHost(preset.Platform))}");
     }
 
-    /// The icon a preset is shown by: its Android template's, else its platform's, made once per
-    /// template and folder or per platform. Borrowed: the cache holds it.
+    /// The icon a preset is shown by, its platform's, made once per platform. Borrowed: the cache
+    /// holds it.
     private Drawable? IconFor(ExportPreset preset)
     {
-        ExportTemplate? template = TemplateOf(preset);
-        string key = (template != null)
-            ? string.Create(CultureInfo.InvariantCulture, $"{template.Id}|{template.Directory}")
-            : string.Create(CultureInfo.InvariantCulture, $"platform|{preset.Platform}");
-        if (m_icons.TryGetValue(key, out Drawable? known))
+        if (m_icons.TryGetValue(preset.Platform, out Drawable? known))
         {
             return known;
         }
 
-        Drawable? icon = SvgDrawable.FromText((template != null)
-            ? TemplateIcons.SvgFor(template)
-            : TemplateIcons.BuiltInSvg(TemplateIcons.DefaultName(preset.Platform)));
-        m_icons[key] = icon;
+        Drawable? icon = SvgDrawable.FromText(
+            PlatformIcons.BuiltInSvg(PlatformIcons.DefaultName(preset.Platform)));
+        m_icons[preset.Platform] = icon;
         return icon;
     }
 
@@ -686,9 +659,8 @@ public sealed class ExportDialog
     }
 
     // The values a choice offers: the preset's own, the fallback (the host's platform, Release),
-    // then the templates' here and, for the platform, every one a game exports to; a platform with
-    // no template stays choosable.
-    private void FillChoices(PropertyInfo row, List<string> values, string current,
+    // then, for the platform, every one a game exports to and, for the config, Debug.
+    private static void FillChoices(PropertyInfo row, List<string> values, string current,
         string fallback, bool platforms)
     {
         values.Clear();
@@ -712,17 +684,16 @@ public sealed class ExportDialog
 
         Add(current);
         Add(fallback);
-        for (int i = 0; i < m_registry.Count; i++)
-        {
-            Add(platforms ? m_registry.At(i).Platform : m_registry.At(i).EffectiveConfig);
-        }
-
         if (platforms)
         {
             foreach (ExportPlatform known in ExportPlatform.All)
             {
                 Add(known.Tag);
             }
+        }
+        else
+        {
+            Add("Debug");
         }
 
         for (int i = 0; i < values.Count; i++)
@@ -802,35 +773,11 @@ public sealed class ExportDialog
         ExportPreset preset = m_presets.At(index);
         m_bag = new PropertyBag();
         _ = Row("name", PropertyKind.String, new Variant(preset.Name), "Name", General);
-        long chosen = 0;
-        for (int i = 0; i < m_registry.Count; i++)
-        {
-            if ((preset.TemplateId.Length > 0) && (m_registry.At(i).Id == preset.TemplateId))
-            {
-                chosen = i + 1;
-            }
-        }
-
         _ = Row("platform", PropertyKind.Enum, new Variant(0L), "Platform", General);
-
-        // An Android app's template; every other platform's player is published for the export.
-        PropertyInfo template = Row("template", PropertyKind.Enum, new Variant(chosen),
-            "Template", General,
-            "The Android app's template: one picked by name decides the config; Any takes the best installed for it.");
-        template.AddChoice("Any for its config", 0);
-        for (int i = 0; i < m_registry.Count; i++)
-        {
-            ExportTemplate t = m_registry.At(i);
-            if (ExportAndroid.IsAndroidPlatform(t.Platform))
-            {
-                template.AddChoice(t.Name, i + 1);
-            }
-        }
-
         _ = Row("config", PropertyKind.Enum, new Variant(0L), "Config", General);
-        ShowChoices(preset, (chosen != 0) && ExportAndroid.IsAndroidPlatform(preset.Platform));
+        ShowChoices(preset);
         _ = Row("playerName", PropertyKind.String, new Variant(preset.PlayerName),
-            "Player name", General, "Empty: the stock player's name.");
+            "Player name", General, "Empty: the game's name.");
         _ = Row("outputSubdir", PropertyKind.String, new Variant(preset.OutputSubdir),
             "Output folder", General, "Empty: the preset's name.");
 
@@ -940,10 +887,9 @@ public sealed class ExportDialog
         }
     }
 
-    // The platform and config rows as the preset has them: their choices, the preset's, and read
-    // only while an Android template picked by name decides them. In place: this runs inside the rows' own
-    // commit.
-    private void ShowChoices(ExportPreset preset, bool byTemplate)
+    // The platform and config rows as the preset has them: their choices and the preset's. In
+    // place: this runs inside the rows' own commit.
+    private void ShowChoices(ExportPreset preset)
     {
         PropertyInfo? platform = m_bag!.FindInfo("platform");
         PropertyInfo? config = m_bag.FindInfo("config");
@@ -956,8 +902,6 @@ public sealed class ExportDialog
         config.Choices.Clear();
         FillChoices(platform, m_platforms, preset.Platform, m_seams.HostPlatform, true);
         FillChoices(config, m_configs, preset.Config, "Release", false);
-        platform.ReadOnly = byTemplate;
-        config.ReadOnly = byTemplate;
         m_bag.SetValue("platform", 0, new Variant(IndexOf(m_platforms,
             (preset.Platform.Length == 0) ? m_seams.HostPlatform : preset.Platform)));
         m_bag.SetValue("config", 0, new Variant(IndexOf(m_configs, preset.EffectiveConfig)));
@@ -986,7 +930,6 @@ public sealed class ExportDialog
         Show("windowResizable", preset.OverridesWindow);
         Show("presentMode", preset.OverridesWindow);
         Show("orientation", preset.OverridesOrientation);
-        Show("template", ExportAndroid.IsAndroidPlatform(preset.Platform));
 
         // A field of one platform's (the Android app's) shows for a preset of that platform.
         List<FieldInfo> fields = [];
@@ -1025,30 +968,14 @@ public sealed class ExportDialog
         ExportPreset preset = new ExportPreset();
         m_presets.At(index).CopyTo(preset);
         preset.Name = TextAt("name");
-        long chosen = ChoiceAt("template");
-        ExportTemplate? template = ((chosen > 0) && (chosen <= m_registry.Count)
-            && ExportAndroid.IsAndroidPlatform(preset.Platform))
-            ? m_registry.At((int)chosen - 1)
-            : null;
-        if (template != null)
-        {
-            // An Android template by name: its platform and config.
-            preset.TemplateId = template.Id;
-            preset.Platform = template.Platform;
-            preset.Config = template.EffectiveConfig;
-        }
-        else
-        {
-            preset.TemplateId = string.Empty;
-            long platform = ChoiceAt("platform");
-            long config = ChoiceAt("config");
-            preset.Platform = ((platform >= 0) && (platform < m_platforms.Count))
-                ? m_platforms[(int)platform]
-                : string.Empty;
-            preset.Config = ((config >= 0) && (config < m_configs.Count))
-                ? m_configs[(int)config]
-                : string.Empty;
-        }
+        long platform = ChoiceAt("platform");
+        long config = ChoiceAt("config");
+        preset.Platform = ((platform >= 0) && (platform < m_platforms.Count))
+            ? m_platforms[(int)platform]
+            : string.Empty;
+        preset.Config = ((config >= 0) && (config < m_configs.Count))
+            ? m_configs[(int)config]
+            : string.Empty;
 
         preset.PlayerName = TextAt("playerName");
         preset.OutputSubdir = TextAt("outputSubdir");
@@ -1097,8 +1024,7 @@ public sealed class ExportDialog
         m_model.Changed(index);
         ExportPreset stored = m_presets.At(index);
 
-        // The platform and config follow an Android template picked by name.
-        ShowChoices(stored, template != null);
+        ShowChoices(stored);
         ShowOverrides(stored);
         ShowCard();
         if (m_export != null)
@@ -1133,57 +1059,19 @@ public sealed class ExportDialog
         {
             icon.SetDrawable(null);
             icon.Source = "Editor/Icons/warning.svg";
-            bool android = ExportAndroid.IsAndroidPlatform(preset.Platform);
-            title.Text = (android && (preset.TemplateId.Length > 0)
-                && (m_registry.FindById(preset.TemplateId) == null))
-                ? string.Create(CultureInfo.InvariantCulture,
-                    $"Template '{preset.TemplateId}' is not installed here")
-                : (android
-                    ? string.Create(CultureInfo.InvariantCulture,
-                        $"No Android template for {preset.EffectiveConfig} here")
-                    : string.Create(CultureInfo.InvariantCulture,
-                        $"A {preset.Platform} player is published on {preset.Platform}"));
-            detail.Text = android
-                ? "Put one in the templates folder (Preferences > Export), or pick another platform."
-                : string.Create(CultureInfo.InvariantCulture,
-                    $"This editor is on {m_seams.HostPlatform}: export it there, or pick another platform.");
-            detail.AddClass("warning");
-            return;
-        }
-
-        ExportTemplate? template = TemplateOf(preset);
-        if (template == null)
-        {
-            icon.SetDrawable(IconFor(preset));
             title.Text = string.Create(CultureInfo.InvariantCulture,
-                $"Publishes a {preset.Platform} player");
+                $"A player for {preset.Platform} is published on {PublishingHost(preset.Platform)}");
             detail.Text = string.Create(CultureInfo.InvariantCulture,
-                $"{preset.Platform}{Dot}{preset.EffectiveConfig}{Dot}the game compiled in");
+                $"This editor is on {m_seams.HostPlatform}: export it there, or pick another platform.");
+            detail.AddClass("warning");
             return;
         }
 
         icon.SetDrawable(IconFor(preset));
         title.Text = string.Create(CultureInfo.InvariantCulture,
-            $"Exports with {template.Name}");
-        StringBuilder text = new StringBuilder();
-        _ = text.Append(template.Platform);
-        _ = text.Append(Dot);
-        _ = text.Append(template.EffectiveConfig);
-        if (template.EngineVersion.Length > 0)
-        {
-            _ = text.Append(Dot);
-            _ = text.Append(template.EngineVersion);
-        }
-
-        _ = text.Append(Dot);
-        _ = text.Append("installed");
-        if (!ExportTemplates.EngineMatches(template))
-        {
-            _ = text.Append(". Built for another engine version; the export still runs.");
-            detail.AddClass("warning");
-        }
-
-        detail.Text = text.ToString();
+            $"Publishes a player for {preset.Platform}");
+        detail.Text = string.Create(CultureInfo.InvariantCulture,
+            $"{preset.Platform}{Dot}{preset.EffectiveConfig}{Dot}the game compiled in");
     }
 
     /// Adds `files` the selected preset's extra files do not list yet, if it is still preset

@@ -187,7 +187,7 @@ public static class ExportAndroid
         }
 
         // The player, as the library the app's activity loads.
-        if (!ExportTemplates.CopyFile(publishDirectory, PlayerProject.AndroidLibrary,
+        if (!ExportFiles.CopyFile(publishDirectory, PlayerProject.AndroidLibrary,
             IoPath.Join(staged, "jniLibs", "arm64-v8a"), PlayerProject.AndroidLibrary))
         {
             return Result.Fail(ErrorCode.NotFound);
@@ -209,14 +209,14 @@ public static class ExportAndroid
         // The report stays beside the dist.
         _ = FileSystem.DeleteFile(IoPath.Join(game, "export-report.txt"));
         // The notices, which every app carries, as the published player has them.
-        if (!ExportTemplates.CopyFile(publishDirectory, NoticesFile, assets, NoticesFile))
+        if (!ExportFiles.CopyFile(publishDirectory, NoticesFile, assets, NoticesFile))
         {
             return Result.Fail(ErrorCode.NotFound);
         }
 
         // The launcher icon.
         if ((preset.AndroidIcon.Length > 0)
-            && !ExportTemplates.CopyFile(project.Directory, preset.AndroidIcon,
+            && !ExportFiles.CopyFile(project.Directory, preset.AndroidIcon,
                 IoPath.Join(staged, "res", "mipmap-xxxhdpi"), "ic_launcher.png"))
         {
             return Result.Fail(ErrorCode.NotFound);
@@ -297,7 +297,7 @@ public static class ExportAndroid
         string name = AppName(project, preset);
         if (preset.AndroidPackaging != AndroidPackageKind.Bundle)
         {
-            if (!ExportTemplates.CopyFile(outputs, $"apk/{variant}/app-{variant}.apk",
+            if (!ExportFiles.CopyFile(outputs, $"apk/{variant}/app-{variant}.apk",
                 outputDirectory, $"{name}.apk"))
             {
                 GlobalLogger.Log(LogLevel.Error, $"Export: Gradle made no APK under '{outputs}'");
@@ -309,7 +309,7 @@ public static class ExportAndroid
 
         if (preset.AndroidPackaging != AndroidPackageKind.Apk)
         {
-            if (!ExportTemplates.CopyFile(outputs, $"bundle/{variant}/app-{variant}.aab",
+            if (!ExportFiles.CopyFile(outputs, $"bundle/{variant}/app-{variant}.aab",
                 outputDirectory, $"{name}.aab"))
             {
                 GlobalLogger.Log(LogLevel.Error,
@@ -376,7 +376,7 @@ public static class ExportAndroid
 
         foreach (string file in files)
         {
-            if (!ExportTemplates.CopyFile(from, file, to, file))
+            if (!ExportFiles.CopyFile(from, file, to, file))
             {
                 return false;
             }

@@ -74,7 +74,7 @@ public sealed class ApplicationHost : IApplicationHost, IDisposable
 
     public ReadOnlySpan<RenderWindow> Windows => CollectionsMarshal.AsSpan(m_windows);
 
-    /// The platform tag captures carry, as the export templates name it.
+    /// The platform tag captures carry, as export presets name it.
     ///
     /// The Beef chose at compile time on its BF_PLATFORM defines; this asks at run time, as
     /// every other platform branch in the port does. Android is asked BEFORE Linux, because it

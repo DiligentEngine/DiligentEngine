@@ -85,7 +85,7 @@ public sealed class ExportAndroidTests
         // ExportOne refuses such a preset before it cooks: no Cooked-android appears.
         preset.AndroidApplicationId = "game";
         ExportResult result = new ExportResult();
-        Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Templates, fx.Builders,
+        Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Builders,
             fx.OutRoot, ExportProjectFixture.DataRootPath(), false, result,
             publisher: fx.Publisher).IsError);
         if (PlayerProject.Publishes(PlayerProject.AndroidPlatform))
@@ -303,7 +303,7 @@ public sealed class ExportAndroidTests
         Core.Result exported;
         try
         {
-            exported = ExportDriver.ExportOne(fx.Project, preset, fx.Templates, fx.Builders,
+            exported = ExportDriver.ExportOne(fx.Project, preset, fx.Builders,
                 fx.OutRoot, ExportProjectFixture.DataRootPath(), false, result,
                 publisher: fx.Publisher);
         }

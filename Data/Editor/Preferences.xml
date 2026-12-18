@@ -41,15 +41,10 @@
         </TabPage>
         <TabPage title="Export">
             <Panel class="dialog-body form">
-                <Label class="form-label" text="Android templates"/>
-                <Panel class="form-field">
-                    <Panel class="pref-folder"><TextField id="pref-templates-root"/><Button id="pref-templates-root-browse" text="Browse..." tooltip="Pick the folder"/></Panel>
-                    <Label class="form-help" text="Where an Android app's export templates are found (every other platform's player is published for its export). Empty: $DILIGENT_TEMPLATES_DIR, else templates in your user data folder."/>
-                </Panel>
                 <Label class="form-label" text="Android SDK"/>
                 <Panel class="form-field">
                     <Panel class="pref-folder"><TextField id="pref-android-sdk"/><Button id="pref-android-sdk-browse" text="Browse..." tooltip="Pick the folder"/></Panel>
-                    <Label class="form-help" text="The Android SDK's folder, which an Android export's Gradle build uses. Empty: $ANDROID_HOME."/>
+                    <Label class="form-help" text="The Android SDK's folder, which an Android export builds with: its NDK (the newest under ndk/, unless $ANDROID_NDK_HOME names one) and Gradle. Empty: $ANDROID_HOME."/>
                 </Panel>
                 <Label class="form-label" text="JDK"/>
                 <Panel class="form-field">

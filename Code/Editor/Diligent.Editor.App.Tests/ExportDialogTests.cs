@@ -12,22 +12,18 @@ using CorePath = Diligent.Core.IO.Path;
 
 namespace Diligent.Editor.App.Tests;
 
-/// The export dialog over its markup (Data/Editor/Export.xml), a presets controller and a scratch
-/// templates root with an Android template: the presets listed and the selected one's settings on
-/// the grid in their sections under the card saying how its player is made (published; an Android
-/// app's template) or why it cannot be here, an Android template picked by name deciding the
-/// platform and config, edits applied as made and saved when the selection moves, an override's
-/// rows shown only while it overrides, add, duplicate and remove (after asking), and Export running
-/// the selected preset after saving. Then the card naming an Android template the preset picks that
-/// is not installed, and what to do; the platform and config read only under a template and
-/// editable again under Any; the extra files a list, edited, shortened and an empty row dropped;
-/// the render and window overrides' rows; a save as it closes; another desktop's preset refused.
+/// The export dialog over its markup (Data/Editor/Export.xml) and a presets controller: the presets
+/// listed and the selected one's settings on the grid in their sections under the card saying how
+/// its player is made (published) or why it cannot be here, edits applied as made and saved when
+/// the selection moves, an override's rows shown only while it overrides, add, duplicate and
+/// remove (after asking), and Export running the selected preset after saving. Then the card for
+/// an Android preset on a desktop that cannot publish it; the extra files a list, edited,
+/// shortened and an empty row dropped; the render and window overrides' rows; a save as it closes;
+/// another desktop's preset refused.
 public class ExportDialogTests
 {
     /// The presets, their settings in their sections, and how each one's player is made: a
-    /// desktop's and the web's published, an Android app's from the template it resolves to here,
-    /// picked by name to decide the platform and config, which are then read only. The template row
-    /// shows for an Android preset alone.
+    /// desktop's, the web's and, on Linux, an Android app's published.
     [Fact]
     public void ThePresetsTheirSettingsInSectionsAndHowEachOnesPlayerIsMade()
     {
@@ -43,39 +39,16 @@ public class ExportDialogTests
         Assert.Equal("Content", rows.FindInfo("stageSymbols")!.Category);
         Assert.Equal("Display", rows.FindInfo("orientation")!.Category);
 
-        // The desktop's player is published: no template, and the template row hidden.
-        Assert.Null(dialog.Resolved);
-        Assert.Equal("Publishes a Linux64 player", dialog.ResolveText);
+        // The desktop's player is published.
+        Assert.Equal("Publishes a player for Linux64", dialog.ResolveText);
         Assert.True(dialog.ExportButton!.Enabled);
-        Assert.False(rows.FindInfo("template")!.Visible);
+        Assert.False(dialog.Rows!.FindInfo("platform")!.ReadOnly);
 
-        // The Android app copies the installed template's player.
+        // So is the Android app's, on Linux.
         dialog.Select(1);
-        Assert.True(dialog.Rows!.FindInfo("template")!.Visible);
-        Assert.NotNull(dialog.Resolved);
-        Assert.Equal("t-android", dialog.Resolved.Id);
-        Assert.Equal("Exports with Android Release", dialog.ResolveText);
+        Assert.Equal("Publishes a player for Android64", dialog.ResolveText);
+        Assert.StartsWith("Android64 · Release", dialog.ResolveDetail, StringComparison.Ordinal);
         Assert.True(dialog.ExportButton.Enabled);
-
-        // A template picked by name decides the platform and config, which then are read only.
-        PropertyInfo? template = dialog.Rows!.FindInfo("template");
-        Assert.NotNull(template);
-        Assert.Equal(0, f.IntAt("template"));
-        long installed = -1;
-        foreach (PropertyChoice choice in template.Choices)
-        {
-            if (choice.Name == "Android Release")
-            {
-                installed = choice.Value;
-            }
-        }
-
-        Assert.True(installed > 0);
-        f.Edit("template", new Variant(installed));
-        Assert.Equal("t-android", f.Presets.At(1).TemplateId);
-        Assert.Equal("Android64", f.Presets.At(1).Platform);
-        Assert.True(dialog.Rows!.FindInfo("platform")!.ReadOnly);
-        Assert.NotNull(dialog.Resolved);
     }
 
     /// The web's player is published from any desktop, another desktop's on that desktop alone:
@@ -86,7 +59,7 @@ public class ExportDialogTests
         using Fixture f = new Fixture();
         f.Presets.At(0).Platform = "Win64";
         ExportDialog dialog = f.Open();
-        Assert.Equal("A Win64 player is published on Win64", dialog.ResolveText);
+        Assert.Equal("A player for Win64 is published on Win64", dialog.ResolveText);
         Assert.Equal("This editor is on Linux64: export it there, or pick another platform.",
             dialog.ResolveDetail);
         Assert.False(dialog.CanExportSelected);
@@ -95,7 +68,7 @@ public class ExportDialogTests
         Assert.Empty(f.Exported);
 
         dialog.Select(1);
-        Assert.Equal("Publishes a Web player", dialog.ResolveText);
+        Assert.Equal("Publishes a player for Web", dialog.ResolveText);
         Assert.True(dialog.ExportButton.Enabled);
     }
 
@@ -156,8 +129,7 @@ public class ExportDialogTests
     }
 
     /// An Android preset's app (its id, version, name, icon, package and keystore) has a section
-    /// of its own, shown for an Android preset alone; Android is a platform to pick with no
-    /// template installed.
+    /// of its own, shown for an Android preset alone; Android is a platform to pick.
     [Fact]
     public void AnAndroidPresetsAppRowsShownForItAlone()
     {
@@ -170,7 +142,7 @@ public class ExportDialogTests
         Assert.Equal("Android", row.Category);
         Assert.False(f.Shows("androidApplicationId"), "a Linux preset");
 
-        // Android64 is offered though no template here has it.
+        // Android64 is offered among the platforms.
         long android = -1;
         foreach (PropertyChoice choice in f.Bag.FindInfo("platform")!.Choices)
         {
@@ -329,47 +301,21 @@ public class ExportDialogTests
         Assert.True(f.ExportedAll);
     }
 
-    /// An Android preset picking a template by an id not installed here says so on the card, and
-    /// what to do.
+    /// An Android app's player is published on Linux alone: on another desktop the card says so,
+    /// and what to do.
     [Fact]
-    public void TheCardSaysWhyThereIsNoTemplate()
+    public void AnAndroidPresetOnAnotherDesktopIsPublishedOnLinux()
     {
-        using Fixture f = new Fixture();
+        using Fixture f = new Fixture { Host = "Win64" };
         f.Presets.At(1).Platform = "Android64";
-        f.Presets.At(1).TemplateId = "t-gone";
 
         ExportDialog dialog = f.Open();
         dialog.Select(1);
-        Assert.Null(dialog.Resolved);
-        Assert.Equal("Template 't-gone' is not installed here", dialog.ResolveText);
-        Assert.Equal(
-            "Put one in the templates folder (Preferences > Export), or pick another platform.",
+        Assert.Equal("A player for Android64 is published on Linux64", dialog.ResolveText);
+        Assert.Equal("This editor is on Win64: export it there, or pick another platform.",
             dialog.ResolveDetail);
         Assert.False(dialog.ExportButton!.Enabled);
-        dialog.Select(0);
-        Assert.StartsWith("Linux64 · Release", dialog.ResolveDetail, StringComparison.Ordinal);
-    }
-
-    /// Under a template picked by name the platform and config are read only; back on Any they may
-    /// be chosen again, and the preset names no template.
-    [Fact]
-    public void ThePlatformAndConfigAreReadOnlyOnlyUnderATemplate()
-    {
-        using Fixture f = new Fixture();
-        f.Presets.At(0).Platform = "Android64";
-        ExportDialog dialog = f.Open();
-        Assert.False(dialog.Rows!.FindInfo("platform")!.ReadOnly);
-        Assert.False(dialog.Rows.FindInfo("config")!.ReadOnly);
-
-        f.Edit("template", new Variant(1L));
-        Assert.NotEqual(string.Empty, f.Presets.At(0).TemplateId);
-        Assert.True(dialog.Rows.FindInfo("platform")!.ReadOnly);
-        Assert.True(dialog.Rows.FindInfo("config")!.ReadOnly);
-
-        f.Edit("template", new Variant(0L));
-        Assert.Equal(string.Empty, f.Presets.At(0).TemplateId);
-        Assert.False(dialog.Rows.FindInfo("platform")!.ReadOnly);
-        Assert.False(dialog.Rows.FindInfo("config")!.ReadOnly);
+        Assert.False(dialog.CanExportSelected);
     }
 
     /// The extra files are a list: an element each, an edit to one applying, one removed going,
@@ -502,17 +448,9 @@ public class ExportDialogTests
     {
         internal Fixture()
         {
-            Root = CorePath.Join(FileSystem.CurrentDirectory, "scratch_export_dialog_root");
-            HostDir = CorePath.Join(FileSystem.CurrentDirectory, "scratch_export_dialog_host");
             Project = CorePath.Join(FileSystem.CurrentDirectory,
                 "scratch_export_dialog_project");
             Clean();
-            Assert.True(FileSystem.CreateDirectory(Root));
-
-            // An empty directory: no player there, so the host build resolves nothing a test asks
-            // for.
-            Assert.True(FileSystem.CreateDirectory(HostDir));
-            WriteTemplate("t-android", "Android Release", "Android64");
 
             _ = Presets.Add(new ExportPreset
             {
@@ -529,9 +467,8 @@ public class ExportDialogTests
             Ui = GuiFixtures.NewScene(1000.0f, 700.0f);
         }
 
-        internal string Root { get; }
-
-        internal string HostDir { get; }
+        /// The desktop the editor is on.
+        internal string Host { get; init; } = "Linux64";
 
         internal string Project { get; }
 
@@ -560,25 +497,6 @@ public class ExportDialogTests
 
         internal PropertyBag Bag => Dialog!.Rows!;
 
-        /// An installed template's bundle (its manifest) under the root.
-        internal void WriteTemplate(string id, string name, string platform)
-        {
-            string dir = CorePath.Join(Root, id);
-            Assert.True(FileSystem.CreateDirectory(dir));
-
-            ExportTemplate template = new ExportTemplate
-            {
-                Id = id,
-                Name = name,
-                Platform = platform,
-                Config = "Release",
-                EngineVersion = EngineVersion.Version,
-                PlayerBinary = "Diligent.Player.Desktop",
-            };
-
-            Assert.True(ExportTemplates.SaveManifest(new NativeFileSystem(dir), template).IsOk);
-        }
-
         /// Empty files under the project, their folders made.
         internal void WriteProjectFiles(params string[] files)
         {
@@ -594,7 +512,6 @@ public class ExportDialogTests
         internal ExportDialogSeams Seams() =>
             new ExportDialogSeams
             {
-                Refresh = registry => registry.Refresh(Root),
                 Save = () => Saves++,
                 RunExport = (preset, all) =>
                 {
@@ -616,7 +533,7 @@ public class ExportDialogTests
                     }
                 },
                 ProjectRoot = Project,
-                HostPlatform = "Linux64",
+                HostPlatform = Host,
                 OutputRoot = "/tmp/project/Dist",
             };
 
@@ -658,8 +575,6 @@ public class ExportDialogTests
 
         private void Clean()
         {
-            _ = FileSystem.RemoveDirectoryRecursive(Root);
-            _ = FileSystem.RemoveDirectoryRecursive(HostDir);
             _ = FileSystem.RemoveDirectoryRecursive(Project);
         }
     }

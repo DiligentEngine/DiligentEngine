@@ -43,7 +43,7 @@ public sealed class InlineProjectOperations : IProjectOperations
     public Action<Instance, ImportOptions?>? OnImported { get; set; }
 
     /// The INLINE export: what the stdio host runs on the calling thread and what the export CLI
-    /// does. The player published (an Android app's templates from the shared root), scene streams
+    /// does. The player published, scene streams
     /// pre-transcoded over the full composition, the reachability scanner over the same scan
     /// asset_uses runs, then ExportOne with the cook folded in.
     [RequiresUnreferencedCode("An export cooks through the serializable registry.")]
@@ -55,8 +55,6 @@ public sealed class InlineProjectOperations : IProjectOperations
         ArgumentNullException.ThrowIfNull(outResult);
         ArgumentNullException.ThrowIfNull(outError);
         EditorProject project = session.Project!;
-        TemplateRegistry templates = new TemplateRegistry();
-        templates.Refresh(ExportTemplates.ResolveRoot(string.Empty));
         Dictionary<Guid, List<byte>> sceneStreams = [];
         SceneExportSupport.CollectSceneStreams(project.SourceDb.RootGroup, sceneStreams);
         static void Scanner(Instance instance, ContentDatabase db,
@@ -64,7 +62,7 @@ public sealed class InlineProjectOperations : IProjectOperations
             SceneExportSupport.ScanSceneReferences(instance, db, outReferences.Resources,
                 outReferences.Prefabs);
 
-        if (ExportDriver.ExportOne(project, request.Preset!, templates, builders, request.OutRoot,
+        if (ExportDriver.ExportOne(project, request.Preset!, builders, request.OutRoot,
             dataRoot, request.Rebuild, outResult, null, true, sceneStreams, Scanner, null,
             session.ExportHooks, session.Plugins, publisher: new PublishedPlayer()).IsError)
         {

@@ -24,10 +24,8 @@ public sealed class ExportProjectFixture : IDisposable
     {
         string cwd = FileSystem.CurrentDirectory;
         ProjectDirectory = IoPath.Join(cwd, $"{name}_proj");
-        ToolDirectory = IoPath.Join(cwd, $"{name}_tool");
         OutRoot = IoPath.Join(cwd, $"{name}_out");
         _ = FileSystem.RemoveDirectoryRecursive(ProjectDirectory);
-        _ = FileSystem.RemoveDirectoryRecursive(ToolDirectory);
         _ = FileSystem.RemoveDirectoryRecursive(OutRoot);
         GeometryResources.RegisterAll();
         SceneResources.RegisterAll();
@@ -59,22 +57,15 @@ public sealed class ExportProjectFixture : IDisposable
         Project.Settings.DefaultScene = "Scenes/Main";
         Assert.True(Project.SaveSettings().IsOk);
         _ = Builders.Register(new StaticMeshAssetBuilder());
-
-        // A scratch folder of the tool's, where a test puts templates.
-        Assert.True(FileSystem.CreateDirectory(ToolDirectory));
     }
 
     public string ProjectDirectory { get; }
-
-    public string ToolDirectory { get; }
 
     public string OutRoot { get; }
 
     public EditorProject Project { get; }
 
     public BuilderRegistry Builders { get; } = new BuilderRegistry();
-
-    public TemplateRegistry Templates { get; } = new TemplateRegistry();
 
     /// What publishes the player of every export but an Android app's: a stand-in that writes one.
     public StandInPublisher Publisher { get; } = new StandInPublisher();
@@ -118,7 +109,6 @@ public sealed class ExportProjectFixture : IDisposable
     {
         Project.Dispose();
         _ = FileSystem.RemoveDirectoryRecursive(ProjectDirectory);
-        _ = FileSystem.RemoveDirectoryRecursive(ToolDirectory);
         _ = FileSystem.RemoveDirectoryRecursive(OutRoot);
     }
 

@@ -567,7 +567,7 @@ public static class ExportDriver
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "An export cooks through the serializable registry; see open question 6.")]
     public static Result ExportOne(EditorProject project, ExportPreset preset,
-        TemplateRegistry templates, BuilderRegistry builders, string outRoot, string dataRoot,
+        BuilderRegistry builders, string outRoot, string dataRoot,
         bool rebuild, ExportResult? outResult = null, ExportProgress? onProgress = null,
         bool cook = true, Dictionary<Guid, List<byte>>? sceneStreams = null,
         SceneReferenceScanner? scanner = null, List<Guid>? precomputedReachableRoots = null,
@@ -576,11 +576,10 @@ public static class ExportDriver
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(preset);
-        ArgumentNullException.ThrowIfNull(templates);
         ExportResult result = new ExportResult();
         try
         {
-            return ExportOneInto(project, preset, templates, builders, outRoot, dataRoot, rebuild,
+            return ExportOneInto(project, preset, builders, outRoot, dataRoot, rebuild,
                 result, onProgress, cook, sceneStreams, scanner, precomputedReachableRoots, hooks,
                 plugins, contentOnly, contentReach, publisher);
         }
@@ -597,7 +596,7 @@ public static class ExportDriver
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "An export cooks through the serializable registry; see open question 6.")]
     public static Result ExportAll(EditorProject project, List<ExportPreset> presets,
-        TemplateRegistry templates, BuilderRegistry builders, string outRoot, string dataRoot,
+        BuilderRegistry builders, string outRoot, string dataRoot,
         bool rebuild, ExportProgress? onProgress = null, bool cook = true,
         Dictionary<Guid, List<byte>>? sceneStreams = null, SceneReferenceScanner? scanner = null,
         List<Guid>? precomputedReachableRoots = null, ExportPluginServices? hooks = null,
@@ -615,7 +614,7 @@ public static class ExportDriver
                 onProgress?.Invoke($"{preset.Name}: {step}", (index + fraction) / n);
 
             ExportResult result = new ExportResult();
-            if (ExportOne(project, preset, templates, builders, outRoot, dataRoot, rebuild, result,
+            if (ExportOne(project, preset, builders, outRoot, dataRoot, rebuild, result,
                 Scoped, cook, sceneStreams, scanner, precomputedReachableRoots, hooks, plugins,
                 false, contentReach, publisher).IsOk)
             {
@@ -845,7 +844,7 @@ public static class ExportDriver
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "An export cooks through the serializable registry; see open question 6.")]
     private static Result ExportOneInto(EditorProject project, ExportPreset preset,
-        TemplateRegistry templates, BuilderRegistry builders, string outRoot, string dataRoot,
+        BuilderRegistry builders, string outRoot, string dataRoot,
         bool rebuild, ExportResult result, ExportProgress? onProgress, bool cook,
         Dictionary<Guid, List<byte>>? sceneStreams, SceneReferenceScanner? scanner,
         List<Guid>? precomputedReachableRoots, ExportPluginServices? hooks, PluginHost? plugins,
@@ -887,7 +886,7 @@ public static class ExportDriver
         PlayerChoice choice = new PlayerChoice();
         if (!contentOnly)
         {
-            ExportPlugins.ChoosePlayer(project, preset.Platform, packagesRoot, null, choice);
+            ExportPlugins.ChoosePlayer(project, preset.Platform, packagesRoot, choice);
         }
 
         if (choice.Refusal.Length > 0)
@@ -926,9 +925,8 @@ public static class ExportDriver
         // export at once rather than after it; the publish goes to the export's own folder, emptied
         // so nothing of an earlier publish ships.
         // The player is named by the preset, else after the game (its name as an identifier:
-        // "Sky Hopper" gives SkyHopper). The stock player's name was the default while a template
-        // supplied the player; it named every game's binary Diligent.Player.Desktop, which a file
-        // manager takes for a .desktop launcher and opens as text. A web player is a site whose
+        // "Sky Hopper" gives SkyHopper). The stock player's name would name every game's binary
+        // Diligent.Player.Desktop, which a file manager takes for a .desktop launcher and opens as text. A web player is a site whose
         // page is index.html, which a server gives for the folder; the name is only its
         // assembly's.
         string outName = ExportStaging.PlayerOutputName(preset.Platform, preset.PlayerName,
@@ -1121,7 +1119,7 @@ public static class ExportDriver
             // The pruning report beside the app, where a desktop dist has it.
             if (FileSystem.FileExists(IoPath.Join(contentDirectory, "export-report.txt")))
             {
-                _ = ExportTemplates.CopyFile(contentDirectory, "export-report.txt",
+                _ = ExportFiles.CopyFile(contentDirectory, "export-report.txt",
                     result.OutputDirectory, "export-report.txt");
             }
 
@@ -1157,7 +1155,7 @@ public static class ExportDriver
 
         // The deploy files of the plugins the project enables on this platform, beside the player.
         int filesStaged = result.FilesStaged;
-        bool deployed = ExportPlugins.StageDeployFiles(project, packagesRoot, null, choice,
+        bool deployed = ExportPlugins.StageDeployFiles(project, packagesRoot, choice,
             preset.Platform, result.OutputDirectory, ref filesStaged);
         result.FilesStaged = filesStaged;
         if (!deployed)
@@ -1210,7 +1208,7 @@ public static class ExportDriver
                 continue;
             }
 
-            if (ExportTemplates.CopyFile(from, path, to, path))
+            if (ExportFiles.CopyFile(from, path, to, path))
             {
                 result.FilesStaged++;
             }
@@ -1229,7 +1227,7 @@ public static class ExportDriver
     {
         foreach (string extra in preset.AdditionalFiles)
         {
-            if (ExportTemplates.CopyFile(project.Directory, extra, result.OutputDirectory,
+            if (ExportFiles.CopyFile(project.Directory, extra, result.OutputDirectory,
                 IoPath.GetFileName(extra)))
             {
                 result.FilesStaged++;

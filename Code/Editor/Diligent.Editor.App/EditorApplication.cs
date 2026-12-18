@@ -521,7 +521,6 @@ public sealed class EditorApplication : IApplication, IDisposable
             Tasks = m_context.Tasks,
             Lane = m_context.BuildLane,
             Builders = m_builders,
-            UserSettings = m_editorSettings,
             DataRoot = m_config.DataRoot,
             AskName = AskName,
         };
@@ -556,7 +555,6 @@ public sealed class EditorApplication : IApplication, IDisposable
             List<string> listed = [.. folders];
             Later(() => AskMcpFolders(project, listed));
         };
-        mcpServices.TemplatesRoot = () => m_export!.TemplatesRoot();
         mcpServices.OnCreated = (creator, instance) => m_creation.AfterCreate(creator, instance);
 
         // What follows an import, as the Import dialog's: the editor told (a model's prefab made).
@@ -1937,7 +1935,6 @@ public sealed class EditorApplication : IApplication, IDisposable
             m_exportProject = project;
             ExportDialogSeams seams = new ExportDialogSeams
             {
-                Refresh = registry => m_export.BuildTemplateRegistry(registry),
                 Save = () => m_export.SavePresets(),
                 RunExport = (preset, all) => m_export.Run(preset, all),
                 Pick = ShowPicker,

@@ -66,10 +66,6 @@ public sealed class EditorMcpServiceServices
     /// a project); RecordProjectFolders takes the answer. Null: nobody is asked.
     public System.Action<EditorProject, IReadOnlyList<string>>? AskProjectFolders { get; set; }
 
-    /// The templates folder the export operations use (it reads settings: main thread). Unset:
-    /// none.
-    public Func<string>? TemplatesRoot { get; set; }
-
     /// What an agent's create, delete and import do beside the store (the assets list, the default
     /// scene, the cook). An unset delete falls back to the database's own.
     public System.Action<AssetCreator, Instance>? OnCreated { get; set; }
@@ -257,7 +253,6 @@ public sealed class EditorMcpService : IDisposable
             Tasks = m_services.Context.Tasks,
             Lane = m_services.Context.BuildLane,
             Builders = m_services.Builders,
-            TemplatesRoot = m_services.TemplatesRoot?.Invoke() ?? string.Empty,
             DataRoot = m_services.DataRoot,
         };
         operations.OnCreated = (creator, instance) =>

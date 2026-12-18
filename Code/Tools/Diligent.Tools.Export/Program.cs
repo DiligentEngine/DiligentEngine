@@ -23,9 +23,8 @@ namespace Diligent.Tools.Export;
 ///   Diligent.Tools.Export &lt;projectDir&gt; [--out &lt;dir&gt;] [--preset &lt;name&gt; | --all] [--rebuild] [--data-root &lt;dir&gt;]
 ///   Diligent.Tools.Export &lt;projectDir&gt; --content-only --platform &lt;name&gt; [--out &lt;dir&gt;] [--preset &lt;name&gt;] [--rebuild]
 ///
-/// A desktop or web export publishes its player with the game compiled in; an Android app's is
-/// copied from a template under the templates root (the environment's templates directory, else the
-/// user data one). The engine data root, whose Shaders the export cooks, is found by the
+/// An export publishes its player with the game compiled in (an Android app's on a Linux host, with
+/// the NDK). The engine data root, whose Shaders the export cooks, is found by the
 /// Data/.dataroot walk from this tool, or --data-root. --content-only stages what the game reads
 /// and no player (the content pak, player.xml and the shader pack) for a platform named with
 /// --platform, Android64 for an Android app's assets.
@@ -166,16 +165,13 @@ public static class Program
             ExportPresetsFile.Defaults(presets);
         }
 
-        TemplateRegistry registry = new TemplateRegistry();
-        BuildRegistry(registry);
-
         string outRoot = (outArg.Length != 0)
             ? outArg
             : CorePath.Join(project.Directory, ProjectLayout.DistDir);
 
         if (all)
         {
-            if (!ExportDriver.ExportAll(project, presets.Presets, registry, builders, outRoot,
+            if (!ExportDriver.ExportAll(project, presets.Presets, builders, outRoot,
                 dataRoot, rebuild, null, true, sceneStreams, Scanner, null, plugins.ExportHooks,
                 plugins.Host, publisher: new PublishedPlayer()).IsOk)
             {
@@ -207,7 +203,7 @@ public static class Program
         }
 
         ExportResult result = new ExportResult();
-        if (!ExportDriver.ExportOne(project, preset, registry, builders, outRoot, dataRoot,
+        if (!ExportDriver.ExportOne(project, preset, builders, outRoot, dataRoot,
             rebuild, result, null, true, sceneStreams, Scanner, null, plugins.ExportHooks,
             plugins.Host, contentOnly, publisher: new PublishedPlayer()).IsOk)
         {
@@ -254,8 +250,4 @@ public static class Program
             """);
         return 1;
     }
-
-    /// An Android app's templates, the bundles under the templates root.
-    private static void BuildRegistry(TemplateRegistry registry) =>
-        registry.Refresh(ExportTemplates.ResolveRoot(string.Empty));
 }

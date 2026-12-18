@@ -2,75 +2,27 @@ using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.IO;
-using Diligent.VFS;
 
 using IoPath = System.IO.Path;
 
 namespace Diligent.Editor.Project;
 
-/// The template operations an Android export still has: the manifest file, where the templates root
-/// is, the plugins a player links, and copying a template's files. Every other platform's player is
-/// published for its export.
-public static class ExportTemplates
+/// A plugin a player links: its id and the version its manifest names.
+public sealed class PlayerPlugin
 {
-    public const string ManifestFile = "template.xml";
+    public string Id = string.Empty;
 
-    public const string RootEnvironmentVariable = "DILIGENT_TEMPLATES_DIR";
+    public string Version = string.Empty;
+}
 
-    /// Where a bundle carries its plugins' files: plugins/&lt;id&gt;/, each its Plugin.xml and its
-    /// deploy files for the template's platform.
-    public const string PluginsDirectory = "plugins";
-
-    /// Reads a template's manifest; an empty config reads as Release.
-    public static Result LoadManifest(IFileSystem root, ExportTemplate template,
-        string fileName = ManifestFile)
-    {
-        ArgumentNullException.ThrowIfNull(template);
-        Result loaded = XmlDocumentFile.Load(root, template, fileName);
-        if (loaded.IsError)
-        {
-            return loaded;
-        }
-
-        if (template.Config.Length == 0)
-        {
-            template.Config = "Release";
-        }
-
-        return Result.Ok;
-    }
-
-    public static Result SaveManifest(IWritableFileSystem writable, ExportTemplate template,
-        string fileName = ManifestFile) =>
-        XmlDocumentFile.Save(writable, template, fileName);
-
-    public static string DefaultRoot() =>
-        IoPath.Join(SystemPaths.GetUserDataDirectory(), "templates");
-
-    /// An explicit override, else $DILIGENT_TEMPLATES_DIR, else &lt;user-data&gt;/templates.
-    public static string ResolveRoot(string overrideRoot)
-    {
-        if (!string.IsNullOrEmpty(overrideRoot))
-        {
-            return overrideRoot;
-        }
-
-        string? fromEnvironment = Environment.GetEnvironmentVariable(RootEnvironmentVariable);
-        return string.IsNullOrEmpty(fromEnvironment) ? DefaultRoot() : fromEnvironment;
-    }
-
-    /// Empty and the host's own version both match; only a foreign stamp does not.
-    public static bool EngineMatches(ExportTemplate template)
-    {
-        ArgumentNullException.ThrowIfNull(template);
-        return (template.EngineVersion.Length == 0)
-            || (template.EngineVersion == Diligent.Engine.Project.EngineVersion.Version);
-    }
-
+/// The file work an export does: copying files and trees into a dist or a build folder, and asking
+/// a player which plugins it links.
+public static class ExportFiles
+{
     /// The plugins in a player's --plugins output, one `id|version` line each, appended. A line
     /// without the bar is not one (an older player, asked as ReadPlayerPlugins asks, prints its
     /// version instead).
-    public static void ParsePlugins(string lines, List<TemplatePlugin> outPlugins)
+    public static void ParsePlugins(string lines, List<PlayerPlugin> outPlugins)
     {
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(outPlugins);
@@ -83,7 +35,7 @@ public static class ExportTemplates
                 continue;
             }
 
-            outPlugins.Add(new TemplatePlugin
+            outPlugins.Add(new PlayerPlugin
             {
                 Id = line[..bar],
                 Version = line[(bar + 1)..],
@@ -94,7 +46,7 @@ public static class ExportTemplates
     /// The plugins the player at `playerPath` links, appended: it is run for its --plugins, with
     /// --version after it, so a player from before the flag prints its version and lists nothing
     /// rather than starting a game. None for a player that does not run here.
-    public static void ReadPlayerPlugins(string playerPath, List<TemplatePlugin> outPlugins)
+    public static void ReadPlayerPlugins(string playerPath, List<PlayerPlugin> outPlugins)
     {
         ProcessResult result = new ProcessResult();
         Process.Run(playerPath, ["--plugins", "--version"], result);
@@ -127,8 +79,8 @@ public static class ExportTemplates
             return false;
         }
 
-        // The bytes alone make a file nothing can run: a player copied into a template, and from
-        // there into a dist, would not start. What was executable stays so.
+        // The bytes alone make a file nothing can run: a player or a Gradle wrapper copied into a
+        // dist or a build folder would not start. What was executable stays so.
         //
         // The Beef imported access() and chmod() for this; the framework answers both, and on
         // Windows there is no execute bit to carry.

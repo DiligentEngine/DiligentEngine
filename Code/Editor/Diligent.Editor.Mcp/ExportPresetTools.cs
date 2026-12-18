@@ -31,7 +31,7 @@ public static class ExportPresetTools
     {
         ArgumentNullException.ThrowIfNull(server);
         server.RegisterTool("export_presets",
-            "The open project's export presets and the export templates this machine has. Each preset: its fields as export_preset_set takes them (name, platform, playerName, outputSubdir, additionalFiles, config - \"\" is Release - stageSymbols, pruneToReachable, includeShaderSource (ship custom shaders' HLSL too; off by default), and the display overrides: overridesRender with renderWidth/renderHeight/renderFit, overridesWindow with windowWidth/windowHeight/windowMode/windowResizable/presentMode, overridesOrientation with orientation; an Android64 preset also has its app's: templateId (\"\" resolves by config), androidApplicationId (as com.studio.game), androidVersionCode, androidVersionName, androidLabel (\"\": the project's name), androidIcon (a square PNG in the project), androidPackage (Apk, Bundle or Both), androidKeystore (\"\": the debug key) and androidKeyAlias; the keystore's password is never a field: the export reads ANDROID_KEYSTORE_PASSWORD), qualityLevelId (the quality level the platform starts at, one of the project's qualityLevelIds; \"\" is the project's default), and `template`: for an Android64 preset the id of the template its app is built from here, or null when this machine has none (every other platform's player is published for its export, the game compiled in). A project without export_presets.xml has one synthesized preset for the host (`synthesized`: true). Each template, an Android app's: id, name, platform, config, engineVersion, notes. export_preset_set changes them; project_export runs one.",
+            "The open project's export presets. Each preset: its fields as export_preset_set takes them (name, platform, playerName, outputSubdir, additionalFiles, config - \"\" is Release - stageSymbols, pruneToReachable, includeShaderSource (ship custom shaders' HLSL too; off by default), and the display overrides: overridesRender with renderWidth/renderHeight/renderFit, overridesWindow with windowWidth/windowHeight/windowMode/windowResizable/presentMode, overridesOrientation with orientation; an Android64 preset also has its app's: androidApplicationId (as com.studio.game), androidVersionCode, androidVersionName, androidLabel (\"\": the project's name), androidIcon (a square PNG in the project), androidPackage (Apk, Bundle or Both), androidKeystore (\"\": the debug key) and androidKeyAlias; the keystore's password is never a field: the export reads ANDROID_KEYSTORE_PASSWORD), qualityLevelId (the quality level the platform starts at, one of the project's qualityLevelIds; \"\" is the project's default). Every export publishes its platform's player with the game compiled in (an Android64 player on a Linux host). A project without export_presets.xml has one synthesized preset for the host (`synthesized`: true). export_preset_set changes them; project_export runs one.",
             new SchemaBuilder().Build(), ToolAnnotations.ReadOnly,
             (JsonValue arguments, JsonValue outResult, out string outError) =>
                 ToolOutcomes.From(List(session, outResult, out outError)));
@@ -44,7 +44,7 @@ public static class ExportPresetTools
             "delete the preset instead; nothing but `name` may be given");
         server.RegisterTool("export_preset_set",
             string.Create(CultureInfo.InvariantCulture,
-                $"Create, change or remove one export preset of the open project, by `name` (required): only what is given changes, a field name that is no preset field is refused with the list, and a new preset starts as the host's platform, Release. `platform` takes one of {ExportPlatform.List()} and `config` Debug, Release, Test or \"\" (Release); a choice takes one of its values by name (renderFit, windowMode, orientation); qualityLevelId must be one of the project's qualityLevelIds, \"\" for the project's default. The android* fields and templateId are an Android64 preset's alone, and an application id is checked as Android takes it. Checked in full before anything changes, then saved to export_presets.xml (a project with none starts from its synthesized host preset, which stays). A templateId need not exist on this machine - presets travel with the project and templates do not - so the result's `template` says whether it resolves here. Returns the presets as export_presets does."),
+                $"Create, change or remove one export preset of the open project, by `name` (required): only what is given changes, a field name that is no preset field is refused with the list, and a new preset starts as the host's platform, Release. `platform` takes one of {ExportPlatform.List()} and `config` Debug, Release, Test or \"\" (Release); a choice takes one of its values by name (renderFit, windowMode, orientation); qualityLevelId must be one of the project's qualityLevelIds, \"\" for the project's default. The android* fields are an Android64 preset's alone, and an application id is checked as Android takes it. Checked in full before anything changes, then saved to export_presets.xml (a project with none starts from its synthesized host preset, which stays). Returns the presets as export_presets does."),
             schema.Build(), ToolAnnotations.Overwrites,
             (JsonValue arguments, JsonValue outResult, out string outError) =>
                 ToolOutcomes.From(Set(session, arguments, outResult, builders, out outError)));
@@ -63,10 +63,6 @@ public static class ExportPresetTools
         return false;
     }
 
-    /// The templates an Android export from this host would see, as the inline export builds them.
-    private static void RefreshTemplates(TemplateRegistry registry) =>
-        registry.Refresh(ExportTemplates.ResolveRoot(string.Empty));
-
     [RequiresUnreferencedCode("A preset's fields are read by reflection.")]
     private static bool List(ProjectSession session, JsonValue outResult, out string outError)
     {
@@ -79,16 +75,14 @@ public static class ExportPresetTools
 
         ExportPresetSet presets = new ExportPresetSet();
         bool fromFile = LoadPresets(session.Project!, presets);
-        TemplateRegistry templates = new TemplateRegistry();
-        RefreshTemplates(templates);
-        Describe(session.Project!, presets, fromFile, templates, outResult);
+        Describe(session.Project!, presets, fromFile, outResult);
         return true;
     }
 
     /// The presets as JSON; an asset field (the quality level) names its path in the project.
     [RequiresUnreferencedCode("A preset's fields are read by reflection.")]
     private static void Describe(EditorProject project, ExportPresetSet presets, bool fromFile,
-        TemplateRegistry templates, JsonValue outResult)
+        JsonValue outResult)
     {
         JsonValue list = JsonValue.MakeArray();
         List<FieldInfo> fields = [];
@@ -97,34 +91,11 @@ public static class ExportPresetTools
         {
             List<FieldInfo> own = [];
             FieldsFor(fields, preset.Platform, own);
-            JsonValue json = ReflectedFields.ToJson(preset, own, project.SourceDb);
-            ExportTemplate? resolved = ExportAndroid.IsAndroidPlatform(preset.Platform)
-                ? templates.Resolve(preset)
-                : null;
-            json.Set("template", (resolved != null)
-                ? JsonValue.MakeString(resolved.Id)
-                : JsonValue.MakeNull());
-            list.Add(json);
+            list.Add(ReflectedFields.ToJson(preset, own, project.SourceDb));
         }
 
         outResult.Set("presets", list);
         outResult.Set("synthesized", JsonValue.MakeBool(!fromFile));
-
-        JsonValue templateList = JsonValue.MakeArray();
-        for (int i = 0; i < templates.Count; i++)
-        {
-            ExportTemplate template = templates.At(i);
-            JsonValue json = JsonValue.MakeObject();
-            json.Set("id", JsonValue.MakeString(template.Id));
-            json.Set("name", JsonValue.MakeString(template.Name));
-            json.Set("platform", JsonValue.MakeString(template.Platform));
-            json.Set("config", JsonValue.MakeString(template.EffectiveConfig));
-            json.Set("engineVersion", JsonValue.MakeString(template.EngineVersion));
-            json.Set("notes", JsonValue.MakeString(template.Notes));
-            templateList.Add(json);
-        }
-
-        outResult.Set("templates", templateList);
     }
 
     /// The platform `field` belongs to alone (the Android app's fields are an Android64 preset's),
@@ -203,8 +174,7 @@ public static class ExportPresetTools
             return false;
         }
 
-        // The platform the engine targets and a config it builds. A template need not exist here:
-        // presets travel with the project and templates do not.
+        // The platform the engine targets and a config it builds.
         JsonValue? givenPlatform = arguments.Get("platform");
         if ((givenPlatform != null) && !ExportPlatform.IsKnown(givenPlatform.AsString()))
         {
@@ -296,9 +266,7 @@ public static class ExportPresetTools
             return false;
         }
 
-        TemplateRegistry templates = new TemplateRegistry();
-        RefreshTemplates(templates);
-        Describe(project, presets, true, templates, outResult);
+        Describe(project, presets, true, outResult);
         return true;
     }
 }

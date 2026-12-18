@@ -14,7 +14,6 @@ using Diligent.Resource;
 using Diligent.VFS;
 
 using CorePath = Diligent.Core.IO.Path;
-using SettingsStore = Diligent.Settings.Settings;
 
 namespace Diligent.Editor.App;
 
@@ -35,9 +34,6 @@ public sealed class EditorExportServices
 
     public BuilderRegistry? Builders;
 
-    /// The per-user editor settings: the templates root override. Null reads as no override.
-    public SettingsStore? UserSettings;
-
     /// The engine data root; the shader cook reads &lt;DataRoot&gt;/Shaders.
     public string DataRoot = string.Empty;
 
@@ -54,8 +50,7 @@ public sealed class EditorExportServices
 /// through the cook service; once it is done the scenes' text sources are transcoded to the wire and,
 /// when a preset prunes to what is reachable, the reachable closure found, both on the main thread
 /// (they load scenes), then the cook-free pack, stage and player copy run as a job, reader-only. It
-/// also keeps the presets the Export dialog edits, finds the templates (the user's override, else the
-/// environment's, else the user data's) and reports the resource manager's live products to the log.
+/// also keeps the presets the Export dialog edits and reports the resource manager's live products to the log.
 ///
 /// The running job reads this object's scene streams and presets, so the owner shuts the job service
 /// down, or stops pumping it, before this goes.
@@ -275,23 +270,6 @@ public sealed class EditorExport
         m_pending.Active = false;
     }
 
-    /// The export templates root: the EditorExportSettings override when set, else the environment,
-    /// else the user-data default, the same order as the CLI.
-    public string TemplatesRoot()
-    {
-        string overrideRoot = m_services.UserSettings?.Find<EditorExportSettings>()?
-            .TemplatesRoot ?? string.Empty;
-        return ExportTemplates.ResolveRoot(overrideRoot);
-    }
-
-    /// The templates as the main thread sees them (the Export dialog's list): an Android app's
-    /// bundles under the templates root.
-    public void BuildTemplateRegistry(TemplateRegistry outRegistry)
-    {
-        ArgumentNullException.ThrowIfNull(outRegistry);
-        outRegistry.Refresh(TemplatesRoot());
-    }
-
     /// Writes the dialog's presets to the project's export_presets.xml.
     public void SavePresets()
     {
@@ -457,15 +435,11 @@ public sealed class EditorExport
         ExportPluginServices? hooks = context.ExportHooks;
         Runtime.PluginHost? plugins = context.Plugins;
 
-        // Resolved here, on the main thread (the templates root reads settings).
-        string templatesRoot = TemplatesRoot();
         string dataRoot = m_services.DataRoot;
         string outRoot = Absolutize(CorePath.Join(project.Directory, ProjectLayout.DistDir));
         _ = m_services.Tasks!.Submit(all ? "Export All" : "Export",
             task =>
             {
-                TemplateRegistry registry = new TemplateRegistry();
-                registry.Refresh(templatesRoot);
                 void OnProgress(string step, float fraction)
                 {
                     task.SetStep(step);
@@ -474,7 +448,7 @@ public sealed class EditorExport
 
                 if (all)
                 {
-                    return ExportDriver.ExportAll(project, presets.Presets, registry, builders,
+                    return ExportDriver.ExportAll(project, presets.Presets, builders,
                         outRoot, dataRoot, false, OnProgress, false, sceneStreams, null,
                         reachableRoots, hooks, plugins, contentReach, new PublishedPlayer());
                 }
@@ -482,7 +456,7 @@ public sealed class EditorExport
                 ExportPreset? preset = presets.Find(presetName);
                 return (preset == null)
                     ? Result.Fail(ErrorCode.NotFound)
-                    : ExportDriver.ExportOne(project, preset, registry, builders, outRoot,
+                    : ExportDriver.ExportOne(project, preset, builders, outRoot,
                         dataRoot, false, null, OnProgress, false, sceneStreams, null,
                         reachableRoots, hooks, plugins, false, contentReach,
                         new PublishedPlayer());

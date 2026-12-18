@@ -66,8 +66,8 @@ public class PlayerPublishTests
         Assert.True(File.Exists(IoPath.Join(output, "NativeSample.Engine.dll")));
         string player = IoPath.Join(output, OperatingSystem.IsWindows() ? "NativeSample.exe" : "NativeSample");
         Assert.True(File.Exists(player), "the player is named after the export's player");
-        List<TemplatePlugin> linked = [];
-        ExportTemplates.ReadPlayerPlugins(player, linked);
+        List<PlayerPlugin> linked = [];
+        ExportFiles.ReadPlayerPlugins(player, linked);
         List<string> ids = linked.ConvertAll(p => p.Id);
         foreach (string id in new[] { "nativesample", "particles", "terrain", "navigation",
             "physics", "physics_jolt" })

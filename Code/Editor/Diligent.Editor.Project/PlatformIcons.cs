@@ -1,20 +1,9 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
-using Diligent.Core.IO;
-
-using IoPath = System.IO.Path;
-
 namespace Diligent.Editor.Project;
 
-/// The icons the editor shows an export preset by: its platform's built-in one, or an Android
-/// template's own (an SVG file in its bundle, IconFile, named by the manifest's Icon). The built-in
-/// set is drawn for the engine, no third-party marks.
-public static class TemplateIcons
+/// The icons the editor shows an export preset by, its platform's. The set is drawn for the
+/// engine, no third-party marks.
+public static class PlatformIcons
 {
-    /// The icon's file in a template bundle, the one creating a template writes.
-    public const string IconFile = "icon.svg";
-
     /// A desktop of no named OS: a monitor on a stand.
     private const string Desktop = """
         <svg viewBox="0 0 24 24">
@@ -92,23 +81,5 @@ public static class TemplateIcons
     {
         ExportPlatform? known = ExportPlatform.Find(platform);
         return (known == null) ? "desktop" : known.Value.Icon;
-    }
-
-    /// The SVG a template is shown by: the icon file in its bundle, or (a bundle from before icons,
-    /// an unreadable file) its platform's built-in icon.
-    public static string SvgFor(ExportTemplate template)
-    {
-        ArgumentNullException.ThrowIfNull(template);
-        if ((template.Icon.Length > 0) && (template.Directory.Length > 0))
-        {
-            List<byte> bytes = [];
-            if (FileSystem.ReadFile(IoPath.Join(template.Directory, template.Icon), bytes).IsOk
-                && (bytes.Count > 0))
-            {
-                return Encoding.UTF8.GetString(bytes.ToArray());
-            }
-        }
-
-        return BuiltInSvg(DefaultName(template.Platform));
     }
 }

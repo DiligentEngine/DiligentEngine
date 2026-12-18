@@ -34,9 +34,6 @@ public sealed class EditorProjectOperationsSeams
 
     public BuilderRegistry? Builders;
 
-    /// The resolved templates root, an Android app's (reading it reads settings: main thread).
-    public string TemplatesRoot = string.Empty;
-
     /// The engine data root; the shader cook reads &lt;DataRoot&gt;/Shaders.
     public string DataRoot = string.Empty;
 
@@ -528,7 +525,6 @@ public sealed class EditorProjectOperations : IProjectOperations
         shared.JobDone = false;
         EditorProject project = m_seams.Project!;
         BuilderRegistry builders = m_seams.Builders!;
-        string templatesRoot = m_seams.TemplatesRoot;
         string dataRoot = m_seams.DataRoot;
         ExportPluginServices? hooks = m_seams.Context?.ExportHooks;
         Runtime.PluginHost? plugins = m_seams.Context?.Plugins;
@@ -536,8 +532,6 @@ public sealed class EditorProjectOperations : IProjectOperations
                 $"Export {shared.Preset.Name}"),
             task =>
             {
-                TemplateRegistry templates = new TemplateRegistry();
-                templates.Refresh(templatesRoot);
                 void OnProgress(string step, float fraction)
                 {
                     task.SetStep(step);
@@ -546,7 +540,7 @@ public sealed class EditorProjectOperations : IProjectOperations
 
                 // The cook already ran through the cook service (cook false); the scene streams and
                 // the reachable set were computed on the main thread.
-                return ExportDriver.ExportOne(project, shared.Preset, templates, builders,
+                return ExportDriver.ExportOne(project, shared.Preset, builders,
                     shared.OutRoot, dataRoot, false, shared.Result, OnProgress, false,
                     shared.SceneStreams, null,
                     shared.ReachableValid ? shared.ReachableRoots : null, hooks, plugins, false,
