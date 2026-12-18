@@ -140,14 +140,7 @@ public sealed partial class MeshRenderer
                     continue;
                 }
 
-                if (o.Size == sizeof(float))
-                {
-                    instance.SetFloat(o.Name, o.Value.X);
-                }
-                else
-                {
-                    instance.SetFloat4(o.Name, o.Value);
-                }
+                o.ApplyTo(instance);
             }
 
             entry.Version = md.OverrideVersion;
