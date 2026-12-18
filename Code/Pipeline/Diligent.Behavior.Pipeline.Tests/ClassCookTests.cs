@@ -158,23 +158,44 @@ public class ClassCookTests
         Assert.False(new BehaviorClassAssetBuilder().Build(authored, context).IsOk);
     }
 
+    /// A class asset not yet named (New Asset, before the name) cooks to the empty class, which the
+    /// engine reads as nothing to instantiate: no error, and no build, since there is no project
+    /// here to build.
     [Fact]
-    public void AnAssetNamingNoClassIsRefusedWithoutBuildingAnything()
+    public void AnAssetNamingNoClassCooksToTheEmptyClassWithoutBuildingAnything()
     {
         string root = Fresh("nameless");
         string sources = Path.Combine(root, "Sources");
         _ = CreateDirectory(sources);
+        _ = CreateDirectory(Path.Combine(root, "Cooked"));
 
+        SerializableRegistry serializables = new SerializableRegistry();
+        BehaviorPipeline.RegisterAll(serializables);
+        BehaviorResources.RegisterAll(serializables);
         NativeFileSystem sourceMount = new NativeFileSystem(sources);
+        NativeFileSystem cookedMount = new NativeFileSystem(Path.Combine(root, "Cooked"));
+        SerializerFactory serializers = (stream, mode) => new BinarySerializerContext(stream, mode);
+        ContentDatabase sourceDb = new ContentDatabase(sourceMount, serializers, "xasset",
+            serializables);
+        ContentDatabase cookedDb = new ContentDatabase(cookedMount, serializers, "rasset",
+            serializables);
+        Instance? source = sourceDb.RootGroup.CreateInstance("Unnamed", AssetTypeName);
+        Instance? output = cookedDb.RootGroup.CreateInstance("Unnamed",
+            "Diligent.Behavior.Resource.BehaviorClassSource");
+        Assert.NotNull(output);
         AssetBuildContext context = new AssetBuildContext
         {
             Sources = sourceMount,
-            Output = null,
+            Database = sourceDb,
+            Source = source,
+            Output = output,
         };
 
-        // No output and no class: refused on the asset rather than after a build, since there is
-        // nothing a build could tell us.
-        Assert.False(new BehaviorClassAssetBuilder().Build(new BehaviorClassAsset(), context).IsOk);
+        Assert.True(new BehaviorClassAssetBuilder().Build(new BehaviorClassAsset(), context).IsOk);
+        BehaviorClassSource? cooked = output.ReadObject() as BehaviorClassSource;
+        Assert.NotNull(cooked);
+        Assert.Equal(string.Empty, cooked.ClassName);
+        Assert.Empty(cooked.Properties);
     }
 
     private static string Fresh(string name)

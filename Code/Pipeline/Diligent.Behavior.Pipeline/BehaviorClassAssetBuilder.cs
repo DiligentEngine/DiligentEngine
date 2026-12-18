@@ -69,11 +69,13 @@ public sealed class BehaviorClassAssetBuilder : IAssetBuilder
             return Result.Fail(ErrorCode.InvalidArgument);
         }
 
+        // A class asset made before its class is named (New Asset, then the name) cooks to the
+        // empty class: nothing to instantiate, which the engine reads as no class rather than a
+        // fault. No project is built for it.
         if (authored.ClassName.Length == 0)
         {
-            GlobalLogger.Log(LogLevel.Error,
-                $"Behavior: a behaviour class asset names no class, so there is nothing to cook");
-            return Result.Fail(ErrorCode.InvalidArgument);
+            context.Output.WriteObject(new BehaviorClassSource());
+            return Result.Ok;
         }
 
         string project = ProjectFor(authored, context);
