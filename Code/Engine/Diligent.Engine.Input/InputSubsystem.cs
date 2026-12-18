@@ -43,7 +43,7 @@ public sealed class InputSubsystem : Subsystem, IRunListener
     public RunInput ServiceInput { get; } = new RunInput(null);
 
     /// The raw shell devices as a source, for a host with no gated viewport to point at.
-    public IInputSourceProvider ShellSource => m_shellSource;
+    public ShellInputSource ShellSource => m_shellSource;
 
     /// The active source's scene binding, or None when it is un-bound. A key, not the scene: a
     /// binding left behind holds no scene.

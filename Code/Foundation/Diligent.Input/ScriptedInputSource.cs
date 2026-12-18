@@ -110,6 +110,10 @@ public sealed class ScriptedInputSource : IInputSourceProvider
     public IGamepad? GetGamepad(int index) =>
         ((index >= 0) && (index < m_padCount)) ? m_pads[index] : null;
 
+    /// The window a MouseMove's x, y are measured in, so the pointer reads 0 to 1 over it; zero
+    /// (the start) leaves the mouse no pointer.
+    public Float2 PointerArea { get; set; }
+
     /// Adds an entry, kept in time order; entries at the same time apply in the order added.
     /// Refused (false) for a gamepad index outside 0 to MaxGamepads - 1.
     public bool Add(ScriptedInput input)

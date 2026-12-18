@@ -49,6 +49,9 @@ public sealed class FittedInputSource : IInputSourceProvider
 
     public IGamepad? GetGamepad(int index) => Inner.GetGamepad(index);
 
+    /// The render resolution: the pointer reads in its pixels.
+    public Float2 PointerArea => Fit.ContentSize;
+
     public ITouch? Touch => (Inner.Touch != null) ? m_touch : null;
 
     public ReadOnlySpan<InputEvent> Events => Inner.Events;

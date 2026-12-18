@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core;
 using Diligent.Shell;
 
 namespace Diligent.Input;
@@ -27,4 +28,7 @@ public sealed class ShellInputSource : IInputSourceProvider
     public void SetInput(IInputManager? input) => m_input = input;
 
     public IGamepad? GetGamepad(int index) => m_input?.GetGamepad(index);
+
+    /// The window the pointer moves over: its host sets it as the window resizes.
+    public Float2 PointerArea { get; set; }
 }

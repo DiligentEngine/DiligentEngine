@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core;
 using Diligent.Shell;
 
 namespace Diligent.Input;
@@ -34,4 +35,9 @@ public interface IInputSourceProvider
     ReadOnlySpan<InputEvent> Events => default;
 
     IGamepad? GetGamepad(int index);
+
+    /// The size of the area the mouse's position is measured in (the game's view, in the units
+    /// Mouse reports), so the pointer reads 0 to 1 over the view. Zero when the source does not
+    /// know it, and then only a finger is a pointer.
+    Float2 PointerArea { get; }
 }

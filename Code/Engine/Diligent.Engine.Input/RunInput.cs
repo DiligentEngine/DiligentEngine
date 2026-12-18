@@ -123,6 +123,16 @@ public sealed class RunInput
     /// game shows its pause then).
     public bool PointerLocked() => (m_runtime != null) && m_runtime.PointerLocked;
 
+    /// Where the pointer is over the game's view: 0 to 1 across and down from its top left,
+    /// through the same fit the game's screens read, so it is right in a letterboxed or turned
+    /// view (outside 0 to 1 over a bar). On a touch screen, the first finger. Pass it to
+    /// ScenePicking.ViewRay or ScenePicking.Pick. Read it while HasPointer().
+    public Float2 Pointer() => (m_runtime != null) ? m_runtime.Pointer : new Float2(0.0f, 0.0f);
+
+    /// Whether there is a pointer to read: a finger down, or a mouse that is not locked for mouse
+    /// look (LockPointer).
+    public bool HasPointer() => (m_runtime != null) && m_runtime.HasPointer;
+
     /// What the player presses for `action` on the device in hand ("Space", "Pad South"): the
     /// control a GUI prompt for it shows, for a sentence that names it. Read from the
     /// highest-priority enabled set with the action, after the player's rebinding; "" when it has

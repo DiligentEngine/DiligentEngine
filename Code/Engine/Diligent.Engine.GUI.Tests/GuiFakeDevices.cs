@@ -138,6 +138,8 @@ public sealed class GuiFakeDevices : IInputSourceProvider
 
     public IGamepad? GetGamepad(int index) => null;
 
+    public Float2 PointerArea => new Float2(0.0f, 0.0f);
+
     public ReadOnlySpan<InputEvent> Events => System.Runtime.InteropServices
         .CollectionsMarshal.AsSpan(Queue);
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Diligent.Core;
 using Diligent.Shell;
 
 namespace Diligent.Input.Tests;
@@ -24,6 +25,8 @@ internal sealed class FakeDevices : IInputSourceProvider
 
     public IGamepad? GetGamepad(int index) =>
         ((index >= 0) && (index < Pads.Count)) ? Pads[index] : null;
+
+    public Float2 PointerArea { get; set; }
 
     /// Adds a pad reporting the index it sits at, which is what a device filtered binding matches
     /// against.

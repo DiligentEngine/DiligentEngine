@@ -79,6 +79,33 @@ public sealed class FittedTouchTests
         Assert.True(Near(steps[1].At.X, 0.0f) && Near(steps[1].At.Y, 0.0f));
     }
 
+    /// A game reads its pointer 0 to 1 over its letterboxed render, and past it over a bar.
+    [Fact]
+    public void AGamesPointerReadsZeroToOneOverItsLetterboxedRender()
+    {
+        PointSource inner = new PointSource();
+        FittedInputSource fitted = new FittedInputSource(inner)
+        {
+            Fit = new ContentFit(new Rectangle(0, 0, 1280, 1080), new Float2(320, 180),
+                FitMode.Letterbox),
+        };
+        Assert.True(Near(fitted.PointerArea.X, 320.0f));
+        ActionRuntime runtime = new ActionRuntime();
+        RunInput input = new RunInput(runtime);
+
+        // Three quarters across the window and the render alike, in the middle.
+        inner.FakeMouse.X = 960.0f;
+        inner.FakeMouse.Y = 540.0f;
+        runtime.Update(fitted, 1.0f / 60.0f);
+        Assert.True(input.HasPointer());
+        Assert.True(Near(input.Pointer().X, 0.75f) && Near(input.Pointer().Y, 0.5f));
+
+        // In the top bar: above the render.
+        inner.FakeMouse.Y = 90.0f;
+        runtime.Update(fitted, 1.0f / 60.0f);
+        Assert.True(input.Pointer().Y < 0.0f);
+    }
+
     [Fact]
     public void AFittedSourceTurnedWithThePresentReadsTheGamesFrame()
     {
@@ -263,5 +290,7 @@ public sealed class FittedTouchTests
         public ITouch? Touch => FakeTouch;
 
         public IGamepad? GetGamepad(int index) => null;
+
+        public Float2 PointerArea => new Float2(0.0f, 0.0f);
     }
 }

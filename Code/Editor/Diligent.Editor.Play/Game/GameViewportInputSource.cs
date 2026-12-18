@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core;
 using Diligent.Input;
 using Diligent.Shell;
 
@@ -45,4 +46,9 @@ public sealed class GameViewportInputSource : IInputSourceProvider
         ((Viewport != null) && Viewport.IsFocused) ? Viewport.HostedSurface : null;
 
     public IGamepad? GetGamepad(int index) => FocusedSurface?.Gamepad(index);
+
+    /// The viewport's content: its mouse reads in the content's pixels.
+    public Float2 PointerArea => (Viewport?.HostedSurface is InputSurface surface)
+        ? surface.Fit.ContentSize
+        : new Float2(0.0f, 0.0f);
 }

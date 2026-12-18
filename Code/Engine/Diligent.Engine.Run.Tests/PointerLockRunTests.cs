@@ -1,5 +1,6 @@
 using System;
 using Diligent.Input;
+using Diligent.Core;
 using Diligent.Shell;
 using Xunit;
 
@@ -17,6 +18,8 @@ public sealed class LockMouseSource : IInputSourceProvider
     public int GamepadCount => 0;
 
     public IGamepad? GetGamepad(int index) => null;
+
+    public Float2 PointerArea => new Float2(0.0f, 0.0f);
 
     public sealed class LockMouse : IMouse
     {

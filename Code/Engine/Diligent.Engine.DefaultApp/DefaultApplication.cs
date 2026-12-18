@@ -1026,6 +1026,12 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
         float frameW = (frame.WindowWidth != 0) ? frame.WindowWidth : frame.Width;
         float frameH = (frame.WindowHeight != 0) ? frame.WindowHeight : frame.Height;
         Float2 window = new Float2(frameW, frameH);
+
+        // The unfitted pointer reads 0 to 1 over the window.
+        if (m_input != null)
+        {
+            m_input.ShellSource.PointerArea = window;
+        }
         Rectangle safe = frame.Window.Window.SafeArea;
         safe.X = Math.Clamp(safe.X, 0.0f, frameW);
         safe.Y = Math.Clamp(safe.Y, 0.0f, frameH);

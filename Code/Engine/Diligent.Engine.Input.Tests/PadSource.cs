@@ -1,4 +1,5 @@
 using Diligent.Input;
+using Diligent.Core;
 using Diligent.Shell;
 
 namespace Diligent.Engine.Input.Tests;
@@ -15,6 +16,8 @@ public sealed class PadSource : IInputSourceProvider
     public int GamepadCount => 1;
 
     public IGamepad? GetGamepad(int index) => (index == 0) ? Gamepad : null;
+
+    public Float2 PointerArea => new Float2(0.0f, 0.0f);
 
     public sealed class Pad : IGamepad
     {

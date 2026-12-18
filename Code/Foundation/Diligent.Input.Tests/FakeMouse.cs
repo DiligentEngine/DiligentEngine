@@ -17,9 +17,9 @@ internal sealed class FakeMouse : IMouse
 
     public float ScrollY { get; set; }
 
-    public float X => 0.0f;
+    public float X { get; set; }
 
-    public float Y => 0.0f;
+    public float Y { get; set; }
 
     public float GlobalX => 0.0f;
 
