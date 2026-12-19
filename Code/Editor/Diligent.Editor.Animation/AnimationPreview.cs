@@ -303,7 +303,7 @@ public sealed class AnimationPreviewRig
 
     /// The product the entity draws, as last pointed.
     private StaticMesh? m_shownMesh;
-    private EntityHandle m_meshEntity = EntityHandle.Invalid;
+    private readonly EntityHandle m_meshEntity;
 
     /// The skeleton the first frame was told for.
     private Skeleton? m_framedFor;

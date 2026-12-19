@@ -28,6 +28,35 @@ public class EntityTests
         Assert.True(scene.IsActive(a), "entities start active");
     }
 
+    /// A handle nobody assigned is the invalid one, wherever it comes from: the constructor does not
+    /// run for `default`, an array's elements or an unassigned field, and the scene's first entity
+    /// sits at slot 0.
+    [Fact]
+    public void AZeroedHandleIsTheInvalidOneAndNoEntity()
+    {
+        using Scene scene = new Scene();
+        EntityHandle first = scene.CreateEntity("first");
+        Assert.Equal(0u, first.Index);
+        Assert.True(first.IsAssigned);
+
+        EntityHandle[] zeroed = [default, (new EntityHandle[1])[0], new HandleHolder().Entity];
+        foreach (EntityHandle handle in zeroed)
+        {
+            Assert.Equal(EntityHandle.Invalid, handle);
+            Assert.Equal(EntityHandle.InvalidIndex, handle.Index);
+            Assert.False(handle.IsAssigned);
+            Assert.False(scene.IsValid(handle));
+            Assert.NotEqual(first, handle);
+        }
+    }
+
+    private sealed class HandleHolder
+    {
+#pragma warning disable CS0649 // never assigned, which is the point
+        public EntityHandle Entity;
+#pragma warning restore CS0649
+    }
+
     [Fact]
     public void DestroyingAnEntityInvalidatesItsHandle()
     {

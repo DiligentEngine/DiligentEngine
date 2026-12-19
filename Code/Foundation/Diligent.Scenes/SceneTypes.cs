@@ -10,34 +10,40 @@ namespace Diligent.Scenes;
 /// The GENERATION is what makes a stale handle, one whose slot was destroyed and reused,
 /// detectable in O(1) with no lookup table at all. Never keep a raw pointer to entity or component
 /// data: the pools move, handles do not. Hold a handle and resolve it through the scene.
-public struct EntityHandle : IEquatable<EntityHandle>
+///
+/// The ZERO value is the invalid handle. A struct's constructor does not run for `default`, an
+/// array's elements or a field nobody assigned, so the index is kept plus one: all of those read
+/// as InvalidIndex rather than as slot 0, the scene's first entity.
+public readonly struct EntityHandle : IEquatable<EntityHandle>
 {
     public const uint InvalidIndex = 0xFFFFFFFF;
 
-    public uint Index;
-    public uint Generation;
-
-    public EntityHandle() => Index = InvalidIndex;
+    /// The slot index plus one; zero is no slot. Index wraps it back, InvalidIndex for zero.
+    private readonly uint m_indexPlusOne;
 
     public EntityHandle(uint index, uint generation)
     {
-        Index = index;
+        m_indexPlusOne = unchecked(index + 1);
         Generation = generation;
     }
 
-    public static EntityHandle Invalid => new EntityHandle();
+    public uint Index => unchecked(m_indexPlusOne - 1);
+
+    public uint Generation { get; }
+
+    public static EntityHandle Invalid => default;
 
     /// Whether this handle was ever assigned. NOT whether it is still valid in a scene, which is
     /// Scene.IsValid's question.
-    public readonly bool IsAssigned => Index != InvalidIndex;
+    public bool IsAssigned => Index != InvalidIndex;
 
-    public readonly bool Equals(EntityHandle other) =>
+    public bool Equals(EntityHandle other) =>
         (Index == other.Index) && (Generation == other.Generation);
 
-    public override readonly bool Equals(object? obj) =>
+    public override bool Equals(object? obj) =>
         (obj is EntityHandle other) && Equals(other);
 
-    public override readonly int GetHashCode() =>
+    public override int GetHashCode() =>
         unchecked((int)(((ulong)Index << 32) | Generation));
 
     public static bool operator ==(EntityHandle a, EntityHandle b) => a.Equals(b);
