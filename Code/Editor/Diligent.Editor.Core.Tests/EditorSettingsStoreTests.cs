@@ -44,6 +44,34 @@ public sealed class EditorSettingsStoreTests
         Assert.Empty(read.TemplatesRoot);
     }
 
+    /// The main window's place, a negative position (a screen left of the primary) among it.
+    [Fact]
+    public void TheMainWindowsPlaceRoundTripsThroughTheStore()
+    {
+        EditorSerializables.RegisterAll();
+        using Scratch scratch = new Scratch("scratch_window_settings");
+        Assert.True(FileSystem.CreateDirectory(scratch.Path));
+        NativeFileSystem fs = new NativeFileSystem(scratch.Path);
+        SettingsStore store = new SettingsStore();
+        EditorWindowSettings window = store.Section<EditorWindowSettings>();
+        window.X = -1800;
+        window.Y = 40;
+        window.Width = 1500;
+        window.Height = 850;
+        window.Positioned = true;
+        window.Maximized = true;
+        Assert.True(EditorSettingsStore.Save(fs, store).IsOk);
+        SettingsStore loaded = new SettingsStore();
+        Assert.True(EditorSettingsStore.Load(fs, loaded).IsOk);
+        EditorWindowSettings read = loaded.Find<EditorWindowSettings>()!;
+        Assert.Equal(-1800, read.X);
+        Assert.Equal(40, read.Y);
+        Assert.Equal(1500u, read.Width);
+        Assert.Equal(850u, read.Height);
+        Assert.True(read.Positioned);
+        Assert.True(read.Maximized);
+    }
+
     [Fact]
     public void UnreadableEditorSettingsAreSetAsideBeforeAnythingSavesOverThem()
     {

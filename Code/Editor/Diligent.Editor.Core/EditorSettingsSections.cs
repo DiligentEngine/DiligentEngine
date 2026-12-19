@@ -9,6 +9,26 @@ using SettingsStore = Diligent.Settings.Settings;
 
 namespace Diligent.Editor.Core;
 
+/// The editor's main window as the user last left it, a settings section: where it was, its size
+/// when not maximized (what it returns to) and whether it was maximized. Absent until the editor
+/// first closes, when the window takes a first run's place. Positioned is false where the system
+/// places windows itself (Wayland), and then only the size and the maximize come back.
+[Serialized(1)]
+public sealed partial class EditorWindowSettings
+{
+    public int X;
+
+    public int Y;
+
+    public uint Width;
+
+    public uint Height;
+
+    public bool Positioned;
+
+    public bool Maximized;
+}
+
 /// The editor level UI preferences, a settings section. UiScale multiplies the window's OS content
 /// scale for the whole editor UI, layout, fonts and baked icons: an accessibility knob, and the way
 /// to exercise the DPI path without a scaled monitor. The look's inputs sit beside it: the scheme,

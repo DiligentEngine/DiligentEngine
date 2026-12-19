@@ -230,6 +230,9 @@ public sealed class EditorApplication : IApplication, IDisposable
     /// OnStartup is running: its steps go to the splash.
     private bool m_starting;
 
+    // The main window's place between runs.
+    private readonly EditorWindowPlace m_windowPlace = new EditorWindowPlace();
+
     [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     public EditorApplication(EditorAppConfig config)
     {
@@ -410,6 +413,10 @@ public sealed class EditorApplication : IApplication, IDisposable
 
         // Domains reach their own sections through the context.
         m_context.UserEditorSettings = m_editorSettings;
+
+        // The main window, still hidden, goes where the user left it (on a first run, most of the
+        // screen and maximized), so it shows there.
+        PlaceMainWindow(host);
 
         ReportStartup("Preparing the interface", 0.30f);
         EditorLook look = new EditorLook();
@@ -774,6 +781,13 @@ public sealed class EditorApplication : IApplication, IDisposable
         ArgumentNullException.ThrowIfNull(host);
         float dt = deltaTime;
 
+        // How the user leaves the main window, once it is up.
+        if (!m_starting)
+        {
+            m_windowPlace.Observe(host.Shell?.MainWindow,
+                host.Shell?.WindowManager?.Capabilities.PlacesWindows ?? false);
+        }
+
         // Each step is scoped, so a frame capture accounts for the whole update.
         using (GlobalProfiler.ProfileScope("Editor.Pumps"))
         {
@@ -981,6 +995,12 @@ public sealed class EditorApplication : IApplication, IDisposable
         {
             // The readback buffers, while the device lives.
             m_windowCapture.Release(host.Graphics.Raw);
+        }
+
+        // The main window as the user leaves it, for the next run.
+        if (m_started && m_windowPlace.Remember(m_editorSettings))
+        {
+            _ = EditorSettingsStore.SaveToUserData(m_editorSettings);
         }
 
         // The shell outlives the application: its close handler reaches this no more.
@@ -1459,6 +1479,19 @@ public sealed class EditorApplication : IApplication, IDisposable
     /// the section types first (the per-project store's among them). Absent on a first run, the
     /// store stays empty and the sections read as defaults; a file that does not read is set aside
     /// and logged by the load.
+    private void PlaceMainWindow(IApplicationHost host)
+    {
+        IWindowManager? windows = host.Shell?.WindowManager;
+        IWindow? main = host.Shell?.MainWindow;
+        if ((windows == null) || (main == null))
+        {
+            return;
+        }
+
+        m_windowPlace.Apply(main, EditorWindowPlace.Initial(m_editorSettings, windows.Screens),
+            windows.Capabilities.PlacesWindows);
+    }
+
     private void LoadEditorSettings()
     {
         EditorSerializables.RegisterAll();
