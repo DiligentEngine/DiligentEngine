@@ -555,6 +555,21 @@ public sealed class ModelFileImporter : IFileImporter
         ModelImportContributions.KeepAbsent(modelGroup, stem, manifest);
         ModelImportNodes.Import(model, manifest);
 
+        // What this import made, recorded so the next one can tell what it no longer makes. The
+        // manifest's own name is reserved in the list, not made.
+        foreach (string name in claimed)
+        {
+            Instance? made = Group.NamesEqualIgnoringCase(name, stem)
+                ? null
+                : modelGroup.GetInstanceIgnoringCase(name);
+            if (made != null)
+            {
+                manifestAsset.Imported.Add(made.Id);
+            }
+        }
+
+        ModelManifestAsset? before = PreviousManifest(modelGroup, stem);
+
         // A previous import's manifest is reused (its guid survives a re-import); a different type
         // squatting the name (an import from before the name was reserved) keeps its instance, and
         // the manifest takes the next free name, as does a part holding it in another case.
@@ -583,7 +598,80 @@ public sealed class ModelFileImporter : IFileImporter
             return Result<Instance>.Fail(written.Error);
         }
 
+        if (before != null)
+        {
+            RemoveNoLongerMade(modelGroup, before, manifestAsset, fileName);
+        }
+
         return Result<Instance>.Ok(instance);
+    }
+
+    /// The manifest an earlier import of this model wrote, or null for a first import.
+    private static ModelManifestAsset? PreviousManifest(Group modelGroup, string stem)
+    {
+        Instance? previous = modelGroup.GetInstanceIgnoringCase(stem);
+        if ((previous == null)
+            || !string.Equals(previous.TypeName, ManifestType, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        return previous.ReadObject() as ModelManifestAsset;
+    }
+
+    /// Deletes what the previous import made in the model's folder and this one did not: the
+    /// meshes, materials, textures and clips of parts the file no longer has. A part this import
+    /// still makes keeps its instance, matched by name, and so its identity. Only the model's own
+    /// folder is touched, so an asset moved out of it, or one it borrowed, stays.
+    private static void RemoveNoLongerMade(Group modelGroup, ModelManifestAsset before,
+        ModelManifestAsset now, string fileName)
+    {
+        HashSet<Guid> kept = [.. now.Imported];
+        List<Guid> earlier = (before.Imported.Count > 0)
+            ? before.Imported
+            : ListedBy(before.Manifest);
+
+        int removed = 0;
+        foreach (Guid id in earlier)
+        {
+            if ((id == Guid.Empty) || kept.Contains(id))
+            {
+                continue;
+            }
+
+            Instance? stale = modelGroup.Database.GetInstance(id);
+            if ((stale == null) || !ReferenceEquals(stale.OwningGroup, modelGroup)
+                || string.Equals(stale.TypeName, ManifestType, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            if (modelGroup.Database.DeleteInstance(id).IsOk)
+            {
+                removed++;
+            }
+        }
+
+        if (removed > 0)
+        {
+            GlobalLogger.Log(LogLevel.Information,
+                $"Import: '{fileName}': removed {removed} asset(s) the model no longer has");
+        }
+    }
+
+    /// What a manifest written before imports recorded what they made still names: its meshes,
+    /// collision shapes, materials and their albedo textures, skeleton, clips and contributions.
+    private static List<Guid> ListedBy(ModelManifestSource manifest)
+    {
+        List<Guid> ids = [];
+        ids.AddRange(manifest.MeshGuid);
+        ids.AddRange(manifest.CollisionGuid);
+        ids.AddRange(manifest.MaterialGuid);
+        ids.AddRange(manifest.MaterialAlbedo);
+        ids.Add(manifest.SkeletonGuid);
+        ids.AddRange(manifest.AnimationGuid);
+        ids.AddRange(manifest.ExtraGuid);
+        return ids;
     }
 
     private static void Add(ImportPlan plan, ImportResourceKind kind, string name) =>

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
+using Diligent.Models;
 using Diligent.Textures.Pipeline;
 using Xunit;
 using static Diligent.Core.IO.FileSystem;
@@ -147,6 +148,97 @@ public sealed class ModelFanOutTests
             // The same identity, not a fresh one.
             Assert.Equal(instance.Id, id);
         }
+    }
+
+    /// The file changed: a re-import removes what the earlier import made that this one no longer
+    /// does, the mesh, the material, the textures, the skeleton and the clip of a body the file
+    /// dropped, and keeps the part it still has under the same identity. What someone else put in
+    /// the model's folder stays.
+    [Fact]
+    public void ReImportingAChangedFileRemovesWhatItNoLongerHas()
+    {
+        using ImportFixture fixture = new ImportFixture("scratch_model_reimport_stale");
+        string dropped = fixture.WriteDroppedFile("character.glb", "x");
+        ModelFileImporter importer = new ModelFileImporter();
+
+        LoadedModel first = new LoadedModel();
+        ModelFixture.Character(first.Model);
+        Result<Instance> firstImport = importer.Import(dropped, fixture.Context,
+            fixture.RootGroup, null, first, null);
+        Assert.True(firstImport.IsOk);
+        ModelManifestAsset firstManifest = ImportFixture.ReadManifest(firstImport.Value)!;
+        Guid prop = firstManifest.Manifest.MeshGuid[1];
+        List<Guid> made = [.. firstManifest.Imported];
+        Assert.Contains(prop, made);
+        Assert.True(made.Count >= 6); // two meshes, a material, two textures, skeleton, clip
+
+        Group group = fixture.RootGroup.GetGroup("character")!;
+        Instance? notes = group.CreateInstance("Notes", "Diligent.Materials.Pipeline.MaterialAsset");
+        Assert.NotNull(notes);
+
+        LoadedModel second = new LoadedModel();
+        PropOnly(second.Model);
+        Result<Instance> secondImport = importer.Import(dropped, fixture.Context,
+            fixture.RootGroup, null, second, null);
+        Assert.True(secondImport.IsOk);
+        Assert.Equal(firstImport.Value.Id, secondImport.Value.Id);
+
+        ModelManifestAsset secondManifest = ImportFixture.ReadManifest(secondImport.Value)!;
+        Assert.Equal([prop], secondManifest.Manifest.MeshGuid);
+        foreach (Guid id in made)
+        {
+            Assert.Equal(secondManifest.Imported.Contains(id), fixture.Db.GetInstance(id) != null);
+        }
+
+        Assert.NotNull(fixture.Db.GetInstance(prop));
+        Assert.NotNull(fixture.Db.GetInstance(notes.Id));
+        Assert.NotNull(fixture.Db.GetInstance(firstImport.Value.Id));
+    }
+
+    /// A manifest written before imports recorded what they made: a re-import still removes the
+    /// meshes and materials it lists and the new one does not.
+    [Fact]
+    public void ReImportingOverAnOlderManifestRemovesWhatItListedAndNoLongerHas()
+    {
+        using ImportFixture fixture = new ImportFixture("scratch_model_reimport_older");
+        string dropped = fixture.WriteDroppedFile("character.glb", "x");
+        ModelFileImporter importer = new ModelFileImporter();
+
+        LoadedModel first = new LoadedModel();
+        ModelFixture.Character(first.Model);
+        Result<Instance> firstImport = importer.Import(dropped, fixture.Context,
+            fixture.RootGroup, null, first, null);
+        Assert.True(firstImport.IsOk);
+        ModelManifestAsset older = ImportFixture.ReadManifest(firstImport.Value)!;
+        older.Imported.Clear();
+        Assert.True(firstImport.Value.WriteObject(older).IsOk);
+        Guid body = older.Manifest.MeshGuid[0];
+        Guid prop = older.Manifest.MeshGuid[1];
+        Guid skin = older.Manifest.MaterialGuid[0];
+
+        LoadedModel second = new LoadedModel();
+        PropOnly(second.Model);
+        Assert.True(importer.Import(dropped, fixture.Context, fixture.RootGroup, null, second,
+            null).IsOk);
+
+        Assert.Null(fixture.Db.GetInstance(body));
+        Assert.Null(fixture.Db.GetInstance(skin));
+        Assert.NotNull(fixture.Db.GetInstance(prop));
+    }
+
+    /// The character with its body gone: the prop alone, unmaterialled, on one node.
+    private static void PropOnly(Models.Model model)
+    {
+        model.Name = "character";
+        ModelMesh mesh = MeshFixture.Row("Prop", 10.0f, 3, [0, 1, 2]);
+        mesh.AddPart(new ModelMeshPart(0, 3, 0));
+        _ = model.AddMesh(mesh);
+        _ = model.AddBone(new ModelBone
+        {
+            Name = "PropNode",
+            MeshIndex = 0,
+        });
+        model.CalculateBounds();
     }
 
     /// A model whose material is named like the model itself (a kit's Gem_Blue.gltf has a material
