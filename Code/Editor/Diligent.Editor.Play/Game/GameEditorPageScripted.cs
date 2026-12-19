@@ -29,6 +29,7 @@ public sealed partial class GameEditorPage
     {
         DropScriptedInput();
         m_scripted = source;
+        m_scripted.PointerArea = m_viewportSource.PointerArea;
         m_scriptedStart = RunTime;
         m_scriptedEnding = false;
         m_scriptedReleased = false;
@@ -79,6 +80,10 @@ public sealed partial class GameEditorPage
             return;
         }
 
+        // The script stands in for the viewport, so its pointer moves over the same area: the
+        // game's content, in the render resolution's pixels its mouse moves are given in, which
+        // follows the tab's resolution as it changes.
+        m_scripted.PointerArea = m_viewportSource.PointerArea;
         if (!m_scriptedEnding)
         {
             m_scripted.Advance(RunTime - m_scriptedStart);

@@ -12,10 +12,12 @@ using Diligent.Engine.Render;
 using Diligent.Engine.Run;
 using Diligent.Graphics;
 using Diligent.GUI;
+using Diligent.Input;
 using Diligent.Resource;
 using Diligent.Runtime;
 using Diligent.Runtime.Client;
 using Diligent.Shell;
+using Diligent.Shell.Null;
 using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
@@ -130,6 +132,38 @@ public class GamePageTests
         Assert.True(phone.Checked);
         Assert.True(bed.Page.PhonePreview);
         Assert.True(bed.Store.Find<GamePageSettings>()!.PhonePreview);
+    }
+
+    /// A playtest's script stands in for the view: its pointer moves over the game's content, in
+    /// the render resolution's pixels pie_run's mouse moves are given in, and follows the tab's
+    /// resolution when it changes. It had no area, so a scripted game never had a pointer.
+    [Fact]
+    public void AScriptedRunsPointerMovesOverTheGamesRenderResolution()
+    {
+        using Bed bed = new Bed("scratch_game_page_scripted_pointer");
+
+        // The user's preview sizes, seeded, give the dropdown sizes of its own.
+        bed.Context.UserEditorSettings = new SettingsStore();
+        List<GameResolutionChoice> fixedSizes = bed.Page.ResolutionChoices()
+            .FindAll(c => (c.Width > 0) && (c.Height > 0));
+        Assert.True(fixedSizes.Count >= 2);
+        Assert.True(bed.Page.SelectResolution(fixedSizes[0].Key));
+
+        Diligent.GUI.Viewport view = bed.Page.View;
+        view.Bind(null, null, new NullInputManager(), 1);
+        view.Place(new Rectangle(0.0f, 0.0f, 640.0f, 360.0f),
+            new Rectangle(0.0f, 0.0f, 640.0f, 360.0f), new Float2(640.0f, 360.0f));
+
+        ScriptedInputSource source = new ScriptedInputSource();
+        bed.Page.BeginScriptedInput(source);
+        Assert.Equal(new Float2(fixedSizes[0].Width, fixedSizes[0].Height), source.PointerArea);
+
+        Assert.True(bed.Page.SelectResolution(fixedSizes[1].Key));
+        view.Place(new Rectangle(0.0f, 0.0f, 640.0f, 360.0f),
+            new Rectangle(0.0f, 0.0f, 640.0f, 360.0f), new Float2(640.0f, 360.0f));
+        bed.Page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        Assert.Equal(new Float2(fixedSizes[1].Width, fixedSizes[1].Height), source.PointerArea);
+        bed.Page.EndScriptedInput();
     }
 
     /// No script debugger: a behaviour is C#, debugged by the debugger attached to the editor, so
