@@ -4,9 +4,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using Diligent.Core;
-using Diligent.PropertyAnimation;
 
-namespace Diligent.Editor.PropertyAnimation;
+namespace Diligent.PropertyAnimation;
 
 /// The reflected-type to track-kind mapping and the animatable-property walk over a component
 /// type: own fields, nested structs recursing with dotted paths, each seed validated against the

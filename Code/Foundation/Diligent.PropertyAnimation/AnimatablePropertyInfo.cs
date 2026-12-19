@@ -1,6 +1,5 @@
-using Diligent.PropertyAnimation;
 
-namespace Diligent.Editor.PropertyAnimation;
+namespace Diligent.PropertyAnimation;
 
 /// One animatable leaf property of a target (a component, a scene's settings): the track seed
 /// (source, target, dotted property path, value kind) that "add track from selection" turns into a
