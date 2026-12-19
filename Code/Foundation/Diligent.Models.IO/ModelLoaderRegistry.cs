@@ -7,13 +7,37 @@ namespace Diligent.Models.IO;
 ///
 /// Loaders are NOT owned: a format library owns its own loader and registers it, which is
 /// what lets the format be a separate module that Models.IO never names.
+///
+/// Registration and dispatch may come from any thread, so the list is locked. A registered
+/// loader is shared: loads on two threads reach the same loader at once, so only a loader
+/// that keeps no state between calls belongs here. A caller that needs a loader of its own
+/// makes one and calls it directly.
 public static class ModelLoaderRegistry
 {
     private static readonly List<IModelLoader> Loaders = [];
+    private static readonly object Guard = new object();
 
-    public static bool HasLoaders => Loaders.Count != 0;
+    public static bool HasLoaders
+    {
+        get
+        {
+            lock (Guard)
+            {
+                return Loaders.Count != 0;
+            }
+        }
+    }
 
-    public static int LoaderCount => Loaders.Count;
+    public static int LoaderCount
+    {
+        get
+        {
+            lock (Guard)
+            {
+                return Loaders.Count;
+            }
+        }
+    }
 
     /// Registers a loader, ignoring one that is already registered so a module brought up
     /// twice does not get consulted twice.
@@ -24,15 +48,18 @@ public static class ModelLoaderRegistry
             return;
         }
 
-        foreach (IModelLoader existing in Loaders)
+        lock (Guard)
         {
-            if (ReferenceEquals(existing, loader))
+            foreach (IModelLoader existing in Loaders)
             {
-                return;
+                if (ReferenceEquals(existing, loader))
+                {
+                    return;
+                }
             }
-        }
 
-        Loaders.Add(loader);
+            Loaders.Add(loader);
+        }
     }
 
     /// Removes a loader.
@@ -42,12 +69,15 @@ public static class ModelLoaderRegistry
     /// assembly is no longer meant to be reachable.
     public static bool Unregister(IModelLoader loader)
     {
-        for (int i = 0; i < Loaders.Count; i++)
+        lock (Guard)
         {
-            if (ReferenceEquals(Loaders[i], loader))
+            for (int i = 0; i < Loaders.Count; i++)
             {
-                Loaders.RemoveAt(i);
-                return true;
+                if (ReferenceEquals(Loaders[i], loader))
+                {
+                    Loaders.RemoveAt(i);
+                    return true;
+                }
             }
         }
 
@@ -55,7 +85,13 @@ public static class ModelLoaderRegistry
     }
 
     /// Forgets every loader. For tests, and for a host tearing everything down.
-    public static void Clear() => Loaders.Clear();
+    public static void Clear()
+    {
+        lock (Guard)
+        {
+            Loaders.Clear();
+        }
+    }
 
     /// Loads a model, picking the loader by the path's extension.
     ///
@@ -67,15 +103,22 @@ public static class ModelLoaderRegistry
 
         ReadOnlySpan<char> extension = GetExtension(path);
 
-        foreach (IModelLoader loader in Loaders)
+        // The loader is picked under the lock and called outside it, so a long load does not
+        // hold up registration or another thread's load.
+        IModelLoader? chosen = null;
+        lock (Guard)
         {
-            if (loader.SupportsExtension(extension))
+            foreach (IModelLoader loader in Loaders)
             {
-                return loader.Load(path, model);
+                if (loader.SupportsExtension(extension))
+                {
+                    chosen = loader;
+                    break;
+                }
             }
         }
 
-        return ModelLoadResult.UnsupportedFormat;
+        return chosen?.Load(path, model) ?? ModelLoadResult.UnsupportedFormat;
     }
 
     /// The extension WITH its dot, or empty when there is none.
