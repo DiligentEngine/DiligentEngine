@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Xunit;
@@ -48,6 +49,20 @@ public class EntityTests
             Assert.False(scene.IsValid(handle));
             Assert.NotEqual(first, handle);
         }
+    }
+
+    /// A handle's hash takes its slot as well as its generation: the live entities of a scene share
+    /// few generations, so a hash of the generation alone puts them all in a handful of buckets.
+    [Fact]
+    public void HandlesOfOneGenerationHashApart()
+    {
+        HashSet<int> hashes = [];
+        for (uint i = 0; i < 64; i++)
+        {
+            _ = hashes.Add(new EntityHandle(i, 1).GetHashCode());
+        }
+
+        Assert.Equal(64, hashes.Count);
     }
 
     private sealed class HandleHolder

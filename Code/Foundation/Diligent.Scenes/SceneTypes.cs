@@ -43,8 +43,7 @@ public readonly struct EntityHandle : IEquatable<EntityHandle>
     public override bool Equals(object? obj) =>
         (obj is EntityHandle other) && Equals(other);
 
-    public override int GetHashCode() =>
-        unchecked((int)(((ulong)Index << 32) | Generation));
+    public override int GetHashCode() => HashCode.Combine(Index, Generation);
 
     public static bool operator ==(EntityHandle a, EntityHandle b) => a.Equals(b);
 
