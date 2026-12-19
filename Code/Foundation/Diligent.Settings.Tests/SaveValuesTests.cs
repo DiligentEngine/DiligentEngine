@@ -58,14 +58,14 @@ public class SaveValuesTests
         Assert.Equal(0, values.Count);
     }
 
-    /// Every setter, a removal and a clear tell the owner when they change something, and only
-    /// then.
+    /// Every setter, a removal and a clear tell the owner the key they change, and only when they
+    /// change it: a clear names each key it removes.
     [Fact]
-    public void AChangeIsReportedToTheOwnerAndNothingElseIs()
+    public void AChangeIsReportedToTheOwnerByItsKeyAndNothingElseIs()
     {
         SaveValues values = new SaveValues();
-        int told = 0;
-        values.SetOnChanged(() => told++);
+        List<string> told = [];
+        values.SetOnChanged(told.Add);
         _ = values.SetInt("a", 1);
         _ = values.SetInt("a", 1);
         _ = values.SetFloat("b", 2.0f);
@@ -73,15 +73,48 @@ public class SaveValuesTests
         _ = values.SetText("d", "e");
         _ = values.SetFloats("f", [1.0f, 2.0f]);
         _ = values.SetFloats("f", [1.0f, 2.0f]);
-        Assert.Equal(5, told);
+        Assert.Equal(["a", "b", "c", "d", "f"], told);
         _ = values.Remove("a");
         _ = values.Remove("a");
-        _ = values.Clear();
-        _ = values.Clear();
-        Assert.Equal(7, told);
+        Assert.Equal(6, told.Count);
+        Assert.Equal("a", told[5]);
+        Assert.True(values.Clear());
+        Assert.False(values.Clear());
+        Assert.Equal(["a", "b", "c", "d", "f", "a", "b", "c", "d", "f"], told);
         values.SetOnChanged(null);
         _ = values.SetInt("g", 3);
-        Assert.Equal(7, told);
+        Assert.Equal(10, told.Count);
+    }
+
+    /// A key made what another store holds: its value copied, of any kind, or removed when the other
+    /// has none; and nothing when it is already the same.
+    [Fact]
+    public void AKeyTakesAnotherStoresValueOrItsAbsence()
+    {
+        SaveValues from = new SaveValues();
+        _ = from.SetInt("i", 4);
+        _ = from.SetText("t", "x");
+        _ = from.SetFloats("l", [1.0f, 2.5f]);
+
+        SaveValues to = new SaveValues();
+        _ = to.SetBool("i", true);
+        _ = to.SetInt("gone", 7);
+        List<string> told = [];
+        to.SetOnChanged(told.Add);
+
+        Assert.True(to.SetFrom(from, "i"));
+        Assert.Equal(4, to.GetInt("i", 0));
+        Assert.True(to.SetFrom(from, "t"));
+        Assert.Equal("x", to.GetText("t", string.Empty));
+        Assert.True(to.SetFrom(from, "l"));
+        List<float> list = [];
+        Assert.True(to.GetFloats("l", list));
+        Assert.Equal([1.0f, 2.5f], list);
+        Assert.True(to.SetFrom(from, "gone"));
+        Assert.False(to.Has("gone"));
+        Assert.False(to.SetFrom(from, "i"), "already the same");
+        Assert.False(to.SetFrom(to, "i"), "a store is already itself");
+        Assert.Equal(["i", "t", "l", "gone"], told);
     }
 
     [Fact]

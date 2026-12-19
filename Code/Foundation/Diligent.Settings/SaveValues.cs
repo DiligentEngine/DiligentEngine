@@ -30,9 +30,10 @@ public sealed class SaveValues : ISerializable
 
     private readonly List<Entry> m_entries = [];
 
-    /// Told of every change a setter makes, so the file holding these values is written: the owner's
-    /// (SaveFile's), and nothing else needs to remember to.
-    private Action? m_onChanged;
+    /// Told of every change a setter makes, by its key, so the file holding these values is written
+    /// and knows which values this run changed: the owner's (SaveFile's), and nothing else needs to
+    /// remember to.
+    private Action<string>? m_onChanged;
 
     public int Count => m_entries.Count;
 
@@ -45,8 +46,9 @@ public sealed class SaveValues : ISerializable
         target.Register(TypeId.Of("Diligent.Settings.SaveValues"), () => new SaveValues());
     }
 
-    /// What a change calls (the owner marking its file); null for none. Replaces any earlier one.
-    public void SetOnChanged(Action? onChanged) => m_onChanged = onChanged;
+    /// What a change calls with the changed key (the owner marking its file); null for none.
+    /// Replaces any earlier one.
+    public void SetOnChanged(Action<string>? onChanged) => m_onChanged = onChanged;
 
     public bool Has(string key) => Find(key) != null;
 
@@ -60,7 +62,7 @@ public sealed class SaveValues : ISerializable
             || (entry.m_bool != value);
         Reset(entry, SaveValueKind.Bool);
         entry.m_bool = value;
-        return Report(changed);
+        return Report(changed, key);
     }
 
     public bool SetInt(string key, int value)
@@ -70,7 +72,7 @@ public sealed class SaveValues : ISerializable
             || (entry.m_int != value);
         Reset(entry, SaveValueKind.Int);
         entry.m_int = value;
-        return Report(changed);
+        return Report(changed, key);
     }
 
     public bool SetFloat(string key, float value)
@@ -80,7 +82,7 @@ public sealed class SaveValues : ISerializable
             || (entry.m_float != value);
         Reset(entry, SaveValueKind.Float);
         entry.m_float = value;
-        return Report(changed);
+        return Report(changed, key);
     }
 
     public bool SetText(string key, string value)
@@ -90,7 +92,7 @@ public sealed class SaveValues : ISerializable
             || !string.Equals(entry.m_text, value, StringComparison.Ordinal);
         Reset(entry, SaveValueKind.Text);
         entry.m_text = value;
-        return Report(changed);
+        return Report(changed, key);
     }
 
     public bool SetFloats(string key, ReadOnlySpan<float> values)
@@ -109,7 +111,7 @@ public sealed class SaveValues : ISerializable
             entry.m_floats.Add(value);
         }
 
-        return Report(changed);
+        return Report(changed, key);
     }
 
     // A value read as another kind than it was written answers the fallback, except that an int
@@ -182,7 +184,7 @@ public sealed class SaveValues : ISerializable
             && string.Equals(m_entries[at].Key, key, StringComparison.Ordinal))
         {
             m_entries.RemoveAt(at);
-            return Report(true);
+            return Report(true, key);
         }
 
         return false;
@@ -192,8 +194,41 @@ public sealed class SaveValues : ISerializable
     public bool Clear()
     {
         bool had = m_entries.Count != 0;
+        List<Entry> removed = [.. m_entries];
         m_entries.Clear();
-        return Report(had);
+        foreach (Entry entry in removed)
+        {
+            _ = Report(true, entry.m_key);
+        }
+
+        return had;
+    }
+
+    /// Makes `key` what it is in `from`: its value copied, or removed when `from` has none. Answers
+    /// whether this changed. How two copies' stores meet: each copy's changed values over the
+    /// other's.
+    public bool SetFrom(SaveValues from, string key)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        if (ReferenceEquals(from, this))
+        {
+            return false;
+        }
+
+        Entry? source = from.Find(key);
+        if (source == null)
+        {
+            return Remove(key);
+        }
+
+        return source.m_kind switch
+        {
+            SaveValueKind.Bool => SetBool(key, source.m_bool),
+            SaveValueKind.Int => SetInt(key, source.m_int),
+            SaveValueKind.Float => SetFloat(key, source.m_float),
+            SaveValueKind.Text => SetText(key, source.m_text),
+            _ => SetFloats(key, System.Runtime.InteropServices.CollectionsMarshal.AsSpan(source.m_floats)),
+        };
     }
 
     public void Serialize(ISerializer ar)
@@ -309,11 +344,11 @@ public sealed class SaveValues : ISerializable
         entry.m_floats.Clear();
     }
 
-    private bool Report(bool changed)
+    private bool Report(bool changed, string key)
     {
         if (changed)
         {
-            m_onChanged?.Invoke();
+            m_onChanged?.Invoke(key);
         }
 
         return changed;

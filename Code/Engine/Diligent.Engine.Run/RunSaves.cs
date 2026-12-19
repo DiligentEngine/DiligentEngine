@@ -55,7 +55,13 @@ public sealed class RunSaves
 
     private bool m_warnedReadOnly;
 
-    public RunSaves() => m_global.Serial = m_nextSerial++;
+    public RunSaves()
+    {
+        m_global.Serial = m_nextSerial++;
+
+        // Every copy of the game shares it: a write keeps what another copy wrote since.
+        m_global.MergesOnWrite = true;
+    }
 
     public string Folder => m_folder;
 
