@@ -234,6 +234,29 @@ public sealed unsafe class SDL3Window : IWindow
 
     public bool IsOpen => m_open;
 
+    public bool IsMaximized
+    {
+        get
+        {
+            if (m_window.IsNull)
+            {
+                return false;
+            }
+
+            return (SDL.SDL_GetWindowFlags(m_window)
+                & SDL.SDL_WINDOW_MAXIMIZED) != 0;
+        }
+    }
+
+    /// SDL keeps the request for a hidden window and applies it when the window shows.
+    public void Maximize()
+    {
+        if (!m_window.IsNull)
+        {
+            SDL.SDL_MaximizeWindow(m_window);
+        }
+    }
+
     public bool IsMinimized
     {
         get

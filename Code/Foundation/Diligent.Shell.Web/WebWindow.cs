@@ -80,6 +80,13 @@ internal sealed unsafe class WebWindow : IWindow, IDisposable
 
     /// A canvas is never minimised; a hidden page stops painting instead, which the frame
     /// callback sees as simply not being called.
+    public bool IsMaximized => false;
+
+    /// The page sizes the canvas.
+    public void Maximize()
+    {
+    }
+
     public bool IsMinimized => false;
 
     public bool IsTextInputActive => m_textInput;

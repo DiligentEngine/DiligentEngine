@@ -44,6 +44,13 @@ public interface IWindow
 
     bool IsOpen { get; }
 
+    /// Whether the window fills its screen's usable room, as the system's maximize leaves it.
+    bool IsMaximized { get; }
+
+    /// Maximizes the window; one created hidden comes up maximized when it shows. A window the
+    /// system sizes (the web's canvas, a phone's activity) is left as it is.
+    void Maximize();
+
     /// Renderers skip a minimized window. A resize is noticed by polling the size rather than by
     /// an event, so there is one way to learn it.
     bool IsMinimized { get; }

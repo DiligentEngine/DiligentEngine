@@ -206,6 +206,12 @@ public class EditorSplashTests
 
         public bool IsOpen => true;
 
+        public bool IsMaximized => false;
+
+        public void Maximize()
+        {
+        }
+
         public bool IsMinimized => false;
 
         public NativeWindow Native => default;

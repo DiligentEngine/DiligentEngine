@@ -19,6 +19,7 @@ public sealed class NullWindow : IWindow
     private int m_y;
     private bool m_open = true;
     private bool m_minimized;
+    private bool m_maximized;
     private bool m_surfaceGone;
     private bool m_hasSafeArea;
     private Rectangle m_safeArea;
@@ -72,6 +73,11 @@ public sealed class NullWindow : IWindow
         m_hasSafeArea ? m_safeArea : new Rectangle(0.0f, 0.0f, PixelWidth, PixelHeight);
 
     public bool IsOpen => m_open;
+
+    public bool IsMaximized => m_maximized;
+
+    /// Recorded: there is no screen to fill.
+    public void Maximize() => m_maximized = true;
 
     public bool IsMinimized => m_minimized;
 
@@ -142,6 +148,9 @@ public sealed class NullWindow : IWindow
     }
 
     public void SetMinimized(bool minimized) => m_minimized = minimized;
+
+    /// The user restoring the window from maximized, or maximizing it.
+    public void SetMaximized(bool maximized) => m_maximized = maximized;
 }
 
 /// Where text is being typed, as SetTextInputArea was told it.
