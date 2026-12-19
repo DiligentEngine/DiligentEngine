@@ -15,6 +15,9 @@ Sky Hopper is built through the engine editor's MCP tools (open the project with
 - `environment.py`: the environment profile the five levels are lit and drawn by (Profiles), the
   sky among it. Each level's environment record names the profile and takes everything from it, so
   a project built again draws the engine's default sky until this runs.
+- `fonts.py`: the GUI's two fonts as the game draws them: Roboto-Bold and Lilita One as distance
+  fields, sharp from the 14 pixel hints to the 84 pixel title, and Lilita One under the family the
+  sheet names. Run it after importing the fonts and before `settings.py`.
 - `settings.py`: the project's startup settings, looked up by name: the first scene, the run
   behaviour, the GUI's fonts, and the 1280x720 letterboxed render target.
 - `codeids.py`: every asset id the game's code names, written into

@@ -10,7 +10,7 @@
 		<object>
 			<string name="fileName">Fonts/Roboto-Bold.ttf</string>
 			<string name="family">Roboto-Bold</string>
-			<i32 name="mode">0</i32>
+			<i32 name="mode">1</i32>
 			<array name="sizes" count="10">
 				<f32>10</f32>
 				<f32>11</f32>

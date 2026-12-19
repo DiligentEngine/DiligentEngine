@@ -9,8 +9,8 @@
 	<object name="payload">
 		<object>
 			<string name="fileName">Fonts/LilitaOne-Regular.ttf</string>
-			<string name="family">LilitaOne-Regular</string>
-			<i32 name="mode">0</i32>
+			<string name="family">Lilita One</string>
+			<i32 name="mode">1</i32>
 			<array name="sizes" count="10">
 				<f32>10</f32>
 				<f32>11</f32>
