@@ -12,7 +12,9 @@ namespace Diligent.Editor.Mcp;
 
 /// save_list, save_read, save_write and save_delete: play in editor's saves for the open project
 /// (its Editor/&lt;project&gt;.saves folder: the global store and the slots), so a test save (a story
-/// set just before a beat) is written by a tool, not by hand. A store's values are typed, each
+/// set just before a beat) is written by a tool, not by hand. A game with player profiles keeps each
+/// player's slots apart (`player`, the key the game gives Saves.SetPlayer); the global store is every
+/// player's. A store's values are typed, each
 /// `{key, kind, value}` with kind bool, int, float, text or floats. The writes are refused on the
 /// editor host while a Game tab plays, since its run would write over them as it stops; the headless
 /// host has no Game tab. A player's saves (in the user data directory) are never touched.
@@ -23,17 +25,23 @@ public static class SaveTools
 
     private static readonly string[] KindNames = ["bool", "int", "float", "text", "floats"];
 
+    private const string PlayerDescription =
+        "the player whose slots these are (the key the game gives Saves.SetPlayer); none: the folder's own slots";
+
     public static void Register(McpServer server, ProjectSession session)
     {
         ArgumentNullException.ThrowIfNull(server);
+        SchemaBuilder listSchema = new SchemaBuilder();
+        _ = listSchema.Str("player", PlayerDescription);
         server.RegisterTool("save_list",
-            "Play in editor's saves for the open project (its Editor/<project>.saves folder; a player's are never touched): the global store (`global`: whether it exists, `savedAt` in Unix seconds) and each slot (`slots`: `name`, `savedAt`, 0 for never saved), the slot saved last first, as Saves.Slots orders them. save_read shows a store's values.",
-            new SchemaBuilder().Build(), ToolAnnotations.ReadOnly,
+            "Play in editor's saves for the open project (its Editor/<project>.saves folder; a player's are never touched): the global store (`global`: whether it exists, `savedAt` in Unix seconds), every player with slots of their own (`players`, the keys the game gave Saves.SetPlayer), and the slots of `player`, or the folder's own without it (`slots`: `name`, `savedAt`, 0 for never saved), the slot saved last first, as Saves.Slots orders them. save_read shows a store's values.",
+            listSchema.Build(), ToolAnnotations.ReadOnly,
             (JsonValue arguments, JsonValue outResult, out string outError) =>
-                ToolOutcomes.From(List(session, outResult, out outError)));
+                ToolOutcomes.From(List(session, arguments, outResult, out outError)));
 
         SchemaBuilder readSchema = new SchemaBuilder();
         _ = readSchema.Str("slot", "a slot's name; none: the global store");
+        _ = readSchema.Str("player", PlayerDescription);
         server.RegisterTool("save_read",
             "One of play in editor's save stores: `slot` (a slot's name) or none for the global store. Returns `exists`, `savedAt` (Unix seconds, 0 for never saved) and `values`, each `{key, kind, value}` (kind bool, int, float, text or floats) as save_write takes them. A dialogue plugin's flags are `flag.<name>` bools in the store the game gives it.",
             readSchema.Build(), ToolAnnotations.ReadOnly,
@@ -42,6 +50,7 @@ public static class SaveTools
 
         SchemaBuilder writeSchema = new SchemaBuilder();
         _ = writeSchema.Str("slot", "a slot's name; none: the global store");
+        _ = writeSchema.Str("player", PlayerDescription);
         _ = writeSchema.Boolean("clear", "empty the store's values first");
         _ = writeSchema.Arr("remove", "string", "keys to take out");
         _ = writeSchema.Arr("values", "object", "{key, kind, value} to set");
@@ -53,15 +62,17 @@ public static class SaveTools
 
         SchemaBuilder deleteSchema = new SchemaBuilder();
         _ = deleteSchema.Str("slot", "the slot to delete");
+        _ = deleteSchema.Str("player", "the player whose slot it is; without `slot`, every slot of that player");
         _ = deleteSchema.Boolean("all", "delete the whole saves folder");
         server.RegisterTool("save_delete",
-            "Deletes one of play in editor's saves: `slot` (a slot's name), or `all` (true) for the whole saves folder (the global store, with the player's bindings, and every slot): a new game. Refused while a Game tab plays. Returns whether there was anything to delete.",
+            "Deletes one of play in editor's saves: `slot` (a slot's name, of `player` when given), `player` alone for every slot of that player, or `all` (true) for the whole saves folder (the global store, with the player's bindings, and every player's slots): a new game. Refused while a Game tab plays. Returns whether there was anything to delete.",
             deleteSchema.Build(), ToolAnnotations.Deletes,
             (JsonValue arguments, JsonValue outResult, out string outError) =>
                 ToolOutcomes.From(Delete(session, arguments, outResult, out outError)));
     }
 
-    private static bool List(ProjectSession session, JsonValue outResult, out string outError)
+    private static bool List(ProjectSession session, JsonValue arguments, JsonValue outResult,
+        out string outError)
     {
         outError = string.Empty;
         if (!session.IsOpen)
@@ -71,11 +82,33 @@ public static class SaveTools
         }
 
         string folder = session.Project!.PlaySavesFolder();
+        if (!PlayerOf(arguments, out string player, out outError))
+        {
+            return false;
+        }
+
         RunSaves saves = new RunSaves();
 
         // Reads only: nothing is written unless flushed.
         saves.Open(folder);
+        if (!saves.SetPlayer(player))
+        {
+            outError = string.Create(CultureInfo.InvariantCulture,
+                $"the player '{player}''s slots cannot be reached (see the log)");
+            return false;
+        }
+
         outResult.Set("folder", JsonValue.MakeString(folder));
+        List<string> keys = [];
+        saves.Players(keys);
+        JsonValue players = JsonValue.MakeArray();
+        foreach (string key in keys)
+        {
+            players.Add(JsonValue.MakeString(key));
+        }
+
+        outResult.Set("players", players);
+        outResult.Set("player", JsonValue.MakeString(player));
         JsonValue global = JsonValue.MakeObject();
         global.Set("exists",
             JsonValue.MakeBool(FileSystem.FileExists(RunSaves.GlobalFile(folder))));
@@ -217,8 +250,28 @@ public static class SaveTools
         JsonValue? slot = arguments.Get("slot");
         if ((slot == null) || slot.IsNull)
         {
-            outError = "give `slot` (a slot's name), or `all` for the whole saves folder";
-            return false;
+            if (!PlayerOf(arguments, out string player, out outError))
+            {
+                return false;
+            }
+
+            if (player.Length == 0)
+            {
+                outError = "give `slot` (a slot's name), `player` for every slot of a player, or `all` for the whole saves folder";
+                return false;
+            }
+
+            string playerFolder = RunSaves.PlayerFolder(folder, player);
+            bool hadPlayer = FileSystem.DirectoryExists(playerFolder);
+            if (hadPlayer && !FileSystem.RemoveDirectoryRecursive(playerFolder))
+            {
+                outError = string.Create(CultureInfo.InvariantCulture,
+                    $"could not delete '{playerFolder}'");
+                return false;
+            }
+
+            outResult.Set("deleted", JsonValue.MakeBool(hadPlayer));
+            return true;
         }
 
         if (!StoreFile(folder, arguments, out string file, out outError))
@@ -280,7 +333,36 @@ public static class SaveTools
             return false;
         }
 
-        outFile = RunSaves.SlotFile(folder, name);
+        if (!PlayerOf(arguments, out string player, out outError))
+        {
+            return false;
+        }
+
+        outFile = RunSaves.SlotFile(
+            (player.Length == 0) ? folder : RunSaves.PlayerFolder(folder, player), name);
+        return true;
+    }
+
+    /// The `player` a call names (folded), empty for none; the reason when it breaks the key's rule.
+    private static bool PlayerOf(JsonValue arguments, out string outPlayer, out string outError)
+    {
+        outPlayer = string.Empty;
+        outError = string.Empty;
+        JsonValue? player = arguments.Get("player");
+        if ((player == null) || player.IsNull || (player.IsString && (player.AsString().Length == 0)))
+        {
+            return true;
+        }
+
+        string key = player.AsString();
+        if (!RunSaves.IsSlotName(key))
+        {
+            outError = string.Create(CultureInfo.InvariantCulture,
+                $"`player` '{key}' is not a player's key (1 to 32 letters, digits, '-' and '_')");
+            return false;
+        }
+
+        outPlayer = RunSaves.FoldSlotName(key);
         return true;
     }
 
