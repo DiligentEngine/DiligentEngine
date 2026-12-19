@@ -530,10 +530,14 @@ public sealed class ModelFileImporter : IFileImporter
             }
         }
 
+        // What an earlier import of this model wrote, which a re-import keeps the user's changes
+        // against and removes what it no longer makes by.
+        ModelManifestAsset? before = PreviousManifest(modelGroup, stem);
+
         if (opt.ImportMaterials)
         {
-            ModelImportMaterials.Import(model, modelGroup, textureGuids, alphaCopies, manifest,
-                claimed, deferredWrites, opt);
+            ModelImportMaterials.Import(model, modelGroup, textureGuids, alphaCopies, manifestAsset,
+                before, claimed, deferredWrites, opt, fileName);
         }
 
         if (opt.ImportAnimations)
@@ -567,8 +571,6 @@ public sealed class ModelFileImporter : IFileImporter
                 manifestAsset.Imported.Add(made.Id);
             }
         }
-
-        ModelManifestAsset? before = PreviousManifest(modelGroup, stem);
 
         // A previous import's manifest is reused (its guid survives a re-import); a different type
         // squatting the name (an import from before the name was reserved) keeps its instance, and

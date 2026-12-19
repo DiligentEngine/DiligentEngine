@@ -35,6 +35,12 @@ public sealed partial class ModelManifestAsset : Asset
     [Appended]
     public List<Guid> Imported = [];
 
+    /// Parallel to the manifest's materials: a hash of each material's file as the import wrote
+    /// it, nought for none. A re-import keeps a material whose file no longer matches, which is
+    /// one the user has changed since (its shader, its values), and refreshes one that does.
+    [Appended]
+    public List<ulong> MaterialWritten = [];
+
     /// A .gltf's sidecars, which sit beside it and move with it; a .glb holds its own.
     public override void CompanionFiles(string fileOnDisk, List<string> outFiles)
     {

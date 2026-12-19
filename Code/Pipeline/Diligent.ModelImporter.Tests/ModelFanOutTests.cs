@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
+using Diligent.Materials.Pipeline;
 using Diligent.Models;
 using Diligent.Textures.Pipeline;
 using Xunit;
@@ -224,6 +225,77 @@ public sealed class ModelFanOutTests
         Assert.Null(fixture.Db.GetInstance(body));
         Assert.Null(fixture.Db.GetInstance(skin));
         Assert.NotNull(fixture.Db.GetInstance(prop));
+    }
+
+    /// A material the user changed after the import (its shader, its values) is kept by a
+    /// re-import, where it was reset to the import's; one left as the import wrote it takes what
+    /// the file says now. A manifest from before imports recorded what they wrote keeps a material
+    /// whose shader someone chose.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ReImportingKeepsAMaterialChangedSinceAndRefreshesOneThatWasNot(bool olderManifest)
+    {
+        using ImportFixture fixture = new ImportFixture(
+            olderManifest ? "scratch_model_reimport_mat_older" : "scratch_model_reimport_mat");
+        string dropped = fixture.WriteDroppedFile("character.glb", "x");
+        ModelFileImporter importer = new ModelFileImporter();
+
+        LoadedModel first = new LoadedModel();
+        ModelFixture.Character(first.Model);
+        Result<Instance> firstImport = importer.Import(dropped, fixture.Context,
+            fixture.RootGroup, null, first, null);
+        Assert.True(firstImport.IsOk);
+        ModelManifestAsset manifest = ImportFixture.ReadManifest(firstImport.Value)!;
+        Instance material = fixture.Db.GetInstance(manifest.Manifest.MaterialGuid[0])!;
+        string importedShader = ((MaterialAsset)material.ReadObject()!).Source.ShaderName;
+        if (olderManifest)
+        {
+            manifest.MaterialWritten.Clear();
+            Assert.True(firstImport.Value.WriteObject(manifest).IsOk);
+        }
+
+        // Left as written, it follows the file: the second import's colour reaches it.
+        LoadedModel recoloured = new LoadedModel();
+        ModelFixture.Character(recoloured.Model);
+        recoloured.Model.Materials[0].BaseColorFactor = new Float4(1, 0, 0, 1);
+        Assert.True(importer.Import(dropped, fixture.Context, fixture.RootGroup, null,
+            recoloured, null).IsOk);
+        MaterialAsset refreshed = (MaterialAsset)material.ReadObject()!;
+        Assert.Equal(importedShader, refreshed.Source.ShaderName);
+        Assert.Equal(new Float4(1, 0, 0, 1), BaseColor(refreshed));
+
+        // Changed by the user: a shader of their choosing. A re-import keeps it, values and all.
+        refreshed.Source.ShaderName = "unlit";
+        Assert.True(material.WriteObject(refreshed).IsOk);
+        if (olderManifest)
+        {
+            ModelManifestAsset again = ImportFixture.ReadManifest(firstImport.Value)!;
+            again.MaterialWritten.Clear();
+            Assert.True(firstImport.Value.WriteObject(again).IsOk);
+        }
+
+        LoadedModel third = new LoadedModel();
+        ModelFixture.Character(third.Model);
+        Assert.True(importer.Import(dropped, fixture.Context, fixture.RootGroup, null, third,
+            null).IsOk);
+        MaterialAsset kept = (MaterialAsset)material.ReadObject()!;
+        Assert.Equal("unlit", kept.Source.ShaderName);
+        Assert.Equal(new Float4(1, 0, 0, 1), BaseColor(kept));
+        Assert.Equal(material.Id,
+            ImportFixture.ReadManifest(firstImport.Value)!.Manifest.MaterialGuid[0]);
+    }
+
+    /// A material's base colour, from its uniform defaults.
+    private static Float4 BaseColor(MaterialAsset asset)
+    {
+        int index = asset.Source.PropertyNames.IndexOf("BaseColor");
+        Assert.True(index >= 0);
+        int offset = (int)asset.Source.PropertyOffsets[index];
+        byte[] bytes = [.. asset.Source.UniformDefaults];
+        return new Float4(BitConverter.ToSingle(bytes, offset),
+            BitConverter.ToSingle(bytes, offset + 4), BitConverter.ToSingle(bytes, offset + 8),
+            BitConverter.ToSingle(bytes, offset + 12));
     }
 
     /// The character with its body gone: the prop alone, unmaterialled, on one node.
