@@ -406,7 +406,8 @@ public sealed class SceneViewport
         }
 
         m_capture.Record(host.Graphics.Raw, frame.Encoder, m_view.ColorTexture,
-            m_view.ColorFormat, m_captureWidth, m_captureHeight, ResourceState.ShaderRead);
+            m_view.ColorFormat, m_captureWidth, m_captureHeight, ResourceState.ShaderRead,
+            frame.Fence, frame.FenceValue);
         m_cleanCapture = false;
     }
 
@@ -518,7 +519,7 @@ public sealed class SceneViewport
 
         if (host?.Graphics?.Raw != null)
         {
-            CompleteCapture(host);
+            m_capture.Finish(host.Graphics.Raw);
             m_capture.Release(host.Graphics.Raw);
         }
     }

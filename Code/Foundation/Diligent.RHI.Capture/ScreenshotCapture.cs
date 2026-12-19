@@ -235,6 +235,16 @@ public sealed unsafe class ScreenshotCapture
     /// Consumes the recording. The image is filled as well so a test can look at it.
     public Result Complete(IDevice device, Imaging.Image outImage)
     {
+        Result read = ReadPixels(device, outImage);
+        return read.IsOk ? Save(outImage, Path) : read;
+    }
+
+    /// The first half of Complete, the part that needs the device: maps the readback once the GPU
+    /// has finished the copy, and unpacks it into outImage as RGBA8, turned back to the window as
+    /// it shows. Consumes the recording. Save writes the image, and need not run on the thread
+    /// that owns the device.
+    public Result ReadPixels(IDevice device, Imaging.Image outImage)
+    {
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(outImage);
 
@@ -274,15 +284,23 @@ public sealed unsafe class ScreenshotCapture
         }
 
         outImage.ReplaceData(width, height, PixelFormat.RGBA8, CollectionsMarshal.AsSpan(pixels));
-        Result saved = ImageIO.SaveImage(outImage, Path, ImageFileFormat.PNG);
+        return Result.Ok;
+    }
+
+    /// The second half of Complete: writes `image` as the PNG at `path`, and logs the outcome.
+    public static Result Save(Imaging.Image image, string path)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+
+        Result saved = ImageIO.SaveImage(image, path, ImageFileFormat.PNG);
         if (saved.IsOk)
         {
             GlobalLogger.Log(LogLevel.Information,
-                $"Screenshot: wrote '{Path}' ({width}x{height})");
+                $"Screenshot: wrote '{path}' ({image.Width}x{image.Height})");
         }
         else
         {
-            GlobalLogger.Log(LogLevel.Error, $"Screenshot: could not write '{Path}'");
+            GlobalLogger.Log(LogLevel.Error, $"Screenshot: could not write '{path}'");
         }
 
         return saved;

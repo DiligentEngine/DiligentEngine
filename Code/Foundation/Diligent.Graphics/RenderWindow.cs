@@ -293,6 +293,10 @@ public sealed class RenderWindow : IDisposable
         frame.WindowHeight = swaps ? frame.Width : frame.Height;
         frame.Encoder = encoder;
         frame.Pool = m_pools[(int)frameIndex];
+
+        // EndFrame signals the slot's next value.
+        frame.Fence = m_fences[(int)frameIndex];
+        frame.FenceValue = m_fenceValues[(int)frameIndex] + 1;
         frame.Backbuffer = m_swapChain.CurrentTexture;
         frame.BackbufferView = m_swapChain.CurrentTextureView;
         frame.BackbufferAlternateView = m_swapChain.CurrentAlternateTextureView;

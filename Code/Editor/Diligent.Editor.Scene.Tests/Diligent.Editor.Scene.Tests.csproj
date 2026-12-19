@@ -25,6 +25,7 @@
     <ProjectReference Include="..\..\Foundation\Diligent.Xml\Diligent.Xml.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
   </ItemGroup>
 
 </Project>

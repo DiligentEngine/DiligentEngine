@@ -534,7 +534,7 @@ public sealed partial class GameEditorPage : UIEditorPage, IPieInstancePage, IGa
         {
             m_capture.Record(host.Graphics.Raw, frame.Encoder, m_viewport.ColorTexture,
                 m_viewport.ColorFormat, m_captureWidth, m_captureHeight, Diligent.RHI.ResourceState.ShaderRead,
-                m_captureX, m_captureY, m_renderWidth, m_renderHeight);
+                frame.Fence, frame.FenceValue, m_captureX, m_captureY, m_renderWidth, m_renderHeight);
         }
     }
 
@@ -561,9 +561,9 @@ public sealed partial class GameEditorPage : UIEditorPage, IPieInstancePage, IGa
         m_applicationRun = null;
         if (m_host.Graphics != null)
         {
-            // A copy recorded last frame completes first: freeing its buffer in flight is the
-            // device's error (the scene viewport's, 2026-10-25).
-            m_capture.Complete(m_host.Graphics.Raw);
+            // A copy in flight completes first: freeing its buffer in flight is the device's
+            // error (the scene viewport's, 2026-10-25).
+            m_capture.Finish(m_host.Graphics.Raw);
 
             // The readback buffer, while the device lives.
             m_capture.Release(m_host.Graphics.Raw);
