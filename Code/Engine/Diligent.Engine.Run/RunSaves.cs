@@ -16,6 +16,10 @@ namespace Diligent.Engine.Run;
 /// writing, and the slots read for a menu. The host names the folder (the player in the user data
 /// directory, a Game tab in the project's Editor/ folder). One per run; the run registers it.
 ///
+/// A game with player profiles keeps each player's slots apart (`players/&lt;key&gt;/`, SetPlayer):
+/// the slot calls reach the player set, and the global store is still the one every player shares,
+/// where the game keeps its list of players. With no player set the slots are the folder's own.
+///
 /// THE BEEF'S `SavesFacade` IS HERE, by decision 35: it forwarded every call to this object and
 /// turned a handle into the `SaveStore` a script held. The store accessors below are that half, and
 /// the type does not come. Its `Flush` also guarded on there being a saves folder, which reads
@@ -27,6 +31,14 @@ public sealed class RunSaves
     private const string SlotPrefix = "slot-";
     private const string SlotSuffix = ".save.xml";
     private const int SlotNameMax = 32;
+    private const string PlayersFolderName = "players";
+
+    /// The longest name a whole-file write's temporary adds to a slot's path:
+    /// ".&lt;process&gt;-&lt;n&gt;.tmp", each number up to ten digits.
+    private const int TemporarySuffixMax = 26;
+
+    /// Windows' MAX_PATH less its terminator: a longer path fails to open there.
+    private const int WindowsPathMax = 259;
 
     private readonly SaveFile m_global = new SaveFile();
 
@@ -39,6 +51,14 @@ public sealed class RunSaves
         StringComparer.Ordinal);
 
     private string m_folder = string.Empty;
+
+    /// The player whose slots these are (folded), empty for the slots outside any player.
+    private string m_player = string.Empty;
+
+    /// A player was set in this run: a slot opened outside any player since is worth a warning.
+    private bool m_playersUsed;
+
+    private bool m_warnedNoPlayer;
 
     private SaveFile? m_slot;
 
@@ -64,6 +84,14 @@ public sealed class RunSaves
     }
 
     public string Folder => m_folder;
+
+    /// The player whose slots the slot calls reach (folded), empty for the slots outside any
+    /// player.
+    public string Player => m_player;
+
+    /// The longest path a slot's file may have: a player whose slots would be longer is refused.
+    /// Windows' limit there, none elsewhere; tests set their own.
+    public int PathLimit { get; set; } = OperatingSystem.IsWindows() ? WindowsPathMax : int.MaxValue;
 
     public SaveFile Global => m_global;
 
@@ -114,7 +142,107 @@ public sealed class RunSaves
     public static string SlotFile(string folder, string name) =>
         Core.IO.Path.Join(folder, $"{SlotPrefix}{FoldSlotName(name)}{SlotSuffix}");
 
+    /// The folder of a player's slots in a saves folder (`player` folded and a slot name): one
+    /// beside the global store, which every player shares.
+    public static string PlayerFolder(string folder, string player) =>
+        Core.IO.Path.Join(Core.IO.Path.Join(folder, PlayersFolderName), FoldSlotName(player));
+
     public void SetClock(Func<long>? clock) => m_clock = clock;
+
+    /// Makes the slot calls reach `player`'s slots, in a folder of their own; the global store stays
+    /// the one every player shares. The key is the game's own for the player (a profile's id it
+    /// made, such as a GUID without its dashes), named by the slot names' rule: 1 to 32 letters,
+    /// digits, '-' and '_', case not counting. Empty returns to the slots outside any player.
+    ///
+    /// The open slot is written first by its rule and let go, and every slot read and time is
+    /// forgotten, so nothing of one player's reaches another's menu. False, and the player as it
+    /// was, when the key breaks the rule, there is no folder, or the player's slot files would be
+    /// longer than this platform opens.
+    public bool SetPlayer(string player)
+    {
+        string folded = string.Empty;
+        if (!string.IsNullOrEmpty(player))
+        {
+            if (!CheckSlotName(player, "SetPlayer", out folded))
+            {
+                return false;
+            }
+
+            string longest = SlotFile(PlayerFolder(m_folder, folded), new string('x', SlotNameMax));
+            if (!Core.IO.Path.IsAbsolute(longest))
+            {
+                longest = Core.IO.Path.Join(CurrentDirectory, longest);
+            }
+
+            if (longest.Length + TemporarySuffixMax > PathLimit)
+            {
+                GlobalLogger.Log(LogLevel.Warning,
+                    $"Save: SetPlayer: the player's slot files would be too long for this system to open ('{longest}', {longest.Length + TemporarySuffixMax} characters with a write's temporary, over {PathLimit}); keep the game's saves in a shorter folder");
+                return false;
+            }
+        }
+
+        if (string.Equals(m_player, folded, StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        LetGoOfSlot(true);
+        m_reads.Clear();
+        m_times.Clear();
+        m_player = folded;
+        m_playersUsed |= folded.Length != 0;
+        return true;
+    }
+
+    /// Every player with a slots folder (folded keys), in order, into `outPlayers`.
+    public void Players(List<string> outPlayers)
+    {
+        ArgumentNullException.ThrowIfNull(outPlayers);
+
+        outPlayers.Clear();
+        if (m_folder.Length == 0)
+        {
+            return;
+        }
+
+        _ = ListDirectory(Core.IO.Path.Join(m_folder, PlayersFolderName), (entry, isDirectory) =>
+        {
+            string name = entry.ToString();
+            if (isDirectory && IsSlotName(name)
+                && string.Equals(FoldSlotName(name), name, StringComparison.Ordinal))
+            {
+                outPlayers.Add(name);
+            }
+        });
+        outPlayers.Sort(StringComparer.Ordinal);
+    }
+
+    /// Deletes a player's slots, their folder and all. Refused for the player set now (set
+    /// another first); false when there was none.
+    public bool DeletePlayer(string player)
+    {
+        if (!CheckSlotName(player, "DeletePlayer", out string folded))
+        {
+            return false;
+        }
+
+        if (string.Equals(m_player, folded, StringComparison.Ordinal))
+        {
+            GlobalLogger.Log(LogLevel.Warning,
+                $"Save: DeletePlayer: '{folded}' is the player set now; set another first");
+            return false;
+        }
+
+        string path = PlayerFolder(m_folder, folded);
+        bool deleted = DirectoryExists(path) && RemoveDirectoryRecursive(path);
+        if (deleted)
+        {
+            PersistUserData();
+        }
+
+        return deleted;
+    }
 
     /// Names the saves folder and reads the global store from it; any slot open or read before is
     /// let go, unwritten. An empty folder keeps the global store for the run only, and has no
@@ -123,6 +251,9 @@ public sealed class RunSaves
     {
         m_slot = null;
         m_slotName = string.Empty;
+        m_player = string.Empty;
+        m_playersUsed = false;
+        m_warnedNoPlayer = false;
         m_reads.Clear();
         m_times.Clear();
         m_folder = folder ?? string.Empty;
@@ -142,6 +273,14 @@ public sealed class RunSaves
         if (!CheckSlotName(name, "OpenSlot", out string folded))
         {
             return default;
+        }
+
+        if (m_playersUsed && (m_player.Length == 0) && !m_warnedNoPlayer)
+        {
+            // Most likely a game with players that forgot to set one again.
+            m_warnedNoPlayer = true;
+            GlobalLogger.Log(LogLevel.Warning,
+                $"Save: OpenSlot: '{folded}' opens outside any player, though this run has set one; SetPlayer chooses whose slots these are");
         }
 
         if ((m_slot != null) && string.Equals(m_slotName, folded, StringComparison.Ordinal))
@@ -222,7 +361,7 @@ public sealed class RunSaves
         }
 
         List<string> found = [];
-        _ = ListDirectory(m_folder, (entry, isDirectory) =>
+        _ = ListDirectory(SlotFolder(), (entry, isDirectory) =>
         {
             if (!isDirectory && entry.StartsWith(SlotPrefix, StringComparison.Ordinal)
                 && entry.EndsWith(SlotSuffix, StringComparison.Ordinal)
@@ -305,34 +444,56 @@ public sealed class RunSaves
     /// Copies `from` over `to` (made or replaced), keeping its saved time. The open slot as `from`
     /// is written first when it is written as it plays (one written at save points is copied as it
     /// was last saved). Refused onto the open slot: its next write would undo the copy.
-    public bool CopySlot(string from, string to)
+    public bool CopySlot(string from, string to) => CopySlot(from, to, m_player, "CopySlot");
+
+    /// Copies `fromPlayer`'s slot `from` over the slot `to` of the player set now (empty for the
+    /// slots outside any player): a game taking slots made before it had players into a player's.
+    /// The same rules as CopySlot.
+    public bool CopySlotFromPlayer(string fromPlayer, string from, string to)
     {
-        if (!CheckSlotName(from, "CopySlot", out string source)
-            || !CheckSlotName(to, "CopySlot", out string target))
+        string player = string.Empty;
+        if (!string.IsNullOrEmpty(fromPlayer)
+            && !CheckSlotName(fromPlayer, "CopySlotFromPlayer", out player))
         {
             return false;
         }
+
+        return CopySlot(from, to, player, "CopySlotFromPlayer");
+    }
+
+    private bool CopySlot(string from, string to, string fromPlayer, string call)
+    {
+        if (!CheckSlotName(from, call, out string source)
+            || !CheckSlotName(to, call, out string target))
+        {
+            return false;
+        }
+
+        bool samePlayer = string.Equals(fromPlayer, m_player, StringComparison.Ordinal);
+        string sourcePath = SlotFile(
+            (fromPlayer.Length == 0) ? m_folder : PlayerFolder(m_folder, fromPlayer), source);
 
         if ((m_slot != null) && string.Equals(m_slotName, target, StringComparison.Ordinal))
         {
             GlobalLogger.Log(LogLevel.Warning,
-                $"Save: CopySlot: '{target}' is the open slot, and its next write would undo the copy; close it first");
+                $"Save: {call}: '{target}' is the open slot, and its next write would undo the copy; close it first");
             return false;
         }
 
-        if (string.Equals(source, target, StringComparison.Ordinal))
+        if (samePlayer && string.Equals(source, target, StringComparison.Ordinal))
         {
             return HasSlot(source);
         }
 
-        if ((m_slot != null) && string.Equals(m_slotName, source, StringComparison.Ordinal)
+        if (samePlayer && (m_slot != null)
+            && string.Equals(m_slotName, source, StringComparison.Ordinal)
             && (m_slotWrites == SlotWrites.AsItPlays))
         {
             _ = m_slot.Flush(Now);
         }
 
         List<byte> bytes = [];
-        if (ReadFile(SlotPath(source), bytes).IsError)
+        if (ReadFile(sourcePath, bytes).IsError)
         {
             return false;
         }
@@ -341,11 +502,12 @@ public sealed class RunSaves
 
         // The copy's time is the source's, read when next asked.
         ForgetTime(target);
+        _ = CreateDirectory(SlotFolder());
         if (WriteFileAtomic(SlotPath(target),
             System.Runtime.InteropServices.CollectionsMarshal.AsSpan(bytes)).IsError)
         {
             GlobalLogger.Log(LogLevel.Warning,
-                $"Save: CopySlot: could not write the slot '{target}'");
+                $"Save: {call}: could not write the slot '{target}'");
             return false;
         }
 
@@ -533,7 +695,11 @@ public sealed class RunSaves
 
     private string GlobalPath() => GlobalFile(m_folder);
 
-    private string SlotPath(string folded) => SlotFile(m_folder, folded);
+    private string SlotPath(string folded) => SlotFile(SlotFolder(), folded);
+
+    /// Where the slot calls reach: the player's folder, or the saves folder outside any player.
+    private string SlotFolder() =>
+        (m_player.Length == 0) ? m_folder : PlayerFolder(m_folder, m_player);
 
     private void KnowTime(string folded, long savedAt) => m_times[folded] = savedAt;
 
