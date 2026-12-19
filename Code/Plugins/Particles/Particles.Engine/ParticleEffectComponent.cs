@@ -21,7 +21,7 @@ namespace Particles;
 /// The instance, the clone and the caches are the MANAGER'S to make and drop, as they were when
 /// a component could not own heap data at all: the manager is still where an attach and a
 /// destroy happen.
-[SerializableComponent("particle_effect", 2, 1)]
+[SerializableComponent("particle_effect", 3, 1)]
 [DisplayName("Particle Effect")]
 [Category("Effects")]
 [Description("Plays a particle effect at the entity: billboards, trails, meshes or lights.")]
@@ -47,6 +47,12 @@ public struct ParticleEffectComponent : ISerializable, IComponentResources
     public Ref<Material> Material = new Ref<Material>(Guid.Empty);
 
     public float MeshScale = 1.0f;
+
+    /// How large this placement draws its particles against the effect's own sizes: one hit
+    /// effect, scaled up on a large target and down on a small one, without a second asset.
+    /// Billboards, mesh particles and trail widths alike; where they go is the emitter's.
+    [Description("How large this placement draws its particles, against the effect's own sizes.")]
+    public float SizeScale = 1.0f;
 
     /// A light mode system adds a point light per particle, capped, so particles illuminate
     /// what is around them. The intensity scales with the particle's alpha, so a light fades
@@ -120,6 +126,12 @@ public struct ParticleEffectComponent : ISerializable, IComponentResources
         if ((ar.Mode == SerializeMode.Write) || (ar.Version >= 2))
         {
             SerializeValue(ar, "autoPlay", ref AutoPlay);
+        }
+
+        // Data version 3: sizeScale; an earlier record draws the effect's own sizes.
+        if ((ar.Mode == SerializeMode.Write) || (ar.Version >= 3))
+        {
+            SerializeValue(ar, "sizeScale", ref SizeScale);
         }
     }
 }

@@ -300,7 +300,82 @@ public class ParticleEffectRefTests
 
         Assert.True(reader.IsOk);
         Assert.True(olderManager.Get(entity).AutoPlay);
+        Assert.Equal(1.0f, olderManager.Get(entity).SizeScale);
         Assert.Equal(77u, trailing);
+    }
+
+    /// A placement's size scale persists with the scene.
+    [Fact]
+    public void SizeScaleRoundTrips()
+    {
+        MemoryStream blob = new MemoryStream();
+        using (Scene authored = new Scene())
+        {
+            ParticleEffectComponentManager manager =
+                authored.AddSystem<ParticleEffectComponentManager>();
+            manager.Add(authored.CreateEntity("Large")).SizeScale = 2.5f;
+
+            BinarySerializer writer = new BinarySerializer(blob, SerializeMode.Write);
+            SceneSerializer.SerializeScene(writer, authored);
+            Assert.True(writer.IsOk);
+        }
+
+        using Scene loaded = new Scene();
+        ParticleEffectComponentManager loadedManager =
+            loaded.AddSystem<ParticleEffectComponentManager>();
+        _ = blob.Seek(0, System.IO.SeekOrigin.Begin);
+        SceneSerializer.SerializeScene(new BinarySerializer(blob, SerializeMode.Read), loaded);
+        Assert.Equal(2.5f, loadedManager.Get(Sole(loadedManager)).SizeScale);
+    }
+
+    /// One effect on two placements: the one scaled up draws its billboards that much larger,
+    /// where the particles are unchanged, and its bounds grow with them.
+    [Fact]
+    public void APlacementsSizeScaleScalesItsBillboards()
+    {
+        ParticleResources.RegisterAll();
+
+        using Scene scene = new Scene();
+        ParticleEffectComponentManager manager =
+            scene.AddSystem<ParticleEffectComponentManager>();
+
+        ParticleEffectResource resource = new ParticleEffectResource();
+        ParticleSystem system = resource.Effect.AddSystem(8);
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(5.0f, 5.0f);
+        _ = system.AddInitializer<SizeInitializer>();
+        system.Emitter.Mode = EmissionMode.Burst;
+        system.Emitter.BurstCount = 1;
+
+        EntityHandle small = scene.CreateEntity("Slime");
+        manager.Add(small).EffectAsset.SetDirect(resource);
+        EntityHandle large = scene.CreateEntity("Golem");
+        ref ParticleEffectComponent largeComponent = ref manager.Add(large);
+        largeComponent.EffectAsset.SetDirect(resource);
+        largeComponent.SizeScale = 3.0f;
+        scene.Update(0.016f);
+
+        foreach (EntityHandle entity in new[] { small, large })
+        {
+            ParticleSystem live = manager.Get(entity).Instance!.Effect!.GetSystem(0)!;
+            Assert.Equal(1, live.AliveCount);
+            live.Streams.Sizes![0] = new Float2(0.5f, 0.25f);
+            live.Streams.Positions![0] = Float3.Zero;
+        }
+
+        ExtractedScene snapshot = new ExtractedScene();
+        manager.ExtractRenderData(snapshot);
+        Assert.Equal(2, snapshot.Size);
+        ParticleBillboardRenderData first = (ParticleBillboardRenderData)snapshot.Items[0]!;
+        ParticleBillboardRenderData second = (ParticleBillboardRenderData)snapshot.Items[1]!;
+        ParticleBillboardInstance smallBillboard = first.Instances.Span[0];
+        ParticleBillboardInstance largeBillboard = second.Instances.Span[0];
+
+        Assert.Equal(0.5f, smallBillboard.Width, 1e-5f);
+        Assert.Equal(0.25f, smallBillboard.Height, 1e-5f);
+        Assert.Equal(1.5f, largeBillboard.Width, 1e-5f);
+        Assert.Equal(0.75f, largeBillboard.Height, 1e-5f);
+        Assert.Equal(smallBillboard.Position, largeBillboard.Position);
+        Assert.True(second.WorldRadius > first.WorldRadius);
     }
 
     /// The manager's playback controls. Stop lets what is alive run out; SetPaused freezes it

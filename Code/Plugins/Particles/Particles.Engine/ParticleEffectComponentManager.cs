@@ -57,6 +57,10 @@ public sealed class ParticleEffectComponentManager
     /// system at extract.
     private Float4x4 m_emitterWorld = Float4x4.Identity();
 
+    /// The current component's SizeScale, taken with its emitter frame: every size the extract
+    /// packs for it is multiplied by it.
+    private float m_sizeScale = 1.0f;
+
     /// The scene's primary camera, taken each simulated tick: the alpha sort and the trail
     /// ribbons work from it (the origin until a camera is found).
     private Float3 m_cameraPos = new Float3(0, 0, 0);
@@ -387,6 +391,7 @@ public sealed class ParticleEffectComponentManager
         }
 
         m_emitterWorld = (m_scene != null) ? m_scene.GetWorldMatrix(owner) : Float4x4.Identity();
+        m_sizeScale = component.SizeScale;
 
         ParticleEffect? effect = component.Instance.Effect;
         if (effect == null)
@@ -450,7 +455,7 @@ public sealed class ParticleEffectComponentManager
 
             Float3 center = (boundsMin + boundsMax) * 0.5f;
             data.WorldCenter = center;
-            data.WorldRadius = Length(boundsMax - center) + LargestSize(system);
+            data.WorldRadius = Length(boundsMax - center) + (LargestSize(system) * m_sizeScale);
         }
     }
 
@@ -490,7 +495,7 @@ public sealed class ParticleEffectComponentManager
                 position = TransformPoint(position, transform);
             }
 
-            Float2 size = (sizes != null) ? sizes[i] : new Float2(0.1f, 0.1f);
+            Float2 size = ((sizes != null) ? sizes[i] : new Float2(0.1f, 0.1f)) * m_sizeScale;
 
             ref ParticleBillboardInstance instance = ref output[k];
             instance.Position = position;
@@ -586,7 +591,8 @@ public sealed class ParticleEffectComponentManager
         ParticleSystem? bound = resource?.Effect.GetSystem(systemIndex);
         Diligent.Geometry.StaticMesh? effectMesh = bound?.MeshRef.Get;
         Diligent.Geometry.StaticMesh? mesh = componentMesh ?? effectMesh;
-        float meshScale = (componentMesh != null) ? component.MeshScale : system.MeshScale;
+        float meshScale = ((componentMesh != null) ? component.MeshScale : system.MeshScale)
+            * m_sizeScale;
 
         // The material follows the same rule. When the fallback is used, this refreshes the
         // component's cache for the system so the snapshot can borrow a stable per submesh
@@ -837,8 +843,8 @@ public sealed class ParticleEffectComponentManager
                 // Nought at the newest end through one at the oldest.
                 float f0 = (float)k / (count - 1);
                 float f1 = (float)(k + 1) / (count - 1);
-                float w0 = Lerp(settings.WidthStart, settings.WidthEnd, f0) * 0.5f;
-                float w1 = Lerp(settings.WidthStart, settings.WidthEnd, f1) * 0.5f;
+                float w0 = Lerp(settings.WidthStart, settings.WidthEnd, f0) * 0.5f * m_sizeScale;
+                float w1 = Lerp(settings.WidthStart, settings.WidthEnd, f1) * 0.5f * m_sizeScale;
 
                 float a0 = Clamp(1.0f - ((now - p0.RecordTime) * inverseLife), 0.0f, 1.0f);
                 float a1 = Clamp(1.0f - ((now - p1.RecordTime) * inverseLife), 0.0f, 1.0f);
@@ -878,7 +884,7 @@ public sealed class ParticleEffectComponentManager
 
         Float3 center = (boundsMin + boundsMax) * 0.5f;
         data.WorldCenter = center;
-        data.WorldRadius = Length(boundsMax - center) + settings.WidthStart;
+        data.WorldRadius = Length(boundsMax - center) + (settings.WidthStart * m_sizeScale);
     }
 
     /// A pool buffer at least `count` long, borrowed for the frame.
