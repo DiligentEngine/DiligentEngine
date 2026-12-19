@@ -11,9 +11,9 @@ namespace Diligent.Behavior.Pipeline;
 /// an entity's slot, the inspector and the export scan address. Cooking twenty classes must not
 /// run twenty builds: each takes seconds, and nineteen of them would rebuild what was just built.
 ///
-/// KEYED BY THE PROJECT'S NEWEST SOURCE, so the cache is correct rather than merely fast: an
-/// author who edits a behaviour between two cooks gets a second build, and one who does not gets
-/// the first build's answer.
+/// KEYED BY THE STATE OF THE PROJECT'S SOURCES, so the cache is correct rather than merely fast:
+/// an author who edits, adds or removes a behaviour between two cooks gets a second build, and one
+/// who does not gets the first build's answer.
 public static class BehaviorProjectCache
 {
     private static readonly Dictionary<string, Entry> Entries = [];
@@ -25,7 +25,7 @@ public static class BehaviorProjectCache
 
     private sealed class Entry
     {
-        public DateTime Newest { get; init; }
+        public ulong State { get; init; }
 
         public BehaviorAssemblyDescription Description { get; init; } =
             new BehaviorAssemblyDescription();
@@ -39,12 +39,12 @@ public static class BehaviorProjectCache
         ArgumentException.ThrowIfNullOrEmpty(projectPath);
 
         string full = Path.GetFullPath(projectPath);
-        DateTime newest = NewestSource(full);
+        ulong state = SourceState(full);
 
         object project;
         lock (Gate)
         {
-            if (Entries.TryGetValue(full, out Entry? entry) && (entry.Newest == newest))
+            if (Entries.TryGetValue(full, out Entry? entry) && (entry.State == state))
             {
                 return entry.Description;
             }
@@ -64,7 +64,7 @@ public static class BehaviorProjectCache
         {
             lock (Gate)
             {
-                if (Entries.TryGetValue(full, out Entry? built) && (built.Newest == newest))
+                if (Entries.TryGetValue(full, out Entry? built) && (built.State == state))
                 {
                     return built.Description;
                 }
@@ -73,21 +73,26 @@ public static class BehaviorProjectCache
             BehaviorAssemblyDescription description = BuildAndDescribe(full);
             lock (Gate)
             {
-                Entries[full] = new Entry { Newest = newest, Description = description };
+                Entries[full] = new Entry { State = state, Description = description };
             }
 
             return description;
         }
     }
 
-    /// A hash of every described project and the state it was described at, which the builder
+    /// A hash of every described project and the state its sources are in NOW, which the builder
     /// folds into its recipe: an out of mount input cannot be a file dependency, so this is how a
     /// changed game source reaches the cook's staleness check. Nought when nothing has been
     /// described, which makes a fresh process cook once.
+    ///
+    /// The sources as they are, not as they were when last described: the cook reads this to
+    /// decide whether to build at all, before any describe, so a hash of the described state
+    /// stayed the same after an edit and the class went on being called up to date.
     public static ulong StateHash
     {
         get
         {
+            List<string> keys;
             lock (Gate)
             {
                 if (Entries.Count == 0)
@@ -98,28 +103,42 @@ public static class BehaviorProjectCache
                     return 0;
                 }
 
-                // FNV-1a over each project and its newest source, ordered, so the same set of
-                // states hashes the same whatever order the cook asked in.
-                ulong hash = 14695981039346656037UL;
-                List<string> keys = new List<string>(Entries.Keys);
-                keys.Sort(StringComparer.Ordinal);
-                foreach (string key in keys)
-                {
-                    hash = Mix(hash, key);
-                    hash = Mix(hash, Entries[key].Newest.Ticks.ToString(
-                        System.Globalization.CultureInfo.InvariantCulture));
-                }
-
-                return hash;
+                keys = new List<string>(Entries.Keys);
             }
+
+            // Each project and its sources' state, ordered, so the same set of states hashes the
+            // same whatever order the cook asked in.
+            keys.Sort(StringComparer.Ordinal);
+            ulong hash = Basis;
+            foreach (string key in keys)
+            {
+                hash = Mix(hash, key);
+                hash = Mix(hash, SourceState(key));
+            }
+
+            return hash;
         }
     }
+
+    /// FNV-1a's basis and steps.
+    private const ulong Basis = 14695981039346656037UL;
 
     private static ulong Mix(ulong hash, string text)
     {
         foreach (char c in text)
         {
             hash ^= c;
+            hash *= 1099511628211UL;
+        }
+
+        return hash;
+    }
+
+    private static ulong Mix(ulong hash, ulong value)
+    {
+        for (int i = 0; i < 8; i++)
+        {
+            hash ^= (byte)(value >> (i * 8));
             hash *= 1099511628211UL;
         }
 
@@ -162,40 +181,45 @@ public static class BehaviorProjectCache
         return BehaviorAssemblyDescriber.Describe(build.AssemblyPath);
     }
 
-    /// The newest write among the project and its sources, which is what tells one build's inputs
-    /// from another's. The build's own output is skipped: it changes every build, and counting it
+    /// What tells one build's inputs from another's: the project and every source beside it, each
+    /// by its name and when it was written, so an edit, an added file, a deleted one or a rename
+    /// all change it. The build's own output is skipped: it changes every build, and counting it
     /// would make every cook dirty.
-    private static DateTime NewestSource(string projectPath)
+    private static ulong SourceState(string projectPath)
     {
-        DateTime newest = File.Exists(projectPath)
-            ? File.GetLastWriteTimeUtc(projectPath)
-            : DateTime.MinValue;
+        ulong hash = Mix(Basis, File.Exists(projectPath)
+            ? (ulong)File.GetLastWriteTimeUtc(projectPath).Ticks
+            : 0UL);
 
         string folder = Path.GetDirectoryName(projectPath) ?? ".";
         if (!Directory.Exists(folder))
         {
-            return newest;
+            return hash;
         }
 
+        List<string> sources = [];
         foreach (string source in Directory.EnumerateFiles(folder, "*.cs",
             SearchOption.AllDirectories))
         {
             string relative = Path.GetRelativePath(folder, source);
-            if (relative.StartsWith("bin" + Path.DirectorySeparatorChar,
+            if (!relative.StartsWith("bin" + Path.DirectorySeparatorChar,
                     StringComparison.OrdinalIgnoreCase)
-                || relative.StartsWith("obj" + Path.DirectorySeparatorChar,
+                && !relative.StartsWith("obj" + Path.DirectorySeparatorChar,
                     StringComparison.OrdinalIgnoreCase))
             {
-                continue;
-            }
-
-            DateTime written = File.GetLastWriteTimeUtc(source);
-            if (written > newest)
-            {
-                newest = written;
+                sources.Add(relative);
             }
         }
 
-        return newest;
+        // Ordered, since a directory's listing order is the file system's.
+        sources.Sort(StringComparer.Ordinal);
+        foreach (string relative in sources)
+        {
+            hash = Mix(hash, relative);
+            hash = Mix(hash,
+                (ulong)File.GetLastWriteTimeUtc(Path.Combine(folder, relative)).Ticks);
+        }
+
+        return hash;
     }
 }

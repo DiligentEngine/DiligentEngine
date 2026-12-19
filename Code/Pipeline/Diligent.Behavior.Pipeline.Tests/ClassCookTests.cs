@@ -90,14 +90,26 @@ public class ClassCookTests
         Assert.True(builder.Build(authored, context).IsOk);
 
         // Described now, so the hash carries that project's state; an author who edits a source
-        // changes it and the next cook rebuilds.
+        // changes it before anything describes the project again, since the cook reads the hash
+        // to decide whether to build at all, and the next cook rebuilds.
         ulong afterBuild = builder.EnvironmentHash;
         Assert.NotEqual(0UL, afterBuild);
+        Assert.Equal(afterBuild, builder.EnvironmentHash);
 
-        File.AppendAllText(Path.Combine(code, "Behaviors.cs"), Environment.NewLine + "// touched");
-        BehaviorProjectCache.Forget();
-        _ = BehaviorProjectCache.Describe(Path.Combine(code, "Game.Engine.csproj"));
-        Assert.NotEqual(afterBuild, builder.EnvironmentHash);
+        string behaviors = Path.Combine(code, "Behaviors.cs");
+        File.AppendAllText(behaviors, Environment.NewLine + "// touched");
+        File.SetLastWriteTimeUtc(behaviors, DateTime.UtcNow.AddSeconds(5));
+        ulong afterEdit = builder.EnvironmentHash;
+        Assert.NotEqual(afterBuild, afterEdit);
+
+        // A source removed changes it too, though nothing left is newer.
+        string extra = Path.Combine(code, "Extra.cs");
+        File.WriteAllText(extra, "// another source" + Environment.NewLine);
+        File.SetLastWriteTimeUtc(extra, DateTime.UtcNow.AddSeconds(-60));
+        ulong withExtra = builder.EnvironmentHash;
+        Assert.NotEqual(afterEdit, withExtra);
+        File.Delete(extra);
+        Assert.Equal(afterEdit, builder.EnvironmentHash);
 
         BehaviorClassSource cooked =
             Assert.IsType<BehaviorClassSource>(output!.ReadObject());
