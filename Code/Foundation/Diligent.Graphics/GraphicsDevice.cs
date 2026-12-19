@@ -39,6 +39,23 @@ public sealed class GraphicsDevice : IDisposable
 
     public IDevice? Raw => m_device;
 
+    /// The adapter the device was made on, as its backend names it ("NVIDIA GeForce RTX 2060");
+    /// empty where it says nothing.
+    public string AdapterName { get; init; } = string.Empty;
+
+    /// The graphics API the device runs on, by its usual name.
+    public string ApiName => (m_device != null) ? NameOf(m_device.Type) : string.Empty;
+
+    /// A device type's usual name: what a user reads in an About box or a bug report.
+    public static string NameOf(DeviceType type) => type switch
+    {
+        DeviceType.Vulkan => "Vulkan",
+        DeviceType.DX12 => "Direct3D 12",
+        DeviceType.WebGPU => "WebGPU",
+        DeviceType.Null => "Null",
+        _ => type.ToString(),
+    };
+
     public IQueue GraphicsQueue => m_queue;
 
     public uint FramesInFlight => m_framesInFlight;
@@ -104,8 +121,13 @@ public sealed class GraphicsDevice : IDisposable
         uint frames = (framesInFlight == 0) ? 1u : framesInFlight;
         // innerBackend is the SAME object when nothing wrapped it, which is what every caller
         // passes; null would mean a wrapper with nothing under it, which no builder produces.
+        AdapterInfo adapter = new AdapterInfo();
+        adapters[0].GetInfo(adapter);
         return Result<GraphicsDevice>.Ok(
-            new GraphicsDevice(backend, innerBackend ?? backend, device, queue, frames));
+            new GraphicsDevice(backend, innerBackend ?? backend, device, queue, frames)
+            {
+                AdapterName = adapter.Name,
+            });
     }
 
     /// Steps the CPU frame ring, ONCE per application frame after every window has been rendered.

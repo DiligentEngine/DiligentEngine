@@ -1663,6 +1663,7 @@ public sealed class EditorApplication : IApplication, IDisposable
         m_dock.Open(into, m_window.Host, contents);
         m_window.StatusBar?.SetOnAgentClicked(
             () => m_dock.BringToFront(EditorDock.PanelMcp));
+        m_window.StatusBar?.SetBuild(BuildLine());
     }
 
     /// The log's new lines into the Console, once a frame on the main thread.
@@ -2204,6 +2205,15 @@ public sealed class EditorApplication : IApplication, IDisposable
         });
     }
 
+    /// What the editor runs on (AboutBox.BuildLine): this build's configuration, the graphics API
+    /// and the adapter of the device it draws with.
+    private string BuildLine()
+    {
+        GraphicsDevice? graphics = m_host?.Graphics;
+        return AboutBox.BuildLine(EngineVersion.Configuration, graphics?.ApiName ?? string.Empty,
+            graphics?.AdapterName ?? string.Empty);
+    }
+
     /// This build's identity, in a message box over the editor, with a button that copies it.
     /// Nothing with no interface.
     private void ShowAbout()
@@ -2214,7 +2224,7 @@ public sealed class EditorApplication : IApplication, IDisposable
             return;
         }
 
-        MessageBox about = AboutBox.Make(EngineVersion.BuildIdentity(), line =>
+        MessageBox about = AboutBox.Make(EngineVersion.BuildIdentity(), BuildLine(), line =>
             _ = m_context.CopyText(m_window.Root?.EventDispatcher?.Clipboard, line,
                 "the version"));
         about.OpenModal(root);

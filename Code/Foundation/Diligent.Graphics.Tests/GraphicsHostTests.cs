@@ -30,6 +30,11 @@ public class GraphicsHostTests
         Assert.NotNull(device.GraphicsQueue);
         Assert.Equal(2u, device.FramesInFlight);
         Assert.Equal(0u, device.CurrentFrame);
+
+        // What it runs on, as an About box names it.
+        Assert.Equal("Null Device", device.AdapterName);
+        Assert.Equal("Null", device.ApiName);
+        Assert.Equal("Direct3D 12", GraphicsDevice.NameOf(DeviceType.DX12));
     }
 
     /// A frames-in-flight of zero would divide by zero on the first AdvanceFrame, so it is clamped

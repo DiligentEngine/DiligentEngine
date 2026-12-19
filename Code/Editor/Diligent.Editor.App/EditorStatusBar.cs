@@ -24,6 +24,7 @@ public sealed class EditorStatusBar
     private readonly Button? m_agent;
     private readonly UIWidget? m_agentDot;
     private readonly Label? m_agentCall;
+    private readonly Label? m_build;
 
     /// Over `frame`'s items; one it lacks is skipped.
     public EditorStatusBar(Node frame)
@@ -38,9 +39,23 @@ public sealed class EditorStatusBar
         m_agent = frame.FindElement("status-agent-text") as Button;
         m_agentDot = frame.FindElement("status-agent-dot") as UIWidget;
         m_agentCall = frame.FindElement("status-agent-call") as Label;
+        m_build = frame.FindElement("status-build") as Label;
         ClearJob();
         SetAgent(false, "MCP off", string.Empty,
             "MCP: stopped. Show the MCP panel to start it");
+    }
+
+    /// What the editor runs on (AboutBox.BuildLine); empty with no build item.
+    public string BuildText => (m_build != null) ? m_build.Text : string.Empty;
+
+    /// What the editor runs on: its configuration, the graphics API and the adapter.
+    public void SetBuild(string text)
+    {
+        if (m_build != null)
+        {
+            m_build.Text = text;
+            m_build.Tooltip = "This build's configuration, its graphics API and its adapter";
+        }
     }
 
     /// The message shown; empty with no message item. The label's.

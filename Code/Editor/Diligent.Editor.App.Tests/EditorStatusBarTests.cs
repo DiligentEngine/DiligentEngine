@@ -39,6 +39,10 @@ public class EditorStatusBarTests
         status.SetMessage("Saved 'Level 1'.");
         Assert.Equal("Saved 'Level 1'.", status.Message);
 
+        // What the editor runs on.
+        status.SetBuild("Debug, Vulkan, NVIDIA GeForce RTX 2060");
+        Assert.Equal("Debug, Vulkan, NVIDIA GeForce RTX 2060", status.BuildText);
+
         status.SetJob("Export: Linux", 0.25f, "3 of 12");
         Assert.True(status.ShowsJob);
         Assert.True(job.Displayed);

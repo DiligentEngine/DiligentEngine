@@ -42,6 +42,14 @@ public static class EngineVersion
     /// The engine's name, as the About box says it.
     public const string ProductName = "DiligentEngine";
 
+    /// The configuration this build was compiled in, "Debug" or "Release": a Debug build runs far
+    /// slower, which a report on speed needs to say.
+#if DEBUG
+    public const string Configuration = "Debug";
+#else
+    public const string Configuration = "Release";
+#endif
+
     /// The GitHub repository (owner/name) whose releases carry what this engine downloads for its
     /// own version, such as the sample games. Kept here beside the version for the same reason.
     public const string ReleaseRepository = "DiligentEngine/DiligentEngine";
