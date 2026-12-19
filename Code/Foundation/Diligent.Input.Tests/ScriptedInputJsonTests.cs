@@ -56,4 +56,56 @@ public class ScriptedInputJsonTests
         Assert.Equal("`input` takes an array of timeline entries",
             ErrorOf("""{"at": 0}""", 1.0));
     }
+
+    /// A `text` entry types into the focused field: TextInput events in that frame, a long text
+    /// split between whole characters, as a platform's text input splits one; no key is pressed.
+    [Fact]
+    public void TextIsTypedAsTextInputSplitBetweenWholeCharacters()
+    {
+        string longName = new string('\u00e9', 40); // 80 bytes: more than one event holds
+        ScriptedInputSource source = new ScriptedInputSource();
+        JsonValue timeline = JsonValue.Parse(
+            "[{\"at\": 0.1, \"text\": \"Ann\"}, {\"at\": 0.2, \"text\": \"" + longName + "\"}]");
+        StringBuilder error = new StringBuilder();
+        Assert.True(ScriptedInputJson.AddScriptedTimeline(timeline, 1.0, source, error),
+            error.ToString());
+
+        source.Advance(0.15);
+        Assert.Equal("Ann", TypedText(source));
+        Assert.False(source.Keyboard!.IsKeyDown(KeyCode.A));
+
+        source.Advance(0.25);
+        Assert.True(TextEvents(source) > 1);
+        Assert.Equal(longName, TypedText(source));
+
+        Assert.Equal("input[0]: `text` takes the text to type",
+            ErrorOf("""[{"at": 0.1, "text": ""}]""", 1.0));
+    }
+
+    private static int TextEvents(ScriptedInputSource source)
+    {
+        int count = 0;
+        foreach (InputEvent e in source.Events)
+        {
+            count += (e.Kind == InputEventKind.TextInput) ? 1 : 0;
+        }
+
+        return count;
+    }
+
+    private static string TypedText(ScriptedInputSource source)
+    {
+        StringBuilder typed = new StringBuilder();
+        foreach (InputEvent e in source.Events)
+        {
+            if (e.Kind == InputEventKind.TextInput)
+            {
+                ReadOnlySpan<byte> bytes = e.Text;
+                int end = bytes.IndexOf((byte)0);
+                _ = typed.Append(Encoding.UTF8.GetString((end >= 0) ? bytes[..end] : bytes));
+            }
+        }
+
+        return typed.ToString();
+    }
 }

@@ -8,7 +8,7 @@ namespace Diligent.Input;
 
 /// A scripted input timeline read from JSON, as the playtest tools take one: each entry
 /// `{at, key, down}`, `{at, mouseButton, down}`, `{at, mouseMove: [x, y]}`, `{at, wheel: [x, y]}`,
-/// `{at, gamepad, button, down}` or `{at, gamepad, axis, value}`, the names the enums' case names
+/// `{at, gamepad, button, down}`, `{at, gamepad, axis, value}` or `{at, text}`, the names the enums' case names
 /// in any case. One reader, so the tools take the same timeline and say the same of a wrong one.
 public static class ScriptedInputJson
 {
@@ -133,8 +133,23 @@ public static class ScriptedInputJson
             return true;
         }
 
+        JsonValue? text = entry.Get("text");
+        if (text != null)
+        {
+            if (!text.IsString || (text.AsString().Length == 0))
+            {
+                _ = outError.Append(CultureInfo.InvariantCulture,
+                    $"input[{i}]: `text` takes the text to type");
+                return false;
+            }
+
+            outInput.Kind = ScriptedInputKind.Text;
+            outInput.Text = text.AsString();
+            return true;
+        }
+
         _ = outError.Append(CultureInfo.InvariantCulture,
-            $"input[{i}]: name one of `key`, `mouseButton`, `mouseMove`, `wheel`, `button` or `axis`");
+            $"input[{i}]: name one of `key`, `mouseButton`, `mouseMove`, `wheel`, `button`, `axis` or `text`");
         return false;
     }
 

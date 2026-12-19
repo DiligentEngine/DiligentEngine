@@ -27,6 +27,10 @@ public enum ScriptedInputKind
 
     /// A gamepad axis takes Value.
     PadAxis,
+
+    /// Text is typed: what a focused text field takes, as a platform's text input gives it. The
+    /// keys that typed it are not pressed.
+    Text,
 }
 
 /// One entry of a scripted input timeline: at At seconds since the script started, a key, button
@@ -45,6 +49,9 @@ public struct ScriptedInput
     public float X;
     public float Y;
     public float Value;
+
+    /// Text: what is typed.
+    public string? Text;
 }
 
 /// An input source driven by a timeline instead of devices: a virtual keyboard, mouse and
@@ -323,11 +330,43 @@ public sealed class ScriptedInputSource : IInputSourceProvider
                 e.Value = input.Value;
                 break;
 
+            case ScriptedInputKind.Text:
+                AddText(input.Text);
+                return;
+
             default:
                 return;
         }
 
         m_events.Add(e);
+    }
+
+    /// Typed text as TextInput events, as many as it takes: an event holds a few dozen bytes, and
+    /// a platform's text input splits a long composition between whole characters as well.
+    private void AddText(string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return;
+        }
+
+        byte[] bytes = System.Text.Encoding.UTF8.GetBytes(text);
+        int start = 0;
+        while (start < bytes.Length)
+        {
+            InputEvent e = default;
+            e.Kind = InputEventKind.TextInput;
+            InputEvent.CopyEventText(ref e.Text, bytes.AsSpan(start));
+            ReadOnlySpan<byte> copied = e.Text;
+            int length = copied.IndexOf((byte)0);
+            if (length <= 0)
+            {
+                return;
+            }
+
+            m_events.Add(e);
+            start += length;
+        }
     }
 }
 
