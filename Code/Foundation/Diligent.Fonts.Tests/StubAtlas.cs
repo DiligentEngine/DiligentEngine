@@ -37,17 +37,29 @@ public sealed class StubAtlas : IFontAtlas
         return true;
     }
 
+    /// Placed as a real atlas places a glyph: its offset from the pen, its region's span, its
+    /// region's UVs, and nothing drawn for an advance only region.
     public bool GetGlyphQuad(int glyphId, ref float cursorX, float cursorY, out GlyphQuad quad)
     {
         TryGetRegion(glyphId, out AtlasRegion region);
-        GetGlyphQuadAt(glyphId, cursorX + region.OffsetX, cursorY + region.OffsetY, out quad);
+        bool drawn = GetGlyphQuadAt(glyphId, cursorX, cursorY, out quad);
         cursorX += region.AdvanceX;
-        return true;
+        return drawn;
     }
 
     public bool GetGlyphQuadAt(int glyphId, float x, float y, out GlyphQuad quad)
     {
-        quad = new GlyphQuad(x, y, x + 30.0f, y + 40.0f, 0, 0, 1, 1);
+        TryGetRegion(glyphId, out AtlasRegion region);
+        if (region.IsEmpty)
+        {
+            quad = default;
+            return false;
+        }
+
+        float x0 = x + region.OffsetX;
+        float y0 = y + region.OffsetY;
+        region.GetUVs(Width, Height, out float u0, out float v0, out float u1, out float v1);
+        quad = new GlyphQuad(x0, y0, x0 + region.Width, y0 + region.Height, u0, v0, u1, v1);
         return true;
     }
 }

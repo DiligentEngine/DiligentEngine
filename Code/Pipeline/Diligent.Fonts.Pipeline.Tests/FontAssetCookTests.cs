@@ -437,6 +437,92 @@ public sealed class FontAssetCookTests
         }
     }
 
+    /// A coverage ramp asked for a size past its largest bake is drawn scaled up from that bake,
+    /// and its glyphs are drawn at the scale its layout places them: twice the bake, twice the
+    /// glyph and twice the advance. A title scaled up so drew glyphs larger than their spacing,
+    /// overlapping one another.
+    [Fact]
+    public void ACoverageSizePastTheLargestBakeDrawsGlyphsAtTheScaleTheyArePlaced()
+    {
+        MakeRoots();
+        try
+        {
+            if (!FontTestFile.StageInto(SourceRoot, SourceName))
+            {
+                return;
+            }
+
+            FontsPipeline.RegisterAll();
+            FontResources.RegisterAll();
+
+            NativeFileSystem sourceMount = new NativeFileSystem(SourceRoot);
+            NativeFileSystem cookedMount = new NativeFileSystem(CookedRoot);
+            SerializerFactory serializers =
+                (stream, mode) => new BinarySerializerContext(stream, mode);
+
+            Guid id;
+            {
+                ContentDatabase database = new ContentDatabase(cookedMount, serializers, "rasset");
+                Instance? instance = database.RootGroup.CreateInstance("uifont", ProductType);
+                Assert.NotNull(instance);
+                id = instance.Id;
+
+                FontAsset asset = new FontAsset
+                {
+                    Family = "TestMono",
+                    FirstCodepoint = 32,
+                    LastCodepoint = 126,
+                    AtlasWidth = 512,
+                    AtlasHeight = 512,
+                };
+                asset.FileName.Set(SourceName);
+                asset.Sizes.Clear();
+                asset.Sizes.Add(24.0f);
+
+                AssetBuildContext context = new AssetBuildContext
+                {
+                    Sources = sourceMount,
+                    Output = instance,
+                };
+                Assert.True(new FontAssetBuilder().Build(asset, context).IsOk);
+            }
+
+            ContentDatabase reopened = new ContentDatabase(cookedMount, serializers, "rasset");
+            using ResourceManager manager = new ResourceManager(reopened);
+            manager.AddFactory(new FontFactory());
+            using ResourceFontService service = new ResourceFontService();
+            service.AddFont(manager.Bind<Font>(id).Get);
+
+            CachedFont? at24 = service.GetFont("TestMono", 24.0f);
+            CachedFont? at48 = service.GetFont("TestMono", 48.0f);
+            Assert.NotNull(at24);
+            Assert.NotNull(at48);
+            Assert.Equal(48.0f, at48.Font.PixelHeight);
+
+            int glyph = at24.Atlas.GlyphFor('H');
+            Assert.True(at24.Atlas.GetGlyphQuadAt(glyph, 0.0f, 0.0f, out GlyphQuad small));
+            Assert.True(at48.Atlas.GetGlyphQuadAt(at48.Atlas.GlyphFor('H'), 0.0f, 0.0f,
+                out GlyphQuad large));
+
+            float smallHeight = small.Y1 - small.Y0;
+            float largeHeight = large.Y1 - large.Y0;
+            Assert.True(IsNear(largeHeight, smallHeight * 2.0f, 0.5f),
+                $"the glyph is drawn {largeHeight} tall at 48, against {smallHeight} at 24");
+
+            // And placed at the same scale, by the shaper every label lays out through.
+            List<GlyphPosition> smallPositions = [];
+            List<GlyphPosition> largePositions = [];
+            Assert.True(at24.Shaper!.ShapeText(at24.Font, "HH", smallPositions).IsOk);
+            Assert.True(at48.Shaper!.ShapeText(at48.Font, "HH", largePositions).IsOk);
+            Assert.True(IsNear(largePositions[1].X, smallPositions[1].X * 2.0f, 0.5f),
+                $"the second glyph is placed at {largePositions[1].X} at 48, against {smallPositions[1].X} at 24");
+        }
+        finally
+        {
+            RemoveRoots();
+        }
+    }
+
     private static bool IsNear(float a, float b, float tolerance = 0.01f) =>
         Abs(a - b) <= tolerance;
 

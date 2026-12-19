@@ -49,49 +49,31 @@ public sealed class ScaledFontAtlasView : IFontAtlas
 
     public bool GetGlyphQuad(int glyphId, ref float cursorX, float cursorY, out GlyphQuad quad)
     {
-        // Straight from the base, because BuildQuad applies the scale itself and a region through
-        // this view's TryGetRegion would have it applied twice.
-        if (!m_base.TryGetRegion(glyphId, out AtlasRegion region))
-        {
-            quad = default;
-            return false;
-        }
-
-        // Advance only, which is whitespace: step the cursor, draw nothing.
-        if (region.IsEmpty)
-        {
-            quad = default;
-            cursorX += region.AdvanceX * m_scale;
-            return false;
-        }
-
-        BuildQuad(region, cursorX, cursorY, out quad);
-        cursorX += region.AdvanceX * m_scale;
-        return true;
+        // The base's own quad and advance at its origin, scaled: what the base does to place a
+        // glyph (a coverage bake's oversampling, a field's padding) is applied once, by the base.
+        float baseCursor = 0.0f;
+        bool drawn = m_base.GetGlyphQuad(glyphId, ref baseCursor, 0.0f, out GlyphQuad baseQuad);
+        quad = drawn ? Scaled(baseQuad, cursorX, cursorY) : default;
+        cursorX += baseCursor * m_scale;
+        return drawn;
     }
 
     public bool GetGlyphQuadAt(int glyphId, float x, float y, out GlyphQuad quad)
     {
-        if (!m_base.TryGetRegion(glyphId, out AtlasRegion region) || region.IsEmpty)
+        if (!m_base.GetGlyphQuadAt(glyphId, 0.0f, 0.0f, out GlyphQuad baseQuad))
         {
             quad = default;
             return false;
         }
 
-        BuildQuad(region, x, y, out quad);
+        quad = Scaled(baseQuad, x, y);
         return true;
     }
 
-    private void BuildQuad(AtlasRegion region, float x, float y, out GlyphQuad quad)
-    {
-        float x0 = x + (region.OffsetX * m_scale);
-        float y0 = y + (region.OffsetY * m_scale);
-        float x1 = x0 + (region.Width * m_scale);
-        float y1 = y0 + (region.Height * m_scale);
-
-        // The UVs come from the BASE dimensions: the texture is the base atlas.
-        region.GetUVs(m_base.Width, m_base.Height, out float u0, out float v0, out float u1,
-            out float v1);
-        quad = new GlyphQuad(x0, y0, x1, y1, u0, v0, u1, v1);
-    }
+    /// A quad the base placed at its origin, at this view's scale and placed at (x, y). The UVs
+    /// are the base's: the texture is the base atlas.
+    private GlyphQuad Scaled(GlyphQuad baseQuad, float x, float y) =>
+        new GlyphQuad(x + (baseQuad.X0 * m_scale), y + (baseQuad.Y0 * m_scale),
+            x + (baseQuad.X1 * m_scale), y + (baseQuad.Y1 * m_scale),
+            baseQuad.U0, baseQuad.V0, baseQuad.U1, baseQuad.V1);
 }
