@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
@@ -143,6 +144,61 @@ public sealed class WebShellTests
 
         window.StopTextInput();
         Assert.False(window.IsTextInputActive);
+    }
+
+    /// A key that types a character is a TextInput event too, while the window takes text: what a
+    /// text field reads, as SDL's text input gives the desktop. A key's name, a control
+    /// character and a shortcut type nothing, and nothing types while the window takes no text.
+    [Fact]
+    public void AKeyTypesItsCharacterWhileTheWindowTakesText()
+    {
+        using WebShell shell = new WebShell();
+        WebInputManager input = (WebInputManager)shell.Input;
+        IWindow window = shell.MainWindow!;
+
+        Assert.False(input.QueueKey(KeyCode.A, KeyModifiers.None, true, "a"u8));
+        input.Update();
+        Assert.Empty(TextEvents(input));
+
+        window.StartTextInput();
+        Assert.True(input.QueueKey(KeyCode.A, KeyModifiers.Shift, true, "A"u8));
+        Assert.True(input.QueueKey(KeyCode.E, KeyModifiers.None, true, "\u00e9"u8));
+        Assert.True(input.QueueKey(KeyCode.Q, KeyModifiers.Ctrl | KeyModifiers.Alt, true, "@"u8));
+        Assert.False(input.QueueKey(KeyCode.A, KeyModifiers.None, false, "a"u8));
+        Assert.False(input.QueueKey(KeyCode.Backspace, KeyModifiers.None, true, "Backspace"u8));
+        Assert.False(input.QueueKey(KeyCode.Tab, KeyModifiers.None, true, "\t"u8));
+        Assert.False(input.QueueKey(KeyCode.C, KeyModifiers.Ctrl, true, "c"u8));
+        Assert.False(input.QueueKey(KeyCode.V, KeyModifiers.Gui, true, "v"u8));
+        input.Update();
+        Assert.Equal(["A", "\u00e9", "@"], TextEvents(input));
+
+        // Every key is still a key, typed or not.
+        int keys = 0;
+        foreach (InputEvent e in input.Events)
+        {
+            keys += (e.Kind == InputEventKind.KeyDown) || (e.Kind == InputEventKind.KeyUp) ? 1 : 0;
+        }
+
+        Assert.Equal(8, keys);
+
+        window.StopTextInput();
+        Assert.False(input.QueueKey(KeyCode.A, KeyModifiers.None, true, "a"u8));
+    }
+
+    private static List<string> TextEvents(WebInputManager input)
+    {
+        List<string> texts = [];
+        foreach (InputEvent e in input.Events)
+        {
+            if (e.Kind == InputEventKind.TextInput)
+            {
+                ReadOnlySpan<byte> bytes = e.Text;
+                int end = bytes.IndexOf((byte)0);
+                texts.Add(System.Text.Encoding.UTF8.GetString((end >= 0) ? bytes[..end] : bytes));
+            }
+        }
+
+        return texts;
     }
 
     /// An in memory clipboard: the real one is navigator.clipboard, which is asynchronous and

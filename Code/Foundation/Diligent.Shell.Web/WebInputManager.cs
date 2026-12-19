@@ -36,6 +36,9 @@ internal sealed unsafe class WebInputManager : IInputManager, IDisposable
     private GCHandle m_self;
     private byte* m_selector;
     private uint m_mainWindow;
+
+    /// The window whose text input (StartTextInput) decides whether a key press types.
+    private IWindow? m_textWindow;
     private float m_pointerScaleX = 1.0f;
     private float m_pointerScaleY = 1.0f;
 
@@ -142,6 +145,64 @@ internal sealed unsafe class WebInputManager : IInputManager, IDisposable
         // something on it, so there is nothing to register for.
     }
 
+    /// The window whose text input decides whether a key press types: the canvas's.
+    internal void SetTextWindow(IWindow? window) => m_textWindow = window;
+
+    /// Queues one key event, and the character it produced when the window takes text. `produced`
+    /// is the DOM's `key`: a character for a key that types one, a name ("Enter", "Shift") for one
+    /// that does not. Answers whether a character was queued, so the browser's own use of the key
+    /// (Firefox's quick find on '/' and '\'') is stopped while a field takes it.
+    internal bool QueueKey(KeyCode key, KeyModifiers modifiers, bool down, ReadOnlySpan<byte> produced)
+    {
+        m_queue.Add(new WebRawEvent
+        {
+            Type = WebRawEvent.Kind.Key,
+            Key = key,
+            Modifiers = modifiers,
+            Down = down,
+        });
+
+        if (!down || (m_textWindow == null) || !m_textWindow.IsTextInputActive)
+        {
+            return false;
+        }
+
+        int length = TypedLength(produced, modifiers);
+        if (length == 0)
+        {
+            return false;
+        }
+
+        WebRawEvent text = new WebRawEvent { Type = WebRawEvent.Kind.Text };
+        InputEvent.CopyEventText(ref text.Text, produced[..length]);
+        m_queue.Add(text);
+        return true;
+    }
+
+    /// The length in bytes of the one character a DOM `key` value types, or 0 when it types none:
+    /// a key's name ("Backspace", "Dead"), a control character, or a chord (Ctrl or the command
+    /// key held, a shortcut). Ctrl with Alt is AltGr on Windows, which types ('@' on a German
+    /// keyboard).
+    internal static int TypedLength(ReadOnlySpan<byte> produced, KeyModifiers modifiers)
+    {
+        int end = produced.IndexOf((byte)0);
+        ReadOnlySpan<byte> key = (end >= 0) ? produced[..end] : produced;
+        if (modifiers.HasAny(KeyModifiers.Gui)
+            || (modifiers.HasAny(KeyModifiers.Ctrl) && !modifiers.HasAny(KeyModifiers.Alt)))
+        {
+            return 0;
+        }
+
+        if ((System.Text.Rune.DecodeFromUtf8(key, out System.Text.Rune rune, out int consumed)
+                != System.Buffers.OperationStatus.Done)
+            || (consumed != key.Length) || System.Text.Rune.IsControl(rune))
+        {
+            return 0;
+        }
+
+        return consumed;
+    }
+
     /// Rolls the frame, then applies everything the browser queued since the last one.
     public void Update()
     {
@@ -229,6 +290,18 @@ internal sealed unsafe class WebInputManager : IInputManager, IDisposable
                     Modifiers = raw.Modifiers,
                 });
                 break;
+
+            case WebRawEvent.Kind.Text:
+            {
+                InputEvent text = new InputEvent
+                {
+                    Kind = InputEventKind.TextInput,
+                    Window = m_mainWindow,
+                };
+                text.Text = raw.Text;
+                m_events.Add(text);
+                break;
+            }
 
             case WebRawEvent.Kind.MouseMove:
             {
@@ -515,16 +588,11 @@ internal sealed unsafe class WebInputManager : IInputManager, IDisposable
     {
         WebInputManager self = FromUserData(userData);
         string code = EmscriptenLayout.ReadUtf8(keyEvent->Code);
-
-        self.m_queue.Add(new WebRawEvent
-        {
-            Type = WebRawEvent.Kind.Key,
-            Key = WebKeyMap.FromDom(code),
-            Modifiers = WebKeyMap.Modifiers(keyEvent->CtrlKey != 0, keyEvent->ShiftKey != 0,
+        bool typed = self.QueueKey(WebKeyMap.FromDom(code),
+            WebKeyMap.Modifiers(keyEvent->CtrlKey != 0, keyEvent->ShiftKey != 0,
                 keyEvent->AltKey != 0, keyEvent->MetaKey != 0),
-            Down = eventType == EmscriptenEventType.KeyDown,
-        });
-        return 0;
+            eventType == EmscriptenEventType.KeyDown, keyEvent->Key);
+        return typed ? (byte)1 : (byte)0;
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]

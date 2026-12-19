@@ -23,6 +23,9 @@ internal struct WebRawEvent
     public ulong TouchId;
     public TouchPhase Phase;
 
+    /// Text: the character a key produced, UTF-8 and null terminated.
+    public EventText Text;
+
     public enum Kind : byte
     {
         Key,
@@ -33,6 +36,9 @@ internal struct WebRawEvent
 
         /// Focus or visibility lost: every held key, button and finger lets go.
         ReleaseAll,
+
+        /// A key press produced a character while the window takes text.
+        Text,
     }
 
     /// Which end of a touch this is: a start, a move, or an end or cancel.

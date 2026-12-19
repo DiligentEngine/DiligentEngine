@@ -35,6 +35,8 @@ public sealed class WebShell : IShell, IDisposable
                 m_input.RegisterCallbacks(m_windows.Canvas.SelectorUtf8,
                     m_windows.Canvas.Id);
             }
+
+            m_input.SetTextWindow(m_windows.MainWindow);
         }
     }
 
