@@ -163,6 +163,35 @@ public class McpSequenceTests
 
             // The type name is a component.
             _ = CallOk(server, "sequence_edit", typeName);
+
+            // The field is looked up as playback finds it: one named in another case is corrected
+            // to the real name, which the result reports, its kind the field's own; an unknown one
+            // is refused with the target's animatable fields; a kind that is not the field's too.
+            JsonValue lower = Which(guid);
+            lower.Set("edits", Edits("""
+                [{"op":"add_track","kind":"Property","part":"Hero","target":"LightComponent","property":"intensity"}]
+                """));
+            JsonValue corrected = CallOk(server, "sequence_edit", lower).Get("results")!.At(0)!;
+            Assert.Equal("Intensity", corrected.Get("property")!.AsString());
+            Assert.Equal("Float", corrected.Get("valueKind")!.AsString());
+            Assert.Contains("'intensity' is the field 'Intensity'",
+                corrected.Get("corrected")!.AsString(), StringComparison.Ordinal);
+            JsonValue stored = CallOk(server, "sequence_read", Which(guid)).Get("tracks")!;
+            Assert.Contains("Intensity", stored.At(stored.Count - 1)!.ToString(),
+                StringComparison.Ordinal);
+            JsonValue misnamed = Which(guid);
+            misnamed.Set("edits", Edits("""
+                [{"op":"add_track","kind":"Property","part":"Hero","target":"LightComponent","property":"Brightness","valueKind":"Float"}]
+                """));
+            string misnamedError = CallErr(server, "sequence_edit", misnamed);
+            Assert.Contains("no animatable field 'Brightness'", misnamedError, StringComparison.Ordinal);
+            Assert.Contains("Intensity", misnamedError, StringComparison.Ordinal);
+            JsonValue wrongKind = Which(guid);
+            wrongKind.Set("edits", Edits("""
+                [{"op":"add_track","kind":"Property","part":"Hero","target":"LightComponent","property":"Intensity","valueKind":"Color"}]
+                """));
+            Assert.Contains("is a Float, not a Color", CallErr(server, "sequence_edit", wrongKind),
+                StringComparison.Ordinal);
             JsonValue unknown = Which(guid);
             unknown.Set("edits", Edits("""[{"op":"add_track","kind":"Juggle"}]"""));
             Assert.Contains("Camera Cut", CallErr(server, "sequence_edit", unknown));
