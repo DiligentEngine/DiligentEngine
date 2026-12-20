@@ -21,6 +21,8 @@
     <ProjectReference Include="..\..\Foundation\Diligent.Http.Client\Diligent.Http.Client.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Json\Diligent.Json.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Net.Tls\Diligent.Net.Tls.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Net.Tls.MbedTls\Diligent.Net.Tls.MbedTls.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Shell\Diligent.Shell.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Zip\Diligent.Zip.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Projects\Diligent.Editor.Projects.csproj" />

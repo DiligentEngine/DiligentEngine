@@ -15,10 +15,6 @@ using Diligent.Engine.Project;
 using Diligent.Fonts;
 using Diligent.Graphics;
 using Diligent.GUI;
-using Diligent.Http;
-using Diligent.Http.Client;
-using Diligent.Net.Tls;
-using Diligent.Net.Tls.MbedTls;
 using Diligent.Pipeline.Core;
 using Diligent.Pipeline.Importer;
 using Diligent.Profiling;
@@ -210,13 +206,9 @@ public sealed class EditorApplication : IApplication, IDisposable
 
     private EditorMcpService? m_mcp;
 
-    /// The Samples tab's network: Mbed TLS for https, the system's roots, the platform's client.
-    private ITlsBackend? m_tls;
-
-    private IHttpClient? m_http;
-
-    /// --release-files &lt;folder&gt;, served on loopback.
-    private HttpServer? m_releaseFiles;
+    /// The Samples tab's network and where the release's files come from (--release-files); let
+    /// go after the manager, which cancels its requests as it goes.
+    private readonly ReleaseAccess m_release;
 
     /// The window's focus listener's token (0: none), which has Content/ looked at on a return.
     private uint m_focusListener;
@@ -246,6 +238,7 @@ public sealed class EditorApplication : IApplication, IDisposable
         m_pageServices = new AssetPageServicesSource(PageServices);
         m_codeLanguages = new CodeLanguages(ReadDataText);
         m_projectManager = new ProjectManagerController(m_projects);
+        m_release = new ReleaseAccess(config.ReleaseFiles);
 
         // Thumbnails are reachable from the constructor on: the registration block, where each
         // domain folds its thumbnail generator in, runs before the project opens.
@@ -800,7 +793,7 @@ public sealed class EditorApplication : IApplication, IDisposable
             m_mcp?.Pump();
 
             // --release-files <folder>: before the client asks again.
-            m_releaseFiles?.Pump();
+            m_release.Pump();
 
             // The Samples tab's fetches and downloads, which go on while a project is open.
             m_managerMode.Tick();
@@ -1047,10 +1040,7 @@ public sealed class EditorApplication : IApplication, IDisposable
         m_managerMode.View?.Detach();
 
         // After the manager, which cancels its requests as it goes.
-        m_http = null;
-        m_releaseFiles?.Dispose();
-        m_releaseFiles = null;
-        m_tls = null;
+        m_release.Dispose();
         m_palette?.Close();
         m_palette = null;
 
@@ -1095,7 +1085,7 @@ public sealed class EditorApplication : IApplication, IDisposable
     public void Dispose()
     {
         m_session.Dispose();
-        m_releaseFiles?.Dispose();
+        m_release.Dispose();
     }
 
     /// A file of the editor's data root as text (a code language's), for CodeLanguages.
@@ -1409,16 +1399,7 @@ public sealed class EditorApplication : IApplication, IDisposable
         };
 
         // The Samples tab downloads over https, with the system's roots.
-        services.Http = () =>
-        {
-            if (m_http == null)
-            {
-                m_tls = new MbedTlsBackend();
-                m_http = HttpClients.Create(m_tls);
-            }
-
-            return m_http;
-        };
+        services.Http = () => m_release.Client();
 
         // The editor's MCP host serves the manager too (its project tools refusing), when enabled.
         services.Shown = () =>
@@ -1430,45 +1411,11 @@ public sealed class EditorApplication : IApplication, IDisposable
         };
         if (m_config.ReleaseFiles.Length > 0)
         {
-            services.ReleaseFile = ReleaseFileUrl;
+            services.ReleaseFile = m_release.FileUrl;
             services.OpenOnSamples = true;
         }
 
         return services;
-    }
-
-    /// Where the Samples tab reads `file` of the release: what --release-files names, a base URL or
-    /// a folder served on loopback (started on first use); the release's own URL when that folder
-    /// cannot be served.
-    private string ReleaseFileUrl(string file)
-    {
-        string from = m_config.ReleaseFiles;
-        if (from.StartsWith("http://", StringComparison.Ordinal)
-            || from.StartsWith("https://", StringComparison.Ordinal))
-        {
-            return string.Create(CultureInfo.InvariantCulture,
-                $"{from.TrimEnd('/')}/{file}");
-        }
-
-        if (m_releaseFiles == null)
-        {
-            HttpServer server = new HttpServer();
-            server.SetHandler(request => ReleaseFolder.Serve(from, request));
-            if (!server.Start(new HttpServerConfig()))
-            {
-                server.Dispose();
-                GlobalLogger.Log(LogLevel.Error,
-                    $"Editor: --release-files: the folder {from} could not be served");
-                return EngineVersion.ReleaseDownloadUrl(file);
-            }
-
-            m_releaseFiles = server;
-            GlobalLogger.Log(LogLevel.Information,
-                $"Editor: --release-files: serving {from} on 127.0.0.1:{server.BoundPort}");
-        }
-
-        return string.Create(CultureInfo.InvariantCulture,
-            $"http://127.0.0.1:{m_releaseFiles.BoundPort}/{file}");
     }
 
     /// Tells the splash what startup is doing (EditorAppConfig.StartupProgress), while it is
