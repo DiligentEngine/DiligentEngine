@@ -13,6 +13,23 @@
 
 ## Queued
 
+- **Effects: a start delay per particle system** (user 2026-12-20): a system inside an effect
+  waits a set time before it emits, and its Duration and Looping cycle count from the end of the
+  wait, so one effect's layers stagger (a flash at 0 s, a ring at 0.1 s, debris at 0.15 s). Today
+  an emitter has rate, bursts, Duration, Looping and prewarm, and nothing that holds off its start.
+  Saved in the effect asset, shown in the particle editor, and how prewarm and a restart treat the
+  delay decided with it.
+- **Effects: clip events that play an effect, as data** (user 2026-12-20): event X on a clip plays
+  effect prefab Y at a bone or hang point, with an offset, following the bone or left where it
+  spawned, authored on the asset (on the clip's event or on a component) with no game code. Today a
+  clip event reaches the entity's behaviors as `animationEvent` and game code starts the effect;
+  the bone attachment component already follows a bone.
+- **Effects: material parameters a clip can animate** (user 2026-12-20): a mesh's own material
+  overrides (alpha or tint, UV offset or scroll speed, emissive) become reachable by property
+  animation tracks, so one clip or sequence animates a mesh's transform and its material together
+  (shield domes, auras, beams). Today the overrides are runtime-only hidden fields set through
+  `MeshComponentManager.SetMaterialProperty`, which a track cannot reach; game code gets a call of
+  its own to set one as well.
 - **A NaN position poisons a node's layout for good** (user 2026-12-20): a game that writes NaN
   to a node's `Position` once (a projection before the screen has a size) leaves the node and its
   children at NaN width ever after. `Arrange` (`Layout/Node.Measure.cs`) sizes with
