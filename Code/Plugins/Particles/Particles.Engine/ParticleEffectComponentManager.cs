@@ -710,12 +710,14 @@ public sealed class ParticleEffectComponentManager
         for (int i = 0; i < alive; i++)
         {
             Float3 position = (positions != null) ? positions[i] : Float3.Zero;
-            float size = ((sizes != null) ? sizes[i].X : 0.1f) * meshScale;
+            // Its height from the size's Y and its width and depth from X, so a size authored
+            // with separate axes squashes or stretches the mesh as it does a billboard.
+            Float2 size = ((sizes != null) ? sizes[i] : new Float2(0.1f, 0.1f)) * meshScale;
 
             Transform transform = new Transform
             {
                 Position = position,
-                Scale = new Float3(size, size, size),
+                Scale = new Float3(size.X, size.Y, size.X),
             };
 
             if (rotations != null)

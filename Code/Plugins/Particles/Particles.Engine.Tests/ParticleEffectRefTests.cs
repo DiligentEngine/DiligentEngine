@@ -826,6 +826,18 @@ public class ParticleEffectRefTests
         Assert.Same(whole, batch.Material);
         Assert.Equal(2, batch.SubmeshMaterials.Length);
         Assert.Same(second, batch.SubmeshMaterials.Span[1]);
+
+        // A size with separate axes: X across and through the mesh, Y up it.
+        ParticleSystem live = manager.Get(entity).Instance!.Effect!.GetSystem(0)!;
+        live.Streams.EnsureStream(ParticleStreamId.Size, StreamElementType.Float2);
+        live.Streams.Sizes![0] = new Float2(0.5f, 2.0f);
+        live.Streams.Positions![0] = Float3.Zero;
+        ExtractedScene sized = new ExtractedScene();
+        manager.ExtractRenderData(sized);
+        Float4x4 world = ((MultiMeshRenderData)sized.Items[0]!).Transforms.Span[0];
+        Assert.Equal(0.5f, Length(new Float3(world[0, 0], world[0, 1], world[0, 2])), 1e-4f);
+        Assert.Equal(2.0f, Length(new Float3(world[1, 0], world[1, 1], world[1, 2])), 1e-4f);
+        Assert.Equal(0.5f, Length(new Float3(world[2, 0], world[2, 1], world[2, 2])), 1e-4f);
     }
 
     private static int Alive(ParticleEffectComponentManager manager, EntityHandle entity) =>

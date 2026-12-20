@@ -20,11 +20,6 @@
   position as unset in the `Position` setter, and keep a NaN out of the arranged size. Test: one
   NaN write, then a sane layout on the next pass.
 
-- **Particles, from a battle-effects proof** (reported 2026-12-20 from four layered effects on
-  master 8d3e2af4; references are from that build; in priority order):
-  - P2, polish:
-  - P3, nice to have:
-    11. **Non-uniform scale for mesh particles** (only `Size.X` is used, around :688).
 - **No reflection in the engine** (user 2026-12-20: the engine does not use C# reflection; it does
   not hold under NativeAOT, whose trimmer strips what a reflected walk finds). Move what is left
   onto the generated field accessors and registries, and drop the `RequiresUnreferencedCode`
