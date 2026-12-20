@@ -259,7 +259,7 @@ public class ParticleEffectResourceTests
         for (uint i = 0; i < systems; i++)
         {
             writer.BeginObject();
-            ParticleEffectSerialization.SerializeSystem(writer, fx, (int)i, true);
+            ParticleEffectSerialization.SerializeSystem(writer, fx, (int)i, 0);
             writer.EndObject();
         }
 
@@ -282,7 +282,7 @@ public class ParticleEffectResourceTests
         _ = buffer.Seek(0, System.IO.SeekOrigin.Begin);
         BinarySerializer reader = new BinarySerializer(buffer, SerializeMode.Read);
         ParticleEffect read = new ParticleEffect();
-        ParticleEffectSerialization.SerializeEffect(reader, read, true);
+        ParticleEffectSerialization.SerializeEffect(reader, read, 0);
         Assert.True(reader.IsPayloadOk);
         Assert.Equal(3, read.SystemCount);
 
@@ -315,7 +315,7 @@ public class ParticleEffectResourceTests
         for (uint i = 0; i < systems; i++)
         {
             writer.BeginObject();
-            ParticleEffectSerialization.SerializeSystem(writer, fx, (int)i, true);
+            ParticleEffectSerialization.SerializeSystem(writer, fx, (int)i, 0);
             writer.EndObject();
         }
 

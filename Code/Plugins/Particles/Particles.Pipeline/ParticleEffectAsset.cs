@@ -22,13 +22,10 @@ public sealed class ParticleEffectAsset : Asset, ISerializable
     public static readonly ulong TypeId =
         Diligent.Core.Serialization.TypeId.Of("Particles.ParticleEffectAsset");
 
-    /// One (2026-10-29): each system its sub-emitters. Version 0 (stored before the asset had an
-    /// envelope of its own) kept the effect's links, each into a system on every other system's
-    /// births or deaths: its legacy reader moves them onto the systems (SerializeEffect's
-    /// effectLinks), which a keyed backend (the source assets' text) can tell has no envelope.
-    /// Two: each system its stretch scale; an older asset's systems keep 0.1. Three: each
-    /// emitter its start delay; an older asset's emitters start at once.
-    public const uint DataVersion = 3;
+    /// The effect's layout (ParticleEffectSerialization.Layout): an asset reads in the one it
+    /// was written in. Version 0 was stored before the asset had an envelope of its own, which
+    /// a keyed backend (the source assets' text) can tell.
+    public const uint DataVersion = ParticleEffectSerialization.Layout;
 
     /// The edit time texture reference for each system, as an asset PATH, which is a SOFT
     /// reference. The build resolves each to the cooked texture's identity. Empty means
@@ -68,11 +65,8 @@ public sealed class ParticleEffectAsset : Asset, ISerializable
             ar.Key("fileName");
             FileName.Serialize(ar);
 
-            // A version 0 asset's effect-level links read onto its systems.
-            bool reading = ar.Mode == SerializeMode.Read;
             ParticleEffectSerialization.SerializeEffect(ar, Effect,
-                reading && (ar.Version < 1), !reading || (ar.Version >= 2),
-                !reading || (ar.Version >= 3));
+                (ar.Mode == SerializeMode.Read) ? ar.Version : DataVersion);
             ar.Key("texturePaths");
             SerializeList(ar, m_systemTexturePaths);
         }

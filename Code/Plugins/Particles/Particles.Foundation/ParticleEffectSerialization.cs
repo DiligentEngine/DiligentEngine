@@ -28,14 +28,18 @@ namespace Particles;
 /// directly, and a value of the wrong kind is simply dropped where the Beef had to delete it.
 public static class ParticleEffectSerialization
 {
-    /// One system. The budget and the seed come FIRST, because on a read they are what the
-    /// system has to be constructed with before anything else can be poured into it.
-    /// `effectLinks`: the layout before a system owned its sub-emitters (see SerializeEffect),
-    /// with none. `stretch`: false for the layout before a system carried its stretch scale,
-    /// which then keeps the 0.1 every stretched billboard drew with. `startDelay`: false for the
-    /// layout before an emitter carried its start delay, which then starts at once.
+    /// The effect's layout, which the authoring asset stores as its data version so an older
+    /// asset reads in the layout it was written in. 0: the effect held the sub-emitter links,
+    /// each into a system on every other system's births or deaths. 1: each system its
+    /// sub-emitters. 2: each system its stretch scale (older systems keep the 0.1 every
+    /// stretched billboard drew with). 3: each emitter its start delay (older ones start at
+    /// once). A cooked product is always written and read in this one.
+    public const uint Layout = 3;
+
+    /// One system, in `layout`. The budget and the seed come FIRST, because on a read they are
+    /// what the system has to be constructed with before anything else can be poured into it.
     public static void SerializeSystem(ISerializer ar, ParticleEffect effect, int index,
-        bool effectLinks = false, bool stretch = true, bool startDelay = true)
+        uint layout = Layout)
     {
         ArgumentNullException.ThrowIfNull(ar);
         ArgumentNullException.ThrowIfNull(effect);
@@ -89,7 +93,7 @@ public static class ParticleEffectSerialization
         SerializeValue(ar, "sort", ref system.SortParticles);
         SerializeValue(ar, "soft", ref system.SoftParticles);
         SerializeValue(ar, "softDistance", ref system.SoftDistance);
-        if (stretch)
+        if (layout >= 2)
         {
             SerializeValue(ar, "stretch", ref system.StretchScale);
         }
@@ -115,7 +119,7 @@ public static class ParticleEffectSerialization
         SerializeValue(ar, "isEmitting", ref system.Emitter.IsEmitting);
         SerializeValue(ar, "duration", ref system.Emitter.Duration);
         SerializeValue(ar, "looping", ref system.Emitter.Looping);
-        if (startDelay)
+        if (layout >= 3)
         {
             SerializeValue(ar, "startDelay", ref system.Emitter.StartDelay);
         }
@@ -124,7 +128,7 @@ public static class ParticleEffectSerialization
 
         SerializeInitializers(ar, system);
         SerializeBehaviors(ar, system);
-        if (!ar.IsPayloadOk || effectLinks)
+        if (!ar.IsPayloadOk || (layout < 1))
         {
             return;
         }
@@ -155,14 +159,12 @@ public static class ParticleEffectSerialization
         ar.EndArray();
     }
 
-    /// The whole effect. A read replaces what the effect had (an editor's whole-asset undo reads
-    /// over the effect it shows). `effectLinks`: the layout before a system owned its
-    /// sub-emitters, the effect's own list of links each into a system on every other system's
-    /// births or deaths (the authoring asset's data version 0); read, each becomes a sub-emitter
-    /// of every system but the one it spawns into, as it behaved, and one into nothing (which did
-    /// nothing) is dropped. `stretch` and `startDelay`: as SerializeSystem's.
+    /// The whole effect, in `layout` (a write takes the current one). A read replaces what the
+    /// effect had (an editor's whole-asset undo reads over the effect it shows). Layout 0's
+    /// effect links read as sub-emitters of every system but the one each spawns into, as they
+    /// behaved, and one into nothing (which did nothing) is dropped.
     public static void SerializeEffect(ISerializer ar, ParticleEffect effect,
-        bool effectLinks = false, bool stretch = true, bool startDelay = true)
+        uint layout = Layout)
     {
         ArgumentNullException.ThrowIfNull(ar);
         ArgumentNullException.ThrowIfNull(effect);
@@ -182,13 +184,13 @@ public static class ParticleEffectSerialization
         for (uint i = 0; i < systemCount; i++)
         {
             ar.BeginObject();
-            SerializeSystem(ar, effect, (int)i, reading && effectLinks, stretch, startDelay);
+            SerializeSystem(ar, effect, (int)i, layout);
             ar.EndObject();
         }
 
         ar.EndArray();
 
-        if (!reading || !effectLinks)
+        if (layout >= 1)
         {
             return;
         }
