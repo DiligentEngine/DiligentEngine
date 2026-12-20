@@ -40,6 +40,37 @@ public sealed class AudioSceneTests
         Assert.Equal(0ul, play.Audio.SceneGroup);
     }
 
+    /// A source added while the scene runs, as a spawned prefab's is, starts on its first frame
+    /// when it plays on its own; one added inactive waits for its activation; one that does not
+    /// play on its own stays quiet.
+    [Fact]
+    public void ASourceAddedWhileTheSceneRunsStartsWhenItPlaysOnItsOwn()
+    {
+        using AudioPlayScene play = new AudioPlayScene();
+        AudioClip clip = AudioPlayScene.AddClip(1.0f);
+        play.Start();
+        play.Frame();
+
+        EntityHandle spawned = play.AddSource(clip, new Float3(1.0f, 0.0f, 0.0f), loop: false);
+        EntityHandle quiet = play.AddSource(clip, new Float3(2.0f, 0.0f, 0.0f), autoPlay: false);
+        EntityHandle hidden = play.AddSource(clip, new Float3(3.0f, 0.0f, 0.0f), loop: false);
+        play.Scene.SetActive(hidden, false);
+        play.Frame();
+
+        Assert.True(play.Engine.IsPlaying(play.Sources.Get(spawned).Voice));
+        Assert.False(play.Sources.Get(quiet).Voice.IsValid);
+        Assert.False(play.Sources.Get(hidden).Voice.IsValid);
+
+        play.Scene.SetActive(hidden, true);
+        play.Frame();
+        Assert.True(play.Engine.IsPlaying(play.Sources.Get(hidden).Voice));
+
+        // Once: a source that has had its start is not started again.
+        VoiceHandle first = play.Sources.Get(spawned).Voice;
+        play.Frame();
+        Assert.Equal(first, play.Sources.Get(spawned).Voice);
+    }
+
     /// A sound that does not loop keeps a transient entity above it while its voice plays, and
     /// the entity goes once the voice has ended.
     [Fact]

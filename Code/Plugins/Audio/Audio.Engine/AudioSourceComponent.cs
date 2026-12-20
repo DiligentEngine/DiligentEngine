@@ -99,6 +99,12 @@ public struct AudioSourceComponent : ISerializable, IComponentResources
     [Hidden]
     public ResourceHold? VoiceHold;
 
+    /// True until the source has had its start: the scene's start takes it for the sources it has
+    /// then, and the first sync while its entity is active takes it for one added later (a
+    /// spawned prefab's), which an automatic source plays then.
+    [Hidden]
+    public bool StartPending = true;
+
     /// The entity active LATCH: true while the voice is stopped BECAUSE its entity is effectively
     /// inactive. Reactivation restarts an automatic source from it.
     [Hidden]

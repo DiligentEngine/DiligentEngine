@@ -59,13 +59,6 @@
     10. **Trail ribbons sample the texture's whole V range**, not its centre column
         (`ParticleEffectComponentManager.cs`, around :294).
     11. **Non-uniform scale for mesh particles** (only `Size.X` is used, around :688).
-- **A one-shot emitter's step past its whole window emits nothing** (found 2026-12-20): a step
-  longer than an emitter's duration (a frame hitch of 150 ms over a 0.1 s one-shot) ends the window
-  before anything is counted, so its burst is lost. The window should spend the step's part inside
-  it before it closes.
-- **An auto-play sound spawned while the game runs never starts** (read in the code 2026-12-20, not
-  run): an audio source's auto-play starts on the scene's start (or its entity's activation) only,
-  so a sound in a prefab spawned later, a hit effect's included, stays silent.
 - **The Code node** in the Assets panel (`Specs/code-node.md`, approved 2026-12-15, not built).
   Open: whether it also lists the project's plugin packages under `Plugins/`.
 - **Shipping** (`Specs/shipping.md`): S7 the launcher (its plan approved 2026-12-20, six steps,
