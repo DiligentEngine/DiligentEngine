@@ -678,7 +678,7 @@ manager's library) shows the editor's look over the project manager, the recent 
 Open records the project and starts the stock editor built in the checkout the launcher's data sits
 in (`Bin/bin/Diligent.Tools.Editor/<debug|release>/`), and New Project starts it on the new folder
 with `--project-name` and `--seed`; the launcher stays open. `--open`, `--page`
-(projects, samples, editors or setup), `--release-files`, `--screenshot`, `--screenshot-exit` and `--exit-after`
+(projects, samples, editors or setup), `--release-files`, `--screenshot`, `--screenshot-after`, `--screenshot-exit` and `--exit-after`
 are read. New Project asks for no language: a game's code is C#, in the project's own solution.
 
 Its NativeAOT build (`PublishAot`, Release, linux-x64, measured 2026-12-20):

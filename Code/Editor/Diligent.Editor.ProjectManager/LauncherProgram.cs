@@ -67,6 +67,10 @@ public sealed class LauncherConfig
     /// --screenshot: the window as a PNG once it has drawn; empty: none.
     public string ScreenshotPath = string.Empty;
 
+    /// --screenshot-after: the screenshot waits this many seconds of run time, for a page that
+    /// fills itself off the frame (Setup's checks, the releases); 0: the first frame.
+    public float ScreenshotAfterSeconds;
+
     /// --screenshot-exit: quit once the screenshot is written, or failed.
     public bool ScreenshotExit;
 
@@ -369,7 +373,8 @@ public sealed class LauncherProgram : IApplication, IDisposable
             RequestExit();
         }
 
-        if ((m_config.ScreenshotPath.Length > 0) && !m_shotFired)
+        if ((m_config.ScreenshotPath.Length > 0) && !m_shotFired
+            && (m_elapsed >= m_config.ScreenshotAfterSeconds))
         {
             // One shot: the next frame records it.
             m_shotFired = true;

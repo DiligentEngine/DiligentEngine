@@ -17,8 +17,8 @@ namespace Diligent.Tools.Launcher;
 ///
 /// Usage: &lt;launcher&gt; [--open &lt;project&gt;] [--page projects|samples|editors|setup]
 ///   [--release-files &lt;url or folder&gt;] (where the Samples and Editors tabs read the release files
-///   instead of GitHub) [--data-root &lt;dir&gt;] [--screenshot &lt;png&gt;] [--screenshot-exit]
-///   [--exit-after &lt;s&gt;] [--version]
+///   instead of GitHub) [--data-root &lt;dir&gt;] [--screenshot &lt;png&gt;]
+///   [--screenshot-after &lt;s&gt;] [--screenshot-exit] [--exit-after &lt;s&gt;] [--version]
 ///   GPU: [--vulkan|--dx12|--webgpu|--null-gpu] [--gpu-validation|--no-gpu-validation]
 public static class Program
 {
@@ -113,6 +113,11 @@ public static class Program
 
                 case "--screenshot":
                     config.ScreenshotPath = value;
+                    break;
+
+                case "--screenshot-after":
+                    config.ScreenshotAfterSeconds = float.TryParse(value,
+                        CultureInfo.InvariantCulture, out float after) ? after : 0.0f;
                     break;
 
                 case "--screenshot-exit":
