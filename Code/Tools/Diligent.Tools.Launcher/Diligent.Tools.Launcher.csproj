@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The launcher: one window over the project manager, apart from the editor. It links the
+       manager's library, the shell and the GPU device, and nothing of the pipeline or the editor's
+       own; it starts the editor to open a project. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Tools.Launcher</RootNamespace>
+    <AssemblyName>Diligent.Tools.Launcher</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <PublishAot>true</PublishAot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Gpu\Diligent.Graphics.Gpu.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Desktop\Diligent.Runtime.Desktop.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell.SDL3\Diligent.Shell.SDL3.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Project\Diligent.Engine.Project.csproj" />
+    <ProjectReference Include="..\..\Editor\Diligent.Editor.ProjectManager\Diligent.Editor.ProjectManager.csproj" />
+  </ItemGroup>
+
+</Project>

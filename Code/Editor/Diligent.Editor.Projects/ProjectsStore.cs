@@ -60,13 +60,13 @@ public sealed class ProjectsStore
         Migrated = false;
         if (FileSystem.FileExists(Path))
         {
-            return Read(Path, store);
+            return Read(Path, store, false);
         }
 
         if ((EditorSettingsPath.Length > 0) && FileSystem.FileExists(EditorSettingsPath))
         {
             SettingsStore editor = new SettingsStore();
-            if (Read(EditorSettingsPath, editor).IsOk)
+            if (Read(EditorSettingsPath, editor, true).IsOk)
             {
                 RecentProjectsSettings? recent = editor.Find<RecentProjectsSettings>();
                 if (recent != null)
@@ -100,8 +100,9 @@ public sealed class ProjectsStore
         return FileSystem.WriteFileAtomic(Path, buffer.Bytes);
     }
 
-    /// A store file read against this library's own types: a section of any other passes through.
-    private static Result Read(string path, SettingsStore store)
+    /// A store file read against this library's own types: a section of any other passes through,
+    /// expected in the editor's store (`othersExpected`) and warned about in projects.xml.
+    private static Result Read(string path, SettingsStore store, bool othersExpected)
     {
         using FileStream stream = new FileStream(path, FileMode.Read);
         if (!stream.IsValid)
@@ -111,6 +112,6 @@ public sealed class ProjectsStore
 
         SerializableRegistry types = new SerializableRegistry();
         EditorProjectsSerializables.RegisterAll(types);
-        return store.Load(stream, XmlSerializerFactory(), types);
+        return store.Load(stream, XmlSerializerFactory(), types, othersExpected);
     }
 }

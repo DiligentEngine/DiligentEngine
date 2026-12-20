@@ -622,7 +622,7 @@ launcher stores). The launcher says what to install; it does not install the SDK
   the launcher (the one `--launcher` named; else the registry's last; else the one beside the
   editor's install) and the editor exits. The editor's own manager view goes.
 - **New Project applies the template** of the editor version picked (closing what S2 left: the
-  editor's New Project made a bare layout), with the script languages offered as today.
+  editor's New Project made a bare layout). It asks for no language: the game's code is C#.
 
 ### Steps
 
@@ -669,6 +669,28 @@ filed beside heavy ones:
 
 The view needs nothing of the editor. The size, start time and trimming warnings of a NativeAOT
 build are measured on the launcher itself (step 5): a spike would need copies of every type above.
+
+### Built, 2026-12-20
+
+Steps 2 to 5 are built. The launcher (`Diligent.Tools.Launcher`, over `LauncherProgram` in the
+manager's library) shows the editor's look over the project manager, the recent list in
+`<user-data>/Diligent/projects.xml`; the editor reads and writes the list there too. Until step 8,
+Open records the project and starts the stock editor built in the checkout the launcher's data sits
+in (`Bin/bin/Diligent.Tools.Editor/<debug|release>/`), and New Project starts it on the new folder
+with `--project-name` and `--seed`; the launcher stays open. `--open`, `--page`
+(projects or samples), `--release-files`, `--screenshot`, `--screenshot-exit` and `--exit-after`
+are read. New Project asks for no language: a game's code is C#, in the project's own solution.
+
+Its NativeAOT build (`PublishAot`, Release, linux-x64, measured 2026-12-20):
+
+- **No trimming or AOT warnings.** The publish takes 37 s.
+- **The executable is 6.6 MB;** the folder, without symbols and docs, 49 MB, of which the shader
+  compiler (`libdxcompiler.so`, 31 MB) and the WebGPU backend (`libwgpu_native.so`, 9 MB) come with
+  the GPU device. In a checkout the launcher compiles the GUI's shaders from their sources, as the
+  editor does; a launcher that ships reads a cooked pack (`shaders.dpak`) and needs no compiler, so
+  leaving it out of the launcher's publish is a follow-up.
+- **From start to its first frame written as a screenshot and exit: 1.5 to 1.6 s** (three runs,
+  Vulkan, validation off, over the checkout's data, so with the GUI's shaders from their sources).
 
 ### Not in S7
 

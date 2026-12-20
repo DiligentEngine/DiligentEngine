@@ -37,6 +37,9 @@ namespace Diligent.Editor.App;
 /// are its own.
 public sealed class ProjectManagerServices
 {
+    /// The program the header names beside the engine's version.
+    public string Program = "Editor";
+
     /// The user's recent projects and the list's layout; null: nothing to show.
     public ProjectManagerController? Controller;
 
@@ -217,7 +220,7 @@ public sealed class ProjectManagerView
         if (engine != null)
         {
             engine.Text = string.Create(CultureInfo.InvariantCulture,
-                $"Editor {EngineVersion.Display}");
+                $"{m_services.Program} {EngineVersion.Display}");
         }
 
         // The scroller takes the focus when the page is clicked, so the keys reach the page.

@@ -16,6 +16,9 @@ namespace Diligent.Editor.App;
 /// the delegates are its own.
 public sealed class ProjectManagerAppServices
 {
+    /// The program the manager's header names beside the engine's version.
+    public string Program = "Editor";
+
     /// The user's recent projects: what the manager lists, and the open gate.
     public ProjectManagerController? Projects;
 
@@ -102,6 +105,7 @@ public sealed class ProjectManagerApp
         {
             ProjectManagerServices services = new ProjectManagerServices
             {
+                Program = m_services.Program,
                 Controller = m_services.Projects,
                 Dialogs = m_services.Dialogs?.Invoke(),
                 Open = directory => Later(() => OpenFrom(directory)),

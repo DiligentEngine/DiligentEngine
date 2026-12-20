@@ -546,6 +546,7 @@
     <Project Path="Tools/Diligent.Tools.Export/Diligent.Tools.Export.csproj" />
     <Project Path="Tools/Diligent.Tools.Mcp/Diligent.Tools.Mcp.csproj" />
     <Project Path="Tools/Diligent.Tools.Editor/Diligent.Tools.Editor.csproj" />
+    <Project Path="Tools/Diligent.Tools.Launcher/Diligent.Tools.Launcher.csproj" />
   </Folder>
 
 </Solution>

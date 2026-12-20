@@ -98,6 +98,22 @@ public class ProjectLauncherTests
     }
 
     [Fact]
+    public void TheHeaderNamesTheProgramBesideTheEnginesVersion()
+    {
+        using (LauncherBed editor = new LauncherBed())
+        {
+            Assert.Equal($"Editor {EngineVersion.Display}", HeaderText(editor));
+        }
+
+        using LauncherBed launcher = new LauncherBed(configure: services =>
+            services.Program = "Launcher");
+        Assert.Equal($"Launcher {EngineVersion.Display}", HeaderText(launcher));
+    }
+
+    private static string HeaderText(LauncherBed bed) =>
+        ((Label)bed.View.Content!.FindElement("manager-engine")!).Text;
+
+    [Fact]
     public void AProjectsPictureIsItsThumbnailAnImageChosenForItOrItsInitial()
     {
         using LauncherBed l = new LauncherBed();

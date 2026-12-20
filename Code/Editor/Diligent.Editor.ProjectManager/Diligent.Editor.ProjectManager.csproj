@@ -3,9 +3,10 @@
   <!-- The project manager, apart from the editor: its view (the projects, New Project, the
        Samples tab and its downloads, each project's picture) and its behaviour (the open gate's
        questions, the backup, New Project's refusal), with opening and making a project left to its
-       host. The editor shows it while no project is open, and the launcher is it. It links the GUI,
-       the shell, the HTTP client and the zip reader with the headless project manager, not the
-       dock, the pages, MCP or the pipelines. Its types keep the namespace Diligent.Editor.App. -->
+       host. The editor shows it while no project is open, and the launcher is it (LauncherProgram,
+       the launcher's application, with its window in the editor's look). It links the GUI, the
+       shell, the HTTP client and the zip reader with the headless project manager and the look, not
+       the dock, the pages, MCP or the pipelines. Its types keep the namespace Diligent.Editor.App. -->
 
   <PropertyGroup>
     <RootNamespace>Diligent.Editor.App</RootNamespace>
@@ -24,7 +25,12 @@
     <ProjectReference Include="..\..\Foundation\Diligent.Net.Tls\Diligent.Net.Tls.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Net.Tls.MbedTls\Diligent.Net.Tls.MbedTls.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Shell\Diligent.Shell.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI.Capture\Diligent.RHI.Capture.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Client\Diligent.Runtime.Client.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Zip\Diligent.Zip.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Look\Diligent.Editor.Look.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Projects\Diligent.Editor.Projects.csproj" />
   </ItemGroup>
 

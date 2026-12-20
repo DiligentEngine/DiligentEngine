@@ -32,7 +32,8 @@ namespace Diligent.Editor.Main;
 ///   version's release files instead of GitHub)
 ///   [--mesh-scene | --no-mesh-scene] (scene views and the Game tab draw plain meshes from
 ///   retained mesh scenes, the default, or from the frame's extraction)
-///   [--seed] [--version]
+///   [--project-name &lt;name&gt;] [--seed] (a bare folder's new project: its name and the starter
+///   content) [--version]
 ///   GPU: [--vulkan|--dx12|--webgpu|--null-gpu] [--gpu-validation|--no-gpu-validation]
 ///   (validation defaults on for a dev build, off for an optimized one).
 ///   With a project (positional or --project): opens it directly, scaffolding the manifest and the
@@ -186,6 +187,11 @@ public static class EditorMain
             {
                 case "--project":
                     config.ProjectDirectory = args[i + 1];
+                    break;
+
+                case "--project-name":
+                    // The name a bare folder's new project takes (the launcher's New Project).
+                    config.ProjectName = args[i + 1];
                     break;
 
                 case "--exit-after":
