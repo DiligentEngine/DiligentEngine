@@ -62,12 +62,12 @@ public class SampleDownloadsTests
         server.Serve("/sample-Game.zip", f.Zip);
 
         string target = CorePath.Join(f.Root, "Game");
-        using SampleDownload download = new SampleDownload(f.Client, f.Sample,
-            server.Url("/sample-Game.zip"), target);
+        using ReleaseDownload download = new ReleaseDownload(f.Client,
+            server.Url("/sample-Game.zip"), f.Sample.Sha256, f.Sample.Size, target);
         download.Start();
         f.Run(download, server);
 
-        Assert.Equal(SampleDownload.DownloadState.Done, download.State);
+        Assert.Equal(ReleaseDownload.DownloadState.Done, download.State);
         Assert.Equal((ulong)f.Zip.Length, download.Received);
         Assert.True(System.Math.Abs(download.Progress - 1.0f) < 1e-5f);
 
@@ -85,16 +85,13 @@ public class SampleDownloadsTests
         using (LoopbackFiles server = new LoopbackFiles())
         {
             server.Serve("/x.zip", f.Zip);
-            SampleInfo wrong = new SampleInfo();
-            wrong.CopyFrom(f.Sample);
-            wrong.Sha256 =
-                "0000000000000000000000000000000000000000000000000000000000000000";
-
-            using SampleDownload download = new SampleDownload(f.Client, wrong,
-                server.Url("/x.zip"), target);
+            using ReleaseDownload download = new ReleaseDownload(f.Client,
+                server.Url("/x.zip"),
+                "0000000000000000000000000000000000000000000000000000000000000000",
+                f.Sample.Size, target);
             download.Start();
             f.Run(download, server);
-            Assert.Equal(SampleDownload.DownloadState.Failed, download.State);
+            Assert.Equal(ReleaseDownload.DownloadState.Failed, download.State);
             Assert.Contains("checksum", download.Error, StringComparison.OrdinalIgnoreCase);
             Assert.True(f.LeftNothing(target));
         }
@@ -102,11 +99,11 @@ public class SampleDownloadsTests
         using (LoopbackFiles server = new LoopbackFiles())
         {
             // Serves nothing: a 404.
-            using SampleDownload download = new SampleDownload(f.Client, f.Sample,
-                server.Url("/x.zip"), target);
+            using ReleaseDownload download = new ReleaseDownload(f.Client,
+                server.Url("/x.zip"), f.Sample.Sha256, f.Sample.Size, target);
             download.Start();
             f.Run(download, server);
-            Assert.Equal(SampleDownload.DownloadState.Failed, download.State);
+            Assert.Equal(ReleaseDownload.DownloadState.Failed, download.State);
             Assert.Contains("does not have", download.Error, StringComparison.OrdinalIgnoreCase);
             Assert.True(f.LeftNothing(target));
         }
@@ -114,11 +111,11 @@ public class SampleDownloadsTests
         using (LoopbackFiles server = new LoopbackFiles())
         {
             server.Serve("/x.zip", f.Zip);
-            using SampleDownload download = new SampleDownload(f.Client, f.Sample,
-                server.Url("/x.zip"), target);
+            using ReleaseDownload download = new ReleaseDownload(f.Client,
+                server.Url("/x.zip"), f.Sample.Sha256, f.Sample.Size, target);
             download.Start();
             download.Cancel();
-            Assert.Equal(SampleDownload.DownloadState.Cancelled, download.State);
+            Assert.Equal(ReleaseDownload.DownloadState.Cancelled, download.State);
 
             // Nothing more arrives for it.
             for (int i = 0; i < 50; i++)
@@ -128,7 +125,7 @@ public class SampleDownloadsTests
                 Thread.Sleep(1);
             }
 
-            Assert.Equal(SampleDownload.DownloadState.Cancelled, download.State);
+            Assert.Equal(ReleaseDownload.DownloadState.Cancelled, download.State);
             Assert.True(f.LeftNothing(target));
         }
     }
@@ -206,18 +203,18 @@ public class SampleDownloadsTests
         internal NativeHttpClient Client { get; } = new NativeHttpClient(null);
 
         /// Runs `download` to its end, the server and the client pumped together.
-        internal void Run(SampleDownload download, LoopbackFiles server)
+        internal void Run(ReleaseDownload download, LoopbackFiles server)
         {
             for (int i = 0; i < 10000; i++)
             {
-                if (download.State != SampleDownload.DownloadState.Downloading)
+                if (download.State != ReleaseDownload.DownloadState.Downloading)
                 {
                     break;
                 }
 
                 server.Pump();
                 Client.Pump();
-                if (download.State == SampleDownload.DownloadState.Downloading)
+                if (download.State == ReleaseDownload.DownloadState.Downloading)
                 {
                     Thread.Sleep(1);
                 }

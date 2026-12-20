@@ -131,7 +131,7 @@ public sealed class ProjectManagerView
     private readonly List<ulong> m_pictureRequests = [];
 
     /// Under way; each holds its callbacks.
-    private readonly List<SampleDownload> m_downloads = [];
+    private readonly List<SampleFetch> m_downloads = [];
 
     private readonly List<SampleCard> m_sampleCards = [];
 
@@ -438,8 +438,8 @@ public sealed class ProjectManagerView
         bool ended = false;
         for (int i = m_downloads.Count - 1; i >= 0; i--)
         {
-            SampleDownload d = m_downloads[i];
-            if (d.State == SampleDownload.DownloadState.Downloading)
+            SampleFetch d = m_downloads[i];
+            if (d.Download.State == ReleaseDownload.DownloadState.Downloading)
             {
                 continue;
             }
@@ -460,13 +460,13 @@ public sealed class ProjectManagerView
     }
 
     /// The download of the sample in `folder`, while one is under way (null else).
-    public SampleDownload? DownloadOf(string folder)
+    public ReleaseDownload? DownloadOf(string folder)
     {
-        foreach (SampleDownload d in m_downloads)
+        foreach (SampleFetch d in m_downloads)
         {
             if (d.Sample.Folder == folder)
             {
-                return d;
+                return d.Download;
             }
         }
 
@@ -625,7 +625,7 @@ public sealed class ProjectManagerView
         {
             // Choosing: the dialog goes. Downloading: the download stops, and the dialog says so
             // when Tick hears it.
-            SampleDownload? d = DownloadOf(m_dialogSample.Folder);
+            ReleaseDownload? d = DownloadOf(m_dialogSample.Folder);
             if (d != null)
             {
                 d.Cancel();
@@ -663,9 +663,11 @@ public sealed class ProjectManagerView
             return;
         }
 
-        SampleDownload download = new SampleDownload(m_services.Http, sample,
-            ReleaseFile(sample.Archive), target);
-        m_downloads.Add(download);
+        ReleaseDownload download = new ReleaseDownload(m_services.Http,
+            ReleaseFile(sample.Archive), sample.Sha256, sample.Size, target);
+        SampleFetch fetch = new SampleFetch(download);
+        fetch.Sample.CopyFrom(sample);
+        m_downloads.Add(fetch);
         download.Start();
         SetNote(string.Create(CultureInfo.InvariantCulture, $"Downloading {sample.Name}..."));
         Later(false);
@@ -1096,9 +1098,9 @@ public sealed class ProjectManagerView
         }
 
         // Each cancels itself and deletes what it wrote.
-        foreach (SampleDownload d in m_downloads)
+        foreach (SampleFetch d in m_downloads)
         {
-            d.Cancel();
+            d.Download.Cancel();
         }
 
         m_downloads.Clear();
@@ -1356,16 +1358,17 @@ public sealed class ProjectManagerView
     }
 
     /// What a finished download leaves: a project in the list, or why it did not.
-    private void Finished(SampleDownload d)
+    private void Finished(SampleFetch fetch)
     {
-        string name = d.Sample.Name;
+        ReleaseDownload d = fetch.Download;
+        string name = fetch.Sample.Name;
 
         // The dialog that started it, if it is still open, says how it ended too.
         bool told = (m_dialog != null) && m_dialog.IsOpen
-            && (m_dialogSample.Folder == d.Sample.Folder);
+            && (m_dialogSample.Folder == fetch.Sample.Folder);
         string words;
         DialogStage stage = DialogStage.Failed;
-        if (d.State == SampleDownload.DownloadState.Done)
+        if (d.State == ReleaseDownload.DownloadState.Done)
         {
             ProjectSettings probed = new ProjectSettings();
             if ((m_services.Controller != null)
@@ -1387,7 +1390,7 @@ public sealed class ProjectManagerView
                 SetStatus(words);
             }
         }
-        else if (d.State == SampleDownload.DownloadState.Failed)
+        else if (d.State == ReleaseDownload.DownloadState.Failed)
         {
             words = string.Create(CultureInfo.InvariantCulture,
                 $"{name} did not download: {d.Error}.");
@@ -1412,7 +1415,7 @@ public sealed class ProjectManagerView
     {
         if ((m_dialog != null) && m_dialog.IsOpen)
         {
-            SampleDownload? d = DownloadOf(m_dialogSample.Folder);
+            ReleaseDownload? d = DownloadOf(m_dialogSample.Folder);
             if (d != null)
             {
                 if (m_dialog.Content.FindElement("download-sample-bar") is ProgressBar bar)
@@ -1432,7 +1435,7 @@ public sealed class ProjectManagerView
 
         foreach (SampleCard card in m_sampleCards)
         {
-            SampleDownload? d = DownloadOf(card.Folder);
+            ReleaseDownload? d = DownloadOf(card.Folder);
             if ((d == null) || (card.Bar == null))
             {
                 continue;
@@ -2236,6 +2239,20 @@ public sealed class ProjectManagerView
         public EngineVersionRelation Relation = EngineVersionRelation.Same;
 
         public bool Favourite;
+    }
+
+    /// A sample's download, with the sample it is of.
+    private sealed class SampleFetch
+    {
+        public SampleFetch(ReleaseDownload download)
+        {
+            Download = download;
+        }
+
+        public SampleInfo Sample { get; } = new SampleInfo();
+
+        /// Cancelled, it deletes what it wrote.
+        public ReleaseDownload Download { get; }
     }
 
     /// A sample's card on the Samples tab, while it shows.
