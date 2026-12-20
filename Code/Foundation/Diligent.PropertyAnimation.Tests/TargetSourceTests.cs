@@ -100,6 +100,51 @@ public sealed class WeatherTargetSource : PropertyTargetSource
     }
 }
 
+/// A source whose properties are not fields: it binds a path as a key and knows each one's type,
+/// "gust" a float and "haze" of any kind (its type left to each write).
+public sealed class KeyedTargetSource : PropertyTargetSource
+{
+    public Dictionary<string, PropertyValue> Values { get; } = [];
+
+    public override string Id => "keyed";
+
+    public override bool NeedsEntity => false;
+
+    public override bool Resolve(Scene scene, string target, TrackTarget outTarget) =>
+        string.Equals(target, "wind", StringComparison.Ordinal);
+
+    public override void Bind(TrackTarget target, string propertyPath)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        if (propertyPath == "gust")
+        {
+            target.Binding.BindKey(propertyPath, typeof(float));
+        }
+        else if (propertyPath == "haze")
+        {
+            target.Binding.BindKey(propertyPath, null);
+        }
+    }
+
+    public override PropertyValue Read(Scene scene, TrackTarget target, EntityHandle entity) =>
+        Values.TryGetValue(target.Binding.Key!, out PropertyValue value) ? value : PropertyValue.Empty;
+
+    public override bool Write(Scene scene, TrackTarget target, EntityHandle entity,
+        PropertyValue value)
+    {
+        Values[target.Binding.Key!] = value;
+        return true;
+    }
+
+    public override void Targets(Scene scene, EntityHandle entity,
+        List<PropertyTargetInfo> outTargets) =>
+        outTargets.Add(new PropertyTargetInfo
+        {
+            Name = "wind",
+            Properties = [new AnimatablePropertyInfo(Id, "wind", "gust", TrackValueKind.Float)],
+        });
+}
+
 /// A track's target found by a registered source: an entity's component (or its transform), a
 /// scene's settings, or what a domain registers.
 ///
@@ -204,6 +249,62 @@ public class TargetSourceTests
         TrackTargets.Resolve(scene, "weather", "sky", "AmbientIntensity", target);
         Assert.True(target.Status == TrackTargetStatus.UnknownSource,
             "a plugin's source, not loaded");
+    }
+
+    /// A source binds a property by key where it has no fields to walk: a kind it knows is checked
+    /// at resolve, one it leaves open is the source's to check, and a path it does not know stays
+    /// unresolved.
+    [Fact]
+    public void ASourceBindsAPropertyByKeyWhereItHasNoFields()
+    {
+        KeyedTargetSource keyed = new KeyedTargetSource();
+        PropertyTargetSources.Register(keyed);
+        try
+        {
+            using Scene scene = new Scene("keyed");
+            PropertyTrack gust = new PropertyTrack
+            {
+                Source = "keyed",
+                Target = "wind",
+                PropertyPath = "gust",
+                Kind = TrackValueKind.Float,
+            };
+            TrackTarget target = new TrackTarget();
+            TrackTargets.Resolve(scene, gust, target);
+            Assert.True(target.IsResolved);
+            Assert.Equal("gust", target.Binding.Key);
+            Assert.Empty(target.Binding.Chain);
+            Assert.True(TrackTargets.Write(scene, target, EntityHandle.Invalid,
+                PropertyValue.FromFloat(0.5f)));
+            Assert.True(Near(TrackTargets.Read(scene, target, EntityHandle.Invalid).Scalar, 0.5f));
+
+            gust.Kind = TrackValueKind.Color;
+            TrackTargets.Resolve(scene, gust, target);
+            Assert.Equal(TrackTargetStatus.KindMismatch, target.Status);
+
+            PropertyTrack haze = new PropertyTrack
+            {
+                Source = "keyed",
+                Target = "wind",
+                PropertyPath = "haze",
+                Kind = TrackValueKind.Color,
+            };
+            TrackTargets.Resolve(scene, haze, target);
+            Assert.True(target.IsResolved, "a key of no fixed type leaves the kind to the source");
+
+            TrackTargets.Resolve(scene, "keyed", "wind", "calm", target);
+            Assert.Equal(TrackTargetStatus.UnknownProperty, target.Status);
+            TrackTargets.Resolve(scene, "keyed", "rain", "gust", target);
+            Assert.Equal(TrackTargetStatus.UnknownTarget, target.Status);
+
+            List<PropertyTargetInfo> targets = [];
+            keyed.Targets(scene, EntityHandle.Invalid, targets);
+            Assert.Equal("gust", Assert.Single(Assert.Single(targets).Properties!).PropertyPath);
+        }
+        finally
+        {
+            PropertyTargetSources.Unregister("keyed");
+        }
     }
 
     /// A track carries its source and target through a write and a read.

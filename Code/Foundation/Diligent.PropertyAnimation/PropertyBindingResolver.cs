@@ -13,15 +13,38 @@ namespace Diligent.PropertyAnimation;
 public sealed class PropertyBinding
 {
     private readonly List<FieldAccessor> m_chain = [];
+    private string? m_key;
+    private Type? m_keyType;
 
-    /// The chain, outermost first. Empty means the path did not resolve.
+    /// The chain, outermost first. Empty for an unresolved path or a key.
     public IReadOnlyList<FieldAccessor> Chain => m_chain;
 
-    public bool IsResolved => m_chain.Count != 0;
+    /// A property its source names and reads itself (a material's, by name), where there is no
+    /// field to walk; null for a chain.
+    public string? Key => m_key;
+
+    public bool IsResolved => (m_chain.Count != 0) || (m_key != null);
+
+    /// The type a track writes: the chain's last field's, or a key's when its source knows it.
+    /// Null for a key whose type depends on what each entity holds; its source checks each write.
+    public Type? LeafType => (m_chain.Count != 0) ? m_chain[^1].FieldType : m_keyType;
 
     public void Add(FieldAccessor field) => m_chain.Add(field);
 
-    public void Clear() => m_chain.Clear();
+    /// Binds a property its source reads and writes itself, in place of a chain.
+    public void BindKey(string key, Type? leafType)
+    {
+        m_chain.Clear();
+        m_key = key;
+        m_keyType = leafType;
+    }
+
+    public void Clear()
+    {
+        m_chain.Clear();
+        m_key = null;
+        m_keyType = null;
+    }
 }
 
 /// Resolving a dot joined property path against a type, and reading or writing the leaf through

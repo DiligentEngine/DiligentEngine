@@ -225,7 +225,11 @@ public sealed class ClipPreview
             source.Targets(m_scene, entity, targets);
             foreach (PropertyTargetInfo target in targets)
             {
-                if (target.Type != null)
+                if (target.Properties != null)
+                {
+                    outSeeds.AddRange(target.Properties);
+                }
+                else if (target.Type != null)
                 {
                     AnimatableProperties.Collect(source.Id, target.Name, target.Type, outSeeds);
                 }

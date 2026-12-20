@@ -85,7 +85,7 @@ public static class TrackTargets
             return;
         }
 
-        if (!outTarget.Source.Resolve(scene, target, outTarget) || (outTarget.Type == null))
+        if (!outTarget.Source.Resolve(scene, target, outTarget))
         {
             outTarget.Owner = null;
             outTarget.Type = null;
@@ -93,7 +93,7 @@ public static class TrackTargets
             return;
         }
 
-        PropertyBindingResolver.Resolve(outTarget.Type, propertyPath, outTarget.Binding);
+        outTarget.Source.Bind(outTarget, propertyPath);
         outTarget.Status = outTarget.Binding.IsResolved
             ? TrackTargetStatus.Resolved
             : TrackTargetStatus.UnknownProperty;
@@ -112,7 +112,9 @@ public static class TrackTargets
             return;
         }
 
-        if (outTarget.Binding.Chain[^1].FieldType != LeafTypeOf(track.Kind))
+        // A key whose type varies by entity has none here; its source refuses a wrong write.
+        Type? leaf = outTarget.Binding.LeafType;
+        if ((leaf != null) && (leaf != LeafTypeOf(track.Kind)))
         {
             outTarget.Status = TrackTargetStatus.KindMismatch;
         }

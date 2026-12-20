@@ -14,13 +14,17 @@ public abstract class PropertyTargetWrites
     public abstract void Restored();
 }
 
-/// A target a source offers on a scene, for the editors: its name (a track's Target) and the
-/// reflected type whose animatable leaves its tracks can key.
+/// A target a source offers on a scene, for the editors: its name (a track's Target) and either
+/// the type whose animatable fields its tracks can key, or the properties its source lists itself.
 public sealed class PropertyTargetInfo
 {
     public string Name { get; set; } = string.Empty;
 
     public Type? Type { get; set; }
+
+    /// The properties a track can key, as the source lists them, for a target with no type to
+    /// walk (a material's properties, named by its shader). Null when Type says.
+    public List<AnimatablePropertyInfo>? Properties { get; set; }
 }
 
 /// Finds the targets of the tracks that name it. Property animation registers `component` and
@@ -38,6 +42,15 @@ public abstract class PropertyTargetSource
     /// again, null when it needs nothing) and outTarget.Type (what the path walks). False when the
     /// scene has no such target.
     public abstract bool Resolve(Scene scene, string target, TrackTarget outTarget);
+
+    /// Binds propertyPath on a resolved target into target.Binding: by default a walk of
+    /// target.Type's fields. A source whose properties are not fields (a material's, named by its
+    /// shader) binds a key instead. Leaves the binding unresolved for a path it does not know.
+    public virtual void Bind(TrackTarget target, string propertyPath)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        PropertyBindingResolver.Resolve(target.Type, propertyPath, target.Binding);
+    }
 
     /// The target's value through its binding; empty when there is none to read (the entity lacks
     /// the component).
