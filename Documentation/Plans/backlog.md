@@ -23,9 +23,6 @@
 - **Particles, from a battle-effects proof** (reported 2026-12-20 from four layered effects on
   master 8d3e2af4; references are from that build; in priority order):
   - P2, polish:
-    7. **Additive mesh materials that honour alpha:** they blend One/One (`PipelineStateCache.cs`
-       :155 to `BlendState.cs:33`), so a mesh particle fades only by darkening; check that the
-       per-particle tint reaches the unlit mesh shader.
     8. **A random flipbook start frame per particle** (`FlipbookSettings.cs` has one per system).
     9. **Sub-emitters on an interval or by distance** along a particle's path, not only on birth
        and death (`ParticleEventType.cs`), for sparks shed by a projectile.

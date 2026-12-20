@@ -152,7 +152,7 @@ public sealed class PipelineStateCache : IDisposable
     private static BlendState? BlendFor(BlendMode mode) => mode switch
     {
         BlendMode.AlphaBlend => BlendState.AlphaBlend,
-        BlendMode.Additive => BlendState.Additive,
+        BlendMode.Additive => BlendState.AlphaAdditive,
         BlendMode.Multiply => BlendState.Multiply,
         BlendMode.PremultipliedAlpha => BlendState.PremultipliedAlpha,
         _ => null,

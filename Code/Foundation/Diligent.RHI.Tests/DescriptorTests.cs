@@ -137,6 +137,11 @@ public class DescriptorTests
         Assert.True(additive.Color.SrcFactor == BlendFactor.One
             && additive.Color.DstFactor == BlendFactor.One);
 
+        BlendState alphaAdditive = BlendState.AlphaAdditive;
+        Assert.Equal(BlendFactor.SrcAlpha, alphaAdditive.Color.SrcFactor);
+        Assert.Equal(BlendFactor.One, alphaAdditive.Color.DstFactor);
+        Assert.Equal(BlendFactor.One, alphaAdditive.Alpha.SrcFactor);
+
         BlendState multiply = BlendState.Multiply;
         Assert.Equal(BlendFactor.Dst, multiply.Color.SrcFactor);
         Assert.Equal(BlendFactor.Zero, multiply.Color.DstFactor);

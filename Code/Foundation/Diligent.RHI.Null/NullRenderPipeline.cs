@@ -12,4 +12,8 @@ public sealed class NullRenderPipeline : IRenderPipeline
 
     /// The multisample state it was created with: its sample count must equal its targets'.
     public MultisampleState Multisample;
+
+    /// The colour targets it was created with (none for a depth-only pipeline), copied, so a
+    /// test can see each one's format and blend.
+    public ColorTargetState[] ColorTargets = [];
 }

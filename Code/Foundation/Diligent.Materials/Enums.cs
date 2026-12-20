@@ -38,6 +38,9 @@ public enum BlendMode : byte
     /// Opaque, with the shader discarding below a threshold.
     Masked,
     AlphaBlend,
+
+    /// Adds its colour weighted by its alpha (BlendState.AlphaAdditive): a glow that fades
+    /// with its alpha, a tinted mesh particle's included.
     Additive,
     Multiply,
     PremultipliedAlpha,

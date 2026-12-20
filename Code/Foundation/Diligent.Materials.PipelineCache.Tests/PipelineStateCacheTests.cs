@@ -282,6 +282,26 @@ public class PipelineStateCacheTests
         Assert.Equal(2, fixture.Cache.Size);
     }
 
+    /// An additive material adds its colour weighted by its alpha, so a mesh particle under one
+    /// fades with its tint's alpha rather than only darkening.
+    [Fact]
+    public void AnAdditiveMaterialWeightsItsColourByItsAlpha()
+    {
+        using PipelineCacheFixture fixture = new PipelineCacheFixture();
+        fixture.CookBothStages("gbuffer");
+        NullDevice device = (NullDevice)fixture.Device;
+
+        PipelineConfig additive = PipelineConfig.ForOpaqueMesh("gbuffer");
+        additive.BlendMode = BlendMode.Additive;
+        NullRenderPipeline? pso =
+            device.RenderPipelineOf(fixture.Cache.GetPipeline(additive, fixture.Layout));
+        Assert.NotNull(pso);
+        BlendState? blend = pso.ColorTargets[0].Blend;
+        Assert.NotNull(blend);
+        Assert.Equal(BlendFactor.SrcAlpha, blend.Value.Color.SrcFactor);
+        Assert.Equal(BlendFactor.One, blend.Value.Color.DstFactor);
+    }
+
     /// A depth-clamp config clamps where the device can, and clips where it cannot: asking
     /// for it without the feature is invalid.
     [Fact]

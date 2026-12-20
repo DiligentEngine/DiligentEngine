@@ -395,20 +395,14 @@ public sealed class ParticleRenderer : Renderer, IDisposable
         m_viewRing.Dispose();
     }
 
-    /// Additive keeps the particle's own source alpha factor rather than the plain one the RHI
-    /// offers: an un premultiplied soft dot still reads as a glow instead of blowing out.
+    /// Additive weights the source by its alpha rather than adding it plainly: an un
+    /// premultiplied soft dot still reads as a glow instead of blowing out.
     private static BlendState BlendFor(ParticleBlendMode mode)
     {
         switch (mode)
         {
             case ParticleBlendMode.Additive:
-                return new BlendState
-                {
-                    Color = new BlendComponent(BlendFactor.SrcAlpha, BlendFactor.One,
-                        BlendOperation.Add),
-                    Alpha = new BlendComponent(BlendFactor.One, BlendFactor.One,
-                        BlendOperation.Add),
-                };
+                return BlendState.AlphaAdditive;
 
             case ParticleBlendMode.Premultiplied:
                 return BlendState.PremultipliedAlpha;

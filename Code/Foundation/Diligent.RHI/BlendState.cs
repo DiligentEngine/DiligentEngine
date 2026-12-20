@@ -29,6 +29,13 @@ public struct BlendState
         new BlendComponent(BlendFactor.One, BlendFactor.OneMinusSrcAlpha, BlendOperation.Add),
         new BlendComponent(BlendFactor.One, BlendFactor.OneMinusSrcAlpha, BlendOperation.Add));
 
+    /// Adds the source weighted by its alpha, the way additive particles and materials glow:
+    /// clear texels add nothing, and fading the alpha fades the glow rather than only darkening
+    /// its colour. The alpha channel accumulates as Additive's does.
+    public static BlendState AlphaAdditive => new BlendState(
+        new BlendComponent(BlendFactor.SrcAlpha, BlendFactor.One, BlendOperation.Add),
+        new BlendComponent(BlendFactor.One, BlendFactor.One, BlendOperation.Add));
+
     /// Accumulate, as the bloom upsample chain does.
     public static BlendState Additive => new BlendState(
         new BlendComponent(BlendFactor.One, BlendFactor.One, BlendOperation.Add),

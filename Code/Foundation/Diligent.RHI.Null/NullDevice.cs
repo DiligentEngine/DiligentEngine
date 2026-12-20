@@ -275,6 +275,7 @@ public sealed unsafe class NullDevice : IDevice, IDisposable
             Layout = m_pipelineLayouts.Get(desc.Layout)!,
             Primitive = desc.Primitive,
             Multisample = desc.Multisample,
+            ColorTargets = desc.Fragment?.Targets.ToArray() ?? [],
         };
 
         return m_renderPipelines.AddOrFree(pipeline, desc.Label);
