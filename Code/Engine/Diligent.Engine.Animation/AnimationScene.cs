@@ -23,7 +23,8 @@ public static class AnimationScene
         _ = scene.AddSystem<AimIkComponentManager>();
         _ = scene.AddSystem<FootIkComponentManager>();
 
-        // Entities that follow a bone.
+        // Entities that follow a bone, and the effects clip events play at one.
         _ = scene.AddSystem<BoneAttachmentComponentManager>();
+        _ = scene.AddSystem<AnimationEffectsComponentManager>();
     }
 }

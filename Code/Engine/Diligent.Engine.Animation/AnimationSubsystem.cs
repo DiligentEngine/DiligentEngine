@@ -97,6 +97,7 @@ public sealed class AnimationSubsystem : Subsystem, ISceneObserver
             m_events.Clear();
             scene.GetSystem<AnimationGraphComponentManager>()?.DrainEvents(m_events);
             scene.GetSystem<SkeletalAnimationComponentManager>()?.DrainEvents(m_events);
+            scene.GetSystem<AnimationEffectsComponentManager>()?.Play(m_events);
             if (!scene.WantsEntityEvents)
             {
                 continue;
