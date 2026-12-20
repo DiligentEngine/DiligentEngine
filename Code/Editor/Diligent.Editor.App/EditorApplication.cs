@@ -72,6 +72,11 @@ public sealed class EditorApplication : IApplication, IDisposable
     /// The per-user editor preferences, &lt;user-data&gt;/editor.settings.xml.
     private readonly SettingsStore m_editorSettings = new SettingsStore();
 
+    /// The user's recent projects, in a file of their own (ProjectsStore) the launcher shares.
+    private readonly SettingsStore m_projects = new SettingsStore();
+
+    private readonly ProjectsStore m_projectsFile = ProjectsStore.ForUser();
+
     /// ANDROID_HOME and JAVA_HOME as the editor was started with them, which Preferences' SDK and
     /// JDK folders stand in for while set.
     private readonly ExportToolEnvironment m_inheritedTools = new ExportToolEnvironment();
@@ -240,7 +245,7 @@ public sealed class EditorApplication : IApplication, IDisposable
         m_config = config;
         m_pageServices = new AssetPageServicesSource(PageServices);
         m_codeLanguages = new CodeLanguages(ReadDataText);
-        m_projectManager = new ProjectManagerController(m_editorSettings);
+        m_projectManager = new ProjectManagerController(m_projects);
 
         // Thumbnails are reachable from the constructor on: the registration block, where each
         // domain folds its thumbnail generator in, runs before the project opens.
@@ -1253,6 +1258,7 @@ public sealed class EditorApplication : IApplication, IDisposable
             Thumbnails = m_thumbnailService,
             UserSettings = m_editorSettings,
             Projects = m_projectManager,
+            ProjectsChanged = () => _ = m_projectsFile.Save(m_projects),
             PluginTools = m_mcpPluginTools,
             PageServices = m_pageServices,
             SeedNewProject = (context, project) =>
@@ -1385,7 +1391,7 @@ public sealed class EditorApplication : IApplication, IDisposable
         return services;
     }
 
-    /// The project manager over the main window: its dialogs the shell's, the user's settings saved
+    /// The project manager over the main window: its dialogs the shell's, the recent projects saved
     /// as its list changes.
     [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     private ProjectManagerModeServices ManagerModeServices()
@@ -1399,7 +1405,7 @@ public sealed class EditorApplication : IApplication, IDisposable
             Dialogs = ShellDialogs,
             ShowScreen = screen => m_window.ShowScreen(screen),
             LoadMarkup = path => m_window.LoadMarkup(path),
-            StoreChanged = () => EditorSettingsStore.SaveToUserData(m_editorSettings),
+            StoreChanged = () => m_projectsFile.Save(m_projects),
         };
 
         // The Samples tab downloads over https, with the system's roots.
@@ -1497,6 +1503,16 @@ public sealed class EditorApplication : IApplication, IDisposable
         EditorSerializables.RegisterAll();
         EditorAppSerializables.RegisterEditorProjectSettingsTypes();
         _ = EditorSettingsStore.LoadFromUserData(m_editorSettings);
+        if (m_projectsFile.Load(m_projects).IsError)
+        {
+            GlobalLogger.Log(LogLevel.Warning,
+                $"Editor: the recent projects ({m_projectsFile.Path}) did not read; the list starts empty this run");
+        }
+        else if (m_projectsFile.Migrated)
+        {
+            GlobalLogger.Log(LogLevel.Information,
+                $"Editor: the recent projects now live in {m_projectsFile.Path}");
+        }
 
         // The Android SDK and JDK an export runs, as Preferences names them.
         m_inheritedTools.ReadCurrent();

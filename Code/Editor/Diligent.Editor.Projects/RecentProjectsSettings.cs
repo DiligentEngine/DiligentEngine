@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
 
@@ -26,6 +27,17 @@ public sealed partial class RecentProjectsSettings
     /// The folder the last project was made or downloaded in, where the next one starts.
     [Appended]
     public string LastLocation = string.Empty;
+
+    /// `other`'s list and layout, its entries shared (the other store is let go after).
+    public void CopyFrom(RecentProjectsSettings other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        Entries.Clear();
+        Entries.AddRange(other.Entries);
+        GridView = other.GridView;
+        SortByName = other.SortByName;
+        LastLocation = other.LastLocation;
+    }
 
     public RecentProjectEntry? Find(string path)
     {

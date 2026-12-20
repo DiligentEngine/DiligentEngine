@@ -36,7 +36,7 @@ public sealed class ProjectManagerModeServices
     /// A frame's markup by its path.
     public Func<string, Node?>? LoadMarkup;
 
-    /// The recent list or its layout changed: the user's settings are saved.
+    /// The recent list or its layout changed: its store is saved.
     public System.Action? StoreChanged;
 
     /// The Samples tab's client, made on first use and outliving the manager; null: none.

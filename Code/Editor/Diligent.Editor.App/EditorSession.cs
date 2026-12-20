@@ -43,8 +43,11 @@ public sealed class EditorSessionServices
 
     public ThumbnailService? Thumbnails;
 
-    /// The per-user editor settings, saved after an open is recorded. Null: not saved.
+    /// The per-user editor settings (the code editor's preferences). Null: none.
     public SettingsStore? UserSettings;
+
+    /// The recent projects changed (an open recorded): their store is saved.
+    public System.Action? ProjectsChanged;
 
     /// The user's project registry an open is recorded in. Null: not recorded.
     public ProjectManagerController? Projects;
@@ -339,10 +342,7 @@ public sealed class EditorSession : IDisposable
             // The open records in the per-user registry, most recent first.
             m_services.Projects.NoteOpened(directory, project.Name,
                 project.Settings.EngineVersion);
-            if (m_services.UserSettings != null)
-            {
-                _ = EditorSettingsStore.SaveToUserData(m_services.UserSettings);
-            }
+            m_services.ProjectsChanged?.Invoke();
         }
 
         if (seed && (m_services.SeedNewProject != null))
