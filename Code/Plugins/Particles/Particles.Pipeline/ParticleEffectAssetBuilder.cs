@@ -23,8 +23,8 @@ public sealed class ParticleEffectAssetBuilder : IAssetBuilder
     /// its offset (the product's data version 5). Ten: each system its depth bias (the
     /// product's data version 6). Eleven: the lifetime colour curves scale the start colour (the
     /// product's data version 7). Twelve: a flipbook's random start (the product's data
-    /// version 8).
-    public int Version => 12;
+    /// version 8). Thirteen: a sub-emitter's Every (the product's data version 9).
+    public int Version => 13;
 
     /// What each system draws with is a runtime REFERENCE (the factory binds it at load): its
     /// texture, its mesh and its materials, by id, or a texture by its edit time path. Declared

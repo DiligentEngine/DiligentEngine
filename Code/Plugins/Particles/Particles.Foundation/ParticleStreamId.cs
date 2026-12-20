@@ -19,6 +19,7 @@ public enum ParticleStreamId : byte
     Axis = 9,
     StartColor = 10,
     FlipbookStart = 11,
+    Travelled = 12,
     Custom = 32,
     MaxStreams = 64,
 }

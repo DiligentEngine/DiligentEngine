@@ -6,14 +6,20 @@ using static Diligent.Core.Serialization.Serializing;
 
 namespace Particles;
 
-/// A system's sub-emitter: on its particles' births or deaths, it spawns into another system of
-/// the effect (a spark that leaves smoke, a shell that bursts).
+/// A system's sub-emitter: on its particles' births or deaths, every so often while they live or
+/// every so far they travel, it spawns into another system of the effect (a spark that leaves
+/// smoke, a shell that bursts, a bolt that sheds sparks).
 [DisplayName("Sub-emitter")]
 [Reflect]
 public struct SubEmitterLink
 {
-    [Description("When this system's particles spawn it: as they are born, or as they die")]
+    [Description("When this system's particles spawn it: born, dying, every so long, or every so far")]
     public ParticleEventType Trigger = ParticleEventType.OnDeath;
+
+    /// Seconds between spawns for Interval, world units travelled for Distance.
+    [Description("Seconds between spawns, or how far a particle travels between them")]
+    [VisibleWhen("Trigger=2,3")]
+    public float Every = 0.1f;
 
     /// Which system of the effect to spawn into. Minus one is a link that does nothing.
     [DisplayName("Into")]
@@ -50,7 +56,12 @@ public struct SubEmitterLink
 
     public static SubEmitterLink Default() => new SubEmitterLink();
 
-    public void Serialize(ISerializer ar)
+    /// Whether it fires while a particle lives rather than once at a birth or a death.
+    public bool IsTimed =>
+        (Trigger == ParticleEventType.Interval) || (Trigger == ParticleEventType.Distance);
+
+    /// In the effect's `layout`: Every from 8 (older links fire only at births and deaths).
+    public void Serialize(ISerializer ar, uint layout = ParticleEffectSerialization.Layout)
     {
         ArgumentNullException.ThrowIfNull(ar);
 
@@ -63,5 +74,9 @@ public struct SubEmitterLink
         SerializeValue(ar, "inheritVelocity", ref InheritVelocity);
         SerializeValue(ar, "velocityInheritFactor", ref VelocityInheritFactor);
         SerializeValue(ar, "inheritColor", ref InheritColor);
+        if (layout >= 8)
+        {
+            SerializeValue(ar, "every", ref Every);
+        }
     }
 }

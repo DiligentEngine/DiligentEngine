@@ -17,6 +17,9 @@ public sealed class ParticleEffectInstance
 
     private readonly ParticleEffect? m_effect;
 
+    // Where a timed sub-emitter's events are gathered, one link at a time.
+    private readonly ParticleEvent[] m_timedEvents = new ParticleEvent[ParticleSystem.MaxEventsPerFrame];
+
     public ParticleEffectInstance(ParticleEffect? effect) => m_effect = effect;
 
     public ParticleEffect? Effect => m_effect;
@@ -137,9 +140,12 @@ public sealed class ParticleEffectInstance
                 }
 
                 ParticleSystem child = m_effect.GetSystem(link.ChildSystemIndex)!;
-                ReadOnlySpan<ParticleEvent> events = (link.Trigger == ParticleEventType.OnDeath)
-                    ? parent.DeathEvents
-                    : parent.BirthEvents;
+                ReadOnlySpan<ParticleEvent> events = link.Trigger switch
+                {
+                    ParticleEventType.OnDeath => parent.DeathEvents,
+                    ParticleEventType.OnBirth => parent.BirthEvents,
+                    _ => m_timedEvents.AsSpan(0, parent.CollectTimedEvents(link, m_timedEvents)),
+                };
 
                 foreach (ParticleEvent fired in events)
                 {

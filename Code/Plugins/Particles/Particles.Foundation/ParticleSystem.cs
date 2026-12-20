@@ -478,6 +478,11 @@ public sealed class ParticleSystem
 
         m_simulator.Simulate(m_streams, m_behaviors, ref context);
 
+        if (FiresByDistance())
+        {
+            m_streams.EnsureStream(ParticleStreamId.Travelled, StreamElementType.Float);
+        }
+
         IntegrateVelocityAndAge(deltaTime);
 
         // After integration, so a point records where the particle actually ended up.
@@ -582,6 +587,7 @@ public sealed class ParticleSystem
         }
 
         CPUStream<float>? flipbookStarts = randomFrame ? m_streams.FlipbookStarts : null;
+        CPUStream<float>? travelled = m_streams.Travelled;
 
         for (int n = 0; n < count; n++)
         {
@@ -646,6 +652,11 @@ public sealed class ParticleSystem
                 flipbookStarts[index] = m_random.NextFloat();
             }
 
+            if (travelled != null)
+            {
+                travelled[index] = 0.0f;
+            }
+
             RecordBirthEvent(index);
         }
     }
@@ -674,6 +685,7 @@ public sealed class ParticleSystem
         CPUStream<Float3>? positions = m_streams.Positions;
         CPUStream<Float3>? velocities = m_streams.Velocities;
         CPUStream<float>? ages = m_streams.Ages;
+        CPUStream<float>? travelled = m_streams.Travelled;
         bool applyVelocity = (positions != null) && (velocities != null);
 
         for (int i = 0; i < m_streams.AliveCount; i++)
@@ -681,6 +693,10 @@ public sealed class ParticleSystem
             if (applyVelocity)
             {
                 positions![i] += velocities![i] * deltaTime;
+                if (travelled != null)
+                {
+                    travelled[i] += Length(velocities[i]) * deltaTime;
+                }
             }
 
             if (ages != null)
@@ -823,6 +839,75 @@ public sealed class ParticleSystem
             m_trailStates[last] = cleared;
             m_streams.SwapRemove(i);
         }
+    }
+
+    /// The events a timed sub-emitter fires for the last step: one for each time a particle's
+    /// age (Interval) or distance travelled (Distance) crossed a multiple of `link.Every` during
+    /// it, placed back along its path where the crossing fell. Read from the streams rather than
+    /// kept, so links can be added or changed at any time; at most `into`'s length. A particle
+    /// born this step counts from its birth.
+    public int CollectTimedEvents(in SubEmitterLink link, Span<ParticleEvent> into)
+    {
+        bool distance = link.Trigger == ParticleEventType.Distance;
+        CPUStream<float>? measure = distance ? m_streams.Travelled : m_streams.Ages;
+        if (!link.IsTimed || (link.Every <= 0.0f) || (measure == null))
+        {
+            return 0;
+        }
+
+        CPUStream<Float3>? positions = m_streams.Positions;
+        CPUStream<Float3>? velocities = m_streams.Velocities;
+        CPUStream<Float4>? colors = m_streams.Colors;
+        int count = 0;
+        for (int i = 0; i < m_streams.AliveCount; i++)
+        {
+            Float3 velocity = (velocities != null) ? velocities[i] : Float3.Zero;
+            float speed = Length(velocity);
+            float after = measure[i];
+            float before = Max(after - (distance ? speed * m_stepDeltaTime : m_stepDeltaTime),
+                0.0f);
+            int last = (int)MathF.Floor(after / link.Every);
+            for (int k = (int)MathF.Floor(before / link.Every) + 1; k <= last; k++)
+            {
+                if (count >= into.Length)
+                {
+                    return count;
+                }
+
+                // How far past the crossing the particle went, in seconds or in distance.
+                float past = after - (k * link.Every);
+                Float3 back = distance
+                    ? ((speed > 0.0f) ? velocity * (past / speed) : Float3.Zero)
+                    : velocity * past;
+                ParticleEvent fired = new ParticleEvent
+                {
+                    Position = ((positions != null) ? positions[i] : Float3.Zero) - back,
+                    Velocity = velocity,
+                };
+
+                if (colors != null)
+                {
+                    fired.Color = colors[i];
+                }
+
+                into[count++] = fired;
+            }
+        }
+
+        return count;
+    }
+
+    private bool FiresByDistance()
+    {
+        foreach (SubEmitterLink link in SubEmitters)
+        {
+            if (link.Trigger == ParticleEventType.Distance)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void RecordBirthEvent(int index)

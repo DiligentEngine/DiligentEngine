@@ -165,6 +165,57 @@ public class ParticleEffectTests
         Assert.Equal(40, sparks.AliveCount);
     }
 
+    /// An interval sub-emitter spawns every so long of each particle's life, and a distance one
+    /// every so far it travels, each where the particle was at the crossing: a bolt at eight
+    /// units a second shedding a spark every half second, and one every unit. Steps of a
+    /// sixteenth, so the sums are exact.
+    [Fact]
+    public void TimedSubEmittersSpawnAlongAParticlesLifeAndPath()
+    {
+        foreach (ParticleEventType trigger in new[] { ParticleEventType.Interval,
+            ParticleEventType.Distance })
+        {
+            ParticleEffect effect = new ParticleEffect("bolt");
+            ParticleSystem bolt = effect.AddSystem(4);
+            bolt.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(10.0f, 10.0f);
+            bolt.AddInitializer<VelocityInitializer>().BaseVelocity = new Float3(8, 0, 0);
+            bolt.Emitter.Mode = EmissionMode.Burst;
+            bolt.Emitter.BurstCount = 1;
+
+            ParticleSystem sparks = effect.AddSystem(100);
+            sparks.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(10.0f, 10.0f);
+            sparks.Emitter.IsEmitting = false;
+
+            SubEmitterLink link = SubEmitterLink.Default();
+            link.Trigger = trigger;
+            link.Every = (trigger == ParticleEventType.Interval) ? 0.5f : 1.0f;
+            link.ChildSystemIndex = 1;
+            bolt.SubEmitters.Add(link);
+
+            // One second: the bolt goes eight units, so two half seconds or eight units.
+            ParticleEffectInstance instance = new ParticleEffectInstance(effect);
+            for (int step = 0; step < 16; step++)
+            {
+                instance.Update(0.0625f);
+            }
+
+            int expected = (trigger == ParticleEventType.Interval) ? 2 : 8;
+            Assert.Equal(expected, sparks.AliveCount);
+
+            // Each where the bolt was at its crossing: x of 4 and 8, or 1 to 8.
+            HashSet<float> xs = [];
+            for (int i = 0; i < sparks.AliveCount; i++)
+            {
+                xs.Add(MathF.Round(sparks.Streams.Positions![i].X, 3));
+            }
+
+            for (int k = 1; k <= expected; k++)
+            {
+                Assert.Contains(k * 8.0f / expected, xs);
+            }
+        }
+    }
+
     [Fact]
     public void SpawnAtAddsVelocityAndModulatesColour()
     {

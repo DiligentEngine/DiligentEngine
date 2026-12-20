@@ -184,6 +184,14 @@ public class ParticleEffectPageTests
 
         // In the tree under the system that owns it, and chosen there, opened in place.
         Assert.Contains("  Sub-emitters\n    On death into Smoke\nSmoke", bed.Page.Tree());
+
+        // A timed one is named by how often it fires; its Every row shows for it alone.
+        Assert.False(bed.Info("SubEmitters.0", "Every")!.Visible);
+        bed.Edit("SubEmitters.0.Trigger", new Variant((long)ParticleEventType.Distance));
+        Assert.True(bed.Info("SubEmitters.0", "Every")!.Visible);
+        bed.Edit("SubEmitters.0.Every", new Variant(0.5));
+        Assert.Equal("Every 0.5 units into Smoke", bed.Info("SubEmitters", "0")!.DisplayName);
+        bed.Edit("SubEmitters.0.Trigger", new Variant((long)ParticleEventType.OnDeath));
         bed.Page.Choose(new ParticleTreeRow(ParticleRowKind.SubEmitter, 0, 0));
         Assert.Equal(0, bed.Page.ChosenSystem);
 

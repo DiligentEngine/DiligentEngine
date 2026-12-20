@@ -51,6 +51,9 @@ public sealed class ParticleStreamContainer
     /// birth when the flipbook starts each particle at random.
     public CPUStream<float>? FlipbookStarts => GetCPUStream<float>(ParticleStreamId.FlipbookStart);
 
+    /// How far a particle has moved since its birth, kept while a sub-emitter fires by distance.
+    public CPUStream<float>? Travelled => GetCPUStream<float>(ParticleStreamId.Travelled);
+
     public CPUStream<Float2>? Sizes => GetCPUStream<Float2>(ParticleStreamId.Size);
 
     public CPUStream<float>? Rotations => GetCPUStream<float>(ParticleStreamId.Rotation);

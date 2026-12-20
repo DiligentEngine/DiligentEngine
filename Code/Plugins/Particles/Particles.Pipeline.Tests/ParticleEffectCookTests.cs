@@ -196,9 +196,9 @@ public class ParticleEffectCookTests
     [Fact]
     public void TheBuildersVersionMovedWithTheProducts()
     {
-        Assert.Equal(12, new ParticleEffectAssetBuilder().Version);
-        Assert.Equal(8u, ParticleEffectResource.DataVersion);
-        Assert.Equal(7u, ParticleEffectAsset.DataVersion);
+        Assert.Equal(13, new ParticleEffectAssetBuilder().Version);
+        Assert.Equal(9u, ParticleEffectResource.DataVersion);
+        Assert.Equal(8u, ParticleEffectAsset.DataVersion);
     }
 
     /// An emitter's start delay persists; a version 2 asset, written before it, reads with none,
@@ -327,6 +327,34 @@ public class ParticleEffectCookTests
         Assert.Equal(23, readOlder.Effect.GetSystem(0)!.Trail.MaxPoints);
     }
 
+    /// A sub-emitter's Every persists; a version 7 asset, written before it, reads with the
+    /// default, and nothing after it shifts.
+    [Fact]
+    public void ASubEmittersEveryPersistsAndAVersionSevenAssetHasTheDefault()
+    {
+        Register();
+        MemoryStream buffer = new MemoryStream();
+        XmlSerializerContext writeContext = new XmlSerializerContext(buffer, SerializeMode.Write);
+        ParticleEffectAsset asset = new ParticleEffectAsset();
+        ParticleSystem bolt = asset.Effect.AddSystem(16);
+        SubEmitterLink link = SubEmitterLink.Default();
+        link.Trigger = ParticleEventType.Distance;
+        link.Every = 0.75f;
+        link.ChildSystemIndex = 0;
+        bolt.SubEmitters.Add(link);
+        bolt.LodMinRate = 0.375f;
+        asset.Serialize(writeContext.Serializer);
+        writeContext.Flush(buffer);
+        string text = Encoding.UTF8.GetString(buffer.Bytes);
+
+        SubEmitterLink read = ReadText(text).Effect.GetSystem(0)!.SubEmitters[0];
+        Assert.Equal(ParticleEventType.Distance, read.Trigger);
+        Assert.Equal(0.75f, read.Every);
+        ParticleSystem older = ReadText(AsVersion(text, 7)).Effect.GetSystem(0)!;
+        Assert.Equal(SubEmitterLink.Default().Every, older.SubEmitters[0].Every);
+        Assert.Equal(0.375f, older.LodMinRate);
+    }
+
     /// A flipbook's random start persists; a version 6 asset, written before it, reads with
     /// none, and nothing after it shifts.
     [Fact]
@@ -408,6 +436,12 @@ public class ParticleEffectCookTests
             older = System.Text.RegularExpressions.Regex.Replace(older,
                 "<object name=\"offset\">.*?</object>", string.Empty,
                 System.Text.RegularExpressions.RegexOptions.Singleline);
+        }
+
+        if (version < 8)
+        {
+            older = System.Text.RegularExpressions.Regex.Replace(older,
+                "<f32 name=\"every\">[^<]*</f32>", string.Empty);
         }
 
         if (version < 7)
