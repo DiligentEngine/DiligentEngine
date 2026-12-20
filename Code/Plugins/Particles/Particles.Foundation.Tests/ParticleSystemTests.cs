@@ -292,6 +292,33 @@ public class ParticleSystemTests
         Assert.Equal(6, emitter.CalculateSpawnCount(2.0f));
     }
 
+    /// The lifetime curves scale each particle's start colour, its random tint included, and do
+    /// not compound however many steps run: a start of (0.5, 1, 1, 0.8) under a colour curve of
+    /// (1, 0.5, 1, 1) and an alpha curve of a half reads (0.5, 0.5, 1, 0.4) step after step.
+    [Fact]
+    public void LifetimeColourCurvesScaleTheStartColourWithoutCompounding()
+    {
+        ParticleSystem system = new ParticleSystem(8);
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(100.0f, 100.0f);
+        system.AddInitializer<ColorInitializer>().Color =
+            RangeColor.Constant(new Float4(0.5f, 1.0f, 1.0f, 0.8f));
+        system.AddBehavior<AlphaOverLifetimeBehavior>().Curve = ParticleCurveFloat.Constant(0.5f);
+        system.AddBehavior<ColorOverLifetimeBehavior>().Curve =
+            ParticleCurveColor.Constant(new Float4(1.0f, 0.5f, 1.0f, 1.0f));
+        system.Emitter.Mode = EmissionMode.Burst;
+        system.Emitter.BurstCount = 1;
+
+        for (int step = 0; step < 5; step++)
+        {
+            system.Update(0.0625f);
+            Float4 color = system.Streams.Colors![0];
+            Assert.Equal(0.5f, color.X, 1e-5f);
+            Assert.Equal(0.5f, color.Y, 1e-5f);
+            Assert.Equal(1.0f, color.Z, 1e-5f);
+            Assert.Equal(0.4f, color.W, 1e-5f);
+        }
+    }
+
     /// A step longer than a one-shot's whole window (a frame hitch) still fires its burst and
     /// its rate's share, then the one-shot is done.
     [Fact]

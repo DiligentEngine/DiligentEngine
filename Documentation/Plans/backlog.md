@@ -23,8 +23,6 @@
 - **Particles, from a battle-effects proof** (reported 2026-12-20 from four layered effects on
   master 8d3e2af4; references are from that build; in priority order):
   - P2, polish:
-    6. **Colour and alpha over lifetime that multiply** rather than replace:
-       `ColorOverLifetimeBehavior.cs:39` overwrites the initializer's random colour.
     7. **Additive mesh materials that honour alpha:** they blend One/One (`PipelineStateCache.cs`
        :155 to `BlendState.cs:33`), so a mesh particle fades only by darkening; check that the
        per-particle tint reaches the unlit mesh shader.

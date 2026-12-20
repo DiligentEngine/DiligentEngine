@@ -34,8 +34,10 @@ public static class ParticleEffectSerialization
     /// sub-emitters. 2: each system its stretch scale (older systems keep the 0.1 every
     /// stretched billboard drew with). 3: each emitter its start delay (older ones start at
     /// once). 4: each system its offset (older ones emit from their entity). 5: each system its
-    /// depth bias (older ones have none). A cooked product is always written and read in this one.
-    public const uint Layout = 5;
+    /// depth bias (older ones have none). 6: the colour and alpha lifetime curves scale the start
+    /// colour, where they replaced it (see KeepOlderCurveColours). A cooked product is always
+    /// written and read in this one.
+    public const uint Layout = 6;
 
     /// One system, in `layout`. The budget and the seed come FIRST, because on a read they are
     /// what the system has to be constructed with before anything else can be poured into it.
@@ -137,6 +139,10 @@ public static class ParticleEffectSerialization
 
         SerializeInitializers(ar, system);
         SerializeBehaviors(ar, system);
+        if (reading && (layout < 6))
+        {
+            KeepOlderCurveColours(system);
+        }
         if (!ar.IsPayloadOk || (layout < 1))
         {
             return;
@@ -166,6 +172,45 @@ public static class ParticleEffectSerialization
         }
 
         ar.EndArray();
+    }
+
+    /// A system from before the lifetime curves scaled the start colour draws as it did: a colour
+    /// curve replaced the whole colour, so its colour initializers become white; an alpha curve
+    /// replaced the alpha, so theirs becomes one. (Both curves in one system set the alpha in
+    /// their order before, and now multiply.)
+    private static void KeepOlderCurveColours(ParticleSystem system)
+    {
+        bool colourCurve = false;
+        bool alphaCurve = false;
+        for (int i = 0; i < system.BehaviorCount; i++)
+        {
+            ParticleBehavior? behavior = system.GetBehavior(i);
+            colourCurve |= behavior is ColorOverLifetimeBehavior { Curve.IsActive: true };
+            alphaCurve |= behavior is AlphaOverLifetimeBehavior { Curve.IsActive: true };
+        }
+
+        if (!colourCurve && !alphaCurve)
+        {
+            return;
+        }
+
+        for (int i = 0; i < system.InitializerCount; i++)
+        {
+            if (system.GetInitializer(i) is not ColorInitializer initializer)
+            {
+                continue;
+            }
+
+            if (colourCurve)
+            {
+                initializer.Color = RangeColor.Constant(new Float4(1, 1, 1, 1));
+            }
+            else
+            {
+                initializer.Color.Min.W = 1.0f;
+                initializer.Color.Max.W = 1.0f;
+            }
+        }
     }
 
     /// The whole effect, in `layout` (a write takes the current one). A read replaces what the

@@ -43,6 +43,10 @@ public sealed class ParticleStreamContainer
 
     public CPUStream<Float4>? Colors => GetCPUStream<Float4>(ParticleStreamId.Color);
 
+    /// The colour a particle was born with, kept for the lifetime curves to scale: the system
+    /// sets Colors back to it before its behaviours run each step.
+    public CPUStream<Float4>? StartColors => GetCPUStream<Float4>(ParticleStreamId.StartColor);
+
     public CPUStream<Float2>? Sizes => GetCPUStream<Float2>(ParticleStreamId.Size);
 
     public CPUStream<float>? Rotations => GetCPUStream<float>(ParticleStreamId.Rotation);

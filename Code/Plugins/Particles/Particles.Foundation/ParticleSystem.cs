@@ -466,6 +466,7 @@ public sealed class ParticleSystem
         }
 
         SpawnParticles(Emitter.CalculateSpawnCount(deltaTime, Max(m_lodRateMultiplier, 0.0f)));
+        RestoreStartColors();
 
         ParticleUpdateContext context = new ParticleUpdateContext(ref m_random)
         {
@@ -569,6 +570,8 @@ public sealed class ParticleSystem
         };
 
         CPUStream<Float3>? positions = m_streams.Positions;
+        CPUStream<Float4>? colors = m_streams.Colors;
+        CPUStream<Float4>? startColors = m_streams.StartColors;
 
         for (int n = 0; n < count; n++)
         {
@@ -590,6 +593,12 @@ public sealed class ParticleSystem
                 positions[index] = context.EmitterPosition;
             }
 
+            // White unless an initializer colours it, rather than the slot's leftover.
+            if (colors != null)
+            {
+                colors[index] = new Float4(1, 1, 1, 1);
+            }
+
             foreach (ParticleInitializer module in m_initializers)
             {
                 module.Initialize(m_streams, index, ref context);
@@ -608,7 +617,6 @@ public sealed class ParticleSystem
                     velocities[index] += inheritedVelocity;
                 }
 
-                CPUStream<Float4>? colors = m_streams.Colors;
                 if (colors != null)
                 {
                     Float4 own = colors[index];
@@ -618,7 +626,29 @@ public sealed class ParticleSystem
                 }
             }
 
+            if ((startColors != null) && (colors != null))
+            {
+                startColors[index] = colors[index];
+            }
+
             RecordBirthEvent(index);
+        }
+    }
+
+    /// Sets every particle's colour back to the one it was born with, for the lifetime curves
+    /// to scale this step: each multiplies rather than replaces, without compounding.
+    private void RestoreStartColors()
+    {
+        CPUStream<Float4>? colors = m_streams.Colors;
+        CPUStream<Float4>? startColors = m_streams.StartColors;
+        if ((colors == null) || (startColors == null))
+        {
+            return;
+        }
+
+        for (int i = 0; i < m_streams.AliveCount; i++)
+        {
+            colors[i] = startColors[i];
         }
     }
 

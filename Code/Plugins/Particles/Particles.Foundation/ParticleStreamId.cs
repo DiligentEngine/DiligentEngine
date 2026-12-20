@@ -17,6 +17,7 @@ public enum ParticleStreamId : byte
     Rotation = 7,
     RotationSpeed = 8,
     Axis = 9,
+    StartColor = 10,
     Custom = 32,
     MaxStreams = 64,
 }

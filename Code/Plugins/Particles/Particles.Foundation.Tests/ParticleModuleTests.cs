@@ -45,10 +45,13 @@ public class ParticleModuleTests
         Assert.Equal(0.0f, streams.Velocities[0].X, 0.001f);
     }
 
+    /// The alpha curve scales the alpha it is given, at the particle's life ratio, and leaves
+    /// the hue. (The system gives it the start colour each step: ParticleSystemTests.)
     [Fact]
-    public void AlphaOverLifetimeSetsTheEnvelopeRatherThanScalingIt()
+    public void AlphaOverLifetimeScalesTheAlphaItIsGiven()
     {
         ParticleStreamContainer streams = OneMidLifeParticle();
+        streams.Colors![0] = new Float4(0.2f, 0.4f, 0.6f, 0.8f);
 
         Diligent.Core.Random rng = new Diligent.Core.Random(1);
         ParticleUpdateContext context = Context(ref rng, 0.016f);
@@ -58,14 +61,8 @@ public class ParticleModuleTests
         };
 
         alpha.Update(streams, ref context);
-        float first = streams.Colors![0].W;
-
-        // Running it again at the SAME life ratio must give the same answer. A scaling
-        // implementation would compound to nothing within a few frames.
-        alpha.Update(streams, ref context);
-        alpha.Update(streams, ref context);
-        Assert.Equal(0.5f, first, 0.001f);
-        Assert.Equal(first, streams.Colors[0].W, 0.001f);
+        Assert.Equal(0.4f, streams.Colors[0].W, 0.001f);
+        Assert.Equal(0.2f, streams.Colors[0].X, 0.001f);
     }
 
     [Fact]

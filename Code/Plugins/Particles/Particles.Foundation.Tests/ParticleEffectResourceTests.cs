@@ -332,7 +332,7 @@ public class ParticleEffectResourceTests
         resource.Serialize(reader);
         Assert.False(reader.IsPayloadOk, "an old product is refused");
         Assert.Equal(0, resource.Effect.SystemCount);
-        Assert.Equal(6u, ParticleEffectResource.DataVersion);
+        Assert.Equal(7u, ParticleEffectResource.DataVersion);
     }
 
     [Fact]

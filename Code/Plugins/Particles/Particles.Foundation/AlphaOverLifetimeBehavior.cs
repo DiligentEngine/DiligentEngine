@@ -4,7 +4,8 @@ using Diligent.Core.Serialization;
 
 namespace Particles;
 
-/// Drives ONLY alpha from a curve, leaving the hue to whatever set it.
+/// Scales ONLY alpha by a curve, leaving the hue to whatever set it: the start alpha a colour
+/// initializer gave each particle times the curve.
 [DisplayName("Alpha over Lifetime")]
 [Serialized]
 public sealed partial class AlphaOverLifetimeBehavior : ParticleBehavior
@@ -13,8 +14,11 @@ public sealed partial class AlphaOverLifetimeBehavior : ParticleBehavior
 
     public override BehaviorSupport Support => BehaviorSupport.Both;
 
-    public override void DeclareStreams(ParticleStreamContainer streams) =>
+    public override void DeclareStreams(ParticleStreamContainer streams)
+    {
         streams.EnsureStream(ParticleStreamId.Color, StreamElementType.Float4);
+        streams.EnsureStream(ParticleStreamId.StartColor, StreamElementType.Float4);
+    }
 
     public override void Update(ParticleStreamContainer streams,
         ref ParticleUpdateContext context)
@@ -32,13 +36,11 @@ public sealed partial class AlphaOverLifetimeBehavior : ParticleBehavior
             return;
         }
 
-        // SET, not multiplied. This runs every frame, so scaling would compound: a curve
-        // value below one would take alpha to nothing within a few frames, which is masked
-        // whenever the curve holds at one early and shows up as an invisible system for any
-        // curve that fades IN.
+        // Multiplied into what the system set back to the start colour this step, which is
+        // what keeps it from compounding frame on frame.
         for (int i = 0; i < streams.AliveCount; i++)
         {
-            colors[i].W = Curve.Evaluate(streams.GetLifeRatio(i));
+            colors[i].W *= Curve.Evaluate(streams.GetLifeRatio(i));
         }
     }
 }

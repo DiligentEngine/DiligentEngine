@@ -196,9 +196,9 @@ public class ParticleEffectCookTests
     [Fact]
     public void TheBuildersVersionMovedWithTheProducts()
     {
-        Assert.Equal(10, new ParticleEffectAssetBuilder().Version);
-        Assert.Equal(6u, ParticleEffectResource.DataVersion);
-        Assert.Equal(5u, ParticleEffectAsset.DataVersion);
+        Assert.Equal(11, new ParticleEffectAssetBuilder().Version);
+        Assert.Equal(7u, ParticleEffectResource.DataVersion);
+        Assert.Equal(6u, ParticleEffectAsset.DataVersion);
     }
 
     /// An emitter's start delay persists; a version 2 asset, written before it, reads with none,
@@ -223,7 +223,7 @@ public class ParticleEffectCookTests
         // The same asset as version 2 wrote it: no start delay and no offset (which came after),
         // the payload's version 2.
         string delayLine = "<f32 name=\"startDelay\">0.25</f32>";
-        string version = "<u32 name=\"version\">5</u32>";
+        string version = $"<u32 name=\"version\">{ParticleEffectAsset.DataVersion}</u32>";
         Assert.Contains(delayLine, text, StringComparison.Ordinal);
         Assert.Contains(version, text, StringComparison.Ordinal);
         string older = AsVersion(text, 2).Replace(delayLine, string.Empty, StringComparison.Ordinal);
@@ -257,7 +257,7 @@ public class ParticleEffectCookTests
         // after), the payload's version 1.
         string stretchLine = "<f32 name=\"stretch\">0.5</f32>";
         string delayLine = "<f32 name=\"startDelay\">0</f32>";
-        string version = "<u32 name=\"version\">5</u32>";
+        string version = $"<u32 name=\"version\">{ParticleEffectAsset.DataVersion}</u32>";
         Assert.Contains(stretchLine, text, StringComparison.Ordinal);
         Assert.Contains(delayLine, text, StringComparison.Ordinal);
         Assert.Contains(version, text, StringComparison.Ordinal);
@@ -288,7 +288,7 @@ public class ParticleEffectCookTests
         ParticleEffectAsset read = ReadText(text);
         Assert.Equal(new Float3(0.5f, 1.25f, -2.0f), read.Effect.GetSystem(0)!.Offset);
 
-        string version = "<u32 name=\"version\">5</u32>";
+        string version = $"<u32 name=\"version\">{ParticleEffectAsset.DataVersion}</u32>";
         Assert.Contains(version, text, StringComparison.Ordinal);
         Assert.Contains("<object name=\"offset\">", text, StringComparison.Ordinal);
         string older = AsVersion(text, 3);
@@ -326,6 +326,51 @@ public class ParticleEffectCookTests
         Assert.Equal(0.0f, readOlder.Effect.GetSystem(0)!.DepthBias);
         Assert.Equal(23, readOlder.Effect.GetSystem(0)!.Trail.MaxPoints);
     }
+
+    /// An asset from before the lifetime curves scaled the start colour reads drawing as it did:
+    /// under an alpha curve its colour initializer's alpha becomes one (the curve replaced it),
+    /// under a colour curve the whole start colour white; a system without a curve keeps its own.
+    [Fact]
+    public void AVersionFiveAssetsCurveColoursDrawAsTheyDid()
+    {
+        Register();
+        Float4 tint = new Float4(0.78f, 0.72f, 0.62f, 0.75f);
+        string none = WrittenWithCurve(tint, 0);
+        string alpha = WrittenWithCurve(tint, 1);
+        string colour = WrittenWithCurve(tint, 2);
+
+        Assert.Equal(tint, StartTint(ReadText(alpha)));
+        Assert.Equal(tint, StartTint(ReadText(AsVersion(none, 5))));
+        Assert.Equal(new Float4(0.78f, 0.72f, 0.62f, 1.0f), StartTint(ReadText(AsVersion(alpha, 5))));
+        Assert.Equal(new Float4(1, 1, 1, 1), StartTint(ReadText(AsVersion(colour, 5))));
+    }
+
+    /// One system tinted `tint`, under no curve (0), an alpha curve (1) or a colour curve (2).
+    private static string WrittenWithCurve(Float4 tint, int curve)
+    {
+        MemoryStream buffer = new MemoryStream();
+        XmlSerializerContext writeContext = new XmlSerializerContext(buffer, SerializeMode.Write);
+        ParticleEffectAsset asset = new ParticleEffectAsset();
+        ParticleSystem system = asset.Effect.AddSystem(8);
+        system.AddInitializer<ColorInitializer>().Color = RangeColor.Constant(tint);
+        if (curve == 1)
+        {
+            system.AddBehavior<AlphaOverLifetimeBehavior>().Curve =
+                ParticleCurveFloat.Linear(1.0f, 0.0f);
+        }
+        else if (curve == 2)
+        {
+            system.AddBehavior<ColorOverLifetimeBehavior>().Curve =
+                ParticleCurveColor.Linear(new Float4(1, 0, 0, 1), new Float4(0, 0, 1, 0));
+        }
+
+        asset.Serialize(writeContext.Serializer);
+        writeContext.Flush(buffer);
+        return Encoding.UTF8.GetString(buffer.Bytes);
+    }
+
+    private static Float4 StartTint(ParticleEffectAsset asset) =>
+        ((ColorInitializer)asset.Effect.GetSystem(0)!.GetInitializer(0)!).Color.Min;
 
     /// The text as an asset of an older version wrote it, for the fields from layout 4 on: each
     /// one that came after `version` gone and the payload's version set. A test of an older
