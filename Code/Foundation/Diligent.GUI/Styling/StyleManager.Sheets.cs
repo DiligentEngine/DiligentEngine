@@ -190,7 +190,8 @@ public partial class StyleManager
         }
     }
 
-    /// The sheets' @font-face, through the host's loader. See the file comment on the name.
+    /// The sheets' @font-face, through the host's loader: the user agent's, the GUI's and each
+    /// page's. See the file comment on the name.
     private void LoadFontFaces()
     {
         m_fontFacesLoaded = true;
@@ -199,28 +200,34 @@ public partial class StyleManager
             return;
         }
 
-        StyleSheet[] sheets = [m_userAgent, m_sheet];
         StringBuilder face = new StringBuilder();
-        foreach (StyleSheet sheet in sheets)
+        LoadFontFaces(m_userAgent, face);
+        LoadFontFaces(m_sheet, face);
+        foreach (SubtreeSheet subtree in m_subtrees)
         {
-            foreach (FontFaceRule rule in sheet.FontFaces)
+            LoadFontFaces(subtree.Sheet, face);
+        }
+    }
+
+    private void LoadFontFaces(StyleSheet sheet, StringBuilder face)
+    {
+        foreach (FontFaceRule rule in sheet.FontFaces)
+        {
+            face.Clear();
+            face.Append(rule.Family);
+            face.Append(TextLayoutDetail.WeightSuffix(rule.Weight));
+            if (rule.Italic)
             {
-                face.Clear();
-                face.Append(rule.Family);
-                face.Append(TextLayoutDetail.WeightSuffix(rule.Weight));
-                if (rule.Italic)
-                {
-                    face.Append(" Italic");
-                }
-
-                string name = face.ToString();
-                if ((m_fontService != null) && m_fontService.HasFamily(name))
-                {
-                    continue;
-                }
-
-                m_fontFaceLoader(name, rule.Source);
+                face.Append(" Italic");
             }
+
+            string name = face.ToString();
+            if ((m_fontService != null) && m_fontService.HasFamily(name))
+            {
+                continue;
+            }
+
+            m_fontFaceLoader!(name, rule.Source);
         }
     }
 

@@ -268,6 +268,9 @@ public partial class StyleManager
 
         root.MarkStyleDirty(true);
         m_relationsKnown = false;
+
+        // A page's sheet may name faces of its own.
+        m_fontFacesLoaded = false;
         return true;
     }
 

@@ -50,6 +50,40 @@ public class FontFaceTests
         Assert.Equal(3, asked.Count);
     }
 
+    /// A page's own sheet names faces too: they are asked for when the sheet is set on the page,
+    /// and a face the GUI's sheet names already is not asked for again once loaded.
+    [Fact]
+    public void APagesSheetHasItsFacesAskedForWhenItIsSet()
+    {
+        TrueTypeFontService service = new TrueTypeFontService();
+        List<string> asked = [];
+        StyleManager styles = new StyleManager
+        {
+            FontService = service,
+        };
+
+        styles.SetFontFaceLoader((face, source) =>
+        {
+            asked.Add($"{face}={source}");
+            return false;
+        });
+
+        SceneRoot root = SceneFixtures.NewScene();
+        Panel page = new Panel();
+        root.AddChild(page);
+        styles.ApplyTree(root);
+        Assert.Empty(asked);
+
+        StyleSheet sheet = new StyleSheet();
+        CSSParser.Parse("@font-face { font-family: Title; src: url(t.ttf); font-weight: 600; }",
+            sheet);
+        Assert.True(styles.SetSubtreeSheet(page, sheet));
+        styles.ApplyTree(root);
+        Assert.Equal(["Title SemiBold=t.ttf"], asked);
+        styles.ApplyTree(root);
+        Assert.Single(asked);
+    }
+
     [Fact]
     public void AFaceLoadedThroughTheHostDrawsTheLabelThatAsksForItsWeight()
     {
