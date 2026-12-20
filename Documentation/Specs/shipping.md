@@ -626,18 +626,47 @@ launcher stores). The launcher says what to install; it does not install the SDK
 
 ### Steps
 
-1. **Measure:** a NativeAOT build of the GUI with the manager's view in it, alone: its size, its
-   start time, and the trimming warnings of what it links. Whether `ProjectManagerController` and
-   `ProjectRegistry` can leave `Diligent.Editor.Project` (which brings the pipeline) without
-   bringing it along.
-2. **The library and the program:** the manager's view, controller, registry and samples move
-   into a library; `Diligent.Tools.Launcher` runs the Projects and Samples pages; their tests move
-   with them.
-3. **The editors:** the registry, the Editors page, the release index, install and remove.
-4. **Setup.**
-5. **Opening:** the editor of a project's version, the handoff both ways, and the editor without
-   its manager.
-6. **New Project from the template.**
+1. **Measure:** which of the manager's types tie it to the editor and the pipeline (done; below).
+2. **`Diligent.Editor.Projects`,** the headless half: the recent list, the open gate, New
+   Project's check, the controller and a project scaffold `EditorProject.Create` wraps, out of
+   `Diligent.Editor.Project` (which brings the cook and the pipelines). The types keep their
+   namespace, so their callers change only their references and the saved recent list needs no
+   rename.
+3. **`Diligent.Editor.Look`,** the editor's look: its resources, the accents, `EditorUiSettings`
+   (a new namespace, with a rename so saved settings still read) and a host that sets the GUI up
+   on a window with the fonts, the sheet and the user's theme overrides. `EditorWindow` keeps the
+   frame, the status bar and the toasts.
+4. **`Diligent.Editor.ProjectManager`:** the view, the samples and a download any release file
+   reuses (a sample, an editor), out of `Diligent.Editor.App`, with the manager's behaviour apart
+   from the editor's session; the editor's manager mode becomes a thin adapter over it.
+5. **`Diligent.Tools.Launcher`,** the program: its window, the recent list in a file of its own
+   (`projects.xml`, which the launcher and the editors of any version share without one rewriting
+   the other's settings; the first start takes the list from `editor.settings.xml`), and the size,
+   start time and trimming warnings of its NativeAOT build.
+6. **The editors:** the registry, the Editors page, the release index, install and remove.
+7. **Setup.**
+8. **Opening:** the editor of a project's version, the handoff both ways, and the editor without
+   its manager mode.
+9. **New Project from the template.**
+
+### Measured, 2026-12-20
+
+Compiling the manager (its view, controller, registry and samples) and the editor's window with
+the Foundation libraries alone named every tie to the editor and the pipeline, each a small type
+filed beside heavy ones:
+
+- the recent projects' settings (`RecentProjectsSettings`) in `ProjectFiles.cs`, beside the export
+  presets and the log; the open gate's types and `EngineVersionRelation` in the project library's
+  `SmallTypes.cs`, beside the cook's; New Project's check in `ExportResult.cs`;
+- the window's look (`EditorUiSettings`, `EditorWindowSettings`) in `EditorSettingsSections.cs`,
+  whose only heavy tie is two play helpers over `EditorContext`; `NoticeKind` in the editor core's
+  `SmallTypes.cs`; the window itself (`EditorWindow`, `EditorResources`, `EditorStatusBar`) needs
+  nothing else of the editor;
+- `ScriptLanguageChoice`, a list that is always empty here, and `EditorProject.Create`, which the
+  template replaces (step 6) and which the editor hands the manager until then.
+
+The view needs nothing of the editor. The size, start time and trimming warnings of a NativeAOT
+build are measured on the launcher itself (step 5): a spike would need copies of every type above.
 
 ### Not in S7
 
