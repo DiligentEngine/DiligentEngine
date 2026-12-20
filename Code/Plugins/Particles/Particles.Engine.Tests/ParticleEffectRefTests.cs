@@ -454,6 +454,38 @@ public class ParticleEffectRefTests
         Assert.True(second.WorldRadius > first.WorldRadius);
     }
 
+    /// A system's depth bias reaches each of its billboards, for the vertex shader to pull
+    /// their depth toward the camera by.
+    [Fact]
+    public void ASystemsDepthBiasReachesItsBillboards()
+    {
+        ParticleResources.RegisterAll();
+
+        using Scene scene = new Scene();
+        ParticleEffectComponentManager manager =
+            scene.AddSystem<ParticleEffectComponentManager>();
+
+        ParticleEffectResource resource = new ParticleEffectResource();
+        ParticleSystem system = resource.Effect.AddSystem(8);
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(5.0f, 5.0f);
+        system.Emitter.Mode = EmissionMode.Burst;
+        system.Emitter.BurstCount = 2;
+        system.DepthBias = 1.25f;
+
+        EntityHandle entity = scene.CreateEntity("Impact");
+        manager.Add(entity).EffectAsset.SetDirect(resource);
+        scene.Update(0.016f);
+
+        ExtractedScene snapshot = new ExtractedScene();
+        manager.ExtractRenderData(snapshot);
+        ParticleBillboardRenderData draw = (ParticleBillboardRenderData)snapshot.Items[0]!;
+        Assert.Equal(2, draw.Instances.Length);
+        foreach (ParticleBillboardInstance billboard in draw.Instances.Span)
+        {
+            Assert.Equal(1.25f, billboard.DepthBias);
+        }
+    }
+
     /// The manager's playback controls. Stop lets what is alive run out; SetPaused freezes it
     /// where it stands.
     [Fact]

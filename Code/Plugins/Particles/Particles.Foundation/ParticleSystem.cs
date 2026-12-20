@@ -70,6 +70,14 @@ public sealed class ParticleSystem
     [VisibleWhen("SoftParticles")]
     public float SoftDistance = 0.6f;
 
+    /// How far toward the camera a billboard is depth tested, in world units: an impact flash at
+    /// a target shows in front of the target, while a wall nearer than that still hides it. Only
+    /// its depth moves; where it draws on screen and its size do not.
+    [Description("How far toward the camera it is depth tested, so it shows in front of what it hits")]
+    [Range(0, 10, 0.01f)]
+    [VisibleWhen("RenderMode=0,1,2,3,6")]
+    public float DepthBias;
+
     /// How much a stretched billboard lengthens with speed: its length is its size times one
     /// plus its speed times this.
     [DisplayName("Stretch")]

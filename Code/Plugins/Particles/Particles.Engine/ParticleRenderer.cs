@@ -665,7 +665,7 @@ public sealed class ParticleRenderer : Renderer, IDisposable
             return RenderPipelineHandle.Invalid;
         }
 
-        // Five float4s, each carrying four of ParticleBillboardInstance's named fields (its
+        // Six float4s, each carrying four of ParticleBillboardInstance's named fields (its
         // layout test); particle.vs.hlsl unpacks them by name.
         VertexAttribute[] billboardAttributes =
         [
@@ -674,6 +674,7 @@ public sealed class ParticleRenderer : Renderer, IDisposable
             new VertexAttribute(VertexFormat.Float32x4, 32, 2),
             new VertexAttribute(VertexFormat.Float32x4, 48, 3),
             new VertexAttribute(VertexFormat.Float32x4, 64, 4),
+            new VertexAttribute(VertexFormat.Float32x4, 80, 5),
         ];
 
         VertexBufferLayout layout = new VertexBufferLayout

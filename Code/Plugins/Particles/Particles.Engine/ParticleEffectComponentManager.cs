@@ -524,6 +524,7 @@ public sealed class ParticleEffectComponentManager
             instance.Rotation = (rotations != null) ? rotations[i] : 0.0f;
             instance.Mode = mode;
             instance.SoftDistance = softDistance;
+            instance.DepthBias = system.DepthBias;
             instance.Color = (colors != null)
                 ? ParticleBillboardInstance.ColorToLinear(colors[i])
                 : new Float4(1.0f, 1.0f, 1.0f, 1.0f);

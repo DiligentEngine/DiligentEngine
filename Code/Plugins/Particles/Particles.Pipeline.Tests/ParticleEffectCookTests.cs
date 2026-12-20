@@ -196,9 +196,9 @@ public class ParticleEffectCookTests
     [Fact]
     public void TheBuildersVersionMovedWithTheProducts()
     {
-        Assert.Equal(9, new ParticleEffectAssetBuilder().Version);
-        Assert.Equal(5u, ParticleEffectResource.DataVersion);
-        Assert.Equal(4u, ParticleEffectAsset.DataVersion);
+        Assert.Equal(10, new ParticleEffectAssetBuilder().Version);
+        Assert.Equal(6u, ParticleEffectResource.DataVersion);
+        Assert.Equal(5u, ParticleEffectAsset.DataVersion);
     }
 
     /// An emitter's start delay persists; a version 2 asset, written before it, reads with none,
@@ -223,11 +223,10 @@ public class ParticleEffectCookTests
         // The same asset as version 2 wrote it: no start delay and no offset (which came after),
         // the payload's version 2.
         string delayLine = "<f32 name=\"startDelay\">0.25</f32>";
-        string version = "<u32 name=\"version\">4</u32>";
+        string version = "<u32 name=\"version\">5</u32>";
         Assert.Contains(delayLine, text, StringComparison.Ordinal);
         Assert.Contains(version, text, StringComparison.Ordinal);
-        string older = WithoutOffsets(text).Replace(delayLine, string.Empty, StringComparison.Ordinal)
-            .Replace(version, "<u32 name=\"version\">2</u32>", StringComparison.Ordinal);
+        string older = AsVersion(text, 2).Replace(delayLine, string.Empty, StringComparison.Ordinal);
 
         ParticleEffectAsset readOlder = ReadText(older);
         Assert.Equal(0.0f, readOlder.Effect.GetSystem(0)!.Emitter.StartDelay);
@@ -258,13 +257,12 @@ public class ParticleEffectCookTests
         // after), the payload's version 1.
         string stretchLine = "<f32 name=\"stretch\">0.5</f32>";
         string delayLine = "<f32 name=\"startDelay\">0</f32>";
-        string version = "<u32 name=\"version\">4</u32>";
+        string version = "<u32 name=\"version\">5</u32>";
         Assert.Contains(stretchLine, text, StringComparison.Ordinal);
         Assert.Contains(delayLine, text, StringComparison.Ordinal);
         Assert.Contains(version, text, StringComparison.Ordinal);
-        string older = WithoutOffsets(text).Replace(stretchLine, string.Empty, StringComparison.Ordinal)
-            .Replace(delayLine, string.Empty, StringComparison.Ordinal)
-            .Replace(version, "<u32 name=\"version\">1</u32>", StringComparison.Ordinal);
+        string older = AsVersion(text, 1).Replace(stretchLine, string.Empty, StringComparison.Ordinal)
+            .Replace(delayLine, string.Empty, StringComparison.Ordinal);
 
         ParticleEffectAsset readOlder = ReadText(older);
         Assert.Equal(0.1f, readOlder.Effect.GetSystem(0)!.StretchScale);
@@ -290,11 +288,10 @@ public class ParticleEffectCookTests
         ParticleEffectAsset read = ReadText(text);
         Assert.Equal(new Float3(0.5f, 1.25f, -2.0f), read.Effect.GetSystem(0)!.Offset);
 
-        string version = "<u32 name=\"version\">4</u32>";
+        string version = "<u32 name=\"version\">5</u32>";
         Assert.Contains(version, text, StringComparison.Ordinal);
         Assert.Contains("<object name=\"offset\">", text, StringComparison.Ordinal);
-        string older = WithoutOffsets(text)
-            .Replace(version, "<u32 name=\"version\">3</u32>", StringComparison.Ordinal);
+        string older = AsVersion(text, 3);
         Assert.DoesNotContain("name=\"offset\"", older, StringComparison.Ordinal);
 
         ParticleEffectAsset readOlder = ReadText(older);
@@ -302,11 +299,57 @@ public class ParticleEffectCookTests
         Assert.Equal(23, readOlder.Effect.GetSystem(0)!.Trail.MaxPoints);
     }
 
-    /// The text as an asset from before offsets wrote it: each system's offset element gone.
-    private static string WithoutOffsets(string text) =>
-        System.Text.RegularExpressions.Regex.Replace(text,
-            "<object name=\"offset\">.*?</object>", string.Empty,
-            System.Text.RegularExpressions.RegexOptions.Singleline);
+    /// A system's depth bias persists; a version 4 asset, written before it, reads with none,
+    /// and nothing after it shifts.
+    [Fact]
+    public void ADepthBiasPersistsAndAVersionFourAssetHasNone()
+    {
+        Register();
+        MemoryStream buffer = new MemoryStream();
+        XmlSerializerContext writeContext = new XmlSerializerContext(buffer, SerializeMode.Write);
+        ParticleEffectAsset asset = new ParticleEffectAsset();
+        ParticleSystem flash = asset.Effect.AddSystem(16);
+        flash.DepthBias = 1.5f;
+        flash.Trail.MaxPoints = 23;
+        asset.Serialize(writeContext.Serializer);
+        writeContext.Flush(buffer);
+        string text = Encoding.UTF8.GetString(buffer.Bytes);
+
+        ParticleEffectAsset read = ReadText(text);
+        Assert.Equal(1.5f, read.Effect.GetSystem(0)!.DepthBias);
+
+        Assert.Contains("<f32 name=\"depthBias\">1.5</f32>", text, StringComparison.Ordinal);
+        string older = AsVersion(text, 4);
+        Assert.DoesNotContain("depthBias", older, StringComparison.Ordinal);
+
+        ParticleEffectAsset readOlder = ReadText(older);
+        Assert.Equal(0.0f, readOlder.Effect.GetSystem(0)!.DepthBias);
+        Assert.Equal(23, readOlder.Effect.GetSystem(0)!.Trail.MaxPoints);
+    }
+
+    /// The text as an asset of an older version wrote it, for the fields from layout 4 on: each
+    /// one that came after `version` gone and the payload's version set. A test of an older
+    /// field takes that field out itself.
+    private static string AsVersion(string text, uint version)
+    {
+        string older = text.Replace(
+            $"<u32 name=\"version\">{ParticleEffectAsset.DataVersion}</u32>",
+            $"<u32 name=\"version\">{version}</u32>", StringComparison.Ordinal);
+        if (version < 4)
+        {
+            older = System.Text.RegularExpressions.Regex.Replace(older,
+                "<object name=\"offset\">.*?</object>", string.Empty,
+                System.Text.RegularExpressions.RegexOptions.Singleline);
+        }
+
+        if (version < 5)
+        {
+            older = System.Text.RegularExpressions.Regex.Replace(older,
+                "<f32 name=\"depthBias\">[^<]*</f32>", string.Empty);
+        }
+
+        return older;
+    }
 
     private static ParticleEffectAsset ReadText(string text)
     {
