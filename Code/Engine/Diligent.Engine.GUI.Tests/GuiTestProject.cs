@@ -1,6 +1,7 @@
 using System;
 using Diligent.Content;
 using Diligent.Core.Serialization;
+using Diligent.Fonts.Resource;
 using Diligent.GUI.Resources;
 using Diligent.Resource;
 using Diligent.RHI.Null;
@@ -31,6 +32,7 @@ public sealed class GuiTestProject : IDisposable
         GuiResources.RegisterAll(serializables);
         VGResources.RegisterAll(serializables);
         TextureResources.RegisterAll(serializables);
+        FontResources.RegisterAll(serializables);
         NativeFileSystem mount = new NativeFileSystem(m_folder);
         SerializerFactory serializers =
             (stream, mode) => new BinarySerializerContext(stream, mode);
@@ -40,6 +42,7 @@ public sealed class GuiTestProject : IDisposable
         Resources.AddFactory(new GuiStyleSheetFactory());
         Resources.AddFactory(new VectorImageFactory());
         Resources.AddFactory(new TextureFactory(m_device));
+        Resources.AddFactory(new FontFactory());
     }
 
     public ResourceManager Resources { get; }
@@ -76,6 +79,57 @@ public sealed class GuiTestProject : IDisposable
         };
         Assert.True(m_database.GetInstance(id)!.WriteObject(source).IsOk);
         Resources.Reload(id);
+    }
+
+    /// A font asset of family `family`: one 24 pixel coverage bake of an 'A' over a 2x2 atlas,
+    /// enough to be bound, chosen and laid out.
+    public Guid Font(string name, string family)
+    {
+        Instance instance = m_database.RootGroup.CreateInstance(name,
+            "Diligent.Fonts.Resource.FontResource")!;
+        FontResource record = new FontResource
+        {
+            Family = family,
+            Pixels = (uint)FontResourcePixels.Coverage,
+        };
+
+        record.EntryPixelHeight.Add(24.0f);
+        record.EntryAscent.Add(19.2f);
+        record.EntryDescent.Add(-4.8f);
+        record.EntryLineGap.Add(1.0f);
+        record.EntryScale.Add(1.0f);
+        record.EntryAtlasWidth.Add(2);
+        record.EntryAtlasHeight.Add(2);
+        record.EntryWhitePixelU.Add(0.25f);
+        record.EntryWhitePixelV.Add(0.25f);
+        record.EntryDistanceFieldRange.Add(0.0f);
+        record.EntryOversampleX.Add(1.0f);
+        record.EntryOversampleY.Add(1.0f);
+        record.EntryPixelOffset.Add(0);
+        record.EntryPixelBytes.Add(4);
+        record.GlyphCodepoint.Add('A');
+        record.GlyphIndex.Add(1);
+        record.GlyphAdvanceWidth.Add(12.0f);
+        record.GlyphLeftSideBearing.Add(0);
+        record.GlyphBoundsX.Add(0);
+        record.GlyphBoundsY.Add(0);
+        record.GlyphBoundsWidth.Add(2);
+        record.GlyphBoundsHeight.Add(2);
+        record.GlyphHasBitmap.Add(true);
+        record.EntryGlyphCount.Add(1);
+        record.EntryKerningCount.Add(0);
+        record.RegionGlyph.Add(1);
+        record.RegionX.Add(0);
+        record.RegionY.Add(0);
+        record.RegionWidth.Add(2);
+        record.RegionHeight.Add(2);
+        record.RegionOffsetX.Add(0);
+        record.RegionOffsetY.Add(-19.2f);
+        record.RegionAdvanceX.Add(12.0f);
+        record.EntryRegionCount.Add(1);
+        Assert.True(instance.WriteObject(record).IsOk);
+        Assert.True(instance.WriteData("data", [0x40, 0x80, 0xC0, 0xFF]).IsOk);
+        return instance.Id;
     }
 
     public Guid Vector(string name, string svg)

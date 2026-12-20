@@ -187,6 +187,7 @@ public sealed partial class GuiSubsystem : Subsystem, ISceneObserver, IRunListen
 
         // The sheets' @import, url() and fonts.
         m_styles.ResourceProvider = m_resources;
+        m_styles.SetFontFaceLoader(LoadFontFace);
 
         // A popup is styled before it is measured as it opens.
         m_context.StylePass = new Styling(m_styles);
@@ -1207,6 +1208,40 @@ public sealed partial class GuiSubsystem : Subsystem, ISceneObserver, IRunListen
         StyleSheet sheet = new StyleSheet();
         CSSParser.Parse(css.ToString(), "theme", sheet);
         m_styles.UserAgentSheet = sheet;
+    }
+
+    /// A sheet's @font-face: its src is a font asset's guid, as every url() in a game's sheet is,
+    /// and the font joins the project's fonts under the face's name, held for as long as they
+    /// are. With no project font there is nothing for it to join: the built-in font draws.
+    private bool LoadFontFace(ReadOnlySpan<char> face, ReadOnlySpan<char> source)
+    {
+        if (m_projectFonts == null)
+        {
+            GlobalLogger.Log(LogLevel.Warning,
+                $"GUI: the @font-face {face} waits for the project's default UI font");
+            return false;
+        }
+
+        ResourceManager? resources = m_resources.GetResourceManager();
+        if ((resources == null) || !GuiResourceProvider.ParseGuid(source, out Guid id))
+        {
+            GlobalLogger.Log(LogLevel.Warning,
+                $"GUI: the @font-face {face} names no font asset ({source})");
+            return false;
+        }
+
+        Proxy<Font> proxy = resources.Bind<Font>(id);
+        Font? font = proxy.Get;
+        if (font == null)
+        {
+            GlobalLogger.Log(LogLevel.Warning,
+                $"GUI: the @font-face {face}'s font {id} did not load");
+            return false;
+        }
+
+        m_projectFonts.Hold(new ResourceHold(proxy.Handle));
+        m_projectFonts.AddFont(font, face.ToString());
+        return true;
     }
 
     /// The game's sheets as one author sheet importing each, in order: the style manager expands

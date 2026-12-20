@@ -329,6 +329,49 @@ public sealed class GuiSubsystemTests
         Assert.True(engine.Gui.Fonts!.DefaultFontFamily == "Heading", "the new service's");
     }
 
+    /// A game sheet's @font-face names a font asset by its guid, as every url() of a game's sheet
+    /// does: the font joins the project's fonts under the face's name, and a label asking for
+    /// that family and weight draws with it. With no project font, the built-in draws and the
+    /// face waits.
+    [Fact]
+    public void AGameSheetsFontFaceIsAFontAssetALabelDrawsWith()
+    {
+        using GuiTestProject project = new GuiTestProject("scratch_engine_gui_font_face");
+        Guid brand = project.Font("brand", "Fredoka");
+        Guid game = project.Sheet("game",
+            "@font-face { font-family: Brand; font-weight: 600; src: url(\"{" + brand + "}\"); }"
+            + "#title { font-family: Brand; font-weight: 600; font-size: 24px; }");
+        Guid menu = project.Document("menu", "<Screen><Label id=\"title\" text=\"A\"/></Screen>");
+        Font body = new Font();
+        MakeFontProduct(body, "Body");
+        using GuiTestEngine engine = new GuiTestEngine();
+        engine.Gui.SetResourceManager(project.Resources);
+        try
+        {
+            engine.Gui.SetStyleSheets([game]);
+            Assert.NotNull(engine.Gui.Screens!.PushDocument(GuiTestProject.Braced(menu)));
+            engine.Gui.ScreenRoot!.ViewportSize = new Float2(800.0f, 600.0f);
+            engine.Frame();
+            Assert.False(engine.Gui.Fonts!.HasFamily("Brand SemiBold"), "no project font yet");
+
+            engine.Gui.SetFonts(body, default);
+            engine.Frame();
+            IFontService fonts = engine.Gui.Fonts!;
+            Assert.True(fonts.HasFamily("Brand SemiBold"));
+            Label title = (Label)engine.Gui.ScreenRoot.FindElement("title")!;
+            TextLayout layout = title.GetTextLayout().LayoutFor(
+                new Rect(0.0f, 0.0f, 400.0f, 40.0f));
+            Assert.NotEmpty(layout.GlyphRuns);
+            Assert.Same(fonts.GetFont("Brand SemiBold", 24.0f), layout.GlyphRuns[0].Font);
+            Assert.False(layout.GlyphRuns[0].SyntheticBold);
+            Assert.NotSame(fonts.GetFont("Body", 24.0f), layout.GlyphRuns[0].Font);
+        }
+        finally
+        {
+            engine.Gui.SetResourceManager(null);
+        }
+    }
+
     /// The owners given with the fonts are held by the service made from them, still held once it
     /// is retired (labels may hold its fonts), and let go when the GUI goes.
     ///
