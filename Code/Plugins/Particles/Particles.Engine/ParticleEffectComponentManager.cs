@@ -302,15 +302,15 @@ public sealed class ParticleEffectComponentManager
         };
     }
 
-    /// The horizontal coordinate sits at the dot's opaque centre column, and the vertical runs
-    /// across the ribbon so its edges stay soft.
-    private static void PushTrailVertex(List<TrailVertex> vertices, Float3 position, float v,
-        Float4 color, ref Float3 boundsMin, ref Float3 boundsMax)
+    /// `u` runs along the ribbon (TrailTextureMode) and `v` across it, so its edges take the
+    /// texture's top and bottom.
+    private static void PushTrailVertex(List<TrailVertex> vertices, Float3 position, float u,
+        float v, Float4 color, ref Float3 boundsMin, ref Float3 boundsMax)
     {
         vertices.Add(new TrailVertex
         {
             Position = position,
-            TexCoord = new Float2(0.5f, v),
+            TexCoord = new Float2(u, v),
             Color = color,
         });
 
@@ -816,6 +816,7 @@ public sealed class ParticleEffectComponentManager
         float now = system.TotalTime;
         float inverseLife = 1.0f / Max(settings.Lifetime, 1e-3f);
         bool localSpace = system.SimulationSpace == ParticleSpace.Local;
+        bool stretch = settings.TextureMode == TrailTextureMode.Stretch;
 
         List<TrailVertex> vertices = AcquireTrailScratch();
         vertices.Clear();
@@ -883,12 +884,15 @@ public sealed class ParticleEffectComponentManager
                 Float3 l1 = pos1 + (side * w1);
                 Float3 r1 = pos1 - (side * w1);
 
-                PushTrailVertex(vertices, l0, 0.0f, c0, ref boundsMin, ref boundsMax);
-                PushTrailVertex(vertices, r0, 1.0f, c0, ref boundsMin, ref boundsMax);
-                PushTrailVertex(vertices, l1, 0.0f, c1, ref boundsMin, ref boundsMax);
-                PushTrailVertex(vertices, r0, 1.0f, c0, ref boundsMin, ref boundsMax);
-                PushTrailVertex(vertices, r1, 1.0f, c1, ref boundsMin, ref boundsMax);
-                PushTrailVertex(vertices, l1, 0.0f, c1, ref boundsMin, ref boundsMax);
+                // Along it: the centre column, or newest to oldest over the texture's width.
+                float u0 = stretch ? f0 : 0.5f;
+                float u1 = stretch ? f1 : 0.5f;
+                PushTrailVertex(vertices, l0, u0, 0.0f, c0, ref boundsMin, ref boundsMax);
+                PushTrailVertex(vertices, r0, u0, 1.0f, c0, ref boundsMin, ref boundsMax);
+                PushTrailVertex(vertices, l1, u1, 0.0f, c1, ref boundsMin, ref boundsMax);
+                PushTrailVertex(vertices, r0, u0, 1.0f, c0, ref boundsMin, ref boundsMax);
+                PushTrailVertex(vertices, r1, u1, 1.0f, c1, ref boundsMin, ref boundsMax);
+                PushTrailVertex(vertices, l1, u1, 0.0f, c1, ref boundsMin, ref boundsMax);
             }
         }
 

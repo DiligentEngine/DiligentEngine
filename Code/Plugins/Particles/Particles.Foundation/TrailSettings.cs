@@ -41,6 +41,10 @@ public struct TrailSettings
     [VisibleWhen("UseParticleColor=0")]
     public Float4 TrailColor = new Float4(1, 1, 1, 1);
 
+    [DisplayName("Texture")]
+    [Description("Its texture's centre column along it, or the whole texture stretched along it")]
+    public TrailTextureMode TextureMode = TrailTextureMode.Column;
+
     public TrailSettings()
     {
     }
@@ -50,7 +54,8 @@ public struct TrailSettings
 
     public static TrailSettings Default() => new TrailSettings();
 
-    public void Serialize(ISerializer ar)
+    /// In the effect's `layout`: TextureMode from 9 (older ribbons draw the centre column).
+    public void Serialize(ISerializer ar, uint layout = ParticleEffectSerialization.Layout)
     {
         ArgumentNullException.ThrowIfNull(ar);
 
@@ -63,5 +68,10 @@ public struct TrailSettings
         SerializeValue(ar, "minVertexDistance", ref MinVertexDistance);
         SerializeValue(ar, "useParticleColor", ref UseParticleColor);
         SerializeValue(ar, "trailColor", ref TrailColor);
+        if (layout >= 9)
+        {
+            ar.Key("textureMode");
+            SerializeEnum(ar, ref TextureMode);
+        }
     }
 }

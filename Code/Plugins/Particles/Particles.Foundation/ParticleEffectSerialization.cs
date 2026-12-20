@@ -37,8 +37,9 @@ public static class ParticleEffectSerialization
     /// depth bias (older ones have none). 6: the colour and alpha lifetime curves scale the start
     /// colour, where they replaced it (see KeepOlderCurveColours). 7: a flipbook's random start
     /// (older ones start every particle alike). 8: a sub-emitter's Every, for the interval and
-    /// distance triggers. A cooked product is always written and read in this one.
-    public const uint Layout = 8;
+    /// distance triggers. 9: a trail's texture mode (older ribbons draw the centre column). A
+    /// cooked product is always written and read in this one.
+    public const uint Layout = 9;
 
     /// One system, in `layout`. The budget and the seed come FIRST, because on a read they are
     /// what the system has to be constructed with before anything else can be poured into it.
@@ -111,7 +112,7 @@ public static class ParticleEffectSerialization
         }
 
         ar.Key("trail");
-        system.Trail.Serialize(ar);
+        system.Trail.Serialize(ar, layout);
         ar.Key("flipbook");
         system.Flipbook.Serialize(ar, layout);
 

@@ -486,6 +486,61 @@ public class ParticleEffectRefTests
         }
     }
 
+    /// A ribbon draws its texture's centre column along its length by default, and stretched
+    /// over it, newest to oldest, in Stretch; across it the texture's top to bottom either way.
+    [Fact]
+    public void ATrailLaysItsTextureAlongItsLengthWhenStretched()
+    {
+        ParticleResources.RegisterAll();
+        foreach (TrailTextureMode mode in new[] { TrailTextureMode.Column, TrailTextureMode.Stretch })
+        {
+            using Scene scene = new Scene();
+            ParticleEffectComponentManager manager =
+                scene.AddSystem<ParticleEffectComponentManager>();
+
+            ParticleEffectResource resource = new ParticleEffectResource();
+            ParticleSystem system = resource.Effect.AddSystem(4);
+            system.RenderMode = ParticleRenderMode.Trail;
+            system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(10.0f, 10.0f);
+            system.AddInitializer<VelocityInitializer>().BaseVelocity = new Float3(4, 0, 0);
+            system.Emitter.Mode = EmissionMode.Burst;
+            system.Emitter.BurstCount = 1;
+            system.Trail.Enabled = true;
+            system.Trail.TextureMode = mode;
+
+            EntityHandle entity = scene.CreateEntity("Bolt");
+            scene.SetLocalPosition(entity, new Float3(0, 0, -10));
+            manager.Add(entity).EffectAsset.SetDirect(resource);
+            for (int step = 0; step < 8; step++)
+            {
+                scene.Update(0.05f);
+            }
+
+            ExtractedScene snapshot = new ExtractedScene();
+            manager.ExtractRenderData(snapshot);
+            ParticleTrailRenderData trail = (ParticleTrailRenderData)snapshot.Items[0]!;
+            float least = 1.0f;
+            float most = 0.0f;
+            foreach (TrailVertex vertex in trail.Vertices.Span)
+            {
+                least = Min(least, vertex.TexCoord.X);
+                most = Max(most, vertex.TexCoord.X);
+                Assert.True((vertex.TexCoord.Y == 0.0f) || (vertex.TexCoord.Y == 1.0f));
+            }
+
+            if (mode == TrailTextureMode.Column)
+            {
+                Assert.Equal(0.5f, least);
+                Assert.Equal(0.5f, most);
+            }
+            else
+            {
+                Assert.Equal(0.0f, least);
+                Assert.Equal(1.0f, most);
+            }
+        }
+    }
+
     /// The manager's playback controls. Stop lets what is alive run out; SetPaused freezes it
     /// where it stands.
     [Fact]

@@ -21,9 +21,10 @@ public sealed class ParticleEffectResource : ISerializable
     /// and sizeY. Two (2026-10-29): each system its sub-emitters, no effect-level links. Three:
     /// each system its stretch scale. Four: each emitter its start delay. Five: each system its
     /// offset. Six: each system its depth bias. Seven: the lifetime colour curves scale the start
-    /// colour. Eight: a flipbook's random start. Nine: a sub-emitter's Every. A product from before is refused rather than misread, and cooked again (the
+    /// colour. Eight: a flipbook's random start. Nine: a sub-emitter's Every. Ten: a trail's
+    /// texture mode. A product from before is refused rather than misread, and cooked again (the
     /// builder's version moved).
-    public const uint DataVersion = 9;
+    public const uint DataVersion = 10;
 
     public ParticleEffect Effect { get; } = new ParticleEffect();
 

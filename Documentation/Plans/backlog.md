@@ -24,8 +24,6 @@
   master 8d3e2af4; references are from that build; in priority order):
   - P2, polish:
   - P3, nice to have:
-    10. **Trail ribbons sample the texture's whole V range**, not its centre column
-        (`ParticleEffectComponentManager.cs`, around :294).
     11. **Non-uniform scale for mesh particles** (only `Size.X` is used, around :688).
 - **No reflection in the engine** (user 2026-12-20: the engine does not use C# reflection; it does
   not hold under NativeAOT, whose trimmer strips what a reflected walk finds). Move what is left

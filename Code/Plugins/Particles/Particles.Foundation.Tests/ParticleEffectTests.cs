@@ -101,7 +101,7 @@ public class ParticleEffectTests
             "FlipbookSettings", "ParticleBlendMode", "ParticleCurveColor", "ParticleCurveFloat",
             "ParticleEffect", "ParticleEmitter", "ParticleEventType", "ParticleRenderMode",
             "ParticleSpace", "ParticleSystem", "RangeColor", "SimulationMode", "SubEmitterLink",
-            "TrailSettings",
+            "TrailSettings", "TrailTextureMode",
         ];
 
         TypeCatalog catalog = new TypeCatalog();

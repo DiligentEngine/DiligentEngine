@@ -196,9 +196,9 @@ public class ParticleEffectCookTests
     [Fact]
     public void TheBuildersVersionMovedWithTheProducts()
     {
-        Assert.Equal(13, new ParticleEffectAssetBuilder().Version);
-        Assert.Equal(9u, ParticleEffectResource.DataVersion);
-        Assert.Equal(8u, ParticleEffectAsset.DataVersion);
+        Assert.Equal(14, new ParticleEffectAssetBuilder().Version);
+        Assert.Equal(10u, ParticleEffectResource.DataVersion);
+        Assert.Equal(9u, ParticleEffectAsset.DataVersion);
     }
 
     /// An emitter's start delay persists; a version 2 asset, written before it, reads with none,
@@ -327,6 +327,31 @@ public class ParticleEffectCookTests
         Assert.Equal(23, readOlder.Effect.GetSystem(0)!.Trail.MaxPoints);
     }
 
+    /// A trail's texture mode persists; a version 8 asset, written before it, draws the centre
+    /// column, and nothing after it shifts.
+    [Fact]
+    public void ATrailsTextureModePersistsAndAVersionEightAssetDrawsTheColumn()
+    {
+        Register();
+        MemoryStream buffer = new MemoryStream();
+        XmlSerializerContext writeContext = new XmlSerializerContext(buffer, SerializeMode.Write);
+        ParticleEffectAsset asset = new ParticleEffectAsset();
+        ParticleSystem bolt = asset.Effect.AddSystem(16);
+        bolt.Trail.TextureMode = TrailTextureMode.Stretch;
+        bolt.LodMinRate = 0.375f;
+        asset.Serialize(writeContext.Serializer);
+        writeContext.Flush(buffer);
+        string text = Encoding.UTF8.GetString(buffer.Bytes);
+
+        Assert.Equal(TrailTextureMode.Stretch,
+            ReadText(text).Effect.GetSystem(0)!.Trail.TextureMode);
+        string olderText = AsVersion(text, 8);
+        Assert.DoesNotContain("textureMode", olderText, StringComparison.Ordinal);
+        ParticleSystem older = ReadText(olderText).Effect.GetSystem(0)!;
+        Assert.Equal(TrailTextureMode.Column, older.Trail.TextureMode);
+        Assert.Equal(0.375f, older.LodMinRate);
+    }
+
     /// A sub-emitter's Every persists; a version 7 asset, written before it, reads with the
     /// default, and nothing after it shifts.
     [Fact]
@@ -436,6 +461,12 @@ public class ParticleEffectCookTests
             older = System.Text.RegularExpressions.Regex.Replace(older,
                 "<object name=\"offset\">.*?</object>", string.Empty,
                 System.Text.RegularExpressions.RegexOptions.Singleline);
+        }
+
+        if (version < 9)
+        {
+            older = System.Text.RegularExpressions.Regex.Replace(older,
+                "<[a-z0-9]+ name=\"textureMode\">[^<]*</[a-z0-9]+>", string.Empty);
         }
 
         if (version < 8)
