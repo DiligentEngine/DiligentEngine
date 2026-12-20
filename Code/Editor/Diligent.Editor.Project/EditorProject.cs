@@ -60,15 +60,6 @@ public sealed partial class EditorProject : IDisposable
     /// What a file cannot hold in its name, on any platform the project is opened on.
     public const string RefusedNameCharacters = "/\\:*?\"<>|";
 
-    private static readonly string[] Directories =
-    [
-        ProjectLayout.ContentDir,
-        ProjectLayout.SourcesDir,
-        ProjectLayout.CookedDir,
-        ProjectLayout.EditorDir,
-        ProjectLayout.CacheDir,
-    ];
-
     private readonly string m_directory;
     private readonly ProjectSettings m_settings;
     private readonly ExportRootsSet m_exportRoots = new ExportRootsSet();
@@ -145,18 +136,6 @@ public sealed partial class EditorProject : IDisposable
         _ = ExportRootsFile.Load(root, m_exportRoots);
     }
 
-    /// The script languages a new project enables unless it is given others. EMPTY: the Beef's one
-    /// entry was AngelScript.
-    public static System.Collections.ObjectModel.ReadOnlyCollection<string> NewProjectLanguages { get; } =
-        new System.Collections.ObjectModel.ReadOnlyCollection<string>([]);
-
-    /// The plugins every new project enables beside its languages: physics and its Jolt backend,
-    /// and audio and its miniaudio backend, so a new game has rigid bodies, colliders and sound as
-    /// it had when they were the engine's.
-    public static System.Collections.ObjectModel.ReadOnlyCollection<string> NewProjectPlugins { get; } =
-        new System.Collections.ObjectModel.ReadOnlyCollection<string>(
-            ["physics_jolt", "physics", "audio_miniaudio", "audio"]);
-
     /// The "Always Export" roots; the export driver seeds from these.
     public ExportRootsSet ExportRoots => m_exportRoots;
 
@@ -225,53 +204,16 @@ public sealed partial class EditorProject : IDisposable
         outLanguages.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
     }
 
-    /// Scaffolds a new project at `directory`, created when absent, its PARENT existing: the
-    /// manifest, enabling `plugins` (default NewProjectPlugins: physics, audio and their backends)
-    /// and the script `languages` (their plugin ids; default NewProjectLanguages), and the fixed
-    /// subdirectories. AlreadyExists when a manifest is there.
-    public static Result Create(string directory, string name) =>
-        Create(directory, name, NewProjectLanguages);
+    /// Scaffolds a new project at `directory` (ProjectScaffold.Create): the manifest, the plugins
+    /// and languages a new project enables, and the fixed subdirectories. AlreadyExists when a
+    /// manifest is there.
+    public static Result Create(string directory, string name) => ProjectScaffold.Create(directory, name);
 
     public static Result Create(string directory, string name, IReadOnlyList<string> languages) =>
-        Create(directory, name, languages, NewProjectPlugins);
+        ProjectScaffold.Create(directory, name, languages);
 
     public static Result Create(string directory, string name, IReadOnlyList<string> languages,
-        IReadOnlyList<string> plugins)
-    {
-        ArgumentNullException.ThrowIfNull(languages);
-        ArgumentNullException.ThrowIfNull(plugins);
-        if (!FileSystem.DirectoryExists(directory) && !FileSystem.CreateDirectory(directory))
-        {
-            return Result.Fail(ErrorCode.NotFound);
-        }
-
-        NativeFileSystem root = new NativeFileSystem(directory);
-        if (root.Exists(ProjectLayout.ManifestFile))
-        {
-            return Result.Fail(ErrorCode.AlreadyExists);
-        }
-
-        if (!EnsureDirectories(directory))
-        {
-            return Result.Fail(ErrorCode.Internal);
-        }
-
-        ProjectSettings settings = new ProjectSettings
-        {
-            Name = name,
-        };
-        foreach (string plugin in plugins)
-        {
-            settings.Plugins.Add(new EnabledPlugin { Id = plugin });
-        }
-
-        foreach (string language in languages)
-        {
-            settings.Plugins.Add(new EnabledPlugin { Id = language });
-        }
-
-        return ProjectManifest.Save(root, settings);
-    }
+        IReadOnlyList<string> plugins) => ProjectScaffold.Create(directory, name, languages, plugins);
 
     /// Opens an existing project: reads the manifest, ensures the fixed subdirectories exist and
     /// mounts and scans both databases. Null when there is no readable manifest; a present but
@@ -296,7 +238,7 @@ public sealed partial class EditorProject : IDisposable
         // The generated directories may be missing on a fresh checkout, Cooked, Editor and .cache
         // being ignored by version control: recreated so mounts and state saves always have a
         // target.
-        if (!EnsureDirectories(directory))
+        if (!ProjectScaffold.EnsureDirectories(directory))
         {
             return null;
         }
@@ -754,20 +696,6 @@ public sealed partial class EditorProject : IDisposable
         {
             CollectInstances(child, outInstances);
         }
-    }
-
-    private static bool EnsureDirectories(string directory)
-    {
-        foreach (string name in Directories)
-        {
-            string path = IoPath.Join(directory, name);
-            if (!FileSystem.DirectoryExists(path) && !FileSystem.CreateDirectory(path))
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     private void NoteContentWrite(string path)

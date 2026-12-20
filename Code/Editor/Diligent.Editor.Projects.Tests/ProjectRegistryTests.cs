@@ -5,20 +5,22 @@ using System.Text;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
+using Diligent.Editor.Project;
 using Diligent.Engine.Project;
 using Diligent.VFS;
 using Xunit;
 
+using static Diligent.Xml.Serialization.XmlFormat;
 using IoPath = System.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
 
-namespace Diligent.Editor.Project.Tests;
+namespace Diligent.Editor.Projects.Tests;
 
 /// The project registry and the manager controller: recency ordering, removal, the store round
 /// trip, when each was opened and its pin, relocating, arranging and saying when, the probe, the
 /// version relation, the manifest backup, and the open gates.
 ///
-/// THE ROUND TRIPS GO THROUGH THIS ROW'S OWN REGISTRY (`EditorProjectSerializables`) and an XML
+/// THE ROUND TRIPS GO THROUGH THIS ROW'S OWN REGISTRY (`EditorProjectsSerializables`) and an XML
 /// settings store, where the Beef's went through `EditorSettingsStore` and `EditorSerializables`:
 /// those are Editor.Core's, which is a later row. Its three cases that are ABOUT Editor.Core's
 /// sections (every registered section instantiable, and the two MCP settings ones) stay with it.
@@ -67,9 +69,9 @@ public sealed class ProjectRegistryTests
         using Scratch scratch = new Scratch("scratch_registry_roundtrip");
         Assert.True(FileSystem.CreateDirectory(scratch.Path));
         NativeFileSystem fs = new NativeFileSystem(scratch.Path);
-        Assert.True(McpFolders.Save(fs, store).IsOk);
+        Assert.True(SaveStore(fs, store).IsOk);
         SettingsStore loaded = new SettingsStore();
-        Assert.True(McpFolders.Load(fs, loaded).IsOk);
+        Assert.True(LoadStore(fs, loaded).IsOk);
         RecentProjectsSettings registry = loaded.Section<RecentProjectsSettings>();
         Assert.Single(registry.Entries);
         Assert.Equal("/projects/keep", registry.Entries[0].Path);
@@ -102,9 +104,9 @@ public sealed class ProjectRegistryTests
         using Scratch scratch = new Scratch("scratch_registry_fields");
         Assert.True(FileSystem.CreateDirectory(scratch.Path));
         NativeFileSystem fs = new NativeFileSystem(scratch.Path);
-        Assert.True(McpFolders.Save(fs, store).IsOk);
+        Assert.True(SaveStore(fs, store).IsOk);
         SettingsStore loaded = new SettingsStore();
-        Assert.True(McpFolders.Load(fs, loaded).IsOk);
+        Assert.True(LoadStore(fs, loaded).IsOk);
         RecentProjectsSettings back = loaded.Section<RecentProjectsSettings>();
         RecentProjectEntry? a = back.Find("/projects/a");
         Assert.NotNull(a);
@@ -115,7 +117,7 @@ public sealed class ProjectRegistryTests
         Assert.Equal("/home/me/Games", back.LastLocation);
 
         // A store written before these fields existed still loads, each at its default.
-        string file = IoPath.Join(scratch.Path, McpFolders.FileName);
+        string file = IoPath.Join(scratch.Path, StoreFile);
         string text = File.ReadAllText(file, Encoding.UTF8);
         StringBuilder older = new StringBuilder();
         foreach (string line in text.Split('\n'))
@@ -138,7 +140,7 @@ public sealed class ProjectRegistryTests
         Assert.True(older.Length < text.Length, "the new fields were in it");
         File.WriteAllText(file, older.ToString());
         SettingsStore olderStore = new SettingsStore();
-        Assert.True(McpFolders.Load(fs, olderStore).IsOk);
+        Assert.True(LoadStore(fs, olderStore).IsOk);
         RecentProjectsSettings olderRegistry = olderStore.Section<RecentProjectsSettings>();
         Assert.Equal(2, olderRegistry.Entries.Count);
         Assert.Equal(0, olderRegistry.Find("/projects/a")!.LastOpened);
@@ -245,7 +247,7 @@ public sealed class ProjectRegistryTests
         Assert.True(FileSystem.CreateDirectory(taken));
         File.WriteAllText(IoPath.Join(taken, "notes.txt"), string.Empty);
         Assert.True(FileSystem.CreateDirectory(IoPath.Join(root, "Empty")));
-        Assert.True(EditorProject.Create(IoPath.Join(root, "Made"), "Made").IsOk);
+        Assert.True(ProjectScaffold.Create(IoPath.Join(root, "Made"), "Made").IsOk);
         NewProjectCheck c = new NewProjectCheck();
 
         // Green: a new folder of its name in a folder that exists.
@@ -324,7 +326,7 @@ public sealed class ProjectRegistryTests
         ProjectSettings probed = new ProjectSettings();
         Assert.Equal(ErrorCode.NotFound,
             ProjectRegistry.ProbeProject(scratch.Path, probed).Error);
-        Assert.True(EditorProject.Create(scratch.Path, "Probe Me").IsOk);
+        Assert.True(ProjectScaffold.Create(scratch.Path, "Probe Me").IsOk);
         Assert.True(ProjectRegistry.ProbeProject(scratch.Path, probed).IsOk);
         Assert.Equal("Probe Me", probed.Name);
         Assert.Equal(EngineVersion.Version, probed.EngineVersion);
@@ -362,7 +364,7 @@ public sealed class ProjectRegistryTests
     public void TheManifestBackupCopiesProjectXmlBesideItself()
     {
         using Scratch scratch = new Scratch("scratch_registry_backup");
-        Assert.True(EditorProject.Create(scratch.Path, "Backup Me").IsOk);
+        Assert.True(ProjectScaffold.Create(scratch.Path, "Backup Me").IsOk);
         Assert.True(ProjectRegistry.BackupProjectManifest(scratch.Path, out string backup).IsOk);
         Assert.True(FileSystem.FileExists(backup));
         Assert.EndsWith($".{EngineVersion.Version}.bak", backup, StringComparison.Ordinal);
@@ -454,7 +456,7 @@ public sealed class ProjectRegistryTests
     public void EveryRegisteredSectionTypeIsInstantiable()
     {
         SerializableRegistry registry = new SerializableRegistry();
-        EditorProjectSerializables.RegisterAll(registry);
+        EditorProjectsSerializables.RegisterAll(registry);
         List<ulong> ids = [];
         registry.CopyIds(ids);
         Assert.NotEmpty(ids);
@@ -464,7 +466,7 @@ public sealed class ProjectRegistryTests
         }
 
         foreach (Type type in (Type[])
-            [typeof(RecentProjectsSettings), typeof(RecentProjectEntry), typeof(McpFolderAnswers)])
+            [typeof(RecentProjectsSettings), typeof(RecentProjectEntry)])
         {
             Assert.True(registry.IsRegistered(TypeId.Of(type.FullName!)), type.Name);
         }
@@ -518,6 +520,34 @@ public sealed class ProjectRegistryTests
     private static string Slashed(string message) => message.Replace('\\', '/');
 
     /// A scratch folder under the working directory, gone at the end of the case.
+    /// The file the round trips write the store to.
+    private const string StoreFile = "settings.xml";
+
+    /// Writes `store` to `root`'s StoreFile as XML.
+    private static Result SaveStore(NativeFileSystem root, SettingsStore store)
+    {
+        Diligent.Core.IO.MemoryStream buffer = new Diligent.Core.IO.MemoryStream();
+        Result saved = store.Save(buffer, XmlSerializerFactory());
+        return saved.IsError ? saved : root.Save(StoreFile, buffer.Bytes);
+    }
+
+    /// Reads `root`'s StoreFile into `store` against this library's registry alone, so a section it
+    /// does not register would be kept verbatim rather than read.
+    private static Result LoadStore(NativeFileSystem root, SettingsStore store)
+    {
+        IStream? stream = root.Open(StoreFile, Diligent.Core.IO.FileMode.Read);
+        if (stream == null)
+        {
+            return Result.Fail(ErrorCode.NotFound);
+        }
+
+        SerializableRegistry registry = new SerializableRegistry();
+        EditorProjectsSerializables.RegisterAll(registry);
+        Result loaded = store.Load(stream, XmlSerializerFactory(), registry);
+        (stream as IDisposable)?.Dispose();
+        return loaded;
+    }
+
     private sealed class Scratch : IDisposable
     {
         public Scratch(string name)

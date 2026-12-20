@@ -107,7 +107,7 @@ public struct EditorSessionOpenOptions
     public string ScaffoldName;
 
     /// The script languages a project this open makes enables (their plugin ids; null:
-    /// EditorProject.NewProjectLanguages).
+    /// ProjectScaffold.NewProjectLanguages).
     public IReadOnlyList<string>? ScaffoldLanguages;
 
     /// Seed the starter content into a project this open created.
@@ -259,7 +259,7 @@ public sealed class EditorSession : IDisposable
         if ((m_project == null) && options.Scaffold)
         {
             if (EditorProject.Create(directory, options.ScaffoldName,
-                options.ScaffoldLanguages ?? EditorProject.NewProjectLanguages).IsOk)
+                options.ScaffoldLanguages ?? ProjectScaffold.NewProjectLanguages).IsOk)
             {
                 m_project = EditorProject.Open(directory, options.OnScanned);
                 seed = (m_project != null) && options.Seed;

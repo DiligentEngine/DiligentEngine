@@ -175,36 +175,3 @@ public sealed class ExportResult
         Pruning.CopyTo(other.Pruning);
     }
 }
-
-/// How New Project's check line reads: green, amber (it goes ahead), or red (Create waits).
-public enum NewProjectCheckLevel
-{
-    Ok,
-
-    Warning,
-
-    Error,
-}
-
-/// What New Project's folder is for: a new project made there, or a sample downloaded into it.
-public enum NewProjectAction
-{
-    Create,
-
-    Download,
-}
-
-/// New Project's check, kept current as the fields change: where the project goes, and what to say
-/// about it (ProjectManagerController.CheckNewProject).
-public sealed class NewProjectCheck
-{
-    public NewProjectCheckLevel Level = NewProjectCheckLevel.Error;
-
-    public string Message = string.Empty;
-
-    /// The project's folder; empty when there is none yet.
-    public string Target = string.Empty;
-
-    /// The project's name, its spaces at either end trimmed.
-    public string Name = string.Empty;
-}

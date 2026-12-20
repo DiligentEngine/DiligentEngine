@@ -51,7 +51,7 @@ public sealed class ProjectManagerServices
     public System.Action<string, string, IReadOnlyList<string>>? Create;
 
     /// The script languages New Project offers, a check box each
-    /// (EditorProject.LinkedScriptLanguages); those in EditorProject.NewProjectLanguages start
+    /// (EditorProject.LinkedScriptLanguages); those in ProjectScaffold.NewProjectLanguages start
     /// checked.
     public List<ScriptLanguageChoice> Languages { get; } = [];
 
@@ -973,7 +973,7 @@ public sealed class ProjectManagerView
                         $"new-project-language-{language.Id}"),
                     Text = language.Name,
                 };
-                foreach (string id in EditorProject.NewProjectLanguages)
+                foreach (string id in ProjectScaffold.NewProjectLanguages)
                 {
                     check.Checked = check.Checked || (id == language.Id);
                 }

@@ -243,7 +243,7 @@ public sealed class ProjectManagerController
     /// Scaffolds a new project at `directory`; the caller opens on success. Later a template selects
     /// the scaffold instead of the bare layout.
     public static Result Create(string directory, string name) =>
-        EditorProject.Create(directory, name);
+        ProjectScaffold.Create(directory, name);
 
     /// The pre-upgrade manifest backup.
     public static Result BackupManifest(string directory, out string backupPath) =>

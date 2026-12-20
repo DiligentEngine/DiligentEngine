@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The project manager's HEADLESS half: the recent list, the open gate, New Project's check, the
+       manager's controller and the scaffold of a new project. Apart from the editor's project half
+       (the cook, the pipelines, the export) so a launcher lists, checks and makes projects without
+       linking them. Its types keep the namespace Diligent.Editor.Project, so the recent list saved
+       before they moved reads as it was. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Project</RootNamespace>
+    <AssemblyName>Diligent.Editor.Projects</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Project\Diligent.Engine.Project.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+</Project>

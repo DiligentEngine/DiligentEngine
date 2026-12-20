@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core.Serialization;
-using Diligent.Engine.Project;
 
 namespace Diligent.Editor.Project;
 
@@ -60,50 +59,6 @@ public sealed class JobProgress
     public int StepCount { get; set; }
 }
 
-/// What Open must do for a directory, decided from the manifest probe and the version relation.
-public enum ProjectOpenGate
-{
-    /// No readable manifest: refused; create is the explicit path.
-    NotAProject,
-
-    /// The same engine version: no ceremony.
-    OpenDirectly,
-
-    /// Older or unstamped: offer a backup then the upgrade, re-stamped on open.
-    PromptOlderBackup,
-
-    /// Saved by a NEWER engine: warn hard before opening.
-    PromptNewerEngine,
-}
-
-/// The manager controller's answer for a directory: the gate, the probed manifest, valid unless
-/// NotAProject, and the prompt copy for the two prompt gates.
-public sealed class ProjectOpenDecision
-{
-    public ProjectOpenGate Gate { get; set; } = ProjectOpenGate.NotAProject;
-
-    public ProjectSettings Probed { get; } = new ProjectSettings();
-
-    public string PromptTitle { get; set; } = string.Empty;
-
-    public string PromptBody { get; set; } = string.Empty;
-}
-
-/// How a project's stamped engine version relates to THIS engine. Drives the manager's open time
-/// prompt: Same and Unstamped open silently, ProjectOlder offers a backup then the upgrade,
-/// ProjectNewer warns hard, this editor maybe not reading newer data.
-public enum EngineVersionRelation
-{
-    Same,
-
-    ProjectOlder,
-
-    ProjectNewer,
-
-    /// An empty or unparseable stamp.
-    Unstamped,
-}
-
 /// What a scene or prefab references directly.
 public sealed class SceneReferences
 {
@@ -122,31 +77,11 @@ public delegate void SceneReferenceScanner(Instance instance, ContentDatabase da
 /// A step's name and the fraction of the whole export done.
 public delegate void ExportProgress(string step, float fraction);
 
-/// The registration of every serializable type in the headless project half (the recent projects
-/// section, the export presets, roots and templates), generated from the declarations. Hosts
-/// without an editor call it themselves; the editor reaches it through EditorSerializables.
+/// The registration of every serializable type in the headless project half (the export presets,
+/// roots and templates), generated from the declarations; the recent list's are
+/// EditorProjectsSerializables'. Hosts without an editor call it themselves; the editor reaches it
+/// through EditorSerializables.
 [SerializableRegistry]
 public static partial class EditorProjectSerializables
 {
-}
-
-/// One known project. Path is the project DIRECTORY as the user opened it, the identity key,
-/// compared verbatim; the name and engine version are the last seen manifest snapshot. When it was
-/// last opened and its pin came later, so an older store reads them as their defaults.
-[Serialized(1)]
-public sealed partial class RecentProjectEntry
-{
-    public string Path = string.Empty;
-
-    public string Name = string.Empty;
-
-    public string EngineVersion = string.Empty;
-
-    /// Unix seconds; 0 for an entry from before the editor kept it.
-    [Appended]
-    public long LastOpened;
-
-    /// Pinned: listed before the rest, whatever the order.
-    [Appended]
-    public bool Favourite;
 }

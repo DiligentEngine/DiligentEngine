@@ -196,7 +196,7 @@ public sealed class ScriptLanguageTests
         _ = FileSystem.RemoveDirectoryRecursive(dir);
         try
         {
-            Assert.Empty(EditorProject.NewProjectLanguages);
+            Assert.Empty(ProjectScaffold.NewProjectLanguages);
             Assert.True(EditorProject.Create(dir, "P").IsOk);
             using EditorProject? project = EditorProject.Open(dir);
             Assert.NotNull(project);

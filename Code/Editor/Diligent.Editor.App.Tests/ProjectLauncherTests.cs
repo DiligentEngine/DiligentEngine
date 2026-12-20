@@ -266,7 +266,7 @@ public class ProjectLauncherTests
         Assert.True(ownFolder.Checked);
 
         // A check box per language the editor has. The Beef started AngelScript checked, its
-        // EditorProject.NewProjectLanguages naming it; the port's list is EMPTY with the no
+        // ProjectScaffold.NewProjectLanguages naming it; the port's list is EMPTY with the no
         // scripting decision, so every box starts unchecked and the user picks.
         CheckBox angelscript =
             (CheckBox)dialog.FindElement("new-project-language-angelscript")!;
@@ -549,7 +549,7 @@ public class ProjectLauncherTests
     [Fact]
     public void WithNoProjectsAWelcomeWithNewProjectAndOpenFolderStandsInForTheLists()
     {
-        EditorProjectSerializables.RegisterAll();
+        EditorProjectsSerializables.RegisterAll();
 
         SettingsStore store = new SettingsStore();
         ProjectManagerController controller = new ProjectManagerController(store);

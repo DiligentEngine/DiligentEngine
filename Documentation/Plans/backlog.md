@@ -29,10 +29,11 @@
   The animatable property walk (Add Track) was moved onto the accessors on 2026-12-20.
 - **The Code node** in the Assets panel (`Specs/code-node.md`, approved 2026-12-15, not built).
   Open: whether it also lists the project's plugin packages under `Plugins/`.
-- **Shipping** (`Specs/shipping.md`): S7 the launcher (its plan approved 2026-12-20, six steps,
-  the first a measurement), then S8 releases from CI; the spec's open questions 1, 3 and 4
-  (package granularity, a self-contained or framework-dependent editor, Windows and macOS hosts). Also left from S6: `android-app.sh` exports
-  one game at a time; the Steam Deck route.
+- **Shipping** (`Specs/shipping.md`): S7 the launcher (its plan approved 2026-12-20, nine steps
+  by layer; on branch `launcher`: step 1, the measurement, and step 2, `Diligent.Editor.Projects`,
+  are done; next the look library), then S8 releases from CI; the spec's open questions 1, 3 and 4
+  (package granularity, a self-contained or framework-dependent editor, Windows and macOS hosts).
+  Also left from S6: `android-app.sh` exports one game at a time; the Steam Deck route.
 - **Web export documentation:** a web build turns reflection-based System.Text.Json off, so game
   code that calls `JsonSerializer` needs a source-generated `JsonSerializerContext` there (found by
   a game that crashed with JsonSerializerIsReflectionDisabled). No engine code is affected.

@@ -189,7 +189,7 @@ public class ProjectManagerModeTests
         // Its folder is a project now: refused, nothing opened or seeded.
         bed.Session.Close();
         bed.Mode.Enter();
-        bed.Mode.CreateFrom(made, "Again", EditorProject.NewProjectLanguages);
+        bed.Mode.CreateFrom(made, "Again", ProjectScaffold.NewProjectLanguages);
         Assert.Equal("That folder is a project already: Open Folder opens it.", view.Status);
         Assert.Null(bed.Session.Project);
         Assert.Equal(1, bed.Seeds);

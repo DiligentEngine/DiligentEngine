@@ -101,7 +101,7 @@ public static class ProjectOpenTools
         }
         else
         {
-            languages.AddRange(EditorProject.NewProjectLanguages);
+            languages.AddRange(ProjectScaffold.NewProjectLanguages);
         }
 
         if (EditorProject.Create(directory, name, languages).IsError)
