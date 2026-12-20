@@ -189,6 +189,87 @@ public class ParticleSystemTests
         Assert.True(looping.CalculateSpawnCount(0.10f) > 0);
     }
 
+    /// A start delay holds every emission off, the bursts too; the part of a step past its end
+    /// emits; the emission window counts from its end; a loop does not wait again; a reset waits
+    /// again. Step lengths are powers of two, so the sums are exact.
+    [Fact]
+    public void AStartDelayHoldsEmissionAndTheWindowStartsAfterIt()
+    {
+        ParticleEmitter burst = new ParticleEmitter
+        {
+            Mode = EmissionMode.Burst,
+            BurstCount = 10,
+            StartDelay = 0.5f,
+        };
+        Assert.True(burst.Waiting);
+        Assert.Equal(0, burst.CalculateSpawnCount(0.25f));
+        Assert.Equal(10, burst.CalculateSpawnCount(0.5f));
+        Assert.False(burst.Waiting);
+
+        // A rate of 8 a second: the half second past the delay's end emits 4, not the step's 8.
+        ParticleEmitter oneShot = new ParticleEmitter
+        {
+            Mode = EmissionMode.Continuous,
+            SpawnRate = 8.0f,
+            StartDelay = 0.5f,
+            Duration = 1.0f,
+            Looping = false,
+        };
+        Assert.Equal(4, oneShot.CalculateSpawnCount(1.0f));
+
+        // The window runs a whole second from the delay's end, not from the start: a second and a
+        // quarter in, a quarter second of it is left.
+        Assert.Equal(2, oneShot.CalculateSpawnCount(0.25f));
+        Assert.False(oneShot.CycleDone);
+        Assert.Equal(0, oneShot.CalculateSpawnCount(0.5f));
+        Assert.True(oneShot.CycleDone);
+
+        ParticleEmitter looping = new ParticleEmitter
+        {
+            Mode = EmissionMode.Continuous,
+            SpawnRate = 8.0f,
+            StartDelay = 0.5f,
+            Duration = 1.0f,
+            Looping = true,
+        };
+        Assert.Equal(0, looping.CalculateSpawnCount(0.5f));
+        Assert.Equal(8, looping.CalculateSpawnCount(1.0f));
+
+        // Into the second cycle with no second wait.
+        Assert.Equal(4, looping.CalculateSpawnCount(0.5f));
+
+        looping.Reset();
+        Assert.True(looping.Waiting);
+        Assert.Equal(0, looping.CalculateSpawnCount(0.25f));
+    }
+
+    /// A system with a start delay has nothing alive until it ends, and a restart waits again. A
+    /// prewarm runs as the system's first seconds would, so it spends the delay before anything
+    /// else.
+    [Fact]
+    public void ASystemsStartDelayKeepsItEmptyUntilItEndsAndPrewarmSpendsIt()
+    {
+        ParticleSystem system = new ParticleSystem(1000, 7);
+        BuildFountain(system);
+        system.Emitter.StartDelay = 0.5f;
+        system.Update(0.25f);
+        Assert.Equal(0, system.AliveCount);
+        system.Update(0.5f);
+        Assert.True(system.AliveCount > 0);
+
+        system.Reset();
+        system.Update(0.25f);
+        Assert.Equal(0, system.AliveCount);
+
+        ParticleSystem prewarmed = new ParticleSystem(1000, 7);
+        BuildFountain(prewarmed);
+        prewarmed.Emitter.StartDelay = 0.5f;
+        prewarmed.PrewarmTime = 1.0f;
+        prewarmed.Update(0.0f);
+        Assert.True(prewarmed.AliveCount > 0);
+        Assert.False(prewarmed.Emitter.Waiting);
+    }
+
     [Fact]
     public void TheSameSeedGivesTheSameParticles()
     {

@@ -1,3 +1,4 @@
+using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 
@@ -35,6 +36,12 @@ public sealed class ParticleEmitter
     [Description("Off: it emits only when another system's sub-emitter link spawns it")]
     public bool IsEmitting = true;
 
+    /// Seconds from the system's start before it emits anything: the emission window, its loop
+    /// and the bursts all begin when it ends, so the systems of one effect can start one after
+    /// another (a flash, then a ring, then debris). Once per start; a loop does not wait again.
+    [Description("Seconds before it starts emitting")]
+    public float StartDelay;
+
     /// The emission window in seconds. Nought emits forever.
     [Description("Seconds it emits; 0 emits on and on")]
     public float Duration;
@@ -43,11 +50,15 @@ public sealed class ParticleEmitter
     [Description("With a duration: emits for it again and again")]
     public bool Looping = true;
 
+    private float m_delayElapsed;
     private float m_cycleTime;
     private float m_spawnAccumulator;
     private float m_burstTimer;
     private int m_burstCyclesCompleted;
     private bool m_singleBurstDone;
+
+    /// Whether the start delay is still running.
+    public bool Waiting => m_delayElapsed < StartDelay;
 
     /// A one-shot whose duration has run out (its cycle starts over on Reset).
     public bool CycleDone => (Duration > 0.0f) && !Looping && (m_cycleTime >= Duration);
@@ -63,6 +74,19 @@ public sealed class ParticleEmitter
         if (!IsEmitting)
         {
             return 0;
+        }
+
+        // The start delay swallows time first; the part of a step past its end is what the
+        // window and the bursts see, so a delay that ends mid-step loses none of the step.
+        if (m_delayElapsed < StartDelay)
+        {
+            float waited = MathF.Min(StartDelay - m_delayElapsed, deltaTime);
+            m_delayElapsed += waited;
+            deltaTime -= waited;
+            if (m_delayElapsed < StartDelay)
+            {
+                return 0;
+            }
         }
 
         if (Duration > 0.0f)
@@ -139,6 +163,7 @@ public sealed class ParticleEmitter
         m_burstCyclesCompleted = 0;
         m_singleBurstDone = false;
         m_cycleTime = 0.0f;
+        m_delayElapsed = 0.0f;
     }
 
     /// A burst thinned by the level of detail, rounded: a burst of one at half detail still
