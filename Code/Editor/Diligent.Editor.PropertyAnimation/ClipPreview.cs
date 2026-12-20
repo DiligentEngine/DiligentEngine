@@ -42,7 +42,6 @@ public sealed class ClipPreview
 
     /// What Add Track offers on `entity`: its transform's, then each component's, then what any
     /// other source that needs an entity offers on it; appended.
-    [RequiresUnreferencedCode("Walks a component type's fields by reflection.")]
     public void TrackSeeds(Guid entity, List<AnimatablePropertyInfo> outSeeds)
     {
         ArgumentNullException.ThrowIfNull(outSeeds);
@@ -75,7 +74,6 @@ public sealed class ClipPreview
 
     /// What Add Track offers on the scene itself, from every source that needs no entity (the
     /// scene's settings); appended.
-    [RequiresUnreferencedCode("Walks a target type's fields by reflection.")]
     public void SceneSeeds(List<AnimatablePropertyInfo> outSeeds) =>
         CollectFromSources(false, EntityHandle.Invalid, outSeeds);
 
@@ -208,7 +206,6 @@ public sealed class ClipPreview
 
     /// The seeds of every source that needs an entity (`entity`'s), or of every one that needs
     /// none; the components are offered above, the transform first.
-    [RequiresUnreferencedCode("Walks a target type's fields by reflection.")]
     private void CollectFromSources(bool needsEntity, EntityHandle entity,
         List<AnimatablePropertyInfo> outSeeds)
     {

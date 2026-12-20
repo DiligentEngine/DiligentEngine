@@ -505,7 +505,6 @@ public sealed class SequencePanel
 
     /// What Track offers, appended: every registered kind (for the chosen part when the kind needs
     /// one) and a property track for each of the chosen part's animatable properties without one.
-    [RequiresUnreferencedCode("Walks a component type's fields by reflection.")]
     public void OfferedTracks(List<SequenceTrackOffer> outOffers)
     {
         ArgumentNullException.ThrowIfNull(outOffers);

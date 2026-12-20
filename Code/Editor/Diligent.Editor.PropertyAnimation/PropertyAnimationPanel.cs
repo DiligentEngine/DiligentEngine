@@ -351,7 +351,6 @@ public sealed class PropertyAnimationPanel
     });
 
     /// What Add Track offers: the bound entity's properties without a track yet; appended.
-    [RequiresUnreferencedCode("Walks a component type's fields by reflection.")]
     public void OfferedTracks(List<AnimatablePropertyInfo> outOffered)
     {
         ArgumentNullException.ThrowIfNull(outOffered);

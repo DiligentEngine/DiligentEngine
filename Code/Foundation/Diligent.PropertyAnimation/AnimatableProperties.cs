@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Reflection;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 
 namespace Diligent.PropertyAnimation;
 
 /// The reflected-type to track-kind mapping and the animatable-property walk over a component
-/// type: own fields, nested structs recursing with dotted paths, each seed validated against the
-/// runtime's binding resolver so every one is a path the animator can drive.
+/// type's generated field accessors: own fields, nested structs recursing with dotted paths, each
+/// seed validated against the runtime's binding resolver so every one is a path the animator can
+/// drive.
 public static class AnimatableProperties
 {
     /// The kind a leaf value type animates as; null when it is not animatable: only float, Float3,
@@ -41,27 +41,26 @@ public static class AnimatableProperties
 
     /// Enumerates the animatable leaf properties of `type`, as properties of `target` under the
     /// source `source`.
-    [RequiresUnreferencedCode("Walks a component type's fields by reflection.")]
     public static void Collect(string source, string target, Type type,
         List<AnimatablePropertyInfo> outInfos) =>
         CollectInto(source, target, type, type, string.Empty, outInfos);
 
     /// Enumerates the animatable leaf properties of a component type, as its component's.
-    [RequiresUnreferencedCode("Walks a component type's fields by reflection.")]
     public static void Collect(Type componentType, List<AnimatablePropertyInfo> outInfos)
     {
         ArgumentNullException.ThrowIfNull(componentType);
         Collect(PropertyTargetSources.Component, componentType.Name, componentType, outInfos);
     }
 
-    [RequiresUnreferencedCode("Walks a component type's fields by reflection.")]
     private static void CollectInto(string source, string target, Type type, Type current,
         string prefix, List<AnimatablePropertyInfo> outInfos)
     {
         ArgumentNullException.ThrowIfNull(current);
         ArgumentNullException.ThrowIfNull(outInfos);
 
-        foreach (FieldInfo field in current.GetFields(BindingFlags.Public | BindingFlags.Instance))
+        // The generated accessors, not reflection: under NativeAOT the trimmer strips the fields
+        // a reflected walk would find.
+        foreach (FieldAccessor field in FieldAccessors.Of(current))
         {
             Type fieldType = field.FieldType;
             string path = (prefix.Length == 0)
@@ -85,8 +84,7 @@ public static class AnimatableProperties
 
             // A nested struct recurses; anything else (ints, strings, lists, references) is not
             // animatable and not walked.
-            if (fieldType.IsValueType && !fieldType.IsPrimitive && !fieldType.IsEnum
-                && !fieldType.IsPointer)
+            if (fieldType.IsValueType && FieldAccessors.Has(fieldType))
             {
                 CollectInto(source, target, type, fieldType, path, outInfos);
             }
