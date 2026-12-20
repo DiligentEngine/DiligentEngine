@@ -193,6 +193,45 @@ public class ParticleSystemTests
         Assert.True(looping.CalculateSpawnCount(0.10f) > 0);
     }
 
+    /// A world-space spawn is authored in the emitter's frame: its shape and start velocity turn
+    /// with the emitter, and the particles it has already spawned stay where they went. Turned
+    /// a quarter about y, the shape's x runs along -z and a velocity along z runs along x.
+    [Fact]
+    public void AWorldSpaceSpawnTurnsWithTheEmitter()
+    {
+        ParticleSystem system = new ParticleSystem(100);
+        system.AddInitializer<PositionInitializer>().Shape = EmissionShape.Edge(2.0f);
+        VelocityInitializer velocity = system.AddInitializer<VelocityInitializer>();
+        velocity.BaseVelocity = new Float3(0, 0, 3);
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(5.0f, 5.0f);
+        system.Emitter.Mode = EmissionMode.Burst;
+        system.Emitter.BurstCount = 50;
+        system.Position = new Float3(10, 0, 0);
+        system.Rotation = Quaternion.FromAxisAngle(Float3.UnitY, 1.5707964f);
+
+        system.Update(0.0f);
+        Assert.Equal(50, system.AliveCount);
+        float farthest = 0.0f;
+        for (int i = 0; i < system.AliveCount; i++)
+        {
+            Float3 position = system.Streams.Positions![i];
+            Float3 start = system.Streams.StartVelocities![i];
+            Assert.Equal(10.0f, position.X, 1e-4f);
+            Assert.Equal(3.0f, start.X, 1e-4f);
+            Assert.Equal(0.0f, start.Z, 1e-4f);
+            farthest = Max(farthest, Abs(position.Z));
+        }
+
+        Assert.True(farthest > 0.5f);
+
+        // The same system simulating in its own space spawns unturned: its draw turns it.
+        system.Reset();
+        system.SimulationSpace = ParticleSpace.Local;
+        system.Update(0.0f);
+        Assert.Equal(0.0f, system.Streams.StartVelocities![0].X, 1e-4f);
+        Assert.Equal(3.0f, system.Streams.StartVelocities![0].Z, 1e-4f);
+    }
+
     /// A step longer than a one-shot's whole window (a frame hitch) still fires its burst and
     /// its rate's share, then the one-shot is done.
     [Fact]

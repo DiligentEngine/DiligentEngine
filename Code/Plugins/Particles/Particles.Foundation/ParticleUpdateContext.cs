@@ -25,6 +25,10 @@ public ref struct ParticleUpdateContext
     public Float3 EmitterPosition;
     public Float3 EmitterVelocity;
 
+    /// The emitter's orientation a spawn is authored in: shapes, start velocities and a fixed
+    /// mesh axis turn by it. Identity for a local-space system, which its draw turns instead.
+    public Quaternion EmitterRotation;
+
     /// The system's generator, borrowed.
     public ref Random Rng;
 
@@ -32,6 +36,7 @@ public ref struct ParticleUpdateContext
     {
         EmitterPosition = new Float3(0, 0, 0);
         EmitterVelocity = new Float3(0, 0, 0);
+        EmitterRotation = Quaternion.Identity;
     }
 
     public ParticleUpdateContext(ref Random rng)

@@ -1,5 +1,6 @@
 using Diligent.Core;
 using Diligent.Core.Serialization;
+using static Diligent.Core.Math;
 
 namespace Particles;
 
@@ -26,6 +27,8 @@ public sealed partial class PositionInitializer : ParticleInitializer
         ref ParticleUpdateContext context)
     {
         Shape.Sample(ref context.Rng, out Float3 position, out _);
-        streams.Positions![index] = LocalSpace ? position : (context.EmitterPosition + position);
+        streams.Positions![index] = LocalSpace
+            ? position
+            : (context.EmitterPosition + RotateVector(context.EmitterRotation, position));
     }
 }

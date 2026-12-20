@@ -225,6 +225,35 @@ public class ParticleEffectRefTests
         }
     }
 
+    /// The entity's rotation reaches its effect: a world-space start velocity authored along z
+    /// leaves along x from an entity turned a quarter about y.
+    [Fact]
+    public void AnEffectSpawnsInItsEntitysFacing()
+    {
+        ParticleResources.RegisterAll();
+
+        using Scene scene = new Scene();
+        ParticleEffectComponentManager manager =
+            scene.AddSystem<ParticleEffectComponentManager>();
+
+        ParticleEffectResource resource = new ParticleEffectResource();
+        ParticleSystem system = resource.Effect.AddSystem(8);
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(5.0f, 5.0f);
+        system.AddInitializer<VelocityInitializer>().BaseVelocity = new Float3(0, 0, 2);
+        system.Emitter.Mode = EmissionMode.Burst;
+        system.Emitter.BurstCount = 1;
+
+        EntityHandle entity = scene.CreateEntity("Breath");
+        scene.SetLocalRotation(entity, Quaternion.FromAxisAngle(Float3.UnitY, 1.5707964f));
+        manager.Add(entity).EffectAsset.SetDirect(resource);
+        scene.Update(0.016f);
+
+        ParticleSystem live = manager.Get(entity).Instance!.Effect!.GetSystem(0)!;
+        Assert.Equal(1, live.AliveCount);
+        Assert.Equal(2.0f, live.Streams.StartVelocities![0].X, 1e-4f);
+        Assert.Equal(0.0f, live.Streams.StartVelocities![0].Z, 1e-4f);
+    }
+
     private static ParticleEffectResource SteadyEffect()
     {
         ParticleEffectResource resource = new ParticleEffectResource();

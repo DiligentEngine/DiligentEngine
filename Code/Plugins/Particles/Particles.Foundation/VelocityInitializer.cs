@@ -1,5 +1,6 @@
 using Diligent.Core;
 using Diligent.Core.Serialization;
+using static Diligent.Core.Math;
 
 namespace Particles;
 
@@ -42,7 +43,9 @@ public sealed partial class VelocityInitializer : ParticleInitializer
             context.Rng.NextFloat(-Randomness.Y, Randomness.Y),
             context.Rng.NextFloat(-Randomness.Z, Randomness.Z));
 
-        Float3 velocity = BaseVelocity + jitter + (direction * ShapeDirectionSpeed)
+        // Authored in the emitter's frame; the emitter's own motion is already in the world's.
+        Float3 velocity = RotateVector(context.EmitterRotation,
+                BaseVelocity + jitter + (direction * ShapeDirectionSpeed))
             + (context.EmitterVelocity * VelocityInheritance);
         streams.Velocities![index] = velocity;
         streams.StartVelocities![index] = velocity;

@@ -395,6 +395,7 @@ public sealed class ParticleEffectComponentManager
         }
 
         component.Instance.Position = m_scene.GetWorldPosition(owner);
+        component.Instance.Rotation = m_scene.GetWorldRotation(owner);
         component.Instance.Update(deltaTime, m_cameraPos);
     }
 

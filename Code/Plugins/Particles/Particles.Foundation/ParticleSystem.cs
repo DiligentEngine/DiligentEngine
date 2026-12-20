@@ -106,6 +106,12 @@ public sealed class ParticleSystem
     [Hidden]
     public Float3 PrevPosition = new Float3(0, 0, 0);
 
+    /// Which way the emitter faces: a world-space spawn's shape and start velocity turn by it,
+    /// so an effect authored once plays the same way whichever way its entity faces. Runtime
+    /// state, like Position.
+    [Hidden]
+    public Quaternion Rotation = Quaternion.Identity;
+
     // The modules, an editor's lists in place (its grid adds a module by type, removes and moves
     // them; DeclareModuleStreams after).
     [InspectorField]
@@ -540,6 +546,7 @@ public sealed class ParticleSystem
             TotalTime = m_totalTime,
             EmitterPosition = local ? Float3.Zero : Position,
             EmitterVelocity = EmitterVelocity,
+            EmitterRotation = local ? Quaternion.Identity : Rotation,
         };
 
         CPUStream<Float3>? positions = m_streams.Positions;
