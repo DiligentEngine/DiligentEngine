@@ -573,6 +573,16 @@ public sealed class ParticleSystem
         CPUStream<Float4>? colors = m_streams.Colors;
         CPUStream<Float4>? startColors = m_streams.StartColors;
 
+        // Asked for here rather than by a module: the flipbook is the system's own, and its
+        // random start can be switched on while the system runs.
+        bool randomFrame = Flipbook.Enabled && Flipbook.RandomStart;
+        if (randomFrame)
+        {
+            m_streams.EnsureStream(ParticleStreamId.FlipbookStart, StreamElementType.Float);
+        }
+
+        CPUStream<float>? flipbookStarts = randomFrame ? m_streams.FlipbookStarts : null;
+
         for (int n = 0; n < count; n++)
         {
             // The budget is a hard cap: the rest of the burst is DROPPED rather than
@@ -629,6 +639,11 @@ public sealed class ParticleSystem
             if ((startColors != null) && (colors != null))
             {
                 startColors[index] = colors[index];
+            }
+
+            if (flipbookStarts != null)
+            {
+                flipbookStarts[index] = m_random.NextFloat();
             }
 
             RecordBirthEvent(index);

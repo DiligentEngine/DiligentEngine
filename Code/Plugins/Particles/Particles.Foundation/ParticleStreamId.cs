@@ -18,6 +18,7 @@ public enum ParticleStreamId : byte
     RotationSpeed = 8,
     Axis = 9,
     StartColor = 10,
+    FlipbookStart = 11,
     Custom = 32,
     MaxStreams = 64,
 }

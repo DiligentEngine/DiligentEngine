@@ -47,6 +47,10 @@ public sealed class ParticleStreamContainer
     /// sets Colors back to it before its behaviours run each step.
     public CPUStream<Float4>? StartColors => GetCPUStream<Float4>(ParticleStreamId.StartColor);
 
+    /// Where on its flipbook a particle starts, as a share of the sheet in [0, 1): drawn at
+    /// birth when the flipbook starts each particle at random.
+    public CPUStream<float>? FlipbookStarts => GetCPUStream<float>(ParticleStreamId.FlipbookStart);
+
     public CPUStream<Float2>? Sizes => GetCPUStream<Float2>(ParticleStreamId.Size);
 
     public CPUStream<float>? Rotations => GetCPUStream<float>(ParticleStreamId.Rotation);

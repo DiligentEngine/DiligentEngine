@@ -33,6 +33,12 @@ public struct FlipbookSettings
 
     public int StartFrame;
 
+    /// Whether each particle starts on a cell of its own, at random, counted on from
+    /// StartFrame: a field of flames that do not flicker in step.
+    [DisplayName("Random Start")]
+    [Description("Each particle starts on a random cell")]
+    public bool RandomStart;
+
     public FlipbookSettings()
     {
     }
@@ -43,12 +49,13 @@ public struct FlipbookSettings
     public bool IsActive => Enabled && (FrameCount > 1);
 
     /// The sub rectangle for a particle: the corner in the first two components and the size
-    /// in the last two.
-    public Float4 FrameUV(float lifeRatio, float age)
+    /// in the last two. `start` is the particle's own start, as a share of the sheet in [0, 1)
+    /// (nought without RandomStart).
+    public Float4 FrameUV(float lifeRatio, float age, float start = 0.0f)
     {
         int count = FrameCount;
         int frame = OverLifetime ? (int)(lifeRatio * count) : (int)(age * Fps);
-        frame += StartFrame;
+        frame += StartFrame + (int)(start * count);
 
         // Twice, so a negative start frame wraps forward rather than staying negative.
         frame = ((frame % count) + count) % count;
@@ -60,7 +67,9 @@ public struct FlipbookSettings
         return new Float4(column * sx, row * sy, sx, sy);
     }
 
-    public void Serialize(ISerializer ar)
+    /// In the effect's `layout`: RandomStart from 7 (older flipbooks start every particle on
+    /// StartFrame).
+    public void Serialize(ISerializer ar, uint layout = ParticleEffectSerialization.Layout)
     {
         ArgumentNullException.ThrowIfNull(ar);
 
@@ -70,5 +79,9 @@ public struct FlipbookSettings
         SerializeValue(ar, "fps", ref Fps);
         SerializeValue(ar, "overLifetime", ref OverLifetime);
         SerializeValue(ar, "startFrame", ref StartFrame);
+        if (layout >= 7)
+        {
+            SerializeValue(ar, "randomStart", ref RandomStart);
+        }
     }
 }

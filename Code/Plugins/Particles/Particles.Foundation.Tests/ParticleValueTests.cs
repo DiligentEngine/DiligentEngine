@@ -159,6 +159,31 @@ public class ParticleValueTests
         Assert.Equal(0.75f, last.Y, 0.001f);
     }
 
+    /// A particle's own start moves it along the sheet by that share of it, on from the start
+    /// frame and wrapping: a quarter of a sixteen-cell sheet is four cells on.
+    [Fact]
+    public void AParticlesOwnStartOffsetsItsFrame()
+    {
+        FlipbookSettings flipbook = new FlipbookSettings
+        {
+            Enabled = true,
+            Columns = 4,
+            Rows = 4,
+            OverLifetime = true,
+            StartFrame = 1,
+        };
+
+        // Frame 1 + 4 = 5: the second cell of the second row.
+        Float4 cell = flipbook.FrameUV(0.0f, 0.0f, 0.25f);
+        Assert.Equal(0.25f, cell.X, 0.001f);
+        Assert.Equal(0.25f, cell.Y, 0.001f);
+
+        // Late in life, frame 15 + 1 + 4 wraps to 4: the first cell of the second row.
+        Float4 wrapped = flipbook.FrameUV(0.99f, 0.0f, 0.25f);
+        Assert.Equal(0.0f, wrapped.X, 0.001f);
+        Assert.Equal(0.25f, wrapped.Y, 0.001f);
+    }
+
     [Fact]
     public void ASingleFrameSheetIsNotAnAnimation()
     {

@@ -196,9 +196,9 @@ public class ParticleEffectCookTests
     [Fact]
     public void TheBuildersVersionMovedWithTheProducts()
     {
-        Assert.Equal(11, new ParticleEffectAssetBuilder().Version);
-        Assert.Equal(7u, ParticleEffectResource.DataVersion);
-        Assert.Equal(6u, ParticleEffectAsset.DataVersion);
+        Assert.Equal(12, new ParticleEffectAssetBuilder().Version);
+        Assert.Equal(8u, ParticleEffectResource.DataVersion);
+        Assert.Equal(7u, ParticleEffectAsset.DataVersion);
     }
 
     /// An emitter's start delay persists; a version 2 asset, written before it, reads with none,
@@ -327,6 +327,29 @@ public class ParticleEffectCookTests
         Assert.Equal(23, readOlder.Effect.GetSystem(0)!.Trail.MaxPoints);
     }
 
+    /// A flipbook's random start persists; a version 6 asset, written before it, reads with
+    /// none, and nothing after it shifts.
+    [Fact]
+    public void AFlipbooksRandomStartPersistsAndAVersionSixAssetHasNone()
+    {
+        Register();
+        MemoryStream buffer = new MemoryStream();
+        XmlSerializerContext writeContext = new XmlSerializerContext(buffer, SerializeMode.Write);
+        ParticleEffectAsset asset = new ParticleEffectAsset();
+        ParticleSystem flames = asset.Effect.AddSystem(16);
+        flames.Flipbook.RandomStart = true;
+        flames.LodMinRate = 0.375f;
+        asset.Serialize(writeContext.Serializer);
+        writeContext.Flush(buffer);
+        string text = Encoding.UTF8.GetString(buffer.Bytes);
+
+        Assert.True(ReadText(text).Effect.GetSystem(0)!.Flipbook.RandomStart);
+        Assert.Contains("<bool name=\"randomStart\">true</bool>", text, StringComparison.Ordinal);
+        ParticleSystem older = ReadText(AsVersion(text, 6)).Effect.GetSystem(0)!;
+        Assert.False(older.Flipbook.RandomStart);
+        Assert.Equal(0.375f, older.LodMinRate);
+    }
+
     /// An asset from before the lifetime curves scaled the start colour reads drawing as it did:
     /// under an alpha curve its colour initializer's alpha becomes one (the curve replaced it),
     /// under a colour curve the whole start colour white; a system without a curve keeps its own.
@@ -385,6 +408,12 @@ public class ParticleEffectCookTests
             older = System.Text.RegularExpressions.Regex.Replace(older,
                 "<object name=\"offset\">.*?</object>", string.Empty,
                 System.Text.RegularExpressions.RegexOptions.Singleline);
+        }
+
+        if (version < 7)
+        {
+            older = System.Text.RegularExpressions.Regex.Replace(older,
+                "<bool name=\"randomStart\">[^<]*</bool>", string.Empty);
         }
 
         if (version < 5)

@@ -35,9 +35,10 @@ public static class ParticleEffectSerialization
     /// stretched billboard drew with). 3: each emitter its start delay (older ones start at
     /// once). 4: each system its offset (older ones emit from their entity). 5: each system its
     /// depth bias (older ones have none). 6: the colour and alpha lifetime curves scale the start
-    /// colour, where they replaced it (see KeepOlderCurveColours). A cooked product is always
-    /// written and read in this one.
-    public const uint Layout = 6;
+    /// colour, where they replaced it (see KeepOlderCurveColours). 7: a flipbook's random start
+    /// (older ones start every particle alike). A cooked product is always written and read in
+    /// this one.
+    public const uint Layout = 7;
 
     /// One system, in `layout`. The budget and the seed come FIRST, because on a read they are
     /// what the system has to be constructed with before anything else can be poured into it.
@@ -112,7 +113,7 @@ public static class ParticleEffectSerialization
         ar.Key("trail");
         system.Trail.Serialize(ar);
         ar.Key("flipbook");
-        system.Flipbook.Serialize(ar);
+        system.Flipbook.Serialize(ar, layout);
 
         SerializeValue(ar, "prewarm", ref system.PrewarmTime);
         SerializeValue(ar, "lodStart", ref system.LodStartDistance);

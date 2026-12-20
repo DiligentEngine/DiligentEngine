@@ -319,6 +319,42 @@ public class ParticleSystemTests
         }
     }
 
+    /// With a random start each particle draws its own place on the sheet at birth, kept for
+    /// its life; without one, none is drawn.
+    [Fact]
+    public void ARandomFlipbookStartGivesEachParticleItsOwn()
+    {
+        ParticleSystem system = new ParticleSystem(32);
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(5.0f, 5.0f);
+        system.Flipbook = new FlipbookSettings
+        {
+            Enabled = true,
+            Columns = 4,
+            Rows = 4,
+        };
+        system.Emitter.Mode = EmissionMode.Burst;
+        system.Emitter.BurstCount = 16;
+
+        system.Update(0.0f);
+        Assert.Null(system.Streams.FlipbookStarts);
+
+        system.Reset();
+        system.Flipbook.RandomStart = true;
+        system.Update(0.0f);
+        CPUStream<float> starts = system.Streams.FlipbookStarts!;
+        HashSet<int> cells = [];
+        for (int i = 0; i < system.AliveCount; i++)
+        {
+            Assert.InRange(starts[i], 0.0f, 0.99999f);
+            cells.Add((int)(starts[i] * 16));
+        }
+
+        Assert.True(cells.Count > 4, $"{cells.Count} cells among sixteen particles");
+        float first = starts[0];
+        system.Update(0.1f);
+        Assert.Equal(first, system.Streams.FlipbookStarts![0]);
+    }
+
     /// A step longer than a one-shot's whole window (a frame hitch) still fires its burst and
     /// its rate's share, then the one-shot is done.
     [Fact]

@@ -498,6 +498,9 @@ public sealed class ParticleEffectComponentManager
         // Nought means no soft fade at all.
         float softDistance = system.SoftParticles ? system.SoftDistance : 0.0f;
         bool flipbook = system.Flipbook.IsActive;
+        CPUStream<float>? flipbookStarts = system.Flipbook.RandomStart
+            ? streams.FlipbookStarts
+            : null;
         int alive = system.AliveCount;
 
         // A LOCALLY simulated system's particles are in the emitter's frame, so they re base
@@ -533,7 +536,8 @@ public sealed class ParticleEffectComponentManager
                 ? ages[i] / lifetimes[i]
                 : 0.0f;
             instance.UvRect = flipbook
-                ? system.Flipbook.FrameUV(lifeRatio, (ages != null) ? ages[i] : 0.0f)
+                ? system.Flipbook.FrameUV(lifeRatio, (ages != null) ? ages[i] : 0.0f,
+                    (flipbookStarts != null) ? flipbookStarts[i] : 0.0f)
                 : new Float4(0.0f, 0.0f, 1.0f, 1.0f);
 
             Float3 velocity = (stretch && (velocities != null)) ? velocities[i] : Float3.Zero;
