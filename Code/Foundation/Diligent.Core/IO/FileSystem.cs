@@ -360,6 +360,29 @@ public static partial class FileSystem
 
     public static bool DirectoryExists(string path) => Directory.Exists(path);
 
+    /// Gives the file at <paramref name="path"/> the Unix permission bits
+    /// <paramref name="mode"/> (0755 is 0x1ED), as an unpacked download that carries executables
+    /// needs. True with nothing done where files have no Unix mode (Windows); false when the
+    /// platform refuses.
+    public static bool SetPermissions(string path, uint mode)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return true;
+        }
+
+        try
+        {
+            File.SetUnixFileMode(path, (UnixFileMode)(mode & 0x1FF));
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException
+            or ArgumentException or PlatformNotSupportedException)
+        {
+            return false;
+        }
+    }
+
     public static bool CreateDirectory(string path)
     {
         try

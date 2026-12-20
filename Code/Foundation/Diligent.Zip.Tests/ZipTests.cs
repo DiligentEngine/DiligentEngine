@@ -15,8 +15,8 @@ namespace Diligent.Zip.Tests;
 
 /// Zip archives made by the system's tools (Data/Tests/Zip, from make-fixtures.sh): Info-ZIP's zip
 /// with deflated, stored and empty files and folders; one stored outright; Python's zipfile for a
-/// name outside the folder, a damaged entry and a comment. Read, checked and extracted; also the
-/// CRC-32 against its known values and which entry names are safe.
+/// name outside the folder, a damaged entry, a comment and Unix modes. Read, checked and extracted,
+/// modes kept; also the CRC-32 against its known values and which entry names are safe.
 public class ZipTests
 {
     private static string Fixture(string name) =>
@@ -237,6 +237,49 @@ public class ZipTests
         {
             file.Dispose();
             _ = RemoveDirectoryRecursive(outer);
+        }
+    }
+
+    /// Python's zipfile keeps each file's Unix mode in its entry: an executable (0755) and a plain
+    /// file (0644) from a Unix host, read as such, and the executable extracted runnable; an entry
+    /// from a DOS host carries 0755 in its attributes too, which says nothing there, and extracts
+    /// with a new file's default.
+    [Fact]
+    public void AnEntrysUnixModeIsKeptOnExtract()
+    {
+        string into = "scratch_zip_modes";
+        _ = RemoveDirectoryRecursive(into);
+        FileStream file = new FileStream(Fixture("modes.zip"), FileMode.Read);
+        try
+        {
+            ZipArchive zip = new ZipArchive();
+            Assert.True(zip.Open(file, out string error), error);
+            Assert.Equal(3, zip.Entries.Count);
+            Assert.Equal(0x1EDu, Named(zip, "bin/tool")!.Mode);
+            Assert.Equal(0x1A4u, Named(zip, "readme.txt")!.Mode);
+            Assert.Equal(0u, Named(zip, "dos.txt")!.Mode);
+
+            Assert.True(zip.ExtractAll(into, out error), error);
+            List<byte> bytes = [];
+            Assert.True(ReadFile(Path.Join(into, "bin/tool"), bytes).IsOk);
+            Assert.Equal("#!/bin/sh\necho tool\n", Text(bytes));
+            if (!OperatingSystem.IsWindows())
+            {
+                const System.IO.UnixFileMode Executable = System.IO.UnixFileMode.UserExecute;
+                Assert.Equal(Executable,
+                    System.IO.File.GetUnixFileMode(Path.Join(into, "bin/tool")) & Executable);
+                Assert.Equal((System.IO.UnixFileMode)0x1A4,
+                    System.IO.File.GetUnixFileMode(Path.Join(into, "readme.txt")));
+
+                // The DOS entry's 0755 was not taken.
+                Assert.Equal((System.IO.UnixFileMode)0,
+                    System.IO.File.GetUnixFileMode(Path.Join(into, "dos.txt")) & Executable);
+            }
+        }
+        finally
+        {
+            file.Dispose();
+            _ = RemoveDirectoryRecursive(into);
         }
     }
 

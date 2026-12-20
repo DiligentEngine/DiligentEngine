@@ -34,6 +34,11 @@ public sealed class ZipEntry
 
     /// A folder (its name ends with '/').
     public bool Directory { get; set; }
+
+    /// Its Unix permission bits (0755 is 0x1ED) when a Unix host made the archive, which keeps the
+    /// file's mode in the high half of the entry's external attributes; 0 when it says none (a
+    /// DOS or Windows host's, or a Unix one's that left them out). Extracting sets them.
+    public uint Mode { get; set; }
 }
 
 /// The free functions the Beef declared in a bare `static` block, which C# has no counterpart for:
@@ -117,6 +122,15 @@ public sealed class ZipArchive
 
     /// A local header without its name and extras.
     private const int LocalHeaderSize = 30;
+
+    /// The hosts, in the high byte of a directory entry's "version made by", whose external
+    /// attributes carry a Unix mode: Unix, and Darwin (OS X).
+    private const byte HostUnix = 3;
+    private const byte HostDarwin = 19;
+
+    /// The permission bits of a mode (0777): not its file type, nor setuid, setgid or sticky, which
+    /// an extracted download has no business setting.
+    private const uint PermissionBits = 0x1FF;
 
     private readonly List<ZipEntry> m_entries = [];
 
@@ -237,6 +251,11 @@ public sealed class ZipArchive
             entry.CompressedSize = U32(e[20..]);
             entry.Size = U32(e[24..]);
             entry.LocalHeader = U32(e[42..]);
+            byte host = (byte)(U16(e[4..]) >> 8);
+            if ((host == HostUnix) || (host == HostDarwin))
+            {
+                entry.Mode = (U32(e[38..]) >> 16) & PermissionBits;
+            }
 
             // The name is stored bytes, which the format says are either CP437 or, with the UTF-8
             // flag, UTF-8. Read as UTF-8: that is what every tool the engine downloads from
@@ -395,7 +414,8 @@ public sealed class ZipArchive
     }
 
     /// Writes every entry under directory (made as needed), telling progress the bytes written of
-    /// the total after each file. Every name is checked first: one that would land outside
+    /// the total after each file, each file given the mode the archive keeps for it (ZipEntry.Mode;
+    /// none kept, a new file's default). Every name is checked first: one that would land outside
     /// directory refuses the archive, and nothing is written. False with error at the first
     /// failure (the files before it stay).
     public bool ExtractAll(string directory, out string error,
@@ -448,6 +468,13 @@ public sealed class ZipArchive
             {
                 error = string.Create(CultureInfo.InvariantCulture,
                     $"{path} could not be written");
+                return false;
+            }
+
+            if ((entry.Mode != 0) && !SetPermissions(path, entry.Mode))
+            {
+                error = string.Create(CultureInfo.InvariantCulture,
+                    $"{path} could not be given its mode");
                 return false;
             }
 
