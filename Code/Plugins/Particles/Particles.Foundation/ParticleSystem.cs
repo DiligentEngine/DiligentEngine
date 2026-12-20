@@ -38,6 +38,11 @@ public sealed class ParticleSystem
     [DisplayName("Space")]
     public ParticleSpace SimulationSpace = ParticleSpace.World;
 
+    /// Where it emits from, in its entity's frame: a flash at chest height over a ring on the
+    /// ground, in one effect. It turns with the entity as the shapes do.
+    [Description("Where it emits from, relative to its entity")]
+    public Float3 Offset = new Float3(0, 0, 0);
+
     public ParticleBlendMode BlendMode = ParticleBlendMode.Alpha;
     public ParticleRenderMode RenderMode = ParticleRenderMode.Billboard;
 
@@ -458,7 +463,7 @@ public sealed class ParticleSystem
         {
             TotalTime = m_totalTime,
             DeltaTime = deltaTime,
-            EmitterPosition = Position,
+            EmitterPosition = EmitterOrigin,
             EmitterVelocity = EmitterVelocity,
         };
 
@@ -485,6 +490,12 @@ public sealed class ParticleSystem
 
         PrevPosition = Position;
     }
+
+    /// Where its particles are born from and its forces centre: the offset point, in the
+    /// world for a world-space system and in the entity's own frame for a local one.
+    public Float3 EmitterOrigin => (SimulationSpace == ParticleSpace.Local)
+        ? Offset
+        : Position + RotateVector(Rotation, Offset);
 
     /// Spawns through the emitter's own timing.
     public void SpawnParticles(int count) =>
@@ -544,7 +555,7 @@ public sealed class ParticleSystem
         ParticleUpdateContext context = new ParticleUpdateContext(ref m_random)
         {
             TotalTime = m_totalTime,
-            EmitterPosition = local ? Float3.Zero : Position,
+            EmitterPosition = EmitterOrigin,
             EmitterVelocity = EmitterVelocity,
             EmitterRotation = local ? Quaternion.Identity : Rotation,
         };

@@ -23,8 +23,6 @@
 - **Particles, from a battle-effects proof** (reported 2026-12-20 from four layered effects on
   master 8d3e2af4; references are from that build; in priority order):
   - P1, wrong output or blocks common effects:
-    3. **A position offset per system** within an effect: shapes are centred on the emitter
-       (`PositionInitializer.cs:29`), so a flash cannot sit at chest height above a ground ring.
     4. **A per-system depth bias, or a draw-over-characters option:** the depth test is always on
        (`ParticleRenderer.cs`, around :769), so an impact flash at a target hides behind it.
     - To check (read, not run): a looping window's restart re-arms the burst count but not

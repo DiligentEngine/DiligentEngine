@@ -232,6 +232,32 @@ public class ParticleSystemTests
         Assert.Equal(3.0f, system.Streams.StartVelocities![0].Z, 1e-4f);
     }
 
+    /// A system emits from its offset, in its entity's frame: turned a quarter about y, an
+    /// offset along x lands along -z of the entity. A local-space system's offset stays in the
+    /// entity's frame, where its draw places it.
+    [Fact]
+    public void ASystemEmitsFromItsOffsetInItsEntitysFrame()
+    {
+        ParticleSystem system = new ParticleSystem(8);
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(5.0f, 5.0f);
+        system.Emitter.Mode = EmissionMode.Burst;
+        system.Emitter.BurstCount = 1;
+        system.Offset = new Float3(2, 1, 0);
+        system.Position = new Float3(10, 0, 0);
+        system.Rotation = Quaternion.FromAxisAngle(Float3.UnitY, 1.5707964f);
+
+        system.Update(0.0f);
+        Float3 born = system.Streams.Positions![0];
+        Assert.Equal(10.0f, born.X, 1e-4f);
+        Assert.Equal(1.0f, born.Y, 1e-4f);
+        Assert.Equal(-2.0f, born.Z, 1e-4f);
+
+        system.Reset();
+        system.SimulationSpace = ParticleSpace.Local;
+        system.Update(0.0f);
+        Assert.Equal(new Float3(2, 1, 0), system.Streams.Positions![0]);
+    }
+
     /// A step longer than a one-shot's whole window (a frame hitch) still fires its burst and
     /// its rate's share, then the one-shot is done.
     [Fact]

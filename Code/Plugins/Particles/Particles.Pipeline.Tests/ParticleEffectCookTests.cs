@@ -196,9 +196,9 @@ public class ParticleEffectCookTests
     [Fact]
     public void TheBuildersVersionMovedWithTheProducts()
     {
-        Assert.Equal(8, new ParticleEffectAssetBuilder().Version);
-        Assert.Equal(4u, ParticleEffectResource.DataVersion);
-        Assert.Equal(3u, ParticleEffectAsset.DataVersion);
+        Assert.Equal(9, new ParticleEffectAssetBuilder().Version);
+        Assert.Equal(5u, ParticleEffectResource.DataVersion);
+        Assert.Equal(4u, ParticleEffectAsset.DataVersion);
     }
 
     /// An emitter's start delay persists; a version 2 asset, written before it, reads with none,
@@ -220,12 +220,13 @@ public class ParticleEffectCookTests
         ParticleEffectAsset read = ReadText(text);
         Assert.Equal(0.25f, read.Effect.GetSystem(0)!.Emitter.StartDelay);
 
-        // The same asset as version 2 wrote it: no start delay, the payload's version 2.
+        // The same asset as version 2 wrote it: no start delay and no offset (which came after),
+        // the payload's version 2.
         string delayLine = "<f32 name=\"startDelay\">0.25</f32>";
-        string version = "<u32 name=\"version\">3</u32>";
+        string version = "<u32 name=\"version\">4</u32>";
         Assert.Contains(delayLine, text, StringComparison.Ordinal);
         Assert.Contains(version, text, StringComparison.Ordinal);
-        string older = text.Replace(delayLine, string.Empty, StringComparison.Ordinal)
+        string older = WithoutOffsets(text).Replace(delayLine, string.Empty, StringComparison.Ordinal)
             .Replace(version, "<u32 name=\"version\">2</u32>", StringComparison.Ordinal);
 
         ParticleEffectAsset readOlder = ReadText(older);
@@ -253,15 +254,15 @@ public class ParticleEffectCookTests
         ParticleEffectAsset read = ReadText(text);
         Assert.Equal(0.5f, read.Effect.GetSystem(0)!.StretchScale);
 
-        // The same asset as version 1 wrote it: no stretch and no start delay (which came after),
-        // the payload's version 1.
+        // The same asset as version 1 wrote it: no stretch, start delay or offset (which came
+        // after), the payload's version 1.
         string stretchLine = "<f32 name=\"stretch\">0.5</f32>";
         string delayLine = "<f32 name=\"startDelay\">0</f32>";
-        string version = "<u32 name=\"version\">3</u32>";
+        string version = "<u32 name=\"version\">4</u32>";
         Assert.Contains(stretchLine, text, StringComparison.Ordinal);
         Assert.Contains(delayLine, text, StringComparison.Ordinal);
         Assert.Contains(version, text, StringComparison.Ordinal);
-        string older = text.Replace(stretchLine, string.Empty, StringComparison.Ordinal)
+        string older = WithoutOffsets(text).Replace(stretchLine, string.Empty, StringComparison.Ordinal)
             .Replace(delayLine, string.Empty, StringComparison.Ordinal)
             .Replace(version, "<u32 name=\"version\">1</u32>", StringComparison.Ordinal);
 
@@ -269,6 +270,43 @@ public class ParticleEffectCookTests
         Assert.Equal(0.1f, readOlder.Effect.GetSystem(0)!.StretchScale);
         Assert.Equal(23, readOlder.Effect.GetSystem(0)!.Trail.MaxPoints);
     }
+
+    /// A system's offset persists; a version 3 asset, written before it, reads with its systems
+    /// at their entity, and nothing after it shifts.
+    [Fact]
+    public void AnOffsetPersistsAndAVersionThreeAssetHasNone()
+    {
+        Register();
+        MemoryStream buffer = new MemoryStream();
+        XmlSerializerContext writeContext = new XmlSerializerContext(buffer, SerializeMode.Write);
+        ParticleEffectAsset asset = new ParticleEffectAsset();
+        ParticleSystem flash = asset.Effect.AddSystem(16);
+        flash.Offset = new Float3(0.5f, 1.25f, -2.0f);
+        flash.Trail.MaxPoints = 23;
+        asset.Serialize(writeContext.Serializer);
+        writeContext.Flush(buffer);
+        string text = Encoding.UTF8.GetString(buffer.Bytes);
+
+        ParticleEffectAsset read = ReadText(text);
+        Assert.Equal(new Float3(0.5f, 1.25f, -2.0f), read.Effect.GetSystem(0)!.Offset);
+
+        string version = "<u32 name=\"version\">4</u32>";
+        Assert.Contains(version, text, StringComparison.Ordinal);
+        Assert.Contains("<object name=\"offset\">", text, StringComparison.Ordinal);
+        string older = WithoutOffsets(text)
+            .Replace(version, "<u32 name=\"version\">3</u32>", StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"offset\"", older, StringComparison.Ordinal);
+
+        ParticleEffectAsset readOlder = ReadText(older);
+        Assert.Equal(Float3.Zero, readOlder.Effect.GetSystem(0)!.Offset);
+        Assert.Equal(23, readOlder.Effect.GetSystem(0)!.Trail.MaxPoints);
+    }
+
+    /// The text as an asset from before offsets wrote it: each system's offset element gone.
+    private static string WithoutOffsets(string text) =>
+        System.Text.RegularExpressions.Regex.Replace(text,
+            "<object name=\"offset\">.*?</object>", string.Empty,
+            System.Text.RegularExpressions.RegexOptions.Singleline);
 
     private static ParticleEffectAsset ReadText(string text)
     {

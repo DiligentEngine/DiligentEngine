@@ -33,8 +33,9 @@ public static class ParticleEffectSerialization
     /// each into a system on every other system's births or deaths. 1: each system its
     /// sub-emitters. 2: each system its stretch scale (older systems keep the 0.1 every
     /// stretched billboard drew with). 3: each emitter its start delay (older ones start at
-    /// once). A cooked product is always written and read in this one.
-    public const uint Layout = 3;
+    /// once). 4: each system its offset (older ones emit from their entity). A cooked product is
+    /// always written and read in this one.
+    public const uint Layout = 4;
 
     /// One system, in `layout`. The budget and the seed come FIRST, because on a read they are
     /// what the system has to be constructed with before anything else can be poured into it.
@@ -63,6 +64,10 @@ public static class ParticleEffectSerialization
         SerializeEnum(ar, ref system.BlendMode);
         ar.Key("render");
         SerializeEnum(ar, ref system.RenderMode);
+        if (layout >= 4)
+        {
+            SerializeValue(ar, "offset", ref system.Offset);
+        }
 
         // The references are stored as the ids they name (nil is none); a read leaves them
         // unbound.
