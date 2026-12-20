@@ -9,4 +9,7 @@ engine, row by row, is `PORT_STATUS.md` beside it.
   the work it describes is done, and what it decided is then the code's and the documents' to
   say.
 
+- `Plans/`: `backlog.md`, the work queue: what is in flight on a branch, what is owed before it
+  merges, and what waits.
+
 A folder joins this list when its first document does.
