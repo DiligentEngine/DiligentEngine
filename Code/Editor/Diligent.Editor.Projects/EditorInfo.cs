@@ -37,6 +37,9 @@ public sealed class EditorInfo
     /// The engine's version file under a checkout's root.
     public const string VersionFile = "Code/Engine/Diligent.Engine.Project/EngineVersion.cs";
 
+    /// A checkout's build settings, where the target framework every project builds for is named.
+    public const string BuildPropsFile = "Code/Directory.Build.props";
+
     /// The label of a build between releases.
     public const string DevLabel = "dev";
 
@@ -65,6 +68,10 @@ public sealed class EditorInfo
 
     /// When it was packed, as the packer wrote it; empty for a checkout.
     public string Created = string.Empty;
+
+    /// The .NET a game built for it targets ("11.0"), whose SDK builds the game: editor.json's
+    /// "dotnet", a checkout's target framework. Empty when it does not say.
+    public string Dotnet = string.Empty;
 
     /// No editor.json: a source checkout.
     public bool IsCheckout;
@@ -135,6 +142,11 @@ public sealed class EditorInfo
         {
             read = ParseVersionFile(source, outInfo);
             outInfo.IsCheckout = true;
+            if (ReadText(CorePath.Join(absolute, BuildPropsFile), out string props))
+            {
+                outInfo.Dotnet = ParseTargetFramework(props);
+            }
+
             outInfo.Platform = PluginHost.HostPlatform;
             outInfo.Executable = FindCheckoutBuild(absolute, out string executable)
                 ? executable
@@ -174,6 +186,7 @@ public sealed class EditorInfo
         outInfo.Display = Text(info, "display");
         outInfo.Platform = Text(info, "platform");
         outInfo.Created = Text(info, "created");
+        outInfo.Dotnet = Text(info, "dotnet");
         long number = info.Get("buildNumber")?.AsInt() ?? 0;
         outInfo.BuildNumber = (uint)System.Math.Clamp(number, 0, uint.MaxValue);
         if (!ProjectRegistry.ParseEngineVersion(outInfo.Version, out _))
@@ -239,6 +252,29 @@ public sealed class EditorInfo
         return a.BuildNumber > b.BuildNumber;
     }
 
+    /// The .NET version a build file's `&lt;TargetFramework&gt;netX.Y&lt;/TargetFramework&gt;` names
+    /// ("11.0"); empty when it names none.
+    public static string ParseTargetFramework(string props)
+    {
+        ArgumentNullException.ThrowIfNull(props);
+        const string open = "<TargetFramework>net";
+        int at = props.IndexOf(open, StringComparison.Ordinal);
+        if (at < 0)
+        {
+            return string.Empty;
+        }
+
+        int start = at + open.Length;
+        int end = props.IndexOf('<', start);
+        if (end < 0)
+        {
+            return string.Empty;
+        }
+
+        string version = props[start..end].Trim();
+        return System.Version.TryParse(version, out _) ? version : string.Empty;
+    }
+
     public void CopyFrom(EditorInfo other)
     {
         ArgumentNullException.ThrowIfNull(other);
@@ -249,6 +285,7 @@ public sealed class EditorInfo
         BuildNumber = other.BuildNumber;
         Platform = other.Platform;
         Created = other.Created;
+        Dotnet = other.Dotnet;
         IsCheckout = other.IsCheckout;
         Executable = other.Executable;
     }

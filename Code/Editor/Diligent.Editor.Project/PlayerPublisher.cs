@@ -22,7 +22,7 @@ public interface IPlayerPublisher
 /// classes described as the cook describes them, published by dotnet for the preset's platform.
 /// On the desktop a Debug preset publishes framework-dependent, any other a Release NativeAOT
 /// player; the web player is always a Release browser build, and the Android player a Release
-/// NativeAOT library, built with the NDK ExportAndroid.FindNdk finds.
+/// NativeAOT library, built with the NDK AndroidTools.FindNdk finds.
 public sealed class PublishedPlayer : IPlayerPublisher
 {
     /// How long a publish may take: a first NativeAOT publish compiles the whole engine.
@@ -66,14 +66,14 @@ public sealed class PublishedPlayer : IPlayerPublisher
         // names the one found, the newest under the SDK when the variable named none.
         if (android)
         {
-            if (!ExportAndroid.FindNdk(System.Environment.GetEnvironmentVariable("ANDROID_HOME")
+            if (!AndroidTools.FindNdk(System.Environment.GetEnvironmentVariable("ANDROID_HOME")
                 ?? string.Empty, out string ndk))
             {
                 refusal = "an Android player is built with the Android NDK, and there is none";
                 return false;
             }
 
-            System.Environment.SetEnvironmentVariable(ExportAndroid.NdkVariable, ndk);
+            System.Environment.SetEnvironmentVariable(AndroidTools.NdkVariable, ndk);
         }
 
         GlobalLogger.Log(LogLevel.Information,

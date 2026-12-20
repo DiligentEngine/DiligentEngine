@@ -16,7 +16,7 @@ namespace Diligent.Editor.Projects.Tests;
 public sealed class EditorRegistryTests
 {
     private const string Beta =
-        """{"version": "0.2.0", "label": "beta", "display": "0.2.0-beta", "buildNumber": 3, "platform": "Linux64", "created": "2026-12-20T12:00:00Z"}""";
+        """{"version": "0.2.0", "label": "beta", "display": "0.2.0-beta", "buildNumber": 3, "platform": "Linux64", "created": "2026-12-20T12:00:00Z", "dotnet": "11.0"}""";
 
     [Fact]
     public void APackedEditorSaysItsVersionAndRunsFromItsRoot()
@@ -30,6 +30,7 @@ public sealed class EditorRegistryTests
         Assert.Equal("0.2.0-beta", info.Display);
         Assert.Equal(3u, info.BuildNumber);
         Assert.Equal("Linux64", info.Platform);
+        Assert.Equal("11.0", info.Dotnet);
         Assert.Equal(EditorRelease.PreRelease, info.Release);
         Assert.False(info.IsCheckout);
         Assert.Equal(CorePath.Join(editor, EditorInfo.ExecutableFile), info.Executable);
@@ -39,6 +40,7 @@ public sealed class EditorRegistryTests
         string plain = Packed(root, "Final", """{"version": "0.2.0"}""");
         Assert.True(EditorInfo.Read(plain, info).IsOk);
         Assert.Equal("0.2.0", info.Display);
+        Assert.Equal(string.Empty, info.Dotnet);
         Assert.Equal(EditorRelease.Final, info.Release);
         Assert.True(EditorInfo.Read(Packed(root, "Bad", """{"version": "0.2"}"""), info).IsError);
         string bare = Packed(root, "Bare", Beta);
@@ -70,6 +72,20 @@ public sealed class EditorRegistryTests
         Assert.True(info.IsCheckout);
         Assert.Equal(EngineVersion.Version, info.Version);
         Assert.Equal(string.Empty, info.Executable);
+        Assert.Equal(string.Empty, info.Dotnet);
+
+        // The .NET it builds for, from its build settings: this checkout's says what this
+        // assembly was built for.
+        bytes.Clear();
+        Assert.True(FileSystem.ReadFile(CorePath.Join(checkout, EditorInfo.BuildPropsFile), bytes)
+            .IsOk);
+        Assert.True(WriteMade(CorePath.Join(root, EditorInfo.BuildPropsFile), [.. bytes]));
+        Assert.True(EditorInfo.Read(root, info).IsOk);
+        System.Version runtime = System.Environment.Version;
+        Assert.Equal(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"{runtime.Major}.{runtime.Minor}"), info.Dotnet);
+        Assert.Equal(string.Empty, EditorInfo.ParseTargetFramework(
+            "<TargetFramework>netstandard2.0</TargetFramework>"));
         string release = Build(root, "release");
         Assert.True(EditorInfo.Read(root, info).IsOk);
         Assert.Equal(release, info.Executable);

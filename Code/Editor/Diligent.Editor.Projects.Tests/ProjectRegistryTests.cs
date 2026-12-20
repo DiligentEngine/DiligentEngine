@@ -456,7 +456,7 @@ public sealed class ProjectRegistryTests
     public void EveryRegisteredSectionTypeIsInstantiable()
     {
         SerializableRegistry registry = new SerializableRegistry();
-        EditorProjectsSerializables.RegisterAll(registry);
+        EditorProjectsSerializables.Register(registry);
         List<ulong> ids = [];
         registry.CopyIds(ids);
         Assert.NotEmpty(ids);
@@ -542,7 +542,7 @@ public sealed class ProjectRegistryTests
         }
 
         SerializableRegistry registry = new SerializableRegistry();
-        EditorProjectsSerializables.RegisterAll(registry);
+        EditorProjectsSerializables.Register(registry);
         Result loaded = store.Load(stream, XmlSerializerFactory(), registry);
         (stream as IDisposable)?.Dispose();
         return loaded;

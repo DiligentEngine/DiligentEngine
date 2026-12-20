@@ -50,7 +50,7 @@ internal sealed class LauncherBed : IDisposable
     internal LauncherBed(int more = 0, bool real = false,
         Action<ProjectManagerServices>? configure = null)
     {
-        EditorProjectsSerializables.RegisterAll();
+        EditorProjectsSerializables.Register();
 
         // The engine's own spelling of the path ('/' separators, components settled): what the
         // recent list keys on, so the bed's paths and the view's compare as written.

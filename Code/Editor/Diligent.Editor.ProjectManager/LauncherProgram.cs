@@ -217,7 +217,7 @@ public sealed class LauncherProgram : IApplication, IDisposable
             return;
         }
 
-        EditorProjectsSerializables.RegisterAll();
+        EditorProjectsSerializables.Register();
         EditorLookSerializables.RegisterAll();
         if (m_projects.Load(m_store).IsError)
         {

@@ -102,7 +102,7 @@ public sealed class ProjectsStore
 
     /// A store file read against this library's own types: a section of any other passes through,
     /// expected in the editor's store (`othersExpected`) and warned about in projects.xml.
-    private static Result Read(string path, SettingsStore store, bool othersExpected)
+    internal static Result Read(string path, SettingsStore store, bool othersExpected)
     {
         using FileStream stream = new FileStream(path, FileMode.Read);
         if (!stream.IsValid)
@@ -111,7 +111,22 @@ public sealed class ProjectsStore
         }
 
         SerializableRegistry types = new SerializableRegistry();
-        EditorProjectsSerializables.RegisterAll(types);
+        EditorProjectsSerializables.Register(types);
         return store.Load(stream, XmlSerializerFactory(), types, othersExpected);
+    }
+
+    /// The section `T` (one of this library's) of the editor's store at `editorSettingsPath`, the
+    /// rest of the store passed over; null when the file or the section is not there.
+    public static T? EditorSection<T>(string editorSettingsPath)
+        where T : class, ISerializable
+    {
+        ArgumentNullException.ThrowIfNull(editorSettingsPath);
+        if (!FileSystem.FileExists(editorSettingsPath))
+        {
+            return null;
+        }
+
+        SettingsStore editor = new SettingsStore();
+        return Read(editorSettingsPath, editor, true).IsOk ? editor.Find<T>() : null;
     }
 }

@@ -28,7 +28,7 @@ public sealed class ExportAndroidTests
         using Scratch sdk = new Scratch("scratch_android_check_sdk");
         FakeNdk(sdk.Path, "30.0.1");
         using ScopedVariable home = new ScopedVariable("ANDROID_HOME", sdk.Path);
-        using ScopedVariable ndk = new ScopedVariable(ExportAndroid.NdkVariable, string.Empty);
+        using ScopedVariable ndk = new ScopedVariable(AndroidTools.NdkVariable, string.Empty);
         using ScopedVariable password =
             new ScopedVariable(ExportAndroid.StorePasswordVariable, string.Empty);
 
@@ -79,7 +79,7 @@ public sealed class ExportAndroidTests
             Assert.True(FileSystem.CreateDirectory(bare.Path));
             using ScopedVariable noNdk = new ScopedVariable("ANDROID_HOME", bare.Path);
             Assert.False(ExportAndroid.CheckExport(fx.Project, preset, out why));
-            Assert.Contains(ExportAndroid.NdkVariable, why, StringComparison.Ordinal);
+            Assert.Contains(AndroidTools.NdkVariable, why, StringComparison.Ordinal);
         }
 
         // ExportOne refuses such a preset before it cooks: no Cooked-android appears.
@@ -95,29 +95,6 @@ public sealed class ExportAndroidTests
 
         Assert.False(
             FileSystem.DirectoryExists(IoPath.Join(fx.ProjectDirectory, "Cooked-android")));
-    }
-
-    /// The NDK: the one ANDROID_NDK_HOME names, else the newest under the SDK's ndk/ by version
-    /// (30 over 9, which a sort by name would put first), skipping a folder that is not one.
-    [Fact]
-    public void TheNdkIsTheNamedOneElseTheNewestUnderTheSdk()
-    {
-        using Scratch sdk = new Scratch("scratch_android_ndk_sdk");
-        FakeNdk(sdk.Path, "9.0.1");
-        FakeNdk(sdk.Path, "30.0.1");
-        Assert.True(FileSystem.CreateDirectory(IoPath.Join(sdk.Path, "ndk", "31.0.0")));
-        using ScopedVariable none = new ScopedVariable(ExportAndroid.NdkVariable, string.Empty);
-        Assert.True(ExportAndroid.FindNdk(sdk.Path, out string ndk));
-        Assert.Equal(IoPath.Join(sdk.Path, "ndk", "30.0.1"), ndk);
-
-        string named = IoPath.Join(sdk.Path, "ndk", "9.0.1");
-        using (ScopedVariable given = new ScopedVariable(ExportAndroid.NdkVariable, named))
-        {
-            Assert.True(ExportAndroid.FindNdk(sdk.Path, out ndk));
-            Assert.Equal(named, ndk);
-        }
-
-        Assert.False(ExportAndroid.FindNdk(IoPath.Join(sdk.Path, "missing"), out _));
     }
 
     [Fact]
@@ -276,7 +253,7 @@ public sealed class ExportAndroidTests
         using Scratch sdk = new Scratch("scratch_android_export_sdk");
         FakeNdk(sdk.Path, "30.0.1");
         using ScopedVariable home = new ScopedVariable("ANDROID_HOME", sdk.Path);
-        using ScopedVariable ndk = new ScopedVariable(ExportAndroid.NdkVariable, string.Empty);
+        using ScopedVariable ndk = new ScopedVariable(AndroidTools.NdkVariable, string.Empty);
 
         ExportPreset preset = new ExportPreset
         {
@@ -381,7 +358,7 @@ public sealed class ExportAndroidTests
             """;
     }
 
-    /// An NDK of `version` under the SDK at `sdk`: the folder FindNdk takes for one.
+    /// An NDK of `version` under the SDK at `sdk`: the folder AndroidTools.FindNdk takes for one.
     private static void FakeNdk(string sdk, string version) =>
         Assert.True(FileSystem.CreateDirectory(
             IoPath.Join(sdk, "ndk", version, "toolchains", "llvm", "prebuilt")));

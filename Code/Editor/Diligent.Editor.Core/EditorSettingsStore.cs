@@ -185,7 +185,7 @@ public static class EditorSerializables
     /// Into the global registry unless another is given.
     public static void RegisterAll(SerializableRegistry? registry = null)
     {
-        EditorProjectsSerializables.RegisterAll(registry);
+        EditorProjectsSerializables.Register(registry);
         EditorLookSerializables.RegisterAll(registry);
         EditorProjectSerializables.RegisterAll(registry);
         EditorCoreSerializables.RegisterAll(registry);

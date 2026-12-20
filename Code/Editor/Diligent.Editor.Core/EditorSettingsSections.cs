@@ -4,6 +4,7 @@ using System.Globalization;
 using Diligent.Core;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
+using Diligent.Editor.Project;
 
 using SettingsStore = Diligent.Settings.Settings;
 
@@ -91,26 +92,6 @@ public sealed partial class EditorMcpSettings
         Port = (uint)parsed;
         return true;
     }
-}
-
-/// The editor level export preferences, a settings section, NOT project local: the tools an
-/// Android export runs, the Android SDK's folder and a JDK's, each empty (the default) for the
-/// environment's (ANDROID_HOME, JAVA_HOME or java on the PATH).
-[Serialized(2, minReadVersion: 1)]
-public sealed partial class EditorExportSettings
-{
-    /// The export templates' folder, which a section of version 1 held. No export reads a template
-    /// now, so it is read from such a file alone and never written.
-    [Retired(2)]
-    public string TemplatesRoot = string.Empty;
-
-    /// "" means $ANDROID_HOME.
-    [Appended]
-    public string AndroidSdk = string.Empty;
-
-    /// "" means $JAVA_HOME, else java on the PATH.
-    [Appended]
-    public string JavaHome = string.Empty;
 }
 
 /// The environment variables an Android export's tools read, as the process was started with them,

@@ -97,4 +97,12 @@ public sealed class ScriptLanguageChoice
 [SerializableRegistry]
 public static partial class EditorProjectsSerializables
 {
+    /// The generated registration, and the rename: the export preferences moved from
+    /// Editor.Core, so a store saved before the move still reads them.
+    public static void Register(SerializableRegistry? registry = null)
+    {
+        RegisterAll(registry);
+        SerializableRenames.Register("Diligent.Editor.Core.EditorExportSettings",
+            "Diligent.Editor.Project.EditorExportSettings");
+    }
 }

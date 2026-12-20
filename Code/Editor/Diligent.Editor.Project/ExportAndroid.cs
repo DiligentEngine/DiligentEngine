@@ -20,9 +20,6 @@ namespace Diligent.Editor.Project;
 /// player (Code/Player/Diligent.Player.Android/app), so a rename here goes with a rename there.
 public static class ExportAndroid
 {
-    /// The variable that names the Android NDK, which the player is built with.
-    public const string NdkVariable = "ANDROID_NDK_HOME";
-
     /// The third-party notices every player carries, and every app in its assets.
     public const string NoticesFile = "THIRD-PARTY-NOTICES.txt";
 
@@ -106,51 +103,17 @@ public static class ExportAndroid
             return false;
         }
 
-        if (!FindNdk(sdk, out _))
+        if (!AndroidTools.FindNdk(sdk, out _))
         {
             why = string.Format(CultureInfo.InvariantCulture,
                 "an Android export builds the player with the Android NDK: set {0} to it, or install one under the SDK's ndk/",
-                NdkVariable);
+                AndroidTools.NdkVariable);
             return false;
         }
 
         why = string.Empty;
         return true;
     }
-
-    /// The Android NDK: ANDROID_NDK_HOME when it names one, else the newest under the SDK's ndk/
-    /// (`sdk`, ANDROID_HOME). An NDK is a folder with the LLVM toolchain the player links with.
-    public static bool FindNdk(string sdk, out string ndk)
-    {
-        ndk = Environment.GetEnvironmentVariable(NdkVariable) ?? string.Empty;
-        if ((ndk.Length > 0) && IsNdk(ndk))
-        {
-            return true;
-        }
-
-        ndk = string.Empty;
-        string root = IoPath.Join(sdk, "ndk");
-        if (string.IsNullOrEmpty(sdk) || !FileSystem.DirectoryExists(root))
-        {
-            return false;
-        }
-
-        Version newest = new Version(0, 0);
-        foreach (string candidate in System.IO.Directory.GetDirectories(root))
-        {
-            if (Version.TryParse(IoPath.GetFileName(candidate), out Version? version)
-                && (version > newest) && IsNdk(candidate))
-            {
-                newest = version;
-                ndk = candidate;
-            }
-        }
-
-        return ndk.Length > 0;
-    }
-
-    private static bool IsNdk(string folder) =>
-        FileSystem.DirectoryExists(IoPath.Join(folder, "toolchains", "llvm", "prebuilt"));
 
     /// Readies the app's build in `workDirectory`: the Gradle project the player's publish
     /// (`publishDirectory`) put beside it in project/, and in staged/ what the app carries: the

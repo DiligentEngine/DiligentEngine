@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Diligent.Editor.Project;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.VFS;

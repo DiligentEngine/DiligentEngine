@@ -564,7 +564,7 @@ public class ProjectLauncherTests
     [Fact]
     public void WithNoProjectsAWelcomeWithNewProjectAndOpenFolderStandsInForTheLists()
     {
-        EditorProjectsSerializables.RegisterAll();
+        EditorProjectsSerializables.Register();
 
         SettingsStore store = new SettingsStore();
         ProjectManagerController controller = new ProjectManagerController(store);

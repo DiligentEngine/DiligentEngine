@@ -74,7 +74,7 @@ public sealed class EditorRegistry
         }
 
         SerializableRegistry types = new SerializableRegistry();
-        EditorProjectsSerializables.RegisterAll(types);
+        EditorProjectsSerializables.Register(types);
         return store.Load(stream, XmlSerializerFactory(), types);
     }
 

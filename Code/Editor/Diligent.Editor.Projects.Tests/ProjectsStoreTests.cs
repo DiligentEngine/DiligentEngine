@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core.IO;
@@ -83,6 +84,37 @@ public sealed class ProjectsStoreTests
         _ = FileSystem.RemoveDirectoryRecursive(path);
         Assert.True(FileSystem.CreateDirectory(path));
         return path;
+    }
+
+    /// One section of the editor's store read by itself: the export preferences the launcher's
+    /// Setup reads, with the store's other sections passed over.
+    [Fact]
+    public void ASectionOfTheEditorsStoreReadsByItself()
+    {
+        string root = Scratch("scratch_projects_store_section");
+        string editor = CorePath.Join(root, ProjectsStore.EditorSettingsFileName);
+        Assert.Null(ProjectsStore.EditorSection<EditorExportSettings>(editor));
+
+        SettingsStore store = new SettingsStore();
+        ProjectRegistry.TouchRecentProject(store, "/projects/harbour", "Harbour", "0.1.0", 1000);
+        store.Section<EditorExportSettings>().AndroidSdk = "/opt/android";
+        WriteStore(editor, store);
+        EditorExportSettings? export =
+            ProjectsStore.EditorSection<EditorExportSettings>(editor);
+        Assert.NotNull(export);
+        Assert.Equal("/opt/android", export.AndroidSdk);
+
+        // A store saved while the section was the editor core's still reads it.
+        List<byte> bytes = [];
+        Assert.True(FileSystem.ReadFile(editor, bytes).IsOk);
+        string text = Encoding.UTF8.GetString([.. bytes]);
+        Assert.Contains("Diligent.Editor.Project.EditorExportSettings", text, StringComparison.Ordinal);
+        string former = text.Replace("Diligent.Editor.Project.EditorExportSettings",
+            "Diligent.Editor.Core.EditorExportSettings", StringComparison.Ordinal);
+        Assert.True(FileSystem.WriteFile(editor, Encoding.UTF8.GetBytes(former)).IsOk);
+        export = ProjectsStore.EditorSection<EditorExportSettings>(editor);
+        Assert.NotNull(export);
+        Assert.Equal("/opt/android", export.AndroidSdk);
     }
 
     private static void WriteStore(string path, SettingsStore store)

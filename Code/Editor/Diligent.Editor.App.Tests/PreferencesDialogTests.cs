@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Diligent.Editor.Project;
 using Diligent.Core;
 using Diligent.Editor.Core;
 using Diligent.Graphics;
