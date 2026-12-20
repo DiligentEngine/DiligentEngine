@@ -74,6 +74,14 @@ typedef enum msdf_DistanceCheckMode {
     MSDF_DISTANCE_CHECK_ALWAYS = 2
 } msdf_DistanceCheckMode;
 
+/* Which points an outline fills, from its winding number there. TrueType's is NONZERO. */
+typedef enum msdf_FillRule {
+    MSDF_FILL_NONZERO = 0,
+    MSDF_FILL_ODD = 1,
+    MSDF_FILL_POSITIVE = 2,
+    MSDF_FILL_NEGATIVE = 3
+} msdf_FillRule;
+
 /* How shape coordinates map to pixels, and how shape distances map to the [0,1] the
  * field stores.
  *
@@ -209,6 +217,22 @@ MSDFGEN_C_API int msdf_generate_msdf(msdf_Bitmap *output, const msdf_Shape *shap
 /* MSDF plus the true distance in the alpha channel. Edge colours must be assigned first. */
 MSDFGEN_C_API int msdf_generate_mtsdf(msdf_Bitmap *output, const msdf_Shape *shape,
                                       const msdf_Transform *transform, const msdf_Config *config);
+
+/* --- Correction ------------------------------------------------------------------ */
+
+/* Sets the sign of every pixel of a generated field (1, 3 or 4 channels) from the shape's own
+ * fill under `fillRule`, by scanline. msdfgen's overlap support covers separate contours only;
+ * a contour that crosses itself leaves pixels of the wrong sign, which this puts right. msdfgen's
+ * own order for an unresolved shape: generate with error correction disabled, correct the signs,
+ * then run msdf_error_correction with distance checking off. Returns 0 on a bad argument. */
+MSDFGEN_C_API int msdf_distance_sign_correction(msdf_Bitmap *output, const msdf_Shape *shape,
+                                                const msdf_Transform *transform,
+                                                msdf_FillRule fillRule);
+
+/* The error correction pass over a generated MSDF or MTSDF (3 or 4 channels), on its own, under
+ * `config`'s correction settings (NULL: msdfgen's defaults). Returns 0 on a bad argument. */
+MSDFGEN_C_API int msdf_error_correction(msdf_Bitmap *output, const msdf_Shape *shape,
+                                        const msdf_Transform *transform, const msdf_Config *config);
 
 #ifdef __cplusplus
 } /* extern "C" */

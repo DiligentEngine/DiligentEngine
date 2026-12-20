@@ -97,6 +97,15 @@ public enum msdf_DistanceCheckMode
     Always = 2,
 }
 
+/// Which points an outline fills, from its winding number there. TrueType's is Nonzero.
+public enum msdf_FillRule
+{
+    Nonzero = 0,
+    Odd = 1,
+    Positive = 2,
+    Negative = 3,
+}
+
 /// How shape coordinates map to pixels, and how shape distances map to the [0, 1] the field
 /// stores.
 ///
@@ -296,5 +305,19 @@ public static unsafe partial class MsdfGenNative
     /// MSDF with the true distance in alpha. Edge colours must be assigned first.
     [LibraryImport(LibraryName)]
     public static partial int msdf_generate_mtsdf(msdf_Bitmap output, msdf_Shape shape,
+        msdf_Transform* transform, msdf_Config* config);
+
+    /// Sets the sign of every pixel of a generated field (1, 3 or 4 channels) from the shape's
+    /// own fill, by scanline: a contour that crosses itself, which overlap support does not
+    /// cover, leaves pixels of the wrong sign without it. msdfgen's own order for an unresolved
+    /// shape is generate with correction disabled, this, then msdf_error_correction with distance
+    /// checking off.
+    [LibraryImport(LibraryName)]
+    public static partial int msdf_distance_sign_correction(msdf_Bitmap output, msdf_Shape shape,
+        msdf_Transform* transform, msdf_FillRule fillRule);
+
+    /// The error correction pass over a generated MSDF or MTSDF (3 or 4 channels), on its own.
+    [LibraryImport(LibraryName)]
+    public static partial int msdf_error_correction(msdf_Bitmap output, msdf_Shape shape,
         msdf_Transform* transform, msdf_Config* config);
 }

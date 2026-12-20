@@ -258,6 +258,54 @@ public unsafe class BindingTests
         }
     }
 
+    /// Sign correction sets each pixel's inside or outside from the shape's own fill: a centre
+    /// pixel flipped to outside reads inside again, a corner flipped to inside reads outside, for
+    /// a single channel field and a multi-channel one alike. Error correction takes the
+    /// multi-channel fields alone.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void SignCorrectionPutsEachPixelOnTheSideTheShapeFills(int channels)
+    {
+        const int Size = 32;
+
+        msdf_Shape shape = msdf_shape_create();
+        msdf_Bitmap bitmap = msdf_bitmap_create(Size, Size, channels);
+        try
+        {
+            AddSquare(shape, Left, Bottom, Right, Top, clockwise: true);
+            msdf_shape_normalize(shape);
+            msdf_edge_coloring_simple(shape, 3.0, 0);
+            msdf_Transform transform = new msdf_Transform(1.0, 1.0, 0.0, 0.0, 8.0);
+            msdf_Config config = msdf_Config.Default;
+            Assert.NotEqual(0, Generate(channels switch { 1 => "sdf", 3 => "msdf", _ => "mtsdf" },
+                bitmap, shape, &transform, &config));
+
+            float* pixels = msdf_bitmap_data(bitmap);
+            float* centre = pixels + ((((Size / 2) * Size) + (Size / 2)) * channels);
+            float* corner = pixels;
+            for (int c = 0; c < channels; c++)
+            {
+                centre[c] = 0.1f;
+                corner[c] = 0.9f;
+            }
+
+            Assert.NotEqual(0, msdf_distance_sign_correction(bitmap, shape, &transform,
+                msdf_FillRule.Nonzero));
+            Assert.True(Median(pixels, Size, channels, Size / 2, Size / 2, "") > 0.5f);
+            Assert.True(Median(pixels, Size, channels, 0, 0, "") < 0.5f);
+
+            int corrected = msdf_error_correction(bitmap, shape, &transform, &config);
+            Assert.Equal(channels == 1 ? 0 : 1, corrected);
+        }
+        finally
+        {
+            msdf_bitmap_destroy(bitmap);
+            msdf_shape_destroy(shape);
+        }
+    }
+
     /// A null config means msdfgen's own defaults, which is the documented shorthand and the one
     /// a caller is most likely to use.
     [Fact]

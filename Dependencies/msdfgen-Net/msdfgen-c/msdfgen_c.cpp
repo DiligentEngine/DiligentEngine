@@ -359,4 +359,68 @@ extern "C"
         return 1;
     }
 
+    int msdf_distance_sign_correction(msdf_Bitmap *output, const msdf_Shape *shape,
+                                      const msdf_Transform *transform, msdf_FillRule fillRule)
+    {
+        if (output == NULL || shape == NULL || transform == NULL)
+        {
+            return 0;
+        }
+        msdfgen::FillRule rule;
+        switch (fillRule)
+        {
+        case MSDF_FILL_NONZERO: rule = msdfgen::FILL_NONZERO; break;
+        case MSDF_FILL_ODD: rule = msdfgen::FILL_ODD; break;
+        case MSDF_FILL_POSITIVE: rule = msdfgen::FILL_POSITIVE; break;
+        case MSDF_FILL_NEGATIVE: rule = msdfgen::FILL_NEGATIVE; break;
+        default: return 0;
+        }
+        const msdfgen::SDFTransformation transformation = AsTransformation(transform);
+        switch (output->channels)
+        {
+        case 1:
+            msdfgen::distanceSignCorrection(
+                msdfgen::BitmapRef<float, 1>(output->pixels, output->width, output->height),
+                *AsShape(shape), transformation, rule);
+            return 1;
+        case 3:
+            msdfgen::distanceSignCorrection(
+                msdfgen::BitmapRef<float, 3>(output->pixels, output->width, output->height),
+                *AsShape(shape), transformation, rule);
+            return 1;
+        case 4:
+            msdfgen::distanceSignCorrection(
+                msdfgen::BitmapRef<float, 4>(output->pixels, output->width, output->height),
+                *AsShape(shape), transformation, rule);
+            return 1;
+        default:
+            return 0;
+        }
+    }
+
+    int msdf_error_correction(msdf_Bitmap *output, const msdf_Shape *shape,
+                              const msdf_Transform *transform, const msdf_Config *config)
+    {
+        if (output == NULL || shape == NULL || transform == NULL)
+        {
+            return 0;
+        }
+        const msdfgen::SDFTransformation transformation = AsTransformation(transform);
+        switch (output->channels)
+        {
+        case 3:
+            msdfgen::msdfErrorCorrection(
+                msdfgen::BitmapRef<float, 3>(output->pixels, output->width, output->height),
+                *AsShape(shape), transformation, AsConfig(config));
+            return 1;
+        case 4:
+            msdfgen::msdfErrorCorrection(
+                msdfgen::BitmapRef<float, 4>(output->pixels, output->width, output->height),
+                *AsShape(shape), transformation, AsConfig(config));
+            return 1;
+        default:
+            return 0;
+        }
+    }
+
 } /* extern "C" */
