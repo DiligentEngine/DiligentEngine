@@ -33,21 +33,6 @@ public sealed class LauncherProgramTests
     }
 
     [Fact]
-    public void TheCheckoutsEditorIsFoundByConfigurationDebugFirst()
-    {
-        ProgramBed bed = new ProgramBed("scratch_launcher_find");
-        Assert.False(LauncherProgram.FindStockEditor(bed.Checkout, out _));
-
-        string release = bed.BuildEditor("release");
-        Assert.True(LauncherProgram.FindStockEditor(bed.Checkout, out string found));
-        Assert.Equal(release, found);
-
-        string debug = bed.BuildEditor("debug");
-        Assert.True(LauncherProgram.FindStockEditor(bed.Checkout, out found));
-        Assert.Equal(debug, found);
-    }
-
-    [Fact]
     public void AnOpenIsRecordedAndTheEditorStartedOnTheProject()
     {
         ProgramBed bed = new ProgramBed("scratch_launcher_open");
@@ -158,10 +143,9 @@ public sealed class LauncherProgramTests
         public string BuildEditor(string configuration)
         {
             string folder = CorePath.Join(CorePath.Join(CorePath.Join(Checkout, "Bin"), "bin"),
-                CorePath.Join(LauncherProgram.StockEditor, configuration));
+                CorePath.Join(EditorInfo.ExecutableName, configuration));
             Assert.True(FileSystem.CreateDirectory(folder));
-            string path = CorePath.Join(folder, System.OperatingSystem.IsWindows()
-                ? LauncherProgram.StockEditor + ".exe" : LauncherProgram.StockEditor);
+            string path = CorePath.Join(folder, EditorInfo.ExecutableFile);
             Assert.True(FileSystem.WriteFile(path, [0]).IsOk);
             return path;
         }

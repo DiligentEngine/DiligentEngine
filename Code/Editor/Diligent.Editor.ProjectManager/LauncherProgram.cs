@@ -98,12 +98,6 @@ public enum LauncherPage
 /// OnStartup adds the window.
 public sealed class LauncherProgram : IApplication, IDisposable
 {
-    /// The editor a checkout builds, which opens a project.
-    public const string StockEditor = "Diligent.Tools.Editor";
-
-    /// The configurations its build is looked for in, in this order.
-    public static readonly string[] EditorConfigurations = ["debug", "release"];
-
     private readonly LauncherConfig m_config;
 
     private readonly SettingsStore m_store = new SettingsStore();
@@ -189,28 +183,6 @@ public sealed class LauncherProgram : IApplication, IDisposable
         }
 
         m_app = new ProjectManagerApp(AppServices());
-    }
-
-    /// The editor a checkout built: the stock editor of the first configuration
-    /// (EditorConfigurations) that has one. False when none is built.
-    public static bool FindStockEditor(string checkout, out string path)
-    {
-        ArgumentNullException.ThrowIfNull(checkout);
-        string file = OperatingSystem.IsWindows() ? StockEditor + ".exe" : StockEditor;
-        foreach (string configuration in EditorConfigurations)
-        {
-            string candidate = CorePath.Join(CorePath.Join(CorePath.Join(
-                CorePath.Join(checkout, "Bin"), "bin"), CorePath.Join(StockEditor, configuration)),
-                file);
-            if (FileSystem.FileExists(candidate))
-            {
-                path = candidate;
-                return true;
-            }
-        }
-
-        path = string.Empty;
-        return false;
     }
 
     /// The appearance preferences the editor's store holds: the editor's defaults when it has none
@@ -427,10 +399,10 @@ public sealed class LauncherProgram : IApplication, IDisposable
     private bool LaunchEditor(List<string> arguments)
     {
         string checkout = Checkout;
-        if ((checkout.Length == 0) || !FindStockEditor(checkout, out string editor))
+        if ((checkout.Length == 0) || !EditorInfo.FindCheckoutBuild(checkout, out string editor))
         {
             GlobalLogger.Log(LogLevel.Error,
-                $"Launcher: no editor is built in '{checkout}' (build {StockEditor})");
+                $"Launcher: no editor is built in '{checkout}' (build {EditorInfo.ExecutableName})");
             return false;
         }
 

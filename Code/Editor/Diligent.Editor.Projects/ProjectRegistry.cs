@@ -140,18 +140,18 @@ public static class ProjectRegistry
         return ProjectManifest.Load(new NativeFileSystem(directory), settings);
     }
 
-    /// "major.minor.patch", all three numeric, against this engine's constants.
-    public static EngineVersionRelation CompareProjectEngineVersion(string projectVersion)
+    /// "major.minor.patch", all three numeric, into `parts`; false (and noughts) for anything else.
+    public static bool ParseEngineVersion(string? text, out uint[] parts)
     {
-        if (string.IsNullOrEmpty(projectVersion))
+        parts = [0, 0, 0];
+        if (string.IsNullOrEmpty(text))
         {
-            return EngineVersionRelation.Unstamped;
+            return false;
         }
 
-        uint[] parts = [0, 0, 0];
         int part = 0;
         bool anyDigit = false;
-        foreach (char c in projectVersion)
+        foreach (char c in text)
         {
             if (char.IsAsciiDigit(c))
             {
@@ -165,11 +165,24 @@ public static class ProjectRegistry
             }
             else
             {
-                return EngineVersionRelation.Unstamped;
+                parts = [0, 0, 0];
+                return false;
             }
         }
 
         if ((part != 2) || !anyDigit)
+        {
+            parts = [0, 0, 0];
+            return false;
+        }
+
+        return true;
+    }
+
+    /// "major.minor.patch", all three numeric, against this engine's constants.
+    public static EngineVersionRelation CompareProjectEngineVersion(string projectVersion)
+    {
+        if (!ParseEngineVersion(projectVersion, out uint[] parts))
         {
             return EngineVersionRelation.Unstamped;
         }
