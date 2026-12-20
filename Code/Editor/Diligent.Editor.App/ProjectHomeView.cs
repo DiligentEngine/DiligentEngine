@@ -209,7 +209,7 @@ public sealed class ProjectHomeView
             return 0;
         }
 
-        return FileSystem.TryStat(EditorProject.ThumbnailPath(project.Directory), out _,
+        return FileSystem.TryStat(ProjectScaffold.ThumbnailPath(project.Directory), out _,
             out long time)
             ? time
             : 0;

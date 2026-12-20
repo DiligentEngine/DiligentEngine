@@ -38,7 +38,7 @@ public class ProjectManagerModeTests
         Assert.Equal(1, bed.Shows);
         Assert.Equal(1, bed.Mode.View!.ShownCount);
 
-        Button? open = LauncherBed.ButtonText(bed.Mode.View.Content!, "Open");
+        Button? open = GuiFixtures.ButtonText(bed.Mode.View.Content!, "Open");
         Assert.NotNull(open);
         Assert.True(open.HandleActivate());
 
@@ -46,7 +46,7 @@ public class ProjectManagerModeTests
         Assert.Null(bed.Session.Project);
         bed.Drain();
         Assert.NotNull(bed.Session.Project);
-        Assert.True(LauncherBed.SamePath(dir, bed.Session.Project.Directory));
+        Assert.True(ProjectFixtures.SamePath(dir, bed.Session.Project.Directory));
 
         // The frame back.
         Assert.Null(bed.Shown);
@@ -79,7 +79,7 @@ public class ProjectManagerModeTests
         bed.Mode.Enter();
 
         // A newer engine's: Cancel stays, Open Anyway opens with its stamp kept.
-        LauncherBed.Stamp(dir, newer);
+        ProjectFixtures.Stamp(dir, newer);
         bed.Mode.OpenFrom(dir);
 
         MessageBox question = bed.Question();
@@ -105,7 +105,7 @@ public class ProjectManagerModeTests
         bed.Mode.Enter();
 
         // An older engine's: Open Without Backup opens and stamps it, no backup made.
-        LauncherBed.Stamp(dir, Older);
+        ProjectFixtures.Stamp(dir, Older);
         bed.Mode.OpenFrom(dir);
         question = bed.Question();
         Assert.Equal("Open with this engine version?", question.Title);
@@ -120,7 +120,7 @@ public class ProjectManagerModeTests
         bed.Mode.Enter();
 
         // A backup that cannot be written (a folder where it would go): not opened, and said.
-        LauncherBed.Stamp(dir, Older);
+        ProjectFixtures.Stamp(dir, Older);
         Assert.True(FileSystem.CreateDirectory(backup));
         bed.Mode.OpenFrom(dir);
         question = bed.Question();
@@ -178,7 +178,7 @@ public class ProjectManagerModeTests
 
         string made = CorePath.Join(bed.Dir, "Harbour");
         Assert.NotNull(bed.Session.Project);
-        Assert.True(LauncherBed.SamePath(made, bed.Session.Project.Directory));
+        Assert.True(ProjectFixtures.SamePath(made, bed.Session.Project.Directory));
         Assert.Equal("Harbour", bed.Session.Project.Name);
         Assert.Null(bed.Session.Project.Settings.FindPlugin("angelscript"));
 

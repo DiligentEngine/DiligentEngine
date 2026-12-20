@@ -424,7 +424,10 @@
     <Project Path="Editor/Diligent.Editor.Spline.Tests/Diligent.Editor.Spline.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Look/Diligent.Editor.Look.csproj" />
     <Project Path="Editor/Diligent.Editor.Look.Tests/Diligent.Editor.Look.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.TestSupport/Diligent.Editor.TestSupport.csproj" />
     <Project Path="Editor/Diligent.Editor.Projects/Diligent.Editor.Projects.csproj" />
+    <Project Path="Editor/Diligent.Editor.ProjectManager/Diligent.Editor.ProjectManager.csproj" />
+    <Project Path="Editor/Diligent.Editor.ProjectManager.Tests/Diligent.Editor.ProjectManager.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Projects.Tests/Diligent.Editor.Projects.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Project/Diligent.Editor.Project.csproj" />
     <Project Path="Editor/Diligent.Editor.Project.Tests/Diligent.Editor.Project.Tests.csproj" />

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading;
-using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Http;
 using Diligent.Http.Client;
@@ -10,7 +9,7 @@ using Diligent.VFS;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 
-namespace Diligent.Editor.App.Tests;
+namespace Diligent.Editor.ProjectManager.Tests;
 
 /// The Samples tab's catalog (a release's samples.json) and one sample's download against a
 /// loopback server: streamed to a file, checked against its SHA-256, extracted and the zip

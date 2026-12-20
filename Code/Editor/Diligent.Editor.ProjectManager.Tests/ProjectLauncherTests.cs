@@ -9,7 +9,6 @@ using Diligent.Editor.Project;
 using Diligent.Engine.Project;
 using Diligent.GUI;
 using Diligent.Http.Client;
-using Diligent.VFS;
 using Diligent.Xml.Serialization;
 using Xunit;
 using Button = Diligent.GUI.Button;
@@ -18,7 +17,7 @@ using KeyCode = Diligent.GUI.KeyCode;
 using MemoryStream = Diligent.Core.IO.MemoryStream;
 using SettingsStore = Diligent.Settings.Settings;
 
-namespace Diligent.Editor.App.Tests;
+namespace Diligent.Editor.ProjectManager.Tests;
 
 /// The project manager over its markup (Data/Editor/ProjectManager.xml): the recent projects as
 /// a list or a grid (remembered), each by its picture (the thumbnail in its editor folder, an
@@ -50,9 +49,9 @@ public class ProjectLauncherTests
         Assert.True(l.View.Content.FindElement("manager-missing")!.Displayed);
         Assert.Equal("2 projects",
             ((Label)l.View.Content.FindElement("manager-count")!).Text);
-        Assert.NotNull(LauncherBed.ButtonText(list.GetChildAt(0)!, "Open"));
-        Assert.Null(LauncherBed.ButtonText(missing.GetChildAt(0)!, "Open"));
-        Assert.NotNull(LauncherBed.ButtonText(missing.GetChildAt(0)!, "Locate..."));
+        Assert.NotNull(GuiFixtures.ButtonText(list.GetChildAt(0)!, "Open"));
+        Assert.Null(GuiFixtures.ButtonText(missing.GetChildAt(0)!, "Open"));
+        Assert.NotNull(GuiFixtures.ButtonText(missing.GetChildAt(0)!, "Locate..."));
 
         // The heading reads right for one as for many.
         Assert.Equal("1 · not found at the last known location",
@@ -61,9 +60,9 @@ public class ProjectLauncherTests
         Assert.False(((UIWidget)list.GetChildAt(0)!).HasClass("missing"));
         Assert.Equal("Gone", LauncherBed.TextOf(missing.GetChildAt(0)!, "manager-name"));
         Assert.Equal("First", LauncherBed.TextOf(list.GetChildAt(0)!, "manager-name"));
-        Assert.True(LauncherBed.ButtonText(list.GetChildAt(0)!, "Open")!.HandleActivate());
+        Assert.True(GuiFixtures.ButtonText(list.GetChildAt(0)!, "Open")!.HandleActivate());
         Assert.Single(l.Opened);
-        Assert.True(LauncherBed.SamePath(l.First, l.Opened[0]));
+        Assert.True(ProjectFixtures.SamePath(l.First, l.Opened[0]));
 
         Assert.True(((Button)l.View.Content.FindElement("manager-grid")!).HandleActivate());
         l.Drain();
@@ -105,7 +104,7 @@ public class ProjectLauncherTests
 
         // A captured thumbnail in the project's editor folder shows.
         string captured = l.WritePicture("captured.png");
-        string thumbnail = EditorProject.ThumbnailPath(l.First);
+        string thumbnail = ProjectScaffold.ThumbnailPath(l.First);
         _ = FileSystem.CreateDirectory(new string(CorePath.Parent(thumbnail)));
 
         Imaging.Image picture = new Imaging.Image();
@@ -119,7 +118,7 @@ public class ProjectLauncherTests
         string chosen = l.WritePicture("chosen.png");
         Assert.True(l.View.SetThumbnailFromImage(l.Second, chosen));
         l.Drain();
-        Assert.True(FileSystem.FileExists(EditorProject.ThumbnailPath(l.Second)));
+        Assert.True(FileSystem.FileExists(ProjectScaffold.ThumbnailPath(l.Second)));
         Assert.Equal(2, l.View.ThumbnailCount);
         Assert.False(l.View.SetThumbnailFromImage(l.Second, "/nowhere/at/all.png"));
         Assert.Equal("That image could not be read.", l.View.Status);
@@ -183,26 +182,26 @@ public class ProjectLauncherTests
 
         l.View.Run(l.Second, "Open");
         Assert.Single(l.Opened);
-        Assert.True(LauncherBed.SamePath(l.Second, l.Opened[0]));
+        Assert.True(ProjectFixtures.SamePath(l.Second, l.Opened[0]));
         l.View.Run(l.Second, "Show in Folder");
         Assert.Single(l.Dialogs.Shown);
-        Assert.True(LauncherBed.SamePath(l.Second, l.Dialogs.Shown[0]));
+        Assert.True(ProjectFixtures.SamePath(l.Second, l.Dialogs.Shown[0]));
         l.View.Run(l.Second, "Copy Path");
-        Assert.True(LauncherBed.SamePath(l.Second, l.Clipboard.Held));
+        Assert.True(ProjectFixtures.SamePath(l.Second, l.Clipboard.Held));
         Assert.Equal("Copied the project's path.", l.View.Status);
 
         // A thumbnail chosen in the file dialog; cancelled, none.
         l.View.Run(l.First, "Choose Thumbnail Image...");
         Assert.Equal(1, l.Dialogs.Asked);
-        Assert.False(FileSystem.FileExists(EditorProject.ThumbnailPath(l.First)));
+        Assert.False(FileSystem.FileExists(ProjectScaffold.ThumbnailPath(l.First)));
 
         l.Dialogs.Answer = l.WritePicture("chosen.png");
         l.View.Run(l.Second, "Choose Thumbnail Image...");
-        Assert.True(FileSystem.FileExists(EditorProject.ThumbnailPath(l.Second)));
+        Assert.True(FileSystem.FileExists(ProjectScaffold.ThumbnailPath(l.Second)));
         l.Drain();
         Assert.Equal(1, l.View.ThumbnailCount);
         l.View.Run(l.Second, "Clear Thumbnail");
-        Assert.False(FileSystem.FileExists(EditorProject.ThumbnailPath(l.Second)));
+        Assert.False(FileSystem.FileExists(ProjectScaffold.ThumbnailPath(l.Second)));
         l.Drain();
         Assert.Equal(0, l.View.ThumbnailCount);
         Assert.Equal(0, l.Saves);
@@ -214,8 +213,8 @@ public class ProjectLauncherTests
         using LauncherBed l = new LauncherBed();
         string newer = string.Create(CultureInfo.InvariantCulture,
             $"{EngineVersion.Major + 1}.0.0");
-        LauncherBed.Stamp(l.First, newer);
-        LauncherBed.Stamp(l.Second, "0.0.1");
+        ProjectFixtures.Stamp(l.First, newer);
+        ProjectFixtures.Stamp(l.Second, "0.0.1");
         l.View.Rebuild();
 
         Node list = l.Projects;
@@ -226,7 +225,7 @@ public class ProjectLauncherTests
         Assert.True(LauncherBed.WithClass(first, "manager-version")!.HasClass("newer"));
 
         // It still opens (the application asks first).
-        Assert.NotNull(LauncherBed.ButtonText(first, "Open"));
+        Assert.NotNull(GuiFixtures.ButtonText(first, "Open"));
 
         Node second = list.GetChildAt(1)!;
         Assert.True(((UIWidget)second).HasClass("older"));
@@ -262,7 +261,7 @@ public class ProjectLauncherTests
         UIWidget line = (UIWidget)dialog.FindElement("new-project-check")!;
         Label target = (Label)dialog.FindElement("new-project-where")!;
         Button create = (Button)dialog.FindElement("new-project-create")!;
-        Assert.True(LauncherBed.SamePath(l.Root, parent.Text));
+        Assert.True(ProjectFixtures.SamePath(l.Root, parent.Text));
         Assert.True(ownFolder.Checked);
 
         // A check box per language the editor has. The Beef started AngelScript checked, its
@@ -303,9 +302,9 @@ public class ProjectLauncherTests
         Assert.True(create.HandleActivate());
         Assert.Null(l.View.CreateDialog);
         Assert.Single(l.Created);
-        Assert.True(LauncherBed.SamePath(expected, l.Created[0]));
+        Assert.True(ProjectFixtures.SamePath(expected, l.Created[0]));
         Assert.Equal("angelscript,wren", l.CreatedLanguages[0]);
-        Assert.True(LauncherBed.SamePath(l.Root, l.Controller.LastLocation));
+        Assert.True(ProjectFixtures.SamePath(l.Root, l.Controller.LastLocation));
         Assert.Equal(before + 1, l.Saves);
 
         // Browse fills the folder; Cancel makes nothing.
@@ -320,7 +319,7 @@ public class ProjectLauncherTests
         _ = d.InjectText("Quay");
         l.Dialogs.Answer = l.Second;
         Assert.True(((Button)dialog.FindElement("new-project-browse")!).HandleActivate());
-        Assert.True(LauncherBed.SamePath(l.Second, parent.Text));
+        Assert.True(ProjectFixtures.SamePath(l.Second, parent.Text));
         Assert.True(create.Enabled);
         Assert.True(((Button)dialog.FindElement("new-project-cancel")!).HandleActivate());
         Assert.Null(l.View.CreateDialog);
@@ -443,7 +442,7 @@ public class ProjectLauncherTests
         l.Drain();
         Assert.Equal(1, l.Saves);
         Assert.Equal("Second", FirstName(l));
-        Assert.True(LauncherBed.SamePath(l.Second, l.View.FocusedPath));
+        Assert.True(ProjectFixtures.SamePath(l.Second, l.View.FocusedPath));
         Assert.True(LauncherBed.WithClass(l.Projects.GetChildAt(0)!, "manager-star")!
             .HasClass("on"));
         l.View.SetFavourite(l.Second, false);
@@ -480,17 +479,17 @@ public class ProjectLauncherTests
         l.View.Shown();
 
         EventDispatcher d = l.Scene.EventDispatcher;
-        Assert.True(LauncherBed.SamePath(l.First, l.View.FocusedPath));
+        Assert.True(ProjectFixtures.SamePath(l.First, l.View.FocusedPath));
         Assert.True(d.InjectKeyDown((uint)KeyCode.Down));
-        Assert.True(LauncherBed.SamePath(l.Second, l.View.FocusedPath));
+        Assert.True(ProjectFixtures.SamePath(l.Second, l.View.FocusedPath));
         Assert.True(d.InjectKeyDown((uint)KeyCode.Down));
-        Assert.True(LauncherBed.SamePath(l.Gone, l.View.FocusedPath));
+        Assert.True(ProjectFixtures.SamePath(l.Gone, l.View.FocusedPath));
         Assert.True(d.InjectKeyDown((uint)KeyCode.Down));
-        Assert.True(LauncherBed.SamePath(l.Gone, l.View.FocusedPath));
+        Assert.True(ProjectFixtures.SamePath(l.Gone, l.View.FocusedPath));
         Assert.True(d.InjectKeyDown((uint)KeyCode.Up));
         Assert.True(d.InjectKeyDown((uint)KeyCode.Return));
         Assert.Single(l.Opened);
-        Assert.True(LauncherBed.SamePath(l.Second, l.Opened[0]));
+        Assert.True(ProjectFixtures.SamePath(l.Second, l.Opened[0]));
 
         Assert.True(d.InjectKeyDown((uint)KeyCode.Delete));
         l.Drain();
@@ -523,7 +522,7 @@ public class ProjectLauncherTests
 
         // Gone was moved: its project is at Moved now.
         string moved = CorePath.Join(l.Root, "Moved");
-        Assert.True(EditorProject.Create(moved, "Gone").IsOk);
+        Assert.True(ProjectScaffold.Create(moved, "Gone").IsOk);
         Assert.True(l.View.Locate(l.Gone, moved));
         l.Drain();
         Assert.Equal(1, l.Saves);
@@ -537,7 +536,7 @@ public class ProjectLauncherTests
             "0.1.0");
         l.View.Rebuild();
         Assert.Equal(2, l.View.Content.FindElement("manager-missing-list")!.ChildCount);
-        Assert.True(LauncherBed.ButtonText(l.View.Content, "Remove missing from list")!
+        Assert.True(GuiFixtures.ButtonText(l.View.Content, "Remove missing from list")!
             .HandleActivate());
         l.Drain();
         Assert.Equal(2, l.Saves);
@@ -590,7 +589,7 @@ public class ProjectLauncherTests
             l.View.Status);
         Assert.True(l.View.OpenDropped([l.Second]));
         Assert.Single(l.Opened);
-        Assert.True(LauncherBed.SamePath(l.Second, l.Opened[0]));
+        Assert.True(ProjectFixtures.SamePath(l.Second, l.Opened[0]));
     }
 
     /// New Project is as tall as what it holds, under the editor's sheet: it ends just under its
@@ -659,7 +658,7 @@ public class ProjectLauncherTests
         l.StyleAsTheEditor();
 
         Node row = l.Projects.GetChildAt(0)!;
-        Rect open = LauncherBed.ButtonText(row, "Open")!.ScreenBounds;
+        Rect open = GuiFixtures.ButtonText(row, "Open")!.ScreenBounds;
         Rect more = LauncherBed.WithClass(row, "slot-button")!.ScreenBounds;
         Assert.True(System.Math.Abs(open.Height - 30.0f) < 0.01f);
         Assert.True(System.Math.Abs(more.Height - open.Height) < 0.01f,
@@ -723,7 +722,7 @@ public class ProjectLauncherTests
         Assert.NotNull(grid);
         Assert.Equal(1, grid.ChildCount);
 
-        Button? download = LauncherBed.ButtonText(grid, "Download...");
+        Button? download = GuiFixtures.ButtonText(grid, "Download...");
         Assert.NotNull(download);
         Assert.False(l.View.InProjects(l.View.Samples.Samples[0]));
 
@@ -769,7 +768,7 @@ public class ProjectLauncherTests
         Assert.True(openIt.HandleActivate());
         Assert.Null(l.View.DownloadDialog);
         Assert.Single(l.Opened);
-        Assert.True(LauncherBed.SamePath(CorePath.Join(l.Root, "Gallery"), l.Opened[0]));
+        Assert.True(ProjectFixtures.SamePath(CorePath.Join(l.Root, "Gallery"), l.Opened[0]));
 
         // It is one of the projects now, and its card says so.
         string target = CorePath.Join(l.Root, "Gallery");
@@ -778,7 +777,7 @@ public class ProjectLauncherTests
         bool listed = false;
         foreach (RecentProjectEntry e in l.Controller.Entries.Entries)
         {
-            listed = listed || LauncherBed.SamePath(e.Path, target);
+            listed = listed || ProjectFixtures.SamePath(e.Path, target);
         }
 
         Assert.True(listed);
@@ -832,7 +831,7 @@ public class ProjectLauncherTests
     {
         string folder = CorePath.Join(l.Root, "packed");
         _ = FileSystem.RemoveDirectoryRecursive(folder);
-        Assert.True(EditorProject.Create(folder, "Shader Gallery").IsOk);
+        Assert.True(ProjectScaffold.Create(folder, "Shader Gallery").IsOk);
 
         string archive = CorePath.Join(l.Root, "sample-Gallery.zip");
         _ = FileSystem.DeleteFile(archive);

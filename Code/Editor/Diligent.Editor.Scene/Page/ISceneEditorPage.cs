@@ -127,7 +127,7 @@ public interface ISceneEditorPage
     /// replacing a pending request. NotSupported on a page without a viewport.
     Result RequestViewportCapture(string path);
 
-    /// Captures the viewport as the project's launcher thumbnail (EditorProject.ThumbnailPath): the
+    /// Captures the viewport as the project's launcher thumbnail (ProjectScaffold.ThumbnailPath): the
     /// scene alone, without the editor's overlays (grid, markers, gizmos, readouts, debug view) in
     /// the captured frame. NotSupported without a viewport or a project.
     Result RequestProjectThumbnail();

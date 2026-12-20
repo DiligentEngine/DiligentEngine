@@ -643,7 +643,9 @@ launcher stores). The launcher says what to install; it does not install the SDK
    (`projects.xml`, which the launcher and the editors of any version share without one rewriting
    the other's settings; the first start takes the list from `editor.settings.xml`), and the size,
    start time and trimming warnings of its NativeAOT build.
-6. **The editors:** the registry, the Editors page, the release index, install and remove.
+6. **The editors:** the registry, the Editors page, the release index, install and remove. The
+   Samples tab's download becomes one any release file reuses (a sample, an editor) here, where
+   a second kind of file first needs it.
 7. **Setup.**
 8. **Opening:** the editor of a project's version, the handoff both ways, and the editor without
    its manager mode.

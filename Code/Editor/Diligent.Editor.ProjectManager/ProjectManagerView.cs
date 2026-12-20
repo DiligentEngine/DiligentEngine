@@ -315,7 +315,7 @@ public sealed class ProjectManagerView
         if (!missing)
         {
             outItems.Add("Choose Thumbnail Image...");
-            if (FileSystem.FileExists(EditorProject.ThumbnailPath(path)))
+            if (FileSystem.FileExists(ProjectScaffold.ThumbnailPath(path)))
             {
                 outItems.Add("Clear Thumbnail");
             }
@@ -875,7 +875,7 @@ public sealed class ProjectManagerView
         }
         else if (item == "Clear Thumbnail")
         {
-            _ = FileSystem.DeleteFile(EditorProject.ThumbnailPath(path));
+            _ = FileSystem.DeleteFile(ProjectScaffold.ThumbnailPath(path));
             Later(false);
         }
         else if (item == "Remove from List")
@@ -904,7 +904,7 @@ public sealed class ProjectManagerView
             return false;
         }
 
-        string target = EditorProject.ThumbnailPath(projectPath);
+        string target = ProjectScaffold.ThumbnailPath(projectPath);
         _ = FileSystem.CreateDirectory(new string(CorePath.Parent(target)));
         if (ImageIO.SaveImage(picture, target, ImageFileFormat.PNG).IsError)
         {

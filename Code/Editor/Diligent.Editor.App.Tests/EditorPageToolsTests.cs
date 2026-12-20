@@ -233,7 +233,7 @@ public class EditorPageToolsTests
             Assert.True(answer.Ok, answer.Error);
             Assert.Equal("Code/Scripts/Player.as", answer.Payload!.Get("file")!.AsString());
             Assert.Single(openedFiles);
-            Assert.True(LauncherBed.SamePath(file, openedFiles[0]));
+            Assert.True(ProjectFixtures.SamePath(file, openedFiles[0]));
             Assert.Equal(12u, openedAt[0].Line);
             Assert.Equal(3u, openedAt[0].Column);
 
@@ -241,7 +241,7 @@ public class EditorPageToolsTests
             answer = Call(server, "code_open", "{\"path\":\"Code/Scripts/Player.as\"}");
             Assert.True(answer.Ok, answer.Error);
             Assert.Equal(2, openedFiles.Count);
-            Assert.True(LauncherBed.SamePath(file, openedFiles[1]));
+            Assert.True(ProjectFixtures.SamePath(file, openedFiles[1]));
             Assert.Equal(0u, openedAt[1].Line);
 
             // Neither: the Code folder, as an empty file.

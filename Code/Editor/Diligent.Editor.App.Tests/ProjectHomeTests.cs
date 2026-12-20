@@ -245,7 +245,7 @@ public class ProjectHomeTests
             Assert.Equal(3, content.FindElement("home-scenes")!.ChildCount);
 
             // A thumbnail written: the picture shows it at the next refresh.
-            string thumbnail = EditorProject.ThumbnailPath(project.Directory);
+            string thumbnail = ProjectScaffold.ThumbnailPath(project.Directory);
             _ = FileSystem.CreateDirectory(new string(CorePath.Parent(thumbnail)));
             Imaging.Image picture = new Imaging.Image(4, 4, Imaging.PixelFormat.RGBA8);
             Assert.True(ImageIO.SaveImage(picture, thumbnail, ImageFileFormat.PNG).IsOk);

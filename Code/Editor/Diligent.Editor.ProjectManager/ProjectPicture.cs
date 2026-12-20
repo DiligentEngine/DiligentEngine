@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using Diligent.Editor.Project;
 using Diligent.GUI;
 using Diligent.Image.IO;
@@ -8,7 +7,7 @@ using Diligent.Image.IO;
 namespace Diligent.Editor.App;
 
 /// The picture a project is shown by: the thumbnail the editor keeps in the project's editor folder
-/// (EditorProject.ThumbnailPath), else the project's initial on a quiet tile. Its size and corners
+/// (ProjectScaffold.ThumbnailPath), else the project's initial on a quiet tile. Its size and corners
 /// are the sheet's (`.project-picture`, and a class of the caller's: the home's header, a manager's
 /// row).
 public static class ProjectPicture
@@ -24,7 +23,7 @@ public static class ProjectPicture
         if (!string.IsNullOrEmpty(projectDirectory))
         {
             Imaging.Image image = new Imaging.Image();
-            if (ImageIO.LoadImage(EditorProject.ThumbnailPath(projectDirectory), image).IsOk)
+            if (ImageIO.LoadImage(ProjectScaffold.ThumbnailPath(projectDirectory), image).IsOk)
             {
                 // The picture borrows it.
                 keep.Add(image);

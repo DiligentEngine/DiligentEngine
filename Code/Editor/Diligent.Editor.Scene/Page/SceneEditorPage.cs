@@ -525,7 +525,7 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
             {
                 m_thumbnailChecked = true;
                 if (!FileSystem.FileExists(
-                    EditorProject.ThumbnailPath(m_context.Project!.Directory)))
+                    ProjectScaffold.ThumbnailPath(m_context.Project!.Directory)))
                 {
                     _ = RequestProjectThumbnail();
                 }
@@ -1007,7 +1007,7 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
             return Result.Fail(ErrorCode.NotSupported);
         }
 
-        string path = EditorProject.ThumbnailPath(m_context.Project.Directory);
+        string path = ProjectScaffold.ThumbnailPath(m_context.Project.Directory);
         FileSystem.CreateDirectory(CorePath.Parent(path).ToString());
         return m_viewport.RequestCapture(path, true);
     }

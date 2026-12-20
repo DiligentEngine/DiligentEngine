@@ -85,6 +85,13 @@ public static class ProjectScaffold
         return ProjectManifest.Save(root, settings);
     }
 
+    /// The picture the launcher shows a project by: its scene view, captured by the editor (when
+    /// the default scene opens without one, when it is saved, on Set as Project Thumbnail) or an
+    /// image the user chose, in the project's per machine editor folder (not under version
+    /// control).
+    public static string ThumbnailPath(string projectDirectory) =>
+        IoPath.Join(projectDirectory, ProjectLayout.EditorDir, "launcher-thumbnail.png");
+
     /// Makes the fixed subdirectories of the project at `directory` that are missing; false when one
     /// cannot be made. The generated ones (Cooked, Editor and .cache) are ignored by version
     /// control, so a fresh checkout lacks them.

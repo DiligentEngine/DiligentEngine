@@ -1,20 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
-using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Editor.Project;
-using Diligent.Engine.Project;
 using Diligent.GUI;
 using Diligent.Image.IO;
 using Diligent.Shell;
 using Xunit;
-using Button = Diligent.GUI.Button;
 using CorePath = Diligent.Core.IO.Path;
 using SettingsStore = Diligent.Settings.Settings;
 
-namespace Diligent.Editor.App.Tests;
+namespace Diligent.Editor.ProjectManager.Tests;
 
 /// The shell's dialogs as a case drives them: what Show in Folder was asked to show, and the one
 /// path a file or folder dialog answers (none: cancelled), at once as the null shell does.
@@ -65,8 +61,8 @@ internal sealed class LauncherBed : IDisposable
         Gone = CorePath.Join(Root, "Gone");
         _ = FileSystem.RemoveDirectoryRecursive(Root);
         Assert.True(FileSystem.CreateDirectory(Root));
-        Assert.True(EditorProject.Create(First, "First").IsOk);
-        Assert.True(EditorProject.Create(Second, "Second").IsOk);
+        Assert.True(ProjectScaffold.Create(First, "First").IsOk);
+        Assert.True(ProjectScaffold.Create(Second, "Second").IsOk);
 
         // Older projects: enough to scroll, after the three.
         for (int i = 0; i < more; i++)
@@ -75,7 +71,7 @@ internal sealed class LauncherBed : IDisposable
             string directory = CorePath.Join(Root, name);
             if (real)
             {
-                Assert.True(EditorProject.Create(directory, name).IsOk);
+                Assert.True(ProjectScaffold.Create(directory, name).IsOk);
             }
 
             ProjectRegistry.TouchRecentProject(Store, directory, name, "0.1.0");
@@ -157,26 +153,6 @@ internal sealed class LauncherBed : IDisposable
     /// The list the projects show in.
     internal Node Projects => View.Content!.FindElement("manager-projects")!;
 
-    /// The first button in `node`'s subtree showing `text`; null when none does.
-    internal static Button? ButtonText(Node node, string text)
-    {
-        if ((node is Button button) && (button.Text == text))
-        {
-            return button;
-        }
-
-        for (int i = 0; i < node.ChildCount; i++)
-        {
-            Button? found = ButtonText(node.GetChildAt(i)!, text);
-            if (found != null)
-            {
-                return found;
-            }
-        }
-
-        return null;
-    }
-
     /// The first widget in `node`'s subtree with the sheet's class `cls`; null when none has.
     internal static UIWidget? WithClass(Node node, string cls)
     {
@@ -204,29 +180,6 @@ internal sealed class LauncherBed : IDisposable
         Assert.NotNull(label);
         return label.Text;
     }
-
-    /// The project manifest in `directory` stamped as saved by engine `version`: by a raw text
-    /// edit, since a save stamps this engine.
-    internal static void Stamp(string directory, string version)
-    {
-        ProjectSettings probed = new ProjectSettings();
-        Assert.True(ProjectRegistry.ProbeProject(directory, probed).IsOk);
-        Assert.NotEqual(string.Empty, probed.EngineVersion);
-
-        string manifest = CorePath.Join(directory, ProjectLayout.ManifestFile);
-        List<byte> bytes = [];
-        Assert.True(FileSystem.ReadFile(manifest, bytes).IsOk);
-
-        string text = Encoding.UTF8.GetString([.. bytes])
-            .Replace(probed.EngineVersion, version, StringComparison.Ordinal);
-        Assert.True(FileSystem.WriteFile(manifest, Encoding.UTF8.GetBytes(text)).IsOk);
-    }
-
-    /// Whether two paths name the same folder, whichever joiner wrote them: the editor's
-    /// project row joins some paths with System.IO.Path, which on Windows writes '\' where the
-    /// engine's own join writes '/'.
-    internal static bool SamePath(string a, string b) =>
-        CorePath.NormalizeLexically(a) == CorePath.NormalizeLexically(b);
 
     /// Whether `node`'s subtree has a label showing `text`.
     internal static bool HasLabel(Node node, string text)

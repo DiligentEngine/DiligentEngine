@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Editor.App\Diligent.Editor.App.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.TestSupport\Diligent.Editor.TestSupport.csproj" />
     <!-- A GUI host needs a device and a shell, and the suites run on the null ones. -->
     <ProjectReference Include="..\..\Foundation\Diligent.Graphics.Null\Diligent.Graphics.Null.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />

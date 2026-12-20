@@ -17,17 +17,6 @@ using IoPath = System.IO.Path;
 
 namespace Diligent.Editor.Project;
 
-/// A script language New Project offers: its plugin id and the name its manifest gives it.
-///
-/// THE LIST IS ALWAYS EMPTY in this engine, and the type stays because New Project's surface asks
-/// the question. The no-scripting decision leaves no language plugin to find.
-public sealed class ScriptLanguageChoice
-{
-    public string Id = string.Empty;
-
-    public string Name = string.Empty;
-}
-
 /// One of the project's quality levels as the editor offers it: its id and its asset's path.
 public sealed class ProjectQualityLevel
 {
@@ -320,13 +309,6 @@ public sealed partial class EditorProject : IDisposable
             _ = why.Append("A name cannot start or end with a space, or end with a dot.");
         }
     }
-
-    /// The picture the launcher shows a project by: its scene view, captured by the editor (when
-    /// the default scene opens without one, when it is saved, on Set as Project Thumbnail) or an
-    /// image the user chose, in the project's per machine editor folder (not under version
-    /// control).
-    public static string ThumbnailPath(string projectDirectory) =>
-        IoPath.Join(projectDirectory, ProjectLayout.EditorDir, "launcher-thumbnail.png");
 
     /// Persists the export roots to &lt;project&gt;/export_roots.xml; the editor calls this after a
     /// right click "Always Export" toggle.

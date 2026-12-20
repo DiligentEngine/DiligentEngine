@@ -68,6 +68,7 @@
     <ProjectReference Include="..\Diligent.Editor.Core\Diligent.Editor.Core.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Mcp\Diligent.Editor.Mcp.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Preview\Diligent.Editor.Preview.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.ProjectManager\Diligent.Editor.ProjectManager.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Project\Diligent.Editor.Project.csproj" />
     <ProjectReference Include="..\Diligent.Editor.ViewportTools\Diligent.Editor.ViewportTools.csproj" />
   </ItemGroup>

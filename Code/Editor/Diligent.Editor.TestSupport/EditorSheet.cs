@@ -1,13 +1,15 @@
 using System;
 using System.Text;
+using Diligent.Editor.App;
 using Diligent.Editor.Core;
+using Diligent.Editor.Look;
 using Diligent.Fonts;
 using Diligent.Fonts.TrueType;
 using Diligent.GUI;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
 
-namespace Diligent.Editor.App.Tests;
+namespace Diligent.Editor.TestSupport;
 
 /// The editor's own sheet (the default density's) as the window makes it, from the repository's
 /// Data, for a case whose behaviour only the sheet shows (the sizes it gives, the bars it holds).
@@ -15,24 +17,24 @@ namespace Diligent.Editor.App.Tests;
 /// The Beef deleted it while the tree it styled was still there, in an order of its own: the
 /// styles first, then the files they read and the fonts they chose. Nothing is deleted here, so
 /// the fixture is what it was minus that order, and a case lets it go when it is done.
-internal sealed class EditorSheet
+public sealed class EditorSheet
 {
     private readonly string m_dataRoot;
 
-    internal EditorSheet(bool withFonts = false)
+    public EditorSheet(bool withFonts = false)
     {
         m_dataRoot = TestPaths.DataRoot();
         Assert.NotEqual(string.Empty, m_dataRoot);
 
         // The editor's folder alone, as the window watches.
-        Resources = new EditorResources(m_dataRoot, EditorWindow.EditorFolder);
+        Resources = new EditorResources(m_dataRoot, EditorLookHost.EditorFolder);
 
         EditorLook look = new EditorLook { Density = "default" };
         StringBuilder text = new StringBuilder();
-        EditorWindow.SheetFor(Resources, look, text);
+        EditorLookHost.SheetFor(Resources, look, text);
 
         StyleSheet sheet = new StyleSheet();
-        CSSParser.Parse(text.ToString(), EditorWindow.SheetPath, sheet);
+        CSSParser.Parse(text.ToString(), EditorLookHost.SheetPath, sheet);
         Styles = new StyleManager(sheet)
         {
             // Its @import of the tokens.
@@ -47,16 +49,16 @@ internal sealed class EditorSheet
         }
     }
 
-    internal EditorResources Resources { get; }
+    public EditorResources Resources { get; }
 
     /// The sheet's faces (its @font-face), as the window loads them; null without `withFonts`,
     /// when no label has a font and text measures nothing (a case about padding needs none).
-    internal TrueTypeFontService? Fonts { get; }
+    public TrueTypeFontService? Fonts { get; }
 
-    internal StyleManager Styles { get; }
+    public StyleManager Styles { get; }
 
     /// Styles `root`'s tree, then lays it out (the root's own pass, which places its popups too).
-    internal void Apply(SceneRoot root)
+    public void Apply(SceneRoot root)
     {
         ArgumentNullException.ThrowIfNull(root);
         Styles.ApplyTree(root);

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The project manager, apart from the editor: its view (the projects, New Project, the
+       Samples tab and its downloads, each project's picture) and its behaviour (the open gate's
+       questions, the backup, New Project's refusal), with opening and making a project left to its
+       host. The editor shows it while no project is open, and the launcher is it. It links the GUI,
+       the shell, the HTTP client and the zip reader with the headless project manager, not the
+       dock, the pages, MCP or the pipelines. Its types keep the namespace Diligent.Editor.App. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.App</RootNamespace>
+    <AssemblyName>Diligent.Editor.ProjectManager</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Engine\Diligent.Engine.Project\Diligent.Engine.Project.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI\Diligent.GUI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Http\Diligent.Http.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Http.Client\Diligent.Http.Client.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Json\Diligent.Json.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Shell\Diligent.Shell.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Zip\Diligent.Zip.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Projects\Diligent.Editor.Projects.csproj" />
+  </ItemGroup>
+
+</Project>

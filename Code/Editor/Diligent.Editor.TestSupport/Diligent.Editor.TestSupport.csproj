@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- What the editor's GUI suites share: the repository's paths, a GUI root of a case's own and
+       the buttons in it, the editor's markup read as its window reads it, the editor's sheet, and
+       a project's stamp. A library rather than a test project, because the editor's suites and
+       the project manager's both link it. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.TestSupport</RootNamespace>
+    <AssemblyName>Diligent.Editor.TestSupport</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.assert" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Editor.Look\Diligent.Editor.Look.csproj" />
+    <ProjectReference Include="..\Diligent.Editor.Projects\Diligent.Editor.Projects.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Toolkit\Diligent.GUI.Toolkit.csproj" />
+  </ItemGroup>
+
+</Project>
