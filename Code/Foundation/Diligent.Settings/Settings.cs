@@ -183,11 +183,16 @@ public sealed class Settings
     /// Find asks for that type once it is (a plugin's preferences, its types arriving after the
     /// file was read), through this load's factory and registry: both must outlive the store, or
     /// the next Load.
+    ///
+    /// Each section kept is a warning, since a setting the build does not know is about to sit
+    /// unread; `othersExpected` says the file holds other programs' sections by design (a program
+    /// reading its part of a store it shares), and they are kept without one.
     public Result Load(IStream stream, SerializerFactory factory,
-        SerializableRegistry? serializables = null)
+        SerializableRegistry? serializables = null, bool othersExpected = false)
     {
         SerializableRegistry registry = serializables ?? GlobalSerializableRegistry.Current;
-        Result loaded = LoadWith(stream, factory, registry);
+        Result loaded = LoadWith(stream, factory, registry,
+            othersExpected ? LogLevel.Debug : LogLevel.Warning);
         m_loadFactory = factory;
         m_loadRegistry = registry;
         return loaded;
@@ -248,7 +253,7 @@ public sealed class Settings
             }
 
             Settings decoded = new Settings();
-            if (!decoded.LoadWith(buffer, m_loadFactory, m_loadRegistry).IsOk)
+            if (!decoded.LoadWith(buffer, m_loadFactory, m_loadRegistry, LogLevel.Warning).IsOk)
             {
                 return null;
             }
@@ -267,7 +272,7 @@ public sealed class Settings
     }
 
     private Result LoadWith(IStream stream, SerializerFactory factory,
-        SerializableRegistry registry)
+        SerializableRegistry registry, LogLevel keptLevel)
     {
         ArgumentNullException.ThrowIfNull(factory);
 
@@ -351,7 +356,7 @@ public sealed class Settings
                 if (archive.RawRemainder(preserved.Payload))
                 {
                     m_unknown.Add(preserved);
-                    GlobalLogger.Log(LogLevel.Warning,
+                    GlobalLogger.Log(keptLevel,
                         $"Settings: preserving unknown section '{typeName}'");
                 }
                 else
