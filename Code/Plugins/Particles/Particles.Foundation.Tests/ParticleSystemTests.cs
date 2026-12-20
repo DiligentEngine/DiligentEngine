@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Diligent.Core;
 using Xunit;
 using static Diligent.Core.Math;
@@ -256,6 +257,39 @@ public class ParticleSystemTests
         system.SimulationSpace = ParticleSpace.Local;
         system.Update(0.0f);
         Assert.Equal(new Float3(2, 1, 0), system.Streams.Positions![0]);
+    }
+
+    /// A looping window's interval bursts fall at the same times in every cycle, counted from
+    /// its start: a one second window bursting every quarter, three times, bursts at a quarter,
+    /// a half and three quarters, then at one and a quarter, not at one. Steps of a sixteenth,
+    /// so the sums are exact.
+    [Fact]
+    public void ALoopingWindowsBurstsKeepTheirTimesEveryCycle()
+    {
+        ParticleEmitter emitter = new ParticleEmitter
+        {
+            Mode = EmissionMode.Burst,
+            BurstCount = 1,
+            BurstInterval = 0.25f,
+            BurstCycles = 3,
+            Duration = 1.0f,
+            Looping = true,
+        };
+
+        List<float> bursts = [];
+        for (int step = 1; step <= 32; step++)
+        {
+            if (emitter.CalculateSpawnCount(0.0625f) > 0)
+            {
+                bursts.Add(step * 0.0625f);
+            }
+        }
+
+        Assert.Equal([0.25f, 0.5f, 0.75f, 1.25f, 1.5f, 1.75f], bursts);
+
+        // One step over two whole windows fires each window's three.
+        emitter.Reset();
+        Assert.Equal(6, emitter.CalculateSpawnCount(2.0f));
     }
 
     /// A step longer than a one-shot's whole window (a frame hitch) still fires its burst and

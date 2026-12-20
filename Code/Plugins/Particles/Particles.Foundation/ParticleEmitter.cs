@@ -107,20 +107,29 @@ public sealed class ParticleEmitter
 
         if (Duration > 0.0f)
         {
-            m_cycleTime += deltaTime;
-            if (m_cycleTime >= Duration)
+            // The step is split at each window's end: the part before it emits in the old
+            // cycle, then the new one re-arms the bursts and their timer, so each cycle's bursts
+            // fall at the same times from its start (a step longer than a window covers each).
+            int emitted = 0;
+            while (true)
             {
-                // A loop rather than a modulo, so a step longer than the whole window still
-                // lands inside it.
-                while (m_cycleTime >= Duration)
+                float inside = MathF.Min(deltaTime, Duration - m_cycleTime);
+                emitted += Emit(inside, rateScale);
+                m_cycleTime += inside;
+                deltaTime -= inside;
+                if (m_cycleTime < Duration)
                 {
-                    m_cycleTime -= Duration;
+                    return emitted;
                 }
 
-                // The new cycle re-arms the bursts, which is what makes a looping one-shot
-                // burst fire again.
+                m_cycleTime = 0.0f;
+                m_burstTimer = 0.0f;
                 m_singleBurstDone = false;
                 m_burstCyclesCompleted = 0;
+                if (deltaTime <= 0.0f)
+                {
+                    return emitted;
+                }
             }
         }
 

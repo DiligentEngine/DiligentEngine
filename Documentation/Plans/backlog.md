@@ -22,9 +22,6 @@
 
 - **Particles, from a battle-effects proof** (reported 2026-12-20 from four layered effects on
   master 8d3e2af4; references are from that build; in priority order):
-  - P1, wrong output or blocks common effects:
-    - To check (read, not run): a looping window's restart re-arms the burst count but not
-      `m_burstTimer`, so interval bursts may drift against the cycle after the first loop.
   - P2, polish:
     5. **Rotation for ground-aligned and vertical billboards:** `particle.vs.hlsl` (:77-78)
        hard-codes their axes, so rings and decals cannot spin.
