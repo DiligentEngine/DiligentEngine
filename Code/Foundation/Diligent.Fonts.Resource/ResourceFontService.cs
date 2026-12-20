@@ -75,7 +75,11 @@ public sealed class ResourceFontService : IFontService, IDisposable
     ///
     /// The product is NOT owned here: the resource manager keeps it alive, and it has to outlive
     /// this service's entries because they point into its tables.
-    public void AddFont(Font? font)
+    public void AddFont(Font? font) => AddFont(font, font?.Family ?? string.Empty);
+
+    /// As AddFont, under `family` rather than the product's own: a face a sheet declares, which
+    /// text chooses by the family, weight and style the sheet gave it ("Brand SemiBold").
+    public void AddFont(Font? font, string family)
     {
         if (font is null)
         {
@@ -92,7 +96,7 @@ public sealed class ResourceFontService : IFontService, IDisposable
 
             m_entries.Add(new ServiceEntry
             {
-                Family = font.Family,
+                Family = family,
                 PixelHeight = productEntry.PixelHeight,
 
                 // The basic shaper reads only metrics and glyph info, so it serves a baked font
@@ -104,7 +108,7 @@ public sealed class ResourceFontService : IFontService, IDisposable
 
         if (string.IsNullOrEmpty(m_defaultFamily) && (font.EntryCount > 0))
         {
-            m_defaultFamily = font.Family;
+            m_defaultFamily = family;
         }
     }
 

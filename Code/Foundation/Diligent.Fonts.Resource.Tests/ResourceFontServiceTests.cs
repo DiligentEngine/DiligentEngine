@@ -197,6 +197,29 @@ public sealed class ResourceFontServiceTests
         Assert.Equal(before + 1, service.EntryCount);
     }
 
+    /// A product registered under a name of the caller's (a sheet's face) answers to that name,
+    /// and its own family stays the default's.
+    [Fact]
+    public void AFontRegisteredUnderANameAnswersToIt()
+    {
+        using FontFixture fixture = new FontFixture("scratch_fontsvc_named");
+
+        Guid body = fixture.Cook("body", FontResourcePixels.Coverage, FontFixture.CoveragePixels());
+        Guid face = fixture.Cook("face", FontResourcePixels.Coverage, FontFixture.CoveragePixels());
+
+        using ResourceFontService service = new ResourceFontService();
+        service.AddFont(fixture.Manager.Bind<Font>(body).Get);
+        Font? named = fixture.Manager.Bind<Font>(face).Get;
+        Assert.NotNull(named);
+        service.AddFont(named, "Brand SemiBold");
+
+        Assert.Equal("TestFamily", service.DefaultFontFamily);
+        Assert.True(service.HasFamily("Brand SemiBold"));
+        CachedFont? brand = service.GetFont("Brand SemiBold", 12.0f);
+        Assert.NotNull(brand);
+        Assert.NotSame(service.GetFont("TestFamily", 12.0f), brand);
+    }
+
     /// A family with no bake is drawn in the default, and a size the default has no bake at is
     /// made once: asked again, under either name, the same view comes back. Each ask made another,
     /// a shaper with each, so a page naming such a family grew without end.
