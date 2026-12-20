@@ -203,7 +203,15 @@ public sealed class EditorRegistry
         }
 
         List<ListedEditor> listed = [];
-        if (!ReadListed(listed))
+        return ReadListed(listed) ? PickFrom(listed, stamp) : null;
+    }
+
+    /// Pick over `listed`, as ReadListed read it: the preferred editor of version `stamp` that can
+    /// run; null when there is none.
+    public static EditorInfo? PickFrom(List<ListedEditor> listed, string stamp)
+    {
+        ArgumentNullException.ThrowIfNull(listed);
+        if (string.IsNullOrEmpty(stamp))
         {
             return null;
         }

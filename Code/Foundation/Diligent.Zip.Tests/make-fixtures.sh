@@ -4,7 +4,8 @@
 # stored and empty files, folders), one stored outright and a sample as a release packs it
 # (sample.zip), and Python's zipfile for what zip refuses to make: a name outside the folder, a
 # damaged entry, an archive with a comment, and entries with chosen Unix modes from a Unix and a
-# DOS host. Run from the repository root; the zips are committed.
+# DOS host; and for the launcher's tests, an editor as a release carries one (editor.zip). Run from
+# the repository root; the zips are committed.
 set -euo pipefail
 out="${1:-$PWD/Data/Tests/Zip}"
 work="$(mktemp -d)"
@@ -46,4 +47,17 @@ with zipfile.ZipFile(os.path.join(out, "modes.zip"), "w", zipfile.ZIP_DEFLATED) 
         info.create_system = system
         info.external_attr = mode << 16
         z.writestr(info, data)
+# An editor as a release carries one: editor.json at its root, and the editor beside it, an
+# executable (named for Linux and macOS, and for Windows).
+def entry(z, name, data, mode=0o100644):
+    info = zipfile.ZipInfo(name, date_time=(2026, 12, 20, 12, 0, 0))
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.create_system = 3
+    info.external_attr = mode << 16
+    z.writestr(info, data)
+with zipfile.ZipFile(os.path.join(out, "editor.zip"), "w", zipfile.ZIP_DEFLATED) as z:
+    entry(z, "editor.json", '{"version": "0.2.0", "label": "beta", "display": "0.2.0-beta", "buildNumber": 3, '
+                            '"platform": "Linux64", "created": "2026-12-20T12:00:00Z"}\n')
+    entry(z, "Diligent.Tools.Editor", "#!/bin/sh\n", 0o100755)
+    entry(z, "Diligent.Tools.Editor.exe", "MZ", 0o100755)
 PY
