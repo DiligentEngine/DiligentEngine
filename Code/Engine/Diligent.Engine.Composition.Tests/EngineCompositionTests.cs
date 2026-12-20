@@ -51,15 +51,14 @@ public sealed class EngineCompositionTests
 
         Assert.True(sawInput);
 
-        // Nineteen resource modules, each id once: the GUI's documents and sheets among them, its
-        // vector images and fonts, the sequences, the heightfield, and the sequence track kinds of
-        // the render and the animation. The particle effect's, the terrain's, the navigation
-        // zone's, physics' and audio's (its clips, cues and bus layouts and its sound track) are
-        // their plugins'. The Beef had nineteen as well: behavior's stands where the script
-        // project assembly's stood.
+        // Twenty resource modules, each id once: the GUI's documents and sheets among them, its
+        // vector images and fonts, the sequences, the heightfield, the sequence track kinds of the
+        // render and the animation, and the render's property track source for materials. The
+        // particle effect's, the terrain's, the navigation zone's, physics' and audio's (its clips,
+        // cues and bus layouts and its sound track) are their plugins'.
         List<ResourceModule> resources = [];
         EngineComposition.ResourceModules(resources);
-        Assert.True(resources.Count == 19,
+        Assert.True(resources.Count == 20,
             $"{resources.Count} resource modules: {string.Join(", ", resources.ConvertAll(m => m.Id))}");
         for (int i = 0; i < resources.Count; i++)
         {

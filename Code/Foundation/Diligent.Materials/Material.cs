@@ -509,6 +509,38 @@ public sealed class Material
     /// whatever a source file happened to declare, and a property the shader does not have is a
     /// source file being generous, not an error. An `Effect.Property` name writes its group's
     /// values.
+    /// A uniform property's declaration and its default value, by name as the material editor
+    /// shows it (`Roughness`, an effect's `Wind.Strength`). The value fills `value` from x, the
+    /// rest left zero (a float in x, a Float2 in x and y). False for a name the material does not
+    /// have, a texture or a sampler, or a default not written yet.
+    public bool FindUniformDefault(string name, out MaterialPropertyDef property, out Float4 value)
+    {
+        value = default;
+        ReadOnlySpan<byte> source;
+        if (FindEffectProperty(name, out property, out int group))
+        {
+            source = CollectionsMarshal.AsSpan(m_effectGroups[group].Defaults);
+        }
+        else if (FindProperty(name, out property) && property.IsUniform)
+        {
+            source = CollectionsMarshal.AsSpan(m_defaultUniformData);
+        }
+        else
+        {
+            return false;
+        }
+
+        int size = System.Math.Min((int)property.Size, Unsafe.SizeOf<Float4>());
+        if (((int)property.Offset + size) > source.Length)
+        {
+            return false;
+        }
+
+        Span<byte> bytes = MemoryMarshal.AsBytes(new Span<Float4>(ref value));
+        source.Slice((int)property.Offset, size).CopyTo(bytes);
+        return true;
+    }
+
     private void WriteUniform<T>(string name, T value)
         where T : unmanaged
     {

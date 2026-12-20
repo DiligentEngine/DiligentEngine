@@ -172,6 +172,29 @@ public class MeshComponentManager : ResourceBindingComponentManager<MeshComponen
         return true;
     }
 
+    /// SetMaterialProperty for a float property (Roughness, an effect's Wind.Strength).
+    public bool SetMaterialFloat(EntityHandle entity, int slot, string name, float value) =>
+        SetMaterialProperty(entity, slot, name, new Float4(value, 0.0f, 0.0f, 0.0f), sizeof(float));
+
+    /// SetMaterialProperty for a colour or a vector: a colour as authored, sRGB rgba, and an HDR
+    /// colour (EmissiveColor) sRGB rgb with its intensity in w.
+    public bool SetMaterialFloat4(EntityHandle entity, int slot, string name, Float4 value) =>
+        SetMaterialProperty(entity, slot, name, value, 16);
+
+    /// The material the entity's mesh draws `slot` with, or null (no mesh, no such slot, not
+    /// loaded yet).
+    public Material? MaterialIn(EntityHandle entity, int slot)
+    {
+        ref MeshComponent component = ref Find(entity);
+        if (Unsafe.IsNullRef(ref component) || (component.Materials == null) || (slot < 0)
+            || (slot >= component.Materials.Count))
+        {
+            return null;
+        }
+
+        return component.Materials[slot].Get;
+    }
+
     /// Puts a property set by SetMaterialProperty back to the material's own value; false if
     /// it was not set.
     public bool ClearMaterialProperty(EntityHandle entity, int slot, string name)

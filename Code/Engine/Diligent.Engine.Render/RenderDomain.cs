@@ -27,6 +27,7 @@ public static class RenderDomain
             ShaderResources.Module,
             RenderProfileResources.Module,
             RenderSequenceTracks.Module,
+            RenderPropertyTargets.Module,
         ],
         RenderReflection.RegisterAll);
 }

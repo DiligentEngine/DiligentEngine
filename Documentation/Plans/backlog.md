@@ -13,12 +13,6 @@
 
 ## Queued
 
-- **Effects: material parameters a clip can animate** (user 2026-12-20): a mesh's own material
-  overrides (alpha or tint, UV offset or scroll speed, emissive) become reachable by property
-  animation tracks, so one clip or sequence animates a mesh's transform and its material together
-  (shield domes, auras, beams). Today the overrides are runtime-only hidden fields set through
-  `MeshComponentManager.SetMaterialProperty`, which a track cannot reach; game code gets a call of
-  its own to set one as well.
 - **A NaN position poisons a node's layout for good** (user 2026-12-20): a game that writes NaN
   to a node's `Position` once (a projection before the screen has a size) leaves the node and its
   children at NaN width ever after. `Arrange` (`Layout/Node.Measure.cs`) sizes with

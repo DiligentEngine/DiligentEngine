@@ -173,6 +173,25 @@ public struct MeshComponent : ISerializable, IComponentResources
         });
     }
 
+    /// The value set for a property in `slot` for this mesh alone; false when none is.
+    public readonly bool FindMaterialProperty(uint slot, string name, out Float4 value)
+    {
+        if (MaterialOverrides != null)
+        {
+            foreach (MaterialPropertyOverride held in MaterialOverrides)
+            {
+                if ((held.Slot == slot) && (held.Name == name))
+                {
+                    value = held.Value;
+                    return true;
+                }
+            }
+        }
+
+        value = default;
+        return false;
+    }
+
     /// Puts a property back to the material's own value; false if it was not set.
     public bool ClearMaterialProperty(uint slot, string name)
     {
