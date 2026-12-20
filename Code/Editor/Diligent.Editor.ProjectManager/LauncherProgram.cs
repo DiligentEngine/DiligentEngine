@@ -42,11 +42,21 @@ public sealed class LauncherConfig
     /// --open: a project opened as the launcher starts; empty: none.
     public string OpenProject = string.Empty;
 
-    /// --page: the tab shown first (Projects, Samples).
+    /// --page: the tab shown first (Projects, Samples, Editors).
     public LauncherPage Page = LauncherPage.Projects;
 
-    /// --release-files: where the Samples tab reads the release's files; empty: the release.
+    /// --release-files: where the Samples and Editors tabs read the release's files (the Editors
+    /// tab its releases.json there, in GitHub's form); empty: the releases.
     public string ReleaseFiles = string.Empty;
+
+    /// The editors this user has (EditorRegistry.DefaultPath).
+    public string EditorsPath = string.Empty;
+
+    /// Where editors are installed (EditorRegistry.ManagedDirectory).
+    public string EditorsDirectory = string.Empty;
+
+    /// The launcher recorded as the one that ran last; empty: this program's executable.
+    public string LauncherPath = string.Empty;
 
     /// --screenshot: the window as a PNG once it has drawn; empty: none.
     public string ScreenshotPath = string.Empty;
@@ -78,6 +88,21 @@ public sealed class LauncherConfig
             ThemeFolder = CorePath.Join(SystemPaths.GetUserDataDirectory(),
                 EditorLookHost.ThemeFolder);
         }
+
+        if (EditorsPath.Length == 0)
+        {
+            EditorsPath = EditorRegistry.DefaultPath();
+        }
+
+        if (EditorsDirectory.Length == 0)
+        {
+            EditorsDirectory = EditorRegistry.ManagedDirectory();
+        }
+
+        if (LauncherPath.Length == 0)
+        {
+            LauncherPath = Environment.ProcessPath ?? string.Empty;
+        }
     }
 }
 
@@ -86,6 +111,7 @@ public enum LauncherPage
 {
     Projects,
     Samples,
+    Editors,
 }
 
 /// The launcher: one window with the editor's look over the project manager (ProjectManagerApp),
@@ -107,6 +133,10 @@ public sealed class LauncherProgram : IApplication, IDisposable
     private readonly ProjectManagerController m_controller;
 
     private readonly ReleaseAccess m_release;
+
+    private readonly EditorRegistry m_registry;
+
+    private readonly EditorManager m_editors;
 
     private readonly EditorLookHost m_look = new EditorLookHost();
 
@@ -138,6 +168,21 @@ public sealed class LauncherProgram : IApplication, IDisposable
         m_projects = new ProjectsStore(m_config.ProjectsPath, m_config.EditorSettingsPath);
         m_controller = new ProjectManagerController(m_store);
         m_release = new ReleaseAccess(m_config.ReleaseFiles);
+        m_registry = new EditorRegistry(m_config.EditorsPath);
+        EditorManagerConfig editors = new EditorManagerConfig
+        {
+            Http = m_release.Client,
+            EditorsDirectory = m_config.EditorsDirectory,
+        };
+        if (m_release.Overridden)
+        {
+            // The release files' folder or server stands in for every release: its releases.json
+            // is the list, and each file a release names is fetched from it.
+            editors.ReleasesUrl = m_release.FileUrl("releases.json");
+            editors.AssetUrl = (tag, file, published) => m_release.FileUrl(file);
+        }
+
+        m_editors = new EditorManager(editors, m_registry, m_controller);
     }
 
     /// The manager; null until Start.
@@ -145,6 +190,9 @@ public sealed class LauncherProgram : IApplication, IDisposable
 
     /// The recent list the manager shows.
     public ProjectManagerController Projects => m_controller;
+
+    /// The editors the Editors tab shows.
+    public EditorManager Editors => m_editors;
 
     /// The last Start took the recent list from the editor's store.
     public bool Migrated => m_projects.Migrated;
@@ -160,7 +208,8 @@ public sealed class LauncherProgram : IApplication, IDisposable
         : new string(CorePath.Parent(m_config.DataRoot));
 
     /// The headless half: the section types registered, the recent list read (taken from the
-    /// editor's store the first time) and the manager made. Once.
+    /// editor's store the first time), this launcher recorded as the last to run and the checkout
+    /// it runs from listed among the editors, and the manager made. Once.
     public void Start()
     {
         if (m_app != null)
@@ -180,6 +229,23 @@ public sealed class LauncherProgram : IApplication, IDisposable
         {
             GlobalLogger.Log(LogLevel.Information,
                 $"Launcher: the recent projects were taken from {m_config.EditorSettingsPath} into {m_config.ProjectsPath}");
+        }
+
+        if ((m_config.LauncherPath.Length > 0)
+            && m_registry.RecordLauncher(m_config.LauncherPath).IsError)
+        {
+            GlobalLogger.Log(LogLevel.Warning,
+                $"Launcher: {m_config.EditorsPath} could not record this launcher");
+        }
+
+        // A checkout's launcher lists the checkout's editor; nothing for a launcher that ships.
+        string checkout = Checkout;
+        if ((checkout.Length > 0)
+            && FileSystem.FileExists(CorePath.Join(checkout, EditorInfo.VersionFile))
+            && m_registry.Adopt(checkout).IsError)
+        {
+            GlobalLogger.Log(LogLevel.Warning,
+                $"Launcher: {m_config.EditorsPath} could not list the checkout {checkout}");
         }
 
         m_app = new ProjectManagerApp(AppServices());
@@ -231,6 +297,10 @@ public sealed class LauncherProgram : IApplication, IDisposable
         if (m_config.Page == LauncherPage.Samples)
         {
             m_app.View?.ShowSamples(true);
+        }
+        else if (m_config.Page == LauncherPage.Editors)
+        {
+            m_app.View?.ShowEditors();
         }
 
         if (m_config.OpenProject.Length > 0)
@@ -323,6 +393,7 @@ public sealed class LauncherProgram : IApplication, IDisposable
         m_app?.View?.Detach();
         m_app = null;
         ShowScreen(null);
+        m_editors.Dispose();
         m_release.Dispose();
         m_look.Close();
         m_data = null;
@@ -344,6 +415,7 @@ public sealed class LauncherProgram : IApplication, IDisposable
             Open = OpenInEditor,
             // The game's code is C#, from the project's own solution: there is no language to pick.
             Create = (directory, name, _) => CreateInEditor(directory, name),
+            Editors = m_editors,
         };
         if (m_release.Overridden)
         {

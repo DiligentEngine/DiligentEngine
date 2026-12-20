@@ -172,6 +172,10 @@ button.manager-small { height: 30px; font-size: var(--font-small); color: var(--
 .manager-sample-name { font-size: 15px; font-weight: 600; color: var(--text-strong); flex-grow: 1; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
 .manager-sample-text { color: var(--text-dim); white-space: normal; flex-grow: 1; }
 .manager-sample-actions { flex-direction: row; align-items: center; column-gap: 10px; margin-top: 6px; }
+.manager-editors { flex-direction: column; row-gap: 2px; flex-shrink: 0; }
+.manager-editors-available-head { margin-top: 18px; }
+.manager-editor-progress { flex-direction: column; row-gap: var(--space-xs); width: 220px; flex-shrink: 0; }
+.manager-editor-progress > progressbar { height: 6px; align-self: stretch; }
 .manager-sample-actions > button { height: 30px; }
 .manager-sample-have { color: var(--success); font-size: var(--font-small); }
 .manager-sample-progress { flex-direction: column; row-gap: 6px; margin-top: 6px; }

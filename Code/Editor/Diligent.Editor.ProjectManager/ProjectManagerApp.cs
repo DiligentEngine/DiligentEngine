@@ -50,6 +50,9 @@ public sealed class ProjectManagerAppServices
     /// The manager opens on its Samples tab.
     public bool OpenOnSamples;
 
+    /// The editors the Editors tab shows, BORROWED; null: no Editors tab (the editor's own manager).
+    public EditorManager? Editors;
+
     /// Told each time the manager shows.
     public System.Action? Shown;
 
@@ -117,6 +120,7 @@ public sealed class ProjectManagerApp
                 StoreChanged = () => m_services.StoreChanged?.Invoke(),
                 LoadMarkup = LoadMarkup,
                 Http = m_services.Http?.Invoke(),
+                Editors = m_services.Editors,
             };
             services.Languages.AddRange(m_services.Languages);
             if (m_services.ReleaseFile != null)

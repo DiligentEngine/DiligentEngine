@@ -843,6 +843,77 @@ public class ProjectLauncherTests
 
     /// A sample's zip: a project scaffolded in a folder of its own, packed with its manifest at
     /// the archive's root, as the sample packing script writes one.
+    [Fact]
+    public void TheEditorsTabShowsOnlyWithAnEditorManager()
+    {
+        using LauncherBed l = new LauncherBed();
+        Assert.Null(l.View.Editors);
+        Assert.False(l.View.Content!.FindElement("manager-tab-editors")!.Displayed);
+        l.View.ShowEditors();
+        Assert.False(l.View.IsShowingEditors);
+    }
+
+    [Fact]
+    public void TheEditorsTabListsTheEditorsAndRemoveAsksFirst()
+    {
+        string root = CorePath.Join(FileSystem.CurrentDirectory, "scratch_launcher_editors");
+        _ = FileSystem.RemoveDirectoryRecursive(root);
+        Assert.True(FileSystem.CreateDirectory(root));
+        try
+        {
+            string folder = CorePath.Join(root, "Unpacked");
+            Assert.True(FileSystem.CreateDirectory(folder));
+            Assert.True(FileSystem.WriteFile(CorePath.Join(folder, EditorInfo.InfoFile),
+                """{"version": "0.1.0", "label": "beta", "platform": "Linux64"}"""u8).IsOk);
+            Assert.True(FileSystem.WriteFile(CorePath.Join(folder, EditorInfo.ExecutableFile),
+                "#!/bin/sh\n"u8).IsOk);
+            EditorRegistry registry = new EditorRegistry(CorePath.Join(root, EditorRegistry.FileName));
+            Assert.True(registry.Register(folder).IsOk);
+
+            // No client: the releases are not asked, and the tab says so.
+            using LauncherBed l = new LauncherBed(0, false, services =>
+                services.Editors = new EditorManager(
+                    new EditorManagerConfig { EditorsDirectory = CorePath.Join(root, "Editors") },
+                    registry, services.Controller));
+            Assert.True(l.View.Content!.FindElement("manager-tab-editors")!.Displayed);
+            l.View.ShowEditors();
+            Assert.True(l.View.IsShowingEditors);
+            Assert.True(l.View.Content.FindElement("manager-editors-page")!.Displayed);
+            Assert.False(l.View.Content.FindElement("manager-projects-page")!.Displayed);
+
+            Node installed = l.View.Content.FindElement("manager-editors-installed")!;
+            Assert.Equal(1, installed.ChildCount);
+            Assert.True(LauncherBed.HasLabel(installed, "Editor 0.1.0-beta"));
+            Assert.True(LauncherBed.HasLabel(installed, "folder"));
+
+            // The bed's three projects are stamped 0.1.0: they open with it.
+            Assert.True(LauncherBed.HasLabel(installed, "Opens First, Second, Gone"));
+            Assert.Equal("1 editor",
+                ((Label)l.View.Content.FindElement("manager-editors-count")!).Text);
+            Assert.False(l.View.Content.FindElement("manager-editors-none")!.Displayed);
+            Assert.StartsWith("The releases were not reached",
+                ((Label)l.View.Content.FindElement("manager-editors-available-state")!).Text,
+                StringComparison.Ordinal);
+
+            // Remove... asks first, naming the projects; Remove unlists it, its files kept.
+            Button remove = GuiFixtures.ButtonText(installed, "Remove...")!;
+            Assert.True(remove.HandleActivate());
+            MessageBox question = l.View.Editors!.Asking!;
+            Assert.Contains("First, Second, Gone", question.Message, StringComparison.Ordinal);
+            l.View.Editors.Remove(folder);
+            question.Close();
+            l.Drain();
+            Assert.Equal(0, installed.ChildCount);
+            Assert.True(l.View.Content.FindElement("manager-editors-none")!.Displayed);
+            Assert.True(FileSystem.FileExists(CorePath.Join(folder, EditorInfo.InfoFile)));
+            Assert.Null(registry.Pick("0.1.0"));
+        }
+        finally
+        {
+            _ = FileSystem.RemoveDirectoryRecursive(root);
+        }
+    }
+
     private static byte[] PackedSample(LauncherBed l)
     {
         string folder = CorePath.Join(l.Root, "packed");

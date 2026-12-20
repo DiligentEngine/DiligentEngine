@@ -33,6 +33,38 @@ public sealed class LauncherProgramTests
     }
 
     [Fact]
+    public void StartRecordsTheLauncherAndListsTheCheckoutItRunsFrom()
+    {
+        ProgramBed bed = new ProgramBed("scratch_launcher_editors");
+        EditorRegistry registry = new EditorRegistry(bed.Config.EditorsPath);
+
+        // Not a checkout: nothing listed, the launcher recorded.
+        bed.Make().Start();
+        Assert.True(registry.LauncherPath(out string recorded));
+        Assert.Equal(bed.Config.LauncherPath, recorded);
+        List<ListedEditor> listed = [];
+        Assert.True(registry.ReadListed(listed));
+        Assert.Empty(listed);
+
+        // A checkout, listed by the user as installed before: listed once, as it was.
+        string version = CorePath.Join(bed.Checkout, EditorInfo.VersionFile);
+        Assert.True(FileSystem.CreateDirectory(new string(CorePath.Parent(version))));
+        Assert.True(FileSystem.WriteFile(version,
+            "public const string Version = \"0.1.0\"; public const string Label = \"dev\";"u8).IsOk);
+        LauncherProgram launcher = bed.Make();
+        launcher.Start();
+        Assert.True(registry.ReadListed(listed));
+        ListedEditor checkout = Assert.Single(listed);
+        Assert.True(ProjectFixtures.SamePath(bed.Checkout, checkout.Root));
+        Assert.True(checkout.Info!.IsCheckout);
+        Assert.True(registry.Register(bed.Checkout, true).IsOk);
+        bed.Make().Start();
+        listed.Clear();
+        Assert.True(registry.ReadListed(listed));
+        Assert.True(Assert.Single(listed).Managed);
+    }
+
+    [Fact]
     public void AnOpenIsRecordedAndTheEditorStartedOnTheProject()
     {
         ProgramBed bed = new ProgramBed("scratch_launcher_open");
@@ -121,6 +153,9 @@ public sealed class LauncherProgramTests
                 ProjectsPath = CorePath.Join(Root, ProjectsStore.FileName),
                 EditorSettingsPath = CorePath.Join(Root, ProjectsStore.EditorSettingsFileName),
                 ThemeFolder = CorePath.Join(Root, "theme"),
+                EditorsPath = CorePath.Join(Root, EditorRegistry.FileName),
+                EditorsDirectory = CorePath.Join(Root, "Editors"),
+                LauncherPath = CorePath.Join(Root, "Launcher/Diligent.Tools.Launcher"),
                 Launch = (executable, arguments) =>
                 {
                     Started.Add((executable, [.. arguments]));

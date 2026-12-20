@@ -591,7 +591,7 @@ a library the launcher links; they are not rewritten.
 
 - **A registry the launcher and every editor share:** `<user-data>/Diligent/editors.xml`, the
   editor versions this user has and how each was listed: installed by the launcher (into
-  `<user-data>/Diligent/Editors/<version>/`, which Remove deletes), a folder the user added (an
+  `<user-data>/Diligent/Editors/<version with its label>/`, which Remove deletes), a folder the user added (an
   editor unpacked by hand, which Remove only unlists), or a checkout's build (likewise). It also
   records the launcher that ran last. Every change reads the file, changes it and writes it whole
   through a temporary file, so two programs changing it lose nothing but a true race.
@@ -691,6 +691,20 @@ Its NativeAOT build (`PublishAot`, Release, linux-x64, measured 2026-12-20):
   leaving it out of the launcher's publish is a follow-up.
 - **From start to its first frame written as a screenshot and exit: 1.5 to 1.6 s** (three runs,
   Vulkan, validation off, over the checkout's data, so with the GUI's shaders from their sources).
+
+Step 6 is built. An editor says what it is from its folder: a packed editor carries `editor.json`
+at its root (version, label, display, build number, platform, created; the packer of S8 writes it)
+with `Diligent.Tools.Editor` beside it; a checkout's version is read from `EngineVersion.cs`, and
+its editor is the one built in it, debug first. `editors.xml` lists each editor's root, whether
+the launcher installed it, and the launcher that ran last; the launcher records itself there as it
+starts and lists the checkout it runs from. A project opens with the editor of its stamp that can
+run: a packed one before a checkout, then a final release before a pre-release before a dev build,
+then the higher build number (`EditorRegistry.Pick`). The Editors tab (the launcher's alone) reads
+GitHub's list of the repository's releases and each release's `editors-<platform>.json`
+(`editors-linux64.json`: version, label, display, platform, archive, sha256, size,
+unpackedSize); with `--release-files` the folder's `releases.json` stands for the list and its
+files for every release's. The download is the Samples tab's, made general (`ReleaseDownload`),
+and an unpacked zip keeps its files' Unix modes, so the editor and its tools run.
 
 ### Not in S7
 

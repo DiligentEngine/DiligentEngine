@@ -18,10 +18,11 @@ namespace Diligent.Editor.App;
 
 // ProjectManagerView: the project manager, the window's whole screen at startup with no project
 // given, and after File > Close Project. Its frame is markup (Data/Editor/ProjectManager.xml): a
-// header with the Projects and Samples tabs; on Projects a toolbar (New Project, Open Folder, a
-// search, the sort, list or grid) over the projects as rows or as tiles, and under them the missing
-// ones, each with Locate... and Remove from list; on Samples the sample games of this editor's
-// release, each with its Download...; a footer with the status and the keys. With no projects at
+// header with the Projects and Samples tabs, and Editors when the host gives an editor manager (the
+// launcher); on Projects a toolbar (New Project, Open Folder, a search, the sort, list or grid) over
+// the projects as rows or as tiles, and under them the missing ones, each with Locate... and Remove
+// from list; on Samples the sample games of this editor's release, each with its Download...; on
+// Editors the EditorsPage; a footer with the status and the keys. With no projects at
 // all, a welcome stands in for the lists.
 //
 // There is no selection: an action is one click on the project it is for. A focus ring that Up and
@@ -71,6 +72,10 @@ public sealed class ProjectManagerServices
     /// Where a file of this editor's release is fetched from (null: the release's own URL,
     /// EngineVersion.ReleaseDownloadUrl); tests point it at a loopback server.
     public Func<string, string>? ReleaseFile;
+
+    /// The editors the Editors tab shows, BORROWED (null: the tab is not shown). The view ticks it
+    /// after pumping the client it fetches with, which is Http.
+    public EditorManager? Editors;
 }
 
 [SuppressMessage(
@@ -154,10 +159,13 @@ public sealed class ProjectManagerView
 
     private bool m_problem;
 
-    private bool m_samples;
+    private ManagerTab m_tab = ManagerTab.Projects;
 
     /// The page's keys, on the content.
     private readonly uint m_keyListener;
+
+    /// The Editors tab's page, with an editor manager alone.
+    private readonly EditorsPage? m_editorsPage;
 
     private CatalogState m_catalogState = CatalogState.NotFetched;
 
@@ -195,6 +203,12 @@ public sealed class ProjectManagerView
         Find<Button>("manager-grid")?.SetOnClick(() => SetGridView(true));
         Find<Button>("manager-tab-projects")?.SetOnClick(() => ShowSamples(false));
         Find<Button>("manager-tab-samples")?.SetOnClick(() => ShowSamples(true));
+        Find<Button>("manager-tab-editors")?.SetOnClick(ShowEditors);
+        if (m_services.Editors != null)
+        {
+            m_editorsPage = new EditorsPage(m_content, m_services.Editors, m_services.Dialogs,
+                SetStatus);
+        }
         Find<Button>("manager-remove-missing")?.SetOnClick(RemoveMissing);
         Find<Button>("manager-samples-retry")?.SetOnClick(FetchCatalog);
         Label? intro = Find<Label>("manager-samples-intro");
@@ -257,6 +271,14 @@ public sealed class ProjectManagerView
         Failed,
     }
 
+    /// The manager's tabs.
+    private enum ManagerTab : byte
+    {
+        Projects,
+        Samples,
+        Editors,
+    }
+
     /// Where the download dialog is: choosing where, downloading, or how it ended.
     private enum DialogStage : byte
     {
@@ -279,10 +301,15 @@ public sealed class ProjectManagerView
 
     public SampleCatalog Samples => m_catalog;
 
-    public bool IsShowingSamples => m_samples;
+    public bool IsShowingSamples => m_tab == ManagerTab.Samples;
+
+    public bool IsShowingEditors => m_tab == ManagerTab.Editors;
+
+    /// The Editors tab's page; null when the host gave no editor manager.
+    public EditorsPage? Editors => m_editorsPage;
 
     /// Whether the first run's welcome stands in for the lists (no projects at all).
-    public bool IsWelcome => !m_samples && (m_probes.Count == 0);
+    public bool IsWelcome => (m_tab == ManagerTab.Projects) && (m_probes.Count == 0);
 
     /// The projects shown (missing ones too).
     public int ShownCount => m_shown.Count;
@@ -421,7 +448,7 @@ public sealed class ProjectManagerView
     /// The Samples tab, else the Projects tab. The first visit fetches the release's samples.
     public void ShowSamples(bool samples)
     {
-        m_samples = samples;
+        m_tab = samples ? ManagerTab.Samples : ManagerTab.Projects;
         if (samples && (m_catalogState == CatalogState.NotFetched))
         {
             FetchCatalog();
@@ -430,11 +457,32 @@ public sealed class ProjectManagerView
         Populate();
     }
 
-    /// Once a frame: the HTTP client's answers, then the downloads under way (their bars, and what
-    /// each that ended leaves: a project in the list, or a word in the status line).
+    /// The Editors tab, when the host gave an editor manager: the listed editors read again, and
+    /// the first visit asks the releases what they offer.
+    public void ShowEditors()
+    {
+        if (m_editorsPage == null)
+        {
+            return;
+        }
+
+        m_tab = ManagerTab.Editors;
+        m_editorsPage.Shown();
+        Populate();
+    }
+
+    /// Once a frame: the HTTP client's answers, the editors' installs that ended, then the
+    /// downloads under way (their bars, and what each that ended leaves: a project in the list, or
+    /// a word in the status line).
     public void Tick()
     {
         m_services.Http?.Pump();
+        m_services.Editors?.Tick();
+        if (m_tab == ManagerTab.Editors)
+        {
+            m_editorsPage?.Tick();
+        }
+
         bool ended = false;
         for (int i = m_downloads.Count - 1; i >= 0; i--)
         {
@@ -682,7 +730,7 @@ public sealed class ProjectManagerView
         GUI.KeyCode code = (GUI.KeyCode)keyCode;
         if (modifiers == Events.KeyModCtrl)
         {
-            if ((code == GUI.KeyCode.F) && !m_samples)
+            if ((code == GUI.KeyCode.F) && (m_tab == ManagerTab.Projects))
             {
                 TextField? search = Find<TextField>("manager-search");
                 if ((search != null) && search.IsTreeVisible)
@@ -708,7 +756,7 @@ public sealed class ProjectManagerView
             return false;
         }
 
-        if ((modifiers != 0) || m_samples || (m_shown.Count == 0))
+        if ((modifiers != 0) || (m_tab != ManagerTab.Projects) || (m_shown.Count == 0))
         {
             return false;
         }
@@ -1670,7 +1718,7 @@ public sealed class ProjectManagerView
         {
             status.Text = text;
         }
-        else if (!m_samples && (m_shown.Count > 0))
+        else if ((m_tab == ManagerTab.Projects) && (m_shown.Count > 0))
         {
             status.Text = "Double-click a project or press Enter to open it.";
         }
@@ -1714,31 +1762,48 @@ public sealed class ProjectManagerView
         Button? projects = Find<Button>("manager-tab-projects");
         if (projects != null)
         {
-            projects.Checked = !m_samples;
+            projects.Checked = m_tab == ManagerTab.Projects;
         }
 
         Button? samplesTab = Find<Button>("manager-tab-samples");
         if (samplesTab != null)
         {
-            samplesTab.Checked = m_samples;
+            samplesTab.Checked = m_tab == ManagerTab.Samples;
+        }
+
+        Button? editorsTab = Find<Button>("manager-tab-editors");
+        if (editorsTab != null)
+        {
+            editorsTab.Checked = m_tab == ManagerTab.Editors;
+            editorsTab.Displayed = m_editorsPage != null;
         }
 
         bool welcome = IsWelcome;
         Node? projectsPage = Find<Node>("manager-projects-page");
         if (projectsPage != null)
         {
-            projectsPage.Displayed = !m_samples && !welcome;
+            projectsPage.Displayed = (m_tab == ManagerTab.Projects) && !welcome;
         }
 
         Node? samplesPage = Find<Node>("manager-samples-page");
         if (samplesPage != null)
         {
-            samplesPage.Displayed = m_samples;
+            samplesPage.Displayed = m_tab == ManagerTab.Samples;
         }
 
-        if (m_samples)
+        Node? editorsPage = Find<Node>("manager-editors-page");
+        if (editorsPage != null)
+        {
+            editorsPage.Displayed = m_tab == ManagerTab.Editors;
+        }
+
+        if (m_tab == ManagerTab.Samples)
         {
             PopulateSamples();
+        }
+        else if (m_tab == ManagerTab.Editors)
+        {
+            m_editorsPage?.Populate();
         }
 
         Node? welcomePage = Find<Node>("manager-welcome");
@@ -1861,7 +1926,7 @@ public sealed class ProjectManagerView
         Node? keys = Find<Node>("manager-keys");
         if (keys != null)
         {
-            keys.Displayed = !m_samples && !welcome;
+            keys.Displayed = (m_tab == ManagerTab.Projects) && !welcome;
         }
 
         // The ring stays on its project when that is still shown, else on the same place.

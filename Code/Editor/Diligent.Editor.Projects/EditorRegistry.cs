@@ -126,6 +126,26 @@ public sealed class EditorRegistry
         });
     }
 
+    /// Lists the editor at `root` (made absolute) unless it is listed already, which keeps how it
+    /// was listed: a launcher listing the checkout it runs from, which the user may have listed
+    /// before. InvalidArgument when `root` is no editor.
+    public Result Adopt(string root)
+    {
+        EditorInfo info = new EditorInfo();
+        if (EditorInfo.Read(root, info).IsError)
+        {
+            return Result.Fail(ErrorCode.InvalidArgument);
+        }
+
+        return Change(registry =>
+        {
+            if (registry.Find(info.Root) == null)
+            {
+                registry.Editors.Add(new RegisteredEditor { Root = info.Root });
+            }
+        });
+    }
+
     /// Takes the editor at `root` off the list; its folder is not touched. True when it was
     /// listed.
     public Result<bool> Unregister(string root)

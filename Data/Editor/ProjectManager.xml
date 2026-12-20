@@ -1,8 +1,9 @@
 <!--
   The project manager: the window's whole screen while no project is open. A header holds the
-  Projects and Samples tabs. On Projects a toolbar (New Project, Open Folder, a search, the sort,
-  list or grid) sits over the projects, with the missing ones in a section of their own; on Samples
-  are the sample games of this editor's release, each with its Download... button; and a footer
+  Projects and Samples tabs, and Editors in the launcher. On Projects a toolbar (New Project, Open
+  Folder, a search, the sort, list or grid) sits over the projects, with the missing ones in a
+  section of their own; on Samples are the sample games of this editor's release, each with its
+  Download... button; on Editors the editors listed and the ones the releases offer; and a footer
   shows the status and the keys. With no projects at all, a welcome takes their place. Code fills
   the lists, the counts and the status line by id.
 -->
@@ -12,6 +13,7 @@
         <Panel class="manager-tabs">
             <Button id="manager-tab-projects" class="manager-tab" name="manager-tab" toggle="true" text="Projects"/>
             <Button id="manager-tab-samples" class="manager-tab" name="manager-tab" toggle="true" text="Samples"/>
+            <Button id="manager-tab-editors" class="manager-tab" name="manager-tab" toggle="true" text="Editors"/>
         </Panel>
         <Spacer/>
         <Label id="manager-engine" class="manager-meta"/>
@@ -65,6 +67,28 @@
             <Label id="manager-samples-state-title" class="state-title"/>
             <Label id="manager-samples-state-text" class="state-text"/>
             <Button id="manager-samples-retry" text="Retry"/>
+        </Panel>
+    </Panel>
+
+    <Panel id="manager-editors-page" class="manager-page">
+        <Panel class="manager-toolbar">
+            <Button id="manager-editors-add" class="with-icon" icon="Editor/Icons/folder-open.svg" text="Add Folder..."/>
+            <Button id="manager-editors-refresh" text="Check for Editors"/>
+            <Spacer/>
+            <Label class="manager-meta" text="Each project opens with an editor of its version."/>
+        </Panel>
+        <Panel class="manager-scroll">
+            <Panel class="manager-section-head">
+                <Label class="manager-section" text="INSTALLED"/>
+                <Label id="manager-editors-count" class="manager-count"/>
+            </Panel>
+            <Label id="manager-editors-none" class="manager-no-match" text="No editor is listed: install one below, or add an editor's folder."/>
+            <Panel id="manager-editors-installed" class="manager-editors"/>
+            <Panel class="manager-section-head manager-editors-available-head">
+                <Label class="manager-section" text="AVAILABLE"/>
+                <Label id="manager-editors-available-state" class="manager-count"/>
+            </Panel>
+            <Panel id="manager-editors-available" class="manager-editors"/>
         </Panel>
     </Panel>
 

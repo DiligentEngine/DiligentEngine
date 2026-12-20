@@ -30,9 +30,10 @@
 - **The Code node** in the Assets panel (`Specs/code-node.md`, approved 2026-12-15, not built).
   Open: whether it also lists the project's plugin packages under `Plugins/`.
 - **Shipping** (`Specs/shipping.md`): S7 the launcher (its plan approved 2026-12-20, nine steps
-  by layer; on branch `launcher`, steps 1 to 5 are done: the measurement,
-  `Diligent.Editor.Projects`, `Diligent.Editor.Look`, `Diligent.Editor.ProjectManager` and the
-  program, `Diligent.Tools.Launcher`; next the editors, step 6), then S8 releases from CI; the spec's open questions 1, 3 and 4 (package granularity, a
+  by layer; on branch `launcher`, steps 1 to 6 are done: the measurement,
+  `Diligent.Editor.Projects`, `Diligent.Editor.Look`, `Diligent.Editor.ProjectManager`, the
+  program, `Diligent.Tools.Launcher`, and the editors (editors.xml, the Editors tab, install and
+  remove); next Setup, step 7), then S8 releases from CI; the spec's open questions 1, 3 and 4 (package granularity, a
   self-contained or framework-dependent editor, Windows and macOS hosts). Also left from S6:
   `android-app.sh` exports one game at a time; the Steam Deck route.
 - **Web export documentation:** a web build turns reflection-based System.Text.Json off, so game
