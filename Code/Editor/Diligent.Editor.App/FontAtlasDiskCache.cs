@@ -25,8 +25,9 @@ public sealed class FontAtlasDiskCache : IFontAtlasCache
 {
     /// Bump on any layout change: old cache files then miss and rebake. 3: regions key by glyph
     /// index, followed by the codepoint to glyph map. 4: a distance field atlas carries the true
-    /// distance in alpha (MTSDF).
-    private const uint CacheFormatVersion = 4;
+    /// distance in alpha (MTSDF). 5: a distance field bake takes the outline's nonzero fill for its
+    /// signs, so an atlas cached before it may hold specks.
+    private const uint CacheFormatVersion = 5;
 
     private const uint CacheMagic = 0x43414644; // 'DFAC'
 

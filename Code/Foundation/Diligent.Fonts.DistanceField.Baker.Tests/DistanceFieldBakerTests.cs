@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
+using MsdfGen;
 using Xunit;
+using static MsdfGen.MsdfGenNative;
 
 namespace Diligent.Fonts.DistanceField.Baker.Tests;
 
@@ -548,6 +550,108 @@ public sealed class DistanceFieldBakerTests
         Result<IFontAtlas, FontLoadResult> narrow = baker.Bake(probe.Font, tooNarrow);
         Assert.True(narrow.IsError);
         Assert.Equal(FontLoadResult.AtlasPackingFailed, narrow.Error);
+    }
+
+    /// A stem and an arch drawn as one contour that doubles back on itself where they meet, as a
+    /// font's r or n can be. Its little loop is filled by the nonzero rule, as the coverage bake
+    /// fills it, but msdfgen's own overlap support covers separate contours only: without the
+    /// scanline sign pass the field decodes specks of outside inside the glyph.
+    [Fact]
+    public void AContourThatCrossesItselfDecodesInsideWhereItsOutlineFills()
+    {
+        double[][] points =
+        [
+            [0, 0], [0, 500], [200, 500], [200, 440], [180, 446], [190, 455], [250, 500],
+            [420, 500], [420, 320], [220, 320], [220, 0],
+        ];
+
+        // 52 pixels to a 1000 unit em, a 4 pixel range, and the range's margin round the outline.
+        const double scale = 52.0 / 1000.0;
+        const double range = 4.0;
+        const double margin = (range + 1.0) / scale;
+        int width = (int)((420.0 * scale) + (2.0 * (range + 1.0))) + 1;
+        int height = (int)((500.0 * scale) + (2.0 * (range + 1.0))) + 1;
+        byte[] rgba = new byte[width * height * 4];
+        msdf_Shape shape = msdf_shape_create();
+        try
+        {
+            msdf_Contour contour = msdf_shape_add_contour(shape);
+            for (int i = 0; i < points.Length; i++)
+            {
+                double[] a = points[i];
+                double[] b = points[(i + 1) % points.Length];
+                msdf_contour_add_linear_edge(contour, a[0], a[1], b[0], b[1],
+                    msdf_EdgeColor.White);
+            }
+
+            Assert.True(DistanceFieldFontAtlasBaker.GenerateShape(shape, width, height, scale,
+                range, margin, margin, rgba));
+        }
+        finally
+        {
+            msdf_shape_destroy(shape);
+        }
+
+        // The outline's own nonzero fill at a pixel's centre: its winding number, from the edges
+        // a ray to the right crosses. Rows are top-down, the outline Y up.
+        bool Filled(int x, int row)
+        {
+            double px = ((x + 0.5) / scale) - margin;
+            double py = ((height - 1 - row + 0.5) / scale) - margin;
+            int winding = 0;
+            for (int i = 0; i < points.Length; i++)
+            {
+                double[] a = points[i];
+                double[] b = points[(i + 1) % points.Length];
+                if ((a[1] <= py) != (b[1] <= py))
+                {
+                    double crossX = a[0] + ((py - a[1]) * (b[0] - a[0]) / (b[1] - a[1]));
+                    if (crossX > px)
+                    {
+                        winding += (b[1] > a[1]) ? 1 : -1;
+                    }
+                }
+            }
+
+            return winding != 0;
+        }
+
+        // Every pixel whose neighbours all agree with it (so not on an edge, where the field and
+        // the fill may round either way) decodes as the outline fills it.
+        int specks = 0;
+        int insidePixels = 0;
+        for (int row = 1; row < height - 1; row++)
+        {
+            for (int x = 1; x < width - 1; x++)
+            {
+                bool inside = Filled(x, row);
+                bool edge = false;
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        edge |= Filled(x + dx, row + dy) != inside;
+                    }
+                }
+
+                if (edge)
+                {
+                    continue;
+                }
+
+                int index = ((row * width) + x) * 4;
+                byte r = rgba[index];
+                byte g = rgba[index + 1];
+                byte b = rgba[index + 2];
+                byte median = System.Math.Max(System.Math.Min(r, g),
+                    System.Math.Min(System.Math.Max(r, g), b));
+                insidePixels += inside ? 1 : 0;
+                specks += ((median > 127) != inside) ? 1 : 0;
+            }
+        }
+
+        Assert.True(insidePixels > 100);
+        Assert.Equal(0, specks);
     }
 
     private static FontLoadOptions BakeOptions()

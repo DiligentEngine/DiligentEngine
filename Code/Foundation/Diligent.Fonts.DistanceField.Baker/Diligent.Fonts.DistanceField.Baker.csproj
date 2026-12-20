@@ -21,6 +21,10 @@
     <ProjectReference Include="..\..\..\Dependencies\stb_truetype-Net\stb_truetype.Net.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- A test bakes an outline of its own through GenerateShape. -->
+    <InternalsVisibleTo Include="Diligent.Fonts.DistanceField.Baker.Tests" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- THE NATIVE HALF for a browser host that references this module: msdfgen and its core.

@@ -13,14 +13,6 @@
 
 ## Queued
 
-- **Distance-field fonts speckle where a glyph's contours overlap** (user 2026-12-20): Fredoka
-  Bold baked as a distance field at about 52 px shows specks inside o, r, a, s and i; the coverage
-  bake is clean. `DistanceFieldFontAtlasBaker` runs normalize, edgeColoringByDistance(3.0) and
-  generateMTSDF with the default config, and never merges overlapping contours. Fix: union each
-  glyph's contours before generating (msdfgen's resolveShapeGeometry, its Skia extension, or an
-  outline union of our own); a scanline sign-correction pass with the nonzero rule is cheaper but
-  may leave specks. Test on a glyph with overlapping contours.
-
 - **The Code node** in the Assets panel (`Specs/code-node.md`, approved 2026-12-15, not built).
   Open: whether it also lists the project's plugin packages under `Plugins/`.
 - **Shipping** (`Specs/shipping.md`): S7 the launcher (its plan approved 2026-12-20, six steps,

@@ -324,68 +324,86 @@ public sealed unsafe class DistanceFieldFontAtlasBaker : IFontAtlasBaker
         msdf_Shape shape = msdf_shape_create();
         try
         {
-            if (!GlyphShape.Build(&info, glyphIndex, shape))
-            {
-                return false;
-            }
-
-            // The outline is Y-up in its native winding, which is what msdfgen expects: setting
-            // the inverse flag here would swap inside for outside and fill the whole cell.
-            msdf_shape_set_inverse_y_axis(shape, 0);
-            msdf_shape_normalize(shape);
-            msdf_edge_coloring_by_distance(shape, 3.0, 0);
-
-            // MTSDF: the multi-channel field in RGB, sharp corners for the glyph itself, and the
-            // true signed distance in alpha, round off the edge: what outlines, glows and soft
-            // shadows read, where the median of three channels would keep corners square.
-            msdf_Bitmap bitmap = msdf_bitmap_create(width, height, 4);
-            try
-            {
-                // The range is in SHAPE units, not pixels, so the pixel spread is divided by the
-                // scale that takes shape units to pixels.
-                double shapeRange = pixelRange / scale;
-                msdf_Transform transform = new msdf_Transform(scale, scale, translateX,
-                    translateY, shapeRange);
-                msdf_Config config = msdf_Config.Default;
-                if (msdf_generate_mtsdf(bitmap, shape, &transform, &config) == 0)
-                {
-                    return false;
-                }
-
-                float* data = msdf_bitmap_data(bitmap);
-                if (data is null)
-                {
-                    return false;
-                }
-
-                // msdfgen's bitmap is Y-up, with row zero at the BOTTOM. The atlas and the draw
-                // path are top-down, so the rows are flipped on the way out. This is also what
-                // lands a descender near the bottom of its cell instead of clipping it off the
-                // top.
-                for (int y = 0; y < height; y++)
-                {
-                    int sourceRow = height - 1 - y;
-                    for (int x = 0; x < width; x++)
-                    {
-                        int source = ((sourceRow * width) + x) * 4;
-                        int target = ((y * width) + x) * 4;
-                        outPixels[target + 0] = ToByte(data[source + 0]);
-                        outPixels[target + 1] = ToByte(data[source + 1]);
-                        outPixels[target + 2] = ToByte(data[source + 2]);
-                        outPixels[target + 3] = ToByte(data[source + 3]); // the true distance
-                    }
-                }
-
-                return true;
-            }
-            finally
-            {
-                msdf_bitmap_destroy(bitmap);
-            }
+            return GlyphShape.Build(&info, glyphIndex, shape)
+                && GenerateShape(shape, width, height, scale, pixelRange, translateX, translateY,
+                    outPixels);
         }
         finally
         {
             msdf_shape_destroy(shape);
+        }
+    }
+
+    /// The field of `shape`, an outline in font units, Y up, written as RGBA8 into `outPixels`:
+    /// GenerateGlyph's work once it has the glyph's outline. The shape is normalized and coloured
+    /// here; the caller still owns it.
+    internal static bool GenerateShape(msdf_Shape shape, int width, int height, double scale,
+        double pixelRange, double translateX, double translateY, Span<byte> outPixels)
+    {
+        // The outline is Y-up in its native winding, which is what msdfgen expects: setting
+        // the inverse flag here would swap inside for outside and fill the whole cell.
+        msdf_shape_set_inverse_y_axis(shape, 0);
+        msdf_shape_normalize(shape);
+        msdf_edge_coloring_by_distance(shape, 3.0, 0);
+
+        // MTSDF: the multi-channel field in RGB, sharp corners for the glyph itself, and the
+        // true signed distance in alpha, round off the edge: what outlines, glows and soft
+        // shadows read, where the median of three channels would keep corners square.
+        msdf_Bitmap bitmap = msdf_bitmap_create(width, height, 4);
+        try
+        {
+            // The range is in SHAPE units, not pixels, so the pixel spread is divided by the
+            // scale that takes shape units to pixels.
+            double shapeRange = pixelRange / scale;
+            msdf_Transform transform = new msdf_Transform(scale, scale, translateX,
+                translateY, shapeRange);
+            // msdfgen's own order for a shape it has not resolved: its overlap support
+            // covers separate contours only, so a contour that crosses itself (a font's r or
+            // n can) leaves specks of the wrong sign. The field is generated with no error
+            // correction, a scanline pass then sets each pixel's sign from the outline's
+            // nonzero fill, as the coverage bake fills it, and error correction runs last,
+            // over the corrected field.
+            msdf_Config generate = msdf_Config.Default;
+            generate.ErrorCorrectionMode = msdf_ErrorCorrectionMode.Disabled;
+            msdf_Config correct = msdf_Config.Default;
+            correct.DistanceCheckMode = msdf_DistanceCheckMode.Never;
+            if ((msdf_generate_mtsdf(bitmap, shape, &transform, &generate) == 0)
+                || (msdf_distance_sign_correction(bitmap, shape, &transform,
+                    msdf_FillRule.Nonzero) == 0)
+                || (msdf_error_correction(bitmap, shape, &transform, &correct) == 0))
+            {
+                return false;
+            }
+
+            float* data = msdf_bitmap_data(bitmap);
+            if (data is null)
+            {
+                return false;
+            }
+
+            // msdfgen's bitmap is Y-up, with row zero at the BOTTOM. The atlas and the draw
+            // path are top-down, so the rows are flipped on the way out. This is also what
+            // lands a descender near the bottom of its cell instead of clipping it off the
+            // top.
+            for (int y = 0; y < height; y++)
+            {
+                int sourceRow = height - 1 - y;
+                for (int x = 0; x < width; x++)
+                {
+                    int source = ((sourceRow * width) + x) * 4;
+                    int target = ((y * width) + x) * 4;
+                    outPixels[target + 0] = ToByte(data[source + 0]);
+                    outPixels[target + 1] = ToByte(data[source + 1]);
+                    outPixels[target + 2] = ToByte(data[source + 2]);
+                    outPixels[target + 3] = ToByte(data[source + 3]); // the true distance
+                }
+            }
+
+            return true;
+        }
+        finally
+        {
+            msdf_bitmap_destroy(bitmap);
         }
     }
 
