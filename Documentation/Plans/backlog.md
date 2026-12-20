@@ -53,6 +53,19 @@
     10. **Trail ribbons sample the texture's whole V range**, not its centre column
         (`ParticleEffectComponentManager.cs`, around :294).
     11. **Non-uniform scale for mesh particles** (only `Size.X` is used, around :688).
+- **No reflection in the engine** (user 2026-12-20: the engine does not use C# reflection; it does
+  not hold under NativeAOT, whose trimmer strips what a reflected walk finds). Move what is left
+  onto the generated field accessors and registries, and drop the `RequiresUnreferencedCode`
+  annotations that go with it:
+  - Shipped code: `SettingFields.cs` (`GetFields`, `GetCustomAttribute` over a settings type),
+    `ReferenceShape.cs` and `SerializableComponentManager.cs` (`GetCustomAttribute` on a type),
+    and the "by reflection" annotations on `NetworkManager` (replication deltas),
+    `DefaultApplication`, `ApplicationRun.Scenes` and `SceneExportSupport` (resolve, prefab spawn):
+    check each against today's code, since some may predate the generated accessors.
+  - The editor: the field walks behind the inspector, the asset pages and the MCP tools
+    (`FieldPropertySource`, `ReflectedFields`, `FieldJson`, `ComponentFieldAccess`, the plugin
+    editor pages of Particles, Dialogue, Terrain, Physics and Audio, among others).
+  The animatable property walk (Add Track) was moved onto the accessors on 2026-12-20.
 - **The Code node** in the Assets panel (`Specs/code-node.md`, approved 2026-12-15, not built).
   Open: whether it also lists the project's plugin packages under `Plugins/`.
 - **Shipping** (`Specs/shipping.md`): S7 the launcher (its plan approved 2026-12-20, six steps,
