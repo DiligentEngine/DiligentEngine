@@ -114,14 +114,16 @@ public sealed class ResourceFontService : IFontService, IDisposable
 
     public CachedFont? GetFont(string familyName, float pixelHeight)
     {
-        ServiceEntry? exact = FindExact(familyName, pixelHeight);
+        // A family with no bake is drawn in the default, so it is looked up as the default: a
+        // view made for it is cached under the default's name, and found there the next time.
+        string family = HasBase(familyName) ? familyName : m_defaultFamily;
+        ServiceEntry? exact = FindExact(family, pixelHeight);
         if (exact is not null)
         {
             return exact.Cached;
         }
 
-        ServiceEntry? entry = FindClosest(familyName, pixelHeight)
-            ?? FindClosest(m_defaultFamily, pixelHeight);
+        ServiceEntry? entry = FindClosest(family, pixelHeight);
         if (entry is null)
         {
             return null;
@@ -249,6 +251,20 @@ public sealed class ResourceFontService : IFontService, IDisposable
         }
 
         return best;
+    }
+
+    /// Whether `family` has a base bake.
+    private bool HasBase(string family)
+    {
+        foreach (ServiceEntry entry in m_entries)
+        {
+            if (!entry.OwnsViews && string.Equals(entry.Family, family, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// Whether `family` has a base bake at least `pixelHeight` tall: a size below one is within

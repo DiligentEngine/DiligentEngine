@@ -197,6 +197,37 @@ public sealed class ResourceFontServiceTests
         Assert.Equal(before + 1, service.EntryCount);
     }
 
+    /// A family with no bake is drawn in the default, and a size the default has no bake at is
+    /// made once: asked again, under either name, the same view comes back. Each ask made another,
+    /// a shaper with each, so a page naming such a family grew without end.
+    [Fact]
+    public void AFamilyWithNoBakeReusesTheDefaultsView()
+    {
+        using FontFixture fixture = new FontFixture("scratch_fontsvc_fallback");
+
+        Guid id = fixture.Cook("font", FontResourcePixels.DistanceField,
+            FontFixture.DistanceFieldPixels());
+
+        Proxy<Font> proxy = fixture.Manager.Bind<Font>(id);
+        using ResourceFontService service = new ResourceFontService();
+        service.AddFont(proxy.Get);
+
+        int before = service.EntryCount;
+        CachedFont? at16 = service.GetFont("NoSuchFamily", 16.0f);
+        Assert.NotNull(at16);
+        Assert.Equal(16.0f, at16.Font.PixelHeight);
+        Assert.Equal(before + 1, service.EntryCount);
+
+        for (int i = 0; i < 3; i++)
+        {
+            Assert.Same(at16, service.GetFont("NoSuchFamily", 16.0f));
+        }
+
+        Assert.Same(at16, service.GetFont("TestFamily", 16.0f));
+        Assert.Same(at16, service.GetFont("OtherMissing", 16.0f));
+        Assert.Equal(before + 1, service.EntryCount);
+    }
+
     /// Nothing registered resolves to nothing, rather than crashing on an empty table.
     [Fact]
     public void AnEmptyServiceResolvesToNothing()
