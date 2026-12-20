@@ -421,6 +421,11 @@ public sealed class ParticleRenderer : Renderer, IDisposable
         }
     }
 
+    /// The pixel shader a blend mode draws with: multiply has its own, which leaves the scene
+    /// alone where the particle is clear (the Multiply blend multiplies by whatever it outputs).
+    private static string PixelShaderFor(string shader, ParticleBlendMode mode) =>
+        (mode == ParticleBlendMode.Multiply) ? shader + "_multiply" : shader;
+
     private static string BlendLabel(ParticleBlendMode mode) => mode switch
     {
         ParticleBlendMode.Additive => "particle.additive",
@@ -638,7 +643,8 @@ public sealed class ParticleRenderer : Renderer, IDisposable
         ref ParticlePipelineEntry entry = ref m_billboard[(int)mode];
 
         // A reload bumps the version, which is what rebuilds a stale pipeline.
-        ulong shaderVersion = m_shaders.Version("particle");
+        string pixelShader = PixelShaderFor("particle", mode);
+        ulong shaderVersion = m_shaders.Version("particle") + m_shaders.Version(pixelShader);
         if (entry.Pso.IsValid && (entry.Format == colorFormat)
             && (entry.ShaderVersion == shaderVersion))
         {
@@ -652,8 +658,8 @@ public sealed class ParticleRenderer : Renderer, IDisposable
 
         ShaderModuleHandle vs = m_shaders.GetVariant("particle", Diligent.Shaders.ShaderStage.Vertex,
             ShaderFlags.None);
-        ShaderModuleHandle ps = m_shaders.GetVariant("particle", Diligent.Shaders.ShaderStage.Fragment,
-            ShaderFlags.None);
+        ShaderModuleHandle ps = m_shaders.GetVariant(pixelShader,
+            Diligent.Shaders.ShaderStage.Fragment, ShaderFlags.None);
         if (!vs.IsValid || !ps.IsValid)
         {
             return RenderPipelineHandle.Invalid;
@@ -694,7 +700,8 @@ public sealed class ParticleRenderer : Renderer, IDisposable
         ParticleBlendMode mode)
     {
         ref ParticlePipelineEntry entry = ref m_trail[(int)mode];
-        ulong shaderVersion = m_shaders.Version("particletrail");
+        string pixelShader = PixelShaderFor("particletrail", mode);
+        ulong shaderVersion = m_shaders.Version("particletrail") + m_shaders.Version(pixelShader);
         if (entry.Pso.IsValid && (entry.Format == colorFormat)
             && (entry.ShaderVersion == shaderVersion))
         {
@@ -708,7 +715,7 @@ public sealed class ParticleRenderer : Renderer, IDisposable
 
         ShaderModuleHandle vs = m_shaders.GetVariant("particletrail",
             Diligent.Shaders.ShaderStage.Vertex, ShaderFlags.None);
-        ShaderModuleHandle ps = m_shaders.GetVariant("particletrail",
+        ShaderModuleHandle ps = m_shaders.GetVariant(pixelShader,
             Diligent.Shaders.ShaderStage.Fragment, ShaderFlags.None);
         if (!vs.IsValid || !ps.IsValid)
         {

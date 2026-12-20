@@ -1021,6 +1021,12 @@ public class ShaderBlockLayoutTests
             particleView);
         Check("particletrail", ShaderStage.Vertex, ShaderFlags.None, "type.ParticleView",
             particleView);
+
+        // Multiply's own pixel shader, the shading shared with the others through particle_ps.hlsli.
+        Check("particle_multiply", ShaderStage.Fragment, ShaderFlags.None, "type.ParticleView",
+            particleView);
+        Assert.True(pack.Find("particletrail_multiply", ShaderStage.Fragment, ShaderFlags.None,
+            CookedShaderFormat.SpirV).IsOk, "the multiply trail's pixel shader cooks");
         Check("terrain", ShaderStage.Fragment, ShaderFlags.None, "type.TerrainView",
             terrainView);
 

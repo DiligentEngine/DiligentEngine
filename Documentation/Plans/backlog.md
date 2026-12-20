@@ -23,11 +23,6 @@
 - **Particles, from a battle-effects proof** (reported 2026-12-20 from four layered effects on
   master 8d3e2af4; references are from that build; in priority order):
   - P1, wrong output or blocks common effects:
-    1. **Multiply blend ignores alpha** (a bug): `particle.ps.hlsl` returns texture times colour
-       for every blend mode and `ParticleRenderer.cs` maps Multiply to `BlendState.Multiply` (dst
-       times src), so transparent texels still darken: a multiply quad draws as a dark square and
-       cannot fade. The multiply variant should output `lerp(1, c.rgb, c.a)`. Confirmed in the
-       shader.
     2. **World-space emitters ignore the entity's rotation:** `ParticleEffectComponentManager.cs`
        (around :378) passes only the position, so shapes and velocities are in world axes and a
        breath is authored again for each facing. The rotation should orient shapes and
