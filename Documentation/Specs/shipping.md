@@ -1,8 +1,9 @@
 # Shipping: packages, the launcher, projects and players
 
-**Status: IN PROGRESS, 2026-12-15.** S0, S1 and S2 are done and S3 is under way; the sections
-after the phases say what each found and built. The phases are the order of work, and each one
-starts with what it has to measure.
+**Status: IN PROGRESS.** S0 to S6 are done (2026-12-14 to 2026-12-17), and the sections after
+the phases say what each found and built. S7, the launcher, is planned below (approved
+2026-12-20); S8 follows it. The phases are the order of work, and each one starts with what it has
+to measure.
 
 How the engine reaches the people who use it, and how their projects reach the engine: what is
 released, what a new project is, how the editor runs a project's own code and plugins, and how a
@@ -560,6 +561,88 @@ The steps:
   no zlib linked in. The Beef test scripts went.
 - **Not yet:** `Code/Tools/android-app.sh` exports one game at a time.
 
+## S7: the plan, approved 2026-12-20
+
+The launcher is today's project manager, taken out of the editor into a program of its own, with
+two pages it lacks: the editor versions, and what a project's build and exports need.
+
+### What is reused
+
+The manager the editor shows with no project open already has most of the launcher's first page:
+the recent projects as a list or a grid of their pictures, their menu, New Project's checks
+(`ProjectManagerController.CheckNewProject`, `FolderNameFor`), the open gate for a project another
+engine version saved (`DecideOpen`, the backup it offers), and the Samples tab, which reads a
+release's `samples.json` and downloads each sample checked against its SHA-256
+(`SampleDownloads`). These move, with their markup (`ProjectManager.xml`, `NewProject.xml`), into
+a library the launcher links; they are not rewritten.
+
+### The program
+
+- **`Diligent.Tools.Launcher`,** one window on the engine's GUI, NativeAOT. It links the
+  manager's library, the GUI, the shell, the HTTP client and the zip reader, and nothing of the
+  pipeline or the editor.
+- **Its pages,** one per tab: Projects and Samples (as today), Editors and Setup (below).
+- **Its data** (its markup, the GUI's fonts and sheets) is a folder beside it, as the editor's is.
+- **Command line:** `--open <project>`, `--page <name>`, `--release-files <url or folder>` (the
+  release files read from a folder or a loopback server instead of GitHub, as the Samples tab's
+  tests do today), `--screenshot <png>`, `--version`.
+
+### The editors
+
+- **A registry the launcher and every editor share:** `<user-data>/Diligent/editors.xml`, the
+  editor versions this user has and how each was listed: installed by the launcher (into
+  `<user-data>/Diligent/Editors/<version>/`, which Remove deletes), a folder the user added (an
+  editor unpacked by hand, which Remove only unlists), or a checkout's build (likewise). It also
+  records the launcher that ran last. Every change reads the file, changes it and writes it whole
+  through a temporary file, so two programs changing it lose nothing but a true race.
+- **The Editors page:** each listed editor with its version, how it was listed, its folder and the
+  projects that open with it; Show in Folder, and Remove, which asks first and names those
+  projects. Add Folder lists a checkout or an unpacked editor. Below them, the versions the
+  releases offer for this platform, each with Install, its progress and Cancel while it installs.
+- **What a release offers** is read from an index in the release (`editors-<platform>.json`:
+  version, archive, SHA-256, size), which S8 writes. A download is hashed as it arrives, kept
+  under a temporary name, and checked before it is unpacked; failed or cancelled, it leaves
+  nothing.
+
+### Setup
+
+What a project's build and exports need besides an editor, a line each with its state and what to
+do about it: the .NET SDK and its version against the one the editor names, the `wasm-tools`
+workload for the web, the Android NDK (`ANDROID_NDK_HOME`, or the newest under the SDK's `ndk/`),
+and the package feed (the local folder, or GitHub Packages with the user's token, which the
+launcher stores). The launcher says what to install; it does not install the SDK itself.
+
+### Opening a project
+
+- **The editor a project opens in** is the one of its `engineVersion` (`Project.xml`). With none
+  of that version listed, the launcher offers to install it, or to open it in the newest one listed,
+  through the open gate as today (an older project backed up first, or not, and restamped).
+- **The launcher starts the editor** with the project and `--launcher <its path>`, and stays open.
+- **The editor always has a project.** Close Project, and an editor started with no project, start
+  the launcher (the one `--launcher` named; else the registry's last; else the one beside the
+  editor's install) and the editor exits. The editor's own manager view goes.
+- **New Project applies the template** of the editor version picked (closing what S2 left: the
+  editor's New Project made a bare layout), with the script languages offered as today.
+
+### Steps
+
+1. **Measure:** a NativeAOT build of the GUI with the manager's view in it, alone: its size, its
+   start time, and the trimming warnings of what it links. Whether `ProjectManagerController` and
+   `ProjectRegistry` can leave `Diligent.Editor.Project` (which brings the pipeline) without
+   bringing it along.
+2. **The library and the program:** the manager's view, controller, registry and samples move
+   into a library; `Diligent.Tools.Launcher` runs the Projects and Samples pages; their tests move
+   with them.
+3. **The editors:** the registry, the Editors page, the release index, install and remove.
+4. **Setup.**
+5. **Opening:** the editor of a project's version, the handoff both ways, and the editor without
+   its manager.
+6. **New Project from the template.**
+
+### Not in S7
+
+The launcher updating itself; installing the .NET SDK; nuget.org; macOS (open question 4).
+
 ## Found playtesting the exports, for later
 
 What playing the exported games turned up, and where each stands:
@@ -583,8 +666,8 @@ What playing the exported games turned up, and where each stands:
 
 1. **Package granularity:** one package per assembly with meta-packages over them (proposed), or
    fewer, larger packages.
-2. **The engine's data:** inside the editor's install (proposed, since only the editor cooks), or
-   also as a package a headless build tool can restore.
+2. ~~The engine's data~~ **Decided 2026-12-20: inside the editor's install,** since only the
+   editor cooks. A player built from packages outside an editor still needs `--data-root`.
 3. **The editor's size** as a self-contained publish, and whether a framework-dependent build
    (the SDK is required anyway) is the better default.
 4. **Windows and macOS:** the launcher and the editor on each, and which hosts export to which
