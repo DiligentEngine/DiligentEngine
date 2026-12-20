@@ -175,7 +175,11 @@ public class ParticleSystemTests
         };
 
         Assert.Equal(5, oneShot.CalculateSpawnCount(0.05f));
-        Assert.Equal(0, oneShot.CalculateSpawnCount(0.10f));
+
+        // The step past the end emits its part inside the window, then the window closes.
+        Assert.Equal(5, oneShot.CalculateSpawnCount(0.10f));
+        Assert.True(oneShot.CycleDone);
+        Assert.Equal(0, oneShot.CalculateSpawnCount(0.05f));
 
         ParticleEmitter looping = new ParticleEmitter
         {
@@ -187,6 +191,27 @@ public class ParticleSystemTests
 
         Assert.Equal(5, looping.CalculateSpawnCount(0.05f));
         Assert.True(looping.CalculateSpawnCount(0.10f) > 0);
+    }
+
+    /// A step longer than a one-shot's whole window (a frame hitch) still fires its burst and
+    /// its rate's share, then the one-shot is done.
+    [Fact]
+    public void AStepLongerThanAOneShotsWindowStillFiresItsBurst()
+    {
+        ParticleEmitter flash = new ParticleEmitter
+        {
+            Mode = EmissionMode.ContinuousAndBurst,
+            SpawnRate = 40.0f,
+            BurstCount = 6,
+            Duration = 0.1f,
+            Looping = false,
+        };
+
+        // 0.15 s: the burst, and the rate over the 0.1 s inside the window.
+        Assert.Equal(10, flash.CalculateSpawnCount(0.15f));
+        Assert.True(flash.CycleDone);
+        Assert.False(flash.IsEmitting);
+        Assert.Equal(0, flash.CalculateSpawnCount(0.15f));
     }
 
     /// A start delay holds every emission off, the bursts too; the part of a step past its end
@@ -221,8 +246,9 @@ public class ParticleSystemTests
         // quarter in, a quarter second of it is left.
         Assert.Equal(2, oneShot.CalculateSpawnCount(0.25f));
         Assert.False(oneShot.CycleDone);
-        Assert.Equal(0, oneShot.CalculateSpawnCount(0.5f));
+        Assert.Equal(2, oneShot.CalculateSpawnCount(0.5f));
         Assert.True(oneShot.CycleDone);
+        Assert.Equal(0, oneShot.CalculateSpawnCount(0.5f));
 
         ParticleEmitter looping = new ParticleEmitter
         {

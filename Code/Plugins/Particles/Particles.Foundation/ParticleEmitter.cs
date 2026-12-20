@@ -89,18 +89,27 @@ public sealed class ParticleEmitter
             }
         }
 
+        if ((Duration > 0.0f) && !Looping)
+        {
+            // The part of the step inside the window emits, and the window closes after it: a
+            // step longer than the whole window (a hitch) still fires the one-shot's burst.
+            float inside = MathF.Max(0.0f, MathF.Min(deltaTime, Duration - m_cycleTime));
+            m_cycleTime += deltaTime;
+            int emitted = Emit(inside, rateScale);
+            if (m_cycleTime >= Duration)
+            {
+                // A one-shot done: the effect can finish.
+                IsEmitting = false;
+            }
+
+            return emitted;
+        }
+
         if (Duration > 0.0f)
         {
             m_cycleTime += deltaTime;
             if (m_cycleTime >= Duration)
             {
-                if (!Looping)
-                {
-                    // A one-shot done: the effect can finish.
-                    IsEmitting = false;
-                    return 0;
-                }
-
                 // A loop rather than a modulo, so a step longer than the whole window still
                 // lands inside it.
                 while (m_cycleTime >= Duration)
@@ -115,11 +124,17 @@ public sealed class ParticleEmitter
             }
         }
 
+        return Emit(deltaTime, rateScale);
+    }
+
+    /// The particles `time` seconds of emission bring: the rate's, and the bursts due.
+    private int Emit(float time, float rateScale)
+    {
         int count = 0;
 
         if ((Mode == EmissionMode.Continuous) || (Mode == EmissionMode.ContinuousAndBurst))
         {
-            m_spawnAccumulator += SpawnRate * rateScale * deltaTime;
+            m_spawnAccumulator += SpawnRate * rateScale * time;
             int whole = (int)m_spawnAccumulator;
             count += whole;
 
@@ -139,7 +154,7 @@ public sealed class ParticleEmitter
             }
             else
             {
-                m_burstTimer += deltaTime;
+                m_burstTimer += time;
 
                 // A while rather than an if, so a long step fires every burst it covers.
                 while ((m_burstTimer >= BurstInterval)
