@@ -18,11 +18,11 @@ namespace Diligent.Editor.App;
 
 // ProjectManagerView: the project manager, the window's whole screen at startup with no project
 // given, and after File > Close Project. Its frame is markup (Data/Editor/ProjectManager.xml): a
-// header with the Projects and Samples tabs, and Editors when the host gives an editor manager (the
-// launcher); on Projects a toolbar (New Project, Open Folder, a search, the sort, list or grid) over
+// header with the Projects and Samples tabs, and Editors and Setup when the host gives an editor
+// manager and the setup checks (the launcher); on Projects a toolbar (New Project, Open Folder, a search, the sort, list or grid) over
 // the projects as rows or as tiles, and under them the missing ones, each with Locate... and Remove
 // from list; on Samples the sample games of this editor's release, each with its Download...; on
-// Editors the EditorsPage; a footer with the status and the keys. With no projects at
+// Editors the EditorsPage; on Setup the SetupPage; a footer with the status and the keys. With no projects at
 // all, a welcome stands in for the lists.
 //
 // There is no selection: an action is one click on the project it is for. A focus ring that Up and
@@ -76,6 +76,9 @@ public sealed class ProjectManagerServices
     /// The editors the Editors tab shows, BORROWED (null: the tab is not shown). The view ticks it
     /// after pumping the client it fetches with, which is Http.
     public EditorManager? Editors;
+
+    /// The checks the Setup tab shows, BORROWED (null: the tab is not shown). The view ticks it.
+    public SetupChecks? Setup;
 }
 
 [SuppressMessage(
@@ -167,6 +170,9 @@ public sealed class ProjectManagerView
     /// The Editors tab's page, with an editor manager alone.
     private readonly EditorsPage? m_editorsPage;
 
+    /// The Setup tab's page, with setup checks alone.
+    private readonly SetupPage? m_setupPage;
+
     private CatalogState m_catalogState = CatalogState.NotFetched;
 
     private string m_catalogError = string.Empty;
@@ -208,6 +214,12 @@ public sealed class ProjectManagerView
         {
             m_editorsPage = new EditorsPage(m_content, m_services.Editors, m_services.Dialogs,
                 SetStatus);
+        }
+
+        Find<Button>("manager-tab-setup")?.SetOnClick(ShowSetup);
+        if (m_services.Setup != null)
+        {
+            m_setupPage = new SetupPage(m_content, m_services.Setup, m_services.Dialogs, SetStatus);
         }
         Find<Button>("manager-remove-missing")?.SetOnClick(RemoveMissing);
         Find<Button>("manager-samples-retry")?.SetOnClick(FetchCatalog);
@@ -277,6 +289,7 @@ public sealed class ProjectManagerView
         Projects,
         Samples,
         Editors,
+        Setup,
     }
 
     /// Where the download dialog is: choosing where, downloading, or how it ended.
@@ -307,6 +320,11 @@ public sealed class ProjectManagerView
 
     /// The Editors tab's page; null when the host gave no editor manager.
     public EditorsPage? Editors => m_editorsPage;
+
+    public bool IsShowingSetup => m_tab == ManagerTab.Setup;
+
+    /// The Setup tab's page; null when the host gave no setup checks.
+    public SetupPage? Setup => m_setupPage;
 
     /// Whether the first run's welcome stands in for the lists (no projects at all).
     public bool IsWelcome => (m_tab == ManagerTab.Projects) && (m_probes.Count == 0);
@@ -471,6 +489,19 @@ public sealed class ProjectManagerView
         Populate();
     }
 
+    /// The Setup tab, when the host gave setup checks: the first visit checks this machine.
+    public void ShowSetup()
+    {
+        if (m_setupPage == null)
+        {
+            return;
+        }
+
+        m_tab = ManagerTab.Setup;
+        m_setupPage.Shown();
+        Populate();
+    }
+
     /// Once a frame: the HTTP client's answers, the editors' installs that ended, then the
     /// downloads under way (their bars, and what each that ended leaves: a project in the list, or
     /// a word in the status line).
@@ -481,6 +512,12 @@ public sealed class ProjectManagerView
         if (m_tab == ManagerTab.Editors)
         {
             m_editorsPage?.Tick();
+        }
+
+        m_services.Setup?.Tick();
+        if (m_tab == ManagerTab.Setup)
+        {
+            m_setupPage?.Tick();
         }
 
         bool ended = false;
@@ -1778,6 +1815,13 @@ public sealed class ProjectManagerView
             editorsTab.Displayed = m_editorsPage != null;
         }
 
+        Button? setupTab = Find<Button>("manager-tab-setup");
+        if (setupTab != null)
+        {
+            setupTab.Checked = m_tab == ManagerTab.Setup;
+            setupTab.Displayed = m_setupPage != null;
+        }
+
         bool welcome = IsWelcome;
         Node? projectsPage = Find<Node>("manager-projects-page");
         if (projectsPage != null)
@@ -1797,6 +1841,12 @@ public sealed class ProjectManagerView
             editorsPage.Displayed = m_tab == ManagerTab.Editors;
         }
 
+        Node? setupPage = Find<Node>("manager-setup-page");
+        if (setupPage != null)
+        {
+            setupPage.Displayed = m_tab == ManagerTab.Setup;
+        }
+
         if (m_tab == ManagerTab.Samples)
         {
             PopulateSamples();
@@ -1804,6 +1854,10 @@ public sealed class ProjectManagerView
         else if (m_tab == ManagerTab.Editors)
         {
             m_editorsPage?.Populate();
+        }
+        else if (m_tab == ManagerTab.Setup)
+        {
+            m_setupPage?.Populate();
         }
 
         Node? welcomePage = Find<Node>("manager-welcome");

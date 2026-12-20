@@ -156,6 +156,10 @@ public sealed class LauncherProgramTests
                 EditorsPath = CorePath.Join(Root, EditorRegistry.FileName),
                 EditorsDirectory = CorePath.Join(Root, "Editors"),
                 LauncherPath = CorePath.Join(Root, "Launcher/Diligent.Tools.Launcher"),
+                NugetConfigPath = CorePath.Join(Root, "NuGet.Config"),
+
+                // No dotnet: Setup is never shown here, and must not reach this machine's tool.
+                Tools = (executable, arguments, result) => { },
                 Launch = (executable, arguments) =>
                 {
                     Started.Add((executable, [.. arguments]));

@@ -1,9 +1,10 @@
 <!--
   The project manager: the window's whole screen while no project is open. A header holds the
-  Projects and Samples tabs, and Editors in the launcher. On Projects a toolbar (New Project, Open
-  Folder, a search, the sort, list or grid) sits over the projects, with the missing ones in a
-  section of their own; on Samples are the sample games of this editor's release, each with its
-  Download... button; on Editors the editors listed and the ones the releases offer; and a footer
+  Projects and Samples tabs, and Editors and Setup in the launcher. On Projects a toolbar (New
+  Project, Open Folder, a search, the sort, list or grid) sits over the projects, with the missing
+  ones in a section of their own; on Samples are the sample games of this editor's release, each
+  with its Download... button; on Editors the editors listed and the ones the releases offer; on
+  Setup what this machine has for a project's build, and the package feed; and a footer
   shows the status and the keys. With no projects at all, a welcome takes their place. Code fills
   the lists, the counts and the status line by id.
 -->
@@ -14,6 +15,7 @@
             <Button id="manager-tab-projects" class="manager-tab" name="manager-tab" toggle="true" text="Projects"/>
             <Button id="manager-tab-samples" class="manager-tab" name="manager-tab" toggle="true" text="Samples"/>
             <Button id="manager-tab-editors" class="manager-tab" name="manager-tab" toggle="true" text="Editors"/>
+            <Button id="manager-tab-setup" class="manager-tab" name="manager-tab" toggle="true" text="Setup"/>
         </Panel>
         <Spacer/>
         <Label id="manager-engine" class="manager-meta"/>
@@ -89,6 +91,31 @@
                 <Label id="manager-editors-available-state" class="manager-count"/>
             </Panel>
             <Panel id="manager-editors-available" class="manager-editors"/>
+        </Panel>
+    </Panel>
+
+    <Panel id="manager-setup-page" class="manager-page">
+        <Panel class="manager-toolbar">
+            <Button id="manager-setup-refresh" text="Check Again"/>
+            <Spacer/>
+            <Label class="manager-meta" text="What a project's build and exports need besides an editor."/>
+        </Panel>
+        <Panel class="manager-scroll">
+            <Panel class="manager-section-head">
+                <Label class="manager-section" text="THIS MACHINE"/>
+                <Label id="manager-setup-state" class="manager-count"/>
+            </Panel>
+            <Panel id="manager-setup-lines" class="manager-editors"/>
+            <Panel class="manager-section-head">
+                <Label class="manager-section" text="PACKAGE FEED"/>
+            </Panel>
+            <Label class="manager-meta" text="GitHub Packages asks for a token even to read: a classic token with read:packages. It is stored in NuGet's own configuration, where every restore reads it."/>
+            <Panel class="manager-setup-feed">
+                <TextField id="manager-setup-feed-user" placeholder="GitHub user name"/>
+                <TextField id="manager-setup-feed-token" password="true" placeholder="Token"/>
+                <Button id="manager-setup-feed-save" class="primary" text="Store Token"/>
+                <Button id="manager-setup-feed-folder" class="with-icon" icon="Editor/Icons/folder-open.svg" text="Add Feed Folder..."/>
+            </Panel>
         </Panel>
     </Panel>
 

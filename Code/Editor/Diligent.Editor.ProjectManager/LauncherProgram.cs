@@ -42,7 +42,7 @@ public sealed class LauncherConfig
     /// --open: a project opened as the launcher starts; empty: none.
     public string OpenProject = string.Empty;
 
-    /// --page: the tab shown first (Projects, Samples, Editors).
+    /// --page: the tab shown first (Projects, Samples, Editors, Setup).
     public LauncherPage Page = LauncherPage.Projects;
 
     /// --release-files: where the Samples and Editors tabs read the release's files (the Editors
@@ -57,6 +57,12 @@ public sealed class LauncherConfig
 
     /// The launcher recorded as the one that ran last; empty: this program's executable.
     public string LauncherPath = string.Empty;
+
+    /// The user's NuGet configuration, which Setup reads for a stored token; empty: NuGet's own.
+    public string NugetConfigPath = string.Empty;
+
+    /// What Setup runs the dotnet tool through; null: the tool itself.
+    public ToolRunner? Tools;
 
     /// --screenshot: the window as a PNG once it has drawn; empty: none.
     public string ScreenshotPath = string.Empty;
@@ -112,6 +118,7 @@ public enum LauncherPage
     Projects,
     Samples,
     Editors,
+    Setup,
 }
 
 /// The launcher: one window with the editor's look over the project manager (ProjectManagerApp),
@@ -137,6 +144,8 @@ public sealed class LauncherProgram : IApplication, IDisposable
     private readonly EditorRegistry m_registry;
 
     private readonly EditorManager m_editors;
+
+    private readonly SetupChecks m_setup;
 
     private readonly EditorLookHost m_look = new EditorLookHost();
 
@@ -183,6 +192,13 @@ public sealed class LauncherProgram : IApplication, IDisposable
         }
 
         m_editors = new EditorManager(editors, m_registry, m_controller);
+        m_setup = new SetupChecks(new SetupChecksConfig
+        {
+            Run = m_config.Tools,
+            Registry = m_registry,
+            EditorSettingsPath = m_config.EditorSettingsPath,
+            NugetConfigPath = m_config.NugetConfigPath,
+        });
     }
 
     /// The manager; null until Start.
@@ -193,6 +209,9 @@ public sealed class LauncherProgram : IApplication, IDisposable
 
     /// The editors the Editors tab shows.
     public EditorManager Editors => m_editors;
+
+    /// What the Setup tab shows.
+    public SetupChecks Setup => m_setup;
 
     /// The last Start took the recent list from the editor's store.
     public bool Migrated => m_projects.Migrated;
@@ -302,6 +321,10 @@ public sealed class LauncherProgram : IApplication, IDisposable
         {
             m_app.View?.ShowEditors();
         }
+        else if (m_config.Page == LauncherPage.Setup)
+        {
+            m_app.View?.ShowSetup();
+        }
 
         if (m_config.OpenProject.Length > 0)
         {
@@ -394,6 +417,7 @@ public sealed class LauncherProgram : IApplication, IDisposable
         m_app = null;
         ShowScreen(null);
         m_editors.Dispose();
+        m_setup.Dispose();
         m_release.Dispose();
         m_look.Close();
         m_data = null;
@@ -416,6 +440,7 @@ public sealed class LauncherProgram : IApplication, IDisposable
             // The game's code is C#, from the project's own solution: there is no language to pick.
             Create = (directory, name, _) => CreateInEditor(directory, name),
             Editors = m_editors,
+            Setup = m_setup,
         };
         if (m_release.Overridden)
         {

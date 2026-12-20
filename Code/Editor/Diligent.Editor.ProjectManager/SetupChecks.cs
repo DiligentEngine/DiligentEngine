@@ -11,7 +11,7 @@ using Diligent.Engine.Project;
 using CorePath = Diligent.Core.IO.Path;
 using Process = Diligent.Core.Process;
 
-namespace Diligent.Editor.ProjectManager;
+namespace Diligent.Editor.App;
 
 /// What Setup shows a line for.
 public enum SetupItem

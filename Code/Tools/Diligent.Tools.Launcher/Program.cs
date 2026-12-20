@@ -15,7 +15,7 @@ namespace Diligent.Tools.Launcher;
 
 /// The launcher's startup: the OS shell, the graphics device and LauncherProgram over them.
 ///
-/// Usage: &lt;launcher&gt; [--open &lt;project&gt;] [--page projects|samples|editors]
+/// Usage: &lt;launcher&gt; [--open &lt;project&gt;] [--page projects|samples|editors|setup]
 ///   [--release-files &lt;url or folder&gt;] (where the Samples and Editors tabs read the release files
 ///   instead of GitHub) [--data-root &lt;dir&gt;] [--screenshot &lt;png&gt;] [--screenshot-exit]
 ///   [--exit-after &lt;s&gt;] [--version]
@@ -100,7 +100,7 @@ public static class Program
                 case "--page":
                     if (!Enum.TryParse(value, true, out LauncherPage page))
                     {
-                        Console.Error.WriteLine($"Launcher: no page '{value}' (projects, samples, editors)");
+                        Console.Error.WriteLine($"Launcher: no page '{value}' (projects, samples, editors, setup)");
                         return false;
                     }
 

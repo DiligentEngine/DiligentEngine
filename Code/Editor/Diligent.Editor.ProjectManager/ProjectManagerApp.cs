@@ -53,6 +53,9 @@ public sealed class ProjectManagerAppServices
     /// The editors the Editors tab shows, BORROWED; null: no Editors tab (the editor's own manager).
     public EditorManager? Editors;
 
+    /// The checks the Setup tab shows, BORROWED; null: no Setup tab (the editor's own manager).
+    public SetupChecks? Setup;
+
     /// Told each time the manager shows.
     public System.Action? Shown;
 
@@ -121,6 +124,7 @@ public sealed class ProjectManagerApp
                 LoadMarkup = LoadMarkup,
                 Http = m_services.Http?.Invoke(),
                 Editors = m_services.Editors,
+                Setup = m_services.Setup,
             };
             services.Languages.AddRange(m_services.Languages);
             if (m_services.ReleaseFile != null)

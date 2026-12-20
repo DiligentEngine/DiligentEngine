@@ -678,7 +678,7 @@ manager's library) shows the editor's look over the project manager, the recent 
 Open records the project and starts the stock editor built in the checkout the launcher's data sits
 in (`Bin/bin/Diligent.Tools.Editor/<debug|release>/`), and New Project starts it on the new folder
 with `--project-name` and `--seed`; the launcher stays open. `--open`, `--page`
-(projects or samples), `--release-files`, `--screenshot`, `--screenshot-exit` and `--exit-after`
+(projects, samples, editors or setup), `--release-files`, `--screenshot`, `--screenshot-exit` and `--exit-after`
 are read. New Project asks for no language: a game's code is C#, in the project's own solution.
 
 Its NativeAOT build (`PublishAot`, Release, linux-x64, measured 2026-12-20):
@@ -705,6 +705,18 @@ GitHub's list of the repository's releases and each release's `editors-<platform
 unpackedSize); with `--release-files` the folder's `releases.json` stands for the list and its
 files for every release's. The download is the Samples tab's, made general (`ReleaseDownload`),
 and an unpacked zip keeps its files' Unix modes, so the editor and its tools run.
+
+Step 7 is built. The Setup tab runs the dotnet on the PATH, as a build would, off the frame:
+`--list-sdks` against the .NET the listed editors build games for (the newest an editor names:
+editor.json's `dotnet`, which S8's packer writes, or a checkout's `<TargetFramework>`), then
+`workload list` for `wasm-tools` and `nuget list source` for the feeds. The Android line reads the
+SDK the editor's export preferences name, else `ANDROID_HOME`, and finds the NDK as the export does
+(both moved to `Diligent.Editor.Projects`, the preferences' section with the rename registered). The
+feed is ready with an enabled folder source, or the organisation's GitHub Packages source with
+credentials in the user's NuGet configuration. Store Token adds or updates that source through
+`dotnet nuget` with the user's name and token (in clear text off Windows, where NuGet cannot
+encrypt it); Add Feed Folder... adds a folder source. Each line that is not ready says what to do,
+with a command to copy where one does it.
 
 ### Not in S7
 

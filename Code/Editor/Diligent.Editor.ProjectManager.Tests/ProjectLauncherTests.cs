@@ -843,6 +843,89 @@ public class ProjectLauncherTests
 
     /// A sample's zip: a project scaffolded in a folder of its own, packed with its manifest at
     /// the archive's root, as the sample packing script writes one.
+    /// Setup shows with setup checks alone; its first visit checks, and each line says its state,
+    /// what was found, what to do, and a command with Copy; Store Token empties the token field.
+    [Fact]
+    public void TheSetupTabChecksOnItsFirstVisitAndSaysWhatToDo()
+    {
+        using (LauncherBed bare = new LauncherBed())
+        {
+            Assert.Null(bare.View.Setup);
+            Assert.False(bare.View.Content!.FindElement("manager-tab-setup")!.Displayed);
+            bare.View.ShowSetup();
+            Assert.False(bare.View.IsShowingSetup);
+        }
+
+        List<string> asked = [];
+        using SetupChecks setup = new SetupChecks(new SetupChecksConfig
+        {
+            Run = (executable, arguments, result) =>
+            {
+                string line = string.Join(' ', arguments);
+                lock (asked)
+                {
+                    asked.Add(line);
+                }
+
+                result.ExitCode = 0;
+                result.Output = line switch
+                {
+                    "--list-sdks" => "11.0.101 [/sdk]\n",
+                    "workload list" => "Id   Version\n----------\n\n",
+                    _ => string.Empty,
+                };
+            },
+            EditorSettingsPath = CorePath.Join(FileSystem.CurrentDirectory, "no-editor-settings.xml"),
+            NugetConfigPath = CorePath.Join(FileSystem.CurrentDirectory, "no-nuget.config"),
+            FeedOwner = "DiligentEngine",
+            PasswordsEncrypted = false,
+        });
+        using LauncherBed l = new LauncherBed(0, false, services => services.Setup = setup);
+        Assert.True(l.View.Content!.FindElement("manager-tab-setup")!.Displayed);
+        l.View.ShowSetup();
+        Assert.True(l.View.IsShowingSetup);
+        Assert.True(l.View.Content.FindElement("manager-setup-page")!.Displayed);
+        Assert.False(l.View.Content.FindElement("manager-projects-page")!.Displayed);
+        for (int i = 0; (i < 2000) && (setup.Busy || !setup.Checked); i++)
+        {
+            l.View.Tick();
+            Thread.Sleep(1);
+        }
+
+        l.View.Tick();
+        l.Drain();
+        Node lines = l.View.Content.FindElement("manager-setup-lines")!;
+        Assert.Equal(4, lines.ChildCount);
+        Assert.True(LauncherBed.HasLabel(lines, ".NET SDK"));
+        Assert.True(LauncherBed.HasLabel(lines, "dotnet workload install wasm-tools"));
+        Assert.True(LauncherBed.HasLabel(lines, "No feed of the engine's packages is listed."));
+        Assert.NotEqual("Checking...",
+            ((Label)l.View.Content.FindElement("manager-setup-state")!).Text);
+
+        Button copy = GuiFixtures.ButtonText(lines, "Copy")!;
+        Assert.True(copy.HandleActivate());
+        Assert.Equal("dotnet workload install wasm-tools", l.Clipboard.Held);
+
+        // Store Token: refused without a user; handed over and emptied with one.
+        TextField user = (TextField)l.View.Content.FindElement("manager-setup-feed-user")!;
+        TextField token = (TextField)l.View.Content.FindElement("manager-setup-feed-token")!;
+        Assert.True(token.IsPassword);
+        token.Text = "ghp_secret";
+        l.View.Setup!.StoreToken();
+        Assert.Equal("ghp_secret", token.Text);
+        user.Text = "me";
+        l.View.Setup.StoreToken();
+        Assert.Equal(string.Empty, token.Text);
+        for (int i = 0; (i < 2000) && setup.Busy; i++)
+        {
+            l.View.Tick();
+            Thread.Sleep(1);
+        }
+
+        Assert.Contains(asked, a => a.StartsWith("nuget add source", StringComparison.Ordinal));
+        Assert.DoesNotContain("ghp_secret", l.View.Status, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void TheEditorsTabShowsOnlyWithAnEditorManager()
     {
