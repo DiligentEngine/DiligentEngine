@@ -9,7 +9,8 @@
 - **`performance-pass`** (18 commits, pushed): the draw and editor speed work from
   `Specs/performance-pass.md`. Owed: a rebase onto master, the full battery, a force-push.
 - **Owed on master:** the full battery after 9483846a (pie_run text entries and add_track field
-  resolution were tested by their own suites only).
+  resolution were tested by their own suites only), and after the particle fixes (0360ba51 to
+  765ba4e1: the particle, pipeline cache, RHI and shader block suites ran, and the solution built).
 
 ## Queued
 
