@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The editor's look, apart from the editor: its own files under the data root, the user's
+       appearance inputs and the UI preferences section, and a host that puts the GUI on a window
+       with the shaders, the fonts, the editor's sheet and the user's theme overrides. The editor's
+       window and the launcher's stand on it, so the two look the same without the launcher linking
+       the dock, the pages or the editor's application. Its types keep the namespaces they had in
+       the editor, so the UI preferences saved before the move read as they were. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Editor.Look</RootNamespace>
+    <AssemblyName>Diligent.Editor.Look</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foundation\Diligent.Core\Diligent.Core.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts\Diligent.Fonts.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.Bidi\Diligent.Fonts.Bidi.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.HarfBuzz\Diligent.Fonts.HarfBuzz.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Fonts.TrueType\Diligent.Fonts.TrueType.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Graphics\Diligent.Graphics.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI\Diligent.GUI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.GUI.Hosting\Diligent.GUI.Hosting.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Image.IO\Diligent.Image.IO.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Imaging\Diligent.Imaging.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Profiling\Diligent.Profiling.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Runtime.Client\Diligent.Runtime.Client.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VG.SVG\Diligent.VG.SVG.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -422,6 +422,8 @@
     <Project Path="Editor/Diligent.Editor.Preview/Diligent.Editor.Preview.csproj" />
     <Project Path="Editor/Diligent.Editor.Spline/Diligent.Editor.Spline.csproj" />
     <Project Path="Editor/Diligent.Editor.Spline.Tests/Diligent.Editor.Spline.Tests.csproj" />
+    <Project Path="Editor/Diligent.Editor.Look/Diligent.Editor.Look.csproj" />
+    <Project Path="Editor/Diligent.Editor.Look.Tests/Diligent.Editor.Look.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Projects/Diligent.Editor.Projects.csproj" />
     <Project Path="Editor/Diligent.Editor.Projects.Tests/Diligent.Editor.Projects.Tests.csproj" />
     <Project Path="Editor/Diligent.Editor.Project/Diligent.Editor.Project.csproj" />
