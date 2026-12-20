@@ -143,6 +143,53 @@ public class ParticleEffectRefTests
         Assert.Equal(alive, manager.Get(entity).Instance!.Effect!.GetSystem(0)!.AliveCount);
     }
 
+    /// A one-shot under a transient entity keeps it while it plays, from before it attaches to
+    /// its last particle's death, and the entity goes after that; one that does not play on its
+    /// own is not playing.
+    [Fact]
+    public void AOneShotKeepsItsTransientEntityUntilItsLastParticleDies()
+    {
+        ParticleResources.RegisterAll();
+
+        using Scene scene = new Scene();
+        ParticleEffectComponentManager manager =
+            scene.AddSystem<ParticleEffectComponentManager>();
+        TransientComponentManager transients = scene.AddSystem<TransientComponentManager>();
+        EntityHandle root = scene.CreateEntity("Hit");
+        EntityHandle sparks = scene.CreateEntity("Sparks");
+        scene.SetParent(sparks, root);
+        _ = transients.Add(root);
+
+        ParticleEffectResource resource = new ParticleEffectResource();
+        ParticleSystem system = resource.Effect.AddSystem(64);
+        system.Emitter.Mode = EmissionMode.Burst;
+        system.Emitter.BurstCount = 8;
+        system.Emitter.Duration = 0.5f;
+        system.Emitter.Looping = false;
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(0.5f, 0.5f);
+        manager.Add(sparks).EffectAsset.SetDirect(resource);
+
+        IScenePlayback playback = manager.AsPlayback;
+        Assert.True(playback.IsPlaying(sparks), "set to play, not attached yet");
+
+        scene.Update(0.25f);
+        Assert.True(scene.IsValid(root));
+        scene.Update(0.25f);
+        Assert.True(scene.IsValid(root), "the sparks still live");
+        for (int i = 0; (i < 8) && scene.IsValid(root); i++)
+        {
+            scene.Update(0.25f);
+        }
+
+        Assert.False(scene.IsValid(root));
+
+        EntityHandle held = scene.CreateEntity("Held");
+        ref ParticleEffectComponent quiet = ref manager.Add(held);
+        quiet.AutoPlay = false;
+        quiet.EffectAsset.SetDirect(resource);
+        Assert.False(playback.IsPlaying(held));
+    }
+
     /// An effect on an entity made and placed this frame, the way a spawned prefab is, fires
     /// its one-shot burst where the entity IS: the simulation runs once the transforms are
     /// final, not before, when a new entity's world position still reads the origin.

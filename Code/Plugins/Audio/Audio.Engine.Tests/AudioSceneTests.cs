@@ -40,6 +40,31 @@ public sealed class AudioSceneTests
         Assert.Equal(0ul, play.Audio.SceneGroup);
     }
 
+    /// A sound that does not loop keeps a transient entity above it while its voice plays, and
+    /// the entity goes once the voice has ended.
+    [Fact]
+    public void ASoundKeepsItsTransientEntityUntilItEnds()
+    {
+        using AudioPlayScene play = new AudioPlayScene();
+        TransientComponentManager transients = play.Scene.AddSystem<TransientComponentManager>();
+        AudioClip clip = AudioPlayScene.AddClip(0.25f);
+        EntityHandle root = play.Scene.CreateEntity("hit");
+        _ = transients.Add(root);
+        EntityHandle sound = play.AddSource(clip, new Float3(0.0f, 0.0f, 0.0f), loop: false);
+        play.Scene.SetParent(sound, root);
+        play.Start();
+
+        Assert.True(play.Audio.AsPlayback!.IsPlaying(sound));
+        play.Frame(0.1f);
+        Assert.True(play.Scene.IsValid(root));
+        for (int i = 0; (i < 20) && play.Scene.IsValid(root); i++)
+        {
+            play.Frame(0.1f);
+        }
+
+        Assert.False(play.Scene.IsValid(root));
+    }
+
     /// A source that goes while the scene plays (its entity destroyed, or the component taken off)
     /// stops its voice then, not at the scene's end.
     [Fact]

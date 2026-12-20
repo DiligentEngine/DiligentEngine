@@ -21,7 +21,7 @@ namespace Diligent.Engine.Audio;
 /// The tick runs after the transforms are final: it plays what activation armed, syncs each live
 /// voice's position and velocity, reaps the finished one shots, works out the listener pose, and
 /// settles the reverb.
-public sealed class AudioSceneSystem : SceneSystem, IAudioReleaser
+public sealed class AudioSceneSystem : SceneSystem, IAudioReleaser, IScenePlayback
 {
     /// The cue variant selection, one sequence per scene.
     private Core.Random m_cueRandom = new Core.Random();
@@ -241,11 +241,20 @@ public sealed class AudioSceneSystem : SceneSystem, IAudioReleaser
         }
     }
 
+    public override IScenePlayback AsPlayback => this;
+
+    /// Whether the source's voice is playing, or a looping one waits for a voice to come free.
     public bool IsPlaying(EntityHandle entity)
     {
         AudioSourceComponentManager? sources = Sources();
-        return (sources != null) && sources.Has(entity) && (m_engine != null)
-            && m_engine.IsPlaying(sources.Get(entity).Voice);
+        if ((sources == null) || !sources.Has(entity))
+        {
+            return false;
+        }
+
+        ref readonly AudioSourceComponent component = ref sources.Get(entity);
+        return component.AwaitingVoice
+            || ((m_engine != null) && m_engine.IsPlaying(component.Voice));
     }
 
     /// Swaps the source's clip to the resource with this id, bound through the manager the scene was

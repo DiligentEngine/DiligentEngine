@@ -46,6 +46,9 @@ public abstract class SceneSystem
     /// rest.
     public virtual ISceneSurfaceQuery? AsSurfaceQuery => null;
 
+    /// And for one whose components play and end (IScenePlayback); null for the rest.
+    public virtual IScenePlayback? AsPlayback => null;
+
     /// And for a component manager with networked state of its own (IReplicatedStateSource); null
     /// for the rest.
     public virtual IReplicatedStateSource? AsReplicatedStateSource => null;

@@ -19,7 +19,8 @@ namespace Particles;
 /// It advances every instance in the animation phase, before extraction, and then packs what
 /// is alive into render data when its scene's turn to extract comes.
 public sealed class ParticleEffectComponentManager
-    : ResourceBindingComponentManager<ParticleEffectComponent>, IRenderDataProvider
+    : ResourceBindingComponentManager<ParticleEffectComponent>, IRenderDataProvider,
+    IScenePlayback
 {
     /// The most point lights ONE light mode system contributes in a frame.
     ///
@@ -160,11 +161,29 @@ public sealed class ParticleEffectComponentManager
         }
     }
 
-    /// True while the effect is still emitting or still has live particles.
+    public override IScenePlayback AsPlayback => this;
+
+    /// True while the effect is still emitting or still has live particles, and while one set to
+    /// play has not attached yet (its effect still loading), so a transient entity spawned with it
+    /// is not taken for finished before it starts. An effect that failed to load has ended.
     public bool IsPlaying(EntityHandle entity)
     {
-        ParticleEffectInstance? instance = Instance(entity);
-        return (instance != null) && !instance.IsFinished;
+        if (!Has(entity))
+        {
+            return false;
+        }
+
+        ref readonly ParticleEffectComponent component = ref Get(entity);
+        if (component.Instance != null)
+        {
+            return !component.Instance.IsFinished;
+        }
+
+        bool willPlay = (component.PlayRequest == ParticlePlayRequest.Play)
+            || ((component.PlayRequest == ParticlePlayRequest.None) && component.AutoPlay);
+        return willPlay && (component.EffectAsset.HasValue
+            || ((component.EffectAsset.Id != Guid.Empty)
+                && (component.EffectAsset.State != Diligent.Resource.ResourceState.Failed)));
     }
 
     /// Attaches a resource for its RENDER RESOURCES only, without re cloning the effect.

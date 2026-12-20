@@ -17,6 +17,15 @@ public interface IStaticGeometrySource
     void CollectStaticGeometry(Scene scene, AABB bounds, float detail, List<Float3> outTriangles);
 }
 
+/// A system whose components play and then end (particles: an effect that runs out; audio: a sound
+/// that is not looping), so a transient entity can tell when everything under it has finished.
+public interface IScenePlayback
+{
+    /// Whether entity has a component of this system that is playing, or that is set to play and
+    /// has not started yet (its content still loading). False when it has none, or it has ended.
+    bool IsPlaying(EntityHandle entity);
+}
+
 /// What a ray found on a solid surface, in world space.
 public struct SceneRayHit
 {
