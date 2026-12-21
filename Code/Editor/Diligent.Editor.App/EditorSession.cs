@@ -112,7 +112,8 @@ public struct EditorSessionOpenOptions
     /// ProjectScaffold.NewProjectLanguages).
     public IReadOnlyList<string>? ScaffoldLanguages;
 
-    /// Seed the starter content into a project this open created.
+    /// Seed the starter content into a project this open created, or one opened with no default
+    /// scene yet (the launcher's New Project, which applies the game template first).
     public bool Seed;
 
     /// Hears how many source assets the open's scan has read, as it reads them. BORROWED: for the
@@ -281,6 +282,16 @@ public sealed class EditorSession : IDisposable
         }
 
         EditorProject project = m_project;
+
+        // A project made just before this open (the launcher's New Project applies the template,
+        // then opens it) has no default scene yet: seeded when asked, as a scaffold this open made
+        // is. One with a default scene is not new, whatever the options say.
+        if (options.Seed && !seed && (project.Settings.DefaultSceneId == Guid.Empty)
+            && (project.Settings.DefaultScene.Length == 0))
+        {
+            seed = true;
+        }
+
         if (options.Restamp && project.SaveSettings().IsError)
         {
             GlobalLogger.Log(LogLevel.Warning,

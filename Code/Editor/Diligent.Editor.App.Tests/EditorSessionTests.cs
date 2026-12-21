@@ -97,6 +97,30 @@ public class EditorSessionTests
         Assert.Equal(EngineVersion.Version, Stamp(directory));
     }
 
+    /// A project made just before the open (the launcher's New Project applies the template, then
+    /// starts the editor with --seed) is seeded when asked, having no default scene yet; opened
+    /// again, with its default scene, it is not.
+    [Fact]
+    public void AProjectMadeBeforeTheOpenIsSeededWhenAsked()
+    {
+        using Bench bench = new Bench();
+        using EditorSession session = new EditorSession(bench.Services());
+        bench.Session = session;
+        string directory = bench.Scratch("scratch_editor_session_seed_made");
+        Assert.True(ProjectScaffold.Create(directory, "Made").IsOk);
+
+        EditorSessionOpenOptions options = new EditorSessionOpenOptions { Seed = true };
+        Assert.True(session.Open(directory, options));
+        Assert.True(bench.EventsAre("opened", "seed"));
+        bench.PumpUntilCookFinished();
+        session.Close();
+
+        bench.Events.Clear();
+        Assert.True(session.Open(directory, options));
+        Assert.True(bench.EventsAre("opened"));
+        session.Close();
+    }
+
     /// The engine version the manifest in `directory` is stamped with.
     private static string Stamp(string directory)
     {
@@ -107,8 +131,8 @@ public class EditorSessionTests
 
     /// A scaffold makes the bare folder a project under the name given; it seeds only when asked,
     /// the seed's manifest defaults saved and a cook asked for, the status naming the starter
-    /// content before the project's line; an open of a project already there never seeds, whatever
-    /// the options say.
+    /// content before the project's line; an open of a project that has a default scene never
+    /// seeds, whatever the options say.
     [Fact]
     public void AScaffoldMakesAProjectSeededOnlyWhenAskedAndOnlyWhenMade()
     {
