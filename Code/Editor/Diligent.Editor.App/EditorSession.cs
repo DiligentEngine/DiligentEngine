@@ -755,7 +755,7 @@ public sealed class EditorSession : IDisposable
             m_codeSweep = context.Tasks.Submit("Code sweep",
                 _ =>
                 {
-                    watch.Sweep(found);
+                    watch.Sweep(found, null);
                     return Result.Ok;
                 },
                 _ =>

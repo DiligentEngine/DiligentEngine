@@ -12,6 +12,10 @@
   every SDL host does; the launcher was run with it and the Projects and ProjectManager suites
   passed).
 
+- **The Code node** (`Specs/code-node.md`) on branch `code-node`: the game-package fix and the
+  code folders' tree model are built; next the panel's Code and Plugins nodes, their opening rule
+  and menu.
+
 ## Queued
 
 - **No reflection in the engine** (user 2026-12-20: the engine does not use C# reflection; it does
@@ -27,8 +31,6 @@
     (`FieldPropertySource`, `ReflectedFields`, `FieldJson`, `ComponentFieldAccess`, the plugin
     editor pages of Particles, Dialogue, Terrain, Physics and Audio, among others).
   The animatable property walk (Add Track) was moved onto the accessors on 2026-12-20.
-- **The Code node** in the Assets panel (`Specs/code-node.md`, approved 2026-12-15, not built).
-  Open: whether it also lists the project's plugin packages under `Plugins/`.
 - **Shipping** (`Specs/shipping.md`): S8 releases from CI, built 2026-12-21; the first release,
   v0.1.0-dev.837, is out. On Windows the launcher installed its editor and made a project, whose
   code did not restore: the engine's packages are on GitHub Packages, which asks every user for a

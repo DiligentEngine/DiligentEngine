@@ -9,7 +9,8 @@ namespace Diligent.Editor.Project;
 
 /// The watch on a project's code: Code/ and Plugins/, their .cs and .csproj files and each
 /// package's Plugin.xml, what a save in an outside editor or the editor's own changes. A build's
-/// output folders (bin/, obj/) are never walked: every build rewrites them.
+/// output folders (bin/, obj/) are never walked, since every build rewrites them, nor are hidden
+/// ones (.vs/, .idea/), which are tools' state.
 ///
 /// Two halves on two threads. Sweep walks the folders and is a worker's job (a task on the
 /// editor's watch lane), one sweep at a time. Note and Settled are the main thread's: changes are
@@ -30,18 +31,20 @@ public sealed class CodeWatch
     public CodeWatch(string projectDirectory)
     {
         NativeFileSystem files = new NativeFileSystem(projectDirectory);
-        m_source = new NativeChangeSource(files, IsBuildOutput);
+        m_source = new NativeChangeSource(files, IsSkipped);
         m_source.Track(ProjectLayout.CodeDir);
         m_source.Track(ProjectLayout.PluginsDir);
     }
 
     /// The code files changed since the last sweep (paths within the project) into
-    /// `outChanged`. A worker's call, never two at once.
-    public void Sweep(List<string> outChanged)
+    /// `outChanged`, and every file changed into `outFiles` when it is given (what the code folders'
+    /// tree follows). A worker's call, never two at once.
+    public void Sweep(List<string> outChanged, List<string>? outFiles)
     {
         ArgumentNullException.ThrowIfNull(outChanged);
         m_swept.Clear();
         _ = m_source.Poll(m_swept);
+        outFiles?.AddRange(m_swept);
         foreach (string path in m_swept)
         {
             if (IsCodeFile(path))
@@ -90,12 +93,13 @@ public sealed class CodeWatch
             || name.Equals("Plugin.xml", StringComparison.OrdinalIgnoreCase);
     }
 
-    /// A build's output folder, which the walk skips.
-    public static bool IsBuildOutput(string folder)
+    /// A folder the walk skips: a build's output, or a hidden one.
+    public static bool IsSkipped(string folder)
     {
         ArgumentNullException.ThrowIfNull(folder);
         string name = IoPath.GetFileName(folder);
         return name.Equals("bin", StringComparison.OrdinalIgnoreCase)
-            || name.Equals("obj", StringComparison.OrdinalIgnoreCase);
+            || name.Equals("obj", StringComparison.OrdinalIgnoreCase)
+            || name.StartsWith('.');
     }
 }

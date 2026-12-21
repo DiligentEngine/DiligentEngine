@@ -25,22 +25,26 @@ public sealed class CodeWatchTests
 
         // What was there is the baseline.
         List<string> changed = [];
-        watch.Sweep(changed);
+        watch.Sweep(changed, null);
         Assert.Empty(changed);
 
-        // A build's output, a file that is not code and a folder outside the code are not changes.
+        // A build's output, a tool's hidden folder, a file that is not code and a folder outside
+        // the code are not changes; every file inside the code is a file that changed.
         Write("Code/Game/Game.Engine/obj/Generated.cs", "rewritten");
         Write("Code/Game/Game.Engine/bin/Debug/Game.Engine.dll");
+        Write("Code/Game/.vs/State.cs");
         Write("Code/Game/notes.txt");
         Write("Sources/Level.xasset");
-        watch.Sweep(changed);
+        List<string> files = [];
+        watch.Sweep(changed, files);
         Assert.Empty(changed);
+        Assert.Equal(["Code/Game/notes.txt"], files);
 
         // A source file, a project file and a package's manifest are.
         Write("Code/Game/Game.Engine/Turret.cs", "edited");
         Write("Code/Game/Game.Engine/Game.Engine.csproj");
         Write("Plugins/Tools/Plugin.xml", "edited");
-        watch.Sweep(changed);
+        watch.Sweep(changed, null);
         changed.Sort(System.StringComparer.Ordinal);
         Assert.Equal(
         [

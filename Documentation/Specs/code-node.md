@@ -1,6 +1,6 @@
 # The Code node in the Assets panel
 
-**Status:** APPROVED 2026-12-15, not built.
+**Status:** APPROVED 2026-12-15; the open question decided 2026-12-21. Being built.
 
 ## The problem
 
@@ -20,7 +20,12 @@ preference says (the built-in page, VS Code or a command), and `CodeWatch` sweep
 
 - **A "Code" node beside "Content"** in the panel's tree, listing the folders and files under
   `Code/` as they are on disk, folders first. Build output and dot-folders (`bin/`, `obj/`, any
-  name starting with a dot) are not listed: the same skip rule as `CodeWatch`.
+  name starting with a dot) are not listed: the same skip rule as `CodeWatch`, which takes the
+  dot-folders on too. The game's own package is here (`Code/<Game>`, as the game template and the
+  samples lay it out).
+- **A "Plugins" node beside them** when the project has a `Plugins/` folder: the project's local
+  plugins, packages it carries that are not its game's code. The same tree, opening rule and menu
+  as the Code node.
 - **Opening a file:** a file an asset owns opens as that asset (its page, or its usual opener). Any
   other file opens where the Code Editor preference says, the same path a log line's file
   reference takes, so one rule covers both. The preference wins for every kind of file, a `.cs`
@@ -28,7 +33,8 @@ preference says (the built-in page, VS Code or a command), and `CodeWatch` sweep
 - **The node's menu:** Open, Open in Outside Editor (when the preference is the built-in editor),
   Reveal in File Manager, Copy Path.
 - **Kept in step with the disk:** the node refreshes from what `CodeWatch` finds, rather than
-  walking the folder a second time.
+  walking the folder a second time. The watch sees files, so a new folder shows once a file is
+  in it.
 - **MCP:** nothing new; `code_open` already opens a file by its `Code/...` path.
 
 ## Not in the first pass
@@ -37,13 +43,16 @@ Making, renaming, deleting or moving files from the node. A plain file operation
 project (a renamed `.csproj`, a moved part, a folder a package's manifest names), so those need
 rules of their own.
 
-## Open question
+## Decided
 
-Whether the node also lists the project's own plugin packages under `Plugins/`, which are code
-too and which `CodeWatch` already sweeps.
+- **Plugins/ is a node of its own** (2026-12-21), shown when the folder is there: `Code/` holds the
+  game's code and `Plugins/` the project's local plugins, two things, as Content is apart from
+  Code. Building this found that Add Native Code and `plugin_scaffold` looked for the game's
+  package at `Plugins/<Game>`, by an id taken from the project's name; the game's package is now
+  the project's package under `Code/`, whatever its id.
 
 ## Steps
 
-1. The code folder's tree as a model (folders, files, the skip rule, refreshed from the watch's
+1. The code folders' trees as a model (folders, files, the skip rule, refreshed from the watch's
    changes), with tests.
-2. The panel's node, its opening rule and its menu, with tests through the panel.
+2. The panel's nodes, the opening rule and the menu, with tests through the panel.
