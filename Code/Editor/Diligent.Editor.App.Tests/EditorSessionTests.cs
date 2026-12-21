@@ -9,6 +9,7 @@ using Diligent.Core.IO;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.Engine.DefaultApp;
+using Diligent.Engine.Project;
 using Diligent.Graphics;
 using Diligent.GUI;
 using Diligent.Pipeline.Core;
@@ -70,6 +71,38 @@ public class EditorSessionTests
         Assert.False(bench.Cook.IsReady);
         Assert.Empty(bench.Events);
         Assert.Empty(bench.Projects.Entries.Entries);
+    }
+
+    /// Restamp, which the launcher's open gate asks for with --restamp, stamps an older engine's
+    /// project with this engine as it opens; an open without it keeps the stamp it found.
+    [Fact]
+    public void ARestampedOpenStampsTheProjectWithThisEngine()
+    {
+        using Bench bench = new Bench();
+        using EditorSession session = new EditorSession(bench.Services());
+        bench.Session = session;
+        string directory = bench.Scratch("scratch_editor_session_restamp");
+        Assert.True(ProjectScaffold.Create(directory, "Older").IsOk);
+        string manifest = CorePath.Join(directory, "Project.xml");
+        string text = System.IO.File.ReadAllText(manifest);
+        System.IO.File.WriteAllText(manifest,
+            text.Replace(EngineVersion.Version, "0.0.1", StringComparison.Ordinal));
+
+        Assert.True(session.Open(directory));
+        session.Close();
+        Assert.Equal("0.0.1", Stamp(directory));
+
+        Assert.True(session.Open(directory, new EditorSessionOpenOptions { Restamp = true }));
+        session.Close();
+        Assert.Equal(EngineVersion.Version, Stamp(directory));
+    }
+
+    /// The engine version the manifest in `directory` is stamped with.
+    private static string Stamp(string directory)
+    {
+        ProjectSettings settings = new ProjectSettings();
+        Assert.True(ProjectRegistry.ProbeProject(directory, settings).IsOk);
+        return settings.EngineVersion;
     }
 
     /// A scaffold makes the bare folder a project under the name given; it seeds only when asked,
@@ -534,7 +567,7 @@ public class EditorSessionTests
         {
             Id = "four_parts",
             Version = "1.0",
-            EngineVersion = Engine.Project.EngineVersion.Version,
+            EngineVersion = EngineVersion.Version,
         };
 
         foreach (PluginPartKind kind in Enum.GetValues<PluginPartKind>())

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Collections.Generic;
 using System.Text;
 using Diligent.Core.IO;
@@ -207,6 +208,49 @@ public sealed class EditorRegistryTests
         Assert.True(FileSystem.DeleteFile(CorePath.Join(final, EditorInfo.ExecutableFile)));
         Assert.True(FileSystem.DeleteFile(CorePath.Join(beta, EditorInfo.ExecutableFile)));
         Assert.Equal(older, registry.Newest()!.Root);
+    }
+
+    /// The launcher an editor hands back to: the one --launcher named, else the one that ran
+    /// last, else the one at the install's root (a packed editor), else the one built in it (a
+    /// checkout); each only when it is there.
+    [Fact]
+    public void AnEditorFindsTheLauncherThatStartedItElseTheLastElseItsInstalls()
+    {
+        string root = Scratch("scratch_launcher_location");
+        EditorRegistry registry = new EditorRegistry(CorePath.Join(root, EditorRegistry.FileName));
+        string install = CorePath.Join(root, "Install");
+        string data = CorePath.Join(install, "Data");
+        Assert.True(FileSystem.CreateDirectory(data));
+        Assert.False(LauncherLocation.Find(string.Empty, registry, data, out string found));
+        Assert.Equal(string.Empty, found);
+
+        // Built in the checkout, debug before release.
+        string release = CorePath.Join(install, string.Create(CultureInfo.InvariantCulture,
+            $"Bin/bin/{LauncherLocation.ExecutableName}/release/{LauncherLocation.ExecutableFile}"));
+        Assert.True(WriteMade(release, "#!/bin/sh\n"u8.ToArray()));
+        Assert.True(LauncherLocation.Find(string.Empty, registry, data, out found));
+        Assert.Equal(release, found);
+
+        // At the install's root, before one built in it.
+        string beside = CorePath.Join(install, LauncherLocation.ExecutableFile);
+        Assert.True(WriteMade(beside, "#!/bin/sh\n"u8.ToArray()));
+        Assert.True(LauncherLocation.Find(string.Empty, registry, data, out found));
+        Assert.Equal(beside, found);
+
+        // The one that ran last, before the install's.
+        string last = CorePath.Join(CorePath.Join(root, "Last"), LauncherLocation.ExecutableFile);
+        Assert.True(WriteMade(last, "#!/bin/sh\n"u8.ToArray()));
+        Assert.True(registry.RecordLauncher(last).IsOk);
+        Assert.True(LauncherLocation.Find(string.Empty, registry, data, out found));
+        Assert.Equal(last, found);
+
+        // The one named, before all; one named that is not there is passed over.
+        string named = CorePath.Join(CorePath.Join(root, "Named"), LauncherLocation.ExecutableFile);
+        Assert.True(LauncherLocation.Find(named, registry, data, out found));
+        Assert.Equal(last, found);
+        Assert.True(WriteMade(named, "#!/bin/sh\n"u8.ToArray()));
+        Assert.True(LauncherLocation.Find(named, registry, data, out found));
+        Assert.Equal(named, found);
     }
 
     /// A packed editor in `root`/`name`: editor.json holding `json`, and an executable beside it.

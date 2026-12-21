@@ -37,8 +37,7 @@ namespace Diligent.Editor.App;
 /// Console in it (AssetsView, LogView), the pages in it (EditorPages), its menu bar (ActionMenuBar)
 /// and keys (ActionShortcuts), the open project (EditorSession), export (EditorExport), asset
 /// creation (EditorAssetCreation), files imported (AssetImport, reviewed in ImportWindow), the MCP
-/// host (EditorMcpService), the project manager over the window while no project is open
-/// (ProjectManagerMode) and the editor-wide actions (EditorAppActions). Underneath are the
+/// host (EditorMcpService) and the editor-wide actions (EditorAppActions). Underneath are the
 /// EditorContext and the services from Editor.Core and Editor.Project, and the EMBEDDED runtime
 /// every scene, preview and Game tab is hosted in: the same DefaultApplication the player runs.
 ///
@@ -107,9 +106,6 @@ public sealed class EditorApplication : IApplication, IDisposable
 
     /// The open project.
     private readonly EditorSession m_session;
-
-    /// The project manager while no project is open.
-    private readonly ProjectManagerMode m_managerMode;
 
     /// Screenshots of the editor's windows: --screenshot, editor_screenshot, View > Screenshot.
     private readonly EditorWindowCapture m_windowCapture = new EditorWindowCapture();
@@ -206,10 +202,6 @@ public sealed class EditorApplication : IApplication, IDisposable
 
     private EditorMcpService? m_mcp;
 
-    /// The Samples tab's network and where the release's files come from (--release-files); let
-    /// go after the manager, which cancels its requests as it goes.
-    private readonly ReleaseAccess m_release;
-
     /// The window's focus listener's token (0: none), which has Content/ looked at on a return.
     private uint m_focusListener;
 
@@ -238,7 +230,6 @@ public sealed class EditorApplication : IApplication, IDisposable
         m_pageServices = new AssetPageServicesSource(PageServices);
         m_codeLanguages = new CodeLanguages(ReadDataText);
         m_projectManager = new ProjectManagerController(m_projects);
-        m_release = new ReleaseAccess(config.ReleaseFiles);
 
         // Thumbnails are reachable from the constructor on: the registration block, where each
         // domain folds its thumbnail generator in, runs before the project opens.
@@ -317,7 +308,6 @@ public sealed class EditorApplication : IApplication, IDisposable
         });
         m_creation = new EditorAssetCreation(CreationServices());
         m_session = new EditorSession(SessionServices());
-        m_managerMode = new ProjectManagerMode(ManagerModeServices());
     }
 
     public EditorContext Context => m_context;
@@ -349,9 +339,6 @@ public sealed class EditorApplication : IApplication, IDisposable
     public EditorAssetCreation AssetCreation => m_creation;
 
     public EditorSession Session => m_session;
-
-    /// The project manager's part.
-    public ProjectManagerMode ManagerMode => m_managerMode;
 
     /// Null until StartParts.
     public EditorExport? Export => m_export;
@@ -468,37 +455,35 @@ public sealed class EditorApplication : IApplication, IDisposable
 
         BuildMenus();
 
-        if (m_config.StartInProjectManager)
+        string name = new string(CorePath.Filename(m_config.ProjectDirectory));
+        ReportStartup(string.Create(CultureInfo.InvariantCulture, $"Opening {name}"), 0.64f);
+        EditorSessionOpenOptions options = new EditorSessionOpenOptions
         {
-            ReportStartup("Opening the project manager", 0.80f);
-            m_managerMode.Enter();
-        }
-        else
-        {
-            string name = new string(CorePath.Filename(m_config.ProjectDirectory));
-            ReportStartup(string.Create(CultureInfo.InvariantCulture, $"Opening {name}"), 0.64f);
-            EditorSessionOpenOptions options = new EditorSessionOpenOptions
+            // The scan's count is not known ahead, so the bar closes on 0.70 without reaching
+            // it; every hundredth asset is enough to keep the splash moving.
+            OnScanned = count =>
             {
-                // The scan's count is not known ahead, so the bar closes on 0.70 without reaching
-                // it; every hundredth asset is enough to keep the splash moving.
-                OnScanned = count =>
+                if ((count % 100) != 0)
                 {
-                    if ((count % 100) != 0)
-                    {
-                        return;
-                    }
+                    return;
+                }
 
-                    float done = (float)count / (count + 2000);
-                    ReportStartup(string.Create(CultureInfo.InvariantCulture,
-                        $"Opening {name}: reading assets ({count} so far)"), 0.64f + (0.06f * done));
-                },
+                float done = (float)count / (count + 2000);
+                ReportStartup(string.Create(CultureInfo.InvariantCulture,
+                    $"Opening {name}: reading assets ({count} so far)"), 0.64f + (0.06f * done));
+            },
 
-                // A command line's bare folder becomes a project.
-                Scaffold = true,
-                ScaffoldName = m_config.ProjectName,
-                Seed = m_config.SeedOnScaffold,
-            };
-            _ = m_session.Open(m_config.ProjectDirectory, options);
+            // A command line's bare folder becomes a project.
+            Scaffold = true,
+            ScaffoldName = m_config.ProjectName,
+            Seed = m_config.SeedOnScaffold,
+            Restamp = m_config.Restamp,
+        };
+        if (!m_session.Open(m_config.ProjectDirectory, options))
+        {
+            // Not opened (the log says why): the editor never runs without a project, so the
+            // launcher, which lists them, takes over.
+            HandBack();
         }
 
         // Ready: the splash goes and the main window (created hidden) comes up.
@@ -587,10 +572,6 @@ public sealed class EditorApplication : IApplication, IDisposable
 
         // What a file dropped on it does, which editor_drop does too.
         mcpServices.DropFiles = DropForTools;
-
-        // host_info's screen: the manager over the window, or the editor's frame.
-        mcpServices.Screen = outScreen =>
-            outScreen.Append(m_window.ShowsScreen ? "projectManager" : "editor");
 
         // The dock's layout tools, over its controller, and the action bridge, its unattended calls
         // refusing the window root's modal windows (both outlive the host, which stops first; a
@@ -702,20 +683,13 @@ public sealed class EditorApplication : IApplication, IDisposable
             ImportWindowMade);
 
     /// Files dropped on the main window (from the operating system, or editor_drop): imported into
-    /// the group the Assets panel shows (else the top). On the project manager, a folder opens its
-    /// project (or the status says it holds none). False with `outError` when no project is open
-    /// and the manager is not shown.
+    /// the group the Assets panel shows (else the top). False with `outError` when no project is
+    /// open.
     [RequiresUnreferencedCode("The importers' settings are read by reflection.")]
     public bool DropFiles(IReadOnlyList<string> paths, out string outError)
     {
         outError = string.Empty;
         EditorProject? project = m_session.Project;
-        if ((project == null) && (m_managerMode.View != null) && m_window.ShowsScreen)
-        {
-            // A folder dropped on the manager opens its project.
-            return m_managerMode.View.OpenDropped(paths);
-        }
-
         if (project == null)
         {
             outError = "no project is open";
@@ -791,12 +765,6 @@ public sealed class EditorApplication : IApplication, IDisposable
         {
             // A waiting agent call is answered here: tools touch main-thread state.
             m_mcp?.Pump();
-
-            // --release-files <folder>: before the client asks again.
-            m_release.Pump();
-
-            // The Samples tab's fetches and downloads, which go on while a project is open.
-            m_managerMode.Tick();
         }
 
         // The embedded runtime's frame first (per-scene fixed steps in BeginFrame, physics
@@ -1035,12 +1003,6 @@ public sealed class EditorApplication : IApplication, IDisposable
         m_assetPicker?.Detach();
         m_assetPicker = null;
 
-        // Its dialogs closed, while the window is there.
-        m_managerMode.Detach();
-        m_managerMode.View?.Detach();
-
-        // After the manager, which cancels its requests as it goes.
-        m_release.Dispose();
         m_palette?.Close();
         m_palette = null;
 
@@ -1085,7 +1047,6 @@ public sealed class EditorApplication : IApplication, IDisposable
     public void Dispose()
     {
         m_session.Dispose();
-        m_release.Dispose();
     }
 
     /// A file of the editor's data root as text (a code language's), for CodeLanguages.
@@ -1378,43 +1339,6 @@ public sealed class EditorApplication : IApplication, IDisposable
 
         // The Project page shows the settings: filled again at the next frame.
         services.OnSettingsChanged = () => m_home?.MarkChanged();
-        return services;
-    }
-
-    /// The project manager over the main window: its dialogs the shell's, the recent projects saved
-    /// as its list changes.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
-    private ProjectManagerModeServices ManagerModeServices()
-    {
-        ProjectManagerModeServices services = new ProjectManagerModeServices
-        {
-            Projects = m_projectManager,
-            Session = m_session,
-            Pages = m_pages,
-            Root = () => m_window.Root,
-            Dialogs = ShellDialogs,
-            ShowScreen = screen => m_window.ShowScreen(screen),
-            LoadMarkup = path => m_window.LoadMarkup(path),
-            StoreChanged = () => m_projectsFile.Save(m_projects),
-        };
-
-        // The Samples tab downloads over https, with the system's roots.
-        services.Http = () => m_release.Client();
-
-        // The editor's MCP host serves the manager too (its project tools refusing), when enabled.
-        services.Shown = () =>
-        {
-            if ((m_mcp != null) && (m_session.Project == null))
-            {
-                _ = m_mcp.EnsureRunning();
-            }
-        };
-        if (m_config.ReleaseFiles.Length > 0)
-        {
-            services.ReleaseFile = m_release.FileUrl;
-            services.OpenOnSamples = true;
-        }
-
         return services;
     }
 
@@ -2067,8 +1991,74 @@ public sealed class EditorApplication : IApplication, IDisposable
             paths.Add(file.Path);
         }
 
-        // With no project and no manager, a drop does nothing.
+        // With no project, a drop does nothing.
         _ = DropFiles(paths, out _);
+    }
+
+    /// File > Close Project: the unsaved pages asked about, then the launcher started and the
+    /// editor gone, since the editor never runs without a project. With no launcher to go to, the
+    /// project stays open and the editor says so; with no Launch (a headless run), nothing.
+    private void CloseProject()
+    {
+        if (m_config.Launch == null)
+        {
+            return;
+        }
+
+        if (!FindLauncher(out string launcher))
+        {
+            m_context.Notify(NoticeKind.Error,
+                "No launcher was found to go back to; File > Exit closes the editor.");
+            return;
+        }
+
+        _ = m_pages.ConfirmUnsavedThen("Save All and Close", "Close Without Saving",
+            () => Later(() => StartLauncher(launcher)));
+    }
+
+    /// The launcher started and the editor gone, when no project opened; with no launcher found,
+    /// the editor stays and says so. Nothing with no Launch (a headless run).
+    private void HandBack()
+    {
+        if (m_config.Launch == null)
+        {
+            return;
+        }
+
+        if (!FindLauncher(out string launcher))
+        {
+            m_context.Notify(NoticeKind.Error,
+                "No project is open and no launcher was found to open one in.");
+            return;
+        }
+
+        StartLauncher(launcher);
+    }
+
+    /// The launcher this editor hands back to (LauncherLocation.Find): the one that started it,
+    /// else the one that ran last, else the one beside this install.
+    private bool FindLauncher(out string launcher)
+    {
+        string editors = (m_config.EditorsPath.Length > 0)
+            ? m_config.EditorsPath
+            : EditorRegistry.DefaultPath();
+        return LauncherLocation.Find(m_config.LauncherPath, new EditorRegistry(editors),
+            m_config.DataRoot, out launcher);
+    }
+
+    /// `launcher` started, then the editor exits; when it does not start, the editor stays and
+    /// says so.
+    private void StartLauncher(string launcher)
+    {
+        if (!m_config.Launch!(launcher, []))
+        {
+            m_context.Notify(NoticeKind.Error, string.Create(CultureInfo.InvariantCulture,
+                $"The launcher ({launcher}) did not start."));
+            return;
+        }
+
+        GlobalLogger.Log(LogLevel.Information, $"Editor: handed back to {launcher}");
+        m_host?.RequestExit();
     }
 
     /// Exits once the unsaved pages are saved or let go; true when nothing needed asking (the
@@ -2091,12 +2081,8 @@ public sealed class EditorApplication : IApplication, IDisposable
             Exit = () => ConfirmExit(),
         };
 
-        // Back to the project manager: only when it launched the editor (a project given on the
-        // command line keeps its one project; Exit is the way out).
-        if (m_config.StartInProjectManager)
-        {
-            file.CloseProject = () => m_managerMode.CloseProject();
-        }
+        // Back to the launcher, which lists the projects: the editor always has one.
+        file.CloseProject = CloseProject;
 
         EditorAppActions.RegisterFileActions(actions, file);
         EditorAppActions.RegisterEditActions(actions, new EditActions

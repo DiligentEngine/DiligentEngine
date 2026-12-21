@@ -99,13 +99,20 @@ public sealed class EditorInfo
 
     /// The editor built in the checkout at `checkout` (debug first) into `executable`; false when
     /// none is.
-    public static bool FindCheckoutBuild(string checkout, out string executable)
+    public static bool FindCheckoutBuild(string checkout, out string executable) =>
+        FindCheckoutBuild(checkout, ExecutableName, out executable);
+
+    /// The program `name` (a tool's project name, such as Diligent.Tools.Launcher) built in the
+    /// checkout at `checkout`, debug before release; false when it is built in neither.
+    public static bool FindCheckoutBuild(string checkout, string name, out string executable)
     {
         ArgumentNullException.ThrowIfNull(checkout);
+        ArgumentNullException.ThrowIfNull(name);
+        string file = OperatingSystem.IsWindows() ? name + ".exe" : name;
         foreach (string configuration in CheckoutConfigurations)
         {
             string path = CorePath.Join(checkout, string.Create(CultureInfo.InvariantCulture,
-                $"Bin/bin/{ExecutableName}/{configuration}/{ExecutableFile}"));
+                $"Bin/bin/{name}/{configuration}/{file}"));
             if (FileSystem.FileExists(path))
             {
                 executable = path;

@@ -36,8 +36,9 @@ public struct EditorMcpHostConfig
 /// The editor's MCP host. It serves the engine surface every host serves (EngineTools, pointed at the
 /// editor's LIVE project: one content database, one writer) plus this host's own host_info, over
 /// localhost HTTP and SSE behind a bearer token, and is pumped ONCE PER FRAME on the main thread, so a
-/// tool may touch anything the editor owns. It lives for one open project, or for the project manager
-/// with none (the project's tools then refuse, as the stdio host's do before project_open): the
+/// tool may touch anything the editor owns. It lives for one open project, or with none when a
+/// project did not open (the project's tools then refuse, as the stdio host's do before
+/// project_open): the
 /// application starts it once the project's services are up and stops it before they go. The token is
 /// also written to a file beside the editor's settings, so a local agent configures itself.
 public sealed class EditorMcpHost : IDisposable
@@ -86,17 +87,6 @@ public sealed class EditorMcpHost : IDisposable
         {
             outState.Set("kind", JsonValue.MakeString("editor"));
             EditorProject? project = m_session.Project;
-            StringBuilder screen = new StringBuilder();
-            if (Screen != null)
-            {
-                Screen(screen);
-            }
-            else
-            {
-                _ = screen.Append((project == null) ? "projectManager" : "editor");
-            }
-
-            outState.Set("screen", JsonValue.MakeString(screen.ToString()));
             outState.Set("projectOpen", JsonValue.MakeBool(project != null));
             if (project != null)
             {
@@ -111,10 +101,6 @@ public sealed class EditorMcpHost : IDisposable
     /// Told of each tools/call as it starts running, finishes or is abandoned, so the application
     /// can show the agent's activity.
     public System.Action<ToolCallReport>? OnCall { get; set; }
-
-    /// What the editor shows, for host_info: "projectManager" or "editor". Null: the project manager
-    /// without a project, the editor with one.
-    public System.Action<StringBuilder>? Screen { get; set; }
 
     public bool IsRunning => m_http.IsRunning;
 

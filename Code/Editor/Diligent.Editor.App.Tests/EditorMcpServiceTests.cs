@@ -217,9 +217,6 @@ public class EditorMcpServiceTests
         Assert.Equal(string.Empty, bench.Preference.Token);
         Assert.False(bench.HasEvent("addTools"));
 
-        // Nor in the project manager.
-        Assert.False(service.EnsureRunning());
-        Assert.False(service.IsRunning);
         bench.Preference.Enabled = true;
 
         // No log capture: log_read would have nothing to serve, so the host does not start.
@@ -525,7 +522,7 @@ public class EditorMcpServiceTests
         using EditorMcpService service = new EditorMcpService(services);
 
         // Not enabled, no host: the user never asked for one.
-        Assert.False(service.EnsureRunning());
+        Assert.False(service.Start(null));
         Assert.False(service.IsRunning);
 
         // The user's Start (the MCP panel's) runs it whatever the preference says; their Stop
@@ -541,7 +538,7 @@ public class EditorMcpServiceTests
         Assert.True(service.IsStopHeld);
         Assert.Equal(0, service.Port);
         Assert.Equal(string.Empty, service.ConnectCommand());
-        Assert.False(service.EnsureRunning());
+        Assert.False(service.Start(null));
 
         // The preferences changed, and they say off.
         service.Restart(null);
@@ -556,12 +553,8 @@ public class EditorMcpServiceTests
         service.Activity.Clear();
 
         services.ForceEnabled = true;
-        Assert.True(service.EnsureRunning());
+        Assert.True(service.Start(null));
         Assert.Equal(port, service.Host!.BoundPort);
-
-        EditorMcpHost host = service.Host;
-        Assert.True(service.EnsureRunning());
-        Assert.Same(host, service.Host);
 
         string guidArgument = string.Create(CultureInfo.InvariantCulture,
             $"{{\"guid\":\"{Guid.NewGuid()}\"}}");
@@ -605,7 +598,6 @@ public class EditorMcpServiceTests
 
         JsonValue infoPayload = Payload(info);
         Assert.False(infoPayload.Get("host")!.Get("projectOpen")!.AsBool());
-        Assert.Equal("projectManager", infoPayload.Get("host")!.Get("screen")!.AsString());
         Assert.Null(infoPayload.Get("host")!.Get("projectName"));
 
         // The project's tools refuse, naming the fix; nothing was asked to open.
@@ -660,7 +652,7 @@ public class EditorMcpServiceTests
 
         // The user's Stop holds even over --mcp.
         service.StopByUser();
-        Assert.False(service.EnsureRunning());
+        Assert.False(service.Start(null));
         Assert.True(PortIsFree(port));
     }
 

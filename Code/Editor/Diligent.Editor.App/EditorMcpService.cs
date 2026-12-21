@@ -105,10 +105,6 @@ public sealed class EditorMcpServiceServices
     /// The tools the application adds over its other parts (the dock's layout tools, the action
     /// bridge), called on every start.
     public System.Action<McpServer>? AddTools { get; set; }
-
-    /// What the editor shows, for host_info: "projectManager" or "editor"; null: from whether a
-    /// project is open.
-    public System.Action<StringBuilder>? Screen { get; set; }
 }
 
 /// The editor's MCP host over the open project, out of the application. It starts when a project
@@ -180,12 +176,6 @@ public sealed class EditorMcpService : IDisposable
     /// The build identity host_info reports: the executable's write time (the About box shows the
     /// same).
     public static string BuildStamp() => Engine.Project.EngineVersion.BuildStamp();
-
-    /// The host for the project manager, with no project: started when enabled and none runs, so
-    /// showing the manager again never restarts one. False when it is not enabled, or could not
-    /// listen.
-    [RequiresUnreferencedCode("The tool surface reads assets, settings and scenes by reflection.")]
-    public bool EnsureRunning() => IsRunning || Start(null);
 
     /// Starts the host over `project` when the preference, the command line or the user's own Start
     /// asks for it and the user's Stop does not hold, stopping a running one first: false when none
@@ -303,11 +293,6 @@ public sealed class EditorMcpService : IDisposable
                     $"MCP: {report.Tool} {(report.IsError ? "failed" : "done")}"));
             }
         };
-
-        if (m_services.Screen != null)
-        {
-            m_host.Screen = outScreen => m_services.Screen?.Invoke(outScreen);
-        }
 
         // This host's live additions: the pages, over the same open and close paths the tabs take.
         PageToolSeams pages = new PageToolSeams

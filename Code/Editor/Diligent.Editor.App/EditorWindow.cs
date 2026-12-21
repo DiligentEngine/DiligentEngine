@@ -39,9 +39,6 @@ public sealed class EditorWindow : IDisposable
 
     private ToastHost? m_toasts;
 
-    /// Over the window in place of the frame while shown (the project manager).
-    private Node? m_screen;
-
     /// Over the frame's items.
     private EditorStatusBar? m_status;
 
@@ -62,9 +59,6 @@ public sealed class EditorWindow : IDisposable
     /// The status bar: its message, the job running, the agent; null with no interface. The
     /// window's.
     public EditorStatusBar? StatusBar => m_status;
-
-    /// A screen shows in place of the frame.
-    public bool ShowsScreen => m_screen != null;
 
     /// The keys the satellite libraries' widgets need, which a host binds once for its GUI (as it
     /// adds their sheets): the code editor's Return, Backspace, arrows and the rest are bound in
@@ -202,24 +196,6 @@ public sealed class EditorWindow : IDisposable
     /// The status bar's message.
     public void SetStatus(string message) => m_status?.SetMessage(message);
 
-    /// A screen over the whole window in place of the frame (the project manager); null puts the
-    /// frame back. Nothing with no interface.
-    public void ShowScreen(Node? screen)
-    {
-        if ((m_look.Root == null) || (m_frame == null))
-        {
-            return;
-        }
-
-        m_screen?.RemoveFromParent();
-        m_screen = screen;
-        m_frame.Displayed = m_screen == null;
-        if (m_screen != null)
-        {
-            m_look.Root.AddChild(m_screen);
-        }
-    }
-
     /// A frame's node by its id (the dock's host, the status bar's items); null when none is. The
     /// tree's.
     public Node? FindById(string id) => m_frame?.FindElement(id);
@@ -242,7 +218,6 @@ public sealed class EditorWindow : IDisposable
     /// Takes the GUI down, before the device goes (EditorLookHost.Close).
     public void Close()
     {
-        m_screen = null;
         m_toasts = null;
         m_status = null;
         m_frame = null;

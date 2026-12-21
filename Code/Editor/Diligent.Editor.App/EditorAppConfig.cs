@@ -28,9 +28,22 @@ public sealed class EditorAppConfig
     /// startup logs reach the console. Borrowed; main owns it.
     public EditorLogBuffer? LogBuffer;
 
-    /// Start on the project manager screen instead of opening ProjectDirectory (main sets it when
-    /// no project was given).
-    public bool StartInProjectManager;
+    /// --launcher &lt;path&gt;: the launcher that started it, which Close Project and a project that
+    /// does not open hand back to (LauncherLocation.Find). Empty: the one that ran last, else the
+    /// one beside the install.
+    public string LauncherPath = string.Empty;
+
+    /// --restamp: the project is stamped with this engine as it opens, since the launcher's open
+    /// gate said it moves to this version.
+    public bool Restamp;
+
+    /// Starts a program (the launcher, at a hand-back) with the arguments; main gives the system's.
+    /// Null: nothing is started and the editor does not exit, so a headless run (the tests) stays.
+    public Func<string, List<string>, bool>? Launch { get; set; }
+
+    /// The editors' registry (editors.xml), which records the launcher that ran last; empty: the
+    /// user's own.
+    public string EditorsPath = string.Empty;
 
     /// CLI: when the project directory has no manifest and gets scaffolded, also seed the starter
     /// content the manager's New Project flow seeds.
@@ -66,11 +79,6 @@ public sealed class EditorAppConfig
 
     public uint McpPort;
 
-    /// --release-files &lt;url or folder&gt;: where the Samples tab reads this version's release files
-    /// instead of GitHub: a base URL, or a folder the sample packing script wrote, served on
-    /// loopback (to try the tab before a release carries samples). Empty: the release itself.
-    public string ReleaseFiles = string.Empty;
-
     public List<string> McpAllowedFolders { get; } = [];
 
     /// From Configure: registers the engine subsystems.
@@ -95,8 +103,9 @@ public sealed class EditorAppConfig
     public Action? StartupFinished { get; set; }
 
     /// The arguments that start another editor on `projectDirectory` as this run is: its data root,
-    /// and the MCP host as this run serves it (--mcp, --mcp-port, each --mcp-allow-path), so a
-    /// project opened in its own build answers an agent on the same port.
+    /// the launcher it hands back to, and the MCP host as this run serves it (--mcp, --mcp-port,
+    /// each --mcp-allow-path), so a project opened in its own build answers an agent on the same
+    /// port.
     public void RelaunchArgs(string projectDirectory, List<string> outArgs)
     {
         ArgumentNullException.ThrowIfNull(outArgs);
@@ -104,6 +113,12 @@ public sealed class EditorAppConfig
         outArgs.Add(projectDirectory);
         outArgs.Add("--data-root");
         outArgs.Add(DataRoot);
+        if (LauncherPath.Length > 0)
+        {
+            outArgs.Add("--launcher");
+            outArgs.Add(LauncherPath);
+        }
+
         if (McpEnabled)
         {
             outArgs.Add("--mcp");

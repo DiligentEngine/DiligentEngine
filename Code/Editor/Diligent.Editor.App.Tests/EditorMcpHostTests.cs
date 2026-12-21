@@ -134,8 +134,6 @@ public class EditorMcpHostTests
             Assert.Equal("editor", infoPayload.Get("host")!.Get("kind")!.AsString());
             Assert.True(infoPayload.Get("host")!.Get("projectOpen")!.AsBool());
 
-            // With a project and no screen said, the editor's.
-            Assert.Equal("editor", infoPayload.Get("host")!.Get("screen")!.AsString());
             Assert.Equal("Hosted", infoPayload.Get("host")!.Get("projectName")!.AsString());
 
             // project_info answers for the SAME project object the editor holds.

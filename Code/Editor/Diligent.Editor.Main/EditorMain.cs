@@ -28,8 +28,9 @@ namespace Diligent.Editor.Main;
 ///   over 127.0.0.1; the persisted preference is in Preferences)
 ///   [--mcp-allow-path &lt;dir&gt;]... (each lets the MCP tools reach a folder outside the project
 ///   for this run, beside the folders Preferences allows)
-///   [--release-files &lt;url or folder&gt;] (where the project manager's Samples tab reads this
-///   version's release files instead of GitHub)
+///   [--launcher &lt;path&gt;] (the launcher that started it, which Close Project hands back to)
+///   [--restamp] (the project is stamped with this engine as it opens: the launcher's open gate
+///   moved it here)
 ///   [--mesh-scene | --no-mesh-scene] (scene views and the Game tab draw plain meshes from
 ///   retained mesh scenes, the default, or from the frame's extraction)
 ///   [--project-name &lt;name&gt;] [--seed] (a bare folder's new project: its name and the starter
@@ -38,7 +39,8 @@ namespace Diligent.Editor.Main;
 ///   (validation defaults on for a dev build, off for an optimized one).
 ///   With a project (positional or --project): opens it directly, scaffolding the manifest and the
 ///   content tree on first run; the single project lifecycle.
-///   With NO project: the PROJECT MANAGER.
+///   With NO project: the launcher starts in its place (the one --launcher names, else the one that
+///   ran last, else the one beside this install), since the editor always has a project.
 public static class EditorMain
 {
     /// The splash's last resort face, read beside the executable, so a relocated editor's splash
@@ -99,7 +101,14 @@ public static class EditorMain
             };
 
             ReadCommandLine(args, config);
-            config.StartInProjectManager = config.ProjectDirectory.Length == 0;
+            config.Launch = Diligent.Core.Process.Start;
+            if (config.ProjectDirectory.Length == 0)
+            {
+                // No window comes up for it: the launcher lists the projects, and opens one in
+                // the editor of its version.
+                return StartLauncher(config);
+            }
+
             config.SeedNewProject = EditorSeed.SeedNewProject;
 
             bool meshScenes = config.MeshScenes;
@@ -173,6 +182,28 @@ public static class EditorMain
         }
     }
 
+    /// Started with no project: the launcher started in the editor's place. 1 (said on the console)
+    /// when none is found or it does not start.
+    private static int StartLauncher(EditorAppConfig config)
+    {
+        if (!LauncherLocation.Find(config.LauncherPath, new EditorRegistry(
+            EditorRegistry.DefaultPath()), config.DataRoot, out string launcher))
+        {
+            Console.Error.WriteLine("Editor: no project was given and no launcher was found "
+                + $"(build {LauncherLocation.ExecutableName}, or pass --project <dir>)");
+            return 1;
+        }
+
+        if (!config.Launch!(launcher, []))
+        {
+            Console.Error.WriteLine($"Editor: the launcher ({launcher}) did not start");
+            return 1;
+        }
+
+        GlobalLogger.Log(LogLevel.Information, $"Editor: no project, {launcher} started");
+        return 0;
+    }
+
     /// The positional project directory, then the flags.
     private static void ReadCommandLine(string[] args, EditorAppConfig config)
     {
@@ -210,8 +241,8 @@ public static class EditorMain
                     config.ScreenshotAfterSeconds = Seconds(args[i + 1]);
                     break;
 
-                case "--release-files":
-                    config.ReleaseFiles = args[i + 1];
+                case "--launcher":
+                    config.LauncherPath = args[i + 1];
                     break;
 
                 case "--mcp-allow-path":
@@ -238,6 +269,10 @@ public static class EditorMain
                 case "--seed":
                     // A scaffolded project also gets the starter content.
                     config.SeedOnScaffold = true;
+                    break;
+
+                case "--restamp":
+                    config.Restamp = true;
                     break;
 
                 case "--screenshot-exit":

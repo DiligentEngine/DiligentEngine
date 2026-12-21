@@ -41,10 +41,6 @@ public class EditorWindowTests
         window.ShowToast(NoticeKind.Error, "nothing shows it");
         window.Update(2.0f);
 
-        // No frame to show a screen in place of.
-        window.ShowScreen(new Panel());
-        Assert.False(window.ShowsScreen);
-
         // The look is kept for when it opens, as a copy.
         window.SetLook(look);
         Assert.Equal("comfortable", window.Look.Density);

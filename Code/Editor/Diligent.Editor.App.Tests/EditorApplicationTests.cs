@@ -1,13 +1,16 @@
 using System;
 using System.Collections.Generic;
 using Diligent.Core;
+using Diligent.Core.IO;
 using Diligent.Editor.Core;
+using Diligent.Editor.Project;
 using Diligent.Graphics;
 using Diligent.GUI;
 using Diligent.Runtime;
 using Diligent.Runtime.Client;
 using Diligent.Shell;
 using Xunit;
+using CorePath = Diligent.Core.IO.Path;
 
 namespace Diligent.Editor.App.Tests;
 
@@ -16,8 +19,8 @@ namespace Diligent.Editor.App.Tests;
 /// (export, the MCP host, the editor-wide actions), once however often asked: the actions
 /// registered are the ones this lifecycle can run, Exit reaching the host, Reset Layout the dock
 /// and the cooks, the Game tab and Save off with no project; they stop in the order shutdown
-/// needs, leaving no project and no MCP host. Close Project is offered only when the project
-/// manager launched the editor, and with no window the manager never shows. A thumbnail the
+/// needs, leaving no project and no MCP host. Close Project hands back to the launcher and exits,
+/// and with no launcher to go to stays and says so. A thumbnail the
 /// thumbnail service says is ready is told to the context's thumbnail listeners (the assets
 /// browser's).
 ///
@@ -36,11 +39,11 @@ public class EditorApplicationTests
         "build.rebuildPage", "build.reimportPage", "game.play", "game.playNewInstance",
         "game.openSaves", "game.clearSaves", "view.resetLayout", "view.profiler",
         "profiler.record", "view.screenshot", "view.commandPalette", "help.about",
+        "file.closeProject",
     ];
 
-    /// The ones a later layer brings: no hook yet, so not registered. Close Project is here
-    /// because a project given on the command line keeps its one project.
-    private static readonly string[] LeftOut = ["file.saveLayout", "file.closeProject"];
+    /// The ones a later layer brings: no hook yet, so not registered.
+    private static readonly string[] LeftOut = ["file.saveLayout"];
 
     /// Open With This Build starts the project's own editor as this run is: its data root, and
     /// MCP served as this run serves it, so an agent's port answers again in the new editor.
@@ -167,35 +170,69 @@ public class EditorApplicationTests
         app.OnShutdown(host);
     }
 
+    /// Close Project starts the launcher (the one --launcher named, else the one the registry
+    /// records as having run last) and the editor exits: it never runs without a project. With no
+    /// launcher anywhere, the editor stays and says why; a launcher that does not start, the same.
     [Fact]
-    public void CloseProjectIsOfferedOnlyWhenTheManagerLaunchedTheEditor()
+    public void CloseProjectHandsBackToTheLauncherAndExits()
     {
-        HeadlessHost host = new HeadlessHost();
-        EditorApplication app = new EditorApplication(new EditorAppConfig
-        {
-            StartInProjectManager = true,
-        });
+        string scratch = CorePath.Join(FileSystem.CurrentDirectory, "scratch_app_hand_back");
+        _ = FileSystem.RemoveDirectoryRecursive(scratch);
+        Assert.True(FileSystem.CreateDirectory(scratch));
+        string named = CorePath.Join(scratch, "named-launcher");
+        string last = CorePath.Join(scratch, "last-launcher");
+        Assert.True(FileSystem.WriteFile(named, "#!/bin/sh\n"u8).IsOk);
+        Assert.True(FileSystem.WriteFile(last, "#!/bin/sh\n"u8).IsOk);
+        string editors = CorePath.Join(scratch, EditorRegistry.FileName);
 
-        // No window: the manager never shows.
+        List<string> started = [];
+        bool starts = true;
+        EditorAppConfig config = new EditorAppConfig
+        {
+            LauncherPath = named,
+            EditorsPath = editors,
+            Launch = (executable, arguments) =>
+            {
+                started.Add(executable);
+                return starts;
+            },
+        };
+        List<string> notices = [];
+        HeadlessHost host = new HeadlessHost();
+        EditorApplication app = new EditorApplication(config);
+        app.Context.OnNotice = (kind, message) => notices.Add(message);
         app.OnStartup(host);
         app.StartParts();
-        Assert.NotNull(app.ManagerMode);
-        Assert.Null(app.ManagerMode.View);
-
         EditorActionRegistry actions = app.Context.Actions;
-        Assert.NotNull(actions.Find("file.closeProject"));
 
-        // With no project it closes nothing and asks nothing.
+        // The one that started it.
         Assert.True(actions.Execute("file.closeProject").IsOk);
-        Assert.Null(app.Project);
-        Assert.Null(app.ManagerMode.View);
+        Assert.Equal([named], started);
+        Assert.Equal(1, host.Exits);
+
+        // Gone: the one that ran last.
+        Assert.True(FileSystem.DeleteFile(named));
+        Assert.True(new EditorRegistry(editors).RecordLauncher(last).IsOk);
+        Assert.True(actions.Execute("file.closeProject").IsOk);
+        Assert.Equal([named, last], started);
+        Assert.Equal(2, host.Exits);
+
+        // It does not start: the editor stays and says so.
+        starts = false;
+        Assert.True(actions.Execute("file.closeProject").IsOk);
+        Assert.Equal(2, host.Exits);
+        Assert.Contains("did not start", notices[^1], StringComparison.Ordinal);
+
+        // None anywhere: nothing is started, and the editor stays.
+        Assert.True(FileSystem.DeleteFile(last));
+        Assert.True(actions.Execute("file.closeProject").IsOk);
+        Assert.Equal(3, started.Count);
+        Assert.Equal(2, host.Exits);
+        Assert.Equal("No launcher was found to go back to; File > Exit closes the editor.",
+            notices[^1]);
 
         app.OnShutdown(host);
-
-        // Shut down: nothing to reach. The Beef's manager part went with the window and its
-        // property answered null; here the part stays and has nothing open.
-        Assert.Null(app.ManagerMode.View);
-        Assert.True(actions.Execute("file.closeProject").IsOk);
+        _ = FileSystem.RemoveDirectoryRecursive(scratch);
     }
 
     [Fact]

@@ -103,8 +103,7 @@ public sealed class EditorSessionServices
 /// What an Open may do besides open.
 public struct EditorSessionOpenOptions
 {
-    /// A folder with no project becomes one (the command line's fallback; the manager scaffolds only
-    /// through its New Project flow).
+    /// A folder with no project becomes one (the command line's, and the launcher's New Project).
     public bool Scaffold;
 
     public string ScaffoldName;
@@ -120,6 +119,10 @@ public struct EditorSessionOpenOptions
     /// call.
     public Action<int>? OnScanned;
 
+    /// The project is stamped with this engine as it opens (the launcher's open gate moved it
+    /// here), so it reads as this version's from then on.
+    public bool Restamp;
+
     public EditorSessionOpenOptions()
     {
         Scaffold = false;
@@ -127,6 +130,7 @@ public struct EditorSessionOpenOptions
         ScaffoldLanguages = null;
         Seed = false;
         OnScanned = null;
+        Restamp = false;
     }
 }
 
@@ -277,6 +281,12 @@ public sealed class EditorSession : IDisposable
         }
 
         EditorProject project = m_project;
+        if (options.Restamp && project.SaveSettings().IsError)
+        {
+            GlobalLogger.Log(LogLevel.Warning,
+                $"Editor: {directory} could not be stamped with this engine");
+        }
+
         context.SetProject(project);
         // A plugin's manager joining a scene that is already open takes the records the scene
         // kept for its type: the project's own packages arrive after its scenes are read, and a
