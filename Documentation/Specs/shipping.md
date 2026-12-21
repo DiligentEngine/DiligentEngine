@@ -738,10 +738,10 @@ in the code and the file names, its lowercase form as the package id, the editor
 package version, the manifest named and stamped for that editor, the project's folders made. A
 folder holding a file the template would write is refused, and nothing is written. The launcher
 records the project and starts the editor with `--project` and `--seed`, which seeds a project
-that has no default scene yet. The package version is right for a released editor, whose packages
-carry its plain version. A checkout's editor packs `-dev` versions the launcher cannot name: a
-project inside the checkout builds the engine from source and does not need them, and one outside
-it has its `DiligentVersion` set by hand.
+that has no default scene yet. The package version is the one a packed editor's `editor.json`
+names under `packages` (a dev release's `0.1.0-dev.<N>`), else its version. A checkout's editor
+names none: a project inside the checkout builds the engine from source and does not need one,
+and one outside it has its `DiligentVersion` set by hand.
 
 ### Not in S7
 

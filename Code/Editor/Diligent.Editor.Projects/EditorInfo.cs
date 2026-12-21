@@ -73,6 +73,10 @@ public sealed class EditorInfo
     /// "dotnet", a checkout's target framework. Empty when it does not say.
     public string Dotnet = string.Empty;
 
+    /// The version its engine's packages were packed at ("0.1.0-dev.412"), which a game made for
+    /// it restores: editor.json's "packages". Empty when it does not say, and for a checkout.
+    public string Packages = string.Empty;
+
     /// No editor.json: a source checkout.
     public bool IsCheckout;
 
@@ -83,6 +87,10 @@ public sealed class EditorInfo
         (Label.Length == 0)
             ? EditorRelease.Final
             : ((Label == DevLabel) ? EditorRelease.Dev : EditorRelease.PreRelease);
+
+    /// The engine package version a game made for it names: what its packages were packed at,
+    /// else its version (a final release's packages carry its plain number).
+    public string PackageVersion => (Packages.Length > 0) ? Packages : Version;
 
     /// The executable's file name on this host.
     public static string ExecutableFile =>
@@ -194,6 +202,7 @@ public sealed class EditorInfo
         outInfo.Platform = Text(info, "platform");
         outInfo.Created = Text(info, "created");
         outInfo.Dotnet = Text(info, "dotnet");
+        outInfo.Packages = Text(info, "packages");
         long number = info.Get("buildNumber")?.AsInt() ?? 0;
         outInfo.BuildNumber = (uint)System.Math.Clamp(number, 0, uint.MaxValue);
         if (!ProjectRegistry.ParseEngineVersion(outInfo.Version, out _))
@@ -293,6 +302,7 @@ public sealed class EditorInfo
         Platform = other.Platform;
         Created = other.Created;
         Dotnet = other.Dotnet;
+        Packages = other.Packages;
         IsCheckout = other.IsCheckout;
         Executable = other.Executable;
     }

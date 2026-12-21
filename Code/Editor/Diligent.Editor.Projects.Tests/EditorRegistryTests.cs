@@ -17,7 +17,7 @@ namespace Diligent.Editor.Projects.Tests;
 public sealed class EditorRegistryTests
 {
     private const string Beta =
-        """{"version": "0.2.0", "label": "beta", "display": "0.2.0-beta", "buildNumber": 3, "platform": "Linux64", "created": "2026-12-20T12:00:00Z", "dotnet": "11.0"}""";
+        """{"version": "0.2.0", "label": "beta", "display": "0.2.0-beta", "buildNumber": 3, "platform": "Linux64", "created": "2026-12-20T12:00:00Z", "dotnet": "11.0", "packages": "0.2.0-beta.7"}""";
 
     [Fact]
     public void APackedEditorSaysItsVersionAndRunsFromItsRoot()
@@ -32,6 +32,7 @@ public sealed class EditorRegistryTests
         Assert.Equal(3u, info.BuildNumber);
         Assert.Equal("Linux64", info.Platform);
         Assert.Equal("11.0", info.Dotnet);
+        Assert.Equal("0.2.0-beta.7", info.PackageVersion);
         Assert.Equal(EditorRelease.PreRelease, info.Release);
         Assert.False(info.IsCheckout);
         Assert.Equal(CorePath.Join(editor, EditorInfo.ExecutableFile), info.Executable);
@@ -42,6 +43,7 @@ public sealed class EditorRegistryTests
         Assert.True(EditorInfo.Read(plain, info).IsOk);
         Assert.Equal("0.2.0", info.Display);
         Assert.Equal(string.Empty, info.Dotnet);
+        Assert.Equal("0.2.0", info.PackageVersion);
         Assert.Equal(EditorRelease.Final, info.Release);
         Assert.True(EditorInfo.Read(Packed(root, "Bad", """{"version": "0.2"}"""), info).IsError);
         string bare = Packed(root, "Bare", Beta);

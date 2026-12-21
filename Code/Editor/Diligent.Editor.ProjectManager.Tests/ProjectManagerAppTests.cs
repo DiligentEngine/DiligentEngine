@@ -143,7 +143,7 @@ public sealed class ProjectManagerAppTests
     public void NewProjectMakesTheGameFromTheChosenEditorsTemplateAndOpensItThere()
     {
         using HostBed bed = new HostBed("scratch_manager_app_create");
-        string older = bed.Editor("Older", "0.1.0", true);
+        string older = bed.Editor("Older", "0.1.0", true, "0.1.0-dev.12");
         string newest = bed.Editor("Newest", "0.2.0", true);
         string existing = bed.Project("There");
 
@@ -162,6 +162,8 @@ public sealed class ProjectManagerAppTests
         Assert.Equal("Meadow", settings.Name);
         Assert.Equal("0.2.0", settings.EngineVersion);
         Assert.True(FileSystem.FileExists(CorePath.Join(made, "Meadow.slnx")));
+        Assert.Contains("<DiligentVersion>0.2.0</DiligentVersion>",
+            ReadText(CorePath.Join(made, "Directory.Packages.props")), StringComparison.Ordinal);
 
         // The one chosen.
         string chosen = CorePath.Join(bed.Root, "Quay");
@@ -169,6 +171,17 @@ public sealed class ProjectManagerAppTests
         Assert.Equal((chosen, older), bed.Created[^1]);
         Assert.True(ProjectRegistry.ProbeProject(chosen, settings).IsOk);
         Assert.Equal("0.1.0", settings.EngineVersion);
+
+        // A dev release's packages carry their own version: the game names that one.
+        Assert.Contains("<DiligentVersion>0.1.0-dev.12</DiligentVersion>",
+            ReadText(CorePath.Join(chosen, "Directory.Packages.props")), StringComparison.Ordinal);
+    }
+
+    private static string ReadText(string path)
+    {
+        List<byte> bytes = [];
+        Assert.True(FileSystem.ReadFile(path, bytes).IsOk);
+        return Encoding.UTF8.GetString([.. bytes]);
     }
 
     [Fact]
@@ -282,14 +295,16 @@ public sealed class ProjectManagerAppTests
         public List<(string Directory, string Editor)> Created { get; } = [];
 
         /// A packed editor of `version` in the scratch folder, listed, with the checkout's game
-        /// template in its data when `template` says so: its root.
-        public string Editor(string name, string version, bool template = false)
+        /// template in its data when `template` says so and its packages' version when
+        /// `packages` names one: its root.
+        public string Editor(string name, string version, bool template = false,
+            string packages = "")
         {
             string folder = CorePath.Join(CorePath.Join(Root, "Editors"), name);
             Assert.True(FileSystem.CreateDirectory(folder));
             Assert.True(FileSystem.WriteFile(CorePath.Join(folder, EditorInfo.InfoFile),
                 Encoding.UTF8.GetBytes(string.Create(CultureInfo.InvariantCulture,
-                    $"{{\"version\": \"{version}\"}}"))).IsOk);
+                    $"{{\"version\": \"{version}\", \"packages\": \"{packages}\"}}"))).IsOk);
             Assert.True(FileSystem.WriteFile(CorePath.Join(folder, EditorInfo.ExecutableFile),
                 "#!/bin/sh\n"u8).IsOk);
             Assert.True(Registry.Register(folder).IsOk);

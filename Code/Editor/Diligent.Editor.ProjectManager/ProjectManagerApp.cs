@@ -304,7 +304,7 @@ public sealed class ProjectManagerApp
         // folder's parent first (CreateDirectory makes the folders on the way).
         _ = FileSystem.CreateDirectory(new string(CorePath.Parent(directory)));
         Result made = ProjectTemplate.Apply(ProjectTemplate.GameTemplateIn(editor.Root), directory,
-            name, editor.Version, editor.Version);
+            name, editor.Version, editor.PackageVersion);
         if (made.IsError)
         {
             SetStatus(made.Error switch
