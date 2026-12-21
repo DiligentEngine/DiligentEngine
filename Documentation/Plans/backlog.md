@@ -12,9 +12,9 @@
   every SDL host does; the launcher was run with it and the Projects and ProjectManager suites
   passed).
 
-- **The Code node** (`Specs/code-node.md`) on branch `code-node`: the game-package fix and the
-  code folders' tree model are built; next the panel's Code and Plugins nodes, their opening rule
-  and menu.
+- **The Code node** (`Specs/code-node.md`) on branch `code-node`, built: the game-package fix, the
+  code folders' tree, the panel's Code and Plugins nodes with their opening rule and menu. Owed:
+  the user's look at the panel, the full battery, then the merge.
 
 ## Queued
 

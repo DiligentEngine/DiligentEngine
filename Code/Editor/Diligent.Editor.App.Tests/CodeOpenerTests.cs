@@ -129,8 +129,10 @@ public class CodeOpenerTests
         Assert.Equal(2, bed.ShownFolders.Count);
     }
 
+    /// A file under a code folder (Code/, Plugins/) that is no asset opens as plain text; one
+    /// outside them, or not there, does not.
     [Fact]
-    public void AFileInTheCodeFolderThatIsNoAssetOpensAsPlainText()
+    public void AFileInACodeFolderThatIsNoAssetOpensAsPlainText()
     {
         using Bed bed = new Bed();
         List<string> files = [];
@@ -156,12 +158,20 @@ public class CodeOpenerTests
         Assert.Equal(project, files[0]);
         Assert.Equal(2u, bed.Page.Line);
 
-        // A file outside the Code folder, or one not there, is not opened.
+        // A local plugin's file, under Plugins/.
+        string manifest = CorePath.Join(bed.Project.Directory, "Plugins/Weather/Plugin.xml");
+        Assert.True(FileSystem.CreateDirectory(CorePath.Join(bed.Project.Directory,
+            "Plugins/Weather")));
+        Assert.True(FileSystem.WriteFile(manifest, Encoding.UTF8.GetBytes("<root/>")).IsOk);
+        Assert.True(opener.Open(manifest, 0, 0));
+        Assert.Equal(manifest, files[^1]);
+
+        // A file outside the code folders, or one not there, is not opened.
         string outside = CorePath.Join(bed.Project.SourcesRoot(), "notes.txt");
         Assert.True(FileSystem.WriteFile(outside, Encoding.UTF8.GetBytes("x")).IsOk);
         Assert.False(opener.Open(outside, 0, 0));
         Assert.False(opener.Open(CorePath.Join(codeRoot, "gone.luaurc"), 0, 0));
-        Assert.Single(files);
+        Assert.Equal(2, files.Count);
     }
 
     /// A code page that records where it was asked to show.

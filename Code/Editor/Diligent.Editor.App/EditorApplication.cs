@@ -1469,6 +1469,10 @@ public sealed class EditorApplication : IApplication, IDisposable
         assets.Create = (creator, group, name) => m_creation.CreateAndOpen(creator, group, name);
         assets.AskName = AskName;
         assets.Import = PickFilesToImport;
+        assets.Code = () => m_session.CodeTree;
+        assets.OpenCode = (file, builtIn) => _ = m_codeOpener.Open(file, 0, 0, builtIn);
+        assets.CodeOpensOutside = () => m_codeOpener.OpensOutside;
+        assets.OpenPath = path => ShellDialogs()?.OpenPath(path);
         m_assets = new AssetsView(assets, m_window.LoadMarkup(AssetsView.MarkupPath));
 
         // A slot's reveal (and any other) shows the asset where it lives, the panel to the front.

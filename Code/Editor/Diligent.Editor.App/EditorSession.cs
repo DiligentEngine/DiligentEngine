@@ -172,6 +172,10 @@ public sealed class EditorSession : IDisposable
     /// is a walk); null until then.
     private CodeWatch? m_codeWatch;
 
+    /// The project's code folders as a tree (the Assets panel's Code and Plugins), loaded with the
+    /// watch and kept in step by its sweeps; null until then.
+    private CodeTree? m_codeTree;
+
     /// A sweep of the code watch while it runs, on the watch lane.
     private TaskHandle? m_codeSweep;
 
@@ -234,6 +238,9 @@ public sealed class EditorSession : IDisposable
 
     /// Null with no project.
     public EditorProject? Project => m_project;
+
+    /// The open project's code folders as a tree; null until its watch is made.
+    public CodeTree? CodeTree => m_codeTree;
 
     /// The per-project editor store (dock layout, favourites, open pages); null with no project.
     public SettingsStore? Store => m_store;
@@ -405,6 +412,7 @@ public sealed class EditorSession : IDisposable
         m_codeBuild?.Cancel();
         m_codeBuild = null;
         m_codeWatch = null;
+        m_codeTree = null;
         m_heldBuild = null;
         m_heldParts = null;
         m_reloadQueued = false;
@@ -710,12 +718,16 @@ public sealed class EditorSession : IDisposable
     private void StartCodeWatch(EditorProject project, EditorContext context)
     {
         m_codeWatch = null;
+        m_codeTree = null;
         string directory = project.Directory;
         CodeWatch? made = null;
+        CodeTree? tree = null;
         _ = context.Tasks.Submit("Watch the project's code",
             _ =>
             {
                 made = new CodeWatch(directory);
+                tree = new CodeTree(directory);
+                tree.Load();
                 return Result.Ok;
             },
             _ =>
@@ -725,6 +737,7 @@ public sealed class EditorSession : IDisposable
                 if (m_project == project)
                 {
                     m_codeWatch = made;
+                    m_codeTree = tree;
                 }
             },
             context.WatchLane);
@@ -752,18 +765,20 @@ public sealed class EditorSession : IDisposable
         {
             m_lastCodeSweep = now;
             List<string> found = [];
+            List<string> files = [];
             m_codeSweep = context.Tasks.Submit("Code sweep",
                 _ =>
                 {
-                    watch.Sweep(found, null);
+                    watch.Sweep(found, files);
                     return Result.Ok;
                 },
-                _ =>
+                swept =>
                 {
                     m_codeSweep = null;
                     if (watch == m_codeWatch)
                     {
                         watch.Note(found.Count, Now());
+                        _ = m_codeTree?.Apply(files);
                     }
                 },
                 context.WatchLane);

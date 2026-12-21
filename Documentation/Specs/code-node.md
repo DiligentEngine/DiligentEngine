@@ -1,6 +1,7 @@
 # The Code node in the Assets panel
 
-**Status:** APPROVED 2026-12-15; the open question decided 2026-12-21. Being built.
+**Status:** APPROVED 2026-12-15; the open question decided 2026-12-21. Built 2026-12-21 on
+branch `code-node`; the user's look at the panel is owed before it merges.
 
 ## The problem
 
@@ -30,8 +31,9 @@ preference says (the built-in page, VS Code or a command), and `CodeWatch` sweep
   other file opens where the Code Editor preference says, the same path a log line's file
   reference takes, so one rule covers both. The preference wins for every kind of file, a `.cs`
   file included.
-- **The node's menu:** Open, Open in Outside Editor (when the preference is the built-in editor),
-  Reveal in File Manager, Copy Path.
+- **The node's menu:** Open, Open in Outside Editor (when the preference is the built-in editor:
+  the program the desktop opens the file with), or Open in Built-in Editor (when it is an outside
+  one), Reveal in File Manager, Copy Path (within the project).
 - **Kept in step with the disk:** the node refreshes from what `CodeWatch` finds, rather than
   walking the folder a second time. The watch sees files, so a new folder shows once a file is
   in it.

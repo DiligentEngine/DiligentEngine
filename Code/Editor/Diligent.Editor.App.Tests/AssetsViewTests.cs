@@ -1499,6 +1499,87 @@ public class AssetsViewTests
         bed.Root.AddChild(view.Content!);
     }
 
+    /// The project's code shows below Content: Code, and Plugins once the folder is there, the
+    /// folders and files in the tree, the top ones open and the rest as the user leaves them. A
+    /// file activated opens where the preference says; its menu opens it in the other editor,
+    /// reveals it and copies its path; Delete on a code node deletes no group.
+    [Fact]
+    public void TheProjectsCodeShowsBelowContentAndOpensFromTheTree()
+    {
+        using Bed bed = new Bed("scratch_assets_view_code");
+        WriteFile(bed.Dir, "Code/Lantern/Plugin.xml");
+        WriteFile(bed.Dir, "Code/Lantern/Lantern.Engine/Lamp.cs");
+        CodeTree tree = new CodeTree(bed.Dir);
+        tree.Load();
+        bed.Code = tree;
+        AssetsView view = bed.View;
+        view.Refresh();
+        bed.Layout();
+
+        TreeView shown = view.Tree!;
+        Assert.True(bed.TreeItem("Town") >= 0);
+        Assert.True(bed.TreeItem("Code") > bed.TreeItem("Town"));
+        Assert.Equal(-1, bed.TreeItem("Plugins"));
+        int lantern = bed.TreeItem("Lantern");
+        Assert.True(lantern >= 0);
+        Assert.Equal(-1, bed.TreeItem("Plugin.xml"));
+        shown.ExpandItem(lantern);
+        bed.Layout();
+        int manifest = bed.TreeItem("Plugin.xml");
+        Assert.True(manifest > bed.TreeItem("Lantern.Engine"), "folders first");
+
+        string onDisk = CorePath.Join(bed.Project.Directory, "Code/Lantern/Plugin.xml");
+        shown.ActivateItemFromAccess(manifest);
+        Assert.Equal([(onDisk, false)], bed.CodeOpened);
+
+        // Its menu: the other editor (the desktop's program, the preference being the built-in
+        // page), the file manager at its folder, its path within the project.
+        bed.RightClick(bed.Middle(shown, manifest));
+        Menu? menu = view.OpenMenu;
+        Assert.NotNull(menu);
+        Assert.Null(MenuRows.ItemNamed(menu, "Delete Group..."));
+        Assert.Null(MenuRows.ItemNamed(menu, "Open in Built-in Editor"));
+        Assert.True(MenuRows.ItemNamed(menu, "Open in Outside Editor")!.HandleActivate());
+        Assert.Equal([onDisk], bed.PathsOpened);
+        bed.RightClick(bed.Middle(shown, manifest));
+        Assert.True(MenuRows.ItemNamed(view.OpenMenu!, "Reveal in File Manager")!.HandleActivate());
+        Assert.Equal(CorePath.Join(bed.Project.Directory, "Code/Lantern"), bed.PathsOpened[^1]);
+        bed.RightClick(bed.Middle(shown, manifest));
+        Assert.True(MenuRows.ItemNamed(view.OpenMenu!, "Copy Path")!.HandleActivate());
+        Assert.Equal("Code/Lantern/Plugin.xml", bed.Clipboard.Held);
+
+        // An outside editor preferred: the menu offers the built-in one.
+        bed.CodeOutside = true;
+        bed.RightClick(bed.Middle(shown, manifest));
+        Assert.Null(MenuRows.ItemNamed(view.OpenMenu!, "Open in Outside Editor"));
+        Assert.True(MenuRows.ItemNamed(view.OpenMenu!, "Open in Built-in Editor")!.HandleActivate());
+        Assert.Equal((onDisk, true), bed.CodeOpened[^1]);
+        view.OpenMenu?.Close();
+        bed.Root.MutationQueue!.Drain();
+
+        // Delete with a code node selected deletes no group.
+        shown.SelectedItem = manifest;
+        Assert.True(shown.FocusElement());
+        _ = bed.Press(KeyCode.Delete);
+        Assert.Null(view.OpenConfirm);
+
+        // A change: Plugins shows, open, and Lantern stays as the user left it.
+        WriteFile(bed.Dir, "Plugins/Weather/Plugin.xml");
+        Assert.True(tree.Apply(["Plugins/Weather/Plugin.xml"]));
+        view.Refresh();
+        bed.Layout();
+        Assert.True(bed.TreeItem("Plugins") > bed.TreeItem("Code"));
+        Assert.True(bed.TreeItem("Weather") >= 0);
+        Assert.True(bed.TreeItem("Plugin.xml") >= 0, "Lantern still open");
+    }
+
+    private static void WriteFile(string projectDirectory, string path)
+    {
+        string full = CorePath.Join(projectDirectory, path);
+        Assert.True(FileSystem.CreateDirectory(new string(CorePath.Parent(full))));
+        Assert.True(FileSystem.WriteFile(full, "x"u8).IsOk);
+    }
+
     /// An asset or a group always exported is marked: a tile's dot in its picture's corner (its
     /// tooltip saying what it means), a row's Always Export icon, lit when so and greyed when not,
     /// on every row; the menus' toggles draw the cell again at once.
@@ -1719,6 +1800,18 @@ public class AssetsViewTests
         /// The notices said.
         internal List<string> Said { get; } = [];
 
+        /// The code tree the view shows; null: none.
+        internal CodeTree? Code { get; set; }
+
+        /// Code files opened, each a path on disk and whether in the built-in editor.
+        internal List<(string File, bool BuiltIn)> CodeOpened { get; } = [];
+
+        /// Whether the Code Editor preference is an outside editor.
+        internal bool CodeOutside { get; set; }
+
+        /// Paths handed to the desktop.
+        internal List<string> PathsOpened { get; } = [];
+
         /// The GUI's clipboard, for the copies.
         internal TestClipboard Clipboard { get; } = new TestClipboard();
 
@@ -1758,6 +1851,10 @@ public class AssetsViewTests
                     CreatedNames.Add(name);
                 },
                 Import = ImportInto.Add,
+                Code = () => Code,
+                OpenCode = (file, builtIn) => CodeOpened.Add((file, builtIn)),
+                CodeOpensOutside = () => CodeOutside,
+                OpenPath = PathsOpened.Add,
             };
 
             if (AsksNames)

@@ -17,7 +17,7 @@ namespace Diligent.Editor.App;
 // EditorCodeOpener: where the editor opens code, by the user's Code Editor preference
 // (EditorCodeEditorSettings). An outside editor gets its command with the file, line, column and the
 // project's Code/ folder put in; the built-in editor opens the asset's page at the line, and a file
-// in the Code folder that is no asset (a .csproj) as plain text. A command that does not start falls
+// in the project's code folders (Code/, Plugins/) that is no asset (a .csproj) as plain text. A command that does not start falls
 // back to the built-in editor, saying so. The Code folder opens in the outside editor's folder
 // command, or the system's file manager. Every way the user opens code comes here (the Assets
 // browser, a log line, the menu); an agent's page_open keeps its page.
@@ -119,6 +119,10 @@ public sealed class EditorCodeOpener
             && Open(project.SourceFile(instance.SourceName), 0, 0, builtIn);
     }
 
+    /// Whether the preference is an outside editor: false for the built-in page.
+    public bool OpensOutside =>
+        (m_services.Context != null) && CodeEditorCommands.Of(Preference(), out _, out _);
+
     /// The program a command starts (its first part).
     private static string ProgramOf(string command)
     {
@@ -144,6 +148,22 @@ public sealed class EditorCodeOpener
             && !sourcesRest.IsEmpty)
             ? new string(sourcesRest)
             : string.Empty;
+    }
+
+    // Whether a file on disk is under one of the project's code folders.
+    private static bool InCodeFolder(EditorProject project, string file)
+    {
+        string path = file.Replace('\\', '/');
+        foreach (string folder in CodeTree.Folders)
+        {
+            string root = CorePath.Join(project.Directory, folder).Replace('\\', '/');
+            if (SourcePath.AfterFolder(path, root, out ReadOnlySpan<char> rest) && !rest.IsEmpty)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static Instance? FindBySource(Group? group, string name)
@@ -202,8 +222,8 @@ public sealed class EditorCodeOpener
         return false;
     }
 
-    // The asset whose file `file` is opens its page at the line; another file in the Code folder
-    // opens as plain text.
+    // The asset whose file `file` is opens its page at the line; another file in the project's code
+    // folders (Code/, Plugins/) opens as plain text.
     private bool OpenBuiltIn(EditorProject project, string file, uint line, uint column)
     {
         string name = SourceNameOf(project, file);
@@ -216,9 +236,7 @@ public sealed class EditorCodeOpener
             page = m_services.OpenPage(instance);
         }
         else if ((instance == null) && (m_services.OpenFile != null)
-            && SourcePath.AfterFolder(name, SourceGroups.Code,
-                out ReadOnlySpan<char> inCode)
-            && !inCode.IsEmpty && FileSystem.FileExists(file))
+            && InCodeFolder(project, file) && FileSystem.FileExists(file))
         {
             page = m_services.OpenFile(file);
         }
