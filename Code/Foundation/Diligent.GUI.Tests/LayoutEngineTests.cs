@@ -855,6 +855,53 @@ public class LayoutEngineTests
         NodeFixtures.CheckRect(placed, 10, 10, 20, 20);
     }
 
+    /// A position that is not a number (a projection before the screen has a size) is no place:
+    /// written once, the node keeps where it was, its size and its children's stay numbers, and
+    /// the next sane position lays it out as if the bad one had never come.
+    [Fact]
+    public void ANonFinitePositionLeavesTheLayoutWhole()
+    {
+        Bed bed = new Bed();
+        Node holder = NodeFixtures.Box(bed.Root, s =>
+        {
+            s.Width = LayoutLength.Px(300.0f);
+            s.Height = LayoutLength.Px(200.0f);
+        });
+
+        Node placed = NodeFixtures.Box(holder, s => s.Width = LayoutLength.Px(40.0f));
+        Node inner = NodeFixtures.Fixed(placed, 30.0f, 12.0f);
+        placed.Position = new Float2(10.0f, 10.0f);
+        _ = bed.Layout();
+        NodeFixtures.CheckRect(placed, 10, 10, 40, 12);
+
+        placed.Position = new Float2(float.NaN, 5.0f);
+        _ = bed.Layout();
+        NodeFixtures.CheckRect(placed, 10, 10, 40, 12);
+        placed.Position = new Float2(float.PositiveInfinity, float.NaN);
+        _ = bed.Layout();
+        NodeFixtures.CheckRect(placed, 10, 10, 40, 12);
+        Assert.True(float.IsFinite(inner.Size.X) && float.IsFinite(inner.Size.Y));
+
+        placed.Position = new Float2(20.0f, 30.0f);
+        _ = bed.Layout();
+        NodeFixtures.CheckRect(placed, 20, 30, 40, 12);
+        NodeFixtures.CheckRect(inner, 0, 0, 30, 12);
+    }
+
+    /// A rectangle a layout hands down with a coordinate that is not a number places nothing
+    /// there: the node takes no size of NaN, which would never compare equal and lay its children
+    /// out wrong every frame after.
+    [Fact]
+    public void ANonFiniteRectangleArrangesToNoSize()
+    {
+        Bed bed = new Bed();
+        Node node = NodeFixtures.Fixed(bed.Root, 30.0f, 12.0f);
+        _ = bed.Layout();
+        node.Arrange(new Rect(float.NaN, 0.0f, 30.0f, float.NaN));
+        Assert.True(float.IsFinite(node.Position.X) && float.IsFinite(node.Position.Y));
+        Assert.True(float.IsFinite(node.Size.X) && float.IsFinite(node.Size.Y));
+    }
+
     [Fact]
     public void FitContentIsAsWideAsWhatItHoldsNotStretchedAcross()
     {

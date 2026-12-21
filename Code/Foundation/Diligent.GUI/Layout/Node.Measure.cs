@@ -207,14 +207,14 @@ public partial class Node
     {
         m_pixelScale = (Parent != null) ? Parent.m_pixelScale : TopPixelScale;
         float s = m_pixelScale;
-        float left = Snap(rect.X, s);
-        float top = Snap(rect.Y, s);
+        float left = Finite(Snap(rect.X, s));
+        float top = Finite(Snap(rect.Y, s));
 
         m_placing = true;
         Position = new Float2(left, top);
         Float2 size = new Float2(
-            MathF.Max(0.0f, Snap(rect.X + rect.Width, s) - left),
-            MathF.Max(0.0f, Snap(rect.Y + rect.Height, s) - top));
+            MathF.Max(0.0f, Finite(Snap(rect.X + rect.Width, s) - left)),
+            MathF.Max(0.0f, Finite(Snap(rect.Y + rect.Height, s) - top)));
         bool resized = size != m_size;
         if (resized)
         {
@@ -282,6 +282,10 @@ public partial class Node
         (v < LayoutConstraints.Unbounded) ? MathF.Ceiling((v * scale) - 1.0e-3f) / scale : v;
 
     private static float Snap(float v, float scale) => MathF.Round(v * scale) / scale;
+
+    /// Nought for what is not a number: MathF.Max keeps a NaN where 0 was meant, and a size of
+    /// NaN never compares equal, so it would lay the children out again every frame, wrongly.
+    private static float Finite(float v) => float.IsFinite(v) ? v : 0.0f;
 
     private static float Fit(float v, bool given, bool exact, float lo, float hi)
     {

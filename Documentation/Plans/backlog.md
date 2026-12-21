@@ -14,13 +14,6 @@
 
 ## Queued
 
-- **A NaN position poisons a node's layout for good** (user 2026-12-20): a game that writes NaN
-  to a node's `Position` once (a projection before the screen has a size) leaves the node and its
-  children at NaN width ever after. `Arrange` (`Layout/Node.Measure.cs`) sizes with
-  `MathF.Max(0, ...)`, which keeps a NaN where C++'s `Max` returned 0. Fix: treat a non-finite
-  position as unset in the `Position` setter, and keep a NaN out of the arranged size. Test: one
-  NaN write, then a sane layout on the next pass.
-
 - **No reflection in the engine** (user 2026-12-20: the engine does not use C# reflection; it does
   not hold under NativeAOT, whose trimmer strips what a reflected walk finds). Move what is left
   onto the generated field accessors and registries, and drop the `RequiresUnreferencedCode`

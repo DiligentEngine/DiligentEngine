@@ -48,6 +48,14 @@ public partial class Node
         get => m_position;
         set
         {
+            // A position that is not a number is no place (a projection before the screen has a
+            // size): taken, it would become the node's inset and its size, and NaN never compares
+            // equal, so the layout would stay wrong after a sane position came. Left where it was.
+            if (!float.IsFinite(value.X) || !float.IsFinite(value.Y))
+            {
+                return;
+            }
+
             if (!IsBeingPlaced)
             {
                 PinStyle(StyleSlots.SlotBit(StyleSlot.SlotPosition)
