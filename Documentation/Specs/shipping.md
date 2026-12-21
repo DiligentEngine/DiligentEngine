@@ -747,6 +747,39 @@ and one outside it has its `DiligentVersion` set by hand.
 
 The launcher updating itself; installing the .NET SDK; nuget.org; macOS (open question 4).
 
+## S8: built so far, 2026-12-21
+
+- **A release comes from the `release` branch.** A push there runs `.github/workflows/release.yml`
+  on the commit pushed. Its version is the one the source names (`Code/Tools/engine_version.py`):
+  with the engine's label `dev` the pre-release `v<number>-dev.<commit count>`, with no label the
+  final `v<number>`, with another label the pre-release `v<number>-<label>`. A version already
+  tagged is refused. Run by hand, the workflow builds everything and publishes only when asked:
+  a dry run.
+- **What it publishes:** the engine's packages at that version, pushed to the org's GitHub
+  Packages feed first; then a GitHub release tagged `v<version>` holding, for Linux64 and Win64,
+  `diligent-editor-<version>-<platform>.zip` with its index `editors-<platform>.json` (what the
+  Editors tab reads) and `diligent-launcher-<version>-<platform>.zip`. The packages workflow
+  packs on every push to master and no longer releases on a tag. The native libraries are built
+  by one reusable workflow (`natives.yml`) that both call.
+- **The packer,** `Code/Tools/pack-release.py`, is the same in CI and on a desktop. The editor is
+  published self-contained (open question 3, decided 2026-12-21: it runs with no .NET runtime
+  installed, and a preview runtime moving on does not break it), with the engine's data
+  (Branding, Editor, Engine, Templates), the distribution marker, each official plugin's
+  `Plugin.xml` and `Data/` under `Data/Plugins/<id>/`, and `editor.json`, which names the version
+  its packages were packed at (`packages`). The launcher is NativeAOT with Branding, Editor and
+  Engine. Debug symbols and documentation files are left out; the zips keep their files' modes.
+- **Linux carries its own SDL3,** built shared from the vendored source with the other native
+  libraries, since some distributions do not package SDL3 (Ubuntu before 25.04).
+- **Measured on Linux, 2026-12-21:** the editor publishes in 400 s; its zip is 76 MB, 186 MB
+  unpacked. The launcher publishes in 28 s; its zip is 24 MB, 65 MB unpacked. The unpacked editor,
+  outside any checkout, finds its data and the plugins' files, makes a project, seeds it and cooks
+  it with nothing in its log.
+- **Not yet:** a release run on CI, and the Windows build of either; installing an editor from a
+  release through the launcher, and adding an unpacked one from a folder; release notes beyond
+  what the workflow writes; the launcher carries DXC (31 MB) it may not need; the binaries'
+  `EngineVersion` still says `0.1.0-dev`, so an editor's About shows that, while its folder and
+  editor.json say the release's version.
+
 ## Found playtesting the exports, for later
 
 What playing the exported games turned up, and where each stands:
@@ -772,7 +805,8 @@ What playing the exported games turned up, and where each stands:
    fewer, larger packages.
 2. ~~The engine's data~~ **Decided 2026-12-20: inside the editor's install,** since only the
    editor cooks. A player built from packages outside an editor still needs `--data-root`.
-3. **The editor's size** as a self-contained publish, and whether a framework-dependent build
-   (the SDK is required anyway) is the better default.
+3. ~~The editor's size~~ **Decided 2026-12-21: self-contained** (76 MB zipped, 186 MB unpacked
+   on Linux), so it runs with no .NET runtime installed and a preview runtime moving on does not
+   break it.
 4. **Windows and macOS:** the launcher and the editor on each, and which hosts export to which
    platforms.

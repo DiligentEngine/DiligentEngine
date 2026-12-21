@@ -1,0 +1,128 @@
+# The native libraries the bindings load, for every desktop platform: built from Dependencies/ on
+# each platform's runner and cached on a hash of their sources and build scripts, so a run compiles
+# them only when one of those changed. The libraries the engine takes prebuilt (wgpu-native, DXC,
+# SDL3 on Windows) come from their own releases (Dependencies/fetch-prebuilt.py). The wasm archives
+# are tracked in git and need nothing.
+#
+# Called by the packages and the release workflows; each platform's libraries are an artifact
+# (natives-linux-x64, natives-win-x64) that unpacks over Dependencies/.
+
+name: natives
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  # Everything a native build reads: the sources, the CMake, and the scripts that drive them. Git
+  # pathspecs, with glob magic so that **/ matches no folder too (a binding's own C sits at the top
+  # of its folder); the shell must not expand them first (set -f).
+  NATIVE_INPUTS: >-
+    :(glob)Dependencies/*-Net/**/*.c
+    :(glob)Dependencies/*-Net/**/*.cc
+    :(glob)Dependencies/*-Net/**/*.cpp
+    :(glob)Dependencies/*-Net/**/*.h
+    :(glob)Dependencies/*-Net/**/*.hpp
+    :(glob)Dependencies/*-Net/**/*.inl
+    :(glob)Dependencies/*-Net/**/CMakeLists.txt
+    :(glob)Dependencies/*-Net/**/*.cmake
+    :(glob)Dependencies/*-Net/build-native.*
+    :(glob)Dependencies/build-shared.*
+
+jobs:
+  natives-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache key
+        id: key
+        shell: bash
+        run: |
+          # hashFiles takes its patterns one by one; the list above is the one place they are named.
+          set -f
+          echo "hash=$(git ls-files -z $NATIVE_INPUTS | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-32)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: Dependencies/*-Net/dist/Release-Linux64
+          key: natives-linux-x64-${{ steps.key.outputs.hash }}
+
+      - name: Build
+        if: steps.cache.outputs.cache-hit != 'true'
+        # The shared libraries the bindings load (SDL3 among them): build-shared for every binding
+        # but joltc, whose own script builds it shared with Jolt inside. Release only; the archives build-all-native
+        # makes are the Beef's and the NativeAOT player's, not a package's.
+        run: |
+          sudo apt-get update
+          # SDL3's video and input backends, which it loads at run time and needs the headers of
+          # to build.
+          sudo apt-get install -y ninja-build libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
+            libxfixes-dev libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev \
+            libegl1-mesa-dev libgl1-mesa-dev libgles2-mesa-dev libdbus-1-dev libudev-dev \
+            libdrm-dev libgbm-dev libasound2-dev libpulse-dev libpipewire-0.3-dev libdecor-0-dev
+          bash Dependencies/build-shared.sh
+          cd Dependencies/joltc-Net
+          bash build-native.sh make RELEASE
+          bash build-native.sh build RELEASE
+
+      - name: Prebuilt libraries
+        run: python3 Dependencies/fetch-prebuilt.py linux-x64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: natives-linux-x64
+          path: |
+            Dependencies/*-Net/dist/Release-Linux64
+            Dependencies/*-Net/dist/lib/linux-x64
+          if-no-files-found: error
+
+  natives-windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache key
+        id: key
+        shell: bash
+        run: |
+          set -f
+          echo "hash=$(git ls-files -z $NATIVE_INPUTS | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-32)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: Dependencies/*-Net/dist/Release-Win64
+          key: natives-win-x64-${{ steps.key.outputs.hash }}
+
+      # build-shared configures with Ninja and expects the MSVC environment; the developer
+      # environment puts cl, and the Ninja Visual Studio carries, on the path.
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: steps.cache.outputs.cache-hit != 'true'
+
+      - name: Build
+        if: steps.cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          ./Dependencies/build-shared.ps1
+          Set-Location (Join-Path $env:GITHUB_WORKSPACE Dependencies/joltc-Net)
+          ./build-native.ps1 make RELEASE
+          ./build-native.ps1 build RELEASE
+
+      - name: Prebuilt libraries
+        run: python Dependencies/fetch-prebuilt.py win-x64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: natives-win-x64
+          path: |
+            Dependencies/*-Net/dist/Release-Win64
+            Dependencies/*-Net/dist/lib/x64
+            Dependencies/*-Net/dist/bin/x64
+            Dependencies/*-Net/dist/SDL3-*/lib/x64
+          if-no-files-found: error

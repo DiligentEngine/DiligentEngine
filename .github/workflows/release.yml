@@ -1,0 +1,202 @@
+# A release of the engine: the editor and the launcher for Linux and Windows, and the engine's
+# packages, all at one version.
+#
+# A push to the `release` branch releases the commit pushed. Its version is the one the source
+# names (Code/Tools/engine_version.py): with the engine's label `dev`, a pre-release
+# v<number>-dev.<commit count>, so every push is a new one; with no label, the final v<number>;
+# with another label, the pre-release v<number>-<label>. A version already tagged is refused, so a
+# final release is cut once.
+#
+# Running the workflow by hand builds everything for the branch chosen and attaches it to the run,
+# and publishes only when `publish` is set: a dry run of a release.
+#
+# What is published: the packages, pushed to the org's GitHub Packages feed first (a game made for
+# the editor restores them), then a GitHub release tagged with the version, holding each
+# platform's editor zip with its index (editors-<platform>.json, what the launcher's Editors tab
+# reads) and launcher zip.
+
+name: release
+
+on:
+  push:
+    branches: [release]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the release (push the packages, tag, and create the GitHub release)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # A dev version counts the commits.
+          fetch-depth: 0
+
+      - name: The release's version
+        id: version
+        run: |
+          cd Code/Tools
+          version=$(python3 -c 'import engine_version; print(engine_version.release_version())')
+          label=$(python3 -c 'import engine_version; print(engine_version.label())')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$([ -n "$label" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          publish=${{ github.event_name == 'push' || inputs.publish == true }}
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "release $version (label '$label'), publish: $publish"
+          if [ "$publish" = true ] && git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            echo "v$version is released already: a version is released once."
+            exit 1
+          fi
+
+  natives:
+    uses: ./.github/workflows/natives.yml
+
+  packages:
+    needs: [version, natives]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: natives-*
+          path: Dependencies
+          merge-multiple: true
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Pack
+        run: |
+          python3 Code/Tools/pack.py --feed packages --release
+          # The version the packer named is the release's.
+          ls packages/Diligent.Core.${{ needs.version.outputs.version }}.nupkg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: packages/*.nupkg
+          retention-days: 7
+
+  apps:
+    needs: [version, natives]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            os: ubuntu-24.04
+          - rid: win-x64
+            os: windows-2022
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: natives-${{ matrix.rid }}
+          path: Dependencies
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      # `python` on both runners (Windows has no python3).
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # The launcher is NativeAOT, which links with the platform's own toolchain: clang on Linux,
+      # MSVC on Windows (the runner's Visual Studio, found by the compiler itself).
+      - name: NativeAOT prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+
+      - name: Pack the editor and the launcher
+        shell: bash
+        run: |
+          python Code/Tools/pack-release.py --rid ${{ matrix.rid }} --out release \
+            --version "${{ needs.version.outputs.version }}" --build-number ${{ github.run_number }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.rid }}
+          path: |
+            release/*.zip
+            release/*.json
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: [version, packages, apps]
+    if: needs.version.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release
+          merge-multiple: true
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Push the packages
+        run: |
+          dotnet nuget push "packages/*.nupkg" \
+            --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
+            --api-key "${{ secrets.GITHUB_TOKEN }}" \
+            --skip-duplicate
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          cat > notes.md <<EOF
+          DiligentEngine $VERSION, built from ${GITHUB_SHA}.
+
+          - **Launcher:** \`diligent-launcher-$VERSION-<platform>.zip\`. Unzip it anywhere and run
+            \`Diligent.Tools.Launcher\`; its Editors tab installs this release's editor.
+          - **Editor:** \`diligent-editor-$VERSION-<platform>.zip\`, which the launcher installs, or
+            unzip it yourself and add its folder on the Editors tab.
+          - **Packages:** the engine's packages at $VERSION, on this organisation's GitHub Packages
+            feed (the launcher's Setup tab sets the feed up).
+
+          Platforms: Linux64 (x64) and Win64. A game's code is built with the .NET SDK the editor
+          names, which must be installed.
+          EOF
+          prerelease=""
+          if [ "${{ needs.version.outputs.prerelease }}" = true ]; then prerelease="--prerelease"; fi
+          gh release create "v$VERSION" release/* \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "DiligentEngine $VERSION" --notes-file notes.md $prerelease
