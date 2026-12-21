@@ -38,12 +38,19 @@ public static class ProjectManifest
 
     /// Writes a manifest to `writable`, re-stamping the engine version as it goes.
     public static Result Save(IWritableFileSystem writable, ProjectSettings settings,
-        string fileName = ProjectLayout.ManifestFile)
+        string fileName = ProjectLayout.ManifestFile) =>
+        Save(writable, settings, Project.EngineVersion.Version, fileName);
+
+    /// Writes a manifest to `writable` stamped with `engineVersion`, an editor's other than this
+    /// program's (the launcher making a project for the editor it picked).
+    public static Result Save(IWritableFileSystem writable, ProjectSettings settings,
+        string engineVersion, string fileName)
     {
         ArgumentNullException.ThrowIfNull(writable);
         ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(engineVersion);
 
-        settings.EngineVersion = Project.EngineVersion.Version;
+        settings.EngineVersion = engineVersion;
 
         MemoryStream buffer = new MemoryStream();
         SerializerContext context = XmlSerializerFactory()(buffer, SerializeMode.Write);
