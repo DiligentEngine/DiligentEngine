@@ -180,14 +180,26 @@ public static class ProjectRegistry
     }
 
     /// "major.minor.patch", all three numeric, against this engine's constants.
-    public static EngineVersionRelation CompareProjectEngineVersion(string projectVersion)
+    public static EngineVersionRelation CompareProjectEngineVersion(string projectVersion) =>
+        CompareEngineVersions(projectVersion, EngineVersion.Version);
+
+    /// A project stamped `projectVersion` against the engine `engineVersion` it would open in,
+    /// both "major.minor.patch": Unstamped when the project's stamp does not read. An engine
+    /// version that does not read is the caller's mistake (ArgumentException).
+    public static EngineVersionRelation CompareEngineVersions(string projectVersion,
+        string engineVersion)
     {
+        if (!ParseEngineVersion(engineVersion, out uint[] engine))
+        {
+            throw new ArgumentException($"'{engineVersion}' is no engine version",
+                nameof(engineVersion));
+        }
+
         if (!ParseEngineVersion(projectVersion, out uint[] parts))
         {
             return EngineVersionRelation.Unstamped;
         }
 
-        uint[] engine = [EngineVersion.Major, EngineVersion.Minor, EngineVersion.Patch];
         for (int i = 0; i < 3; i++)
         {
             if (parts[i] < engine[i])

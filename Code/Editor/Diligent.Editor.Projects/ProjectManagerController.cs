@@ -201,9 +201,16 @@ public sealed class ProjectManagerController
 
     /// Probes, classifies and composes the prompt copy for `directory` into `decision`. A pure
     /// decision: the caller shows the dialogs for the prompt gates and calls the open path it owns.
-    public static void DecideOpen(string directory, ProjectOpenDecision decision)
+    public static void DecideOpen(string directory, ProjectOpenDecision decision) =>
+        DecideOpen(directory, decision, EngineVersion.Version);
+
+    /// DecideOpen for the project opening in the editor of engine `engineVersion`
+    /// ("major.minor.patch"), which need not be this program's.
+    public static void DecideOpen(string directory, ProjectOpenDecision decision,
+        string engineVersion)
     {
         ArgumentNullException.ThrowIfNull(decision);
+        ArgumentNullException.ThrowIfNull(engineVersion);
         decision.Gate = ProjectOpenGate.NotAProject;
         decision.PromptTitle = string.Empty;
         decision.PromptBody = string.Empty;
@@ -213,7 +220,7 @@ public sealed class ProjectManagerController
         }
 
         EngineVersionRelation relation =
-            ProjectRegistry.CompareProjectEngineVersion(decision.Probed.EngineVersion);
+            ProjectRegistry.CompareEngineVersions(decision.Probed.EngineVersion, engineVersion);
         if (relation == EngineVersionRelation.Same)
         {
             decision.Gate = ProjectOpenGate.OpenDirectly;
@@ -228,16 +235,16 @@ public sealed class ProjectManagerController
             decision.Gate = ProjectOpenGate.PromptNewerEngine;
             decision.PromptTitle = "Project from a newer engine";
             decision.PromptBody = string.Format(CultureInfo.InvariantCulture,
-                "This project was last saved by engine {0} - NEWER than this editor ({1}). Opening may lose or misread data. Open it with the newer engine instead if you can.",
-                stamped, EngineVersion.Version);
+                "This project was last saved by engine {0} - NEWER than the editor it opens in ({1}). Opening may lose or misread data. Open it with the newer engine instead if you can.",
+                stamped, engineVersion);
             return;
         }
 
         decision.Gate = ProjectOpenGate.PromptOlderBackup;
         decision.PromptTitle = "Open with this engine version?";
         decision.PromptBody = string.Format(CultureInfo.InvariantCulture,
-            "This project was last saved by engine {0}; this editor is {1}. Back up Project.xml before opening? (Content migrates as assets re-save; use version control for whole-project safety.)",
-            stamped, EngineVersion.Version);
+            "This project was last saved by engine {0}; the editor it opens in is {1}. Back up Project.xml before opening? (Content migrates as assets re-save; use version control for whole-project safety.)",
+            stamped, engineVersion);
     }
 
     /// Scaffolds a new project at `directory`; the caller opens on success. Later a template selects

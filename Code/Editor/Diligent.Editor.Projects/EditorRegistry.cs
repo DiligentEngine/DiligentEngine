@@ -226,6 +226,47 @@ public sealed class EditorRegistry
         return ReadListed(listed) ? PickFrom(listed, stamp) : null;
     }
 
+    /// The newest editor listed that can run (NewestFrom); null when there is none, or the file
+    /// does not read.
+    public EditorInfo? Newest()
+    {
+        List<ListedEditor> listed = [];
+        return ReadListed(listed) ? NewestFrom(listed) : null;
+    }
+
+    /// Of the editors in `listed` that can run, the one of the highest version, and of those the
+    /// preferred (EditorInfo.Prefer): what a project no listed editor matches can open in. Null
+    /// when none can run.
+    public static EditorInfo? NewestFrom(List<ListedEditor> listed)
+    {
+        ArgumentNullException.ThrowIfNull(listed);
+        EditorInfo? best = null;
+        foreach (ListedEditor editor in listed)
+        {
+            EditorInfo? info = editor.Info;
+            if ((info == null) || (info.Executable.Length == 0))
+            {
+                continue;
+            }
+
+            if (best == null)
+            {
+                best = info;
+                continue;
+            }
+
+            EngineVersionRelation relation =
+                ProjectRegistry.CompareEngineVersions(info.Version, best.Version);
+            if ((relation == EngineVersionRelation.ProjectNewer)
+                || ((relation == EngineVersionRelation.Same) && EditorInfo.Prefer(info, best)))
+            {
+                best = info;
+            }
+        }
+
+        return best;
+    }
+
     /// Pick over `listed`, as ReadListed read it: the preferred editor of version `stamp` that can
     /// run; null when there is none.
     public static EditorInfo? PickFrom(List<ListedEditor> listed, string stamp)

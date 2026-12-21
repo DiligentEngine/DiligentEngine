@@ -185,6 +185,30 @@ public sealed class EditorRegistryTests
         Assert.False(EditorInfo.Prefer(checkout, packed));
     }
 
+    [Fact]
+    public void AProjectNoEditorMatchesOpensInTheNewestThatRuns()
+    {
+        string root = Scratch("scratch_editor_registry_newest");
+        EditorRegistry registry = new EditorRegistry(CorePath.Join(root, EditorRegistry.FileName));
+        Assert.Null(registry.Newest());
+        string older = Packed(root, "Older", """{"version": "0.1.9"}""");
+        string beta = Packed(root, "Beta", Beta);
+        string final = Packed(root, "Final", """{"version": "0.2.0", "buildNumber": 1}""");
+        Assert.True(registry.Register(older).IsOk);
+        Assert.Equal(older, registry.Newest()!.Root);
+
+        // A higher version, whatever its release; of one version, the preferred.
+        Assert.True(registry.Register(beta).IsOk);
+        Assert.Equal(beta, registry.Newest()!.Root);
+        Assert.True(registry.Register(final).IsOk);
+        Assert.Equal(final, registry.Newest()!.Root);
+
+        // One that cannot run is passed over: its executable gone.
+        Assert.True(FileSystem.DeleteFile(CorePath.Join(final, EditorInfo.ExecutableFile)));
+        Assert.True(FileSystem.DeleteFile(CorePath.Join(beta, EditorInfo.ExecutableFile)));
+        Assert.Equal(older, registry.Newest()!.Root);
+    }
+
     /// A packed editor in `root`/`name`: editor.json holding `json`, and an executable beside it.
     private static string Packed(string root, string name, string json)
     {

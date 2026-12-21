@@ -361,6 +361,37 @@ public sealed class ProjectRegistryTests
     }
 
     [Fact]
+    public void AStampAgainstTheEngineItOpensInNotThisProgramsOwn()
+    {
+        Assert.Equal(EngineVersionRelation.Same,
+            ProjectRegistry.CompareEngineVersions("0.3.1", "0.3.1"));
+        Assert.Equal(EngineVersionRelation.ProjectOlder,
+            ProjectRegistry.CompareEngineVersions("0.3.0", "0.3.1"));
+        Assert.Equal(EngineVersionRelation.ProjectNewer,
+            ProjectRegistry.CompareEngineVersions("1.0.0", "0.9.9"));
+        Assert.Equal(EngineVersionRelation.Unstamped,
+            ProjectRegistry.CompareEngineVersions("1.2", "0.3.1"));
+        _ = Assert.Throws<ArgumentException>(
+            () => ProjectRegistry.CompareEngineVersions("0.3.1", "dev"));
+
+        // The gate for another editor: the project's stamp as it is, and the editor's version
+        // decide; this engine's does not enter.
+        using Scratch scratch = new Scratch("scratch_manager_gate_for");
+        string dir = scratch.Path;
+        Assert.True(ProjectManagerController.Create(dir, "Gate For").IsOk);
+        ProjectOpenDecision decision = new ProjectOpenDecision();
+        ProjectManagerController.DecideOpen(dir, decision, EngineVersion.Version);
+        Assert.Equal(ProjectOpenGate.OpenDirectly, decision.Gate);
+        ProjectManagerController.DecideOpen(dir, decision, $"{EngineVersion.Major + 1}.0.0");
+        Assert.Equal(ProjectOpenGate.PromptOlderBackup, decision.Gate);
+        Assert.Contains($"{EngineVersion.Major + 1}.0.0", decision.PromptBody,
+            StringComparison.Ordinal);
+        ProjectManagerController.DecideOpen(dir, decision, "0.0.1");
+        Assert.Equal(ProjectOpenGate.PromptNewerEngine, decision.Gate);
+        Assert.Contains("0.0.1", decision.PromptBody, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TheManifestBackupCopiesProjectXmlBesideItself()
     {
         using Scratch scratch = new Scratch("scratch_registry_backup");
