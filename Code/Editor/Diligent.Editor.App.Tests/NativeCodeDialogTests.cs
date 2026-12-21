@@ -27,11 +27,11 @@ public class NativeCodeDialogTests
         Assert.False(Box(dialog, PluginPartKind.Tooling).Checked);
         Assert.False(Box(dialog, PluginPartKind.Editor).Checked);
         Assert.True(add.Enabled);
-        Assert.Equal("Makes Plugins/Game with its Engine part, and enables it.", what.Text);
+        Assert.Equal("Makes Code/Game with its Engine part, and enables it.", what.Text);
 
         Assert.True(Box(dialog, PluginPartKind.Editor).HandleActivate());
         Assert.True(Box(dialog, PluginPartKind.Pipeline).HandleActivate());
-        Assert.Equal("Makes Plugins/Game with its Engine, Pipeline, Editor parts, and enables it.",
+        Assert.Equal("Makes Code/Game with its Engine, Pipeline, Editor parts, and enables it.",
             what.Text);
 
         // Unchecked: a package may lack an Engine part.
@@ -73,7 +73,7 @@ public class NativeCodeDialogTests
         Assert.Equal("Check a part the package does not have yet.", what.Text);
 
         Assert.True(Box(dialog, PluginPartKind.Tooling).HandleActivate());
-        Assert.Equal("Adds the Tooling part to Plugins/Game.", what.Text);
+        Assert.Equal("Adds the Tooling part to Code/Game.", what.Text);
         Assert.True(add.HandleActivate());
         Assert.Single(bed.Accepted);
         Assert.Equal(PluginPartKind.Tooling, bed.Accepted[0]);
@@ -100,7 +100,7 @@ public class NativeCodeDialogTests
         {
             NativeCodeRequest request = new NativeCodeRequest
             {
-                Path = "Plugins/Game",
+                Path = "Code/Game",
             };
 
             foreach (PluginPartKind kind in existing)

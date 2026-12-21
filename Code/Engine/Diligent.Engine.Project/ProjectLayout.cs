@@ -24,8 +24,8 @@ public static class ProjectLayout
     /// Where the editor's exports go.
     public const string DistDir = "Dist";
 
-    /// The project's own plugin packages (its game code, project-local plugins):
-    /// Plugins/&lt;Name&gt;/, each a Plugin.xml and its parts.
+    /// The project's local plugins, packages it carries beside its game's own code (which is under
+    /// Code/): Plugins/&lt;Name&gt;/, each a Plugin.xml and its parts.
     public const string PluginsDir = "Plugins";
 
     /// The group a project's source database shows the enabled plugins' content in, one linked

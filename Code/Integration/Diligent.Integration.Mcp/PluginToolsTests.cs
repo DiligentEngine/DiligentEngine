@@ -379,7 +379,7 @@ public class PluginToolsTests
             {
                 JsonValue made = CallOk(server, "plugin_scaffold", Obj());
                 Assert.True((made.Get("id")!.AsString() == "spingame")
-                    && (made.Get("path")!.AsString() == "Plugins/SpinGame"));
+                    && (made.Get("path")!.AsString() == "Code/SpinGame"));
                 Assert.True((made.Get("parts")!.Count == 1)
                     && (made.Get("parts")!.At(0)!.AsString() == "Engine"));
             }
@@ -403,7 +403,7 @@ public class PluginToolsTests
             // A C# PART, where the Beef's scaffold wrote a BeefProj.toml and a .bf: the package is
             // the project's own code either way.
             Assert.True(FileExists(Diligent.Core.IO.Path.Join(dir,
-                "Plugins/SpinGame/SpinGame.Tooling/SpinGameToolingPart.cs")));
+                "Code/SpinGame/SpinGame.Tooling/SpinGameToolingPart.cs")));
 
             Assert.StartsWith("every part asked for is there already",
                 CallErr(server, "plugin_scaffold", Obj()));

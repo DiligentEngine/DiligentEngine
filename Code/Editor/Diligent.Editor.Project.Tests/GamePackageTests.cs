@@ -21,7 +21,7 @@ public sealed class GamePackageTests
 {
     private const string RootName = "scratch_game_package";
 
-    /// The package is Plugins/&lt;Game&gt; with its manifest and an Engine part named for the game, the
+    /// The package is Code/&lt;Game&gt; with its manifest and an Engine part named for the game, the
     /// project enables it and saves, and the project's build finds it.
     [Fact]
     public void TheGamesPackageIsScaffoldedEnabledAndSaved()
@@ -36,11 +36,11 @@ public sealed class GamePackageTests
             Assert.True(GamePackage.Scaffold(project, [PluginPartKind.Engine]).IsOk);
             EnabledPlugin? entry = project.Settings.FindPlugin("nativegame");
             Assert.NotNull(entry);
-            Assert.Equal("Plugins/NativeGame", entry.Path);
+            Assert.Equal("Code/NativeGame", entry.Path);
             Assert.Empty(entry.Platforms);
         }
 
-        string package = IoPath.Join(dir, "Plugins", "NativeGame");
+        string package = IoPath.Join(dir, "Code", "NativeGame");
         PluginManifest manifest = new PluginManifest();
         Assert.True(PluginManifest.Load(package, manifest).IsOk);
         Assert.Equal("nativegame", manifest.Id);
@@ -102,7 +102,7 @@ public sealed class GamePackageTests
         using EditorProject? project = EditorProject.Open(dir);
         Assert.NotNull(project);
         Assert.True(GamePackage.Scaffold(project, [PluginPartKind.Engine]).IsOk);
-        string source = IoPath.Join(dir, "Plugins", "Game", "Game.Engine", "GameEnginePart.cs");
+        string source = IoPath.Join(dir, "Code", "Game", "Game.Engine", "GameEnginePart.cs");
         const string Edited = "// the game's own code\n";
         File.WriteAllText(source, Edited);
         Assert.Equal(ErrorCode.AlreadyExists,
@@ -141,7 +141,7 @@ public sealed class GamePackageTests
         Assert.NotNull(project);
         GamePackageInfo info = new GamePackageInfo();
         Assert.False(GamePackage.Find(project, info));
-        Assert.Equal("Plugins/Game", info.Path);
+        Assert.Equal("Code/Game", info.Path);
         Assert.Equal("game", info.Id);
         Assert.True(GamePackage.Scaffold(project, [PluginPartKind.Engine]).IsOk);
         Assert.True(GamePackage.Scaffold(project,
@@ -153,17 +153,17 @@ public sealed class GamePackageTests
         Assert.Single(project.Settings.Plugins);
 
         PluginManifest manifest = new PluginManifest();
-        Assert.True(PluginManifest.Load(IoPath.Join(dir, "Plugins", "Game"), manifest).IsOk);
+        Assert.True(PluginManifest.Load(IoPath.Join(dir, "Code", "Game"), manifest).IsOk);
         Assert.Equal("Engine", manifest.Parts[0].Kind);
         Assert.Equal("Pipeline", manifest.Parts[1].Kind);
         Assert.Equal("Editor", manifest.Parts[2].Kind);
 
-        string pipelineProject = Read(IoPath.Join(dir, "Plugins", "Game", "Game.Pipeline",
+        string pipelineProject = Read(IoPath.Join(dir, "Code", "Game", "Game.Pipeline",
             "Game.Pipeline.csproj"));
         Assert.Contains("<AssemblyName>Game.Pipeline</AssemblyName>", pipelineProject,
             StringComparison.Ordinal);
         Assert.Contains("Diligent.Pipeline.Importer", pipelineProject, StringComparison.Ordinal);
-        string pipelineSource = Read(IoPath.Join(dir, "Plugins", "Game", "Game.Pipeline",
+        string pipelineSource = Read(IoPath.Join(dir, "Code", "Game", "Game.Pipeline",
             "GamePipelinePart.cs"));
         Assert.Contains("using Diligent.Pipeline.Importer;", pipelineSource,
             StringComparison.Ordinal);
@@ -173,12 +173,12 @@ public sealed class GamePackageTests
             pipelineSource, StringComparison.Ordinal);
         Assert.Contains("class GamePipelinePart", pipelineSource, StringComparison.Ordinal);
 
-        string editorSource = Read(IoPath.Join(dir, "Plugins", "Game", "Game.Editor",
+        string editorSource = Read(IoPath.Join(dir, "Code", "Game", "Game.Editor",
             "GameEditorPart.cs"));
         Assert.Contains("context.Find<EditorContext>()", editorSource, StringComparison.Ordinal);
         Assert.DoesNotContain("@", editorSource, StringComparison.Ordinal);
         Assert.Contains("Diligent.Editor.Core",
-            Read(IoPath.Join(dir, "Plugins", "Game", "Game.Editor", "Game.Editor.csproj")),
+            Read(IoPath.Join(dir, "Code", "Game", "Game.Editor", "Game.Editor.csproj")),
             StringComparison.Ordinal);
 
         List<ProjectPackage> packages = [];
@@ -189,6 +189,60 @@ public sealed class GamePackageTests
         Assert.Empty(problems);
         Assert.Equal(ErrorCode.AlreadyExists,
             GamePackage.Scaffold(project, [PluginPartKind.Pipeline, PluginPartKind.Editor]).Error);
+    }
+
+    /// The game's package is the project's package under Code/, whatever its id: a project named
+    /// otherwise (renamed, or named as the Shader Gallery sample is, its package `gallery`) finds
+    /// it there and adds a part to it rather than scaffolding a second package, and a local plugin
+    /// under Plugins/ is never taken for it.
+    [Fact]
+    public void TheGamesPackageIsThePackageUnderCode()
+    {
+        using Scratch scratch = new Scratch(RootName + "_code");
+        Assert.True(FileSystem.CreateDirectory(scratch.Path));
+        string dir = IoPath.Join(scratch.Path, "Lantern Hall");
+        Assert.True(EditorProject.Create(dir, "Lantern Hall", [], []).IsOk);
+        using EditorProject? project = EditorProject.Open(dir);
+        Assert.NotNull(project);
+
+        WritePackage(dir, "Plugins/Weather", "weather");
+        project.Settings.EnablePlugin("weather").Path = "Plugins/Weather";
+        string package = WritePackage(dir, "Code/Lantern", "lantern");
+        project.Settings.EnablePlugin("lantern").Path = "Code/Lantern";
+        Assert.True(project.SaveSettings().IsOk);
+
+        GamePackageInfo info = new GamePackageInfo();
+        Assert.True(GamePackage.Find(project, info));
+        Assert.Equal("lantern", info.Id);
+        Assert.Equal("Code/Lantern", info.Path);
+        Assert.Equal("Lantern", info.Name);
+        Assert.Equal([PluginPartKind.Engine], info.Parts);
+
+        Assert.True(GamePackage.Scaffold(project, [PluginPartKind.Editor]).IsOk);
+        Assert.True(File.Exists(IoPath.Join(package, "Lantern.Editor", "Lantern.Editor.csproj")));
+        Assert.Contains("public override string PluginId => \"lantern\";",
+            Read(IoPath.Join(package, "Lantern.Editor", "LanternEditorPart.cs")),
+            StringComparison.Ordinal);
+        Assert.False(FileSystem.DirectoryExists(IoPath.Join(dir, "Code", "LanternHall")));
+        Assert.True(GamePackage.Find(project, info));
+        Assert.Equal([PluginPartKind.Engine, PluginPartKind.Editor], info.Parts);
+        Assert.Equal(2, project.Settings.Plugins.Count);
+    }
+
+    /// A package at `path` under the project: its Plugin.xml of `id` and an Engine part's project.
+    private static string WritePackage(string projectDirectory, string path, string id)
+    {
+        string package = IoPath.Join(projectDirectory, path);
+        string name = IoPath.GetFileName(package);
+        Assert.True(FileSystem.CreateDirectory(IoPath.Join(package, name + ".Engine")));
+        Assert.True(FileSystem.WriteFile(IoPath.Join(package, name + ".Engine",
+            name + ".Engine.csproj"), "<Project />"u8).IsOk);
+        PluginManifest manifest = new PluginManifest { Id = id, Name = name };
+        manifest.Parts.Add(new PluginManifestPart { Kind = "Engine" });
+        Assert.True(manifest.Write().TryGetValue(out string? xml));
+        Assert.True(FileSystem.WriteFile(IoPath.Join(package, PluginManifest.FileName),
+            Encoding.UTF8.GetBytes(xml!)).IsOk);
+        return package;
     }
 
     private static string Read(string path)

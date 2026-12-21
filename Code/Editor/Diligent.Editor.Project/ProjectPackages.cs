@@ -9,7 +9,7 @@ using IoPath = System.IO.Path;
 
 namespace Diligent.Editor.Project;
 
-/// A package of the project's (an entry with a path: its game code, a project-local plugin) and the
+/// A package of the project's (an entry with a path: its game's code, a project-local plugin) and the
 /// parts its manifest lists, each with its project.
 public sealed class ProjectPackage
 {

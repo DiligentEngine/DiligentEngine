@@ -19,13 +19,13 @@ public sealed class GamePackageInfo
 
     public string Name = string.Empty;
 
-    /// Relative to the project: Plugins/&lt;Game&gt;.
+    /// Relative to the project: under Code/, Code/&lt;Game&gt; for a new one.
     public string Path = string.Empty;
 
     public List<PluginPartKind> Parts { get; } = [];
 }
 
-/// The game's native code, scaffolded: its plugin package under Plugins/&lt;Game&gt;, with its
+/// The game's native code, scaffolded: its plugin package under Code/&lt;Game&gt;, with its
 /// Plugin.xml and the parts asked for (each a part's project and a source whose Load is the one
 /// registration point, finding the service its host hands that kind), and the project's entry for
 /// it.
@@ -74,17 +74,34 @@ public static class GamePackage
     }
 
     /// The game's package of `project` into `outInfo`: its id, name and path always, and its parts
-    /// when its Plugin.xml is there. False when it is not.
+    /// when its Plugin.xml is there. False when it is not. The game's package is the project's
+    /// package under Code/ (Code/&lt;Game&gt; as the game template lays it out), whatever its id: a
+    /// project renamed since keeps it, and Plugins/ holds the project's local plugins, never the
+    /// game. With none, its id, name and path are where a new one goes.
     public static bool Find(EditorProject project, GamePackageInfo outInfo)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(outInfo);
         outInfo.Name = NameFor(project.Settings.Name);
         outInfo.Id = ProjectLayout.PluginIdFromName(outInfo.Name);
-        outInfo.Path = $"{ProjectLayout.PluginsDir}/{outInfo.Name}";
+        outInfo.Path = $"{ProjectLayout.CodeDir}/{outInfo.Name}";
+        foreach (EnabledPlugin entry in project.Settings.Plugins)
+        {
+            string path = entry.Path.Replace('\\', '/').Trim('/');
+            int slash = path.LastIndexOf('/');
+            if ((slash > 0) && path.StartsWith(ProjectLayout.CodeDir + "/", StringComparison.Ordinal))
+            {
+                outInfo.Id = entry.Id;
+                outInfo.Path = path;
+                outInfo.Name = path[(slash + 1)..];
+                break;
+            }
+        }
+
         outInfo.Parts.Clear();
         PluginManifest manifest = new PluginManifest();
-        if (PluginManifest.Load(IoPath.Join(project.Directory, outInfo.Path), manifest).IsError)
+        if (PluginManifest.Load(IoPath.Join(project.Directory, outInfo.Path), manifest).IsError
+            || (manifest.Id != outInfo.Id))
         {
             return false;
         }
