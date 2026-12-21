@@ -27,10 +27,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The SDL3 the engine already vendors, beside whatever loads this. One copy of SDL in the
-         repo while both trees are here: the Beef build and this one read the same dist. Linux
-         takes SDL3 from the system, as this dependency's own README says it does there. -->
+    <!-- The SDL3 beside whatever loads this. Windows takes SDL's own prebuilt DLL (one copy of SDL
+         in the repo while both trees are here: the Beef build and this one read the same dist).
+         Linux builds the vendored source shared (Dependencies/build-shared.sh), so an editor, a
+         launcher or a player carries its own rather than needing one the distribution may not
+         package. -->
     <NativeRuntimeLibrary Include="dist\SDL3-3.4.0\lib\x64\SDL3.dll" RuntimeIdentifier="win-x64" />
+    <NativeRuntimeLibrary Include="dist\Release-Linux64\libSDL3.so" RuntimeIdentifier="linux-x64" />
   </ItemGroup>
 
 </Project>

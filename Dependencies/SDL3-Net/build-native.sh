@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # SDL3 for the Android player, from the vendored source in SDL/ (SDL/README.vendored.md): static,
 # arm64-v8a at API 33, into dist/Release-Android64. Windows links the prebuilt SDL in
-# dist/SDL3-3.4.0 and Linux the system's, so make, build and wasm have nothing to do here.
+# dist/SDL3-3.4.0 and Linux the shared library Dependencies/build-shared.sh builds from the same
+# source, so make, build and wasm have nothing to do here.
 #
 #   build-native.sh android   needs ANDROID_NDK_HOME (or ANDROID_NDK_ROOT)
 set -euo pipefail
@@ -27,6 +28,6 @@ android() {
 
 case "${1:-help}" in
   android) android ;;
-  make|build|wasm|clean) echo "Nothing to do: Windows has the prebuilt SDL and Linux the system's." ;;
+  make|build|wasm|clean) echo "Nothing to do: Windows has the prebuilt SDL, and Linux's comes from build-shared.sh." ;;
   *) echo "Usage: build-native.sh [android]" ;;
 esac

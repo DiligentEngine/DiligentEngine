@@ -6,8 +6,8 @@
 wgpu-native, DirectXShaderCompiler and (on Windows) SDL3 are not built here: their projects publish
 release builds, and the bindings' projects name where in dist/ each library is found
 (NativeRuntimeLibrary). This puts each one there, at the version its PROVENANCE.md records, so a
-machine or a CI runner that has only the checkout can build and pack. Linux takes SDL3 from the
-system, as SDL3-Net's README says.
+machine or a CI runner that has only the checkout can build and pack. Linux builds SDL3 from the
+vendored source with the other shared libraries (build-shared.sh).
 
 An archive is found by file name inside the download rather than by its folder, so a release that
 moves its files about does not break the fetch, and a file already in place is left alone.

@@ -40,6 +40,7 @@ BINDINGS=(
   "miniaudio-Net|.|miniaudio_static|miniaudio|"
   "msdfgen-Net|msdfgen-c|msdfgen-c|msdfgen-c|"
   "recastnavigation-Net|recastnavigation-c|recastnavigation-c|recastnavigation-c|-DBUILD_COMBINED=ON;-DBUILD_SHARED_LIBS=ON"
+  "SDL3-Net|SDL|SDL3-shared|SDL3|-DSDL_SHARED=ON;-DSDL_STATIC=OFF;-DSDL_TEST_LIBRARY=OFF;-DSDL_TESTS=OFF;-DSDL_EXAMPLES=OFF;-DSDL_INSTALL=OFF"
   "sheenbidi-Net|.|sheenbidi_static|sheenbidi|"
   "stb_image-Net|.|stb_image_static|stb_image|"
   "stb_truetype-Net|.|stb_truetype_static|stb_truetype|"
