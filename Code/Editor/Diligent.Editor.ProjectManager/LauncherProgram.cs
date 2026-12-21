@@ -441,6 +441,7 @@ public sealed class LauncherProgram : IApplication, IDisposable
             LoadMarkup = m_look.LoadMarkup,
             StoreChanged = SaveStore,
             Http = m_release.Client,
+            Registry = m_registry,
             Open = OpenInEditor,
             // The game's code is C#, from the project's own solution: there is no language to pick.
             Create = (directory, name, _) => CreateInEditor(directory, name),
@@ -466,11 +467,12 @@ public sealed class LauncherProgram : IApplication, IDisposable
         }
     }
 
-    /// The project in `directory` recorded and opened in the checkout's editor, stamped with this
-    /// engine first when the open gate said so. False (said in the log) when it does not read, is
-    /// not stamped, or the editor is not built or does not start.
-    public bool OpenInEditor(string directory, bool restamp)
+    /// The project in `directory` recorded and opened in `editor`, which stamps it with its own
+    /// engine as it opens when `restamp` says so (--restamp). False (said in the log) when it does
+    /// not read, or the editor does not start.
+    public bool OpenInEditor(string directory, EditorInfo editor, bool restamp)
     {
+        ArgumentNullException.ThrowIfNull(editor);
         ProjectSettings settings = new ProjectSettings();
         if (ProjectRegistry.ProbeProject(directory, settings).IsError)
         {
@@ -478,48 +480,55 @@ public sealed class LauncherProgram : IApplication, IDisposable
             return false;
         }
 
-        if (restamp && ProjectManifest.Save(new NativeFileSystem(directory), settings).IsError)
+        // Recorded before the editor starts, which reads the list as it starts; with the version
+        // it will have once the editor has stamped it.
+        m_controller.NoteOpened(directory, settings.Name,
+            restamp ? editor.Version : settings.EngineVersion);
+        SaveStore();
+        List<string> arguments = ["--project", directory];
+        if (restamp)
         {
-            GlobalLogger.Log(LogLevel.Error,
-                $"Launcher: {directory} could not be stamped with this engine");
-            return false;
+            arguments.Add("--restamp");
         }
 
-        // Recorded before the editor starts, which reads the list as it starts.
-        m_controller.NoteOpened(directory, settings.Name, settings.EngineVersion);
-        SaveStore();
-        return LaunchEditor(["--project", directory]);
+        return LaunchEditor(editor, arguments);
     }
 
-    /// New Project: the editor started on the folder, which it makes the project in with the
-    /// starter content.
-    public bool CreateInEditor(string directory, string name) =>
-        LaunchEditor(["--project", directory, "--project-name", name, "--seed"]);
-
-    /// The checkout's editor started with `arguments` and the launcher's data root. False (said in
-    /// the log) when none is built or it does not start.
-    private bool LaunchEditor(List<string> arguments)
+    /// New Project: the newest editor listed started on the folder, which it makes the project in
+    /// with the starter content. False (said in the log) when none runs or it does not start.
+    public bool CreateInEditor(string directory, string name)
     {
-        string checkout = Checkout;
-        if ((checkout.Length == 0) || !EditorInfo.FindCheckoutBuild(checkout, out string editor))
+        EditorInfo? editor = m_registry.Newest();
+        if (editor == null)
         {
-            GlobalLogger.Log(LogLevel.Error,
-                $"Launcher: no editor is built in '{checkout}' (build {EditorInfo.ExecutableName})");
+            GlobalLogger.Log(LogLevel.Error, $"Launcher: no editor is listed to make the project in");
             return false;
         }
 
-        arguments.Add(DataRoot.DataRootArgument);
-        arguments.Add(m_config.DataRoot);
+        return LaunchEditor(editor, ["--project", directory, "--project-name", name, "--seed"]);
+    }
+
+    /// `editor` started with `arguments` and this launcher, which its Close Project hands back to;
+    /// the editor finds its own data. False (said in the log) when it does not start.
+    private bool LaunchEditor(EditorInfo editor, List<string> arguments)
+    {
+        if (m_config.LauncherPath.Length > 0)
+        {
+            arguments.Add("--launcher");
+            arguments.Add(EditorInfo.Absolute(m_config.LauncherPath));
+        }
+
         bool started = (m_config.Launch != null)
-            ? m_config.Launch(editor, arguments)
-            : Diligent.Core.Process.Start(editor, arguments);
+            ? m_config.Launch(editor.Executable, arguments)
+            : Diligent.Core.Process.Start(editor.Executable, arguments);
         if (!started)
         {
-            GlobalLogger.Log(LogLevel.Error, $"Launcher: '{editor}' did not start");
+            GlobalLogger.Log(LogLevel.Error, $"Launcher: '{editor.Executable}' did not start");
             return false;
         }
 
-        GlobalLogger.Log(LogLevel.Information, $"Launcher: {editor} started ({arguments[1]})");
+        GlobalLogger.Log(LogLevel.Information,
+            $"Launcher: {editor.Executable} ({editor.Display}) started ({arguments[1]})");
         return true;
     }
 

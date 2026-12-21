@@ -1911,6 +1911,18 @@ public sealed class ProjectManagerView
             }
         }
 
+        // Each project's version against the editor it opens in, the editors read once; with no
+        // editors given (the manager alone, in its tests), against this engine.
+        List<ListedEditor>? listed = null;
+        if (m_services.Editors != null)
+        {
+            listed = [];
+            if (!m_services.Editors.Registry.ReadListed(listed))
+            {
+                listed.Clear();
+            }
+        }
+
         List<RecentProjectEntry> missing = [];
         foreach (RecentProjectEntry entry in arranged)
         {
@@ -1930,7 +1942,9 @@ public sealed class ProjectManagerView
                 Path = entry.Path,
                 Name = (probe.Name.Length == 0) ? entry.Name : probe.Name,
                 EngineVersion = probe.EngineVersion,
-                Relation = ProjectRegistry.CompareProjectEngineVersion(probe.EngineVersion),
+                Relation = (listed != null)
+                    ? EditorRegistry.RelationFrom(listed, probe.EngineVersion)
+                    : ProjectRegistry.CompareProjectEngineVersion(probe.EngineVersion),
                 Opened = opened.ToString(),
                 OpenedAt = openedAt.ToString(),
                 Favourite = entry.Favourite,

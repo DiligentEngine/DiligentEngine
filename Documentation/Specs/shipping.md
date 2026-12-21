@@ -674,10 +674,8 @@ build are measured on the launcher itself (step 5): a spike would need copies of
 
 Steps 2 to 5 are built. The launcher (`Diligent.Tools.Launcher`, over `LauncherProgram` in the
 manager's library) shows the editor's look over the project manager, the recent list in
-`<user-data>/Diligent/projects.xml`; the editor reads and writes the list there too. Until step 8,
-Open records the project and starts the stock editor built in the checkout the launcher's data sits
-in (`Bin/bin/Diligent.Tools.Editor/<debug|release>/`), and New Project starts it on the new folder
-with `--project-name` and `--seed`; the launcher stays open. `--open`, `--page`
+`<user-data>/Diligent/projects.xml`; the editor reads and writes the list there too. Open and New
+Project start an editor (step 8, below); the launcher stays open. `--open`, `--page`
 (projects, samples, editors or setup), `--release-files`, `--screenshot`, `--screenshot-after`, `--screenshot-exit` and `--exit-after`
 are read. New Project asks for no language: a game's code is C#, in the project's own solution.
 
@@ -717,6 +715,21 @@ credentials in the user's NuGet configuration. Store Token adds or updates that 
 `dotnet nuget` with the user's name and token (in clear text off Windows, where NuGet cannot
 encrypt it); Add Feed Folder... adds a folder source. Each line that is not ready says what to do,
 with a command to copy where one does it.
+
+Step 8 is built. A project opens in the editor of its stamp (`EditorRegistry.PickFrom`); with none
+of that version listed, the launcher asks: Show Editors, or Open in the newest listed
+(`EditorRegistry.NewestFrom`), which then goes through the open gate decided for that editor's
+version (`ProjectManagerController.DecideOpen` with the editor's version), an older project's
+backup offered and the editor asked to stamp it. The editor stamps it (`--restamp`), since the
+launcher cannot stamp a version other than its own. The launcher starts the editor with
+`--project` and `--launcher <its path>`; each editor finds its own data. New Project starts the
+newest editor listed until step 9 picks the template's. A project's badge compares its stamp with
+the editor it opens in (`EditorRegistry.RelationFrom`), not with the launcher's version. The
+editor always has a project: with none given it starts the launcher in its place before any window
+comes up, and Close Project (always offered) and a project that does not open start the launcher
+and exit (`LauncherLocation.Find`: the `--launcher` one, else the registry's last, else one at the
+install's root or built in it). With no launcher to go to, Close Project keeps the project and
+says so. The editor's manager mode, its `--release-files` and host_info's `screen` are gone.
 
 ### Not in S7
 

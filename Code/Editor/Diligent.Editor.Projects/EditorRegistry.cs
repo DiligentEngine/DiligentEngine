@@ -267,6 +267,24 @@ public sealed class EditorRegistry
         return best;
     }
 
+    /// A project stamped `stamp` against the editor it opens in, over `listed`: Same when an
+    /// editor of its version runs; else the stamp against the newest that runs (ProjectOlder, it
+    /// upgrades there; ProjectNewer, a newer engine than any listed made it; Unstamped); Same when
+    /// none runs, there being nothing to compare it with.
+    public static EngineVersionRelation RelationFrom(List<ListedEditor> listed, string stamp)
+    {
+        ArgumentNullException.ThrowIfNull(listed);
+        if (PickFrom(listed, stamp) != null)
+        {
+            return EngineVersionRelation.Same;
+        }
+
+        EditorInfo? newest = NewestFrom(listed);
+        return (newest == null)
+            ? EngineVersionRelation.Same
+            : ProjectRegistry.CompareEngineVersions(stamp ?? string.Empty, newest.Version);
+    }
+
     /// Pick over `listed`, as ReadListed read it: the preferred editor of version `stamp` that can
     /// run; null when there is none.
     public static EditorInfo? PickFrom(List<ListedEditor> listed, string stamp)

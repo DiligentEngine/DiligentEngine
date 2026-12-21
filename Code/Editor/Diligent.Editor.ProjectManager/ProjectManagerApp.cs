@@ -59,10 +59,14 @@ public sealed class ProjectManagerAppServices
     /// Told each time the manager shows.
     public System.Action? Shown;
 
-    /// Opens the project in the directory, stamping it with this engine when the flag says so (an
-    /// older engine's project the user chose to open); false when it did not open. The host's: the
-    /// editor opens it in its session, the launcher starts the project's editor.
-    public Func<string, bool, bool>? Open;
+    /// The editors this user has, BORROWED: a project opens in the one of its version. Null:
+    /// nothing opens.
+    public EditorRegistry? Registry;
+
+    /// Opens the project in the directory in the editor given, which stamps it with its own
+    /// engine as it opens when the flag says so (an older engine's project the user chose to move
+    /// on); false when it did not open.
+    public Func<string, EditorInfo, bool, bool>? Open;
 
     /// Makes a new project in the directory with the name and the script languages (their plugin
     /// ids), its location already made, and opens it; false when it could not be made.
@@ -70,11 +74,13 @@ public sealed class ProjectManagerAppServices
 }
 
 /// The project manager's behaviour, apart from what opens a project: the manager over the window
-/// (made the first time, its list probed again after) and what its actions start. Opening a project
-/// another engine saved asks first: a newer engine's Open Anyway; an older engine's Back Up and
-/// Open, or Open Without Backup, either stamping the project with this engine at once. New Project
-/// refuses a folder that holds a project, makes the project's location, and hands the rest to the
-/// host; so does Open.
+/// (made the first time, its list probed again after) and what its actions start. A project opens
+/// in the editor of its version (EditorRegistry.PickFrom); with none of that version listed, it
+/// asks whether to install one (the Editors tab) or to open the project in the newest listed,
+/// which then asks as an editor of another version must: a newer engine's project Open Anyway; an
+/// older one's Back Up and Open, or Open Without Backup, either stamping the project with that
+/// editor's engine as it opens. New Project refuses a folder that holds a project, makes the
+/// project's location, and hands the rest to the host; so does Open.
 ///
 /// What a click asks for runs at the GUI's next drain, never inside the click (the screen it swaps
 /// takes away the button that was clicked); at once with no GUI.
@@ -95,6 +101,9 @@ public sealed class ProjectManagerApp
 
     /// The manager; null until it first shows.
     public ProjectManagerView? View => m_view;
+
+    /// The question it is asking, while one is open; null otherwise.
+    public MessageBox? Asking => ((m_asking != null) && m_asking.IsOpen) ? m_asking : null;
 
     private SceneRoot? Root => m_services.Root?.Invoke();
 
@@ -154,13 +163,85 @@ public sealed class ProjectManagerApp
     /// Once a frame: the Samples tab's fetches and downloads, which go on while a project is open.
     public void Tick() => m_view?.Tick();
 
-    /// Opens the project in `directory` from the manager: one saved by another engine version asks
-    /// first (the controller decides and words it; a backup of its manifest is offered for an older
-    /// one).
+    /// Opens the project in `directory` from the manager, in the editor of its version; with none
+    /// listed, asks first (see the class).
     public void OpenFrom(string directory)
     {
+        ProjectSettings probed = new ProjectSettings();
+        if (ProjectRegistry.ProbeProject(directory, probed).IsError)
+        {
+            SetStatus("Not a project (no Project.xml there).");
+            return;
+        }
+
+        List<ListedEditor> listed = [];
+        if ((m_services.Registry == null) || !m_services.Registry.ReadListed(listed))
+        {
+            SetStatus("The list of editors does not read, so no editor can be picked.");
+            return;
+        }
+
+        EditorInfo? editor = EditorRegistry.PickFrom(listed, probed.EngineVersion);
+        if (editor != null)
+        {
+            _ = OpenProject(directory, editor, false);
+            return;
+        }
+
+        EditorInfo? newest = EditorRegistry.NewestFrom(listed);
+        if (newest == null)
+        {
+            SetStatus("No editor is listed: install one on the Editors tab.");
+            m_view?.ShowEditors();
+            return;
+        }
+
+        SceneRoot? root = Root;
+        if ((root == null) || ((m_asking != null) && m_asking.IsOpen))
+        {
+            return;
+        }
+
+        string stamp = probed.EngineVersion;
+        MessageBox question = new MessageBox();
+        m_asking = question;
+        string title = (stamp.Length == 0)
+            ? "No engine version is named"
+            : string.Create(CultureInfo.InvariantCulture, $"Engine {stamp} is not installed");
+        string body = (stamp.Length == 0)
+            ? string.Create(CultureInfo.InvariantCulture,
+                $"This project names no engine version. Open it in {newest.Display}, the newest editor listed?")
+            : string.Create(CultureInfo.InvariantCulture,
+                $"No editor of engine {stamp} is listed. Install one on the Editors tab, or open the project in {newest.Display}, the newest listed.");
+        question.Configure(title, body, MessageBox.Buttons.Ok);
+        question.ClearButtons();
+        _ = question.AddButton("Cancel", "cancel", DialogRole.Cancel);
+        _ = question.AddButton("Show Editors", "editors", DialogRole.Normal);
+        _ = question.AddButton(string.Create(CultureInfo.InvariantCulture,
+            $"Open in {newest.Display}"), "open", DialogRole.Primary);
+        _ = question.AddEventListener(EventType.Changed, e =>
+        {
+            string answer = question.ResultName;
+            if (answer == "editors")
+            {
+                Later(() => m_view?.ShowEditors());
+            }
+            else if (answer == "open")
+            {
+                Later(() => OpenIn(directory, newest));
+            }
+        });
+        question.OpenModal(root);
+    }
+
+    /// Opens the project in `directory` in `editor`, of another version than the project's: a
+    /// newer engine's project, or an older one's, asks first (the controller decides and words it;
+    /// a backup of its manifest is offered for an older one).
+    public void OpenIn(string directory, EditorInfo editor)
+    {
+        ArgumentNullException.ThrowIfNull(editor);
         ProjectOpenDecision decision = new ProjectOpenDecision();
-        ProjectManagerController.DecideOpen(directory, decision);
+        ProjectManagerController.DecideOpen(directory, decision, editor.Version);
         if (decision.Gate == ProjectOpenGate.NotAProject)
         {
             SetStatus("Not a project (no Project.xml there).");
@@ -169,7 +250,7 @@ public sealed class ProjectManagerApp
 
         if (decision.Gate == ProjectOpenGate.OpenDirectly)
         {
-            _ = OpenProject(directory);
+            _ = OpenProject(directory, editor, false);
             return;
         }
 
@@ -199,7 +280,7 @@ public sealed class ProjectManagerApp
 
         ProjectOpenGate gate = decision.Gate;
         _ = question.AddEventListener(EventType.Changed,
-            e => Answered(gate, question.ResultName, directory));
+            e => Answered(gate, question.ResultName, directory, editor));
         question.OpenModal(root);
     }
 
@@ -225,9 +306,6 @@ public sealed class ProjectManagerApp
         }
     }
 
-    /// The project opened by the host, as it is; on failure the manager again, saying so.
-    public bool OpenProject(string directory) => OpenProject(directory, false);
-
     /// What the Beef's destructor did: an open question would answer into a gone part, so it goes
     /// unanswered.
     public void Detach()
@@ -238,9 +316,10 @@ public sealed class ProjectManagerApp
         }
     }
 
-    private bool OpenProject(string directory, bool restamp)
+    /// The project opened by the host in `editor`; on failure the manager again, saying so.
+    private bool OpenProject(string directory, EditorInfo editor, bool restamp)
     {
-        if ((m_services.Open != null) && m_services.Open(directory, restamp))
+        if ((m_services.Open != null) && m_services.Open(directory, editor, restamp))
         {
             return true;
         }
@@ -268,10 +347,12 @@ public sealed class ProjectManagerApp
         queue.Enqueue(work);
     }
 
-    /// The other engine's question answered: Cancel (or a close) stays; the others open at the next
-    /// drain, Back Up and Open backing the manifest up first (not opening when that fails). An older
-    /// engine's project is stamped with this engine at once; a newer engine's keeps its stamp.
-    private void Answered(ProjectOpenGate gate, string answer, string directory)
+    /// The other engine's question answered: Cancel (or a close) stays; the others open in `editor`
+    /// at the next drain, Back Up and Open backing the manifest up first (not opening when that
+    /// fails). An older engine's project is stamped with the editor's engine as it opens; a newer
+    /// engine's keeps its stamp.
+    private void Answered(ProjectOpenGate gate, string answer, string directory,
+        EditorInfo editor)
     {
         if ((answer != "open") && (answer != "backup"))
         {
@@ -288,7 +369,7 @@ public sealed class ProjectManagerApp
                 return;
             }
 
-            _ = OpenProject(directory, restamp);
+            _ = OpenProject(directory, editor, restamp);
         });
     }
 }

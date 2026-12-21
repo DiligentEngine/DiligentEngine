@@ -204,6 +204,18 @@ public sealed class EditorRegistryTests
         Assert.True(registry.Register(final).IsOk);
         Assert.Equal(final, registry.Newest()!.Root);
 
+        // A project against the editor it opens in: its version's, else the newest's.
+        List<ListedEditor> listed = [];
+        Assert.True(registry.ReadListed(listed));
+        Assert.Equal(EngineVersionRelation.Same, EditorRegistry.RelationFrom(listed, "0.1.9"));
+        Assert.Equal(EngineVersionRelation.ProjectOlder,
+            EditorRegistry.RelationFrom(listed, "0.1.0"));
+        Assert.Equal(EngineVersionRelation.ProjectNewer,
+            EditorRegistry.RelationFrom(listed, "1.0.0"));
+        Assert.Equal(EngineVersionRelation.Unstamped,
+            EditorRegistry.RelationFrom(listed, string.Empty));
+        Assert.Equal(EngineVersionRelation.Same, EditorRegistry.RelationFrom([], "1.0.0"));
+
         // One that cannot run is passed over: its executable gone.
         Assert.True(FileSystem.DeleteFile(CorePath.Join(final, EditorInfo.ExecutableFile)));
         Assert.True(FileSystem.DeleteFile(CorePath.Join(beta, EditorInfo.ExecutableFile)));

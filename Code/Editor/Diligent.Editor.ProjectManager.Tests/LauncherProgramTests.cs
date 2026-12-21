@@ -65,10 +65,11 @@ public sealed class LauncherProgramTests
     }
 
     [Fact]
-    public void AnOpenIsRecordedAndTheEditorStartedOnTheProject()
+    public void AnOpenIsRecordedAndTheProjectsEditorStartedOnItWithThisLauncher()
     {
         ProgramBed bed = new ProgramBed("scratch_launcher_open");
         string editor = bed.BuildEditor("debug");
+        bed.WriteVersion(EngineVersion.Version);
         string project = CorePath.Join(bed.Root, "Harbour");
         Assert.True(ProjectScaffold.Create(project, "Harbour").IsOk);
 
@@ -76,9 +77,10 @@ public sealed class LauncherProgramTests
         launcher.Start();
         launcher.App!.OpenFrom(project);
 
+        // Its own data: the editor finds it beside itself.
         (string executable, List<string> arguments) = Assert.Single(bed.Started);
         Assert.Equal(editor, executable);
-        Assert.Equal(["--project", project, "--data-root", bed.Config.DataRoot], arguments);
+        Assert.Equal(["--project", project, "--launcher", bed.Config.LauncherPath], arguments);
         Assert.Equal("Harbour", launcher.Projects.Store.Section<RecentProjectsSettings>()
             .Entries[0].Name);
 
@@ -89,29 +91,36 @@ public sealed class LauncherProgramTests
     }
 
     [Fact]
-    public void AnOlderProjectChosenToOpenIsStampedFirst()
+    public void AnOlderProjectChosenToMoveOnIsLeftForTheEditorToStamp()
     {
         ProgramBed bed = new ProgramBed("scratch_launcher_restamp");
         _ = bed.BuildEditor("debug");
+        bed.WriteVersion(EngineVersion.Version);
         string project = CorePath.Join(bed.Root, "Old");
         Assert.True(ProjectScaffold.Create(project, "Old").IsOk);
         ProjectFixtures.Stamp(project, "0.0.1");
 
         LauncherProgram launcher = bed.Make();
         launcher.Start();
-        Assert.True(launcher.OpenInEditor(project, true));
+        EditorInfo editor = new EditorRegistry(bed.Config.EditorsPath).Newest()!;
+        Assert.True(launcher.OpenInEditor(project, editor, true));
 
+        // The editor stamps it, with its own version, as it opens; the list already says so.
         ProjectSettings probed = new ProjectSettings();
         Assert.True(ProjectRegistry.ProbeProject(project, probed).IsOk);
-        Assert.Equal(EngineVersion.Version, probed.EngineVersion);
-        Assert.Single(bed.Started);
+        Assert.Equal("0.0.1", probed.EngineVersion);
+        (_, List<string> arguments) = Assert.Single(bed.Started);
+        Assert.Contains("--restamp", arguments);
+        Assert.Equal(EngineVersion.Version, launcher.Projects.Store
+            .Section<RecentProjectsSettings>().Entries[0].EngineVersion);
     }
 
     [Fact]
-    public void NewProjectHandsTheEditorTheNameAndTheStarterContent()
+    public void NewProjectHandsTheNewestEditorTheNameAndTheStarterContent()
     {
         ProgramBed bed = new ProgramBed("scratch_launcher_create");
         _ = bed.BuildEditor("debug");
+        bed.WriteVersion(EngineVersion.Version);
         string project = CorePath.Join(bed.Root, "Meadow");
 
         LauncherProgram launcher = bed.Make();
@@ -120,11 +129,11 @@ public sealed class LauncherProgramTests
 
         (_, List<string> arguments) = Assert.Single(bed.Started);
         Assert.Equal(["--project", project, "--project-name", "Meadow", "--seed",
-            "--data-root", bed.Config.DataRoot], arguments);
+            "--launcher", bed.Config.LauncherPath], arguments);
     }
 
     [Fact]
-    public void WithNoEditorBuiltNothingStarts()
+    public void WithNoEditorListedNothingStarts()
     {
         ProgramBed bed = new ProgramBed("scratch_launcher_no_editor");
         string project = CorePath.Join(bed.Root, "Harbour");
@@ -132,7 +141,8 @@ public sealed class LauncherProgramTests
 
         LauncherProgram launcher = bed.Make();
         launcher.Start();
-        Assert.False(launcher.OpenInEditor(project, false));
+        launcher.App!.OpenFrom(project);
+        Assert.False(launcher.CreateInEditor(CorePath.Join(bed.Root, "Meadow"), "Meadow"));
         Assert.Empty(bed.Started);
     }
 
@@ -177,6 +187,16 @@ public sealed class LauncherProgramTests
         public List<(string, List<string>)> Started { get; } = [];
 
         public LauncherProgram Make() => new LauncherProgram(Config);
+
+        /// The checkout's version file, at `version`: the launcher then lists the checkout.
+        public void WriteVersion(string version)
+        {
+            string path = CorePath.Join(Checkout, EditorInfo.VersionFile);
+            Assert.True(FileSystem.CreateDirectory(new string(CorePath.Parent(path))));
+            Assert.True(FileSystem.WriteFile(path, System.Text.Encoding.UTF8.GetBytes(
+                $"public const string Version = \"{version}\"; public const string Label = \"dev\";"))
+                .IsOk);
+        }
 
         /// An empty file where the checkout builds the stock editor in `configuration`.
         public string BuildEditor(string configuration)
