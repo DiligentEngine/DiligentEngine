@@ -1,7 +1,7 @@
 <!--
   New Project: a name, the folder it is made in, whether it gets a folder of its name there (on
-  unless turned off), and the script languages it enables (one check box each, filled in by the view
-  from the languages the editor has; the row hides when it has none). The check line under them is
+  unless turned off), and the editor it is made for (the listed editors, the newest first, filled in
+  by the view; the row hides when none is listed). The check line under them is
   kept current as the fields change and is coloured by what it says; Create waits while it is red.
 -->
 <Panel class="dialog-body new-project">
@@ -14,10 +14,10 @@
             <CheckBox id="new-project-own-folder" text="Create a folder named after the project in it"/>
             <Label class="form-help" text="The location starts where your last project went."/>
         </Panel>
-        <Label id="new-project-languages-label" class="form-label" text="Languages"/>
-        <Panel id="new-project-languages-field" class="form-field">
-            <Panel id="new-project-languages" class="new-project-languages"/>
-            <Label class="form-help" text="The script languages its game is written in. Project Settings changes them later."/>
+        <Label id="new-project-editor-label" class="form-label" text="Editor"/>
+        <Panel id="new-project-editor-field" class="form-field">
+            <ComboBox id="new-project-editor"/>
+            <Label class="form-help" text="The engine version it is made for: the template it starts from, and the editor it opens in."/>
         </Panel>
     </Panel>
     <Panel id="new-project-check" class="new-project-check">

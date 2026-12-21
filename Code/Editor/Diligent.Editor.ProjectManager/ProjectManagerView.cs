@@ -50,14 +50,9 @@ public sealed class ProjectManagerServices
     /// Opens the project in this folder (the application checks its engine first).
     public System.Action<string>? Open;
 
-    /// Makes a project named `name` in `directory` with the script `languages` enabled (their
-    /// plugin ids), then opens it.
-    public System.Action<string, string, IReadOnlyList<string>>? Create;
-
-    /// The script languages New Project offers, a check box each
-    /// (EditorProject.LinkedScriptLanguages); those in ProjectScaffold.NewProjectLanguages start
-    /// checked.
-    public List<ScriptLanguageChoice> Languages { get; } = [];
+    /// Makes a project named `name` in `directory` from the template of the editor at the root
+    /// given (empty: the newest listed), then opens it there.
+    public System.Action<string, string, string>? Create;
 
     /// The recent list or its layout changed: the store is saved.
     public System.Action? StoreChanged;
@@ -108,9 +103,9 @@ public sealed class ProjectManagerView
 
     private static readonly string[] OpenButtons = ["manager-open", "manager-welcome-open"];
 
-    /// New Project's Languages row, hidden in an editor with no language.
-    private static readonly string[] LanguageRow =
-        ["new-project-languages-label", "new-project-languages-field"];
+    /// New Project's Editor row, hidden with no editor listed.
+    private static readonly string[] EditorRow =
+        ["new-project-editor-label", "new-project-editor-field"];
 
     private readonly ProjectManagerServices m_services;
 
@@ -1006,8 +1001,29 @@ public sealed class ProjectManagerView
         return true;
     }
 
+    /// The listed editors that run, the newest first (a higher version, then the preferred of
+    /// one version): New Project's choices. None with no editors given.
+    private List<EditorInfo> CreatableEditors()
+    {
+        List<EditorInfo> editors = [];
+        List<ListedEditor> listed = [];
+        if ((m_services.Editors == null) || !m_services.Editors.Registry.ReadListed(listed))
+        {
+            return editors;
+        }
+
+        while (EditorRegistry.NewestFrom(listed) is EditorInfo newest)
+        {
+            editors.Add(newest);
+            _ = listed.RemoveAll(entry => entry.Info == newest);
+        }
+
+        return editors;
+    }
+
     /// New Project: a name, the folder it is made in (starting where the last project went),
-    /// whether it gets a folder of its name there, and the script languages it enables. The check
+    /// whether it gets a folder of its name there, and the editor it is made for (the newest
+    /// listed first): its template, and the editor it opens in. The check
     /// line under them says what Create would do, and Create waits while it is red. Nothing with no
     /// GUI, no markup, or with it open already.
     public void ShowCreateDialog()
@@ -1052,31 +1068,30 @@ public sealed class ProjectManagerView
             ownFolder.Checked = true;
         }
 
-        // A check box per language this editor has, its id the language's; the row hides with none.
-        if (body.FindElement("new-project-languages") is UIWidget languages)
+        // The editors that run, the newest first; the row hides with none.
+        List<EditorInfo> editors = CreatableEditors();
+        ComboBox? editorChoice = body.FindElement("new-project-editor") as ComboBox;
+        if (editorChoice != null)
         {
-            foreach (ScriptLanguageChoice language in m_services.Languages)
+            foreach (EditorInfo editor in editors)
             {
-                CheckBox check = new CheckBox
-                {
-                    Id = string.Create(CultureInfo.InvariantCulture,
-                        $"new-project-language-{language.Id}"),
-                    Text = language.Name,
-                };
-                foreach (string id in ProjectScaffold.NewProjectLanguages)
-                {
-                    check.Checked = check.Checked || (id == language.Id);
-                }
+                editorChoice.AddItem(editor.IsCheckout
+                    ? string.Create(CultureInfo.InvariantCulture,
+                        $"{editor.Display} (checkout, {editor.Root})")
+                    : editor.Display);
+            }
 
-                languages.AddChild(check);
+            if (editors.Count > 0)
+            {
+                editorChoice.SelectedIndex = 0;
             }
         }
 
-        foreach (string id in LanguageRow)
+        foreach (string id in EditorRow)
         {
             if (body.FindElement(id) is UIWidget row)
             {
-                row.Displayed = m_services.Languages.Count > 0;
+                row.Displayed = editors.Count > 0;
             }
         }
 
@@ -1107,18 +1122,12 @@ public sealed class ProjectManagerView
                 m_services.StoreChanged?.Invoke();
             }
 
-            List<string> chosen = [];
-            foreach (ScriptLanguageChoice language in m_services.Languages)
-            {
-                if (body.FindElement(string.Create(CultureInfo.InvariantCulture,
-                    $"new-project-language-{language.Id}")) is CheckBox check && check.Checked)
-                {
-                    chosen.Add(language.Id);
-                }
-            }
-
+            int picked = (editorChoice != null) ? editorChoice.SelectedIndex : -1;
+            string editorRoot = ((picked >= 0) && (picked < editors.Count))
+                ? editors[picked].Root
+                : string.Empty;
             dialog.Close();
-            m_services.Create?.Invoke(result.Target, result.Name, chosen);
+            m_services.Create?.Invoke(result.Target, result.Name, editorRoot);
         });
         browse?.SetOnClick(() =>
         {

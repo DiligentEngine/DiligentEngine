@@ -80,17 +80,6 @@ public sealed class NewProjectCheck
     public string Name = string.Empty;
 }
 
-/// A script language New Project offers: its plugin id and the name its manifest gives it.
-///
-/// THE LIST IS ALWAYS EMPTY in this engine, and the type stays because New Project's surface asks
-/// the question. The no-scripting decision leaves no language plugin to find.
-public sealed class ScriptLanguageChoice
-{
-    public string Id = string.Empty;
-
-    public string Name = string.Empty;
-}
-
 /// The registration of the project manager's serializable types (the recent list's section and its
 /// entries), generated from the declarations. The editor reaches it through EditorSerializables; a
 /// host without the editor calls it itself.

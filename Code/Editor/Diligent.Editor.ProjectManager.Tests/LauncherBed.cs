@@ -91,24 +91,15 @@ internal sealed class LauncherBed : IDisposable
             Controller = Controller,
             Dialogs = Dialogs,
             Open = Opened.Add,
-            Create = (directory, name, languages) =>
+            Create = (directory, name, editorRoot) =>
             {
                 Created.Add(directory);
-                CreatedLanguages.Add(string.Join(',', languages));
+                CreatedWith.Add(editorRoot);
             },
 
             StoreChanged = () => Saves++,
             LoadMarkup = MarkupFixtures.LoadMarkup,
         };
-
-        for (int i = 0; i < 2; i++)
-        {
-            services.Languages.Add(new ScriptLanguageChoice
-            {
-                Id = (i == 0) ? "angelscript" : "wren",
-                Name = (i == 0) ? "AngelScript" : "Wren",
-            });
-        }
 
         configure?.Invoke(services);
 
@@ -144,8 +135,8 @@ internal sealed class LauncherBed : IDisposable
 
     internal List<string> Created { get; } = [];
 
-    /// Each create's languages, joined by commas.
-    internal List<string> CreatedLanguages { get; } = [];
+    /// Each create's editor root (empty: none chosen).
+    internal List<string> CreatedWith { get; } = [];
 
     /// The editor's sheet, once StyleAsTheEditor has styled the tree.
     internal EditorSheet? Sheet { get; set; }

@@ -722,14 +722,26 @@ of that version listed, the launcher asks: Show Editors, or Open in the newest l
 version (`ProjectManagerController.DecideOpen` with the editor's version), an older project's
 backup offered and the editor asked to stamp it. The editor stamps it (`--restamp`), since the
 launcher cannot stamp a version other than its own. The launcher starts the editor with
-`--project` and `--launcher <its path>`; each editor finds its own data. New Project starts the
-newest editor listed until step 9 picks the template's. A project's badge compares its stamp with
+`--project` and `--launcher <its path>`; each editor finds its own data. A project's badge compares its stamp with
 the editor it opens in (`EditorRegistry.RelationFrom`), not with the launcher's version. The
 editor always has a project: with none given it starts the launcher in its place before any window
 comes up, and Close Project (always offered) and a project that does not open start the launcher
 and exit (`LauncherLocation.Find`: the `--launcher` one, else the registry's last, else one at the
 install's root or built in it). With no launcher to go to, Close Project keeps the project and
 says so. The editor's manager mode, its `--release-files` and host_info's `screen` are gone.
+
+Step 9 is built. New Project asks for a name, a location and the editor it is made for (the
+listed editors, the newest first; the row hides when none is listed), and no script language: a
+game's code is C#. The launcher applies that editor's game template
+(`Data/Templates/Game`, through `ProjectTemplate.Apply`, as `dotnet new` would): the game's name
+in the code and the file names, its lowercase form as the package id, the editor's version as the
+package version, the manifest named and stamped for that editor, the project's folders made. A
+folder holding a file the template would write is refused, and nothing is written. The launcher
+records the project and starts the editor with `--project` and `--seed`, which seeds a project
+that has no default scene yet. The package version is right for a released editor, whose packages
+carry its plain version. A checkout's editor packs `-dev` versions the launcher cannot name: a
+project inside the checkout builds the engine from source and does not need them, and one outside
+it has its `DiligentVersion` set by hand.
 
 ### Not in S7
 

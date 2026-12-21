@@ -116,20 +116,25 @@ public sealed class LauncherProgramTests
     }
 
     [Fact]
-    public void NewProjectHandsTheNewestEditorTheNameAndTheStarterContent()
+    public void NewProjectIsMadeFromTheEditorsTemplateRecordedAndOpenedToBeSeeded()
     {
         ProgramBed bed = new ProgramBed("scratch_launcher_create");
-        _ = bed.BuildEditor("debug");
+        string editor = bed.BuildEditor("debug");
         bed.WriteVersion(EngineVersion.Version);
+        bed.CopyTemplate();
         string project = CorePath.Join(bed.Root, "Meadow");
 
         LauncherProgram launcher = bed.Make();
         launcher.Start();
-        launcher.App!.CreateFrom(project, "Meadow", ["csharp"]);
+        launcher.App!.CreateFrom(project, "Meadow", string.Empty);
 
-        (_, List<string> arguments) = Assert.Single(bed.Started);
-        Assert.Equal(["--project", project, "--project-name", "Meadow", "--seed",
-            "--launcher", bed.Config.LauncherPath], arguments);
+        (string executable, List<string> arguments) = Assert.Single(bed.Started);
+        Assert.Equal(editor, executable);
+        Assert.Equal(["--project", project, "--seed", "--launcher", bed.Config.LauncherPath],
+            arguments);
+        Assert.True(FileSystem.FileExists(CorePath.Join(project, "Meadow.slnx")));
+        Assert.Equal("Meadow", launcher.Projects.Store.Section<RecentProjectsSettings>()
+            .Entries[0].Name);
     }
 
     [Fact]
@@ -142,8 +147,9 @@ public sealed class LauncherProgramTests
         LauncherProgram launcher = bed.Make();
         launcher.Start();
         launcher.App!.OpenFrom(project);
-        Assert.False(launcher.CreateInEditor(CorePath.Join(bed.Root, "Meadow"), "Meadow"));
+        launcher.App.CreateFrom(CorePath.Join(bed.Root, "Meadow"), "Meadow", string.Empty);
         Assert.Empty(bed.Started);
+        Assert.False(FileSystem.DirectoryExists(CorePath.Join(bed.Root, "Meadow")));
     }
 
     /// A scratch checkout (Data/ with its marker, Bin/ for a built editor) with the launcher's
@@ -197,6 +203,9 @@ public sealed class LauncherProgramTests
                 $"public const string Version = \"{version}\"; public const string Label = \"dev\";"))
                 .IsOk);
         }
+
+        /// The checkout's own game template, copied into the bed's checkout.
+        public void CopyTemplate() => ProjectFixtures.CopyGameTemplate(Checkout);
 
         /// An empty file where the checkout builds the stock editor in `configuration`.
         public string BuildEditor(string configuration)

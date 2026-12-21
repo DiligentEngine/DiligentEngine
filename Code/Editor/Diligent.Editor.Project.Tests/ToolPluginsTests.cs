@@ -179,10 +179,9 @@ public sealed class ToolPluginsTests
 /// THE BEEF HAD THREE CASES HERE (`EditorProjectLanguageTests`), each about AngelScript: a new
 /// project enabling it, an older project enabling it when its scripts used it, and
 /// `LinkedScriptLanguages` finding the language plugins a build links. This engine has no script
-/// language, so what is left to assert is that the question answers EMPTY, which is what these two
-/// pin: a reader who expects the Beef's behaviour finds out here that it is gone on purpose. The
-/// middle case has no counterpart at all, since `ProjectSettings.LanguagesBecamePlugins` is empty
-/// and nothing can walk it.
+/// language: a new project enables none unless it is given some, which is what is left to pin.
+/// The other two have no counterpart, since `ProjectSettings.LanguagesBecamePlugins` is empty and
+/// New Project asks for no language (a game's code is C#).
 [Collection("EditorProjectContent")]
 public sealed class ScriptLanguageTests
 {
@@ -229,19 +228,5 @@ public sealed class ScriptLanguageTests
         {
             _ = FileSystem.RemoveDirectoryRecursive(named);
         }
-    }
-
-    /// No linked part is a language plugin here, so New Project offers none: the table it is
-    /// matched against is empty.
-    [Fact]
-    public void NoLinkedPartIsALanguagePluginInThisEngine()
-    {
-        Assert.Empty(ProjectSettings.LanguagesBecamePlugins.ToArray());
-        List<PluginPart> linked = [new FourPartsPart(PluginPartKind.Engine)];
-        List<ScriptLanguageChoice> languages = [];
-        EditorProject.LinkedScriptLanguages(linked.ToArray(), languages);
-        Assert.Empty(languages);
-        EditorProject.LinkedScriptLanguages(ReadOnlySpan<PluginPart>.Empty, languages);
-        Assert.Empty(languages);
     }
 }

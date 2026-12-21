@@ -151,48 +151,6 @@ public sealed partial class EditorProject : IDisposable
     /// sweeps.
     public NativeFileSystem ContentMount => m_contentMount;
 
-    /// The script languages among the `linked` plugin parts (the official language plugins, by the
-    /// ids their manifests give), one each, ordered by name and appended to `outLanguages`: what
-    /// New Project offers. None in a build with no language, which is every build of this engine.
-    public static void LinkedScriptLanguages(ReadOnlySpan<PluginPart> linked,
-        List<ScriptLanguageChoice> outLanguages)
-    {
-        ArgumentNullException.ThrowIfNull(outLanguages);
-        foreach (PluginPart part in linked)
-        {
-            PluginManifest manifest = new PluginManifest();
-            if (PluginManifest.Read(part.ManifestXml, manifest).IsError)
-            {
-                continue;
-            }
-
-            bool language = false;
-            foreach (ProjectSettings.FormerlyBuiltIn former in ProjectSettings.LanguagesBecamePlugins)
-            {
-                language = language || (former.Id == manifest.Id);
-            }
-
-            // A plugin's other parts.
-            foreach (ScriptLanguageChoice known in outLanguages)
-            {
-                language = language && (known.Id != manifest.Id);
-            }
-
-            if (!language)
-            {
-                continue;
-            }
-
-            outLanguages.Add(new ScriptLanguageChoice
-            {
-                Id = manifest.Id,
-                Name = (manifest.Name.Length == 0) ? manifest.Id : manifest.Name,
-            });
-        }
-
-        outLanguages.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
-    }
-
     /// Scaffolds a new project at `directory` (ProjectScaffold.Create): the manifest, the plugins
     /// and languages a new project enables, and the fixed subdirectories. AlreadyExists when a
     /// manifest is there.

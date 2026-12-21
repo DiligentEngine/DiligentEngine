@@ -20,7 +20,8 @@ namespace Diligent.Editor.ProjectManager.Tests;
 /// engines' gate does (a newer engine's project Open Anyway, its stamp kept; an older one's Open
 /// Without Backup and Back Up and Open, the editor asked to stamp it); with no editor listed, it
 /// says so; one that will not open says so; New Project refuses a folder that holds a project,
-/// makes the location of a new one and hands it the name and the languages.
+/// makes the game from the chosen editor's template (the newest listed when none is chosen) and
+/// hands it to that editor, and says why when nothing was made.
 public sealed class ProjectManagerAppTests
 {
     [Fact]
@@ -139,22 +140,63 @@ public sealed class ProjectManagerAppTests
     }
 
     [Fact]
-    public void NewProjectRefusesAProjectsFolderAndMakesANewOnesLocation()
+    public void NewProjectMakesTheGameFromTheChosenEditorsTemplateAndOpensItThere()
     {
         using HostBed bed = new HostBed("scratch_manager_app_create");
+        string older = bed.Editor("Older", "0.1.0", true);
+        string newest = bed.Editor("Newest", "0.2.0", true);
         string existing = bed.Project("There");
 
-        bed.App.CreateFrom(existing, "There", []);
+        // A folder that is a project already: refused.
+        bed.App.CreateFrom(existing, "There", string.Empty);
         Assert.Empty(bed.Created);
+        Assert.Equal("That folder is a project already: Open Folder opens it.",
+            bed.App.View!.Status);
 
-        // A location that is not there yet is made before the host is asked.
+        // None chosen: the newest. A location that is not there yet is made first.
         string made = CorePath.Join(CorePath.Join(bed.Root, "Games"), "Meadow");
-        bed.App.CreateFrom(made, "Meadow", ["lang"]);
-        Assert.True(FileSystem.DirectoryExists(CorePath.Join(bed.Root, "Games")));
-        Assert.Single(bed.Created);
-        Assert.Equal(made, bed.Created[0].Directory);
-        Assert.Equal("Meadow", bed.Created[0].Name);
-        Assert.Equal(["lang"], bed.Created[0].Languages);
+        bed.App.CreateFrom(made, "Meadow", string.Empty);
+        Assert.Equal([(made, newest)], bed.Created);
+        ProjectSettings settings = new ProjectSettings();
+        Assert.True(ProjectRegistry.ProbeProject(made, settings).IsOk);
+        Assert.Equal("Meadow", settings.Name);
+        Assert.Equal("0.2.0", settings.EngineVersion);
+        Assert.True(FileSystem.FileExists(CorePath.Join(made, "Meadow.slnx")));
+
+        // The one chosen.
+        string chosen = CorePath.Join(bed.Root, "Quay");
+        bed.App.CreateFrom(chosen, "Quay", older);
+        Assert.Equal((chosen, older), bed.Created[^1]);
+        Assert.True(ProjectRegistry.ProbeProject(chosen, settings).IsOk);
+        Assert.Equal("0.1.0", settings.EngineVersion);
+    }
+
+    [Fact]
+    public void NewProjectSaysWhyNothingWasMade()
+    {
+        using HostBed bed = new HostBed("scratch_manager_app_create_refused");
+        string target = CorePath.Join(bed.Root, "Meadow");
+
+        // No editor listed.
+        bed.App.CreateFrom(target, "Meadow", string.Empty);
+        Assert.Equal("No editor is listed: install one on the Editors tab.",
+            bed.App.View!.Status);
+
+        // An editor with no template.
+        _ = bed.Editor("Bare", "0.2.0");
+        bed.App.CreateFrom(target, "Meadow", string.Empty);
+        Assert.StartsWith("Editor 0.2.0 carries no game template", bed.App.View.Status,
+            StringComparison.Ordinal);
+
+        // A folder holding a file the template would write.
+        _ = bed.Editor("Full", "0.3.0", true);
+        Assert.True(FileSystem.CreateDirectory(target));
+        Assert.True(FileSystem.WriteFile(CorePath.Join(target, "Meadow.slnx"), "mine"u8).IsOk);
+        bed.App.CreateFrom(target, "Meadow", string.Empty);
+        Assert.Equal(
+            "The folder holds files of the same names as the template's: nothing was made.",
+            bed.App.View.Status);
+        Assert.Empty(bed.Created);
     }
 
     private static Button Named(MessageBox question, string text)
@@ -216,9 +258,9 @@ public sealed class ProjectManagerAppTests
                     Opened.Add((directory, editor.Root, restamp));
                     return Opens;
                 },
-                Create = (directory, name, languages) =>
+                Create = (directory, editor) =>
                 {
-                    Created.Add((directory, name, [.. languages]));
+                    Created.Add((directory, editor.Root));
                     return true;
                 },
             };
@@ -237,10 +279,11 @@ public sealed class ProjectManagerAppTests
 
         public List<(string Directory, string Editor, bool Restamp)> Opened { get; } = [];
 
-        public List<(string Directory, string Name, List<string> Languages)> Created { get; } = [];
+        public List<(string Directory, string Editor)> Created { get; } = [];
 
-        /// A packed editor of `version` in the scratch folder, listed: its root.
-        public string Editor(string name, string version)
+        /// A packed editor of `version` in the scratch folder, listed, with the checkout's game
+        /// template in its data when `template` says so: its root.
+        public string Editor(string name, string version, bool template = false)
         {
             string folder = CorePath.Join(CorePath.Join(Root, "Editors"), name);
             Assert.True(FileSystem.CreateDirectory(folder));
@@ -250,6 +293,11 @@ public sealed class ProjectManagerAppTests
             Assert.True(FileSystem.WriteFile(CorePath.Join(folder, EditorInfo.ExecutableFile),
                 "#!/bin/sh\n"u8).IsOk);
             Assert.True(Registry.Register(folder).IsOk);
+            if (template)
+            {
+                ProjectFixtures.CopyGameTemplate(folder);
+            }
+
             return EditorInfo.Absolute(folder);
         }
 
@@ -262,6 +310,7 @@ public sealed class ProjectManagerAppTests
         }
 
         public void Drain() => m_scene.MutationQueue!.Drain();
+
 
         public void Dispose()
         {

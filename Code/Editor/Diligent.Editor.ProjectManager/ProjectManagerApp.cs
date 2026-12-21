@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Editor.Project;
 using Diligent.Engine.Project;
@@ -44,9 +45,6 @@ public sealed class ProjectManagerAppServices
     /// Where a file of this release is fetched from; null: the release's own URL.
     public Func<string, string>? ReleaseFile;
 
-    /// The script languages New Project offers.
-    public List<ScriptLanguageChoice> Languages { get; } = [];
-
     /// The manager opens on its Samples tab.
     public bool OpenOnSamples;
 
@@ -68,9 +66,9 @@ public sealed class ProjectManagerAppServices
     /// on); false when it did not open.
     public Func<string, EditorInfo, bool, bool>? Open;
 
-    /// Makes a new project in the directory with the name and the script languages (their plugin
-    /// ids), its location already made, and opens it; false when it could not be made.
-    public Func<string, string, IReadOnlyList<string>, bool>? Create;
+    /// Opens the project the game template just made in the directory in the editor given, which
+    /// fills it with the starter content as it opens; false when it does not start.
+    public Func<string, EditorInfo, bool>? Create;
 }
 
 /// The project manager's behaviour, apart from what opens a project: the manager over the window
@@ -80,7 +78,7 @@ public sealed class ProjectManagerAppServices
 /// which then asks as an editor of another version must: a newer engine's project Open Anyway; an
 /// older one's Back Up and Open, or Open Without Backup, either stamping the project with that
 /// editor's engine as it opens. New Project refuses a folder that holds a project, makes the
-/// project's location, and hands the rest to the host; so does Open.
+/// project from the game template of the editor chosen, and hands it to the host to open there.
 ///
 /// What a click asks for runs at the GUI's next drain, never inside the click (the screen it swaps
 /// takes away the button that was clicked); at once with no GUI.
@@ -124,18 +122,14 @@ public sealed class ProjectManagerApp
                 Controller = m_services.Projects,
                 Dialogs = m_services.Dialogs?.Invoke(),
                 Open = directory => Later(() => OpenFrom(directory)),
-                Create = (directory, name, languages) =>
-                {
-                    List<string> chosen = [.. languages];
-                    Later(() => CreateFrom(directory, name, chosen));
-                },
+                Create = (directory, name, editorRoot) =>
+                    Later(() => CreateFrom(directory, name, editorRoot)),
                 StoreChanged = () => m_services.StoreChanged?.Invoke(),
                 LoadMarkup = LoadMarkup,
                 Http = m_services.Http?.Invoke(),
                 Editors = m_services.Editors,
                 Setup = m_services.Setup,
             };
-            services.Languages.AddRange(m_services.Languages);
             if (m_services.ReleaseFile != null)
             {
                 services.ReleaseFile = file => m_services.ReleaseFile(file);
@@ -284,11 +278,13 @@ public sealed class ProjectManagerApp
         question.OpenModal(root);
     }
 
-    /// New Project from the manager: a folder that holds a project already is refused; else its
-    /// location is made when that is new, and the host makes the project there and opens it,
-    /// enabling the script `languages` (their plugin ids).
-    public void CreateFrom(string directory, string name, IReadOnlyList<string> languages)
+    /// New Project from the manager: a folder that holds a project already is refused; else the
+    /// project is made there from the game template of the editor at `editorRoot` (empty, or not
+    /// listed: the newest listed), its location made when that is new, and the host opens it in
+    /// that editor. Each refusal is said on the status line.
+    public void CreateFrom(string directory, string name, string editorRoot)
     {
+        ArgumentNullException.ThrowIfNull(editorRoot);
         ProjectSettings probed = new ProjectSettings();
         if (ProjectRegistry.ProbeProject(directory, probed).IsOk)
         {
@@ -296,14 +292,64 @@ public sealed class ProjectManagerApp
             return;
         }
 
+        EditorInfo? editor = ChosenEditor(editorRoot);
+        if (editor == null)
+        {
+            SetStatus("No editor is listed: install one on the Editors tab.");
+            m_view?.ShowEditors();
+            return;
+        }
+
         // New Project's check said a location that does not exist yet is made: the project's own
         // folder's parent first (CreateDirectory makes the folders on the way).
         _ = FileSystem.CreateDirectory(new string(CorePath.Parent(directory)));
-        if ((m_services.Create == null) || !m_services.Create(directory, name, languages))
+        Result made = ProjectTemplate.Apply(ProjectTemplate.GameTemplateIn(editor.Root), directory,
+            name, editor.Version, editor.Version);
+        if (made.IsError)
+        {
+            SetStatus(made.Error switch
+            {
+                ErrorCode.NotFound => string.Create(CultureInfo.InvariantCulture,
+                    $"Editor {editor.Display} carries no game template ({ProjectTemplate.GameTemplate})."),
+                ErrorCode.AlreadyExists =>
+                    "The folder holds files of the same names as the template's: nothing was made.",
+                _ => "The project could not be made there (is the folder writable?).",
+            });
+            return;
+        }
+
+        if ((m_services.Create == null) || !m_services.Create(directory, editor))
         {
             Enter();
-            SetStatus("The project could not be made there (is the folder writable?).");
+            SetStatus(string.Create(CultureInfo.InvariantCulture,
+                $"The project was made in {directory}, but its editor did not start (see the log)."));
         }
+    }
+
+    /// The listed editor at `root` that runs, else the newest listed; null when none runs or the
+    /// list does not read.
+    private EditorInfo? ChosenEditor(string root)
+    {
+        List<ListedEditor> listed = [];
+        if ((m_services.Registry == null) || !m_services.Registry.ReadListed(listed))
+        {
+            return null;
+        }
+
+        if (root.Length > 0)
+        {
+            string key = ProjectRegistry.RegistryKeyOf(EditorInfo.Absolute(root));
+            foreach (ListedEditor entry in listed)
+            {
+                if ((entry.Info != null) && (entry.Info.Executable.Length > 0)
+                    && (ProjectRegistry.RegistryKeyOf(entry.Info.Root) == key))
+                {
+                    return entry.Info;
+                }
+            }
+        }
+
+        return EditorRegistry.NewestFrom(listed);
     }
 
     /// What the Beef's destructor did: an open question would answer into a gone part, so it goes

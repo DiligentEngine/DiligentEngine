@@ -280,15 +280,8 @@ public class ProjectLauncherTests
         Assert.True(ProjectFixtures.SamePath(l.Root, parent.Text));
         Assert.True(ownFolder.Checked);
 
-        // A check box per language the editor has. The Beef started AngelScript checked, its
-        // ProjectScaffold.NewProjectLanguages naming it; the port's list is EMPTY with the no
-        // scripting decision, so every box starts unchecked and the user picks.
-        CheckBox angelscript =
-            (CheckBox)dialog.FindElement("new-project-language-angelscript")!;
-        CheckBox wren = (CheckBox)dialog.FindElement("new-project-language-wren")!;
-        Assert.Equal("AngelScript", angelscript.Text);
-        Assert.False(angelscript.Checked);
-        Assert.False(wren.Checked);
+        // No editors given: no Editor row, and the app picks the newest.
+        Assert.False(((UIWidget)dialog.FindElement("new-project-editor-field")!).Displayed);
         Assert.False(create.Enabled);
         Assert.True(line.HasClass("error"));
         Assert.Equal("Give the project a name.", target.Text);
@@ -309,17 +302,13 @@ public class ProjectLauncherTests
         Assert.True(ownFolder.HandleActivate());
         Assert.True(create.Enabled);
 
-        // Both languages chosen.
-        Assert.True(angelscript.HandleActivate());
-        Assert.True(wren.HandleActivate());
-
         int before = l.Saves;
         string expected = CorePath.Join(l.Root, "Harbour");
         Assert.True(create.HandleActivate());
         Assert.Null(l.View.CreateDialog);
         Assert.Single(l.Created);
         Assert.True(ProjectFixtures.SamePath(expected, l.Created[0]));
-        Assert.Equal("angelscript,wren", l.CreatedLanguages[0]);
+        Assert.Equal(string.Empty, l.CreatedWith[0]);
         Assert.True(ProjectFixtures.SamePath(l.Root, l.Controller.LastLocation));
         Assert.Equal(before + 1, l.Saves);
 
@@ -342,43 +331,59 @@ public class ProjectLauncherTests
         Assert.Single(l.Created);
     }
 
+    /// New Project offers the listed editors that run, the newest first and chosen to begin with;
+    /// Create hands the chosen one's root on.
     [Fact]
-    public void NewProjectWithEveryLanguageUncheckedMakesAProjectWithNoneAndAnEditorWithNoneHidesTheRow()
+    public void NewProjectOffersTheListedEditorsTheNewestFirst()
     {
-        using (LauncherBed l = new LauncherBed())
+        string root = CorePath.Join(FileSystem.CurrentDirectory, "scratch_launcher_new_editors");
+        _ = FileSystem.RemoveDirectoryRecursive(root);
+        Assert.True(FileSystem.CreateDirectory(root));
+        try
         {
+            EditorRegistry registry = new EditorRegistry(
+                CorePath.Join(root, EditorRegistry.FileName));
+            string older = Packed(root, "Older", "0.1.0");
+            string newer = Packed(root, "Newer", "0.2.0");
+            Assert.True(registry.Register(older).IsOk);
+            Assert.True(registry.Register(newer).IsOk);
+            using LauncherBed l = new LauncherBed(0, false, services =>
+                services.Editors = new EditorManager(
+                    new EditorManagerConfig { EditorsDirectory = CorePath.Join(root, "Editors") },
+                    registry, services.Controller));
             l.Controller.SetLastLocation(l.Root);
             l.View.ShowCreateDialog();
             l.Scene.UpdateLayout();
+            Window dialog = l.View.CreateDialog!;
+            Assert.True(((UIWidget)dialog.FindElement("new-project-editor-field")!).Displayed);
+            ComboBox editor = (ComboBox)dialog.FindElement("new-project-editor")!;
+            Assert.Equal(2, editor.ItemCount);
+            Assert.Equal(0, editor.SelectedIndex);
+            Assert.Equal("0.2.0|0.1.0", editor.ItemsText);
 
-            Window? dialog = l.View.CreateDialog;
-            Assert.NotNull(dialog);
-
-            // Unchecked already (the port enables none by default): native behaviors only.
-            CheckBox angelscript =
-                (CheckBox)dialog.FindElement("new-project-language-angelscript")!;
-            Assert.False(angelscript.Checked);
-
+            editor.SelectedIndex = 1;
             TextField name = (TextField)dialog.FindElement("new-project-name")!;
             name.RequestFocus();
             _ = l.Scene.EventDispatcher.InjectText("Quiet");
             Assert.True(((Button)dialog.FindElement("new-project-create")!).HandleActivate());
-            Assert.Single(l.CreatedLanguages);
-            Assert.Equal(string.Empty, l.CreatedLanguages[0]);
+            Assert.True(ProjectFixtures.SamePath(older, Assert.Single(l.CreatedWith)));
         }
+        finally
+        {
+            _ = FileSystem.RemoveDirectoryRecursive(root);
+        }
+    }
 
-        using LauncherBed bare = new LauncherBed(0, false,
-            services => services.Languages.Clear());
-        bare.View.ShowCreateDialog();
-        bare.Scene.UpdateLayout();
-
-        Window? bareDialog = bare.View.CreateDialog;
-        Assert.NotNull(bareDialog);
-
-        UIWidget row = (UIWidget)bareDialog.FindElement("new-project-languages-field")!;
-        UIWidget label = (UIWidget)bareDialog.FindElement("new-project-languages-label")!;
-        Assert.False(row.Displayed);
-        Assert.False(label.Displayed);
+    /// A packed editor of `version` in `root`/`name`: its root.
+    private static string Packed(string root, string name, string version)
+    {
+        string folder = CorePath.Join(root, name);
+        Assert.True(FileSystem.CreateDirectory(folder));
+        Assert.True(FileSystem.WriteFile(CorePath.Join(folder, EditorInfo.InfoFile),
+            System.Text.Encoding.UTF8.GetBytes($"{{\"version\": \"{version}\"}}")).IsOk);
+        Assert.True(FileSystem.WriteFile(CorePath.Join(folder, EditorInfo.ExecutableFile),
+            "#!/bin/sh\n"u8).IsOk);
+        return folder;
     }
 
     [Fact]

@@ -443,8 +443,7 @@ public sealed class LauncherProgram : IApplication, IDisposable
             Http = m_release.Client,
             Registry = m_registry,
             Open = OpenInEditor,
-            // The game's code is C#, from the project's own solution: there is no language to pick.
-            Create = (directory, name, _) => CreateInEditor(directory, name),
+            Create = CreateInEditor,
             Editors = m_editors,
             Setup = m_setup,
         };
@@ -494,18 +493,22 @@ public sealed class LauncherProgram : IApplication, IDisposable
         return LaunchEditor(editor, arguments);
     }
 
-    /// New Project: the newest editor listed started on the folder, which it makes the project in
-    /// with the starter content. False (said in the log) when none runs or it does not start.
-    public bool CreateInEditor(string directory, string name)
+    /// New Project: the project the game template just made in `directory` recorded and opened
+    /// in `editor`, which fills it with the starter content (--seed). False (said in the log) when
+    /// it does not read, or the editor does not start.
+    public bool CreateInEditor(string directory, EditorInfo editor)
     {
-        EditorInfo? editor = m_registry.Newest();
-        if (editor == null)
+        ArgumentNullException.ThrowIfNull(editor);
+        ProjectSettings settings = new ProjectSettings();
+        if (ProjectRegistry.ProbeProject(directory, settings).IsError)
         {
-            GlobalLogger.Log(LogLevel.Error, $"Launcher: no editor is listed to make the project in");
+            GlobalLogger.Log(LogLevel.Error, $"Launcher: {directory} holds no project that reads");
             return false;
         }
 
-        return LaunchEditor(editor, ["--project", directory, "--project-name", name, "--seed"]);
+        m_controller.NoteOpened(directory, settings.Name, settings.EngineVersion);
+        SaveStore();
+        return LaunchEditor(editor, ["--project", directory, "--seed"]);
     }
 
     /// `editor` started with `arguments` and this launcher, which its Close Project hands back to;
