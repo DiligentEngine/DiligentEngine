@@ -13,8 +13,8 @@
   passed).
 
 - **The Code node** (`Specs/code-node.md`) on branch `code-node`, built: the game-package fix, the
-  code folders' tree, the panel's Code and Plugins nodes with their opening rule and menu. Owed:
-  the user's look at the panel, the full battery, then the merge.
+  code folders' tree, the panel's Code and Plugins nodes with their opening rule and menu. The
+  full battery passed (2026-12-21). Owed: the user's look at the panel, then the merge.
 
 ## Queued
 
