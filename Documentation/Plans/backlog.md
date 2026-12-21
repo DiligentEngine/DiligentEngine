@@ -8,9 +8,9 @@
 
 - **`performance-pass`** (18 commits, pushed): the draw and editor speed work from
   `Specs/performance-pass.md`. Owed: a rebase onto master, the full battery, a force-push.
-- **Owed on master:** the full battery after 9483846a (pie_run text entries and add_track field
-  resolution were tested by their own suites only), and after the particle fixes (0360ba51 to
-  765ba4e1: the particle, pipeline cache, RHI and shader block suites ran, and the solution built).
+- **Owed on master:** the full battery after 658e2aaa (Linux loads the SDL3 it carries, which
+  every SDL host does; the launcher was run with it and the Projects and ProjectManager suites
+  passed).
 
 ## Queued
 
@@ -29,12 +29,15 @@
   The animatable property walk (Add Track) was moved onto the accessors on 2026-12-20.
 - **The Code node** in the Assets panel (`Specs/code-node.md`, approved 2026-12-15, not built).
   Open: whether it also lists the project's plugin packages under `Plugins/`.
-- **Shipping** (`Specs/shipping.md`): S8 releases from CI (the workflows, the packer and the
-  `release` branch built 2026-12-21). Next: a dry run of the release workflow on CI, then the
-  first release from `release` (Linux and Windows launcher and editor); then get the editor
-  through the launcher from that release, add an unpacked one from a folder, and test both. The
-  spec's open questions 1 and 4 (package granularity, Windows and macOS hosts) and S8's own "Not
-  yet" list. Merging `performance-pass` waits until after the first release. Also left from S6:
+- **Shipping** (`Specs/shipping.md`): S8 releases from CI, built 2026-12-21; the first release,
+  v0.1.0-dev.837, is out. On Windows the launcher installed its editor and made a project, whose
+  code did not restore: the engine's packages are on GitHub Packages, which asks every user for a
+  token. Open, the user deciding: renaming the engine to Sedulous and publishing to nuget.org
+  (the user owns the Sedulous account there; every package id needs the prefix, since eight
+  binding ids are taken by others), or carrying the packages in the release as a local feed the
+  launcher sets up. Then: test adding an unpacked editor from a folder; the spec's open questions
+  1 and 4 (package granularity, Windows and macOS hosts) and S8's own "Not yet" list. Merging
+  `performance-pass` waits until the release works end to end. Also left from S6:
   `android-app.sh` exports one game at a time; the Steam Deck route.
 - **Web export documentation:** a web build turns reflection-based System.Text.Json off, so game
   code that calls `JsonSerializer` needs a source-generated `JsonSerializerContext` there (found by
