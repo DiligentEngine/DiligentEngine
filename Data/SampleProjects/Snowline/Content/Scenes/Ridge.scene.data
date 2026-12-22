@@ -2396,117 +2396,6 @@
 			</object>
 		</object>
 		<object>
-			<string name="owner">4b76dcba-174e-5695-b3cc-0bb240e06627</string>
-			<string name="type">physics.RigidBody</string>
-			<object name="data">
-				<array name="dataVersions" count="1">
-					<u64 name="type">4640525255651513063</u64>
-					<u32 name="version">1</u32>
-				</array>
-				<u8 name="motion">0</u8>
-				<u8 name="layer">0</u8>
-				<u8 name="shape">5</u8>
-				<object name="halfExtents">
-					<f32 name="x">0.5</f32>
-					<f32 name="y">0.5</f32>
-					<f32 name="z">0.5</f32>
-				</object>
-				<f32 name="radius">0.5</f32>
-				<f32 name="halfHeight">0.5</f32>
-				<f32 name="planeHalfExtent">1000</f32>
-				<f32 name="friction">0.5</f32>
-				<f32 name="restitution">0</f32>
-				<f32 name="linearDamping">0.05</f32>
-				<f32 name="angularDamping">0.05</f32>
-				<bool name="isTrigger">false</bool>
-				<u8 name="collisionGroup">0</u8>
-				<string name="collisionShape">00000000-0000-0000-0000-000000000000</string>
-				<string name="material">00000000-0000-0000-0000-000000000000</string>
-				<string name="heightfield">bcb601df-6c80-4e31-a133-88bfd3f955bc</string>
-				<bool name="continuousCollision">false</bool>
-				<f32 name="mass">0</f32>
-			</object>
-		</object>
-		<object>
-			<string name="owner">6bfe7b62-4fe6-576c-a667-7eff51894936</string>
-			<string name="type">physics.Character</string>
-			<object name="data">
-				<array name="dataVersions" count="1">
-					<u64 name="type">6650702445704062027</u64>
-					<u32 name="version">1</u32>
-				</array>
-				<f32 name="radius">0.35</f32>
-				<f32 name="halfHeight">0.55</f32>
-				<f32 name="maxSlopeDegrees">60</f32>
-				<f32 name="mass">70</f32>
-				<f32 name="maxStrength">500</f32>
-				<f32 name="stepUp">0.4</f32>
-				<f32 name="stepDown">0.1</f32>
-			</object>
-		</object>
-		<object>
-			<string name="owner">724f2500-ba9a-56ea-b843-c2cf6ef70463</string>
-			<string name="type">audio.Source</string>
-			<object name="data">
-				<array name="dataVersions" count="1">
-					<u64 name="type">1159506462929919240</u64>
-					<u32 name="version">3</u32>
-				</array>
-				<string name="clip">8644412f-6eb3-4eb6-afb9-ff23cb455450</string>
-				<u8 name="bus">1</u8>
-				<f32 name="volume">0</f32>
-				<f32 name="pitch">1</f32>
-				<bool name="loop">true</bool>
-				<bool name="spatial">false</bool>
-				<bool name="autoPlay">true</bool>
-				<f32 name="distanceLowpassHz">4000</f32>
-				<string name="cue">00000000-0000-0000-0000-000000000000</string>
-				<u8 name="priority">128</u8>
-				<f32 name="minDistance">1</f32>
-				<f32 name="maxDistance">100</f32>
-				<u8 name="attenuationModel">1</u8>
-				<f32 name="rolloff">1</f32>
-				<f32 name="dopplerFactor">1</f32>
-				<f32 name="coneInnerAngleDegrees">360</f32>
-				<f32 name="coneOuterAngleDegrees">360</f32>
-				<f32 name="coneOuterGain">0</f32>
-				<string name="busName"/>
-				<f32 name="reverbSend">0</f32>
-				<u8 name="sourceType">0</u8>
-			</object>
-		</object>
-		<object>
-			<string name="owner">b87df9d6-1256-5646-adaf-434413cced04</string>
-			<string name="type">audio.Source</string>
-			<object name="data">
-				<array name="dataVersions" count="1">
-					<u64 name="type">1159506462929919240</u64>
-					<u32 name="version">3</u32>
-				</array>
-				<string name="clip">fe73c5e1-5190-4d18-9d94-eaa15ffb3d9c</string>
-				<u8 name="bus">1</u8>
-				<f32 name="volume">0</f32>
-				<f32 name="pitch">1</f32>
-				<bool name="loop">true</bool>
-				<bool name="spatial">false</bool>
-				<bool name="autoPlay">false</bool>
-				<f32 name="distanceLowpassHz">4000</f32>
-				<string name="cue">00000000-0000-0000-0000-000000000000</string>
-				<u8 name="priority">128</u8>
-				<f32 name="minDistance">1</f32>
-				<f32 name="maxDistance">100</f32>
-				<u8 name="attenuationModel">1</u8>
-				<f32 name="rolloff">1</f32>
-				<f32 name="dopplerFactor">1</f32>
-				<f32 name="coneInnerAngleDegrees">360</f32>
-				<f32 name="coneOuterAngleDegrees">360</f32>
-				<f32 name="coneOuterGain">0</f32>
-				<string name="busName"/>
-				<f32 name="reverbSend">0</f32>
-				<u8 name="sourceType">0</u8>
-			</object>
-		</object>
-		<object>
 			<string name="owner">7647f95f-bcf8-53c5-8ff9-450cac1ac1c5</string>
 			<string name="type">spline</string>
 			<object name="data">
@@ -2969,6 +2858,55 @@
 		</object>
 		<object>
 			<string name="owner">4b76dcba-174e-5695-b3cc-0bb240e06627</string>
+			<string name="type">physics.RigidBody</string>
+			<object name="data">
+				<array name="dataVersions" count="1">
+					<u64 name="type">4640525255651513063</u64>
+					<u32 name="version">1</u32>
+				</array>
+				<u8 name="motion">0</u8>
+				<u8 name="layer">0</u8>
+				<u8 name="shape">5</u8>
+				<object name="halfExtents">
+					<f32 name="x">0.5</f32>
+					<f32 name="y">0.5</f32>
+					<f32 name="z">0.5</f32>
+				</object>
+				<f32 name="radius">0.5</f32>
+				<f32 name="halfHeight">0.5</f32>
+				<f32 name="planeHalfExtent">1000</f32>
+				<f32 name="friction">0.5</f32>
+				<f32 name="restitution">0</f32>
+				<f32 name="linearDamping">0.05</f32>
+				<f32 name="angularDamping">0.05</f32>
+				<bool name="isTrigger">false</bool>
+				<u8 name="collisionGroup">0</u8>
+				<string name="collisionShape">00000000-0000-0000-0000-000000000000</string>
+				<string name="material">00000000-0000-0000-0000-000000000000</string>
+				<string name="heightfield">bcb601df-6c80-4e31-a133-88bfd3f955bc</string>
+				<bool name="continuousCollision">false</bool>
+				<f32 name="mass">0</f32>
+			</object>
+		</object>
+		<object>
+			<string name="owner">6bfe7b62-4fe6-576c-a667-7eff51894936</string>
+			<string name="type">physics.Character</string>
+			<object name="data">
+				<array name="dataVersions" count="1">
+					<u64 name="type">6650702445704062027</u64>
+					<u32 name="version">1</u32>
+				</array>
+				<f32 name="radius">0.35</f32>
+				<f32 name="halfHeight">0.55</f32>
+				<f32 name="maxSlopeDegrees">60</f32>
+				<f32 name="mass">70</f32>
+				<f32 name="maxStrength">500</f32>
+				<f32 name="stepUp">0.4</f32>
+				<f32 name="stepDown">0.1</f32>
+			</object>
+		</object>
+		<object>
+			<string name="owner">4b76dcba-174e-5695-b3cc-0bb240e06627</string>
 			<string name="type">terrain</string>
 			<object name="data">
 				<array name="dataVersions" count="1">
@@ -3092,7 +3030,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">16394791849041494097</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">3</u32>
 				</array>
 				<string name="effect">42e90a76-8567-4118-98aa-4b4aeaa6aae6</string>
 				<string name="mesh">00000000-0000-0000-0000-000000000000</string>
@@ -3101,6 +3039,8 @@
 				<f32 name="lightIntensity">4</f32>
 				<f32 name="lightRange">4</f32>
 				<bool name="visible">true</bool>
+				<bool name="autoPlay">true</bool>
+				<f32 name="sizeScale">1</f32>
 			</object>
 		</object>
 		<object>
@@ -3109,7 +3049,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">16394791849041494097</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">3</u32>
 				</array>
 				<string name="effect">28b0f327-bd16-403e-b7f4-dd9a3b866761</string>
 				<string name="mesh">00000000-0000-0000-0000-000000000000</string>
@@ -3118,6 +3058,8 @@
 				<f32 name="lightIntensity">4</f32>
 				<f32 name="lightRange">4</f32>
 				<bool name="visible">true</bool>
+				<bool name="autoPlay">true</bool>
+				<f32 name="sizeScale">1</f32>
 			</object>
 		</object>
 		<object>
@@ -3126,7 +3068,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">16394791849041494097</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">3</u32>
 				</array>
 				<string name="effect">67615a22-5429-4d6f-bf3e-aaa80065c8bc</string>
 				<string name="mesh">00000000-0000-0000-0000-000000000000</string>
@@ -3135,6 +3077,70 @@
 				<f32 name="lightIntensity">4</f32>
 				<f32 name="lightRange">4</f32>
 				<bool name="visible">true</bool>
+				<bool name="autoPlay">true</bool>
+				<f32 name="sizeScale">1</f32>
+			</object>
+		</object>
+		<object>
+			<string name="owner">724f2500-ba9a-56ea-b843-c2cf6ef70463</string>
+			<string name="type">audio.Source</string>
+			<object name="data">
+				<array name="dataVersions" count="1">
+					<u64 name="type">1159506462929919240</u64>
+					<u32 name="version">3</u32>
+				</array>
+				<string name="clip">8644412f-6eb3-4eb6-afb9-ff23cb455450</string>
+				<u8 name="bus">1</u8>
+				<f32 name="volume">0</f32>
+				<f32 name="pitch">1</f32>
+				<bool name="loop">true</bool>
+				<bool name="spatial">false</bool>
+				<bool name="autoPlay">true</bool>
+				<f32 name="distanceLowpassHz">4000</f32>
+				<string name="cue">00000000-0000-0000-0000-000000000000</string>
+				<u8 name="priority">128</u8>
+				<f32 name="minDistance">1</f32>
+				<f32 name="maxDistance">100</f32>
+				<u8 name="attenuationModel">1</u8>
+				<f32 name="rolloff">1</f32>
+				<f32 name="dopplerFactor">1</f32>
+				<f32 name="coneInnerAngleDegrees">360</f32>
+				<f32 name="coneOuterAngleDegrees">360</f32>
+				<f32 name="coneOuterGain">0</f32>
+				<string name="busName"/>
+				<f32 name="reverbSend">0</f32>
+				<u8 name="sourceType">0</u8>
+			</object>
+		</object>
+		<object>
+			<string name="owner">b87df9d6-1256-5646-adaf-434413cced04</string>
+			<string name="type">audio.Source</string>
+			<object name="data">
+				<array name="dataVersions" count="1">
+					<u64 name="type">1159506462929919240</u64>
+					<u32 name="version">3</u32>
+				</array>
+				<string name="clip">fe73c5e1-5190-4d18-9d94-eaa15ffb3d9c</string>
+				<u8 name="bus">1</u8>
+				<f32 name="volume">0</f32>
+				<f32 name="pitch">1</f32>
+				<bool name="loop">true</bool>
+				<bool name="spatial">false</bool>
+				<bool name="autoPlay">false</bool>
+				<f32 name="distanceLowpassHz">4000</f32>
+				<string name="cue">00000000-0000-0000-0000-000000000000</string>
+				<u8 name="priority">128</u8>
+				<f32 name="minDistance">1</f32>
+				<f32 name="maxDistance">100</f32>
+				<u8 name="attenuationModel">1</u8>
+				<f32 name="rolloff">1</f32>
+				<f32 name="dopplerFactor">1</f32>
+				<f32 name="coneInnerAngleDegrees">360</f32>
+				<f32 name="coneOuterAngleDegrees">360</f32>
+				<f32 name="coneOuterGain">0</f32>
+				<string name="busName"/>
+				<f32 name="reverbSend">0</f32>
+				<u8 name="sourceType">0</u8>
 			</object>
 		</object>
 	</array>

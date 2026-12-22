@@ -564,6 +564,29 @@
 			</object>
 		</object>
 		<object>
+			<string name="owner">b777f7fe-6867-5138-b27f-4db3f0ad7041</string>
+			<string name="type">navigation.Zone</string>
+			<object name="data">
+				<array name="dataVersions" count="1">
+					<u64 name="type">6673293366983168245</u64>
+					<u32 name="version">2</u32>
+				</array>
+				<object name="extents">
+					<f32 name="x">52</f32>
+					<f32 name="y">6</f32>
+					<f32 name="z">52</f32>
+				</object>
+				<f32 name="cellSize">0.3</f32>
+				<f32 name="cellHeight">0.2</f32>
+				<f32 name="agentRadius">0.6</f32>
+				<f32 name="agentHeight">2</f32>
+				<f32 name="agentMaxClimb">0.9</f32>
+				<f32 name="agentMaxSlopeDegrees">45</f32>
+				<string name="zone">c1cb0ca7-4f90-42f2-9111-5825eba56f85</string>
+				<i32 name="maxAgents">128</i32>
+			</object>
+		</object>
+		<object>
 			<string name="owner">04e9187e-dedd-58fe-951c-20ca4fc30d2d</string>
 			<string name="type">physics.RigidBody</string>
 			<object name="data">
@@ -738,29 +761,6 @@
 				<f32 name="maxStrength">500</f32>
 				<f32 name="stepUp">0.4</f32>
 				<f32 name="stepDown">0.5</f32>
-			</object>
-		</object>
-		<object>
-			<string name="owner">b777f7fe-6867-5138-b27f-4db3f0ad7041</string>
-			<string name="type">navigation.Zone</string>
-			<object name="data">
-				<array name="dataVersions" count="1">
-					<u64 name="type">6673293366983168245</u64>
-					<u32 name="version">2</u32>
-				</array>
-				<object name="extents">
-					<f32 name="x">52</f32>
-					<f32 name="y">6</f32>
-					<f32 name="z">52</f32>
-				</object>
-				<f32 name="cellSize">0.3</f32>
-				<f32 name="cellHeight">0.2</f32>
-				<f32 name="agentRadius">0.6</f32>
-				<f32 name="agentHeight">2</f32>
-				<f32 name="agentMaxClimb">0.9</f32>
-				<f32 name="agentMaxSlopeDegrees">45</f32>
-				<string name="zone">c1cb0ca7-4f90-42f2-9111-5825eba56f85</string>
-				<i32 name="maxAgents">128</i32>
 			</object>
 		</object>
 	</array>

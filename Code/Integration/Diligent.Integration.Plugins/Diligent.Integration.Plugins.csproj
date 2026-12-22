@@ -37,6 +37,13 @@
     <ProjectReference Include="..\..\Plugins\Audio\Audio.Editor\Audio.Editor.csproj" />
     <ProjectReference Include="..\..\Plugins\Navigation\Navigation.Editor\Navigation.Editor.csproj" />
     <ProjectReference Include="..\..\Plugins\Navigation\Navigation.Engine\Navigation.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Particles\Particles.Engine\Particles.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Physics\Physics.Engine\Physics.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\PhysicsJolt\PhysicsJolt.Engine\PhysicsJolt.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Terrain\Terrain.Engine\Terrain.Engine.csproj" />
+    <ProjectReference Include="..\..\Plugins\Particles\Particles.Pipeline\Particles.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Plugins\Physics\Physics.Pipeline\Physics.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Plugins\Terrain\Terrain.Pipeline\Terrain.Pipeline.csproj" />
     <ProjectReference Include="..\..\Plugins\Navigation\Navigation.Pipeline\Navigation.Pipeline.csproj" />
   </ItemGroup>
 

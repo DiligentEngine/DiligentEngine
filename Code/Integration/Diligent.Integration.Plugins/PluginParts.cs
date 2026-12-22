@@ -19,6 +19,8 @@ internal static class PluginParts
 {
     private static bool s_linked;
 
+    private static bool s_samplesLinked;
+
     /// Every part of the dialogue plugin registered, as an editor links them, and those of audio
     /// and its miniaudio backend, which dialogue depends on. Once a process.
     public static void Link()
@@ -37,6 +39,31 @@ internal static class PluginParts
         Run(typeof(AudioMiniaudioEnginePart));
         Run(typeof(AudioPipelinePart));
         Run(typeof(AudioEditorPart));
+    }
+
+    /// The Engine and Pipeline parts of every plugin the sample games enable, what a headless
+    /// tool takes of them, so a scene's components of each are read by their own code. Once a
+    /// process.
+    public static void LinkSampleParts()
+    {
+        if (s_samplesLinked)
+        {
+            return;
+        }
+
+        s_samplesLinked = true;
+        Run(typeof(AudioEnginePart));
+        Run(typeof(AudioPipelinePart));
+        Run(typeof(AudioMiniaudioEnginePart));
+        Run(typeof(Navigation.NavigationEnginePart));
+        Run(typeof(Navigation.NavigationPipelinePart));
+        Run(typeof(Particles.ParticlesEnginePart));
+        Run(typeof(Particles.ParticlesPipelinePart));
+        Run(typeof(Diligent.Engine.Physics.PhysicsEnginePart));
+        Run(typeof(Diligent.Physics.Pipeline.PhysicsPipelinePart));
+        Run(typeof(PhysicsJolt.PhysicsJoltEnginePart));
+        Run(typeof(Terrain.TerrainEnginePart));
+        Run(typeof(Terrain.TerrainPipelinePart));
     }
 
     private static void Run(System.Type inAssembly) =>
