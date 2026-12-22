@@ -40,7 +40,7 @@ public class PlayerPublishTests
         {
             if (!described.IsFaulted)
             {
-                classes.Add(new PlayerBehaviorClass(described.ClassName, described.FullName));
+                classes.Add(new PlayerBehaviorClass(described.FullName));
             }
         }
 

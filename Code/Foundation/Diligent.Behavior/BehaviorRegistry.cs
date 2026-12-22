@@ -30,6 +30,15 @@ public sealed class BehaviorRegistry
     /// The process's registry, which a host and its game share. A test makes its own instead.
     public static BehaviorRegistry Shared { get; } = new BehaviorRegistry();
 
+    /// The name a class is registered and referred to by: its full type name, a nested class's
+    /// outer and inner names joined by a dot ("Holdout.Turret", "Holdout.Base.Gate"). The full
+    /// name, because two classes may share a short one in different namespaces.
+    public static string NameOf(Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        return (type.FullName ?? type.Name).Replace('+', '.');
+    }
+
     /// The class names on offer, in the order they were registered.
     public IReadOnlyList<string> Names => m_names;
 

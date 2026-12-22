@@ -148,7 +148,7 @@ public static class BehaviorAssemblyDescriber
     private static BehaviorClassDescription DescribeClass(Type type, BehaviorKind kind)
     {
         string className = type.Name;
-        string fullName = type.FullName ?? type.Name;
+        string fullName = BehaviorRegistry.NameOf(type);
 
         if (type.GetConstructor(Type.EmptyTypes) == null)
         {

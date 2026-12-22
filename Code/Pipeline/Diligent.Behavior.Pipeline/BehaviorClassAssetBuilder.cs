@@ -36,8 +36,8 @@ public sealed class BehaviorClassAssetBuilder : IAssetBuilder
     /// paths produced two dependencies with empty names.
     public bool ScanReadsOnlyTheAsset => true;
 
-    /// 2: how each property shows.
-    public int Version => 2;
+    /// 2: how each property shows. 3: the class by its full type name, as the registry knows it.
+    public int Version => 3;
 
     /// What the build compiles against beyond the mount: the state of every game project this cook
     /// has described. IAssetBuilder documents this property for exactly that, naming a script cook
@@ -125,7 +125,9 @@ public sealed class BehaviorClassAssetBuilder : IAssetBuilder
 
         BehaviorClassSource cooked = new BehaviorClassSource
         {
-            ClassName = found.ClassName,
+            // The name the registry knows it by, which is its full one: the asset may name it
+            // short.
+            ClassName = found.FullName,
             // The cooked product's SourceName is the FILE THE CLASS WAS DECLARED IN, which the
             // asset carries as DeclaredIn; the asset's own SourceName() is its own file and a
             // different thing entirely.
@@ -191,7 +193,7 @@ public sealed class BehaviorClassAssetBuilder : IAssetBuilder
         List<string> names = [];
         foreach (BehaviorClassDescription description in classes)
         {
-            names.Add(description.ClassName);
+            names.Add(description.FullName);
         }
 
         return string.Join(", ", names);

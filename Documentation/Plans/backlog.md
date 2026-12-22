@@ -8,7 +8,8 @@
 
 - **`code-as-files`**: code is files, named where it is used by its full type name; the
   behaviour class asset goes, and the Code browser is shown like Content, Code first
-  (`Specs/code-as-files.md`, approved 2026-12-21). Spec written; step 1 next.
+  (`Specs/code-as-files.md`, approved 2026-12-21). Step 1 in progress: classes named by full
+  type name; their generated description next.
 - **`performance-pass`** (18 commits, pushed): the draw and editor speed work from
   `Specs/performance-pass.md`. Rebased onto master and force-pushed 2026-12-21; the full
   battery passed on it (230 projects, 9391 tests, 95 skipped, none failed).

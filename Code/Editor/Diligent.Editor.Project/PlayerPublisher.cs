@@ -113,7 +113,7 @@ public sealed class PublishedPlayer : IPlayerPublisher
             {
                 if (!described.IsFaulted)
                 {
-                    outClasses.Add(new PlayerBehaviorClass(described.ClassName, described.FullName));
+                    outClasses.Add(new PlayerBehaviorClass(described.FullName));
                 }
             }
         }

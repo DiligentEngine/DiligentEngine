@@ -74,8 +74,7 @@ public sealed class PlayerProjectTests
     {
         string text = PlayerProject.ProgramText("Startup.Run",
             ["/game/Code/Lantern/Lantern.Engine/Lantern.Engine.csproj"],
-            [new PlayerBehaviorClass("Turret", "Turret"),
-                new PlayerBehaviorClass("Gate", "Lantern.Doors+Gate")]);
+            [new PlayerBehaviorClass("Turret"), new PlayerBehaviorClass("Lantern.Doors+Gate")]);
 
         Assert.Contains("if (System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported)",
             text, StringComparison.Ordinal);
@@ -83,8 +82,8 @@ public sealed class PlayerProjectTests
             StringComparison.Ordinal);
         Assert.Contains("Register<global::Turret>(\"Turret\");", text, StringComparison.Ordinal);
 
-        // A nested class's type name, as C# writes it.
-        Assert.Contains("Register<global::Lantern.Doors.Gate>(\"Gate\");", text,
+        // A nested class's type name, as C# writes it, and the name it is registered by.
+        Assert.Contains("Register<global::Lantern.Doors.Gate>(\"Lantern.Doors.Gate\");", text,
             StringComparison.Ordinal);
         Assert.Contains("return Startup.Run(args);", text, StringComparison.Ordinal);
 
@@ -144,7 +143,7 @@ public sealed class PlayerProjectTests
     public void TheAndroidMainIsTheLibrarysNativeEntry()
     {
         string text = PlayerProject.ProgramText(PlayerProject.AndroidStartupCall,
-            ["Terrain.Engine"], [new PlayerBehaviorClass("Lamp", "Lantern.Lamp")],
+            ["Terrain.Engine"], [new PlayerBehaviorClass("Lantern.Lamp")],
             nativeEntry: true);
 
         Assert.Contains("[System.Runtime.InteropServices.UnmanagedCallersOnly(EntryPoint = \"DiligentMain\")]",
@@ -152,7 +151,7 @@ public sealed class PlayerProjectTests
         Assert.Contains("Diligent.Player.Android.AndroidPlayerMain.Enter(argc, argv, &Main);", text,
             StringComparison.Ordinal);
         Assert.Contains(
-            "Diligent.Behavior.BehaviorRegistry.Shared.Register<global::Lantern.Lamp>(\"Lamp\");",
+            "Diligent.Behavior.BehaviorRegistry.Shared.Register<global::Lantern.Lamp>(\"Lantern.Lamp\");",
             text, StringComparison.Ordinal);
         Assert.Contains("return Diligent.Player.Android.AndroidPlayerMain.Run(args);", text,
             StringComparison.Ordinal);

@@ -113,8 +113,9 @@ public sealed class BehaviorAssemblyHost : IDisposable
 
                 // THE FACTORY CLOSES OVER THE TYPE, not over a description: the registry makes
                 // the real class, which is the whole point of keeping the assembly loaded.
-                registry.Register(captured.Name, () => Make(captured), host.m_source);
-                host.m_names.Add(captured.Name);
+                string name = BehaviorRegistry.NameOf(captured);
+                registry.Register(name, () => Make(captured), host.m_source);
+                host.m_names.Add(name);
             }
 
             string from = string.Join(", ", parts.Select(part => $"'{part.GetName().Name}'"));

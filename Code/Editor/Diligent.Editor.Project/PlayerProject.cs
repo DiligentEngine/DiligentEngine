@@ -13,7 +13,7 @@ namespace Diligent.Editor.Project;
 
 /// One behaviour class a generated player registers: the name the engine knows it by and its full
 /// type name, as the cook's description of the game's code gives them.
-public readonly record struct PlayerBehaviorClass(string ClassName, string FullName);
+public readonly record struct PlayerBehaviorClass(string FullName);
 
 /// The player an export publishes: a project generated for the export, under
 /// &lt;project&gt;/.cache/export/&lt;platform&gt;/, that compiles the game in.
@@ -414,8 +414,8 @@ public static class PlayerProject
         foreach (PlayerBehaviorClass behavior in classes)
         {
             _ = text.AppendFormat(CultureInfo.InvariantCulture,
-                "        Diligent.Behavior.BehaviorRegistry.Shared.Register<global::{0}>(\"{1}\");\n",
-                behavior.FullName.Replace('+', '.'), behavior.ClassName);
+                "        Diligent.Behavior.BehaviorRegistry.Shared.Register<global::{0}>(\"{0}\");\n",
+                behavior.FullName.Replace('+', '.'));
         }
 
         _ = text.AppendFormat(CultureInfo.InvariantCulture,

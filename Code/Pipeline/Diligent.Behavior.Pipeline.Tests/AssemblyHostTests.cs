@@ -108,6 +108,30 @@ public class AssemblyHostTests
         Assert.True(replaceable.CanWrite);
     }
 
+    /// A class is registered by its full type name, so two sharing a short name in different
+    /// namespaces are both there, and a nested class's names are joined by a dot.
+    [Fact]
+    public void ClassesAreRegisteredByTheirFullNames()
+    {
+        string assembly = BuildFixture("FullNames", string.Join('\n',
+        [
+            "using Diligent.Behavior;",
+            "namespace Lantern.Doors { public sealed class Gate : EntityBehavior { } }",
+            "namespace Lantern.Walls { public sealed class Gate : EntityBehavior { } }",
+            "namespace Lantern { public static class Keep { public sealed class Tower : EntityBehavior { } } }",
+        ]));
+
+        BehaviorRegistry registry = new BehaviorRegistry();
+        using BehaviorAssemblyHost? host = BehaviorAssemblyHost.Load([assembly], registry, out _);
+        Assert.NotNull(host);
+        Assert.Equal(3, registry.Count);
+        Assert.NotNull(registry.Create("Lantern.Doors.Gate"));
+        Assert.NotNull(registry.Create("Lantern.Walls.Gate"));
+        Assert.NotSame(registry.Create("Lantern.Doors.Gate")!.GetType(), registry.Create("Lantern.Walls.Gate")!.GetType());
+        Assert.NotNull(registry.Create("Lantern.Keep.Tower"));
+        Assert.Null(registry.Create("Gate"));
+    }
+
     [Fact]
     public void AMissingAssemblyIsAFaultWithAReason()
     {
