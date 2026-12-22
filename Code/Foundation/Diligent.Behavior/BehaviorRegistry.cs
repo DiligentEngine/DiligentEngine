@@ -44,6 +44,10 @@ public sealed class BehaviorRegistry
 
     public int Count => m_names.Count;
 
+    /// Moves each time what is registered changes (a class added, replaced or taken out), so what
+    /// was learned from the registry (a class's description) can tell it is stale.
+    public ulong Generation { get; private set; }
+
     /// A token for one set of registrations, so `Forget` can take exactly that set out again.
     public ulong BeginSource() => m_nextSource++;
 
@@ -60,6 +64,7 @@ public sealed class BehaviorRegistry
         }
 
         m_classes[name] = new Entry(create, source);
+        Generation++;
     }
 
     /// The usual shape: `Register&lt;Turret&gt;("Holdout.Turret")`, the generic argument being the
@@ -88,6 +93,11 @@ public sealed class BehaviorRegistry
             }
         }
 
+        if (forgotten != 0)
+        {
+            Generation++;
+        }
+
         return forgotten;
     }
 
@@ -114,6 +124,7 @@ public sealed class BehaviorRegistry
     {
         m_classes.Clear();
         m_names.Clear();
+        Generation++;
     }
 
     private readonly struct Entry

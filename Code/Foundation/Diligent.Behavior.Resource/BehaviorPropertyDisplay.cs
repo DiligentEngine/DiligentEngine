@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Diligent.Core.Serialization;
 
@@ -43,4 +44,27 @@ public sealed partial class BehaviorPropertyDisplay
 
     /// The choices are bits, any of which may be set ([Flags]).
     public bool ChoicesAreFlags;
+
+    /// What a field's generated registration says of how it shows.
+    public static BehaviorPropertyDisplay From(BehaviorFieldDisplay shown)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        BehaviorPropertyDisplay display = new BehaviorPropertyDisplay
+        {
+            DisplayName = shown.DisplayName,
+            VisibleWhen = shown.VisibleWhen,
+            Hidden = shown.Hidden,
+            ReadOnly = shown.ReadOnly,
+            HasRange = shown.HasRange,
+            Min = shown.Min,
+            Max = shown.Max,
+            Step = shown.Step,
+            IsColor = shown.IsColor,
+            ShowsAlpha = shown.ShowsAlpha,
+            ChoicesAreFlags = shown.ChoicesAreFlags,
+        };
+        display.ChoiceNames.AddRange(shown.ChoiceNames);
+        display.ChoiceValues.AddRange(shown.ChoiceValues);
+        return display;
+    }
 }

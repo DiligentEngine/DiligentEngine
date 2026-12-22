@@ -114,9 +114,7 @@ public sealed class BehaviorClass
         ClassName = source.ClassName;
         Kind = source.Kind;
         SourceName = source.SourceName;
-        ProfileName = string.IsNullOrEmpty(source.ClassName)
-            ? "Behavior"
-            : $"Behavior {ShortName(source.ClassName)}";
+        ProfileName = ProfileNameOf(source.ClassName);
         Properties.Clear();
         foreach (BehaviorPropertyDescriptor property in source.Properties)
         {
@@ -133,6 +131,10 @@ public sealed class BehaviorClass
             });
         }
     }
+
+    /// The profiler's label for the class `className`: "Behavior Turret".
+    public static string ProfileNameOf(string className) =>
+        string.IsNullOrEmpty(className) ? "Behavior" : $"Behavior {ShortName(className)}";
 
     /// "Holdout.Turret" reads as "Turret" in a profile label and a log line.
     private static string ShortName(string className)

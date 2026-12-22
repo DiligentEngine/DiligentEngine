@@ -229,7 +229,7 @@ public static class BehaviorAssemblyDescriber
                 Default = value,
                 AssetType = shown.AssetType,
                 Description = shown.Description,
-                Display = DisplayOf(shown),
+                Display = BehaviorPropertyDisplay.From(shown),
             });
         }
 
@@ -260,27 +260,5 @@ public static class BehaviorAssemblyDescriber
             Properties = properties,
             Messages = messages,
         };
-    }
-
-    /// The generated display, as the description records it.
-    private static BehaviorPropertyDisplay DisplayOf(BehaviorFieldDisplay shown)
-    {
-        BehaviorPropertyDisplay display = new BehaviorPropertyDisplay
-        {
-            DisplayName = shown.DisplayName,
-            VisibleWhen = shown.VisibleWhen,
-            Hidden = shown.Hidden,
-            ReadOnly = shown.ReadOnly,
-            HasRange = shown.HasRange,
-            Min = shown.Min,
-            Max = shown.Max,
-            Step = shown.Step,
-            IsColor = shown.IsColor,
-            ShowsAlpha = shown.ShowsAlpha,
-            ChoicesAreFlags = shown.ChoicesAreFlags,
-        };
-        display.ChoiceNames.AddRange(shown.ChoiceNames);
-        display.ChoiceValues.AddRange(shown.ChoiceValues);
-        return display;
     }
 }
