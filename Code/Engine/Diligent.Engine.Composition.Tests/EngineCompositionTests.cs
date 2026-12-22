@@ -51,14 +51,14 @@ public sealed class EngineCompositionTests
 
         Assert.True(sawInput);
 
-        // Twenty resource modules, each id once: the GUI's documents and sheets among them, its
+        // Nineteen resource modules, each id once: the GUI's documents and sheets among them, its
         // vector images and fonts, the sequences, the heightfield, the sequence track kinds of the
         // render and the animation, and the render's property track source for materials. The
         // particle effect's, the terrain's, the navigation zone's, physics' and audio's (its clips,
         // cues and bus layouts and its sound track) are their plugins'.
         List<ResourceModule> resources = [];
         EngineComposition.ResourceModules(resources);
-        Assert.True(resources.Count == 20,
+        Assert.True(resources.Count == 19,
             $"{resources.Count} resource modules: {string.Join(", ", resources.ConvertAll(m => m.Id))}");
         for (int i = 0; i < resources.Count; i++)
         {
@@ -68,15 +68,14 @@ public sealed class EngineCompositionTests
             }
         }
 
-        // Twenty three factory descriptions (the Beef's twenty four less the script project
-        // assembly's; the collision shape's and the physical material's are physics' plugin's, the
-        // clip's, cue's and bus layout's audio's):
+        // Twenty two factory descriptions (the collision shape's and the physical material's are
+        // physics' plugin's, the clip's, cue's and bus layout's audio's):
         // the scene's prefabs, the quality levels and the sequences among them, the
         // GUI's documents and sheets the last two, each naming its product and cooked form; after
         // the resource facet runs, every cooked form is a registered serializable.
         List<ResourceFactoryDesc> descriptions = [];
         EngineComposition.FactoryDescriptions(descriptions);
-        Assert.True(descriptions.Count == 23,
+        Assert.True(descriptions.Count == 22,
             $"{descriptions.Count} descriptions: {string.Join(", ", descriptions.ConvertAll(d => d.Cooked.Name))}");
         EngineComposition.RegisterResourceTypes();
         foreach (ResourceFactoryDesc desc in descriptions)
@@ -225,9 +224,9 @@ public sealed class EngineCompositionTests
         NoResourceServices none = new NoResourceServices();
         EngineComposition.CreateFactories(set, none);
 
-        // Twenty three described (the collision shape's and the physical material's, and the
+        // Twenty two described (the collision shape's and the physical material's, and the
         // clip's, cue's and bus layout's, are their plugins'), the two needing a service skipped.
-        Assert.True(set.Count == 21, $"{set.Count} factories");
+        Assert.True(set.Count == 20, $"{set.Count} factories");
 
         // The two skipped name what they wanted: the graphics device and the shader system.
         Assert.Equal(2, set.Skipped.Count);
@@ -265,7 +264,7 @@ public sealed class EngineCompositionTests
 
         // A second call adds nothing.
         EngineComposition.CreateFactories(set, none);
-        Assert.True((set.Count == 21) && (set.Skipped.Count == 2));
+        Assert.True((set.Count == 20) && (set.Skipped.Count == 2));
     }
 
     private static void RegisterPluginTypes() => s_pluginTypesRegistered++;
