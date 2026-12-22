@@ -15,7 +15,8 @@
   game does not declare, or of the wrong kind, is reported with the nearest names when the code
   loads, before an export, by scene_validate and by project_health; behavior_list gives each
   class's kind and properties. The class asset type, its creator, cook and product are gone; an
-  old project's class assets are read as text by the migration. The samples' migration next.
+  old project's class assets are read as text by the migration. The samples are migrated and
+  their authoring scripts name classes by type. Step 5 (the Code browser) next.
 - **`performance-pass`** (18 commits, pushed): the draw and editor speed work from
   `Specs/performance-pass.md`. Rebased onto master and force-pushed 2026-12-21; the full
   battery passed on it (230 projects, 9391 tests, 95 skipped, none failed).

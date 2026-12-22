@@ -31,11 +31,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">1b2b1dd0-5fa3-45b9-acbb-ca4c253e3b4c</string>
+						<string name="class">Paper</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>

@@ -33,7 +33,7 @@ Needs terrain.py <course> and importall.py <course> first: it places what they m
 import json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from snowgen import Doc, mcp, yaw, num, vec, component_removed, component_added, component_modified, settings, pitch, assets
+from snowgen import Doc, mcp, yaw, num, vec, component_removed, component_added, component_modified, settings, pitch, assets, behavior_class
 from look import look
 
 name = sys.argv[1] if len(sys.argv) > 1 else "Meadow"
@@ -83,17 +83,17 @@ MASK = asset("VegetationMaskAsset", name + "Mask")
 PINE_MATERIALS = model_materials("Pine")
 ROCK_MATERIALS = model_materials("Rock")
 SHRUB_MATERIALS = model_materials("Shrub")
-BOARD = asset("BehaviorClassAsset", "Board")
-GATE = asset("BehaviorClassAsset", "Gate")
-FINISH = asset("BehaviorClassAsset", "Finish")
-GHOST = asset("BehaviorClassAsset", "Ghost")
-PLAYER_GHOST = asset("BehaviorClassAsset", "PlayerGhost")
-KICKER = asset("BehaviorClassAsset", "Kicker")
-GAP = asset("BehaviorClassAsset", "Gap") if "gap" in info else None
-GEM = asset("BehaviorClassAsset", "Gem")
+BOARD = behavior_class("Board")
+GATE = behavior_class("Gate")
+FINISH = behavior_class("Finish")
+GHOST = behavior_class("Ghost")
+PLAYER_GHOST = behavior_class("PlayerGhost")
+KICKER = behavior_class("Kicker")
+GAP = behavior_class("Gap") if "gap" in info else None
+GEM = behavior_class("Gem")
 GEM_MODEL = next(a["guid"] for a in ASSETS if a["type"] == "PrefabDocument"
                  and a.get("group", "") == "Models/Props/GemModel")
-CAMERA = asset("BehaviorClassAsset", "FollowCamera")
+CAMERA = behavior_class("FollowCamera")
 RIDER_MODEL = next(a["guid"] for a in ASSETS if a["type"] == "PrefabDocument"
                    and a.get("group") == "Models/Rider/RiderModel")
 RIDER_GRAPH = asset("AnimationGraphAsset", "RiderGraph")
@@ -404,7 +404,7 @@ def avalanche(d, course):
         return
     e = d.entity("Avalanche", tuple(info["course"][0]))
     d.add(e, "path_follow", spline=course, speed=0.0, loop=False, playing=True, alignToTangent=True)
-    d.script(e, (asset("BehaviorClassAsset", "Avalanche"), {"course": ("entity", course), "release": rule["release"]}))
+    d.script(e, (behavior_class("Avalanche"), {"course": ("entity", course), "release": rule["release"]}))
     front = d.entity("Front", (0, 1.0, 0), parent=e)
     d.add(front, "particle_effect", effect=asset("ParticleEffectAsset", "Avalanche"))
     rumble = d.entity("Rumble", parent=e)

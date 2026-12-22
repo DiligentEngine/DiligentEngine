@@ -13,13 +13,13 @@ z 2j..2j+2) and in metres for everything placed in the world; the level's origin
 corner, north being -Z. The camera starts south of the thief looking north.
 
 Run with the editor open on the project and its MCP server on, after the models are imported,
-graph.py has written the graphs, behaviors.py and prefabs.py have run:
+graph.py has written the graphs and prefabs.py has run:
     python3 level.py Gardens Room
 """
 import math, os, sys
 import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scenegen import Doc, mcp, yaw, pitch, component_added, component_removed, assets
+from scenegen import Doc, mcp, yaw, pitch, component_added, component_removed, assets, behavior_class
 from look import look
 from materials import all_materials
 from surfaces import surfaces
@@ -69,7 +69,7 @@ ASSETS = assets()
 def asset(asset_type, name):
     found = [a["guid"] for a in ASSETS if a["type"] == asset_type and a["name"] == name]
     if not found:
-        raise SystemExit("no %s %s (run behaviors.py / prefabs.py first)" % (asset_type, name))
+        raise SystemExit("no %s %s (run prefabs.py first)" % (asset_type, name))
     return found[0]
 
 
@@ -164,7 +164,7 @@ class Builder:
         self.d.entity(name, ((x0 + x1) / 2, 1.0, (z0 + z1) / 2), eid=e)
         self.d.add(e, "physics.RigidBody", motion=0, layer=3, shape=0, isTrigger=True,
                    halfExtents={"x": (x1 - x0) / 2, "y": 1.0, "z": (z1 - z0) / 2})
-        self.d.script(e, (asset("BehaviorClassAsset", script), props))
+        self.d.script(e, (behavior_class(script), props))
         return e
 
     # ---- the ground: a tile per cell, the later rectangle winning, each with its collider ----
@@ -329,7 +329,7 @@ class Builder:
                 self.d.add(light, "light", type=1, color={"r": 1.0, "g": 0.62, "b": 0.32, "a": 1.0},
                            intensity=lamp.get("intensity", TORCH["intensity"]), range=TORCH["range"],
                            castsShadows=True, shadowUpdate=1)
-                self.d.script(light, (asset("BehaviorClassAsset", "Flicker"), {}))
+                self.d.script(light, (behavior_class("Flicker"), {}))
                 slots = piece("Manor", "TorchStand")[1]
                 self.lamps.append((stand, light, dict(flameSlot=TORCH["flameSlot"], chimneySlot=-1,
                                                       flameLit=slots[TORCH["flameSlot"]])))
@@ -367,11 +367,11 @@ class Builder:
         cam = d.stable_id("entity")
         d.entity("Camera", (sx, 7.9, sz + 6.5), pitch(-42.0), eid=cam)
         d.add(cam, "camera", fovYRadians=0.9)
-        d.script(thief, (asset("BehaviorClassAsset", "Thief"), {"camera": ("entity", cam),
+        d.script(thief, (behavior_class("Thief"), {"camera": ("entity", cam),
                                                               "pebble": ("asset", asset("PrefabDocument", "Pebble"))}),
-                 (asset("BehaviorClassAsset", "LightMeter"), {}),  # the HUD is the game's (Lamplight)
-                 (asset("BehaviorClassAsset", "Footsteps"), {s.lower(): ("asset", self.surf[s]) for s in self.surf}))
-        d.script(cam, (asset("BehaviorClassAsset", "CameraRig"), {"target": ("entity", thief)}))
+                 (behavior_class("LightMeter"), {}),  # the HUD is the game's (Lamplight)
+                 (behavior_class("Footsteps"), {s.lower(): ("asset", self.surf[s]) for s in self.surf}))
+        d.script(cam, (behavior_class("CameraRig"), {"target": ("entity", thief)}))
         self.thief, self.cam = thief, cam
 
         for n, round_ in enumerate(t.get("guards", [])):
@@ -412,14 +412,14 @@ class Builder:
         meter = d.stable_id("entity")
         d.entity("Meter", (0, 2.25, 0), parent=guard, eid=meter)
         d.add(meter, "gui.Billboard", document=asset("GuiDocumentAsset", "GuardMeter"), visible=False)
-        d.script(guard, (asset("BehaviorClassAsset", "Guard"), {
+        d.script(guard, (behavior_class("Guard"), {
             "thief": ("entity", self.thief), "route": ("entity", round_), "lantern": ("entity", lantern),
             "meter": ("entity", meter), "group": GUARD_GROUP}))
 
     def loot(self, name, kind, at, value, target):
         x, z = at
         e = self.place(name, "Loot", kind, (x, 0.0, z))
-        self.d.script(e, (asset("BehaviorClassAsset", "Loot"), {"thief": ("entity", self.thief), "value": value,
+        self.d.script(e, (behavior_class("Loot"), {"thief": ("entity", self.thief), "value": value,
                                                              "target": target}))
 
     # ---- behaviours that need the thief and camera: lamps, doors, the cutaway ----
@@ -432,17 +432,17 @@ class Builder:
                      "chimneyOut": ("asset", self.mats["ChimneyOut"])}
             if "chimneyLit" in slots:
                 props["chimneyLit"] = ("asset", slots["chimneyLit"])
-            d.script(lamp, (asset("BehaviorClassAsset", "Lamp"), props))
+            d.script(lamp, (behavior_class("Lamp"), props))
         for hinge, shut, lock_along, lock_height, locked, pick in self.doors:
-            d.script(hinge, (asset("BehaviorClassAsset", "Door"), {
+            d.script(hinge, (behavior_class("Door"), {
                 "thief": ("entity", thief), "locked": locked, "shutYaw": shut, "lockAlong": lock_along,
                 "lockHeight": lock_height, "pickSeconds": float(pick)}))
         if self.t.get("alarm"):
             # The floor's bell: a guard giving chase rings it and brings every guard (Alarm).
             e = d.stable_id("entity")
             d.entity("Alarm", eid=e)
-            d.script(e, (asset("BehaviorClassAsset", "Alarm"), {"thief": ("entity", thief)}))
-        cutaway = asset("BehaviorClassAsset", "CutawayWall")
+            d.script(e, (behavior_class("Alarm"), {"thief": ("entity", thief)}))
+        cutaway = behavior_class("CutawayWall")
         for e, (nx, nz), half in self.fading:
             d.script(e, (cutaway, {"camera": ("entity", cam), "thief": ("entity", thief),
                                    "normalX": float(nx), "normalZ": float(nz), "halfLength": float(half)}))

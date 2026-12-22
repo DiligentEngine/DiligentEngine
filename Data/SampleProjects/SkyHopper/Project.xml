@@ -1,16 +1,15 @@
 <root>
 	<array name="dataVersions" count="1">
 		<u64 name="type">1950599372568842144</u64>
-		<u32 name="version">18</u32>
+		<u32 name="version">19</u32>
 	</array>
 	<object>
 		<string name="name">Sky Hopper</string>
 		<string name="engineVersion">0.1.0</string>
 		<string name="defaultSceneId">7ef17146-c211-4f23-b993-7ef6e218c4ee</string>
 		<string name="defaultScene">Scenes/Level1</string>
-		<string name="runBehavior">Behaviors/PlatformerGame</string>
 		<string name="defaultInputMapId">feee8554-4e38-4486-9e2d-85b5561ab202</string>
-		<string name="runBehaviorId">5594dca5-5bd1-4171-9368-98e42722bca3</string>
+		<string name="runBehaviorClass">PlatformerGame</string>
 		<string name="defaultUiFontId">c0f0c901-f9d5-42b4-817d-d0cf82c470a5</string>
 		<array name="uiFontIds" count="1">
 			<string>e03aa08d-3089-4c5d-b052-a365713dbd54</string>
@@ -55,25 +54,25 @@
 			</object>
 			<object>
 				<string name="id">physics_jolt</string>
-				<string name="path"></string>
+				<string name="path"/>
 				<array name="platforms" count="0"/>
 				<object name="settings"/>
 			</object>
 			<object>
 				<string name="id">physics</string>
-				<string name="path"></string>
+				<string name="path"/>
 				<array name="platforms" count="0"/>
 				<object name="settings"/>
 			</object>
 			<object>
 				<string name="id">audio_miniaudio</string>
-				<string name="path"></string>
+				<string name="path"/>
 				<array name="platforms" count="0"/>
 				<object name="settings"/>
 			</object>
 			<object>
 				<string name="id">audio</string>
-				<string name="path"></string>
+				<string name="path"/>
 				<array name="platforms" count="0"/>
 				<object name="settings"/>
 			</object>

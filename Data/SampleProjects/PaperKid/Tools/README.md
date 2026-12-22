@@ -17,9 +17,6 @@ ones remade around behaviour classes.
   `Models/Town`), the primitive meshes, the input map, the minimap's render texture, a navigation
   zone per block, the scenes the blocks are written into, the manifest's settings and the export
   presets. A rerun finds everything by name and changes nothing.
-- `behaviors.py`: one behaviour class asset per class the game's code registers (group
-  `Behaviors`), which an entity's Behavior component names, and the project's run behaviour. It
-  takes the place of importing a script: a script file WAS its own asset, and a C# class is not.
 - `quality.py`: the three render quality levels (Low, Medium, High) and the project's list of
   them. The game's antialiasing is one of their fields here, where it was the post profile's.
 - `kit.py`: the blockout kit's prefabs (houses, road, kerb, cars, pedestrian, junk, newspaper,
@@ -87,7 +84,7 @@ ones remade around behaviour classes.
 
 A fresh build, in order: the Blender scripts, writing their `.glb` files into `<raw-dir>`, then
 `setup.py <raw-dir>` (and again, once the editor has reopened with the plugins), `render.py
---draft` (so the kit's prefabs find the behaviours' properties), `behaviors.py`, `fx.py`,
+--draft` (so the kit's prefabs find the behaviours' properties), `fx.py`,
 `anim.py`, `toon.py`, `kit.py`, `importui.py`, `render.py` again (now with every id), `block.py`,
 `quality.py`, `touch.py`, then bake each block's navigation and cook.
 

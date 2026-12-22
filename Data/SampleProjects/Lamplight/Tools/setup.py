@@ -8,6 +8,7 @@ project has none of these from its seeded content or its settings.
   setup.py again.
 - Fonts/Roboto-Regular: the UI font, from Sources/Fonts/Roboto-Regular.ttf, cooked as a distance field
   (mode 1) so large type stays sharp, and made the project's default UI font.
+- The run behaviour: Lamplight, the game's own object, by its full type name.
 - Meshes/Sphere: the primitive the pebble (prefabs.py) is drawn with.
 - The export presets: the Linux desktop, the Steam Deck, the Web and Windows, each shipping the
   credits.
@@ -43,6 +44,8 @@ root = ET.fromstring(mcp("asset_data_read", {"guid": font})["xml"])
 root.find("object[@name='payload']").find("object").find("*[@name='mode']").text = "1"  # distance field
 mcp("asset_data_write", {"guid": font, "xml": ET.tostring(root, encoding="unicode")})
 mcp("project_settings_set", {"defaultUiFontId": font})
+# The game's own object, by its full type name (the game's classes are in no namespace).
+mcp("project_settings_set", {"runBehaviorClass": "Lamplight"})
 print("Roboto-Regular", font)
 
 if have("Sphere", "StaticMeshAsset") is None:

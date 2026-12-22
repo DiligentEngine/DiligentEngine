@@ -1,16 +1,15 @@
 <root>
 	<array name="dataVersions" count="1">
 		<u64 name="type">1950599372568842144</u64>
-		<u32 name="version">18</u32>
+		<u32 name="version">19</u32>
 	</array>
 	<object>
 		<string name="name">NativeSample</string>
 		<string name="engineVersion">0.1.0</string>
 		<string name="defaultSceneId">277157da-5977-e541-92d4-0e6e1eab95f1</string>
 		<string name="defaultScene">Scenes/Spinners</string>
-		<string name="runBehavior">NativeGame</string>
 		<string name="defaultInputMapId">00000000-0000-0000-0000-000000000000</string>
-		<string name="runBehaviorId">9a36a0ad-ab4e-9541-9ad4-7b8cb5878226</string>
+		<string name="runBehaviorClass">NativeGame</string>
 		<string name="defaultUiFontId">00000000-0000-0000-0000-000000000000</string>
 		<array name="uiFontIds" count="0"/>
 		<u32 name="renderWidth">0</u32>

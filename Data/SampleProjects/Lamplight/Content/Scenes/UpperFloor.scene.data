@@ -12597,11 +12597,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="3">
 					<object>
-						<string name="class">91965596-8f26-4863-97fa-dedd3779e362</string>
+						<string name="class">Thief</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="2">
@@ -12618,13 +12618,13 @@
 						</array>
 					</object>
 					<object>
-						<string name="class">65bf6fa4-da82-4dbb-b17e-2ac2e3036ae1</string>
+						<string name="class">LightMeter</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
 					</object>
 					<object>
-						<string name="class">06abff13-13d2-428f-ac28-bc0acc2872db</string>
+						<string name="class">Footsteps</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="4">
@@ -12659,11 +12659,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">87261c1e-5352-4f7b-ba53-6016e1b1e12a</string>
+						<string name="class">CameraRig</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="1">
@@ -12683,11 +12683,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">f5b2acad-1e5f-47e8-952c-e26d9dcdd791</string>
+						<string name="class">Guard</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -12727,11 +12727,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">f5b2acad-1e5f-47e8-952c-e26d9dcdd791</string>
+						<string name="class">Guard</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -12771,11 +12771,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">f5b2acad-1e5f-47e8-952c-e26d9dcdd791</string>
+						<string name="class">Guard</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -12815,11 +12815,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">92f1eaf8-300a-41dd-b351-ab03f7933e0f</string>
+						<string name="class">Loot</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="3">
@@ -12849,11 +12849,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">92f1eaf8-300a-41dd-b351-ab03f7933e0f</string>
+						<string name="class">Loot</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="3">
@@ -12883,11 +12883,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">92f1eaf8-300a-41dd-b351-ab03f7933e0f</string>
+						<string name="class">Loot</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="3">
@@ -12917,11 +12917,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">92f1eaf8-300a-41dd-b351-ab03f7933e0f</string>
+						<string name="class">Loot</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="3">
@@ -12951,11 +12951,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">92f1eaf8-300a-41dd-b351-ab03f7933e0f</string>
+						<string name="class">Loot</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="3">
@@ -12985,11 +12985,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">92f1eaf8-300a-41dd-b351-ab03f7933e0f</string>
+						<string name="class">Loot</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="3">
@@ -13019,11 +13019,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">0aed4e2c-2b00-47f2-a5a6-82e0cfe44e79</string>
+						<string name="class">Exit</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="1">
@@ -13043,11 +13043,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">de923e02-cdb9-43a3-bb92-6f18e579ae5e</string>
+						<string name="class">Checkpoint</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="1">
@@ -13067,11 +13067,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">e13c6256-0900-480e-beac-970ce664129a</string>
+						<string name="class">Lamp</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="8">
@@ -13126,11 +13126,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">e13c6256-0900-480e-beac-970ce664129a</string>
+						<string name="class">Lamp</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="7">
@@ -13180,11 +13180,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">e13c6256-0900-480e-beac-970ce664129a</string>
+						<string name="class">Lamp</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="8">
@@ -13239,11 +13239,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">e13c6256-0900-480e-beac-970ce664129a</string>
+						<string name="class">Lamp</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="7">
@@ -13293,11 +13293,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">e13c6256-0900-480e-beac-970ce664129a</string>
+						<string name="class">Lamp</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="7">
@@ -13347,11 +13347,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">e13c6256-0900-480e-beac-970ce664129a</string>
+						<string name="class">Lamp</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="7">
@@ -13401,11 +13401,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">e13c6256-0900-480e-beac-970ce664129a</string>
+						<string name="class">Lamp</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="7">
@@ -13455,11 +13455,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">e13c6256-0900-480e-beac-970ce664129a</string>
+						<string name="class">Lamp</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="7">
@@ -13509,11 +13509,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">0dabf1c2-f90d-446a-b008-4ec80a24fbd0</string>
+						<string name="class">Door</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="6">
@@ -13558,11 +13558,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">0dabf1c2-f90d-446a-b008-4ec80a24fbd0</string>
+						<string name="class">Door</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="6">
@@ -13607,11 +13607,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">0dabf1c2-f90d-446a-b008-4ec80a24fbd0</string>
+						<string name="class">Door</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="6">
@@ -13656,11 +13656,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">0dabf1c2-f90d-446a-b008-4ec80a24fbd0</string>
+						<string name="class">Door</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="6">
@@ -13705,11 +13705,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">0dabf1c2-f90d-446a-b008-4ec80a24fbd0</string>
+						<string name="class">Door</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="6">
@@ -13754,11 +13754,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">0dabf1c2-f90d-446a-b008-4ec80a24fbd0</string>
+						<string name="class">Door</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="6">
@@ -13803,11 +13803,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">0dabf1c2-f90d-446a-b008-4ec80a24fbd0</string>
+						<string name="class">Door</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="6">
@@ -13852,11 +13852,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">0dabf1c2-f90d-446a-b008-4ec80a24fbd0</string>
+						<string name="class">Door</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="6">
@@ -13901,11 +13901,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">0dabf1c2-f90d-446a-b008-4ec80a24fbd0</string>
+						<string name="class">Door</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="6">
@@ -13950,11 +13950,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">3e193fa9-ca82-4d6c-89ad-e2ddc253debe</string>
+						<string name="class">Alarm</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="1">
@@ -13974,11 +13974,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14018,11 +14018,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14062,11 +14062,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14106,11 +14106,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14150,11 +14150,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14194,11 +14194,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14238,11 +14238,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14282,11 +14282,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14326,11 +14326,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14370,11 +14370,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14414,11 +14414,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14458,11 +14458,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14502,11 +14502,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14546,11 +14546,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14590,11 +14590,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14634,11 +14634,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14678,11 +14678,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14722,11 +14722,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14766,11 +14766,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14810,11 +14810,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14854,11 +14854,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14898,11 +14898,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14942,11 +14942,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -14986,11 +14986,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15030,11 +15030,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15074,11 +15074,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15118,11 +15118,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15162,11 +15162,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15206,11 +15206,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15250,11 +15250,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15294,11 +15294,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15338,11 +15338,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15382,11 +15382,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15426,11 +15426,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15470,11 +15470,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15514,11 +15514,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15558,11 +15558,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15602,11 +15602,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15646,11 +15646,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15690,11 +15690,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15734,11 +15734,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15778,11 +15778,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15822,11 +15822,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15866,11 +15866,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15910,11 +15910,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15954,11 +15954,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -15998,11 +15998,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16042,11 +16042,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16086,11 +16086,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16130,11 +16130,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16174,11 +16174,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16218,11 +16218,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16262,11 +16262,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16306,11 +16306,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16350,11 +16350,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16394,11 +16394,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16438,11 +16438,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16482,11 +16482,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16526,11 +16526,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16570,11 +16570,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16614,11 +16614,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16658,11 +16658,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16702,11 +16702,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16746,11 +16746,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16790,11 +16790,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16834,11 +16834,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16878,11 +16878,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16922,11 +16922,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -16966,11 +16966,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17010,11 +17010,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17054,11 +17054,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17098,11 +17098,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17142,11 +17142,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17186,11 +17186,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17230,11 +17230,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17274,11 +17274,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17318,11 +17318,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17362,11 +17362,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17406,11 +17406,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17450,11 +17450,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17494,11 +17494,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17538,11 +17538,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17582,11 +17582,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17626,11 +17626,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17670,11 +17670,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17714,11 +17714,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17758,11 +17758,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17802,11 +17802,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17846,11 +17846,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17890,11 +17890,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17934,11 +17934,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -17978,11 +17978,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18022,11 +18022,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18066,11 +18066,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18110,11 +18110,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18154,11 +18154,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18198,11 +18198,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18242,11 +18242,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18286,11 +18286,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18330,11 +18330,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18374,11 +18374,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18418,11 +18418,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18462,11 +18462,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18506,11 +18506,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18550,11 +18550,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18594,11 +18594,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18638,11 +18638,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18682,11 +18682,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18726,11 +18726,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18770,11 +18770,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18814,11 +18814,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18858,11 +18858,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18902,11 +18902,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18946,11 +18946,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -18990,11 +18990,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -19034,11 +19034,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -19078,11 +19078,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">7cfb8851-8d10-4e49-a535-e87ce01a2469</string>
+						<string name="class">CutawayWall</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="5">
@@ -36216,10 +36216,10 @@
 			<string name="system">sceneBehavior</string>
 			<array name="dataVersions" count="1">
 				<u64 name="type">10812655053158480213</u64>
-				<u32 name="version">1</u32>
+				<u32 name="version">2</u32>
 			</array>
 			<object name="settings">
-				<string name="class">00000000-0000-0000-0000-000000000000</string>
+				<string name="class"/>
 				<bool name="enabled">true</bool>
 				<array name="overrides" count="0"/>
 			</object>

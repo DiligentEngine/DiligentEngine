@@ -38,10 +38,10 @@ what it makes, what it needs first and how to call it. Generated files land in `
    game, which needs the game's package, `Code/Lamplight/`, copied in first) writes the behaviours'
    code into `Code/Lamplight/Lamplight.Engine/` from the templates in `scripts/` (a draft: the
    scenes it names are not made yet, so they are nil ids until the last run of render.py) and builds
-   it. The editor builds and loads the game's code when it OPENS the project, so reopen it here;
-   then `behaviors.py` makes one behaviour class asset per class the code registers, and the
-   project's run behaviour (`Lamplight`: the title, HUD, pause, results and saves). It takes the
-   place of importing a script: a script file WAS its own asset, and a C# class is not. The classes:
+   it. The editor builds and loads the game's code when it OPENS the project, so reopen it here.
+   A scene names each class by its full type name, as the code declares it, and so does the
+   project's run behaviour (`Lamplight`: the title, HUD, pause, results and saves), which
+   `setup.py` sets: a script file WAS its own asset, and a C# class is not. The classes:
    the thief (`Thief`, `Footsteps`, `LightMeter`), the guard (`Guard`, whose meter is the
    `GuardMeter` screen), the quarter-turn camera (`CameraRig`), the wall that fades out of the
    camera's way (`CutawayWall`), lamps (`Lamp`) and torches (`Flicker`), doors and gates (`Door`),

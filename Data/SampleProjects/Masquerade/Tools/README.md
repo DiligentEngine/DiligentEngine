@@ -43,10 +43,10 @@ the project's `Sources/`.
    copy of the game, which needs the game's package, `Code/Masquerade/`, copied in first) writes the
    behaviours' code into `Code/Masquerade/Masquerade.Engine/` from the templates in `scripts/` and
    builds it; the maps it names are nil ids until the last run of render.py. The editor builds and
-   loads the game's code when it OPENS the project, so reopen it here; then `behaviors.py` makes one
-   behaviour class asset per class the code registers, and the project's run behaviour
-   (`Masquerade`: the title, the HUD, pause, the results, the best round in the save). It takes the
-   place of importing a script: a script file WAS its own asset, and a C# class is not. The classes:
+   loads the game's code when it OPENS the project, so reopen it here. A scene names each class by
+   its full type name, as the code declares it, and so does the project's run behaviour
+   (`Masquerade`: the title, the HUD, pause, the results, the best round in the save), which
+   `maps.py` sets: a script file WAS its own asset, and a C# class is not. The classes:
    a guest (`Guest`: wandering, talking and dancing to the cues; a bot is one too), the player
    (`Player`), the round (`Ball`: four hunters in a ring of targets, tagging, the mask's flare, the
    bots' hunting, the scores), the orchestra, its cues and their music (`Orchestra`), and the camera

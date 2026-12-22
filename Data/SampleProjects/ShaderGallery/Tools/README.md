@@ -19,7 +19,7 @@ editor writes; `MCP_PORT` picks another port).
    `behaviors/Gallery.cs.in`, with one Row call per lesson filled in from the same table. THE
    CAMERA IS NOT A SCRIPT HERE: this engine has no scripting, so the class the AngelScript already
    declared (an EntityBehavior) is C# that the editor builds and registers when the project opens,
-   and `Behaviors/Gallery` is the class asset the hall attaches. Its GUI document is a tunable the
+   and the hall names the class, `Gallery`, by its type. Its GUI document is a tunable the
    hall sets, where the script had its id substituted into the source before import.
 4. `shaders.py`: each lesson's shader (`shaders/NN_Name.hlsl`, checked with `shader_validate`,
    imported into Shaders) and its material (Materials/<Name>, put on the shader with

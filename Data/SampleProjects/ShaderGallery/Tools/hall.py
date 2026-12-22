@@ -15,7 +15,7 @@ script it names).
 import math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from scenegen import Doc, mcp, yaw, pitch, assets as listed
+from scenegen import Doc, mcp, yaw, pitch, assets as listed, behavior_class
 from materialvalues import set_values
 from lessons import LESSONS
 
@@ -69,9 +69,6 @@ def main():
     meshes = assets("StaticMeshAsset")
     meshes.update(exhibit_meshes())
     materials = assets("MaterialAsset")
-    # The camera's class is a BEHAVIOUR CLASS, not a script: the engine has no scripting, and
-    # Tools/behaviors.py writes the C# the editor builds and registers when the project opens.
-    behaviors = assets("BehaviorClassAsset")
     documents = assets("GuiDocumentAsset")
     scenes = assets("SceneDocument")
     hall = hall_materials()
@@ -128,7 +125,10 @@ def main():
     d.add(cam, "camera", fovYRadians=1.0)
     # The document it pushes is a tunable the scene sets, where the script had its id
     # substituted into the source before it was imported.
-    d.script(cam, (behaviors["Gallery"], {"startYaw": -20.0, "startPitch": -8.0,
+    # The camera's class is a BEHAVIOUR CLASS, not a script: the engine has no scripting, and
+    # Tools/behaviors.py writes the C# the editor builds and registers when the project opens,
+    # and the camera names the class by its type.
+    d.script(cam, (behavior_class("Gallery"), {"startYaw": -20.0, "startPitch": -8.0,
                                           "document": ("asset", documents["Gallery"])}))
 
     guid = d.write(scenes.get("Hall"))

@@ -14,9 +14,8 @@ WHAT THE PORT CHANGED, each because this engine is not the one the game was writ
     creators are not offered until it is, so this says so and a first run is: setup.py, reopen,
     setup.py again.
   * THE SCRIPT ASSETS ARE GONE. A script file WAS an asset there; here the gameplay is C# built
-    into the game's assembly, and an entity names a behaviour CLASS asset, which behaviors.py
-    makes from what the built assembly registers. The run behaviour is set there too, since that
-    is where the class asset is made.
+    into the game's assembly, and an entity, a scene and the run behaviour name a class by its
+    type: a script file WAS an asset, and a C# class is not.
   * THE UI THEME IS GONE: the newsprint look is a GUI style sheet, importui.py's.
   * THE EXPORT TEMPLATES are this engine's, and a Windows preset joins the three the game shipped,
     since this is where it is built.
@@ -233,11 +232,12 @@ def controls():
 
 def settings():
     """The manifest: the title's scene first, the controls, Oswald for the HUD and text with the
-    masthead's, the headlines' and Roboto beside it, and a 1280x720 frame, letterboxed. The run
-    behaviour is behaviors.py's, since that is what makes its class asset."""
+    masthead's, the headlines' and Roboto beside it, a 1280x720 frame, letterboxed, and the run
+    behaviour, PaperKidGame, by its full type name (the game's classes are in no namespace)."""
     have = existing()
     mcp("project_settings_set", {
         "defaultSceneId": have[("Start", "SceneDocument")],
+        "runBehaviorClass": "PaperKidGame",
         "defaultInputMapId": have[("Controls", "InputMapAsset")],
         "defaultUiFontId": have[("Oswald-SemiBold", "FontAsset")],
         "uiFontIds": [have[("LilitaOne-Regular", "FontAsset")],

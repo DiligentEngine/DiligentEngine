@@ -5,9 +5,6 @@ Sky Hopper is built through the engine editor's MCP tools (open the project with
 `MCP_PORT` says otherwise). These scripts drive them; none of this is game content.
 
 - `mcp.py`: a small MCP client (`python3 mcp.py http <tool> '<json args>'`, or `--list`).
-- `behaviors.py`: one behaviour class asset per class the game's code registers (group
-  `Behaviors`), which an entity's Behavior component and the project's run behaviour name. It
-  takes the place of importing a script: a script file WAS its own asset, and a C# class is not.
 - `controls.py`: the input map (Controls), its five actions and their key and pad bindings, made
   the project's default. `touch.py` adds the touch bindings over it.
 - `quality.py`: the three render quality levels (Low, Medium, High) and the project's list of

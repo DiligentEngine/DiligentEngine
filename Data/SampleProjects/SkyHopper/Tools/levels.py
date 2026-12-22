@@ -19,22 +19,20 @@ import math, os, re, sys
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from skygen import Doc, assets as listed, mcp, yaw, NIL
+from skygen import Doc, assets as listed, behavior_classes, mcp, yaw, NIL
 
 def assets():
     """Prefabs by model name, behaviour classes by name, clips by model/clip, scenes by name.
 
-    A BEHAVIOUR CLASS takes the script class's place: the gameplay is C# here, and behaviors.py
-    makes one asset per class the game's code registers. The model groups nest a folder deeper
+    A BEHAVIOUR CLASS takes the script class's place: the gameplay is C# here, and a behaviour
+    names its class by its full type name, as the game's code declares it. The model groups nest a folder deeper
     than they did, and a prefab is keyed by the group's tail, which is the model either way.
     """
-    found = {"prefab": {}, "script": {}, "clip": {}, "scene": {}}
+    found = {"prefab": {}, "script": behavior_classes(), "clip": {}, "scene": {}}
     for a in listed():
         group = a.get("group", "")
         if a["type"] == "PrefabDocument" and group.startswith("Models/"):
             found["prefab"][group.split("/")[-1]] = a["guid"]
-        elif a["type"] == "BehaviorClassAsset":
-            found["script"][a["name"]] = a["guid"]
         elif a["type"] == "AnimationClipAsset":
             found["clip"][group.split("/")[-1] + "/" + a["name"]] = a["guid"]
         elif a["type"] == "SceneDocument":

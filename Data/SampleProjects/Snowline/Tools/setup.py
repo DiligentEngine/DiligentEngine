@@ -6,12 +6,13 @@ Run controls.py, look.py, importall.py (each course) and sounds.py first; then t
 - Code/Snowline/Snowline.Engine/<Name>.cs: the game's behaviour classes, written by render.py (a
   draft first: a behaviour naming an asset not made yet holds a nil id until the last run of
   render.py, after course.py).
-  Their class ASSETS are behaviors.py's, made from what the built assembly registers, and so is
-  the project's run behaviour: a script file WAS an asset, and a C# class is not.
+  A scene and the run behaviour name a class by its type: a script file WAS an asset, and a C#
+  class is not.
 - Scenes/Meadow, Forest, Ridge: the course scenes course.py writes into.
 - UI/<Name>: the screens on the engine GUI (ui/*.xml, rendered with the thumbnails' ids, each checked
   with gui_validate) and their sheet (ui/SnowlineSheet.css), made the project's GUI sheet.
-- The manifest: the start scene (Meadow); the run behaviour is behaviors.py's.
+- The manifest: the start scene (Meadow) and the run behaviour (Snowline, by its full type name:
+  the game's classes are in no namespace).
 Everything is made once and found by name after, so a rerun changes nothing it made before (the
 screens are written again: a changed one is imported over its asset).
 """
@@ -44,7 +45,6 @@ for course in COURSES:
         print("thumbnail", course, mcp("asset_import", {"source": path, "group": "UI/Thumbs", "importer": "Texture"})["guid"])
 
 # The behaviour classes themselves: drafted here so the prefabs and scenes find their properties.
-# Their class assets are behaviors.py's, once the editor has built them.
 subprocess.run([sys.executable, os.path.join(HERE, "render.py"), "--draft"] + PROJECT
                + list(SCRIPTS), check=True)
 
@@ -71,6 +71,7 @@ sheet = mcp("asset_import", {"source": checked(os.path.join(HERE, "ui", "Snowlin
 print("sheet SnowlineSheet", sheet["guid"])
 
 mcp("project_settings_set", {"defaultSceneId": have("Meadow", "SceneDocument"),
+                             "runBehaviorClass": "Snowline",
                              "guiStyleSheetIds": [sheet["guid"]]}) # the game's look, over the GUI's theme
 
 # The export targets: the Linux desktop, the Steam Deck, the Web (the page is index.html, so the

@@ -710,11 +710,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">538dd507-3ca0-47af-98c0-4d7fc9204fd4</string>
+						<string name="class">PlayerController</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="1">
@@ -734,11 +734,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">200b7980-e175-47fb-84ed-d56eb514ff7b</string>
+						<string name="class">FollowCamera</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="1">
@@ -758,11 +758,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">ef697994-ee6c-4df4-a257-5244001c7dec</string>
+						<string name="class">Coin</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
@@ -776,11 +776,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">ef697994-ee6c-4df4-a257-5244001c7dec</string>
+						<string name="class">Coin</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
@@ -794,11 +794,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">ef697994-ee6c-4df4-a257-5244001c7dec</string>
+						<string name="class">Coin</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
@@ -812,11 +812,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">ef697994-ee6c-4df4-a257-5244001c7dec</string>
+						<string name="class">Coin</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
@@ -830,11 +830,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="2">
 					<object>
-						<string name="class">9346e12a-053d-4ea0-869e-13339b80b985</string>
+						<string name="class">Mover</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="4">
@@ -861,7 +861,7 @@
 						</array>
 					</object>
 					<object>
-						<string name="class">e2d8efc2-3268-48d8-8a03-a17b2184cf50</string>
+						<string name="class">Hazard</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="2">
@@ -886,11 +886,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="2">
 					<object>
-						<string name="class">9346e12a-053d-4ea0-869e-13339b80b985</string>
+						<string name="class">Mover</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="4">
@@ -917,7 +917,7 @@
 						</array>
 					</object>
 					<object>
-						<string name="class">e2d8efc2-3268-48d8-8a03-a17b2184cf50</string>
+						<string name="class">Hazard</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="2">
@@ -942,11 +942,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="2">
 					<object>
-						<string name="class">9346e12a-053d-4ea0-869e-13339b80b985</string>
+						<string name="class">Mover</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="4">
@@ -973,7 +973,7 @@
 						</array>
 					</object>
 					<object>
-						<string name="class">e2d8efc2-3268-48d8-8a03-a17b2184cf50</string>
+						<string name="class">Hazard</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="2">
@@ -998,11 +998,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">ef697994-ee6c-4df4-a257-5244001c7dec</string>
+						<string name="class">Coin</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
@@ -1016,11 +1016,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">ef697994-ee6c-4df4-a257-5244001c7dec</string>
+						<string name="class">Coin</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
@@ -1034,11 +1034,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">ef697994-ee6c-4df4-a257-5244001c7dec</string>
+						<string name="class">Coin</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
@@ -1052,11 +1052,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">d6856705-f2d2-4811-a61c-c3549e95362f</string>
+						<string name="class">Pickup</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="2">
@@ -1081,11 +1081,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="2">
 					<object>
-						<string name="class">9346e12a-053d-4ea0-869e-13339b80b985</string>
+						<string name="class">Mover</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="4">
@@ -1112,7 +1112,7 @@
 						</array>
 					</object>
 					<object>
-						<string name="class">e2d8efc2-3268-48d8-8a03-a17b2184cf50</string>
+						<string name="class">Hazard</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="2">
@@ -1137,11 +1137,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">303b8317-95af-4a98-be46-960f98fafd1a</string>
+						<string name="class">Enemy</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="3">
@@ -1171,11 +1171,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">ef697994-ee6c-4df4-a257-5244001c7dec</string>
+						<string name="class">Coin</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
@@ -1189,11 +1189,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">ef697994-ee6c-4df4-a257-5244001c7dec</string>
+						<string name="class">Coin</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
@@ -1207,11 +1207,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">ef697994-ee6c-4df4-a257-5244001c7dec</string>
+						<string name="class">Coin</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
@@ -1225,11 +1225,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">ef697994-ee6c-4df4-a257-5244001c7dec</string>
+						<string name="class">Coin</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
@@ -1243,11 +1243,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">d6856705-f2d2-4811-a61c-c3549e95362f</string>
+						<string name="class">Pickup</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="1">
@@ -1267,11 +1267,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">303b8317-95af-4a98-be46-960f98fafd1a</string>
+						<string name="class">Enemy</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="6">
@@ -1316,11 +1316,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">303b8317-95af-4a98-be46-960f98fafd1a</string>
+						<string name="class">Enemy</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="6">
@@ -1365,11 +1365,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">ef697994-ee6c-4df4-a257-5244001c7dec</string>
+						<string name="class">Coin</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
@@ -1383,11 +1383,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">ef697994-ee6c-4df4-a257-5244001c7dec</string>
+						<string name="class">Coin</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
@@ -1401,11 +1401,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">ef697994-ee6c-4df4-a257-5244001c7dec</string>
+						<string name="class">Coin</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
@@ -1419,11 +1419,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">ef697994-ee6c-4df4-a257-5244001c7dec</string>
+						<string name="class">Coin</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
@@ -1437,11 +1437,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">ef697994-ee6c-4df4-a257-5244001c7dec</string>
+						<string name="class">Coin</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
@@ -1455,11 +1455,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">ef697994-ee6c-4df4-a257-5244001c7dec</string>
+						<string name="class">Coin</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
@@ -1473,11 +1473,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">303b8317-95af-4a98-be46-960f98fafd1a</string>
+						<string name="class">Enemy</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="3">
@@ -1507,11 +1507,11 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">17472135722874785959</u64>
-					<u32 name="version">1</u32>
+					<u32 name="version">2</u32>
 				</array>
 				<array name="behaviors" count="1">
 					<object>
-						<string name="class">6208de24-9b47-4b30-876f-71d384c6bb0e</string>
+						<string name="class">Goal</string>
 						<bool name="enabled">true</bool>
 						<f32 name="updateInterval">0</f32>
 						<array name="overrides" count="0"/>
@@ -1594,10 +1594,10 @@
 			<string name="system">sceneBehavior</string>
 			<array name="dataVersions" count="1">
 				<u64 name="type">10812655053158480213</u64>
-				<u32 name="version">1</u32>
+				<u32 name="version">2</u32>
 			</array>
 			<object name="settings">
-				<string name="class">00000000-0000-0000-0000-000000000000</string>
+				<string name="class"/>
 				<bool name="enabled">true</bool>
 				<array name="overrides" count="0"/>
 			</object>

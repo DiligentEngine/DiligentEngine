@@ -1,17 +1,15 @@
 <root>
 	<array name="dataVersions" count="1">
 		<u64 name="type">1950599372568842144</u64>
-		<u32 name="version">18</u32>
+		<u32 name="version">19</u32>
 	</array>
 	<object>
 		<string name="name">Snowline</string>
 		<string name="engineVersion">0.1.0</string>
 		<string name="defaultSceneId">29154f15-f187-4627-997a-777bba136c96</string>
 		<string name="defaultScene">Scenes/Meadow</string>
-		<string name="runBehavior">Behaviors/Snowline</string>
 		<string name="defaultInputMapId">3f459094-acaa-49a6-bd96-44ccf621ea9d</string>
-		<string name="defaultBusLayoutId">00000000-0000-0000-0000-000000000000</string>
-		<string name="runBehaviorId">b962a74b-02a3-4a92-bbe7-da491e576689</string>
+		<string name="runBehaviorClass">Snowline</string>
 		<string name="defaultUiFontId">3fd133c2-4762-4588-b78f-85f8fc0d9441</string>
 		<array name="uiFontIds" count="0"/>
 		<u32 name="renderWidth">0</u32>

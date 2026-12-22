@@ -36,6 +36,37 @@ def assets():
     return out
 
 
+def behavior_classes():
+    """Every behaviour class the game's code declares, by its short name: the full type name a
+    Behavior component, a scene's Level and the run behaviour name it by ("Lamp" ->
+    "Game.Props.Lamp"). Listed by the host (behavior_list), which answers from the loaded code.
+
+    A short name two classes share is refused rather than guessed at.
+    """
+    out = {}
+    for c in mcp("behavior_list", {})["classes"]:
+        short = c["name"].rsplit(".", 1)[-1]
+        if short in out:
+            raise SystemExit("two behaviour classes are called %s: %s and %s" % (short, out[short], c["name"]))
+        out[short] = c["name"]
+    if not out:
+        raise SystemExit("the host lists no behaviour classes: open the project and let its code build first")
+    return out
+
+
+_classes = None
+
+
+def behavior_class(name):
+    """The full type name of the game's behaviour class `name`."""
+    global _classes
+    if _classes is None:
+        _classes = behavior_classes()
+    if name not in _classes:
+        raise SystemExit("the game's code declares no behaviour class %s" % name)
+    return _classes[name]
+
+
 def schema(wire):
     if wire not in _schemas:
         _schemas[wire] = mcp("component_schema", {"type": wire})
@@ -160,19 +191,16 @@ class Doc:
         self.components.append(record(owner, wire, **values))
 
     def script(self, owner, *behaviors):
-        """behaviors: (class guid, {property: value}) pairs.
-
-        A behaviour names a CLASS ASSET here, which behaviors.py makes one of per class the game's
-        code registers; the Beef's named a script asset, one per file.
-        """
+        """behaviors: (class, {property: value}) pairs, each class by its full type name
+        (behavior_class)."""
         items = ['<object><string name="class">%s</string><bool name="enabled">true</bool>'
                  '<f32 name="updateInterval">0</f32>'
-                 '<array name="overrides" count="%d">%s</array></object>' % (g, len(o), "".join(override(k, v) for k, v in o.items()))
-                 for g, o in behaviors]
+                 '<array name="overrides" count="%d">%s</array></object>' % (c, len(o), "".join(override(k, v) for k, v in o.items()))
+                 for c, o in behaviors]
         self.components.append(record(owner, "behavior", behaviors=items))
 
-    def level_script(self, guid, **overrides):
-        self.settings.append(settings("sceneBehavior", **{"class": guid},
+    def level_script(self, class_name, **overrides):
+        self.settings.append(settings("sceneBehavior", **{"class": class_name},
                                       overrides=[override(k, v) for k, v in overrides.items()]))
 
     def instance(self, prefab, pos=(0, 0, 0), rot=(0, 0, 0, 1), scale=(1, 1, 1), parent=None):

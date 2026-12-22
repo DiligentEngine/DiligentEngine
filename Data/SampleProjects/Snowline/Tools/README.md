@@ -27,11 +27,10 @@ imported copies live in the project's `Sources/`.
 5. **First run**: `setup.py`: the title's thumbnails, a draft of the behaviours' code
    (`render.py --draft`), the course scenes to write into, the screens on the engine GUI
    (`ui/*.xml`, checked with `gui_validate`, styled by `ui/SnowlineSheet.css`, the project's GUI
-   sheet), the manifest's start scene and the export presets. Then `behaviors.py`: one behaviour
-   class asset per class the game's code registers, and the project's run behaviour. It takes the
-   place of importing a script: a script file WAS its own asset, and a C# class is not. The editor
-   builds and loads the game's code when it OPENS the project, so reopen it between the draft and
-   this. `quality.py` writes the three render quality levels, which is where this engine keeps the
+   sheet), the manifest's start scene and run behaviour (`Snowline`, by its full type name) and
+   the export presets. A scene names each class by its type too: a script file WAS its own asset,
+   and a C# class is not. The editor builds and loads the game's code when it OPENS the project,
+   so reopen it after the draft. `quality.py` writes the three render quality levels, which is where this engine keeps the
    antialiasing the post profile used to carry.
 6. **Shared assets**: `effects.py` (the track marks), `particles.py` (spray, powder, the gem's
    sparkle, the avalanche), `ghosts.py` (the ghosts' materials), `gems.py` (the sparkle prefab),

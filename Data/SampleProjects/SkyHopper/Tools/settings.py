@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """settings.py: the project's startup settings, from what the project now holds.
 
-WHY A SCRIPT: the settings name assets by id, and a project built again mints new ids, so what a
+WHY A SCRIPT: the settings name assets by id (the run behaviour, a class, by its type name), and a project built again mints new ids, so what a
 game starts with cannot be carried in the project file. Each line below names an asset the way an
 author does, by name, and this looks the id up.
 
@@ -36,7 +36,7 @@ def main():
 
     settings = {
         "defaultSceneId": one("SceneDocument", "Level1"),
-        "runBehaviorId": one("BehaviorClassAsset", "PlatformerGame"),
+        "runBehaviorClass": "PlatformerGame",  # by its full type name, which is its own
         "defaultUiFontId": one("FontAsset", "Roboto-Bold"),
         "uiFontIds": [one("FontAsset", "LilitaOne-Regular")],
         "renderWidth": RENDER_WIDTH,

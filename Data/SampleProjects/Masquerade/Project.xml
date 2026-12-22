@@ -1,16 +1,15 @@
 <root>
 	<array name="dataVersions" count="1">
 		<u64 name="type">1950599372568842144</u64>
-		<u32 name="version">18</u32>
+		<u32 name="version">19</u32>
 	</array>
 	<object>
 		<string name="name">Masquerade</string>
 		<string name="engineVersion">0.1.0</string>
 		<string name="defaultSceneId">cb1a25df-616d-4e38-b040-5644009b4b05</string>
 		<string name="defaultScene">Scenes/Palace</string>
-		<string name="runBehavior">Behaviors/Masquerade</string>
 		<string name="defaultInputMapId">6b56ec8e-3985-40a9-86a6-9f8d167101c1</string>
-		<string name="runBehaviorId">c6b8a624-ec96-4913-9bcb-51d492cb16d3</string>
+		<string name="runBehaviorClass">Masquerade</string>
 		<string name="defaultUiFontId">92d9f7f8-a105-4f72-9f8a-1b1e7eedcdd2</string>
 		<array name="uiFontIds" count="0"/>
 		<u32 name="renderWidth">0</u32>

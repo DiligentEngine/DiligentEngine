@@ -1,16 +1,15 @@
 <root>
 	<array name="dataVersions" count="1">
 		<u64 name="type">1950599372568842144</u64>
-		<u32 name="version">18</u32>
+		<u32 name="version">19</u32>
 	</array>
 	<object>
 		<string name="name">PaperKid</string>
 		<string name="engineVersion">0.1.0</string>
 		<string name="defaultSceneId">c0f9b466-52bf-4379-9c09-c1616b0b0f76</string>
 		<string name="defaultScene">Scenes/Start</string>
-		<string name="runBehavior">Behaviors/PaperKidGame</string>
 		<string name="defaultInputMapId">1c181d5d-aa69-44fd-9c43-5444c196b673</string>
-		<string name="runBehaviorId">bc60e938-fd45-43e2-8ade-eec497468dea</string>
+		<string name="runBehaviorClass">PaperKidGame</string>
 		<string name="defaultUiFontId">fb648c19-fa82-4433-98d5-180da0ed14e9</string>
 		<array name="uiFontIds" count="3">
 			<string>23af0f34-ad07-4a0f-9c2b-5729155c51c4</string>
