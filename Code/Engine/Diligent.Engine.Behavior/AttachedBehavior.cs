@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
 using Diligent.Core.Serialization;
-using Diligent.Resource;
 using static Diligent.Core.Serialization.Serializing;
 
 namespace Diligent.Engine.Behavior;
@@ -52,8 +51,10 @@ public sealed class AttachedBehavior : ISerializable
 {
     // ---- authored ----
 
-    /// The behaviour's class, a cooked asset naming a class in the game's assembly.
-    public Ref<BehaviorClass> BehaviorClass = new Ref<BehaviorClass>(Guid.Empty);
+    /// The behaviour's class, by the name the game registers it under: its full type name,
+    /// "Holdout.Turret". A guid here is a reference from before classes were named, which the
+    /// editor's migration rewrites (BehaviorClassNames.IsFormerAssetId).
+    public string BehaviorClass = string.Empty;
 
     public bool Enabled = true;
 
@@ -68,12 +69,9 @@ public sealed class AttachedBehavior : ISerializable
     /// The live object; null until the first simulated tick builds it.
     public Diligent.Behavior.Behavior? Instance;
 
-    /// The product the instance was built from, BORROWED: a reload swaps the product and the
-    /// instance is rebuilt.
+    /// The description the instance was built from, BORROWED: a rebuilt game describes its
+    /// classes again, and an instance whose class is no longer the one described is rebuilt.
     public BehaviorClass? BoundClass;
-
-    /// Keeps BoundClass's resource loaded while the instance lives; null with no instance.
-    public ResourceHold? BoundHold;
 
     /// OnStart delivered.
     public bool Started;
@@ -131,7 +129,7 @@ public sealed class AttachedBehavior : ISerializable
     {
         ArgumentNullException.ThrowIfNull(ar);
 
-        SerializeValue(ar, "class", ref BehaviorClass.Id);
+        BehaviorClassNames.Serialize(ar, ref BehaviorClass);
         SerializeValue(ar, "enabled", ref Enabled);
         SerializeValue(ar, "updateInterval", ref UpdateInterval);
         ar.Key("overrides");

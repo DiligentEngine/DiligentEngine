@@ -12,7 +12,7 @@ namespace Diligent.Engine.Behavior;
 /// The list is the MANAGER'S to make, as the Beef's was, because a component is a struct in a
 /// packed pool; it is a managed list here, so the manager makes it and lets it go rather than
 /// owning its memory.
-[SerializableComponent("behavior")]
+[SerializableComponent(BehaviorClassNames.ComponentTypeId, BehaviorClassNames.NamedVersion, 1)]
 [DisplayName("Behavior")]
 [Category("Behavior")]
 [Description("Runs behaviors on the entity, in order, each with its own property values.")]
@@ -28,17 +28,10 @@ public struct BehaviorComponent : ISerializable, IComponentResources
     /// How many behaviours the entity carries.
     public int Count => Behaviors?.Count ?? 0;
 
+    /// A behaviour's class is code, found by its name when it runs, and the assets its overrides
+    /// name are bound by the behaviour as it uses them: nothing to bind here.
     public void ResolveResources(ResourceManager manager)
     {
-        if (Behaviors == null)
-        {
-            return;
-        }
-
-        foreach (AttachedBehavior behavior in Behaviors)
-        {
-            behavior.BehaviorClass.Bind(manager);
-        }
     }
 
     public void Serialize(ISerializer ar)
@@ -64,13 +57,15 @@ public sealed class BehaviorComponentManager : ResourceBindingComponentManager<B
 
     public void SetBehaviorSystem(BehaviorSystem? system) => System = system;
 
-    /// Adds a behaviour to the entity's component, adding the component when it has none. The
-    /// behaviour's class is bound through the manager the scene was resolved with.
-    public bool AddBehavior(EntityHandle entity, Guid behaviorClass)
+    /// Adds a behaviour of the class `behaviorClass` (its registered name) to the entity's
+    /// component, adding the component when it has none.
+    public bool AddBehavior(EntityHandle entity, string behaviorClass)
     {
+        ArgumentNullException.ThrowIfNull(behaviorClass);
+
         // No class names nothing to run: refused, rather than an empty behaviour (and a component
         // the entity did not have).
-        if (behaviorClass == Guid.Empty)
+        if (behaviorClass.Length == 0)
         {
             return false;
         }
@@ -87,10 +82,7 @@ public sealed class BehaviorComponentManager : ResourceBindingComponentManager<B
 
         ref BehaviorComponent component = ref Edit(entity);
         component.Behaviors ??= [];
-        AttachedBehavior behavior = new AttachedBehavior();
-        behavior.BehaviorClass.SetId(behaviorClass);
-        behavior.BehaviorClass.Rebind(Resources);
-        component.Behaviors.Add(behavior);
+        component.Behaviors.Add(new AttachedBehavior { BehaviorClass = behaviorClass });
         return true;
     }
 
@@ -114,9 +106,10 @@ public sealed class BehaviorComponentManager : ResourceBindingComponentManager<B
         });
     }
 
-    /// Every behaviour's class, and the assets its overrides name: the behaviours are a list the
-    /// reference walk does not follow, so they are reported here. An asset an override names
-    /// stays loaded while the scene is, so a behaviour that binds it when it uses it finds it so.
+    /// The assets every behaviour's overrides name: the behaviours are a list the reference walk
+    /// does not follow, so they are reported here. An asset an override names stays loaded while
+    /// the scene is, so a behaviour that binds it when it uses it finds it so. A class is code, no
+    /// asset.
     public override void CollectResourceIds(HashSet<Guid> outIds)
     {
         ArgumentNullException.ThrowIfNull(outIds);
@@ -132,11 +125,6 @@ public sealed class BehaviorComponentManager : ResourceBindingComponentManager<B
 
             foreach (AttachedBehavior behavior in component.Behaviors)
             {
-                if (behavior.BehaviorClass.Id != Guid.Empty)
-                {
-                    _ = outIds.Add(behavior.BehaviorClass.Id);
-                }
-
                 BehaviorPropertyOverride.CollectAssetIds(behavior.Overrides, assets);
             }
         });

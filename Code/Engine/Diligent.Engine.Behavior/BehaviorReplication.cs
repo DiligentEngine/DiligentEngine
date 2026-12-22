@@ -44,7 +44,7 @@ internal static class BehaviorReplication
         for (int slot = 0; slot < attached.Count; slot++)
         {
             AttachedBehavior behavior = attached[slot];
-            BehaviorClass? behaviorClass = behavior.BehaviorClass.Get;
+            BehaviorClass? behaviorClass = ClassOf(components, behavior);
             if (behaviorClass == null)
             {
                 continue;
@@ -136,7 +136,7 @@ internal static class BehaviorReplication
             }
 
             AttachedBehavior behavior = attached[(int)slot];
-            BehaviorClass? behaviorClass = behavior.BehaviorClass.Get;
+            BehaviorClass? behaviorClass = ClassOf(components, behavior);
 
             // The slot holds another class on this peer: the value is not for it.
             if ((behaviorClass == null)
@@ -178,4 +178,10 @@ internal static class BehaviorReplication
             }
         }
     }
+
+    /// The class a behaviour's instance was built from, or with no instance yet the one its name
+    /// finds on the scene's host.
+    private static BehaviorClass? ClassOf(BehaviorComponentManager components,
+        AttachedBehavior behavior) =>
+        behavior.BoundClass ?? components.System?.Host?.FindClass(behavior.BehaviorClass);
 }

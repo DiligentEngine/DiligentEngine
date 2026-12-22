@@ -45,13 +45,14 @@ public sealed class BehaviorAssetTests
         using Assets assets = new Assets("scratch_behavior_assets_level");
         using BehaviorPlayScene play = new BehaviorPlayScene();
         LevelAssetUser.AtStart = string.Empty;
-        play.SetLevel(play.Class<LevelAssetUser>("Game.LevelAssetUser", BehaviorKind.Scene,
-            ("asset", BehaviorValue.FromAsset(assets.First))));
+        play.SetLevel(play.Class<LevelAssetUser>("Game.LevelAssetUser"));
+        play.Settings.SetOverride(BehaviorPropertyNames.HashOf("asset"),
+            BehaviorValue.FromAsset(assets.First));
         SceneResolve(play, assets.Manager);
         play.Start();
         play.Step();
 
-        // The class's own default, with no override.
+        // The author's value, bound before the start reads it.
         Assert.Equal("First", LevelAssetUser.AtStart);
         play.Stop();
     }

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior;
-using Diligent.Behavior.Resource;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
@@ -1988,11 +1987,7 @@ public class ScenePageTests
 
         // No class yet: its own rows only.
         Assert.Equal(3, rows.Count);
-        Assert.Equal(PropertyKind.Reference, rows[0].Kind);
-        Assert.Equal(typeof(BehaviorClass), rows[0].ReferenceType);
-
-        // By its name, what the asset picker asks the builders for.
-        Assert.Equal("BehaviorClass", rows[0].ReferenceType!.Name);
+        Assert.Equal(PropertyKind.String, rows[0].Kind);
 
         source.CommitEdit("behaviors.0.enabled", new PropertyWrite(new Variant(false)));
         Assert.False(Component().Behaviors![0].Enabled);
@@ -2241,27 +2236,12 @@ public class ScenePageTests
         // No Level class: nothing to author.
         Assert.Empty(none);
 
-        BehaviorClass level = new BehaviorClass
-        {
-            ClassName = "Level",
-        };
-
-        level.Properties.Add(new BehaviorPropertyDescriptor
-        {
-            Name = "speed",
-            Hash = 41,
-            Kind = BehaviorValueKind.Float,
-            Default = BehaviorValue.FromFloat(2.0f),
-        });
-        level.Properties.Add(new BehaviorPropertyDescriptor
-        {
-            Name = "spawn",
-            Hash = 42,
-            Kind = BehaviorValueKind.Float3,
-            Default = BehaviorValue.FromFloat3(Float3.Zero),
-        });
-
-        Settings().BehaviorClass.SetDirect(level);
+        bed.Context.Behaviors = InspectedBehaviors.Catalog();
+        string speed = $"p{BehaviorPropertyNames.HashOf("speed")}";
+        string spawn = $"p{BehaviorPropertyNames.HashOf("spawn")}";
+        ulong speedHash = BehaviorPropertyNames.HashOf("speed");
+        ulong spawnHash = BehaviorPropertyNames.HashOf("spawn");
+        Settings().BehaviorClass = "Tests.InspectedLevel";
         source.Refresh();
 
         List<Diligent.GUI.PropertyInfo> rows = [];
@@ -2274,30 +2254,30 @@ public class ScenePageTests
         List<Diligent.GUI.PropertyInfo> parts = [];
         source.GetProperties(rows[1].Name, parts);
         Assert.Equal(3, parts.Count);
-        Assert.Equal(2.0, source.GetValue("p41", 0).AsFloat);
+        Assert.Equal(2.0, source.GetValue(speed, 0).AsFloat);
 
-        source.CommitEdit("p41", new PropertyWrite(new Variant(5.0)));
-        Assert.NotNull(Settings().FindOverride(41));
-        Assert.Equal(5.0, source.GetValue("p41", 0).AsFloat);
+        source.CommitEdit(speed, new PropertyWrite(new Variant(5.0)));
+        Assert.NotNull(Settings().FindOverride(speedHash));
+        Assert.Equal(5.0, source.GetValue(speed, 0).AsFloat);
 
-        source.CommitEdit("p42.y", new PropertyWrite(new Variant(3.0)));
-        Assert.NotNull(Settings().FindOverride(42));
-        Assert.Equal(3.0f, Settings().FindOverride(42)!.Value.AsFloat3().Y);
+        source.CommitEdit($"{spawn}.y", new PropertyWrite(new Variant(3.0)));
+        Assert.NotNull(Settings().FindOverride(spawnHash));
+        Assert.Equal(3.0f, Settings().FindOverride(spawnHash)!.Value.AsFloat3().Y);
 
         // The part alone.
         page.Commands.Undo();
-        Assert.Null(Settings().FindOverride(42));
-        Assert.NotNull(Settings().FindOverride(41));
-        Assert.True(source.Revert("p41"));
-        Assert.Null(Settings().FindOverride(41));
-        Assert.Equal(2.0, source.GetValue("p41", 0).AsFloat);
+        Assert.Null(Settings().FindOverride(spawnHash));
+        Assert.NotNull(Settings().FindOverride(speedHash));
+        Assert.True(source.Revert(speed));
+        Assert.Null(Settings().FindOverride(speedHash));
+        Assert.Equal(2.0, source.GetValue(speed, 0).AsFloat);
 
         // The revert.
         page.Commands.Undo();
-        Assert.NotNull(Settings().FindOverride(41));
+        Assert.NotNull(Settings().FindOverride(speedHash));
 
         // The test's class goes before the scene.
-        Settings().BehaviorClass.SetDirect(null);
+        Settings().BehaviorClass = string.Empty;
         page.OnClose();
     }
 
@@ -2311,49 +2291,10 @@ public class ScenePageTests
         SceneEditContext edit = page.EditContext;
         edit.AddComponent(bed.Crate, typeof(BehaviorComponent));
         BehaviorComponentManager manager = page.LiveScene!.GetSystem<BehaviorComponentManager>()!;
-        BehaviorClass type = new BehaviorClass { ClassName = "Guard" };
-        void Expose(string name, BehaviorValue value, BehaviorPropertyDisplay display,
-            string assetType = "") =>
-            type.Properties.Add(new BehaviorPropertyDescriptor
-            {
-                Name = name,
-                Hash = BehaviorPropertyNames.HashOf(name),
-                Kind = value.Kind,
-                Default = value,
-                AssetType = assetType,
-                Description = $"The {name}",
-                Display = display,
-            });
-
-        Expose("topSpeed", BehaviorValue.FromFloat(2.0f), new BehaviorPropertyDisplay
-        {
-            HasRange = true,
-            Min = 1.0f,
-            Max = 9.0f,
-            Step = 0.5f,
-        });
-        Expose("mode", BehaviorValue.FromInt(0), new BehaviorPropertyDisplay
-        {
-            ChoiceNames = ["Idle", "HuntsPlayer"],
-            ChoiceValues = [0, 5],
-        });
-        Expose("reach", BehaviorValue.FromFloat(1.0f), new BehaviorPropertyDisplay
-        {
-            DisplayName = "Arm Length",
-            VisibleWhen = "mode=5",
-        });
-        Expose("kills", BehaviorValue.FromInt(0), new BehaviorPropertyDisplay { ReadOnly = true });
-        Expose("secret", BehaviorValue.FromBool(false),
-            new BehaviorPropertyDisplay { Hidden = true });
-        Expose("plane", BehaviorValue.FromFloat4(new Float4(1.0f, 2.0f, 3.0f, 4.0f)),
-            new BehaviorPropertyDisplay { IsColor = false });
-        Expose("next", BehaviorValue.FromAsset(Guid.Empty), new BehaviorPropertyDisplay(),
-            typeof(BehaviorClass).FullName!);
-
+        bed.Context.Behaviors = InspectedBehaviors.Catalog();
         List<AttachedBehavior> Attached() =>
             manager.Get(page.LiveScene.FindEntity(bed.Crate)).Behaviors!;
-        AttachedBehavior guard = new AttachedBehavior();
-        guard.BehaviorClass.SetDirect(type);
+        AttachedBehavior guard = new AttachedBehavior { BehaviorClass = "Tests.InspectedGuard" };
         Attached().Add(guard);
 
         BehaviorsSource source = new BehaviorsSource(edit, bed.Context, [bed.Crate]);
@@ -2379,7 +2320,7 @@ public class ScenePageTests
         Assert.False(rows[2].Visible);
         Assert.True(rows[3].ReadOnly);
         Assert.Equal(PropertyKind.Group, rows[4].Kind);
-        Assert.Equal(typeof(BehaviorClass), rows[5].ReferenceType);
+        Assert.Equal(typeof(Diligent.Scenes.Resource.PrefabResource), rows[5].ReferenceType);
 
         // A Float4 that is no colour: four parts, each its own.
         List<Diligent.GUI.PropertyInfo> parts = [];
@@ -2400,7 +2341,7 @@ public class ScenePageTests
         Assert.Equal(2, notices.Properties);
         Assert.False(Rows()[2].Visible);
 
-        guard.BehaviorClass.SetDirect(null);
+        guard.BehaviorClass = string.Empty;
         page.OnClose();
     }
 

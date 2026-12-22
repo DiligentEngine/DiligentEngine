@@ -756,7 +756,7 @@ public sealed class SceneReference
 
         component.Behaviors ??= [];
         AttachedBehavior behaviour = new AttachedBehavior();
-        behaviour.BehaviorClass.Id = NextGuid(ref rng);
+        behaviour.BehaviorClass = $"Sample.Behavior{NextGuid(ref rng):N}";
         foreach (BehaviorValueKind kind in Enum.GetValues<BehaviorValueKind>())
         {
             if (kind == BehaviorValueKind.None)

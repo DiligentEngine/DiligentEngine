@@ -15,8 +15,9 @@ public sealed class LevelAndHostTests
     public void TheLevelStartsUpdatesAndStopsWithItsSceneAndItsStateIsReadable()
     {
         using BehaviorPlayScene play = new BehaviorPlayScene();
-        play.SetLevel(play.Class<TestLevel>("Game.Level", BehaviorKind.Scene,
-            ("title", BehaviorValue.FromText("The Yard"))));
+        play.SetLevel(play.Class<TestLevel>("Game.Level"));
+        play.Settings.SetOverride(BehaviorPropertyNames.HashOf("title"),
+            BehaviorValue.FromText("The Yard"));
         play.Start();
         play.Step(2, 0.25f);
 
@@ -43,7 +44,7 @@ public sealed class LevelAndHostTests
     public void ADisabledSettingsBlockStopsTheLevelAndStartsItAgainWhenEnabled()
     {
         using BehaviorPlayScene play = new BehaviorPlayScene();
-        BehaviorClass levelClass = play.Class<TestLevel>("Game.Level", BehaviorKind.Scene);
+        BehaviorClass levelClass = play.Class<TestLevel>("Game.Level");
         play.SetLevel(levelClass, enabled: false);
         play.Start();
         play.Step();
@@ -72,7 +73,7 @@ public sealed class LevelAndHostTests
 
         // An entity's class in the Level slot: refused, and the slot stays empty rather than
         // holding something of the wrong shape.
-        play.SetLevel(play.Class<TestOrb>("Game.Orb", BehaviorKind.Scene));
+        play.SetLevel(play.Class<TestOrb>("Game.Orb"));
         play.Step();
         Assert.Null(play.Behaviors.Level);
         play.Stop();
@@ -144,13 +145,9 @@ public sealed class LevelAndHostTests
         BehaviorRunHost host = new BehaviorRunHost();
         host.SetClasses(mine);
 
-        BehaviorClass asset = new BehaviorClass
-        {
-            ClassName = "Game.Orb",
-            Kind = BehaviorKind.Entity,
-            SourceName = "Orb.cs",
-        };
-        Assert.IsType<TestOrb>(host.Instantiate(asset, BehaviorKind.Entity));
+        BehaviorClass? orb = host.FindClass("Game.Orb");
+        Assert.NotNull(orb);
+        Assert.IsType<TestOrb>(host.Instantiate(orb!, BehaviorKind.Entity));
 
         // The shared registry knows nothing of it, which is what keeps one suite out of another's
         // way.
@@ -161,16 +158,5 @@ public sealed class LevelAndHostTests
         Assert.Null(host.Instantiate(missing, BehaviorKind.Entity));
         Assert.Contains("is registered", host.TakeLastError(), StringComparison.Ordinal);
         Assert.Empty(host.TakeLastError());
-    }
-
-    /// A module asset instantiates nothing through the host either, and says why.
-    [Fact]
-    public void AModuleAssetInstantiatesNothing()
-    {
-        BehaviorRunHost host = new BehaviorRunHost();
-        BehaviorClass module = new BehaviorClass { SourceName = "Shared.cs" };
-        Assert.Null(host.Instantiate(module, BehaviorKind.Entity));
-        Assert.Contains("names no behavior class", host.TakeLastError(),
-            StringComparison.Ordinal);
     }
 }

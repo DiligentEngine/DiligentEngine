@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior;
-using Diligent.Behavior.Resource;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
-using Diligent.Resource;
 using static Diligent.Core.Serialization.Serializing;
 
 namespace Diligent.Engine.Behavior;
@@ -20,9 +18,10 @@ namespace Diligent.Engine.Behavior;
 [DisplayName("Scene Behavior")]
 public sealed class SceneBehaviorSettings : ISerializable
 {
-    /// The scene's Level (a SceneBehavior class); nil is none.
+    /// The scene's Level, by the name of its class (a SceneBehavior); empty is none. A guid here
+    /// is a reference from before classes were named (BehaviorClassNames.IsFormerAssetId).
     [DisplayName("Behavior")]
-    public Ref<BehaviorClass> BehaviorClass = new Ref<BehaviorClass>(Guid.Empty);
+    public string BehaviorClass = string.Empty;
 
     public bool Enabled = true;
 
@@ -70,7 +69,7 @@ public sealed class SceneBehaviorSettings : ISerializable
     {
         ArgumentNullException.ThrowIfNull(ar);
 
-        SerializeValue(ar, "class", ref BehaviorClass.Id);
+        BehaviorClassNames.Serialize(ar, ref BehaviorClass);
         SerializeValue(ar, "enabled", ref Enabled);
         ar.Key("overrides");
         BehaviorSerialize.Objects(ar, Overrides);

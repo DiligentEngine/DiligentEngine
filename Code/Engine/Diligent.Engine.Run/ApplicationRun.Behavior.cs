@@ -51,24 +51,34 @@ public sealed partial class ApplicationRun
     public void Emit(string eventName, Float4 payload) =>
         Emit(eventName, BehaviorValue.FromFloat4(payload));
 
-    /// Starts the run behaviour: its configure, then its start. Each tick calls its update, and the
-    /// stop calls its stop; what it subscribed to is subscribed on the run bus. False when the
-    /// class did not load or instantiate, logged. A class of another kind is refused, the fault
+    /// Starts the run behaviour of the class `className` (its registered name): its configure, then
+    /// its start. Each tick calls its update, and the stop calls its stop; what it subscribed to is
+    /// subscribed on the run bus. False when no such class is registered, or it did not
+    /// instantiate, logged. A class of another kind is refused, the fault
     /// saying which kind it is. A second start stops the first. The assets its references name are
     /// bound through `resources` before it starts; null leaves them unbound.
-    public bool StartRunBehavior(BehaviorClass? behaviorClass, ResourceManager? resources)
+    public bool StartRunBehavior(string className, ResourceManager? resources)
     {
+        ArgumentNullException.ThrowIfNull(className);
         StopRunBehavior();
         m_behaviorFault = string.Empty;
+        if (className.Length == 0)
+        {
+            return false;
+        }
+
+        BehaviorClass? behaviorClass = m_runHost.FindClass(className);
         if (behaviorClass == null)
         {
+            m_behaviorFault = $"no behavior class '{className}' is registered in this build";
+            GlobalLogger.Log(LogLevel.Error, $"Run: {m_behaviorFault}");
             return false;
         }
 
         if (behaviorClass.Kind != BehaviorKind.Run)
         {
             m_behaviorFault = (behaviorClass.Kind == BehaviorKind.None)
-                ? $"'{behaviorClass.SourceName}' names no behavior class: the run behavior derives from RunBehavior"
+                ? $"'{behaviorClass.ClassName}' derives from no behavior base: the run behavior derives from RunBehavior"
                 : $"'{behaviorClass.ClassName}' derives from {BehaviorKinds.TypeName(behaviorClass.Kind)}: the run behavior derives from RunBehavior";
             GlobalLogger.Log(LogLevel.Error, $"Run: {m_behaviorFault}");
             return false;
@@ -78,8 +88,8 @@ public sealed partial class ApplicationRun
         {
             string why = m_runHost.TakeLastError();
             m_behaviorFault = (why.Length == 0)
-                ? $"the run behavior '{behaviorClass.SourceName}' did not start"
-                : $"the run behavior '{behaviorClass.SourceName}' did not start: {why}";
+                ? $"the run behavior '{behaviorClass.ClassName}' did not start"
+                : $"the run behavior '{behaviorClass.ClassName}' did not start: {why}";
             GlobalLogger.Log(LogLevel.Error, $"Run: {m_behaviorFault}");
             return false;
         }

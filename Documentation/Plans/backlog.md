@@ -8,9 +8,10 @@
 
 - **`code-as-files`**: code is files, named where it is used by its full type name; the
   behaviour class asset goes, and the Code browser is shown like Content, Code first
-  (`Specs/code-as-files.md`, approved 2026-12-21). Step 1 in progress: classes named by full
-  type name, their properties' display generated; the player describing a class from its own
-  registration next.
+  (`Specs/code-as-files.md`, approved 2026-12-21). Steps 1 and 2 built: classes named and
+  described from their own registration; scenes, prefabs and the project name a class by its
+  type, and the editor migrates a project's class assets when the game's code loads. Step 3 (the
+  class picker, missing-class validation, MCP and guide) next.
 - **`performance-pass`** (18 commits, pushed): the draw and editor speed work from
   `Specs/performance-pass.md`. Rebased onto master and force-pushed 2026-12-21; the full
   battery passed on it (230 projects, 9391 tests, 95 skipped, none failed).

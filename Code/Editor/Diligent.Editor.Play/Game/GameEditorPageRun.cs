@@ -349,22 +349,14 @@ public sealed partial class GameEditorPage
 
     private void StartRunBehaviorFromProject()
     {
-        Guid behaviorId = m_context.Project!.Settings.RunBehaviorId;
-        if ((behaviorId == Guid.Empty) || (m_context.Resources == null))
+        string className = m_context.Project!.Settings.RunBehaviorClass;
+        if (className.Length == 0)
         {
-            return;
-        }
-
-        BehaviorClass? behaviorClass = m_context.Resources.Bind<BehaviorClass>(behaviorId).Get;
-        if (behaviorClass == null)
-        {
-            m_context.Notify(NoticeKind.Warning,
-                "Game: the run behavior asset was not found.");
             return;
         }
 
         if ((m_applicationRun == null)
-            || !m_applicationRun.StartRunBehavior(behaviorClass, m_context.Resources))
+            || !m_applicationRun.StartRunBehavior(className, m_context.Resources))
         {
             m_context.Notify(NoticeKind.Error,
                 "Game: the run behavior did not start (see Console).");

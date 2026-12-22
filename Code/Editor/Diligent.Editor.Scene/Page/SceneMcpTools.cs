@@ -234,7 +234,7 @@ public static class SceneMcpTools
     /// scene holds for it with its reflected fields.
     [RequiresUnreferencedCode("An entity's components are read by reflection.")]
     public static JsonValue EntityJson(Diligent.Scenes.Scene scene, EntityHandle handle,
-        ResourceManager? resources = null)
+        BehaviorClassCatalog? classes = null)
     {
         ArgumentNullException.ThrowIfNull(scene);
 
@@ -289,10 +289,11 @@ public static class SceneMcpTools
             }
 
             // The behaviours are a hidden list the reflected fields leave out: what each one runs
-            // and what its properties are set to, named from its cooked class.
+            // and what its properties are set to, named from its class.
             if ((type == typeof(BehaviorComponent)) && (box is BehaviorComponent behaviors))
             {
-                component.Set("behaviors", BehaviorsJson(behaviors, scene, resources));
+                component.Set("behaviors", BehaviorsJson(behaviors, scene,
+                    classes ?? BehaviorClassCatalog.Shared));
             }
 
             components.Add(component);
@@ -447,7 +448,7 @@ public static class SceneMcpTools
 
                 outResult.Set("page", PageJson(page));
                 outResult.Set("entity", EntityJson(edit.Scene, edit.Resolve(id),
-                    context.Resources));
+                    context.Behaviors));
                 return ToolOutcome.Answered;
             });
 
@@ -1695,19 +1696,19 @@ public static class SceneMcpTools
 
         outResult.Set("pie", JsonValue.MakeString(pie.PieId));
         outResult.Set("scene", JsonValue.MakeString(scene.Name));
-        outResult.Set("entity", EntityJson(scene, handle, context.Resources));
+        outResult.Set("entity", EntityJson(scene, handle, context.Behaviors));
         return true;
     }
 
-    /// A Behavior component's behaviours: each one's class (its asset's guid, and its className
-    /// when the class is cooked), whether it runs, and its property overrides by name (by hash, #n,
+    /// A Behavior component's behaviours: each one's class (its full type name, and whether the
+    /// game registers it), whether it runs, and its property overrides by name (by hash, #n,
     /// when the class is not at hand to name them).
     ///
     /// THE BEEF ALSO READ THE LIVE VALUES of a running instance through its script runtime's
     /// property path. A behaviour is compiled C# here and its tunables are its own bindings, which
     /// the instance exposes as BehaviorProperties; what is authored is what this writes.
     private static JsonValue BehaviorsJson(BehaviorComponent component,
-        Diligent.Scenes.Scene scene, ResourceManager? resources)
+        Diligent.Scenes.Scene scene, BehaviorClassCatalog classes)
     {
         JsonValue list = JsonValue.MakeArray();
         if (component.Behaviors == null)
@@ -1718,16 +1719,9 @@ public static class SceneMcpTools
         foreach (AttachedBehavior behavior in component.Behaviors)
         {
             JsonValue json = JsonValue.MakeObject();
-            Guid id = behavior.BehaviorClass.Id;
-            json.Set("class", FieldJson.GuidJson(id));
-
-            BehaviorClass? cooked = behavior.BehaviorClass.Get
-                ?? (((resources != null) && (id != Guid.Empty))
-                    ? resources.Bind<BehaviorClass>(id).Get
-                    : null);
-            json.Set("className", (cooked != null)
-                ? JsonValue.MakeString(cooked.ClassName)
-                : JsonValue.MakeNull());
+            json.Set("class", JsonValue.MakeString(behavior.BehaviorClass));
+            BehaviorClass? cooked = classes.Find(behavior.BehaviorClass);
+            json.Set("registered", JsonValue.MakeBool(cooked != null));
             json.Set("enabled", JsonValue.MakeBool(behavior.Enabled));
 
             JsonValue properties = JsonValue.MakeObject();

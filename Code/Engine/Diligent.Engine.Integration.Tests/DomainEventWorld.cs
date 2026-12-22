@@ -90,19 +90,12 @@ public sealed class DomainEventWorld : IDisposable
 
     public Scene Scene { get; }
 
-    /// Registers `T` under `name` and answers the asset that names it, as a cook would have
-    /// produced.
+    /// Registers `T` under `name` and answers the class as a host describes it.
     public BehaviorClass Class<T>(string name)
         where T : Diligent.Behavior.Behavior, new()
     {
         m_registry.Register<T>(name);
-        return new BehaviorClass
-        {
-            ClassName = name,
-            Kind = BehaviorKind.Entity,
-            SourceName = $"{name}.cs",
-            ProfileName = $"Behavior {name}",
-        };
+        return BehaviorClassCatalog.Describe(m_registry, name)!;
     }
 
     public void Attach(EntityHandle entity, BehaviorClass behaviorClass)
@@ -115,9 +108,7 @@ public sealed class DomainEventWorld : IDisposable
 
         ref BehaviorComponent component = ref components.Edit(entity);
         component.Behaviors ??= [];
-        AttachedBehavior attached = new AttachedBehavior();
-        attached.BehaviorClass.SetDirect(behaviorClass);
-        component.Behaviors.Add(attached);
+        component.Behaviors.Add(new AttachedBehavior { BehaviorClass = behaviorClass.ClassName });
     }
 
     public AttachedBehavior BehaviorOf(EntityHandle entity) =>

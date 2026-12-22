@@ -93,8 +93,7 @@ public sealed class ExportDriverTests
     {
         using ExportProjectFixture fx = new ExportProjectFixture("scratch_export_e2e");
         string distDir = IoPath.Join(fx.OutRoot, "dist");
-        Guid behaviorId = Guid.Parse("abcd1234-0000-0000-0000-5678ef900000");
-        fx.Project.Settings.RunBehaviorId = behaviorId;
+        fx.Project.Settings.RunBehaviorClass = "Game.Director";
 
         // The authoring machine's: dropped.
         fx.Project.Settings.McpFolders.Add("../Game");
@@ -148,7 +147,7 @@ public sealed class ExportDriverTests
             ProjectLayout.DistManifestFile).IsOk);
         Assert.Equal("Scenes/Main", manifest.DefaultScene);
         Assert.Equal(fx.SceneId, manifest.DefaultSceneId);
-        Assert.Equal(behaviorId, manifest.RunBehaviorId);
+        Assert.Equal("Game.Director", manifest.RunBehaviorClass);
         Assert.Empty(manifest.McpFolders);
 
         // And everything else the player reads: the window, the other fonts, the GUI's sheets and

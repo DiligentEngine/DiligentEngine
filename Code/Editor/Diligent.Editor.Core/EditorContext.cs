@@ -198,6 +198,12 @@ public sealed class EditorContext : IAssetEditSink
     /// scene refs and the pickers bind through it.
     public ResourceManager? Resources { get; set; }
 
+    /// The behaviour classes the game's code registers, described: what an inspector shows of a
+    /// behaviour and the MCP tools check a class against. The process's registry, which the
+    /// editor loads the game's code into; a test hands over its own.
+    public Diligent.Behavior.Resource.BehaviorClassCatalog Behaviors { get; set; } =
+        Diligent.Behavior.Resource.BehaviorClassCatalog.Shared;
+
     /// The importers, OS file to Sources/ plus a typed asset instance; registered by the executable.
     public ImporterRegistry Importers { get; } = new ImporterRegistry();
 

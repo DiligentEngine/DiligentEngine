@@ -41,47 +41,21 @@ public sealed class BehaviorPlayScene : IDisposable
 
     public BehaviorSystem Behaviors { get; }
 
-    /// Registers `T` under `name` and answers the asset that names it, as a cook would have
-    /// produced: the class name, its kind, and whatever defaults the test wants recorded.
-    public BehaviorClass Class<T>(string name, BehaviorKind kind = BehaviorKind.Entity,
-        params (string Name, BehaviorValue Value)[] defaults)
+    /// Registers `T` under `name` and answers the class as the host describes it. Registering
+    /// again is a rebuilt game: the class is described afresh.
+    public BehaviorClass Class<T>(string name)
         where T : Diligent.Behavior.Behavior, new()
     {
         m_registry.Register<T>(name);
-        BehaviorClass made = new BehaviorClass
-        {
-            ClassName = name,
-            Kind = kind,
-            SourceName = $"{name}.cs",
-            ProfileName = $"Behavior {name}",
-        };
-        foreach ((string Name, BehaviorValue Value) entry in defaults)
-        {
-            made.Properties.Add(new BehaviorPropertyDescriptor
-            {
-                Name = entry.Name,
-                Hash = BehaviorPropertyNames.HashOf(entry.Name),
-                Kind = entry.Value.Kind,
-                Default = entry.Value,
-                Replicated = true,
-            });
-        }
-
-        return made;
+        BehaviorClass? described = Host.FindClass(name);
+        Assert.NotNull(described);
+        return described!;
     }
 
-    /// An asset naming a class nothing registered, which is what a game whose assembly did not
-    /// build leaves behind.
-    public static BehaviorClass MissingClass(string name) => new BehaviorClass
-    {
-        ClassName = name,
-        Kind = BehaviorKind.Entity,
-        SourceName = $"{name}.cs",
-        ProfileName = $"Behavior {name}",
-    };
+    /// A class nothing registered, which is what a game whose code did not build leaves behind.
+    public static BehaviorClass MissingClass(string name) => new BehaviorClass { ClassName = name };
 
-    /// An entity carrying `behaviorClass`, by name, with the class set DIRECTLY: a cooked asset in
-    /// a database is the pipeline's business, and the system reads a resolved reference either way.
+    /// An entity carrying a behaviour of `behaviorClass`, by its name.
     public EntityHandle Add(BehaviorClass behaviorClass, string entityName = "e")
     {
         EntityHandle entity = World.CreateEntity(entityName);
@@ -99,8 +73,7 @@ public sealed class BehaviorPlayScene : IDisposable
 
         ref BehaviorComponent component = ref Components.Edit(entity);
         component.Behaviors ??= [];
-        AttachedBehavior attached = new AttachedBehavior();
-        attached.BehaviorClass.SetDirect(behaviorClass);
+        AttachedBehavior attached = new AttachedBehavior { BehaviorClass = behaviorClass.ClassName };
         component.Behaviors.Add(attached);
         return attached;
     }
@@ -122,18 +95,11 @@ public sealed class BehaviorPlayScene : IDisposable
         return Assert.IsType<T>(instance);
     }
 
-    /// The scene's Level, by the asset that names it.
+    /// The scene's Level, by its class's name; null for none.
     public void SetLevel(BehaviorClass? levelClass, bool enabled = true)
     {
         SceneBehaviorSettings settings = (SceneBehaviorSettings)Behaviors.Settings!;
-        if (levelClass != null)
-        {
-            settings.BehaviorClass.SetDirect(levelClass);
-        }
-        else
-        {
-            settings.BehaviorClass.SetDirect(null);
-        }
+        settings.BehaviorClass = levelClass?.ClassName ?? string.Empty;
 
         settings.Enabled = enabled;
     }

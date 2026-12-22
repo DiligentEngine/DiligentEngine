@@ -44,7 +44,7 @@ namespace Diligent.Engine.Project;
 /// reads with the physics and physics_jolt plugins enabled. Version 18 is audio's: a manifest of 9
 /// to 17 had audio, with miniaudio, in the engine and its default bus layout here, and reads with
 /// the audio and audio_miniaudio plugins enabled and the layout moved into audio's settings.
-[Serialized(18, true, 9)]
+[Serialized(19, true, 9)]
 public sealed partial class ProjectSettings
 {
     [Setting("Name", "General")]
@@ -61,9 +61,10 @@ public sealed partial class ProjectSettings
     /// The default scene's source database path.
     public string DefaultScene = string.Empty;
 
-    /// The run behavior's source database path. Superseded by RunBehaviorId.
-    [Renamed(12, "startupScript")]
-    public string RunBehavior = string.Empty;
+    /// The run behavior's asset path a manifest of version 18 or before carried beside its id.
+    /// Read from such a manifest alone and never written.
+    [Retired(19, "runBehavior")]
+    public string RunBehaviorPathBeforeClassNames = string.Empty;
 
     /// The input map bound at startup. Nil for none.
     [Setting("Default input map", "InputMapAsset", "(none)", "Startup")]
@@ -76,12 +77,23 @@ public sealed partial class ProjectSettings
     [Retired(18, "defaultBusLayoutId")]
     public Guid BusLayoutBeforeAudioPlugin;
 
-    /// The run behavior the player and the Game tab start: an asset that cooks to a behavior class
-    /// deriving from RunBehavior (a native behavior's). Nil for none.
-    [Setting("Run behavior", "BehaviorClass", "(none)", "Startup")]
+    /// The run behavior's class asset a manifest of version 18 or before named, before classes
+    /// were named by their type: the editor's migration finds the class it named. Read from such a
+    /// manifest alone and never written.
+    [Retired(19, "runBehaviorId")]
+    public Guid RunBehaviorIdBeforeClassNames;
+
+    /// The same, as a manifest of version 11 or before named it (startupScriptId): AfterRead
+    /// carries it into RunBehaviorIdBeforeClassNames. Read from such a manifest alone.
+    [Retired(12, "startupScriptId")]
+    public Guid StartupScriptIdBeforeRename;
+
+    /// The run behavior the player and the Game tab start, by its class's full type name: a class
+    /// deriving from RunBehavior. Empty for none.
+    [Setting("Run behavior", "Startup")]
     [SettingSummary("Run behavior")]
-    [Renamed(12, "startupScriptId")]
-    public Guid RunBehaviorId;
+    [Appended(19)]
+    public string RunBehaviorClass = string.Empty;
 
     /// The cooked font the game UI defaults to. Nil for the development fallback.
     [Setting("Default UI font", "FontAsset", "(built-in)", "UI")]
@@ -248,6 +260,11 @@ public sealed partial class ProjectSettings
             }
         }
 
+        if (RunBehaviorIdBeforeClassNames == Guid.Empty)
+        {
+            RunBehaviorIdBeforeClassNames = StartupScriptIdBeforeRename;
+        }
+
         if (BusLayoutBeforeAudioPlugin != Guid.Empty)
         {
             MoveBusLayoutIntoAudio(BusLayoutBeforeAudioPlugin);
@@ -369,14 +386,13 @@ public sealed partial class ProjectSettings
         : string.Create(CultureInfo.InvariantCulture,
             $"{WindowWidth} × {WindowHeight}, {((WindowMode == WindowMode.Fullscreen) ? "fullscreen" : "windowed")}");
 
-    /// Rewrites the readable path mirrors from their guids (the default scene's, the run behavior's),
-    /// after a settings editor changed the guids. `pathOf` answers an asset's path, or an empty
+    /// Rewrites the readable path mirror of the default scene from its guid, after a settings
+    /// editor changed the guid. `pathOf` answers an asset's path, or an empty
     /// string for a guid that names none.
     public void RefreshPathMirrors(Func<Guid, string> pathOf)
     {
         ArgumentNullException.ThrowIfNull(pathOf);
         DefaultScene = (DefaultSceneId != Guid.Empty) ? pathOf(DefaultSceneId) : string.Empty;
-        RunBehavior = (RunBehaviorId != Guid.Empty) ? pathOf(RunBehaviorId) : string.Empty;
     }
 
     private static EnabledPlugin? Find(List<EnabledPlugin> entries, string id)

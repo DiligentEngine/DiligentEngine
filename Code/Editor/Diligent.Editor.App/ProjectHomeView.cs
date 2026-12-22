@@ -303,9 +303,19 @@ public sealed class ProjectHomeView
             }
 
             _ = SettingFields.KindOf(field, out SettingKind kind);
+            if (kind == SettingKind.Text)
+            {
+                // A name the setting holds, as the run behavior's class.
+                string named = (field.GetValue(settings) as string) ?? string.Empty;
+                string written = (named.Length != 0) ? named : "(none)";
+                AddRow(summary, label,
+                    Text(written, (named.Length != 0) ? "home-value" : "home-value dim"), written);
+                continue;
+            }
+
             if (kind != SettingKind.Asset)
             {
-                // The summary names assets; the window has its own row.
+                // The summary names assets and names; the window has its own row.
                 continue;
             }
 

@@ -1181,7 +1181,8 @@ public sealed class EditorSession : IDisposable
             GlobalLogger.Log(LogLevel.Information,
                 $"Editor: game behaviours: {m_gameBehaviors.Names.Count} class(es) registered");
             EnableOwnPackages(project, context);
-            if (refreshPages)
+            bool migrated = MigrateBehaviorReferences(project, context);
+            if (refreshPages || migrated)
             {
                 RefreshOpenPages(context);
             }
@@ -1227,6 +1228,30 @@ public sealed class EditorSession : IDisposable
     /// Every open page refreshed from its asset, as an outside change refreshes it: what it
     /// shows of the project's own types resolves now that they are in. A page with unsaved
     /// changes keeps them, and says so, as it does for an outside change.
+    /// A project made when a behaviour class was an asset names its classes by their types from
+    /// now on: possible only once the game's code is loaded, which is what knows them. True when a
+    /// scene or prefab was rewritten, which an open page then reads again.
+    private static bool MigrateBehaviorReferences(EditorProject project, EditorContext context)
+    {
+        BehaviorMigrationReport report =
+            BehaviorReferenceMigration.Run(project, BehaviorRegistry.Shared.Names);
+        foreach (string unnamed in report.Unnamed)
+        {
+            GlobalLogger.Log(LogLevel.Warning,
+                $"Project: a behaviour class asset was kept, its class not found: {unnamed}");
+        }
+
+        if (report.Changed)
+        {
+            string text = string.Create(CultureInfo.InvariantCulture,
+                $"Project: behaviour classes are named by their types now: {report.SourcesRewritten} scene(s) and prefab(s) rewritten, {report.ClassAssetsRemoved} class asset(s) removed");
+            GlobalLogger.Log(LogLevel.Information, $"{text}");
+            context.Notify(NoticeKind.Info, text);
+        }
+
+        return report.SourcesRewritten != 0;
+    }
+
     private static void RefreshOpenPages(EditorContext context)
     {
         foreach (EditorPage page in context.OpenPages)

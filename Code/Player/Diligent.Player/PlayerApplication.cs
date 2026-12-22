@@ -452,28 +452,16 @@ public class PlayerApplication : DefaultApplication
         return true;
     }
 
-    /// The manifest's run behaviour is a cooked BehaviorClass, bound from the content database by
-    /// id. None is fine; one that does not resolve is an error the run survives.
+    /// The manifest's run behaviour, by its class's name. None is fine; a class this build does not
+    /// register is an error the run survives.
     [RequiresUnreferencedCode(
         "A behaviour's properties are reached by reflection; see open question 6.")]
     private void LoadAndStartRunBehavior()
     {
-        Guid behaviorId = m_settings.RunBehaviorId;
-        if ((behaviorId == Guid.Empty) || (Resources == null))
+        if (m_settings.RunBehaviorClass.Length != 0)
         {
-            return;
+            _ = StartRunBehavior(m_settings.RunBehaviorClass);
         }
-
-        Diligent.Behavior.Resource.BehaviorClass? behaviorClass =
-            Resources.Bind<Diligent.Behavior.Resource.BehaviorClass>(behaviorId).Get;
-        if (behaviorClass == null)
-        {
-            GlobalLogger.Log(LogLevel.Error,
-                $"Player: the run behaviour asset did not resolve");
-            return;
-        }
-
-        _ = StartRunBehavior(behaviorClass);
     }
 
     /// The override first, then the manifest's identifier, which survives a rename, then its path

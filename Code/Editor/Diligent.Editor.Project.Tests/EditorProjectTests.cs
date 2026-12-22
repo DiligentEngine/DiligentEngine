@@ -117,17 +117,16 @@ public sealed class EditorProjectTests
         Guid loadingId = Guid.Parse("6ba7b811-9dad-11d1-80b4-00c04fd430c8");
         Guid mapId = Guid.Parse("6ba7b812-9dad-11d1-80b4-00c04fd430c8");
         Guid fontId = Guid.Parse("6ba7b813-9dad-11d1-80b4-00c04fd430c8");
-        Guid behaviorId = Guid.Parse("6ba7b814-9dad-11d1-80b4-00c04fd430c8");
         {
             using EditorProject? project = EditorProject.Open(dir);
             Assert.NotNull(project);
-            Assert.Equal(Guid.Empty, project.Settings.RunBehaviorId);
+            Assert.Empty(project.Settings.RunBehaviorClass);
             project.Settings.DefaultScene = "scenes/main";
             project.Settings.DefaultSceneId = sceneId;
             project.Settings.GuiLoadingDocumentId = loadingId;
             project.Settings.DefaultInputMapId = mapId;
             project.Settings.DefaultUiFontId = fontId;
-            project.Settings.RunBehaviorId = behaviorId;
+            project.Settings.RunBehaviorClass = "Game.Director";
             Assert.True(project.SaveSettings().IsOk);
         }
 
@@ -142,7 +141,7 @@ public sealed class EditorProjectTests
             Assert.Equal(loadingId, project.Settings.GuiLoadingDocumentId);
             Assert.Equal(mapId, project.Settings.DefaultInputMapId);
             Assert.Equal(fontId, project.Settings.DefaultUiFontId);
-            Assert.Equal(behaviorId, project.Settings.RunBehaviorId);
+            Assert.Equal("Game.Director", project.Settings.RunBehaviorClass);
         }
     }
 
@@ -266,7 +265,7 @@ public sealed class EditorProjectTests
         Assert.True(EditorProject.Create(dir, "P").IsOk);
         string path = IoPath.Join(dir, ProjectLayout.ManifestFile);
         string text = File.ReadAllText(path, Encoding.UTF8);
-        const string Current = "<u32 name=\"version\">18</u32>";
+        const string Current = "<u32 name=\"version\">19</u32>";
         Assert.Contains(Current, text, StringComparison.Ordinal);
         text = text.Replace(Current, "<u32 name=\"version\">10</u32>", StringComparison.Ordinal);
 

@@ -201,33 +201,20 @@ public sealed class LevelScriptSource : IPropertySource
         m_edit.FindSystemBySettingsType(typeof(SceneBehaviorSettings))?.Settings
             as SceneBehaviorSettings;
 
-    // The Level class bound, through the editor's resources while the reference has not resolved.
+    // The Level's class, as the game registers it.
     private BehaviorClass? Class()
     {
         SceneBehaviorSettings? settings = Settings();
-        if (settings == null)
-        {
-            return null;
-        }
-
-        if (settings.BehaviorClass.Get != null)
-        {
-            return settings.BehaviorClass.Get;
-        }
-
-        if ((settings.BehaviorClass.Id == Guid.Empty) || (m_context?.Resources == null))
-        {
-            return null;
-        }
-
-        return m_context.Resources.Bind<BehaviorClass>(settings.BehaviorClass.Id).Get;
+        return (settings != null)
+            ? (m_context?.Behaviors ?? BehaviorClassCatalog.Shared).Find(settings.BehaviorClass)
+            : null;
     }
 
     private ulong Signature()
     {
         SceneBehaviorSettings? settings = Settings();
         ulong hash = Mix(14695981039346656037UL,
-            (settings != null) ? (ulong)settings.BehaviorClass.Id.GetHashCode() : 0);
+            (settings != null) ? (ulong)StringComparer.Ordinal.GetHashCode(settings.BehaviorClass) : 0);
         BehaviorClass? type = Class();
         hash = Mix(hash, (type != null) ? 1UL : 0UL);
         return ((type != null) && (settings != null))

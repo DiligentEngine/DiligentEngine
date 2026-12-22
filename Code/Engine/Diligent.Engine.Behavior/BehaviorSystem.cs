@@ -53,7 +53,6 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
     private SceneBehavior? m_level;
 
     private BehaviorClass? m_levelClass;
-    private ResourceHold? m_levelHold;
     private bool m_levelStarted;
     private bool m_levelFaulted;
 
@@ -68,7 +67,7 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
     /// The block's stable id on disk. Without one the record is written under the empty string,
     /// which nothing claims on the way back in: the scene's behaviour and its property overrides
     /// would be stored and then read as an unresolved record of a system this build does not have.
-    public override string SettingsId => "sceneBehavior";
+    public override string SettingsId => BehaviorClassNames.SettingsTypeId;
 
     /// Called at the end of every stop, once the instances are gone: the subsystem asks there
     /// whether the run host can go.
@@ -143,22 +142,17 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
     public override void ResolveResources(ResourceManager manager)
     {
         m_resources = manager;
-        m_settings.BehaviorClass.Bind(manager);
     }
 
     /// The Level's asset-valued overrides, which a behaviour binds itself.
     public override void CollectUnboundReferences(List<Guid> outIds) =>
         BehaviorPropertyOverride.CollectAssetIds(m_settings.Overrides, outIds);
 
-    /// The Level's class and the assets its overrides name: held while the scene is loaded.
+    /// The assets the Level's overrides name: held while the scene is loaded. Its class is code,
+    /// no asset.
     public override void CollectResourceIds(HashSet<Guid> outIds)
     {
         ArgumentNullException.ThrowIfNull(outIds);
-
-        if (m_settings.BehaviorClass.Id != Guid.Empty)
-        {
-            _ = outIds.Add(m_settings.BehaviorClass.Id);
-        }
 
         List<Guid> assets = [];
         BehaviorPropertyOverride.CollectAssetIds(m_settings.Overrides, assets);
@@ -170,6 +164,11 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
             }
         }
     }
+
+    /// Version 2 names the Level's class by its type; 1, by its class asset's id.
+    public override uint SettingsDataVersion => BehaviorClassNames.NamedVersion;
+
+    public override uint SettingsMinReadDataVersion => 1;
 
     public override void SerializeSettings(Core.Serialization.ISerializer ar) =>
         m_settings.Serialize(ar);
@@ -349,7 +348,7 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
 
         behavior.EntitySuspended = false;
 
-        BehaviorClass? behaviorClass = behavior.BehaviorClass.Get;
+        BehaviorClass? behaviorClass = m_host?.FindClass(behavior.BehaviorClass);
         if (behaviorClass == null)
         {
             if (behavior.Instance != null)
@@ -357,13 +356,27 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
                 StopBehavior(behavior, entity, true);
             }
 
+            // A class the game does not register: said once, and tried again when it does.
+            if (!behavior.Faulted && (behavior.BehaviorClass.Length != 0))
+            {
+                behavior.Faulted = true;
+                GlobalLogger.Log(LogLevel.Error,
+                    $"Behavior: '{Scene!.GetEntityName(entity)}': {MissingClassText(behavior.BehaviorClass)}; disabled");
+            }
+
             return;
         }
 
-        // A reload: the handle swapped its product. Rebuild, and re-apply below.
-        if ((behavior.Instance != null) && !ReferenceEquals(behavior.BoundClass, behaviorClass))
+        // A rebuilt game describes its classes again, and a class that was missing may be there
+        // now: what was built from the old one goes, and is built again below with the author's
+        // values.
+        if (!ReferenceEquals(behavior.BoundClass, behaviorClass))
         {
-            StopBehavior(behavior, entity, false);
+            if (behavior.Instance != null)
+            {
+                StopBehavior(behavior, entity, false);
+            }
+
             behavior.Faulted = false;
         }
 
@@ -482,16 +495,6 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
     private void InstantiateBehavior(AttachedBehavior behavior, EntityHandle entity,
         BehaviorClass behaviorClass)
     {
-        // The class stays loaded while what was built from it lives, whatever the reference names
-        // meanwhile.
-        ResourceHold.Replace(ref behavior.BoundHold, behavior.BehaviorClass.Handle);
-        if (behaviorClass.IsModule)
-        {
-            // An asset that names no class: nothing to instantiate, not an error.
-            behavior.BoundClass = behaviorClass;
-            return;
-        }
-
         using (ProfileScope(behaviorClass.ProfileName))
         {
             behavior.Instance = m_host!.Instantiate(behaviorClass, BehaviorKind.Entity);
@@ -524,6 +527,11 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
             m_resources, Scene!.GetEntityName(entity));
         SubscribeListener(behavior.Instance);
     }
+
+    /// Why a class named `name` is not found, for the log.
+    private static string MissingClassText(string name) => BehaviorClassNames.IsFormerAssetId(name)
+        ? $"the class is named by a class asset's id, '{name}' (opening the project in the editor names it by its type)"
+        : $"no behavior class '{name}' is registered in this build";
 
     /// One dispatch. A fault disables this behaviour and is logged; true when it may go on.
     private bool Invoke(AttachedBehavior behavior, EntityHandle entity,
@@ -571,23 +579,8 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
         return false;
     }
 
-    /// Whether `bound` is no longer the product of the resource `hold` keeps: reloaded or released
-    /// since. A class set directly, with no resource, is never stale.
-    private static bool IsStale(ResourceHold? hold, BehaviorClass? bound)
-    {
-        ResourceHandle? handle = hold?.Handle;
-        return (handle != null) && (bound != null) && !ReferenceEquals(handle.Product, bound);
-    }
-
     private void StopBehavior(AttachedBehavior behavior, EntityHandle entity, bool invokeDestroy)
     {
-        // A class its resource no longer has (reloaded since the instance was built, while the
-        // entity was frozen) is no longer read: that product may be gone.
-        if (IsStale(behavior.BoundHold, behavior.BoundClass))
-        {
-            behavior.BoundClass = null;
-        }
-
         if ((behavior.Instance != null) && invokeDestroy && behavior.Started
             && (behavior.BoundClass != null) && !behavior.Faulted)
         {
@@ -596,7 +589,6 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
 
         behavior.Instance = null;
         behavior.BoundClass = null;
-        ResourceHold.Drop(ref behavior.BoundHold);
         behavior.Started = false;
         behavior.Active = false;
     }
@@ -798,7 +790,7 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
             return;
         }
 
-        BehaviorClass? levelClass = m_settings.BehaviorClass.Get;
+        BehaviorClass? levelClass = m_host?.FindClass(m_settings.BehaviorClass);
         if (levelClass == null)
         {
             if (m_level != null)
@@ -806,12 +798,23 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
                 StopLevel(true);
             }
 
+            if (!m_levelFaulted && (m_settings.BehaviorClass.Length != 0))
+            {
+                m_levelFaulted = true;
+                GlobalLogger.Log(LogLevel.Error,
+                    $"Behavior: scene '{Scene!.Name}': the Level: {MissingClassText(m_settings.BehaviorClass)}; disabled");
+            }
+
             return;
         }
 
-        if ((m_level != null) && !ReferenceEquals(m_levelClass, levelClass))
+        if (!ReferenceEquals(m_levelClass, levelClass))
         {
-            StopLevel(false);
+            if (m_level != null)
+            {
+                StopLevel(false);
+            }
+
             m_levelFaulted = false;
         }
 
@@ -824,7 +827,6 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
         {
             m_level = m_host!.Instantiate(levelClass, BehaviorKind.Scene) as SceneBehavior;
             m_levelClass = levelClass;
-            ResourceHold.Replace(ref m_levelHold, m_settings.BehaviorClass.Handle);
             m_levelStarted = false;
             if (m_level == null)
             {
@@ -891,12 +893,6 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
             return;
         }
 
-        // A class its resource no longer has (reloaded while play was paused) is no longer read.
-        if (IsStale(m_levelHold, m_levelClass))
-        {
-            m_levelClass = null;
-        }
-
         if (invokeStop && m_levelStarted && !m_levelFaulted)
         {
             _ = InvokeLevel(level => level.OnStop(), "OnStop");
@@ -904,7 +900,6 @@ public sealed class BehaviorSystem : SceneSystem, IEntityEventSink, IBehaviorMes
 
         m_level = null;
         m_levelClass = null;
-        ResourceHold.Drop(ref m_levelHold);
         m_levelStarted = false;
     }
 

@@ -89,7 +89,6 @@ public static class ExportDriver
 
         ProjectSettings settings = project.Settings;
         Add(settings.DefaultSceneId, ExportRootReason.DefaultScene);
-        Add(settings.RunBehaviorId, ExportRootReason.StartupScript);
         Add(settings.DefaultInputMapId, ExportRootReason.ManifestDefault);
         Add(settings.DefaultUiFontId, ExportRootReason.ManifestDefault);
         foreach (Guid id in settings.UiFontIds)

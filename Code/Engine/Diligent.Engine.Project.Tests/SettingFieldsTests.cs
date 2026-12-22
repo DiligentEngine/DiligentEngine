@@ -113,9 +113,9 @@ public sealed class SettingFieldsTests
             keys.Add(SettingFields.Key(field));
         }
 
-        // The engine stamp, the path mirrors and an older manifest's MSAA count are not settings.
+        // The engine stamp, the path mirror and what an older manifest carried are not settings.
         Assert.Equal(
-            "name,defaultSceneId,defaultInputMapId,runBehaviorId,"
+            "name,defaultSceneId,defaultInputMapId,runBehaviorClass,"
             + "defaultUiFontId,uiFontIds,renderWidth,renderHeight,renderFit,windowWidth,"
             + "windowHeight,windowMode,windowResizable,presentMode,orientation,guiStyleSheetIds,"
             + "guiLoadingDocumentId,qualityLevelIds,defaultQualityId,mcpFolders",
@@ -218,15 +218,16 @@ public sealed class SettingFieldsTests
     }
 
     [Fact]
-    public void ThePathMirrorsFollowTheirGuids()
+    public void ThePathMirrorFollowsItsGuid()
     {
         ProjectSettings settings = new ProjectSettings();
         Guid scene = Guid.NewGuid();
         settings.DefaultSceneId = scene;
-        settings.RunBehavior = "stale/path";
         settings.RefreshPathMirrors(id => (id == scene) ? "Scenes/Main.scene" : string.Empty);
         Assert.Equal("Scenes/Main.scene", settings.DefaultScene);
-        Assert.True(settings.RunBehavior.Length == 0, "an unset guid clears its mirror");
+        settings.DefaultSceneId = Guid.Empty;
+        settings.RefreshPathMirrors(id => "Scenes/Main.scene");
+        Assert.True(settings.DefaultScene.Length == 0, "an unset guid clears its mirror");
     }
 
     private static SettingKind KindOf(List<FieldInfo> fields, string name)

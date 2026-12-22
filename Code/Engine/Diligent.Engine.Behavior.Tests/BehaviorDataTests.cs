@@ -13,24 +13,24 @@ namespace Diligent.Engine.Behavior.Tests;
 /// replicated ones that travel with a networked entity, and what reaches disk.
 public sealed class BehaviorDataTests
 {
-    /// The class's recorded default is applied, an override wins over it, and a name the class does
-    /// not expose is ignored rather than written somewhere else.
+    /// The class's own value stands, an override wins over it, and a name the class does not
+    /// expose is ignored rather than written somewhere else.
     [Fact]
-    public void ADefaultIsAppliedAnOverrideWinsAndAnUnknownNameIsIgnored()
+    public void AnOverrideWinsOverTheClasssValueAndAnUnknownNameIsIgnored()
     {
         using BehaviorPlayScene play = new BehaviorPlayScene();
-        BehaviorClass orb = play.Class<TestOrb>("Game.Orb", BehaviorKind.Entity,
-            ("worth", BehaviorValue.FromFloat(11.0f)),
-            ("nowhere", BehaviorValue.FromFloat(3.0f)));
+        BehaviorClass orb = play.Class<TestOrb>("Game.Orb");
         EntityHandle byDefault = play.Add(orb, "default");
         EntityHandle overridden = play.Add(orb, "overridden");
         play.AttachedTo(overridden).SetOverride(BehaviorPropertyNames.HashOf("worth"),
             BehaviorValue.FromFloat(2.5f));
+        play.AttachedTo(byDefault).SetOverride(BehaviorPropertyNames.HashOf("nowhere"),
+            BehaviorValue.FromFloat(3.0f));
 
         play.Start();
         play.Step();
 
-        Assert.Equal(11.0f, play.Instance<TestOrb>(byDefault).Worth);
+        Assert.Equal(5.0f, play.Instance<TestOrb>(byDefault).Worth);
         Assert.Equal(2.5f, play.Instance<TestOrb>(overridden).Worth);
 
         // The class exposes no "nowhere": nothing was written, and the behaviour runs on.
@@ -235,7 +235,6 @@ public sealed class BehaviorDataTests
         BehaviorClass orb = play.Class<TestOrb>("Game.Orb");
         EntityHandle entity = play.Add(orb, "orb");
         AttachedBehavior attached = play.AttachedTo(entity);
-        attached.BehaviorClass.SetId(Guid.Parse("abf41c6a-3a62-4a4f-830f-47fb88f610ff"));
         attached.Enabled = false;
         attached.UpdateInterval = 0.25f;
         attached.SetOverride(BehaviorPropertyNames.HashOf("worth"),
@@ -258,7 +257,7 @@ public sealed class BehaviorDataTests
             Assert.True(reader.IsOk);
         }
 
-        Assert.Equal(attached.BehaviorClass.Id, read.BehaviorClass.Id);
+        Assert.Equal("Game.Orb", read.BehaviorClass);
         Assert.False(read.Enabled);
         Assert.Equal(0.25f, read.UpdateInterval);
         Assert.Equal(2, read.Overrides.Count);
@@ -277,7 +276,7 @@ public sealed class BehaviorDataTests
     public void TheSceneSettingsReadBackAsWritten()
     {
         SceneBehaviorSettings written = new SceneBehaviorSettings { Enabled = false };
-        written.BehaviorClass.SetId(Guid.Parse("5d3e1a2b-8c4f-4e6a-9b7d-0f1e2d3c4b5a"));
+        written.BehaviorClass = "Yard.Level";
         written.SetOverride(BehaviorPropertyNames.HashOf("title"),
             BehaviorValue.FromText("The Yard"));
 
@@ -295,7 +294,7 @@ public sealed class BehaviorDataTests
             Assert.True(reader.IsOk);
         }
 
-        Assert.Equal(written.BehaviorClass.Id, read.BehaviorClass.Id);
+        Assert.Equal("Yard.Level", read.BehaviorClass);
         Assert.False(read.Enabled);
         Assert.Equal("The Yard",
             read.FindOverride(BehaviorPropertyNames.HashOf("title"))!.Value.AsText());

@@ -123,14 +123,14 @@ public static class SceneMcpEditTools
         _ = behaviorAdd.Str("page", PageArgument);
         _ = behaviorAdd.Str("entity", EntityArgument, true);
         _ = behaviorAdd.Str("class",
-            "the behaviour's class asset guid (asset_list: type BehaviorClassAsset), an entity "
-            + "behaviour; it must be cooked", true);
+            "the behaviour's class by its full type name (behavior_list), an entity behaviour",
+            true);
         PropertiesArg(behaviorAdd);
         server.RegisterTool("behavior_add",
             "Attach a behaviour (an entity behaviour class) to an entity on a scene page, adding "
             + "its Behavior component when it has none, with `properties` set over the class's "
-            + "defaults: one undo step. The class must be cooked (asset_cook): its properties and "
-            + "their types come from the cooked class, an enum's value by its enumerator. Returns "
+            + "defaults: one undo step. Its properties and their types come from the class the "
+            + "game registers, an enum's value by its enumerator. Returns "
             + "the entity as entity_inspect shows it and the behaviour's index.",
             behaviorAdd.Build(), ToolAnnotations.Creates,
             (JsonValue arguments, JsonValue outResult, out string outError) =>
@@ -447,12 +447,8 @@ public static class SceneMcpEditTools
             return false;
         }
 
-        if (!McpGuid(arguments, "class", out Guid behaviorClass, out outError))
-        {
-            return false;
-        }
-
-        BehaviorClass? cooked = CookedClass(context, behaviorClass, out outError);
+        string behaviorClass = arguments.Get("class")?.AsString() ?? string.Empty;
+        BehaviorClass? cooked = RegisteredClass(context, behaviorClass, out outError);
         if (cooked == null)
         {
             return false;
@@ -490,7 +486,7 @@ public static class SceneMcpEditTools
 
             AttachedBehavior behavior = new AttachedBehavior
             {
-                BehaviorClass = new Ref<BehaviorClass>(behaviorClass),
+                BehaviorClass = behaviorClass,
             };
 
             foreach ((ulong Hash, BehaviorValue Value) v in values)
@@ -544,7 +540,7 @@ public static class SceneMcpEditTools
             return false;
         }
 
-        BehaviorClass? cooked = CookedClass(context, list[index].BehaviorClass.Id, out outError);
+        BehaviorClass? cooked = RegisteredClass(context, list[index].BehaviorClass, out outError);
         if (cooked == null)
         {
             return false;
@@ -622,7 +618,7 @@ public static class SceneMcpEditTools
     {
         outResult.Set("page", SceneMcpTools.PageJson(page));
         outResult.Set("entity", SceneMcpTools.EntityJson(edit.Scene, edit.Resolve(id),
-            context.Resources));
+            context.Behaviors));
         return true;
     }
 
@@ -773,20 +769,22 @@ public static class SceneMcpEditTools
         return found;
     }
 
-    /// The cooked class, its properties the source of truth for a behaviour's.
-    private static BehaviorClass? CookedClass(EditorContext context, Guid id, out string outError)
+    /// The class the game registers as `name`, its properties the source of truth for a
+    /// behaviour's.
+    private static BehaviorClass? RegisteredClass(EditorContext context, string name,
+        out string outError)
     {
         outError = string.Empty;
 
-        BehaviorClass? cooked = context.Resources?.Bind<BehaviorClass>(id).Get;
-        if ((cooked == null) || (cooked.ClassName.Length == 0))
+        BehaviorClass? found = context.Behaviors.Find(name);
+        if (found == null)
         {
-            outError = $"{id} is not a cooked behaviour class (its asset must be cooked: "
-                + "asset_cook)";
+            outError = $"no behaviour class '{name}' is registered (behavior_list lists them by "
+                + "their full type names; a class is registered once the game's code builds)";
             return null;
         }
 
-        return cooked;
+        return found;
     }
 
     /// Each named property's value, typed by the class's description of it.

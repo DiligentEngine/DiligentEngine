@@ -23,6 +23,11 @@ public sealed class BehaviorClassCatalog
 
     private ulong m_generation;
 
+    /// The classes of the process's registry, which a host and its game share, as the editor's
+    /// inspector and pickers read them.
+    public static BehaviorClassCatalog Shared { get; } =
+        new BehaviorClassCatalog(BehaviorRegistry.Shared);
+
     public BehaviorClassCatalog(BehaviorRegistry registry)
     {
         ArgumentNullException.ThrowIfNull(registry);

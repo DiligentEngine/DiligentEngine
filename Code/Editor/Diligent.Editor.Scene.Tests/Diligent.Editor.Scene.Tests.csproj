@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Editor.Scene\Diligent.Editor.Scene.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\Plugins\Physics\Physics.Editor\Physics.Editor.csproj" />
     <ProjectReference Include="..\..\Plugins\PhysicsJolt\PhysicsJolt.Foundation\PhysicsJolt.Foundation.csproj" />
     <ProjectReference Include="..\..\Plugins\Audio\Audio.Engine\Audio.Engine.csproj" />

@@ -23,9 +23,7 @@ namespace Diligent.Editor.Scene.Tests;
 /// model passing the model-prefab listener by.
 public class SceneServicesTests
 {
-    /// The behaviour class asset a test's entity runs, and the clips its properties name: real
-    /// cooked record types of this engine, which the scan follows by guid whatever they are.
-    private const string BehaviorAssetType = "Diligent.Behavior.Resource.BehaviorClassSource";
+    /// The clips a test's behaviour properties name: a real cooked record type of this engine, which the scan follows by guid whatever they are.
     private const string ClipAssetType = "Diligent.Audio.Resource.AudioClipSource";
 
     [Fact]
@@ -116,12 +114,10 @@ public class SceneServicesTests
             SceneServices.Register(context, host);
 
             Group root = project.SourceDb.RootGroup;
-            Instance? dropper = root.CreateInstance("Dropper", BehaviorAssetType);
             Instance? pickup = root.CreateInstance("Pickup", typeof(PrefabDocument).FullName!);
             Instance? theme = root.CreateInstance("Theme", ClipAssetType);
             Instance? unused = root.CreateInstance("Unused", ClipAssetType);
             Instance? level = root.CreateInstance("Level", typeof(SceneDocument).FullName!);
-            Assert.NotNull(dropper);
             Assert.NotNull(pickup);
             Assert.NotNull(theme);
             Assert.NotNull(unused);
@@ -133,7 +129,7 @@ public class SceneServicesTests
                 EntityHandle spawner = authored.CreateEntity("Spawner");
                 BehaviorComponentManager behaviors =
                     authored.GetSystem<BehaviorComponentManager>()!;
-                Assert.True(behaviors.AddBehavior(spawner, dropper.Id));
+                Assert.True(behaviors.AddBehavior(spawner, "Game.Dropper"));
 
                 AttachedBehavior behavior = behaviors.Get(spawner).Behaviors![0];
                 behavior.SetOverride(BehaviorPropertyNames.HashOf("drop"),
@@ -147,7 +143,6 @@ public class SceneServicesTests
 
             List<Guid> reachable = Reachable(context, project, level.Id);
             Assert.Contains(level.Id, reachable);
-            Assert.Contains(dropper.Id, reachable);
             Assert.Contains(pickup.Id, reachable);
             Assert.Contains(theme.Id, reachable);
             Assert.DoesNotContain(unused.Id, reachable);
@@ -176,13 +171,11 @@ public class SceneServicesTests
             SceneServices.Register(context, host);
 
             Group root = project.SourceDb.RootGroup;
-            Instance? dropper = root.CreateInstance("Dropper", BehaviorAssetType);
             Instance? crate = root.CreateInstance("Crate", typeof(PrefabDocument).FullName!);
             Instance? inPrefab = root.CreateInstance("InPrefab", ClipAssetType);
             Instance? onPlacement = root.CreateInstance("OnPlacement", ClipAssetType);
             Instance? unused = root.CreateInstance("Unused", ClipAssetType);
             Instance? level = root.CreateInstance("Level", typeof(SceneDocument).FullName!);
-            Assert.NotNull(dropper);
             Assert.NotNull(crate);
             Assert.NotNull(inPrefab);
             Assert.NotNull(onPlacement);
@@ -199,7 +192,7 @@ public class SceneServicesTests
                 EngineSceneComposition.AddAllSceneManagers(author);
                 EntityHandle body = author.CreateEntity("Body");
                 BehaviorComponentManager behaviors = author.GetSystem<BehaviorComponentManager>()!;
-                Assert.True(behaviors.AddBehavior(body, dropper.Id));
+                Assert.True(behaviors.AddBehavior(body, "Game.Dropper"));
                 behaviors.Get(body).Behaviors![0].SetOverride(drop,
                     BehaviorValue.FromAsset(inPrefab.Id));
 
@@ -247,7 +240,6 @@ public class SceneServicesTests
             List<Guid> reachable = Reachable(context, project, level.Id);
             Assert.Contains(level.Id, reachable);
             Assert.Contains(crate.Id, reachable);
-            Assert.Contains(dropper.Id, reachable);
             Assert.Contains(onPlacement.Id, reachable);
             Assert.Contains(inPrefab.Id, reachable);
             Assert.DoesNotContain(unused.Id, reachable);

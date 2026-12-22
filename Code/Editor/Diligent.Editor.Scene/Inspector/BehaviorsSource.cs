@@ -115,7 +115,7 @@ public sealed class BehaviorsSource : IPropertySource
                 AttachedBehavior behavior = first![i];
                 BehaviorClass? type = ClassOf(behavior);
                 string shown;
-                if (behavior.BehaviorClass.Id == Guid.Empty)
+                if (behavior.BehaviorClass.Length == 0)
                 {
                     shown = $"Behavior {i + 1}";
                 }
@@ -125,7 +125,7 @@ public sealed class BehaviorsSource : IPropertySource
                 }
                 else
                 {
-                    shown = $"Behavior {i + 1}: (not cooked)";
+                    shown = $"Behavior {i + 1}: {behavior.BehaviorClass} (not found)";
                 }
 
                 outInfos.Add(new PropertyInfo
@@ -160,8 +160,8 @@ public sealed class BehaviorsSource : IPropertySource
         {
             Name = "class",
             DisplayName = "Class",
-            Kind = PropertyKind.Reference,
-            ReferenceType = typeof(BehaviorClass),
+            Description = "The class's full type name",
+            Kind = PropertyKind.String,
         });
 
         outInfos.Add(new PropertyInfo
@@ -209,7 +209,7 @@ public sealed class BehaviorsSource : IPropertySource
         switch (place.Row)
         {
             case "class":
-                return BehaviorPropertyRows.GuidText(behavior.BehaviorClass.Id);
+                return new Variant(behavior.BehaviorClass);
 
             case "enabled":
                 return new Variant(behavior.Enabled);
@@ -257,17 +257,12 @@ public sealed class BehaviorsSource : IPropertySource
         {
             case "class":
             {
-                Guid id = Guid.Empty;
-                if (Guid.TryParse(write.Value.AsString.Trim(), out Guid parsed))
-                {
-                    id = parsed;
-                }
-
+                string name = write.Value.AsString.Trim();
                 Mutate(behaviors =>
                 {
                     if (index < behaviors.Count)
                     {
-                        behaviors[index].BehaviorClass = new Ref<BehaviorClass>(id);
+                        behaviors[index].BehaviorClass = name;
 
                         // Another class's properties.
                         behaviors[index].Overrides.Clear();
@@ -519,20 +514,8 @@ public sealed class BehaviorsSource : IPropertySource
         return overrides;
     }
 
-    private BehaviorClass? ClassOf(AttachedBehavior behavior)
-    {
-        if (behavior.BehaviorClass.Get != null)
-        {
-            return behavior.BehaviorClass.Get;
-        }
-
-        if ((behavior.BehaviorClass.Id == Guid.Empty) || (m_context?.Resources == null))
-        {
-            return null;
-        }
-
-        return m_context.Resources.Bind<BehaviorClass>(behavior.BehaviorClass.Id).Get;
-    }
+    private BehaviorClass? ClassOf(AttachedBehavior behavior) =>
+        (m_context?.Behaviors ?? BehaviorClassCatalog.Shared).Find(behavior.BehaviorClass);
 
     private BehaviorPropertyDescriptor? PropertyOf(int behavior, string row)
     {
@@ -560,7 +543,8 @@ public sealed class BehaviorsSource : IPropertySource
             hash = (hash ^ (ulong)behaviors.Count) * 1099511628211UL;
             foreach (AttachedBehavior behavior in behaviors)
             {
-                hash = (hash ^ (ulong)behavior.BehaviorClass.Id.GetHashCode()) * 1099511628211UL;
+                hash = (hash ^ (ulong)StringComparer.Ordinal.GetHashCode(behavior.BehaviorClass))
+                    * 1099511628211UL;
                 BehaviorClass? type = ClassOf(behavior);
                 hash = (hash ^ ((type != null) ? 1UL : 0UL)) * 1099511628211UL;
                 if (type != null)

@@ -65,7 +65,7 @@ public sealed class ProjectManifestTests
 
         Assert.True(ProjectManifest.Save(fs, settings, "Project.xml").IsOk);
         string saved = System.IO.File.ReadAllText(scratch.PathOf("Project.xml"));
-        Assert.Contains("<u32 name=\"version\">18</u32>", saved, StringComparison.Ordinal);
+        Assert.Contains("<u32 name=\"version\">19</u32>", saved, StringComparison.Ordinal);
         Assert.DoesNotContain("defaultUiThemeId", saved, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"loadingDocumentId\"", saved, StringComparison.Ordinal);
         Assert.True(!saved.Contains("renderMsaaSamples", StringComparison.Ordinal),
@@ -125,13 +125,13 @@ public sealed class ProjectManifestTests
 
         Assert.True(ProjectManifest.Save(fs, settings, "Project.xml").IsOk);
         string saved = System.IO.File.ReadAllText(scratch.PathOf("Project.xml"));
-        Assert.Contains("<u32 name=\"version\">18</u32>", saved, StringComparison.Ordinal);
+        Assert.Contains("<u32 name=\"version\">19</u32>", saved, StringComparison.Ordinal);
         Assert.DoesNotContain("nativeModule", saved, StringComparison.Ordinal);
         Assert.DoesNotContain("renderMsaaSamples", saved, StringComparison.Ordinal);
     }
 
-    /// A manifest of version 11 or before names the run behavior startupScript and startupScriptId:
-    /// it still opens with them read, and a save writes the new keys alone.
+    /// A manifest of version 11 or before names the run behavior's class asset startupScriptId: it
+    /// still opens with the id read for the editor's migration, and a save writes none of it.
     [Fact]
     public void AVersion11ManifestsStartupScriptIsItsRunBehavior()
     {
@@ -159,29 +159,56 @@ public sealed class ProjectManifestTests
         Assert.True(fs.Save("Project.xml", Encoding.UTF8.GetBytes(version11)).IsOk);
         ProjectSettings settings = new ProjectSettings();
         Assert.True(ProjectManifest.Load(fs, settings, "Project.xml").IsOk);
-        Assert.Equal("Scripts/Game", settings.RunBehavior);
-        Assert.Equal(Guid.Parse("5d3e1a2b-8c4f-4e6a-9b7d-0f1e2d3c4b5a"), settings.RunBehaviorId);
+        Assert.Equal(Guid.Parse("5d3e1a2b-8c4f-4e6a-9b7d-0f1e2d3c4b5a"),
+            settings.RunBehaviorIdBeforeClassNames);
         Assert.True(settings.DefaultUiFontId == Guid.Parse("23da25e1-47fe-2044-a727-d7fbcde40a8f"),
             "after it");
 
         Assert.True(ProjectManifest.Save(fs, settings, "Project.xml").IsOk);
         string saved = System.IO.File.ReadAllText(scratch.PathOf("Project.xml"));
-        Assert.Contains("<u32 name=\"version\">18</u32>", saved, StringComparison.Ordinal);
-        Assert.True(
-            saved.Contains("<string name=\"runBehavior\">Scripts/Game</string>",
-                StringComparison.Ordinal), saved);
-        Assert.True(
-            saved.Contains(
-                "<string name=\"runBehaviorId\">5d3e1a2b-8c4f-4e6a-9b7d-0f1e2d3c4b5a</string>",
-                StringComparison.Ordinal), saved);
-        Assert.True(!saved.Contains("startupScript", StringComparison.Ordinal),
+        Assert.Contains("<u32 name=\"version\">19</u32>", saved, StringComparison.Ordinal);
+        Assert.True(!saved.Contains("startupScript", StringComparison.Ordinal)
+            && !saved.Contains("name=\"runBehavior\"", StringComparison.Ordinal)
+            && !saved.Contains("name=\"runBehaviorId\"", StringComparison.Ordinal),
             "the old keys are not written");
+    }
 
-        // Read again, the new keys alone carry it.
+    /// A manifest of version 18 names the run behavior's class asset runBehaviorId, which reads for
+    /// the editor's migration; one of version 19 names its class.
+    [Fact]
+    public void AVersion18ManifestsRunBehaviorIdIsReadForTheMigration()
+    {
+        using ProjectScratch scratch = new ProjectScratch(Scratch);
+        NativeFileSystem fs = new NativeFileSystem(Scratch);
+
+        // A current manifest as version 18 wrote it: the class asset's id and path where the
+        // class's name goes.
+        Assert.True(ProjectManifest.Save(fs, new ProjectSettings { Name = "Old" }, "Project.xml")
+            .IsOk);
+        string current = System.IO.File.ReadAllText(scratch.PathOf("Project.xml"));
+        const string Named = "<string name=\"runBehaviorClass\"/>";
+        Assert.Contains(Named, current, StringComparison.Ordinal);
+        const string Scene = "<string name=\"defaultScene\"/>";
+        Assert.Contains(Scene, current, StringComparison.Ordinal);
+        string version18 = AtVersion(current, 18)
+            .Replace(Scene, Scene + "<string name=\"runBehavior\">Behaviors/Game</string>",
+                StringComparison.Ordinal)
+            .Replace(Named,
+                "<string name=\"runBehaviorId\">5d3e1a2b-8c4f-4e6a-9b7d-0f1e2d3c4b5a</string>",
+                StringComparison.Ordinal);
+        Assert.True(fs.Save("Project.xml", Encoding.UTF8.GetBytes(version18)).IsOk);
+        ProjectSettings settings = new ProjectSettings();
+        Assert.True(ProjectManifest.Load(fs, settings, "Project.xml").IsOk);
+        Assert.Equal(Guid.Parse("5d3e1a2b-8c4f-4e6a-9b7d-0f1e2d3c4b5a"),
+            settings.RunBehaviorIdBeforeClassNames);
+        Assert.Empty(settings.RunBehaviorClass);
+
+        settings.RunBehaviorClass = "Game.Director";
+        Assert.True(ProjectManifest.Save(fs, settings, "Project.xml").IsOk);
         ProjectSettings reread = new ProjectSettings();
         Assert.True(ProjectManifest.Load(fs, reread, "Project.xml").IsOk);
-        Assert.True((reread.RunBehavior == "Scripts/Game")
-            && (reread.RunBehaviorId == settings.RunBehaviorId));
+        Assert.Equal("Game.Director", reread.RunBehaviorClass);
+        Assert.Equal(Guid.Empty, reread.RunBehaviorIdBeforeClassNames);
     }
 
     /// Systems left the engine for official plugins: particles at version 13, terrain (its
@@ -242,7 +269,7 @@ public sealed class ProjectManifestTests
         }
 
         string current = System.IO.File.ReadAllText(scratch.PathOf("Project.xml"));
-        Assert.Contains("<u32 name=\"version\">18</u32>", current, StringComparison.Ordinal);
+        Assert.Contains("<u32 name=\"version\">19</u32>", current, StringComparison.Ordinal);
         Assert.True(fs.Save("Project.xml", Encoding.UTF8.GetBytes(AtVersion(current, 12))).IsOk);
         ProjectSettings settings = new ProjectSettings();
         Assert.True(ProjectManifest.Load(fs, settings, "Project.xml").IsOk);
@@ -264,7 +291,7 @@ public sealed class ProjectManifestTests
         // A version 12 manifest that already lists them (written by a build that had the plugins)
         // keeps the one entry each.
         string listedText = System.IO.File.ReadAllText(scratch.PathOf("Project.xml"));
-        Assert.Contains("<u32 name=\"version\">18</u32>", listedText, StringComparison.Ordinal);
+        Assert.Contains("<u32 name=\"version\">19</u32>", listedText, StringComparison.Ordinal);
         Assert.Contains("particles", listedText, StringComparison.Ordinal);
         Assert.True(fs.Save("Project.xml",
             Encoding.UTF8.GetBytes(AtVersion(listedText, 12))).IsOk);
@@ -319,7 +346,7 @@ public sealed class ProjectManifestTests
         Assert.True(fs.Save("Project.xml", Encoding.UTF8.GetBytes(current)).IsOk);
         ProjectSettings currentRead = new ProjectSettings();
         Assert.True(ProjectManifest.Load(fs, currentRead, "Project.xml").IsOk);
-        Assert.True((currentRead.ReadDataVersion == 18) && !currentRead.ReadBefore(18),
+        Assert.True((currentRead.ReadDataVersion == 19) && !currentRead.ReadBefore(19),
             "a current manifest enables no language");
         Assert.True(currentRead.Plugins.Count == 0, "nor physics, nor audio");
 
@@ -378,7 +405,7 @@ public sealed class ProjectManifestTests
         // Saved: in the plugin's entry, and gone from the manifest's own settings.
         Assert.True(ProjectManifest.Save(fs, settings, "Project.xml").IsOk);
         string saved = System.IO.File.ReadAllText(scratch.PathOf("Project.xml"));
-        Assert.Contains("<u32 name=\"version\">18</u32>", saved, StringComparison.Ordinal);
+        Assert.Contains("<u32 name=\"version\">19</u32>", saved, StringComparison.Ordinal);
         ProjectSettings reread = new ProjectSettings();
         Assert.True(ProjectManifest.Load(fs, reread, "Project.xml").IsOk);
         Assert.True(reread.BusLayoutBeforeAudioPlugin == Guid.Empty, "not written back");
@@ -465,7 +492,7 @@ public sealed class ProjectManifestTests
             DefaultSceneId = new Guid(0x11223344, 0x5566, 0x7788, 0x99, 0xAA, 0xBB, 0xCC, 0xDD,
                 0xEE, 0xFF, 0x00),
             DefaultScene = "Scenes/Main",
-            RunBehavior = "Scripts/Game",
+            RunBehaviorClass = "Game.Director",
             RenderWidth = 640,
         };
 
@@ -481,7 +508,7 @@ public sealed class ProjectManifestTests
         Assert.Equal("Demo", read.Name);
         Assert.Equal(written.DefaultSceneId, read.DefaultSceneId);
         Assert.Equal("Scenes/Main", read.DefaultScene);
-        Assert.Equal("Scripts/Game", read.RunBehavior);
+        Assert.Equal("Game.Director", read.RunBehaviorClass);
         Assert.Equal(640u, read.RenderWidth);
     }
 
@@ -807,7 +834,7 @@ public sealed class ProjectManifestTests
 
     /// The same document with its data version set to `version`.
     private static string AtVersion(string manifest, uint version) =>
-        manifest.Replace("<u32 name=\"version\">18</u32>",
+        manifest.Replace("<u32 name=\"version\">19</u32>",
             $"<u32 name=\"version\">{version}</u32>", StringComparison.Ordinal);
 
     /// `text` without the element from `open` to the first `close` after it.

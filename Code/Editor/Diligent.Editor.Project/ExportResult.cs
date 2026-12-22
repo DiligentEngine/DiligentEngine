@@ -11,9 +11,6 @@ public enum ExportRootReason
     /// ProjectSettings.DefaultSceneId.
     DefaultScene,
 
-    /// The startup behaviour's own imported asset; the source file ships regardless.
-    StartupScript,
-
     /// An instance flagged "Always Export".
     Flag,
 
@@ -37,7 +34,6 @@ public static class ExportRootReasonNames
     public static string Name(this ExportRootReason reason) => reason switch
     {
         ExportRootReason.DefaultScene => "default-scene",
-        ExportRootReason.StartupScript => "startup-script",
         ExportRootReason.Flag => "always-export",
         ExportRootReason.Group => "always-export-group",
         ExportRootReason.Own => "own",

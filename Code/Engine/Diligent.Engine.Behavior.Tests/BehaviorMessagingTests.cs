@@ -111,7 +111,7 @@ public sealed class BehaviorMessagingTests
     public void ABusEventReachesTheLevelAndEveryListeningBehaviour()
     {
         using BehaviorPlayScene play = new BehaviorPlayScene();
-        play.SetLevel(play.Class<TestLevel>("Game.Level", BehaviorKind.Scene));
+        play.SetLevel(play.Class<TestLevel>("Game.Level"));
         EntityHandle listener = play.Add(play.Class<TestListener>("Game.Listener"), "listener");
         EntityHandle deaf = play.Add(play.Class<TestOrb>("Game.Orb"), "orb");
         play.Start();

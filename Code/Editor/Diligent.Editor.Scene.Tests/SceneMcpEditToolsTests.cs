@@ -1,11 +1,7 @@
 using System;
 using System.Globalization;
-using Diligent.Behavior;
-using Diligent.Behavior.Resource;
-using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
-using Diligent.Core.Serialization;
 using Diligent.Editor.Camera;
 using Diligent.Editor.Core;
 using Diligent.Editor.ViewportTools;
@@ -13,9 +9,7 @@ using Diligent.Engine.Behavior;
 using Diligent.Engine.Composition;
 using Diligent.Json;
 using Diligent.Mcp;
-using Diligent.Resource;
 using Diligent.Scenes;
-using Diligent.VFS;
 using Xunit;
 
 namespace Diligent.Editor.Scene.Tests;
@@ -120,8 +114,8 @@ public class SceneMcpEditToolsTests
         Assert.StartsWith("no prefab", missing.Error, StringComparison.Ordinal);
 
         // A behaviour on an entity: entity_inspect lists the behaviour the component holds (its
-        // class is not cooked here, so behavior_add would refuse that class).
-        Guid behaviorClass = Guid.NewGuid();
+        // class is not registered here, so behavior_add refuses that class).
+        const string behaviorClass = "Game.Unregistered";
         BehaviorComponentManager behaviors =
             (BehaviorComponentManager)page.EditContext.FindManager(typeof(BehaviorComponent))!;
         Assert.True(behaviors.AddBehavior(page.EditContext.Resolve(Guid.Parse(platformId)),
@@ -141,15 +135,14 @@ public class SceneMcpEditToolsTests
 
         Assert.NotNull(listed);
         Assert.Equal(1, listed.Count);
-        Assert.Equal(behaviorClass.ToString("D"), listed.At(0)!.Get("class")!.AsString());
-
-        // Not cooked.
-        Assert.True(listed.At(0)!.Get("className")!.IsNull);
+        Assert.Equal(behaviorClass, listed.At(0)!.Get("class")!.AsString());
+        Assert.False(listed.At(0)!.Get("registered")!.AsBool());
         Assert.True(listed.At(0)!.Get("enabled")!.AsBool());
 
         Answer refused = Call(server, "behavior_add", string.Create(CultureInfo.InvariantCulture,
             $"{{\"entity\":\"Platform\",\"class\":\"{behaviorClass}\"}}"));
-        Assert.Contains("is not a cooked behaviour class", refused.Error, StringComparison.Ordinal);
+        Assert.Contains("no behaviour class 'Game.Unregistered' is registered", refused.Error,
+            StringComparison.Ordinal);
 
         // A deletion takes the subtree; while simulating, every edit is refused.
         Answer deleted = Call(server, "entity_delete", "{\"entity\":\"Platform\"}");
@@ -169,43 +162,7 @@ public class SceneMcpEditToolsTests
     [Fact]
     public void ABehaviorsEnumIsByNameAndAReadOnlyPropertyIsRefused()
     {
-        const string Root = "scratch_scene_mcp_behavior";
-        _ = FileSystem.RemoveDirectoryRecursive(Root);
-        Assert.True(FileSystem.CreateDirectory(Root));
-        SerializableRegistry serializables = new SerializableRegistry();
-        BehaviorResources.RegisterAll(serializables);
-        ContentDatabase database = new ContentDatabase(new NativeFileSystem(Root),
-            (stream, mode) => new BinarySerializerContext(stream, mode), "asset", serializables);
-        Instance stored = database.RootGroup.CreateInstance("Guard",
-            "Diligent.Behavior.Resource.BehaviorClassSource")!;
-        BehaviorClassSource guard = new BehaviorClassSource
-        {
-            ClassName = "Guard",
-            Kind = BehaviorKind.Entity,
-        };
-        guard.Properties.Add(new BehaviorPropertyDescriptor
-        {
-            Name = "mode",
-            Kind = BehaviorValueKind.Int,
-            Default = BehaviorValue.FromInt(0),
-            Display = new BehaviorPropertyDisplay
-            {
-                ChoiceNames = ["Idle", "Hunting"],
-                ChoiceValues = [0, 5],
-            },
-        });
-        guard.Properties.Add(new BehaviorPropertyDescriptor
-        {
-            Name = "kills",
-            Kind = BehaviorValueKind.Int,
-            Default = BehaviorValue.FromInt(0),
-            Display = new BehaviorPropertyDisplay { ReadOnly = true },
-        });
-        Assert.True(stored.WriteObject(guard).IsOk);
-
-        using ResourceManager resources = new ResourceManager(database);
-        resources.AddFactory(new BehaviorClassFactory());
-        EditorContext context = new EditorContext { Resources = resources };
+        EditorContext context = new EditorContext { Behaviors = InspectedBehaviors.Catalog() };
         EditablePage page = (EditablePage)context.AdoptPage(new EditablePage(Guid.NewGuid()))!;
         context.SetActivePage(page);
         McpServer server = new McpServer();
@@ -213,7 +170,7 @@ public class SceneMcpEditToolsTests
 
         Assert.True(Call(server, "entity_create", "{\"name\":\"Gate\"}").Ok);
         Answer added = Call(server, "behavior_add", string.Create(CultureInfo.InvariantCulture,
-            $"{{\"entity\":\"Gate\",\"class\":\"{stored.Id}\",\"properties\":{{\"mode\":\"Hunting\"}}}}"));
+            $"{{\"entity\":\"Gate\",\"class\":\"Tests.McpGuard\",\"properties\":{{\"mode\":\"Hunting\"}}}}"));
         Assert.True(added.Ok, added.Error);
         JsonValue components = added.Payload!.Get("entity")!.Get("components")!;
         JsonValue? shown = null;

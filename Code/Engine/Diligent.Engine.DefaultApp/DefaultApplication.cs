@@ -618,8 +618,8 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
     /// behaviour, not the game.
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
         "A behaviour's properties and its scene's components are reached by reflection; see open question 6.")]
-    public bool StartRunBehavior(BehaviorClass? behaviorClass) =>
-        m_instance.StartRunBehavior(behaviorClass, Resources);
+    public bool StartRunBehavior(string className) =>
+        m_instance.StartRunBehavior(className, Resources);
 
     public void StopRunBehavior() => m_instance.StopRunBehavior();
 

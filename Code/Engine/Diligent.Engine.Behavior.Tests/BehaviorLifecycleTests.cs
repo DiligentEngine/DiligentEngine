@@ -18,8 +18,7 @@ public sealed class BehaviorLifecycleTests
         using BehaviorPlayScene play = new BehaviorPlayScene();
         TestClock clock = new TestClock();
         play.Host.SetService(clock);
-        BehaviorClass orb = play.Class<TestOrb>("Game.Orb", BehaviorKind.Entity,
-            ("worth", BehaviorValue.FromFloat(5.0f)));
+        BehaviorClass orb = play.Class<TestOrb>("Game.Orb");
         EntityHandle entity = play.Add(orb, "orb");
         play.AttachedTo(entity).SetOverride(BehaviorPropertyNames.HashOf("worth"),
             BehaviorValue.FromFloat(8.0f));
@@ -123,7 +122,7 @@ public sealed class BehaviorLifecycleTests
     }
 
     /// A class nothing registered, and a class of the wrong kind for its slot, are both refused
-    /// and the behaviour disabled: the object's own base decides, not the asset's record.
+    /// and the behaviour disabled: the object's own base decides.
     [Fact]
     public void AClassThatIsMissingOrOfAnotherKindIsRefused()
     {
@@ -134,9 +133,8 @@ public sealed class BehaviorLifecycleTests
         BehaviorClass orb = play.Class<TestOrb>("Game.Orb");
         Assert.NotNull(play.Host.Instantiate(orb, BehaviorKind.Entity));
 
-        // And refused where a scene's goes, whatever the asset says its kind is.
-        BehaviorClass mislabelled = play.Class<TestOrb>("Game.Orb", BehaviorKind.Scene);
-        Assert.Null(play.Host.Instantiate(mislabelled, BehaviorKind.Scene));
+        // And refused where a scene's goes.
+        Assert.Null(play.Host.Instantiate(orb, BehaviorKind.Scene));
         Assert.Contains("derives from EntityBehavior", play.Host.TakeLastError(),
             StringComparison.Ordinal);
 
@@ -147,20 +145,21 @@ public sealed class BehaviorLifecycleTests
         play.Stop();
     }
 
-    /// An asset that names no class at all is a module: nothing to instantiate, and not a fault.
+    /// A class missing when the scene starts is tried again once the game registers it, as a
+    /// rebuild that fixes the game's code does.
     [Fact]
-    public void AnAssetThatNamesNoClassIsAModuleAndNotAFault()
+    public void AMissingClassStartsOnceItIsRegistered()
     {
         using BehaviorPlayScene play = new BehaviorPlayScene();
-        BehaviorClass module = new BehaviorClass { SourceName = "Shared.cs" };
-        Assert.True(module.IsModule);
-        EntityHandle entity = play.Add(module, "helper");
+        EntityHandle entity = play.Add(BehaviorPlayScene.MissingClass("Game.Orb"), "orb");
         play.Start();
         play.Step();
+        Assert.True(play.AttachedTo(entity).Faulted);
 
-        Assert.Null(play.AttachedTo(entity).Instance);
+        _ = play.Class<TestOrb>("Game.Orb");
+        play.Step();
         Assert.False(play.AttachedTo(entity).Faulted);
-        Assert.Same(module, play.AttachedTo(entity).BoundClass);
+        Assert.Equal(1, play.Instance<TestOrb>(entity).Starts);
         play.Stop();
     }
 
@@ -328,8 +327,8 @@ public sealed class BehaviorLifecycleTests
         Assert.Equal(0, play.Behaviors.InstanceCount);
     }
 
-    /// A reload swaps the asset's product: the instance is rebuilt, and the author's values are
-    /// applied again rather than carried over from the old object.
+    /// A rebuilt game describes its classes again: the instance is rebuilt, and the author's
+    /// values are applied again rather than carried over from the old object.
     [Fact]
     public void ASwappedClassRebuildsTheInstance()
     {
@@ -341,10 +340,9 @@ public sealed class BehaviorLifecycleTests
         TestOrb before = play.Instance<TestOrb>(entity);
         before.Worth = 42.0f;
 
-        // The same class name, a new product: what a rebuilt asset looks like to the system.
-        BehaviorClass reloaded = play.Class<TestOrb>("Game.Orb", BehaviorKind.Entity,
-            ("worth", BehaviorValue.FromFloat(5.0f)));
-        play.AttachedTo(entity).BehaviorClass.SetDirect(reloaded);
+        // The same class name registered again: what a rebuild looks like to the system.
+        BehaviorClass reloaded = play.Class<TestOrb>("Game.Orb");
+        Assert.NotSame(first, reloaded);
         play.Step();
 
         TestOrb after = play.Instance<TestOrb>(entity);

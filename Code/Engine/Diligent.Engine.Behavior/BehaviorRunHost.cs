@@ -28,6 +28,9 @@ public sealed class BehaviorRunHost : IBehaviorServices
     /// its game share; a test hands over its own.
     private BehaviorRegistry m_classes = BehaviorRegistry.Shared;
 
+    /// What each of its classes is: kind and properties, described from the class itself.
+    private BehaviorClassCatalog m_catalog = BehaviorClassCatalog.Shared;
+
     /// Why the last class failed to be made, or the last object faulted; taken and forgotten.
     private string m_lastError = string.Empty;
 
@@ -68,7 +71,13 @@ public sealed class BehaviorRunHost : IBehaviorServices
     {
         ArgumentNullException.ThrowIfNull(classes);
         m_classes = classes;
+        m_catalog = new BehaviorClassCatalog(classes);
     }
+
+    /// The class registered as `name`, described; null when this host's registry has none. The
+    /// same description until the registry changes, so one bound before a rebuild is told apart
+    /// by reference.
+    public BehaviorClass? FindClass(string name) => m_catalog.Find(name);
 
     /// Installs a service on this host, reached by a behaviour as the service of its type before
     /// its run's and the application's. BORROWED.
@@ -124,19 +133,12 @@ public sealed class BehaviorRunHost : IBehaviorServices
     {
         ArgumentNullException.ThrowIfNull(behaviorClass);
 
-        if (behaviorClass.IsModule)
-        {
-            m_lastError = $"'{behaviorClass.SourceName}' names no behavior class";
-            return null;
-        }
-
         Diligent.Behavior.Behavior? made = m_classes.Create(behaviorClass.ClassName);
         if (made == null)
         {
             m_lastError =
                 $"no behavior class '{behaviorClass.ClassName}' is registered in this build";
-            GlobalLogger.Log(LogLevel.Error,
-                $"Behavior: {m_lastError} ('{behaviorClass.SourceName}')");
+            GlobalLogger.Log(LogLevel.Error, $"Behavior: {m_lastError}");
             return null;
         }
 
