@@ -10,7 +10,6 @@
 		<string name="defaultScene">Scenes/Start</string>
 		<string name="runBehavior">Behaviors/PaperKidGame</string>
 		<string name="defaultInputMapId">1c181d5d-aa69-44fd-9c43-5444c196b673</string>
-		<string name="defaultBusLayoutId">00000000-0000-0000-0000-000000000000</string>
 		<string name="runBehaviorId">bc60e938-fd45-43e2-8ade-eec497468dea</string>
 		<string name="defaultUiFontId">fb648c19-fa82-4433-98d5-180da0ed14e9</string>
 		<array name="uiFontIds" count="3">

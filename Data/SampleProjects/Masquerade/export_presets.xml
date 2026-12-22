@@ -7,12 +7,11 @@
 		<array name="presets" count="4">
 			<array name="dataVersions" count="1">
 				<u64 name="type">18146943701161848852</u64>
-				<u32 name="version">2</u32>
+				<u32 name="version">3</u32>
 			</array>
 			<object>
 				<string name="name">Linux64 Desktop</string>
 				<string name="platform">Linux64</string>
-				<string name="templateId"/>
 				<string name="playerName">Masquerade</string>
 				<string name="outputSubdir">Linux64</string>
 				<array name="additionalFiles" count="1">
@@ -46,12 +45,11 @@
 			</object>
 			<array name="dataVersions" count="1">
 				<u64 name="type">18146943701161848852</u64>
-				<u32 name="version">2</u32>
+				<u32 name="version">3</u32>
 			</array>
 			<object>
 				<string name="name">Steam Deck</string>
 				<string name="platform">Linux64</string>
-				<string name="templateId"/>
 				<string name="playerName">Masquerade</string>
 				<string name="outputSubdir">SteamDeck</string>
 				<array name="additionalFiles" count="1">
@@ -85,12 +83,11 @@
 			</object>
 			<array name="dataVersions" count="1">
 				<u64 name="type">18146943701161848852</u64>
-				<u32 name="version">2</u32>
+				<u32 name="version">3</u32>
 			</array>
 			<object>
 				<string name="name">Web</string>
 				<string name="platform">Web</string>
-				<string name="templateId"/>
 				<string name="playerName">index</string>
 				<string name="outputSubdir">Web</string>
 				<array name="additionalFiles" count="1">
@@ -124,12 +121,11 @@
 			</object>
 			<array name="dataVersions" count="1">
 				<u64 name="type">18146943701161848852</u64>
-				<u32 name="version">2</u32>
+				<u32 name="version">3</u32>
 			</array>
 			<object>
 				<string name="name">Windows Desktop</string>
 				<string name="platform">Win64</string>
-				<string name="templateId"/>
 				<string name="playerName">Masquerade</string>
 				<string name="outputSubdir">Windows64</string>
 				<array name="additionalFiles" count="1">

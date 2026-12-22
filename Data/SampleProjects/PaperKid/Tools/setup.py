@@ -252,21 +252,17 @@ def presets():
     Web (the page is index.html, so the export serves at its root) and Windows, where it is built.
     Each ships the credits."""
     mcp("export_preset_set", {"name": "Linux64 Desktop", "platform": "Linux64",
-                              "templateId": "diligent-linux64-release-0.1.0",
                               "playerName": "PaperKid", "outputSubdir": "Linux64",
                               "additionalFiles": ["CREDITS.md"]})
     mcp("export_preset_set", {"name": "Steam Deck", "platform": "Linux64",
-                              "templateId": "diligent-steamdeck-release-0.1.0",
                               "playerName": "PaperKid", "outputSubdir": "SteamDeck",
                               "additionalFiles": ["CREDITS.md"], "overridesRender": True,
                               "renderWidth": 1280, "renderHeight": 800, "overridesWindow": True,
                               "windowMode": "Fullscreen", "windowResizable": False})
     mcp("export_preset_set", {"name": "Web", "platform": "Web",
-                              "templateId": "diligent-web-release-0.1.0",
                               "playerName": "index", "outputSubdir": "Web",
                               "additionalFiles": ["CREDITS.md"]})
     mcp("export_preset_set", {"name": "Windows Desktop", "platform": "Win64",
-                              "templateId": "diligent-win64-release-0.1.0",
                               "playerName": "PaperKid", "outputSubdir": "Windows64",
                               "additionalFiles": ["CREDITS.md"]})
     print("export presets written")

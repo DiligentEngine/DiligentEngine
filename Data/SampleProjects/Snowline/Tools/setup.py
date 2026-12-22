@@ -73,20 +73,16 @@ print("sheet SnowlineSheet", sheet["guid"])
 mcp("project_settings_set", {"defaultSceneId": have("Meadow", "SceneDocument"),
                              "guiStyleSheetIds": [sheet["guid"]]}) # the game's look, over the GUI's theme
 
-# The export targets: the Linux desktop, the Steam Deck (its container built template), the Web
-# (the page is index.html, so the export serves at its root) and Windows, where it is built. Each
-# ships the credits. The templates are this engine's; the game shipped the first three.
+# The export targets: the Linux desktop, the Steam Deck, the Web (the page is index.html, so the
+# export serves at its root) and Windows, where it is built. Each ships the credits.
 for preset in (
-        {"name": "Linux64 Desktop", "platform": "Linux64",
-         "templateId": "diligent-linux64-release-0.1.0", "playerName": "Snowline",
+        {"name": "Linux64 Desktop", "platform": "Linux64", "playerName": "Snowline",
          "outputSubdir": "Linux64", "additionalFiles": ["CREDITS.md"]},
-        {"name": "Steam Deck", "platform": "Linux64",
-         "templateId": "diligent-steamdeck-release-0.1.0", "playerName": "Snowline",
+        {"name": "Steam Deck", "platform": "Linux64", "playerName": "Snowline",
          "outputSubdir": "SteamDeck", "additionalFiles": ["CREDITS.md"]},
-        {"name": "Web", "platform": "Web", "templateId": "diligent-web-release-0.1.0",
-         "playerName": "index", "outputSubdir": "Web", "additionalFiles": ["CREDITS.md"]},
-        {"name": "Windows Desktop", "platform": "Win64",
-         "templateId": "diligent-win64-release-0.1.0", "playerName": "Snowline",
+        {"name": "Web", "platform": "Web", "playerName": "index",
+         "outputSubdir": "Web", "additionalFiles": ["CREDITS.md"]},
+        {"name": "Windows Desktop", "platform": "Win64", "playerName": "Snowline",
          "outputSubdir": "Windows64", "additionalFiles": ["CREDITS.md"]}):
     mcp("export_preset_set", preset)
 print("export presets written")
