@@ -21,8 +21,7 @@ namespace Diligent.Tools.Cook.Tests;
 /// this; the CLI only parses the flags around it.
 ///
 /// THE DROPPED FILE IS A GUI DOCUMENT where the Beef's was an AngelScript class: scripting is not
-/// ported (the host language is the script language), so there is no `.as` importer and no
-/// `BehaviorClassSource` to read back. A `.xml` is the same shape of case: one importer claims the
+/// ported (the host language is the script language), so there is no `.as` importer. A `.xml` is the same shape of case: one importer claims the
 /// extension, the import stages the file and links it, and the builder cooks it to a product the
 /// runtime loads.
 public class HeadlessCookTests

@@ -11,8 +11,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Diligent.Animation.Pipeline\Diligent.Animation.Pipeline.csproj" />
-    <ProjectReference Include="..\..\Foundation\Diligent.Behavior.Resource\Diligent.Behavior.Resource.csproj" />
-    <ProjectReference Include="..\Diligent.Behavior.Pipeline\Diligent.Behavior.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.Fonts.Pipeline\Diligent.Fonts.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.Geometry.Pipeline\Diligent.Geometry.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.GUI.Pipeline\Diligent.GUI.Pipeline.csproj" />

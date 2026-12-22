@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
-using Diligent.Behavior.Pipeline;
 using Diligent.Content;
 using Diligent.Core.Logging;
 using Diligent.Core.Serialization;
@@ -45,8 +44,13 @@ public sealed class BehaviorMigrationReport
 /// read of version 2 expects, with nothing else in the file touched.
 public static class BehaviorReferenceMigration
 {
-    /// The asset type a class was before it was named by its type.
-    public static readonly string ClassAssetType = typeof(BehaviorClassAsset).FullName!;
+    /// The asset type a class was before it was named by its type. The type is gone from the
+    /// engine, so its envelopes are read as text (ClassNameOf), not as objects.
+    public const string ClassAssetType = "Diligent.Behavior.Pipeline.BehaviorClassAsset";
+
+    // The class a class asset's envelope named, as its text stored it.
+    private static readonly Regex ClassNameEntry = new Regex(
+        "<string name=\"className\">([^<]*)</string>", RegexOptions.CultureInvariant);
 
     // A behaviour payload's version entry at version 1 (the component's or the Level settings'),
     // its type id captured.
@@ -75,7 +79,7 @@ public static class BehaviorReferenceMigration
         Dictionary<Guid, string> names = [];
         foreach (Instance asset in classAssets)
         {
-            string className = (asset.ReadObject() as BehaviorClassAsset)?.ClassName ?? string.Empty;
+            string className = ClassNameOf(asset);
             string? named = Resolve(className, registered, out string problem);
             if (named != null)
             {
@@ -182,6 +186,33 @@ public static class BehaviorReferenceMigration
                 : match.Value);
     }
 
+    /// The class a class asset's envelope names; empty when it names none or is not text.
+    public static string ClassNameOf(Instance classAsset)
+    {
+        ArgumentNullException.ThrowIfNull(classAsset);
+        IStream? stream = classAsset.OpenEnvelope();
+        if (stream == null)
+        {
+            return string.Empty;
+        }
+
+        string text = ReadText(stream) ?? string.Empty;
+        Match match = ClassNameEntry.Match(text);
+        return match.Success ? match.Groups[1].Value : string.Empty;
+    }
+
+    // The whole of `stream` as UTF-8 text, closed after; null when it cannot be read or is not
+    // text.
+    private static string? ReadText(IStream stream)
+    {
+        byte[] bytes = new byte[(int)stream.Size()];
+        bool read = (bytes.Length == 0) || (stream.Read(bytes) == bytes.Length);
+        (stream as IDisposable)?.Dispose();
+        return (read && (bytes.Length != 0) && (bytes[0] == (byte)'<'))
+            ? Encoding.UTF8.GetString(bytes)
+            : null;
+    }
+
     private static bool RewriteSource(Instance source, IReadOnlyDictionary<Guid, string> names)
     {
         IStream? stream = source.ReadData(ExportStaging.SceneStream);
@@ -190,17 +221,13 @@ public static class BehaviorReferenceMigration
             return false;
         }
 
-        byte[] bytes = new byte[(int)stream.Size()];
-        bool read = (bytes.Length == 0) || (stream.Read(bytes) == bytes.Length);
-        (stream as IDisposable)?.Dispose();
-
         // A text source alone: a binary one is a cook's, which recooks.
-        if (!read || (bytes.Length == 0) || (bytes[0] != (byte)'<'))
+        string? text = ReadText(stream);
+        if (text == null)
         {
             return false;
         }
 
-        string text = Encoding.UTF8.GetString(bytes);
         string rewritten = RewriteText(text, names);
         if (string.Equals(text, rewritten, StringComparison.Ordinal))
         {

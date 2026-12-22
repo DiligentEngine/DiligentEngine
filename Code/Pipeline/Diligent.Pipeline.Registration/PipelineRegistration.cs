@@ -1,8 +1,6 @@
 using System;
 using Diligent.Animation.Pipeline;
 using Diligent.Animation.Resource;
-using Diligent.Behavior.Pipeline;
-using Diligent.Behavior.Resource;
 using Diligent.Content;
 using Diligent.Core.Reflection;
 using Diligent.Engine.Animation;
@@ -64,25 +62,23 @@ public static class PipelineRegistration
     /// The GUI's asset kinds: a document and a style sheet (Diligent.GUI.Pipeline).
     public const int GuiAssetKinds = 2;
 
-    /// 24 and the GUI's two, the behaviour class builder joining with its cook. The Beef had
-    /// 26 + the GUI's: its three script builders (a script assembly, a script class and a
-    /// native behavior) go with the scripting, and a behaviour class takes the place of
-    /// one of them. 24: the collision shape's and the physical material's are physics'. 21: the
-    /// clip's, the cue's and the bus layout's are audio's.
-    public const int BuilderCount = 21 + GuiAssetKinds;
+    /// 20 and the GUI's two. The Beef had 26 + the GUI's: its three script builders (a script
+    /// assembly, a script class and a native behavior) go with the scripting, the collision
+    /// shape's and the physical material's are physics', and the clip's, the cue's and the bus
+    /// layout's are audio's. A behaviour class is code, and nothing cooks it.
+    public const int BuilderCount = 20 + GuiAssetKinds;
 
     /// The Beef had 11: the script file and script assembly importers go with the scripting. 8:
     /// the sound file importer is the audio plugin's.
     public const int ImporterCount = 8;
 
-    /// The creators every build has: 26 and the GUI's two, the behaviour class
-    /// joining when its cook landed, the materials domain contributing one
+    /// The creators every build has: 23 and the GUI's two, the materials domain contributing one
     /// per built-in shading rather than one creator. The Beef had 26 + the GUI's, plus three per
     /// script language and a project creator for each whose classes build together; the script
     /// creators go with the scripting, and so does the count that depended on how many languages
-    /// were loaded. 26: the collision shape and the physical material are physics'. 24: the bus
-    /// layout and the sound cue are audio's.
-    public const int CreatorCount = 24 + GuiAssetKinds;
+    /// were loaded. The collision shape and the physical material are physics', the bus layout
+    /// and the sound cue are audio's, and a behaviour class is a file in the game's code.
+    public const int CreatorCount = 23 + GuiAssetKinds;
 
     /// Registers every asset, product and resource type into the global serializable registry. A
     /// headless cook needs these because reading constructs a cooked product BY TYPE NAME. Once at
@@ -92,8 +88,6 @@ public static class PipelineRegistration
     {
         // The resource tier: every product a cooked file names.
         AnimationResources.RegisterAll();
-        BehaviorResources.RegisterAll();
-        BehaviorPipeline.RegisterAll();
         FontResources.RegisterAll();
         GeometryResources.RegisterAll();
         HeightfieldResources.RegisterAll();
@@ -181,10 +175,6 @@ public static class PipelineRegistration
         _ = registry.Register(new GuiDocumentAssetBuilder());
         _ = registry.Register(new GuiStyleSheetAssetBuilder());
 
-        // The behaviour class cook: a game's own C# project built, described and written
-        // as the class an entity's slot names (decision 34's third part).
-        _ = registry.Register(new BehaviorClassAssetBuilder());
-
         // Scenes and prefabs are not built: their streams ship as the sources hold them.
         registry.RegisterStaged(typeof(SceneDocument));
         registry.RegisterStaged(typeof(PrefabDocument));
@@ -214,7 +204,6 @@ public static class PipelineRegistration
         ShaderCreators.Register(registry);
         HeightfieldCreators.Register(registry);
         TextureCreators.Register(registry);
-        BehaviorCreators.Register(registry);
     }
 
     /// Fills `registry` with every OS file importer the engine ships, the drag and drop and MCP

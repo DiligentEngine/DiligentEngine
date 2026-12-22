@@ -1,13 +1,11 @@
 using System;
 using System.Collections.Generic;
-using Diligent.Core.Serialization;
 
 namespace Diligent.Behavior.Resource;
 
 /// How an inspector shows a behaviour's property: what its field's attributes say, as a
 /// component's field's do. A property declared in code says none of it, and shows by its kind.
-[Serialized]
-public sealed partial class BehaviorPropertyDisplay
+public sealed class BehaviorPropertyDisplay
 {
     /// What its row says ([DisplayName]); empty: its name, spaced.
     public string DisplayName = string.Empty;

@@ -1,8 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- A behaviour class as an asset: the name of a class in the game's assembly, what it derives
-       from, and the author's side of its tunables. The editor and the cook read this without the
-       engine's behaviour system. -->
+  <!-- A behaviour class as described from the game's code: its full type name, what it derives
+       from, and its tunables. The editor reads this without the engine's behaviour system. -->
 
   <PropertyGroup>
     <RootNamespace>Diligent.Behavior.Resource</RootNamespace>

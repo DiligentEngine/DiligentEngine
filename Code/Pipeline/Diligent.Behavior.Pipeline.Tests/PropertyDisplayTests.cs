@@ -1,16 +1,13 @@
 using System;
 using System.Linq;
-using Diligent.Behavior.Resource;
 using Diligent.Core;
-using Diligent.Core.IO;
-using Diligent.Core.Serialization;
 using Diligent.Resource;
 using Xunit;
 
 namespace Diligent.Behavior.Pipeline.Tests;
 
 /// How a [BehaviorProperty] field shows, read from its attributes as the class is described and
-/// carried through the cooked class. This suite's own assembly is the one described, compiled with
+/// described. This suite's own assembly is the one described, compiled with
 /// the generator as a game's is.
 public sealed class PropertyDisplayTests
 {
@@ -42,7 +39,7 @@ public sealed class PropertyDisplayTests
         Assert.True(Find(shown, "secret").Display.Hidden);
 
         // What a reference may be filled with.
-        Assert.Equal(typeof(BehaviorClass).FullName, Find(shown, "clip").AssetType);
+        Assert.Equal(typeof(Clip).FullName, Find(shown, "clip").AssetType);
         Assert.Equal("Diligent.Scenes.Resource.Prefab", Find(shown, "prefab").AssetType);
 
         Assert.True(Find(shown, "tint").Display.IsColor);
@@ -53,42 +50,6 @@ public sealed class PropertyDisplayTests
         BehaviorPropertyDescription coded = Find(shown, "coded");
         Assert.Equal(string.Empty, coded.Display.DisplayName);
         Assert.True(coded.Display.IsColor);
-    }
-
-    [Fact]
-    public void WhatACookedPropertyShowsReadsBackAsWritten()
-    {
-        BehaviorPropertyDescription speed = Find(Described(), "speed");
-        BehaviorPropertyDescription mode = Find(Described(), "mode");
-        BehaviorClassSource written = new BehaviorClassSource { ClassName = "Shown" };
-        foreach (BehaviorPropertyDescription property in new[] { speed, mode })
-        {
-            written.Properties.Add(new BehaviorPropertyDescriptor
-            {
-                Name = property.Name,
-                Kind = property.Kind,
-                Default = property.Default,
-                Display = property.Display,
-            });
-        }
-
-        MemoryStream buffer = new MemoryStream();
-        BinarySerializer writer = new BinarySerializer(buffer, SerializeMode.Write);
-        ((ISerializable)written).Serialize(writer);
-        Assert.True(writer.IsOk);
-        _ = buffer.Seek(0, System.IO.SeekOrigin.Begin);
-        BehaviorClassSource read = new BehaviorClassSource();
-        BinarySerializer reader = new BinarySerializer(buffer, SerializeMode.Read);
-        ((ISerializable)read).Serialize(reader);
-        Assert.True(reader.IsOk);
-
-        // And the class the engine reads carries it on.
-        BehaviorClass built = new BehaviorClass();
-        built.From(read);
-        Assert.Equal("Top Speed", built.FindProperty("speed")!.Display.DisplayName);
-        Assert.Equal(9.0f, built.FindProperty("speed")!.Display.Max);
-        Assert.Equal(["Idle", "Hunting"], built.FindProperty("mode")!.Display.ChoiceNames);
-        Assert.Equal([0L, 5L], built.FindProperty("mode")!.Display.ChoiceValues);
     }
 
     private static BehaviorClassDescription Described()
@@ -133,7 +94,7 @@ internal sealed class Shown : EntityBehavior
     private float m_aim = 1.0f;
 
     [BehaviorProperty]
-    private Ref<BehaviorClass> m_clip;
+    private Ref<Clip> m_clip;
 
     [BehaviorProperty, References("Diligent.Scenes.Resource.Prefab")]
     private Guid m_prefab;
@@ -152,4 +113,9 @@ internal sealed class Shown : EntityBehavior
         Properties.Bind("coded", BehaviorValueKind.Float4,
             () => BehaviorValue.FromFloat4(m_plane), _ => { });
     }
+}
+
+/// What a reference names: any type stands for an asset's product.
+internal sealed class Clip
+{
 }

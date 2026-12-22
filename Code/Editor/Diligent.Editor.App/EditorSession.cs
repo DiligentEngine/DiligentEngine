@@ -667,10 +667,8 @@ public sealed class EditorSession : IDisposable
     /// THE FRAME, and loads it when the build ends (ProjectCodeBuilt): its behaviour classes, so a
     /// scene can MAKE them, and its packages, enabled beside the plugins the open enabled.
     ///
-    /// WITHOUT THIS A COOKED CLASS IS NOT A RUNNABLE ONE, which a running editor said plainly: with
-    /// the class asset cooked and nothing loaded, it answered "no behavior class 'Turret' is
-    /// registered in this build" and disabled the slot, and behavior_list reported none. The cook
-    /// describes a class; this makes it exist.
+    /// WITHOUT THIS NO CLASS EXISTS: a scene naming "Game.Turret" finds no such class registered
+    /// and disables the slot, the class picker offers nothing and behavior_list reports none.
     ///
     /// OFF THE FRAME because a build takes seconds when nothing changed and a minute when the
     /// engine it builds against did, and the editor answered nothing meanwhile. Until it is in,

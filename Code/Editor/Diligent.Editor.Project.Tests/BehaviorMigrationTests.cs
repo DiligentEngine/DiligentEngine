@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using Diligent.Behavior.Pipeline;
 using Diligent.Content;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
@@ -10,6 +9,7 @@ using Diligent.Engine.Behavior;
 using Diligent.Engine.Composition;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
+using Diligent.VFS;
 using Xunit;
 using IoPath = System.IO.Path;
 
@@ -72,8 +72,6 @@ public sealed class BehaviorMigrationTests
     [Fact]
     public void AProjectWithClassAssetsNamesItsClassesByTypeAndLosesTheAssets()
     {
-        // What the editor registers before it opens a project: a class asset reads as one.
-        BehaviorPipeline.RegisterAll();
         string dir = IoPath.Join(FileSystem.CurrentDirectory, "scratch_behavior_migration");
         _ = FileSystem.RemoveDirectoryRecursive(dir);
         try
@@ -154,11 +152,30 @@ public sealed class BehaviorMigrationTests
         }
     }
 
+    /// A class asset as the engine wrote one before its type left: the envelope's text alone.
     private static Guid ClassAsset(Group root, string name, string className)
     {
         Instance? asset = root.CreateInstance(name, BehaviorReferenceMigration.ClassAssetType);
         Assert.NotNull(asset);
-        Assert.True(asset.WriteObject(new BehaviorClassAsset { ClassName = className }).IsOk);
+        string envelope = $"""
+            <root>
+            	<string name="guid">{asset.Id:D}</string>
+            	<string name="typeName">{BehaviorReferenceMigration.ClassAssetType}</string>
+            	<string name="source"/>
+            	<object name="payload">
+            		<object>
+            			<string name="fileName"/>
+            			<string name="className">{className}</string>
+            			<string name="projectPath"/>
+            			<string name="declaredIn">Behaviors.cs</string>
+            		</object>
+            	</object>
+            </root>
+            """;
+        IWritableFileSystem mount = Assert.IsAssignableFrom<IWritableFileSystem>(
+            root.Database.Mount);
+        Assert.True(mount.Save(asset.EnvelopePath(), Encoding.UTF8.GetBytes(envelope)).IsOk);
+        Assert.Equal(className, BehaviorReferenceMigration.ClassNameOf(asset));
         return asset.Id;
     }
 

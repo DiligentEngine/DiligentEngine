@@ -1,6 +1,5 @@
 using System;
 using Diligent.Behavior;
-using Diligent.Behavior.Resource;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Resource;
@@ -33,7 +32,7 @@ public sealed class BehaviorAssetTests
 
         // Written while it runs (a replicated value, a tool's): bound again.
         Assert.True(user.Properties.TryWrite("asset", BehaviorValue.FromAsset(assets.Second)));
-        Assert.Equal("Second", user.Asset.Get!.ClassName);
+        Assert.Equal("Second", user.Asset.Get!.Text);
         Assert.True(user.Properties.TryWrite("asset", BehaviorValue.FromAsset(Guid.Empty)));
         Assert.Null(user.Asset.Get);
         play.Stop();
@@ -85,11 +84,11 @@ public sealed class BehaviorAssetTests
     internal sealed class AssetUser : EntityBehavior
     {
         [BehaviorProperty]
-        public Ref<BehaviorClass> Asset;
+        public Ref<Note> Asset;
 
         public string AtStart = string.Empty;
 
-        public override void OnStart() => AtStart = Asset.Get?.ClassName ?? "none";
+        public override void OnStart() => AtStart = Asset.Get?.Text ?? "none";
     }
 
     internal sealed class LevelAssetUser : SceneBehavior
@@ -97,9 +96,9 @@ public sealed class BehaviorAssetTests
         public static string AtStart = string.Empty;
 
         [BehaviorProperty]
-        private Ref<BehaviorClass> m_asset;
+        private Ref<Note> m_asset;
 
-        public override void OnStart() => AtStart = m_asset.Get?.ClassName ?? "none";
+        public override void OnStart() => AtStart = m_asset.Get?.Text ?? "none";
     }
 
     /// Two assets in a database of their own.
@@ -113,14 +112,14 @@ public sealed class BehaviorAssetTests
             _ = RemoveDirectoryRecursive(root);
             Assert.True(CreateDirectory(root));
             SerializableRegistry serializables = new SerializableRegistry();
-            BehaviorResources.RegisterAll(serializables);
+            serializables.Register(NoteSource.StableTypeId, () => new NoteSource());
             ContentDatabase database = new ContentDatabase(new NativeFileSystem(root),
                 (stream, mode) => new BinarySerializerContext(stream, mode), "asset",
                 serializables);
             First = Store(database, "First");
             Second = Store(database, "Second");
             Manager = new ResourceManager(database);
-            Manager.AddFactory(new BehaviorClassFactory());
+            Manager.AddFactory(new NoteFactory());
         }
 
         public Guid First { get; }
@@ -138,10 +137,34 @@ public sealed class BehaviorAssetTests
         private static Guid Store(ContentDatabase database, string name)
         {
             Instance? instance = database.RootGroup.CreateInstance(name,
-                "Diligent.Behavior.Resource.BehaviorClassSource");
+                typeof(NoteSource).FullName!);
             Assert.NotNull(instance);
-            Assert.True(instance.WriteObject(new BehaviorClassSource { ClassName = name }).IsOk);
+            Assert.True(instance.WriteObject(new NoteSource { Text = name }).IsOk);
             return instance.Id;
         }
     }
+
+    /// What a test asset holds: a line of text.
+    public sealed class Note
+    {
+        public string Text = string.Empty;
+    }
+
+    /// Builds a stored note into the one a behaviour's reference holds.
+    private sealed class NoteFactory : IResourceFactory
+    {
+        public ulong ProductTypeId => ResourceManager.ProductTypeIdOf<Note>();
+
+        public Type CookedType => typeof(NoteSource);
+
+        public object? Create(ResourceManager manager, Instance instance) =>
+            (instance.ReadObject() is NoteSource source) ? new Note { Text = source.Text } : null;
+    }
+}
+
+/// A note as an asset stores it.
+[Serialized(1)]
+public sealed partial class NoteSource
+{
+    public string Text = string.Empty;
 }

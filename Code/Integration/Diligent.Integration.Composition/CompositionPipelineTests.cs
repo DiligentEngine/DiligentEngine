@@ -36,10 +36,11 @@ public class CompositionPipelineTests
             EngineComposition.FactoryDescriptions(descriptions);
 
             // The Beef's twenty four less the script project assembly's, which goes with the
-            // scripting: the scene's prefabs, the quality levels, the sequences and the GUI's
-            // documents and sheets; the particle effect's, the terrain's, the navigation zone's,
-            // physics' and audio's are their plugins'.
-            Assert.Equal(23, descriptions.Count);
+            // scripting, and the script class's, since a behaviour class is code and nothing
+            // loads it as a resource: the scene's prefabs, the quality levels, the sequences and
+            // the GUI's documents and sheets; the particle effect's, the terrain's, the navigation
+            // zone's, physics' and audio's are their plugins'.
+            Assert.Equal(22, descriptions.Count);
 
             int forms = 0;
             int authored = 0;
@@ -83,13 +84,12 @@ public class CompositionPipelineTests
                 });
             }
 
-            // Every cooked form has a builder. The behaviour class was the last, cooked from a
-            // game's own C# project by the pipeline's behaviour cook.
+            // Every cooked form has a builder.
             Assert.Empty(unbuilt);
 
-            // The Beef's twenty five less the script project assembly's (physics' two and audio's
-            // three are their plugins').
-            Assert.Equal(24, forms);
+            // The Beef's twenty five less the script project assembly's and the script class's
+            // (physics' two and audio's three are their plugins').
+            Assert.Equal(23, forms);
             Assert.Equal(1, authored);
         }
     }
