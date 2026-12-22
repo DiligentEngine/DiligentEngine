@@ -2,13 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using System.Globalization;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Diligent.Behavior.Resource;
-using Diligent.Core;
 using Diligent.Core.Logging;
-using Diligent.Resource;
 
 namespace Diligent.Behavior.Pipeline;
 
@@ -17,8 +14,8 @@ namespace Diligent.Behavior.Pipeline;
 /// BY CONSTRUCTING THEM, which is forced by the contract rather than chosen: the default of a
 /// tunable is whatever a fresh instance holds, and a class may declare tunables and subscriptions
 /// in code, which no metadata says. So the describer makes one of each class, asks it, and throws
-/// it away. How a [BehaviorProperty] field shows is read from its attributes here, once, so the
-/// player never reflects over it.
+/// it away. How a [BehaviorProperty] field shows was read from its attributes when the game was
+/// compiled, and comes with the field's generated registration.
 ///
 /// WHICH MEANS A TUNABLE DECLARED IN CODE MUST BE DECLARED IN THE CONSTRUCTOR to reach the
 /// inspector. The contract allows declaring in Start as well, and the engine is happy either way,
@@ -221,19 +218,18 @@ public static class BehaviorAssemblyDescriber
                     $"Behavior: '{fullName}.{binding.Name}' threw reading its default: {e.Message}");
             }
 
-            FieldInfo? field = binding.Field?.OwnerType.GetField(binding.Field.FieldName,
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
-                    | BindingFlags.DeclaredOnly);
+            // What its attributes say was generated with the field; a property bound in code
+            // says none of it.
+            BehaviorFieldDisplay shown = binding.Field?.Display ?? BehaviorFieldDisplay.Plain;
             properties.Add(new BehaviorPropertyDescription
             {
                 Name = binding.Name,
                 Kind = binding.Kind,
                 Replicated = binding.Replicated,
                 Default = value,
-                AssetType = AssetTypeOf(field),
-                Description = field?.GetCustomAttribute<DescriptionAttribute>()?.Text
-                    ?? string.Empty,
-                Display = DisplayOf(field),
+                AssetType = shown.AssetType,
+                Description = shown.Description,
+                Display = DisplayOf(shown),
             });
         }
 
@@ -266,64 +262,25 @@ public static class BehaviorAssemblyDescriber
         };
     }
 
-    /// The type the field refers to, in full: a Ref&lt;T&gt;'s T, or what a Guid's [References]
-    /// names. Empty for any other.
-    private static string AssetTypeOf(FieldInfo? field)
+    /// The generated display, as the description records it.
+    private static BehaviorPropertyDisplay DisplayOf(BehaviorFieldDisplay shown)
     {
-        if (ReferenceShape.IsBound(field?.FieldType))
+        BehaviorPropertyDisplay display = new BehaviorPropertyDisplay
         {
-            return ReferenceShape.Target(field!.FieldType)!.FullName ?? string.Empty;
-        }
-
-        ReferencesAttribute? references = field?.GetCustomAttribute<ReferencesAttribute>();
-        return references?.Target?.FullName ?? references?.TargetName ?? string.Empty;
-    }
-
-    /// How the field's attributes say it shows; the plain display for a property declared in code.
-    [RequiresUnreferencedCode("Reads an enum's names from a game's own assembly.")]
-    private static BehaviorPropertyDisplay DisplayOf(FieldInfo? field)
-    {
-        BehaviorPropertyDisplay display = new BehaviorPropertyDisplay();
-        if (field == null)
-        {
-            return display;
-        }
-
-        display.DisplayName = field.GetCustomAttribute<DisplayNameAttribute>()?.Name
-            ?? string.Empty;
-        display.VisibleWhen = field.GetCustomAttribute<VisibleWhenAttribute>()?.Condition
-            ?? string.Empty;
-        display.Hidden = field.GetCustomAttribute<HiddenAttribute>() != null;
-        display.ReadOnly = field.GetCustomAttribute<ReadOnlyAttribute>() != null;
-
-        RangeAttribute? range = field.GetCustomAttribute<RangeAttribute>();
-        if (range != null)
-        {
-            display.HasRange = true;
-            display.Min = range.Min;
-            display.Max = range.Max;
-            display.Step = range.Step;
-        }
-
-        if (field.FieldType == typeof(Float4))
-        {
-            AsColorAttribute? color = field.GetCustomAttribute<AsColorAttribute>();
-            display.IsColor = color != null;
-            display.ShowsAlpha = color?.ShowsAlpha ?? true;
-        }
-
-        if (field.FieldType.IsEnum)
-        {
-            display.ChoicesAreFlags = field.FieldType.GetCustomAttribute<FlagsAttribute>() != null;
-            display.ChoiceNames.AddRange(Enum.GetNames(field.FieldType));
-            foreach (object value in Enum.GetValuesAsUnderlyingType(field.FieldType))
-            {
-                display.ChoiceValues.Add((value is ulong bits)
-                    ? unchecked((long)bits)
-                    : Convert.ToInt64(value, CultureInfo.InvariantCulture));
-            }
-        }
-
+            DisplayName = shown.DisplayName,
+            VisibleWhen = shown.VisibleWhen,
+            Hidden = shown.Hidden,
+            ReadOnly = shown.ReadOnly,
+            HasRange = shown.HasRange,
+            Min = shown.Min,
+            Max = shown.Max,
+            Step = shown.Step,
+            IsColor = shown.IsColor,
+            ShowsAlpha = shown.ShowsAlpha,
+            ChoicesAreFlags = shown.ChoicesAreFlags,
+        };
+        display.ChoiceNames.AddRange(shown.ChoiceNames);
+        display.ChoiceValues.AddRange(shown.ChoiceValues);
         return display;
     }
 }

@@ -19,6 +19,7 @@ public sealed class BehaviorPropertyGenerator : IIncrementalGenerator
     private const string AttributeName = "Diligent.Behavior.BehaviorPropertyAttribute";
     private const string BehaviorTypeName = "Diligent.Behavior.Behavior";
     private const string ReferencesName = "Diligent.Core.ReferencesAttribute";
+    private const string CoreName = "Diligent.Core.";
 
     private const string Behavior = "global::Diligent.Behavior";
 
@@ -114,12 +115,14 @@ public sealed class BehaviorPropertyGenerator : IIncrementalGenerator
                 string fieldType = field.Type.ToDisplayString(Qualified);
                 string reach = $"static (owner) => ref Field{count}(owner)";
                 string names = $"\"{field.Name}\", {Literal(name)}";
-                _ = written.AppendLine((form.Asset.Length != 0)
+                string display = DisplayOf(field);
+                _ = written.AppendLine(((form.Asset.Length != 0)
                     ? $"            new {Behavior}.BehaviorReferenceField<{type}, {form.Asset}>("
-                        + $"{names}, {replicated}, {reach}),"
+                        + $"{names}, {replicated}, {reach})"
                     : $"            new {Behavior}.BehaviorField<{type}, {fieldType}>("
                         + $"{names}, {Behavior}.BehaviorValueKind.{form.Kind}, {replicated}, {reach}, "
-                        + $"static (value) => {form.Read}, static (value) => {form.Write}),");
+                        + $"static (value) => {form.Read}, static (value) => {form.Write})")
+                    + ((display.Length != 0) ? $" {{ Display = {display} }}," : ","));
 
                 _ = accessors.AppendLine();
                 _ = accessors.AppendLine("    [global::System.Runtime.CompilerServices.UnsafeAccessor("
@@ -324,6 +327,152 @@ public sealed class BehaviorPropertyGenerator : IIncrementalGenerator
         }
 
         return char.ToLowerInvariant(name[0]) + name.Substring(1);
+    }
+
+    /// The field's display, as its attributes say, as an expression making a BehaviorFieldDisplay;
+    /// empty when they say nothing, so the field takes the plain one.
+    private static string DisplayOf(IFieldSymbol field)
+    {
+        List<string> set = [];
+        string description = TextOf(field, CoreName + "DescriptionAttribute");
+        if (description.Length != 0)
+        {
+            set.Add($"Description = {Literal(description)}");
+        }
+
+        string assetType = AssetTypeOf(field);
+        if (assetType.Length != 0)
+        {
+            set.Add($"AssetType = {Literal(assetType)}");
+        }
+
+        string displayName = TextOf(field, CoreName + "DisplayNameAttribute");
+        if (displayName.Length != 0)
+        {
+            set.Add($"DisplayName = {Literal(displayName)}");
+        }
+
+        string visibleWhen = TextOf(field, CoreName + "VisibleWhenAttribute");
+        if (visibleWhen.Length != 0)
+        {
+            set.Add($"VisibleWhen = {Literal(visibleWhen)}");
+        }
+
+        if (AttributeOf(field, CoreName + "HiddenAttribute") != null)
+        {
+            set.Add("Hidden = true");
+        }
+
+        if (AttributeOf(field, CoreName + "ReadOnlyAttribute") != null)
+        {
+            set.Add("ReadOnly = true");
+        }
+
+        AttributeData? range = AttributeOf(field, CoreName + "RangeAttribute");
+        if (range != null)
+        {
+            set.Add("HasRange = true");
+            set.Add($"Min = {FloatLiteral(range, 0)}");
+            set.Add($"Max = {FloatLiteral(range, 1)}");
+            set.Add($"Step = {FloatLiteral(range, 2)}");
+        }
+
+        if (field.Type.ToDisplayString() == CoreName + "Float4")
+        {
+            // Four floats are a colour only when the field says so.
+            AttributeData? color = AttributeOf(field, CoreName + "AsColorAttribute");
+            if (color == null)
+            {
+                set.Add("IsColor = false");
+            }
+            else if ((color.ConstructorArguments.Length == 1) && (color.ConstructorArguments[0].Value is false))
+            {
+                set.Add("ShowsAlpha = false");
+            }
+        }
+
+        if (field.Type.TypeKind == TypeKind.Enum)
+        {
+            // By value, as the runtime lists an enum's names.
+            List<(ulong Bits, string Name, long Value)> choices = [];
+            foreach (IFieldSymbol member in field.Type.GetMembers().OfType<IFieldSymbol>())
+            {
+                if (!member.HasConstantValue || (member.ConstantValue == null))
+                {
+                    continue;
+                }
+
+                long value = (member.ConstantValue is ulong bits)
+                    ? unchecked((long)bits)
+                    : System.Convert.ToInt64(member.ConstantValue, System.Globalization.CultureInfo.InvariantCulture);
+                choices.Add((unchecked((ulong)value), member.Name, value));
+            }
+
+            choices.Sort((a, b) => a.Bits.CompareTo(b.Bits));
+            set.Add("ChoiceNames = [" + string.Join(", ", choices.Select(c => Literal(c.Name))) + "]");
+            set.Add("ChoiceValues = [" + string.Join(", ",
+                choices.Select(c => c.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) + "L")) + "]");
+            if (field.Type.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == "System.FlagsAttribute"))
+            {
+                set.Add("ChoicesAreFlags = true");
+            }
+        }
+
+        return (set.Count == 0)
+            ? string.Empty
+            : $"new {Behavior}.BehaviorFieldDisplay {{ {string.Join(", ", set)} }}";
+    }
+
+    /// The type the field refers to, as the runtime writes its full name: a Ref&lt;T&gt;'s T, or what
+    /// a Guid's [References] names. Empty for any other.
+    private static string AssetTypeOf(IFieldSymbol field)
+    {
+        if (field.Type is INamedTypeSymbol { IsGenericType: true } generic
+            && (generic.ConstructedFrom.ToDisplayString() == "Diligent.Resource.Ref<T>"))
+        {
+            return RuntimeName(generic.TypeArguments[0]);
+        }
+
+        AttributeData? references = AttributeOf(field, ReferencesName);
+        if ((references == null) || (references.ConstructorArguments.Length == 0))
+        {
+            return string.Empty;
+        }
+
+        object? target = references.ConstructorArguments[0].Value;
+        return (target is ITypeSymbol type) ? RuntimeName(type) : (target as string) ?? string.Empty;
+    }
+
+    /// A type's full name as the runtime writes it (Type.FullName): a nested type after a '+'.
+    private static string RuntimeName(ITypeSymbol type)
+    {
+        string name = type.MetadataName;
+        for (INamedTypeSymbol? outer = type.ContainingType; outer != null; outer = outer.ContainingType)
+        {
+            name = outer.MetadataName + "+" + name;
+            type = outer;
+        }
+
+        string space = type.ContainingNamespace?.IsGlobalNamespace == false
+            ? type.ContainingNamespace.ToDisplayString()
+            : string.Empty;
+        return (space.Length != 0) ? space + "." + name : name;
+    }
+
+    /// The attribute's one text argument; empty when the field has no such attribute.
+    private static string TextOf(IFieldSymbol field, string attributeName)
+    {
+        AttributeData? attribute = AttributeOf(field, attributeName);
+        return ((attribute != null) && (attribute.ConstructorArguments.Length == 1)
+            && (attribute.ConstructorArguments[0].Value is string text)) ? text : string.Empty;
+    }
+
+    /// The attribute's float argument at `index`, as source; 0 when it was left to its default.
+    private static string FloatLiteral(AttributeData attribute, int index)
+    {
+        float value = (attribute.ConstructorArguments.Length > index)
+            && (attribute.ConstructorArguments[index].Value is float given) ? given : 0.0f;
+        return value.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "f";
     }
 
     private static AttributeData? AttributeOf(IFieldSymbol field, string attributeName) =>

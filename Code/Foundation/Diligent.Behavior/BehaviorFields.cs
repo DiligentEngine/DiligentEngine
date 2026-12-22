@@ -38,6 +38,9 @@ public abstract class BehaviorField
 
     public bool Replicated { get; }
 
+    /// How an inspector shows it, as its attributes say; generated with the field.
+    public BehaviorFieldDisplay Display { get; init; } = BehaviorFieldDisplay.Plain;
+
     public abstract BehaviorValue Read(Behavior owner);
 
     public abstract void Write(Behavior owner, BehaviorValue value);
