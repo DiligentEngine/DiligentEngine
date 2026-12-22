@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using Diligent.Behavior.Resource;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
+using Diligent.Editor.Project;
 using Diligent.Engine.Composition;
 using Diligent.Json;
 using Diligent.Mcp;
@@ -34,6 +36,37 @@ public sealed class SceneParseReport
     /// The prefab each prefab instance names, one per instance in stream order. Its entities are not
     /// in EntityCount: they spawn from the prefab at load.
     public List<Guid> PrefabIds { get; } = [];
+
+    /// Each behaviour class the scene names: where (an entity's behaviour, the Level), the class's
+    /// name, and the kind its slot takes.
+    public List<BehaviorClassCheck.Named> BehaviorClasses { get; } = [];
+
+    /// A class the game does not register is a warning, as is one of another kind than its slot
+    /// takes: such a behaviour would not run. `classes` empty (no game code loaded in this host)
+    /// says the classes went unchecked, once, rather than calling each one missing.
+    public void CheckBehaviorClasses(BehaviorClassCatalog classes)
+    {
+        ArgumentNullException.ThrowIfNull(classes);
+        if (BehaviorClasses.Count == 0)
+        {
+            return;
+        }
+
+        if (classes.Registry.Count == 0)
+        {
+            Warnings.Add("behaviour classes were not checked: no game code is loaded in this host");
+            return;
+        }
+
+        foreach (BehaviorClassCheck.Named named in BehaviorClasses)
+        {
+            string? problem = BehaviorClassCheck.ProblemOf(classes, named.ClassName, named.Kind);
+            if (problem != null)
+            {
+                Warnings.Add($"{named.Where}: {problem}");
+            }
+        }
+    }
 
     /// {valid, error?, warnings[], sceneName?, entityCount?, rootCount?, prefabInstances?,
     /// componentValidation}.
@@ -215,6 +248,8 @@ public static class SceneValidation
         outReport.Valid = true;
         outReport.SceneName = scratch.Name;
         outReport.EntityCount = (int)scratch.EntityCount;
+
+        BehaviorClassCheck.Collect(scratch, outReport.BehaviorClasses);
 
         // The instances park unresolved: the parse has no database to spawn them from.
         scratch.ForEachPendingPrefabInstance(pending => outReport.PrefabIds.Add(pending.PrefabId));

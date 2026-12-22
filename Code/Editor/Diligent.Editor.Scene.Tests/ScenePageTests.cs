@@ -1579,6 +1579,56 @@ public class ScenePageTests
     }
 
     [Fact]
+    public void BehaviorClassEditorPicksTheLevelFromTheGamesSceneBehavioursOneUndoStep()
+    {
+        using Bed bed = new Bed("scratch_scene_page_behavior_class_editor");
+        bed.Context.Behaviors = InspectedBehaviors.Catalog();
+        SceneEditorPage page = bed.Open(bed.Level);
+        SceneInspectorView inspector = page.Inspector!;
+        Shown shown = new Shown(page);
+        SceneBehaviorSettings Settings() =>
+            (SceneBehaviorSettings)page.EditContext
+                .FindSystemBySettingsType(typeof(SceneBehaviorSettings))!.Settings!;
+
+        // The scene's row.
+        shown.Click(page.Hierarchy!.Tree!, 0);
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        shown.Root.UpdateLayout();
+        string path = inspector.PathOf("Scene Behavior", "class");
+        Assert.NotEqual(string.Empty, path);
+        inspector.Grid!.ScrollToItem(inspector.Grid.FindRow(path));
+        shown.Root.UpdateLayout();
+
+        // The game's scene behaviours alone, none first and chosen.
+        BehaviorClassEditor? editor = inspector.Grid.FindEditor(path) as BehaviorClassEditor;
+        Assert.NotNull(editor);
+        Assert.Equal("(none)|InspectedLevel (Tests)", editor.ComboBox.ItemsText);
+        Assert.Equal(0, editor.ComboBox.SelectedIndex);
+
+        int before = page.Commands.UndoIndex;
+        editor.ComboBox.SelectByUser(1);
+        Assert.Equal("Tests.InspectedLevel", Settings().BehaviorClass);
+        Assert.True(page.Commands.UndoIndex > before);
+        page.Commands.Undo();
+        Assert.Equal(before, page.Commands.UndoIndex);
+        Assert.Empty(Settings().BehaviorClass);
+
+        // A class the game does not declare stays listed, and says so.
+        Settings().BehaviorClass = "Tests.Gone";
+        page.OnUpdate(bed.Host, 1.0f / 60.0f);
+        shown.Root.UpdateLayout();
+        editor = inspector.Grid.FindEditor(path) as BehaviorClassEditor;
+        Assert.NotNull(editor);
+        Assert.EndsWith("|Tests.Gone (not found)", editor.ComboBox.ItemsText,
+            StringComparison.Ordinal);
+        Assert.Equal(2, editor.ComboBox.SelectedIndex);
+
+        Settings().BehaviorClass = string.Empty;
+        shown.Detach();
+        page.OnClose();
+    }
+
+    [Fact]
     public void SceneBarTheAnimationPanelsToggleShowsItCheckedWhileItShows()
     {
         PhysicsAsLoaded.Enable();
@@ -1954,6 +2004,7 @@ public class ScenePageTests
     public void BehaviorsAListOfBehavioursEachItsClassEnabledAndIntervalEveryEditOneUndoStepARevertItsDefault()
     {
         using Bed bed = new Bed("scratch_scene_page_behaviors");
+        bed.Context.Behaviors = InspectedBehaviors.Catalog();
         SceneEditorPage page = bed.Open(bed.Level);
         SceneEditContext edit = page.EditContext;
         edit.AddComponent(bed.Crate, typeof(BehaviorComponent));
@@ -1985,9 +2036,19 @@ public class ScenePageTests
         List<Diligent.GUI.PropertyInfo> rows = [];
         source.GetProperties("behaviors.0", rows);
 
-        // No class yet: its own rows only.
+        // No class yet: its own rows only, the class picked as an entity behaviour.
         Assert.Equal(3, rows.Count);
         Assert.Equal(PropertyKind.String, rows[0].Kind);
+        Assert.Equal(BehaviorClassEditor.HintOf(BehaviorKind.Entity), rows[0].Hint);
+
+        // Picked: the class by its name, and its properties after the behaviour's own rows.
+        source.CommitEdit("behaviors.0.class",
+            new PropertyWrite(new Variant("Tests.InspectedGuard")));
+        Assert.Equal("Tests.InspectedGuard", Component().Behaviors![0].BehaviorClass);
+        Assert.Equal("Tests.InspectedGuard", source.GetValue("behaviors.0.class", 0).AsString);
+        List<Diligent.GUI.PropertyInfo> picked = [];
+        source.GetProperties("behaviors.0", picked);
+        Assert.Equal("Top Speed", picked[3].DisplayName);
 
         source.CommitEdit("behaviors.0.enabled", new PropertyWrite(new Variant(false)));
         Assert.False(Component().Behaviors![0].Enabled);
@@ -2006,7 +2067,9 @@ public class ScenePageTests
         page.Commands.Undo();
         Assert.True(Component().Behaviors![0].Enabled);
 
-        // The insert.
+        // The class, then the insert.
+        page.Commands.Undo();
+        Assert.Empty(Component().Behaviors![0].BehaviorClass);
         page.Commands.Undo();
         Assert.Empty(Component().Behaviors!);
         page.OnClose();
@@ -2229,30 +2292,39 @@ public class ScenePageTests
             (SceneBehaviorSettings)edit
                 .FindSystemBySettingsType(typeof(SceneBehaviorSettings))!.Settings!;
 
+        bed.Context.Behaviors = InspectedBehaviors.Catalog();
         LevelScriptSource source = new LevelScriptSource(edit, bed.Context);
         List<Diligent.GUI.PropertyInfo> none = [];
         source.GetProperties(string.Empty, none);
 
-        // No Level class: nothing to author.
-        Assert.Empty(none);
+        // No Level class: its class row alone, picked as a scene behaviour.
+        Diligent.GUI.PropertyInfo picker = Assert.Single(none);
+        Assert.Equal(PropertyKind.String, picker.Kind);
+        Assert.Equal(BehaviorClassEditor.HintOf(BehaviorKind.Scene), picker.Hint);
+        Assert.Empty(source.GetValue("class", 0).AsString);
 
-        bed.Context.Behaviors = InspectedBehaviors.Catalog();
+        // Picked: one undo step, and its properties follow.
         string speed = $"p{BehaviorPropertyNames.HashOf("speed")}";
         string spawn = $"p{BehaviorPropertyNames.HashOf("spawn")}";
         ulong speedHash = BehaviorPropertyNames.HashOf("speed");
         ulong spawnHash = BehaviorPropertyNames.HashOf("spawn");
-        Settings().BehaviorClass = "Tests.InspectedLevel";
-        source.Refresh();
+        PropertyWrite level = new PropertyWrite(new Variant("Tests.InspectedLevel"));
+        source.CommitEdit("class", level);
+        Assert.Equal("Tests.InspectedLevel", Settings().BehaviorClass);
+        page.Commands.Undo();
+        Assert.Empty(Settings().BehaviorClass);
+        source.CommitEdit("class", level);
+        Assert.Equal("Tests.InspectedLevel", source.GetValue("class", 0).AsString);
 
         List<Diligent.GUI.PropertyInfo> rows = [];
         source.GetProperties(string.Empty, rows);
-        Assert.Equal(2, rows.Count);
-        Assert.Equal("Speed", rows[0].DisplayName);
-        Assert.Equal(PropertyKind.Float, rows[0].Kind);
-        Assert.Equal(PropertyKind.Group, rows[1].Kind);
+        Assert.Equal(3, rows.Count);
+        Assert.Equal("Speed", rows[1].DisplayName);
+        Assert.Equal(PropertyKind.Float, rows[1].Kind);
+        Assert.Equal(PropertyKind.Group, rows[2].Kind);
 
         List<Diligent.GUI.PropertyInfo> parts = [];
-        source.GetProperties(rows[1].Name, parts);
+        source.GetProperties(rows[2].Name, parts);
         Assert.Equal(3, parts.Count);
         Assert.Equal(2.0, source.GetValue(speed, 0).AsFloat);
 
@@ -2275,6 +2347,23 @@ public class ScenePageTests
         // The revert.
         page.Commands.Undo();
         Assert.NotNull(Settings().FindOverride(speedHash));
+
+        // The game rebuilt without the class: its properties go, the class and the override kept;
+        // registered again, they are back.
+        BehaviorRegistry registry = bed.Context.Behaviors.Registry;
+        registry.Clear();
+        source.Refresh();
+        List<Diligent.GUI.PropertyInfo> gone = [];
+        source.GetProperties(string.Empty, gone);
+        _ = Assert.Single(gone);
+        Assert.Equal("Tests.InspectedLevel", source.GetValue("class", 0).AsString);
+        Assert.NotNull(Settings().FindOverride(speedHash));
+        registry.Register<InspectedLevel>("Tests.InspectedLevel");
+        source.Refresh();
+        List<Diligent.GUI.PropertyInfo> back = [];
+        source.GetProperties(string.Empty, back);
+        Assert.Equal(3, back.Count);
+        Assert.Equal(5.0, source.GetValue(speed, 0).AsFloat);
 
         // The test's class goes before the scene.
         Settings().BehaviorClass = string.Empty;

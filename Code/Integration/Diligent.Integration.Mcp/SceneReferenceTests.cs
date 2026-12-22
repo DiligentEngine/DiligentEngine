@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Diligent.Behavior;
+using Diligent.Behavior.Resource;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Mcp;
 using Diligent.Editor.Project;
@@ -329,11 +330,17 @@ public class SceneReferenceTests
             // Through the tool an agent loops on.
             McpServer server = new McpServer();
             ProjectSession session = new ProjectSession();
-            SceneTools.Register(server, session);
+            SceneTools.Register(server, session,
+                new BehaviorClassCatalog(new BehaviorRegistry()));
             JsonValue report = CallOk(server, "scene_validate",
                 With(Obj(), "xml", reference.ExampleXml));
             Assert.True(report.Get("valid")!.AsBool());
-            Assert.Equal(0, report.Get("warnings")!.Count);
+
+            // The example's behaviour names a sample class no game declares: with no game code
+            // here, the one warning says the classes went unchecked.
+            JsonValue warnings = report.Get("warnings")!;
+            Assert.Equal(1, warnings.Count);
+            Assert.Contains("not checked", warnings.At(0)!.AsString(), StringComparison.Ordinal);
             Assert.Equal((int)loaded.EntityCount, report.Get("entityCount")!.AsInt());
         }
         finally

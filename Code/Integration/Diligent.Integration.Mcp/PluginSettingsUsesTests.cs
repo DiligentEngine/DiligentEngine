@@ -1,4 +1,5 @@
 using System;
+using Diligent.Behavior.Resource;
 using Diligent.Content;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Mcp;
@@ -77,7 +78,7 @@ public class PluginSettingsUsesTests
                 string.Empty);
             AssetUsesTool.Register(server, session, builders);
             AssetDeleteTool.Register(server, session, builders, operations);
-            ProjectHealthTool.Register(server, session, builders);
+            ProjectHealthTool.Register(server, session, builders, BehaviorClassCatalog.Shared);
             _ = CallOk(server, "project_create",
                 With(With(Obj(), "directory", dir), "name", "Uses"));
             _ = CallOk(server, "project_open", With(Obj(), "directory", dir));

@@ -69,8 +69,9 @@ public sealed class EditorMcpHost : IDisposable
 
         // Distinct from the stdio host's "engine-mcp": an agent talking to both tells them apart.
         m_server.SetServerInfo("engine-editor-mcp", Engine.Project.EngineVersion.Display);
+        // The classes the inspector offers: the game's, as its code loaded.
         EngineTools.Register(m_server, m_session, builders, importers, context.Creators, logBuffer,
-            paths, operations);
+            paths, operations, context.Behaviors.Registry);
 
         // The domains' live tools.
         context.ApplyMcpToolContributions(m_server);

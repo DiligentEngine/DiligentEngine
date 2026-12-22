@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using Diligent.Behavior.Resource;
 using Diligent.Content;
 using Diligent.Editor.Project;
 using Diligent.Engine.Project;
@@ -26,20 +27,23 @@ public static class ProjectHealthTool
 
     [RequiresUnreferencedCode(
         "The sweep scans scene references, which walks every manager's components.")]
-    public static void Register(McpServer server, ProjectSession session, BuilderRegistry builders)
+    public static void Register(McpServer server, ProjectSession session, BuilderRegistry builders,
+        BehaviorClassCatalog classes)
     {
         ArgumentNullException.ThrowIfNull(server);
+        ArgumentNullException.ThrowIfNull(classes);
         server.RegisterTool("project_health",
-            "Full project soundness sweep: dangling references (any asset/scene/settings edge whose target is missing from the source database), sources that no longer deserialize, scenes/prefabs that no longer load, plus the cook state (dirty vs up-to-date, orphaned products, sources with no builder, last-cook failures). Also lists warnings (without flipping sound): what an asset's builder flags as a likely mistake though it cooks, such as a sound cue with no clip. Returns sound=true only when nothing is broken; a dirty count alone is normal - run asset_cook to clear it. A plugin's content (Plugins/<id>) adds pluginIdClashes, a guid its record shares with another (answering: the one a reference reaches), and pluginReferences, its asset referring to one outside its plugin and those it depends on. Call after destructive changes (delete/rename) or before an export to catch breakage early; fix dangling refs by re-pointing or restoring the missing asset (asset_uses on the missing guid's users shows impact).",
+            "Full project soundness sweep: dangling references (any asset/scene/settings edge whose target is missing from the source database), sources that no longer deserialize, scenes/prefabs that no longer load, plus the cook state (dirty vs up-to-date, orphaned products, sources with no builder, last-cook failures), and behaviour classes a scene, prefab or the project's run behaviour names that the game's code does not register, or of the wrong kind (behaviorClasses; behaviorClassesChecked is false when no game code is loaded in this host). Also lists warnings (without flipping sound): what an asset's builder flags as a likely mistake though it cooks, such as a sound cue with no clip. Returns sound=true only when nothing is broken; a dirty count alone is normal - run asset_cook to clear it. A plugin's content (Plugins/<id>) adds pluginIdClashes, a guid its record shares with another (answering: the one a reference reaches), and pluginReferences, its asset referring to one outside its plugin and those it depends on. Call after destructive changes (delete/rename) or before an export to catch breakage early; fix dangling refs by re-pointing or restoring the missing asset (asset_uses on the missing guid's users shows impact).",
             new SchemaBuilder().Build(), ToolAnnotations.ReadOnly,
             (JsonValue arguments, JsonValue outResult, out string outError) =>
-                ToolOutcomes.From(Health(session, builders, outResult, out outError)));
+                ToolOutcomes.From(Health(session, builders, classes, outResult,
+                    out outError)));
     }
 
     [RequiresUnreferencedCode(
         "The sweep scans scene references, which respawns prefab instances and walks every manager's components.")]
     private static bool Health(ProjectSession session, BuilderRegistry builders,
-        JsonValue outResult, out string outError)
+        BehaviorClassCatalog classes, JsonValue outResult, out string outError)
     {
         outError = string.Empty;
         if (!session.IsOpen)
@@ -55,6 +59,14 @@ public static class ProjectHealthTool
 
         Sweep sweep = new Sweep();
         SweepGroup(db.RootGroup, db, builders, sourcesMount, sweep);
+
+        // With no game code loaded every class would read as missing: unchecked, and said so.
+        bool classesChecked = classes.Registry.Count != 0;
+        List<BehaviorClassProblem> classProblems = [];
+        if (classesChecked)
+        {
+            BehaviorClassCheck.Run(project, classes, classProblems);
+        }
 
         // Settings edges: manifest fields pointing at instances that no longer exist, and a loaded
         // plugin's as `<plugin>.<setting>`.
@@ -153,13 +165,27 @@ public static class ProjectHealthTool
         bool sound = (sweep.DanglingRefs.Count == 0) && (sweep.Undeserializable.Count == 0)
             && (sweep.UnreadableScenes.Count == 0) && (settingsDangling.Count == 0)
             && (plan.Orphans.Count == 0) && (failedCooks == 0) && (idClashes.Count == 0)
-            && (pluginReferences.Count == 0);
+            && (pluginReferences.Count == 0) && (classProblems.Count == 0);
 
         outResult.Set("sound", JsonValue.MakeBool(sound));
         outResult.Set("danglingRefs", dangling);
         outResult.Set("projectSettingsDangling", settingsDangling);
         outResult.Set("undeserializable", Instances(sweep.Undeserializable));
         outResult.Set("unreadableScenes", Instances(sweep.UnreadableScenes));
+        JsonValue behaviorClasses = JsonValue.MakeArray();
+        foreach (BehaviorClassProblem problem in classProblems)
+        {
+            JsonValue entry = (problem.Source != null)
+                ? McpTools.InstanceToJson(problem.Source)
+                : JsonValue.MakeObject();
+            entry.Set("where", JsonValue.MakeString(problem.Where));
+            entry.Set("class", JsonValue.MakeString(problem.ClassName));
+            entry.Set("problem", JsonValue.MakeString(problem.Problem));
+            behaviorClasses.Add(entry);
+        }
+
+        outResult.Set("behaviorClasses", behaviorClasses);
+        outResult.Set("behaviorClassesChecked", JsonValue.MakeBool(classesChecked));
         JsonValue warnings = JsonValue.MakeArray();
         foreach (Warning warning in sweep.Warnings)
         {

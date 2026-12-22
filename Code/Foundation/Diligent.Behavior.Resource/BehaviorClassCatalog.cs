@@ -56,6 +56,20 @@ public sealed class BehaviorClassCatalog
         return found;
     }
 
+    /// Every registered class of `kind`, described, in the order they were registered.
+    public void ClassesOf(BehaviorKind kind, List<BehaviorClass> outClasses)
+    {
+        ArgumentNullException.ThrowIfNull(outClasses);
+        foreach (string name in m_registry.Names)
+        {
+            BehaviorClass? found = Find(name);
+            if ((found != null) && (found.Kind == kind))
+            {
+                outClasses.Add(found);
+            }
+        }
+    }
+
     /// Makes one of the class and asks it; null when `registry` has no class `name`.
     public static BehaviorClass? Describe(BehaviorRegistry registry, string name)
     {

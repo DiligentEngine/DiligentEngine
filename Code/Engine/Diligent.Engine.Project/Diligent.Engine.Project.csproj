@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Behavior\Diligent.Behavior.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Settings\Diligent.Settings.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Xml.Serialization\Diligent.Xml.Serialization.csproj" />

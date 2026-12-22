@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
+using Diligent.Behavior.Resource;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Json;
@@ -20,9 +21,11 @@ namespace Diligent.Editor.Mcp;
 public static class SceneTools
 {
     [RequiresUnreferencedCode("The scene parse walks every manager by reflection.")]
-    public static void Register(McpServer server, ProjectSession session)
+    public static void Register(McpServer server, ProjectSession session,
+        BehaviorClassCatalog classes)
     {
         ArgumentNullException.ThrowIfNull(server);
+        ArgumentNullException.ThrowIfNull(classes);
         RegisterRead(server, session, "scene_read", McpTools.SceneDocument, "prefab_read", "scene");
         RegisterRead(server, session, "prefab_read", McpTools.PrefabDocument, "scene_read",
             "prefab");
@@ -31,15 +34,15 @@ public static class SceneTools
         _ = validateSchema.Str("xml", "scene XML text to validate");
         _ = validateSchema.Str("guid", "a scene/prefab asset guid whose stored stream to validate");
         server.RegisterTool("scene_validate",
-            "Validate scene/prefab XML without writing anything - use this as the validation loop when authoring scenes. Pass `xml` (raw text) OR `guid` (validate the stored stream). Returns {valid, error?, warnings[], sceneName, entityCount, rootCount, prefabInstances}: entityCount is the scene's own entities; a prefab instance's spawn from its prefab at load, and one whose prefab is not in the project is a warning. Component payloads are parsed through every engine manager, so a warning names a genuinely unknown component type.",
+            "Validate scene/prefab XML without writing anything - use this as the validation loop when authoring scenes. Pass `xml` (raw text) OR `guid` (validate the stored stream). Returns {valid, error?, warnings[], sceneName, entityCount, rootCount, prefabInstances}: entityCount is the scene's own entities; a prefab instance's spawn from its prefab at load, and one whose prefab is not in the project is a warning. A behaviour or Level naming a class the game's code does not register (or one of the wrong kind: an EntityBehavior on an entity, a SceneBehavior as the Level) is a warning too. Component payloads are parsed through every engine manager, so a warning names a genuinely unknown component type.",
             validateSchema.Build(), ToolAnnotations.ReadOnly,
             (JsonValue arguments, JsonValue outResult, out string outError) =>
-                ToolOutcomes.From(Validate(session, arguments, outResult, out outError)));
+                ToolOutcomes.From(Validate(session, classes, arguments, outResult, out outError)));
 
-        RegisterWrite(server, session, "scene_write", McpTools.SceneDocument, "prefab_write",
-            "scene", false);
-        RegisterWrite(server, session, "prefab_write", McpTools.PrefabDocument, "scene_write",
-            "prefab", true);
+        RegisterWrite(server, session, classes, "scene_write", McpTools.SceneDocument,
+            "prefab_write", "scene", false);
+        RegisterWrite(server, session, classes, "prefab_write", McpTools.PrefabDocument,
+            "scene_write", "prefab", true);
     }
 
     [RequiresUnreferencedCode("The scene parse walks every manager by reflection.")]
@@ -57,10 +60,14 @@ public static class SceneTools
     }
 
     [RequiresUnreferencedCode("The scene parse walks every manager by reflection.")]
-    private static void RegisterWrite(McpServer server, ProjectSession session, string tool,
-        string wantedType, string sibling, string kind, bool singleRoot)
+    private static void RegisterWrite(McpServer server, ProjectSession session,
+        BehaviorClassCatalog classes, string tool, string wantedType, string sibling, string kind,
+        bool singleRoot)
     {
-        Document document = new Document(session, wantedType, sibling, kind, singleRoot);
+        Document document = new Document(session, wantedType, sibling, kind, singleRoot)
+        {
+            Classes = classes,
+        };
         SchemaBuilder schema = new SchemaBuilder();
         _ = schema.Str("xml", $"the {kind} XML text to store", true);
         _ = schema.Str("guid", $"an existing {kind} asset to overwrite");
@@ -133,7 +140,8 @@ public static class SceneTools
     }
 
     [RequiresUnreferencedCode("The scene parse walks every manager by reflection.")]
-    private static bool Validate(ProjectSession session, JsonValue arguments, JsonValue outResult,
+    private static bool Validate(ProjectSession session, BehaviorClassCatalog classes,
+        JsonValue arguments, JsonValue outResult,
         out string outError)
     {
         outError = string.Empty;
@@ -180,6 +188,7 @@ public static class SceneTools
         SceneParseReport report = new SceneParseReport();
         SceneValidation.Parse(xml, report, out _);
         CheckPrefabs(session, report);
+        report.CheckBehaviorClasses(classes);
         CopyInto(report.ToJson(), outResult);
         return true;
     }
@@ -231,6 +240,11 @@ public static class SceneTools
         SceneValidation.Parse(xml, report, out string stored, true,
             document.WantedType == McpTools.SceneDocument);
         CheckPrefabs(session, report);
+        if (document.Classes != null)
+        {
+            report.CheckBehaviorClasses(document.Classes);
+        }
+
         if (!report.Valid)
         {
             outError = string.Create(CultureInfo.InvariantCulture,
@@ -341,6 +355,9 @@ public static class SceneTools
         }
 
         public ProjectSession Session { get; }
+
+        /// A write's: the classes its behaviours are checked against; null for a read.
+        public BehaviorClassCatalog? Classes { get; init; }
 
         public string WantedType { get; }
 

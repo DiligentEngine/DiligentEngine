@@ -160,8 +160,9 @@ public sealed class BehaviorsSource : IPropertySource
         {
             Name = "class",
             DisplayName = "Class",
-            Description = "The class's full type name",
+            Description = "The class it runs, of those the game's code declares",
             Kind = PropertyKind.String,
+            Hint = BehaviorClassEditor.HintOf(BehaviorKind.Entity),
         });
 
         outInfos.Add(new PropertyInfo
@@ -514,8 +515,11 @@ public sealed class BehaviorsSource : IPropertySource
         return overrides;
     }
 
+    private BehaviorClassCatalog Catalog() => m_context?.Behaviors ?? BehaviorClassCatalog.Shared;
+
     private BehaviorClass? ClassOf(AttachedBehavior behavior) =>
-        (m_context?.Behaviors ?? BehaviorClassCatalog.Shared).Find(behavior.BehaviorClass);
+        Catalog().Find(behavior.BehaviorClass);
+
 
     private BehaviorPropertyDescriptor? PropertyOf(int behavior, string row)
     {
@@ -541,6 +545,9 @@ public sealed class BehaviorsSource : IPropertySource
             }
 
             hash = (hash ^ (ulong)behaviors.Count) * 1099511628211UL;
+
+            // A rebuilt game offers other classes.
+            hash = (hash ^ Catalog().Registry.Generation) * 1099511628211UL;
             foreach (AttachedBehavior behavior in behaviors)
             {
                 hash = (hash ^ (ulong)StringComparer.Ordinal.GetHashCode(behavior.BehaviorClass))

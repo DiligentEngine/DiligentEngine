@@ -1,5 +1,6 @@
 using System;
 using Diligent.Audio.Pipeline;
+using Diligent.Behavior.Resource;
 using Diligent.Content;
 using Diligent.Editor.Mcp;
 using Diligent.Engine.Composition;
@@ -136,7 +137,7 @@ public class AssetUsesTests
             ProjectOwner owner = new ProjectOwner();
             ProjectOpenTools.Register(server, session, owner);
             ProjectInfoTool.Register(server, session);
-            ProjectHealthTool.Register(server, session, builders);
+            ProjectHealthTool.Register(server, session, builders, BehaviorClassCatalog.Shared);
             _ = CallOk(server, "project_create",
                 With(With(Obj(), "directory", dir), "name", "Health"));
             _ = CallOk(server, "project_open", With(Obj(), "directory", dir));
@@ -237,7 +238,7 @@ public class AssetUsesTests
             ProjectSession session = new ProjectSession();
             ProjectOwner owner = new ProjectOwner();
             ProjectOpenTools.Register(server, session, owner);
-            ProjectHealthTool.Register(server, session, builders);
+            ProjectHealthTool.Register(server, session, builders, BehaviorClassCatalog.Shared);
             _ = CallOk(server, "project_create",
                 With(With(Obj(), "directory", dir), "name", "Lamps"));
             _ = CallOk(server, "project_open", With(Obj(), "directory", dir));

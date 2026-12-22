@@ -19,8 +19,9 @@ namespace Diligent.Engine.Behavior;
 public sealed class SceneBehaviorSettings : ISerializable
 {
     /// The scene's Level, by the name of its class (a SceneBehavior); empty is none. A guid here
-    /// is a reference from before classes were named (BehaviorClassNames.IsFormerAssetId).
-    [DisplayName("Behavior")]
+    /// is a reference from before classes were named (BehaviorClassNames.IsFormerAssetId). The
+    /// editor offers it as a picker of the game's classes, with the Level's properties.
+    [Hidden]
     public string BehaviorClass = string.Empty;
 
     public bool Enabled = true;

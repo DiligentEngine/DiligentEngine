@@ -31,57 +31,20 @@ public static class ComponentJson
             : scene.FindEntityByName(text);
     }
 
-    /// A behaviour value as JSON.
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A vector value's fields are walked by reflection; the editor is not trimmed.")]
+    /// A behaviour value as JSON; an entity the scene holds by its guid, whether the value is a live
+    /// instance's handle or an authored override's guid.
     public static JsonValue BehaviorJson(BehaviorValue value, Diligent.Scenes.Scene scene)
     {
         ArgumentNullException.ThrowIfNull(scene);
-
-        switch (value.Kind)
+        if (value.Kind == BehaviorValueKind.Entity)
         {
-            case BehaviorValueKind.Bool:
-                return JsonValue.MakeBool(value.AsBool());
-
-            case BehaviorValueKind.Int:
-                return JsonValue.MakeNumber(value.AsInt());
-
-            case BehaviorValueKind.Float:
-                return JsonValue.MakeNumber(value.AsFloat());
-
-            case BehaviorValueKind.Text:
-                return JsonValue.MakeString(value.AsText());
-
-            case BehaviorValueKind.Asset:
-                return FieldJson.GuidJson(value.AsAsset());
-
-            case BehaviorValueKind.Float3:
-                return FieldJson.ValueJson(typeof(Float3), value.AsFloat3());
-
-            case BehaviorValueKind.Float4:
-                return FieldJson.ValueJson(typeof(Float4), value.AsFloat4());
-
-            case BehaviorValueKind.Entity:
+            EntityHandle entity = value.AsEntity();
+            if (scene.IsValid(entity))
             {
-                // Either form: a LIVE value read off a running instance carries the handle, an
-                // AUTHORED override carries the guid. One the scene no longer has is none.
-                EntityHandle entity = value.AsEntity();
-                if (scene.IsValid(entity))
-                {
-                    return FieldJson.GuidJson(scene.GetEntityId(entity));
-                }
-
-                Guid authored = value.AsAsset();
-                return (authored != Guid.Empty)
-                    ? FieldJson.GuidJson(authored)
-                    : JsonValue.MakeNull();
+                return FieldJson.GuidJson(scene.GetEntityId(entity));
             }
-
-            case BehaviorValueKind.None:
-                return JsonValue.MakeNull();
-
-            default:
-                return JsonValue.MakeString($"<{value.Kind}>");
         }
+
+        return BehaviorValueJson.Of(value);
     }
 }

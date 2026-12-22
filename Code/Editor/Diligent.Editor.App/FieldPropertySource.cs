@@ -84,7 +84,8 @@ public sealed class FieldPropertySource : IPropertySource
     private static readonly Dictionary<Type, GradientParts> GradientTypes = [];
 
     // The process's hint attributes: a field carrying one is hinted with its name.
-    private static readonly List<(Func<FieldInfo, bool> Carries, string Hint)> HintAttributes = [];
+    /// Each the hint a field carrying its attribute takes; empty for none.
+    private static readonly List<Func<FieldInfo, string>> HintAttributes = [];
 
     // THE TWO LAZY CACHES ARE CONCURRENT, where the three registries above are not. A registry
     // is filled once at startup by the thread that registers; these two are filled DURING a
@@ -197,7 +198,18 @@ public sealed class FieldPropertySource : IPropertySource
     /// that attribute says (a string naming a bone of a skeleton).
     public static void RegisterHintAttribute<T>(string hint)
         where T : Attribute =>
-        HintAttributes.Add((field => field.GetCustomAttribute<T>() != null, hint));
+        HintAttributes.Add(field => (field.GetCustomAttribute<T>() != null) ? hint : string.Empty);
+
+    /// Hints a field carrying the attribute `T` with what `hint` makes of it (an attribute that
+    /// says which of several editors, a behaviour class's kind).
+    public static void RegisterHintAttribute<T>(Func<T, string> hint)
+        where T : Attribute
+    {
+        ArgumentNullException.ThrowIfNull(hint);
+        HintAttributes.Add(field => (field.GetCustomAttribute<T>() is T found)
+            ? hint(found)
+            : string.Empty);
+    }
 
     /// The values changed elsewhere (a gizmo's drag, an undo): what shows is read again.
     public void Refresh() => NotifyPropertiesChanged();
@@ -1536,11 +1548,11 @@ public sealed class FieldPropertySource : IPropertySource
                 }
             }
 
-            foreach ((Func<FieldInfo, bool> carries, string hint) in HintAttributes)
+            foreach (Func<FieldInfo, string> hintOf in HintAttributes)
             {
-                if ((info.Hint.Length == 0) && carries(field))
+                if (info.Hint.Length == 0)
                 {
-                    info.Hint = hint;
+                    info.Hint = hintOf(field);
                 }
             }
 

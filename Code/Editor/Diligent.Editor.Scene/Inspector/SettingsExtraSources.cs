@@ -4,6 +4,7 @@ using System.Globalization;
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
 using Diligent.Core.Serialization;
+using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Engine.Behavior;
 using Diligent.GUI;
@@ -31,6 +32,9 @@ public sealed class LevelScriptSource : IPropertySource
     private readonly ShownState m_shown = new ShownState();
 
     private ulong m_signature;
+
+    /// The row that picks the Level's class.
+    private const string ClassRow = "class";
 
     /// `edit` and `context` are borrowed and outlive it.
     public LevelScriptSource(SceneEditContext edit, EditorContext? context)
@@ -66,16 +70,32 @@ public sealed class LevelScriptSource : IPropertySource
     public override void GetProperties(ReadOnlySpan<char> parent, List<PropertyInfo> outInfos)
     {
         BehaviorClass? type = Class();
-        if (type == null)
-        {
-            return;
-        }
-
         if (parent.Length == 0)
         {
             SceneBehaviorSettings? settings = Settings();
-            BehaviorPropertyRows.Describe(type, (settings != null) ? [settings.Overrides] : [],
-                outInfos);
+            if (settings == null)
+            {
+                return;
+            }
+
+            outInfos.Add(new PropertyInfo
+            {
+                Name = ClassRow,
+                DisplayName = "Behavior",
+                Description = "The scene's own behaviour, of the classes the game's code declares",
+                Kind = PropertyKind.String,
+                Hint = BehaviorClassEditor.HintOf(BehaviorKind.Scene),
+            });
+            if (type != null)
+            {
+                BehaviorPropertyRows.Describe(type, [settings.Overrides], outInfos);
+            }
+
+            return;
+        }
+
+        if (type == null)
+        {
             return;
         }
 
@@ -91,6 +111,11 @@ public sealed class LevelScriptSource : IPropertySource
     {
         BehaviorClass? type = Class();
         SceneBehaviorSettings? settings = Settings();
+        if (path.SequenceEqual(ClassRow))
+        {
+            return (settings != null) ? new Variant(settings.BehaviorClass) : new Variant();
+        }
+
         if ((type == null) || (settings == null))
         {
             return new Variant();
@@ -122,6 +147,19 @@ public sealed class LevelScriptSource : IPropertySource
 
     public override void CommitEdit(ReadOnlySpan<char> path, PropertyWrite write)
     {
+        if (path.SequenceEqual(ClassRow))
+        {
+            string name = write.Value.AsString.Trim();
+            Mutate(settings =>
+            {
+                settings.BehaviorClass = name;
+
+                // Another class's properties.
+                settings.Overrides.Clear();
+            });
+            return;
+        }
+
         BehaviorClass? type = Class();
         if (type == null)
         {
@@ -205,10 +243,10 @@ public sealed class LevelScriptSource : IPropertySource
     private BehaviorClass? Class()
     {
         SceneBehaviorSettings? settings = Settings();
-        return (settings != null)
-            ? (m_context?.Behaviors ?? BehaviorClassCatalog.Shared).Find(settings.BehaviorClass)
-            : null;
+        return (settings != null) ? Catalog().Find(settings.BehaviorClass) : null;
     }
+
+    private BehaviorClassCatalog Catalog() => m_context?.Behaviors ?? BehaviorClassCatalog.Shared;
 
     private ulong Signature()
     {
@@ -217,6 +255,9 @@ public sealed class LevelScriptSource : IPropertySource
             (settings != null) ? (ulong)StringComparer.Ordinal.GetHashCode(settings.BehaviorClass) : 0);
         BehaviorClass? type = Class();
         hash = Mix(hash, (type != null) ? 1UL : 0UL);
+
+        // A rebuilt game offers other classes.
+        hash = Mix(hash, Catalog().Registry.Generation);
         return ((type != null) && (settings != null))
             ? BehaviorPropertyRows.MixVisible(hash, type, settings.Overrides)
             : hash;

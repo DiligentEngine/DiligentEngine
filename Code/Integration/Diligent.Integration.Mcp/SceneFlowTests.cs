@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Diligent.Behavior.Resource;
 using Diligent.Content;
 using Diligent.Editor.Mcp;
 using Diligent.Engine.Composition;
@@ -35,7 +36,7 @@ public class SceneFlowTests
             ProjectOwner owner = new ProjectOwner();
             ProjectOpenTools.Register(server, session, owner);
             ProjectInfoTool.Register(server, session);
-            SceneTools.Register(server, session);
+            SceneTools.Register(server, session, BehaviorClassCatalog.Shared);
             ProjectResources.Register(server, session);
             _ = CallOk(server, "project_create",
                 With(With(Obj(), "directory", dir), "name", "SceneFix"));
@@ -226,7 +227,7 @@ public class SceneFlowTests
             ProjectSession session = new ProjectSession();
             ProjectOwner owner = new ProjectOwner();
             ProjectOpenTools.Register(server, session, owner);
-            SceneTools.Register(server, session);
+            SceneTools.Register(server, session, BehaviorClassCatalog.Shared);
             _ = CallOk(server, "project_create",
                 With(With(Obj(), "directory", dir), "name", "Prefabs"));
             _ = CallOk(server, "project_open", With(Obj(), "directory", dir));

@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using System.Text;
+using Diligent.Behavior.Resource;
 using Diligent.Core;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
@@ -147,6 +148,10 @@ public sealed class SceneInspectorView
 
             // A bone name picked from the animator's skeleton.
             BoneNameEditor.Register(m_grid.Editors, m_edit);
+
+            // A behaviour's class, picked from the game's.
+            BehaviorClassEditor.Register(m_grid.Editors,
+                () => m_services.Context?.Behaviors ?? BehaviorClassCatalog.Shared);
 
             // The physics block's groups, a grid.
             CollisionMatrixEditor.Register(m_grid.Editors);

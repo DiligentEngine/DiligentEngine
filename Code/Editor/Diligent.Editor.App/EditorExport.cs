@@ -437,6 +437,10 @@ public sealed class EditorExport
 
         string dataRoot = m_services.DataRoot;
         string outRoot = Absolutize(CorePath.Join(project.Directory, ProjectLayout.DistDir));
+
+        // A behaviour naming a class the game does not declare exports, and does not run: said
+        // before the export, not found in the player.
+        _ = ProjectBehaviorClasses.Report(project, context, "Export");
         _ = m_services.Tasks!.Submit(all ? "Export All" : "Export",
             task =>
             {

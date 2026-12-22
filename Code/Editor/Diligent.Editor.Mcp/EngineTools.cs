@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Behavior;
+using Diligent.Behavior.Resource;
 using Diligent.Editor.Project;
 using Diligent.Engine.Composition;
 using Diligent.Engine.Project;
@@ -40,8 +41,8 @@ public static class EngineTools
 
     /// The pipeline's types and builders must already be registered: the asset tools read the two
     /// registries. The operations are how THIS host runs the cook, import and export behind their
-    /// tools (IProjectOperations). `behaviors` is the registry behavior_list answers from; the
-    /// process's shared one unless a host hands over its own.
+    /// tools (IProjectOperations). `behaviors` is the registry behavior_list and the scene and health
+    /// checks answer from; the process's shared one unless a host hands over its own.
     [RequiresUnreferencedCode(
         "The tool surface reads assets, settings and scenes by reflection; see open question 6.")]
     public static void Register(McpServer server, ProjectSession session, BuilderRegistry builders,
@@ -63,6 +64,9 @@ public static class EngineTools
         PipelineRegistration.RegisterReflectionCatalogs();
         ProjectReflection.RegisterAll();
 
+        BehaviorClassCatalog classes = (behaviors != null)
+            ? new BehaviorClassCatalog(behaviors)
+            : BehaviorClassCatalog.Shared;
         ReflectionTools.Register(server);
         ProjectInfoTool.Register(server, session, builders);
         PluginTools.Register(server, session, builders);
@@ -74,9 +78,9 @@ public static class EngineTools
         AssetDataTools.Register(server, session);
         SequenceTools.Register(server, session);
         AssetUsesTool.Register(server, session, builders);
-        ProjectHealthTool.Register(server, session, builders);
+        ProjectHealthTool.Register(server, session, builders, classes);
         LogTools.Register(server, logBuffer, paths.KnownIssues, session);
-        SceneTools.Register(server, session);
+        SceneTools.Register(server, session, classes);
         if (paths.ShippingDocsDir.Length > 0)
         {
             ShippingDocResources.Register(server, paths.ShippingDocsDir);
@@ -86,7 +90,7 @@ public static class EngineTools
         ShaderValidateTool.Register(server, paths.ShaderLibrary);
         GuiValidateTool.Register(server);
         MaterialShaderTool.Register(server, session, paths.ShaderLibrary);
-        BehaviorListTool.Register(server, behaviors ?? BehaviorRegistry.Shared);
+        BehaviorListTool.Register(server, classes);
 
         // save_list, save_read, save_write, save_delete.
         SaveTools.Register(server, session);

@@ -111,6 +111,9 @@ public sealed class ProjectSettingsDialog
         {
             ResourceRefEditor.Register(m_grid.Editors, refs);
 
+            // The run behaviour, picked from the game's classes.
+            BehaviorClassEditor.Register(m_grid.Editors, () => context.Behaviors);
+
             // The rows' pools again, with the slot among them.
             m_grid.Refresh();
         }

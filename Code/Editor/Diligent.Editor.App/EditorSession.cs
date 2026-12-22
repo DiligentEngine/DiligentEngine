@@ -1182,6 +1182,7 @@ public sealed class EditorSession : IDisposable
                 $"Editor: game behaviours: {m_gameBehaviors.Names.Count} class(es) registered");
             EnableOwnPackages(project, context);
             bool migrated = MigrateBehaviorReferences(project, context);
+            _ = ProjectBehaviorClasses.Report(project, context, "Project");
             if (refreshPages || migrated)
             {
                 RefreshOpenPages(context);
@@ -1225,9 +1226,6 @@ public sealed class EditorSession : IDisposable
         m_services.OnPluginsChanged?.Invoke();
     }
 
-    /// Every open page refreshed from its asset, as an outside change refreshes it: what it
-    /// shows of the project's own types resolves now that they are in. A page with unsaved
-    /// changes keeps them, and says so, as it does for an outside change.
     /// A project made when a behaviour class was an asset names its classes by their types from
     /// now on: possible only once the game's code is loaded, which is what knows them. True when a
     /// scene or prefab was rewritten, which an open page then reads again.
@@ -1252,6 +1250,9 @@ public sealed class EditorSession : IDisposable
         return report.SourcesRewritten != 0;
     }
 
+    /// Every open page refreshed from its asset, as an outside change refreshes it: what it
+    /// shows of the project's own types resolves now that they are in. A page with unsaved
+    /// changes keeps them, and says so, as it does for an outside change.
     private static void RefreshOpenPages(EditorContext context)
     {
         foreach (EditorPage page in context.OpenPages)

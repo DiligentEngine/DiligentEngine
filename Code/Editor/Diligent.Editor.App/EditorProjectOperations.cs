@@ -528,6 +528,11 @@ public sealed class EditorProjectOperations : IProjectOperations
         string dataRoot = m_seams.DataRoot;
         ExportPluginServices? hooks = m_seams.Context?.ExportHooks;
         Runtime.PluginHost? plugins = m_seams.Context?.Plugins;
+        if (m_seams.Context != null)
+        {
+            _ = ProjectBehaviorClasses.Report(project, m_seams.Context, "Export");
+        }
+
         _ = m_seams.Tasks!.Submit(string.Create(CultureInfo.InvariantCulture,
                 $"Export {shared.Preset.Name}"),
             task =>

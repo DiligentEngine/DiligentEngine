@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using Diligent.Behavior;
 using Diligent.Core;
 using Diligent.Core.Serialization;
 using Diligent.Runtime;
@@ -92,6 +93,7 @@ public sealed partial class ProjectSettings
     /// deriving from RunBehavior. Empty for none.
     [Setting("Run behavior", "Startup")]
     [SettingSummary("Run behavior")]
+    [BehaviorClass(BehaviorKind.Run)]
     [Appended(19)]
     public string RunBehaviorClass = string.Empty;
 
