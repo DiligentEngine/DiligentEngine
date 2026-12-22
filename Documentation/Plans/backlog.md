@@ -7,7 +7,8 @@
 ## In flight
 
 - **`performance-pass`** (18 commits, pushed): the draw and editor speed work from
-  `Specs/performance-pass.md`. Owed: a rebase onto master, the full battery, a force-push.
+  `Specs/performance-pass.md`. Rebased onto master and force-pushed 2026-12-21; the full
+  battery passed on it (230 projects, 9391 tests, 95 skipped, none failed).
 - **Owed on master:** the full battery after 658e2aaa (Linux loads the SDL3 it carries, which
   every SDL host does; the launcher was run with it and the Projects and ProjectManager suites
   passed).
