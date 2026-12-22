@@ -1,6 +1,7 @@
 # Code as files
 
-**Status:** APPROVED 2026-12-21 (the design and its three decisions); not built.
+**Status:** APPROVED 2026-12-21 (the design and its three decisions); BUILT 2026-12-22 on the
+`code-as-files` branch, not merged.
 
 ## The problem
 

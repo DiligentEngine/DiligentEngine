@@ -30,11 +30,15 @@ namespace Diligent.Editor.App;
 // not (all there already, a name taken there). It builds again when the database's shape moves,
 // however the change came, and when a cook moves the badges.
 //
-// Below Content, the project's code as it is on disk (CodeTree): a Code node, the game's code, and a
-// Plugins node, its local plugins, when it has that folder; folders and files in the tree itself, the
-// folders closed but the top ones. Enter or a double click opens a file where the Code Editor
-// preference says (an asset's file as that asset), and a code node's menu opens it, or in the other
-// editor, reveals it in the file manager or copies its path.
+// Beside Content, the project's code as it is on disk (CodeTree), browsed as Content is: a Code node,
+// the game's code, before Content and a Plugins node, its local plugins, after it, when it has that
+// folder (the top nodes by name). The tree holds the code folders only, closed but the top ones; a
+// folder chosen shows its folders then its files on the right, the breadcrumb following (Code >
+// Enemies). Enter or a double click enters a folder or opens a file where the Code Editor preference
+// says. A code row's menu opens it, or in the other editor, reveals it in the file manager or copies
+// its path; the empty area's reveals or copies the folder shown. The search looks in the folder shown
+// and under it, by name; the type filter is Content's and hides while code is shown. Code rows do not
+// drag, rename or delete.
 //
 // Its verbs are AssetOperations', the ones an agent's delete takes too: an asset's menu (open,
 // rename, duplicate, copy its guid or path, pin it, always export it; cook, rebuild or delete the
@@ -114,10 +118,16 @@ public sealed class AssetsView
 
     private const float TileHeight = 92.0f;
 
-    /// A group's row id has it; an asset's never does. The bit above it is kept clear on both.
+    /// A group's row id has it; an asset's never does.
     private const ulong GroupBit = 1UL << 62;
 
-    private const ulong IdBits = ~(GroupBit | (GroupBit << 1));
+    /// A code file's or folder's row id has it.
+    private const ulong CodeBit = 1UL << 63;
+
+    private const ulong IdBits = ~(GroupBit | CodeBit);
+
+    /// What starts a breadcrumb id of a code folder: no group's path does.
+    private const char CodeCrumb = '/';
 
     private readonly Node? m_content;
 
@@ -134,6 +144,13 @@ public sealed class AssetsView
     /// The code tree the tree was built from, and its version then.
     private CodeTree? m_codeTree;
     private int m_codeVersion;
+
+    /// The code folder shown on the right, by its path within the project (Code/Enemies); null while
+    /// a group of Content is. Found again in the code tree whenever it is reached.
+    private string? m_codeFolder;
+
+    /// The code tree's version the rows were collected at, while they are a code folder's.
+    private int m_rowsCodeVersion;
 
     /// The code folders shown open, by path; a top one is open when it first shows.
     private readonly HashSet<string> m_codeOpen = [];
@@ -207,6 +224,13 @@ public sealed class AssetsView
             // The user's choice only: a selection from code reports nothing.
             m_tree.SetOnSelectionChanged(index =>
             {
+                CodeEntry? code = TreeCodeAt(index);
+                if (code != null)
+                {
+                    _ = NavigateCode(code.Path);
+                    return;
+                }
+
                 long node = index.InternalId;
                 if ((node >= 0) && (node < m_treeGroups.Count))
                 {
@@ -214,24 +238,14 @@ public sealed class AssetsView
                 }
             });
 
-            // A code file opens.
-            m_tree.SetOnActivated(index =>
-            {
-                CodeEntry? entry = TreeCodeAt(index);
-                if ((entry != null) && !entry.IsFolder)
-                {
-                    OpenCode(entry.Path, false);
-                }
-            });
-
-            // The code node's menu, or the group it shows (a right press has selected the one under
+            // A code folder's menu, or the group it shows (a right press has selected the one under
             // it); Delete deletes the group.
             m_treeMenuListener = m_tree.AddEventListener(EventType.ContextMenu, e =>
             {
                 CodeEntry? code = SelectedTreeCode();
                 if (code != null)
                 {
-                    ShowCodeMenu(m_tree, ((MouseEvent)e).Position, code);
+                    ShowCodeMenu(m_tree, ((MouseEvent)e).Position, code, false);
                 }
                 else if ((m_services.Operations != null) && (m_current != null)
                     && Contains(m_current))
@@ -307,13 +321,24 @@ public sealed class AssetsView
         m_crumbs = Find<BreadcrumbBar>("assets-crumbs");
         if (m_crumbs != null)
         {
-            m_crumbs.SetOnNavigate(item => Navigate(GroupAt(item.Id)));
+            m_crumbs.SetOnNavigate(item =>
+            {
+                if (IsCodeCrumb(item.Id))
+                {
+                    _ = NavigateCode(item.Id[1..]);
+                }
+                else
+                {
+                    Navigate(GroupAt(item.Id));
+                }
+            });
 
-            // Assets dropped on a segment (the current one takes none) move up into that group.
+            // Assets dropped on a segment (the current one takes none) move up into that group; a
+            // code folder's takes none.
             m_crumbs.SetSegmentDropTypes(AssetDrag.PayloadType);
             m_crumbs.SetOnSegmentDrop((item, payload, effect) =>
             {
-                Group? group = GroupAt(item.Id);
+                Group? group = IsCodeCrumb(item.Id) ? null : GroupAt(item.Id);
                 if (group != null)
                 {
                     _ = Take(payload, group);
@@ -340,8 +365,12 @@ public sealed class AssetsView
     /// Its frame.
     public Node? Content => m_content;
 
-    /// The group it shows; null without a project.
+    /// The group it shows, or showed last before a code folder; null without a project.
     public Group? CurrentGroup => m_current;
+
+    /// The code folder it shows, by its path within the project (Code/Enemies); null while it shows
+    /// a group.
+    public string? CodeFolder => m_codeFolder;
 
     public string SearchText => m_search;
 
@@ -378,13 +407,19 @@ public sealed class AssetsView
 
     public string StateTitle => Find<Label>("assets-state-title")?.Text ?? string.Empty;
 
-    /// The rows are of the database as it is now.
+    /// The rows are of the database as it is now, and a code folder's of the code tree as it is.
     private bool RowsLive
     {
         get
         {
             ContentDatabase? db = Sources();
-            return (db == m_rowsDb) && ((db == null) || (db.Revision == m_rowsRevision));
+            if ((db != m_rowsDb) || ((db != null) && (db.Revision != m_rowsRevision)))
+            {
+                return false;
+            }
+
+            return (m_codeFolder == null)
+                || ((m_codeTree != null) && (m_codeTree.Version == m_rowsCodeVersion));
         }
     }
 
@@ -413,6 +448,11 @@ public sealed class AssetsView
         else if ((code != m_codeTree) || ((code != null) && (code.Version != m_codeVersion)))
         {
             BuildTree();
+            if (m_codeFolder != null)
+            {
+                // The folder shown, or the nearest one still there.
+                ShowCodeFolder(m_codeFolder);
+            }
         }
         else if (cooked != m_cookRevision)
         {
@@ -437,6 +477,7 @@ public sealed class AssetsView
             m_rows.Clear();
             m_db = db;
             m_current = null;
+            m_codeFolder = null;
             m_search = string.Empty;
             m_type = string.Empty;
             TextField? search = Find<TextField>("assets-search");
@@ -457,6 +498,12 @@ public sealed class AssetsView
         }
 
         BuildTree();
+        if (m_codeFolder != null)
+        {
+            ShowCodeFolder(m_codeFolder);
+            return;
+        }
+
         BuildRows();
     }
 
@@ -471,8 +518,29 @@ public sealed class AssetsView
         }
 
         m_current = group;
+        m_codeFolder = null;
         SelectTreeGroup(group!);
         BuildRows();
+    }
+
+    /// Shows the code folder at `path` (within the project: Code/Enemies): its folders then its
+    /// files (with a search, the files matching in it and under it: the search is kept), its tree
+    /// row selected and the folders around it open, the breadcrumb following. False when the code
+    /// tree has no such folder.
+    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    public bool NavigateCode(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        CodeEntry? folder = m_codeTree?.Find(path);
+        if ((folder == null) || !folder.IsFolder)
+        {
+            return false;
+        }
+
+        m_codeFolder = folder.Path;
+        SelectTreeCode(folder);
+        BuildRows();
+        return true;
     }
 
     /// Shows the asset `id` where it lives: its group (the search and the type filter cleared), it
@@ -558,9 +626,13 @@ public sealed class AssetsView
             return string.Empty;
         }
 
-        return (m_rows[row].Group != null)
-            ? m_rows[row].Group!.Name
-            : m_rows[row].Instance!.Name;
+        Row shown = m_rows[row];
+        if (shown.Group != null)
+        {
+            return shown.Group.Name;
+        }
+
+        return (shown.Code != null) ? shown.Code.Name : shown.Instance!.Name;
     }
 
     public Group? RowGroup(int row) =>
@@ -569,7 +641,12 @@ public sealed class AssetsView
     public Instance? RowAsset(int row) =>
         (RowsLive && (row >= 0) && (row < m_rows.Count)) ? m_rows[row].Instance : null;
 
-    /// Opens an asset's page, or enters a group (Enter, a double click).
+    /// A code row's file or folder; null for a group's or an asset's.
+    public CodeEntry? RowCode(int row) =>
+        (RowsLive && (row >= 0) && (row < m_rows.Count)) ? m_rows[row].Code : null;
+
+    /// Opens an asset's page or a code file, or enters a group or a code folder (Enter, a double
+    /// click).
     [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
     public void OpenRow(int row)
     {
@@ -579,9 +656,21 @@ public sealed class AssetsView
         }
 
         Group? group = m_rows[row].Group;
+        CodeEntry? code = m_rows[row].Code;
         if (group != null)
         {
             Navigate(group);
+        }
+        else if (code != null)
+        {
+            if (code.IsFolder)
+            {
+                _ = NavigateCode(code.Path);
+            }
+            else
+            {
+                OpenCode(code.Path, false);
+            }
         }
         else if ((m_rows[row].Instance != null) && (m_services.Open != null))
         {
@@ -717,6 +806,10 @@ public sealed class AssetsView
         }
     }
 
+    /// A code row's id: from its path, with the code bit.
+    private static ulong IdOf(CodeEntry code) =>
+        ((ulong)(uint)code.Path.GetHashCode(StringComparison.Ordinal) & IdBits) | CodeBit;
+
     /// A row's id: an asset's from its guid, a group's from its path, with the group bit.
     private static ulong IdOf(Group? group, Instance? instance)
     {
@@ -732,6 +825,9 @@ public sealed class AssetsView
         ulong high = System.Buffers.Binary.BinaryPrimitives.ReadUInt64LittleEndian(bytes[8..]);
         return (low ^ (high * 31)) & IdBits;
     }
+
+    /// Whether a breadcrumb id is a code folder's.
+    private static bool IsCodeCrumb(string id) => (id.Length > 0) && (id[0] == CodeCrumb);
 
     /// Where `group` is as the user reads it ("Content", "Content/Models/Town").
     private static string ShownPath(Group group) =>
@@ -839,7 +935,8 @@ public sealed class AssetsView
         return (m_search.Length == 0) || AssetFilter.Matches(instance, m_search);
     }
 
-    // The group tree: a node per group, the top one Content, all open.
+    // The tree: a node per group, the top one Content, all open; a node per code folder, the top ones
+    // Code and Plugins; the top nodes by name, so Code comes first.
     private void BuildTree()
     {
         if (m_tree == null)
@@ -867,14 +964,9 @@ public sealed class AssetsView
         m_groupModel.Clear();
         m_treeGroups.Clear();
         m_treeCode.Clear();
-        ContentDatabase? db = Sources();
-        if (db != null)
-        {
-            AddTreeGroup(db.RootGroup, TreeModel.Root);
-        }
-
         m_codeTree = m_services.Code?.Invoke();
         m_codeVersion = (m_codeTree != null) ? m_codeTree.Version : 0;
+        List<CodeEntry> tops = [];
         foreach (string folder in CodeTree.Folders)
         {
             CodeEntry? top = m_codeTree?.Root(folder);
@@ -885,8 +977,27 @@ public sealed class AssetsView
                     _ = m_codeOpen.Add(top.Path);
                 }
 
-                AddTreeCode(top, TreeModel.Root);
+                tops.Add(top);
             }
+        }
+
+        tops.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
+        ContentDatabase? db = Sources();
+        bool contentAdded = db == null;
+        foreach (CodeEntry top in tops)
+        {
+            if (!contentAdded && (string.CompareOrdinal(TopGroup, top.Name) < 0))
+            {
+                AddTreeGroup(db!.RootGroup, TreeModel.Root);
+                contentAdded = true;
+            }
+
+            AddTreeCode(top, TreeModel.Root);
+        }
+
+        if (!contentAdded)
+        {
+            AddTreeGroup(db!.RootGroup, TreeModel.Root);
         }
 
         // Every group is open; a code folder as it was.
@@ -897,7 +1008,8 @@ public sealed class AssetsView
                 (m_treeGroups[node] != null) || ((entry != null) && m_codeOpen.Contains(entry.Path)));
         }
 
-        if (m_current != null)
+        // A code folder shown is selected by whoever shows it, once it is found again.
+        if ((m_current != null) && (m_codeFolder == null))
         {
             SelectTreeGroup(m_current);
         }
@@ -916,6 +1028,7 @@ public sealed class AssetsView
         }
     }
 
+    /// A code folder and the folders in it; their files show on the right.
     private void AddTreeCode(CodeEntry entry, int parent)
     {
         int node = m_groupModel.AddNode(parent, entry.Name);
@@ -924,7 +1037,10 @@ public sealed class AssetsView
         m_treeCode[node] = entry;
         foreach (CodeEntry child in entry.Children)
         {
-            AddTreeCode(child, node);
+            if (child.IsFolder)
+            {
+                AddTreeCode(child, node);
+            }
         }
     }
 
@@ -954,6 +1070,80 @@ public sealed class AssetsView
             : "Editor/Icons/file.svg";
     }
 
+    /// The code folder `folder`'s tree row selected, the folders around it opened so it is an item;
+    /// from code, so no navigation follows.
+    private void SelectTreeCode(CodeEntry folder)
+    {
+        if (m_tree == null)
+        {
+            return;
+        }
+
+        for (CodeEntry? around = folder.Parent; around != null; around = around.Parent)
+        {
+            _ = m_codeOpen.Add(around.Path);
+        }
+
+        int found = -1;
+        for (int node = 0; node < m_treeCode.Count; node++)
+        {
+            CodeEntry? entry = m_treeCode[node];
+            if (entry == null)
+            {
+                continue;
+            }
+
+            if (m_codeOpen.Contains(entry.Path) && !m_tree.IsIdExpanded((ulong)node))
+            {
+                m_tree.SetIdExpanded((ulong)node, true);
+            }
+
+            if (string.Equals(entry.Path, folder.Path, StringComparison.Ordinal))
+            {
+                found = node;
+            }
+        }
+
+        for (int item = 0; (found >= 0) && (item < m_tree.GetItemCount()); item++)
+        {
+            if (m_tree.GetItemIndex(item).InternalId == found)
+            {
+                m_tree.SelectedItem = item;
+            }
+        }
+    }
+
+    /// The code folder at `path` shown again after the code tree changed, or the nearest folder
+    /// around it still there; with none, the group shown before it.
+    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    private void ShowCodeFolder(string path)
+    {
+        string at = path;
+        while (at.Length > 0)
+        {
+            if (NavigateCode(at))
+            {
+                return;
+            }
+
+            int slash = at.LastIndexOf('/');
+            at = (slash < 0) ? string.Empty : at[..slash];
+        }
+
+        m_codeFolder = null;
+        if ((m_current == null) || !Contains(m_current))
+        {
+            m_current = Sources()?.RootGroup;
+        }
+
+        if (m_current != null)
+        {
+            SelectTreeGroup(m_current);
+        }
+
+        BuildRows();
+    }
+
     /// Its tree row selected; from code, so no navigation follows.
     private void SelectTreeGroup(Group group)
     {
@@ -980,14 +1170,30 @@ public sealed class AssetsView
         }
     }
 
-    // The content: the group's subgroups, then its assets; a search's matches from every group; then
-    // the breadcrumb and the state.
+    // The content: the group's subgroups, then its assets; a search's matches from every group; a
+    // code folder's folders then files, or a search's matching files under it; then the breadcrumb
+    // and the state.
     [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
     private void BuildRows()
     {
         m_rows.Clear();
         ContentDatabase? db = Sources();
-        if ((db != null) && (m_current != null))
+        CodeEntry? folder = (m_codeFolder != null) ? m_codeTree?.Find(m_codeFolder) : null;
+        if (folder != null)
+        {
+            if (m_search.Length > 0)
+            {
+                CollectCodeMatches(folder);
+            }
+            else
+            {
+                foreach (CodeEntry child in folder.Children)
+                {
+                    m_rows.Add(new Row(child));
+                }
+            }
+        }
+        else if ((db != null) && (m_current != null))
         {
             if (m_search.Length > 0)
             {
@@ -1015,6 +1221,7 @@ public sealed class AssetsView
 
         m_rowsDb = db;
         m_rowsRevision = (db != null) ? db.Revision : 0;
+        m_rowsCodeVersion = (m_codeTree != null) ? m_codeTree.Version : 0;
         m_model.Reset();
 
         // A whole guid typed or pasted names one asset: it is selected, so Enter opens it.
@@ -1037,8 +1244,40 @@ public sealed class AssetsView
             clear.Visible = m_search.Length > 0;
         }
 
+        // The type filter is Content's, and only assets drag.
+        Button? types = Find<Button>("assets-types");
+        if (types != null)
+        {
+            types.Displayed = m_codeFolder == null;
+        }
+
+        if (m_list != null)
+        {
+            m_list.DragType = (m_codeFolder == null) ? AssetDrag.PayloadType : string.Empty;
+        }
+
         ShowCrumbs();
         ShowState();
+    }
+
+    /// The files under `folder` whose name holds the search (any case), folder by folder.
+    private void CollectCodeMatches(CodeEntry folder)
+    {
+        foreach (CodeEntry child in folder.Children)
+        {
+            if (!child.IsFolder && child.Name.Contains(m_search, StringComparison.OrdinalIgnoreCase))
+            {
+                m_rows.Add(new Row(child));
+            }
+        }
+
+        foreach (CodeEntry child in folder.Children)
+        {
+            if (child.IsFolder)
+            {
+                CollectCodeMatches(child);
+            }
+        }
     }
 
     private void CollectMatches(Group group)
@@ -1064,13 +1303,34 @@ public sealed class AssetsView
             return;
         }
 
+        List<BreadcrumbItem> items = [];
+        CodeEntry? folder = (m_codeFolder != null) ? m_codeTree?.Find(m_codeFolder) : null;
+        if (folder != null)
+        {
+            // Code > Enemies; assets are not dropped on code.
+            List<CodeEntry> folders = [];
+            for (CodeEntry? at = folder; at != null; at = at.Parent)
+            {
+                folders.Add(at);
+            }
+
+            for (int i = folders.Count; i > 0; i--)
+            {
+                CodeEntry entry = folders[i - 1];
+                items.Add(new BreadcrumbItem(CodeCrumb + entry.Path, entry.Name, entry.Path));
+            }
+
+            m_crumbs.SetSegmentDropTypes(string.Empty);
+            m_crumbs.SetItems(items);
+            return;
+        }
+
         List<Group> chain = [];
         for (Group? at = m_current; at != null; at = at.Parent)
         {
             chain.Add(at);
         }
 
-        List<BreadcrumbItem> items = [];
         for (int i = chain.Count; i > 0; i--)
         {
             Group group = chain[i - 1];
@@ -1078,6 +1338,7 @@ public sealed class AssetsView
                 (group.Parent == null) ? TopGroup : group.Name, ShownPath(group)));
         }
 
+        m_crumbs.SetSegmentDropTypes(AssetDrag.PayloadType);
         m_crumbs.SetItems(items);
     }
 
@@ -1108,6 +1369,21 @@ public sealed class AssetsView
         if (Sources() == null)
         {
             title = "No project is open";
+        }
+        else if (m_codeFolder != null)
+        {
+            if (m_search.Length > 0)
+            {
+                icon = "Editor/Icons/search.svg";
+                title = string.Create(CultureInfo.InvariantCulture,
+                    $"Nothing matches {m_search} in {m_codeFolder}");
+                verb = "Clear the search";
+            }
+            else
+            {
+                title = string.Create(CultureInfo.InvariantCulture,
+                    $"Nothing in {m_codeFolder} yet");
+            }
         }
         else if (m_search.Length > 0)
         {
@@ -1183,7 +1459,18 @@ public sealed class AssetsView
         Row row = m_rows[index];
         AssetCell.Shown shown = new AssetCell.Shown();
         StringBuilder kind = new StringBuilder();
-        if (row.Group != null)
+        if (row.Code != null)
+        {
+            // A file or folder on disk: its name and glyph; a search's match says where it is.
+            shown.Group = row.Code.IsFolder;
+            shown.Glyph = CodeIcon(row.Code);
+            shown.Name = row.Code.Name;
+            if ((m_search.Length > 0) && (row.Code.Parent != null))
+            {
+                _ = kind.Append("in ").Append(row.Code.Parent.Path);
+            }
+        }
+        else if (row.Group != null)
         {
             shown.Group = true;
             shown.Glyph = GroupIcons.Of(row.Group);
@@ -1404,6 +1691,11 @@ public sealed class AssetsView
             return RenameGroup(group, name);
         }
 
+        if (m_rows[row].Instance == null)
+        {
+            return false;
+        }
+
         StringBuilder why = new StringBuilder();
         if (ops.Rename(m_rows[row].Instance!.Id, name, why))
         {
@@ -1436,7 +1728,6 @@ public sealed class AssetsView
     private void Warn(string text) =>
         m_services.Context?.Notify(NoticeKind.Warning, text);
 
-    /// The group a tree node shows, while the tree is live; null otherwise.
     /// The code entry a tree index is; null for a group's, or none.
     private CodeEntry? TreeCodeAt(ModelIndex index)
     {
@@ -1454,13 +1745,20 @@ public sealed class AssetsView
         return (item < 0) ? null : TreeCodeAt(m_tree!.GetItemIndex(item));
     }
 
-    // A code node's: open a file (where the preference says, or in the other editor), reveal it in
-    // the file manager, copy its path within the project.
-    private void ShowCodeMenu(Node owner, Float2 at, CodeEntry entry)
+    // A code file's or folder's: open a file (where the preference says, or in the other editor) or
+    // a folder's row (`row`; the tree's and the one shown are open already), reveal it in the file
+    // manager, copy its path within the project.
+    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    private void ShowCodeMenu(Node owner, Float2 at, CodeEntry entry, bool row)
     {
         string path = entry.Path;
         Menu menu = NewMenu();
-        if (!entry.IsFolder && (m_services.OpenCode != null))
+        if (entry.IsFolder && row)
+        {
+            _ = menu.AddItem("Open", () => _ = NavigateCode(path));
+            menu.AddSeparator();
+        }
+        else if (!entry.IsFolder && (m_services.OpenCode != null))
         {
             _ = menu.AddItem("Open", () => OpenCode(path, false));
             if (m_services.CodeOpensOutside?.Invoke() == true)
@@ -1501,6 +1799,7 @@ public sealed class AssetsView
     private string OnDisk(string path) =>
         Diligent.Core.IO.Path.Join(m_services.Context?.Project?.Directory ?? string.Empty, path);
 
+    /// The group a tree node shows, while the tree is live; null otherwise.
     private Group? TreeGroupAt(ModelIndex index)
     {
         if (!TreeLive)
@@ -1550,10 +1849,23 @@ public sealed class AssetsView
         };
     }
 
-    /// A row's menu at `at` (world space, a pointer's), or the shown group's where no row is.
+    /// A row's menu at `at` (world space, a pointer's), or the shown group's or code folder's where
+    /// no row is.
     [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
     private void ShowMenuAt(Node owner, Float2 at, int row)
     {
+        if (m_codeFolder != null)
+        {
+            bool isRow = RowsLive && (row >= 0) && (row < m_rows.Count);
+            CodeEntry? code = isRow ? m_rows[row].Code : m_codeTree?.Find(m_codeFolder);
+            if (code != null)
+            {
+                ShowCodeMenu(owner, at, code, isRow);
+            }
+
+            return;
+        }
+
         if ((m_services.Operations == null) || (Sources() == null))
         {
             return;
@@ -2116,7 +2428,7 @@ public sealed class AssetsView
     private T? Find<T>(string id)
         where T : Node => m_content?.FindElement(id) as T;
 
-    /// A shown row: a subgroup's or an asset's, with the list's id for it.
+    /// A shown row: a subgroup's, an asset's or a code file's or folder's, with the list's id for it.
     private readonly struct Row
     {
         public Row(Group? group, Instance? instance)
@@ -2126,9 +2438,17 @@ public sealed class AssetsView
             Id = IdOf(group, instance);
         }
 
+        public Row(CodeEntry code)
+        {
+            Code = code;
+            Id = IdOf(code);
+        }
+
         public Group? Group { get; }
 
         public Instance? Instance { get; }
+
+        public CodeEntry? Code { get; }
 
         public ulong Id { get; }
     }
@@ -2177,10 +2497,11 @@ public sealed class AssetsView
             return new ModelIndex();
         }
 
-        /// A row's name is edited in place (F2, the menu's Rename): the asset or group renamed.
+        /// A row's name is edited in place (F2, the menu's Rename): the asset or group renamed. A
+        /// code row's is not.
         public override bool IsEditable(ModelIndex index) =>
             (m_view.m_services.Operations != null) && m_view.RowsLive && (index.Row >= 0)
-                && (index.Row < m_view.m_rows.Count);
+                && (index.Row < m_view.m_rows.Count) && (m_view.m_rows[index.Row].Code == null);
 
         /// False, the edit kept open, when the name is refused (said).
         public override bool SetData(ModelIndex index, Variant value) =>

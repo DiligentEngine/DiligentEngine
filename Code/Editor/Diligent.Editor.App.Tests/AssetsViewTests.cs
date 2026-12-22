@@ -1499,12 +1499,15 @@ public class AssetsViewTests
         bed.Root.AddChild(view.Content!);
     }
 
-    /// The project's code shows below Content: Code, and Plugins once the folder is there, the
-    /// folders and files in the tree, the top ones open and the rest as the user leaves them. A
-    /// file activated opens where the preference says; its menu opens it in the other editor,
-    /// reveals it and copies its path; Delete on a code node deletes no group.
+    /// The project's code is browsed as Content is: Code before Content and Plugins after it, once
+    /// the folder is there; the tree holds the code folders, the top ones open and the rest as the
+    /// user leaves them. A folder chosen shows its folders then its files, the breadcrumb following;
+    /// a folder's row enters it and a file's opens where the preference says. A file's menu opens it
+    /// in the other editor, reveals it and copies its path; a folder row's opens it; the empty area's
+    /// reveals the folder shown. The search looks under the folder shown; the type filter hides.
+    /// Code rows do not rename, delete or drag.
     [Fact]
-    public void TheProjectsCodeShowsBelowContentAndOpensFromTheTree()
+    public void TheProjectsCodeIsBrowsedAsContentIsCodeFirst()
     {
         using Bed bed = new Bed("scratch_assets_view_code");
         WriteFile(bed.Dir, "Code/Lantern/Plugin.xml");
@@ -1516,61 +1519,133 @@ public class AssetsViewTests
         view.Refresh();
         bed.Layout();
 
+        // Code, then Content; the folders only.
         TreeView shown = view.Tree!;
-        Assert.True(bed.TreeItem("Town") >= 0);
-        Assert.True(bed.TreeItem("Code") > bed.TreeItem("Town"));
+        Assert.Equal(0, bed.TreeItem("Code"));
+        Assert.True(bed.TreeItem("Content") > bed.TreeItem("Lantern"));
         Assert.Equal(-1, bed.TreeItem("Plugins"));
         int lantern = bed.TreeItem("Lantern");
         Assert.True(lantern >= 0);
-        Assert.Equal(-1, bed.TreeItem("Plugin.xml"));
         shown.ExpandItem(lantern);
         bed.Layout();
-        int manifest = bed.TreeItem("Plugin.xml");
-        Assert.True(manifest > bed.TreeItem("Lantern.Engine"), "folders first");
+        Assert.True(bed.TreeItem("Lantern.Engine") >= 0);
+        Assert.Equal(-1, bed.TreeItem("Plugin.xml"));
+        Assert.Equal(-1, bed.TreeItem("Lamp.cs"));
+        Assert.Null(view.CodeFolder);
 
+        // Code chosen in the tree: its folders then files on the right, the breadcrumb on it, no
+        // type filter.
+        bed.Click(bed.Middle(shown, bed.TreeItem("Code")));
+        Assert.Equal("Code", view.CodeFolder);
+        Assert.Equal("/Lantern", bed.Rows());
+        Assert.Equal(1, view.Crumbs!.ItemCount);
+        Assert.Equal("Code", view.Crumbs.ItemAt(0).Text);
+        Assert.False(bed.Part<Button>("assets-types")!.Displayed);
+
+        // A folder's row enters it, its tree row selected.
+        view.OpenRow(bed.RowOf("Lantern"));
+        Assert.Equal("Code/Lantern", view.CodeFolder);
+        Assert.Equal("/Lantern.Engine Plugin.xml", bed.Rows());
+        Assert.Equal(lantern, shown.SelectedItem);
+        Assert.Equal(2, view.Crumbs.ItemCount);
+        Assert.Equal("Lantern", view.Crumbs.ItemAt(1).Text);
+
+        // A file's row opens where the preference says.
         string onDisk = CorePath.Join(bed.Project.Directory, "Code/Lantern/Plugin.xml");
-        shown.ActivateItemFromAccess(manifest);
+        int manifest = bed.RowOf("Plugin.xml");
+        view.OpenRow(manifest);
         Assert.Equal([(onDisk, false)], bed.CodeOpened);
+        Assert.False(view.RowCode(manifest)!.IsFolder);
+        Assert.Null(view.RowAsset(manifest));
 
         // Its menu: the other editor (the desktop's program, the preference being the built-in
-        // page), the file manager at its folder, its path within the project.
-        bed.RightClick(bed.Middle(shown, manifest));
-        Menu? menu = view.OpenMenu;
+        // page), the file manager at its folder, its path within the project; no asset verbs.
+        Menu? menu = bed.MenuFor(manifest);
         Assert.NotNull(menu);
-        Assert.Null(MenuRows.ItemNamed(menu, "Delete Group..."));
+        Assert.Null(MenuRows.ItemNamed(menu, "Rename"));
+        Assert.Null(MenuRows.ItemNamed(menu, "Delete..."));
         Assert.Null(MenuRows.ItemNamed(menu, "Open in Built-in Editor"));
         Assert.True(MenuRows.ItemNamed(menu, "Open in Outside Editor")!.HandleActivate());
         Assert.Equal([onDisk], bed.PathsOpened);
-        bed.RightClick(bed.Middle(shown, manifest));
-        Assert.True(MenuRows.ItemNamed(view.OpenMenu!, "Reveal in File Manager")!.HandleActivate());
+        bed.Choose(manifest, "Reveal in File Manager");
         Assert.Equal(CorePath.Join(bed.Project.Directory, "Code/Lantern"), bed.PathsOpened[^1]);
-        bed.RightClick(bed.Middle(shown, manifest));
-        Assert.True(MenuRows.ItemNamed(view.OpenMenu!, "Copy Path")!.HandleActivate());
+        bed.Choose(manifest, "Copy Path");
         Assert.Equal("Code/Lantern/Plugin.xml", bed.Clipboard.Held);
 
         // An outside editor preferred: the menu offers the built-in one.
         bed.CodeOutside = true;
-        bed.RightClick(bed.Middle(shown, manifest));
-        Assert.Null(MenuRows.ItemNamed(view.OpenMenu!, "Open in Outside Editor"));
-        Assert.True(MenuRows.ItemNamed(view.OpenMenu!, "Open in Built-in Editor")!.HandleActivate());
+        Assert.Null(MenuRows.ItemNamed(bed.MenuFor(manifest)!, "Open in Outside Editor"));
+        bed.Choose(manifest, "Open in Built-in Editor");
         Assert.Equal((onDisk, true), bed.CodeOpened[^1]);
+
+        // The empty area's: the folder shown, revealed or its path copied; nothing made here.
+        Menu? area = bed.MenuFor(-1);
+        Assert.NotNull(area);
+        Assert.Null(MenuRows.ItemNamed(area, "New"));
+        Assert.Null(MenuRows.ItemNamed(area, "Open"));
+        bed.Choose(-1, "Copy Path");
+        Assert.Equal("Code/Lantern", bed.Clipboard.Held);
+
+        // A folder row's opens it.
+        bed.Choose(bed.RowOf("Lantern.Engine"), "Open");
+        Assert.Equal("Code/Lantern/Lantern.Engine", view.CodeFolder);
+        Assert.Equal("Lamp.cs", bed.Rows());
         view.OpenMenu?.Close();
         bed.Root.MutationQueue!.Drain();
 
-        // Delete with a code node selected deletes no group.
-        shown.SelectedItem = manifest;
-        Assert.True(shown.FocusElement());
+        // A code row is not renamed, deleted or dragged.
+        view.List!.SelectedItem = 0;
+        Assert.True(view.List.FocusElement());
+        _ = bed.Press(KeyCode.F2);
+        Assert.False(view.List.IsEditing);
         _ = bed.Press(KeyCode.Delete);
         Assert.Null(view.OpenConfirm);
+        EventDispatcher d = bed.Root.EventDispatcher;
+        d.Tick(1.0f);
+        Float2 from = bed.Middle(view.List, 0);
+        _ = d.InjectMouseMove(from);
+        _ = d.InjectMouseDown(from, MouseButton.Left);
+        _ = d.InjectMouseMove(new Float2(from.X + 40.0f, from.Y + 40.0f));
+        Assert.False(d.IsDragging);
+        _ = d.InjectMouseUp(new Float2(from.X + 40.0f, from.Y + 40.0f), MouseButton.Left);
 
-        // A change: Plugins shows, open, and Lantern stays as the user left it.
+        // The breadcrumb goes back up; the search looks under the folder shown, each match saying
+        // where it is.
+        Assert.True(view.Crumbs.Navigate(0));
+        Assert.Equal("Code", view.CodeFolder);
+        view.SetSearch("lamp");
+        Assert.Equal("Lamp.cs", bed.Rows());
+        Assert.Equal("in Code/Lantern/Lantern.Engine", bed.Cell(0)!.Kind);
+        view.SetSearch("nothing");
+        Assert.True(view.ShowsState);
+        Assert.Equal("Nothing matches nothing in Code", view.StateTitle);
+        view.SetSearch(string.Empty);
+
+        // Content chosen: its groups again, the type filter back.
+        bed.Click(bed.Middle(shown, bed.TreeItem("Content")));
+        Assert.Null(view.CodeFolder);
+        Assert.Same(bed.Top, view.CurrentGroup);
+        Assert.True(bed.Part<Button>("assets-types")!.Displayed);
+        Assert.Contains("/Models", bed.Rows(), StringComparison.Ordinal);
+
+        // A change: Plugins shows after Content, open, and Lantern stays as the user left it.
         WriteFile(bed.Dir, "Plugins/Weather/Plugin.xml");
         Assert.True(tree.Apply(["Plugins/Weather/Plugin.xml"]));
         view.Refresh();
         bed.Layout();
-        Assert.True(bed.TreeItem("Plugins") > bed.TreeItem("Code"));
+        Assert.True(bed.TreeItem("Plugins") > bed.TreeItem("Content"));
         Assert.True(bed.TreeItem("Weather") >= 0);
-        Assert.True(bed.TreeItem("Plugin.xml") >= 0, "Lantern still open");
+        Assert.True(bed.TreeItem("Lantern.Engine") >= 0, "Lantern still open");
+
+        // The folder shown gone from disk: the nearest one around it shows.
+        Assert.True(view.NavigateCode("Code/Lantern/Lantern.Engine"));
+        string lamp = CorePath.Join(bed.Dir, "Code/Lantern/Lantern.Engine/Lamp.cs");
+        Assert.True(FileSystem.RemoveDirectoryRecursive(new string(CorePath.Parent(lamp))));
+        Assert.True(tree.Apply(["Code/Lantern/Lantern.Engine/Lamp.cs"]));
+        view.Refresh();
+        Assert.Equal("Code/Lantern", view.CodeFolder);
+        Assert.Equal("Plugin.xml", bed.Rows());
+        Assert.False(view.NavigateCode("Code/Lantern/Plugin.xml"));
     }
 
     private static void WriteFile(string projectDirectory, string path)
@@ -1917,7 +1992,7 @@ public class AssetsViewTests
             Layout();
         }
 
-        /// The rows shown, a group's marked /.
+        /// The rows shown, a group's or a code folder's marked /.
         internal string Rows()
         {
             StringBuilder text = new StringBuilder();
@@ -1928,7 +2003,7 @@ public class AssetsViewTests
                     _ = text.Append(' ');
                 }
 
-                if (View.RowGroup(i) != null)
+                if ((View.RowGroup(i) != null) || (View.RowCode(i)?.IsFolder == true))
                 {
                     _ = text.Append('/');
                 }
