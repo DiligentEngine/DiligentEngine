@@ -160,8 +160,8 @@ public static class BehaviorReferenceMigration
         return null;
     }
 
-    /// `text` with its behaviour payloads of version 1 stamped 2 and the class ids `names` holds
-    /// replaced by the names; the same text when it has none.
+    /// `text` with its behaviour payloads of version 1 stamped 2, the class ids `names` holds
+    /// replaced by the names and the nil id by no name; the same text when it has none.
     public static string RewriteText(string text, IReadOnlyDictionary<Guid, string> names)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -179,11 +179,25 @@ public static class BehaviorReferenceMigration
                 : match.Value;
         });
 
+        // The nil id named no class, which a name says by being empty (written as the scene writer
+        // writes an empty string), as the reader of version 1 does: left as it was, it reads as a
+        // class asset's id the migration never reached.
         return ClassValue.Replace(stamped, match =>
-            (Guid.TryParse(match.Groups[2].Value, out Guid id)
-                && names.TryGetValue(id, out string? name))
+        {
+            if (!Guid.TryParse(match.Groups[2].Value, out Guid id))
+            {
+                return match.Value;
+            }
+
+            if (id == Guid.Empty)
+            {
+                return "<string name=\"class\"/>";
+            }
+
+            return names.TryGetValue(id, out string? name)
                 ? $"{match.Groups[1].Value}{name}{match.Groups[3].Value}"
-                : match.Value);
+                : match.Value;
+        });
     }
 
     /// The class a class asset's envelope names; empty when it names none or is not text.

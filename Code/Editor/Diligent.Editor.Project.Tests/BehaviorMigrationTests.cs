@@ -36,7 +36,8 @@ public sealed class BehaviorMigrationTests
         Assert.Contains("no class 'Ghost'", missing, StringComparison.Ordinal);
     }
 
-    /// Only a behaviour payload's version moves, and only the ids of known class assets change.
+    /// Only a behaviour payload's version moves, and only the ids of known class assets change; the
+    /// nil id, which named no class, comes to name none.
     [Fact]
     public void ABehaviourPayloadOfVersionOneIsStampedTwoAndItsKnownIdsNamed()
     {
@@ -49,6 +50,7 @@ public sealed class BehaviorMigrationTests
             <u32 name="version">1</u32>
             <string name="class">{orb}</string>
             <string name="class">{unknown}</string>
+            <string name="class">{Guid.Empty}</string>
             <u64 name="type">{other}</u64>
             <u32 name="version">1</u32>
             """);
@@ -64,6 +66,8 @@ public sealed class BehaviorMigrationTests
             StringComparison.Ordinal);
         Assert.Contains($"<string name=\"class\">{unknown}</string>", rewritten,
             StringComparison.Ordinal);
+        Assert.Contains("<string name=\"class\"/>", rewritten, StringComparison.Ordinal);
+        Assert.DoesNotContain(Guid.Empty.ToString(), rewritten, StringComparison.Ordinal);
     }
 
     /// A scene of version 1, its entity's behaviour and its Level naming class assets, and a
