@@ -1,7 +1,8 @@
 # The Code node in the Assets panel
 
-**Status:** APPROVED 2026-12-15; the open question decided 2026-12-21. Built 2026-12-21 on
-branch `code-node`; the user's look at the panel is owed before it merges.
+**Status:** BUILT 2026-12-21 and merged. Its layout (files in the tree) is replaced by
+`code-as-files.md`: the Code and Plugins nodes become a file system browser shown like Content,
+the Code node first.
 
 ## The problem
 

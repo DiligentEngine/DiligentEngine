@@ -6,16 +6,15 @@
 
 ## In flight
 
+- **`code-as-files`**: code is files, named where it is used by its full type name; the
+  behaviour class asset goes, and the Code browser is shown like Content, Code first
+  (`Specs/code-as-files.md`, approved 2026-12-21). Spec written; step 1 next.
 - **`performance-pass`** (18 commits, pushed): the draw and editor speed work from
   `Specs/performance-pass.md`. Rebased onto master and force-pushed 2026-12-21; the full
   battery passed on it (230 projects, 9391 tests, 95 skipped, none failed).
 - **Owed on master:** the full battery after 658e2aaa (Linux loads the SDL3 it carries, which
   every SDL host does; the launcher was run with it and the Projects and ProjectManager suites
   passed).
-
-- **The Code node** (`Specs/code-node.md`) on branch `code-node`, built: the game-package fix, the
-  code folders' tree, the panel's Code and Plugins nodes with their opening rule and menu. The
-  full battery passed (2026-12-21). Owed: the user's look at the panel, then the merge.
 
 ## Queued
 
