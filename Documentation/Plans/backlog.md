@@ -18,8 +18,9 @@
   old project's class assets are read as text by the migration. The samples are migrated and
   their authoring scripts name classes by type. The Assets panel browses Code and Plugins as it
   does Content, Code first. The full battery passed on it 2026-12-22 (230 projects, 9234
-  tests, 75 skipped, none failed). Owed before merging: a run of each sample's authoring
-  scripts in an editor.
+  tests, 75 skipped, none failed). Each sample's scripts that name a class were run in an
+  editor on a copy of the sample 2026-12-22: every class reference they wrote matches the
+  committed data.
 - **`performance-pass`** (18 commits, pushed): the draw and editor speed work from
   `Specs/performance-pass.md`. Rebased onto master and force-pushed 2026-12-21; the full
   battery passed on it (230 projects, 9391 tests, 95 skipped, none failed).
