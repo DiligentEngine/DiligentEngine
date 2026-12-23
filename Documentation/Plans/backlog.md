@@ -6,13 +6,10 @@
 
 ## In flight
 
-- **`performance-pass`** (18 commits, pushed): the draw and editor speed work from
-  `Specs/performance-pass.md`. Rebased onto master, after code as files, and force-pushed
-  2026-12-23; the full battery is owed on it (it passed before that rebase, 2026-12-21).
-  `performance-pass-before-rebase-2026-12-23` is its copy from before.
-- **Owed on master:** the full battery after 658e2aaa (Linux loads the SDL3 it carries, which
-  every SDL host does; the launcher was run with it and the Projects and ProjectManager suites
-  passed).
+- **Owed on master:** the full battery after the performance pass merged (2026-12-23; it passed
+  on its branch before that branch was rebased after code as files). It also covers 658e2aaa
+  (Linux loads the SDL3 it carries, which every SDL host does; the launcher was run with it and
+  the Projects and ProjectManager suites passed).
 
 ## Queued
 
@@ -36,9 +33,8 @@
   (the user owns the Sedulous account there; every package id needs the prefix, since eight
   binding ids are taken by others), or carrying the packages in the release as a local feed the
   launcher sets up. Then: test adding an unpacked editor from a folder; the spec's open questions
-  1 and 4 (package granularity, Windows and macOS hosts) and S8's own "Not yet" list. Merging
-  `performance-pass` waits until the release works end to end. Also left from S6:
-  `android-app.sh` exports one game at a time; the Steam Deck route.
+  1 and 4 (package granularity, Windows and macOS hosts) and S8's own "Not yet" list. Also left
+  from S6: `android-app.sh` exports one game at a time; the Steam Deck route.
 - **Web export documentation:** a web build turns reflection-based System.Text.Json off, so game
   code that calls `JsonSerializer` needs a source-generated `JsonSerializerContext` there (found by
   a game that crashed with JsonSerializerIsReflectionDisabled). No engine code is affected.

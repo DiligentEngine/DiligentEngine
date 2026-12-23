@@ -1,7 +1,7 @@
 # Performance pass
 
-**Status: the draws, the shader pack key and the UI renderer are built on the `performance-pass`
-branch, tested, not yet measured there.** The findings it started from, read or measured on 2026-12-15
+**Status: the draws, the shader pack key and the UI renderer are built and tested, merged to master
+2026-12-23; not yet measured there.** The findings it started from, read or measured on 2026-12-15
 and 2026-12-16, are kept below; their line numbers are from master at 3cd5e022 and their timings from
 the reference branches, not from this one.
 
