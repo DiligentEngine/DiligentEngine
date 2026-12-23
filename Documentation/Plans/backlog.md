@@ -6,21 +6,6 @@
 
 ## In flight
 
-- **`code-as-files`**: code is files, named where it is used by its full type name; the
-  behaviour class asset goes, and the Code browser is shown like Content, Code first
-  (`Specs/code-as-files.md`, approved 2026-12-21; pushed). Built: classes named and
-  described from their own registration; scenes, prefabs and the project name a class by its
-  type, and the editor migrates a project's class assets when the game's code loads; the
-  inspector and project settings pick a class from the game's of the slot's kind; a class the
-  game does not declare, or of the wrong kind, is reported with the nearest names when the code
-  loads, before an export, by scene_validate and by project_health; behavior_list gives each
-  class's kind and properties. The class asset type, its creator, cook and product are gone; an
-  old project's class assets are read as text by the migration. The samples are migrated and
-  their authoring scripts name classes by type. The Assets panel browses Code and Plugins as it
-  does Content, Code first. The full battery passed on it 2026-12-22 (230 projects, 9234
-  tests, 75 skipped, none failed). Each sample's scripts that name a class were run in an
-  editor on a copy of the sample 2026-12-22: every class reference they wrote matches the
-  committed data.
 - **`performance-pass`** (18 commits, pushed): the draw and editor speed work from
   `Specs/performance-pass.md`. Rebased onto master and force-pushed 2026-12-21; the full
   battery passed on it (230 projects, 9391 tests, 95 skipped, none failed).
