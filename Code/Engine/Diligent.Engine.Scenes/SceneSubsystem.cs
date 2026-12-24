@@ -72,13 +72,10 @@ public sealed class SceneSubsystem : Subsystem
     /// resolving the records preserved for that manager.
     ///
     /// THE HOST SUPPLIES IT, where the Beef wired SceneResolve.ResolveAllUnresolvedRecords in
-    /// here itself. That resolve remaps a prefab override's entity references by reflection and
-    /// so carries [RequiresUnreferencedCode], which cannot be propagated onto OnRegister because
-    /// OnRegister is an override; and this tree holds every library the NativeAOT player can
-    /// reach to the trim analyzer (Code/Directory.Build.props). So the reflecting call belongs to
-    /// the composition root, which is outside that set, and this subsystem only carries it down.
-    /// A host that leaves it null gets no record resolution for a contribution installed into a
-    /// live scene. The user's call, 2026-12-11; PORT_STATUS records it.
+    /// here itself, so this subsystem needs nothing of the scene's resource module: the
+    /// application that composes the scenes (DefaultApplication, for the player and the editor
+    /// alike) sets it. A host that leaves it null gets no record resolution for a contribution
+    /// installed into a live scene.
     ///
     /// Set it before or after registering: either order works, as with the composition.
     public Action<Scene>? LiveInstallHook

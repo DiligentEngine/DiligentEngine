@@ -489,6 +489,12 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
         // composition, which is the single source of truth.
         m_scenes.SetComposition(EngineSceneComposition.Build());
 
+        // A plugin's manager joining a scene that is already open takes the records the scene
+        // kept for its type: a project's own packages arrive after its scenes are read, and a
+        // reload brings them again, so without this a scene would keep a type's records beside
+        // its live components, and a restore would read the stale ones back over them.
+        m_scenes.LiveInstallHook = SceneResolve.ResolveAllUnresolvedRecords;
+
         // The run's scene group lives on the instance, so it is registered here to tick on the
         // context's lane.
         m_scenes.RegisterManager(m_instance.Scenes);

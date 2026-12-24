@@ -306,16 +306,6 @@ public sealed class EditorSession : IDisposable
         }
 
         context.SetProject(project);
-        // A plugin's manager joining a scene that is already open takes the records the scene
-        // kept for its type: the project's own packages arrive after its scenes are read, and a
-        // reload brings them again, so without this a scene would keep a type's records beside
-        // its live components, and a restore would read the stale ones back over them.
-        SceneSubsystem? liveScenes =
-            m_services.EmbeddedHost?.Subsystems.GetSubsystem<SceneSubsystem>();
-        if (liveScenes != null)
-        {
-            liveScenes.LiveInstallHook = SceneResolve.ResolveAllUnresolvedRecords;
-        }
 
         // The plugins the editor links now; the project's own packages once their code has
         // built, off the frame, so the project opens without waiting for a compiler.
