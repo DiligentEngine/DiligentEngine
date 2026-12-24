@@ -6,8 +6,9 @@ using Xunit;
 namespace Diligent.Core.Generators.Tests;
 
 /// The field accessors the generator writes: for which types (a manager's component, a [Reflect]
-/// type, the structs they hold, and nothing else), and that a get and a set through them reach
-/// the field, a struct's in its box.
+/// type, a type using an attribute marked [NeedsAccessors], the structs they hold, and nothing
+/// else), that a get and a set through them reach the field, a struct's in its box, and that the
+/// field's and the type's attributes come with their values.
 public class MemberAccessGeneratorTests
 {
     private const string Preamble = """
@@ -67,6 +68,44 @@ public class MemberAccessGeneratorTests
             {
                 public static object Make() => new Diligent.Scenes.ComponentManager<Direct>();
             }
+
+            [NeedsAccessors]
+            public sealed class OfferedAttribute : Attribute
+            {
+                public OfferedAttribute(string label) => Label = label;
+
+                public OfferedAttribute(string label, string? group)
+                {
+                    Label = label;
+                    Group = group;
+                }
+
+                public string Label { get; }
+
+                public string? Group { get; }
+
+                public float Least { get; set; }
+            }
+
+            public sealed class TaggedAttribute : Attribute
+            {
+                public TaggedAttribute(string name, Type kind)
+                {
+                    Name = name;
+                    Kind = kind;
+                }
+
+                public string Name { get; }
+
+                public Type Kind { get; }
+            }
+
+            [Tagged("block", typeof(Inner))]
+            public sealed class Offered
+            {
+                [Offered("Title", null, Least = 2.5f)]
+                public string? Title;
+            }
         }
         """;
 
@@ -83,6 +122,9 @@ public class MemberAccessGeneratorTests
 
         // A manager named in code, not derived, names its component too.
         Assert.Contains("typeof(global::Probe.Direct)", text, StringComparison.Ordinal);
+
+        // A type with a field carrying an attribute marked [NeedsAccessors] has them, unmarked.
+        Assert.Contains("typeof(global::Probe.Offered)", text, StringComparison.Ordinal);
 
         // A type nothing manages or marks, and a private field, have none.
         Assert.DoesNotContain("Unused", text, StringComparison.Ordinal);
@@ -123,5 +165,36 @@ public class MemberAccessGeneratorTests
         object block = Activator.CreateInstance(settings)!;
         Assert.True(FieldAccessors.Find(settings, "Title")!.SetBoxed(block, "Night"));
         Assert.Equal("Night", settings.GetField("Title")!.GetValue(block));
+    }
+
+    [Fact]
+    public void AFieldsAndATypesAttributesComeWithTheirValues()
+    {
+        Assembly probe = GeneratorHarness.Load(new MemberAccessGenerator(), Preamble);
+        Type offered = probe.GetType("Probe.Offered")!;
+        Type offeredAttribute = probe.GetType("Probe.OfferedAttribute")!;
+        Type tagged = probe.GetType("Probe.TaggedAttribute")!;
+
+        // Its constructor's arguments, a null among them, and a named argument.
+        FieldAccessor title = FieldAccessors.Find(offered, "Title")!;
+        object made = typeof(FieldAccessor).GetMethod(nameof(FieldAccessor.Get))!
+            .MakeGenericMethod(offeredAttribute).Invoke(title, null)!;
+        Assert.Equal("Title", offeredAttribute.GetProperty("Label")!.GetValue(made));
+        Assert.Null(offeredAttribute.GetProperty("Group")!.GetValue(made));
+        Assert.Equal(2.5f, offeredAttribute.GetProperty("Least")!.GetValue(made));
+
+        // The type's own, a type argument among them.
+        Attribute? own = null;
+        foreach (Attribute attribute in TypeAttributeTable.Of(offered))
+        {
+            if (attribute.GetType() == tagged)
+            {
+                own = attribute;
+            }
+        }
+
+        Assert.NotNull(own);
+        Assert.Equal("block", tagged.GetProperty("Name")!.GetValue(own));
+        Assert.Equal(probe.GetType("Probe.Inner"), tagged.GetProperty("Kind")!.GetValue(own));
     }
 }

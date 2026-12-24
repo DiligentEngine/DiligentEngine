@@ -2,13 +2,16 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Diligent.Core.Generators;
 
 /// Emits field accessors, a get and a set per public instance field, for the types a project's
-/// code reads or writes by NAME: a property track's path, a replicated field. Registered with
-/// FieldAccessors from a module initializer.
+/// code reads or writes by NAME: a property track's path, a replicated field, a setting. Each
+/// field's attributes are made by the generated code, with their values, and so are the type's
+/// own (TypeAttributeTable): what a consumer would otherwise read with GetCustomAttribute. Registered
+/// with FieldAccessors and TypeAttributeTable from a module initializer.
 ///
 /// THE OTHER HALF OF OPEN QUESTION 6's ACCESSORS. Those consumers resolved a name with
 /// Type.GetField and read and wrote through FieldInfo; under NativeAOT the trimmer strips the
@@ -17,14 +20,18 @@ namespace Diligent.Core.Generators;
 ///
 /// WHICH TYPES, without asking anyone to mark them: every component, found as the T of each
 /// ComponentManager&lt;T&gt; the project derives a manager from or names in code; every [Reflect] type the project
-/// declares, the opt in for anything else (a settings block, Transform); and every struct one of
-/// those holds in a public field, so a path can walk into it. A type two projects both reach is
+/// declares, the opt in for anything else (Transform); every type the project declares that
+/// carries, or has a public field carrying, an attribute marked [NeedsAccessors] (a settings
+/// block's [Setting], an id reference's [IdReference]); and every struct one of those holds in a
+/// public field, so a path can walk into it. A type two projects both reach is
 /// registered by whichever loads first, the same either way.
 [Generator(LanguageNames.CSharp)]
 public sealed class MemberAccessGenerator : IIncrementalGenerator
 {
     private const string AccessorsTypeName = "Diligent.Core.Reflection.FieldAccessors";
     private const string ReflectAttributeName = "Diligent.Core.Reflection.ReflectAttribute";
+    private const string NeedsAccessorsAttributeName =
+        "Diligent.Core.Reflection.NeedsAccessorsAttribute";
 
     private const string Reflection = "global::Diligent.Core.Reflection";
 
@@ -64,6 +71,12 @@ public sealed class MemberAccessGenerator : IIncrementalGenerator
 
             if (type.GetAttributes().Any(a =>
                 a.AttributeClass?.ToDisplayString() == ReflectAttributeName))
+            {
+                Add(type);
+            }
+
+            if (type.GetAttributes().Any(NeedsAccessors)
+                || PublicFields(type).Any(field => field.GetAttributes().Any(NeedsAccessors)))
             {
                 Add(type);
             }
@@ -173,10 +186,17 @@ public sealed class MemberAccessGenerator : IIncrementalGenerator
                     _ = source.AppendLine(
                         $"            new {Reflection}.{kind}<{owner}, {fieldType}>(\"{name}\", "
                         + $"static (ref {owner} owner) => owner.@{name}, {set}, "
-                        + $"{AttributesOf(field)}),");
+                        + $"{AttributesOf(field.GetAttributes())}),");
                 }
 
                 _ = source.AppendLine("        ]);");
+
+                string own = AttributesOf(type.GetAttributes());
+                if (own != NoAttributes)
+                {
+                    _ = source.AppendLine(
+                        $"        {Reflection}.TypeAttributeTable.Register(typeof({owner}), {own});");
+                }
             }
 
             _ = source.AppendLine("    }");
@@ -184,23 +204,121 @@ public sealed class MemberAccessGenerator : IIncrementalGenerator
             return source.ToString();
         }
 
-        string AttributesOf(IFieldSymbol field)
+        string AttributesOf(IEnumerable<AttributeData> attributes)
         {
-            List<string> named = [];
-            foreach (AttributeData attribute in field.GetAttributes())
+            List<string> made = [];
+            foreach (AttributeData attribute in attributes)
             {
-                if ((attribute.AttributeClass is INamedTypeSymbol type) && !type.IsGenericType
-                    && Nameable(type))
+                string? construction = Construct(attribute);
+                if (construction != null)
                 {
-                    named.Add($"typeof({type.ToDisplayString(Qualified)})");
+                    made.Add(construction);
                 }
             }
 
-            return (named.Count == 0)
-                ? "global::System.Type.EmptyTypes"
-                : $"[{string.Join(", ", named)}]";
+            return (made.Count == 0) ? NoAttributes : $"[{string.Join(", ", made)}]";
+        }
+
+        // The attribute as an expression that makes it: its constructor with its arguments, then
+        // its named arguments. Null for one generated code cannot make (a generic or inaccessible
+        // attribute, one whose class or constructor is obsolete or experimental, an argument
+        // that did not bind), which the consumers then do not see, as they did not see its type.
+        string? Construct(AttributeData attribute)
+        {
+            if ((attribute.AttributeClass is not INamedTypeSymbol type) || type.IsGenericType
+                || !Nameable(type) || Flagged(type)
+                || (attribute.AttributeConstructor is not IMethodSymbol constructor)
+                || !compilation.IsSymbolAccessibleWithin(constructor, compilation.Assembly)
+                || Flagged(constructor))
+            {
+                return null;
+            }
+
+            List<string> arguments = [];
+            for (int i = 0; i < attribute.ConstructorArguments.Length; i++)
+            {
+                string? value = Literal(attribute.ConstructorArguments[i],
+                    constructor.Parameters[i].Type);
+                if (value == null)
+                {
+                    return null;
+                }
+
+                arguments.Add(value);
+            }
+
+            List<string> named = [];
+            foreach (KeyValuePair<string, TypedConstant> argument in attribute.NamedArguments)
+            {
+                ISymbol? member = type.GetMembers(argument.Key).FirstOrDefault();
+                ITypeSymbol? memberType = member switch
+                {
+                    IPropertySymbol property => property.Type,
+                    IFieldSymbol field => field.Type,
+                    _ => null,
+                };
+                string? value = (memberType == null) ? null : Literal(argument.Value, memberType);
+                if (value == null)
+                {
+                    return null;
+                }
+
+                named.Add($"{argument.Key} = {value}");
+            }
+
+            string made = $"new {type.ToDisplayString(Qualified)}({string.Join(", ", arguments)})";
+            return (named.Count == 0) ? made : $"{made} {{ {string.Join(", ", named)} }}";
+        }
+
+        // Each value cast to its own type, since the compiler writes a float as a double's
+        // literal (0.5); a null takes its parameter's, so an overloaded constructor is not
+        // ambiguous; an array is written element by element.
+        string? Literal(TypedConstant constant, ITypeSymbol parameter)
+        {
+            if (constant.Kind == TypedConstantKind.Error)
+            {
+                return null;
+            }
+
+            if (constant.IsNull)
+            {
+                return $"({parameter.ToDisplayString(Qualified)})null";
+            }
+
+            if ((constant.Kind == TypedConstantKind.Array)
+                && (constant.Type is IArrayTypeSymbol array))
+            {
+                List<string> elements = [];
+                foreach (TypedConstant element in constant.Values)
+                {
+                    string? value = Literal(element, array.ElementType);
+                    if (value == null)
+                    {
+                        return null;
+                    }
+
+                    elements.Add(value);
+                }
+
+                return $"new {array.ElementType.ToDisplayString(Qualified)}[] {{ "
+                    + $"{string.Join(", ", elements)} }}";
+            }
+
+            ITypeSymbol own = constant.Type ?? parameter;
+            return $"({own.ToDisplayString(Qualified)})({constant.ToCSharpString()})";
         }
     }
+
+    private const string NoAttributes = "global::System.Array.Empty<global::System.Attribute>()";
+
+    private static bool NeedsAccessors(AttributeData attribute) =>
+        attribute.AttributeClass?.GetAttributes().Any(a =>
+            a.AttributeClass?.ToDisplayString() == NeedsAccessorsAttributeName) == true;
+
+    /// Obsolete or experimental: making it would warn, and warnings fail the build.
+    private static bool Flagged(ISymbol symbol) =>
+        symbol.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() is
+            "System.ObsoleteAttribute" or "System.Diagnostics.CodeAnalysis.ExperimentalAttribute");
 
     private static void CollectTypes(INamespaceOrTypeSymbol container, List<INamedTypeSymbol> outTypes)
     {

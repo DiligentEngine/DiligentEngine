@@ -10,13 +10,14 @@ public delegate TField FieldGetter<TOwner, TField>(ref TOwner owner);
 public delegate void FieldSetter<TOwner, TField>(ref TOwner owner, TField value);
 
 /// One public instance field of a type, read and written by generated code: its name, its type,
-/// the attributes it carries, and a get and set over a boxed owner (a struct in its box, which
-/// the caller stores back; an object as itself).
+/// the attributes it carries (made by the generated code, so their values are there without
+/// reflection), and a get and set over a boxed owner (a struct in its box, which the caller
+/// stores back; an object as itself).
 public abstract class FieldAccessor
 {
-    private readonly Type[] m_attributes;
+    private readonly Attribute[] m_attributes;
 
-    protected FieldAccessor(string name, Type fieldType, Type[] attributes)
+    protected FieldAccessor(string name, Type fieldType, Attribute[] attributes)
     {
         Name = name;
         FieldType = fieldType;
@@ -31,9 +32,34 @@ public abstract class FieldAccessor
     public abstract bool CanWrite { get; }
 
     /// Whether the field carries an attribute of exactly this type.
-    public bool Has(Type attribute) => Array.IndexOf(m_attributes, attribute) >= 0;
+    public bool Has(Type attribute)
+    {
+        foreach (Attribute carried in m_attributes)
+        {
+            if (carried.GetType() == attribute)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     public bool Has<TAttribute>() where TAttribute : Attribute => Has(typeof(TAttribute));
+
+    /// The field's attribute of exactly this type, or null.
+    public TAttribute? Get<TAttribute>() where TAttribute : Attribute
+    {
+        foreach (Attribute carried in m_attributes)
+        {
+            if (carried.GetType() == typeof(TAttribute))
+            {
+                return (TAttribute)carried;
+            }
+        }
+
+        return null;
+    }
 
     /// The field's value, boxed, from a boxed owner.
     public abstract object? GetBoxed(object owner);
@@ -51,7 +77,7 @@ public sealed class StructField<TOwner, TField> : FieldAccessor
     private readonly FieldSetter<TOwner, TField>? m_set;
 
     public StructField(string name, FieldGetter<TOwner, TField> get,
-        FieldSetter<TOwner, TField>? set, Type[] attributes)
+        FieldSetter<TOwner, TField>? set, Attribute[] attributes)
         : base(name, typeof(TField), attributes)
     {
         m_get = get;
@@ -82,7 +108,7 @@ public sealed class ClassField<TOwner, TField> : FieldAccessor
     private readonly FieldSetter<TOwner, TField>? m_set;
 
     public ClassField(string name, FieldGetter<TOwner, TField> get,
-        FieldSetter<TOwner, TField>? set, Type[] attributes)
+        FieldSetter<TOwner, TField>? set, Attribute[] attributes)
         : base(name, typeof(TField), attributes)
     {
         m_get = get;
@@ -115,7 +141,8 @@ public sealed class ClassField<TOwner, TField> : FieldAccessor
 /// reflection, which under NativeAOT finds no fields once the trimmer has stripped them.
 ///
 /// A type has them when it is a component (some ComponentManager&lt;T&gt; names it), when it
-/// carries [Reflect], or when it is a struct one of those holds in a public field. Registered
+/// carries [Reflect], when it or one of its public fields carries an attribute marked
+/// [NeedsAccessors], or when it is a struct one of those holds in a public field. Registered
 /// from each assembly's module initializer; the first registration of a type stands, since two
 /// projects that both reach a struct describe it the same way.
 public static class FieldAccessors
