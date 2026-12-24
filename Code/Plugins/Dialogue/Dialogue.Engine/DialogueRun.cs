@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using Diligent.Animation;
 using Diligent.Audio.Resource;
@@ -310,8 +309,6 @@ public sealed class DialogueRunHost : IDialogueHost
         return name.ToString();
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A staged sequence drives its targets by reflection, which the sequence system's own note explains; a game with dialogue in it is not trimmed.")]
     public uint Stage(DialogueStep staged, DialogueCastResource? cast)
     {
         ArgumentNullException.ThrowIfNull(staged);
@@ -641,8 +638,6 @@ public sealed class DialogueRunHost : IDialogueHost
         }
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "See Stage: the sequence it plays binds its targets by reflection.")]
     private uint StageSequence(Scene scene, DialogueStep staged, DialogueCastResource? cast)
     {
         SequenceSystem? system = scene.GetSystem<SequenceSystem>();

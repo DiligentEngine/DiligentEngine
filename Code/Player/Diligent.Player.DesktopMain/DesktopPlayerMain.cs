@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
@@ -34,14 +33,10 @@ public static class DesktopPlayerMain
 {
     private const string DevProjectFallback = "EditorProject";
 
-    [RequiresUnreferencedCode(
-        "The player's content binds by reflection; see open question 6.")]
     public static int Run(string[] args) => Run(args, new PlayerMounts());
 
     /// Runs the player over the mounts the host made (BORROWED: the run takes the ones it uses, and
     /// leaves the rest to the caller). Each one given replaces finding it by path.
-    [RequiresUnreferencedCode(
-        "The player's content binds by reflection; see open question 6.")]
     public static int Run(string[] args, PlayerMounts mounts)
     {
         ArgumentNullException.ThrowIfNull(args);

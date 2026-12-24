@@ -51,10 +51,9 @@ public enum NetworkAuthority : byte
 /// so a typo is a compile error rather than a field that silently never replicates.
 ///
 /// The Beef carried `ReflectUser = .Type | .NonStaticFields` on it, because its reflection was
-/// opt-in and marking one field had to switch on field reflection for the containing type. C#
-/// reflection is not opt-in, so the attribute is only the mark; what the PLAYER needs is for the
-/// fields to survive trimming, which an attribute cannot ask for on its user's behalf (see open
-/// question 6).
+/// opt-in and marking one field had to switch on field reflection for the containing type. Here
+/// the attribute is only the mark: the layout reads it through the component's generated field
+/// accessors (ReplicatedLayout), which name each field, so the trimmer keeps them.
 [AttributeUsage(AttributeTargets.Field, Inherited = false, AllowMultiple = false)]
 public sealed class ReplicatedAttribute : Attribute
 {

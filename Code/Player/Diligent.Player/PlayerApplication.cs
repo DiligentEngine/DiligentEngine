@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
@@ -133,8 +132,6 @@ public class PlayerApplication : DefaultApplication
         }
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The project's content binds by reflection; see open question 6.")]
     public override void OnStartup(IApplicationHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -171,8 +168,6 @@ public class PlayerApplication : DefaultApplication
         }
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The startup scene and its resources bind by reflection; see open question 6.")]
     public override void OnLaunch(IApplicationHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -224,8 +219,6 @@ public class PlayerApplication : DefaultApplication
         }
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The boot load's scene resolves its resources by reflection; see open question 6.")]
     public override void OnUpdate(IApplicationHost host, float deltaTime)
     {
         base.OnUpdate(host, deltaTime);
@@ -454,8 +447,6 @@ public class PlayerApplication : DefaultApplication
 
     /// The manifest's run behaviour, by its class's name. None is fine; a class this build does not
     /// register is an error the run survives.
-    [RequiresUnreferencedCode(
-        "A behaviour's properties are reached by reflection; see open question 6.")]
     private void LoadAndStartRunBehavior()
     {
         if (m_settings.RunBehaviorClass.Length != 0)
@@ -758,8 +749,6 @@ public class PlayerApplication : DefaultApplication
     }
 
     /// Pushes the splash, then loads the scene BEHIND it, with the update driving both.
-    [RequiresUnreferencedCode(
-        "The scene's resolve and its prefabs walk components by reflection; see open question 6.")]
     private void BeginBootScene(IApplicationHost host, Instance instance)
     {
         m_bootScenePath = instance.GetPath();

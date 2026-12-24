@@ -426,10 +426,6 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
 
     // ==================== configuration ====================
 
-    /// IApplication declares no annotation, so this is suppressed rather than annotated: open
-    /// question 6, the trimming question the port is keeping in one place.
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Wires the runs' loads and spawns, which reflect; see open question 6.")]
     public virtual void Configure(IApplicationHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -557,8 +553,6 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
 
     /// An ADDITIONAL running game, which is what several games in flight at once needs, and what an
     /// in editor dedicated server is when headless.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Wires the run's loads and spawns, which reflect; see open question 6.")]
     public ApplicationRun? CreateInstance(bool headless = false)
     {
         if ((m_scenes == null) || (m_host == null))
@@ -616,8 +610,6 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
     /// Launches the game's run behaviour on the primary instance. The CALLER resolves where the
     /// class comes from, the manifest's startup behaviour for the player. A fault stops the
     /// behaviour, not the game.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A behaviour's properties and its scene's components are reached by reflection; see open question 6.")]
     public bool StartRunBehavior(string className) =>
         m_instance.StartRunBehavior(className, Resources);
 
@@ -625,9 +617,6 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
 
     // ==================== lifecycle ====================
 
-    /// As Configure: the interface declares no annotation, so this is suppressed. Open question 6.
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The scenes' resource walk and the factories' products reflect; see open question 6.")]
     public virtual void OnStartup(IApplicationHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -1139,8 +1128,6 @@ public partial class DefaultApplication : IApplication, ISceneObserver, IPluginD
     ///
     /// THE BEEF ALSO CONFIGURED THE SCRIPT HOST HERE, through the scripting subsystem's
     /// per-runtime configurator. The behaviour subsystem finds a run's host itself.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A load's scene resolves its resources and spawns its prefabs by reflection; see open question 6.")]
     private void WireInstanceRun(ApplicationRun instance, IApplicationHost host)
     {
         instance.SetSceneLoader(sceneId =>

@@ -27,8 +27,8 @@ public sealed class HeldProductFactory : IResourceFactory
 /// A component holding a reference, as a real one does.
 ///
 /// The Beef needed [Reflect(.NonStaticFields)] here, because its reflection was opt-in and the id
-/// walk would otherwise have found no fields. .NET reflects what is loaded, and the walk this test
-/// exercises is that reflected one (open question 6), so there is nothing to opt into.
+/// walk would otherwise have found no fields. The walk here is generated (ReferenceWalkGenerator)
+/// for every type holding a Ref, in this project as in any other, so there is nothing to opt into.
 public struct Skin
 {
     public Ref<HeldProduct> Texture;

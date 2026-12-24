@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Engine.Project;
@@ -51,8 +50,6 @@ public static class AndroidPlayerMain
 
     /// Runs the player on the activity's arguments: the app's storage for the user's files, the
     /// APK mounted, then the desktop's run.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The player's content binds by reflection; see open question 6.")]
     public static int Run(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);

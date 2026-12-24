@@ -25,12 +25,6 @@ public class PropertyAnimatorComponentManager
 
     public override bool IsSimulationOnly => true;
 
-    // A property animation writes a reflected property: that is what the feature IS, and the
-    // seam is open question 6. Tick and BuildBindings below say so with
-    // RequiresUnreferencedCode; this override cannot, since the base's OnUpdate does not, so the
-    // boundary stops here and says why.
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A property animator drives a property by reflection by design; see open question 6.")]
     public override void OnUpdate(ScenePhase phase, float deltaTime)
     {
         if ((phase != ScenePhase.PostUpdate) || (Scene == null))

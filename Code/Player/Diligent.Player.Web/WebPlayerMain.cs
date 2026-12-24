@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using Diligent.Core.Logging;
 using Diligent.Engine.Project;
 using Diligent.Graphics;
@@ -21,8 +20,6 @@ public sealed class WebPlayerApplication : PlayerApplication
     {
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The player's content binds by reflection; see open question 6.")]
     public override void OnUpdate(IApplicationHost host, float deltaTime)
     {
         base.OnUpdate(host, deltaTime);
@@ -56,8 +53,6 @@ public sealed class WebPlayerApplication : PlayerApplication
 /// the game is simply here.
 public static class WebPlayerMain
 {
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The player's content binds by reflection; see open question 6.")]
     public static int Run(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);

@@ -6,9 +6,9 @@ namespace Diligent.Scenes.Resource.Tests;
 /// One row of a cast table: a slot and the entity that fills it.
 ///
 /// The Beef needed [Reflect(.NonStaticFields)] on each of these, because its reflection was
-/// opt in and the remap walk would otherwise have found no fields. .NET reflects what is
-/// loaded, and the walk these fixtures exercise is that reflected one (open question 6), so
-/// there is nothing to opt into.
+/// opt in and the remap walk would otherwise have found no fields. The walk here is generated
+/// (ReferenceWalkGenerator) for every type holding an EntityRef, in this project as in any other,
+/// so there is nothing to opt into.
 public struct CastRow
 {
     public int Slot;

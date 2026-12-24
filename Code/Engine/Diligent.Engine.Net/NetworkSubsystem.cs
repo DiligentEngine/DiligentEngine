@@ -26,10 +26,6 @@ public sealed class NetworkSubsystem : Subsystem
     ///
     /// The endpoints are the runs': each run's network controller (its INetworkController service)
     /// holds its live endpoint, re-read every frame, so no endpoint is held across frames.
-    // The transport applies replication deltas, which write components by REFLECTION: the seam is
-    // open question 6, and the base's PostUpdate carries no annotation to inherit.
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Replication moves components by reflection by design; see open question 6.")]
     public override void PostUpdate(float deltaTime)
     {
         IRunManager? runs = Manager?.RunManager;

@@ -7,14 +7,14 @@ using Xunit;
 
 namespace Diligent.Net.Replication.Tests;
 
-/// NetworkId, the replicated field layout harvest, and the reflection driven codec.
+/// NetworkId, the replicated field layout harvest, and the codec over the generated field
+/// accessors.
 ///
-/// The central bet is that a component MARKS fields and the wire format is generated from
-/// reflection, with no hand written per component net code. These tests are what hold that bet
-/// honest.
+/// The central bet is that a component MARKS fields and the wire format follows from the marks,
+/// with no hand written per component net code. These tests are what hold that bet honest.
 ///
-/// Where the Beef passed a component's ADDRESS, these pass a BOX and store it back: see open
-/// question 6, which the property animation port settled the same way.
+/// Where the Beef passed a component's ADDRESS, these pass a BOX and store it back, as the
+/// property binding resolver does.
 public class ReplicationTests
 {
     private const float Epsilon = 0.0001f;

@@ -6,7 +6,6 @@ using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Scenes.Resource;
 
-using System.Diagnostics.CodeAnalysis;
 
 namespace Diligent.Engine.Composition;
 
@@ -80,8 +79,6 @@ public static class SceneExportSupport
     /// one placement) is a reference of the scene's. What the prefab itself names comes along too,
     /// which its own scan also finds. A prefab missing from `db` is skipped with the warning a
     /// scene load gives.
-    [RequiresUnreferencedCode(
-        "Respawns prefab instances and walks every manager's components by reflection; see open question 6.")]
     public static bool ScanSceneReferences(Instance instance, ContentDatabase db,
         List<Guid> outResources, List<Guid> outPrefabs)
     {

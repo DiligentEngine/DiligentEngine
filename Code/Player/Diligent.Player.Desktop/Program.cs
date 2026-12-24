@@ -13,10 +13,6 @@ namespace Diligent.Player.Desktop;
 /// its packages linked in.
 public static class Program
 {
-    /// The whole player binds content by reflection, which is what open question 6 is about: the
-    /// entry point is where that stops being propagated, since there is nothing above it.
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The player's content binds by reflection; see open question 6.")]
     public static int Main(string[] args)
     {
         // The plugins this player links, before the run reads the registry.

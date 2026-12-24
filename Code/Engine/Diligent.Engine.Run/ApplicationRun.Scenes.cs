@@ -65,8 +65,6 @@ public sealed partial class ApplicationRun
     /// The scene comes back active and fully resolved but NOT started: what happens to it next is
     /// the app's policy. Null if the load itself failed. The prefabs it places come from
     /// `resources`, each read once however many times it is placed.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A scene's resolve and its prefabs walk components by reflection; see open question 6.")]
     public Scene? LoadScene(Instance sceneInstance, ResourceManager resources)
     {
         ArgumentNullException.ThrowIfNull(sceneInstance);
@@ -100,8 +98,6 @@ public sealed partial class ApplicationRun
     /// The handle is polled for progress, which is what a loading screen reads, and the scene is
     /// activated once it completes. It never ticks or draws while it loads. The prefabs it places
     /// bind at once, as a spawn's do, since placing one needs its payload now.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A scene's resolve and its prefabs walk components by reflection; see open question 6.")]
     public SceneLoadHandle LoadSceneAsync(Instance sceneInstance, ResourceManager resources)
     {
         ArgumentNullException.ThrowIfNull(sceneInstance);

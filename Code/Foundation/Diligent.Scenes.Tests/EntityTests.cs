@@ -344,9 +344,9 @@ public class EntityTests
     /// An entity reference is reflected by its id, so tooling (an inspector taking it as a
     /// reference by that id) finds what it names.
     ///
-    /// The Beef went on to READ the field's value through reflection. The generated catalog
-    /// describes the type and does not yet carry accessors, so the read half waits on open
-    /// question 6; the shape half, which is what the inspector picks the editor by, is here.
+    /// The Beef went on to READ the field's value through reflection; here reading it is the
+    /// generated field accessors' work (FieldAccessors). This is the shape half, which is what the
+    /// inspector picks the editor by.
     [Fact]
     public void AnEntityReferenceIsReflectedByItsId()
     {

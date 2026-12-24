@@ -321,8 +321,6 @@ public sealed class NetworkManager : IDisposable
     /// reserved channel. Nothing is captured or sent here; that is the replication half.
     ///
     /// Pumped regardless of scene time, so connections stay alive while a scene is paused.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Applies replication deltas, which write components by reflection; see open question 6.")]
     public void UpdateTransport(float deltaMs, Action<NetEvent>? onEvent = null)
     {
         using (GlobalProfiler.ProfileScope("Net.Transport"))
@@ -403,8 +401,6 @@ public sealed class NetworkManager : IDisposable
     ///
     /// Gated on the fixed lane, so a paused or slowed scene replicates at its scaled rate and a
     /// paused simulation produces no deltas at all. Touches no socket: transport keeps that.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Captures replication deltas, which read components by reflection; see open question 6.")]
     public void UpdateReplication()
     {
         using (GlobalProfiler.ProfileScope("Net.Replication"))
@@ -449,8 +445,6 @@ public sealed class NetworkManager : IDisposable
 
     /// Both halves together, transport then replication. For tests and any single lane
     /// consumer; production drives the two on their own lanes.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Drives both halves, which reflect over components; see open question 6.")]
     public void Update(float deltaMs, Action<NetEvent>? onEvent = null)
     {
         UpdateTransport(deltaMs, onEvent);
