@@ -13,19 +13,13 @@
 
 ## Queued
 
-- **No reflection in the engine** (user 2026-12-20: the engine does not use C# reflection; it does
-  not hold under NativeAOT, whose trimmer strips what a reflected walk finds). Move what is left
-  onto the generated field accessors and registries, and drop the `RequiresUnreferencedCode`
-  annotations that go with it:
-  - Shipped code: `SettingFields.cs` (`GetFields`, `GetCustomAttribute` over a settings type),
-    `ReferenceShape.cs` and `SerializableComponentManager.cs` (`GetCustomAttribute` on a type),
-    and the "by reflection" annotations on `NetworkManager` (replication deltas),
-    `DefaultApplication`, `ApplicationRun.Scenes` and `SceneExportSupport` (resolve, prefab spawn):
-    check each against today's code, since some may predate the generated accessors.
-  - The editor: the field walks behind the inspector, the asset pages and the MCP tools
-    (`FieldPropertySource`, `ReflectedFields`, `FieldJson`, `ComponentFieldAccess`, the plugin
-    editor pages of Particles, Dialogue, Terrain, Physics and Audio, among others).
-  The animatable property walk (Add Track) was moved onto the accessors on 2026-12-20.
+- **No reflection in the editor and pipeline** (user 2026-12-20: the engine does not use C#
+  reflection; the engine and player were cleared 2026-12-23, `PORT_STATUS.md` question 6). What
+  is left carries a [RequiresUnreferencedCode] that names what it reaches: the editor's field
+  walks (`FieldPropertySource`, `FieldJson`, `SceneReference`, `ComponentFieldAccess`, the MCP
+  list writes), the type lookups by name and the importers' settings walk could move onto the
+  generated accessors; loading a game's behavior assemblies reflects by nature. Deciding how to
+  handle them is the user's.
 - **Shipping** (`Specs/shipping.md`): S8 releases from CI, built 2026-12-21; the first release,
   v0.1.0-dev.837, is out. On Windows the launcher installed its editor and made a project, whose
   code did not restore: the engine's packages are on GitHub Packages, which asks every user for a

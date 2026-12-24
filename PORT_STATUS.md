@@ -8857,6 +8857,22 @@ Still open, from `PortPlan.md`, and each one blocks something eventually:
    replicated layout and the interpolation buffer use. The generators run over every engine
    project. What still reflects is the editor's own (the inspector, `ReferenceShape`, the
    unbound-reference walk a pruned export makes), which is not trimmed.
+   THE ENGINE AND PLAYER REFLECT NOTHING, 2026-12-23. The accessors carry each field's and each
+   type's attributes as generated instances (`FieldAccessor.Get<T>()`, `TypeAttributeTable`), and
+   an attribute marked [NeedsAccessors] brings the types that use it in, so `SettingFields`,
+   `ReferenceShape` and the serializable pool read generated code; the record resolve, prefab
+   spawn and replication annotations had gone stale with the walks before them. No engine or
+   player member carries [RequiresUnreferencedCode] or an IL2026 suppression. The editor, the
+   pipeline and the tools were stripped and re-annotated from the analyzer's own errors, so each
+   mark now sits on a member that reaches reflection and names what it reaches; 604 marks became
+   415. Their roots are the editor's field walks (`FieldPropertySource`, `FieldJson`,
+   `SceneReference`, `ComponentFieldAccess`, `ImportDialog.CopyScalars`, the sequence and scene
+   MCP list writes, the profile values source, `PieRunTool.FieldValue`), the type lookups by name
+   (`EditorPage.FindTypeByFullName`, `FieldPropertySource.TypeNamed` and `CreatableTypes`,
+   `SettingsDialog.SourceTypeNamed`), the importers' settings walk (`ImportOptions.AppendSettings`)
+   and the behavior assemblies' loading (`BehaviorAssemblyHost`, `BehaviorAssemblyDescriber`,
+   `BehaviorLoadContext`). The last is reflection by nature: it loads a game's compiled code into
+   the editor. The rest could move onto the accessors as the engine's did.
 
 7. **Who gives a resource hold back? ANSWERED, 2026-12-07: the handle counts LIVING holds.**
    Found porting `Materials.Resource` and fixed the same day. Beef's `ResourceHold` was a
