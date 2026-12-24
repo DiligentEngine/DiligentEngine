@@ -426,7 +426,7 @@ public class AssetImportTests
     }
 
     /// A lid, or not.
-    private sealed class KitOptions : ImportOptions
+    internal sealed class KitOptions : ImportOptions
     {
         [DisplayName("With lid")]
         public bool WithLid;
@@ -458,7 +458,7 @@ public class AssetImportTests
     }
 
     /// One setting, so a reimport has something to take back.
-    private sealed class PaintOptions : ImportOptions
+    internal sealed class PaintOptions : ImportOptions
     {
         public bool Glossy;
     }
@@ -601,7 +601,7 @@ public class AssetImportTests
     }
 
     /// One setting, so a file with it is reviewed though it plans nothing.
-    private sealed class ToggledOptions : ImportOptions
+    internal sealed class ToggledOptions : ImportOptions
     {
         public bool Flip = true;
     }

@@ -225,11 +225,11 @@ public class ResourceCompositionTests
         Assert.Equal([typeof(TestSource), typeof(AuthoredRecord)], seen);
     }
 
-    private sealed class PlainProduct
+    internal sealed class PlainProduct
     {
     }
 
-    private sealed class GatedProduct
+    internal sealed class GatedProduct
     {
     }
 

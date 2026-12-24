@@ -1,14 +1,18 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Reflection;
 using Diligent.Core.Reflection;
+using Microsoft.CodeAnalysis;
 using Xunit;
 
 namespace Diligent.Core.Generators.Tests;
 
 /// The field accessors the generator writes: for which types (a manager's component, a [Reflect]
-/// type, a type using an attribute marked [NeedsAccessors], the structs they hold, and nothing
-/// else), that a get and a set through them reach the field, a struct's in its box, and that the
-/// field's and the type's attributes come with their values.
+/// type, a type using an attribute marked [NeedsAccessors], the types they hold and derive into,
+/// and nothing else), that a get and a set through them reach the field, a struct's in its box,
+/// that the field's and the type's attributes come with their values, and the inspector's members
+/// and the type table beside them.
 public class MemberAccessGeneratorTests
 {
     private const string Preamble = """
@@ -196,5 +200,264 @@ public class MemberAccessGeneratorTests
         Assert.NotNull(own);
         Assert.Equal("block", tagged.GetProperty("Name")!.GetValue(own));
         Assert.Equal(probe.GetType("Probe.Inner"), tagged.GetProperty("Kind")!.GetValue(own));
+    }
+
+    private const string Inspected = """
+        using System;
+        using System.Collections.Generic;
+        using Diligent.Core;
+        using Diligent.Core.Reflection;
+
+        namespace Probe
+        {
+            public struct Point
+            {
+                public float X;
+            }
+
+            public abstract class Module
+            {
+                public float Weight;
+            }
+
+            public sealed class Push : Module
+            {
+                public float Force;
+            }
+
+            public sealed class Pull : Module
+            {
+                public Pull(int strength) => Strength = strength;
+
+                public int Strength;
+            }
+
+            [Reflect]
+            public sealed class Emitter
+            {
+                public string? Name;
+
+                public List<Point> Points = [];
+
+                [InspectorField]
+                private readonly List<Module> m_modules = [];
+
+                [InspectorField]
+                private int m_budget = 3;
+
+                private int m_unshown;
+
+                public List<Module> Modules => m_modules;
+
+                public int Unshown => m_unshown;
+
+                [InspectorProperty("Budget", "SetBudget")]
+                [DisplayName("Budget")]
+                public int GetBudget() => m_budget;
+
+                public void SetBudget(int budget) => m_budget = budget * 2;
+
+                [InspectorProperty("Total")]
+                public int Total() => Points.Count;
+            }
+        }
+        """;
+
+    [Fact]
+    public void AnInspectorsMembersAreWrittenBesideThePublicFields()
+    {
+        Assembly probe = GeneratorHarness.Load(new MemberAccessGenerator(), Inspected);
+        Type emitter = probe.GetType("Probe.Emitter")!;
+        object made = TypeTable.Make(emitter)!;
+
+        // The public fields alone stay what FieldAccessors.Of answers.
+        List<string> publicNames = [];
+        foreach (FieldAccessor field in FieldAccessors.Of(emitter))
+        {
+            publicNames.Add(field.Name);
+        }
+
+        Assert.Equal(["Name", "Points"], publicNames);
+
+        // A private [InspectorField], through its UnsafeAccessor; one without the mark is not one.
+        FieldAccessor? budget = null;
+        FieldAccessor? modules = null;
+        foreach (FieldAccessor field in FieldAccessors.InspectorFieldsOf(emitter))
+        {
+            budget = (field.Name == "m_budget") ? field : budget;
+            modules = (field.Name == "m_modules") ? field : modules;
+            Assert.NotEqual("m_unshown", field.Name);
+        }
+
+        Assert.NotNull(budget);
+        Assert.Equal(3, (int)budget.GetBoxed(made)!);
+        Assert.True(budget.SetBoxed(made, 5));
+        Assert.Equal(5, (int)budget.GetBoxed(made)!);
+
+        // A readonly one is read and not replaced.
+        Assert.NotNull(modules);
+        Assert.False(modules.CanWrite);
+        Assert.Same(emitter.GetProperty("Modules")!.GetValue(made), modules.GetBoxed(made));
+
+        // An [InspectorProperty] by its name: the getter, the named setter, the getter's attributes;
+        // read only without a setter.
+        FieldAccessor? shown = null;
+        FieldAccessor? total = null;
+        foreach (FieldAccessor property in FieldAccessors.InspectorPropertiesOf(emitter))
+        {
+            shown = (property.Name == "Budget") ? property : shown;
+            total = (property.Name == "Total") ? property : total;
+        }
+
+        Assert.NotNull(shown);
+        Assert.Equal("Budget", shown.Get<DisplayNameAttribute>()?.Name);
+        Assert.True(shown.SetBoxed(made, 4));
+        Assert.Equal(8, (int)shown.GetBoxed(made)!);
+        Assert.NotNull(total);
+        Assert.False(total.CanWrite);
+        Assert.Equal(0, (int)total.GetBoxed(made)!);
+    }
+
+    [Fact]
+    public void TheTypeTableMakesFindsAndDescribesWhatTheFieldsHold()
+    {
+        Assembly probe = GeneratorHarness.Load(new MemberAccessGenerator(), Inspected);
+        Type emitter = probe.GetType("Probe.Emitter")!;
+        Type module = probe.GetType("Probe.Module")!;
+        Type push = probe.GetType("Probe.Push")!;
+        Type pull = probe.GetType("Probe.Pull")!;
+        Type point = probe.GetType("Probe.Point")!;
+
+        // A list's element and the classes deriving from it have accessors; an abstract class or
+        // one with no constructor taking nothing is described but not made.
+        Assert.True(FieldAccessors.Has(module));
+        Assert.True(FieldAccessors.Has(push));
+        Assert.True(TypeTable.Has(pull));
+        Assert.False(TypeTable.CanMake(module));
+        Assert.False(TypeTable.CanMake(pull));
+        Assert.IsType(push, TypeTable.Make(push));
+
+        List<Type> makeable = [];
+        TypeTable.Makeable(module, makeable);
+        Assert.Equal([push], makeable);
+
+        // Found by full name, and by a test of it.
+        Assert.Same(emitter, TypeTable.Find("Probe.Emitter"));
+        Assert.Same(point, TypeTable.Find(type => type.Name == "Point"));
+
+        // Whether a value holds references, which a list's editing asks; a closed list of what a
+        // field holds is made too.
+        Assert.False(TypeTable.ContainsReferences(point));
+        Assert.True(TypeTable.ContainsReferences(emitter));
+        Type points = typeof(List<>).MakeGenericType(point);
+        Assert.IsType(points, TypeTable.Make(points));
+
+        // A null is written to a field that holds one.
+        object made = TypeTable.Make(emitter)!;
+        FieldAccessor name = FieldAccessors.Find(emitter, "Name")!;
+        Assert.True(name.SetBoxed(made, "Rain"));
+        Assert.True(name.SetBoxed(made, null));
+        Assert.Null(name.GetBoxed(made));
+        Assert.False(FieldAccessors.Find(point, "X")!.SetBoxed(TypeTable.Make(point)!, null));
+    }
+
+    [Fact]
+    public void ANullableFieldsClassIsNamedPlainAndARefusedDerivedClassEndsTheWalk()
+    {
+        // A field holding a class as nullable reaches it; a class deriving from a chosen one that
+        // generated code cannot name (private, nested) is left out and said, and the walk ends.
+        const string Source = """
+            #nullable enable
+            using System.Collections.Generic;
+            using Diligent.Core.Reflection;
+
+            namespace Probe
+            {
+                public class Shade
+                {
+                    public float Tint;
+                }
+
+                [Reflect]
+                public sealed class Lamp
+                {
+                    public Shade? Shade;
+
+                    public List<Shade?> Spares = [];
+
+                    private sealed class Hidden : Shade
+                    {
+                    }
+                }
+            }
+            """;
+
+        GeneratorRun run = GeneratorHarness.Run(new MemberAccessGenerator(), Source);
+
+        Assert.Empty(run.Errors);
+        string text = run.Only();
+        Assert.Contains("typeof(global::Probe.Shade)", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Shade?)", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Hidden", text, StringComparison.Ordinal);
+        Diagnostic said = Assert.Single(run.Diagnostics, d => d.Id == "DLG0013");
+        Assert.Contains("Probe.Lamp.Hidden", said.GetMessage(CultureInfo.InvariantCulture),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AMarkedInterfacesTypesAndATypeGivenToAMarkedParameterHaveAccessors()
+    {
+        const string Source = """
+            using System;
+            using Diligent.Core.Reflection;
+
+            namespace Probe
+            {
+                [NeedsAccessors]
+                public interface IRead
+                {
+                }
+
+                public sealed class Stored : IRead
+                {
+                    public int Count;
+                }
+
+                public sealed class Shown
+                {
+                    public string? Label;
+                }
+
+                public sealed class Unshown
+                {
+                    public string? Label;
+                }
+
+                public static class Inspector
+                {
+                    public static void Over([NeedsAccessors] Type type)
+                    {
+                    }
+
+                    public static void Elsewhere(Type type)
+                    {
+                    }
+
+                    public static void Use()
+                    {
+                        Over(typeof(Shown));
+                        Elsewhere(typeof(Unshown));
+                    }
+                }
+            }
+            """;
+
+        GeneratorRun run = GeneratorHarness.Run(new MemberAccessGenerator(), Source);
+
+        Assert.Empty(run.Errors);
+        string text = run.Only();
+        Assert.Contains("typeof(global::Probe.Stored)", text, StringComparison.Ordinal);
+        Assert.Contains("typeof(global::Probe.Shown)", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Unshown", text, StringComparison.Ordinal);
     }
 }

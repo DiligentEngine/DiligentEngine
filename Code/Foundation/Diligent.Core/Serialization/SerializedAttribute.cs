@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Core.Serialization;
 
@@ -26,6 +27,7 @@ namespace Diligent.Core.Serialization;
 /// IT IS `Serialized`, NOT `Serializable`. `System.SerializableAttribute` exists and `using
 /// System;` is in every file, so `[Serializable(3)]` would be an ambiguous name at all 286 sites
 /// in the tree. The Beef had no such clash.
+[NeedsAccessors]
 [AttributeUsage(
     AttributeTargets.Class | AttributeTargets.Struct, Inherited = false, AllowMultiple = false)]
 public sealed class SerializedAttribute : Attribute

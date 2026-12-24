@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Core;
 
@@ -9,6 +10,7 @@ namespace Diligent.Core;
 /// private would also hide it from serialisation and from code that has business with it.
 ///
 /// A PRESENTATION rule, not a security one. Nothing here prevents reading the member.
+[NeedsAccessors]
 [AttributeUsage(
     AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Method,
     Inherited = false,

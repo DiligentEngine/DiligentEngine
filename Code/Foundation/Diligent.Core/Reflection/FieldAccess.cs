@@ -65,8 +65,25 @@ public abstract class FieldAccessor
     public abstract object? GetBoxed(object owner);
 
     /// Writes the field in a boxed owner (the box itself, for a struct); false for a readonly
-    /// field or a value of another type.
+    /// field or a value of another type. A null is taken by a field that can hold one.
     public abstract bool SetBoxed(object owner, object? value);
+}
+
+/// A boxed value as a field's own type: itself when it is one, and null for a field that can
+/// hold null (a reference or a Nullable), as a reflected write took it.
+internal static class FieldValue
+{
+    public static bool TryTake<TField>(object? value, out TField taken)
+    {
+        if (value is TField typed)
+        {
+            taken = typed;
+            return true;
+        }
+
+        taken = default!;
+        return (value is null) && (default(TField) is null);
+    }
 }
 
 /// A field of a struct.
@@ -90,7 +107,7 @@ public sealed class StructField<TOwner, TField> : FieldAccessor
 
     public override bool SetBoxed(object owner, object? value)
     {
-        if ((m_set is null) || (value is not TField typed))
+        if ((m_set is null) || !FieldValue.TryTake(value, out TField typed))
         {
             return false;
         }
@@ -125,7 +142,7 @@ public sealed class ClassField<TOwner, TField> : FieldAccessor
 
     public override bool SetBoxed(object owner, object? value)
     {
-        if ((m_set is null) || (value is not TField field))
+        if ((m_set is null) || !FieldValue.TryTake(value, out TField field))
         {
             return false;
         }
@@ -141,8 +158,9 @@ public sealed class ClassField<TOwner, TField> : FieldAccessor
 /// reflection, which under NativeAOT finds no fields once the trimmer has stripped them.
 ///
 /// A type has them when it is a component (some ComponentManager&lt;T&gt; names it), when it
-/// carries [Reflect], when it or one of its public fields carries an attribute marked
-/// [NeedsAccessors], or when it is a struct one of those holds in a public field. Registered
+/// carries [Reflect], when it or one of its fields or methods carries an attribute marked
+/// [NeedsAccessors], when one of those holds it in a field it shows, or when it derives from one
+/// (MemberAccessGenerator says which exactly). Registered
 /// from each assembly's module initializer; the first registration of a type stands, since two
 /// projects that both reach a struct describe it the same way.
 public static class FieldAccessors
@@ -158,14 +176,64 @@ public static class FieldAccessors
         _ = Fields.TryAdd(type, fields);
     }
 
+    // The inspector's members beside the public fields: a non-public field marked
+    // [InspectorField], and a getter marked [InspectorProperty] with its setter, by the
+    // attribute's name. Kept apart so a consumer of the public fields sees what it always saw.
+    private static readonly ConditionalWeakTable<Type, FieldAccessor[]> InspectorFields = new();
+
+    private static readonly ConditionalWeakTable<Type, FieldAccessor[]> InspectorProperties =
+        new();
+
+    /// Registers a type's inspector members (its [InspectorField] fields that are not public,
+    /// and its [InspectorProperty] getters), unless it has them.
+    public static void RegisterInspected(Type type, FieldAccessor[] fields,
+        FieldAccessor[] properties)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        ArgumentNullException.ThrowIfNull(fields);
+        ArgumentNullException.ThrowIfNull(properties);
+        _ = InspectorFields.TryAdd(type, fields);
+        _ = InspectorProperties.TryAdd(type, properties);
+    }
+
+    /// A type's non-public fields marked [InspectorField], in declaration order.
+    public static ReadOnlySpan<FieldAccessor> InspectorFieldsOf(Type? type) =>
+        Lookup(InspectorFields, type);
+
+    /// A type's [InspectorProperty] rows, each named by its attribute's name, read through its
+    /// getter and written through its setter (read only without one); its attributes are the
+    /// getter's.
+    public static ReadOnlySpan<FieldAccessor> InspectorPropertiesOf(Type? type) =>
+        Lookup(InspectorProperties, type);
+
     /// A type's fields, in declaration order; empty when it has none registered.
-    public static ReadOnlySpan<FieldAccessor> Of(Type? type) =>
-        ((type is not null) && Fields.TryGetValue(type, out FieldAccessor[]? fields))
-            ? fields
-            : default;
+    public static ReadOnlySpan<FieldAccessor> Of(Type? type) => Lookup(Fields, type);
 
     /// Whether a type has its fields registered at all.
-    public static bool Has(Type? type) => (type is not null) && Fields.TryGetValue(type, out _);
+    public static bool Has(Type? type) => TryLookup(Fields, type, out _);
+
+    private static ReadOnlySpan<FieldAccessor> Lookup(
+        ConditionalWeakTable<Type, FieldAccessor[]> table, Type? type) =>
+        TryLookup(table, type, out FieldAccessor[]? found) ? found : default;
+
+    // A miss runs the type's module initializer and asks again (GeneratedRegistration).
+    private static bool TryLookup(ConditionalWeakTable<Type, FieldAccessor[]> table, Type? type,
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out FieldAccessor[]? found)
+    {
+        found = null;
+        if (type is null)
+        {
+            return false;
+        }
+
+        if (table.TryGetValue(type, out found))
+        {
+            return true;
+        }
+
+        GeneratedRegistration.Ensure(type);
+        return table.TryGetValue(type, out found);
+    }
 
     /// One field of a type by name, or null.
     public static FieldAccessor? Find(Type? type, string name)

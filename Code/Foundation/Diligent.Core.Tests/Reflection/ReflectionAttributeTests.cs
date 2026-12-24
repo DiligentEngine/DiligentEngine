@@ -119,7 +119,7 @@ public class ReflectionAttributeTests
     [Description("What a probe is.")]
     [Category("Testing")]
     [TypeDomain("editor")]
-    private sealed class Probe
+    internal sealed class Probe
     {
         [Range(0.0f, 10.0f, 0.5f)]
         [DisplayName("Speed")]
@@ -163,19 +163,19 @@ public class ReflectionAttributeTests
     }
 
     [Component]
-    private struct PlainComponent
+    internal struct PlainComponent
     {
         public float Value;
     }
 
     [SerializableComponent("test.stored", 3, 2)]
-    private struct StoredComponent
+    internal struct StoredComponent
     {
         public float Value;
     }
 
     [SerializableComponent("test.defaults")]
-    private struct StoredDefaults
+    internal struct StoredDefaults
     {
         public float Value;
     }

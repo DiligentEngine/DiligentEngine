@@ -172,7 +172,7 @@ public sealed class AddedSettingsTests
         return plan;
     }
 
-    private sealed class TestImportOptions : ImportOptions
+    internal sealed class TestImportOptions : ImportOptions
     {
         [DisplayName("Alpha")]
         public bool Alpha;
@@ -181,7 +181,7 @@ public sealed class AddedSettingsTests
         public float Beta = 1.0f;
     }
 
-    private sealed class TestAddedSettings
+    internal sealed class TestAddedSettings
     {
         [DisplayName("Gamma ray")]
         public bool Gamma = false;

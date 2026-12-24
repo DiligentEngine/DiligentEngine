@@ -115,7 +115,7 @@ public sealed class SequencePipelineTests
         Assert.Equal("Animation", creator.Category);
     }
 
-    private sealed class GlowSequenceTrack : SequenceTrack
+    internal sealed class GlowSequenceTrack : SequenceTrack
     {
         public override float Duration => 1.0f;
 

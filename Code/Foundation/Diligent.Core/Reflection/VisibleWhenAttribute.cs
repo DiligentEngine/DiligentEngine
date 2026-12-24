@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Core;
 
@@ -16,6 +17,7 @@ namespace Diligent.Core;
 /// the compiler cannot check it anyway, and inventing a type for that would only move the failure
 /// without removing it. A reader that cannot resolve the name should say so rather than hide the
 /// member silently.
+[NeedsAccessors]
 [AttributeUsage(
     AttributeTargets.Field | AttributeTargets.Property,
     Inherited = false,

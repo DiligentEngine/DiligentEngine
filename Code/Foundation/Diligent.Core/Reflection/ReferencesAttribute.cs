@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Core;
 
@@ -8,6 +9,7 @@ namespace Diligent.Core;
 ///
 /// Only a plain Guid needs it, or a list of them (its elements' target): a Ref&lt;T&gt; says its
 /// T itself.
+[NeedsAccessors]
 [AttributeUsage(
     AttributeTargets.Field | AttributeTargets.Property,
     Inherited = false,

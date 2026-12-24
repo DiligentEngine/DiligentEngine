@@ -1,3 +1,5 @@
+using Diligent.Core.Reflection;
+
 namespace Diligent.Core.Serialization;
 
 /// A type that describes its own data.
@@ -16,6 +18,7 @@ namespace Diligent.Core.Serialization;
 /// struct to reach it through a generic constraint rather than through this interface, which
 /// would box the struct and read into the box; Serializing's generic Serialize is where that
 /// happens.
+[NeedsAccessors]
 public interface ISerializable
 {
     /// Describes this object's data once, running in whichever direction ar is set to.

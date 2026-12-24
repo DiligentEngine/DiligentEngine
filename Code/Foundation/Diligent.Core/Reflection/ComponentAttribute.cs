@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Scenes;
 
@@ -23,6 +24,7 @@ namespace Diligent.Scenes;
 ///
 /// In namespace Diligent.Scenes, inside Diligent.Core, as the Beef had it: Core owns the attribute
 /// machinery and a component is a scene concept.
+[NeedsAccessors]
 [AttributeUsage(AttributeTargets.Struct, Inherited = false, AllowMultiple = false)]
 public sealed class ComponentAttribute : Attribute
 {

@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Core;
 
@@ -10,6 +11,7 @@ namespace Diligent.Core;
 ///
 /// The setter is named by string, as in the Beef, and a call site can now say `nameof(SetSpeed)`
 /// so a rename takes the attribute with it.
+[NeedsAccessors]
 [AttributeUsage(AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
 public sealed class InspectorPropertyAttribute : Attribute
 {

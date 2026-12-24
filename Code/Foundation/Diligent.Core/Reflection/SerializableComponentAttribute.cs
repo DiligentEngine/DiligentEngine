@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Scenes;
 
@@ -18,6 +19,7 @@ namespace Diligent.Scenes;
 /// already has a `TypeId` and it means something else entirely (which attribute instance this
 /// is, for a duplicate check). Hiding a framework member whose meaning is unrelated is worse
 /// than a longer name.
+[NeedsAccessors]
 [AttributeUsage(AttributeTargets.Struct, Inherited = false, AllowMultiple = false)]
 public sealed class SerializableComponentAttribute : Attribute
 {

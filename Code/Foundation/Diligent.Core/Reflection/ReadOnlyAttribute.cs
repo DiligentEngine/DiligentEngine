@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Core;
 
@@ -14,6 +15,7 @@ namespace Diligent.Core;
 /// It shares its name with `System.ComponentModel.ReadOnlyAttribute`, as the whole set here
 /// shares names with that namespace's. The set is the engine's own on purpose: it has to be
 /// uniform, and two of its members (Range's step, References) have nothing there to be.
+[NeedsAccessors]
 [AttributeUsage(
     AttributeTargets.Field | AttributeTargets.Property,
     Inherited = false,

@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Core;
 
@@ -7,6 +8,7 @@ namespace Diligent.Core;
 ///
 /// An editor that edits the profile in place of the scene's own values leaves these on the scene,
 /// because a profile has no source of its own.
+[NeedsAccessors]
 [AttributeUsage(
     AttributeTargets.Field | AttributeTargets.Property,
     Inherited = false,

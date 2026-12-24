@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Core;
 
@@ -10,6 +11,7 @@ namespace Diligent.Core;
 /// Step zero means unspecified: the reader picks.
 ///
 /// On a method, it bounds the row an <see cref="InspectorPropertyAttribute"/> getter shows.
+[NeedsAccessors]
 [AttributeUsage(
     AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Method,
     Inherited = false,

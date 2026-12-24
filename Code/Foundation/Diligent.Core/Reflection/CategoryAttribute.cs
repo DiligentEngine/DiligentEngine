@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Core;
 
@@ -10,6 +11,7 @@ namespace Diligent.Core;
 /// Grouping is the READER's job, not the author's: members carrying the same category need not be
 /// adjacent, and a reader that cares should gather them. An older engine grouped only adjacent
 /// fields and said so; that is a limitation to not repeat.
+[NeedsAccessors]
 [AttributeUsage(
     AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Enum
         | AttributeTargets.Interface | AttributeTargets.Field | AttributeTargets.Property

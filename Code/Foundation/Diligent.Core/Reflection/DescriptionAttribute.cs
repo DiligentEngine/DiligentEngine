@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Core;
 
@@ -6,6 +7,7 @@ namespace Diligent.Core;
 ///
 /// Distinct from <see cref="DisplayNameAttribute"/>, which is a label. A description explains; a
 /// display name only names. On types and members alike.
+[NeedsAccessors]
 [AttributeUsage(
     AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Enum
         | AttributeTargets.Interface | AttributeTargets.Field | AttributeTargets.Property

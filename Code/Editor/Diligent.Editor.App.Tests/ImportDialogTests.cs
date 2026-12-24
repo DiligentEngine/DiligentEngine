@@ -1010,7 +1010,7 @@ public class ImportDialogTests
     }
 
     /// One setting, declared as a real importer's are.
-    private sealed class ToggledOptions : ImportOptions
+    internal sealed class ToggledOptions : ImportOptions
     {
         [DisplayName("Flip")]
         [Description("Flips it")]
@@ -1044,7 +1044,7 @@ public class ImportDialogTests
     }
 
     /// A hollow crate is lined: its plan has the lining's texture as well.
-    private sealed class CrateOptions : ImportOptions
+    internal sealed class CrateOptions : ImportOptions
     {
         [DisplayName("Hollow")]
         [Description("Lined inside")]
@@ -1080,7 +1080,7 @@ public class ImportDialogTests
 
     /// A shelf's options: whether its books (textures) come in, a setting that leaves a whole kind
     /// out, and the default each book's own Glossy starts from.
-    private sealed class ShelfOptions : ImportOptions
+    internal sealed class ShelfOptions : ImportOptions
     {
         [DisplayName("Books")]
         public bool Books = true;
@@ -1090,7 +1090,7 @@ public class ImportDialogTests
     }
 
     /// A book's own settings in the import.
-    private sealed class BookSettings
+    internal sealed class BookSettings
     {
         [DisplayName("Glossy")]
         public bool Glossy;

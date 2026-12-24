@@ -163,7 +163,7 @@ public class SchemaRecorderTests
         Dynamic = 2,
     }
 
-    private struct Inner : ISerializable
+    internal struct Inner : ISerializable
     {
         public int Depth = 3;
         public bool Lit;

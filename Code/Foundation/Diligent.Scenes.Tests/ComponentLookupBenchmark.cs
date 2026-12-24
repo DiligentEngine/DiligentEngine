@@ -86,7 +86,7 @@ public class ComponentLookupBenchmark
         return perGet[perGet.Count / 2];
     }
 
-    private struct Payload
+    internal struct Payload
     {
         public float Value;
         public uint Pad0;

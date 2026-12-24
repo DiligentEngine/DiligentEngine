@@ -681,7 +681,7 @@ public sealed class EditorActionsTests
 
     /// An override as the editor kept it before chords were text: ShortcutOverrideEntry's version 1
     /// layout (the old UI module's key code and modifier bits) under its identity.
-    private sealed class LegacyOverrideEntry : ISerializable
+    internal sealed class LegacyOverrideEntry : ISerializable
     {
         public LegacyOverrideEntry()
         {
@@ -713,7 +713,7 @@ public sealed class EditorActionsTests
     }
 
     /// The shortcut section holding those, as its generated body writes it.
-    private sealed class LegacyShortcutSection : ISerializable
+    internal sealed class LegacyShortcutSection : ISerializable
     {
         public List<LegacyOverrideEntry> Overrides { get; } = [];
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Resource;
 
@@ -57,7 +58,8 @@ public sealed class ResourceFactoryDesc
     /// declaring module's static array so it could tell two descriptions apart. A C# class is
     /// already an identity the set can hold, so this is a class and Skipped holds the
     /// descriptions themselves.
-    public ResourceFactoryDesc(Type product, Type cooked, Type? service,
+    public ResourceFactoryDesc([NeedsAccessors] Type product, [NeedsAccessors] Type cooked,
+        Type? service,
         Func<IResourceServices, IResourceFactory?> create, bool authoredRecord = false)
     {
         Product = product;

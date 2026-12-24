@@ -49,7 +49,7 @@ public sealed class ImportSettingsTests
         Assert.True(to.CopySettingsFrom(to));
     }
 
-    private sealed class CrateOptions : ImportOptions
+    internal sealed class CrateOptions : ImportOptions
     {
         [DisplayName("Hollow")]
         [Description("Leaves the inside empty")]

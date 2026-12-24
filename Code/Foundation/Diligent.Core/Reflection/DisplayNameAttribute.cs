@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Core;
 
@@ -9,6 +10,7 @@ namespace Diligent.Core;
 /// identifier, so this is for the cases where deriving gets it wrong.
 ///
 /// On types and members alike, and by far the most used of the reflection marks.
+[NeedsAccessors]
 [AttributeUsage(
     AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Enum
         | AttributeTargets.Interface | AttributeTargets.Field | AttributeTargets.Property

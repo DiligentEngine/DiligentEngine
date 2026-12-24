@@ -17,5 +17,6 @@ DLG0009 | Diligent.Reflection    | Warning  | A type holding references cannot b
 DLG0010 | Diligent.Behavior      | Error    | A behaviour property's type is not one a property holds
 DLG0011 | Diligent.Behavior      | Error    | A behaviour property's field cannot be reached
 DLG0012 | Diligent.Behavior      | Error    | Two behaviour properties of a class have one name
+DLG0013 | Diligent.Reflection    | Warning  | A type read by its accessors cannot be named
 DLG1001 | Diligent.Performance  | Warning  | A no-alloc body allocates
 DLG1002 | Diligent.Correctness   | Error    | A method that may write is called on a read-only reference

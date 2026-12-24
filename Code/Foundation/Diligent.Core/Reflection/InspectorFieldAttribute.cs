@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Core;
 
@@ -9,6 +10,7 @@ namespace Diligent.Core;
 /// For the inspector's rows ALONE: what serialises the type or describes it to an agent (the MCP
 /// tools' field JSON) still sees only public fields, so marking a field changes no record and no
 /// tool's answer.
+[NeedsAccessors]
 [AttributeUsage(AttributeTargets.Field, Inherited = false, AllowMultiple = false)]
 public sealed class InspectorFieldAttribute : Attribute
 {

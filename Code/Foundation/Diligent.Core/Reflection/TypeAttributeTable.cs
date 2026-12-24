@@ -25,10 +25,22 @@ public static class TypeAttributeTable
     }
 
     /// A type's attributes; empty when it has none registered.
-    public static ReadOnlySpan<Attribute> Of(Type? type) =>
-        ((type is not null) && Attributes.TryGetValue(type, out Attribute[]? attributes))
-            ? attributes
-            : default;
+    public static ReadOnlySpan<Attribute> Of(Type? type)
+    {
+        if (type is null)
+        {
+            return default;
+        }
+
+        // A miss runs the type's module initializer and asks again (GeneratedRegistration).
+        if (!Attributes.TryGetValue(type, out Attribute[]? attributes))
+        {
+            GeneratedRegistration.Ensure(type);
+            _ = Attributes.TryGetValue(type, out attributes);
+        }
+
+        return attributes;
+    }
 
     /// The type's attribute of exactly this type, or null.
     public static TAttribute? Get<TAttribute>(Type? type)

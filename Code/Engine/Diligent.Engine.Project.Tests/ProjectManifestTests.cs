@@ -359,7 +359,7 @@ public sealed class ProjectManifestTests
     }
 
     /// The plugin settings a test reads the moved bus layout into, shaped as the audio plugin's.
-    private sealed class BusLayoutProbe : Diligent.Core.Serialization.ISerializable
+    internal sealed class BusLayoutProbe : Diligent.Core.Serialization.ISerializable
     {
         public Guid DefaultBusLayoutId;
 
