@@ -51,7 +51,13 @@ public sealed class ShaderEditorPage : CodeAssetPage
     /// Reused by every check; null when DXC cannot load.
     private ShaderCompiler? m_compiler;
 
-    private EntityHandle m_sphere = EntityHandle.Invalid;
+    /// The preview sphere entity, in the preview scene, BY ITS ID: a code reload restores the
+    /// scene by rebuilding its entities, which keeps their ids and not their handles.
+    private Guid m_sphereId;
+
+    /// Its handle now, found by its id; invalid while there is none.
+    private EntityHandle PreviewSphere =>
+        PreviewScene?.FindEntity(m_sphereId) ?? EntityHandle.Invalid;
 
     /// Owned: runtime built, never an asset.
     private StaticMesh? m_previewMesh;
@@ -245,13 +251,14 @@ public sealed class ShaderEditorPage : CodeAssetPage
             return;
         }
 
-        m_sphere = scene.CreateEntity("PreviewSphere");
+        EntityHandle sphere = scene.CreateEntity("PreviewSphere");
+        m_sphereId = scene.GetEntityId(sphere);
         m_previewMesh = Primitives.Sphere(1.0f, 48, 24);
 
         MeshComponentManager? meshes = scene.GetSystem<MeshComponentManager>();
         if (meshes != null)
         {
-            ref MeshComponent mc = ref meshes.Add(m_sphere);
+            ref MeshComponent mc = ref meshes.Add(sphere);
 
             // Runtime built, not an asset.
             mc.Mesh.SetDirect(m_previewMesh);
@@ -279,7 +286,7 @@ public sealed class ShaderEditorPage : CodeAssetPage
     private void UpdatePreview(ShaderCheck check)
     {
         Scene? scene = PreviewScene;
-        if ((m_shaders == null) || (scene == null) || !m_sphere.IsAssigned)
+        if ((m_shaders == null) || (scene == null) || !PreviewSphere.IsAssigned)
         {
             return;
         }
@@ -306,9 +313,9 @@ public sealed class ShaderEditorPage : CodeAssetPage
 
         Material material = laidOut.ToMaterial(m_previewName);
         MeshComponentManager? meshes = scene.GetSystem<MeshComponentManager>();
-        if ((meshes != null) && meshes.Has(m_sphere))
+        if ((meshes != null) && meshes.Has(PreviewSphere))
         {
-            ref MeshComponent mc = ref meshes.Edit(m_sphere);
+            ref MeshComponent mc = ref meshes.Edit(PreviewSphere);
             mc.Materials?.Clear();
             mc.MaterialCache = null;
             mc.SetMaterial(material);
@@ -317,19 +324,37 @@ public sealed class ShaderEditorPage : CodeAssetPage
         m_previewMaterial = material;
     }
 
+    // The restore gave the preview sphere back without the mesh and material the page set on it
+    // directly: both set again.
+    public override void OnScenesRestored()
+    {
+        MeshComponentManager? meshes = PreviewScene?.GetSystem<MeshComponentManager>();
+        if ((meshes == null) || !meshes.Has(PreviewSphere))
+        {
+            return;
+        }
+
+        ref MeshComponent mc = ref meshes.Edit(PreviewSphere);
+        mc.Mesh.SetDirect(m_previewMesh);
+        if (m_previewMaterial != null)
+        {
+            mc.SetMaterial(m_previewMaterial);
+        }
+    }
+
     /// The preview entity draws the page's mesh and material directly; detached before they go.
     private void ClearPreviewOverrides()
     {
         Scene? scene = PreviewScene;
-        if ((scene == null) || !m_sphere.IsAssigned)
+        if ((scene == null) || !PreviewSphere.IsAssigned)
         {
             return;
         }
 
         MeshComponentManager? meshes = scene.GetSystem<MeshComponentManager>();
-        if ((meshes != null) && meshes.Has(m_sphere))
+        if ((meshes != null) && meshes.Has(PreviewSphere))
         {
-            ref MeshComponent mc = ref meshes.Edit(m_sphere);
+            ref MeshComponent mc = ref meshes.Edit(PreviewSphere);
             mc.Mesh.SetDirect(null);
             mc.Materials?.Clear();
             mc.MaterialCache = null;

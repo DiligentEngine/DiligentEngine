@@ -25,9 +25,3 @@
 - **Web export documentation:** a web build turns reflection-based System.Text.Json off, so game
   code that calls `JsonSerializer` needs a source-generated `JsonSerializerContext` there (found by
   a game that crashed with JsonSerializerIsReflectionDisabled). No engine code is affected.
-
-## Parked
-
-- **A NullReferenceException in the mesh page** (`MeshEditorPage.cs`, `PointComponentAtMesh`, from
-  `OnUpdate`), reported once and not reproduced in Debug or Release. Waits for a Debug stack trace;
-  no guard until the cause is known.

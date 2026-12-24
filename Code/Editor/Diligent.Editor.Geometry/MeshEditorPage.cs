@@ -42,8 +42,9 @@ public sealed class MeshEditorPage : AssetObjectPage
     /// Owned: what draws when no material is picked.
     private readonly Material m_defaultMaterial;
 
-    /// The preview mesh entity, in the preview scene.
-    private EntityHandle m_entity = EntityHandle.Invalid;
+    /// The preview mesh entity, in the preview scene, BY ITS ID: a code reload restores the scene
+    /// by rebuilding its entities, which keeps their ids and not their handles.
+    private Guid m_entityId;
 
     /// The picked override, retained; null is the default.
     private Proxy<Material> m_previewMaterial;
@@ -160,9 +161,10 @@ public sealed class MeshEditorPage : AssetObjectPage
         m_previewForceLod = lod;
 
         MeshComponentManager? meshes = PreviewMeshes();
-        if ((meshes != null) && m_entity.IsAssigned)
+        EntityHandle entity = PreviewEntity();
+        if ((meshes != null) && entity.IsAssigned)
         {
-            meshes.Edit(m_entity).ForceLod = m_previewForceLod;
+            meshes.Edit(entity).ForceLod = m_previewForceLod;
         }
     }
 
@@ -183,6 +185,10 @@ public sealed class MeshEditorPage : AssetObjectPage
             ShowMesh(mesh);
         }
     }
+
+    // The restore gave the preview entity back without the product, the LOD or the material the
+    // page set on it directly: all three set again.
+    public override void OnScenesRestored() => PointComponentAtMesh(m_meshProxy.Get);
 
     public override void OnRenderWindow(IApplicationHost host, ref FrameContext frame) =>
         m_pane?.Render(ref frame);
@@ -230,13 +236,14 @@ public sealed class MeshEditorPage : AssetObjectPage
             return;
         }
 
-        m_entity = scene.CreateEntity("PreviewMesh");
+        EntityHandle entity = scene.CreateEntity("PreviewMesh");
+        m_entityId = scene.GetEntityId(entity);
 
         MeshComponentManager? meshes = scene.GetSystem<MeshComponentManager>();
         if (meshes != null)
         {
             // The mesh lands in BindMesh once the product resolves.
-            _ = meshes.Add(m_entity);
+            _ = meshes.Add(entity);
         }
 
         EntityHandle sun = scene.CreateEntity("Sun");
@@ -318,16 +325,21 @@ public sealed class MeshEditorPage : AssetObjectPage
     private MeshComponentManager? PreviewMeshes() =>
         PreviewScene?.GetSystem<MeshComponentManager>();
 
+    /// The preview entity's handle now, found by its id; invalid with no preview scene.
+    private EntityHandle PreviewEntity() =>
+        PreviewScene?.FindEntity(m_entityId) ?? EntityHandle.Invalid;
+
     /// The preview entity's MeshComponent at `mesh` (null: cleared, not cooked yet).
     private void PointComponentAtMesh(StaticMesh? mesh)
     {
         MeshComponentManager? meshes = PreviewMeshes();
-        if ((meshes == null) || !m_entity.IsAssigned)
+        EntityHandle entity = PreviewEntity();
+        if ((meshes == null) || !entity.IsAssigned)
         {
             return;
         }
 
-        ref MeshComponent mc = ref meshes.Edit(m_entity);
+        ref MeshComponent mc = ref meshes.Edit(entity);
         mc.Mesh.SetId(Guid.Empty);
 
         // The cooked product, or null while it is not cooked yet.
@@ -341,25 +353,27 @@ public sealed class MeshEditorPage : AssetObjectPage
     private void ApplyPreviewMaterial()
     {
         MeshComponentManager? meshes = PreviewMeshes();
-        if ((meshes == null) || !m_entity.IsAssigned)
+        EntityHandle entity = PreviewEntity();
+        if ((meshes == null) || !entity.IsAssigned)
         {
             return;
         }
 
         Material? picked = m_previewMaterial.Get;
-        meshes.Edit(m_entity).SetMaterial(picked ?? m_defaultMaterial);
+        meshes.Edit(entity).SetMaterial(picked ?? m_defaultMaterial);
     }
 
     /// Detaches the page's material from the preview entity, ahead of letting it go.
     private void ClearPreviewOverrides()
     {
         MeshComponentManager? meshes = PreviewMeshes();
-        if ((meshes == null) || !m_entity.IsAssigned)
+        EntityHandle entity = PreviewEntity();
+        if ((meshes == null) || !entity.IsAssigned)
         {
             return;
         }
 
-        ref MeshComponent mc = ref meshes.Edit(m_entity);
+        ref MeshComponent mc = ref meshes.Edit(entity);
         mc.Mesh.SetId(Guid.Empty);
         mc.Mesh.SetDirect(null);
         mc.Materials?.Clear();

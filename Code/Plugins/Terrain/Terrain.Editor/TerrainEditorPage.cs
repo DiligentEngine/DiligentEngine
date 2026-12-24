@@ -71,7 +71,14 @@ public sealed class TerrainEditorPage : AssetObjectPage
     private PropertyBag? m_terrainRows;
     private PropertyBag? m_baseRows;
     private PropertyBag? m_layerRows;
-    private EntityHandle m_entity = EntityHandle.Invalid;
+
+    /// The preview terrain entity, BY ITS ID: a code reload restores the preview scene by
+    /// rebuilding its entities, which keeps their ids and not their handles.
+    private Guid m_entityId;
+
+    /// Its handle now, found by its id; invalid while there is none.
+    private EntityHandle PreviewTerrain =>
+        PreviewScene?.FindEntity(m_entityId) ?? EntityHandle.Invalid;
 
     /// The cooked terrain, retained; follows reloads.
     private Proxy<TerrainResource> m_product;
@@ -256,6 +263,9 @@ public sealed class TerrainEditorPage : AssetObjectPage
         ClearSections();
         base.Detach();
     }
+
+    // The restore gave the preview entity back without the product the page set on it directly.
+    public override void OnScenesRestored() => PointPreviewAt(m_product.Get);
 
     protected override void OnObjectChanged()
     {
@@ -701,12 +711,13 @@ public sealed class TerrainEditorPage : AssetObjectPage
             TerrainScene.AddTerrainSceneManagers(scene);
         }
 
-        m_entity = scene.CreateEntity("PreviewTerrain");
+        EntityHandle entity = scene.CreateEntity("PreviewTerrain");
+        m_entityId = scene.GetEntityId(entity);
         TerrainComponentManager? terrains = scene.GetSystem<TerrainComponentManager>();
         if (terrains != null)
         {
             // Given its terrain once the product resolves.
-            _ = terrains.Add(m_entity);
+            _ = terrains.Add(entity);
         }
 
         EntityHandle sun = scene.CreateEntity("Sun");
@@ -732,12 +743,12 @@ public sealed class TerrainEditorPage : AssetObjectPage
     {
         Scene? scene = PreviewScene;
         TerrainComponentManager? terrains = scene?.GetSystem<TerrainComponentManager>();
-        if ((terrains == null) || !m_entity.IsAssigned || !terrains.Has(m_entity))
+        if ((terrains == null) || !PreviewTerrain.IsAssigned || !terrains.Has(PreviewTerrain))
         {
             return;
         }
 
-        ref TerrainComponent component = ref terrains.Edit(m_entity);
+        ref TerrainComponent component = ref terrains.Edit(PreviewTerrain);
         component.Terrain.SetId(Guid.Empty);
 
         // The cooked product, or none while it is not cooked.

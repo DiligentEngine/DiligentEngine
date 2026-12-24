@@ -10,7 +10,9 @@ namespace Particles;
 /// A particle effect on an emitter entity, prewarmed so the shot shows it mid burst.
 public sealed class ParticleThumbnailGenerator : ISceneThumbnailGenerator
 {
-    private EntityHandle m_emitter = EntityHandle.Invalid;
+    /// The staged emitter, BY ITS ID: a code reload restores the stage by rebuilding its entities,
+    /// which keeps their ids and not their handles.
+    private Guid m_emitterId;
     private bool m_staged;
 
     public bool NeedsPrivateScene => true;
@@ -41,16 +43,17 @@ public sealed class ParticleThumbnailGenerator : ISceneThumbnailGenerator
             ref ParticleEffectComponent added = ref manager.Add(emitter);
             added.EffectAsset.SetId(id);
             added.EffectAsset.Bind(resources);
-            m_emitter = emitter;
+            m_emitterId = scene.GetEntityId(emitter);
             m_staged = true;
         }
 
-        if (!manager.Has(m_emitter))
+        EntityHandle staged = scene.FindEntity(m_emitterId);
+        if (!manager.Has(staged))
         {
             return ThumbnailStageStep.Failed;
         }
 
-        ref ParticleEffectComponent component = ref manager.Edit(m_emitter);
+        ref ParticleEffectComponent component = ref manager.Edit(staged);
         if (Unsafe.IsNullRef(ref component))
         {
             return ThumbnailStageStep.Failed;
@@ -75,6 +78,6 @@ public sealed class ParticleThumbnailGenerator : ISceneThumbnailGenerator
     public void Unstage(Scene scene)
     {
         m_staged = false;
-        m_emitter = EntityHandle.Invalid;
+        m_emitterId = Guid.Empty;
     }
 }

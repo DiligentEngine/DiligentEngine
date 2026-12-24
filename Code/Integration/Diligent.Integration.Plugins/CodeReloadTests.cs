@@ -6,11 +6,14 @@ using Diligent.Behavior;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
+using Diligent.Core;
 using Diligent.Engine.DefaultApp;
+using Diligent.Engine.Scenes;
 using Diligent.Graphics;
 using Diligent.Pipeline.Core;
 using Diligent.Runtime;
 using Diligent.Runtime.Client;
+using Diligent.Scenes;
 using Diligent.Shell;
 using Diligent.VFS;
 using Xunit;
@@ -65,6 +68,16 @@ public class CodeReloadTests
             Assert.True(PumpUntil(context, () => BehaviorRegistry.Shared.Create("Bobber") != null),
                 "the project's code never loaded");
 
+            // A page's own preview scene, as a preview page registers one, with an entity it holds:
+            // the reload captures and restores it with the project's scenes.
+            SceneSubsystem? scenes = host.Subsystems.GetSubsystem<SceneSubsystem>();
+            Assert.NotNull(scenes);
+            SceneManager previews = new SceneManager();
+            scenes.RegisterManager(previews);
+            Scene preview = previews.CreateScene("probe.preview");
+            RestoredPage page = new RestoredPage(preview);
+            _ = context.AdoptPage(page);
+
             // Something keeps a type of the old code: the reload cannot let it go.
             Diligent.Behavior.Behavior? held = BehaviorRegistry.Shared.Create("Bobber");
             Assert.NotNull(held);
@@ -86,6 +99,14 @@ public class CodeReloadTests
             Assert.NotNull(made);
             Assert.NotSame(held!.GetType(), made!.GetType());
             GC.KeepAlive(held);
+
+            // The page heard of the restore once its scene was back, and found its entity again
+            // by its id; the handle it took at the start names nothing now.
+            Assert.Equal(1, page.Restores);
+            Assert.False(preview.IsValid(page.Taken));
+            Assert.True(preview.IsValid(page.FoundOnRestore));
+            Assert.Equal(page.Id, preview.GetEntityId(page.FoundOnRestore));
+            scenes.UnregisterManager(previews);
         }
         finally
         {
@@ -143,6 +164,38 @@ public class CodeReloadTests
     }
 
     /// An application host that is only its subsystems: no shell, no graphics, no window.
+    /// A page holding an entity of its own scene, as a preview page does: what it finds by the
+    /// entity's id when told the scenes were restored.
+    private sealed class RestoredPage : EditorPage
+    {
+        private readonly Scene m_scene;
+
+        public RestoredPage(Scene scene)
+        {
+            m_scene = scene;
+            Taken = scene.CreateEntity("Probe");
+            Id = scene.GetEntityId(Taken);
+        }
+
+        public EntityHandle Taken { get; }
+
+        public Guid Id { get; }
+
+        public EntityHandle FoundOnRestore { get; private set; }
+
+        public int Restores { get; private set; }
+
+        public override string Title => "restored";
+
+        public override Result Save() => Result.Ok;
+
+        public override void OnScenesRestored()
+        {
+            Restores++;
+            FoundOnRestore = m_scene.FindEntity(Id);
+        }
+    }
+
     private sealed class HostOnly : IApplicationHost, IDisposable
     {
         public SubsystemManager Subsystems { get; } = new SubsystemManager();

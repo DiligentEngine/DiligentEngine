@@ -15,8 +15,10 @@ namespace Diligent.Editor.Physics;
 /// A collision shape's thumbnail: its cooked outline as a lit mesh, centred and framed.
 public sealed class CollisionThumbnailGenerator : ISceneThumbnailGenerator
 {
-    private EntityHandle m_display = EntityHandle.Invalid;
-    private EntityHandle m_sun = EntityHandle.Invalid;
+    /// The display entity and its light, in the stage, BY THEIR IDS: a code reload restores the
+    /// stage by rebuilding its entities, which keeps their ids and not their handles.
+    private Guid m_displayId;
+    private Guid m_sunId;
     private Proxy<CollisionShape> m_proxy;
     private StaticMesh? m_mesh;
     private Material? m_material;
@@ -64,7 +66,8 @@ public sealed class CollisionThumbnailGenerator : ISceneThumbnailGenerator
             return ThumbnailStageStep.Failed;
         }
 
-        ref MeshComponent component = ref meshes!.Edit(m_display);
+        EntityHandle display = scene.FindEntity(m_displayId);
+        ref MeshComponent component = ref meshes!.Edit(display);
         component.Mesh.SetId(Guid.Empty);
         component.Mesh.SetDirect(m_mesh);
         m_material ??= MaterialPresets.CreatePbr("ThumbCollisionDefault");
@@ -75,7 +78,7 @@ public sealed class CollisionThumbnailGenerator : ISceneThumbnailGenerator
             Position = Float3.Zero - m_mesh.Bounds.Center(),
         };
 
-        scene.SetLocalTransform(m_display, t);
+        scene.SetLocalTransform(display, t);
         outFraming.Radius = System.Math.Max(Length(m_mesh.Bounds.Extents()), 0.05f);
         return ThumbnailStageStep.Ready;
     }
@@ -84,10 +87,12 @@ public sealed class CollisionThumbnailGenerator : ISceneThumbnailGenerator
     {
         ArgumentNullException.ThrowIfNull(scene);
 
+        EntityHandle display = scene.FindEntity(m_displayId);
+        EntityHandle sun = scene.FindEntity(m_sunId);
         MeshComponentManager? meshes = scene.GetSystem<MeshComponentManager>();
-        if ((meshes != null) && meshes.Has(m_display))
+        if ((meshes != null) && meshes.Has(display))
         {
-            ref MeshComponent component = ref meshes.Edit(m_display);
+            ref MeshComponent component = ref meshes.Edit(display);
             component.Mesh.SetId(Guid.Empty);
             component.Mesh.SetDirect(null);
             component.Materials?.Clear();
@@ -95,14 +100,14 @@ public sealed class CollisionThumbnailGenerator : ISceneThumbnailGenerator
         }
 
         m_proxy = default;
-        if (m_display.IsAssigned && scene.IsValid(m_display))
+        if (scene.IsValid(display))
         {
-            scene.SetActive(m_display, false);
+            scene.SetActive(display, false);
         }
 
-        if (m_sun.IsAssigned && scene.IsValid(m_sun))
+        if (scene.IsValid(sun))
         {
-            scene.SetActive(m_sun, false);
+            scene.SetActive(sun, false);
         }
     }
 
@@ -117,11 +122,15 @@ public sealed class CollisionThumbnailGenerator : ISceneThumbnailGenerator
             return false;
         }
 
-        if (!m_display.IsAssigned || !scene.IsValid(m_display))
+        EntityHandle display = scene.FindEntity(m_displayId);
+        EntityHandle sun = scene.FindEntity(m_sunId);
+        if (!scene.IsValid(display) || !scene.IsValid(sun))
         {
-            m_display = scene.CreateEntity("ThumbCollision");
-            _ = outMeshes.Add(m_display);
-            m_sun = scene.CreateEntity("ThumbCollisionSun");
+            display = scene.CreateEntity("ThumbCollision");
+            m_displayId = scene.GetEntityId(display);
+            _ = outMeshes.Add(display);
+            sun = scene.CreateEntity("ThumbCollisionSun");
+            m_sunId = scene.GetEntityId(sun);
 
             Transform t = new Transform
             {
@@ -129,13 +138,13 @@ public sealed class CollisionThumbnailGenerator : ISceneThumbnailGenerator
                     * Quaternion.FromAxisAngle(new Float3(1, 0, 0), -1.05f),
             };
 
-            scene.SetLocalTransform(m_sun, t);
-            ref LightComponent light = ref lights.Add(m_sun);
+            scene.SetLocalTransform(sun, t);
+            ref LightComponent light = ref lights.Add(sun);
             light.CastsShadows = false;
         }
 
-        scene.SetActive(m_display, true);
-        scene.SetActive(m_sun, true);
+        scene.SetActive(display, true);
+        scene.SetActive(sun, true);
         return true;
     }
 }

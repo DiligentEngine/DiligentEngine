@@ -150,7 +150,13 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
     /// Choosing from code: not the user's.
     private bool m_showing;
 
-    private EntityHandle m_emitter = EntityHandle.Invalid;
+    /// The preview emitter entity, in the preview scene, BY ITS ID: a code reload restores the
+    /// scene by rebuilding its entities, which keeps their ids and not their handles.
+    private Guid m_emitterId;
+
+    /// Its handle now, found by its id; invalid while there is none.
+    private EntityHandle PreviewEmitter =>
+        PreviewScene?.FindEntity(m_emitterId) ?? EntityHandle.Invalid;
 
     /// The effect's references bound, for the preview's drawing (the component borrows it).
     private ParticleEffectResource? m_previewResource;
@@ -1098,12 +1104,12 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
         get
         {
             ParticleEffectComponentManager? effects = PreviewEffects;
-            return (effects != null) && m_emitter.IsAssigned && effects.Has(m_emitter);
+            return (effects != null) && PreviewEmitter.IsAssigned && effects.Has(PreviewEmitter);
         }
     }
 
     private ParticleEffectInstance? PreviewInstance =>
-        HasPreviewComponent ? PreviewEffects!.Get(m_emitter).Instance : null;
+        HasPreviewComponent ? PreviewEffects!.Get(PreviewEmitter).Instance : null;
 
     private void BuildPreviewScene()
     {
@@ -1115,14 +1121,15 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
 
         // Particles simulate to show at all.
         m_pane.Viewport.SetSimulationEnabled(true);
-        m_emitter = scene.CreateEntity("Emitter");
+        EntityHandle emitter = scene.CreateEntity("Emitter");
+        m_emitterId = scene.GetEntityId(emitter);
 
         // Given the effect by FollowEffect.
         ParticleEffectComponentManager? effects =
             scene.GetSystem<ParticleEffectComponentManager>();
         if (effects != null)
         {
-            _ = effects.Add(m_emitter);
+            _ = effects.Add(emitter);
         }
 
         EntityHandle sun = scene.CreateEntity("Sun");
@@ -1215,7 +1222,7 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
             {
                 // Over the authored effect itself (a value edited shows at once); a new instance,
                 // its systems' modules being new. It keeps the transport's state.
-                effects.SetEffect(m_emitter, effect);
+                effects.SetEffect(PreviewEmitter, effect);
                 ParticleEffectInstance? instance = PreviewInstance;
                 if (instance != null)
                 {
@@ -1243,7 +1250,7 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
 
         if (resources == null)
         {
-            effects.SetRenderResources(m_emitter, null);
+            effects.SetRenderResources(PreviewEmitter, null);
             m_previewResource = null;
             return;
         }
@@ -1251,8 +1258,17 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
         ParticleEffectResource bound = new ParticleEffectResource();
         _ = ParticleEffectSerialization.CloneEffect(Effect, bound.Effect, m_serializers);
         bound.ResolveReferences(resources);
-        effects.SetRenderResources(m_emitter, bound);
+        effects.SetRenderResources(PreviewEmitter, bound);
         m_previewResource = bound;
+    }
+
+    // The restore gave the emitter back without the effect and the resources the page set on it
+    // directly: followed again as if new, which sets both.
+    public override void OnScenesRestored()
+    {
+        m_shape.Clear();
+        m_bindings.Clear();
+        FollowEffect();
     }
 
     // Unhooks the borrowed effect and resource ahead of the page's own teardown.
@@ -1264,7 +1280,7 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
             return;
         }
 
-        ref ParticleEffectComponent component = ref effects.Edit(m_emitter);
+        ref ParticleEffectComponent component = ref effects.Edit(PreviewEmitter);
         component.AttachedResource = null;
         component.Instance = null;
         component.Effect = null;

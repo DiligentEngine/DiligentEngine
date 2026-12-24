@@ -1084,6 +1084,11 @@ public sealed class EditorSession : IDisposable
 
         ProjectCodeBuilt(project, context, parts, build, refreshPages: false);
         RestoreScenes(scenes);
+        foreach (EditorPage page in context.OpenPages)
+        {
+            page.OnScenesRestored();
+        }
+
         GlobalLogger.Log(LogLevel.Information, $"Editor: the project's code reloaded");
         m_replacing = false;
         AnswerReload(true, held

@@ -114,13 +114,14 @@ public sealed partial class MaterialEditorPage
             return;
         }
 
-        m_shape = scene.CreateEntity("PreviewShape");
+        EntityHandle shape = scene.CreateEntity("PreviewShape");
+        m_shapeId = scene.GetEntityId(shape);
         m_previewMesh = MaterialPreviewShapes.Build(0);
 
         MeshComponentManager? meshes = scene.GetSystem<MeshComponentManager>();
         if (meshes != null)
         {
-            ref MeshComponent mc = ref meshes.Add(m_shape);
+            ref MeshComponent mc = ref meshes.Add(shape);
 
             // Runtime built, not an asset.
             mc.Mesh.SetDirect(m_previewMesh);
@@ -151,7 +152,7 @@ public sealed partial class MaterialEditorPage
     {
         Scene? scene = PreviewScene;
         MaterialAsset? asset = Edited;
-        if ((asset == null) || (scene == null) || !m_shape.IsAssigned)
+        if ((asset == null) || (scene == null) || !PreviewShapeEntity.IsAssigned)
         {
             return;
         }
@@ -191,9 +192,9 @@ public sealed partial class MaterialEditorPage
         m_previewMaterial = material;
 
         MeshComponentManager? meshes = scene.GetSystem<MeshComponentManager>();
-        if ((meshes != null) && meshes.Has(m_shape))
+        if ((meshes != null) && meshes.Has(PreviewShapeEntity))
         {
-            ref MeshComponent mc = ref meshes.Edit(m_shape);
+            ref MeshComponent mc = ref meshes.Edit(PreviewShapeEntity);
 
             // Direct override.
             mc.SetMaterial(m_previewMaterial);
@@ -217,15 +218,15 @@ public sealed partial class MaterialEditorPage
     private void ClearPreviewOverrides()
     {
         Scene? scene = PreviewScene;
-        if ((scene == null) || !m_shape.IsAssigned)
+        if ((scene == null) || !PreviewShapeEntity.IsAssigned)
         {
             return;
         }
 
         MeshComponentManager? meshes = scene.GetSystem<MeshComponentManager>();
-        if ((meshes != null) && meshes.Has(m_shape))
+        if ((meshes != null) && meshes.Has(PreviewShapeEntity))
         {
-            ref MeshComponent mc = ref meshes.Edit(m_shape);
+            ref MeshComponent mc = ref meshes.Edit(PreviewShapeEntity);
             mc.Mesh.SetId(Guid.Empty);
             mc.Mesh.SetDirect(null);
             mc.Materials?.Clear();
@@ -250,18 +251,18 @@ public sealed partial class MaterialEditorPage
     private void ApplyPreviewMesh()
     {
         Scene? scene = PreviewScene;
-        if ((scene == null) || !m_shape.IsAssigned)
+        if ((scene == null) || !PreviewShapeEntity.IsAssigned)
         {
             return;
         }
 
         MeshComponentManager? meshes = scene.GetSystem<MeshComponentManager>();
-        if ((meshes == null) || !meshes.Has(m_shape))
+        if ((meshes == null) || !meshes.Has(PreviewShapeEntity))
         {
             return;
         }
 
-        ref MeshComponent mc = ref meshes.Edit(m_shape);
+        ref MeshComponent mc = ref meshes.Edit(PreviewShapeEntity);
         if ((m_previewMeshGuid != Guid.Empty) && (Context.Resources != null))
         {
             mc.Mesh.SetDirect(null);
@@ -281,15 +282,39 @@ public sealed partial class MaterialEditorPage
         FramePreview();
     }
 
+    // The restore gave the preview shape back without the mesh and material the page set on it
+    // directly: both set again, the camera left where the user put it.
+    public override void OnScenesRestored()
+    {
+        Scene? scene = PreviewScene;
+        MeshComponentManager? meshes = scene?.GetSystem<MeshComponentManager>();
+        if ((meshes == null) || !meshes.Has(PreviewShapeEntity))
+        {
+            return;
+        }
+
+        ref MeshComponent mc = ref meshes.Edit(PreviewShapeEntity);
+        if ((m_previewMeshGuid == Guid.Empty) || (Context.Resources == null))
+        {
+            mc.Mesh.SetDirect(m_previewMesh);
+        }
+        else
+        {
+            mc.Mesh.Bind(Context.Resources);
+        }
+
+        RebuildPreviewMaterial();
+    }
+
     /// The orbit camera framed on what the preview shows.
     private void FramePreview()
     {
         Scene? scene = PreviewScene;
         MeshComponentManager? meshes = scene?.GetSystem<MeshComponentManager>();
         StaticMesh? mesh = null;
-        if ((meshes != null) && m_shape.IsAssigned && meshes.Has(m_shape))
+        if ((meshes != null) && PreviewShapeEntity.IsAssigned && meshes.Has(PreviewShapeEntity))
         {
-            mesh = meshes.Get(m_shape).Mesh.Get;
+            mesh = meshes.Get(PreviewShapeEntity).Mesh.Get;
         }
 
         float radius = 1.0f;

@@ -146,6 +146,9 @@ public class SceneSnapshotTests
         Assert.Equal(2u, scene.EntityCount);
         EntityHandle restored = scene.FindEntity(playerId);
         Assert.True(restored.IsAssigned, "and it came back under the SAME id");
+
+        // Rebuilt, so a handle taken before names nothing: what outlives a restore is the id.
+        Assert.False(scene.IsValid(player));
         Assert.Equal(88.0f, manager.Get(restored).Value);
         Assert.True(scene.FindEntityByPath("Player/Weapon").IsAssigned);
         Assert.Equal(EntityHandle.Invalid, scene.FindEntityByName("Bullet"));

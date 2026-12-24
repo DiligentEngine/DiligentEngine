@@ -117,6 +117,15 @@ public abstract class EditorPage
     {
     }
 
+    /// The live scenes were captured and restored around a reload of the project's code: each
+    /// scene was rebuilt from its snapshot in place. Its entities keep their ids and not their
+    /// handles, and a reference set directly on a component (a page's own mesh or material, never
+    /// an asset) came back empty, a snapshot holding only ids. A page that builds a preview puts
+    /// it back here.
+    public virtual void OnScenesRestored()
+    {
+    }
+
     /// Its asset's file went outside the editor (a pull, another tool) and the source database let
     /// its record go (EditorContext.NotifyAssetDeleted): the page stays open with what it shows,
     /// marked unsaved, and saving it (EditorContext.SavePage) writes the file back. A page with more

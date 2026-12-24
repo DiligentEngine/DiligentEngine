@@ -87,8 +87,13 @@ public sealed partial class MaterialEditorPage : AssetObjectPage
     private bool m_previewing;
     private bool m_inGesture;
 
-    /// The preview shape entity, in the preview scene.
-    private EntityHandle m_shape = EntityHandle.Invalid;
+    /// The preview shape entity, in the preview scene, BY ITS ID: a code reload restores the
+    /// scene by rebuilding its entities, which keeps their ids and not their handles.
+    private Guid m_shapeId;
+
+    /// Its handle now, found by its id; invalid while there is none.
+    private EntityHandle PreviewShapeEntity =>
+        PreviewScene?.FindEntity(m_shapeId) ?? EntityHandle.Invalid;
 
     /// Owned: runtime built, never an asset. Null while a mesh of the project is the preview's.
     private StaticMesh? m_previewMesh;
