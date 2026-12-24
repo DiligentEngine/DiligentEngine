@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
@@ -31,19 +30,11 @@ public class SerializableComponentManager<T> : ComponentManager<T>
     /// Reads the component's [SerializableComponent] ONCE PER POOL and keeps the three values.
     ///
     /// The Beef did this at COMPILE time, with `[Comptime]` emitting the literals into the
-    /// constructor, for two reasons. The first was that its `Type.GetCustomAttribute` had to
-    /// construct the attribute through `MethodInfo.Invoke`, which the wasm runtime could not
-    /// dispatch, so the pool used to fatal on the web over an attribute that was plainly there.
-    /// That does not arise here: reading an attribute off a type is ordinary .NET, and the
-    /// trimmer keeps an attribute whose type is named in code, which this names.
-    ///
-    /// The second was that it is cheaper and catches a missing attribute at COMPILE time. The cost
-    /// is one attribute read per pool per scene, which is nothing. The compile time catch is what
-    /// is genuinely lost: a concrete pool whose component forgot its attribute throws when it is
-    /// first constructed rather than failing to build. A generator could restore it, as
-    /// ReflectCatalogGenerator does for the type surface, and that is the answer if a component
-    /// ever ships without one; it is not worth the machinery for a diagnostic that an engine
-    /// start, a test run or a cook all reach immediately.
+    /// constructor. Here the attribute is made by generated code too: a component's attributes
+    /// are registered beside its field accessors (TypeAttributeTable, MemberAccessGenerator), so the
+    /// pool reads them without reflection. What is lost is the compile time catch: a concrete
+    /// pool whose component forgot its attribute throws when it is first constructed rather than
+    /// failing to build, which an engine start, a test run or a cook all reach immediately.
     ///
     /// THROWN rather than logged, as the Beef fatalled rather than warning: a pool that cannot
     /// name itself cannot route a record back on load, so every component it holds would be
@@ -51,12 +42,12 @@ public class SerializableComponentManager<T> : ComponentManager<T>
     public SerializableComponentManager()
     {
         SerializableComponentAttribute? identity =
-            typeof(T).GetCustomAttribute<SerializableComponentAttribute>(inherit: false);
+            TypeAttributeTable.Get<SerializableComponentAttribute>(typeof(T));
         if (identity == null)
         {
             throw new InvalidOperationException(
                 $"{typeof(T)} is stored by a SerializableComponentManager but carries no "
-                + "[SerializableComponent] attribute");
+                + "[SerializableComponent] attribute, or none was generated for it");
         }
 
         SerializationTypeId = identity.StoredTypeId;

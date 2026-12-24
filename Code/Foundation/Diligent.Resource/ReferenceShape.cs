@@ -1,6 +1,6 @@
 using System;
-using System.Reflection;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Resource;
 
@@ -12,7 +12,11 @@ namespace Diligent.Resource;
 /// Ref&lt;T&gt; (an inspector's picker, an agent's component_set); a pruned export follows it
 /// through a component's generated walk;
 /// a binder that binds each Ref&lt;T&gt; passes it by, since it is no Ref&lt;T&gt;.
+///
+/// [NeedsAccessors], so a struct carrying it has its attributes registered (TypeAttributeTable), and
+/// tooling finds its target without reflection.
 [AttributeUsage(AttributeTargets.Struct, Inherited = false, AllowMultiple = false)]
+[NeedsAccessors]
 public sealed class IdReferenceAttribute : Attribute
 {
     public IdReferenceAttribute(Type target) => Target = target;
@@ -30,8 +34,8 @@ public sealed class IdReferenceAttribute : Attribute
 /// to write it back either way, since a component field holds a copy of the struct.
 ///
 /// It read the Id field and called the bind methods BY NAME, which trimming and NativeAOT cannot
-/// see; every reference type implements IReferenceId instead, and what is left here (a generic
-/// type's definition and arguments, a type's attribute) the trimmer keeps.
+/// see; every reference type implements IReferenceId instead. An id reference's [IdReference] is
+/// read from its generated registration (TypeAttributeTable), not off the type.
 public static class ReferenceShape
 {
     public static bool Is(Type type) => IsBound(type) || IsIdReference(type);
@@ -44,7 +48,7 @@ public static class ReferenceShape
     /// An identity alone ([IdReference]): nothing binds it.
     public static bool IsIdReference(Type? type) =>
         type is not null && type.IsValueType
-            && type.GetCustomAttribute<IdReferenceAttribute>() is not null;
+            && TypeAttributeTable.Get<IdReferenceAttribute>(type) is not null;
 
     /// The type the reference points at: T for a Ref&lt;T&gt;, the runtime type the resource
     /// manager keys its factories with; an id reference's declared target, the asset type it
@@ -59,7 +63,7 @@ public static class ReferenceShape
 
         if (type is not null && type.IsValueType)
         {
-            IdReferenceAttribute? attribute = type.GetCustomAttribute<IdReferenceAttribute>();
+            IdReferenceAttribute? attribute = TypeAttributeTable.Get<IdReferenceAttribute>(type);
             if (attribute is not null)
             {
                 return attribute.Target;

@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Reflection;
 using System.Text;
+using Diligent.Core.Reflection;
 using Diligent.Editor.Project;
 using Diligent.Engine.Project;
 using Diligent.Json;
@@ -36,7 +36,7 @@ public static class ExportPresetTools
             (JsonValue arguments, JsonValue outResult, out string outError) =>
                 ToolOutcomes.From(List(session, outResult, out outError)));
 
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         SettingFields.Of(typeof(ExportPreset), fields);
         SchemaBuilder schema = new SchemaBuilder();
         ReflectedFields.AddToSchema(schema, fields, builders);
@@ -85,11 +85,11 @@ public static class ExportPresetTools
         JsonValue outResult)
     {
         JsonValue list = JsonValue.MakeArray();
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         SettingFields.Of(typeof(ExportPreset), fields);
         foreach (ExportPreset preset in presets.Presets)
         {
-            List<FieldInfo> own = [];
+            List<FieldAccessor> own = [];
             FieldsFor(fields, preset.Platform, own);
             list.Add(ReflectedFields.ToJson(preset, own, project.SourceDb));
         }
@@ -100,14 +100,14 @@ public static class ExportPresetTools
 
     /// The platform `field` belongs to alone (the Android app's fields are an Android64 preset's),
     /// or empty when it is every platform's.
-    private static string FieldPlatform(FieldInfo field) =>
-        field.GetCustomAttribute<PresetPlatformAttribute>()?.Platform ?? string.Empty;
+    private static string FieldPlatform(FieldAccessor field) =>
+        field.Get<PresetPlatformAttribute>()?.Platform ?? string.Empty;
 
     /// The fields a preset of `platform` has: every platform's and its own.
-    private static void FieldsFor(List<FieldInfo> fields, string platform,
-        List<FieldInfo> outFields)
+    private static void FieldsFor(List<FieldAccessor> fields, string platform,
+        List<FieldAccessor> outFields)
     {
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             string only = FieldPlatform(field);
             if ((only.Length == 0) || (only == platform))
@@ -136,7 +136,7 @@ public static class ExportPresetTools
             return false;
         }
 
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         SettingFields.Of(typeof(ExportPreset), fields);
 
         // A field that is no preset field never gets here: the server refuses an argument the
@@ -187,7 +187,7 @@ public static class ExportPresetTools
         string platform = (givenPlatform != null)
             ? givenPlatform.AsString()
             : (existing?.Platform ?? BuildLayout.HostPlatformName);
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             string only = FieldPlatform(field);
             string key = SettingFields.Key(field);

@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Reflection;
 using System.Text;
 using Diligent.Core;
 using Diligent.Core.IO;
+using Diligent.Core.Reflection;
 using Diligent.Engine.Project;
 using Diligent.VFS;
 using Xunit;
@@ -143,10 +143,10 @@ public sealed class ExportPresetTests
     [Fact]
     public void APresetDescribesItsFieldsThroughReflection()
     {
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         SettingFields.Of(typeof(ExportPreset), fields);
         List<string> keys = [];
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             keys.Add(SettingFields.Key(field));
             Assert.NotNull(SettingFields.Setting(field));
@@ -178,9 +178,9 @@ public sealed class ExportPresetTests
 
         // The Android app's fields are an Android64 preset's alone; the others are every
         // platform's.
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
-            PresetPlatformAttribute? only = field.GetCustomAttribute<PresetPlatformAttribute>();
+            PresetPlatformAttribute? only = field.Get<PresetPlatformAttribute>();
             if (field.Name.StartsWith("Android", StringComparison.Ordinal))
             {
                 // The version code carries a Range and no platform in the Beef too; every other

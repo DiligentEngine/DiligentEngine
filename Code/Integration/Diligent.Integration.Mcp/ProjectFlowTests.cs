@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Text;
 using Diligent.Content;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Editor.Mcp;
 using Diligent.Editor.Project;
 using Diligent.Engine.Composition;
@@ -712,7 +712,7 @@ public class ProjectFlowTests
                 // The check itself refuses one too, naming the cases, for a caller with no
                 // schema.
                 {
-                    List<FieldInfo> fields = [];
+                    List<FieldAccessor> fields = [];
                     SettingFields.Of(typeof(ProjectSettings), fields);
                     List<ReflectedFields.Change> changes = [];
                     StringBuilder error = new StringBuilder();

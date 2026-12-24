@@ -7,12 +7,12 @@ using System.Text;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Logging;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
 using Diligent.Engine.Project;
 using Diligent.GUI;
 using Diligent.Runtime;
-
 using PropertyInfo = Diligent.GUI.PropertyInfo;
 using Diligent.Editor.Project;
 using Diligent.Settings;
@@ -302,9 +302,9 @@ public sealed class ProjectSettingsDialog
     private void Fill(ProjectSettings settings)
     {
         m_bag = new PropertyBag();
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         SettingFields.Of(typeof(ProjectSettings), fields);
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             SettingAttribute setting = SettingFields.Setting(field)!;
             if (setting.Label == null)
@@ -392,9 +392,9 @@ public sealed class ProjectSettingsDialog
 
             m_pluginIds.Add(entry.Id);
             m_pluginSettings.Add(settingsObject);
-            List<FieldInfo> fields = [];
+            List<FieldAccessor> fields = [];
             SettingFields.Of(settingsObject.GetType(), fields);
-            foreach (FieldInfo field in fields)
+            foreach (FieldAccessor field in fields)
             {
                 SettingAttribute setting = SettingFields.Setting(field)!;
                 if (setting.Label == null)
@@ -589,7 +589,7 @@ public sealed class ProjectSettingsDialog
 
     /// The row a setting is, or null for a kind no row shows.
     [RequiresUnreferencedCode("Reads a settings type's fields by reflection.")]
-    private PropertyInfo? AddRow(object settings, FieldInfo field, string name)
+    private PropertyInfo? AddRow(object settings, FieldAccessor field, string name)
     {
         _ = SettingFields.KindOf(field, out SettingKind kind);
         SettingAttribute setting = SettingFields.Setting(field)!;
@@ -597,7 +597,7 @@ public sealed class ProjectSettingsDialog
         {
             case SettingKind.Asset:
             {
-                Guid id = (field.GetValue(settings) is Guid value) ? value : Guid.Empty;
+                Guid id = (field.GetBoxed(settings) is Guid value) ? value : Guid.Empty;
                 PropertyInfo row = m_bag!.Add(name, PropertyKind.Reference,
                     new Variant(GuidText(id)));
                 row.ReferenceType = SourceTypeNamed(setting.AssetType);
@@ -612,7 +612,7 @@ public sealed class ProjectSettingsDialog
 
             case SettingKind.AssetList:
             {
-                List<Guid> ids = (List<Guid>)field.GetValue(settings)!;
+                List<Guid> ids = (List<Guid>)field.GetBoxed(settings)!;
                 PropertyInfo row = m_bag!.AddList(name, PropertyKind.Reference,
                     new Variant(string.Empty), ids.Count);
                 for (int i = 0; i < ids.Count; i++)
@@ -632,7 +632,7 @@ public sealed class ProjectSettingsDialog
 
             case SettingKind.TextList:
             {
-                List<string> texts = (List<string>)field.GetValue(settings)!;
+                List<string> texts = (List<string>)field.GetBoxed(settings)!;
                 PropertyInfo row = m_bag!.AddList(name, PropertyKind.String,
                     new Variant(string.Empty), texts.Count);
                 for (int i = 0; i < texts.Count; i++)
@@ -646,9 +646,9 @@ public sealed class ProjectSettingsDialog
 
             case SettingKind.Count:
             {
-                uint value = (field.GetValue(settings) is uint number) ? number : 0;
+                uint value = (field.GetBoxed(settings) is uint number) ? number : 0;
                 PropertyInfo row = m_bag!.Add(name, PropertyKind.Integer, new Variant((long)value));
-                RangeAttribute? range = field.GetCustomAttribute<RangeAttribute>();
+                RangeAttribute? range = field.Get<RangeAttribute>();
                 if (range != null)
                 {
                     row.HasRange = true;
@@ -677,11 +677,11 @@ public sealed class ProjectSettingsDialog
 
             case SettingKind.Flag:
                 return m_bag!.Add(name, PropertyKind.Bool,
-                    new Variant(field.GetValue(settings) is true));
+                    new Variant(field.GetBoxed(settings) is true));
 
             case SettingKind.Text:
                 return m_bag!.Add(name, PropertyKind.String,
-                    new Variant((field.GetValue(settings) as string) ?? string.Empty));
+                    new Variant((field.GetBoxed(settings) as string) ?? string.Empty));
 
             default:
                 return null;
@@ -722,9 +722,9 @@ public sealed class ProjectSettingsDialog
     [RequiresUnreferencedCode("Writes a settings type's fields by reflection.")]
     private void WriteRows(object settings, string group)
     {
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         SettingFields.Of(settings.GetType(), fields);
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             string key = (group.Length == 0)
                 ? SettingFields.Key(field)
@@ -742,12 +742,12 @@ public sealed class ProjectSettingsDialog
             {
                 case SettingKind.Asset:
                     // Empty: none.
-                    field.SetValue(settings, ParseGuid(value.AsString));
+                    _ = field.SetBoxed(settings, ParseGuid(value.AsString));
                     break;
 
                 case SettingKind.AssetList:
                 {
-                    List<Guid> ids = (List<Guid>)field.GetValue(settings)!;
+                    List<Guid> ids = (List<Guid>)field.GetBoxed(settings)!;
                     ids.Clear();
                     for (int i = 0; i < m_bag.ElementCount(key, 0); i++)
                     {
@@ -767,7 +767,7 @@ public sealed class ProjectSettingsDialog
 
                 case SettingKind.TextList:
                 {
-                    List<string> texts = (List<string>)field.GetValue(settings)!;
+                    List<string> texts = (List<string>)field.GetBoxed(settings)!;
                     texts.Clear();
                     for (int i = 0; i < m_bag.ElementCount(key, 0); i++)
                     {
@@ -788,7 +788,7 @@ public sealed class ProjectSettingsDialog
                 case SettingKind.Count:
                     // Held within its range: the bag keeps whatever it is given.
                     SettingFields.CountRange(field, out uint least, out uint most);
-                    field.SetValue(settings, (uint)System.Math.Max(least,
+                    _ = field.SetBoxed(settings, (uint)System.Math.Max(least,
                         System.Math.Min(value.AsInt, most)));
                     break;
 
@@ -797,11 +797,11 @@ public sealed class ProjectSettingsDialog
                     break;
 
                 case SettingKind.Flag:
-                    field.SetValue(settings, value.AsBool);
+                    _ = field.SetBoxed(settings, value.AsBool);
                     break;
 
                 case SettingKind.Text:
-                    field.SetValue(settings, value.AsString);
+                    _ = field.SetBoxed(settings, value.AsString);
                     break;
 
                 default:

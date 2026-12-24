@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Reflection;
 using System.Text;
 using Diligent.Content;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Project;
 using Diligent.Engine.Project;
@@ -13,7 +13,6 @@ using Diligent.Json;
 using Diligent.Mcp;
 using Diligent.Pipeline.Core;
 using Diligent.Runtime;
-
 using CorePath = Diligent.Core.IO.Path;
 
 namespace Diligent.Editor.Mcp;
@@ -192,9 +191,9 @@ public static class PluginTools
     /// A settings object's [Setting] fields; its type is known only at run time, which is why this
     /// carries the trimming annotation rather than naming a type.
     [RequiresUnreferencedCode("A plugin's settings type is read by reflection.")]
-    private static List<FieldInfo> FieldsOf(object settings)
+    private static List<FieldAccessor> FieldsOf(object settings)
     {
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         SettingFields.Of(settings.GetType(), fields);
         return fields;
     }
@@ -499,13 +498,13 @@ public static class PluginTools
             return false;
         }
 
-        List<FieldInfo> fields = FieldsOf(settings);
+        List<FieldAccessor> fields = FieldsOf(settings);
         JsonValue? given = arguments.Get("settings");
         for (int i = 0; (given != null) && (i < given.Count); i++)
         {
             string name = new string(given.KeyAt(i));
             bool known = false;
-            foreach (FieldInfo field in fields)
+            foreach (FieldAccessor field in fields)
             {
                 known |= SettingFields.Key(field) == name;
             }
@@ -516,7 +515,7 @@ public static class PluginTools
             }
 
             StringBuilder names = new StringBuilder();
-            foreach (FieldInfo field in fields)
+            foreach (FieldAccessor field in fields)
             {
                 if (names.Length > 0)
                 {

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using System.Text;
 using Diligent.Content;
+using Diligent.Core.Reflection;
 using Diligent.Editor.Project;
 using Diligent.Engine.Project;
 using Diligent.Json;
@@ -30,7 +30,7 @@ public static class ProjectInfoTool
             (JsonValue arguments, JsonValue outResult, out string outError) =>
                 ToolOutcomes.From(Info(session, outResult, out outError)));
 
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         SettingFields.Of(typeof(ProjectSettings), fields);
         SchemaBuilder schema = new SchemaBuilder();
         ReflectedFields.AddToSchema(schema, fields, builders);
@@ -56,7 +56,7 @@ public static class ProjectInfoTool
         outResult.Set("directory", JsonValue.MakeString(project.Directory));
         outResult.Set("sourcesRoot", JsonValue.MakeString(project.SourcesRoot()));
         outResult.Set("codeRoot", JsonValue.MakeString(project.CodeRoot()));
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         SettingFields.Of(typeof(ProjectSettings), fields);
         outResult.Set("settings",
             ReflectedFields.ToJson(project.Settings, fields, project.SourceDb));
@@ -66,10 +66,10 @@ public static class ProjectInfoTool
 
     /// How the settings group, as the Project Settings dialog's tabs show them: each category, in
     /// the order the settings first name it, with the names of its settings.
-    private static JsonValue CategoriesJson(List<FieldInfo> fields)
+    private static JsonValue CategoriesJson(List<FieldAccessor> fields)
     {
         JsonValue categories = JsonValue.MakeObject();
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             string category = SettingFields.Category(field);
             JsonValue? names = categories.Get(category);
@@ -98,7 +98,7 @@ public static class ProjectInfoTool
 
         EditorProject project = session.Project!;
         ProjectSettings settings = project.Settings;
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         SettingFields.Of(typeof(ProjectSettings), fields);
 
         // A misspelled setting never gets here: the server refuses an argument the schema does not

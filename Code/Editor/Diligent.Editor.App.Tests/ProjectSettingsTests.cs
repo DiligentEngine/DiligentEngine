@@ -4,6 +4,7 @@ using System.Text;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Content;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
@@ -13,7 +14,6 @@ using Diligent.Runtime;
 using Diligent.Settings;
 using Xunit;
 using CorePath = Diligent.Core.IO.Path;
-using FieldInfo = System.Reflection.FieldInfo;
 using PropertyInfo = Diligent.GUI.PropertyInfo;
 
 namespace Diligent.Editor.App.Tests;
@@ -156,11 +156,11 @@ public class ProjectSettingsTests
     public void ASectionPerCategoryInTheOrderTheSettingsFirstNameThemEachRowByItsLabel()
     {
         using Bed bed = new Bed();
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         SettingFields.Of(typeof(ProjectSettings), fields);
 
         List<string> categories = [];
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             string category = SettingFields.Category(field);
             if (!categories.Contains(category))
@@ -282,11 +282,11 @@ public class ProjectSettingsTests
         Assert.Equal(PropertyKind.List, sheets.Kind);
 
         // Every single asset setting a slot of its own.
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         SettingFields.Of(typeof(ProjectSettings), fields);
 
         int assets = 0;
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             if (!SettingFields.KindOf(field, out SettingKind kind)
                 || (kind != SettingKind.Asset))

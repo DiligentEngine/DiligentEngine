@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Text;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Settings;
 using Xunit;
 
@@ -27,10 +27,10 @@ public sealed class SettingFieldsTests
         Assert.True(settings.WindowSummary() == "borderless, the display's size",
             "the display's size, not the setting's");
 
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         SettingFields.Of(typeof(ProjectSettings), fields);
         StringBuilder summary = new StringBuilder();
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             string? label = SettingFields.Summary(field);
             if (label != null)
@@ -47,10 +47,10 @@ public sealed class SettingFieldsTests
     [Fact]
     public void EachSettingNamesItsCategoryAndNoneIsGeneral()
     {
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         SettingFields.Of(typeof(ProjectSettings), fields);
         List<string> order = [];
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             string category = SettingFields.Category(field);
             if (!order.Contains(category))
@@ -88,7 +88,7 @@ public sealed class SettingFieldsTests
 
         Assert.Equal("General", SettingFields.DefaultCategory);
         bool probed = false;
-        foreach (FieldInfo field in typeof(Probe).GetFields())
+        foreach (FieldAccessor field in FieldAccessors.Of(typeof(Probe)))
         {
             if (field.Name != "Unsorted")
             {
@@ -105,10 +105,10 @@ public sealed class SettingFieldsTests
     [Fact]
     public void TheProjectSettingsListTheirSettingsInDeclarationOrderEachWithItsKind()
     {
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         SettingFields.Of(typeof(ProjectSettings), fields);
         List<string> keys = [];
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             keys.Add(SettingFields.Key(field));
         }
@@ -135,7 +135,7 @@ public sealed class SettingFieldsTests
         Assert.Equal(SettingKind.Choice, KindOf(fields, "Orientation"));
         Assert.Equal(SettingKind.Choice, KindOf(fields, "PresentMode"));
 
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             SettingAttribute setting = SettingFields.Setting(field)!;
             Assert.NotEmpty(setting.Label);
@@ -167,7 +167,7 @@ public sealed class SettingFieldsTests
 
         // A count with no range takes every uint.
         bool unbounded = false;
-        foreach (FieldInfo field in typeof(Probe).GetFields())
+        foreach (FieldAccessor field in FieldAccessors.Of(typeof(Probe)))
         {
             if (field.Name != "AnyCount")
             {
@@ -186,9 +186,9 @@ public sealed class SettingFieldsTests
     public void AChoiceIsReadAndWrittenByItsCaseAndNamesItsCases()
     {
         ProjectSettings settings = new ProjectSettings();
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         SettingFields.Of(typeof(ProjectSettings), fields);
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             if (field.Name == "WindowMode")
             {
@@ -211,7 +211,7 @@ public sealed class SettingFieldsTests
             if (field.Name == "WindowWidth")
             {
                 // The Beef wrote through the field's ADDRESS; the port writes the field.
-                field.SetValue(settings, 800u);
+                Assert.True(field.SetBoxed(settings, 800u));
                 Assert.Equal(800u, settings.WindowWidth);
             }
         }
@@ -230,9 +230,9 @@ public sealed class SettingFieldsTests
         Assert.True(settings.DefaultScene.Length == 0, "an unset guid clears its mirror");
     }
 
-    private static SettingKind KindOf(List<FieldInfo> fields, string name)
+    private static SettingKind KindOf(List<FieldAccessor> fields, string name)
     {
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             if (field.Name == name)
             {
@@ -246,7 +246,7 @@ public sealed class SettingFieldsTests
     }
 
     /// A setting that names no category, and a count with no range.
-    private sealed class Probe
+    internal sealed class Probe
     {
         [Setting("Unsorted")]
         public string Unsorted = string.Empty;

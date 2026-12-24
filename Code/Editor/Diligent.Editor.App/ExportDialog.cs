@@ -5,11 +5,11 @@ using System.Globalization;
 using System.Reflection;
 using System.Text;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.Engine.Project;
 using Diligent.GUI;
-
 using PropertyInfo = Diligent.GUI.PropertyInfo;
 
 namespace Diligent.Editor.App;
@@ -932,11 +932,11 @@ public sealed class ExportDialog
         Show("orientation", preset.OverridesOrientation);
 
         // A field of one platform's (the Android app's) shows for a preset of that platform.
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         SettingFields.Of(typeof(ExportPreset), fields);
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
-            PresetPlatformAttribute? only = field.GetCustomAttribute<PresetPlatformAttribute>();
+            PresetPlatformAttribute? only = field.Get<PresetPlatformAttribute>();
             if (only != null)
             {
                 Show(SettingFields.Key(field), only.Platform == preset.Platform);

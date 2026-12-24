@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Reflection;
 using System.Text;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Runtime;
 using Diligent.Settings;
 
@@ -39,12 +38,12 @@ public enum SettingKind
     Color,
 }
 
-/// The setting fields of a type, read from its reflection.
+/// The setting fields of a type, read from its generated field accessors.
 ///
-/// REFLECTION, as the Beef's was, and the same seam as every other settings walk in the port (open
-/// question 6): every entry point says so with RequiresUnreferencedCode. What the Beef did with
-/// field OFFSETS and raw pointers is GetValue and SetValue here, which is the same read and write
-/// without the arithmetic.
+/// The Beef walked the type's reflection, with field OFFSETS and raw pointers. Here a type with a
+/// [Setting] field has accessors generated for it ([Setting] is marked [NeedsAccessors]), each
+/// carrying its field's attributes with their values, so the walk, the attributes and the reads
+/// and writes need no reflection, and hold under NativeAOT.
 public static class SettingFields
 {
     /// The category of a setting that names none.
@@ -52,15 +51,12 @@ public static class SettingFields
 
     /// The fields of `type` that carry a Setting and are of a kind a settings editor handles, in
     /// declaration order.
-    [RequiresUnreferencedCode("Reads a settings type's fields by reflection.")]
-    public static void Of(
-        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] Type type,
-        List<FieldInfo> outFields)
+    public static void Of(Type type, List<FieldAccessor> outFields)
     {
         ArgumentNullException.ThrowIfNull(type);
         ArgumentNullException.ThrowIfNull(outFields);
 
-        foreach (FieldInfo field in type.GetFields(BindingFlags.Public | BindingFlags.Instance))
+        foreach (FieldAccessor field in FieldAccessors.Of(type))
         {
             if ((Setting(field) != null) && KindOf(field, out _))
             {
@@ -70,25 +66,25 @@ public static class SettingFields
     }
 
     /// The field's Setting, or null.
-    public static SettingAttribute? Setting(FieldInfo field)
+    public static SettingAttribute? Setting(FieldAccessor field)
     {
         ArgumentNullException.ThrowIfNull(field);
-        return field.GetCustomAttribute<SettingAttribute>();
+        return field.Get<SettingAttribute>();
     }
 
     /// The short label the project's page sums the project up with this setting by; null when the
     /// page leaves it out.
-    public static string? Summary(FieldInfo field)
+    public static string? Summary(FieldAccessor field)
     {
         ArgumentNullException.ThrowIfNull(field);
-        return field.GetCustomAttribute<SettingSummaryAttribute>()?.Label;
+        return field.Get<SettingSummaryAttribute>()?.Label;
     }
 
     /// The group a setting shows in: its Category, or General when it names none.
-    public static string Category(FieldInfo field) => Setting(field)?.Category ?? DefaultCategory;
+    public static string Category(FieldAccessor field) => Setting(field)?.Category ?? DefaultCategory;
 
     /// What the field holds; false for a type no settings editor handles.
-    public static bool KindOf(FieldInfo field, out SettingKind kind)
+    public static bool KindOf(FieldAccessor field, out SettingKind kind)
     {
         ArgumentNullException.ThrowIfNull(field);
 
@@ -129,7 +125,7 @@ public static class SettingFields
             kind = SettingKind.Number;
         }
         else if ((type == typeof(Float4))
-            && (field.GetCustomAttribute<AsColorAttribute>() != null))
+            && field.Has<AsColorAttribute>())
         {
             kind = SettingKind.Color;
         }
@@ -143,7 +139,7 @@ public static class SettingFields
 
     /// The key a tool names the field by: its name with the first letter lowered ("DefaultSceneId"
     /// is "defaultSceneId").
-    public static string Key(FieldInfo field)
+    public static string Key(FieldAccessor field)
     {
         ArgumentNullException.ThrowIfNull(field);
         string name = field.Name;
@@ -153,13 +149,13 @@ public static class SettingFields
     }
 
     /// A count's bounds: its Range, else every uint.
-    public static void CountRange(FieldInfo field, out uint least, out uint most)
+    public static void CountRange(FieldAccessor field, out uint least, out uint most)
     {
         ArgumentNullException.ThrowIfNull(field);
 
         least = 0;
         most = uint.MaxValue;
-        RangeAttribute? range = field.GetCustomAttribute<RangeAttribute>();
+        RangeAttribute? range = field.Get<RangeAttribute>();
         if (range != null)
         {
             least = (uint)MathF.Max(range.Min, 0.0f);
@@ -168,13 +164,13 @@ public static class SettingFields
     }
 
     /// A number's bounds: its Range; false when it has none.
-    public static bool NumberRange(FieldInfo field, out float least, out float most)
+    public static bool NumberRange(FieldAccessor field, out float least, out float most)
     {
         ArgumentNullException.ThrowIfNull(field);
 
         least = 0.0f;
         most = 0.0f;
-        RangeAttribute? range = field.GetCustomAttribute<RangeAttribute>();
+        RangeAttribute? range = field.Get<RangeAttribute>();
         if (range == null)
         {
             return false;
@@ -186,42 +182,41 @@ public static class SettingFields
     }
 
     /// A choice field's value.
-    public static long ReadChoice(object record, FieldInfo field)
+    public static long ReadChoice(object record, FieldAccessor field)
     {
         ArgumentNullException.ThrowIfNull(field);
-        object? value = field.GetValue(record);
+        object? value = field.GetBoxed(record);
         return (value == null)
             ? 0
             : Convert.ToInt64(value, CultureInfo.InvariantCulture);
     }
 
-    public static void WriteChoice(object record, FieldInfo field, long value)
+    public static void WriteChoice(object record, FieldAccessor field, long value)
     {
         ArgumentNullException.ThrowIfNull(field);
-        field.SetValue(record, Enum.ToObject(field.FieldType, value));
+        _ = field.SetBoxed(record, Enum.ToObject(field.FieldType, value));
     }
 
     /// Every asset `record`'s settings name, with the setting's key: an asset setting's guid (nil
     /// when unset) and each of an asset list's.
-    [RequiresUnreferencedCode("Reads a settings type's fields by reflection.")]
     public static void ForEachAsset(object record, Action<string, Guid> visit)
     {
         ArgumentNullException.ThrowIfNull(record);
         ArgumentNullException.ThrowIfNull(visit);
 
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         Of(record.GetType(), fields);
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             _ = KindOf(field, out SettingKind kind);
             string key = Key(field);
             if (kind == SettingKind.Asset)
             {
-                visit(key, (Guid)(field.GetValue(record) ?? Guid.Empty));
+                visit(key, (Guid)(field.GetBoxed(record) ?? Guid.Empty));
             }
             else if (kind == SettingKind.AssetList)
             {
-                if (field.GetValue(record) is List<Guid> ids)
+                if (field.GetBoxed(record) is List<Guid> ids)
                 {
                     foreach (Guid id in ids)
                     {
@@ -236,7 +231,6 @@ public static class SettingFields
     /// the setting's key; unset (nil) ones are skipped. A plugin that is not loaded is skipped: its
     /// settings are bytes no type here reads. Export roots, asset_uses and project_health walk this
     /// beside the project's own, so an asset a plugin's setting names reaches all three.
-    [RequiresUnreferencedCode("Reads a settings type's fields by reflection.")]
     public static void ForEachPluginAsset(PluginHost? host, Action<string, string, Guid> visit)
     {
         ArgumentNullException.ThrowIfNull(visit);

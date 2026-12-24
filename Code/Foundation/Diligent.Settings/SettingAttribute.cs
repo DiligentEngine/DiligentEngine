@@ -1,4 +1,5 @@
 using System;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Settings;
 
@@ -11,10 +12,11 @@ namespace Diligent.Settings;
 ///
 /// The Beef carried [AttributeUsage(.Field, .ReflectAttribute, ReflectUser = .Type |
 /// .NonStaticFields)], which is how Beef opts a type into reflection at all. C# reflection is not
-/// opt-in, so the reflection flags have no counterpart and the usage is the ordinary
-/// AttributeUsage. Keeping the fields reachable under trimming is the descriptor generator's job,
-/// as decision 19 set out.
+/// opt-in, so the reflection flags have no counterpart. [NeedsAccessors] is what stands in for
+/// them: a type with a field carrying this gets generated field accessors, which carry this and
+/// the field's other attributes, so a settings editor reads its fields without reflection.
 [AttributeUsage(AttributeTargets.Field, AllowMultiple = false)]
+[NeedsAccessors]
 public sealed class SettingAttribute : Attribute
 {
     public SettingAttribute(string label)

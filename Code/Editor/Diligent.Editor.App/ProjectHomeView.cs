@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Reflection;
 using System.Text;
 using System.Diagnostics.CodeAnalysis;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
+using Diligent.Core.Reflection;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.Engine.Project;
@@ -292,9 +292,9 @@ public sealed class ProjectHomeView
         AddRow(summary, "Location", place, location);
         AddRow(summary, "Engine version", Text(settings.EngineVersion, "home-value"),
             settings.EngineVersion);
-        List<FieldInfo> fields = [];
+        List<FieldAccessor> fields = [];
         SettingFields.Of(typeof(ProjectSettings), fields);
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             string? label = SettingFields.Summary(field);
             if (label == null)
@@ -306,7 +306,7 @@ public sealed class ProjectHomeView
             if (kind == SettingKind.Text)
             {
                 // A name the setting holds, as the run behavior's class.
-                string named = (field.GetValue(settings) as string) ?? string.Empty;
+                string named = (field.GetBoxed(settings) as string) ?? string.Empty;
                 string written = (named.Length != 0) ? named : "(none)";
                 AddRow(summary, label,
                     Text(written, (named.Length != 0) ? "home-value" : "home-value dim"), written);
@@ -320,7 +320,7 @@ public sealed class ProjectHomeView
             }
 
             SettingAttribute setting = SettingFields.Setting(field)!;
-            Guid id = (field.GetValue(settings) is Guid value) ? value : Guid.Empty;
+            Guid id = (field.GetBoxed(settings) is Guid value) ? value : Guid.Empty;
             Node shown = AssetValue(id, setting.EmptyText ?? "Not set", out string text);
             AddRow(summary, label, shown, text);
         }
@@ -341,7 +341,7 @@ public sealed class ProjectHomeView
 
         grid.RemoveAllChildren();
         string sceneType = string.Empty;
-        FieldInfo? defaultScene = typeof(ProjectSettings).GetField("DefaultSceneId");
+        FieldAccessor? defaultScene = FieldAccessors.Find(typeof(ProjectSettings), "DefaultSceneId");
         if (defaultScene != null)
         {
             SettingAttribute? setting = SettingFields.Setting(defaultScene);

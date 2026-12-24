@@ -340,7 +340,7 @@ public static class AssetWriteTools
                 return false;
             }
 
-            SettingFields.WriteChoice(found.Owner, found.Field, data);
+            found.Field.SetValue(found.Owner, Enum.ToObject(found.Field.FieldType, data));
         }
         else
         {

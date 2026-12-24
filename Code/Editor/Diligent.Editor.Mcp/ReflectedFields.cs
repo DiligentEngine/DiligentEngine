@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Reflection;
 using System.Text;
 using Diligent.Content;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Engine.Project;
 using Diligent.Json;
 using Diligent.Mcp;
@@ -14,14 +14,15 @@ using Diligent.Settings;
 
 namespace Diligent.Editor.Mcp;
 
-/// A record's [Setting] fields over MCP, read from its reflection rather than spelled out per tool:
+/// A record's [Setting] fields over MCP, read from its generated field accessors rather than spelled
+/// out per tool:
 /// the project's settings (project_info, project_settings_set) and an export preset (export_presets,
 /// export_preset_set). A field is named by its key ("defaultSceneId"). The answer, the arguments'
 /// schema, the check of given values and their write are each one function here, so the tools differ
 /// only in their own rules (MSAA's levels, a preset's platform and config).
 ///
-/// THE RECORD IS READ AND WRITTEN THROUGH `FieldInfo`, as `SettingFields` already does in this port
-/// (`GetValue`/`SetValue` where the Beef took a field's address off the record). A list field is the
+/// THE RECORD IS READ AND WRITTEN THROUGH ITS `FieldAccessor`s, as `SettingFields` finds them
+/// (`GetBoxed`/`SetBoxed` where the Beef took a field's address off the record). A list field is the
 /// record's own list, so a change edits it in place; the other kinds are set with the box the value
 /// is.
 public static class ReflectedFields
@@ -30,17 +31,17 @@ public static class ReflectedFields
     /// text, a flag as a bool, a choice by its case's name, a count or a number as a number, a
     /// colour as [r, g, b, a].
     [RequiresUnreferencedCode("Reads a settings record's fields by reflection.")]
-    public static JsonValue ToJson(object record, IReadOnlyList<FieldInfo> fields,
+    public static JsonValue ToJson(object record, IReadOnlyList<FieldAccessor> fields,
         ContentDatabase? db)
     {
         ArgumentNullException.ThrowIfNull(record);
         ArgumentNullException.ThrowIfNull(fields);
         JsonValue json = JsonValue.MakeObject();
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             string key = SettingFields.Key(field);
             _ = SettingFields.KindOf(field, out SettingKind kind);
-            object? value = field.GetValue(record);
+            object? value = field.GetBoxed(record);
             switch (kind)
             {
                 case SettingKind.Asset:
@@ -155,12 +156,12 @@ public static class ReflectedFields
     /// One argument per field, as reflection describes it; an asset setting's types as `builders`
     /// make what it names (AcceptedAssetTypes).
     [RequiresUnreferencedCode("Reads a settings record's fields by reflection.")]
-    public static void AddToSchema(SchemaBuilder schema, IReadOnlyList<FieldInfo> fields,
+    public static void AddToSchema(SchemaBuilder schema, IReadOnlyList<FieldAccessor> fields,
         BuilderRegistry? builders = null)
     {
         ArgumentNullException.ThrowIfNull(schema);
         ArgumentNullException.ThrowIfNull(fields);
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             string key = SettingFields.Key(field);
             _ = SettingFields.KindOf(field, out SettingKind kind);
@@ -242,7 +243,7 @@ public static class ReflectedFields
     /// range, a number within its range when it has one, a colour three or four channels of 0 to 1, a
     /// choice one of its cases, a flag a bool. The changes, or false with the refusal.
     [RequiresUnreferencedCode("Reads a settings record's fields by reflection.")]
-    public static bool Check(JsonValue arguments, IReadOnlyList<FieldInfo> fields,
+    public static bool Check(JsonValue arguments, IReadOnlyList<FieldAccessor> fields,
         ContentDatabase? db, List<Change> outChanges, StringBuilder outError,
         BuilderRegistry? builders = null)
     {
@@ -250,7 +251,7 @@ public static class ReflectedFields
         ArgumentNullException.ThrowIfNull(fields);
         ArgumentNullException.ThrowIfNull(outChanges);
         ArgumentNullException.ThrowIfNull(outError);
-        foreach (FieldInfo field in fields)
+        foreach (FieldAccessor field in fields)
         {
             string key = SettingFields.Key(field);
             JsonValue? value = arguments.Get(key);
@@ -439,45 +440,45 @@ public static class ReflectedFields
         ArgumentNullException.ThrowIfNull(changes);
         foreach (Change change in changes)
         {
-            FieldInfo field = change.Field;
+            FieldAccessor field = change.Field;
             switch (change.Kind)
             {
                 case SettingKind.AssetList:
                 {
-                    List<Guid> ids = (List<Guid>)field.GetValue(record)!;
+                    List<Guid> ids = (List<Guid>)field.GetBoxed(record)!;
                     ids.Clear();
                     ids.AddRange(change.Ids);
                     break;
                 }
 
                 case SettingKind.Asset:
-                    field.SetValue(record, change.Id);
+                    _ = field.SetBoxed(record, change.Id);
                     break;
                 case SettingKind.TextList:
                 {
-                    List<string> texts = (List<string>)field.GetValue(record)!;
+                    List<string> texts = (List<string>)field.GetBoxed(record)!;
                     texts.Clear();
                     texts.AddRange(change.Texts);
                     break;
                 }
 
                 case SettingKind.Text:
-                    field.SetValue(record, change.Text);
+                    _ = field.SetBoxed(record, change.Text);
                     break;
                 case SettingKind.Flag:
-                    field.SetValue(record, change.Flag);
+                    _ = field.SetBoxed(record, change.Flag);
                     break;
                 case SettingKind.Choice:
                     SettingFields.WriteChoice(record, field, change.Choice);
                     break;
                 case SettingKind.Count:
-                    field.SetValue(record, change.Number);
+                    _ = field.SetBoxed(record, change.Number);
                     break;
                 case SettingKind.Number:
-                    field.SetValue(record, change.Real);
+                    _ = field.SetBoxed(record, change.Real);
                     break;
                 case SettingKind.Color:
-                    field.SetValue(record, change.Color);
+                    _ = field.SetBoxed(record, change.Color);
                     break;
                 default:
                     break;
@@ -535,9 +536,9 @@ public static class ReflectedFields
     /// One given value, checked and held until every one is: a refusal leaves the record as it was.
     public sealed class Change
     {
-        public Change(FieldInfo field) => Field = field;
+        public Change(FieldAccessor field) => Field = field;
 
-        public FieldInfo Field { get; }
+        public FieldAccessor Field { get; }
 
         public SettingKind Kind { get; set; }
 
