@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Pipeline.Core;
 using Diligent.VFS;
@@ -93,10 +93,12 @@ public sealed partial class CookDriver
         h = RecipeHash.Fold(h, 'V', (ulong)builder.Version);
 
         // And the data version of what it writes (the product type and its bases): a product format
-        // that changes recooks even when the builder's own number is not bumped with it.
+        // that changes recooks even when the builder's own number is not bumped with it. Each
+        // type's own [Serialized], as generated code registered it.
         for (Type? product = builder.ProductType; product != null; product = product.BaseType)
         {
-            SerializedAttribute? serialized = product.GetCustomAttribute<SerializedAttribute>();
+            SerializedAttribute? serialized =
+                TypeAttributeTable.Get<SerializedAttribute>(product);
             if (serialized != null)
             {
                 h = RecipeHash.Fold(h, 'D', serialized.DataVersion);

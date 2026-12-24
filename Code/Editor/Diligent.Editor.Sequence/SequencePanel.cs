@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
@@ -300,8 +301,7 @@ public sealed class SequencePanel
     {
         ArgumentNullException.ThrowIfNull(kind);
 
-        DisplayNameAttribute? shown = (DisplayNameAttribute?)Attribute.GetCustomAttribute(
-            kind, typeof(DisplayNameAttribute));
+        DisplayNameAttribute? shown = TypeAttributeTable.Get<DisplayNameAttribute>(kind);
         return (shown != null) ? shown.Name : kind.Name;
     }
 
@@ -770,7 +770,6 @@ public sealed class SequencePanel
 
     /// Once a frame from the page: the transport, the preview (stood down while `simulating`), the
     /// inspector and the bar.
-    [RequiresUnreferencedCode("Reaches SequencePanel.ShowInspector, which reflects; see open question 6.")]
     public void Update(float dt, bool simulating)
     {
         if (simulating != m_simulating)
@@ -991,7 +990,6 @@ public sealed class SequencePanel
         m_source.ShowTracks(CollectionsMarshal.AsSpan(tracks));
     }
 
-    [RequiresUnreferencedCode("Reaches FieldPropertySource.FieldPropertySource, which reflects; see open question 6.")]
     private void ShowInspector()
     {
         List<int> tracks = [];

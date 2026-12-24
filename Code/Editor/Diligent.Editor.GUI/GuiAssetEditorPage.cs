@@ -49,7 +49,6 @@ public sealed class GuiAssetEditorPage : CodeAssetPage
 
     private bool m_stale;
 
-    [RequiresUnreferencedCode("Reaches CodeAssetPage.CodeAssetPage, which reflects; see open question 6.")]
     public GuiAssetEditorPage(EditorContext context, AssetPageServices services, Instance instance,
         GuiAssetKind kind)
         : base(context, services, instance,

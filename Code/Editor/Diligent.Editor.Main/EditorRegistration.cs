@@ -48,7 +48,6 @@ public static class EditorRegistration
     /// runtime's script surface (the script asset's page, its API browser and its language
     /// service), and `Editor.Script` is dropped with the scripting. Everything else a domain
     /// registers is here, in the Beef's order.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneEditor.Register and PlayInEditor.Register, which reflect; see open question 6.")]
     public static void RegisterEditors(EditorApplication app, IApplicationHost host,
         bool meshScenes = true)
     {

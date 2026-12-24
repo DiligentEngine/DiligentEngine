@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
+using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.GUI;
@@ -14,15 +15,22 @@ namespace Diligent.Editor.App.Tests;
 
 /// The asset types of the asset picker's project.
 ///
-/// The Beef marked these `[AlwaysInclude]` so its linker kept their type data; a C# type the test
-/// names is referenced and its metadata is there to read.
+/// The Beef marked these `[AlwaysInclude]` so its linker kept their type data. Here they are
+/// serializable, as every content type is, which is how the editor finds one by its stored name
+/// and reads its attributes.
 [Category("Rendering")]
-public class PickMeshAsset
+public class PickMeshAsset : ISerializable
 {
+    public void Serialize(ISerializer ar)
+    {
+    }
 }
 
-public class PickSoundAsset
+public class PickSoundAsset : ISerializable
 {
+    public void Serialize(ISerializer ar)
+    {
+    }
 }
 
 /// The asset picker over its markup (Data/Editor/AssetPicker.xml) and a scratch project: the

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Reflection;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Logging;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
@@ -103,7 +103,7 @@ public sealed class GenericAssetEditorPage : UIEditorPage
             {
                 // Its display name, as every page's; its type's name without one.
                 Type objectType = m_object.GetType();
-                kind.Text = objectType.GetCustomAttribute<DisplayNameAttribute>()?.Name
+                kind.Text = TypeAttributeTable.Get<DisplayNameAttribute>(objectType)?.Name
                     ?? objectType.Name;
             }
 

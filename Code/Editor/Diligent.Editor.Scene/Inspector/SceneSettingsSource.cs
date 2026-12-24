@@ -35,7 +35,6 @@ public sealed class SceneSettingsSource : IPropertySource
     private ulong m_edits;
 
     /// `edit` is borrowed and outlives it.
-    [RequiresUnreferencedCode("Reaches FieldPropertySource.FieldPropertySource, which reflects; see open question 6.")]
     public SceneSettingsSource(SceneEditContext edit, Type settingsType)
     {
         m_edit = edit;
@@ -87,7 +86,6 @@ public sealed class SceneSettingsSource : IPropertySource
 
     /// The values found again (a block or a profile may have moved), the grid told when one
     /// changed.
-    [RequiresUnreferencedCode("Reaches FieldPropertySource.TakeChanges, which reflects; see open question 6.")]
     public void Refresh()
     {
         // A profile taken or let go: the rows told already.
@@ -103,62 +101,38 @@ public sealed class SceneSettingsSource : IPropertySource
         }
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SceneSettingsSource.SourceOf, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void GetProperties(ReadOnlySpan<char> parent, List<PropertyInfo> outInfos) =>
 
         // Both stand for the same type, so the rows are the block's; their values each one's.
         SourceOf(parent)?.GetProperties(parent, outInfos);
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SceneSettingsSource.SourceOf, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override Variant GetValue(ReadOnlySpan<char> path, int objectIndex) =>
         SourceOf(path)?.GetValue(path, objectIndex) ?? new Variant();
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SceneSettingsSource.SourceOf, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void BeginEdit(ReadOnlySpan<char> path) => SourceOf(path)?.BeginEdit(path);
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SceneSettingsSource.SourceOf, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void PreviewEdit(ReadOnlySpan<char> path, PropertyWrite write) =>
         SourceOf(path)?.PreviewEdit(path, write);
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SceneSettingsSource.SourceOf, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void CommitEdit(ReadOnlySpan<char> path, PropertyWrite write) =>
         SourceOf(path)?.CommitEdit(path, write);
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SceneSettingsSource.SourceOf, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void CancelEdit(ReadOnlySpan<char> path) => SourceOf(path)?.CancelEdit(path);
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SceneSettingsSource.SourceOf, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool EditList(ReadOnlySpan<char> path, ListEdit edit) =>
         SourceOf(path)?.EditList(path, edit) ?? false;
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SceneSettingsSource.SourceOf, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override Variant GetDefault(ReadOnlySpan<char> path, int objectIndex) =>
         SourceOf(path)?.GetDefault(path, objectIndex) ?? new Variant();
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SceneSettingsSource.SourceOf, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool Revert(ReadOnlySpan<char> path) => SourceOf(path)?.Revert(path) ?? false;
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SceneSettingsSource.SourceOf, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override string GetRevertText(ReadOnlySpan<char> path) =>
         SourceOf(path)?.GetRevertText(path) ?? string.Empty;
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SceneSettingsSource.SourceOf, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override string CopyValue(ReadOnlySpan<char> path) =>
         SourceOf(path)?.CopyValue(path) ?? string.Empty;
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SceneSettingsSource.SourceOf, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool PasteValue(ReadOnlySpan<char> path, ReadOnlySpan<char> text,
         out string reason)
     {
@@ -191,7 +165,6 @@ public sealed class SceneSettingsSource : IPropertySource
 
     // The source `path`'s top-level property lands in: the profile's while the block uses one, else
     // the block's own.
-    [RequiresUnreferencedCode("Reaches SceneEditContext.SettingsEditProfile, which reflects; see open question 6.")]
     private FieldPropertySource? SourceOf(ReadOnlySpan<char> path)
     {
         ReadOnlySpan<char> top = path;
@@ -214,7 +187,6 @@ public sealed class SceneSettingsSource : IPropertySource
     }
 
     // A profile's edit, one undo step: its values before and after, put back by the command.
-    [RequiresUnreferencedCode("Reaches FieldPropertySource.ReadValues and FieldPropertySource.WriteValues, which reflect; see open question 6.")]
     private void CommitProfile(System.Action<int, object> apply)
     {
         object? values = m_edit.SettingsEditTarget(m_type, m_profileId);
@@ -276,15 +248,10 @@ public sealed class SettingsProfileEditCommand : EditorCommand
 
     public override string TypeId => "inspector_settings_profile";
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SettingsProfileEditCommand.Put, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool Execute() => Put(After);
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SettingsProfileEditCommand.Put, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void Undo() => _ = Put(Before);
 
-    [RequiresUnreferencedCode("Reaches FieldPropertySource.FieldPropertySource and FieldPropertySource.WriteValues, which reflect; see open question 6.")]
     private bool Put(List<Variant> values)
     {
         if (m_edit.SettingsEditTarget(m_type, m_profile) == null)

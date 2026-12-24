@@ -1,7 +1,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
 using Diligent.Resource;
@@ -46,11 +46,9 @@ public sealed class SetReferenceCommand : EditorCommand
 
     public override string TypeId => m_typeId;
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SetReferenceCommand.Resolve, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool Execute()
     {
-        if (!Resolve(out ComponentManagerBase? manager, out EntityHandle e, out FieldInfo? field))
+        if (!Resolve(out ComponentManagerBase? manager, out EntityHandle e, out FieldAccessor? field))
         {
             return false;
         }
@@ -61,7 +59,7 @@ public sealed class SetReferenceCommand : EditorCommand
             return false;
         }
 
-        object? reference = field!.GetValue(box);
+        object? reference = field!.GetBoxed(box);
         if (!m_hasOld)
         {
             Result<Guid> old = IdOf(reference);
@@ -77,11 +75,9 @@ public sealed class SetReferenceCommand : EditorCommand
         return Assign(manager, e, box, field, reference, m_new);
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SetReferenceCommand.Resolve, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void Undo()
     {
-        if (!Resolve(out ComponentManagerBase? manager, out EntityHandle e, out FieldInfo? field))
+        if (!Resolve(out ComponentManagerBase? manager, out EntityHandle e, out FieldAccessor? field))
         {
             return;
         }
@@ -89,13 +85,13 @@ public sealed class SetReferenceCommand : EditorCommand
         object? box = ComponentFieldAccess.Box(manager, e);
         if (box != null)
         {
-            _ = Assign(manager, e, box, field!, field!.GetValue(box), m_old);
+            _ = Assign(manager, e, box, field!, field!.GetBoxed(box), m_old);
         }
     }
 
     private static Result<Guid> IdOf(object? reference) => ReferenceShape.Id(reference);
 
-    private bool Assign(ComponentManagerBase? manager, EntityHandle e, object box, FieldInfo field,
+    private bool Assign(ComponentManagerBase? manager, EntityHandle e, object box, FieldAccessor field,
         object? reference, Guid id)
     {
         if (!ReferenceShape.Assign(reference, id, m_resources).IsOk)
@@ -103,13 +99,12 @@ public sealed class SetReferenceCommand : EditorCommand
             return false;
         }
 
-        field.SetValue(box, reference);
+        _ = field.SetBoxed(box, reference);
         return ComponentFieldAccess.Store(manager, e, box);
     }
 
-    [RequiresUnreferencedCode("Reaches ComponentFieldAccess.FindField, which reflects; see open question 6.")]
     private bool Resolve(out ComponentManagerBase? outManager, out EntityHandle outEntity,
-        out FieldInfo? outField)
+        out FieldAccessor? outField)
     {
         outManager = null;
         outField = null;
@@ -125,7 +120,7 @@ public sealed class SetReferenceCommand : EditorCommand
             return false;
         }
 
-        FieldInfo? field = ComponentFieldAccess.FindField(m_type, m_property);
+        FieldAccessor? field = ComponentFieldAccess.FindField(m_type, m_property);
         if ((field == null) || !ReferenceShape.Is(field.FieldType))
         {
             return false;

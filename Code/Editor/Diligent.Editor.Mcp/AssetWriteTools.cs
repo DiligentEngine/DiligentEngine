@@ -27,7 +27,6 @@ namespace Diligent.Editor.Mcp;
 /// offset; GetValue and SetValue reach the same field.
 public static class AssetWriteTools
 {
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches AssetWriteTools.Import, which reflects; see open question 6.")]
     public static void Register(McpServer server, ProjectSession session,
         ImporterRegistry importers, IProjectOperations operations)
     {
@@ -67,7 +66,6 @@ public static class AssetWriteTools
                 Cook(session, operations, call, arguments, outResult, out outError));
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches ImportOptions.GetSettings and ImportOptions.FindSetting, which reflect; see open question 6.")]
     private static ToolOutcome Import(ProjectSession session, ImporterRegistry importers,
         IProjectOperations operations, McpPathPolicy paths, ToolCall call, JsonValue arguments,
         JsonValue outResult, out string outError)
@@ -338,7 +336,7 @@ public static class AssetWriteTools
                 return false;
             }
 
-            found.Field.SetValue(found.Owner, Enum.ToObject(found.Field.FieldType, data));
+            _ = found.Field.SetBoxed(found.Owner, Enum.ToObject(found.Field.FieldType, data));
         }
         else
         {
@@ -380,7 +378,6 @@ public static class AssetWriteTools
     /// Puts each part `asked` names, by its name in the file, on the options' selection with its
     /// own settings: as the part would import (its earlier import's, else the file's defaults),
     /// then the call's by label. The parts and their settings go into `outApplied`.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches ImportOptions.SettingsOf, which reflects; see open question 6.")]
     private static bool SetPartSettings(IFileImporter importer, string source,
         ImportOptions options, Group group, JsonValue asked, JsonValue outApplied,
         out string outError)

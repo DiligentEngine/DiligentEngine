@@ -34,7 +34,7 @@ public static class Program
     // surface asks of its callers, so the suppression is here: this tool is never trimmed (see
     // open question 6).
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches Program.Export, which reflects; see open question 6. An entry point cannot carry the annotation, and this tool is not trimmed.")]
+        Justification = "Reaches Program.Export, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public static int Main(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);

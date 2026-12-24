@@ -19,8 +19,6 @@ public sealed class AudioClipPageFactory : IEditorPageFactory
 
     /// The page reads the asset's fields by reflection; a factory is reached through the registry's
     /// interface, which cannot carry the attribute.
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches AudioClipEditorPage.AudioClipEditorPage, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public EditorPage CreatePage(EditorContext context, Instance instance) =>
         new AudioClipEditorPage(context, m_services.Make(), instance);
 }
@@ -36,8 +34,6 @@ public sealed class SoundCuePageFactory : IEditorPageFactory
 
     public Type PrimaryType => typeof(SoundCueAsset);
 
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SoundCueEditorPage.SoundCueEditorPage, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public EditorPage CreatePage(EditorContext context, Instance instance) =>
         new SoundCueEditorPage(context, m_services.Make(), instance);
 }
@@ -54,8 +50,6 @@ public sealed class AudioBusLayoutPageFactory : IEditorPageFactory
 
     public Type PrimaryType => typeof(AudioBusLayoutAsset);
 
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches AudioBusLayoutEditorPage.AudioBusLayoutEditorPage, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public EditorPage CreatePage(EditorContext context, Instance instance) =>
         new AudioBusLayoutEditorPage(context, m_services.Make(), instance);
 }

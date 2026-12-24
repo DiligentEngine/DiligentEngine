@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Text;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Editor.Core;
 
@@ -121,8 +122,7 @@ public sealed class EditorIcons
         // [Category] is not inherited, so the nearest one up the chain is looked for here.
         for (Type? t = type; (t != null) && (icon.Class.Length == 0); t = t.BaseType)
         {
-            CategoryAttribute? category = (CategoryAttribute?)Attribute.GetCustomAttribute(t,
-                typeof(CategoryAttribute), false);
+            CategoryAttribute? category = TypeAttributeTable.Get<CategoryAttribute>(t);
             if (category != null)
             {
                 icon.Class = CategoryClass(category.Name);
@@ -135,7 +135,6 @@ public sealed class EditorIcons
     /// The icon of the type named `typeFullName` (as an importer names the asset type it makes:
     /// IFileImporter.ListedTypeName), as For finds it; `fallback`'s when no type has that name, else
     /// none. Kept until Forget.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches EditorPageRegistry.FindTypeByFullName, which reflects; see open question 6.")]
     public TypeIcon ForTypeName(string typeFullName, string fallback)
     {
         ArgumentNullException.ThrowIfNull(typeFullName);

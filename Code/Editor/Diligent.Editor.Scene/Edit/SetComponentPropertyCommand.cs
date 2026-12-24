@@ -1,7 +1,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using Diligent.Core.IO;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
@@ -36,11 +36,9 @@ public sealed class SetComponentPropertyCommand : EditorCommand
 
     public override string TypeId => "set_component_property";
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SetComponentPropertyCommand.Resolve, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool Execute()
     {
-        if (!Resolve(out ComponentManagerBase? manager, out EntityHandle e, out FieldInfo? field))
+        if (!Resolve(out ComponentManagerBase? manager, out EntityHandle e, out FieldAccessor? field))
         {
             return false;
         }
@@ -53,18 +51,16 @@ public sealed class SetComponentPropertyCommand : EditorCommand
                 return false;
             }
 
-            m_old = field!.GetValue(box);
+            m_old = field!.GetBoxed(box);
             m_hasOld = true;
         }
 
         return ComponentFieldAccess.Write(manager, e, field!, m_new);
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SetComponentPropertyCommand.Resolve, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void Undo()
     {
-        if (Resolve(out ComponentManagerBase? manager, out EntityHandle e, out FieldInfo? field))
+        if (Resolve(out ComponentManagerBase? manager, out EntityHandle e, out FieldAccessor? field))
         {
             _ = ComponentFieldAccess.Write(manager, e, field!, m_old);
         }
@@ -84,9 +80,8 @@ public sealed class SetComponentPropertyCommand : EditorCommand
         return true;
     }
 
-    [RequiresUnreferencedCode("Reaches ComponentFieldAccess.FindField, which reflects; see open question 6.")]
     private bool Resolve(out ComponentManagerBase? outManager, out EntityHandle outEntity,
-        out FieldInfo? outField)
+        out FieldAccessor? outField)
     {
         outManager = null;
         outField = null;

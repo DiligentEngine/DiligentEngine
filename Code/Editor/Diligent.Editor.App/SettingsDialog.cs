@@ -145,7 +145,6 @@ public sealed class ProjectSettingsDialog
 
     /// Opens it over `root` as a modal window, the rows the manifest as it is; false with no markup,
     /// no project, or when it is open already.
-    [RequiresUnreferencedCode("Reaches ProjectSettingsDialog.Fill, which reflects; see open question 6.")]
     public bool Open(Node root)
     {
         if ((m_window == null) || m_window.IsOpen || (m_context.Project == null))
@@ -252,7 +251,6 @@ public sealed class ProjectSettingsDialog
 
     /// The source asset type a setting names, by its full or its short name (the settings give the
     /// short one, "SceneDocument"); null when no type has it.
-    [RequiresUnreferencedCode("Reaches Assembly.GetTypes, which reflects; see open question 6.")]
     private Type? SourceTypeNamed(string? name)
     {
         if (string.IsNullOrEmpty(name))
@@ -265,38 +263,15 @@ public sealed class ProjectSettingsDialog
             return known;
         }
 
-        Type? found = null;
-        foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
-        {
-            foreach (Type type in assembly.GetTypes())
-            {
-                // As the page registry's walk: what is no plain named type cannot be an asset type.
-                if (type.IsPointer || type.IsArray || type.IsGenericParameter
-                    || (type.FullName == null))
-                {
-                    continue;
-                }
-
-                if (AssetTypeNames.Matches(type.FullName, name))
-                {
-                    found = type;
-                    break;
-                }
-            }
-
-            if (found != null)
-            {
-                break;
-            }
-        }
-
+        // From the types generated code describes, as the page registry finds them.
+        Type? found = TypeTable.Find(type =>
+            (type.FullName != null) && AssetTypeNames.Matches(type.FullName, name));
         m_sourceTypes[name] = found;
         return found;
     }
 
     /// A row per labelled setting, in its category, from the manifest's values; then the engine
     /// version, read only, under the first category.
-    [RequiresUnreferencedCode("Reaches ProjectSettingsDialog.AddRow, which reflects; see open question 6.")]
     private void Fill(ProjectSettings settings)
     {
         m_bag = new PropertyBag();
@@ -333,7 +308,6 @@ public sealed class ProjectSettingsDialog
 
     /// A group per plugin entry: whether it stays enabled, its state, and a loaded plugin's
     /// settings; then a group per plugin the project could enable.
-    [RequiresUnreferencedCode("Reaches ProjectSettingsDialog.AddRow, which reflects; see open question 6.")]
     private void FillPlugins(ProjectSettings settings)
     {
         m_pluginIds.Clear();
@@ -586,7 +560,6 @@ public sealed class ProjectSettingsDialog
     }
 
     /// The row a setting is, or null for a kind no row shows.
-    [RequiresUnreferencedCode("Reaches ProjectSettingsDialog.SourceTypeNamed, which reflects; see open question 6.")]
     private PropertyInfo? AddRow(object settings, FieldAccessor field, string name)
     {
         _ = SettingFields.KindOf(field, out SettingKind kind);

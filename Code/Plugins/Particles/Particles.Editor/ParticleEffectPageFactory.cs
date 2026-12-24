@@ -17,8 +17,6 @@ public sealed class ParticleEffectPageFactory : IEditorPageFactory
 
     public Type PrimaryType => typeof(ParticleEffectAsset);
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches ParticleEffectEditorPage.ParticleEffectEditorPage, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public EditorPage CreatePage(EditorContext context, Instance instance) =>
         new ParticleEffectEditorPage(context, m_services.Make(), instance);
 }

@@ -10,7 +10,6 @@ namespace Diligent.Editor.Mcp;
 /// scene that holds the entity names a live one (ComponentJson, in Editor.Scene).
 public static class BehaviorValueJson
 {
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches FieldJson.ValueJson, which reflects; see open question 6.")]
     public static JsonValue Of(BehaviorValue value) => value.Kind switch
     {
         BehaviorValueKind.None => JsonValue.MakeNull(),

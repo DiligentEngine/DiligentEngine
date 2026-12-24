@@ -1,7 +1,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using Diligent.Core.IO;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
@@ -36,11 +36,9 @@ public sealed class SetComponentStringCommand : EditorCommand
 
     public override string TypeId => "set_component_string";
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SetComponentStringCommand.Resolve, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool Execute()
     {
-        if (!Resolve(out ComponentManagerBase? manager, out EntityHandle e, out FieldInfo? field))
+        if (!Resolve(out ComponentManagerBase? manager, out EntityHandle e, out FieldAccessor? field))
         {
             return false;
         }
@@ -48,26 +46,23 @@ public sealed class SetComponentStringCommand : EditorCommand
         if (!m_hasOld)
         {
             object? box = ComponentFieldAccess.Box(manager, e);
-            m_old = (box != null) ? ((string?)field!.GetValue(box) ?? string.Empty) : string.Empty;
+            m_old = (box != null) ? ((string?)field!.GetBoxed(box) ?? string.Empty) : string.Empty;
             m_hasOld = true;
         }
 
         return ComponentFieldAccess.Write(manager, e, field!, m_new);
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SetComponentStringCommand.Resolve, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void Undo()
     {
-        if (Resolve(out ComponentManagerBase? manager, out EntityHandle e, out FieldInfo? field))
+        if (Resolve(out ComponentManagerBase? manager, out EntityHandle e, out FieldAccessor? field))
         {
             _ = ComponentFieldAccess.Write(manager, e, field!, m_old);
         }
     }
 
-    [RequiresUnreferencedCode("Reaches ComponentFieldAccess.FindField, which reflects; see open question 6.")]
     private bool Resolve(out ComponentManagerBase? outManager, out EntityHandle outEntity,
-        out FieldInfo? outField)
+        out FieldAccessor? outField)
     {
         outManager = null;
         outField = null;
@@ -83,7 +78,7 @@ public sealed class SetComponentStringCommand : EditorCommand
             return false;
         }
 
-        FieldInfo? field = ComponentFieldAccess.FindField(m_type, m_property);
+        FieldAccessor? field = ComponentFieldAccess.FindField(m_type, m_property);
         if ((field == null) || (field.FieldType != typeof(string)))
         {
             return false;

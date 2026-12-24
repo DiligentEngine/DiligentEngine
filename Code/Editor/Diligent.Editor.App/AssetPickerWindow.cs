@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Reflection;
 using System.Text;
 using Diligent.Content;
 using Diligent.Core;
@@ -125,7 +124,6 @@ public sealed class AssetPickerWindow
     /// `asset-picker-list`, `asset-picker-groups`, `asset-picker-where`, `asset-picker-items`,
     /// `asset-picker-state`, `asset-picker-hint` and `asset-picker-close`, by id). Null makes a
     /// picker that never opens.
-    [RequiresUnreferencedCode("Reaches AssetPickerWindow.BindCell, which reflects; see open question 6.")]
     public AssetPickerWindow(AssetPickerServices services, Node? content)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -303,7 +301,6 @@ public sealed class AssetPickerWindow
 
     /// A row's menu at `at` (world space, a pointer's): Pin as Favourite, or Unpin Favourite. No
     /// row, or no context: none.
-    [RequiresUnreferencedCode("Reaches AssetPickerWindow.BuildRows, which reflects; see open question 6.")]
     public void ShowRowMenu(int row, Float2 at)
     {
         if ((m_list == null) || (m_services.Context == null) || (row < 0)
@@ -343,7 +340,6 @@ public sealed class AssetPickerWindow
     /// Opens it over `root` for `request`, in the window's middle: the current value's group chosen
     /// (else All) and its row lit, the search empty and focused, tiles or a list as it was left.
     /// False with no frame, no project, a root in no GUI, or one open already.
-    [RequiresUnreferencedCode("Reaches AssetPickerWindow.Noun and AssetPickerWindow.BuildRows, which reflect; see open question 6.")]
     public bool Open(SceneRoot root, AssetPickRequest request)
     {
         ArgumentNullException.ThrowIfNull(root);
@@ -470,7 +466,6 @@ public sealed class AssetPickerWindow
     }
 
     /// Searches every group for `text` (as typing it); empty: the chosen group again.
-    [RequiresUnreferencedCode("Reaches AssetPickerWindow.BuildRows, which reflects; see open question 6.")]
     public void Search(string text)
     {
         if (m_query == text)
@@ -488,7 +483,6 @@ public sealed class AssetPickerWindow
     }
 
     /// Chooses the group whose tree row reads `name` (as a click on it); false when none does.
-    [RequiresUnreferencedCode("Reaches AssetPickerWindow.BuildRows, which reflects; see open question 6.")]
     public bool ChooseSource(string name)
     {
         for (int i = 0; i < m_sources.Count; i++)
@@ -576,7 +570,6 @@ public sealed class AssetPickerWindow
 
     /// The type an asset type name names, full or short (a short one by an asset of it in the
     /// project); null when none does.
-    [RequiresUnreferencedCode("Reaches EditorPageRegistry.ResolveType, which reflects; see open question 6.")]
     private Type? TypeOf(string typeName)
     {
         EditorContext? context = m_services.Context;
@@ -620,17 +613,15 @@ public sealed class AssetPickerWindow
     }
 
     /// What an asset type is called to the user: its [DisplayName], else its short name.
-    [RequiresUnreferencedCode("Reaches AssetPickerWindow.TypeOf, which reflects; see open question 6.")]
     private string KindOf(string typeName)
     {
         Type? type = TypeOf(typeName);
-        DisplayNameAttribute? shown = type?.GetCustomAttribute<DisplayNameAttribute>();
+        DisplayNameAttribute? shown = TypeAttributeTable.Get<DisplayNameAttribute>(type);
         return (shown != null) ? shown.Name : AssetTypeNames.Short(typeName);
     }
 
     // What the slot takes, plural, by its type's display name ("Materials", "Meshes"); more than
     // one type, or any, "Assets".
-    [RequiresUnreferencedCode("Reaches AssetPickerWindow.KindOf, which reflects; see open question 6.")]
     private string Noun()
     {
         if ((m_request.Types.Count != 1)
@@ -658,7 +649,6 @@ public sealed class AssetPickerWindow
     }
 
     // Favourites, All, then the project's groups (the top one Content), every one open.
-    [RequiresUnreferencedCode("Reaches AssetPickerWindow.Noun, which reflects; see open question 6.")]
     private void BuildTree()
     {
         if (m_tree == null)
@@ -738,7 +728,6 @@ public sealed class AssetPickerWindow
     // What the chosen source holds of the slot's types, in the groups' order; a search's matches
     // from every group; then the count and the state. A group the database has moved on from is
     // never reached: All in its place.
-    [RequiresUnreferencedCode("Reaches AssetPickerWindow.KindOf, which reflects; see open question 6.")]
     private void BuildRows()
     {
         m_rows.Clear();
@@ -865,7 +854,6 @@ public sealed class AssetPickerWindow
     private bool RowsSayWhere =>
         (m_query.Length > 0) || (m_source == AllSource) || (m_source == FavouritesSource);
 
-    [RequiresUnreferencedCode("Reaches AssetPickerWindow.TypeOf, which reflects; see open question 6.")]
     private void BindCell(Node node, int index)
     {
         if ((node is not AssetCell cell) || !RowsLive || (index < 0) || (index >= m_rows.Count))

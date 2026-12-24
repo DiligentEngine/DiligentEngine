@@ -144,7 +144,6 @@ public sealed class StandInPublisher : IPlayerPublisher
     /// Gradle.
     public string AndroidWrapper = "#!/bin/sh\n";
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("As the interface.")]
     public bool Publish(EditorProject project, ExportPreset preset, string dataRoot,
         string playerName, string outDirectory, out string refusal)
     {

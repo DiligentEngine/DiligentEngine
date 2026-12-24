@@ -2,10 +2,10 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Reflection;
 using System.Text;
 using Diligent.Content;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Composition;
 using Diligent.Json;
@@ -38,7 +38,6 @@ public static class SequenceTools
     /// How many tools Register registers (part of EngineTools.EngineToolCount).
     public const int ToolCount = 2;
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SequenceTools.SequenceJson, which reflects; see open question 6.")]
     public static void Register(McpServer server, ProjectSession session)
     {
         ArgumentNullException.ThrowIfNull(server);
@@ -79,10 +78,9 @@ public static class SequenceTools
     public static string KindLabel(Type kind)
     {
         ArgumentNullException.ThrowIfNull(kind);
-        return kind.GetCustomAttribute<DisplayNameAttribute>()?.Name ?? kind.Name;
+        return TypeAttributeTable.Get<DisplayNameAttribute>(kind)?.Name ?? kind.Name;
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SequenceTools.SequenceJson, which reflects; see open question 6.")]
     private static bool Edit(ProjectSession session, JsonValue arguments, JsonValue outResult,
         out string outError)
     {
@@ -130,7 +128,6 @@ public static class SequenceTools
         return true;
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SequenceTools.TrackJson, which reflects; see open question 6.")]
     private static void SequenceJson(Instance instance, SequenceObject sequence,
         JsonValue outResult)
     {
@@ -176,7 +173,6 @@ public static class SequenceTools
         outResult.Set("kinds", kinds);
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches FieldJson.FieldsJson, which reflects; see open question 6.")]
     private static JsonValue TrackJson(SequenceObject sequence, int index)
     {
         SequenceTrack track = sequence.Tracks[index];
@@ -389,7 +385,6 @@ public static class SequenceTools
         (edit.Get(key) != null) && !edit.Get(key)!.IsNull;
 
     /// Applies one edit; fills `result` with what it made (an index). False, and why, when refused.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SequenceTools.Section and SequenceTools.Set, which reflect; see open question 6.")]
     private static bool Apply(SequenceObject sequence, JsonValue? edit, JsonValue result,
         out string outError)
     {
@@ -614,7 +609,6 @@ public static class SequenceTools
         return false;
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SequenceTools.SetPath, which reflects; see open question 6.")]
     private static bool Section(SequenceObject sequence, JsonValue edit, JsonValue result,
         out string outError)
     {
@@ -689,7 +683,6 @@ public static class SequenceTools
         return true;
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SequenceTools.SetPath, which reflects; see open question 6.")]
     private static bool Set(SequenceObject sequence, JsonValue edit, out string outError)
     {
         SequenceTrack? track = TrackArg(sequence, edit, out outError);
@@ -902,7 +895,6 @@ public static class SequenceTools
 
     /// Sets the field at `path` under `track` ("Sections.0.Clip"): fields by name, list elements by
     /// index; the value in the shape sequence_read shows it.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SequenceTools.SetUnder, which reflects; see open question 6.")]
     private static bool SetPath(SequenceTrack track, string path, JsonValue? value,
         out string outError)
     {
@@ -919,7 +911,6 @@ public static class SequenceTools
     /// One step of the walk: `node` is the class instance or the BOXED struct the segment at `at`
     /// names a member of. A struct taken out of a field or a list is put back after the step under
     /// it, which is what the Beef got from writing through an address.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches Type.GetField, which reflects; see open question 6.")]
     private static bool SetUnder(object node, string[] segments, int at, JsonValue? value,
         string path, out string outError)
     {
@@ -970,8 +961,7 @@ public static class SequenceTools
             return true;
         }
 
-        FieldInfo? field = node.GetType().GetField(segment,
-            BindingFlags.Public | BindingFlags.Instance);
+        FieldAccessor? field = FieldAccessors.Find(node.GetType(), segment);
         if ((field == null) || !FieldJson.IsShown(field))
         {
             outError = string.Create(CultureInfo.InvariantCulture,
@@ -981,17 +971,17 @@ public static class SequenceTools
 
         if (last)
         {
-            if (!WriteLeaf(field.FieldType, field.GetValue(node), value, path, out object? written,
+            if (!WriteLeaf(field.FieldType, field.GetBoxed(node), value, path, out object? written,
                 out outError))
             {
                 return false;
             }
 
-            field.SetValue(node, written);
+            _ = field.SetBoxed(node, written);
             return true;
         }
 
-        object? child = field.GetValue(node);
+        object? child = field.GetBoxed(node);
         if (child == null)
         {
             outError = string.Create(CultureInfo.InvariantCulture,
@@ -1007,7 +997,7 @@ public static class SequenceTools
         // Same as a list's element: a struct's change goes back into the field it came from.
         if (field.FieldType.IsValueType)
         {
-            field.SetValue(node, child);
+            _ = field.SetBoxed(node, child);
         }
 
         return true;
@@ -1015,7 +1005,6 @@ public static class SequenceTools
 
     /// The value to store for a leaf of `type`, given what is there now (a reference's box is
     /// changed and handed back). False, and why, when the JSON has the wrong shape.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches Activator.CreateInstance, which reflects; see open question 6.")]
     private static bool WriteLeaf(Type type, object? current, JsonValue? value, string path,
         out object? written, out string outError)
     {
@@ -1032,7 +1021,14 @@ public static class SequenceTools
                 return false;
             }
 
-            object box = current ?? Activator.CreateInstance(type)!;
+            object? box = current ?? TypeTable.Make(type);
+            if (box == null)
+            {
+                outError = string.Create(CultureInfo.InvariantCulture,
+                    $"'{path}' is a reference no reference can be made for");
+                return false;
+            }
+
             _ = ReferenceShape.Assign(box, id, null);
             written = box;
             return true;
@@ -1104,7 +1100,7 @@ public static class SequenceTools
             }
 
             DisplayNameAttribute? shown =
-                manager.ComponentType.GetCustomAttribute<DisplayNameAttribute>();
+                TypeAttributeTable.Get<DisplayNameAttribute>(manager.ComponentType);
             if ((shown != null) && (shown.Name == target))
             {
                 meant = manager.ComponentType.Name;

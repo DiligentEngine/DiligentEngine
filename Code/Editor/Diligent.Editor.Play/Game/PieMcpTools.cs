@@ -33,7 +33,6 @@ public static class PieMcpTools
     /// Frames: ten seconds at 60 Hz, then pie_screenshot gives up.
     private const int CapturePumpLimit = 600;
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches PieRunTool.Register, which reflects; see open question 6.")]
     public static void Register(McpServer server, EditorContext context)
     {
         ArgumentNullException.ThrowIfNull(server);

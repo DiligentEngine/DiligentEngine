@@ -7,6 +7,7 @@ using System.Text;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Logging;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
 using Diligent.GUI;
@@ -142,7 +143,6 @@ public abstract class AssetObjectPage : UIEditorPage
 
     /// The page over `instance`, an asset of `type` (or one derived from it), from the markup at
     /// `markupPath`. It takes `services`.
-    [RequiresUnreferencedCode("Reaches FieldPropertySource.FieldPropertySource, which reflects; see open question 6.")]
     protected AssetObjectPage(EditorContext context, AssetPageServices services, Instance instance,
         Type type, string markupPath)
     {
@@ -170,7 +170,7 @@ public abstract class AssetObjectPage : UIEditorPage
             Type objectType = m_object.GetType();
             m_properties = new FieldPropertySource(objectType, 1,
                 index => m_object, apply => Changed(apply), context.Resources);
-            m_assetTitle = objectType.GetCustomAttribute<DisplayNameAttribute>()?.Name
+            m_assetTitle = TypeAttributeTable.Get<DisplayNameAttribute>(objectType)?.Name
                 ?? "Properties";
             StackSections();
             ObjectSnapshot.Take(m_object, m_baseline);

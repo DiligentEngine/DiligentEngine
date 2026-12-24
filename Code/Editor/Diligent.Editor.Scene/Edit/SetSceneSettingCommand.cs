@@ -1,6 +1,6 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
+using Diligent.Core.Reflection;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
 
@@ -37,41 +37,37 @@ public sealed class SetSceneSettingCommand : EditorCommand
 
     public override string TypeId => "set_scene_setting";
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SetSceneSettingCommand.Resolve, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool Execute()
     {
-        if (!Resolve(out object? settings, out FieldInfo? field))
+        if (!Resolve(out object? settings, out FieldAccessor? field))
         {
             return false;
         }
 
         if (!m_hasOld)
         {
-            m_old = field!.GetValue(settings);
+            m_old = field.GetBoxed(settings);
             m_hasOld = true;
         }
 
-        if ((m_new != null) && !field!.FieldType.IsInstanceOfType(m_new))
+        if ((m_new != null) && !field.FieldType.IsInstanceOfType(m_new))
         {
             return false;
         }
 
-        field!.SetValue(settings, m_new);
+        _ = field.SetBoxed(settings, m_new);
         m_ctx.NoteSettingsProfileEdited(m_settingsType, m_profile);
         return true;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SetSceneSettingCommand.Resolve, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void Undo()
     {
-        if (!Resolve(out object? settings, out FieldInfo? field))
+        if (!Resolve(out object? settings, out FieldAccessor? field))
         {
             return;
         }
 
-        field!.SetValue(settings, m_old);
+        _ = field.SetBoxed(settings, m_old);
         m_ctx.NoteSettingsProfileEdited(m_settingsType, m_profile);
     }
 
@@ -89,8 +85,8 @@ public sealed class SetSceneSettingCommand : EditorCommand
         return true;
     }
 
-    [RequiresUnreferencedCode("Reaches ComponentFieldAccess.FindField, which reflects; see open question 6.")]
-    private bool Resolve(out object? outSettings, out FieldInfo? outField)
+    private bool Resolve([NotNullWhen(true)] out object? outSettings,
+        [NotNullWhen(true)] out FieldAccessor? outField)
     {
         outField = null;
         if (!m_routed)

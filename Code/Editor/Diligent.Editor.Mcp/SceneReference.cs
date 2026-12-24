@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Reflection;
 using System.Text;
 using Diligent.Behavior;
 using Diligent.Core;
 using Diligent.Core.Logging;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Behavior;
 using Diligent.Engine.Composition;
@@ -61,7 +61,6 @@ public sealed class SceneReference
     /// Generates both documents from the engine composition (every manager and settings system,
     /// every factory description) and `builders` (cooked form to asset type). Reads declarations
     /// only, so every host produces the same bytes for the same code.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.ComponentsSection, SceneReference.SettingsSection and SceneReference.FormatSection among others, which reflect; see open question 6.")]
     public static SceneReference Generate(BuilderRegistry? builders)
     {
         SceneReference reference = new SceneReference();
@@ -126,7 +125,6 @@ public sealed class SceneReference
     /// docs://generated/SceneExample.scene.xml (application/xml) and
     /// docs://generated/SceneSchema.json (application/json), each read generating the reference from
     /// what is registered then. `builders` outlives the server.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.Generate, which reflects; see open question 6.")]
     public static void RegisterResources(McpServer server, BuilderRegistry builders)
     {
         ArgumentNullException.ThrowIfNull(server);
@@ -150,7 +148,6 @@ public sealed class SceneReference
 
     /// component_schema: one component's or settings block's schema entry by name, from the
     /// reference generated for the call. `builders` outlives the server.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.Generate, which reflects; see open question 6.")]
     public static void RegisterComponentSchemaTool(McpServer server, BuilderRegistry builders)
     {
         ArgumentNullException.ThrowIfNull(server);
@@ -390,18 +387,17 @@ public sealed class SceneReference
             && string.Equals(fieldName[1..], key[1..], StringComparison.Ordinal);
     }
 
-    /// The reflected instance field of `owner` stored under `key`; null when none.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches Type.GetFields, which reflects; see open question 6.")]
-    private static FieldInfo? FindField(Type? owner, string key)
+    /// The public instance field of `owner` stored under `key`; null when none.
+    private static FieldAccessor? FindField(Type? owner, string key)
     {
         if ((owner == null) || (key.Length == 0))
         {
             return null;
         }
 
-        foreach (FieldInfo field in owner.GetFields())
+        foreach (FieldAccessor field in FieldAccessors.Of(owner))
         {
-            if (!field.IsStatic && KeyNames(field.Name, key))
+            if (KeyNames(field.Name, key))
             {
                 return field;
             }
@@ -412,30 +408,15 @@ public sealed class SceneReference
 
     /// Whether anything is known about `type`'s fields: a type with no reflected field says nothing
     /// about its children, so they are not "unreflected", just unknown.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches Type.GetFields, which reflects; see open question 6.")]
     private static bool HasReflectedFields(Type? type)
     {
-        if (type == null)
-        {
-            return false;
-        }
-
-        foreach (FieldInfo field in type.GetFields())
-        {
-            if (!field.IsStatic)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return !FieldAccessors.Of(type).IsEmpty;
     }
 
     /// One recorded node as a schema field. `field` is its reflected twin (null for none);
     /// `valueType` the reflected type of the value (the field's type, or a list's element type for
     /// an element).
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.FindField and SceneReference.HasReflectedFields, which reflect; see open question 6.")]
-    private static JsonValue FieldJsonOf(SchemaNode node, FieldInfo? field, Type? valueType,
+    private static JsonValue FieldJsonOf(SchemaNode node, FieldAccessor? field, Type? valueType,
         FieldContext ctx)
     {
         JsonValue json = JsonValue.MakeObject();
@@ -494,7 +475,7 @@ public sealed class SceneReference
                                 break;
                             }
 
-                            FieldInfo? elementField = FindField(elementType, child.Key);
+                            FieldAccessor? elementField = FindField(elementType, child.Key);
                             if ((elementField == null) && HasReflectedFields(elementType))
                             {
                                 ctx.Unreflected.Add($"{node.Key}[].{child.Key}");
@@ -536,25 +517,25 @@ public sealed class SceneReference
                 json.Set("enum", names);
             }
 
-            DisplayNameAttribute? display = field.GetCustomAttribute<DisplayNameAttribute>();
+            DisplayNameAttribute? display = field.Get<DisplayNameAttribute>();
             if (display != null)
             {
                 json.Set("displayName", Text(display.Name));
             }
 
-            DescriptionAttribute? description = field.GetCustomAttribute<DescriptionAttribute>();
+            DescriptionAttribute? description = field.Get<DescriptionAttribute>();
             if (description != null)
             {
                 json.Set("description", Text(description.Text));
             }
 
-            CategoryAttribute? category = field.GetCustomAttribute<CategoryAttribute>();
+            CategoryAttribute? category = field.Get<CategoryAttribute>();
             if (category != null)
             {
                 json.Set("category", Text(category.Name));
             }
 
-            RangeAttribute? range = field.GetCustomAttribute<RangeAttribute>();
+            RangeAttribute? range = field.Get<RangeAttribute>();
             if (range != null)
             {
                 JsonValue bounds = JsonValue.MakeObject();
@@ -564,7 +545,7 @@ public sealed class SceneReference
                 json.Set("range", bounds);
             }
 
-            VisibleWhenAttribute? visible = field.GetCustomAttribute<VisibleWhenAttribute>();
+            VisibleWhenAttribute? visible = field.Get<VisibleWhenAttribute>();
             if (visible != null)
             {
                 json.Set("visibleWhen", Text(visible.Condition));
@@ -587,13 +568,12 @@ public sealed class SceneReference
 
     /// `parent`'s children as the schema's `fields` array, each joined to `owner`'s reflected field
     /// of the same key (owner null: nothing known about this level).
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.FindField and SceneReference.HasReflectedFields, which reflect; see open question 6.")]
     private static JsonValue FieldsJsonOf(SchemaNode parent, Type? owner, FieldContext ctx)
     {
         JsonValue fields = JsonValue.MakeArray();
         foreach (SchemaNode child in parent.Children)
         {
-            FieldInfo? field = FindField(owner, child.Key);
+            FieldAccessor? field = FindField(owner, child.Key);
             if ((field == null) && HasReflectedFields(owner))
             {
                 ctx.Unreflected.Add(child.Key);
@@ -655,7 +635,6 @@ public sealed class SceneReference
         return root;
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.FindField and SceneReference.HasReflectedFields, which reflect; see open question 6.")]
     private static JsonValue BodyFieldsJson(SchemaNode root, Type? owner, FieldContext ctx)
     {
         SchemaNode body = BodyOf(root, out int firstField);
@@ -663,7 +642,7 @@ public sealed class SceneReference
         for (int i = firstField; i < body.Children.Count; i++)
         {
             SchemaNode child = body.Children[i];
-            FieldInfo? field = FindField(owner, child.Key);
+            FieldAccessor? field = FindField(owner, child.Key);
             if ((field == null) && HasReflectedFields(owner))
             {
                 ctx.Unreflected.Add(child.Key);
@@ -802,7 +781,6 @@ public sealed class SceneReference
         }
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.FieldJsonOf, which reflects; see open question 6.")]
     private static JsonValue FormatSection(SchemaNode stream)
     {
         JsonValue json = JsonValue.MakeObject();
@@ -947,7 +925,6 @@ public sealed class SceneReference
         return wrapped;
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.BodyFieldsJson, which reflects; see open question 6.")]
     private static JsonValue ComponentsSection(Scene world, Example example, Joiner joiner)
     {
         JsonValue json = JsonValue.MakeArray();
@@ -986,7 +963,6 @@ public sealed class SceneReference
         return json;
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.BodyFieldsJson, which reflects; see open question 6.")]
     private static JsonValue SettingsSection(Scene world, Joiner joiner)
     {
         JsonValue json = JsonValue.MakeArray();
@@ -1032,7 +1008,6 @@ public sealed class SceneReference
     /// `ScriptPropertyNames.TypeNames` table; there is no script surface here, and
     /// `BehaviorValueKind` is the list. The Beef's `authoredAs` line for an asset kind went with
     /// that table: nothing in this engine spells an asset override by a type name prefix.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.FieldsJsonOf, which reflects; see open question 6.")]
     private static JsonValue ScriptOverridesSection()
     {
         JsonValue json = JsonValue.MakeObject();

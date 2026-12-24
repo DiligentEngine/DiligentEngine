@@ -53,7 +53,6 @@ public sealed class VegetationMaskPage : AssetObjectPage
     private bool m_imported;
 
     /// It takes `services`.
-    [RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     public VegetationMaskPage(EditorContext context, AssetPageServices services,
         Instance instance)
         : base(context, services, instance, typeof(VegetationMaskAsset), MarkupPath)
@@ -397,8 +396,6 @@ public sealed class VegetationMaskPageFactory : IEditorPageFactory
 
     /// The page reads the asset's fields by reflection; a factory is reached through the
     /// registry's interface, which cannot carry the attribute.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches VegetationMaskPage.VegetationMaskPage, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public EditorPage CreatePage(EditorContext context, Instance instance) =>
         new VegetationMaskPage(context, m_services.Make(), instance);
 }

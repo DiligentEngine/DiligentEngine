@@ -53,7 +53,6 @@ public abstract class DialogueListPage : AssetObjectPage
 
     /// The page over `instance`, an asset of `assetType`, from the markup at `markupPath`; the
     /// chosen item's section is titled `title`. It takes `services`.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     protected DialogueListPage(EditorContext context, AssetPageServices services,
         Instance instance, Type assetType, string markupPath, string title)
         : base(context, services, instance, assetType, markupPath) => m_itemTitle = title;
@@ -148,7 +147,6 @@ public abstract class DialogueListPage : AssetObjectPage
 
     /// Builds the list and binds the first item; a derived page's constructor calls it once its own
     /// state is set, since it asks the derived page.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches FieldPropertySource.FieldPropertySource, which reflects; see open question 6.")]
     protected void Start()
     {
         // The asset is its items: the grid shows the chosen one.
@@ -274,7 +272,6 @@ public sealed class DialogueCastPage : DialogueListPage
     public const string MarkupPath = "Editor/Dialogue/CastPage.xml";
 
     /// It takes `services`.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches DialogueListPage.DialogueListPage and DialogueListPage.Start, which reflect; see open question 6.")]
     public DialogueCastPage(EditorContext context, AssetPageServices services, Instance instance)
         : base(context, services, instance, typeof(DialogueCastAsset), MarkupPath, "Speaker") =>
         Start();
@@ -344,7 +341,6 @@ public sealed class DialogueAssetsPage : DialogueListPage
     public const string MarkupPath = "Editor/Dialogue/AssetsPage.xml";
 
     /// It takes `services`.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches DialogueListPage.DialogueListPage and DialogueListPage.Start, which reflect; see open question 6.")]
     public DialogueAssetsPage(EditorContext context, AssetPageServices services, Instance instance)
         : base(context, services, instance, typeof(DialogueAssetListAsset), MarkupPath,
             "Dialogue Asset") => Start();
@@ -449,7 +445,6 @@ public sealed class DialogueTextPage : CodeAssetPage
 
     private DialogueWait m_shownWait = DialogueWait.Nothing;
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches CodeAssetPage.CodeAssetPage, which reflects; see open question 6.")]
     public DialogueTextPage(EditorContext context, AssetPageServices services, Instance instance,
         DialogueSettings settings)
         : base(context, services, instance, typeof(DialogueAsset), MarkupPath)
@@ -854,8 +849,6 @@ public sealed class DialogueTextPageFactory : IEditorPageFactory
 
     public Type PrimaryType => typeof(DialogueAsset);
 
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches DialogueTextPage.DialogueTextPage, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public EditorPage CreatePage(EditorContext context, Instance instance) =>
         new DialogueTextPage(context, m_services.Make(), instance, m_settings);
 }
@@ -870,8 +863,6 @@ public sealed class DialogueCastPageFactory : IEditorPageFactory
 
     public Type PrimaryType => typeof(DialogueCastAsset);
 
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches DialogueCastPage.DialogueCastPage, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public EditorPage CreatePage(EditorContext context, Instance instance) =>
         new DialogueCastPage(context, m_services.Make(), instance);
 }
@@ -887,8 +878,6 @@ public sealed class DialogueAssetsPageFactory : IEditorPageFactory
 
     public Type PrimaryType => typeof(DialogueAssetListAsset);
 
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches DialogueAssetsPage.DialogueAssetsPage, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public EditorPage CreatePage(EditorContext context, Instance instance) =>
         new DialogueAssetsPage(context, m_services.Make(), instance);
 }

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
 using Diligent.Resource;
@@ -290,7 +290,6 @@ public sealed partial class SceneEditContext
     // block's own fields ([SceneOnly]: the source, the profile reference) stay the scene's.
 
     /// The profile an edit of `property` lands in: nil when it lands in the scene's block.
-    [RequiresUnreferencedCode("Reaches ComponentFieldAccess.FindField, which reflects; see open question 6.")]
     public Guid SettingsEditProfile(Type settingsType, string property)
     {
         SceneSystem? system = FindSystemBySettingsType(settingsType);
@@ -299,13 +298,13 @@ public sealed partial class SceneEditContext
             return Guid.Empty;
         }
 
-        FieldInfo? field = ComponentFieldAccess.FindField(settingsType, property);
+        FieldAccessor? field = ComponentFieldAccess.FindField(settingsType, property);
         if (field == null)
         {
             return Guid.Empty;
         }
 
-        return (field.GetCustomAttribute<SceneOnlyAttribute>() != null)
+        return (field.Get<SceneOnlyAttribute>() != null)
             ? Guid.Empty
             : system.SettingsProfile;
     }

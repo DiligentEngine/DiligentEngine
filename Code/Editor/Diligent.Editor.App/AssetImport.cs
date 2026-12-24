@@ -75,7 +75,6 @@ public sealed class AssetImport
 
     /// Whether `session` needs no review: one file whose one importer has no options and plans
     /// nothing (a script, a UI document), imported at once.
-    [RequiresUnreferencedCode("Reaches ImportOptions.HasSettings, which reflects; see open question 6.")]
     public static bool NeedsNoReview(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -184,7 +183,6 @@ public sealed class AssetImport
     /// An import of `paths` into `into`: each file with the importers that take it (one none takes
     /// is said and left out), each described or being read, its settings starting from `settings`
     /// when given (as an earlier import recorded them). Null when none is left.
-    [RequiresUnreferencedCode("Reaches AssetImport.Describe, which reflects; see open question 6.")]
     public Session? Begin(IReadOnlyList<string> paths, Group into, string settings = "")
     {
         ArgumentNullException.ThrowIfNull(paths);
@@ -285,7 +283,6 @@ public sealed class AssetImport
     /// Starts a reimport of asset `id`: its file, into its group, its settings as its import
     /// recorded them and its choices as it made them. Null, with why in `outWhy`, when it cannot
     /// be.
-    [RequiresUnreferencedCode("Reaches AssetImport.Begin, which reflects; see open question 6.")]
     public Session? BeginReimport(Guid id, out string outWhy)
     {
         Reimport found = new Reimport();
@@ -305,7 +302,6 @@ public sealed class AssetImport
     }
 
     /// Chooses another importer for a file: its options anew, described again.
-    [RequiresUnreferencedCode("Reaches AssetImport.Describe, which reflects; see open question 6.")]
     public void SetImporter(Session session, int fileIndex, int importerIndex)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -345,7 +341,6 @@ public sealed class AssetImport
 
     /// Imports every file kept, each under its plan as chosen; false when it cannot (yet, or
     /// again), the group gone said.
-    [RequiresUnreferencedCode("Reaches AssetImport.ImportOne, which reflects; see open question 6.")]
     public bool Commit(Session session)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -452,7 +447,6 @@ public sealed class AssetImport
     }
 
     // A file described at once (a light importer), or read on a worker first (a heavy one).
-    [RequiresUnreferencedCode("Reaches ImportOptions.ReadSettingsText, which reflects; see open question 6.")]
     private void Describe(Session session, int index)
     {
         File file = session.Files[index];
@@ -526,7 +520,6 @@ public sealed class AssetImport
 
     // One file into its group, found again by its key: waiting for a cook; its bulk writes flushed
     // on a worker.
-    [RequiresUnreferencedCode("Reaches AssetImport.Finish, which reflects; see open question 6.")]
     private void ImportOne(Pending pending)
     {
         EditorProject? project = Context.Project;
@@ -616,7 +609,6 @@ public sealed class AssetImport
     }
 
     // Said, then what follows any import.
-    [RequiresUnreferencedCode("Reaches ImportPaths.RecordImportSettings, which reflects; see open question 6.")]
     private void Finish(Instance primary, Pending pending)
     {
         // A reimport starts from them.

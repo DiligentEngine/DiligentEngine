@@ -52,7 +52,6 @@ public static class EditorMain
     /// baked face.
     private const string EmbeddedFontPath = "Engine/Fonts/roboto/Roboto-Regular.ttf";
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches EditorApplication.EditorApplication, which reflects; see open question 6.")]
     public static int Run(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);

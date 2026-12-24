@@ -1,63 +1,61 @@
 using System;
 using System.Collections;
 using System.Globalization;
-using System.Reflection;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Json;
 using Diligent.Resource;
 using Diligent.Scenes;
 
 namespace Diligent.Editor.Mcp;
 
-/// A reflected value's fields as JSON, and a JSON value as what a field takes: what the field
-/// property source reads and writes through, and what entity_inspect reads and component_set writes
-/// (a list whole, from an array). Everything goes through RUN TIME field reflection, never a per
-/// type ladder:
+/// A value's fields as JSON, and a JSON value as what a field takes: what the field property
+/// source reads and writes through, and what entity_inspect reads and component_set writes (a
+/// list whole, from an array). Everything goes through the generated field accessors
+/// (FieldAccessors), never a per type ladder:
 ///
 /// - a leaf by its type: numbers, booleans, strings, guids, vectors, quaternions, colours;
 /// - a resource reference (a Ref&lt;T&gt;) as its asset guid, through ReferenceShape;
 /// - an enum by its case's name;
 /// - an entity reference as its guid;
 /// - a list as an array of its elements, through IList;
-/// - a reflected object (a list's element) by its fields;
-/// - a nested structure with reflected fields, recursed into;
+/// - an object (a list's element) by its fields;
+/// - a nested structure with fields, recursed into;
 /// - anything else named as unreadable, so the agent knows something is there.
 ///
 /// Shown fields are the inspector's: public, instance, not [Hidden].
 ///
 /// THE BEEF READ AND WROTE THROUGH RAW ADDRESSES, a `void*` plus the type that describes it, which
 /// is how a component lives in its pool; its `RawFieldAccess` existed for exactly that and is gone.
-/// A C# component is read out of its pool as a BOX, every field goes through `FieldInfo` on that
+/// A C# component is read out of its pool as a BOX, every field goes through its accessor on that
 /// box, and a value level is written back into the level that holds it, innermost first, which is
 /// what `PrefabEntityRefs` and the property animation binder already do.
 public static class FieldJson
 {
-    public static bool IsShown(FieldInfo field)
+    /// Whether the inspector shows a public field: not [Hidden].
+    public static bool IsShown(FieldAccessor field)
     {
         ArgumentNullException.ThrowIfNull(field);
-        return field.IsPublic && !field.IsStatic
-            && (field.GetCustomAttribute<HiddenAttribute>() == null);
+        return !field.Has<HiddenAttribute>();
     }
 
     /// The shown fields of `value`, by name, in declaration order.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches Type.GetFields, which reflects; see open question 6.")]
     public static JsonValue FieldsJson(Type type, object? value)
     {
         ArgumentNullException.ThrowIfNull(type);
         JsonValue json = JsonValue.MakeObject();
-        foreach (FieldInfo field in type.GetFields())
+        foreach (FieldAccessor field in FieldAccessors.Of(type))
         {
             if (IsShown(field))
             {
                 json.Set(field.Name,
-                    ValueJson(field.FieldType, (value != null) ? field.GetValue(value) : null));
+                    ValueJson(field.FieldType, (value != null) ? field.GetBoxed(value) : null));
             }
         }
 
         return json;
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches FieldJson.HasShownFields and FieldJson.FieldsJson, which reflect; see open question 6.")]
     public static JsonValue ValueJson(Type type, object? value)
     {
         ArgumentNullException.ThrowIfNull(type);
@@ -145,8 +143,8 @@ public static class FieldJson
             return items;
         }
 
-        // A reflected object (a list's element: an IK leg, a vegetation layer) or a nested structure
-        // by its fields.
+        // An object (a list's element: an IK leg, a vegetation layer) or a nested structure by its
+        // fields.
         Type actual = value.GetType();
         if ((actual != typeof(string)) && HasShownFields(actual))
         {
@@ -208,12 +206,12 @@ public static class FieldJson
     }
 
     /// Whether component_set replaces a list of this element whole from objects naming their fields:
-    /// a reflected class, made by reflection (component_set refuses one that cannot be).
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches FieldJson.HasShownFields, which reflects; see open question 6.")]
+    /// a class with fields, made by its generated constructor (TypeTable; component_set refuses
+    /// one that cannot be).
     public static bool IsObjectElement(Type element)
     {
         ArgumentNullException.ThrowIfNull(element);
-        return element.IsClass && !element.IsAbstract && (element != typeof(string))
+        return element.IsClass && (element != typeof(string)) && TypeTable.CanMake(element)
             && HasShownFields(element);
     }
 
@@ -427,11 +425,10 @@ public static class FieldJson
         JsonValue.MakeString(id.ToString("D", CultureInfo.InvariantCulture));
 
     /// Whether `type` has a field the inspector shows.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches Type.GetFields, which reflects; see open question 6.")]
     public static bool HasShownFields(Type type)
     {
         ArgumentNullException.ThrowIfNull(type);
-        foreach (FieldInfo field in type.GetFields())
+        foreach (FieldAccessor field in FieldAccessors.Of(type))
         {
             if (IsShown(field))
             {

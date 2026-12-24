@@ -166,7 +166,6 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
     private float m_openedPitch;
 
     /// Takes `services`; `context` borrowed.
-    [RequiresUnreferencedCode("Reaches SceneEditorPage.Build, which reflects; see open question 6.")]
     public SceneEditorPage(EditorContext context, SceneEditorPageServices services,
         Instance instance)
     {
@@ -482,8 +481,6 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
         return saved;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SequencePanel.Update, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void OnUpdate(IApplicationHost host, float dt)
     {
         // The steps below each have their own scope: a large scene shows which costs.
@@ -995,7 +992,6 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
         return m_viewport.RequestCapture(path, true);
     }
 
-    [RequiresUnreferencedCode("Reaches SceneEditorPage.BuildInspector, which reflects; see open question 6.")]
     private void Build(Instance instance)
     {
         EditorContext context = m_context;
@@ -1222,7 +1218,6 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
     }
 
     // The inspector in its pane: the selection's entities and components.
-    [RequiresUnreferencedCode("Reaches SceneInspectorView.SceneInspectorView, which reflects; see open question 6.")]
     private void BuildInspector(EditorContext context)
     {
         Node? pane = (m_editContext != null) ? Find<Node>("scene-inspector") : null;

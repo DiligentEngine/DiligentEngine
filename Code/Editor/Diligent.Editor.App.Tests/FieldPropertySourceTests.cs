@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Diligent.Core;
+using Diligent.Core.Reflection;
+using Diligent.Core.Serialization;
 using Diligent.Editor.Mcp;
 using Diligent.GUI;
 using Diligent.Json;
@@ -46,8 +48,11 @@ public sealed class FieldSourceJoint
 }
 
 /// What a Guid list points at, by the full name of a type its library cannot see.
-public sealed class FieldSourceTarget
+public sealed class FieldSourceTarget : ISerializable
 {
+    public void Serialize(ISerializer ar)
+    {
+    }
 }
 
 /// Tints a runtime keeps as four floats, and a list of bare Guids naming what they point at.
@@ -642,7 +647,8 @@ public class FieldPropertySourceTests
         }
     }
 
-    private static FieldPropertySource Over(Type type, object owner) =>
+    // The type each test hands it is marked here, where it is given as typeof.
+    private static FieldPropertySource Over([NeedsAccessors] Type type, object owner) =>
         new FieldPropertySource(type, 1, _ => owner, apply => apply(0, owner));
 
     private static PropertyInfo? Find(List<PropertyInfo> rows, string name)

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using Diligent.Content;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Pipeline.Importer;
 
@@ -58,7 +58,7 @@ public interface IFileImporter
     /// shows the setting disabled. `prepared` is PrepareOnWorker's payload when the two phase path
     /// ran (null: nothing read, nothing to say). Default: nothing to say.
     void DescribeSetting(string sourcePath, ImportOptions? options, object? prepared,
-        FieldInfo setting, out string outEffect, out string outReason)
+        FieldAccessor setting, out string outEffect, out string outReason)
     {
         outEffect = string.Empty;
         outReason = string.Empty;
@@ -96,7 +96,7 @@ public interface IFileImporter
     /// `setting` of `options` was just changed (in the import window, or by an agent): the importer
     /// may change the settings that follow from it, as a texture's colour space follows its usage.
     /// Default: none follow.
-    void SettingChanged(ImportOptions options, FieldInfo setting)
+    void SettingChanged(ImportOptions options, FieldAccessor setting)
     {
     }
 

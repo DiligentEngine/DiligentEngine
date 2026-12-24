@@ -23,7 +23,6 @@ namespace Terrain.Tests;
 public class TerrainPageTests
 {
     [Fact]
-    [RequiresUnreferencedCode("The page reads the asset's fields by reflection.")]
     public void TheTerrainsRowsItsBaseLayersAndItsPaintLayersAListOfGroupsThatDoesNotReorder()
     {
         using Bed bed = new Bed();
@@ -90,7 +89,6 @@ public class TerrainPageTests
     }
 
     [Fact]
-    [RequiresUnreferencedCode("The page reads the asset's fields by reflection.")]
     public void AMapPickedATilingAndASwitchEachOneUndoStep()
     {
         using Bed bed = new Bed();
@@ -123,7 +121,6 @@ public class TerrainPageTests
     }
 
     [Fact]
-    [RequiresUnreferencedCode("The page reads the asset's fields by reflection.")]
     public void ALayerAddedAtTheEndAndOneRemovedKeepEveryListInLineEachOneUndoStep()
     {
         using Bed bed = new Bed();
@@ -161,7 +158,6 @@ public class TerrainPageTests
     }
 
     [Fact]
-    [RequiresUnreferencedCode("The page reads the asset's fields by reflection.")]
     public void NewSplatWeightsMakesThemBesideTheTerrainAndGivesThemToItOnce()
     {
         using Bed bed = new Bed();
@@ -204,7 +200,6 @@ public class TerrainPageTests
     }
 
     [Fact]
-    [RequiresUnreferencedCode("The page reads the asset's fields by reflection.")]
     public void NewSplatWeightsNeverWritesOverAnotherAssetHoldingTheirName()
     {
         using Bed bed = new Bed();
@@ -256,7 +251,6 @@ public class TerrainPageTests
     {
         private const string Dir = "scratch_terrain_page_project";
 
-        [RequiresUnreferencedCode("Writes the assets through the serializable registry.")]
         internal Bed()
         {
             // The instances' types, written and read back.
@@ -310,7 +304,6 @@ public class TerrainPageTests
         internal Guid Moss { get; } = new Guid(0x7e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5);
 
         /// The page over `instance`.
-        [RequiresUnreferencedCode("The page reads the asset's fields by reflection.")]
         internal TerrainEditorPage Open(Instance instance) =>
             new TerrainEditorPage(Context, new AssetPageServices { LoadMarkup = LoadMarkup },
                 instance);

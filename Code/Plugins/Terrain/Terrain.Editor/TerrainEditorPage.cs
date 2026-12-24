@@ -80,7 +80,6 @@ public sealed class TerrainEditorPage : AssetObjectPage
     private TerrainResource? m_shownProduct;
 
     /// It takes `services`.
-    [RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     public TerrainEditorPage(EditorContext context, AssetPageServices services,
         Instance instance)
         : base(context, services, instance, typeof(TerrainAsset), MarkupPath)

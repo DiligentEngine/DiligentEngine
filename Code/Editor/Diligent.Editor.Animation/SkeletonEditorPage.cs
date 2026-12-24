@@ -102,7 +102,6 @@ public sealed class SkeletonEditorPage : AssetObjectPage
     private bool m_framed;
 
     /// It takes `services`.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     public SkeletonEditorPage(EditorContext context, AssetPageServices services, Instance instance)
         : base(context, services, instance, typeof(SkeletonAsset), MarkupPath)
     {

@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Text;
 using Diligent.Behavior.Resource;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
 using Diligent.GUI;
@@ -120,7 +121,6 @@ public sealed class SceneInspectorView
     /// The inspector over `edit`'s selection in `pane` (the markup's `inspector-icon`,
     /// `inspector-name`, `inspector-kind`, `inspector-search`, `inspector-add`, `inspector-grid`,
     /// `inspector-state`, `inspector-note`, by id). `edit` and `pane` are borrowed and outlive it.
-    [RequiresUnreferencedCode("Reaches SceneInspectorView.Refresh, which reflects; see open question 6.")]
     public SceneInspectorView(SceneEditContext edit, SceneInspectorServices services, Node pane)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -234,7 +234,6 @@ public sealed class SceneInspectorView
     }
 
     /// Once a frame: built again when what it shows changed; else its values shown again.
-    [RequiresUnreferencedCode("Reaches FieldPropertySource.RefreshIfChanged, which reflects; see open question 6.")]
     public void Refresh()
     {
         bool readOnly = (m_services.Simulating != null) && m_services.Simulating();
@@ -319,10 +318,10 @@ public sealed class SceneInspectorView
                 continue;
             }
 
-            item.Section = type.GetCustomAttribute<CategoryAttribute>()?.Name ?? "Other";
+            item.Section = TypeAttributeTable.Get<CategoryAttribute>(type)?.Name ?? "Other";
 
             // A sentence: the foot's, not the row's.
-            item.Description = type.GetCustomAttribute<DescriptionAttribute>()?.Text
+            item.Description = TypeAttributeTable.Get<DescriptionAttribute>(type)?.Text
                 ?? string.Empty;
             if (m_services.Icons != null)
             {
@@ -677,7 +676,7 @@ public sealed class SceneInspectorView
     /// readable.
     private static string TitleOf(Type type)
     {
-        DisplayNameAttribute? shown = type.GetCustomAttribute<DisplayNameAttribute>();
+        DisplayNameAttribute? shown = TypeAttributeTable.Get<DisplayNameAttribute>(type);
         if (shown != null)
         {
             return shown.Name;
@@ -762,7 +761,6 @@ public sealed class SceneInspectorView
         m_entities.Clear();
     }
 
-    [RequiresUnreferencedCode("Reaches SceneInspectorView.BuildTransform and SceneInspectorView.BuildComponents, which reflect; see open question 6.")]
     private void Build()
     {
         Clear();
@@ -924,7 +922,6 @@ public sealed class SceneInspectorView
         }
     }
 
-    [RequiresUnreferencedCode("Reaches FieldPropertySource.FieldPropertySource, which reflects; see open question 6.")]
     private void BuildTransform()
     {
         // A copy of each entity's local transform is the source's object; an edit sets them back
@@ -957,7 +954,6 @@ public sealed class SceneInspectorView
         m_sections.Add(TransformKey, "Transform", m_transform);
     }
 
-    [RequiresUnreferencedCode("Reaches FieldPropertySource.RefreshIfChanged, which reflects; see open question 6.")]
     private void PullTransforms()
     {
         Diligent.Scenes.Scene scene = m_edit.Scene;
@@ -985,7 +981,6 @@ public sealed class SceneInspectorView
         m_transform?.RefreshIfChanged();
     }
 
-    [RequiresUnreferencedCode("Reaches FieldPropertySource.FieldPropertySource, which reflects; see open question 6.")]
     private void BuildComponents()
     {
         // Each component every selected entity has, in the scene's order of managers.
@@ -1051,7 +1046,6 @@ public sealed class SceneInspectorView
 
     // The scene's settings: a section per system's block, a block that can use a profile with the
     // profile's verbs over it.
-    [RequiresUnreferencedCode("Reaches SceneSettingsSource.SceneSettingsSource, which reflects; see open question 6.")]
     private void BuildScene()
     {
         EditorContext? context = m_services.Context;
@@ -1130,7 +1124,6 @@ public sealed class SceneInspectorView
         }
     }
 
-    [RequiresUnreferencedCode("Reaches SceneSettingsSource.Refresh, which reflects; see open question 6.")]
     private void RefreshExtras()
     {
         foreach (SettingsSection section in m_settings)

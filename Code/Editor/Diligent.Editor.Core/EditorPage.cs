@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 
 namespace Diligent.Editor.Core;
 
@@ -169,23 +170,12 @@ public sealed class EditorPageRegistry
 
     public int Count => m_factories.Count;
 
-    /// The type for a full name, or null, by a search of the loaded assemblies; not remembered
-    /// (ResolveType and EditorIcons.ForTypeName remember what it finds).
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches Assembly.GetType, which reflects; see open question 6.")]
+    /// The type for a full name, or null, from the types generated code describes (TypeTable);
+    /// not remembered (ResolveType and EditorIcons.ForTypeName remember what it finds).
     public static Type? FindTypeByFullName(string typeFullName)
     {
         ArgumentNullException.ThrowIfNull(typeFullName);
-        foreach (System.Reflection.Assembly assembly
-            in AppDomain.CurrentDomain.GetAssemblies())
-        {
-            Type? found = assembly.GetType(typeFullName, false);
-            if (found != null)
-            {
-                return found;
-            }
-        }
-
-        return null;
+        return TypeTable.Find(typeFullName);
     }
 
     /// Answers the factory's key for Unregister; a factory with no primary type is dropped and
@@ -224,7 +214,6 @@ public sealed class EditorPageRegistry
     public ulong FindFactoryKey(Type type) => FindEntry(type)?.Key ?? 0;
 
     /// By the full type name a content instance carries.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches EditorPageRegistry.ResolveType, which reflects; see open question 6.")]
     public IEditorPageFactory? FindFactory(string typeFullName)
     {
         Type? type = ResolveType(typeFullName);
@@ -232,7 +221,6 @@ public sealed class EditorPageRegistry
     }
 
     /// By the full type name a content instance carries; 0 for none.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches EditorPageRegistry.ResolveType, which reflects; see open question 6.")]
     public ulong FindFactoryKey(string typeFullName)
     {
         Type? type = ResolveType(typeFullName);
@@ -240,7 +228,6 @@ public sealed class EditorPageRegistry
     }
 
     /// The type for a full name, or null; searched once and remembered.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches EditorPageRegistry.FindTypeByFullName, which reflects; see open question 6.")]
     public Type? ResolveType(string typeFullName)
     {
         if (m_typesByName.TryGetValue(typeFullName, out Type? known))

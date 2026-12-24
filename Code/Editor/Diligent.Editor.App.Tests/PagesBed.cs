@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
+using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.Graphics;
@@ -17,8 +18,12 @@ using Window = Diligent.GUI.Window;
 namespace Diligent.Editor.App.Tests;
 
 /// The type the pages tests' assets are; only its name is stored, the instances never written.
-public class PagesTestAsset
+/// Serializable, as every content type is, which is how the editor finds one by its name.
+public class PagesTestAsset : ISerializable
 {
+    public void Serialize(ISerializer ar)
+    {
+    }
 }
 
 /// One a builder cooks (PagesTestBuilder): its page comes from PagesTestAsset's factory.
@@ -27,13 +32,19 @@ public sealed class PagesTestBuiltAsset : PagesTestAsset
 }
 
 /// One no page edits.
-public sealed class PagesTestUnpagedAsset
+public sealed class PagesTestUnpagedAsset : ISerializable
 {
+    public void Serialize(ISerializer ar)
+    {
+    }
 }
 
 /// One whose factory breaks the contract: its page is not a UIEditorPage.
-public sealed class PagesTestHeadlessAsset
+public sealed class PagesTestHeadlessAsset : ISerializable
 {
+    public void Serialize(ISerializer ar)
+    {
+    }
 }
 
 /// A builder for PagesTestBuiltAsset, so the cook counts one never cooked as missing. Build is

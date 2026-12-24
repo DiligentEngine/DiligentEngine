@@ -5,6 +5,8 @@ using System.Reflection;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
+using Diligent.Core.Reflection;
+using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
 using Diligent.Editor.Project;
 using Diligent.Graphics;
@@ -19,8 +21,11 @@ using PropertyInfo = Diligent.GUI.PropertyInfo;
 namespace Diligent.Editor.App.Tests;
 
 /// The type the tests' box files are listed by, so a preview can be registered for it.
-public class ImportPreviewThing
+public class ImportPreviewThing : ISerializable
 {
+    public void Serialize(ISerializer ar)
+    {
+    }
 }
 
 /// The import window over its markup (Data/Editor/Import.xml) and an import of the test's own:
@@ -1032,7 +1037,7 @@ public class ImportDialogTests
 
         public ImportOptions? CreateOptions() => new ToggledOptions();
 
-        public void SettingChanged(ImportOptions options, FieldInfo setting) =>
+        public void SettingChanged(ImportOptions options, FieldAccessor setting) =>
             Changed.Add(setting.Name);
 
         public Result<Instance> Import(string sourcePath, ImportContext context, Group group,

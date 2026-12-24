@@ -20,8 +20,6 @@ public sealed class ImageEditorPageFactory : IEditorPageFactory
     /// The page reads the asset's fields by reflection; a factory is reached through the
     /// registry's interface, which cannot carry the attribute, so it is suppressed here as the
     /// editor's other pages do.
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches ImageEditorPage.ImageEditorPage, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public EditorPage CreatePage(EditorContext context, Instance instance) =>
         new ImageEditorPage(context, m_services.Make(), instance);
 }

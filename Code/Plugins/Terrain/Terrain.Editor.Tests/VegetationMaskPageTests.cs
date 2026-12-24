@@ -22,7 +22,6 @@ namespace Terrain.Tests;
 public class VegetationMaskPageTests
 {
     [Fact]
-    [RequiresUnreferencedCode("The page reads the asset's fields by reflection.")]
     public void APaintedMasksPlanesOneAtATimeTheDensityUnderThePointerItsSizeReadOnly()
     {
         using Bed bed = new Bed();
@@ -61,7 +60,6 @@ public class VegetationMaskPageTests
     }
 
     [Fact]
-    [RequiresUnreferencedCode("The page reads the asset's fields by reflection.")]
     public void APlaneAddedKeepsThosePaintedOneUndoStep()
     {
         using Bed bed = new Bed();
@@ -89,7 +87,6 @@ public class VegetationMaskPageTests
     }
 
     [Fact]
-    [RequiresUnreferencedCode("The page reads the asset's fields by reflection.")]
     public void ABlankMaskSaysNothingIsPaintedAndKeepsItsSizeEditable()
     {
         using Bed bed = new Bed();
@@ -105,7 +102,6 @@ public class VegetationMaskPageTests
     /// The cook keeps an imported mask's first PlaneCount channels (at most four), so its plane
     /// count stays editable.
     [Fact]
-    [RequiresUnreferencedCode("The page reads the asset's fields by reflection.")]
     public void AnImportedMasksPlanesAreItsImagesChannelsItsSizeReadOnly()
     {
         using Bed bed = new Bed();
@@ -160,7 +156,6 @@ public class VegetationMaskPageTests
     {
         private const string Dir = "scratch_vegetation_mask_page_project";
 
-        [RequiresUnreferencedCode("Writes the assets through the serializable registry.")]
         internal Bed()
         {
             // The instances' type, written and read back.
@@ -240,7 +235,6 @@ public class VegetationMaskPageTests
         internal Instance Field { get; }
 
         /// The page over `instance`.
-        [RequiresUnreferencedCode("The page reads the asset's fields by reflection.")]
         internal VegetationMaskPage Open(Instance instance) =>
             new VegetationMaskPage(Context, new AssetPageServices { LoadMarkup = LoadMarkup },
                 instance);

@@ -36,7 +36,7 @@ public static class Program
     // asks of its callers, so the suppression is here: this host is never trimmed (see open
     // question 6).
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches Program.Serve, which reflects; see open question 6. An entry point cannot carry the annotation, and this tool is not trimmed.")]
+        Justification = "Reaches Program.Serve, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public static int Main(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);
@@ -61,7 +61,7 @@ public static class Program
         }
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches EngineTools.Register and ProjectOpenTools.Register, which reflect; see open question 6.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches ProjectOpenTools.Register, which reflects; see open question 6.")]
     private static int Serve(string[] args, EditorLogBuffer logBuffer)
     {
         // The engine data root, whose Shaders the export cooks and a custom shader's cook

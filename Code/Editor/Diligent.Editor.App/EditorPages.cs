@@ -120,7 +120,6 @@ public sealed class EditorPages
 
     /// Opens (or brings forward) the page for `instance`; null, said to the user, when no page edits
     /// its type.
-    [RequiresUnreferencedCode("Reaches EditorContext.OpenPage, which reflects; see open question 6.")]
     public UIEditorPage? Open(Instance instance)
     {
         ArgumentNullException.ThrowIfNull(instance);
@@ -162,7 +161,6 @@ public sealed class EditorPages
     /// A user's open of the source asset `id` (the browser's, a slot's Open): an editor that claims
     /// it takes it first (the scene page on screen takes a property animation clip into its panel);
     /// else its page opens. False when nothing took it.
-    [RequiresUnreferencedCode("Reaches EditorPages.Open, which reflects; see open question 6.")]
     public bool OpenForUser(Guid id)
     {
         ContentDatabase? sources = Sources;
@@ -181,7 +179,6 @@ public sealed class EditorPages
     }
 
     /// Opens (or brings forward) the page for the source asset `id`; null when there is none.
-    [RequiresUnreferencedCode("Reaches EditorPages.Open, which reflects; see open question 6.")]
     public UIEditorPage? Open(Guid id)
     {
         Instance? instance = Sources?.GetInstance(id);
@@ -517,7 +514,6 @@ public sealed class EditorPages
     /// The store's open pages opened again (`progress` hears each, its name and the share done
     /// before it: the splash), the active one active. False when none were saved (a project's first
     /// open: the caller opens the default scene).
-    [RequiresUnreferencedCode("Reaches EditorPages.Open, which reflects; see open question 6.")]
     public bool Restore(SettingsStore store, System.Action<string, float>? progress = null)
     {
         ContentDatabase? sources = Sources;

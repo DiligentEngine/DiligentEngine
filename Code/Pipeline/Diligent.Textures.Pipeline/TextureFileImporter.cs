@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Reflection;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
+using Diligent.Core.Reflection;
 using Diligent.Image.DDS;
 using Diligent.Pipeline.Importer;
 using Diligent.Textures.Compression;
@@ -109,7 +109,7 @@ public sealed class TextureFileImporter : IFileImporter
 
     /// A new usage brings the colour space, wrap and mipmaps its profile gives (a mask is linear, an
     /// HDR environment clamped and without mipmaps); they can be changed again after it.
-    public void SettingChanged(ImportOptions options, FieldInfo setting)
+    public void SettingChanged(ImportOptions options, FieldAccessor setting)
     {
         ArgumentNullException.ThrowIfNull(setting);
 
@@ -138,7 +138,7 @@ public sealed class TextureFileImporter : IFileImporter
     /// The usage's note: why it was guessed so (the token in the file's name, its .hdr or DDS
     /// header), or what its name suggests when another is chosen.
     public void DescribeSetting(string sourcePath, ImportOptions? options, object? prepared,
-        FieldInfo setting, out string outEffect, out string outReason)
+        FieldAccessor setting, out string outEffect, out string outReason)
     {
         ArgumentNullException.ThrowIfNull(setting);
 

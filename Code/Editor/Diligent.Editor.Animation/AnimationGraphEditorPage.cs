@@ -154,7 +154,6 @@ public sealed class AnimationGraphEditorPage : AssetObjectPage, IPlaybackPage
     private bool m_graphFramed;
 
     /// It takes `services`.
-    [RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     public AnimationGraphEditorPage(EditorContext context, AssetPageServices services,
         Instance instance)
         : base(context, services, instance, typeof(AnimationGraphAsset), MarkupPath)

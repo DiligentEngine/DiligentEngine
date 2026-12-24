@@ -8873,6 +8873,22 @@ Still open, from `PortPlan.md`, and each one blocks something eventually:
    and the behavior assemblies' loading (`BehaviorAssemblyHost`, `BehaviorAssemblyDescriber`,
    `BehaviorLoadContext`). The last is reflection by nature: it loads a game's compiled code into
    the editor. The rest could move onto the accessors as the engine's did.
+   THE EDITOR AND PIPELINE REFLECT ONLY TO LOAD A GAME'S CODE, 2026-12-24. The generated code now
+   covers what the editor read by reflection: a non-public [InspectorField] field (through
+   UnsafeAccessor) and an [InspectorProperty] getter with its setter, as accessors beside the public
+   ones; and `TypeTable`, which finds a described type by its full name, makes one, lists the
+   classes a list of a base may make, and says whether a value holds references. Which types:
+   besides the earlier rules, every type implementing an interface marked [NeedsAccessors] (every
+   `ISerializable`, so every asset object), every type given as typeof to a parameter marked
+   [NeedsAccessors] (the inspector's `FieldPropertySource`, a resource factory's product and cooked
+   types), the types a field holds, and the classes deriving from all of those. A type that needs
+   accessors but is private or protected, so generated code cannot name it, fails the build
+   (DLG0013), where reflection read it silently. The inspector, `FieldJson`, `SceneReference`,
+   `ComponentFieldAccess`, the MCP and scene edit tools, the settings pages, the import dialog, the
+   importers' settings and the cook recipe read generated code. The editor, pipeline and tools were
+   stripped and re-annotated again: 415 marks became 80, every one on the behavior assemblies'
+   loading or a member reaching it. Enum names and values are read through `Enum`, which NativeAOT
+   keeps.
 
 7. **Who gives a resource hold back? ANSWERED, 2026-12-07: the handle counts LIVING holds.**
    Found porting `Materials.Resource` and fixed the same day. Beef's `ResourceHold` was a

@@ -146,7 +146,6 @@ public sealed class ImportPreviewRegistry
 
     /// Find for the type of FULL name `typeFullName`, as an importer names the type it lists a file
     /// by; null when no type has the name.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches EditorPageRegistry.FindTypeByFullName, which reflects; see open question 6.")]
     public IImportPreviewFactory? FindByName(string typeFullName)
     {
         if (string.IsNullOrEmpty(typeFullName))

@@ -7,6 +7,7 @@ using System.Text;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
+using Diligent.Core.Reflection;
 using Diligent.Editor.Core;
 using Diligent.Graphics;
 using Diligent.GUI;
@@ -131,7 +132,6 @@ public sealed class ImportWindow
     /// The window over `body` (the markup's controls by id), showing sessions of `import`, its group
     /// field opening `picker` (both borrowed: they outlive it; a null picker picks nothing). Null
     /// `body` makes a window that never opens.
-    [RequiresUnreferencedCode("Reaches ImportWindow.Import, which reflects; see open question 6.")]
     public ImportWindow(AssetImport import, Picker? picker, Node? body)
     {
         ArgumentNullException.ThrowIfNull(import);
@@ -224,7 +224,6 @@ public sealed class ImportWindow
     /// once when nothing needs review; else in the window `window` gives (made only when one is
     /// needed) over `root`, `context` told when one is open already. Nothing to review in with no
     /// root.
-    [RequiresUnreferencedCode("Reaches AssetImport.NeedsNoReview, which reflects; see open question 6.")]
     public static void Run(AssetImport import, EditorContext context, IReadOnlyList<string> paths,
         Group group, SceneRoot? root, Func<ImportWindow?> window)
     {
@@ -247,7 +246,6 @@ public sealed class ImportWindow
 
     /// Opens the window made by `window` over `root` on `session` (a drop's, or a reimport's),
     /// which says so when one is open already.
-    [RequiresUnreferencedCode("Reaches ImportWindow.Open, which reflects; see open question 6.")]
     public static void Review(EditorContext context, AssetImport.Session session, SceneRoot? root,
         Func<ImportWindow?> window)
     {
@@ -277,7 +275,6 @@ public sealed class ImportWindow
 
     /// Opens it over `root` for `session`, its first file chosen; false with no markup, no session
     /// or one open.
-    [RequiresUnreferencedCode("Reaches ImportWindow.ShowPreview and ImportWindow.ShowDetail, which reflect; see open question 6.")]
     public bool Open(SceneRoot root, AssetImport.Session session)
     {
         if ((m_window == null) || (session == null) || m_window.IsOpen)
@@ -338,7 +335,6 @@ public sealed class ImportWindow
     }
 
     /// Imports what is kept and closes; false (it stays, saying why) when it cannot yet.
-    [RequiresUnreferencedCode("Reaches ImportWindow.ShowPreview, which reflects; see open question 6.")]
     public bool Import()
     {
         if (m_session == null)
@@ -364,7 +360,6 @@ public sealed class ImportWindow
     /// the settings that follow from it (its importer's to say: a texture's colour space with its
     /// usage), what the file makes described again, shown in the tree and the details, and in the
     /// preview at once (a sound's trim shaded on its waveform).
-    [RequiresUnreferencedCode("Reaches ImportOptions.FindSettingNamed, which reflects; see open question 6.")]
     public void SettingChanged(int index, string name)
     {
         if ((m_session == null) || (index < 0) || (index >= m_session.Files.Count))
@@ -429,7 +424,6 @@ public sealed class ImportWindow
     }
 
     /// Shows file `index`'s preview and settings.
-    [RequiresUnreferencedCode("Reaches ImportWindow.ShowPreview and ImportWindow.ShowDetail, which reflect; see open question 6.")]
     public void Select(int index)
     {
         if ((m_session == null) || (index < 0) || (index >= m_session.Files.Count))
@@ -445,7 +439,6 @@ public sealed class ImportWindow
     }
 
     /// Shows part `entry` of file `index` (an entry of its plan): its preview and its details.
-    [RequiresUnreferencedCode("Reaches ImportWindow.ShowPreview and ImportWindow.ShowDetail, which reflect; see open question 6.")]
     public void SelectPart(int index, int entry)
     {
         if ((m_session == null) || (index < 0) || (index >= m_session.Files.Count) || (entry < 0)
@@ -465,7 +458,6 @@ public sealed class ImportWindow
     /// has a setting for the kind, the box is that setting: unticked leaves them out as the importer
     /// does (a model's materials then name no textures), ticked imports them again; ticked while the
     /// setting is on but every part was left, it keeps them all again.
-    [RequiresUnreferencedCode("Reaches ImportWindow.KindFlag, ImportWindow.SettingChanged and ImportWindow.ShowDetail, which reflect; see open question 6.")]
     public void SetKindKept(int index, ImportResourceKind kind, bool on)
     {
         if ((m_session == null) || (index < 0) || (index >= m_session.Files.Count))
@@ -501,7 +493,6 @@ public sealed class ImportWindow
 
     /// Opens or closes a kind of what file `index` would create, in the tree under it (its items
     /// listed or not).
-    [RequiresUnreferencedCode("Reaches ImportWindow.ShowFiles, which reflects; see open question 6.")]
     public void SetKindOpen(int index, ImportResourceKind kind, bool open)
     {
         OpenKind key = new OpenKind(index, kind);
@@ -521,7 +512,6 @@ public sealed class ImportWindow
     }
 
     /// SetKindOpen for the chosen file.
-    [RequiresUnreferencedCode("Reaches ImportWindow.SetKindOpen, which reflects; see open question 6.")]
     public void SetKindOpen(ImportResourceKind kind, bool open) =>
         SetKindOpen(m_selected, kind, open);
 
@@ -532,7 +522,6 @@ public sealed class ImportWindow
 
     /// Gives file `index`'s settings to the session's other files of its importer (its "Apply to
     /// all ... in this import"); how many took them.
-    [RequiresUnreferencedCode("Reaches ImportOptions.CopySettingsFrom, which reflects; see open question 6.")]
     public int ShareSettings(int index)
     {
         if ((m_session == null) || (index < 0) || (index >= m_session.Files.Count)
@@ -558,7 +547,6 @@ public sealed class ImportWindow
 
     /// Gives the other parts of part `e`'s kind in file `index` its own settings (the "Apply to
     /// all" in a part's details); how many it gave them to.
-    [RequiresUnreferencedCode("Reaches ImportWindow.CopyScalars, which reflects; see open question 6.")]
     public int SharePartSettings(int index, int e)
     {
         if ((m_session == null) || (index < 0) || (index >= m_session.Files.Count) || (e < 0)
@@ -616,27 +604,20 @@ public sealed class ImportWindow
 
     /// Copies `source`'s shown settings that are values (a flag, a number, a choice) into `target`,
     /// an object of the same type; one held by reference is left alone.
-    [RequiresUnreferencedCode("Reaches Type.GetFields, which reflects; see open question 6.")]
     private static void CopyScalars(object source, object target)
     {
-        for (Type? t = source.GetType(); (t != null) && (t != typeof(object)); t = t.BaseType)
+        foreach (FieldAccessor field in FieldAccessors.Of(source.GetType()))
         {
-            foreach (FieldInfo field in t.GetFields(BindingFlags.Public | BindingFlags.Instance
-                | BindingFlags.DeclaredOnly))
+            if (field.Has<HiddenAttribute>() || !field.FieldType.IsValueType)
             {
-                if (field.IsStatic || (field.GetCustomAttribute<HiddenAttribute>() != null)
-                    || !field.FieldType.IsValueType)
-                {
-                    continue;
-                }
-
-                field.SetValue(target, field.GetValue(source));
+                continue;
             }
+
+            _ = field.SetBoxed(target, field.GetBoxed(source));
         }
     }
 
     /// The importer's setting that leaves `kind` out of `file`'s import, or null when it has none.
-    [RequiresUnreferencedCode("Reaches ImportOptions.FindBoolSetting, which reflects; see open question 6.")]
     private static ImportSetting? KindFlag(AssetImport.File file, ImportResourceKind kind)
     {
         IFileImporter? importer = file.Importer;
@@ -659,7 +640,6 @@ public sealed class ImportWindow
     }
 
     /// Whether a kind is left out by its importer's setting.
-    [RequiresUnreferencedCode("Reaches ImportWindow.KindFlag, which reflects; see open question 6.")]
     private static bool KindLeftOut(AssetImport.File file, ImportResourceKind kind)
     {
         ImportSetting? setting = KindFlag(file, kind);
@@ -668,7 +648,6 @@ public sealed class ImportWindow
 
     /// Whether a file's plan makes a tree under it: more than the one asset a single-file importer
     /// makes.
-    [RequiresUnreferencedCode("Reaches ImportWindow.KindLeftOut, which reflects; see open question 6.")]
     private static bool HasTree(AssetImport.File file)
     {
         if ((file.Plan.Entries.Count > 1)
@@ -741,7 +720,6 @@ public sealed class ImportWindow
         m_previewType = string.Empty;
     }
 
-    [RequiresUnreferencedCode("Reaches ImportWindow.ShowPreview and ImportWindow.ShowDetail, which reflect; see open question 6.")]
     private void ShowAll()
     {
         if ((m_groupField != null) && (m_session != null))
@@ -756,7 +734,6 @@ public sealed class ImportWindow
     }
 
     // The group picker below the group field, the import's group checked.
-    [RequiresUnreferencedCode("Reaches ImportWindow.PickedGroup, which reflects; see open question 6.")]
     private void PickGroup()
     {
         ContentDatabase? sources = m_import.Sources;
@@ -854,7 +831,6 @@ public sealed class ImportWindow
         m_picker.Refill(fresh.Items, GroupPicker.KeyOf(made));
     }
 
-    [RequiresUnreferencedCode("Reaches ImportWindow.ShowAll, which reflects; see open question 6.")]
     private void PickedGroup(string key)
     {
         m_picking = false;
@@ -873,7 +849,6 @@ public sealed class ImportWindow
     }
 
     /// The icon of the asset type the file's importer makes, as the Assets panel shows that type.
-    [RequiresUnreferencedCode("Reaches EditorIcons.ForTypeName, which reflects; see open question 6.")]
     private string IconOf(AssetImport.File file)
     {
         string typeName = file.Importer?.ListedTypeName(file.Path) ?? string.Empty;
@@ -885,7 +860,6 @@ public sealed class ImportWindow
     // The files, grouped by the importer each resolves to, in the order those first come, each
     // group headed by its label and count: each file kept or not (a failed one's box off), its
     // icon, its size, its state while it needs attention, the chosen one marked.
-    [RequiresUnreferencedCode("Reaches ImportWindow.FileRow and ImportWindow.AddPartRows, which reflect; see open question 6.")]
     private void ShowFiles()
     {
         if ((m_files == null) || (m_session == null))
@@ -929,7 +903,6 @@ public sealed class ImportWindow
     }
 
     /// File `i`'s row.
-    [RequiresUnreferencedCode("Reaches ImportWindow.IconOf, which reflects; see open question 6.")]
     private Panel FileRow(int i)
     {
         AssetImport.File file = m_session!.Files[i];
@@ -997,7 +970,6 @@ public sealed class ImportWindow
     // its importer lists it by, made again only when the file or that type changes (choosing a file
     // again reads it once); with none, its type's icon and its name. A preview reads its file off
     // the main thread, and its facts show again when the read comes back.
-    [RequiresUnreferencedCode("Reaches ImportPreviewRegistry.FindByName, which reflects; see open question 6.")]
     private void ShowPreview()
     {
         if ((m_previewView == null) || (m_facts == null) || (m_session == null)
@@ -1132,7 +1104,6 @@ public sealed class ImportWindow
     }
 
     // The chosen file: its importer, its options, what it would create by kind.
-    [RequiresUnreferencedCode("Reaches ImportOptions.HasSettings, which reflects; see open question 6.")]
     private void ShowDetail()
     {
         if ((m_detail == null) || (m_session == null) || (m_selected >= m_session.Files.Count))
@@ -1281,7 +1252,6 @@ public sealed class ImportWindow
 
     // One of the file's settings described: what its importer says it does, or why it cannot apply;
     // a per-part setting and a kind's switch are shown elsewhere.
-    [RequiresUnreferencedCode("Reaches ImportOptions.FindSettingNamed, which reflects; see open question 6.")]
     private void DescribeSetting(int index, string path, PropertyInfo info)
     {
         if ((m_session == null) || (index >= m_session.Files.Count))
@@ -1366,7 +1336,6 @@ public sealed class ImportWindow
     // The tree under file `index`: each kind it makes, its box keeping or leaving all of it (mixed
     // while some are kept), its chevron and its count; an open kind lists its items, each with its
     // box and its name, selected to show it.
-    [RequiresUnreferencedCode("Reaches ImportWindow.KindFlag and ImportWindow.ShowDetail, which reflect; see open question 6.")]
     private void AddPartRows(int index)
     {
         AssetImport.File file = m_session!.Files[index];
@@ -1496,7 +1465,6 @@ public sealed class ImportWindow
 
     // The selected part's details: what it is, its name to give it (with the file's own name when
     // it differs), and its box.
-    [RequiresUnreferencedCode("Reaches ImportWindow.ShowPartSettings and ImportWindow.ShowFiles, which reflect; see open question 6.")]
     private void ShowPart(int index, int e)
     {
         ImportPlanEntry entry = m_session!.Files[index].Plan.Entries[e];
@@ -1593,7 +1561,6 @@ public sealed class ImportWindow
     // The part's own settings (a clip's root motion), as its importer makes them, in a grid; the
     // plan keeps them for the import. With others of its kind in the file, a button gives them all
     // the same.
-    [RequiresUnreferencedCode("Reaches FieldPropertySource.FieldPropertySource and ImportWindow.SharePartSettings, which reflect; see open question 6.")]
     private void ShowPartSettings(int index, int e)
     {
         AssetImport.File file = m_session!.Files[index];
@@ -1663,7 +1630,6 @@ public sealed class ImportWindow
     // What the file's name meets (AssetImport.ClashOf): nothing said when it is free or the file's
     // own earlier import; another type's asset said, to rename; another file's of its type said,
     // with Replace and Keep both.
-    [RequiresUnreferencedCode("Reaches ImportWindow.AddChoice, which reflects; see open question 6.")]
     private void ShowClash(AssetImport.File file, int index)
     {
         ImportClash clash = new ImportClash();
@@ -1690,7 +1656,6 @@ public sealed class ImportWindow
         m_detail.AddChild(choices);
     }
 
-    [RequiresUnreferencedCode("Reaches ImportWindow.ShowDetail, which reflects; see open question 6.")]
     private void AddChoice(Node into, AssetImport.File file, int index, string text, string tip,
         ImportConflictChoice choice)
     {

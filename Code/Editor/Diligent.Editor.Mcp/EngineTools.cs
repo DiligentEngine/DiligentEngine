@@ -42,7 +42,6 @@ public static class EngineTools
     /// registries. The operations are how THIS host runs the cook, import and export behind their
     /// tools (IProjectOperations). `behaviors` is the registry behavior_list and the scene and health
     /// checks answer from; the process's shared one unless a host hands over its own.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches AssetWriteTools.Register, which reflects; see open question 6.")]
     public static void Register(McpServer server, ProjectSession session, BuilderRegistry builders,
         ImporterRegistry importers, AssetCreatorRegistry creators, EditorLogBuffer logBuffer,
         EngineToolPaths paths, IProjectOperations operations, BehaviorRegistry? behaviors = null)

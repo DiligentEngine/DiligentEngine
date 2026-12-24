@@ -3,10 +3,10 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Reflection;
 using Diligent.Behavior.Resource;
 using Diligent.Core;
 using Diligent.Core.IO;
+using Diligent.Core.Reflection;
 using Diligent.Editor.Camera;
 using Diligent.Editor.Core;
 using Diligent.Editor.Mcp;
@@ -49,7 +49,6 @@ public static class SceneMcpTools
     /// Per host, so two captures of one page never share a default name.
     private static int s_serial;
 
-    [RequiresUnreferencedCode("Reaches SceneMcpTools.RegisterInspectAndSet and SceneMcpTools.RegisterViewportTools, which reflect; see open question 6.")]
     public static void Register(McpServer server, EditorContext context)
     {
         ArgumentNullException.ThrowIfNull(server);
@@ -231,7 +230,6 @@ public static class SceneMcpTools
 
     /// The entity as the agent sees it: identity, hierarchy, transform, and every component the
     /// scene holds for it with its reflected fields.
-    [RequiresUnreferencedCode("Reaches FieldJson.ValueJson and FieldJson.FieldsJson, which reflect; see open question 6.")]
     public static JsonValue EntityJson(Diligent.Scenes.Scene scene, EntityHandle handle,
         BehaviorClassCatalog? classes = null)
     {
@@ -405,7 +403,6 @@ public static class SceneMcpTools
         return true;
     }
 
-    [RequiresUnreferencedCode("Reaches SceneMcpTools.EntityJson and SceneMcpTools.SetComponentField, which reflect; see open question 6.")]
     private static void RegisterInspectAndSet(McpServer server, EditorContext context)
     {
         SchemaBuilder inspectSchema = new SchemaBuilder();
@@ -480,7 +477,6 @@ public static class SceneMcpTools
                 ToolOutcomes.From(SetComponentField(context, arguments, outResult, out outError)));
     }
 
-    [RequiresUnreferencedCode("Reaches FieldJson.IsObjectElement and FieldJson.ValueJson, which reflect; see open question 6.")]
     private static bool SetComponentField(EditorContext context, JsonValue arguments,
         JsonValue outResult, out string outError)
     {
@@ -515,7 +511,7 @@ public static class SceneMcpTools
 
         Type type = manager.ComponentType;
         string property = McpTools.ArgString(arguments, "property");
-        FieldInfo? field = ComponentFieldAccess.FindField(type, property);
+        FieldAccessor? field = ComponentFieldAccess.FindField(type, property);
         if ((field == null) || !FieldJson.IsShown(field))
         {
             outError = $"component '{component}' has no field '{property}' (entity_inspect lists "
@@ -523,7 +519,7 @@ public static class SceneMcpTools
             return false;
         }
 
-        if (field.GetCustomAttribute<ReadOnlyAttribute>() != null)
+        if (field.Get<ReadOnlyAttribute>() != null)
         {
             outError = $"field '{property}' of '{component}' is read-only";
             return false;
@@ -662,16 +658,15 @@ public static class SceneMcpTools
         outResult.Set("component", JsonValue.MakeString(manager.SerializationTypeId));
         outResult.Set("property", JsonValue.MakeString(property));
         outResult.Set("value", FieldJson.ValueJson(fieldType,
-            (written != null) ? field.GetValue(written) : null));
+            (written != null) ? field.GetBoxed(written) : null));
         outResult.Set("undoSteps", JsonValue.MakeNumber(1));
         return true;
     }
 
     /// Writes a whole list field from a JSON array: every element shaped first, so a refusal
     /// touches nothing, then the list resized and written in ONE component mutation, one undo step.
-    [RequiresUnreferencedCode("Reaches Activator.CreateInstance, which reflects; see open question 6.")]
     private static bool SetList(EditorContext context, SceneEditContext edit, Guid id,
-        ComponentManagerBase manager, EntityHandle handle, FieldInfo field, string component,
+        ComponentManagerBase manager, EntityHandle handle, FieldAccessor field, string component,
         JsonValue? value, out string outError)
     {
         outError = string.Empty;
@@ -703,7 +698,7 @@ public static class SceneMcpTools
         }
 
         object? box = manager.GetComponentBoxed(handle);
-        if ((box == null) || (field.GetValue(box) is not IList))
+        if ((box == null) || (field.GetBoxed(box) is not IList))
         {
             outError = $"field '{field.Name}' of '{component}' holds no list to set (its component "
                 + "never made one)";
@@ -722,7 +717,7 @@ public static class SceneMcpTools
                 shaped = ReadGuidOrNull(json, out Guid asset);
                 if (shaped)
                 {
-                    object? made = Activator.CreateInstance(element);
+                    object? made = TypeTable.Make(element);
                     shaped = (made != null) && ReferenceShape.Assign(made, asset,
                         context.Resources).IsOk;
                     item = made;
@@ -757,7 +752,7 @@ public static class SceneMcpTools
         edit.Commands.BeginGroup("mcp");
         target.Mutate(instance =>
         {
-            if (field.GetValue(instance) is not IList list)
+            if (field.GetBoxed(instance) is not IList list)
             {
                 return;
             }
@@ -774,7 +769,7 @@ public static class SceneMcpTools
         // The write lands through the component's serialized form; a list it does not save comes
         // back as it was.
         object? after = manager.GetComponentBoxed(handle);
-        IList? written = (after != null) ? field.GetValue(after) as IList : null;
+        IList? written = (after != null) ? field.GetBoxed(after) as IList : null;
         if ((written == null) || (written.Count != items.Count))
         {
             outError = $"field '{field.Name}' of '{component}' did not take the list (the "
@@ -790,9 +785,8 @@ public static class SceneMcpTools
     /// being replaced whole. A field is a leaf, a string, an enum (by name or number), an entity
     /// reference or an asset reference (a guid or null); a list or object inside an element is
     /// refused (scene_write edits the source). Everything is shaped first, then one mutation.
-    [RequiresUnreferencedCode("Reaches Activator.CreateInstance and Type.GetFields, which reflect; see open question 6.")]
     private static bool SetObjectList(EditorContext context, SceneEditContext edit, Guid id,
-        ComponentManagerBase manager, EntityHandle handle, FieldInfo field, string component,
+        ComponentManagerBase manager, EntityHandle handle, FieldAccessor field, string component,
         JsonValue? value, out string outError)
     {
         outError = string.Empty;
@@ -806,23 +800,23 @@ public static class SceneMcpTools
         }
 
         object? box = manager.GetComponentBoxed(handle);
-        if ((box == null) || (field.GetValue(box) is not IList))
+        if ((box == null) || (field.GetBoxed(box) is not IList))
         {
             outError = $"field '{field.Name}' of '{component}' holds no list to set (its component "
                 + "never made one)";
             return false;
         }
 
-        // The elements are made by reflection, so a type that cannot be is refused before anything
-        // changes.
-        if (Activator.CreateInstance(element) == null)
+        // The elements are made by their generated constructors (TypeTable), so a type that has none
+        // is refused before anything changes.
+        if (!TypeTable.CanMake(element))
         {
             outError = $"field '{field.Name}' of '{component}' is a list of {element.Name}, which "
                 + "cannot be made here (scene_write edits the source)";
             return false;
         }
 
-        List<List<(FieldInfo Field, object? Value)>> elements = [];
+        List<List<(FieldAccessor Field, object? Value)>> elements = [];
         for (int i = 0; i < value.Count; i++)
         {
             JsonValue item = value.At(i)!;
@@ -832,15 +826,15 @@ public static class SceneMcpTools
                 return false;
             }
 
-            List<(FieldInfo Field, object? Value)> fields = [];
+            List<(FieldAccessor Field, object? Value)> fields = [];
             elements.Add(fields);
             foreach (string key in item.Keys)
             {
-                FieldInfo? f = ComponentFieldAccess.FindField(element, key);
+                FieldAccessor? f = ComponentFieldAccess.FindField(element, key);
                 if ((f == null) || !FieldJson.IsShown(f))
                 {
                     System.Text.StringBuilder known = new System.Text.StringBuilder();
-                    foreach (FieldInfo shown in element.GetFields())
+                    foreach (FieldAccessor shown in FieldAccessors.Of(element))
                     {
                         if (!FieldJson.IsShown(shown))
                         {
@@ -869,7 +863,7 @@ public static class SceneMcpTools
                     shaped = ReadGuidOrNull(json, out Guid asset);
                     if (shaped)
                     {
-                        object? made = Activator.CreateInstance(type);
+                        object? made = TypeTable.Make(type);
                         shaped = (made != null)
                             && ReferenceShape.Assign(made, asset, context.Resources).IsOk;
                         shapedValue = made;
@@ -937,24 +931,24 @@ public static class SceneMcpTools
         edit.Commands.BeginGroup("mcp");
         target.Mutate(instance =>
         {
-            if (field.GetValue(instance) is not IList list)
+            if (field.GetBoxed(instance) is not IList list)
             {
                 return;
             }
 
             // Replaced whole: every element starts from its defaults.
             list.Clear();
-            foreach (List<(FieldInfo Field, object? Value)> fields in elements)
+            foreach (List<(FieldAccessor Field, object? Value)> fields in elements)
             {
-                object? created = Activator.CreateInstance(element);
+                object? created = TypeTable.Make(element);
                 if (created == null)
                 {
                     continue;
                 }
 
-                foreach ((FieldInfo Field, object? Value) write in fields)
+                foreach ((FieldAccessor Field, object? Value) write in fields)
                 {
-                    write.Field.SetValue(created, write.Value);
+                    _ = write.Field.SetBoxed(created, write.Value);
                 }
 
                 _ = list.Add(created);
@@ -965,7 +959,6 @@ public static class SceneMcpTools
         return true;
     }
 
-    [RequiresUnreferencedCode("Reaches SceneMcpTools.WriteCamera, which reflects; see open question 6.")]
     private static void RegisterViewportTools(McpServer server, EditorContext context)
     {
         SchemaBuilder getSchema = new SchemaBuilder();
@@ -1115,7 +1108,6 @@ public static class SceneMcpTools
                 Run(context, allowed, call, arguments, outResult, out outError));
     }
 
-    [RequiresUnreferencedCode("Reaches SceneMcpTools.WriteCamera, which reflects; see open question 6.")]
     private static bool SetCamera(EditorContext context, JsonValue arguments, JsonValue outResult,
         out string outError)
     {
@@ -1270,7 +1262,6 @@ public static class SceneMcpTools
         return true;
     }
 
-    [RequiresUnreferencedCode("Reaches SceneMcpTools.WriteCamera, which reflects; see open question 6.")]
     private static bool FrameEntities(EditorContext context, JsonValue arguments,
         JsonValue outResult, out string outError)
     {
@@ -1638,7 +1629,6 @@ public static class SceneMcpTools
         return (stem.Length > 0) ? stem.ToString() : "page";
     }
 
-    [RequiresUnreferencedCode("Reaches FieldJson.ValueJson, which reflects; see open question 6.")]
     private static void WriteCamera(EditorPage page, EditorCamera camera, JsonValue outResult)
     {
         outResult.Set("page", PageJson(page));
@@ -1653,7 +1643,6 @@ public static class SceneMcpTools
 
     /// entity_inspect over a running PIE instance: `entity` by guid, name or path in the scene that
     /// game is in now.
-    [RequiresUnreferencedCode("Reaches SceneMcpTools.EntityJson, which reflects; see open question 6.")]
     private static bool InspectPie(EditorContext context, JsonValue arguments,
         JsonValue outResult, out string outError)
     {
@@ -1704,7 +1693,6 @@ public static class SceneMcpTools
     /// THE BEEF ALSO READ THE LIVE VALUES of a running instance through its script runtime's
     /// property path. A behaviour is compiled C# here and its tunables are its own bindings, which
     /// the instance exposes as BehaviorProperties; what is authored is what this writes.
-    [RequiresUnreferencedCode("Reaches ComponentJson.BehaviorJson, which reflects; see open question 6.")]
     private static JsonValue BehaviorsJson(BehaviorComponent component,
         Diligent.Scenes.Scene scene, BehaviorClassCatalog classes)
     {

@@ -59,7 +59,6 @@ public sealed class MeshEditorPage : AssetObjectPage
     private ulong m_lastUid;
 
     /// It takes `services`; `type` is the mesh asset type it opens (static or skinned).
-    [RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     public MeshEditorPage(EditorContext context, AssetPageServices services, Instance instance,
         Type type)
         : base(context, services, instance, type, MarkupPath)

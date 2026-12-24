@@ -125,8 +125,6 @@ public sealed class EditorProjectOperations : IProjectOperations
         return OperationStep.Finished;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches EditorProjectOperations.FinishImport, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public OperationStep Import(ToolCall toolCall, ImportRequest request,
         ImportOutcome outOutcome, StringBuilder outError)
     {
@@ -498,7 +496,6 @@ public sealed class EditorProjectOperations : IProjectOperations
             }, m_seams.Lane);
     }
 
-    [RequiresUnreferencedCode("Reaches ImportPaths.RecordImportSettings, which reflects; see open question 6.")]
     private OperationStep FinishImport(ImportState import, ImportOutcome outOutcome,
         ImportOptions? options)
     {

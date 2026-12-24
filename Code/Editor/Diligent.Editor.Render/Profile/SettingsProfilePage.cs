@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Logging;
+using Diligent.Core.Reflection;
 using Diligent.Editor.App;
 using Diligent.Editor.Camera;
 using Diligent.Editor.Core;
@@ -36,7 +37,6 @@ public sealed class ProfileValuesSource : IPropertySource
 
     /// Over the values of `type` that `resolve` finds; `commit` writes an edit (both taken, as a
     /// FieldPropertySource takes them).
-    [RequiresUnreferencedCode("Reaches FieldPropertySource.FieldPropertySource and Type.GetFields, which reflect; see open question 6.")]
     public ProfileValuesSource(Type type, FieldValueResolver resolve, FieldValueCommitter commit,
         Diligent.Resource.ResourceManager? resources)
     {
@@ -48,10 +48,9 @@ public sealed class ProfileValuesSource : IPropertySource
             Client = m_forwarder,
         };
 
-        foreach (System.Reflection.FieldInfo field in type.GetFields())
+        foreach (FieldAccessor field in FieldAccessors.Of(type))
         {
-            if (System.Reflection.CustomAttributeExtensions
-                    .GetCustomAttribute<SceneOnlyAttribute>(field) != null)
+            if (field.Has<SceneOnlyAttribute>())
             {
                 m_skipped.Add(field.Name);
             }
@@ -208,7 +207,6 @@ public sealed class SettingsProfilePage : AssetObjectPage
     private object? m_previewLevelKey;
 
     /// It takes `services`.
-    [RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     public SettingsProfilePage(EditorContext context, AssetPageServices services, Instance instance)
         : base(context, services, instance, typeof(PreviewedSettingsAsset), MarkupPath)
     {
@@ -235,8 +233,8 @@ public sealed class SettingsProfilePage : AssetObjectPage
             };
 
             string title = "Values";
-            DisplayNameAttribute? named = System.Reflection.CustomAttributeExtensions
-                .GetCustomAttribute<DisplayNameAttribute>(profile.ValuesType);
+            DisplayNameAttribute? named =
+                TypeAttributeTable.Get<DisplayNameAttribute>(profile.ValuesType);
             if (named != null)
             {
                 title = named.Name;

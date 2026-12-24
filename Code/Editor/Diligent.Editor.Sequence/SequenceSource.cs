@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.GUI;
 using Diligent.Sequencing;
 using SequenceData = Diligent.Sequencing.Sequence;
@@ -82,8 +83,8 @@ public sealed class SequenceSource : ICurveSource, ITimelineSource
         }
 
         // The kind's name, as it shows it.
-        DisplayNameAttribute? shown = (DisplayNameAttribute?)Attribute.GetCustomAttribute(
-            track.GetType(), typeof(DisplayNameAttribute));
+        DisplayNameAttribute? shown = TypeAttributeTable.Get<DisplayNameAttribute>(
+            track.GetType());
         return (shown != null) ? shown.Name : track.GetType().Name;
     }
 

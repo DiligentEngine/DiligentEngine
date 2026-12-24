@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Diligent.Content;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Editor.App;
 using Diligent.Editor.Core;
@@ -162,7 +163,6 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
     private readonly Label? m_count;
 
     /// It takes `services`.
-    [RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage and FieldPropertySource.FieldPropertySource, which reflect; see open question 6.")]
     public ParticleEffectEditorPage(EditorContext context, AssetPageServices services,
         Instance instance)
         : base(context, services, instance, typeof(ParticleEffectAsset), MarkupPath)
@@ -740,7 +740,6 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
 
     /// A row's value written into system `system`, and the page told: what a row's step does and
     /// undoes.
-    [RequiresUnreferencedCode("Reaches FieldPropertySource.FieldPropertySource and FieldPropertySource.WriteValues, which reflect; see open question 6.")]
     public void WriteRow(int system, string path, Variant value)
     {
         ParticleSystem? target = SystemAt(system);
@@ -817,8 +816,7 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
         }
 
         Type type = module.GetType();
-        DisplayNameAttribute? shown = (DisplayNameAttribute?)Attribute.GetCustomAttribute(type,
-            typeof(DisplayNameAttribute));
+        DisplayNameAttribute? shown = TypeAttributeTable.Get<DisplayNameAttribute>(type);
         return (shown != null) ? shown.Name : type.Name;
     }
 
@@ -1410,15 +1408,11 @@ public sealed class ParticleRowEditCommand : EditorCommand
 
     public override string TypeId => "edit_particle";
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches ParticleEffectEditorPage.WriteRow, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool Execute()
     {
         m_page.WriteRow(m_system, m_path, m_after);
         return true;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches ParticleEffectEditorPage.WriteRow, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void Undo() => m_page.WriteRow(m_system, m_path, m_before);
 }

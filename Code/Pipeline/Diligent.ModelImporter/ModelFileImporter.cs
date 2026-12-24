@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Reflection;
 using System.Text;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Logging;
+using Diligent.Core.Reflection;
 using Diligent.Models;
 using Diligent.Models.Resource;
 using Diligent.Pipeline.Core;
@@ -188,7 +188,7 @@ public sealed class ModelFileImporter : IFileImporter
     /// The scale's note: how tall the model comes in with it (and the up axis), from the model read
     /// on the worker.
     public void DescribeSetting(string sourcePath, ImportOptions? options, object? prepared,
-        FieldInfo setting, out string outEffect, out string outReason)
+        FieldAccessor setting, out string outEffect, out string outReason)
     {
         ArgumentNullException.ThrowIfNull(setting);
 

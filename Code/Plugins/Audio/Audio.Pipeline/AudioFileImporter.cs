@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
+using Diligent.Core.Reflection;
 using Diligent.Pipeline.Importer;
 
 namespace Diligent.Audio.Pipeline;
@@ -86,7 +86,7 @@ public sealed class AudioFileImporter : IFileImporter
     /// What each setting does to this sound, from its facts: Stream and Loop when the sound does it
     /// anyway, Force mono on a mono sound, how much the trim cuts, how far Normalize moves its peak.
     public void DescribeSetting(string sourcePath, ImportOptions? options, object? prepared,
-        FieldInfo setting, out string outEffect, out string outReason)
+        FieldAccessor setting, out string outEffect, out string outReason)
     {
         ArgumentNullException.ThrowIfNull(setting);
 

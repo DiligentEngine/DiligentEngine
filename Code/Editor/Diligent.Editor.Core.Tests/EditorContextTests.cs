@@ -6,6 +6,7 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Logging;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Project;
 using Diligent.Json;
@@ -779,10 +780,11 @@ public sealed class EditorContextTests
         Assert.False(context.CanFollow(source));
     }
 
-    /// A preview factory for one type that shows nothing.
+    /// A preview factory for one type that shows nothing. Its type is found by full name, as an
+    /// importer names it, so the type is marked where it is given.
     private sealed class TestPreviewFactory : IImportPreviewFactory
     {
-        public TestPreviewFactory(Type? type) => AssetType = type!;
+        public TestPreviewFactory([NeedsAccessors] Type? type) => AssetType = type!;
 
         public Type AssetType { get; }
 

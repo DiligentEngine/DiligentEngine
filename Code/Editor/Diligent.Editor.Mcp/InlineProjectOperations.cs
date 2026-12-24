@@ -106,8 +106,6 @@ public sealed class InlineProjectOperations : IProjectOperations
         return OperationStep.Finished;
     }
 
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches ImportPaths.RecordImportSettings, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public OperationStep Import(ToolCall toolCall, ImportRequest request, ImportOutcome outOutcome,
         StringBuilder outError)
     {

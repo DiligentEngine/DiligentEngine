@@ -27,8 +27,6 @@ public sealed class SceneEditorPageFactory : IEditorPageFactory
 
     /// The page reads its scene's components by reflection; a factory is reached through the
     /// registry's interface, which cannot carry the attribute.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SceneEditorPage.SceneEditorPage, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public EditorPage CreatePage(EditorContext context, Instance instance) =>
         new SceneEditorPage(context, m_services(), instance);
 }
@@ -39,7 +37,6 @@ public sealed class SceneEditorPageFactory : IEditorPageFactory
 public static class SceneEditor
 {
     /// `context`, `host` and `app` borrowed; they outlive the pages.
-    [RequiresUnreferencedCode("Reaches SceneEditor.PageServices, which reflects; see open question 6.")]
     public static void Register(EditorContext context, IApplicationHost host,
         EditorApplication app)
     {
@@ -73,7 +70,6 @@ public static class SceneEditor
     }
 
     /// What a page asks of the editor, made for each page (the page's).
-    [RequiresUnreferencedCode("Reaches EditorApplication.RefServices and EditorApplication.TypeIcons, which reflect; see open question 6.")]
     private static SceneEditorPageServices PageServices(IApplicationHost host,
         EditorApplication app)
     {

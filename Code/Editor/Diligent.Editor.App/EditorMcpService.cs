@@ -181,7 +181,6 @@ public sealed class EditorMcpService : IDisposable
     /// asks for it and the user's Stop does not hold, stopping a running one first: false when none
     /// asks, or it could not listen (logged: another editor may hold the port). With no project (the
     /// project manager's), the editor's own tools serve and the project's refuse.
-    [RequiresUnreferencedCode("Reaches EditorMcpHost.EditorMcpHost, which reflects; see open question 6.")]
     public bool Start(EditorProject? project)
     {
         Stop();
@@ -366,7 +365,6 @@ public sealed class EditorMcpService : IDisposable
 
     /// The user's Start (the MCP panel's): runs the host over `project` whatever the preference
     /// says, until the user stops it. False when it could not listen.
-    [RequiresUnreferencedCode("Reaches EditorMcpService.Start, which reflects; see open question 6.")]
     public bool StartByUser(EditorProject? project)
     {
         IsStopHeld = false;
@@ -385,7 +383,6 @@ public sealed class EditorMcpService : IDisposable
 
     /// The MCP preferences changed: the user's own Start or Stop no longer holds, and the host
     /// follows the preferences again over `project`.
-    [RequiresUnreferencedCode("Reaches EditorMcpService.Start, which reflects; see open question 6.")]
     public void Restart(EditorProject? project)
     {
         m_userStarted = false;

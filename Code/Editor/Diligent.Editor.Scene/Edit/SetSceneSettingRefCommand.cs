@@ -1,7 +1,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using Diligent.Core;
+using Diligent.Core.Reflection;
 using Diligent.Editor.Core;
 using Diligent.Resource;
 
@@ -37,16 +37,14 @@ public sealed class SetSceneSettingRefCommand : EditorCommand
 
     public override string TypeId => "set_scene_setting_ref";
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SetSceneSettingRefCommand.Resolve, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool Execute()
     {
-        if (!Resolve(out object? settings, out FieldInfo? field))
+        if (!Resolve(out object? settings, out FieldAccessor? field))
         {
             return false;
         }
 
-        object? reference = field!.GetValue(settings);
+        object? reference = field.GetBoxed(settings);
         if (!m_hasOld)
         {
             Result<Guid> old = ReferenceShape.Id(reference);
@@ -64,32 +62,30 @@ public sealed class SetSceneSettingRefCommand : EditorCommand
             return false;
         }
 
-        field.SetValue(settings, reference);
+        _ = field.SetBoxed(settings, reference);
         m_ctx.NoteSettingsProfileEdited(m_settingsType, m_profile);
         return true;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches SetSceneSettingRefCommand.Resolve, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void Undo()
     {
-        if (!Resolve(out object? settings, out FieldInfo? field))
+        if (!Resolve(out object? settings, out FieldAccessor? field))
         {
             return;
         }
 
-        object? reference = field!.GetValue(settings);
+        object? reference = field.GetBoxed(settings);
         if (!ReferenceShape.Assign(reference, m_old, m_resources).IsOk)
         {
             return;
         }
 
-        field.SetValue(settings, reference);
+        _ = field.SetBoxed(settings, reference);
         m_ctx.NoteSettingsProfileEdited(m_settingsType, m_profile);
     }
 
-    [RequiresUnreferencedCode("Reaches ComponentFieldAccess.FindField, which reflects; see open question 6.")]
-    private bool Resolve(out object? outSettings, out FieldInfo? outField)
+    private bool Resolve([NotNullWhen(true)] out object? outSettings,
+        [NotNullWhen(true)] out FieldAccessor? outField)
     {
         outField = null;
         if (!m_routed)
@@ -104,7 +100,7 @@ public sealed class SetSceneSettingRefCommand : EditorCommand
             return false;
         }
 
-        FieldInfo? field = ComponentFieldAccess.FindField(m_settingsType, m_property);
+        FieldAccessor? field = ComponentFieldAccess.FindField(m_settingsType, m_property);
         if ((field == null) || !ReferenceShape.Is(field.FieldType))
         {
             return false;

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using Diligent.Core.IO;
+using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
 using Diligent.Editor.Core;
 using Diligent.Scenes;
@@ -29,10 +29,6 @@ public sealed class RemoveComponentCommand : EditorCommand
 
     public override string TypeId => "remove_component";
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches Type.GetFields, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
-    [UnconditionalSuppressMessage("Trimming", "IL2080",
-        Justification = "Reaches Type.GetFields, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool Execute()
     {
         EntityHandle e = m_ctx.Resolve(m_entity);
@@ -53,11 +49,11 @@ public sealed class RemoveComponentCommand : EditorCommand
             object? box = ComponentFieldAccess.Box(manager, e);
             if (box != null)
             {
-                foreach (FieldInfo field in m_type.GetFields())
+                foreach (FieldAccessor field in FieldAccessors.Of(m_type))
                 {
                     // A reference field names storage the destroyed component owned; restoring it
                     // would point at what is gone. The default component gets fresh storage.
-                    if (field.IsStatic || !field.FieldType.IsValueType)
+                    if (!field.FieldType.IsValueType)
                     {
                         continue;
                     }
@@ -65,7 +61,7 @@ public sealed class RemoveComponentCommand : EditorCommand
                     m_properties.Add(new PropertySnapshot
                     {
                         Name = field.Name,
-                        Value = field.GetValue(box),
+                        Value = field.GetBoxed(box),
                     });
                 }
             }
@@ -75,8 +71,6 @@ public sealed class RemoveComponentCommand : EditorCommand
         return true;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reaches ComponentFieldAccess.FindField, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void Undo()
     {
         EntityHandle e = m_ctx.Resolve(m_entity);
@@ -108,8 +102,8 @@ public sealed class RemoveComponentCommand : EditorCommand
 
         foreach (PropertySnapshot snap in m_properties)
         {
-            FieldInfo? field = ComponentFieldAccess.FindField(m_type, snap.Name);
-            field?.SetValue(box, snap.Value);
+            FieldAccessor? field = ComponentFieldAccess.FindField(m_type, snap.Name);
+            _ = field?.SetBoxed(box, snap.Value);
         }
 
         _ = ComponentFieldAccess.Store(manager, e, box);

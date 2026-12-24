@@ -58,7 +58,6 @@ public sealed class InputMapEditorPage : AssetObjectPage
     private CaptureFilter m_listenFilter = new CaptureFilter();
 
     /// It takes `services`.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage and FieldPropertySource.FieldPropertySource, which reflect; see open question 6.")]
     public InputMapEditorPage(EditorContext context, AssetPageServices services, Instance instance)
         : base(context, services, instance, typeof(InputMapAsset), MarkupPath)
     {
