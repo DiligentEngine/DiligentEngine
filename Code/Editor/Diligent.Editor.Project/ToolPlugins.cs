@@ -49,6 +49,7 @@ public sealed class ToolPlugins : IDisposable
     /// loaded and its parts registered) and `project`'s list, a Pipeline part adding to
     /// `registries` (BORROWED; those the tool has, the rest null). `attach` hands the host what
     /// else the tool offers its plugins, before they load.
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches ProjectCode.Load, which reflects; see open question 6.")]
     public ToolPlugins(HostRole role, EditorProject project, IReadOnlyList<PluginPart>? parts,
         PipelineRegistries registries = default, Action<PluginHost>? attach = null)
     {
@@ -71,6 +72,7 @@ public sealed class ToolPlugins : IDisposable
     }
 
     /// Over the parts this binary links and the project's own.
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches ToolPlugins.ToolPlugins, which reflects; see open question 6.")]
     public ToolPlugins(HostRole role, EditorProject project, PipelineRegistries registries = default,
         Action<PluginHost>? attach = null)
         : this(role, project, null, registries, attach)

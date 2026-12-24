@@ -49,8 +49,7 @@ public static class SceneMcpTools
     /// Per host, so two captures of one page never share a default name.
     private static int s_serial;
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A scene's components are read and written by reflection; the editor is not trimmed.")]
+    [RequiresUnreferencedCode("Reaches SceneMcpTools.RegisterInspectAndSet and SceneMcpTools.RegisterViewportTools, which reflect; see open question 6.")]
     public static void Register(McpServer server, EditorContext context)
     {
         ArgumentNullException.ThrowIfNull(server);
@@ -232,7 +231,7 @@ public static class SceneMcpTools
 
     /// The entity as the agent sees it: identity, hierarchy, transform, and every component the
     /// scene holds for it with its reflected fields.
-    [RequiresUnreferencedCode("An entity's components are read by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldJson.ValueJson and FieldJson.FieldsJson, which reflect; see open question 6.")]
     public static JsonValue EntityJson(Diligent.Scenes.Scene scene, EntityHandle handle,
         BehaviorClassCatalog? classes = null)
     {
@@ -370,7 +369,6 @@ public static class SceneMcpTools
         return identity;
     }
 
-    [RequiresUnreferencedCode("A scene's components are read by reflection.")]
     private static bool SetSelection(EditorContext context, JsonValue arguments,
         JsonValue outResult, out string outError)
     {
@@ -407,8 +405,7 @@ public static class SceneMcpTools
         return true;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A scene's components are read and written by reflection; the editor is not trimmed.")]
+    [RequiresUnreferencedCode("Reaches SceneMcpTools.EntityJson and SceneMcpTools.SetComponentField, which reflect; see open question 6.")]
     private static void RegisterInspectAndSet(McpServer server, EditorContext context)
     {
         SchemaBuilder inspectSchema = new SchemaBuilder();
@@ -483,7 +480,7 @@ public static class SceneMcpTools
                 ToolOutcomes.From(SetComponentField(context, arguments, outResult, out outError)));
     }
 
-    [RequiresUnreferencedCode("A component's fields are read and written by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldJson.IsObjectElement and FieldJson.ValueJson, which reflect; see open question 6.")]
     private static bool SetComponentField(EditorContext context, JsonValue arguments,
         JsonValue outResult, out string outError)
     {
@@ -672,7 +669,7 @@ public static class SceneMcpTools
 
     /// Writes a whole list field from a JSON array: every element shaped first, so a refusal
     /// touches nothing, then the list resized and written in ONE component mutation, one undo step.
-    [RequiresUnreferencedCode("A component's fields are read and written by reflection.")]
+    [RequiresUnreferencedCode("Reaches Activator.CreateInstance, which reflects; see open question 6.")]
     private static bool SetList(EditorContext context, SceneEditContext edit, Guid id,
         ComponentManagerBase manager, EntityHandle handle, FieldInfo field, string component,
         JsonValue? value, out string outError)
@@ -793,7 +790,7 @@ public static class SceneMcpTools
     /// being replaced whole. A field is a leaf, a string, an enum (by name or number), an entity
     /// reference or an asset reference (a guid or null); a list or object inside an element is
     /// refused (scene_write edits the source). Everything is shaped first, then one mutation.
-    [RequiresUnreferencedCode("A component's fields are read and written by reflection.")]
+    [RequiresUnreferencedCode("Reaches Activator.CreateInstance and Type.GetFields, which reflect; see open question 6.")]
     private static bool SetObjectList(EditorContext context, SceneEditContext edit, Guid id,
         ComponentManagerBase manager, EntityHandle handle, FieldInfo field, string component,
         JsonValue? value, out string outError)
@@ -968,8 +965,7 @@ public static class SceneMcpTools
         return true;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A scene's components are read by reflection; the editor is not trimmed.")]
+    [RequiresUnreferencedCode("Reaches SceneMcpTools.WriteCamera, which reflects; see open question 6.")]
     private static void RegisterViewportTools(McpServer server, EditorContext context)
     {
         SchemaBuilder getSchema = new SchemaBuilder();
@@ -1119,6 +1115,7 @@ public static class SceneMcpTools
                 Run(context, allowed, call, arguments, outResult, out outError));
     }
 
+    [RequiresUnreferencedCode("Reaches SceneMcpTools.WriteCamera, which reflects; see open question 6.")]
     private static bool SetCamera(EditorContext context, JsonValue arguments, JsonValue outResult,
         out string outError)
     {
@@ -1273,6 +1270,7 @@ public static class SceneMcpTools
         return true;
     }
 
+    [RequiresUnreferencedCode("Reaches SceneMcpTools.WriteCamera, which reflects; see open question 6.")]
     private static bool FrameEntities(EditorContext context, JsonValue arguments,
         JsonValue outResult, out string outError)
     {
@@ -1640,8 +1638,7 @@ public static class SceneMcpTools
         return (stem.Length > 0) ? stem.ToString() : "page";
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A vector's fields are walked by reflection; the editor is not trimmed.")]
+    [RequiresUnreferencedCode("Reaches FieldJson.ValueJson, which reflects; see open question 6.")]
     private static void WriteCamera(EditorPage page, EditorCamera camera, JsonValue outResult)
     {
         outResult.Set("page", PageJson(page));
@@ -1656,7 +1653,7 @@ public static class SceneMcpTools
 
     /// entity_inspect over a running PIE instance: `entity` by guid, name or path in the scene that
     /// game is in now.
-    [RequiresUnreferencedCode("An entity's components are read by reflection.")]
+    [RequiresUnreferencedCode("Reaches SceneMcpTools.EntityJson, which reflects; see open question 6.")]
     private static bool InspectPie(EditorContext context, JsonValue arguments,
         JsonValue outResult, out string outError)
     {
@@ -1707,6 +1704,7 @@ public static class SceneMcpTools
     /// THE BEEF ALSO READ THE LIVE VALUES of a running instance through its script runtime's
     /// property path. A behaviour is compiled C# here and its tunables are its own bindings, which
     /// the instance exposes as BehaviorProperties; what is authored is what this writes.
+    [RequiresUnreferencedCode("Reaches ComponentJson.BehaviorJson, which reflects; see open question 6.")]
     private static JsonValue BehaviorsJson(BehaviorComponent component,
         Diligent.Scenes.Scene scene, BehaviorClassCatalog classes)
     {

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 using Diligent.Content;
@@ -141,7 +140,6 @@ public static class AssetCreateTools
 /// a project file) takes its old file name rather than "Name.2".
 public static class AssetDeleteTool
 {
-    [RequiresUnreferencedCode("The use scan walks scenes and settings by reflection.")]
     public static void Register(McpServer server, ProjectSession session, BuilderRegistry builders,
         IProjectOperations operations)
     {
@@ -159,7 +157,6 @@ public static class AssetDeleteTool
                 Delete(session, builders, operations, call, arguments, outResult, out outError));
     }
 
-    [RequiresUnreferencedCode("The use scan walks scenes and settings by reflection.")]
     private static ToolOutcome Delete(ProjectSession session, BuilderRegistry builders,
         IProjectOperations operations, ToolCall call, JsonValue arguments, JsonValue outResult,
         out string outError)

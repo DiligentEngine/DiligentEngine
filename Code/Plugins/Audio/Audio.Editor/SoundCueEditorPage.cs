@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Diligent.Audio;
 using Diligent.Audio.Pipeline;
@@ -61,7 +60,7 @@ public sealed class SoundCueEditorPage : AssetObjectPage, IPlaybackPage
     private string m_picked = string.Empty;
 
     /// It takes `services`.
-    [RequiresUnreferencedCode("Reads the asset's fields by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     public SoundCueEditorPage(EditorContext context, AssetPageServices services,
         Instance instance)
         : base(context, services, instance, typeof(SoundCueAsset), MarkupPath)
@@ -519,8 +518,6 @@ public sealed class SoundCueEditorPage : AssetObjectPage, IPlaybackPage
         });
 
     /// Variant `slot`'s clip, read for auditioning (kept by its asset's id); null when it has none.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads the clip asset through the serializable registry.")]
     private AudioClip? SlotClip(int slot)
     {
         SoundCueAsset? cue = Cue;

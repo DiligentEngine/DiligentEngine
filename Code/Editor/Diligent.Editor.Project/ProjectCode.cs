@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using Diligent.Behavior;
 using Diligent.Behavior.Pipeline;
 using Diligent.Core.Logging;
@@ -19,9 +18,7 @@ public static class ProjectCode
     /// Loads the code `role` takes, answering its host, or null: with an empty `fault` when the
     /// project has no code of its own (the ordinary case), with why when it does not build or load.
     /// The caller keeps the host while the code is in use and unloads it after the plugins go.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Editor and tools only: a project's code is loaded at run time by design, "
-            + "and this assembly is never linked into a trimmed or NativeAOT player.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches BehaviorProjectHost.Load, which reflects; see open question 6.")]
     public static BehaviorAssemblyHost? Load(string projectDirectory, ProjectSettings settings,
         HostRole role, out string fault)
     {

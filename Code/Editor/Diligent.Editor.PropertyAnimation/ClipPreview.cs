@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Diligent.PropertyAnimation;
 using Diligent.Scenes;
@@ -10,9 +9,6 @@ namespace Diligent.Editor.PropertyAnimation;
 /// A clip previewed on an entity of a scene: what Add Track offers on it, its targets read, and the
 /// entity posed by the clip at a time, what it held first kept and put back when the preview ends.
 /// Nothing it writes is anyone's step or unsaved edit: the writes are transient.
-[UnconditionalSuppressMessage("Trimming", "IL2026",
-    Justification = "Resolves, reads and writes a property path by reflection, which is what the "
-        + "runtime's own track targets do; the editor is not trimmed.")]
 public sealed class ClipPreview
 {
     /// The entity's own transform, animated by this name (it is the scene's, not a component).

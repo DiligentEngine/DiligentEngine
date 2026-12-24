@@ -770,7 +770,7 @@ public sealed class SequencePanel
 
     /// Once a frame from the page: the transport, the preview (stood down while `simulating`), the
     /// inspector and the bar.
-    [RequiresUnreferencedCode("The inspector reads a track's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches SequencePanel.ShowInspector, which reflects; see open question 6.")]
     public void Update(float dt, bool simulating)
     {
         if (simulating != m_simulating)
@@ -991,7 +991,7 @@ public sealed class SequencePanel
         m_source.ShowTracks(CollectionsMarshal.AsSpan(tracks));
     }
 
-    [RequiresUnreferencedCode("Reads a track's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.FieldPropertySource, which reflects; see open question 6.")]
     private void ShowInspector()
     {
         List<int> tracks = [];
@@ -1135,9 +1135,6 @@ public sealed class SequencePanel
         m_menu.OpenBelow(m_cast, m_cast);
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The offered property tracks walk a component type's fields by "
-            + "reflection; the editor is not trimmed.")]
     private void OpenTrackMenu()
     {
         if (m_addTrack == null)

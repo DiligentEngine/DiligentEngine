@@ -88,6 +88,8 @@ public sealed class BehaviorsSource : IPropertySource
         }
     }
 
+    [UnconditionalSuppressMessage("Trimming", "IL2026",
+        Justification = "Reaches BehaviorPropertyRows.Describe, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void GetProperties(ReadOnlySpan<char> parent, List<PropertyInfo> outInfos)
     {
         ArgumentNullException.ThrowIfNull(outInfos);
@@ -664,8 +666,7 @@ public static class BehaviorPropertyRows
 
     /// The rows of `type`'s properties; `objects` is what each selected object overrides, which a
     /// [VisibleWhen] property's row shows by.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "An asset property's product type is named by the behaviour's asset; the editor is not trimmed.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.TypeNamed, which reflects; see open question 6.")]
     public static void Describe(BehaviorClass type,
         IReadOnlyList<List<BehaviorPropertyOverride>> objects, List<PropertyInfo> outInfos)
     {

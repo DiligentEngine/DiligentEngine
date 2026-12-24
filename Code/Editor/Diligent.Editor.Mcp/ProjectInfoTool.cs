@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using Diligent.Content;
 using Diligent.Core.Reflection;
@@ -19,7 +18,6 @@ namespace Diligent.Editor.Mcp;
 /// one of the quality levels.
 public static class ProjectInfoTool
 {
-    [RequiresUnreferencedCode("Reads the project settings' fields by reflection.")]
     public static void Register(McpServer server, ProjectSession session,
         BuilderRegistry? builders = null)
     {
@@ -41,7 +39,6 @@ public static class ProjectInfoTool
                 ToolOutcomes.From(Set(session, arguments, outResult, out outError, builders)));
     }
 
-    [RequiresUnreferencedCode("Reads the project settings' fields by reflection.")]
     private static bool Info(ProjectSession session, JsonValue outResult, out string outError)
     {
         outError = string.Empty;
@@ -85,7 +82,6 @@ public static class ProjectInfoTool
         return categories;
     }
 
-    [RequiresUnreferencedCode("Reads the project settings' fields by reflection.")]
     private static bool Set(ProjectSession session, JsonValue arguments, JsonValue outResult,
         out string outError, BuilderRegistry? builders)
     {

@@ -180,8 +180,7 @@ public static class ImportPaths
 
     /// Records `options`' settings with `primary` (the asset an import made first), so a reimport
     /// starts from them; nothing when the importer has no settings.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Reads the options' fields by reflection; see open question 6.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches ImportOptions.HasSettings and ImportOptions.SettingsText, which reflect; see open question 6.")]
     public static void RecordImportSettings(Instance? primary, ImportOptions? options)
     {
         if ((primary == null) || (options == null) || !options.HasSettings())

@@ -203,7 +203,7 @@ public sealed class AssetsView
     private bool m_tiles = true;
 
     /// Over its frame `content` (the markup's: its parts by id); null content shows nothing.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.BindCell, which reflects; see open question 6.")]
     public AssetsView(AssetsViewServices services, Node? content)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -434,7 +434,7 @@ public sealed class AssetsView
     }
 
     /// Once a frame: builds again when the project, its database's shape or the badges moved.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.Rebuild, which reflects; see open question 6.")]
     public void Refresh()
     {
         ContentDatabase? db = Sources();
@@ -465,7 +465,7 @@ public sealed class AssetsView
 
     /// Builds the tree and the content again from the database, keeping where it is, the selection
     /// and the scroll where they still are.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.ShowTypeButton, which reflects; see open question 6.")]
     public void Rebuild()
     {
         ContentDatabase? db = Sources();
@@ -509,7 +509,7 @@ public sealed class AssetsView
 
     /// Shows `group`'s content (with a search, its matches in it and under it: the search is kept),
     /// its tree row selected, the breadcrumb following.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.BuildRows, which reflects; see open question 6.")]
     public void Navigate(Group? group)
     {
         if (!Contains(group))
@@ -527,7 +527,7 @@ public sealed class AssetsView
     /// files (with a search, the files matching in it and under it: the search is kept), its tree
     /// row selected and the folders around it open, the breadcrumb following. False when the code
     /// tree has no such folder.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.BuildRows, which reflects; see open question 6.")]
     public bool NavigateCode(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
@@ -545,7 +545,7 @@ public sealed class AssetsView
 
     /// Shows the asset `id` where it lives: its group (the search and the type filter cleared), it
     /// selected and in view. False when the project has no such asset.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.ShowTypeButton, which reflects; see open question 6.")]
     public bool Reveal(Guid id)
     {
         Instance? instance = Sources()?.GetInstance(id);
@@ -576,7 +576,7 @@ public sealed class AssetsView
 
     /// Looks in every group for assets whose name holds `text` (any case) or whose guid starts with
     /// it (AssetFilter); a whole guid selects its asset. Empty shows the group again.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.Search, which reflects; see open question 6.")]
     public void SetSearch(string text)
     {
         TextField? search = Find<TextField>("assets-search");
@@ -590,7 +590,7 @@ public sealed class AssetsView
 
     /// Keeps only the assets of the type named `typeName` (in full, as instances store it, or short:
     /// AssetTypeNames.Matches); empty: every type.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.ShowTypeButton, which reflects; see open question 6.")]
     public void SetTypeFilter(string typeName)
     {
         m_type = typeName;
@@ -647,7 +647,7 @@ public sealed class AssetsView
 
     /// Opens an asset's page or a code file, or enters a group or a code folder (Enter, a double
     /// click).
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.Navigate and AssetsView.NavigateCode, which reflect; see open question 6.")]
     public void OpenRow(int row)
     {
         if (!RowsLive || (row < 0) || (row >= m_rows.Count))
@@ -697,7 +697,7 @@ public sealed class AssetsView
     }
 
     /// The menu `row` would show (-1: the group's own), opened at the list's corner.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.ShowMenuAt, which reflects; see open question 6.")]
     public void ShowMenuFor(int row)
     {
         if (m_list != null)
@@ -707,7 +707,7 @@ public sealed class AssetsView
     }
 
     /// Asks to delete the selected assets, else the selected group's row (Delete).
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.ConfirmDeleteGroup, which reflects; see open question 6.")]
     public void DeleteSelection()
     {
         if ((m_services.Operations == null) || (m_list == null) || !RowsLive)
@@ -902,18 +902,18 @@ public sealed class AssetsView
     }
 
     /// The type an instance's type name names; null when none does.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches EditorPageRegistry.ResolveType, which reflects; see open question 6.")]
     private Type? TypeOf(string typeName) => m_services.Context?.Pages.ResolveType(typeName);
 
     /// What a type is called to the user: its [DisplayName], else its short name.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.TypeOf, which reflects; see open question 6.")]
     private string KindOf(string typeName)
     {
         DisplayNameAttribute? shown = TypeOf(typeName)?.GetCustomAttribute<DisplayNameAttribute>();
         return (shown != null) ? shown.Name : AssetTypeNames.Short(typeName);
     }
 
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.BuildRows, which reflects; see open question 6.")]
     private void Search(string text)
     {
         if (m_search == text)
@@ -1115,7 +1115,7 @@ public sealed class AssetsView
 
     /// The code folder at `path` shown again after the code tree changed, or the nearest folder
     /// around it still there; with none, the group shown before it.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.BuildRows, which reflects; see open question 6.")]
     private void ShowCodeFolder(string path)
     {
         string at = path;
@@ -1173,7 +1173,7 @@ public sealed class AssetsView
     // The content: the group's subgroups, then its assets; a search's matches from every group; a
     // code folder's folders then files, or a search's matching files under it; then the breadcrumb
     // and the state.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.ShowState, which reflects; see open question 6.")]
     private void BuildRows()
     {
         m_rows.Clear();
@@ -1342,7 +1342,7 @@ public sealed class AssetsView
         m_crumbs.SetItems(items);
     }
 
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.KindOf, which reflects; see open question 6.")]
     private void ShowState()
     {
         bool none = m_rows.Count == 0;
@@ -1434,7 +1434,7 @@ public sealed class AssetsView
         }
     }
 
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.SetTypeFilter, which reflects; see open question 6.")]
     private void StateVerb()
     {
         if (m_search.Length > 0)
@@ -1448,7 +1448,7 @@ public sealed class AssetsView
     }
 
     // The cell for a row, as it shows now.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.TypeOf, which reflects; see open question 6.")]
     private void BindCell(Node node, int index)
     {
         if ((node is not AssetCell cell) || !RowsLive || (index < 0) || (index >= m_rows.Count))
@@ -1588,7 +1588,7 @@ public sealed class AssetsView
     }
 
     /// The type filter's button: checked while it keeps a type, its tooltip saying which.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.KindOf, which reflects; see open question 6.")]
     private void ShowTypeButton()
     {
         Button? types = Find<Button>("assets-types");
@@ -1611,7 +1611,7 @@ public sealed class AssetsView
 
     // The type filter: every type the project's assets have, by what each is called (then by name,
     // where two are called alike).
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.KindOf, which reflects; see open question 6.")]
     private void ShowTypeMenu()
     {
         Button? anchor = Find<Button>("assets-types");
@@ -1748,7 +1748,7 @@ public sealed class AssetsView
     // A code file's or folder's: open a file (where the preference says, or in the other editor) or
     // a folder's row (`row`; the tree's and the one shown are open already), reveal it in the file
     // manager, copy its path within the project.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.NavigateCode, which reflects; see open question 6.")]
     private void ShowCodeMenu(Node owner, Float2 at, CodeEntry entry, bool row)
     {
         string path = entry.Path;
@@ -1851,7 +1851,7 @@ public sealed class AssetsView
 
     /// A row's menu at `at` (world space, a pointer's), or the shown group's or code folder's where
     /// no row is.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.ShowCodeMenu and AssetsView.ShowGroupMenu, which reflect; see open question 6.")]
     private void ShowMenuAt(Node owner, Float2 at, int row)
     {
         if (m_codeFolder != null)
@@ -1891,7 +1891,6 @@ public sealed class AssetsView
 
     // An asset's: what acts on one (open, rename, duplicate, copy, pin, export) on it, what acts on
     // many (cook, rebuild, delete) on the selection holding it, else on it alone.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
     private void ShowAssetMenu(Node owner, Float2 at, int row)
     {
         Guid id = m_rows[row].Instance!.Id;
@@ -1989,7 +1988,7 @@ public sealed class AssetsView
 
     // A group's: a row's, or the one shown (`shown`), which also makes new things in it. The top
     // group is neither renamed, flagged nor deleted, and cooks everything.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.Navigate, which reflects; see open question 6.")]
     private void ShowGroupMenu(Node owner, Float2 at, Group group, bool shown,
         ulong rowId = IModel.NoItem)
     {
@@ -2072,7 +2071,7 @@ public sealed class AssetsView
     }
 
     /// A group just made (null: none) shown, in the tree too.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.Rebuild, which reflects; see open question 6.")]
     private void ShowMade(Group? made)
     {
         if (made == null)
@@ -2087,7 +2086,7 @@ public sealed class AssetsView
 
     /// A new group in `parent`, its name asked first (the name prompt) when there is one to ask
     /// with; then shown. The request finds the group again by its path each time it runs.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.ShowMade, which reflects; see open question 6.")]
     private void NewGroup(Group parent)
     {
         AssetOperations? ops = m_services.Operations;
@@ -2290,7 +2289,7 @@ public sealed class AssetsView
                 .AsSpan(targets)));
     }
 
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches AssetsView.Navigate, which reflects; see open question 6.")]
     private void ConfirmDeleteGroup(Group group)
     {
         if ((group.Parent == null) || (m_services.Operations == null))

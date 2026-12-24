@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 using Diligent.Content;
@@ -23,7 +22,6 @@ namespace Diligent.Editor.Mcp;
 /// fields. Direct users only: re-run on a user to walk the chain.
 public static class AssetUsesTool
 {
-    [RequiresUnreferencedCode("The use scan walks scenes and settings by reflection.")]
     public static void Register(McpServer server, ProjectSession session, BuilderRegistry builders)
     {
         ArgumentNullException.ThrowIfNull(server);
@@ -38,7 +36,6 @@ public static class AssetUsesTool
 
     /// What uses `id`, as asset_uses reports it: each direct user's "group/name" and each manifest
     /// field naming it. What asset_delete refuses over.
-    [RequiresUnreferencedCode("The use scan walks scenes and settings by reflection.")]
     public static void DirectUsers(ProjectSession session, BuilderRegistry builders, Guid id,
         List<string> outUsers, List<string> outSettings)
     {
@@ -64,7 +61,6 @@ public static class AssetUsesTool
     /// project_settings_set know it, then those of the plugins the session loaded, each as
     /// `&lt;plugin&gt;.&lt;setting&gt;` (plugin_list's id and the name plugin_settings_set takes).
     /// A list setting is named once.
-    [RequiresUnreferencedCode("Walks settings by reflection.")]
     public static void SettingsUsesOf(ProjectSession session, Guid id, List<string> outNames)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -93,7 +89,6 @@ public static class AssetUsesTool
         });
     }
 
-    [RequiresUnreferencedCode("The use scan walks scenes and settings by reflection.")]
     private static bool Uses(ProjectSession session, BuilderRegistry builders, JsonValue arguments,
         JsonValue outResult, out string outError)
     {
@@ -165,7 +160,6 @@ public static class AssetUsesTool
     }
 
     /// Every source instance under `group`, depth first, with an edge to `target`.
-    [RequiresUnreferencedCode("The use scan walks scenes by reflection.")]
     private static void Collect(Group group, string path, Guid target, ContentDatabase db,
         BuilderRegistry builders, IFileSystem sourcesMount, List<Use> outUses)
     {

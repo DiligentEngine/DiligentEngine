@@ -36,7 +36,7 @@ public sealed class ProfileValuesSource : IPropertySource
 
     /// Over the values of `type` that `resolve` finds; `commit` writes an edit (both taken, as a
     /// FieldPropertySource takes them).
-    [RequiresUnreferencedCode("Reads the values' fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.FieldPropertySource and Type.GetFields, which reflect; see open question 6.")]
     public ProfileValuesSource(Type type, FieldValueResolver resolve, FieldValueCommitter commit,
         Diligent.Resource.ResourceManager? resources)
     {
@@ -208,7 +208,7 @@ public sealed class SettingsProfilePage : AssetObjectPage
     private object? m_previewLevelKey;
 
     /// It takes `services`.
-    [RequiresUnreferencedCode("Reads the asset's and the values' fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     public SettingsProfilePage(EditorContext context, AssetPageServices services, Instance instance)
         : base(context, services, instance, typeof(PreviewedSettingsAsset), MarkupPath)
     {
@@ -302,7 +302,6 @@ public sealed class SettingsProfilePage : AssetObjectPage
 
     /// Previews on another scene (nil: the built-in one): the preview reloads, and the choice is
     /// remembered for this profile.
-    [RequiresUnreferencedCode("Loads a scene, which reads its components by reflection.")]
     public void SetPreviewScene(Guid scene)
     {
         if (scene == m_previewSceneId)
@@ -434,7 +433,6 @@ public sealed class SettingsProfilePage : AssetObjectPage
 
     /// The preview's content: the picked scene, loaded and seen from where its page's camera was
     /// left (else framed whole), or the built-in scene when none is picked or it is gone.
-    [RequiresUnreferencedCode("Loads a scene, which reads its components by reflection.")]
     private void LoadPreviewContent()
     {
         PreviewViewport? preview = Preview;

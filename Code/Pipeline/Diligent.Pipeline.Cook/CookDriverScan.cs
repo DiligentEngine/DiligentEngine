@@ -61,8 +61,6 @@ public sealed partial class CookDriver
     /// and the builder says its scan reads only the asset; otherwise the asset is read and scanned,
     /// and only an envelope that changed is hashed again. Each declared stream is kept the same
     /// way.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Reads an asset through the serializable registry; see open question 6.")]
     private PlannedScan ScanOf(Instance instance, IAssetBuilder builder)
     {
         if (m_scans.TryGetValue(instance.Id, out PlannedScan? known))

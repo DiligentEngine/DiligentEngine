@@ -166,8 +166,7 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
     private float m_openedPitch;
 
     /// Takes `services`; `context` borrowed.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A scene page reads its scene's components by reflection. The editor is not trimmed.")]
+    [RequiresUnreferencedCode("Reaches SceneEditorPage.Build, which reflects; see open question 6.")]
     public SceneEditorPage(EditorContext context, SceneEditorPageServices services,
         Instance instance)
     {
@@ -321,8 +320,6 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
 
     public void EndScriptedInput() => m_viewport.EndScripted();
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A prefab's capture reads a scene by reflection; the editor is not trimmed.")]
     public void CreatePrefabFromEntity(Guid entity) => m_prefabs?.CreateFromEntity(entity);
 
     public void PickAndSpawnPrefab(Guid parent) => m_prefabs?.PickAndSpawn(parent);
@@ -486,7 +483,7 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
     }
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A scene page reads its scene's components by reflection. The editor is not trimmed.")]
+        Justification = "Reaches SequencePanel.Update, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void OnUpdate(IApplicationHost host, float dt)
     {
         // The steps below each have their own scope: a large scene shows which costs.
@@ -677,8 +674,6 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
         m_viewport.AfterRender(host, ref frame,
             m_simulation.IsRunning ? m_simulation.Run : null);
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A scene page reads its scene's components by reflection. The editor is not trimmed.")]
     public override void OnClose()
     {
         if (m_openClipInterceptor != 0)
@@ -741,8 +736,6 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
     /// rebuilds its instances in every other open scene, and its loaded resource reloads. A scene
     /// that did not load is never saved over. During Simulate it writes the scene as it was when
     /// Simulate started: what the run changed is not an edit.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A scene's save writes its components by reflection. The editor is not trimmed.")]
     public override Result Save()
     {
         if ((m_scene == null) || (m_context.Project == null))
@@ -840,8 +833,6 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
 
     /// The asset changed under this page (apply to prefab from another page): read again, its
     /// history gone; unsaved edits are never clobbered, the page warns instead.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A scene page reads its scene's components by reflection. The editor is not trimmed.")]
     public override void OnAssetExternallyModified()
     {
         if ((m_scene == null) || (m_context.Project == null))
@@ -868,8 +859,6 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
     }
 
     /// Stops Simulate first: its run is not an edit, and it locks the history.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A scene page reads its scene's components by reflection. The editor is not trimmed.")]
     public override bool DiscardChanges()
     {
         StopSimulation();
@@ -878,8 +867,6 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
 
     /// Reads the scene again from its asset, dropping the history. False while Simulate runs (its
     /// stop would put the old scene back).
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A scene page reads its scene's components by reflection. The editor is not trimmed.")]
     public override bool ReloadFromSource()
     {
         if ((m_scene == null) || (m_context.Project == null) || IsSimulating)
@@ -917,8 +904,6 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
         return true;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A scene snapshot reads its components by reflection. The editor is not trimmed.")]
     public void StartSimulation()
     {
         // The scene as it is, not as the panels posed it, is what the run starts from and what its
@@ -945,8 +930,6 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
         }
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A scene snapshot reads its components by reflection. The editor is not trimmed.")]
     public void StopSimulation()
     {
         if (m_scene != null)
@@ -1012,8 +995,7 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
         return m_viewport.RequestCapture(path, true);
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A scene page reads its scene's components by reflection. The editor is not trimmed.")]
+    [RequiresUnreferencedCode("Reaches SceneEditorPage.BuildInspector, which reflects; see open question 6.")]
     private void Build(Instance instance)
     {
         EditorContext context = m_context;
@@ -1240,8 +1222,7 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
     }
 
     // The inspector in its pane: the selection's entities and components.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The inspector reads its objects' fields by reflection. The editor is not trimmed.")]
+    [RequiresUnreferencedCode("Reaches SceneInspectorView.SceneInspectorView, which reflects; see open question 6.")]
     private void BuildInspector(EditorContext context)
     {
         Node? pane = (m_editContext != null) ? Find<Node>("scene-inspector") : null;
@@ -1274,8 +1255,6 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
         m_inspector = new SceneInspectorView(m_editContext!, inspector, pane);
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A prefab's spawn reads a scene by reflection; the editor is not trimmed.")]
     private bool SpawnPrefabInstance(Guid prefab, Guid parent) =>
         (m_prefabs != null) && m_prefabs.Spawn(prefab, parent);
 
@@ -1468,8 +1447,6 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
 
     // New Clip: named and placed (Create Asset), opened, given to the entity's animator when it has
     // none.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A component's reference is written by reflection. The editor is not trimmed.")]
     private void NewClip()
     {
         Group? top = m_context.Project?.SourceDb.RootGroup;
@@ -1529,8 +1506,6 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
 
     // Only an animator with no clip takes it: one that plays another keeps it (this is another
     // clip).
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A component's reference is written by reflection. The editor is not trimmed.")]
     private void GiveClipToAnimator(Guid entity, Guid clip)
     {
         PropertyAnimatorComponentManager? animators =
@@ -1654,8 +1629,6 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
 
     /// Writes `source` (the page's scene, or the one Simulate started from) to `instance`, as a
     /// scene or a prefab.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A scene's save writes its components by reflection. The editor is not trimmed.")]
     private Result SaveSceneFrom(Diligent.Scenes.Scene source, Instance instance)
     {
         bool isPrefab = AssetTypeNames.Matches(instance.TypeName, "PrefabDocument");

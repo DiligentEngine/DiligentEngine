@@ -14,6 +14,7 @@ namespace Diligent.Editor.Mcp;
 /// its code loaded again.
 public static class BehaviorListTool
 {
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches BehaviorListTool.List, which reflects; see open question 6.")]
     public static void Register(McpServer server, BehaviorClassCatalog classes)
     {
         ArgumentNullException.ThrowIfNull(server);
@@ -28,6 +29,7 @@ public static class BehaviorListTool
                 ToolOutcomes.From(List(classes, arguments, outResult, out outError)));
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches BehaviorListTool.ClassJson, which reflects; see open question 6.")]
     private static bool List(BehaviorClassCatalog classes, JsonValue arguments,
         JsonValue outResult, out string outError)
     {
@@ -59,6 +61,7 @@ public static class BehaviorListTool
     }
 
     /// {name, kind, properties: [{name, kind, default, description?, assetType?}]}.
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches BehaviorValueJson.Of, which reflects; see open question 6.")]
     private static JsonValue ClassJson(BehaviorClass found)
     {
         JsonValue json = JsonValue.MakeObject();

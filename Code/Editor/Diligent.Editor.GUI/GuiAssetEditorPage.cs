@@ -49,7 +49,7 @@ public sealed class GuiAssetEditorPage : CodeAssetPage
 
     private bool m_stale;
 
-    [RequiresUnreferencedCode("Reads the asset's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches CodeAssetPage.CodeAssetPage, which reflects; see open question 6.")]
     public GuiAssetEditorPage(EditorContext context, AssetPageServices services, Instance instance,
         GuiAssetKind kind)
         : base(context, services, instance,
@@ -176,7 +176,6 @@ public sealed class GuiAssetEditorPage : CodeAssetPage
     }
 
     /// A sheet's preview over a copy of document `id`'s markup (the page's from then on).
-    [RequiresUnreferencedCode("Reads the document asset through the serializable registry.")]
     public void PreviewOverDocument(Guid id)
     {
         if ((m_markup == null) || (id == Guid.Empty) || (Context.Project == null))
@@ -371,8 +370,6 @@ public sealed class GuiAssetEditorPage : CodeAssetPage
         Context.RequestProjectEditorSettingsSave();
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The picked document is read through the serializable registry.")]
     private void PickPreviewDocument()
     {
         ResourceRefServices? refs = Services.Refs;

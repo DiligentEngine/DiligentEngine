@@ -255,10 +255,10 @@ public sealed class EditorSession : IDisposable
 
     /// Opens the project in `directory`, closing the one open first: false (said on the status line)
     /// when there is none there and none may be made.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches EditorSession.Open, which reflects; see open question 6.")]
     public bool Open(string directory) => Open(directory, new EditorSessionOpenOptions());
 
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches EditorSession.StartProjectCode, which reflects; see open question 6.")]
     public bool Open(string directory, EditorSessionOpenOptions options)
     {
         EditorContext context = m_services.Context!;
@@ -666,6 +666,7 @@ public sealed class EditorSession : IDisposable
     /// not know yet, which the refresh after the load resolves.
     ///
     /// A PROJECT WITH NO CODE IS THE ORDINARY CASE and says nothing.
+    [RequiresUnreferencedCode("Reaches EditorSession.ProjectCodeBuilt, which reflects; see open question 6.")]
     private void StartProjectCode(EditorProject project, EditorContext context)
     {
         _ = UnloadGameBehaviors();
@@ -739,6 +740,7 @@ public sealed class EditorSession : IDisposable
     /// Once a frame: the code watch swept off the frame now and then, a change that has settled
     /// acted on (reloaded, or said, as the preference chooses), and a build held while a game ran
     /// put in once play has stopped.
+    [RequiresUnreferencedCode("Reaches EditorSession.ReplaceProjectCode, which reflects; see open question 6.")]
     public void PollCode()
     {
         if (m_project == null)
@@ -792,6 +794,7 @@ public sealed class EditorSession : IDisposable
 
     /// The project's code changed and the change has settled: reloaded when the preference says
     /// so, otherwise said once.
+    [RequiresUnreferencedCode("Reaches EditorSession.RequestCodeReload, which reflects; see open question 6.")]
     private void CodeChanged(EditorContext context)
     {
         if (!EditorCodeEditorSettings.ReloadsOnSave(m_services.UserSettings))
@@ -829,6 +832,7 @@ public sealed class EditorSession : IDisposable
         m_reloadMessage = message;
     }
 
+    [RequiresUnreferencedCode("Reaches EditorSession.StartReloadBuild, which reflects; see open question 6.")]
     private void StartQueuedReload()
     {
         if (!m_reloadQueued || m_replacing)
@@ -846,6 +850,7 @@ public sealed class EditorSession : IDisposable
     /// Reload Code action runs. The build runs off the frame while the old code keeps running; a
     /// build that fails reports its errors at their source lines and keeps the old code. One that
     /// builds takes the old code out (ReplaceProjectCode) and puts the new in as the open does.
+    [RequiresUnreferencedCode("Reaches EditorSession.RequestCodeReload, which reflects; see open question 6.")]
     public void ReloadProjectCode()
     {
         if (RequestCodeReload(asked: true, out string why) == 0)
@@ -859,6 +864,7 @@ public sealed class EditorSession : IDisposable
     /// or 0 with why there is nothing to reload. A request while a build runs waits for the next
     /// build. A change while a game runs builds now and goes in when play stops; an asked reload
     /// stops the game.
+    [RequiresUnreferencedCode("Reaches EditorSession.StartReloadBuild, which reflects; see open question 6.")]
     public int RequestCodeReload(bool asked, out string why)
     {
         why = string.Empty;
@@ -889,6 +895,7 @@ public sealed class EditorSession : IDisposable
         return request;
     }
 
+    [RequiresUnreferencedCode("Reaches EditorSession.ReplaceProjectCode, which reflects; see open question 6.")]
     private void StartReloadBuild(bool asked)
     {
         if (m_project == null)
@@ -947,9 +954,7 @@ public sealed class EditorSession : IDisposable
     /// one still held means something keeps a type of the old code, and the new code's types would
     /// live beside the old ones under the same names: the new code then loads beside the old, and
     /// says so (FinishReplacingCode).
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Editor only: a project's code is loaded at run time by design, and the "
-            + "editor is never trimmed or compiled ahead of time.")]
+    [RequiresUnreferencedCode("Reaches BehaviorProjectHost.LoadBuilt, which reflects; see open question 6.")]
     private void ReplaceProjectCode(EditorProject project, EditorContext context,
         List<string> parts, BehaviorBuildResult build)
     {
@@ -1059,6 +1064,7 @@ public sealed class EditorSession : IDisposable
     /// beside the old all the same, and the old stays in memory until the project closes. The
     /// reload always ends here, in the project it began in, so whoever asked for it (code_reload's
     /// agent among them) hears how it went.
+    [RequiresUnreferencedCode("Reaches EditorSession.ProjectCodeBuilt, which reflects; see open question 6.")]
     private void FinishReplacingCode(EditorProject project, EditorContext context,
         List<string> parts, BehaviorBuildResult build,
         List<(Scene Scene, SceneSnapshot Snapshot)> scenes, BehaviorAssemblyHost? old)
@@ -1138,9 +1144,6 @@ public sealed class EditorSession : IDisposable
 
     /// The captured scenes put back, after the new code's packages are enabled, so their
     /// components rehydrate through the new managers.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Editor only: a restore remaps a kept prefab override's references by "
-            + "reflection, and the editor is never trimmed or compiled ahead of time.")]
     private void RestoreScenes(List<(Scene Scene, SceneSnapshot Snapshot)> captured)
     {
         foreach ((Scene scene, SceneSnapshot snapshot) in captured)
@@ -1156,9 +1159,7 @@ public sealed class EditorSession : IDisposable
     /// The project's code, built: loaded, its packages enabled beside the open's plugins, their
     /// content and data laid in, the open pages refreshed so what they show resolves against it,
     /// and the cook let go.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Editor only: a project's code is loaded at run time by design, and the "
-            + "editor is never trimmed or compiled ahead of time.")]
+    [RequiresUnreferencedCode("Reaches BehaviorProjectHost.LoadBuilt, which reflects; see open question 6.")]
     private void ProjectCodeBuilt(EditorProject project, EditorContext context,
         List<string> parts, BehaviorBuildResult build, bool refreshPages = true)
     {
@@ -1373,7 +1374,6 @@ public sealed class EditorSession : IDisposable
     /// products and, beneath them, the authored records a factory here declares (a prefab), which
     /// only the sources hold: the manager answers which, from its factories at each lookup, and
     /// Close takes that answer back before the manager goes.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     private void AttachResources()
     {
         LayeredContentDatabase view = m_project!.ResourceDb;
@@ -1400,7 +1400,6 @@ public sealed class EditorSession : IDisposable
     }
 
     /// The cook over the project, and how the context reaches it.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     private void StartCook()
     {
         EditorContext context = m_services.Context!;
@@ -1478,7 +1477,6 @@ public sealed class EditorSession : IDisposable
     /// Rebuilt products swap in behind their handles (live scenes see them, no reopen), then the
     /// game UI binds again (a fresh checkout's first cook makes what the open-time bind missed;
     /// AFTER the reload, since the game UI borrows the font product itself).
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     private void CookFinished()
     {
         // Recipe hashes moved; unchanged ones load from disk.
@@ -1499,7 +1497,6 @@ public sealed class EditorSession : IDisposable
     /// The reload just now built products that may hold references no earlier bind could see (a
     /// terrain's splat weights): those with a source and no product cook next, as a page's open
     /// cooks what it binds, until a round reveals nothing new.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     private void CookRevealedReferences()
     {
         if ((m_resources == null) || (m_project == null))

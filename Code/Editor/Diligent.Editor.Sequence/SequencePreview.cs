@@ -16,9 +16,6 @@ namespace Diligent.Editor.Sequence;
 ///
 /// It plays a copy of the sequence of its own, taken when a play begins: the document replaces its
 /// tracks on every change, and a play's runners hold the tracks they began on until it stops.
-[System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-    Justification = "A play begins, evaluates and releases tracks, which reflect over their "
-        + "targets, as the game's own play does; the editor is not trimmed.")]
 public sealed class SequencePreview
 {
     /// BORROWED, both.

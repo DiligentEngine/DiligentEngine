@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 using Diligent.Core.Reflection;
@@ -25,7 +24,6 @@ public static class ExportPresetTools
 
     private static readonly string[] Configs = ["Debug", "Release", "Test"];
 
-    [RequiresUnreferencedCode("A preset's fields are read by reflection.")]
     public static void Register(McpServer server, ProjectSession session,
         BuilderRegistry? builders = null)
     {
@@ -63,7 +61,6 @@ public static class ExportPresetTools
         return false;
     }
 
-    [RequiresUnreferencedCode("A preset's fields are read by reflection.")]
     private static bool List(ProjectSession session, JsonValue outResult, out string outError)
     {
         outError = string.Empty;
@@ -80,7 +77,6 @@ public static class ExportPresetTools
     }
 
     /// The presets as JSON; an asset field (the quality level) names its path in the project.
-    [RequiresUnreferencedCode("A preset's fields are read by reflection.")]
     private static void Describe(EditorProject project, ExportPresetSet presets, bool fromFile,
         JsonValue outResult)
     {
@@ -117,7 +113,6 @@ public static class ExportPresetTools
         }
     }
 
-    [RequiresUnreferencedCode("A preset's fields are read by reflection.")]
     private static bool Set(ProjectSession session, JsonValue arguments, JsonValue outResult,
         BuilderRegistry? builders, out string outError)
     {
@@ -253,7 +248,6 @@ public static class ExportPresetTools
         return Save(project, presets, outResult, out outError);
     }
 
-    [RequiresUnreferencedCode("A preset's fields are read by reflection.")]
     private static bool Save(EditorProject project, ExportPresetSet presets, JsonValue outResult,
         out string outError)
     {

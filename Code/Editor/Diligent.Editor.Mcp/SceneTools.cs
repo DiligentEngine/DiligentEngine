@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 using Diligent.Behavior.Resource;
@@ -20,7 +19,6 @@ namespace Diligent.Editor.Mcp;
 /// saved one.
 public static class SceneTools
 {
-    [RequiresUnreferencedCode("The scene parse walks every manager by reflection.")]
     public static void Register(McpServer server, ProjectSession session,
         BehaviorClassCatalog classes)
     {
@@ -45,7 +43,6 @@ public static class SceneTools
             "scene_write", "prefab", true);
     }
 
-    [RequiresUnreferencedCode("The scene parse walks every manager by reflection.")]
     private static void RegisterRead(McpServer server, ProjectSession session, string tool,
         string wantedType, string sibling, string kind)
     {
@@ -59,7 +56,6 @@ public static class SceneTools
                 ToolOutcomes.From(Read(document, arguments, outResult, out outError)));
     }
 
-    [RequiresUnreferencedCode("The scene parse walks every manager by reflection.")]
     private static void RegisterWrite(McpServer server, ProjectSession session,
         BehaviorClassCatalog classes, string tool, string wantedType, string sibling, string kind,
         bool singleRoot)
@@ -139,7 +135,6 @@ public static class SceneTools
         return true;
     }
 
-    [RequiresUnreferencedCode("The scene parse walks every manager by reflection.")]
     private static bool Validate(ProjectSession session, BehaviorClassCatalog classes,
         JsonValue arguments, JsonValue outResult,
         out string outError)
@@ -214,7 +209,6 @@ public static class SceneTools
         }
     }
 
-    [RequiresUnreferencedCode("The scene parse walks every manager by reflection.")]
     private static bool Write(Document document, JsonValue arguments, JsonValue outResult,
         out string outError)
     {

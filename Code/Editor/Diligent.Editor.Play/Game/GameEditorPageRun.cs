@@ -44,7 +44,6 @@ public sealed partial class GameEditorPage
         TearDownRun();
     }
 
-    [RequiresUnreferencedCode("Loads a scene, which reads its components by reflection.")]
     private void StartRunNow()
     {
         if (m_running || (m_scenes == null) || (m_context.Project == null))

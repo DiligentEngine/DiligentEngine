@@ -50,9 +50,6 @@ public sealed class SpawnPrefabCommand : EditorCommand
 
     public override string TypeId => "spawn_prefab";
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A spawned component's entity references are remapped by reflection; the "
-        + "editor is not trimmed.")]
     public override bool Execute()
     {
         Diligent.Scenes.Scene scene = m_ctx.Scene;

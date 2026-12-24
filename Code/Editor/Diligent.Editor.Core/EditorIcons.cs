@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using Diligent.Core;
 
@@ -136,8 +135,7 @@ public sealed class EditorIcons
     /// The icon of the type named `typeFullName` (as an importer names the asset type it makes:
     /// IFileImporter.ListedTypeName), as For finds it; `fallback`'s when no type has that name, else
     /// none. Kept until Forget.
-    [RequiresUnreferencedCode(
-        "Finds an asset type by the name an importer gives; see open question 6.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches EditorPageRegistry.FindTypeByFullName, which reflects; see open question 6.")]
     public TypeIcon ForTypeName(string typeFullName, string fallback)
     {
         ArgumentNullException.ThrowIfNull(typeFullName);

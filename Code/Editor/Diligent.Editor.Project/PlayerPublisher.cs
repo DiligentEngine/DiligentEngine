@@ -12,8 +12,6 @@ public interface IPlayerPublisher
 {
     /// The player for `preset`, named `playerName` (no extension), into `outDirectory`, which the
     /// export emptied: everything the dist needs beside its content. False with why in `refusal`.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A player's publish describes the game's own assemblies.")]
     bool Publish(EditorProject project, ExportPreset preset, string dataRoot, string playerName,
         string outDirectory, out string refusal);
 }
@@ -28,8 +26,8 @@ public sealed class PublishedPlayer : IPlayerPublisher
     /// How long a publish may take: a first NativeAOT publish compiles the whole engine.
     public const int TimeoutSeconds = 1200;
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Describes the game's own assemblies to name its behaviour classes.")]
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
+        Justification = "Reaches PublishedPlayer.GameClasses, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public bool Publish(EditorProject project, ExportPreset preset, string dataRoot,
         string playerName, string outDirectory, out string refusal)
     {
@@ -92,8 +90,7 @@ public sealed class PublishedPlayer : IPlayerPublisher
 
     /// The behaviour classes of the project's own Engine parts, the game's among them, as the cook
     /// describes them. A part that does not build refuses the export, with its errors logged.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Describes the game's own assemblies to name its behaviour classes.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches BehaviorProjectCache.Describe, which reflects; see open question 6.")]
     private static bool GameClasses(EditorProject project, List<PlayerBehaviorClass> outClasses,
         out string refusal)
     {

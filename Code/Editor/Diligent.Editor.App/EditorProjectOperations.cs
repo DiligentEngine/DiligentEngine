@@ -89,7 +89,6 @@ public sealed class EditorProjectOperations : IProjectOperations
         Running,
     }
 
-    [RequiresUnreferencedCode("A cook reads and writes assets through the serializable registry.")]
     public OperationStep Cook(ToolCall toolCall, bool force, ref CookOutcome outOutcome,
         StringBuilder outError)
     {
@@ -126,7 +125,8 @@ public sealed class EditorProjectOperations : IProjectOperations
         return OperationStep.Finished;
     }
 
-    [RequiresUnreferencedCode("An import records its options by reflection.")]
+    [UnconditionalSuppressMessage("Trimming", "IL2026",
+        Justification = "Reaches EditorProjectOperations.FinishImport, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public OperationStep Import(ToolCall toolCall, ImportRequest request,
         ImportOutcome outOutcome, StringBuilder outError)
     {
@@ -320,7 +320,6 @@ public sealed class EditorProjectOperations : IProjectOperations
             : OperationStep.Failed;
     }
 
-    [RequiresUnreferencedCode("An export cooks through the serializable registry.")]
     public OperationStep Export(ToolCall toolCall, ExportRequest request,
         ExportResult outResult, StringBuilder outError)
     {
@@ -439,7 +438,6 @@ public sealed class EditorProjectOperations : IProjectOperations
             : OperationStep.NotYet;
     }
 
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     private void BeginCook(CookWait wait, bool force)
     {
         wait.SinceRevision = m_seams.Cook!.Revision;
@@ -500,7 +498,7 @@ public sealed class EditorProjectOperations : IProjectOperations
             }, m_seams.Lane);
     }
 
-    [RequiresUnreferencedCode("An import records its options by reflection.")]
+    [RequiresUnreferencedCode("Reaches ImportPaths.RecordImportSettings, which reflects; see open question 6.")]
     private OperationStep FinishImport(ImportState import, ImportOutcome outOutcome,
         ImportOptions? options)
     {
@@ -519,7 +517,6 @@ public sealed class EditorProjectOperations : IProjectOperations
         return OperationStep.Finished;
     }
 
-    [RequiresUnreferencedCode("An export cooks through the serializable registry.")]
     private void SubmitExportJob(ExportShared shared)
     {
         shared.JobDone = false;

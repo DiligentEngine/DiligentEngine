@@ -236,7 +236,6 @@ public sealed class AssetOperations
 
     /// A copy of an asset beside it ("Crate.2"), cooked so a builder's copy is pickable at once;
     /// null when it could not be made (said) or waits for a cook.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     public Instance? Duplicate(Guid id)
     {
         Instance? source = Find(id);
@@ -629,7 +628,6 @@ public sealed class AssetOperations
     }
 
     /// Cooks the assets and what they need; `force` rebuilds them.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     public void Cook(ReadOnlySpan<Guid> ids, bool force)
     {
         if ((m_services.Cook != null) && !ids.IsEmpty)
@@ -638,7 +636,6 @@ public sealed class AssetOperations
         }
     }
 
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     public void CookGroup(Group group, bool force)
     {
         List<Guid> ids = [];
@@ -646,7 +643,6 @@ public sealed class AssetOperations
         Cook(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(ids), force);
     }
 
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     public void CookAll(bool force) => m_services.Cook?.RequestCook(force);
 
     /// Why `name` cannot name a group in `parent` (empty, a character a folder cannot hold, taken

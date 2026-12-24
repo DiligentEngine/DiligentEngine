@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Diligent.Animation;
@@ -77,7 +76,7 @@ public sealed class AnimationClipEditorPage : AssetObjectPage, IPlaybackPage
     private float m_markerFrom;
 
     /// It takes `services`.
-    [RequiresUnreferencedCode("Reads the asset's fields by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     public AnimationClipEditorPage(EditorContext context, AssetPageServices services,
         Instance instance)
         : base(context, services, instance, typeof(AnimationClipAsset), MarkupPath)

@@ -14,8 +14,6 @@ public static class ProjectBehaviorClasses
 {
     /// The problems found, after logging them under `area` ("Project", "Export"). None while the
     /// game's code is not loaded: every class would read as missing then.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Editor only: a scene's components are read by reflection.")]
     public static int Report(EditorProject project, EditorContext context, string area)
     {
         if (context.Behaviors.Registry.Count == 0)

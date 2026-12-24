@@ -13,8 +13,7 @@ namespace Diligent.Editor.Play;
 public static class PlayInEditor
 {
     /// `context`, `host` and `app` are borrowed and outlive what it registers.
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A run's loads and spawns reflect; the editor is not trimmed.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches PieMcpTools.Register, which reflects; see open question 6.")]
     public static void Register(EditorContext context, IApplicationHost host,
         EditorApplication app)
     {

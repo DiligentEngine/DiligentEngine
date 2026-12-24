@@ -34,7 +34,7 @@ public static class Program
     // surface asks of its callers, so the suppression is here: this tool is never trimmed (see
     // open question 6).
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "An export cooks and reads assets by reflection; the tool is not trimmed.")]
+        Justification = "Reaches Program.Export, which reflects; see open question 6. An entry point cannot carry the annotation, and this tool is not trimmed.")]
     public static int Main(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);
@@ -53,8 +53,7 @@ public static class Program
         }
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "An export cooks and reads assets through the serializable registry.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches ToolPlugins.ToolPlugins, which reflects; see open question 6.")]
     private static int Export(string[] args)
     {
         string projectDirectory = args[0];

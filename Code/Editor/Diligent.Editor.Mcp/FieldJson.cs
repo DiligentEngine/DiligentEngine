@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using Diligent.Core;
@@ -41,7 +40,7 @@ public static class FieldJson
     }
 
     /// The shown fields of `value`, by name, in declaration order.
-    [RequiresUnreferencedCode("Walks a value's fields by reflection; see open question 6.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches Type.GetFields, which reflects; see open question 6.")]
     public static JsonValue FieldsJson(Type type, object? value)
     {
         ArgumentNullException.ThrowIfNull(type);
@@ -58,7 +57,7 @@ public static class FieldJson
         return json;
     }
 
-    [RequiresUnreferencedCode("Walks a value's fields by reflection; see open question 6.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches FieldJson.HasShownFields and FieldJson.FieldsJson, which reflect; see open question 6.")]
     public static JsonValue ValueJson(Type type, object? value)
     {
         ArgumentNullException.ThrowIfNull(type);
@@ -163,7 +162,6 @@ public static class FieldJson
 
     /// What a field that component_set does not write is, for its refusal: "list", "structure" or
     /// "object"; empty when component_set writes it or it is none of those.
-    [RequiresUnreferencedCode("Reads a reference's shape by reflection; see open question 6.")]
     public static string NestedKind(Type type)
     {
         ArgumentNullException.ThrowIfNull(type);
@@ -202,7 +200,6 @@ public static class FieldJson
     /// What component_set writes a list of, element by element: references, entity references, enums
     /// and the plain leaves. Not strings or structures, whose elements a list grows as nulls or
     /// nested fields (scene_write edits those).
-    [RequiresUnreferencedCode("Reads a reference's shape by reflection; see open question 6.")]
     public static bool IsWritableElement(Type element)
     {
         ArgumentNullException.ThrowIfNull(element);
@@ -212,7 +209,7 @@ public static class FieldJson
 
     /// Whether component_set replaces a list of this element whole from objects naming their fields:
     /// a reflected class, made by reflection (component_set refuses one that cannot be).
-    [RequiresUnreferencedCode("Walks a type's fields by reflection; see open question 6.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches FieldJson.HasShownFields, which reflects; see open question 6.")]
     public static bool IsObjectElement(Type element)
     {
         ArgumentNullException.ThrowIfNull(element);
@@ -430,7 +427,7 @@ public static class FieldJson
         JsonValue.MakeString(id.ToString("D", CultureInfo.InvariantCulture));
 
     /// Whether `type` has a field the inspector shows.
-    [RequiresUnreferencedCode("Walks a type's fields by reflection; see open question 6.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches Type.GetFields, which reflects; see open question 6.")]
     public static bool HasShownFields(Type type)
     {
         ArgumentNullException.ThrowIfNull(type);

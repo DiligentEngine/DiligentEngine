@@ -64,8 +64,6 @@ public sealed class ClipDocument
         System.Math.Max(m_clip.Duration, m_clip.ComputeDuration()), 1.0f);
 
     /// Reads the clip asset `clipId` (its history let go); false when there is no such clip.
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads the asset through the serializable registry.")]
     public bool Load(Guid clipId)
     {
         Instance? instance = m_context.Project?.SourceDb.GetInstance(clipId);

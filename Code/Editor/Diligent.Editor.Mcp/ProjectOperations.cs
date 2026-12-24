@@ -181,13 +181,9 @@ public struct ExportRequest
 public interface IProjectOperations
 {
     /// The incremental cook over the open project (force rebuilds all).
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A cook reads and writes assets through the serializable registry; see open question 6.")]
     OperationStep Cook(ToolCall toolCall, bool force, ref CookOutcome outOutcome, StringBuilder outError);
 
     /// One OS file into the open project's source database (does not cook).
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "An import records its options by reflection; see open question 6.")]
     OperationStep Import(ToolCall toolCall, ImportRequest request, ImportOutcome outOutcome,
         StringBuilder outError);
 
@@ -206,8 +202,6 @@ public interface IProjectOperations
         StringBuilder outError);
 
     /// A shippable dist of the open project through the one export entry point.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "An export cooks through the serializable registry; see open question 6.")]
     OperationStep Export(ToolCall toolCall, ExportRequest request, ExportResult outResult,
         StringBuilder outError);
 }
@@ -312,8 +306,6 @@ public static class SceneReferences
 {
     /// False when the stored stream does not load: project_health counts those, asset_uses skips
     /// them.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "The scan respawns prefab instances and walks every manager's components; see open question 6.")]
     public static bool Collect(Instance instance, ContentDatabase db, List<Guid> outResources,
         List<Guid> outPrefabs) =>
         Engine.Composition.SceneExportSupport.ScanSceneReferences(instance, db, outResources,

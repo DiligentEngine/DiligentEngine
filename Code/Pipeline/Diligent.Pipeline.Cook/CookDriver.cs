@@ -112,8 +112,6 @@ public sealed partial class CookDriver
     /// the host's records, instead of cooking them again. `targetCache` is the target's own cook
     /// records mount. The cooker's --target and the web export both drive this; `force` re-cooks
     /// everything.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A cook reads and writes assets through the serializable registry; see open question 6.")]
     public static void CookForTarget(ContentDatabase sourceDb, ContentDatabase targetCookedDb,
         ContentDatabase hostCookedDb, CookDb hostRecords, BuilderRegistry builders,
         IFileSystem? sources, IFileSystem? targetCache, CookTarget target, CookStats outStats,
@@ -144,8 +142,6 @@ public sealed partial class CookDriver
     // ==================== planning ====================
 
     /// The dirty set for the whole project, plus the orphans.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A plan reads assets through the serializable registry; see open question 6.")]
     public void Plan(CookPlan outPlan, bool force = false)
     {
         ArgumentNullException.ThrowIfNull(outPlan);
@@ -218,8 +214,6 @@ public sealed partial class CookDriver
     /// `force` re-cooks the ROOTS whatever their state; a dependency reached through the closure
     /// keeps its normal clean check. No orphan sweep, which is a whole project concern. This is what
     /// lets a large project cook one group at a time rather than all of it.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A plan reads assets through the serializable registry; see open question 6.")]
     public void PlanFor(ReadOnlySpan<Guid> roots, CookPlan outPlan, bool force = false)
     {
         ArgumentNullException.ThrowIfNull(outPlan);
@@ -299,8 +293,6 @@ public sealed partial class CookDriver
     ///
     /// `outDeps`, when given, receives its dependencies even if it was CLEAN: a scoped plan walks
     /// the closure through clean items too, since something dirty may sit beneath one.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A plan reads assets through the serializable registry; see open question 6.")]
     private void PlanInstance(Instance instance, bool force, CookPlan plan,
         Dictionary<Guid, int> levels, AssetDependencies? outDeps)
     {

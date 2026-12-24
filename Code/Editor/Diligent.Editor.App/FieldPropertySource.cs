@@ -131,7 +131,7 @@ public sealed class FieldPropertySource : IPropertySource
 
     /// `count` objects of `type`, each found by `resolve` and changed through `commit`; a reference
     /// written binds through `resources` (null: on its next resolve).
-    [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.MakeDefault, which reflects; see open question 6.")]
     public FieldPropertySource(Type type, int count, FieldValueResolver resolve,
         FieldValueCommitter commit, ResourceManager? resources = null)
     {
@@ -217,7 +217,7 @@ public sealed class FieldPropertySource : IPropertySource
     /// For a host that looks at the objects every frame (they may change under it: a gizmo's drag, a
     /// simulation): tells the grid as Refresh does, but only when TakeChanges finds the values moved.
     /// The grid reads its rows again on each notice, so an unchanged frame then costs it nothing.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.TakeChanges, which reflects; see open question 6.")]
     public void RefreshIfChanged()
     {
         if (TakeChanges())
@@ -228,7 +228,7 @@ public sealed class FieldPropertySource : IPropertySource
 
     /// Whether the objects' shown values (each top-level row's, as CopyValue writes it) differ from
     /// the last look, remembering them. The first look returns true.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.WriteState, which reflects; see open question 6.")]
     public bool TakeChanges()
     {
         List<string> now = [];
@@ -251,8 +251,7 @@ public sealed class FieldPropertySource : IPropertySource
     }
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The GUI's IPropertySource carries no annotation, and a field "
-            + "source is reflection by nature: the editor is not trimmed.")]
+        Justification = "Reaches FieldPropertySource.ListProperties, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void GetProperties(ReadOnlySpan<char> parent, List<PropertyInfo> outInfos)
     {
         ArgumentNullException.ThrowIfNull(outInfos);
@@ -283,8 +282,7 @@ public sealed class FieldPropertySource : IPropertySource
         m_onDescribe = onDescribe;
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The GUI's IPropertySource carries no annotation, and a field "
-            + "source is reflection by nature: the editor is not trimmed.")]
+        Justification = "Reaches FieldPropertySource.Resolve and FieldPropertySource.Read, which reflect; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override Variant GetValue(ReadOnlySpan<char> path, int objectIndex) =>
         Read(Resolve(new string(path), Address(objectIndex)));
 
@@ -299,8 +297,7 @@ public sealed class FieldPropertySource : IPropertySource
     }
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The GUI's IPropertySource carries no annotation, and a field "
-            + "source is reflection by nature: the editor is not trimmed.")]
+        Justification = "Reaches FieldPropertySource.WriteAt, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void PreviewEdit(ReadOnlySpan<char> path, PropertyWrite write)
     {
         string held = new string(path);
@@ -320,8 +317,7 @@ public sealed class FieldPropertySource : IPropertySource
     }
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The GUI's IPropertySource carries no annotation, and a field "
-            + "source is reflection by nature: the editor is not trimmed.")]
+        Justification = "Reaches FieldPropertySource.PutOriginalsBack and FieldPropertySource.WriteAt, which reflect; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void CommitEdit(ReadOnlySpan<char> path, PropertyWrite write)
     {
         string held = new string(path);
@@ -338,8 +334,7 @@ public sealed class FieldPropertySource : IPropertySource
     }
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The GUI's IPropertySource carries no annotation, and a field "
-            + "source is reflection by nature: the editor is not trimmed.")]
+        Justification = "Reaches FieldPropertySource.PutOriginalsBack, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void CancelEdit(ReadOnlySpan<char> path)
     {
         if (!IsEditing(new string(path)))
@@ -353,8 +348,7 @@ public sealed class FieldPropertySource : IPropertySource
     }
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The GUI's IPropertySource carries no annotation, and a field "
-            + "source is reflection by nature: the editor is not trimmed.")]
+        Justification = "Reaches FieldPropertySource.Resolve, FieldPropertySource.ShapeOf and FieldPropertySource.MayChangeList among others, which reflect; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool EditList(ReadOnlySpan<char> path, ListEdit edit)
     {
         ArgumentNullException.ThrowIfNull(edit);
@@ -392,8 +386,7 @@ public sealed class FieldPropertySource : IPropertySource
     }
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The GUI's IPropertySource carries no annotation, and a field "
-            + "source is reflection by nature: the editor is not trimmed.")]
+        Justification = "Reaches FieldPropertySource.Resolve, FieldPropertySource.ShapeOf and FieldPropertySource.Read, which reflect; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override Variant GetDefault(ReadOnlySpan<char> path, int objectIndex)
     {
         if (m_default == null)
@@ -406,8 +399,7 @@ public sealed class FieldPropertySource : IPropertySource
     }
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The GUI's IPropertySource carries no annotation, and a field "
-            + "source is reflection by nature: the editor is not trimmed.")]
+        Justification = "Reaches FieldPropertySource.Resolve, FieldPropertySource.Read and FieldPropertySource.Write, which reflect; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool Revert(ReadOnlySpan<char> path)
     {
         if (m_default == null)
@@ -456,14 +448,12 @@ public sealed class FieldPropertySource : IPropertySource
         (m_default != null) ? "Revert to default" : string.Empty;
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The GUI's IPropertySource carries no annotation, and a field "
-            + "source is reflection by nature: the editor is not trimmed.")]
+        Justification = "Reaches FieldPropertySource.ValueText, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override string CopyValue(ReadOnlySpan<char> path) =>
         ValueText(Resolve(new string(path), Address(0)));
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The GUI's IPropertySource carries no annotation, and a field "
-            + "source is reflection by nature: the editor is not trimmed.")]
+        Justification = "Reaches FieldPropertySource.Resolve and FieldPropertySource.Write, which reflect; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool PasteValue(ReadOnlySpan<char> path, ReadOnlySpan<char> text,
         out string reason)
     {
@@ -490,7 +480,7 @@ public sealed class FieldPropertySource : IPropertySource
 
     /// Object `object`'s values: each value row's path (none read only, no list's) and its value,
     /// appended. What an undo puts back.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.CollectValues, which reflects; see open question 6.")]
     public void ReadValues(int objectIndex, List<string> outPaths, List<Variant> outValues)
     {
         ArgumentNullException.ThrowIfNull(outPaths);
@@ -504,7 +494,7 @@ public sealed class FieldPropertySource : IPropertySource
     }
 
     /// Writes `values` at `paths` (ReadValues') into object `object`'s value, as they are.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.Resolve and FieldPropertySource.Write, which reflect; see open question 6.")]
     public void WriteValues(int objectIndex, IReadOnlyList<string> paths,
         IReadOnlyList<Variant> values)
     {
@@ -524,7 +514,7 @@ public sealed class FieldPropertySource : IPropertySource
 
     // === Shapes ===
 
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.HasShownFields, which reflects; see open question 6.")]
     private static Shape ShapeOf(Type? type)
     {
         if (type == null)
@@ -633,7 +623,7 @@ public sealed class FieldPropertySource : IPropertySource
         || (!field.IsStatic && (field.GetCustomAttribute<InspectorFieldAttribute>() != null)
             && (field.GetCustomAttribute<HiddenAttribute>() == null));
 
-    [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches Type.GetFields, which reflects; see open question 6.")]
     private static bool HasShownFields(Type type)
     {
         foreach (FieldInfo field in type.GetFields(BindingFlags.Public | BindingFlags.NonPublic
@@ -648,7 +638,7 @@ public sealed class FieldPropertySource : IPropertySource
         return false;
     }
 
-    [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches Type.GetFields, which reflects; see open question 6.")]
     private static List<FieldInfo> ShownFields(Type type)
     {
         List<FieldInfo> shown = [];
@@ -664,7 +654,7 @@ public sealed class FieldPropertySource : IPropertySource
         return shown;
     }
 
-    [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.ShownFields, which reflects; see open question 6.")]
     private static FieldInfo? ShownField(Type type, string name)
     {
         foreach (FieldInfo field in ShownFields(type))
@@ -680,7 +670,7 @@ public sealed class FieldPropertySource : IPropertySource
 
     // What a field's [References] names: its type, or the type its full name names (a library that
     // cannot see the type it points at names it); null when none.
-    [RequiresUnreferencedCode("Finds a reference's target type by name.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.TypeNamed, which reflects; see open question 6.")]
     private static Type? ReferenceOf(FieldInfo field)
     {
         ReferencesAttribute? references = field.GetCustomAttribute<ReferencesAttribute>();
@@ -693,7 +683,7 @@ public sealed class FieldPropertySource : IPropertySource
     }
 
     /// The type of a full name, or null; scanned once a name and remembered.
-    [RequiresUnreferencedCode("Finds a type by the name an attribute carries.")]
+    [RequiresUnreferencedCode("Reaches Assembly.GetType, which reflects; see open question 6.")]
     public static Type? TypeNamed(string? fullName)
     {
         if (string.IsNullOrEmpty(fullName))
@@ -756,12 +746,12 @@ public sealed class FieldPropertySource : IPropertySource
 
     // A list of plain values may change its elements' count and order: moving them moves nothing
     // anything else owns.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.HoldsObjects, which reflects; see open question 6.")]
     private static bool MayChangeList(Type? element) =>
         (element != null) && !element.IsClass && (ShapeOf(element) != Shape.List)
         && !HoldsObjects(element);
 
-    [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches Type.GetFields, which reflects; see open question 6.")]
     private static bool HoldsObjects(Type type)
     {
         if (type.IsClass)
@@ -792,7 +782,7 @@ public sealed class FieldPropertySource : IPropertySource
 
     // The types an add to a list of `element` can make: it, or any class deriving from it, that is
     // not abstract and that reflection constructs; by their shown names. Scanned once a type.
-    [RequiresUnreferencedCode("Finds the types that can fill a list of objects.")]
+    [RequiresUnreferencedCode("Reaches Assembly.GetTypes, which reflects; see open question 6.")]
     private static List<Type> CreatableTypes(Type element)
     {
         if (Creatable.TryGetValue(element, out List<Type>? known))
@@ -825,7 +815,7 @@ public sealed class FieldPropertySource : IPropertySource
     }
 
     // A new `type`, by its default constructor; null when it has none.
-    [RequiresUnreferencedCode("Makes a value by its default constructor.")]
+    [RequiresUnreferencedCode("Reaches Activator.CreateInstance, which reflects; see open question 6.")]
     private static object? Make(Type type)
     {
         try
@@ -846,18 +836,18 @@ public sealed class FieldPropertySource : IPropertySource
         }
     }
 
-    [RequiresUnreferencedCode("Makes a value by its default constructor.")]
+    [RequiresUnreferencedCode("Reaches Activator.CreateInstance, which reflects; see open question 6.")]
     private static object? MakeDefault(Type type) =>
         type.IsValueType ? Activator.CreateInstance(type) : Make(type);
 
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.ShapeOf, which reflects; see open question 6.")]
     private static IList? ListAt(Place target) =>
         (target.Found && (ShapeOf(target.Type) == Shape.List))
             ? target.Read() as IList
             : null;
 
     // An element inserted (its type's default), removed or moved.
-    [RequiresUnreferencedCode("Makes a list's element by its default constructor.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.MakeDefault, which reflects; see open question 6.")]
     private static bool ChangeList(IList list, Type element, ListEdit edit)
     {
         int count = list.Count;
@@ -900,7 +890,7 @@ public sealed class FieldPropertySource : IPropertySource
 
     // A list of objects changed: one made (of the type shown as `edit.ElementType`; empty: the first
     // that can be) and inserted, one removed, or one moved.
-    [RequiresUnreferencedCode("Makes a list's element by its default constructor.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.CreatableTypes and FieldPropertySource.Make, which reflect; see open question 6.")]
     private static bool ChangeObjectList(IList list, Type element, ListEdit edit)
     {
         switch (edit.Kind)
@@ -943,7 +933,7 @@ public sealed class FieldPropertySource : IPropertySource
     }
 
     // The [InspectorProperty] getter named `name` on `type` (an instance method taking nothing).
-    [RequiresUnreferencedCode("Reads a type's methods by reflection.")]
+    [RequiresUnreferencedCode("Reaches Type.GetMethods, which reflects; see open question 6.")]
     private static MethodInfo? FindAccessor(Type type, string name,
         out InspectorPropertyAttribute? outProperty)
     {
@@ -968,7 +958,7 @@ public sealed class FieldPropertySource : IPropertySource
         return null;
     }
 
-    [RequiresUnreferencedCode("Reads a type's methods by reflection.")]
+    [RequiresUnreferencedCode("Reaches Type.GetMethods, which reflects; see open question 6.")]
     private static List<(MethodInfo Getter, InspectorPropertyAttribute Property)> Accessors(
         Type type)
     {
@@ -1069,7 +1059,7 @@ public sealed class FieldPropertySource : IPropertySource
     ///
     /// COPIED OUT, so a write goes back through WriteElementsPart rather than through the array
     /// this hands back: only the array form shares storage with the value.
-    [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches Type.GetField, which reflects; see open question 6.")]
     private static T[]? ElementsPart<T>(Type type, object value, string name)
     {
         FieldInfo? field = type.GetField(name, BindingFlags.Public | BindingFlags.NonPublic
@@ -1084,7 +1074,7 @@ public sealed class FieldPropertySource : IPropertySource
 
     /// `values` into that part, as many as fit; how many landed, or -1 when there is no such part.
     /// An inline buffer is filled and put back, a boxed value being a copy of the field.
-    [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches Type.GetField, which reflects; see open question 6.")]
     private static int WriteElementsPart<T>(Type type, object value, string name,
         ReadOnlySpan<T> values)
     {
@@ -1108,7 +1098,7 @@ public sealed class FieldPropertySource : IPropertySource
         return -1;
     }
 
-    [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches Type.GetField, which reflects; see open question 6.")]
     private static int CountPart(Type type, object value, string name)
     {
         FieldInfo? field = type.GetField(name, BindingFlags.Public | BindingFlags.NonPublic
@@ -1117,7 +1107,7 @@ public sealed class FieldPropertySource : IPropertySource
         return (count == null) ? 0 : Convert.ToInt32(count, CultureInfo.InvariantCulture);
     }
 
-    [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches Type.GetField, which reflects; see open question 6.")]
     private static void SetCountPart(Type type, object value, string name, int count)
     {
         FieldInfo? field = type.GetField(name, BindingFlags.Public | BindingFlags.NonPublic
@@ -1129,7 +1119,7 @@ public sealed class FieldPropertySource : IPropertySource
         }
     }
 
-    [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.MakeDefault and FieldPropertySource.ElementsPart<T>, which reflect; see open question 6.")]
     private static int CurveMost(Type type)
     {
         if (!CurveTypes.TryGetValue(type, out CurveParts parts))
@@ -1141,7 +1131,7 @@ public sealed class FieldPropertySource : IPropertySource
         return (value != null) ? (ElementsPart<CurveKey>(type, value, parts.Keys)?.Length ?? 0) : 0;
     }
 
-    [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.MakeDefault and FieldPropertySource.ElementsPart<T>, which reflect; see open question 6.")]
     private static int GradientMost(Type type)
     {
         if (!GradientTypes.TryGetValue(type, out GradientParts parts))
@@ -1160,7 +1150,7 @@ public sealed class FieldPropertySource : IPropertySource
         return System.Math.Min(colors, alphas);
     }
 
-    [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.ElementsPart<T> and FieldPropertySource.CountPart, which reflect; see open question 6.")]
     private static Variant ReadCurve(Type type, object value)
     {
         if (!CurveTypes.TryGetValue(type, out CurveParts parts))
@@ -1178,7 +1168,7 @@ public sealed class FieldPropertySource : IPropertySource
         return Variant.FromCurve(keys[..count]);
     }
 
-    [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.WriteElementsPart<T> and FieldPropertySource.SetCountPart, which reflect; see open question 6.")]
     private static bool WriteCurve(Type type, object value, ReadOnlySpan<CurveKey> keys)
     {
         if (!CurveTypes.TryGetValue(type, out CurveParts parts))
@@ -1196,7 +1186,7 @@ public sealed class FieldPropertySource : IPropertySource
         return true;
     }
 
-    [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches Type.GetField, which reflects; see open question 6.")]
     private static Variant ReadGradient(Type type, object value)
     {
         if (!GradientTypes.TryGetValue(type, out GradientParts parts))
@@ -1237,7 +1227,7 @@ public sealed class FieldPropertySource : IPropertySource
         return new Variant(gradient);
     }
 
-    [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches Type.GetField, which reflects; see open question 6.")]
     private static bool WriteGradient(Type type, object value, ColorGradient gradient)
     {
         if (!GradientTypes.TryGetValue(type, out GradientParts parts))
@@ -1365,7 +1355,7 @@ public sealed class FieldPropertySource : IPropertySource
 
     private void Committed(string path) => m_onCommitted?.Invoke(path);
 
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.Resolve and FieldPropertySource.Write, which reflect; see open question 6.")]
     private void PutOriginalsBack()
     {
         for (int i = 0; i < System.Math.Min(m_count, m_originals.Count); i++)
@@ -1380,7 +1370,7 @@ public sealed class FieldPropertySource : IPropertySource
 
     // `write` applied to object `index`'s value at `path` under `root` (flags keep the bits outside
     // its mask, over what the edit began with).
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.Resolve, FieldPropertySource.Write and FieldPropertySource.Read, which reflect; see open question 6.")]
     private void WriteAt(string path, object root, int index, PropertyWrite write)
     {
         Place target = Resolve(path, root);
@@ -1395,7 +1385,7 @@ public sealed class FieldPropertySource : IPropertySource
     }
 
     // Object `index`'s top-level rows, each its name and its value as CopyValue writes it.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.ValueText, which reflects; see open question 6.")]
     private string WriteState(int index)
     {
         object? root = Address(index);
@@ -1420,7 +1410,7 @@ public sealed class FieldPropertySource : IPropertySource
 
     // What `target` holds as text: an angle as its number, else its JSON; nothing when it is not
     // there.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldJson.ValueJson, which reflects; see open question 6.")]
     private static string ValueText(Place target)
     {
         if (!target.Found)
@@ -1447,7 +1437,7 @@ public sealed class FieldPropertySource : IPropertySource
         return FieldJson.ValueJson(target.Type!, value).ToJson();
     }
 
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.Resolve, FieldPropertySource.ShapeOf and FieldPropertySource.ListFields, which reflect; see open question 6.")]
     private void ListProperties(string parent, List<PropertyInfo> outInfos)
     {
         Place target = Resolve(parent, Address(0));
@@ -1501,7 +1491,7 @@ public sealed class FieldPropertySource : IPropertySource
         }
     }
 
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.ShownFields and FieldPropertySource.Accessors, which reflect; see open question 6.")]
     private void ListFields(string parent, Place group, Type type, List<PropertyInfo> outInfos)
     {
         foreach (FieldInfo field in ShownFields(type))
@@ -1595,7 +1585,7 @@ public sealed class FieldPropertySource : IPropertySource
         }
     }
 
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.Resolve, FieldPropertySource.DescribeType and FieldPropertySource.ShapeOf, which reflect; see open question 6.")]
     private void ListElements(string parent, Place target, List<PropertyInfo> outInfos)
     {
         // The elements every object has.
@@ -1657,7 +1647,7 @@ public sealed class FieldPropertySource : IPropertySource
     }
 
     // A type's kind as a row: what a field or an element is.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.CreatableTypes, which reflects; see open question 6.")]
     private static void DescribeType(Type type, PropertyInfo info)
     {
         switch (ShapeOf(type))
@@ -1806,7 +1796,7 @@ public sealed class FieldPropertySource : IPropertySource
     }
 
     // The value paths under `path` (itself when it is one), for a revert.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.Resolve and FieldPropertySource.ShapeOf, which reflect; see open question 6.")]
     private void CollectValues(string path, List<string> outPaths)
     {
         Place target = Resolve(path, Address(0));
@@ -1857,7 +1847,7 @@ public sealed class FieldPropertySource : IPropertySource
 
     // What `path` names under `root`: each segment a field, a part of a Float, an angle of a
     // Quaternion, or an element of a list by its index.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.FindAccessor, which reflects; see open question 6.")]
     private Place Resolve(string path, object? root)
     {
         Place place = new Place(root, m_type);
@@ -1983,7 +1973,7 @@ public sealed class FieldPropertySource : IPropertySource
     }
 
     // The value at `target` as the grid reads it.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.ReadGradient, which reflects; see open question 6.")]
     private static Variant Read(Place target)
     {
         if (!target.Found)
@@ -2059,7 +2049,7 @@ public sealed class FieldPropertySource : IPropertySource
     }
 
     // Writes `value` at `target`; false when it is not writable there.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches Place.Write and FieldPropertySource.WriteGradient, which reflect; see open question 6.")]
     private bool Write(Place target, Variant value)
     {
         if (!target.Found || target.ReadOnly || value.IsEmpty)
@@ -2167,7 +2157,7 @@ public sealed class FieldPropertySource : IPropertySource
     }
 
     // A pasted JSON value as what `target` holds; empty when it is no value of its kind.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.ShapeOf, which reflects; see open question 6.")]
     private static Variant ValueOf(Place target, JsonValue? json)
     {
         if (json == null)
@@ -2354,7 +2344,6 @@ public sealed class FieldPropertySource : IPropertySource
         }
 
         /// The value here, or null when a step on the way holds none.
-        [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
         public object? Read()
         {
             object? current = Root;
@@ -2373,7 +2362,7 @@ public sealed class FieldPropertySource : IPropertySource
 
         /// `value` here, put back up the chain; false when a step on the way holds nothing or a
         /// setter refused it.
-        [RequiresUnreferencedCode("Writes a value type's fields by reflection.")]
+        [RequiresUnreferencedCode("Reaches Type.GetMethod, which reflects; see open question 6.")]
         public bool Write(object value)
         {
             if (Root == null)
@@ -2446,7 +2435,6 @@ public sealed class FieldPropertySource : IPropertySource
             return true;
         }
 
-        [RequiresUnreferencedCode("Reads a value type's fields by reflection.")]
         private static object? ValueOfHop(Hop hop, object container) => hop.Kind switch
         {
             StepKind.Field => hop.Field!.GetValue(container),

@@ -162,7 +162,7 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
     private readonly Label? m_count;
 
     /// It takes `services`.
-    [RequiresUnreferencedCode("Reads a system's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage and FieldPropertySource.FieldPropertySource, which reflect; see open question 6.")]
     public ParticleEffectEditorPage(EditorContext context, AssetPageServices services,
         Instance instance)
         : base(context, services, instance, typeof(ParticleEffectAsset), MarkupPath)
@@ -277,7 +277,6 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
     }
 
     /// What the tree has chosen: its system shown, and the place it names opened in the grid.
-    [RequiresUnreferencedCode("Reads a system's fields by reflection.")]
     public void Choose(ParticleTreeRow row)
     {
         ParticleEffect? effect = Effect;
@@ -312,7 +311,6 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
     }
 
     /// A system added after the others (the new asset's default one), chosen.
-    [RequiresUnreferencedCode("Reads a system's fields by reflection.")]
     public void AddSystem()
     {
         if (Effect == null)
@@ -326,7 +324,6 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
     }
 
     /// A system's name, one undo step (its tree row renamed in place, or its Name row).
-    [RequiresUnreferencedCode("Reads a system's fields by reflection.")]
     public bool RenameSystem(int system, string name)
     {
         ParticleEffect? effect = Effect;
@@ -367,7 +364,6 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
     }
 
     /// What the Initializers' or Behaviors' folder adds, by type name, appended.
-    [RequiresUnreferencedCode("Reads a system's fields by reflection.")]
     public void ModuleTypes(ParticleRowKind folder, List<string> outTypes)
     {
         ArgumentNullException.ThrowIfNull(outTypes);
@@ -391,7 +387,6 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
     }
 
     /// A module of `type` added at the end of `folder`'s list, chosen; one step.
-    [RequiresUnreferencedCode("Reads a system's fields by reflection.")]
     public bool AddModule(ParticleTreeRow folder, string type)
     {
         if ((folder.Kind != ParticleRowKind.Initializers)
@@ -429,7 +424,6 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
     }
 
     /// A module, or a sub-emitter link, moved `by` places in its list, still chosen; one step.
-    [RequiresUnreferencedCode("Reads a system's fields by reflection.")]
     public bool MoveModule(ParticleTreeRow row, int by)
     {
         if ((row.Module < 0) || (row.Kind == ParticleRowKind.System))
@@ -468,7 +462,6 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
 
     /// The tree row's menu at `at` over `owner`: a system's Add System, Rename and Delete; a
     /// folder's modules to add by type; a module's Move Up, Move Down and Delete.
-    [RequiresUnreferencedCode("Reads a system's fields by reflection.")]
     public void ShowRowMenu(ParticleTreeRow row, Node owner, Float2 at)
     {
         ArgumentNullException.ThrowIfNull(owner);
@@ -532,7 +525,6 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
 
     /// The tree's chosen row taken out: a module or a sub-emitter, or a system while another
     /// remains.
-    [RequiresUnreferencedCode("Reads a system's fields by reflection.")]
     public bool RemoveChosen()
     {
         ParticleEffect? effect = Effect;
@@ -681,8 +673,6 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
         instance.IsActive = true;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads a system's fields by reflection; the editor is not trimmed.")]
     public override void OnUpdate(IApplicationHost host, float dt)
     {
         base.OnUpdate(host, dt);
@@ -719,7 +709,6 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
 
     /// After any edit, its undo or its redo: a name, a module added or taken away, a render mode, a
     /// link: the rows, the tree, the facts, the links' names, the preview.
-    [RequiresUnreferencedCode("Reads a system's fields by reflection.")]
     public void Changed()
     {
         m_values?.Refresh();
@@ -751,7 +740,7 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
 
     /// A row's value written into system `system`, and the page told: what a row's step does and
     /// undoes.
-    [RequiresUnreferencedCode("Reads a system's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.FieldPropertySource and FieldPropertySource.WriteValues, which reflect; see open question 6.")]
     public void WriteRow(int system, string path, Variant value)
     {
         ParticleSystem? target = SystemAt(system);
@@ -767,8 +756,6 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
         Changed();
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads a system's fields by reflection; the editor is not trimmed.")]
     protected override void OnObjectChanged()
     {
         // A whole edit, or its undo: the system may be gone, and its address moved; the asset read
@@ -889,7 +876,6 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
 
     // The rows' commit: a value edited (the grid's edit open) is a step of its own over that row, so
     // the preview runs on; a list changed, a paste or a revert is the whole asset's.
-    [RequiresUnreferencedCode("Reads a system's fields by reflection.")]
     private void Commit(int system, Action<int, object> apply)
     {
         string path = (m_values != null) ? m_values.EditPath : string.Empty;
@@ -922,7 +908,6 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
     // A row as the page says it: a mesh's materials by their slots, the first the whole mesh's; a
     // sub-emitter named by what sets it off and where it spawns, where a choice of the other systems
     // by name (its index alone says nothing).
-    [RequiresUnreferencedCode("Reads a system's fields by reflection.")]
     private void DescribeRow(string path, PropertyInfo info)
     {
         const string Materials = "MaterialRefs.";
@@ -987,7 +972,6 @@ public sealed class ParticleEffectEditorPage : AssetObjectPage, IPlaybackPage
 
     private ParticleSystem? SystemAt(int index) => Effect?.GetSystem(index);
 
-    [RequiresUnreferencedCode("Reads a system's fields by reflection.")]
     private void ShowTree()
     {
         ParticleEffect? effect = Effect;
@@ -1427,7 +1411,7 @@ public sealed class ParticleRowEditCommand : EditorCommand
     public override string TypeId => "edit_particle";
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The page writes a system's field by reflection; the editor is not trimmed.")]
+        Justification = "Reaches ParticleEffectEditorPage.WriteRow, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool Execute()
     {
         m_page.WriteRow(m_system, m_path, m_after);
@@ -1435,6 +1419,6 @@ public sealed class ParticleRowEditCommand : EditorCommand
     }
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The page writes a system's field by reflection; the editor is not trimmed.")]
+        Justification = "Reaches ParticleEffectEditorPage.WriteRow, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void Undo() => m_page.WriteRow(m_system, m_path, m_before);
 }

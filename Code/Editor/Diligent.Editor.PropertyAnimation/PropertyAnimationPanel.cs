@@ -901,9 +901,6 @@ public sealed class PropertyAnimationPanel
         }
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The offered seeds walk a component type's fields by reflection; the "
-            + "editor is not trimmed.")]
     private void OpenTrackMenu()
     {
         if (m_addTrack == null)

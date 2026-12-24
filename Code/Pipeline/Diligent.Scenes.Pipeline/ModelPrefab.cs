@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using Diligent.Animation.Pipeline;
 using Diligent.Content;
 using Diligent.Core;
@@ -288,9 +287,6 @@ public static class ModelPrefab
 
     /// The guid of every entity in a model prefab, keyed as HierarchyKeys keys them: the payload's
     /// own guids (the instance's source ids), which a scene's placed instances refer to.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A spawned component's entity references are remapped by reflection; the "
-        + "pipeline runs in the editor and the tools, which are not trimmed.")]
     public static Dictionary<string, Guid> PrefabEntityIds(Instance prefab)
     {
         ArgumentNullException.ThrowIfNull(prefab);

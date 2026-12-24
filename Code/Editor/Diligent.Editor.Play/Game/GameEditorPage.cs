@@ -340,8 +340,6 @@ public sealed partial class GameEditorPage : UIEditorPage, IPieInstancePage, IGa
 
     public void RequestViewportCapture(string path) => m_capture.Request(path);
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A run loads scenes, which read their components by reflection; the editor is not trimmed.")]
     public override void OnUpdate(IApplicationHost host, float dt)
     {
         ArgumentNullException.ThrowIfNull(host);

@@ -48,7 +48,6 @@ public static class SettingsProfiles
 
     /// Writes a settings block's `values`, the profile asset's values layout, into the profile
     /// asset `instance`, its other fields kept.
-    [RequiresUnreferencedCode("Reads and writes a profile asset's fields by reflection.")]
     public static Result WriteValues(Instance instance, object? values)
     {
         ArgumentNullException.ThrowIfNull(instance);
@@ -65,7 +64,6 @@ public static class SettingsProfiles
     /// An edit made live in `profile`, the values `system` has in effect: the asset's write is
     /// queued for the save of the page whose history is `owner` (EditorContext.RegisterAssetEdit),
     /// the values taken now since the drain may come later.
-    [RequiresUnreferencedCode("Reads and writes a profile asset's fields by reflection.")]
     public static void QueueEdit(EditorContext context, EditorCommandStack owner,
         SceneSystem system, Guid profile)
     {
@@ -95,7 +93,6 @@ public static class SettingsProfiles
     /// Make Profile: a new profile asset named `name`, in the creator's default group, holding the
     /// block's values in effect, and the block switched to it as one undo step. The new instance, or
     /// null with a notice.
-    [RequiresUnreferencedCode("Reads and writes a profile asset's fields by reflection.")]
     public static Instance? Make(EditorContext context, SceneEditContext edit, Type settingsType,
         string name)
     {

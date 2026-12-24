@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -55,7 +54,7 @@ public sealed class BehaviorAssemblyHost : IDisposable
     /// among them), each with its closure (LoadClosure), into one context, and registers the
     /// behaviour classes the parts declare into `registry`, or answers null with a reason. The
     /// caller keeps the host for as long as the classes must stay makeable.
-    [RequiresUnreferencedCode("Loads a project's own code and registers its behaviours.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches Assembly.GetTypes, which reflects; see open question 6.")]
     public static BehaviorAssemblyHost? Load(IReadOnlyList<string> assemblyPaths,
         BehaviorRegistry registry, out string fault)
     {
@@ -189,7 +188,6 @@ public sealed class BehaviorAssemblyHost : IDisposable
     /// drops the reference), so the build's .deps.json is the list. What the editor's own
     /// application carries (the engine, the official plugins) is shared rather than loaded here,
     /// so its initializers have run already.
-    [RequiresUnreferencedCode("Loads the libraries a game's own assembly brings.")]
     private void LoadClosure(string rootPath)
     {
         HashSet<string> shared = ApplicationAssemblyNames();
@@ -221,7 +219,7 @@ public sealed class BehaviorAssemblyHost : IDisposable
     /// One part, from bytes so the file stays free for the author's next build (LoadImage), with
     /// its closure; its dependencies resolve through its own .deps.json. A part another part's
     /// build already brought is not loaded twice.
-    [RequiresUnreferencedCode("Loads a project's own plugin part.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches BehaviorLoadContext.LoadImage, which reflects; see open question 6.")]
     private Assembly LoadPart(string path)
     {
         string name = Path.GetFileNameWithoutExtension(path);
@@ -314,9 +312,7 @@ public sealed class BehaviorAssemblyHost : IDisposable
         return names;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2070",
-        Justification = "Pipeline only: a game's assembly is loaded at run time by design, and "
-            + "this assembly is never linked into a trimmed or NativeAOT player.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches Type.GetConstructor, which reflects; see open question 6.")]
     private static bool IsMakeableBehavior(Type type)
     {
         if (type.IsAbstract || !type.IsClass || type.IsGenericTypeDefinition)
@@ -334,7 +330,7 @@ public sealed class BehaviorAssemblyHost : IDisposable
             || typeof(RunBehavior).IsAssignableFrom(type);
     }
 
-    [RequiresUnreferencedCode("Creates a game's behaviour by its type.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches Activator.CreateInstance, which reflects; see open question 6.")]
     private static Behavior Make(Type type)
     {
         // The registry's contract is a Behavior, so a class that cannot be made is a fault here

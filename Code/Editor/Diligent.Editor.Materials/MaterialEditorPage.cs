@@ -114,7 +114,7 @@ public sealed partial class MaterialEditorPage : AssetObjectPage
     private readonly ShaderSystem? m_effectSystem;
 
     /// It takes `services`.
-    [RequiresUnreferencedCode("Reads the asset's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     public MaterialEditorPage(EditorContext context, AssetPageServices services, Instance instance)
         : base(context, services, instance, typeof(MaterialAsset), MarkupPath)
     {

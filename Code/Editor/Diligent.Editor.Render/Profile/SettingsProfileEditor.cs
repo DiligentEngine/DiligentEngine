@@ -22,7 +22,7 @@ public sealed class SettingsProfilePageFactory : IEditorPageFactory
     /// The page reads the values' fields by reflection; a factory is reached through the registry's
     /// interface, which cannot carry the attribute.
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads the values' fields by reflection; the editor is not trimmed.")]
+        Justification = "Reaches SettingsProfilePage.SettingsProfilePage, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public EditorPage CreatePage(EditorContext context, Instance instance) =>
         new SettingsProfilePage(context, m_services.Make(), instance);
 }

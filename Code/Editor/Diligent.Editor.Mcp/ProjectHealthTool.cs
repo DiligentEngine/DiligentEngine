@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using Diligent.Behavior.Resource;
 using Diligent.Content;
 using Diligent.Editor.Project;
@@ -25,8 +24,6 @@ public static class ProjectHealthTool
     /// How many tools Register registers (part of EngineTools.EngineToolCount).
     public const int ToolCount = 1;
 
-    [RequiresUnreferencedCode(
-        "The sweep scans scene references, which walks every manager's components.")]
     public static void Register(McpServer server, ProjectSession session, BuilderRegistry builders,
         BehaviorClassCatalog classes)
     {
@@ -40,8 +37,6 @@ public static class ProjectHealthTool
                     out outError)));
     }
 
-    [RequiresUnreferencedCode(
-        "The sweep scans scene references, which respawns prefab instances and walks every manager's components.")]
     private static bool Health(ProjectSession session, BuilderRegistry builders,
         BehaviorClassCatalog classes, JsonValue outResult, out string outError)
     {
@@ -305,7 +300,6 @@ public static class ProjectHealthTool
     }
 
     /// Depth first over every source instance's forward edges and deserializability.
-    [RequiresUnreferencedCode("SceneReferences.Collect walks every manager's components.")]
     private static void SweepGroup(Group group, ContentDatabase db, BuilderRegistry builders,
         IFileSystem sourcesMount, Sweep sweep)
     {

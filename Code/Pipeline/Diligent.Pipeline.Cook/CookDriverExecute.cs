@@ -11,8 +11,6 @@ namespace Diligent.Pipeline.Cook;
 public sealed partial class CookDriver
 {
     /// Plan then build, for a caller that has no worker to hand: a command line, or a test.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A cook reads and writes assets through the serializable registry; see open question 6.")]
     public void Execute(CookPlan plan, CookStats outStats, CookProgress? progress = null)
     {
         PrepareProducts(plan);
@@ -51,8 +49,6 @@ public sealed partial class CookDriver
     ///
     /// No database queries happen here, every instance pointer having been snapshotted above. A
     /// worker reads the instances it was handed and writes its own product's files.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A build writes its product through the serializable registry; see open question 6.")]
     public void ExecuteBuilds(CookPlan plan, CookStats outStats, CookProgress? progress = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -238,8 +234,6 @@ public sealed partial class CookDriver
 
     /// Cooks one item into its pre-created product and records what it did. Runs on a WORKER: no
     /// database mutation, only reads and this product's own file writes.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A build writes its product through the serializable registry; see open question 6.")]
     private CookItemOutcome CookOne(CookItem item)
     {
         Instance? source = item.SourceInstance;

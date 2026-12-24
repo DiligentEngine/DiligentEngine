@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.Logging;
@@ -627,7 +626,7 @@ public sealed class EditorContext : IAssetEditSink
     /// Opens, or focuses, a page editing `instance`: an existing page for the instance is activated;
     /// otherwise the registry's nearest type factory creates one. Null when no factory matches or the
     /// instance's type is not one the registry can resolve.
-    [RequiresUnreferencedCode("Resolves a page factory by the asset's type name.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches EditorPageRegistry.FindFactory and EditorPageRegistry.FindFactoryKey, which reflect; see open question 6.")]
     public EditorPage? OpenPage(Instance instance)
     {
         ArgumentNullException.ThrowIfNull(instance);

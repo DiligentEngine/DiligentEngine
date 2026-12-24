@@ -98,6 +98,7 @@ public sealed class ProjectOwner
     /// Takes over `project`, releasing whatever was open, and points the session at it, the plugins
     /// it enables enabled for MCP. The session is cleared first, so it never names a project that is
     /// being let go of, and the previous project's plugins go before it.
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches ToolPlugins.ToolPlugins, which reflects; see open question 6.")]
     public void Open(ProjectSession session, EditorProject project)
     {
         ArgumentNullException.ThrowIfNull(session);

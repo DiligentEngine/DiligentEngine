@@ -137,7 +137,6 @@ public sealed class EditorExport
 
     /// Exports `presetName`, or every preset when `all`: a background cook first, then the job,
     /// which Pump submits once the cook is done.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     public void Run(string presetName, bool all)
     {
         EditorContext context = m_services.Context!;
@@ -229,7 +228,6 @@ public sealed class EditorExport
     /// Each frame, after the cook service's Update: an export waiting on its cook goes to the jobs
     /// once the cook is done, and the cook it remembered after it too (IsIdle). A cook that left an
     /// asset failed or unread stops the export, with a notice: the game would ship without it.
-    [RequiresUnreferencedCode("An export cooks through the serializable registry.")]
     public void Pump()
     {
         if (!m_pending.Active || !m_pending.WaitingCook)
@@ -313,7 +311,6 @@ public sealed class EditorExport
 
     /// Phase two: pack, stage and player as a background job, the cook having already run. File I/O
     /// only, no database mutation, so it is safe alongside the main thread's reads.
-    [RequiresUnreferencedCode("An export cooks through the serializable registry.")]
     private void SubmitJob(string presetName, bool all)
     {
         EditorProject project = m_project!;

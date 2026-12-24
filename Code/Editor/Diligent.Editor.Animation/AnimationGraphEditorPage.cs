@@ -154,7 +154,7 @@ public sealed class AnimationGraphEditorPage : AssetObjectPage, IPlaybackPage
     private bool m_graphFramed;
 
     /// It takes `services`.
-    [RequiresUnreferencedCode("Reads the asset's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     public AnimationGraphEditorPage(EditorContext context, AssetPageServices services,
         Instance instance)
         : base(context, services, instance, typeof(AnimationGraphAsset), MarkupPath)
@@ -1677,8 +1677,6 @@ public sealed class AnimationGraphEditorPage : AssetObjectPage, IPlaybackPage
     }
 
     // The skeleton a clip's import names (empty: none, or no such clip).
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads a clip asset's fields by reflection; the editor is not trimmed.")]
     private Guid SkeletonOf(Guid clip)
     {
         Instance? instance = (clip != Guid.Empty)

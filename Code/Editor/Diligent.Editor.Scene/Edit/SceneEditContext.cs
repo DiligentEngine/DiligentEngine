@@ -290,7 +290,7 @@ public sealed partial class SceneEditContext
     // block's own fields ([SceneOnly]: the source, the profile reference) stay the scene's.
 
     /// The profile an edit of `property` lands in: nil when it lands in the scene's block.
-    [RequiresUnreferencedCode("Reads a settings field's attributes by reflection.")]
+    [RequiresUnreferencedCode("Reaches ComponentFieldAccess.FindField, which reflects; see open question 6.")]
     public Guid SettingsEditProfile(Type settingsType, string property)
     {
         SceneSystem? system = FindSystemBySettingsType(settingsType);

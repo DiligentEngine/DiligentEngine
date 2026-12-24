@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -28,7 +27,7 @@ public static class BehaviorAssemblyDescriber
     ///
     /// Nothing from the game's assembly escapes: the descriptions are plain values, so the caller
     /// cannot be holding a type that keeps the context alive.
-    [RequiresUnreferencedCode("Reflects over a game's own assembly to find its behaviours.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches BehaviorAssemblyDescriber.DescribeInContext, which reflects; see open question 6.")]
     public static BehaviorAssemblyDescription Describe(string assemblyPath)
     {
         ArgumentException.ThrowIfNullOrEmpty(assemblyPath);
@@ -64,7 +63,7 @@ public static class BehaviorAssemblyDescriber
     /// The load, the reflection and the unload, in a method of its own so every local that could
     /// hold the context is out of scope before the caller collects.
     [MethodImpl(MethodImplOptions.NoInlining)]
-    [RequiresUnreferencedCode("Reflects over a game's own assembly to find its behaviours.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches AssemblyLoadContext.LoadFromAssemblyPath and Assembly.GetTypes, which reflect; see open question 6.")]
     private static BehaviorAssemblyDescription DescribeInContext(string assemblyPath,
         out WeakReference alive)
     {
@@ -141,7 +140,7 @@ public static class BehaviorAssemblyDescriber
     }
 
     /// One class: constructed, asked, and described.
-    [RequiresUnreferencedCode("Constructs a game's behaviour to read what it declares.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches Type.GetConstructor and Activator.CreateInstance, which reflect; see open question 6.")]
     private static BehaviorClassDescription DescribeClass(Type type, BehaviorKind kind)
     {
         string className = type.Name;

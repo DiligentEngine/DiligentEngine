@@ -31,8 +31,6 @@ public sealed class PrefabThumbnailGenerator : ISceneThumbnailGenerator
 
     public bool NeedsPrivateScene => true;
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A prefab document's components are read by reflection; the editor is not trimmed.")]
     public ThumbnailStageStep Stage(Guid id, Diligent.Scenes.Scene scene,
         ResourceManager resources, ref ThumbnailFraming outFraming)
     {
@@ -94,8 +92,6 @@ public sealed class PrefabThumbnailGenerator : ISceneThumbnailGenerator
     /// No builder cooks a prefab document: its envelope and scene stream name its thumbnail.
     public ulong ContentHash(Instance instance) => ThumbnailStaging.DocumentHash(instance);
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The reference scan reads a document by reflection; the editor is not trimmed.")]
     public void Dependencies(Instance instance, List<Guid> outIds) =>
         m_scans.Collect(m_context, instance, outIds);
 }

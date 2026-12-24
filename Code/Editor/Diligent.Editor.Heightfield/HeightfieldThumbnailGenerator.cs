@@ -42,8 +42,6 @@ public sealed class HeightfieldThumbnailGenerator : IThumbnailGenerator
         }
     }
 
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads the asset through the serializable registry; see open question 6.")]
     public Result Prepare(Instance instance, IFileSystem sources, ThumbnailPrepared outPrepared)
     {
         ArgumentNullException.ThrowIfNull(instance);

@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using System.Text;
@@ -39,7 +38,7 @@ public static class SequenceTools
     /// How many tools Register registers (part of EngineTools.EngineToolCount).
     public const int ToolCount = 2;
 
-    [RequiresUnreferencedCode("A track's fields are read and written by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SequenceTools.SequenceJson, which reflects; see open question 6.")]
     public static void Register(McpServer server, ProjectSession session)
     {
         ArgumentNullException.ThrowIfNull(server);
@@ -83,7 +82,7 @@ public static class SequenceTools
         return kind.GetCustomAttribute<DisplayNameAttribute>()?.Name ?? kind.Name;
     }
 
-    [RequiresUnreferencedCode("A track's fields are read and written by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SequenceTools.SequenceJson, which reflects; see open question 6.")]
     private static bool Edit(ProjectSession session, JsonValue arguments, JsonValue outResult,
         out string outError)
     {
@@ -131,7 +130,7 @@ public static class SequenceTools
         return true;
     }
 
-    [RequiresUnreferencedCode("A track's fields are read by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SequenceTools.TrackJson, which reflects; see open question 6.")]
     private static void SequenceJson(Instance instance, SequenceObject sequence,
         JsonValue outResult)
     {
@@ -177,7 +176,7 @@ public static class SequenceTools
         outResult.Set("kinds", kinds);
     }
 
-    [RequiresUnreferencedCode("A track's fields are read by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches FieldJson.FieldsJson, which reflects; see open question 6.")]
     private static JsonValue TrackJson(SequenceObject sequence, int index)
     {
         SequenceTrack track = sequence.Tracks[index];
@@ -390,7 +389,7 @@ public static class SequenceTools
         (edit.Get(key) != null) && !edit.Get(key)!.IsNull;
 
     /// Applies one edit; fills `result` with what it made (an index). False, and why, when refused.
-    [RequiresUnreferencedCode("A track's fields are written by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SequenceTools.Section and SequenceTools.Set, which reflect; see open question 6.")]
     private static bool Apply(SequenceObject sequence, JsonValue? edit, JsonValue result,
         out string outError)
     {
@@ -615,7 +614,7 @@ public static class SequenceTools
         return false;
     }
 
-    [RequiresUnreferencedCode("A section's fields are written by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SequenceTools.SetPath, which reflects; see open question 6.")]
     private static bool Section(SequenceObject sequence, JsonValue edit, JsonValue result,
         out string outError)
     {
@@ -690,7 +689,7 @@ public static class SequenceTools
         return true;
     }
 
-    [RequiresUnreferencedCode("A track's fields are written by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SequenceTools.SetPath, which reflects; see open question 6.")]
     private static bool Set(SequenceObject sequence, JsonValue edit, out string outError)
     {
         SequenceTrack? track = TrackArg(sequence, edit, out outError);
@@ -716,7 +715,6 @@ public static class SequenceTools
         return SetPath(track, Text(edit, "path"), edit.Get("value"), out outError);
     }
 
-    [RequiresUnreferencedCode("A track's fields are written by reflection.")]
     private static bool AddTrack(SequenceObject sequence, JsonValue edit, JsonValue result,
         out string outError)
     {
@@ -827,7 +825,6 @@ public static class SequenceTools
     /// result says so (`property`, `corrected`); any other unknown path is refused with the target's
     /// animatable fields, as a track made of it would be skipped when the sequence plays. A target
     /// this scene cannot reach (a plugin's source) is taken as given, its kind `valueKind`.
-    [RequiresUnreferencedCode("A target's fields are found by reflection.")]
     private static bool ResolveTrackField(PropertyTrack property, TrackValueKind? given,
         JsonValue result, out string outError)
     {
@@ -905,7 +902,7 @@ public static class SequenceTools
 
     /// Sets the field at `path` under `track` ("Sections.0.Clip"): fields by name, list elements by
     /// index; the value in the shape sequence_read shows it.
-    [RequiresUnreferencedCode("A track's fields are written by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SequenceTools.SetUnder, which reflects; see open question 6.")]
     private static bool SetPath(SequenceTrack track, string path, JsonValue? value,
         out string outError)
     {
@@ -922,7 +919,7 @@ public static class SequenceTools
     /// One step of the walk: `node` is the class instance or the BOXED struct the segment at `at`
     /// names a member of. A struct taken out of a field or a list is put back after the step under
     /// it, which is what the Beef got from writing through an address.
-    [RequiresUnreferencedCode("A track's fields are written by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches Type.GetField, which reflects; see open question 6.")]
     private static bool SetUnder(object node, string[] segments, int at, JsonValue? value,
         string path, out string outError)
     {
@@ -1018,7 +1015,7 @@ public static class SequenceTools
 
     /// The value to store for a leaf of `type`, given what is there now (a reference's box is
     /// changed and handed back). False, and why, when the JSON has the wrong shape.
-    [RequiresUnreferencedCode("Reads a reference's and an enum's shape by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches Activator.CreateInstance, which reflects; see open question 6.")]
     private static bool WriteLeaf(Type type, object? current, JsonValue? value, string path,
         out object? written, out string outError)
     {

@@ -53,7 +53,7 @@ public sealed class VegetationMaskPage : AssetObjectPage
     private bool m_imported;
 
     /// It takes `services`.
-    [RequiresUnreferencedCode("Reads the asset's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     public VegetationMaskPage(EditorContext context, AssetPageServices services,
         Instance instance)
         : base(context, services, instance, typeof(VegetationMaskAsset), MarkupPath)
@@ -187,8 +187,6 @@ public sealed class VegetationMaskPage : AssetObjectPage
     }
 
     // The planes as the cook would read them: the painted stream, or the imported image.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads the asset's fields by reflection; the editor is not trimmed.")]
     private void ReadPlanes()
     {
         m_densities.Clear();
@@ -258,8 +256,6 @@ public sealed class VegetationMaskPage : AssetObjectPage
 
     /// Imported: its image at its own size, a plane per channel up to its plane count, as the
     /// cook decodes it.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads the asset's fields by reflection; the editor is not trimmed.")]
     private void ReadImportedPlanes(VegetationMaskAsset asset, uint planes)
     {
         m_imported = true;
@@ -289,8 +285,6 @@ public sealed class VegetationMaskPage : AssetObjectPage
         m_painted = true;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads the asset's fields by reflection; the editor is not trimmed.")]
     private void ShowPlanePicture()
     {
         if (m_preview == null)
@@ -404,7 +398,7 @@ public sealed class VegetationMaskPageFactory : IEditorPageFactory
     /// The page reads the asset's fields by reflection; a factory is reached through the
     /// registry's interface, which cannot carry the attribute.
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads the asset's fields by reflection; the editor is not trimmed.")]
+        Justification = "Reaches VegetationMaskPage.VegetationMaskPage, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public EditorPage CreatePage(EditorContext context, Instance instance) =>
         new VegetationMaskPage(context, m_services.Make(), instance);
 }

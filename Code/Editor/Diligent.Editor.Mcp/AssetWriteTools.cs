@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 using Diligent.Content;
@@ -28,7 +27,7 @@ namespace Diligent.Editor.Mcp;
 /// offset; GetValue and SetValue reach the same field.
 public static class AssetWriteTools
 {
-    [RequiresUnreferencedCode("Reads an importer's settings by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches AssetWriteTools.Import, which reflects; see open question 6.")]
     public static void Register(McpServer server, ProjectSession session,
         ImporterRegistry importers, IProjectOperations operations)
     {
@@ -68,7 +67,7 @@ public static class AssetWriteTools
                 Cook(session, operations, call, arguments, outResult, out outError));
     }
 
-    [RequiresUnreferencedCode("Reads an importer's settings by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches ImportOptions.GetSettings and ImportOptions.FindSetting, which reflect; see open question 6.")]
     private static ToolOutcome Import(ProjectSession session, ImporterRegistry importers,
         IProjectOperations operations, McpPathPolicy paths, ToolCall call, JsonValue arguments,
         JsonValue outResult, out string outError)
@@ -301,7 +300,6 @@ public static class AssetWriteTools
 
     /// Sets `found` from its JSON value: a flag true or false, a number, or a choice by its case's
     /// name. False, with why, for a value of the wrong kind or a setting of another type.
-    [RequiresUnreferencedCode("Writes an importer's settings by reflection.")]
     private static bool SetFromJson(ImportSetting found, string key, JsonValue? value,
         out string outError)
     {
@@ -354,7 +352,6 @@ public static class AssetWriteTools
     }
 
     /// The settings and their values, each under its label.
-    [RequiresUnreferencedCode("Reads an importer's settings by reflection.")]
     private static JsonValue SettingsJson(List<ImportSetting> settings)
     {
         JsonValue applied = JsonValue.MakeObject();
@@ -383,7 +380,7 @@ public static class AssetWriteTools
     /// Puts each part `asked` names, by its name in the file, on the options' selection with its
     /// own settings: as the part would import (its earlier import's, else the file's defaults),
     /// then the call's by label. The parts and their settings go into `outApplied`.
-    [RequiresUnreferencedCode("Writes a part's settings by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches ImportOptions.SettingsOf, which reflects; see open question 6.")]
     private static bool SetPartSettings(IFileImporter importer, string source,
         ImportOptions options, Group group, JsonValue asked, JsonValue outApplied,
         out string outError)
@@ -487,7 +484,6 @@ public static class AssetWriteTools
         return text.ToString();
     }
 
-    [RequiresUnreferencedCode("Reads an importer's settings by reflection.")]
     private static string SettingLabels(List<ImportSetting> settings)
     {
         if (settings.Count == 0)
@@ -509,8 +505,6 @@ public static class AssetWriteTools
         return text.ToString();
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A cook reads and writes assets through the serializable registry.")]
     private static ToolOutcome Cook(ProjectSession session, IProjectOperations operations,
         ToolCall call, JsonValue arguments, JsonValue outResult, out string outError)
     {

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using Diligent.Content;
 using Diligent.Core;
 using Diligent.Editor.App;
@@ -68,7 +67,7 @@ public sealed class ShaderEditorPage : CodeAssetPage
     private bool m_stale;
 
     /// `shaderLibrary`: the engine's Shaders/ folder, the include path a check compiles with.
-    [RequiresUnreferencedCode("Reads the asset's fields by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches CodeAssetPage.CodeAssetPage, which reflects; see open question 6.")]
     public ShaderEditorPage(EditorContext context, AssetPageServices services, Instance instance,
         string shaderLibrary)
         : base(context, services, instance, typeof(ShaderAsset), MarkupPath)

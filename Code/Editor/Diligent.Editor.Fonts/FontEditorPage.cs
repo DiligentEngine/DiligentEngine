@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Diligent.Content;
 using Diligent.Core;
@@ -49,7 +48,7 @@ public sealed class FontEditorPage : AssetObjectPage
     private TaskHandle? m_bake;
 
     /// It takes `services`.
-    [RequiresUnreferencedCode("Reads the asset's fields by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     public FontEditorPage(EditorContext context, AssetPageServices services, Instance instance)
         : base(context, services, instance, typeof(FontAsset), MarkupPath)
     {

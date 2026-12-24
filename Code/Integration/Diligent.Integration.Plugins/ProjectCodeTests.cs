@@ -18,6 +18,7 @@ public class ProjectCodeTests
     private const string Id = "nativesample";
 
     [Fact]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches ToolPlugins.ToolPlugins, which reflects; see open question 6.")]
     public void AProjectsOwnPackageLoadsInAToolByItsRole()
     {
         string dataRoot = DataRoot.FindDataRoot();
@@ -51,6 +52,7 @@ public class ProjectCodeTests
     /// and let go of: in a method of its own, so nothing of the tool outlives it in a local.
     [System.Runtime.CompilerServices.MethodImpl(
         System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches ToolPlugins.ToolPlugins, which reflects; see open question 6.")]
     private static Diligent.Behavior.Pipeline.BehaviorAssemblyHost LoadAndUnload(
         EditorProject project, HostRole role, List<PluginPartKind> kinds)
     {

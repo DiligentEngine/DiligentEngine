@@ -171,8 +171,7 @@ public sealed class EditorPageRegistry
 
     /// The type for a full name, or null, by a search of the loaded assemblies; not remembered
     /// (ResolveType and EditorIcons.ForTypeName remember what it finds).
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Finds an asset type by the name a content instance carries; see open question 6.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches Assembly.GetType, which reflects; see open question 6.")]
     public static Type? FindTypeByFullName(string typeFullName)
     {
         ArgumentNullException.ThrowIfNull(typeFullName);
@@ -225,8 +224,7 @@ public sealed class EditorPageRegistry
     public ulong FindFactoryKey(Type type) => FindEntry(type)?.Key ?? 0;
 
     /// By the full type name a content instance carries.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Finds an asset type by the name a content instance carries; see open question 6.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches EditorPageRegistry.ResolveType, which reflects; see open question 6.")]
     public IEditorPageFactory? FindFactory(string typeFullName)
     {
         Type? type = ResolveType(typeFullName);
@@ -234,8 +232,7 @@ public sealed class EditorPageRegistry
     }
 
     /// By the full type name a content instance carries; 0 for none.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Finds an asset type by the name a content instance carries; see open question 6.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches EditorPageRegistry.ResolveType, which reflects; see open question 6.")]
     public ulong FindFactoryKey(string typeFullName)
     {
         Type? type = ResolveType(typeFullName);
@@ -243,8 +240,7 @@ public sealed class EditorPageRegistry
     }
 
     /// The type for a full name, or null; searched once and remembered.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Finds an asset type by the name a content instance carries; see open question 6.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches EditorPageRegistry.FindTypeByFullName, which reflects; see open question 6.")]
     public Type? ResolveType(string typeFullName)
     {
         if (m_typesByName.TryGetValue(typeFullName, out Type? known))

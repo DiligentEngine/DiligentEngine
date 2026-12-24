@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -103,7 +102,7 @@ public sealed class SkeletonEditorPage : AssetObjectPage
     private bool m_framed;
 
     /// It takes `services`.
-    [RequiresUnreferencedCode("Reads the asset's fields by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     public SkeletonEditorPage(EditorContext context, AssetPageServices services, Instance instance)
         : base(context, services, instance, typeof(SkeletonAsset), MarkupPath)
     {
@@ -364,8 +363,6 @@ public sealed class SkeletonEditorPage : AssetObjectPage
         info.ReadOnly = true;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads the asset's fields by reflection; the editor is not trimmed.")]
     private void BuildSkeleton()
     {
         SkeletonAsset? asset = ObjectAs<SkeletonAsset>();

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Diligent.Audio;
 using Diligent.Audio.Pipeline;
@@ -50,7 +49,7 @@ public sealed class AudioClipEditorPage : AssetObjectPage, IPlaybackPage
     private string m_loadedFile = string.Empty;
 
     /// It takes `services`.
-    [RequiresUnreferencedCode("Reads the asset's fields by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     public AudioClipEditorPage(EditorContext context, AssetPageServices services,
         Instance instance)
         : base(context, services, instance, typeof(AudioClipAsset), MarkupPath)

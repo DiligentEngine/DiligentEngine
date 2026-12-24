@@ -293,8 +293,6 @@ public sealed class EditorCookService : IDisposable
     /// Kicks a background cook. A request while one is running is REMEMBERED and re-issued when it
     /// finishes; without that a save during a cook silently loses its recook. `force` rebuilds
     /// everything.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A cook reads assets and writes products through the serializable registry; see open question 6.")]
     public void RequestCook(bool force = false)
     {
         if (!IsReady)
@@ -327,8 +325,6 @@ public sealed class EditorCookService : IDisposable
     /// A scoped cook: the given sources plus their dependency closure. The same three phases;
     /// merged into the pending roots when a cook is in flight, since concurrent requests for
     /// overlapping roots replay as ONE scoped cook, and a pending FULL cook supersedes.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A cook reads assets and writes products through the serializable registry; see open question 6.")]
     public void RequestCookFor(ReadOnlySpan<Guid> roots, bool force = false)
     {
         if (!IsReady || roots.IsEmpty)
@@ -412,8 +408,6 @@ public sealed class EditorCookService : IDisposable
     }
 
     /// Phases 2 and 3: PrepareProducts on the main thread, then the build worker.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A cook reads assets and writes products through the serializable registry; see open question 6.")]
     public void StartBuilds()
     {
         JoinWorker();
@@ -485,8 +479,6 @@ public sealed class EditorCookService : IDisposable
 
     /// The main thread pump: drains the progress lines into `status`, the status bar and the
     /// console, and fires OnCookFinished after a cook completes.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A cook reads assets and writes products through the serializable registry; see open question 6.")]
     public void Update(Action<string>? status = null)
     {
         // The phase hand off: the plan worker finished.
@@ -629,8 +621,6 @@ public sealed class EditorCookService : IDisposable
     /// cooks, changed, added or removed, has a cook asked for, as a Sources/ change does. False,
     /// with nothing looked at, while a background reader has the databases; else whether any record
     /// changed.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A cook reads assets and writes products through the serializable registry; see open question 6.")]
     public bool PollContent()
     {
         if ((m_contentWatcher == null) || MutationLocked)
@@ -648,8 +638,6 @@ public sealed class EditorCookService : IDisposable
 
     /// What a Content/ sweep found, taken in: the source database refreshed, OnContentChanged told,
     /// a cook asked for when what changed cooks.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A cook reads assets and writes products through the serializable registry; see open question 6.")]
     private bool TakeInContent(ContentWatcher.Found found)
     {
         if (!m_contentWatcher!.Apply(found, m_contentChanges))
@@ -744,8 +732,6 @@ public sealed class EditorCookService : IDisposable
     public void Dispose() => Shutdown();
 
     /// Phase 1, the plan on the worker.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A cook reads assets and writes products through the serializable registry; see open question 6.")]
     private void StartPlan()
     {
         _ = Interlocked.Exchange(ref m_cooking, 1);
@@ -770,8 +756,6 @@ public sealed class EditorCookService : IDisposable
         });
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A cook reads assets and writes products through the serializable registry; see open question 6.")]
     private void StartSourcesSweep()
     {
         List<string> found = [];
@@ -792,8 +776,6 @@ public sealed class EditorCookService : IDisposable
     }
 
     /// The Sources/ paths seen changed, acted on once no reader has the databases.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A cook reads assets and writes products through the serializable registry; see open question 6.")]
     private void ActOnSourceChanges()
     {
         if ((m_watchChanged.Count == 0) || MutationLocked)
@@ -813,8 +795,6 @@ public sealed class EditorCookService : IDisposable
         RequestCook(false);
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A cook reads assets and writes products through the serializable registry; see open question 6.")]
     private void StartContentSweep()
     {
         m_contentPollSoon = false;

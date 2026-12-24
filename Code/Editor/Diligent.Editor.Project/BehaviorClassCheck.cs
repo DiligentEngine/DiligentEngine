@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Diligent.Behavior;
 using Diligent.Behavior.Resource;
@@ -51,7 +50,6 @@ public static class BehaviorClassCheck
 
     /// Every problem in `project`, in the order its scenes and prefabs are found, then the run
     /// behaviour's.
-    [RequiresUnreferencedCode("A scene's components are read by reflection.")]
     public static void Run(EditorProject project, BehaviorClassCatalog classes,
         List<BehaviorClassProblem> outProblems)
     {

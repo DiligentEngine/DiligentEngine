@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 using Diligent.Content;
@@ -31,7 +30,6 @@ public static class PluginTools
     /// How many tools Register registers (part of EngineTools.EngineToolCount).
     public const int ToolCount = 5;
 
-    [RequiresUnreferencedCode("A plugin's settings are read by reflection.")]
     public static void Register(McpServer server, ProjectSession session,
         BuilderRegistry? builders = null)
     {
@@ -190,7 +188,6 @@ public static class PluginTools
 
     /// A settings object's [Setting] fields; its type is known only at run time, which is why this
     /// carries the trimming annotation rather than naming a type.
-    [RequiresUnreferencedCode("A plugin's settings type is read by reflection.")]
     private static List<FieldAccessor> FieldsOf(object settings)
     {
         List<FieldAccessor> fields = [];
@@ -199,7 +196,6 @@ public static class PluginTools
     }
 
     /// One entry as plugin_list reports it, into `outEntry`.
-    [RequiresUnreferencedCode("A plugin's settings are read by reflection.")]
     private static void EntryJson(ProjectSession session, EnabledPlugin entry, JsonValue outEntry)
     {
         PluginStatus status = new PluginStatus();
@@ -249,7 +245,6 @@ public static class PluginTools
     }
 
     /// The list, into `outResult`.
-    [RequiresUnreferencedCode("A plugin's settings are read by reflection.")]
     private static void ListJson(ProjectSession session, JsonValue outResult)
     {
         JsonValue plugins = JsonValue.MakeArray();
@@ -308,7 +303,6 @@ public static class PluginTools
     }
 
     /// Saves the manifest after a change to the list and tells the host; the list, or why not.
-    [RequiresUnreferencedCode("A plugin's settings are read by reflection.")]
     private static bool SaveList(ProjectSession session, JsonValue outResult, out string outError)
     {
         outError = string.Empty;
@@ -328,7 +322,6 @@ public static class PluginTools
         return true;
     }
 
-    [RequiresUnreferencedCode("A plugin's settings are read by reflection.")]
     private static bool Enable(ProjectSession session, JsonValue arguments, JsonValue outResult,
         out string outError)
     {
@@ -458,7 +451,6 @@ public static class PluginTools
         return SaveList(session, outResult, out outError);
     }
 
-    [RequiresUnreferencedCode("A plugin's settings are read by reflection.")]
     private static bool SetSettings(ProjectSession session, JsonValue arguments,
         JsonValue outResult, BuilderRegistry? builders, out string outError)
     {

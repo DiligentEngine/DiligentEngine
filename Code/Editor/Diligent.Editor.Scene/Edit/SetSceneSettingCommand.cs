@@ -38,8 +38,7 @@ public sealed class SetSceneSettingCommand : EditorCommand
     public override string TypeId => "set_scene_setting";
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Writes a settings block's field by reflection; the editor is not "
-        + "trimmed.")]
+        Justification = "Reaches SetSceneSettingCommand.Resolve, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool Execute()
     {
         if (!Resolve(out object? settings, out FieldInfo? field))
@@ -64,8 +63,7 @@ public sealed class SetSceneSettingCommand : EditorCommand
     }
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Writes a settings block's field by reflection; the editor is not "
-        + "trimmed.")]
+        Justification = "Reaches SetSceneSettingCommand.Resolve, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void Undo()
     {
         if (!Resolve(out object? settings, out FieldInfo? field))
@@ -91,8 +89,7 @@ public sealed class SetSceneSettingCommand : EditorCommand
         return true;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Finds a settings block's field by name; the editor is not trimmed.")]
+    [RequiresUnreferencedCode("Reaches ComponentFieldAccess.FindField, which reflects; see open question 6.")]
     private bool Resolve(out object? outSettings, out FieldInfo? outField)
     {
         outField = null;

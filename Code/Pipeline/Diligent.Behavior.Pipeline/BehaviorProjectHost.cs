@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
 namespace Diligent.Behavior.Pipeline;
@@ -46,7 +45,7 @@ public static class BehaviorProjectHost
     /// them: each is built, and all are loaded into one context, where each part registers as an
     /// official plugin's does. A project with no code at all is NOT a fault: most projects have
     /// none, and answering null with an empty fault says exactly that.
-    [RequiresUnreferencedCode("Loads a project's own code and registers its behaviours.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches BehaviorProjectHost.LoadBuilt, which reflects; see open question 6.")]
     public static BehaviorAssemblyHost? Load(IReadOnlyList<string> partProjects,
         BehaviorRegistry registry, out string fault,
         out IReadOnlyList<BehaviorBuildDiagnostic> diagnostics)
@@ -72,7 +71,7 @@ public static class BehaviorProjectHost
     /// does once it has built: the half a host runs on its own thread when the build ran on
     /// another (the editor's, built off the frame). A build that failed answers null with why,
     /// its diagnostics logged at their source lines.
-    [RequiresUnreferencedCode("Loads a project's own code and registers its behaviours.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches BehaviorAssemblyHost.Load, which reflects; see open question 6.")]
     public static BehaviorAssemblyHost? LoadBuilt(IReadOnlyList<string> partProjects,
         BehaviorBuildResult build, BehaviorRegistry registry, out string fault)
     {

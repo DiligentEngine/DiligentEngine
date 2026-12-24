@@ -19,8 +19,6 @@ namespace Diligent.Editor.Materials;
 public sealed partial class MaterialEditorPage
 {
     /// The shader asset's cooked source (its property table), or null before it has cooked.
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads the cooked product through the serializable registry.")]
     private ShaderSource? ReadShader(Guid shader)
     {
         if ((Context.Project == null) || (shader == Guid.Empty))

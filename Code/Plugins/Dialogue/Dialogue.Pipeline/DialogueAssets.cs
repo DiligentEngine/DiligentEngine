@@ -286,8 +286,6 @@ public sealed class LoadedLevels : IDialogueLevels
 
     public LoadedLevels(IContentDatabase db) => m_db = db;
 
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A level loads here to read its entities' names; the cook is not trimmed.")]
     public IReadOnlyList<string>? EntityNames(Guid level)
     {
         foreach (Loaded already in m_loaded)

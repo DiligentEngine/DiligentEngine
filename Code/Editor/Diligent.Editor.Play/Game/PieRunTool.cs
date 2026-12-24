@@ -37,6 +37,7 @@ public static class PieRunTool
     /// The most samples one run takes.
     public const int MaxSamples = 5000;
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches PieRunTool.Handle, which reflects; see open question 6.")]
     public static void Register(McpServer server, EditorContext context)
     {
         ArgumentNullException.ThrowIfNull(server);
@@ -134,10 +135,7 @@ public static class PieRunTool
     /// A field path's value: the transform names, then the component and its property (the component by
     /// type id or type name, which may hold dots), then keys and indices inside. Null with the
     /// reason when it cannot be read.
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads a component's fields by reflection; the editor is not trimmed.")]
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2075",
-        Justification = "A component type's fields are read by reflection; the editor is not trimmed.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches FieldJson.ValueJson and Type.GetField, which reflect; see open question 6.")]
     public static JsonValue? FieldValue(Diligent.Scenes.Scene scene, EntityHandle handle,
         string entityText, string path, out string outError)
     {
@@ -266,6 +264,7 @@ public static class PieRunTool
     /// its class name: a behaviour is a C# class here, so its type is the name an author knows it
     /// by. The read goes through the declared tunables (BehaviorProperties), not the script object
     /// model.
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches ComponentJson.BehaviorJson, which reflects; see open question 6.")]
     public static bool BehaviorField(Diligent.Scenes.Scene scene, EntityHandle handle,
         string className, string field, out JsonValue? outValue)
     {
@@ -304,6 +303,7 @@ public static class PieRunTool
         return false;
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches PieRunTool.Step and PieRunTool.Begin, which reflect; see open question 6.")]
     private static ToolOutcome Handle(EditorContext context, Runs runs, ToolCall call,
         JsonValue arguments, JsonValue outResult, out string outError)
     {
@@ -339,6 +339,7 @@ public static class PieRunTool
         return Begin(context, runs, call, pie, arguments, out outError);
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches PieRunTool.ProbeValue, which reflects; see open question 6.")]
     private static ToolOutcome Begin(EditorContext context, Runs runs, ToolCall call,
         IPieInstancePage pie, JsonValue arguments, out string outError)
     {
@@ -480,6 +481,7 @@ public static class PieRunTool
         return ToolOutcome.NotFinished;
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches PieRunTool.ProbeValue, which reflects; see open question 6.")]
     private static ToolOutcome Step(EditorContext context, Run run, JsonValue outResult,
         out string outError)
     {
@@ -579,6 +581,7 @@ public static class PieRunTool
         return ToolOutcome.NotFinished;
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches PieRunTool.TakeSample, which reflects; see open question 6.")]
     private static ToolOutcome Finish(Run run, string endedBy, double t, JsonValue outResult)
     {
         IPieInstancePage pie = (IPieInstancePage)run.Page;
@@ -608,6 +611,7 @@ public static class PieRunTool
         return ToolOutcome.Answered;
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches PieRunTool.ProbeValue, which reflects; see open question 6.")]
     private static void TakeSample(IPieInstancePage pie, Run run, double t)
     {
         JsonValue row = JsonValue.MakeObject();
@@ -847,6 +851,7 @@ public static class PieRunTool
     }
 
     /// The probe's value now; null with the reason when it cannot be read.
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches ComponentJson.BehaviorJson, which reflects; see open question 6.")]
     private static JsonValue? ProbeValue(IPieInstancePage pie, Probe probe, out string outError)
     {
         outError = string.Empty;

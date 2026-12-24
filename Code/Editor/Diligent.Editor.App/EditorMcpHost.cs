@@ -57,7 +57,7 @@ public sealed class EditorMcpHost : IDisposable
     /// editor and the like serve over the live editor); the operations are how this host runs the
     /// cook, import and export behind their tools. Every reference must outlive the host: the
     /// application owns them all for the project's life.
-    [RequiresUnreferencedCode("The tool surface reads assets, settings and scenes by reflection.")]
+    [RequiresUnreferencedCode("Reaches EngineTools.Register, which reflects; see open question 6.")]
     public EditorMcpHost(EditorContext context, ProjectSession session, EditorLogBuffer logBuffer,
         BuilderRegistry builders, ImporterRegistry importers, EngineToolPaths paths,
         IProjectOperations operations, string buildStamp)

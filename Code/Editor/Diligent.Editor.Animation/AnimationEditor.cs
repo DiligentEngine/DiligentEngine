@@ -20,7 +20,7 @@ public sealed class AnimationClipPageFactory : IEditorPageFactory
     /// The page reads the asset's fields by reflection; a factory is reached through the registry's
     /// interface, which cannot carry the attribute.
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads the asset's fields by reflection; the editor is not trimmed.")]
+        Justification = "Reaches AnimationClipEditorPage.AnimationClipEditorPage, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public EditorPage CreatePage(EditorContext context, Instance instance) =>
         new AnimationClipEditorPage(context, m_services.Make(), instance);
 }
@@ -39,7 +39,7 @@ public sealed class AnimationGraphPageFactory : IEditorPageFactory
     /// The page reads the asset's fields by reflection; a factory is reached through the registry's
     /// interface, which cannot carry the attribute.
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads the asset's fields by reflection; the editor is not trimmed.")]
+        Justification = "Reaches AnimationGraphEditorPage.AnimationGraphEditorPage, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public EditorPage CreatePage(EditorContext context, Instance instance) =>
         new AnimationGraphEditorPage(context, m_services.Make(), instance);
 }
@@ -58,7 +58,7 @@ public sealed class SkeletonPageFactory : IEditorPageFactory
     /// The page reads the asset's fields by reflection; a factory is reached through the registry's
     /// interface, which cannot carry the attribute.
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads the asset's fields by reflection; the editor is not trimmed.")]
+        Justification = "Reaches SkeletonEditorPage.SkeletonEditorPage, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public EditorPage CreatePage(EditorContext context, Instance instance) =>
         new SkeletonEditorPage(context, m_services.Make(), instance);
 }

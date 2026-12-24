@@ -73,9 +73,6 @@ public sealed class SnapshotCommand : EditorCommand
         m_undone?.Invoke();
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Resolving a kept prefab override remaps its entity references by "
-        + "reflection; the editor is not trimmed.")]
     private void Restore(SceneSnapshot snapshot)
     {
         _ = snapshot.Restore(m_ctx.Scene);

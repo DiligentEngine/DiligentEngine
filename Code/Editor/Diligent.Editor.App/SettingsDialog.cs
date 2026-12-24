@@ -95,7 +95,6 @@ public sealed class ProjectSettingsDialog
     /// The dialog over `context`'s project, its body `body` (the markup's controls by id). `refs`
     /// (what the asset slots ask of the editor) outlives it. Null `body` makes a dialog that never
     /// opens.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     public ProjectSettingsDialog(EditorContext context, ResourceRefServices refs, Node? body)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -146,7 +145,7 @@ public sealed class ProjectSettingsDialog
 
     /// Opens it over `root` as a modal window, the rows the manifest as it is; false with no markup,
     /// no project, or when it is open already.
-    [RequiresUnreferencedCode("Reads the settings types' fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches ProjectSettingsDialog.Fill, which reflects; see open question 6.")]
     public bool Open(Node root)
     {
         if ((m_window == null) || m_window.IsOpen || (m_context.Project == null))
@@ -183,7 +182,6 @@ public sealed class ProjectSettingsDialog
     /// Writes the rows into the manifest, keeps the path mirrors, persists it, tells the editor and
     /// closes; false when there is no project (it closes) or the manifest could not be written (it
     /// stays open, the editor told).
-    [RequiresUnreferencedCode("Writes the settings types' fields by reflection.")]
     public bool Save()
     {
         EditorProject? project = m_context.Project;
@@ -254,7 +252,7 @@ public sealed class ProjectSettingsDialog
 
     /// The source asset type a setting names, by its full or its short name (the settings give the
     /// short one, "SceneDocument"); null when no type has it.
-    [RequiresUnreferencedCode("Finds an asset type by the name a setting carries.")]
+    [RequiresUnreferencedCode("Reaches Assembly.GetTypes, which reflects; see open question 6.")]
     private Type? SourceTypeNamed(string? name)
     {
         if (string.IsNullOrEmpty(name))
@@ -298,7 +296,7 @@ public sealed class ProjectSettingsDialog
 
     /// A row per labelled setting, in its category, from the manifest's values; then the engine
     /// version, read only, under the first category.
-    [RequiresUnreferencedCode("Reads the settings types' fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches ProjectSettingsDialog.AddRow, which reflects; see open question 6.")]
     private void Fill(ProjectSettings settings)
     {
         m_bag = new PropertyBag();
@@ -335,7 +333,7 @@ public sealed class ProjectSettingsDialog
 
     /// A group per plugin entry: whether it stays enabled, its state, and a loaded plugin's
     /// settings; then a group per plugin the project could enable.
-    [RequiresUnreferencedCode("Reads the settings types' fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches ProjectSettingsDialog.AddRow, which reflects; see open question 6.")]
     private void FillPlugins(ProjectSettings settings)
     {
         m_pluginIds.Clear();
@@ -588,7 +586,7 @@ public sealed class ProjectSettingsDialog
     }
 
     /// The row a setting is, or null for a kind no row shows.
-    [RequiresUnreferencedCode("Reads a settings type's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches ProjectSettingsDialog.SourceTypeNamed, which reflects; see open question 6.")]
     private PropertyInfo? AddRow(object settings, FieldAccessor field, string name)
     {
         _ = SettingFields.KindOf(field, out SettingKind kind);
@@ -689,7 +687,6 @@ public sealed class ProjectSettingsDialog
     }
 
     /// The rows into `settings`, and each loaded plugin's into its object and its entry.
-    [RequiresUnreferencedCode("Writes the settings types' fields by reflection.")]
     private void WriteBack(ProjectSettings settings)
     {
         if (m_bag == null)
@@ -719,7 +716,6 @@ public sealed class ProjectSettingsDialog
 
     /// The rows under `group` (top level when empty) into `settings`: each setting a row shows and
     /// may edit.
-    [RequiresUnreferencedCode("Writes a settings type's fields by reflection.")]
     private void WriteRows(object settings, string group)
     {
         List<FieldAccessor> fields = [];

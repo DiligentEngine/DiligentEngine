@@ -19,6 +19,7 @@ namespace Diligent.Integration.Plugins;
 public class SampleStorageTests
 {
     [Fact]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches ToolPlugins.ToolPlugins, which reflects; see open question 6.")]
     public void EverySampleSceneAndPrefabIsStoredAsTheEditorSavesIt()
     {
         PluginParts.LinkSampleParts();

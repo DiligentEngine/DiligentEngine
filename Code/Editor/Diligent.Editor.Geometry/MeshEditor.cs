@@ -28,7 +28,7 @@ public sealed class MeshEditorPageFactory : IEditorPageFactory
     /// The page reads the asset's fields by reflection; a factory is reached through the registry's
     /// interface, which cannot carry the attribute.
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads the asset's fields by reflection; the editor is not trimmed.")]
+        Justification = "Reaches MeshEditorPage.MeshEditorPage, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public EditorPage CreatePage(EditorContext context, Instance instance) =>
         new MeshEditorPage(context, m_services.Make(), instance, m_type);
 }

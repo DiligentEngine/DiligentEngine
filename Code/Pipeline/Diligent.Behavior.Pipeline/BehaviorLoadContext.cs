@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Reflection;
 using System.Runtime.Loader;
@@ -46,9 +45,8 @@ internal sealed class BehaviorLoadContext : AssemblyLoadContext
     /// time needs; this assembly is the EDITOR'S and is never linked into a player, which is why
     /// decision 34 put the loading here rather than in Foundation. An override cannot declare the
     /// requirement its base does not, so the suppression carries the justification instead.
-    [UnconditionalSuppressMessage("SingleFile", "IL2026",
-        Justification = "Editor only: a game's assembly is loaded at run time by design, and this "
-            + "assembly is never linked into a trimmed or NativeAOT player.")]
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
+        Justification = "Reaches BehaviorLoadContext.LoadImage, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     protected override Assembly? Load(AssemblyName assemblyName)
     {
         if (assemblyName.Name == null)
@@ -85,7 +83,7 @@ internal sealed class BehaviorLoadContext : AssemblyLoadContext
     /// with the editor holding a game's Game.dll while a rebuild was attempted; a project's own
     /// plugin parts sit beside the game and are rebuilt with it. The symbols come too when they
     /// are there, so a stack names its file and line rather than an offset.
-    [RequiresUnreferencedCode("Loads a game's own assembly, or one it brings, at run time.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches AssemblyLoadContext.LoadFromStream, which reflects; see open question 6.")]
     public Assembly LoadImage(string path)
     {
         using MemoryStream image = new MemoryStream(File.ReadAllBytes(path));

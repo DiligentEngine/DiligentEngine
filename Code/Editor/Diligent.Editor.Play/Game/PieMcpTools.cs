@@ -33,6 +33,7 @@ public static class PieMcpTools
     /// Frames: ten seconds at 60 Hz, then pie_screenshot gives up.
     private const int CapturePumpLimit = 600;
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches PieRunTool.Register, which reflects; see open question 6.")]
     public static void Register(McpServer server, EditorContext context)
     {
         ArgumentNullException.ThrowIfNull(server);
@@ -443,8 +444,6 @@ public static class PieMcpTools
         return text.ToString();
     }
 
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A run loads scenes, which read their components by reflection; the editor is not trimmed.")]
     private static ToolOutcome Start(EditorContext context, ToolCall call, JsonValue arguments,
         JsonValue outResult, out string outError)
     {

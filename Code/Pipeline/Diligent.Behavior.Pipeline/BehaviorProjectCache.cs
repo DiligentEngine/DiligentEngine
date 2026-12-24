@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
 namespace Diligent.Behavior.Pipeline;
@@ -32,7 +31,7 @@ public static class BehaviorProjectCache
 
     /// Describes `projectPath`, building it unless a build of the same sources was described
     /// already.
-    [RequiresUnreferencedCode("Describes a game's own assembly to name its behaviour classes.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches BehaviorProjectCache.BuildAndDescribe, which reflects; see open question 6.")]
     public static BehaviorAssemblyDescription Describe(string projectPath)
     {
         ArgumentException.ThrowIfNullOrEmpty(projectPath);
@@ -114,7 +113,7 @@ public static class BehaviorProjectCache
         }
     }
 
-    [RequiresUnreferencedCode("Describes a game's own assembly to name its behaviour classes.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches BehaviorAssemblyDescriber.Describe, which reflects; see open question 6.")]
     private static BehaviorAssemblyDescription BuildAndDescribe(string projectPath)
     {
         // The project's own output, the one the editor's load of the code builds: the same build,

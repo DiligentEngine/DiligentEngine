@@ -222,7 +222,7 @@ public sealed class EditorApplication : IApplication, IDisposable
     // The main window's place between runs.
     private readonly EditorWindowPlace m_windowPlace = new EditorWindowPlace();
 
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches EditorPages.Open, which reflects; see open question 6.")]
     public EditorApplication(EditorAppConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
@@ -366,7 +366,7 @@ public sealed class EditorApplication : IApplication, IDisposable
     public void Configure(IApplicationHost host) => m_config.ConfigureEngine?.Invoke(host);
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The editor is not trimmed: its parts read types by reflection.")]
+        Justification = "Reaches EditorApplication.OpenDock, EditorApplication.StartParts and EditorSession.Open, which reflect; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public void OnStartup(IApplicationHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -496,7 +496,7 @@ public sealed class EditorApplication : IApplication, IDisposable
     /// (before the domains register theirs: the menu bar follows registration order). OnStartup
     /// calls it once the window and the embedded runtime are up; a headless run (the tests) calls
     /// it alone. Once: a second call does nothing.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches EditorPages.Open, which reflects; see open question 6.")]
     public void StartParts()
     {
         if (m_export != null)
@@ -657,7 +657,7 @@ public sealed class EditorApplication : IApplication, IDisposable
         m_namePrompt = NamePrompt.Open(root, m_window.LoadMarkup(NamePrompt.MarkupPath), request);
     }
 
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches EditorApplication.TypeIcons and AssetPickerWindow.AssetPickerWindow, which reflect; see open question 6.")]
     public void ShowAssetPicker(AssetPickRequest request)
     {
         SceneRoot? root = m_window.Root;
@@ -677,7 +677,7 @@ public sealed class EditorApplication : IApplication, IDisposable
 
     /// Imports files into a group: at once when nothing needs review, else through the import
     /// window over the main window (made the first time), which says so when one is open already.
-    [RequiresUnreferencedCode("The importers' settings are read by reflection.")]
+    [RequiresUnreferencedCode("Reaches ImportWindow.Run, which reflects; see open question 6.")]
     public void ImportFiles(IReadOnlyList<string> paths, Group group) =>
         ImportWindow.Run(m_assetImport, m_context, paths, group, m_window.Root,
             ImportWindowMade);
@@ -685,7 +685,7 @@ public sealed class EditorApplication : IApplication, IDisposable
     /// Files dropped on the main window (from the operating system, or editor_drop): imported into
     /// the group the Assets panel shows (else the top). False with `outError` when no project is
     /// open.
-    [RequiresUnreferencedCode("The importers' settings are read by reflection.")]
+    [RequiresUnreferencedCode("Reaches EditorApplication.ImportFiles, which reflects; see open question 6.")]
     public bool DropFiles(IReadOnlyList<string> paths, out string outError)
     {
         outError = string.Empty;
@@ -703,7 +703,7 @@ public sealed class EditorApplication : IApplication, IDisposable
     /// What an asset slot or a page's picker asks of the editor (the scene page's prefab spawn, the
     /// inspector's references): the accepted types, the project's names, the picker (made the first
     /// time). The application's.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches ResourceRefServices.From, which reflects; see open question 6.")]
     public ResourceRefServices RefServices()
     {
         if (m_refs == null)
@@ -719,7 +719,7 @@ public sealed class EditorApplication : IApplication, IDisposable
 
     /// A type's icon, asked of the type (made the first time, with the slots' table). The
     /// application's.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches EditorApplication.RefServices, which reflects; see open question 6.")]
     public EditorIcons TypeIcons()
     {
         _ = RefServices();
@@ -728,7 +728,7 @@ public sealed class EditorApplication : IApplication, IDisposable
 
     /// What an asset page asks of the editor when it is made: its markup, the asset slots' table,
     /// the type icons, the host and the window's GUI a preview renders in.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches EditorApplication.RefServices, which reflects; see open question 6.")]
     public AssetPageServices PageServices()
     {
         EditorWindow window = m_window;
@@ -747,7 +747,7 @@ public sealed class EditorApplication : IApplication, IDisposable
     }
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The editor is not trimmed: its parts read types by reflection.")]
+        Justification = "Reaches EditorSession.PollCode, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public void OnUpdate(IApplicationHost host, float deltaTime)
     {
         ArgumentNullException.ThrowIfNull(host);
@@ -1059,7 +1059,7 @@ public sealed class EditorApplication : IApplication, IDisposable
     }
 
     /// The drop the input tools ask for: InputToolSeams' shape over DropFiles.
-    [RequiresUnreferencedCode("The importers' settings are read by reflection.")]
+    [RequiresUnreferencedCode("Reaches EditorApplication.DropFiles, which reflects; see open question 6.")]
     private bool DropForTools(ReadOnlySpan<string> paths, StringBuilder error)
     {
         bool dropped = DropFiles([.. paths], out string why);
@@ -1069,7 +1069,6 @@ public sealed class EditorApplication : IApplication, IDisposable
 
     /// Cooks `page`'s asset and what it needs (`force`: again, changed or not), saving the page's
     /// changes first.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     private void CookPage(EditorPage page, bool force)
     {
         if (page.IsDirty)
@@ -1080,7 +1079,7 @@ public sealed class EditorApplication : IApplication, IDisposable
         m_cookService.RequestCookFor([page.InstanceId], force);
     }
 
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches EditorPages.Open, which reflects; see open question 6.")]
     private EditorAssetCreationServices CreationServices()
     {
         EditorAssetCreationServices services = new EditorAssetCreationServices
@@ -1178,7 +1177,7 @@ public sealed class EditorApplication : IApplication, IDisposable
 
     /// A project's first open: its default scene, by guid (else by path, for a manifest without
     /// one).
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches EditorPages.Open, which reflects; see open question 6.")]
     private void OpenDefaultScene(EditorProject project)
     {
         Instance? instance = null;
@@ -1198,7 +1197,7 @@ public sealed class EditorApplication : IApplication, IDisposable
         }
     }
 
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches EditorPages.Restore, EditorApplication.OpenDefaultScene and EditorMcpService.Start among others, which reflect; see open question 6.")]
     private EditorSessionServices SessionServices()
     {
         EditorSessionServices services = new EditorSessionServices
@@ -1439,7 +1438,7 @@ public sealed class EditorApplication : IApplication, IDisposable
 
     /// The dock in the frame: the shared panels, their contents the window's markup, Assets the
     /// project's content, the Console the log.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches EditorPages.OpenForUser, which reflects; see open question 6.")]
     private void OpenDock()
     {
         Node? into = m_window.FindById("frame-dock");
@@ -1580,7 +1579,6 @@ public sealed class EditorApplication : IApplication, IDisposable
     /// The frame's menu bar and keys from the action registry, File > New &lt;creator&gt; leading
     /// the File menu (a creator with a category in a submenu of that name). Nothing with no
     /// interface.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     private void BuildMenus()
     {
         if ((m_window.FindById("menubar") is not MenuBar bar) || (m_window.Root == null))
@@ -1652,7 +1650,7 @@ public sealed class EditorApplication : IApplication, IDisposable
 
     /// Preferences over the main window (made the first time), the look shown live in the window.
     /// Nothing with no interface.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches EditorMcpService.Restart, which reflects; see open question 6.")]
     private void OpenPreferences()
     {
         SceneRoot? root = m_window.Root;
@@ -1719,7 +1717,7 @@ public sealed class EditorApplication : IApplication, IDisposable
 
     /// Project Settings over the main window (made the first time), the manifest as it is now.
     /// Nothing with no interface.
-    [RequiresUnreferencedCode("The settings' fields are read by reflection.")]
+    [RequiresUnreferencedCode("Reaches EditorApplication.RefServices, which reflects; see open question 6.")]
     private void OpenProjectSettings()
     {
         SceneRoot? root = m_window.Root;
@@ -1845,7 +1843,6 @@ public sealed class EditorApplication : IApplication, IDisposable
 
     /// Export over the main window, for the open project (made again for each project: it edits
     /// that project's presets). Nothing with no interface or no project.
-    [RequiresUnreferencedCode("The preset's fields are read by reflection.")]
     private void OpenExport()
     {
         SceneRoot? root = m_window.Root;
@@ -1906,7 +1903,7 @@ public sealed class EditorApplication : IApplication, IDisposable
     }
 
     /// The import window over the main window, made the first time.
-    [RequiresUnreferencedCode("The importers' settings are read by reflection.")]
+    [RequiresUnreferencedCode("Reaches ImportWindow.ImportWindow and EditorApplication.TypeIcons, which reflect; see open question 6.")]
     private ImportWindow ImportWindowMade()
     {
         if (m_importWindow == null)
@@ -1927,7 +1924,7 @@ public sealed class EditorApplication : IApplication, IDisposable
 
     /// Build > Reimport...: the import window on the page's asset's file, into its group, with the
     /// settings it was imported with; said when it cannot be.
-    [RequiresUnreferencedCode("The importers' settings are read by reflection.")]
+    [RequiresUnreferencedCode("Reaches AssetImport.BeginReimport and ImportWindow.Review, which reflect; see open question 6.")]
     private void ReimportPage(EditorPage page)
     {
         AssetImport.Session? session = m_assetImport.BeginReimport(page.InstanceId,
@@ -1943,7 +1940,7 @@ public sealed class EditorApplication : IApplication, IDisposable
 
     /// Import... in a group's menu: files picked with the OS's dialog, imported into the group,
     /// found again by its key when the dialog answers (it may have gone meanwhile).
-    [RequiresUnreferencedCode("The importers' settings are read by reflection.")]
+    [RequiresUnreferencedCode("Reaches EditorApplication.ImportFiles, which reflects; see open question 6.")]
     private void PickFilesToImport(Group group)
     {
         IDialogService? dialogs = ShellDialogs();
@@ -1979,7 +1976,7 @@ public sealed class EditorApplication : IApplication, IDisposable
 
     /// Files dropped on the editor's windows this frame, handed to DropFiles. With no project they
     /// are let go.
-    [RequiresUnreferencedCode("The importers' settings are read by reflection.")]
+    [RequiresUnreferencedCode("Reaches EditorApplication.DropFiles, which reflects; see open question 6.")]
     private void ImportDroppedFiles(IShell shell)
     {
         List<DroppedFile> dropped = [];
@@ -2073,7 +2070,7 @@ public sealed class EditorApplication : IApplication, IDisposable
 
     /// The editor-wide actions this lifecycle can run. What a later layer brings (saving the layout,
     /// the dialogs, the profiler) is given no hook here, so its action stays out until it can run.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
+    [RequiresUnreferencedCode("Reaches EditorApplication.OpenProjectSettings, which reflects; see open question 6.")]
     private void RegisterActions()
     {
         EditorActionRegistry actions = m_context.Actions;
@@ -2230,7 +2227,6 @@ public sealed class EditorApplication : IApplication, IDisposable
 
     /// Window screenshots: last frame's written, missing windows failed, the user told, and the
     /// command line's timed shot, rebuild and exit.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     private void UpdateCaptures(IApplicationHost host, float dt)
     {
         // Recorded last frame: written once the GPU has run the copies; a window closed before it

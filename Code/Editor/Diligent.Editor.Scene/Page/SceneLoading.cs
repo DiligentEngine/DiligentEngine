@@ -19,7 +19,6 @@ public static class SceneLoading
 {
     /// Loads `instance` (a scene document) into `scene`. NotFound for a scene with no stream yet (a
     /// new scene); another error when the document does not read.
-    [RequiresUnreferencedCode("Reads a scene document's components by reflection.")]
     public static Result LoadEditorScene(EditorContext context, Instance instance,
         Diligent.Scenes.Scene scene)
     {
@@ -36,7 +35,6 @@ public static class SceneLoading
 
     /// Binds the scene's references on the async path, spawns any parked prefab instances from the
     /// source database, and binds what they brought.
-    [RequiresUnreferencedCode("Resolves a scene's references by reflection.")]
     public static void ResolveAll(EditorContext context, Diligent.Scenes.Scene scene)
     {
         ArgumentNullException.ThrowIfNull(context);

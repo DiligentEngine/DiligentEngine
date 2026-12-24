@@ -30,7 +30,6 @@ public sealed class ShownAssetScans
 
     /// Appends what `instance` shows to `outIds`, scanning it again only when it changed. With no
     /// project or no scanner wired, it shows nothing.
-    [RequiresUnreferencedCode("The reference scan reads a document's components by reflection.")]
     public void Collect(EditorContext? context, Instance instance, List<Guid> outIds)
     {
         ArgumentNullException.ThrowIfNull(instance);
@@ -62,7 +61,6 @@ public sealed class ShownAssetScans
     /// Whether the thumbnail waits for the cook: those of what it shows the cook has not made yet
     /// (none while a cook runs, which settles them) are asked for, since a thumbnail drawn now
     /// would miss them and stay so; it is drawn when the cook finishes.
-    [RequiresUnreferencedCode("The reference scan reads a document's components by reflection.")]
     public bool WaitForUncooked(EditorContext? context, Instance instance)
     {
         if (context == null)
@@ -95,7 +93,6 @@ public sealed class ShownAssetScans
     /// has not made yet: references only a product names (a terrain's splat weights), which no
     /// scan of the document finds and which appear only once the stage has bound it. Asked for as
     /// the shown assets are, and the thumbnail drawn when the cook finishes.
-    [RequiresUnreferencedCode("The reference scan reads a document's components by reflection.")]
     public bool WaitForRevealed(EditorContext? context, Instance instance, ResourceManager resources)
     {
         ArgumentNullException.ThrowIfNull(resources);

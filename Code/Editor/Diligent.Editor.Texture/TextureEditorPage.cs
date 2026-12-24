@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Diligent.Content;
 using Diligent.Core.Logging;
@@ -44,7 +43,7 @@ public sealed class TextureEditorPage : AssetObjectPage
     private PixelFormat m_sourceFormat = PixelFormat.RGBA8;
 
     /// It takes `services`.
-    [RequiresUnreferencedCode("Reads the asset's fields by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     public TextureEditorPage(EditorContext context, AssetPageServices services, Instance instance)
         : base(context, services, instance, typeof(TextureAsset), MarkupPath)
     {

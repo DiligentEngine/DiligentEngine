@@ -192,7 +192,6 @@ public sealed class ExportDialog
 
     /// The dialog over `body` (the markup's controls by id), editing `presets` (borrowed: it
     /// outlives the dialog). Null `body` makes a dialog that never opens.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     public ExportDialog(ExportPresetsController presets, ExportDialogSeams seams, Node? body)
     {
         ArgumentNullException.ThrowIfNull(presets);
@@ -302,7 +301,6 @@ public sealed class ExportDialog
 
     /// Opens it over `root`, the first preset selected; false with no
     /// markup or one open.
-    [RequiresUnreferencedCode("Reads the preset's fields by reflection.")]
     public bool Open(Node root)
     {
         if ((m_window == null) || m_window.IsOpen)
@@ -326,7 +324,6 @@ public sealed class ExportDialog
         }
     }
 
-    [RequiresUnreferencedCode("Reads the preset's fields by reflection.")]
     public void Select(int index)
     {
         // The one left is kept.
@@ -347,7 +344,6 @@ public sealed class ExportDialog
     }
 
     /// Adds a preset for the host's platform and selects it.
-    [RequiresUnreferencedCode("Reads the preset's fields by reflection.")]
     public void AddPreset()
     {
         ExportPreset fresh = new ExportPreset
@@ -362,7 +358,6 @@ public sealed class ExportDialog
         Select(index);
     }
 
-    [RequiresUnreferencedCode("Reads the preset's fields by reflection.")]
     public void DuplicateSelected()
     {
         int index = SelectedIndex;
@@ -379,7 +374,6 @@ public sealed class ExportDialog
     }
 
     /// Removes the selected preset once the user confirms (`confirmed` skips the question).
-    [RequiresUnreferencedCode("Reads the preset's fields by reflection.")]
     public void RemoveSelected(bool confirmed = false)
     {
         int index = SelectedIndex;
@@ -458,7 +452,6 @@ public sealed class ExportDialog
     /// Add Files: the editor's picker over the project's own files (not the folders the editor, a
     /// cook or an export writes); the one picked joins the extra files, named relative to the
     /// project, so the preset travels with it.
-    [RequiresUnreferencedCode("Reads the preset's fields by reflection.")]
     public void AddFiles()
     {
         int index = SelectedIndex;
@@ -477,7 +470,6 @@ public sealed class ExportDialog
     /// From Disk: the system's dialog, for a file the editor's picker does not list. One inside the
     /// project joins as Add Files' do; one outside it is refused, since a preset names what travels
     /// with the project.
-    [RequiresUnreferencedCode("Reads the preset's fields by reflection.")]
     public void AddFilesFromDisk()
     {
         int index = SelectedIndex;
@@ -511,7 +503,6 @@ public sealed class ExportDialog
     /// picker (not those of the folders the editor, a cook or an export writes), since the icon
     /// ships from the project; the keystore with the system's dialog, since a release keystore is
     /// kept outside the project as a rule, named relative to the project when it is inside it.
-    [RequiresUnreferencedCode("Reads the preset's fields by reflection.")]
     public void Browse(string row)
     {
         int index = SelectedIndex;
@@ -739,7 +730,6 @@ public sealed class ExportDialog
     }
 
     // The selected preset's rows, the card and the buttons.
-    [RequiresUnreferencedCode("Reads the preset's fields by reflection.")]
     private void Load()
     {
         if (m_grid != null)
@@ -909,7 +899,6 @@ public sealed class ExportDialog
     }
 
     // A display override's rows show only while the preset overrides it.
-    [RequiresUnreferencedCode("Reads the preset's fields by reflection.")]
     private void ShowOverrides(ExportPreset preset)
     {
         void Show(string path, bool shown)
@@ -956,7 +945,6 @@ public sealed class ExportDialog
     private uint NumberAt(string path) => (uint)System.Math.Max(0L, ChoiceAt(path));
 
     // The rows into the selected preset, then what shows it.
-    [RequiresUnreferencedCode("Reads the preset's fields by reflection.")]
     private void Store()
     {
         int index = SelectedIndex;
@@ -1076,7 +1064,6 @@ public sealed class ExportDialog
 
     /// Adds `files` the selected preset's extra files do not list yet, if it is still preset
     /// `index`.
-    [RequiresUnreferencedCode("Reads the preset's fields by reflection.")]
     private void AddExtraFiles(int index, List<string> files)
     {
         if ((SelectedIndex != index) || (files.Count == 0))
@@ -1107,7 +1094,6 @@ public sealed class ExportDialog
     }
 
     /// Sets preset `index`'s path row `row` to `value`, if it is still the one selected.
-    [RequiresUnreferencedCode("Reads the preset's fields by reflection.")]
     private void SetPath(int index, string row, string value)
     {
         if ((SelectedIndex != index) || (m_bag == null))

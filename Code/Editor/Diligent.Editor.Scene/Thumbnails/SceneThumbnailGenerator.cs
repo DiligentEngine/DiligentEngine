@@ -34,8 +34,6 @@ public sealed class SceneThumbnailGenerator : ISceneThumbnailGenerator
 
     public bool NeedsPrivateScene => true;
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A scene document's components are read by reflection; the editor is not trimmed.")]
     public ThumbnailStageStep Stage(Guid id, Diligent.Scenes.Scene scene,
         ResourceManager resources, ref ThumbnailFraming outFraming)
     {
@@ -125,8 +123,6 @@ public sealed class SceneThumbnailGenerator : ISceneThumbnailGenerator
         return (hash != 0) ? hash : 1;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The reference scan reads a document by reflection; the editor is not trimmed.")]
     public void Dependencies(Instance instance, List<Guid> outIds) =>
         m_scans.Collect(m_context, instance, outIds);
 

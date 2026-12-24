@@ -52,8 +52,7 @@ public static class EditorMain
     /// baked face.
     private const string EmbeddedFontPath = "Engine/Fonts/roboto/Roboto-Regular.ttf";
 
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The editor's parts read types by reflection; the editor is not trimmed.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches EditorApplication.EditorApplication, which reflects; see open question 6.")]
     public static int Run(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);

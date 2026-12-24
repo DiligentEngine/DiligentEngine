@@ -22,6 +22,7 @@ public static class ProjectOpenTools
     /// none creates the bare project. `answersDirectory` holds the user's answers on a project's MCP
     /// folders (McpFolders, the user's data folder): project_open lets the tools reach those the
     /// user approved; none when it is empty.
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches ProjectOpenTools.Open, which reflects; see open question 6.")]
     public static void Register(McpServer server, ProjectSession session, ProjectOwner owner,
         string dataRoot = "", string answersDirectory = "")
     {
@@ -131,6 +132,7 @@ public static class ProjectOpenTools
         return true;
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches ProjectOwner.Open, which reflects; see open question 6.")]
     private static bool Open(McpPathPolicy paths, string answers, ProjectSession session,
         ProjectOwner owner, JsonValue arguments, JsonValue outResult, out string outError)
     {

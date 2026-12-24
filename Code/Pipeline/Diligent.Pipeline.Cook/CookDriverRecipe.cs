@@ -40,8 +40,6 @@ public sealed partial class CookDriver
     ///
     /// Guarded against a read dependency CYCLE by depth rather than by a visited set, because the
     /// memo already collapses a diamond and only a real cycle can reach the limit.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Reads a product type's data version by reflection; see open question 6.")]
     private ulong ComputeRecipe(Instance instance, IAssetBuilder builder, PlannedScan scan,
         int depth)
     {
@@ -136,8 +134,6 @@ public sealed partial class CookDriver
     }
 
     /// The recipe of a read dependency, or nought when it is not something this build cooks.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Reads a product type's data version by reflection; see open question 6.")]
     private ulong RecipeOf(Guid read, int depth)
     {
         Instance? dep = m_sourceDb.GetInstance(read);
@@ -216,8 +212,6 @@ public sealed partial class CookDriver
     }
 
     /// How deep an item's read chain runs, which is the level it cooks at: nought reads first.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Reads assets through the serializable registry; see open question 6.")]
     private int ReadDepth(Guid source, AssetDependencies deps, Dictionary<Guid, int> levels,
         int depth)
     {

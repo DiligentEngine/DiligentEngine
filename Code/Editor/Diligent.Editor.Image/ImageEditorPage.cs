@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Diligent.Content;
 using Diligent.Core.Logging;
@@ -20,7 +19,7 @@ public sealed class ImageEditorPage : AssetObjectPage
     private readonly ImagePreview? m_preview;
 
     /// It takes `services`.
-    [RequiresUnreferencedCode("Reads the asset's fields by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     public ImageEditorPage(EditorContext context, AssetPageServices services, Instance instance)
         : base(context, services, instance, typeof(ImageAsset), MarkupPath)
     {

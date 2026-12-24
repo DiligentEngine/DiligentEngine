@@ -22,8 +22,6 @@ public static class SceneServices
 {
     /// Called by SceneEditor.Register beside the pages; `host` is kept by the import listener,
     /// which rebuilds the placed instances of a regenerated prefab in its scenes.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A scene's transcode and scan read its components by reflection; the editor is not trimmed.")]
     public static void Register(EditorContext context, IApplicationHost host)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -89,8 +87,6 @@ public static class SceneServices
     }
 
     /// The model's prefab, and every placed instance of it rebuilt when it already existed.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A prefab's rebuild reads a scene by reflection; the editor is not trimmed.")]
     private static void AfterPrefabGenerated(EditorContext context, IApplicationHost host,
         ModelPrefabResult generated)
     {

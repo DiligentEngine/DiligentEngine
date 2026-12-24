@@ -22,7 +22,7 @@ public static class ComponentFieldAccess
 {
     /// The reflected instance field of `owner` named `name` (case insensitive in its first letter,
     /// as the inspector's and the agents' keys are); null when there is none.
-    [RequiresUnreferencedCode("Finds a component's field by name.")]
+    [RequiresUnreferencedCode("Reaches Type.GetFields, which reflects; see open question 6.")]
     public static FieldInfo? FindField(Type? owner, string name)
     {
         if ((owner == null) || (name.Length == 0))
@@ -62,7 +62,6 @@ public static class ComponentFieldAccess
             && manager.SetComponentBoxed(entity, box);
 
     /// `field`'s value on the live component; null when there is no component or no such field.
-    [RequiresUnreferencedCode("Reads a component's field by reflection.")]
     public static object? Read(ComponentManagerBase? manager, EntityHandle entity, FieldInfo field)
     {
         ArgumentNullException.ThrowIfNull(field);
@@ -73,7 +72,6 @@ public static class ComponentFieldAccess
 
     /// `value` into `field` of the live component; false when there is no component, no such field,
     /// or the value is not of the field's type.
-    [RequiresUnreferencedCode("Writes a component's field by reflection.")]
     public static bool Write(ComponentManagerBase? manager, EntityHandle entity, FieldInfo field,
         object? value)
     {

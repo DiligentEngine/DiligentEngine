@@ -142,7 +142,7 @@ public abstract class AssetObjectPage : UIEditorPage
 
     /// The page over `instance`, an asset of `type` (or one derived from it), from the markup at
     /// `markupPath`. It takes `services`.
-    [RequiresUnreferencedCode("Reads the asset's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.FieldPropertySource, which reflects; see open question 6.")]
     protected AssetObjectPage(EditorContext context, AssetPageServices services, Instance instance,
         Type type, string markupPath)
     {

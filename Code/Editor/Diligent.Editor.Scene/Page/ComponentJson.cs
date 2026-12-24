@@ -33,6 +33,7 @@ public static class ComponentJson
 
     /// A behaviour value as JSON; an entity the scene holds by its guid, whether the value is a live
     /// instance's handle or an authored override's guid.
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches BehaviorValueJson.Of, which reflects; see open question 6.")]
     public static JsonValue BehaviorJson(BehaviorValue value, Diligent.Scenes.Scene scene)
     {
         ArgumentNullException.ThrowIfNull(scene);

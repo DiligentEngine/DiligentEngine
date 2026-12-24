@@ -76,7 +76,6 @@ public sealed class SceneSimulation
 
     /// Snapshots `scene` and runs it, `commands` locked; false when it runs already or the snapshot
     /// failed (said in the log).
-    [RequiresUnreferencedCode("A scene snapshot reads its components by reflection.")]
     public bool Start(Diligent.Scenes.Scene scene, EditorCommandStack commands)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -107,7 +106,6 @@ public sealed class SceneSimulation
 
     /// Builds the scene as it was when Simulate started into `into`, an empty scene (a save during
     /// Simulate writes that, not what the run changed). NotFound when not running.
-    [RequiresUnreferencedCode("A scene snapshot reads its components by reflection.")]
     public Result RestoreStartInto(Diligent.Scenes.Scene into)
     {
         if (!m_running || (m_snapshot == null))
@@ -137,7 +135,6 @@ public sealed class SceneSimulation
     /// Stops and restores the snapshot into `scene`, its resources resolved through `resources`
     /// (null: none), `commands` unlocked. The run's session ends last, after the scene's behaviours
     /// have stopped, taking down what they left on screen and playing.
-    [RequiresUnreferencedCode("A scene snapshot reads its components by reflection.")]
     public void Stop(Diligent.Scenes.Scene scene, EditorCommandStack commands,
         ResourceManager? resources)
     {

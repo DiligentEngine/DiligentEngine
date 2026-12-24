@@ -120,7 +120,7 @@ public sealed class SceneInspectorView
     /// The inspector over `edit`'s selection in `pane` (the markup's `inspector-icon`,
     /// `inspector-name`, `inspector-kind`, `inspector-search`, `inspector-add`, `inspector-grid`,
     /// `inspector-state`, `inspector-note`, by id). `edit` and `pane` are borrowed and outlive it.
-    [RequiresUnreferencedCode("The inspector reads its objects' fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches SceneInspectorView.Refresh, which reflects; see open question 6.")]
     public SceneInspectorView(SceneEditContext edit, SceneInspectorServices services, Node pane)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -234,7 +234,7 @@ public sealed class SceneInspectorView
     }
 
     /// Once a frame: built again when what it shows changed; else its values shown again.
-    [RequiresUnreferencedCode("The inspector reads its objects' fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.RefreshIfChanged, which reflects; see open question 6.")]
     public void Refresh()
     {
         bool readOnly = (m_services.Simulating != null) && m_services.Simulating();
@@ -296,7 +296,6 @@ public sealed class SceneInspectorView
     }
 
     /// Add Component's picker.
-    [RequiresUnreferencedCode("Reads a component type's attributes by reflection.")]
     public void OpenAddComponent()
     {
         if ((m_services.Pick == null) || (m_entities.Count == 0) || m_readOnly)
@@ -379,8 +378,6 @@ public sealed class SceneInspectorView
 
     /// Paste Component: the copied component onto every selected entity, one undo step; when one
     /// has that component already, asked first (it is overwritten). False: nothing to do.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A component type's attributes are read by reflection; the editor is not trimmed.")]
     public bool PasteComponent()
     {
         if (!CanPasteComponent)
@@ -678,9 +675,6 @@ public sealed class SceneInspectorView
 
     /// A component type's title: its [DisplayName], else its name without "Component", made
     /// readable.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A component type's attributes are read by reflection; the editor is not trimmed.")]
-    [RequiresUnreferencedCode("Reads a component type's attributes by reflection.")]
     private static string TitleOf(Type type)
     {
         DisplayNameAttribute? shown = type.GetCustomAttribute<DisplayNameAttribute>();
@@ -768,7 +762,7 @@ public sealed class SceneInspectorView
         m_entities.Clear();
     }
 
-    [RequiresUnreferencedCode("The inspector reads its objects' fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches SceneInspectorView.BuildTransform and SceneInspectorView.BuildComponents, which reflect; see open question 6.")]
     private void Build()
     {
         Clear();
@@ -854,7 +848,6 @@ public sealed class SceneInspectorView
         }
     }
 
-    [RequiresUnreferencedCode("Reads a component type's attributes by reflection.")]
     private void BuildHead()
     {
         Diligent.Scenes.Scene scene = m_edit.Scene;
@@ -931,7 +924,7 @@ public sealed class SceneInspectorView
         }
     }
 
-    [RequiresUnreferencedCode("The inspector reads a transform's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.FieldPropertySource, which reflects; see open question 6.")]
     private void BuildTransform()
     {
         // A copy of each entity's local transform is the source's object; an edit sets them back
@@ -964,7 +957,7 @@ public sealed class SceneInspectorView
         m_sections.Add(TransformKey, "Transform", m_transform);
     }
 
-    [RequiresUnreferencedCode("The inspector reads a transform's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.RefreshIfChanged, which reflects; see open question 6.")]
     private void PullTransforms()
     {
         Diligent.Scenes.Scene scene = m_edit.Scene;
@@ -992,7 +985,7 @@ public sealed class SceneInspectorView
         m_transform?.RefreshIfChanged();
     }
 
-    [RequiresUnreferencedCode("The inspector reads a component's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches FieldPropertySource.FieldPropertySource, which reflects; see open question 6.")]
     private void BuildComponents()
     {
         // Each component every selected entity has, in the scene's order of managers.
@@ -1058,7 +1051,7 @@ public sealed class SceneInspectorView
 
     // The scene's settings: a section per system's block, a block that can use a profile with the
     // profile's verbs over it.
-    [RequiresUnreferencedCode("The inspector reads a settings block's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches SceneSettingsSource.SceneSettingsSource, which reflects; see open question 6.")]
     private void BuildScene()
     {
         EditorContext? context = m_services.Context;
@@ -1137,6 +1130,7 @@ public sealed class SceneInspectorView
         }
     }
 
+    [RequiresUnreferencedCode("Reaches SceneSettingsSource.Refresh, which reflects; see open question 6.")]
     private void RefreshExtras()
     {
         foreach (SettingsSection section in m_settings)
@@ -1196,7 +1190,6 @@ public sealed class SceneInspectorView
         return found;
     }
 
-    [RequiresUnreferencedCode("Reads a component type's attributes by reflection.")]
     private void HeaderMenu(Menu menu, PropertyRow row)
     {
         ArgumentNullException.ThrowIfNull(menu);

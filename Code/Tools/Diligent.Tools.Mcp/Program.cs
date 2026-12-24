@@ -36,7 +36,7 @@ public static class Program
     // asks of its callers, so the suppression is here: this host is never trimmed (see open
     // question 6).
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "The tools read and write assets by reflection; the host is not trimmed.")]
+        Justification = "Reaches Program.Serve, which reflects; see open question 6. An entry point cannot carry the annotation, and this tool is not trimmed.")]
     public static int Main(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);
@@ -61,8 +61,7 @@ public static class Program
         }
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "The tools read and write assets through the serializable registry.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches EngineTools.Register and ProjectOpenTools.Register, which reflect; see open question 6.")]
     private static int Serve(string[] args, EditorLogBuffer logBuffer)
     {
         // The engine data root, whose Shaders the export cooks and a custom shader's cook

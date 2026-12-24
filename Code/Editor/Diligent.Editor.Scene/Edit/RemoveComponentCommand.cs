@@ -30,9 +30,9 @@ public sealed class RemoveComponentCommand : EditorCommand
     public override string TypeId => "remove_component";
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Snapshots a component's fields by reflection; the editor is not trimmed.")]
+        Justification = "Reaches Type.GetFields, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     [UnconditionalSuppressMessage("Trimming", "IL2080",
-        Justification = "Walks a component type's public fields; the editor is not trimmed.")]
+        Justification = "Reaches Type.GetFields, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool Execute()
     {
         EntityHandle e = m_ctx.Resolve(m_entity);
@@ -76,7 +76,7 @@ public sealed class RemoveComponentCommand : EditorCommand
     }
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Restores a component's fields by reflection; the editor is not trimmed.")]
+        Justification = "Reaches ComponentFieldAccess.FindField, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void Undo()
     {
         EntityHandle e = m_ctx.Resolve(m_entity);

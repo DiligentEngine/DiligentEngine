@@ -61,7 +61,7 @@ public sealed class ResourceRefServices
     /// type itself, a reference naming a source asset type), the project's names, the type icons,
     /// the asset picker over the project's sources (`open` shows the asset picker for a request;
     /// null: no pick), the context's open and reveal. `context` and `icons` outlive it.
-    [RequiresUnreferencedCode("Finds an asset type by the name a content instance carries.")]
+    [RequiresUnreferencedCode("Reaches EditorPageRegistry.ResolveType, which reflects; see open question 6.")]
     public static ResourceRefServices From(EditorContext context, EditorIcons icons,
         System.Action<AssetPickRequest>? open)
     {

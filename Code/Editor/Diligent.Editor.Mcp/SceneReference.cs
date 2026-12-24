@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using System.Text;
@@ -62,7 +61,7 @@ public sealed class SceneReference
     /// Generates both documents from the engine composition (every manager and settings system,
     /// every factory description) and `builders` (cooked form to asset type). Reads declarations
     /// only, so every host produces the same bytes for the same code.
-    [RequiresUnreferencedCode("Joins the recorded schema to the types' reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.ComponentsSection, SceneReference.SettingsSection and SceneReference.FormatSection among others, which reflect; see open question 6.")]
     public static SceneReference Generate(BuilderRegistry? builders)
     {
         SceneReference reference = new SceneReference();
@@ -127,7 +126,7 @@ public sealed class SceneReference
     /// docs://generated/SceneExample.scene.xml (application/xml) and
     /// docs://generated/SceneSchema.json (application/json), each read generating the reference from
     /// what is registered then. `builders` outlives the server.
-    [RequiresUnreferencedCode("Joins the recorded schema to the types' reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.Generate, which reflects; see open question 6.")]
     public static void RegisterResources(McpServer server, BuilderRegistry builders)
     {
         ArgumentNullException.ThrowIfNull(server);
@@ -151,7 +150,7 @@ public sealed class SceneReference
 
     /// component_schema: one component's or settings block's schema entry by name, from the
     /// reference generated for the call. `builders` outlives the server.
-    [RequiresUnreferencedCode("Joins the recorded schema to the types' reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.Generate, which reflects; see open question 6.")]
     public static void RegisterComponentSchemaTool(McpServer server, BuilderRegistry builders)
     {
         ArgumentNullException.ThrowIfNull(server);
@@ -193,7 +192,6 @@ public sealed class SceneReference
     /// (SourceAssetTypesFor), an id reference's its declared target itself, the asset type it names
     /// (a scene reference's scene documents), which nothing loads or builds. Nothing is added for a
     /// type that is no reference.
-    [RequiresUnreferencedCode("Reads a reference's target by reflection.")]
     public static void AssetTypesForReference(BuilderRegistry builders, Type referenceType,
         List<Type> outAssets, List<ResourceFactoryDesc>? descriptions = null)
     {
@@ -393,7 +391,7 @@ public sealed class SceneReference
     }
 
     /// The reflected instance field of `owner` stored under `key`; null when none.
-    [RequiresUnreferencedCode("Finds a field by its wire key.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches Type.GetFields, which reflects; see open question 6.")]
     private static FieldInfo? FindField(Type? owner, string key)
     {
         if ((owner == null) || (key.Length == 0))
@@ -414,7 +412,7 @@ public sealed class SceneReference
 
     /// Whether anything is known about `type`'s fields: a type with no reflected field says nothing
     /// about its children, so they are not "unreflected", just unknown.
-    [RequiresUnreferencedCode("Walks a type's fields by reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches Type.GetFields, which reflects; see open question 6.")]
     private static bool HasReflectedFields(Type? type)
     {
         if (type == null)
@@ -436,7 +434,7 @@ public sealed class SceneReference
     /// One recorded node as a schema field. `field` is its reflected twin (null for none);
     /// `valueType` the reflected type of the value (the field's type, or a list's element type for
     /// an element).
-    [RequiresUnreferencedCode("Joins the recorded schema to the types' reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.FindField and SceneReference.HasReflectedFields, which reflect; see open question 6.")]
     private static JsonValue FieldJsonOf(SchemaNode node, FieldInfo? field, Type? valueType,
         FieldContext ctx)
     {
@@ -589,7 +587,7 @@ public sealed class SceneReference
 
     /// `parent`'s children as the schema's `fields` array, each joined to `owner`'s reflected field
     /// of the same key (owner null: nothing known about this level).
-    [RequiresUnreferencedCode("Joins the recorded schema to the types' reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.FindField and SceneReference.HasReflectedFields, which reflect; see open question 6.")]
     private static JsonValue FieldsJsonOf(SchemaNode parent, Type? owner, FieldContext ctx)
     {
         JsonValue fields = JsonValue.MakeArray();
@@ -657,7 +655,7 @@ public sealed class SceneReference
         return root;
     }
 
-    [RequiresUnreferencedCode("Joins the recorded schema to the types' reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.FindField and SceneReference.HasReflectedFields, which reflect; see open question 6.")]
     private static JsonValue BodyFieldsJson(SchemaNode root, Type? owner, FieldContext ctx)
     {
         SchemaNode body = BodyOf(root, out int firstField);
@@ -804,7 +802,7 @@ public sealed class SceneReference
         }
     }
 
-    [RequiresUnreferencedCode("Joins the recorded schema to the types' reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.FieldJsonOf, which reflects; see open question 6.")]
     private static JsonValue FormatSection(SchemaNode stream)
     {
         JsonValue json = JsonValue.MakeObject();
@@ -949,7 +947,7 @@ public sealed class SceneReference
         return wrapped;
     }
 
-    [RequiresUnreferencedCode("Joins the recorded schema to the types' reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.BodyFieldsJson, which reflects; see open question 6.")]
     private static JsonValue ComponentsSection(Scene world, Example example, Joiner joiner)
     {
         JsonValue json = JsonValue.MakeArray();
@@ -988,7 +986,7 @@ public sealed class SceneReference
         return json;
     }
 
-    [RequiresUnreferencedCode("Joins the recorded schema to the types' reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.BodyFieldsJson, which reflects; see open question 6.")]
     private static JsonValue SettingsSection(Scene world, Joiner joiner)
     {
         JsonValue json = JsonValue.MakeArray();
@@ -1034,7 +1032,7 @@ public sealed class SceneReference
     /// `ScriptPropertyNames.TypeNames` table; there is no script surface here, and
     /// `BehaviorValueKind` is the list. The Beef's `authoredAs` line for an asset kind went with
     /// that table: nothing in this engine spells an asset override by a type name prefix.
-    [RequiresUnreferencedCode("Joins the recorded schema to the types' reflection.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches SceneReference.FieldsJsonOf, which reflects; see open question 6.")]
     private static JsonValue ScriptOverridesSection()
     {
         JsonValue json = JsonValue.MakeObject();
@@ -1195,7 +1193,6 @@ public sealed class SceneReference
 
         /// Null for a type that is no reference; `resolved` false when no builder in this composition
         /// produces the cooked form (the asset is then omitted).
-        [RequiresUnreferencedCode("Reads a reference's target by reflection.")]
         public JsonValue? RefJson(Type type, out bool resolved)
         {
             resolved = true;

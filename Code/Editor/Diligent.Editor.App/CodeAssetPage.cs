@@ -77,7 +77,7 @@ public abstract class CodeAssetPage : AssetObjectPage, ICodePage
 
     private float m_nextFileCheck = 1.0f;
 
-    [RequiresUnreferencedCode("Reads the asset's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     protected CodeAssetPage(EditorContext context, AssetPageServices services, Instance instance,
         Type type, string markupPath)
         : base(context, services, instance, type, markupPath)

@@ -62,8 +62,6 @@ public static class ExportDriver
     /// The seeds: the manifest's guid fields, the assets named by the settings of the plugins
     /// `plugins` loaded that the project enables on `platform` (none without a host), the Always
     /// Export instances and the members of the Always Export groups, deduplicated by guid.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Reads the plugins' settings types' fields by reflection.")]
     public static void CollectExportRoots(EditorProject project, PluginHost? plugins,
         string platform, List<ExportRoot> outRoots)
     {
@@ -146,8 +144,6 @@ public static class ExportDriver
     /// The roots of an export that does not prune, in a project with plugin content: every record
     /// of the project's own (Own), then the export roots, so all of the project's content ships and
     /// a plugin's only where something reaches it.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "Reads the plugins' settings types' fields by reflection.")]
     public static void ContentRoots(EditorProject project, PluginHost? plugins, string platform,
         List<ExportRoot> outRoots)
     {
@@ -235,8 +231,6 @@ public static class ExportDriver
 
     /// Plans the closure of `planRoots` and, when `cook`, cooks it; `outReachable` is the plan's
     /// reachable set either way.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "An export cooks through the serializable registry; see open question 6.")]
     public static Result CookReachable(EditorProject project, BuilderRegistry builders,
         ReadOnlySpan<Guid> planRoots, bool cook, bool rebuild, ExportStats stats,
         List<Guid> outReachable, ExportProgress? onProgress = null)
@@ -328,8 +322,6 @@ public static class ExportDriver
 
     /// Cooks every keyed variant's target database beside the host's, the invariant products
     /// carried forward; the desktop's host database already IS its variant.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "An export cooks through the serializable registry; see open question 6.")]
     public static Result CookVariantTargets(EditorProject project, BuilderRegistry builders,
         List<ContentVariant> variants, bool rebuild, ExportProgress? onProgress = null)
     {
@@ -377,8 +369,6 @@ public static class ExportDriver
     /// with a reachable set prunes and reports. `sceneStreams` pre-transcoded scene bytes by guid,
     /// null for verbatim. The project's custom shaders are recorded in `stats` for the shader pack
     /// step and staged without their HLSL unless `includeShaderSource`.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "An export reads and writes assets through the serializable registry; see open question 6.")]
     public static Result ExportContent(EditorProject project, string outDirectory,
         ExportStats stats, ExportProgress? onProgress, Dictionary<Guid, List<byte>>? sceneStreams,
         HashSet<Guid>? reachable, List<ExportRoot>? roots, PruningReport? outReport,
@@ -410,8 +400,6 @@ public static class ExportDriver
     }
 
     /// The whole project cooked, the variants cooked, and the content exported.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "An export cooks through the serializable registry; see open question 6.")]
     public static Result ExportProject(EditorProject project, string outDirectory,
         BuilderRegistry builders, bool rebuild, ExportStats? outStats = null,
         ExportProgress? onProgress = null, Dictionary<Guid, List<byte>>? sceneStreams = null,
@@ -563,8 +551,6 @@ public static class ExportDriver
     /// hand, the shader pack cooked from `dataRoot`, and the extra files staged. `contentOnly` stages what the game reads
     /// and no player: the content pak(s), player.xml and the shader pack (an Android app's assets,
     /// which its own build packs beside the player library).
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "An export cooks through the serializable registry; see open question 6.")]
     public static Result ExportOne(EditorProject project, ExportPreset preset,
         BuilderRegistry builders, string outRoot, string dataRoot,
         bool rebuild, ExportResult? outResult = null, ExportProgress? onProgress = null,
@@ -592,8 +578,6 @@ public static class ExportDriver
     }
 
     /// Every preset in turn; Ok only when all succeeded.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "An export cooks through the serializable registry; see open question 6.")]
     public static Result ExportAll(EditorProject project, List<ExportPreset> presets,
         BuilderRegistry builders, string outRoot, string dataRoot,
         bool rebuild, ExportProgress? onProgress = null, bool cook = true,
@@ -644,8 +628,6 @@ public static class ExportDriver
     }
 
     /// ExportContent's body, with the staging folder made and removed by its caller.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "An export reads and writes assets through the serializable registry; see open question 6.")]
     private static Result ExportContentStaged(EditorProject project, string outDirectory,
         string stagingDirectory, ExportStats stats, ExportProgress? onProgress,
         Dictionary<Guid, List<byte>>? sceneStreams, HashSet<Guid>? reachable,
@@ -840,8 +822,6 @@ public static class ExportDriver
     }
 
     /// ExportOne's body, filling `result` the caller copies out.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "An export cooks through the serializable registry; see open question 6.")]
     private static Result ExportOneInto(EditorProject project, ExportPreset preset,
         BuilderRegistry builders, string outRoot, string dataRoot,
         bool rebuild, ExportResult result, ExportProgress? onProgress, bool cook,

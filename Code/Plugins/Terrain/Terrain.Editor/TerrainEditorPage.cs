@@ -80,7 +80,7 @@ public sealed class TerrainEditorPage : AssetObjectPage
     private TerrainResource? m_shownProduct;
 
     /// It takes `services`.
-    [RequiresUnreferencedCode("Reads the asset's fields by reflection.")]
+    [RequiresUnreferencedCode("Reaches AssetObjectPage.AssetObjectPage, which reflects; see open question 6.")]
     public TerrainEditorPage(EditorContext context, AssetPageServices services,
         Instance instance)
         : base(context, services, instance, typeof(TerrainAsset), MarkupPath)
@@ -176,7 +176,6 @@ public sealed class TerrainEditorPage : AssetObjectPage
 
     /// New splat weights of `size` texels a side, made beside the terrain and given to it (one
     /// undo step for the terrain; the new asset stays). False when it has some already.
-    [RequiresUnreferencedCode("Writes a splatmap asset through the serializable registry.")]
     public bool CreateSplatWeights(int size)
     {
         // Made here, not by a stroke: the paint tool edits weights that exist, so no stroke ever
@@ -507,7 +506,6 @@ public sealed class TerrainEditorPage : AssetObjectPage
         }
     }
 
-    [RequiresUnreferencedCode("Writes a splatmap asset through the serializable registry.")]
     private ToolMenuButton? AddSplatButton()
     {
         // After the bar's own separator, as every page's own controls.

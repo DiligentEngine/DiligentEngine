@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 using Diligent.Content;
@@ -30,7 +29,6 @@ public static class ReflectedFields
     /// The fields' values: an asset as {guid, path} (null when unset), a list as an array, a text as
     /// text, a flag as a bool, a choice by its case's name, a count or a number as a number, a
     /// colour as [r, g, b, a].
-    [RequiresUnreferencedCode("Reads a settings record's fields by reflection.")]
     public static JsonValue ToJson(object record, IReadOnlyList<FieldAccessor> fields,
         ContentDatabase? db)
     {
@@ -114,7 +112,6 @@ public static class ReflectedFields
     /// behavior's BehaviorClass), every type `builders` make it from (a script's, a native
     /// behavior's), as the editor's reference picker reads it; otherwise, or with no builders, the
     /// type it names.
-    [RequiresUnreferencedCode("Reads the builders' source asset types by reflection.")]
     public static void AcceptedAssetTypes(BuilderRegistry? builders, string named,
         List<string> outNames)
     {
@@ -155,7 +152,6 @@ public static class ReflectedFields
 
     /// One argument per field, as reflection describes it; an asset setting's types as `builders`
     /// make what it names (AcceptedAssetTypes).
-    [RequiresUnreferencedCode("Reads a settings record's fields by reflection.")]
     public static void AddToSchema(SchemaBuilder schema, IReadOnlyList<FieldAccessor> fields,
         BuilderRegistry? builders = null)
     {
@@ -242,7 +238,6 @@ public static class ReflectedFields
     /// `db` and be of the setting's type (an asset list's entries once each), a count within its
     /// range, a number within its range when it has one, a colour three or four channels of 0 to 1, a
     /// choice one of its cases, a flag a bool. The changes, or false with the refusal.
-    [RequiresUnreferencedCode("Reads a settings record's fields by reflection.")]
     public static bool Check(JsonValue arguments, IReadOnlyList<FieldAccessor> fields,
         ContentDatabase? db, List<Change> outChanges, StringBuilder outError,
         BuilderRegistry? builders = null)
@@ -433,7 +428,6 @@ public static class ReflectedFields
     }
 
     /// Writes checked changes into `record`.
-    [RequiresUnreferencedCode("Writes a settings record's fields by reflection.")]
     public static void Apply(object record, IReadOnlyList<Change> changes)
     {
         ArgumentNullException.ThrowIfNull(record);

@@ -37,7 +37,7 @@ public sealed class SetComponentPropertyCommand : EditorCommand
     public override string TypeId => "set_component_property";
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Writes a component's field by reflection; the editor is not trimmed.")]
+        Justification = "Reaches SetComponentPropertyCommand.Resolve, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool Execute()
     {
         if (!Resolve(out ComponentManagerBase? manager, out EntityHandle e, out FieldInfo? field))
@@ -61,7 +61,7 @@ public sealed class SetComponentPropertyCommand : EditorCommand
     }
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Writes a component's field by reflection; the editor is not trimmed.")]
+        Justification = "Reaches SetComponentPropertyCommand.Resolve, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void Undo()
     {
         if (Resolve(out ComponentManagerBase? manager, out EntityHandle e, out FieldInfo? field))
@@ -84,8 +84,7 @@ public sealed class SetComponentPropertyCommand : EditorCommand
         return true;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Finds a component's field by name; the editor is not trimmed.")]
+    [RequiresUnreferencedCode("Reaches ComponentFieldAccess.FindField, which reflects; see open question 6.")]
     private bool Resolve(out ComponentManagerBase? outManager, out EntityHandle outEntity,
         out FieldInfo? outField)
     {

@@ -36,8 +36,6 @@ public sealed class ModelManifestThumbnailGenerator : ISceneThumbnailGenerator
 
     public bool NeedsPrivateScene => true;
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A model manifest asset is read by reflection; the editor is not trimmed.")]
     public ThumbnailStageStep Stage(Guid id, Diligent.Scenes.Scene scene,
         ResourceManager resources, ref ThumbnailFraming outFraming)
     {

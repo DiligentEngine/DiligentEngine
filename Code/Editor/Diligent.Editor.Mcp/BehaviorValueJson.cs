@@ -10,8 +10,7 @@ namespace Diligent.Editor.Mcp;
 /// scene that holds the entity names a live one (ComponentJson, in Editor.Scene).
 public static class BehaviorValueJson
 {
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A vector value's fields are walked by reflection; the editor is not trimmed.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches FieldJson.ValueJson, which reflects; see open question 6.")]
     public static JsonValue Of(BehaviorValue value) => value.Kind switch
     {
         BehaviorValueKind.None => JsonValue.MakeNull(),

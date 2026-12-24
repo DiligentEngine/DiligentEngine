@@ -46,6 +46,8 @@ public sealed class SetReferenceCommand : EditorCommand
 
     public override string TypeId => m_typeId;
 
+    [UnconditionalSuppressMessage("Trimming", "IL2026",
+        Justification = "Reaches SetReferenceCommand.Resolve, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override bool Execute()
     {
         if (!Resolve(out ComponentManagerBase? manager, out EntityHandle e, out FieldInfo? field))
@@ -75,6 +77,8 @@ public sealed class SetReferenceCommand : EditorCommand
         return Assign(manager, e, box, field, reference, m_new);
     }
 
+    [UnconditionalSuppressMessage("Trimming", "IL2026",
+        Justification = "Reaches SetReferenceCommand.Resolve, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public override void Undo()
     {
         if (!Resolve(out ComponentManagerBase? manager, out EntityHandle e, out FieldInfo? field))
@@ -89,12 +93,8 @@ public sealed class SetReferenceCommand : EditorCommand
         }
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads a reference's Id field by name; the editor is not trimmed.")]
     private static Result<Guid> IdOf(object? reference) => ReferenceShape.Id(reference);
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Writes a component's field by reflection; the editor is not trimmed.")]
     private bool Assign(ComponentManagerBase? manager, EntityHandle e, object box, FieldInfo field,
         object? reference, Guid id)
     {
@@ -107,8 +107,7 @@ public sealed class SetReferenceCommand : EditorCommand
         return ComponentFieldAccess.Store(manager, e, box);
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Finds a component's field by name; the editor is not trimmed.")]
+    [RequiresUnreferencedCode("Reaches ComponentFieldAccess.FindField, which reflects; see open question 6.")]
     private bool Resolve(out ComponentManagerBase? outManager, out EntityHandle outEntity,
         out FieldInfo? outField)
     {

@@ -111,7 +111,6 @@ public sealed class PrefabFlows
 
     /// A prefab asset from `entityId` and everything under it, the entity replaced by an instance,
     /// as one undo step.
-    [RequiresUnreferencedCode("A prefab's capture reads a scene's components by reflection.")]
     public void CreateFromEntity(Guid entityId)
     {
         EditorProject? project = Project;
@@ -170,8 +169,6 @@ public sealed class PrefabFlows
     }
 
     /// Asks, then writes the instance at `rootId` back to its prefab.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A prefab's capture reads a scene by reflection; the editor is not trimmed.")]
     public void Apply(Guid rootId)
     {
         EditorProject? project = Project;
@@ -203,7 +200,6 @@ public sealed class PrefabFlows
     /// overrides stay valid), then every instance everywhere rebuilds from it, this one too. One
     /// undo step: Undo writes the prefab as it was, rebuilds the other scenes' instances from it and
     /// puts this scene back.
-    [RequiresUnreferencedCode("A prefab's capture reads a scene's components by reflection.")]
     public void ApplyNow(Guid rootId)
     {
         EditorProject? project = Project;
@@ -266,8 +262,6 @@ public sealed class PrefabFlows
     }
 
     /// Asks, then discards the instance's overrides.
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A prefab's rebuild reads a scene by reflection; the editor is not trimmed.")]
     public void Revert(Guid rootId)
     {
         Diligent.Scenes.Scene scene = Scene;
@@ -285,7 +279,6 @@ public sealed class PrefabFlows
     }
 
     /// The instance respawned from the current template, its placement kept, as one undo step.
-    [RequiresUnreferencedCode("A prefab's rebuild reads a scene's components by reflection.")]
     public void RevertNow(Guid rootId)
     {
         EditorProject? project = Project;
@@ -326,8 +319,6 @@ public sealed class PrefabFlows
     }
 
     /// An instance of the prefab the picker gives, under `parent` (nil: the scene's root).
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A prefab's spawn reads a scene by reflection; the editor is not trimmed.")]
     public void PickAndSpawn(Guid parent)
     {
         if ((Project == null) || (m_services.PickAsset == null))
@@ -339,7 +330,6 @@ public sealed class PrefabFlows
     }
 
     /// An instance of prefab `prefabId` under `parent`; false, said, when it cannot be.
-    [RequiresUnreferencedCode("A prefab's spawn reads a scene's components by reflection.")]
     public bool Spawn(Guid prefabId, Guid parent)
     {
         EditorProject? project = Project;
@@ -371,7 +361,6 @@ public sealed class PrefabFlows
 
     /// The prefab `asset` was saved: its instances in every other open scene rebuild, their
     /// overrides kept (captured, respawned, applied again).
-    [RequiresUnreferencedCode("A prefab's rebuild reads a scene's components by reflection.")]
     public void RebuildOtherInstances(Instance asset)
     {
         ArgumentNullException.ThrowIfNull(asset);
@@ -407,7 +396,6 @@ public sealed class PrefabFlows
 
     /// An Apply undone or redone: the prefab written as `payload`, and the instances of the other
     /// open scenes rebuilt from it (this scene's own come back with its snapshot).
-    [RequiresUnreferencedCode("A prefab's rebuild reads a scene's components by reflection.")]
     private void RestorePrefab(Guid prefabId, List<byte> payload)
     {
         if (WritePrefab(prefabId, payload))
@@ -429,7 +417,6 @@ public sealed class PrefabFlows
     }
 
     /// Every open scene's instances of `prefabId` from `payload`, but `skip`'s.
-    [RequiresUnreferencedCode("A prefab's rebuild reads a scene's components by reflection.")]
     private void RebuildInstances(Guid prefabId, List<byte> payload,
         Diligent.Scenes.Scene? skip)
     {

@@ -21,8 +21,6 @@ public static class ProjectExportTool
     /// How many tools Register registers (part of EngineTools.EngineToolCount).
     public const int ToolCount = 1;
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "An export cooks through the serializable registry.")]
     public static void Register(McpServer server, ProjectSession session,
         IProjectOperations operations)
     {
@@ -40,8 +38,6 @@ public static class ProjectExportTool
                 Export(session, operations, paths, call, arguments, outResult, out outError));
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "An export cooks through the serializable registry.")]
     private static ToolOutcome Export(ProjectSession session, IProjectOperations operations,
         McpPathPolicy paths, ToolCall call, JsonValue arguments, JsonValue outResult,
         out string outError)

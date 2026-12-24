@@ -127,8 +127,6 @@ public sealed class SequenceDocument
 
     /// Reads the sequence asset `sequenceId` (its history let go); false when there is no such
     /// sequence.
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "Reads the asset through the serializable registry.")]
     public bool Load(Guid sequenceId)
     {
         Instance? instance = m_context.Project?.SourceDb.GetInstance(sequenceId);

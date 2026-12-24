@@ -100,7 +100,6 @@ public sealed class EditorAssetCreation
 
     /// `creator` writes a new asset into `group` (the creator's choice when null) and its page
     /// opens.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     public void CreateAndOpen(AssetCreator creator, Group? group = null, string name = "")
     {
         ArgumentNullException.ThrowIfNull(creator);
@@ -136,7 +135,6 @@ public sealed class EditorAssetCreation
     /// File &gt; New &lt;creator&gt;: an item per creator of the context's registry, in registration
     /// order, each creating and opening; a creator with a category goes in a submenu of that name
     /// (the categories after the plain items, by name). The menu bar's File menu leads with these.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     public void AddNewItems(Menu file) =>
         AddCreatorItems(file, m_services.Context!.Creators, false, (into, creator, inCategory) =>
             _ = into.AddItem(
@@ -148,7 +146,6 @@ public sealed class EditorAssetCreation
     /// What follows every creation, File &gt; New's and asset_create's alike: a first scene becomes
     /// the project's default, the assets view shows the new row, and a type a builder cooks is
     /// cooked so it is pickable at once.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     public void AfterCreate(AssetCreator creator, Instance instance)
     {
         ArgumentNullException.ThrowIfNull(creator);

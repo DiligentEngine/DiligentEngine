@@ -36,7 +36,7 @@ public static class Program
     // surface asks of its callers, so the attribute sits on the body it calls and the suppression
     // is here: this tool is never trimmed (see open question 6).
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A headless cook reads assets by reflection; the tool is not trimmed.")]
+        Justification = "Reaches Program.Cook, which reflects; see open question 6. An entry point cannot carry the annotation, and this tool is not trimmed.")]
     public static int Main(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);
@@ -100,8 +100,7 @@ public static class Program
 
     /// A cook reads and writes assets through the serializable registry, as the pipeline's own
     /// surface says; see open question 6.
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(
-        "A cook reads and writes assets through the serializable registry.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches ToolPlugins.ToolPlugins, which reflects; see open question 6.")]
     private static int Cook(string[] args, string projectDirectory, bool rebuild, bool dryRun,
         string targetId)
     {

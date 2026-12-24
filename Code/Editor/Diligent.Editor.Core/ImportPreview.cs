@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using Diligent.Core;
 using Diligent.GUI;
 using Diligent.Pipeline.Importer;
@@ -147,8 +146,7 @@ public sealed class ImportPreviewRegistry
 
     /// Find for the type of FULL name `typeFullName`, as an importer names the type it lists a file
     /// by; null when no type has the name.
-    [RequiresUnreferencedCode(
-        "Finds an asset type by the name an importer gives; see open question 6.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Reaches EditorPageRegistry.FindTypeByFullName, which reflects; see open question 6.")]
     public IImportPreviewFactory? FindByName(string typeFullName)
     {
         if (string.IsNullOrEmpty(typeFullName))

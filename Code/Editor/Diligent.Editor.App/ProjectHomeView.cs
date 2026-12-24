@@ -68,7 +68,6 @@ public sealed class ProjectHomeView
 
     /// Over `context`'s project, its frame `content` (the markup's: its parts by id); `cook`
     /// (nullable) says when the project's assets changed. Null `content` fills nothing.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     public ProjectHomeView(EditorContext context, EditorCookService? cook, Node? content)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -133,7 +132,6 @@ public sealed class ProjectHomeView
 
     /// Fills it again when something it shows changed (see the class comment), and shows the scene
     /// thumbnails that have become ready.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     public void Refresh()
     {
         ulong revision = (m_cook != null) ? m_cook.Revision : 0;
@@ -145,7 +143,6 @@ public sealed class ProjectHomeView
         ShowThumbnails();
     }
 
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     public void Rebuild()
     {
         m_changed = false;
@@ -257,7 +254,6 @@ public sealed class ProjectHomeView
     }
 
     /// The left column: the picture, the name, and the summary.
-    [RequiresUnreferencedCode("The editor's parts read types by reflection.")]
     private void Side(EditorProject project)
     {
         ProjectSettings settings = project.Settings;

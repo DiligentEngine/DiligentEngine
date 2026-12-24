@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 using Diligent.Content;
@@ -46,7 +45,6 @@ public sealed class InlineProjectOperations : IProjectOperations
     /// does. The player published, scene streams
     /// pre-transcoded over the full composition, the reachability scanner over the same scan
     /// asset_uses runs, then ExportOne with the cook folded in.
-    [RequiresUnreferencedCode("An export cooks through the serializable registry.")]
     public static OperationStep RunExport(ProjectSession session, BuilderRegistry builders,
         string dataRoot, ExportRequest request, ExportResult outResult,
         StringBuilder outError)
@@ -77,8 +75,6 @@ public sealed class InlineProjectOperations : IProjectOperations
         return OperationStep.Finished;
     }
 
-    [RequiresUnreferencedCode(
-        "A cook reads and writes assets through the serializable registry.")]
     public OperationStep Cook(ToolCall toolCall, bool force, ref CookOutcome outOutcome,
         StringBuilder outError)
     {
@@ -110,7 +106,8 @@ public sealed class InlineProjectOperations : IProjectOperations
         return OperationStep.Finished;
     }
 
-    [RequiresUnreferencedCode("An import records its options by reflection.")]
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
+        Justification = "Reaches ImportPaths.RecordImportSettings, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
     public OperationStep Import(ToolCall toolCall, ImportRequest request, ImportOutcome outOutcome,
         StringBuilder outError)
     {
@@ -210,7 +207,6 @@ public sealed class InlineProjectOperations : IProjectOperations
         return OperationStep.Finished;
     }
 
-    [RequiresUnreferencedCode("An export cooks through the serializable registry.")]
     public OperationStep Export(ToolCall toolCall, ExportRequest request, ExportResult outResult,
         StringBuilder outError) =>
         RunExport(m_session, m_builders, m_dataRoot, request, outResult,

@@ -31,8 +31,7 @@ public static class SceneMcpEditTools
 
     private const string EntityArgument = "the entity: its guid, its name, or a slash path";
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026",
-        Justification = "A scene's components are read and written by reflection; the editor is not trimmed.")]
+    [RequiresUnreferencedCode("Reaches SceneMcpEditTools.Create, SceneMcpEditTools.Update and SceneMcpEditTools.AddComponent among others, which reflect; see open question 6.")]
     public static void Register(McpServer server, EditorContext context)
     {
         ArgumentNullException.ThrowIfNull(server);
@@ -171,7 +170,7 @@ public static class SceneMcpEditTools
 
     // ---- the tools ----
 
-    [RequiresUnreferencedCode("A scene's components are read and written by reflection.")]
+    [RequiresUnreferencedCode("Reaches SceneMcpEditTools.Answer, which reflects; see open question 6.")]
     private static bool Create(EditorContext context, JsonValue arguments, JsonValue outResult,
         out string outError)
     {
@@ -212,7 +211,7 @@ public static class SceneMcpEditTools
         return Answer(context, page!, edit, id, outResult);
     }
 
-    [RequiresUnreferencedCode("A scene's components are read and written by reflection.")]
+    [RequiresUnreferencedCode("Reaches SceneMcpEditTools.Answer, which reflects; see open question 6.")]
     private static bool Update(EditorContext context, JsonValue arguments, JsonValue outResult,
         out string outError)
     {
@@ -280,7 +279,6 @@ public static class SceneMcpEditTools
         return Answer(context, page!, edit, id, outResult);
     }
 
-    [RequiresUnreferencedCode("A scene's components are read and written by reflection.")]
     private static bool Delete(EditorContext context, JsonValue arguments, JsonValue outResult,
         out string outError)
     {
@@ -304,7 +302,7 @@ public static class SceneMcpEditTools
         return true;
     }
 
-    [RequiresUnreferencedCode("A scene's components are read and written by reflection.")]
+    [RequiresUnreferencedCode("Reaches SceneMcpEditTools.Answer, which reflects; see open question 6.")]
     private static bool AddComponent(EditorContext context, JsonValue arguments,
         JsonValue outResult, out string outError)
     {
@@ -341,7 +339,7 @@ public static class SceneMcpEditTools
         return Answer(context, page!, edit, id, outResult);
     }
 
-    [RequiresUnreferencedCode("A scene's components are read and written by reflection.")]
+    [RequiresUnreferencedCode("Reaches SceneMcpEditTools.Answer, which reflects; see open question 6.")]
     private static bool RemoveComponent(EditorContext context, JsonValue arguments,
         JsonValue outResult, out string outError)
     {
@@ -373,7 +371,7 @@ public static class SceneMcpEditTools
         return Answer(context, page!, edit, id, outResult);
     }
 
-    [RequiresUnreferencedCode("A scene's components are read and written by reflection.")]
+    [RequiresUnreferencedCode("Reaches SceneMcpEditTools.Answer, which reflects; see open question 6.")]
     private static bool SpawnPrefab(EditorContext context, JsonValue arguments,
         JsonValue outResult, out string outError)
     {
@@ -431,7 +429,7 @@ public static class SceneMcpEditTools
         return Answer(context, page, edit, root, outResult);
     }
 
-    [RequiresUnreferencedCode("A scene's components are read and written by reflection.")]
+    [RequiresUnreferencedCode("Reaches SceneMcpEditTools.Answer, which reflects; see open question 6.")]
     private static bool AddBehavior(EditorContext context, JsonValue arguments,
         JsonValue outResult, out string outError)
     {
@@ -510,7 +508,7 @@ public static class SceneMcpEditTools
         return true;
     }
 
-    [RequiresUnreferencedCode("A scene's components are read and written by reflection.")]
+    [RequiresUnreferencedCode("Reaches SceneMcpEditTools.Answer, which reflects; see open question 6.")]
     private static bool SetBehavior(EditorContext context, JsonValue arguments,
         JsonValue outResult, out string outError)
     {
@@ -612,7 +610,7 @@ public static class SceneMcpEditTools
         return scenePage.EditContext;
     }
 
-    [RequiresUnreferencedCode("An entity's components are read by reflection.")]
+    [RequiresUnreferencedCode("Reaches SceneMcpTools.EntityJson, which reflects; see open question 6.")]
     private static bool Answer(EditorContext context, EditorPage page, SceneEditContext edit,
         Guid id, JsonValue outResult)
     {
