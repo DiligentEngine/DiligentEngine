@@ -100,6 +100,63 @@ public class ParticleEffectRefTests
         Assert.Same(resource, manager.Get(entity).AttachedResource);
     }
 
+    /// A game fires an effect by its path where something happens: it plays there on an entity
+    /// the manager pools, which goes back to the pool, inactive, once the effect has played out,
+    /// and plays the next one; two at once take two entities; a path that names no effect plays
+    /// nothing.
+    [Fact]
+    public void PlayAtPlaysAnEffectOnAPooledEntityUsedAgainOnceItHasPlayedOut()
+    {
+        using ParticleResourceFixture fixture =
+            new ParticleResourceFixture("scratch_engine_pfx_play_at");
+        ParticleEffectResource record = new ParticleEffectResource();
+        ParticleSystem system = record.Effect.AddSystem(64);
+        system.Emitter.Mode = EmissionMode.Burst;
+        system.Emitter.BurstCount = 8;
+        system.Emitter.Duration = 0.5f;
+        system.Emitter.Looping = false;
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(0.5f, 0.5f);
+        Diligent.Content.Instance spark = fixture.Database.RootGroup!.CreateInstance("spark",
+            "Particles.ParticleEffectResource")!;
+        Assert.True(spark.WriteObject(record).IsOk);
+
+        using Scene scene = new Scene();
+        ParticleEffectComponentManager manager =
+            scene.AddSystem<ParticleEffectComponentManager>();
+        manager.ResolveResources(fixture.Manager);
+
+        EntityHandle first = manager.PlayAt("spark", new Float3(1.0f, 2.0f, 3.0f));
+        Assert.True(first.IsAssigned);
+        scene.Update(0.25f);
+        Assert.Equal(2.0f, scene.GetWorldPosition(first).Y, 3);
+        Assert.True(manager.IsPlaying(first));
+
+        // Another while it plays: an entity of its own.
+        EntityHandle second = manager.PlayAt(spark.Id, new Float3(-1.0f, 0.0f, 0.0f));
+        Assert.True(second.IsAssigned);
+        Assert.NotEqual(first, second);
+
+        // Both play out and wait, inactive.
+        for (int i = 0; i < 8; i++)
+        {
+            scene.Update(0.25f);
+        }
+
+        Assert.Equal(2, manager.PooledIdleCount(spark.Id));
+        Assert.False(scene.IsActive(first));
+
+        // The next plays on one of them, where it is asked to.
+        EntityHandle third = manager.PlayAt("spark", new Float3(0.0f, 5.0f, 0.0f));
+        Assert.True((third == first) || (third == second));
+        Assert.True(scene.IsActive(third));
+        Assert.Equal(1, manager.PooledIdleCount(spark.Id));
+        scene.Update(0.25f);
+        Assert.Equal(5.0f, scene.GetWorldPosition(third).Y, 3);
+        Assert.True(manager.IsPlaying(third));
+
+        Assert.False(manager.PlayAt("missing", Float3.Zero).IsAssigned);
+    }
+
     /// An inactive entity never attaches and never emits, and deactivating FREEZES what is
     /// already alive rather than letting it decay.
     [Fact]

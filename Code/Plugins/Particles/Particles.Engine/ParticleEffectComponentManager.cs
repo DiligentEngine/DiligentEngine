@@ -48,6 +48,11 @@ public sealed class ParticleEffectComponentManager
     /// BORROWED: the scene outlives its systems.
     private Scene? m_scene;
 
+    /// PlayAt's pool: the entities playing an effect it started, and per effect those that have
+    /// played out and wait, inactive, to play it again.
+    private readonly List<Pooled> m_pooledPlaying = [];
+    private readonly Dictionary<Guid, List<EntityHandle>> m_pooledIdle = [];
+
     /// The particle renderer's dispatch id, set by the subsystem once it has registered it.
     private ushort m_billboardRendererId;
 
@@ -150,6 +155,79 @@ public sealed class ParticleEffectComponentManager
         instance.Play();
     }
 
+    /// Plays the effect asset `effect` once at `position`, turned by `rotation`, on an entity of a
+    /// pool this manager keeps: one that played the effect out is used again, so a game firing the
+    /// same burst many times makes its entities once. The entity goes back to the pool when the
+    /// effect has played out, so a looping one plays until Stop is called on the entity returned.
+    /// That entity is the pool's: move it while it plays, but do not keep it or destroy it.
+    /// Invalid when the scene has no resources to load the effect from.
+    public EntityHandle PlayAt(Guid effect, Float3 position, Quaternion rotation)
+    {
+        if ((m_scene == null) || (Resources == null) || (effect == Guid.Empty))
+        {
+            return EntityHandle.Invalid;
+        }
+
+        EntityHandle entity = EntityHandle.Invalid;
+        if (m_pooledIdle.TryGetValue(effect, out List<EntityHandle>? idle))
+        {
+            while ((idle.Count > 0) && !entity.IsAssigned)
+            {
+                EntityHandle candidate = idle[^1];
+                idle.RemoveAt(idle.Count - 1);
+                if (m_scene.IsValid(candidate) && Has(candidate))
+                {
+                    entity = candidate;
+                }
+            }
+        }
+
+        bool reused = entity.IsAssigned;
+        if (!reused)
+        {
+            entity = m_scene.CreateEntity("Particle Effect");
+            ref ParticleEffectComponent component = ref Add(entity);
+            component.EffectAsset = new Ref<ParticleEffectResource>(effect);
+            component.EffectAsset.Bind(Resources);
+        }
+
+        m_scene.SetLocalPosition(entity, position);
+        m_scene.SetLocalRotation(entity, rotation);
+        if (reused)
+        {
+            m_scene.SetActive(entity, true);
+            Restart(entity);
+        }
+
+        m_pooledPlaying.Add(new Pooled(entity, effect));
+        return entity;
+    }
+
+    public EntityHandle PlayAt(Guid effect, Float3 position) =>
+        PlayAt(effect, position, Quaternion.Identity);
+
+    /// PlayAt the effect at content path `path` ("Effects/Spark"). Invalid when the path names no
+    /// particle effect, which the manager says once.
+    public EntityHandle PlayAt(string path, Float3 position, Quaternion rotation)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        if (Resources == null)
+        {
+            return EntityHandle.Invalid;
+        }
+
+        return Resources.Find<ParticleEffectResource>(path).IsNull
+            ? EntityHandle.Invalid
+            : PlayAt(Resources.IdAt(path), position, rotation);
+    }
+
+    public EntityHandle PlayAt(string path, Float3 position) =>
+        PlayAt(path, position, Quaternion.Identity);
+
+    /// How many entities PlayAt keeps waiting to play `effect` again.
+    public int PooledIdleCount(Guid effect) =>
+        m_pooledIdle.TryGetValue(effect, out List<EntityHandle>? idle) ? idle.Count : 0;
+
     /// Freezes the whole simulation for this effect, live particles included. Distinct from
     /// Stop, which lets what is already alive run out.
     public void SetPaused(EntityHandle entity, bool paused)
@@ -222,8 +300,41 @@ public sealed class ParticleEffectComponentManager
 
             ForEachEdit((ref ParticleEffectComponent component, EntityHandle owner) =>
                 Simulate(ref component, owner, deltaTime));
+            ReturnPlayedOut();
         }
     }
+
+    /// PlayAt's entities whose effect has played out go back to the pool, inactive; one destroyed
+    /// from outside is forgotten.
+    private void ReturnPlayedOut()
+    {
+        for (int i = m_pooledPlaying.Count - 1; i >= 0; i--)
+        {
+            Pooled pooled = m_pooledPlaying[i];
+            if (!m_scene!.IsValid(pooled.Entity) || !Has(pooled.Entity))
+            {
+                m_pooledPlaying.RemoveAt(i);
+                continue;
+            }
+
+            if (IsPlaying(pooled.Entity))
+            {
+                continue;
+            }
+
+            m_scene.SetActive(pooled.Entity, false);
+            if (!m_pooledIdle.TryGetValue(pooled.Effect, out List<EntityHandle>? idle))
+            {
+                idle = [];
+                m_pooledIdle[pooled.Effect] = idle;
+            }
+
+            idle.Add(pooled.Entity);
+            m_pooledPlaying.RemoveAt(i);
+        }
+    }
+
+    private readonly record struct Pooled(EntityHandle Entity, Guid Effect);
 
     /// Packs each visible system's live particles into the snapshot. Called during this
     /// scene's extraction.
