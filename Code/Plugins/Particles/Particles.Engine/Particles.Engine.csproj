@@ -21,6 +21,7 @@
     <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
     <ProjectReference Include="..\..\..\Engine\Diligent.Engine.Scenes\Diligent.Engine.Scenes.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.Runtime\Diligent.Runtime.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.Sequencing\Diligent.Sequencing.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.Core.Generators\Diligent.Core.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
