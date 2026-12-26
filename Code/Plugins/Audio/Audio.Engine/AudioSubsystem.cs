@@ -34,8 +34,6 @@ public sealed class AudioSubsystem : Subsystem, ISceneObserver, IRunListener, ID
     /// (HoldWhilePlaying).
     private readonly List<(VoiceHandle Voice, ResourceHold Hold)> m_voiceHolds = [];
 
-    /// Warned once per content path, so a mistyped path does not flood the log.
-    private readonly HashSet<string> m_warnedPaths = [];
 
     private readonly List<RunEntry> m_runs = [];
     private readonly List<EndingRun> m_endingRuns = [];
@@ -814,74 +812,26 @@ public sealed class AudioSubsystem : Subsystem, ISceneObserver, IRunListener, ID
         }
     }
 
-    /// The path's product, sniffed by the instance's TYPE. Binding through the manager caches it
-    /// exactly as a component's reference does.
-    private void ResolveContentPath(ResourceManager resources, string path,
+    /// The path's product, a cue where the content makes one and a clip otherwise, found through
+    /// the manager, which says once what a path that finds nothing lacks.
+    private static void ResolveContentPath(ResourceManager resources, string path,
         out AudioClip? outClip, out SoundCue? outCue, out ResourceHandle? outHandle)
     {
         ArgumentNullException.ThrowIfNull(resources);
 
-        outHandle = null;
-        ResolveContentPath(resources, path, out outClip, out outCue);
-        if ((outClip == null) && (outCue == null))
-        {
-            return;
-        }
-
-        Content.Instance? instance = resources.Database.GetInstanceByPath(path);
-        if (instance != null)
-        {
-            outHandle = resources.FindHandle(instance.Id);
-        }
-    }
-
-    private void ResolveContentPath(ResourceManager resources, string path,
-        out AudioClip? outClip, out SoundCue? outCue)
-    {
         outClip = null;
         outCue = null;
-
-        Content.Instance? instance = resources.Database.GetInstanceByPath(path);
-        if (instance == null)
+        if (resources.Makes<SoundCue>(path))
         {
-            WarnPathOnce(path, "there is no content at this path");
+            Proxy<SoundCue> cue = resources.Find<SoundCue>(path);
+            outCue = cue.Get;
+            outHandle = cue.Handle;
             return;
         }
 
-        if (instance.TypeName.EndsWith("SoundCueSource", StringComparison.Ordinal))
-        {
-            outCue = resources.Bind<SoundCue>(instance.Id).Get;
-            if (outCue == null)
-            {
-                WarnPathOnce(path, "the sound cue would not load, so it may be uncooked");
-            }
-
-            return;
-        }
-
-        if (instance.TypeName.EndsWith("AudioClipSource", StringComparison.Ordinal))
-        {
-            outClip = resources.Bind<AudioClip>(instance.Id).Get;
-            if (outClip == null)
-            {
-                WarnPathOnce(path, "the audio clip would not load, so it may be uncooked");
-            }
-
-            return;
-        }
-
-        WarnPathOnce(path, "it is neither an audio clip nor a sound cue");
-    }
-
-    private void WarnPathOnce(string path, string reason)
-    {
-        if (!m_warnedPaths.Add(path))
-        {
-            return;
-        }
-
-        GlobalLogger.Log(LogLevel.Warning,
-            $"Audio: playing '{path}' was ignored because {reason}. Warned once for this path.");
+        Proxy<AudioClip> clip = resources.Find<AudioClip>(path);
+        outClip = clip.Get;
+        outHandle = clip.Handle;
     }
 
     private CueOneShotState CueState(SoundCue cue)
