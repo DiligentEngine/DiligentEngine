@@ -1709,6 +1709,14 @@ public class ScenePageTests
         Assert.Equal(asset.Id, panel.Document.SequenceId);
         Assert.Equal(bed.Crate, panel.CastEntity("Hero"));
 
+        // Opened another way (the picker, the browser, sequence_preview without a cast), the
+        // sequence takes the cast of the scene's component that plays it.
+        component.Sequence = new Diligent.Resource.Ref<SequenceResource>(asset.Id);
+        Assert.True(panel.LoadSequence(asset.Id));
+        Assert.Equal(Guid.Empty, panel.CastEntity("Hero"));
+        page.EditSequence(asset.Id, Guid.Empty);
+        Assert.Equal(bed.Crate, panel.CastEntity("Hero"));
+
         // A part and a track posing the crate at x 5: the sequence unsaved, never the scene.
         page.EditContext.EntitySelection.Set(bed.Crate);
         Assert.Equal(0, panel.AddPartForSelected());

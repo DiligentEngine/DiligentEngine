@@ -391,24 +391,46 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
             return;
         }
 
-        // The owner's sequence component gives the cast: each part's entity, or the owner itself.
+        m_sequence.RequestEditSequence(sequence, [.. CastFor(sequence, owner)]);
+    }
+
+    /// The cast a sequence component gives `sequence`: each part's entity, or the component's own
+    /// entity. The component on `owner` when one is named, otherwise the first in the scene that
+    /// plays `sequence`, so the panel shows the scene's cast however the sequence was opened.
+    private List<SequencePanelCast> CastFor(Guid sequence, Guid owner)
+    {
         List<SequencePanelCast> cast = [];
         SequenceComponentManager? components = m_scene?.GetSystem<SequenceComponentManager>();
-        EntityHandle handle = ((owner == Guid.Empty) || (m_scene == null))
-            ? EntityHandle.Invalid
-            : m_scene.FindEntity(owner);
+        if ((components == null) || (m_scene == null))
+        {
+            return cast;
+        }
+
+        EntityHandle handle = (owner == Guid.Empty) ? EntityHandle.Invalid : m_scene.FindEntity(owner);
+        if (!handle.IsAssigned)
+        {
+            components.ForEach((in SequenceComponent candidate, EntityHandle entity) =>
+            {
+                if (!handle.IsAssigned && (candidate.Sequence.Id == sequence))
+                {
+                    handle = entity;
+                }
+            });
+        }
+
         if ((ComponentFieldAccess.Box(components, handle) is SequenceComponent component)
             && (component.Cast != null))
         {
+            Guid self = m_scene.GetEntityId(handle);
             foreach (SequenceCastEntry entry in component.Cast)
             {
-                cast.Add(new SequencePanelCast(entry.Name,
-                    entry.Self ? owner : entry.Entity.Id));
+                cast.Add(new SequencePanelCast(entry.Name, entry.Self ? self : entry.Entity.Id));
             }
         }
 
-        m_sequence.RequestEditSequence(sequence, [.. cast]);
+        return cast;
     }
+
 
     public bool PreviewSequence(Guid sequence, ReadOnlySpan<string> parts,
         ReadOnlySpan<Guid> entities, float time, StringBuilder outError)
@@ -1368,7 +1390,7 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
                 {
                     if (picked != Guid.Empty)
                     {
-                        m_sequence.RequestEditSequence(picked, default);
+                        m_sequence.RequestEditSequence(picked, [.. CastFor(picked, Guid.Empty)]);
                     }
                 });
         }
@@ -1383,7 +1405,7 @@ public sealed class SceneEditorPage : UIEditorPage, ISceneEditorPage
             }
 
             SetSequencePanelShown(true);
-            m_sequence!.RequestEditSequence(opened.Id, default);
+            m_sequence!.RequestEditSequence(opened.Id, [.. CastFor(opened.Id, Guid.Empty)]);
             return true;
         });
 

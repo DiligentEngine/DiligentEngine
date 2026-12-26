@@ -71,8 +71,9 @@ public readonly struct SequencePanelCast
 /// The ruler (the sequence's markers), the dopesheet (key rows and section rows, by part) and the
 /// curve view share one time axis (SequenceSource). The inspector beside them shows the chosen
 /// track's fields (a section's clip, an event's name), and each edit there is one step of the
-/// sequence's history. The cast is the panel's own (Cast fills a part with the scene's selection),
-/// and scrubbing or playing poses the scene through the game's own play (SequencePreview), put back
+/// sequence's history. The cast is the panel's own: a sequence component's that plays the sequence,
+/// then the scene's one entity of a part's name, and Cast fills a part with the scene's selection;
+/// the bar names the parts nothing fills. Scrubbing or playing poses the scene through the game's own play (SequencePreview), put back
 /// when the preview stops; the preview stands down while the scene simulates. Track offers every
 /// registered kind (and a property track for each of the chosen part's animatable properties), so a
 /// kind a domain or a plugin adds is offered with no list to extend.
@@ -123,6 +124,7 @@ public sealed class SequencePanel
     private readonly ButtonBase? m_redo;
     private readonly ButtonBase? m_play;
     private readonly ButtonBase? m_cast;
+    private readonly Label? m_unfilled;
     private readonly ButtonBase? m_addTrack;
     private readonly ButtonBase? m_addSection;
     private readonly ButtonBase? m_addMarker;
@@ -209,6 +211,7 @@ public sealed class SequencePanel
         m_name = Find<Label>("seq-name");
         m_trackName = Find<Label>("seq-track-name");
         m_dirty = Find<Node>("seq-dirty");
+        m_unfilled = Find<Label>("seq-unfilled");
         m_empty = Find<Node>("seq-empty");
         m_body = Find<Node>("seq-body");
         m_length = Find<NumberField>("seq-length");
@@ -316,6 +319,7 @@ public sealed class SequencePanel
         }
 
         m_preview.ClearCast();
+        FillUnfilledByName();
         m_transport.Stop();
         MovePlayhead(0.0f);
         if (m_sheet != null)
@@ -346,7 +350,9 @@ public sealed class SequencePanel
                 m_preview.Bind(part.Name, part.Entity);
             }
 
+            FillUnfilledByName();
             Pose();
+            ShowBar();
         }
 
         if ((GuardUnsaved != null) && m_document.IsDirty
@@ -449,6 +455,52 @@ public sealed class SequencePanel
     }
 
     public Guid CastEntity(string name) => m_preview.BoundEntity(name);
+
+    /// The sequence's parts no entity of the scene fills, in the sequence's order.
+    public void UnfilledParts(List<string> outParts)
+    {
+        ArgumentNullException.ThrowIfNull(outParts);
+        outParts.Clear();
+        if (!m_document.HasSequence)
+        {
+            return;
+        }
+
+        foreach (SequenceBinding binding in m_document.Sequence.Bindings)
+        {
+            Guid entity = m_preview.BoundEntity(binding.Name);
+            if ((entity == Guid.Empty) || !m_scene.FindEntity(entity).IsAssigned)
+            {
+                outParts.Add(binding.Name);
+            }
+        }
+    }
+
+    // A part nothing filled takes the scene's one entity of its name, which is how a game that
+    // binds by name casts it. Two of that name fill nothing: which one is meant is the user's to say.
+    private void FillUnfilledByName()
+    {
+        List<string> unfilled = [];
+        UnfilledParts(unfilled);
+        foreach (string name in unfilled)
+        {
+            Guid only = Guid.Empty;
+            int found = 0;
+            m_scene.ForEachEntity(entity =>
+            {
+                if (m_scene.GetEntityName(entity) == name)
+                {
+                    only = m_scene.GetEntityId(entity);
+                    found++;
+                }
+            });
+
+            if (found == 1)
+            {
+                m_preview.Bind(name, only);
+            }
+        }
+    }
 
     // === The tracks ===
 
@@ -1071,6 +1123,16 @@ public sealed class SequencePanel
         if (m_dirty != null)
         {
             m_dirty.Displayed = m_document.IsDirty;
+        }
+
+        if (m_unfilled != null)
+        {
+            List<string> unfilled = [];
+            UnfilledParts(unfilled);
+            m_unfilled.Displayed = unfilled.Count > 0;
+            m_unfilled.Text = (unfilled.Count == 0)
+                ? string.Empty
+                : "No entity: " + string.Join(", ", unfilled);
         }
 
         if (m_empty != null)

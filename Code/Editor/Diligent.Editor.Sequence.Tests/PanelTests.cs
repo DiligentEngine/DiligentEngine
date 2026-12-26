@@ -85,6 +85,42 @@ public class PanelTests
         Assert.Empty(bed.SequenceNow.Tracks);
     }
 
+    /// A part nothing casts takes the scene's one entity of its name; one with no such entity, or
+    /// two, stays unfilled, and the bar names it.
+    [Fact]
+    public void AnUnfilledPartTakesTheOneEntityOfItsNameTheBarNamesThoseLeft()
+    {
+        using Bed bed = new Bed();
+        Assert.True(bed.View.LoadSequence(bed.SequenceId));
+        Label? unfilled = bed.Find<Label>("seq-unfilled");
+        Assert.NotNull(unfilled);
+        Assert.False(unfilled.Displayed);
+
+        EntityHandle twin = bed.Level.CreateEntity("Twin");
+        _ = bed.Level.CreateEntity("Twin");
+        bed.View.Document.Edit("parts", sequence =>
+        {
+            sequence.Bindings.Add(new SequenceBinding("Hero"));
+            sequence.Bindings.Add(new SequenceBinding("Mentor"));
+            sequence.Bindings.Add(new SequenceBinding("Twin"));
+        });
+
+        bed.View.RequestEditSequence(bed.SequenceId, default);
+        Assert.Equal(bed.Level.GetEntityId(bed.Hero), bed.View.CastEntity("Hero"));
+        List<string> parts = [];
+        bed.View.UnfilledParts(parts);
+        Assert.Equal(["Mentor", "Twin"], parts);
+        Assert.True(unfilled.Displayed);
+        Assert.Equal("No entity: Mentor, Twin", unfilled.Text);
+
+        Guid twinId = bed.Level.GetEntityId(twin);
+        bed.View.SelectedEntity = () => twinId;
+        bed.View.CastSelected("Twin");
+        bed.View.UnfilledParts(parts);
+        Assert.Equal(["Mentor"], parts);
+        Assert.Equal("No entity: Mentor", unfilled.Text);
+    }
+
     [Fact]
     public void ThePreviewPosesTheSceneAtThePlayheadAndPutsItBackItStandsDownWhileSimulating()
     {
