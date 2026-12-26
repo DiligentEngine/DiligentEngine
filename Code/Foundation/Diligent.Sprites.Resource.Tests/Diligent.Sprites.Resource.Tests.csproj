@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The sprite atlas as a cooked, referenceable resource: written to a database and bound. -->
+
+  <PropertyGroup>
+    <RootNamespace>Diligent.Sprites.Resource.Tests</RootNamespace>
+    <AssemblyName>Diligent.Sprites.Resource.Tests</AssemblyName>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-off" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Diligent.Sprites.Resource\Diligent.Sprites.Resource.csproj" />
+    <ProjectReference Include="..\Diligent.VFS\Diligent.VFS.csproj" />
+  </ItemGroup>
+
+</Project>

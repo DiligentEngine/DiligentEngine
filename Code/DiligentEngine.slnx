@@ -124,6 +124,8 @@
     <Project Path="Foundation/Diligent.Heightfield.Tests/Diligent.Heightfield.Tests.csproj" />
     <Project Path="Foundation/Diligent.Sprites/Diligent.Sprites.csproj" />
     <Project Path="Foundation/Diligent.Sprites.Tests/Diligent.Sprites.Tests.csproj" />
+    <Project Path="Foundation/Diligent.Sprites.Resource/Diligent.Sprites.Resource.csproj" />
+    <Project Path="Foundation/Diligent.Sprites.Resource.Tests/Diligent.Sprites.Resource.Tests.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Coverage/Diligent.Fonts.Coverage.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Coverage.Baker/Diligent.Fonts.Coverage.Baker.csproj" />
     <Project Path="Foundation/Diligent.Fonts.Coverage.Tests/Diligent.Fonts.Coverage.Tests.csproj" />
