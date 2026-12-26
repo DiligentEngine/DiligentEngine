@@ -17,6 +17,7 @@ public static class RenderScene
         _ = scene.AddSystem<InstancedMeshComponentManager>();
         _ = scene.AddSystem<InstanceMemberComponentManager>();
         _ = scene.AddSystem<SpriteComponentManager>();
+        _ = scene.AddSystem<SpriteAnimatorComponentManager>();
         _ = scene.AddSystem<DecalComponentManager>();
         _ = scene.AddSystem<CameraComponentManager>();
         _ = scene.AddSystem<LightComponentManager>();
