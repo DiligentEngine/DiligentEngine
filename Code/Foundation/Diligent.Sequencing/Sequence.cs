@@ -311,6 +311,9 @@ public static class SequenceTracks
     {
         Register<PropertySequenceTrack>();
         Register<EventSequenceTrack>();
+        Register<ShowHideSequenceTrack>();
+        Register<LookAtSequenceTrack>();
+        Register<ShakeSequenceTrack>();
         GlobalSerializableRegistry.Current.Register(KeptSequenceTrack.TypeId,
             () => new KeptSequenceTrack());
     }
