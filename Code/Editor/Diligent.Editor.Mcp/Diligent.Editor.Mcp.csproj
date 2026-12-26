@@ -40,6 +40,7 @@
     <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Importer\Diligent.Pipeline.Importer.csproj" />
     <ProjectReference Include="..\..\Pipeline\Diligent.Pipeline.Registration\Diligent.Pipeline.Registration.csproj" />
     <ProjectReference Include="..\..\Pipeline\Diligent.Sequencing.Pipeline\Diligent.Sequencing.Pipeline.csproj" />
+    <ProjectReference Include="..\..\Pipeline\Diligent.Sprites.Pipeline\Diligent.Sprites.Pipeline.csproj" />
     <ProjectReference Include="..\..\Pipeline\Diligent.Shaders.Pipeline\Diligent.Shaders.Pipeline.csproj" />
     <ProjectReference Include="..\Diligent.Editor.Project\Diligent.Editor.Project.csproj" />
   </ItemGroup>

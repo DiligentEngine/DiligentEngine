@@ -36,7 +36,7 @@ public static class EngineTools
     /// How many tools Register registers. A new engine tool bumps this DELIBERATELY, and a lost
     /// registration fails its test loudly. host_info and the stdio host's project_create and
     /// project_open are not in it: each host registers its own.
-    public const int EngineToolCount = 43;
+    public const int EngineToolCount = 45;
 
     /// The pipeline's types and builders must already be registered: the asset tools read the two
     /// registries. The operations are how THIS host runs the cook, import and export behind their
@@ -74,6 +74,7 @@ public static class EngineTools
         AssetRenameTool.Register(server, session, operations);
         AssetDataTools.Register(server, session);
         SequenceTools.Register(server, session);
+        SpriteAtlasTools.Register(server, session);
         AssetUsesTool.Register(server, session, builders);
         ProjectHealthTool.Register(server, session, builders, classes);
         LogTools.Register(server, logBuffer, paths.KnownIssues, session);
