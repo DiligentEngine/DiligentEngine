@@ -51,7 +51,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">cbbd7998-f86d-4f95-aa06-5f6f2f94d0be</string>
 				<array name="materials" count="2">
@@ -68,6 +68,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 	</array>

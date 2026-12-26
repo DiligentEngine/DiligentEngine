@@ -70,6 +70,10 @@ public sealed class MeshSceneFeederTests
         w.Check("a fade puts it in the masked category");
         Assert.Equal(RenderCategories.Masked,
             w.Retained.Batch(w.Retained.BatchOf(w.Feeder.ObjectOf(parent))).Category);
+        w.Meshes.Edit(loose).CastShadows = false;
+        w.Check("a shadow turned off takes it out of the casters");
+        w.Meshes.Edit(loose).CastShadows = true;
+        w.Check("and back on");
 
         w.Stage.SetActive(parent, false);
         w.Check("an ancestor hidden hides its subtree");
@@ -641,6 +645,8 @@ public sealed class MeshSceneFeederTests
                 Assert.True(IsNear(record.World.M[3][1], item.World.M[3][1]), $"{step}: world y");
                 Assert.True(IsNear(record.Tint.R, item.Color.R), $"{step}: tint red");
                 Assert.True(IsNear(record.Tint.G, item.Color.G), $"{step}: tint green");
+                Assert.True((Retained.Casters[(int)handle.Index] != 0) == item.CastShadows,
+                    $"{step}: shadow casting");
             }
 
             // Nothing more visible than extraction draws.

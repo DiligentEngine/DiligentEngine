@@ -15198,7 +15198,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -15215,6 +15215,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15223,7 +15224,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15239,6 +15240,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15247,7 +15249,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15263,6 +15265,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15271,7 +15274,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15287,6 +15290,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15295,7 +15299,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15311,6 +15315,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15319,7 +15324,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15335,6 +15340,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15343,7 +15349,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15359,6 +15365,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15367,7 +15374,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15383,6 +15390,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15391,7 +15399,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15407,6 +15415,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15415,7 +15424,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15431,6 +15440,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15439,7 +15449,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15455,6 +15465,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15463,7 +15474,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -15480,6 +15491,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15488,7 +15500,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15504,6 +15516,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15512,7 +15525,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15528,6 +15541,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15536,7 +15550,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15552,6 +15566,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15560,7 +15575,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15576,6 +15591,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15584,7 +15600,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15600,6 +15616,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15608,7 +15625,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -15625,6 +15642,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15633,7 +15651,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15649,6 +15667,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15657,7 +15676,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15673,6 +15692,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15681,7 +15701,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15697,6 +15717,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15705,7 +15726,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15721,6 +15742,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15729,7 +15751,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -15746,6 +15768,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15754,7 +15777,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15770,6 +15793,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15778,7 +15802,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15794,6 +15818,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15802,7 +15827,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15818,6 +15843,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15826,7 +15852,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15842,6 +15868,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15850,7 +15877,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15866,6 +15893,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15874,7 +15902,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -15891,6 +15919,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15899,7 +15928,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15915,6 +15944,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15923,7 +15953,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15939,6 +15969,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15947,7 +15978,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15963,6 +15994,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15971,7 +16003,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -15987,6 +16019,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -15995,7 +16028,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -16012,6 +16045,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16020,7 +16054,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16036,6 +16070,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16044,7 +16079,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16060,6 +16095,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16068,7 +16104,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16084,6 +16120,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16092,7 +16129,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16108,6 +16145,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16116,7 +16154,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16132,6 +16170,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16140,7 +16179,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -16157,6 +16196,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16165,7 +16205,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16181,6 +16221,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16189,7 +16230,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16205,6 +16246,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16213,7 +16255,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16229,6 +16271,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16237,7 +16280,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16253,6 +16296,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16261,7 +16305,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -16278,6 +16322,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16286,7 +16331,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16302,6 +16347,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16310,7 +16356,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16326,6 +16372,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16334,7 +16381,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16350,6 +16397,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16358,7 +16406,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16374,6 +16422,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16382,7 +16431,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16398,6 +16447,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16406,7 +16456,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -16423,6 +16473,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16431,7 +16482,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16447,6 +16498,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16455,7 +16507,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16471,6 +16523,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16479,7 +16532,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16495,6 +16548,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16503,7 +16557,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16519,6 +16573,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16527,7 +16582,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -16544,6 +16599,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16552,7 +16608,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16568,6 +16624,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16576,7 +16633,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16592,6 +16649,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16600,7 +16658,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16616,6 +16674,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16624,7 +16683,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16640,6 +16699,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16648,7 +16708,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16664,6 +16724,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16672,7 +16733,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -16689,6 +16750,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16697,7 +16759,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16713,6 +16775,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16721,7 +16784,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16737,6 +16800,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16745,7 +16809,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16761,6 +16825,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16769,7 +16834,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -16785,6 +16850,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16793,7 +16859,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -16810,6 +16876,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16818,7 +16885,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -16835,6 +16902,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16843,7 +16911,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -16860,6 +16928,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16868,7 +16937,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -16885,6 +16954,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16893,7 +16963,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -16910,6 +16980,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16918,7 +16989,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -16935,6 +17006,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16943,7 +17015,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -16960,6 +17032,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16968,7 +17041,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -16985,6 +17058,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -16993,7 +17067,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -17010,6 +17084,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17018,7 +17093,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -17035,6 +17110,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17043,7 +17119,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -17060,6 +17136,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17068,7 +17145,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -17085,6 +17162,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17093,7 +17171,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17109,6 +17187,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17117,7 +17196,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17133,6 +17212,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17141,7 +17221,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17157,6 +17237,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17165,7 +17246,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17181,6 +17262,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17189,7 +17271,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17205,6 +17287,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17213,7 +17296,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -17230,6 +17313,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17238,7 +17322,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17254,6 +17338,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17262,7 +17347,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17278,6 +17363,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17286,7 +17372,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17302,6 +17388,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17310,7 +17397,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17326,6 +17413,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17334,7 +17422,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -17351,6 +17439,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17359,7 +17448,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17375,6 +17464,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17383,7 +17473,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17399,6 +17489,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17407,7 +17498,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17423,6 +17514,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17431,7 +17523,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17447,6 +17539,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17455,7 +17548,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17471,6 +17564,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17479,7 +17573,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -17496,6 +17590,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17504,7 +17599,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17520,6 +17615,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17528,7 +17624,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17544,6 +17640,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17552,7 +17649,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17568,6 +17665,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17576,7 +17674,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17592,6 +17690,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17600,7 +17699,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -17617,6 +17716,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17625,7 +17725,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17641,6 +17741,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17649,7 +17750,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17665,6 +17766,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17673,7 +17775,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17689,6 +17791,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17697,7 +17800,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17713,6 +17816,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17721,7 +17825,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17737,6 +17841,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17745,7 +17850,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -17762,6 +17867,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17770,7 +17876,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17786,6 +17892,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17794,7 +17901,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17810,6 +17917,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17818,7 +17926,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17834,6 +17942,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17842,7 +17951,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17858,6 +17967,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17866,7 +17976,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -17883,6 +17993,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17891,7 +18002,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17907,6 +18018,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17915,7 +18027,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17931,6 +18043,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17939,7 +18052,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17955,6 +18068,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17963,7 +18077,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -17979,6 +18093,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -17987,7 +18102,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -18003,6 +18118,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18011,7 +18127,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -18028,6 +18144,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18036,7 +18153,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -18052,6 +18169,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18060,7 +18178,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -18076,6 +18194,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18084,7 +18203,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -18100,6 +18219,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18108,7 +18228,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -18124,6 +18244,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18132,7 +18253,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">f17fdf81-bb9f-4bb6-ad76-a1340130cf71</string>
 				<array name="materials" count="2">
@@ -18149,6 +18270,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18157,7 +18279,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -18173,6 +18295,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18181,7 +18304,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -18197,6 +18320,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18205,7 +18329,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -18221,6 +18345,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18229,7 +18354,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -18245,6 +18370,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18253,7 +18379,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -18269,6 +18395,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18277,7 +18404,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -18293,6 +18420,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18301,7 +18429,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -18317,6 +18445,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18325,7 +18454,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -18341,6 +18470,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18349,7 +18479,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -18365,6 +18495,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18373,7 +18504,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">235bcbbe-a7c3-447a-9bd8-02c9e7b84ef6</string>
 				<array name="materials" count="1">
@@ -18389,6 +18520,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18397,7 +18529,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18414,6 +18546,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18422,7 +18555,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18439,6 +18572,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18447,7 +18581,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18464,6 +18598,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18472,7 +18607,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18489,6 +18624,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18497,7 +18633,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18514,6 +18650,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18522,7 +18659,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18539,6 +18676,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18547,7 +18685,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">019ebe4f-fae9-4ede-868a-706c488d2c7c</string>
 				<array name="materials" count="1">
@@ -18563,6 +18701,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18571,7 +18710,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18588,6 +18727,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18596,7 +18736,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18613,6 +18753,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18621,7 +18762,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18638,6 +18779,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18646,7 +18788,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18663,6 +18805,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18671,7 +18814,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18688,6 +18831,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18696,7 +18840,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">3813e7fd-6501-48bc-b705-a0a976f76267</string>
 				<array name="materials" count="2">
@@ -18713,6 +18857,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18721,7 +18866,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">3813e7fd-6501-48bc-b705-a0a976f76267</string>
 				<array name="materials" count="2">
@@ -18738,6 +18883,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18746,7 +18892,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18763,6 +18909,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18771,7 +18918,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18788,6 +18935,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18796,7 +18944,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18813,6 +18961,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18821,7 +18970,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18838,6 +18987,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18846,7 +18996,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18863,6 +19013,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18871,7 +19022,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18888,6 +19039,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18896,7 +19048,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18913,6 +19065,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18921,7 +19074,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18938,6 +19091,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18946,7 +19100,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18963,6 +19117,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18971,7 +19126,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -18988,6 +19143,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -18996,7 +19152,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19013,6 +19169,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19021,7 +19178,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19038,6 +19195,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19046,7 +19204,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">3813e7fd-6501-48bc-b705-a0a976f76267</string>
 				<array name="materials" count="2">
@@ -19063,6 +19221,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19071,7 +19230,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">3813e7fd-6501-48bc-b705-a0a976f76267</string>
 				<array name="materials" count="2">
@@ -19088,6 +19247,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19096,7 +19256,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19113,6 +19273,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19121,7 +19282,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19138,6 +19299,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19146,7 +19308,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19163,6 +19325,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19171,7 +19334,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19188,6 +19351,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19196,7 +19360,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19213,6 +19377,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19221,7 +19386,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19238,6 +19403,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19246,7 +19412,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19263,6 +19429,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19271,7 +19438,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19288,6 +19455,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19296,7 +19464,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19313,6 +19481,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19321,7 +19490,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19338,6 +19507,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19346,7 +19516,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19363,6 +19533,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19371,7 +19542,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19388,6 +19559,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19396,7 +19568,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19413,6 +19585,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19421,7 +19594,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19438,6 +19611,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19446,7 +19620,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19463,6 +19637,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19471,7 +19646,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19488,6 +19663,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19496,7 +19672,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19513,6 +19689,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19521,7 +19698,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19538,6 +19715,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19546,7 +19724,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19563,6 +19741,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19571,7 +19750,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">31388fd4-6cd2-4bb9-82d6-e5d33721add1</string>
 				<array name="materials" count="2">
@@ -19588,6 +19767,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19596,7 +19776,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -19613,6 +19793,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19621,7 +19802,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -19638,6 +19819,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19646,7 +19828,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -19663,6 +19845,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19671,7 +19854,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">0ec7b145-bfe3-44ad-a2bf-9c7a19328307</string>
 				<array name="materials" count="2">
@@ -19688,6 +19871,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19696,7 +19880,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">0ec7b145-bfe3-44ad-a2bf-9c7a19328307</string>
 				<array name="materials" count="2">
@@ -19713,6 +19897,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19721,7 +19906,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -19738,6 +19923,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19746,7 +19932,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -19763,6 +19949,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19771,7 +19958,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">0ec7b145-bfe3-44ad-a2bf-9c7a19328307</string>
 				<array name="materials" count="2">
@@ -19788,6 +19975,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19796,7 +19984,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -19813,6 +20001,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19821,7 +20010,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -19838,6 +20027,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19846,7 +20036,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">0ec7b145-bfe3-44ad-a2bf-9c7a19328307</string>
 				<array name="materials" count="2">
@@ -19863,6 +20053,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19871,7 +20062,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -19888,6 +20079,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19896,7 +20088,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -19913,6 +20105,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19921,7 +20114,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -19938,6 +20131,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19946,7 +20140,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -19963,6 +20157,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19971,7 +20166,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">0ec7b145-bfe3-44ad-a2bf-9c7a19328307</string>
 				<array name="materials" count="2">
@@ -19988,6 +20183,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -19996,7 +20192,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">0ec7b145-bfe3-44ad-a2bf-9c7a19328307</string>
 				<array name="materials" count="2">
@@ -20013,6 +20209,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20021,7 +20218,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20038,6 +20235,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20046,7 +20244,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20063,6 +20261,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20071,7 +20270,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">0ec7b145-bfe3-44ad-a2bf-9c7a19328307</string>
 				<array name="materials" count="2">
@@ -20088,6 +20287,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20096,7 +20296,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20113,6 +20313,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20121,7 +20322,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20138,6 +20339,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20146,7 +20348,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">0ec7b145-bfe3-44ad-a2bf-9c7a19328307</string>
 				<array name="materials" count="2">
@@ -20163,6 +20365,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20171,7 +20374,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20188,6 +20391,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20196,7 +20400,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20213,6 +20417,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20221,7 +20426,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20238,6 +20443,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20246,7 +20452,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20263,6 +20469,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20271,7 +20478,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20288,6 +20495,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20296,7 +20504,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">0ec7b145-bfe3-44ad-a2bf-9c7a19328307</string>
 				<array name="materials" count="2">
@@ -20313,6 +20521,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20321,7 +20530,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">0ec7b145-bfe3-44ad-a2bf-9c7a19328307</string>
 				<array name="materials" count="2">
@@ -20338,6 +20547,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20346,7 +20556,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20363,6 +20573,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20371,7 +20582,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20388,6 +20599,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20396,7 +20608,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">0ec7b145-bfe3-44ad-a2bf-9c7a19328307</string>
 				<array name="materials" count="2">
@@ -20413,6 +20625,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20421,7 +20634,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20438,6 +20651,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20446,7 +20660,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20463,6 +20677,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20471,7 +20686,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">0ec7b145-bfe3-44ad-a2bf-9c7a19328307</string>
 				<array name="materials" count="2">
@@ -20488,6 +20703,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20496,7 +20712,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20513,6 +20729,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20521,7 +20738,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20538,6 +20755,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20546,7 +20764,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20563,6 +20781,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20571,7 +20790,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20588,6 +20807,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20596,7 +20816,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20613,6 +20833,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20621,7 +20842,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20638,6 +20859,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20646,7 +20868,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">0ec7b145-bfe3-44ad-a2bf-9c7a19328307</string>
 				<array name="materials" count="2">
@@ -20663,6 +20885,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20671,7 +20894,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">0ec7b145-bfe3-44ad-a2bf-9c7a19328307</string>
 				<array name="materials" count="2">
@@ -20688,6 +20911,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20696,7 +20920,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20713,6 +20937,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20721,7 +20946,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">0ec7b145-bfe3-44ad-a2bf-9c7a19328307</string>
 				<array name="materials" count="2">
@@ -20738,6 +20963,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20746,7 +20972,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20763,6 +20989,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20771,7 +20998,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20788,6 +21015,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20796,7 +21024,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">0ec7b145-bfe3-44ad-a2bf-9c7a19328307</string>
 				<array name="materials" count="2">
@@ -20813,6 +21041,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20821,7 +21050,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20838,6 +21067,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20846,7 +21076,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20863,6 +21093,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20871,7 +21102,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">336a7659-db64-4a81-9236-6e8bb5bd4524</string>
 				<array name="materials" count="2">
@@ -20888,6 +21119,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20896,7 +21128,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">3813e7fd-6501-48bc-b705-a0a976f76267</string>
 				<array name="materials" count="2">
@@ -20913,6 +21145,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20921,7 +21154,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">3813e7fd-6501-48bc-b705-a0a976f76267</string>
 				<array name="materials" count="2">
@@ -20938,6 +21171,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20946,7 +21180,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">cb467cea-a825-4668-9c19-d7bf0e921b0d</string>
 				<array name="materials" count="2">
@@ -20963,6 +21197,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20971,7 +21206,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">cb467cea-a825-4668-9c19-d7bf0e921b0d</string>
 				<array name="materials" count="2">
@@ -20988,6 +21223,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -20996,7 +21232,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">cb467cea-a825-4668-9c19-d7bf0e921b0d</string>
 				<array name="materials" count="2">
@@ -21013,6 +21249,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -21021,7 +21258,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">cb467cea-a825-4668-9c19-d7bf0e921b0d</string>
 				<array name="materials" count="2">
@@ -21038,6 +21275,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -21046,7 +21284,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">4e626ca9-b086-46d6-8b41-eeecf0104e50</string>
 				<array name="materials" count="2">
@@ -21063,6 +21301,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -21071,7 +21310,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">4e626ca9-b086-46d6-8b41-eeecf0104e50</string>
 				<array name="materials" count="2">
@@ -21088,6 +21327,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -21096,7 +21336,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">4e626ca9-b086-46d6-8b41-eeecf0104e50</string>
 				<array name="materials" count="2">
@@ -21113,6 +21353,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -21121,7 +21362,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">e422251f-eef4-4ba1-830b-d5dcaa6752a3</string>
 				<array name="materials" count="1">
@@ -21137,6 +21378,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>
@@ -21145,7 +21387,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">4838001395392124604</u64>
-					<u32 name="version">5</u32>
+					<u32 name="version">6</u32>
 				</array>
 				<string name="mesh">dc4cff5a-55f0-41ba-828f-a2ee22392c25</string>
 				<array name="materials" count="2">
@@ -21162,6 +21404,7 @@
 				<f32 name="fade">0</f32>
 				<f32 name="lodBias">0</f32>
 				<i32 name="forceLod">-1</i32>
+				<bool name="castShadows">true</bool>
 			</object>
 		</object>
 		<object>

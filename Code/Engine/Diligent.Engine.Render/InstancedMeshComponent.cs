@@ -27,8 +27,9 @@ namespace Diligent.Engine.Render;
 /// pool's lifecycle hooks.
 ///
 /// Data version 2 adds the materials list (version 1 saved one material, read as slot 0) and
-/// the pose policy, indices and clips.
-[SerializableComponent("instanced_mesh", 2, 1)]
+/// the pose policy, indices and clips. Version 3 adds the shadow switch; an older record reads as
+/// casting, as every set did.
+[SerializableComponent("instanced_mesh", 3, 1)]
 [Reflect]
 [DisplayName("Instanced Mesh")]
 [Category("Rendering")]
@@ -59,6 +60,10 @@ public struct InstancedMeshComponent : ISerializable, IComponentResources
     public List<Color>? Tints;
 
     public bool Visible = true;
+
+    /// As a mesh's: off, no instance of the set casts a shadow.
+    [Description("Whether the set's instances cast shadows.")]
+    public bool CastShadows = true;
 
     /// A shared pose pool for a skinned crowd, set per frame by the animation side: instance
     /// i uses pose i modulo the count, so N animated instances cost only PoseCount palette
@@ -376,6 +381,11 @@ public struct InstancedMeshComponent : ISerializable, IComponentResources
         if (ar.Mode == SerializeMode.Read)
         {
             InstanceClips = [.. scratch];
+        }
+
+        if ((ar.Mode == SerializeMode.Write) || (ar.Version >= 3))
+        {
+            SerializeValue(ar, "castShadows", ref CastShadows);
         }
     }
 }

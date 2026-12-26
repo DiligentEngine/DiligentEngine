@@ -366,6 +366,10 @@ public sealed class MeshSceneFeeder : IDisposable
             {
                 Differ(entity, "colour or fade differs");
             }
+            else if (description.CastShadows != item.CastShadows)
+            {
+                Differ(entity, "shadow casting differs");
+            }
         }
 
         // Nothing drawn that extraction does not draw.
@@ -502,6 +506,7 @@ public sealed class MeshSceneFeeder : IDisposable
             Mesh = mesh,
             Materials = new ReadOnlyMemory<Material?>(m_slots, 0, m_slotCount),
             Fade = Clamp(component.Fade, 0.0f, 1.0f),
+            CastShadows = component.CastShadows,
         };
 
         // A faded opaque mesh leaves the depth prepass, as extraction sorts it.

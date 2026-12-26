@@ -174,6 +174,7 @@ public static class RenderExtract
         data.EntityId = PackEntity(entity);
         data.Scene = scene.Serial;
         data.Fade = Clamp(component.Fade, 0.0f, 1.0f);
+        data.CastShadows = component.CastShadows;
 
         // A faded opaque mesh leaves the depth prepass, whose depth would hide what the dither
         // lets through.
@@ -546,15 +547,23 @@ public static class RenderExtract
             TextureViewHandle view;
             SpriteAtlas? atlas = (component.Frame.Length != 0) ? component.Atlas.Get : null;
             SpriteFrame? frame = atlas?.FindFrame(component.Frame);
+            SamplerHandle sampler = SamplerHandle.Invalid;
             if (frame != null)
             {
                 view = atlas!.Texture?.View ?? TextureViewHandle.Invalid;
+                sampler = atlas.Texture?.Sampler ?? SamplerHandle.Invalid;
                 quad = SpriteFrameQuad.Of(frame, atlas.SheetWidth, atlas.SheetHeight,
                     atlas.PixelsPerUnit, component.Pivot, component.Size);
             }
             else
             {
                 view = ResolveView(component.Texture, component.TextureAsset);
+
+                // A raw view override has no asset to say how it samples.
+                if (!component.Texture.IsValid)
+                {
+                    sampler = component.TextureAsset.Get?.Sampler ?? SamplerHandle.Invalid;
+                }
             }
 
             if (!view.IsValid)
@@ -595,6 +604,7 @@ public static class RenderExtract
             }
 
             data.Texture = view;
+            data.Sampler = sampler;
         });
     }
 
@@ -1345,6 +1355,7 @@ public static class RenderExtract
         data.EntityId = PackEntity(entity);
         data.Scene = scene.Serial;
         data.Category = RenderCategories.CategoryForMaterial(primary);
+        data.CastShadows = component.CastShadows;
         data.SortBatchKey = SortKeys.BatchKey(mesh, primary);
 
         data.PosePool = component.PosePool;
