@@ -1,4 +1,7 @@
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using Diligent.Core.Serialization;
+using Diligent.Scenes.Resource;
 using Diligent.Scenes;
 using Diligent.Sprites;
 using Diligent.Sprites.Resource;
@@ -130,5 +133,43 @@ public sealed class SpriteAnimatorTests
 
         // Twice as fast: 0.6 seconds of clip in, the third frame.
         Assert.Equal("w2", sprites.Get(hero).Frame);
+    }
+
+    /// A scene carries its animators: the authored clip, speed and start, none of the play.
+    [Fact]
+    public void AnAnimatorIsSavedWithItsScene()
+    {
+        Core.IO.MemoryStream blob = new Core.IO.MemoryStream();
+        using (Scene scene = new Scene())
+        {
+            SpriteAnimatorComponentManager animators =
+                scene.AddSystem<SpriteAnimatorComponentManager>();
+            ref SpriteAnimatorComponent animator = ref animators.Add(scene.CreateEntity("Hero"));
+            animator.Clip = "attack";
+            animator.Speed = 1.5f;
+            animator.PlayOnStart = false;
+            animator.Time = 3.0f;
+
+            BinarySerializer writer = new BinarySerializer(blob, SerializeMode.Write);
+            SceneSerializer.SerializeScene(writer, scene);
+            Assert.True(writer.IsOk);
+        }
+
+        using Scene loaded = new Scene();
+        SpriteAnimatorComponentManager read = loaded.AddSystem<SpriteAnimatorComponentManager>();
+        _ = blob.Seek(0, System.IO.SeekOrigin.Begin);
+        BinarySerializer reader = new BinarySerializer(blob, SerializeMode.Read);
+        SceneSerializer.SerializeScene(reader, loaded);
+        Assert.True(reader.IsOk);
+
+        EntityHandle owner = EntityHandle.Invalid;
+        read.ForEach((in SpriteAnimatorComponent component, EntityHandle entity) => owner = entity);
+        Assert.True(owner.IsAssigned);
+        ref readonly SpriteAnimatorComponent animatorRead = ref read.Get(owner);
+        Assert.False(Unsafe.IsNullRef(in animatorRead));
+        Assert.Equal("attack", animatorRead.Clip);
+        Assert.Equal(1.5f, animatorRead.Speed);
+        Assert.False(animatorRead.PlayOnStart);
+        Assert.Equal(0.0f, animatorRead.Time); // runtime only
     }
 }

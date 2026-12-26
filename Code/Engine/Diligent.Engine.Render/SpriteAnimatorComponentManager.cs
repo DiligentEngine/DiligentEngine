@@ -13,7 +13,7 @@ namespace Diligent.Engine.Render;
 /// A clip plays only while the scene simulates, so an editor's still scene keeps the frame its
 /// sprite was given. An animator waits while its sprite's atlas loads; one whose atlas has no
 /// clip of the name says so once and stops.
-public sealed class SpriteAnimatorComponentManager : ComponentManager<SpriteAnimatorComponent>
+public sealed class SpriteAnimatorComponentManager : SerializableComponentManager<SpriteAnimatorComponent>
 {
     private readonly List<SpriteClipEvent> m_passed = [];
     private readonly HashSet<string> m_warned = new(StringComparer.Ordinal);
