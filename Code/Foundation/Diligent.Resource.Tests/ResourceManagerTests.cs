@@ -31,6 +31,33 @@ public class ResourceManagerTests
         Assert.Equal(1, TestProductFactory.Builds);
     }
 
+    /// A game names content by the path the project shows: the path finds the product its factory
+    /// makes, the same handle a bind by id gets, and a path that names nothing, or content of
+    /// another kind, finds an empty proxy rather than a fault.
+    [Fact]
+    public void APathFindsWhatItsContentMakes()
+    {
+        using ResourceFixture fixture = new ResourceFixture("scratch_resource_find");
+        fixture.Manager.AddFactory(new TestProductFactory());
+        Guid id = fixture.Author("mesh", 4, 5);
+
+        Assert.Equal(id, fixture.Manager.IdAt("mesh"));
+        Assert.Equal(Guid.Empty, fixture.Manager.IdAt("missing"));
+        Assert.True(fixture.Manager.Makes<TestProduct>("mesh"));
+        Proxy<TestProduct> found = fixture.Manager.Find<TestProduct>("mesh");
+        Assert.NotNull(found.Get);
+        Assert.Equal(20, found.Get.Area);
+        Assert.Same(fixture.Manager.Bind<TestProduct>(id).Handle, found.Handle);
+
+        // Nothing there.
+        Assert.False(fixture.Manager.Makes<TestProduct>("missing"));
+        Assert.True(fixture.Manager.Find<TestProduct>("missing").IsNull);
+
+        // Something else is made there.
+        Assert.False(fixture.Manager.Makes<TestComponent>("mesh"));
+        Assert.True(fixture.Manager.Find<TestComponent>("mesh").IsNull);
+    }
+
     /// Editor-only data lives on the SOURCE and never reaches the product. That is the whole
     /// reason the two are different objects.
     [Fact]

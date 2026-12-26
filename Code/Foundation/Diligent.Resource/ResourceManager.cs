@@ -29,6 +29,9 @@ public sealed class ResourceManager : IDisposable
 
     private readonly IContentDatabase m_database;
 
+    /// The content paths a Find warned about, so each is said once.
+    private readonly HashSet<string> m_warnedPaths = [];
+
     /// The pool async decodes run on, never the frame's job system, so a big load does not hold
     /// the workers the frame's fan out needs. Optional: with none, an asynchronous bind degrades
     /// to a synchronous one and every caller keeps working. Borrowed: it outlives this.
@@ -308,6 +311,60 @@ public sealed class ResourceManager : IDisposable
         m_handles[id] = handle;
         BuildInto(handle, productTypeId, id);
         return handle;
+    }
+
+    // ---- by content path: the asset as the project names it ("Audio/Jump") ----
+    // The cook keeps the paths, so a path resolves in a player as in the editor. What a game names
+    // only by path is seen by no scene, so an export that keeps only what scenes reach drops it
+    // unless it is flagged Always Export.
+
+    /// The identity of the content at `path`; Guid.Empty when there is nothing there.
+    public Guid IdAt(string path) => m_database.GetInstanceByPath(path)?.Id ?? Guid.Empty;
+
+    /// Whether the content at `path` makes a T, its cooked form read by a factory of T's; false
+    /// when there is nothing there. Says nothing and builds nothing.
+    public bool Makes<T>(string path)
+        where T : class
+    {
+        Instance? instance = m_database.GetInstanceByPath(path);
+        return (instance is not null) && (ProductTypeIdFor(instance.Id) == ProductTypeIdOf<T>());
+    }
+
+    /// Binds the content at `path` as a T, as Bind does by id. An empty proxy when there is
+    /// nothing there, it makes something else, or it would not build, each said once per path: a
+    /// caller never faults over content.
+    public Proxy<T> Find<T>(string path)
+        where T : class
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        Instance? instance = m_database.GetInstanceByPath(path);
+        if (instance is null)
+        {
+            WarnPathOnce(path, "there is no content at this path");
+            return default;
+        }
+
+        if (ProductTypeIdFor(instance.Id) != ProductTypeIdOf<T>())
+        {
+            WarnPathOnce(path, $"it is not a {typeof(T).Name}");
+            return default;
+        }
+
+        Proxy<T> proxy = Bind<T>(instance.Id);
+        if (proxy.Get is null)
+        {
+            WarnPathOnce(path, $"the {typeof(T).Name} would not load, so it may be uncooked");
+        }
+
+        return proxy;
+    }
+
+    private void WarnPathOnce(string path, string reason)
+    {
+        if (m_warnedPaths.Add(path))
+        {
+            GlobalLogger.Log(LogLevel.Warning, $"Resource: nothing found at '{path}': {reason}");
+        }
     }
 
     /// The handle for an identity if one is cached, without building anything.
