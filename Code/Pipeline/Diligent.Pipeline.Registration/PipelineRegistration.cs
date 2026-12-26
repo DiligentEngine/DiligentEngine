@@ -32,6 +32,9 @@ using Diligent.Sequencing.Pipeline;
 using Diligent.Sequencing.Resource;
 using Diligent.Shaders.Pipeline;
 using Diligent.Shaders.Resource;
+using Diligent.Sprites;
+using Diligent.Sprites.Pipeline;
+using Diligent.Sprites.Resource;
 using Diligent.Textures.Pipeline;
 using Diligent.Textures.Resource;
 using Diligent.VG.Pipeline;
@@ -62,15 +65,15 @@ public static class PipelineRegistration
     /// The GUI's asset kinds: a document and a style sheet (Diligent.GUI.Pipeline).
     public const int GuiAssetKinds = 2;
 
-    /// 20 and the GUI's two. The Beef had 26 + the GUI's: its three script builders (a script
+    /// 21 and the GUI's two. The Beef had 26 + the GUI's: its three script builders (a script
     /// assembly, a script class and a native behavior) go with the scripting, the collision
     /// shape's and the physical material's are physics', and the clip's, the cue's and the bus
     /// layout's are audio's. A behaviour class is code, and nothing cooks it.
-    public const int BuilderCount = 20 + GuiAssetKinds;
+    public const int BuilderCount = 21 + GuiAssetKinds;
 
-    /// The Beef had 11: the script file and script assembly importers go with the scripting. 8:
-    /// the sound file importer is the audio plugin's.
-    public const int ImporterCount = 8;
+    /// The Beef had 11: the script file and script assembly importers go with the scripting, and the
+    /// sound file importer is the audio plugin's. 9 with the sprite sheet's.
+    public const int ImporterCount = 9;
 
     /// The creators every build has: 23 and the GUI's two, the materials domain contributing one
     /// per built-in shading rather than one creator. The Beef had 26 + the GUI's, plus three per
@@ -102,6 +105,8 @@ public static class PipelineRegistration
         AnimationSequenceTracks.Register();
         SceneResources.RegisterAll();
         ShaderResources.RegisterAll();
+        SpriteTypes.RegisterAll();
+        SpriteResources.RegisterAll();
         TextureResources.RegisterAll();
         VGResources.RegisterAll();
         GuiResources.RegisterAll();
@@ -119,6 +124,7 @@ public static class PipelineRegistration
         SequencePipeline.RegisterAll();
         RenderPipeline.RegisterAll();
         ShadersPipeline.RegisterAll();
+        SpritesPipeline.RegisterAll();
         TexturePipeline.RegisterAll();
         VGPipeline.RegisterAll();
         GuiPipeline.RegisterAll();
@@ -157,6 +163,7 @@ public static class PipelineRegistration
         _ = registry.Register(new FontAssetBuilder());
         _ = registry.Register(new ImageAssetBuilder());
         _ = registry.Register(new HeightfieldAssetBuilder());
+        _ = registry.Register(new SpriteAtlasAssetBuilder());
         _ = registry.Register(new StaticMeshAssetBuilder());
         _ = registry.Register(new SkinnedMeshAssetBuilder());
         _ = registry.Register(new SkeletonAssetBuilder());
@@ -220,5 +227,6 @@ public static class PipelineRegistration
         _ = registry.Register(new FontAssetImporter());
         _ = registry.Register(new ImageFileImporter());
         _ = registry.Register(new HeightfieldFileImporter());
+        _ = registry.Register(new SpriteAtlasFileImporter());
     }
 }

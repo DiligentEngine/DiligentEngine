@@ -37,10 +37,10 @@ public class CompositionPipelineTests
 
             // The Beef's twenty four less the script project assembly's, which goes with the
             // scripting, and the script class's, since a behaviour class is code and nothing
-            // loads it as a resource: the scene's prefabs, the quality levels, the sequences and
-            // the GUI's documents and sheets; the particle effect's, the terrain's, the navigation
-            // zone's, physics' and audio's are their plugins'.
-            Assert.Equal(22, descriptions.Count);
+            // loads it as a resource, and the sprite atlas's: the scene's prefabs, the quality
+            // levels, the sequences and the GUI's documents and sheets; the particle effect's, the
+            // terrain's, the navigation zone's, physics' and audio's are their plugins'.
+            Assert.Equal(23, descriptions.Count);
 
             int forms = 0;
             int authored = 0;
@@ -88,8 +88,8 @@ public class CompositionPipelineTests
             Assert.Empty(unbuilt);
 
             // The Beef's twenty five less the script project assembly's and the script class's
-            // (physics' two and audio's three are their plugins').
-            Assert.Equal(23, forms);
+            // (physics' two and audio's three are their plugins'), and the sprite atlas's.
+            Assert.Equal(24, forms);
             Assert.Equal(1, authored);
         }
     }
