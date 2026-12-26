@@ -14,6 +14,48 @@ namespace Diligent.Engine.Sequencing.Tests;
 /// stopping.
 public sealed class SequenceSystemTests
 {
+    /// A game names a sequence by its content path, as it names a sound: the play is the asset's,
+    /// reported under its id, and a path that names no sequence starts nothing.
+    [Fact]
+    public void APlayByPathPlaysTheSequenceThePathNames()
+    {
+        const string Root = "scratch_sequence_by_path";
+        _ = FileSystem.RemoveDirectoryRecursive(Root);
+        _ = FileSystem.CreateDirectory(Root);
+        try
+        {
+            SerializableRegistry serializables = new SerializableRegistry();
+            SequenceResources.RegisterAll(serializables);
+            Diligent.VFS.NativeFileSystem mount = new Diligent.VFS.NativeFileSystem(Root);
+            SerializerFactory serializers =
+                (stream, mode) => new BinarySerializerContext(stream, mode);
+            Diligent.Content.ContentDatabase database = new Diligent.Content.ContentDatabase(
+                mount, serializers, "asset", serializables);
+            Diligent.Content.Instance intro = database.RootGroup.CreateInstance("intro",
+                "Diligent.Sequencing.Resource.SequenceSource")!;
+            SequenceSource source = new SequenceSource { Sequence = Walk().Sequence };
+            Assert.True(intro.WriteObject(source).IsOk);
+            using Diligent.Resource.ResourceManager manager =
+                new Diligent.Resource.ResourceManager(database, null);
+            manager.AddFactory(new SequenceFactory());
+
+            using SequenceStage stage = new SequenceStage();
+            stage.Sequences.ResolveResources(manager);
+            uint play = stage.Sequences.Play("intro");
+            Assert.NotEqual(0u, play);
+            Assert.True(stage.Sequences.Find(play)!.Bind("Actor", stage.Actor));
+            stage.Frame(0.5f);
+            Assert.True(Near(stage.X, 5.0f));
+            Assert.Equal(intro.Id, stage.Heard[0].Notice.Sequence);
+
+            Assert.Equal(0u, stage.Sequences.Play("missing"));
+        }
+        finally
+        {
+            _ = FileSystem.RemoveDirectoryRecursive(Root);
+        }
+    }
+
     [Fact]
     public void APlayStepsWithTheSceneAndReportsOnTheRunsBusNamingItsPlay()
     {

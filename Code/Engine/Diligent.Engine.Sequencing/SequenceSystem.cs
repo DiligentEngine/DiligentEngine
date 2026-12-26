@@ -104,6 +104,40 @@ public sealed class SequenceSystem : SceneSystem, IDisposable
         return Add(resource, sequence, proxy.Handle, finish, owner);
     }
 
+    /// Starts a play of the sequence at content path `path` ("Cutscenes/Intro"), as Play does
+    /// by id. 0 when there is no manager or the path names no sequence, which the manager says
+    /// once.
+    public uint Play(string path,
+        Diligent.Sequencing.SequenceFinish finish = Diligent.Sequencing.SequenceFinish.Release,
+        EntityHandle owner = default)
+    {
+        uint id = Make(path, finish, owner);
+        if (id != 0)
+        {
+            _ = Start(id);
+        }
+
+        return id;
+    }
+
+    /// A play of the sequence at content path `path` made and not started, as Make does by id.
+    public uint Make(string path,
+        Diligent.Sequencing.SequenceFinish finish = Diligent.Sequencing.SequenceFinish.Release,
+        EntityHandle owner = default)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        if (m_resources == null)
+        {
+            return 0;
+        }
+
+        Proxy<SequenceResource> proxy = m_resources.Find<SequenceResource>(path);
+        SequenceResource? resource = proxy.Get;
+        return (resource != null)
+            ? Add(resource, m_resources.IdAt(path), proxy.Handle, finish, owner)
+            : 0;
+    }
+
     /// Starts the play numbered `id` at time 0 (again from the start when it has begun). False once
     /// it has ended.
     public bool Start(uint id)
