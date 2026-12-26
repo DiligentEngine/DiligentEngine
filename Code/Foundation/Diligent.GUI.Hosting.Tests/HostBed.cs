@@ -322,9 +322,10 @@ internal sealed class SurfaceContent : IHostedContent
         }
     }
 
-    public void Place(Rectangle windowPixels, Rectangle windowUnits, Float2 windowSize)
-    {
-    }
+    /// Its content is its node's pixels, one to one.
+    public void Place(Rectangle windowPixels, Rectangle windowUnits, Float2 windowSize) =>
+        m_surface?.SetFit(new ContentFit(windowPixels,
+            new Float2(windowPixels.Width, windowPixels.Height)));
 
     public void Record(ICommandEncoder encoder, int frameIndex)
     {

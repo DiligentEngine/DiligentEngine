@@ -760,6 +760,13 @@ public sealed class EditorApplication : IApplication, IDisposable
             m_mcp?.Pump();
         }
 
+        // The pointer to the Game tabs and viewports before the runs read it: their GUI pumps
+        // in BeginFrame, and the window's own routing comes after the runs, with the GUI.
+        using (GlobalProfiler.ProfileScope("Editor.ContentInput"))
+        {
+            m_window.RouteContentInput();
+        }
+
         // The embedded runtime's frame first (per-scene fixed steps in BeginFrame, physics
         // interpolation in Update), so pages read fresh state; EndFrame closes in OnRenderWindow
         // after the scene bracket. The embedded app's own OnUpdate ticks every application run's

@@ -11,6 +11,13 @@ namespace Diligent.GUI;
 // nodes.
 public sealed partial class GuiHost
 {
+    /// Gives the hosted contents this frame's pointer, over the places they were given last.
+    /// Update and LayOutChanges route again after they place the contents; an application whose
+    /// hosted content reads its input before them (the editor's runs, ticked before its GUI)
+    /// calls this first, or that content reads the pointer a frame late while the frame's steps
+    /// are current.
+    public void RouteContentInput() => m_contentRouter.Update();
+
     // Each content bound to the window its node is in (again when that changes), and placed over
     // its node; then their router, so the application reads what it gates this frame. A content
     // whose node is not shown (a page behind another tab) leaves the router until it is: it keeps

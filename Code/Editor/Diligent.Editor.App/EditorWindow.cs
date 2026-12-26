@@ -212,6 +212,16 @@ public sealed class EditorWindow : IDisposable
     /// Lays out what the pages changed after Update, before the draw (see GuiHost.LayOutChanges).
     public void LayOutChanges() => m_look.LayOutChanges();
 
+    /// This frame's pointer to the hosted contents (the Game tabs, the viewports), before the
+    /// runs read it.
+    public void RouteContentInput()
+    {
+        if (IsOpen)
+        {
+            m_look.RouteContentInput();
+        }
+    }
+
     /// Draws the GUI into `frame`'s window (the main window and any float's).
     public void Render(ref FrameContext frame) => m_look.Render(ref frame);
 

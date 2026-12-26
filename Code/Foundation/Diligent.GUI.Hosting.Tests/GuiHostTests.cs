@@ -823,6 +823,67 @@ public class GuiHostTests
         bed.Host.RemoveContent(first);
     }
 
+    /// The editor ticks its runs before its GUI, and a run's GUI reads the pointer as it begins:
+    /// routed first, a hosted content reads where the pointer is this frame, where the frame's
+    /// steps are, and not where the last frame's routing left it (its GUI then saw every move
+    /// twice, the second time back where it had been).
+    [Fact]
+    public void ContentRoutedBeforeTheUpdateReadsThisFramesPointer()
+    {
+        DrivenShell shell = new DrivenShell();
+        using GraphicsDevice device = NullGraphics.CreateDevice(2).Value;
+        ShaderModuleHandle vs = HostingFixtures.MakeModule(device.Raw!);
+        ShaderModuleHandle fs = HostingFixtures.MakeModule(device.Raw!);
+        {
+            using RenderWindow main =
+                device.CreateRenderWindow(shell.MainWindow!, RenderWindowDesc.Create()).Value;
+            VgShaderSet shaders = new VgShaderSet
+            {
+                Vertex = vs,
+                Fragment = fs,
+            };
+
+            using GuiHost host = new GuiHost(device, shell, null, shaders);
+            SceneRoot root = new SceneRoot(host.Context);
+            root.EditLayoutStyle(s => s.AlignItems = Align.Start);
+            Panel panel = new Panel();
+            panel.EditLayoutStyle(s =>
+            {
+                s.Width = LayoutLength.Px(200.0f);
+                s.Height = LayoutLength.Px(100.0f);
+            });
+
+            root.AddChild(panel);
+            SurfaceContent content = new SurfaceContent(panel);
+            host.AttachWindow(main, root);
+            host.AddContent(content);
+            DrivenMouse mouse = shell.DrivenDevices.Driven;
+            uint mainId = main.Window.Id;
+            shell.DrivenDevices.Hover = mainId;
+            mouse.Window = mainId;
+            mouse.PointerX = 50.0f;
+            mouse.PointerY = 40.0f;
+            host.Update(1.0f / 60.0f);
+            device.AdvanceFrame();
+            Diligent.Shell.InputSurface? surface = content.HostedSurface;
+            Assert.NotNull(surface);
+            Assert.Equal(new Float2(50.0f, 40.0f), surface.ContentMouse);
+
+            // The next frame's move, read before the host's update.
+            mouse.PointerX = 80.0f;
+            host.RouteContentInput();
+
+            // Where the surface's mouse reads its position, and where the move step is.
+            Assert.Equal(new Float2(80.0f, 40.0f), surface.ContentMouse);
+
+            host.RemoveContent(content);
+            host.DetachWindow(main);
+        }
+
+        device.Raw!.DestroyShaderModule(ref fs);
+        device.Raw.DestroyShaderModule(ref vs);
+    }
+
     /// An application changes its GUI between the host's Update and the draw (the editor's pages
     /// run after the panes are laid out): a node it shows there is laid out by LayOutChanges
     /// before the draw, so it is drawn in its place rather than where it sat before it was ever

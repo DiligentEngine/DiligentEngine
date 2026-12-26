@@ -322,6 +322,10 @@ public sealed class EditorLookHost : IDisposable
     /// Lays out what the caller changed after Update, before the draw (see GuiHost.LayOutChanges).
     public void LayOutChanges() => m_host?.LayOutChanges();
 
+    /// This frame's pointer to the hosted contents, before anything reads it (see
+    /// GuiHost.RouteContentInput).
+    public void RouteContentInput() => m_host?.RouteContentInput();
+
     /// Draws the GUI into `frame`'s window (the main window and any float's).
     public void Render(ref FrameContext frame) => m_host?.RenderWindow(ref frame);
 
