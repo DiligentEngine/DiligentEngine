@@ -128,21 +128,23 @@ public sealed class MeshGpuLayoutTests
     public void TheDecalBlockIsSixMatricesAndVectors() =>
         Assert.Equal(240, Unsafe.SizeOf<DecalUniforms>());
 
-    /// A sprite's instance record is six vectors of four, which the vertex layout's six
+    /// A sprite's instance record is seven vectors of four, which the vertex layout's seven
     /// attributes step over, each field at the offset sprite.vs.hlsl reads it from.
     [Fact]
-    public void TheSpriteInstanceIsSixVectors()
+    public void TheSpriteInstanceIsSevenVectors()
     {
-        Assert.Equal(96, Unsafe.SizeOf<SpriteInstance>());
+        Assert.Equal(112, Unsafe.SizeOf<SpriteInstance>());
         SpriteInstance instance = new SpriteInstance();
         Assert.Equal(0, OffsetOf(ref instance, ref instance.Position));
         Assert.Equal(12, OffsetOf(ref instance, ref instance.Width));
         Assert.Equal(16, OffsetOf(ref instance, ref instance.Height));
         Assert.Equal(20, OffsetOf(ref instance, ref instance.Orientation));
+        Assert.Equal(24, OffsetOf(ref instance, ref instance.Offset));
         Assert.Equal(32, OffsetOf(ref instance, ref instance.Tint));
         Assert.Equal(48, OffsetOf(ref instance, ref instance.UvRect));
         Assert.Equal(64, OffsetOf(ref instance, ref instance.AxisRight));
         Assert.Equal(80, OffsetOf(ref instance, ref instance.AxisUp));
+        Assert.Equal(96, OffsetOf(ref instance, ref instance.UvRotated));
     }
 
     /// Where a field sits inside its own struct, which is what the Beef's `offsetof` read.

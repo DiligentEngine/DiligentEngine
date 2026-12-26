@@ -24,6 +24,7 @@
     <ProjectReference Include="..\Diligent.Engine.Render\Diligent.Engine.Render.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.RHI.Null\Diligent.RHI.Null.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
   </ItemGroup>
 
   <ItemGroup>

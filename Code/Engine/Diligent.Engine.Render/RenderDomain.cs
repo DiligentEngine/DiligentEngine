@@ -4,6 +4,7 @@ using Diligent.Imaging.Resource;
 using Diligent.Materials.Resource;
 using Diligent.Models.Resource;
 using Diligent.Shaders.Resource;
+using Diligent.Sprites.Resource;
 using Diligent.Textures.Resource;
 
 namespace Diligent.Engine.Render;
@@ -23,6 +24,7 @@ public static class RenderDomain
             ModelResources.Module,
             MaterialResources.Module,
             TextureResources.Module,
+            SpriteResources.Module,
             ImageResources.Module,
             ShaderResources.Module,
             RenderProfileResources.Module,

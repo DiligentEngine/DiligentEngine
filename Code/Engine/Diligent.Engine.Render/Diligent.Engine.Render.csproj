@@ -25,6 +25,7 @@
     <ProjectReference Include="..\..\Foundation\Diligent.Materials\Diligent.Materials.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Materials.PipelineCache\Diligent.Materials.PipelineCache.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.RHI\Diligent.RHI.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Sprites.Resource\Diligent.Sprites.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Render\Diligent.Render.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Render.Api\Diligent.Render.Api.csproj" />

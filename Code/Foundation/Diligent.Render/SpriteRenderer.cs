@@ -232,6 +232,8 @@ public sealed class SpriteRenderer : Renderer, IDisposable
                         Width = sprite.Size.X,
                         Height = sprite.Size.Y,
                         Orientation = sprite.Orientation,
+                        Offset = sprite.Offset,
+                        UvRotated = sprite.UvRotated ? 1.0f : 0.0f,
                         Tint = new Float4(sprite.Tint.R, sprite.Tint.G, sprite.Tint.B,
                             sprite.Tint.A),
                         UvRect = sprite.UvRect,
@@ -409,6 +411,7 @@ public sealed class SpriteRenderer : Renderer, IDisposable
             new VertexAttribute(VertexFormat.Float32x4, 48, 3),
             new VertexAttribute(VertexFormat.Float32x4, 64, 4),
             new VertexAttribute(VertexFormat.Float32x4, 80, 5),
+            new VertexAttribute(VertexFormat.Float32x4, 96, 6),
         ];
 
         VertexBufferLayout[] bufferLayouts =

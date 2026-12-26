@@ -13,8 +13,14 @@ public class SpriteRenderData : RenderData
     /// In world units.
     public Float2 Size = new Float2(1.0f, 1.0f);
 
+    /// The quad's centre from the world position, along the quad's right and up, in world units.
+    public Float2 Offset = new Float2(0.0f, 0.0f);
+
     /// The sub rectangle of an atlas, as an origin and an extent.
     public Float4 UvRect = new Float4(0.0f, 0.0f, 1.0f, 1.0f);
+
+    /// The atlas holds the picture turned a quarter clockwise.
+    public bool UvRotated;
 
     public Color Tint = new Color(1.0f, 1.0f, 1.0f, 1.0f);
 

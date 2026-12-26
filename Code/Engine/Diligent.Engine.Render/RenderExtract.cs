@@ -10,6 +10,8 @@ using Diligent.RHI;
 using Diligent.Render;
 using Diligent.Resource;
 using Diligent.Scenes;
+using Diligent.Sprites;
+using Diligent.Sprites.Resource;
 using Diligent.Textures.Resource;
 using static Diligent.Core.Hashing;
 using static Diligent.Core.Math;
@@ -534,7 +536,27 @@ public static class RenderExtract
                 return;
             }
 
-            TextureViewHandle view = ResolveView(component.Texture, component.TextureAsset);
+            // An atlas frame when one is named, else the texture.
+            SpriteFrameQuad quad = new SpriteFrameQuad
+            {
+                Size = component.Size,
+                Offset = SpriteFrameQuad.PivotOffset(component.Size, component.Pivot),
+                UvRect = component.UvRect,
+            };
+            TextureViewHandle view;
+            SpriteAtlas? atlas = (component.Frame.Length != 0) ? component.Atlas.Get : null;
+            SpriteFrame? frame = atlas?.FindFrame(component.Frame);
+            if (frame != null)
+            {
+                view = atlas!.Texture?.View ?? TextureViewHandle.Invalid;
+                quad = SpriteFrameQuad.Of(frame, atlas.SheetWidth, atlas.SheetHeight,
+                    atlas.PixelsPerUnit, component.Pivot, component.Size);
+            }
+            else
+            {
+                view = ResolveView(component.Texture, component.TextureAsset);
+            }
+
             if (!view.IsValid)
             {
                 return;
@@ -549,12 +571,14 @@ public static class RenderExtract
             data.RendererId = spriteRendererId;
             data.WorldCenter = TransformPoint(new Float3(0, 0, 0), scene.GetWorldMatrix(entity));
 
-            // Half the billboard's diagonal, for frustum culling. The size is already in
-            // world units, since the sprite renderer sizes the quad directly, so the
-            // entity's scale is deliberately not folded in.
-            data.WorldRadius = 0.5f * Length(component.Size);
-            data.Size = component.Size;
-            data.UvRect = component.UvRect;
+            // Half the billboard's diagonal and its offset from the entity, for frustum culling.
+            // The size is already in world units, since the sprite renderer sizes the quad
+            // directly, so the entity's scale is deliberately not folded in.
+            data.WorldRadius = (0.5f * Length(quad.Size)) + Length(quad.Offset);
+            data.Size = quad.Size;
+            data.Offset = quad.Offset;
+            data.UvRect = quad.UvRect;
+            data.UvRotated = quad.Rotated;
             data.Tint = ToLinear(component.Tint);
             data.Orientation = (uint)component.Orientation;
             data.Additive = component.Additive;
