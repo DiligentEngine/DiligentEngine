@@ -299,6 +299,22 @@ public abstract class SequenceTrack : ISerializable
     /// editor's curve view edits it. BORROWED; null otherwise.
     public virtual Curve? KeyCurve(int channel) => null;
 
+    /// The key `key` of `channel` as an object whose shown fields describe it (an event's name and
+    /// value), for a tool or an inspector to read and set by name. BORROWED; null when a key is
+    /// only its time and its curve's value.
+    public virtual object? KeyFields(int channel, int key) => null;
+
+    /// The rotation a key holds, when its channel keys rotations a curve cannot (a property
+    /// track's Quaternion). False otherwise.
+    public virtual bool TryGetKeyRotation(int channel, int key, out Quaternion rotation)
+    {
+        rotation = Quaternion.Identity;
+        return false;
+    }
+
+    /// Sets the rotation `key` holds; false when its channel keys no rotations.
+    public virtual bool SetKeyRotation(int channel, int key, Quaternion rotation) => false;
+
     /// The section's span, and what its bar says.
     public virtual void GetSection(int index, out float start, out float length,
         out string label)

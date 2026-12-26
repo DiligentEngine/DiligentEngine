@@ -118,6 +118,9 @@ public sealed class EventSequenceTrack : SequenceTrack
         return index;
     }
 
+    public override object? KeyFields(int channel, int key) =>
+        ((channel == 0) && (key >= 0) && (key < Keys.Count)) ? Keys[key] : null;
+
     public override SequenceTrackRunner Begin(SequenceTrackContext context) =>
         new EventRunner(this, context.Entity, context.Listener);
 

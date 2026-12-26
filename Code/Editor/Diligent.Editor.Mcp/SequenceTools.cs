@@ -68,7 +68,7 @@ public static class SequenceTools
         _ = editSchema.Str("guid", "the sequence's guid", true);
         _ = editSchema.Arr("edits", "object", "the edits, in order", true);
         server.RegisterTool("sequence_edit",
-            "Edit a sequence asset: `edits` is a list applied in order, then the sequence is written once; a refused edit refuses the call and nothing is written. Each edit is an object with `op`: length {seconds}; add_part {name}; remove_part {name}; add_track {kind (a kind's type or editor name), part (when the kind plays on one), name?, and for a property track source? (component, the default: a part's component; settings: the scene's settings, no part; or a plugin's), target (a component's type name, as LightComponent, or Transform; a settings id such as environment), property (a field path), valueKind? (Float, Float3, Color, Quat: the field's own when it is found; a field named in another case is corrected and the result says so, an unknown one refused with the target's animatable fields)}; remove_track {track}; key {track, channel (name or index; omit for one), time, value? (a curve's), interpolation? (Constant, Linear, Cubic), tangent? (Auto, Smooth, Flat, Broken)}; remove_key {track, channel, time}; section {track, start, length?, fields? (the section's fields by name: Clip, Offset, Speed...)}; remove_section {track, section}; marker {time, name?, hold?}; remove_marker {marker}; set {track, path (a field's path from sequence_read, or part), value}. Returns each edit's result (the index it made) and the sequence as sequence_read gives it. An open sequence panel shows the write when it holds no unsaved edits; asset_cook before a game plays it.",
+            "Edit a sequence asset: `edits` is a list applied in order, then the sequence is written once; a refused edit refuses the call and nothing is written. Each edit is an object with `op`: length {seconds}; add_part {name}; remove_part {name}; add_track {kind (a kind's type or editor name), part (when the kind plays on one), name?, and for a property track source? (component, the default: a part's component; settings: the scene's settings, no part; or a plugin's), target (a component's type name, as LightComponent, or Transform; a settings id such as environment), property (a field path), valueKind? (Float, Float3, Color, Quat: the field's own when it is found; a field named in another case is corrected and the result says so, an unknown one refused with the target's animatable fields)}; remove_track {track}; key {track, channel (name or index; omit for one), time, value? (a curve's number, or a rotation channel's [x, y, z, w]), degrees? (a rotation as {yaw, pitch, roll}), fields? (the key's own fields by name: an event's Name and Value), interpolation? (Constant, Linear, Cubic), tangent? (Auto, Smooth, Flat, Broken)}; remove_key {track, channel, time}; section {track, start, length?, fields? (the section's fields by name: Clip, Offset, Speed...)}; remove_section {track, section}; marker {time, name?, hold?}; remove_marker {marker}; set {track, path (a field's path from sequence_read, or part), value}. Returns each edit's result (the index it made) and the sequence as sequence_read gives it. An open sequence panel shows the write when it holds no unsaved edits; asset_cook before a game plays it.",
             editSchema.Build(), ToolAnnotations.Overwrites,
             (JsonValue arguments, JsonValue outResult, out string outError) =>
                 ToolOutcomes.From(Edit(session, arguments, outResult, out outError)));
@@ -217,10 +217,28 @@ public static class SequenceTools
             {
                 times.Clear();
                 track.GetKeyTimes(c, times);
-                foreach (float t in times)
+                for (int i = 0; i < times.Count; i++)
                 {
                     JsonValue k = JsonValue.MakeObject();
-                    k.Set("time", JsonValue.MakeNumber(t));
+                    k.Set("time", JsonValue.MakeNumber(times[i]));
+                    if (track.TryGetKeyRotation(c, i, out Quaternion rotation))
+                    {
+                        k.Set("value", FieldJson.ValueJson(typeof(Quaternion), rotation));
+                        Diligent.Core.Math.ToYawPitchRoll(rotation, out float yaw, out float pitch,
+                            out float roll);
+                        JsonValue degrees = JsonValue.MakeObject();
+                        degrees.Set("yaw", JsonValue.MakeNumber(Diligent.Core.Math.RadiansToDegrees(yaw)));
+                        degrees.Set("pitch", JsonValue.MakeNumber(Diligent.Core.Math.RadiansToDegrees(pitch)));
+                        degrees.Set("roll", JsonValue.MakeNumber(Diligent.Core.Math.RadiansToDegrees(roll)));
+                        k.Set("degrees", degrees);
+                    }
+
+                    object? fields = track.KeyFields(c, i);
+                    if (fields != null)
+                    {
+                        k.Set("fields", FieldJson.FieldsJson(fields.GetType(), fields));
+                    }
+
                     keys.Add(k);
                 }
             }
@@ -533,6 +551,11 @@ public static class SequenceTools
             return false;
         }
 
+        if (!KeyOwnValue(track, channel, index, edit, out outError))
+        {
+            return false;
+        }
+
         bool hasValue = (edit.Get("value") != null) && edit.Get("value")!.IsNumber;
         if (hasValue || Given(edit, "interpolation") || Given(edit, "tangent"))
         {
@@ -576,6 +599,69 @@ public static class SequenceTools
         }
 
         result.Set("key", JsonValue.MakeNumber(index));
+        return true;
+    }
+
+    /// What a key holds besides a curve's number: a rotation (`value` as [x, y, z, w], or `degrees`
+    /// as {yaw, pitch, roll}) and the key's own fields by name (an event's Name and Value). Each
+    /// is refused on a channel whose keys hold no such thing.
+    private static bool KeyOwnValue(SequenceTrack track, int channel, int index, JsonValue edit,
+        out string outError)
+    {
+        outError = string.Empty;
+        JsonValue? value = edit.Get("value");
+        JsonValue? degrees = edit.Get("degrees");
+        bool rotation = ((value != null) && value.IsArray) || ((degrees != null) && degrees.IsObject);
+        if (rotation)
+        {
+            Quaternion q;
+            if ((value != null) && value.IsArray)
+            {
+                if (!FieldJson.TryLeafValue(typeof(Quaternion), value, out object? leaf)
+                    || (leaf is not Quaternion given))
+                {
+                    outError = "key: a rotation `value` is [x, y, z, w]";
+                    return false;
+                }
+
+                q = given;
+            }
+            else
+            {
+                q = Diligent.Core.Math.FromYawPitchRoll(
+                    Diligent.Core.Math.DegreesToRadians(Number(degrees!, "yaw")),
+                    Diligent.Core.Math.DegreesToRadians(Number(degrees!, "pitch")),
+                    Diligent.Core.Math.DegreesToRadians(Number(degrees!, "roll")));
+            }
+
+            if (!track.SetKeyRotation(channel, index, q))
+            {
+                outError = "key: this channel's keys hold no rotation";
+                return false;
+            }
+        }
+
+        JsonValue? fields = edit.Get("fields");
+        if ((fields != null) && fields.IsObject)
+        {
+            object? key = track.KeyFields(channel, index);
+            if (key == null)
+            {
+                outError = "key: this channel's keys have no fields (give `value`)";
+                return false;
+            }
+
+            for (int i = 0; i < fields.Count; i++)
+            {
+                string name = new string(fields.KeyAt(i));
+                if (!SetUnder(key, [name], 0, fields.Get(name), name, out outError))
+                {
+                    outError = "key: " + outError;
+                    return false;
+                }
+            }
+        }
+
         return true;
     }
 

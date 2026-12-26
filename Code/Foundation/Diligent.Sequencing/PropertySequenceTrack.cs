@@ -196,6 +196,31 @@ public sealed class PropertySequenceTrack : SequenceTrack
     public override Curve? KeyCurve(int channel) =>
         (!IsRotation && (channel < KeyChannelCount)) ? Property.Channels[channel] : null;
 
+    public override bool TryGetKeyRotation(int channel, int key, out Quaternion rotation)
+    {
+        rotation = Quaternion.Identity;
+        if (!IsRotation || (channel != 0) || (key < 0) || (key >= Property.QuatKeys.Count))
+        {
+            return false;
+        }
+
+        rotation = Property.QuatKeys[key].Value;
+        return true;
+    }
+
+    public override bool SetKeyRotation(int channel, int key, Quaternion rotation)
+    {
+        if (!IsRotation || (channel != 0) || (key < 0) || (key >= Property.QuatKeys.Count))
+        {
+            return false;
+        }
+
+        QuatKey held = Property.QuatKeys[key];
+        held.Value = Diligent.Core.Math.Normalized(rotation);
+        Property.QuatKeys[key] = held;
+        return true;
+    }
+
     public override SequenceTrackRunner? Begin(SequenceTrackContext context)
     {
         TrackTarget target = new TrackTarget();

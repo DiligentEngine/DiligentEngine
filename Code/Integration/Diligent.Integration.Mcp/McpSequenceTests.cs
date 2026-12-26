@@ -216,6 +216,34 @@ public class McpSequenceTests
                 """));
             Assert.Contains("Auto, Smooth, Flat", CallErr(server, "sequence_edit", wobbly));
 
+            // A rotation keyed by its value or by degrees, read back both ways; an event named and
+            // given its value with its key; a rotation on a channel of numbers is refused.
+            JsonValue turned = Which(guid);
+            turned.Set("edits", Edits("""
+                [{"op":"add_track","kind":"Property","part":"Hero","target":"Transform","property":"Rotation"},
+                {"op":"key","track":6,"time":0,"value":[0,0,0,1]},
+                {"op":"key","track":6,"time":1,"degrees":{"yaw":90,"pitch":0,"roll":0}},
+                {"op":"key","track":2,"time":0.5,"fields":{"Name":"door","Value":"open"}}]
+                """));
+            _ = CallOk(server, "sequence_edit", turned);
+            JsonValue afterTurn = CallOk(server, "sequence_read", Which(guid));
+            JsonValue rotations = afterTurn.Get("tracks")!.At(6)!.Get("channels")!.At(0)!
+                .Get("keys")!;
+            Assert.Equal(2, rotations.Count);
+            Assert.True(Math.Abs(rotations.At(1)!.Get("degrees")!.Get("yaw")!.AsNumber() - 90.0)
+                < 1e-3);
+            Assert.True(Math.Abs(rotations.At(1)!.Get("value")!.At(1)!.AsNumber()
+                - Math.Sqrt(0.5)) < 1e-4);
+            JsonValue door = afterTurn.Get("tracks")!.At(2)!.Get("channels")!.At(0)!.Get("keys")!
+                .At(0)!;
+            Assert.Equal("door", door.Get("fields")!.Get("Name")!.AsString());
+            Assert.Equal("open", door.Get("fields")!.Get("Value")!.AsString());
+            JsonValue misturned = Which(guid);
+            misturned.Set("edits", Edits("""
+                [{"op":"key","track":0,"channel":"x","time":1,"value":[0,0,0,1]}]
+                """));
+            Assert.Contains("hold no rotation", CallErr(server, "sequence_edit", misturned));
+
             owner.Close(session);
         }
         finally
