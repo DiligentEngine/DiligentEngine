@@ -364,11 +364,27 @@ public sealed class XmlDocument : XmlNode
             SkipWhitespace(ref text);
         }
 
-        // Comments and instructions before the root.
+        // Comments and instructions before the root, and a document type declaration among them.
         XmlResult before = ParseMisc(ref text);
         if (before != XmlResult.Ok)
         {
             return before;
+        }
+
+        if (text.StartsWith("<!DOCTYPE"))
+        {
+            XmlResult doctype = SkipDocumentType(ref text);
+            if (doctype != XmlResult.Ok)
+            {
+                return doctype;
+            }
+
+            SkipWhitespace(ref text);
+            before = ParseMisc(ref text);
+            if (before != XmlResult.Ok)
+            {
+                return before;
+            }
         }
 
         if (text.IsEmpty || !text.StartsWith("<"))
@@ -412,6 +428,46 @@ public sealed class XmlDocument : XmlNode
         }
 
         return XmlResult.Ok;
+    }
+
+    /// Steps over a document type declaration, its internal subset included: a plist and an XHTML
+    /// page open with one. Nothing in it is kept or applied, since no document read here declares
+    /// entities or defaults its content depends on, so a write leaves it out. Quoted text and the
+    /// bracketed subset may hold a '>' that does not end it.
+    private static XmlResult SkipDocumentType(ref ReadOnlySpan<char> text)
+    {
+        char quote = '\0';
+        int depth = 0;
+        for (int i = "<!DOCTYPE".Length; i < text.Length; i++)
+        {
+            char c = text[i];
+            if (quote != '\0')
+            {
+                if (c == quote)
+                {
+                    quote = '\0';
+                }
+            }
+            else if ((c == '"') || (c == '\''))
+            {
+                quote = c;
+            }
+            else if (c == '[')
+            {
+                depth++;
+            }
+            else if (c == ']')
+            {
+                depth--;
+            }
+            else if ((c == '>') && (depth <= 0))
+            {
+                text = text[(i + 1)..];
+                return XmlResult.Ok;
+            }
+        }
+
+        return XmlResult.UnexpectedEndOfFile;
     }
 
     /// Consumes comments and instructions until something else, which is not an error: the caller

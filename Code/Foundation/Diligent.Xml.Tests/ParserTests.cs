@@ -25,6 +25,26 @@ public class ParserTests
     }
 
     [Fact]
+    public void ADocumentTypeDeclarationIsSteppedOver()
+    {
+        XmlDocument document = new XmlDocument();
+        const string plist = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+            + "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" "
+            + "\"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n"
+            + "<plist version=\"1.0\"><dict/></plist>";
+        Assert.Equal(XmlResult.Ok, document.Parse(plist));
+        Assert.Equal("plist", document.RootElement!.TagName);
+
+        // An internal subset may hold a '>' that does not end the declaration, as may quoted text.
+        const string subset = "<!-- before --><!DOCTYPE note [<!ELEMENT note (#PCDATA)>"
+            + "<!ENTITY a \"x>y\">]><note>hi</note>";
+        Assert.Equal(XmlResult.Ok, document.Parse(subset));
+        Assert.Equal("hi", document.RootElement!.InnerText);
+
+        Assert.Equal(XmlResult.UnexpectedEndOfFile, document.Parse("<!DOCTYPE note [<!ELEMENT"));
+    }
+
+    [Fact]
     public void ElementWithText()
     {
         XmlDocument document = new XmlDocument();
