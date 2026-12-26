@@ -284,6 +284,21 @@ public class SceneFlowTests
                 With(With(Obj(), "xml", levelXml), "name", "authored"));
             Assert.Equal(1, written.Get("warnings")!.Count);
 
+            // Written without their roots' ids, the instances are stored with ones, so the
+            // entities they spawn have the same ids at every load.
+            {
+                Instance authored = session.Project!.SourceDb.GetInstance(
+                    Guid.Parse(written.Get("guid")!.AsString()))!;
+                using Scene stored = new Scene("stored");
+                EngineSceneComposition.AddAllSceneManagers(stored);
+                Assert.True(SceneStorage.LoadScene(authored, stored).IsOk);
+                List<Guid> roots = [];
+                stored.ForEachPendingPrefabInstance(pending => roots.Add(pending.RootLiveId));
+                Assert.Equal(2, roots.Count);
+                Assert.DoesNotContain(Guid.Empty, roots);
+                Assert.NotEqual(roots[0], roots[1]);
+            }
+
             owner.Close(session);
         }
         finally

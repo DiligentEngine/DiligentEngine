@@ -113,6 +113,47 @@ public class PrefabPersistenceTests
         Assert.Equal(1, loaded.PrefabInstanceCount);
     }
 
+    /// A record that names its instance but not its members (a scene a tool wrote, or a member the
+    /// prefab gained after the save) gives every load the same member ids, taken from the
+    /// instance's, so what names a member holds without the scene being saved first.
+    [Fact]
+    public void AnInstanceWrittenWithoutItsMembersGetsTheSameMemberIdsOnEveryLoad()
+    {
+        Core.IO.MemoryStream payload = new Core.IO.MemoryStream();
+        CapturePayload(payload);
+
+        using Scene scene = new Scene();
+        _ = scene.AddSystem<HealthManager>();
+        EntityHandle spawned = PrefabSpawn.Spawn(scene, payload, PrefabId);
+        Guid instanceId = scene.GetEntityId(spawned);
+
+        using Scene parked = new Scene();
+        _ = parked.AddSystem<HealthManager>();
+        RoundTrip(scene, parked);
+        Guid barrelSource = default;
+        parked.ForEachPendingPrefabInstance(descriptor =>
+        {
+            barrelSource = descriptor.SourceIds[1];
+            descriptor.SourceIds.Clear();
+            descriptor.LiveIds.Clear();
+        });
+
+        Guid LoadBarrel()
+        {
+            using Scene loaded = new Scene();
+            _ = loaded.AddSystem<HealthManager>();
+            RoundTrip(parked, loaded);
+            ScenePrefabs.ResolveScenePrefabs(loaded, ResolverOver(payload));
+            EntityHandle root = loaded.FindEntity(instanceId);
+            Assert.True(root.IsAssigned, "the root takes the instance's id");
+            return loaded.GetEntityId(loaded.GetFirstChild(root));
+        }
+
+        Guid first = LoadBarrel();
+        Assert.Equal(first, LoadBarrel());
+        Assert.Equal(GuidGeneration.FromName(instanceId, barrelSource), first);
+    }
+
     /// An entity someone parented under a member comes back under it: its parent is not in the
     /// stream's entities but respawns from the prefab, after them.
     [Fact]

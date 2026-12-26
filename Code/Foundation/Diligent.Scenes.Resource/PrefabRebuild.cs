@@ -78,7 +78,8 @@ public static class PrefabRebuild
             ? scene.FindEntity(parentId)
             : EntityHandle.Invalid;
         EntityHandle spawned =
-            PrefabSpawn.Spawn(scene, stream, prefabId, parent, preassigned, resolver, subs);
+            PrefabSpawn.Spawn(scene, stream, prefabId, parent, preassigned, resolver, subs, true,
+                rootEntityId);
         if (!spawned.IsAssigned)
         {
             return false;
@@ -208,7 +209,7 @@ public static class PrefabRebuild
                 : EntityHandle.Invalid;
 
             EntityHandle root = PrefabSpawn.Spawn(scene, stream, delta.PrefabId, parent,
-                preassigned, resolver, subsPerInstance[i]);
+                preassigned, resolver, subsPerInstance[i], true, delta.RootLiveId);
             if (!root.IsAssigned)
             {
                 continue;

@@ -233,6 +233,16 @@ public static class SceneValidation
 
         if (wantSourceText)
         {
+            // A prefab instance written without its root's id gets one, stored with it: the root
+            // and its members take ids from it at every load, so what names them holds.
+            scratch.ForEachPendingPrefabInstance(pending =>
+            {
+                if ((pending.RootLiveId == Guid.Empty) && (pending.OwnerRootEntityId == Guid.Empty))
+                {
+                    pending.RootLiveId = scratch.NewEntityId();
+                }
+            });
+
             Result<string> text = SceneStorage.SourceText(scratch, includeSettings);
             if (!text.TryGetValue(out string? stored))
             {

@@ -139,7 +139,7 @@ public static class ScenePrefabs
                 : EntityHandle.Invalid;
 
             EntityHandle root = PrefabSpawn.Spawn(scene, payload, descriptor.PrefabId, parent,
-                preassigned, resolver, sceneDeltas);
+                preassigned, resolver, sceneDeltas, true, descriptor.RootLiveId);
             if (!root.IsAssigned)
             {
                 return EntityHandle.Invalid;

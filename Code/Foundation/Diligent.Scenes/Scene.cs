@@ -295,7 +295,11 @@ public sealed class Scene : IDisposable
     // ---- entity lifecycle ----
 
     /// A new entity with a fresh id: a root, active, at the identity transform.
-    public EntityHandle CreateEntity(string name = "")
+    public EntityHandle CreateEntity(string name = "") => CreateEntityInternal(NewEntityId(), name);
+
+    /// A fresh entity id no entity of the scene has, from the scene's generator: for what will be
+    /// an entity when the scene next loads (a prefab instance's root a writer gave no id).
+    public Guid NewEntityId()
     {
         // LOADING does not advance the generator past the entities it loaded, so a fresh id can
         // land on one already in the scene (a generator seeded alike, by SeedIds). Re-roll until
@@ -306,7 +310,7 @@ public sealed class Scene : IDisposable
             id = GuidGeneration.Generate(ref m_rng);
         }
 
-        return CreateEntityInternal(id, name);
+        return id;
     }
 
     /// Makes the ids CreateEntity mints from here on repeat for a given seed: for a test that pins
