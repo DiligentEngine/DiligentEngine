@@ -16,19 +16,29 @@ public static class BindGroups
     public static void DropGroupsOfDestroyedViews(IDevice device,
         Dictionary<TextureViewHandle, BindGroupHandle> groups)
     {
+        DropGroupsOfDestroyedViews(device, groups, static view => view);
+    }
+
+    /// As above, for groups keyed by more than their view (a view and a sampler): `viewOf` names
+    /// the view a key binds.
+    public static void DropGroupsOfDestroyedViews<TKey>(IDevice device,
+        Dictionary<TKey, BindGroupHandle> groups, Func<TKey, TextureViewHandle> viewOf)
+        where TKey : notnull
+    {
+        ArgumentNullException.ThrowIfNull(viewOf);
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(groups);
 
-        List<TextureViewHandle> dead = [];
-        foreach (KeyValuePair<TextureViewHandle, BindGroupHandle> entry in groups)
+        List<TKey> dead = [];
+        foreach (KeyValuePair<TKey, BindGroupHandle> entry in groups)
         {
-            if (!device.IsLive(entry.Key))
+            if (!device.IsLive(viewOf(entry.Key)))
             {
                 dead.Add(entry.Key);
             }
         }
 
-        foreach (TextureViewHandle key in dead)
+        foreach (TKey key in dead)
         {
             BindGroupHandle group = groups[key];
             if (group.IsValid)

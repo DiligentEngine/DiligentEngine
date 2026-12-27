@@ -36,9 +36,11 @@ public sealed class SpriteRenderer : Renderer, IDisposable
     private readonly ViewUniformRing m_viewRing;
     private readonly List<SpritePipelineEntry> m_pipelines = [];
 
-    /// Keyed by the view's handle, which never names another view once its own is destroyed. A
-    /// destroyed view's group goes when the next group is made (DropGroupsOfDestroyedViews).
-    private readonly Dictionary<TextureViewHandle, BindGroupHandle> m_texBindGroups = [];
+    /// Keyed by the view's handle and the sampler's, which never name others once their own are
+    /// destroyed. A texture destroys its view and its sampler together, so a destroyed view's
+    /// group goes when the next group is made (DropGroupsOfDestroyedViews).
+    private readonly Dictionary<(TextureViewHandle View, SamplerHandle Sampler), BindGroupHandle>
+        m_texBindGroups = [];
 
     private BindGroupLayoutHandle m_viewLayout = BindGroupLayoutHandle.Invalid;
     private BindGroupLayoutHandle m_texLayout = BindGroupLayoutHandle.Invalid;
@@ -199,7 +201,8 @@ public sealed class SpriteRenderer : Renderer, IDisposable
             return;
         }
 
-        // Fuse consecutive sprites sharing a texture and a blend mode into one instanced draw.
+        // Fuse consecutive sprites sharing a texture, a sampler and a blend mode into one
+        // instanced draw.
         int i = 0;
         while (i < items.Length)
         {
@@ -209,7 +212,8 @@ public sealed class SpriteRenderer : Renderer, IDisposable
             while (j < items.Length)
             {
                 SpriteRenderData next = (SpriteRenderData)items[j].Data!;
-                if ((next.Texture != head.Texture) || (next.Additive != head.Additive))
+                if ((next.Texture != head.Texture) || (next.Sampler != head.Sampler)
+                    || (next.Additive != head.Additive))
                 {
                     break;
                 }
@@ -244,7 +248,7 @@ public sealed class SpriteRenderer : Renderer, IDisposable
 
                 RenderPipelineHandle pipeline = EnsurePipeline(context.ColorFormat,
                     head.Additive);
-                BindGroupHandle texBindGroup = EnsureTextureBindGroup(head.Texture);
+                BindGroupHandle texBindGroup = EnsureTextureBindGroup(head.Texture, head.Sampler);
                 if (pipeline.IsValid && texBindGroup.IsValid)
                 {
                     outDraws.Add(new ResolvedDraw
@@ -320,14 +324,14 @@ public sealed class SpriteRenderer : Renderer, IDisposable
         return m_viewBindGroup;
     }
 
-    private BindGroupHandle EnsureTextureBindGroup(TextureViewHandle texture)
+    private BindGroupHandle EnsureTextureBindGroup(TextureViewHandle texture, SamplerHandle sampler)
     {
         if (!texture.IsValid)
         {
             return BindGroupHandle.Invalid;
         }
 
-        if (m_texBindGroups.TryGetValue(texture, out BindGroupHandle existing))
+        if (m_texBindGroups.TryGetValue((texture, sampler), out BindGroupHandle existing))
         {
             return existing;
         }
@@ -335,7 +339,7 @@ public sealed class SpriteRenderer : Renderer, IDisposable
         BindGroupEntry[] entries =
         [
             BindGroupEntry.TextureEntry(texture),
-            BindGroupEntry.SamplerEntry(m_sampler),
+            BindGroupEntry.SamplerEntry(sampler.IsValid ? sampler : m_sampler),
         ];
 
         BindGroupDesc desc = new BindGroupDesc
@@ -349,8 +353,8 @@ public sealed class SpriteRenderer : Renderer, IDisposable
             return BindGroupHandle.Invalid;
         }
 
-        BindGroups.DropGroupsOfDestroyedViews(m_device, m_texBindGroups);
-        m_texBindGroups[texture] = bindGroup;
+        BindGroups.DropGroupsOfDestroyedViews(m_device, m_texBindGroups, static key => key.View);
+        m_texBindGroups[(texture, sampler)] = bindGroup;
         return bindGroup;
     }
 

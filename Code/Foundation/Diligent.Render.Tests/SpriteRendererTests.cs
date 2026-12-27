@@ -68,4 +68,69 @@ public sealed class SpriteRendererTests
             device.DestroyTexture(ref texture);
         }
     }
+
+    /// A sprite samples with its texture's own sampler (nearest for pixel art), and sprites of
+    /// one texture but different samplers draw apart; one with none takes the renderer's.
+    [Fact]
+    public void ASpriteSamplesWithItsTexturesOwnSampler()
+    {
+        using RenderFrameFixture fixture = new RenderFrameFixture(64, 64);
+        if (!fixture.Ready)
+        {
+            return;
+        }
+
+        IDevice device = fixture.Device!;
+        TextureHandle texture = device.CreateTexture(new TextureDesc
+        {
+            Format = TextureFormat.RGBA8Unorm,
+            Width = 4,
+            Height = 4,
+            Usage = TextureUsage.Sampled,
+        }).Value;
+        TextureViewHandle textureView = device.CreateTextureView(texture, new TextureViewDesc
+        {
+            Format = TextureFormat.RGBA8Unorm,
+        }).Value;
+        SamplerHandle nearest = device.CreateSampler(new SamplerDesc
+        {
+            MinFilter = FilterMode.Nearest,
+            MagFilter = FilterMode.Nearest,
+        }).Value;
+        try
+        {
+            using SpriteRenderer sprites = new SpriteRenderer(device, fixture.Shaders!, 2);
+            Assert.True(sprites.Initialize().IsOk);
+            SpriteRenderData Sprite(SamplerHandle sampler) => new SpriteRenderData
+            {
+                Texture = textureView,
+                Sampler = sampler,
+                Category = RenderCategories.Transparent,
+            };
+
+            DrawItem[] items =
+            [
+                new DrawItem(0, Sprite(nearest)),
+                new DrawItem(0, Sprite(nearest)),
+                new DrawItem(0, Sprite(SamplerHandle.Invalid)),
+            ];
+            RenderRecordContext context = new RenderRecordContext();
+            List<ResolvedDraw> draws = [];
+            sprites.PrepareFrame((uint)items.Length, 0);
+            sprites.Resolve(context, items, draws);
+            sprites.FinishFrame();
+
+            // The two nearest sprites draw as one run, the third apart, each with its own group.
+            Assert.Equal(2, draws.Count);
+            Assert.Equal(2u, draws[0].InstanceCount);
+            Assert.Equal(1u, draws[1].InstanceCount);
+            Assert.NotEqual(draws[0].DrawSet, draws[1].DrawSet);
+        }
+        finally
+        {
+            device.DestroySampler(ref nearest);
+            device.DestroyTextureView(ref textureView);
+            device.DestroyTexture(ref texture);
+        }
+    }
 }

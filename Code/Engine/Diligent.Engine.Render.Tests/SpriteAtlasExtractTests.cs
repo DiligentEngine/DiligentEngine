@@ -24,6 +24,7 @@ public sealed class SpriteAtlasExtractTests
     private sealed class SheetFactory : IResourceFactory
     {
         public static readonly TextureViewHandle View = new TextureViewHandle(0, (1 << 24) | 7);
+        public static readonly SamplerHandle Sampler = new SamplerHandle(0, (1 << 24) | 9);
 
         public ulong ProductTypeId => ResourceManager.ProductTypeIdOf<Texture>();
 
@@ -32,7 +33,7 @@ public sealed class SpriteAtlasExtractTests
         public object? Create(ResourceManager manager, Instance instance)
         {
             Texture texture = new Texture();
-            texture.Adopt(null!, default, View, default, 128, 64, TextureFormat.RGBA8Unorm);
+            texture.Adopt(null!, default, View, Sampler, 128, 64, TextureFormat.RGBA8Unorm);
             return texture;
         }
     }
@@ -95,6 +96,7 @@ public sealed class SpriteAtlasExtractTests
                 Assert.Equal(1, snapshot.Size);
                 SpriteRenderData data = (SpriteRenderData)snapshot.Items[0]!;
                 Assert.Equal(SheetFactory.View, data.Texture);
+                Assert.Equal(SheetFactory.Sampler, data.Sampler); // the sheet's own sampling
                 Assert.Equal(new Float2(20.0f / 16.0f, 30.0f / 16.0f), data.Size);
                 Assert.Equal(new Float2(1.0f / 16.0f, 20.0f / 16.0f), data.Offset);
                 Assert.Equal(new Float4(36.0f / 128.0f, 2.0f / 64.0f, 30.0f / 128.0f,
@@ -134,6 +136,60 @@ public sealed class SpriteAtlasExtractTests
         Assert.Equal(new Float2(2.0f, 4.0f), data.Size);
         Assert.Equal(new Float2(1.0f, 2.0f), data.Offset);
         Assert.False(data.UvRotated);
+        Assert.False(data.Sampler.IsValid); // a raw view has no asset to say how it samples
+    }
+
+    /// A sprite written before PostTonemap was saved (version 2) reads as drawn before the tone
+    /// map, and nothing past its own fields is consumed.
+    [Fact]
+    public void AVersionTwoSpriteReadsAsDrawnBeforeTheToneMap()
+    {
+        Core.IO.MemoryStream stream = new Core.IO.MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(stream, SerializeMode.Write);
+            writer.PushVersionScope([new SerializedDataVersion(TypeId.Of("sprite"), 2)]);
+            Guid texture = Guid.Empty;
+            Float2 size = new Float2(2.0f, 3.0f);
+            Float4 uvRect = new Float4(0.0f, 0.0f, 1.0f, 1.0f);
+            Color tint = new Color(1.0f, 1.0f, 1.0f, 1.0f);
+            uint orientation = 0;
+            bool additive = false;
+            bool visible = true;
+            Guid atlas = Guid.Empty;
+            string frame = "idle_1.png";
+            Float2 pivot = new Float2(0.5f, 0.0f);
+            Serializing.SerializeValue(writer, "texture", ref texture);
+            writer.Key("size");
+            Serializing.Serialize(writer, ref size);
+            writer.Key("uvRect");
+            Serializing.Serialize(writer, ref uvRect);
+            writer.Key("tint");
+            Serializing.Serialize(writer, ref tint);
+            Serializing.SerializeValue(writer, "orientation", ref orientation);
+            Serializing.SerializeValue(writer, "additive", ref additive);
+            Serializing.SerializeValue(writer, "visible", ref visible);
+            Serializing.SerializeValue(writer, "atlas", ref atlas);
+            Serializing.Serialize(writer, "frame", ref frame);
+            writer.Key("pivot");
+            Serializing.Serialize(writer, ref pivot);
+            uint trailing = 77;
+            Serializing.SerializeValue(writer, "trailing", ref trailing);
+            writer.PopVersionScope();
+            Assert.True(writer.IsOk);
+        }
+
+        _ = stream.Seek(0, System.IO.SeekOrigin.Begin);
+        BinarySerializer reader = new BinarySerializer(stream, SerializeMode.Read);
+        reader.PushVersionScope([new SerializedDataVersion(TypeId.Of("sprite"), 2)]);
+        SpriteComponent sprite = new SpriteComponent();
+        sprite.Serialize(reader);
+        uint after = 0;
+        Serializing.SerializeValue(reader, "trailing", ref after);
+        reader.PopVersionScope();
+        Assert.True(reader.IsOk);
+        Assert.Equal("idle_1.png", sprite.Frame);
+        Assert.False(sprite.PostTonemap);
+        Assert.Equal(77u, after);
     }
 
     /// A sprite written before the atlas (version 1) reads as the centred texture it was, the

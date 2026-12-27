@@ -13,7 +13,8 @@ namespace Diligent.Engine.Render;
 /// A textured billboard drawn at the entity's world position: a whole texture sized in world units,
 /// or a named frame of a sprite atlas, sized by the atlas's pixels per unit. The pivot is the
 /// point of the picture that sits on the entity.
-[SerializableComponent("sprite", 2, 1)]
+/// Data version 3 saves PostTonemap; an older record reads as drawn before the tone map.
+[SerializableComponent("sprite", 3, 1)]
 [Reflect]
 [DisplayName("Sprite")]
 [Category("Rendering")]
@@ -55,8 +56,10 @@ public struct SpriteComponent : ISerializable, IComponentResources
     /// False is alpha over, true is additive, which is what a glow wants.
     public bool Additive;
 
-    /// Drawn AFTER tonemap, so world UI keeps the colours it was authored in.
-    [Hidden]
+    /// Drawn AFTER tonemap, so it keeps the colours it was authored in (world UI, pixel art).
+    /// Still hidden behind the scene, but sorted only among the other sprites drawn after it.
+    [DisplayName("Post Tonemap")]
+    [Description("Draws the sprite after tone mapping, in its authored colours. It is still hidden behind the scene, but sorted only with other Post Tonemap sprites.")]
     public bool PostTonemap;
 
     public bool Visible = true;
@@ -101,5 +104,9 @@ public struct SpriteComponent : ISerializable, IComponentResources
         Serializing.Serialize(ar, "frame", ref Frame);
         ar.Key("pivot");
         Serializing.Serialize(ar, ref Pivot);
+        if ((ar.Mode == SerializeMode.Write) || (ar.Version >= 3))
+        {
+            SerializeValue(ar, "postTonemap", ref PostTonemap);
+        }
     }
 }

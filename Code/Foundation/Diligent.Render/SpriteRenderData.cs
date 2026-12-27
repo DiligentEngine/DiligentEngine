@@ -39,4 +39,8 @@ public class SpriteRenderData : RenderData
     public Float3 AxisUp = new Float3(0.0f, 1.0f, 0.0f);
 
     public TextureViewHandle Texture = TextureViewHandle.Invalid;
+
+    /// The texture's own sampler, as its asset sets it up (nearest for pixel art). Invalid, for
+    /// a raw view with none, samples with the renderer's linear one.
+    public SamplerHandle Sampler = SamplerHandle.Invalid;
 }

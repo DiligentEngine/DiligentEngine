@@ -33,6 +33,7 @@ public sealed class TextureRefTests
             sprite.Atlas.SetId(decalTexture);
             sprite.Frame = "walk_3.png";
             sprite.Pivot = new Float2(0.5f, 0.0f);
+            sprite.PostTonemap = true;
 
             ref DecalComponent decal = ref decals.Add(entity);
             decal.TextureAsset.SetId(decalTexture);
@@ -66,6 +67,7 @@ public sealed class TextureRefTests
         Assert.Equal(decalTexture, read.Atlas.Id);
         Assert.Equal("walk_3.png", read.Frame);
         Assert.Equal(new Float2(0.5f, 0.0f), read.Pivot);
+        Assert.True(read.PostTonemap);
 
         // The raw view override is runtime only.
         Assert.False(read.Texture.IsValid);
