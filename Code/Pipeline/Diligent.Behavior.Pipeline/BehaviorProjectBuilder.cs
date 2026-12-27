@@ -22,7 +22,7 @@ public static class BehaviorProjectBuilder
 {
     /// How long a build may take before it is abandoned. A cold restore of a project with package
     /// references is slow, and a hung MSBuild node would otherwise hold a cook for ever.
-    public const int DefaultTimeoutSeconds = 300;
+    public const int DefaultTimeoutSeconds = 600;
 
     /// Builds `projectPath` and answers what it printed, parsed.
     ///
@@ -256,8 +256,9 @@ public static class BehaviorProjectBuilder
 
             // In slices, so a cancelled build (its editor closing, its project closed) is
             // STOPPED, not left to run on: the process tree goes, its worker nodes with it.
-            long deadline = Environment.TickCount64 + (timeoutSeconds * 1000L);
-            while (!process.WaitForExit(100))
+            long began = Environment.TickCount64;
+            long deadline = began + (timeoutSeconds * 1000L);
+            while (!WaitForProcess(process, cancel))
             {
                 bool cancelled = cancel.IsCancellationRequested;
                 if (!cancelled && (Environment.TickCount64 < deadline))
@@ -274,13 +275,18 @@ public static class BehaviorProjectBuilder
                     // It exited between the wait and the kill, which is the outcome asked for.
                 }
 
-                File.Delete(log);
+                // The kill is asynchronous: the tree's nodes still hold the log until they go.
+                _ = process.WaitForExit(5000);
+                DeleteLog(log);
                 return Refused(cancelled
                     ? "the build was cancelled and stopped"
                     : $"the build did not finish within {timeoutSeconds} seconds and was stopped");
             }
 
             exitCode = process.ExitCode;
+            StopReading(process);
+            GlobalLogger.Log(LogLevel.Information,
+                $"Behavior: {command[0]} of '{label}' exited after {(Environment.TickCount64 - began) / 1000.0:F1} s");
         }
         catch (System.ComponentModel.Win32Exception)
         {
@@ -290,7 +296,7 @@ public static class BehaviorProjectBuilder
 
         // The log, and what the process said outside it (a refusal before any logger was up).
         string text = File.Exists(log) ? File.ReadAllText(log) : string.Empty;
-        File.Delete(log);
+        DeleteLog(log);
         lock (output)
         {
             text += output.ToString();
@@ -382,5 +388,52 @@ public static class BehaviorProjectBuilder
         }
 
         return best;
+    }
+
+    /// Deletes a build's log, which a build node or the compiler server outliving the build can
+    /// still hold on Windows. A log left in the temp folder costs nothing; a throw here, on a
+    /// pool thread, took the whole editor down.
+    internal static void DeleteLog(string log)
+    {
+        try
+        {
+            File.Delete(log);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            GlobalLogger.Log(LogLevel.Debug, $"BehaviorProjectBuilder: the build log {log} is still held and was left: {e.Message}");
+        }
+    }
+
+    /// Whether `process` has exited, waiting up to a tenth of a second (less when cancelled).
+    ///
+    /// ON THE PROCESS ALONE. Its worker nodes outlive it holding the output pipes it handed them;
+    /// a wait that also waited for those pipes to close (WaitForExit(int), on Windows) answered
+    /// no until the timeout, and an editor waited minutes on a build that had finished in seconds.
+    internal static bool WaitForProcess(Process process, CancellationToken cancel)
+    {
+        if (process.HasExited)
+        {
+            return true;
+        }
+
+        _ = cancel.WaitHandle.WaitOne(100);
+        return process.HasExited;
+    }
+
+    /// Stops reading an exited process's output once what it wrote has had a moment to arrive:
+    /// what a worker node still holds open would otherwise keep the readers waiting on it.
+    internal static void StopReading(Process process)
+    {
+        Thread.Sleep(200);
+        try
+        {
+            process.CancelOutputRead();
+            process.CancelErrorRead();
+        }
+        catch (InvalidOperationException)
+        {
+            // Not reading asynchronously: nothing to stop.
+        }
     }
 }

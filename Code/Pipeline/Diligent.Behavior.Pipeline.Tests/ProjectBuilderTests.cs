@@ -20,6 +20,58 @@ public class ProjectBuilderTests
 {
     private const string Scratch = "scratch_behavior_build";
 
+    /// A process that exits while a child it started still holds its output is seen to exit at
+    /// once: the build's worker nodes outlive it that way, and a wait that also waited for its
+    /// output waited until the timeout.
+    [Fact]
+    public void AProcessIsSeenToExitWhileAChildStillHoldsItsOutput()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return; // the shell below is a POSIX one
+        }
+
+        System.Diagnostics.ProcessStartInfo start = new System.Diagnostics.ProcessStartInfo("sh")
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
+        start.ArgumentList.Add("-c");
+        start.ArgumentList.Add("sleep 20 & echo started");
+        using System.Diagnostics.Process process = System.Diagnostics.Process.Start(start)!;
+        process.OutputDataReceived += (_, _) => { };
+        process.ErrorDataReceived += (_, _) => { };
+        process.BeginOutputReadLine();
+        process.BeginErrorReadLine();
+        System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+        while (!BehaviorProjectBuilder.WaitForProcess(process, TestContext.Current.CancellationToken))
+        {
+            Assert.True(watch.ElapsedMilliseconds < 10000, "the exit was not seen");
+        }
+
+        BehaviorProjectBuilder.StopReading(process);
+        Assert.True(watch.ElapsedMilliseconds < 10000);
+    }
+
+    /// A build's log that cannot be deleted (on Windows, still held by a build node outliving
+    /// the build it was killed with) is left, and the build's caller goes on: a throw there, on a
+    /// pool thread, took the whole editor down. A directory at the log's path fails the delete
+    /// on every platform.
+    [Fact]
+    public void ALogThatCannotBeDeletedIsLeftWithoutAThrow()
+    {
+        string root = Fresh("held");
+        string log = Path.Combine(root, "build.log");
+        _ = Directory.CreateDirectory(log);
+        BehaviorProjectBuilder.DeleteLog(log);
+        Assert.True(Directory.Exists(log));
+        string file = Path.Combine(root, "gone.log");
+        File.WriteAllText(file, "x");
+        BehaviorProjectBuilder.DeleteLog(file);
+        Assert.False(File.Exists(file));
+    }
+
     [Fact]
     public void AProjectThatCompilesBuildsAndItsAssemblyIsFound()
     {

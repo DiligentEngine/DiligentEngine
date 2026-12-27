@@ -682,6 +682,8 @@ public sealed class EditorSession : IDisposable
         int generation = ++m_codeGeneration;
         m_codeAwaited = true;
         context.SetStatus("Building the project's code...");
+        GlobalLogger.Log(LogLevel.Information,
+            $"Building the project's code ({parts.Count} project(s)); play waits for it");
         BehaviorBuildResult? build = null;
         m_codeBuild = context.Tasks.Submit("Build the project's code",
             work =>
