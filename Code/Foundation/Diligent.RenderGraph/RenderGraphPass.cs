@@ -16,6 +16,44 @@ public sealed class RenderGraphPass
         Type = type;
     }
 
+    /// Makes this record a new pass, as a fresh one would be, keeping its lists' capacity: the
+    /// graph keeps its pass records between frames rather than making them anew each frame.
+    internal void Begin(string name, RGPassType type)
+    {
+        Name = name;
+        Type = type;
+        QueueType = QueueType.Graphics;
+        Accesses.Clear();
+        ColorTargets.Clear();
+        DepthTarget = null;
+        Dependencies.Clear();
+        HasViewport = false;
+        ViewportX = 0;
+        ViewportY = 0;
+        ViewportWidth = 0;
+        ViewportHeight = 0;
+        IsCulled = false;
+        NeverCull = false;
+        HasSideEffects = false;
+        Condition = null;
+        ExecutionOrder = -1;
+        ExecuteCallback = null;
+        BundleCallback = null;
+        ComputeCallback = null;
+        CopyCallback = null;
+    }
+
+    /// Lets go of what the frame's pass held (its callbacks capture the frame's state) while the
+    /// record waits to be used again.
+    internal void Release()
+    {
+        Condition = null;
+        ExecuteCallback = null;
+        BundleCallback = null;
+        ComputeCallback = null;
+        CopyCallback = null;
+    }
+
     // ---- identity ----
 
     public string Name { get; set; }

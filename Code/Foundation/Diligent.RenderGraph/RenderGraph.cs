@@ -29,6 +29,16 @@ public sealed class RenderGraph : IDisposable
     /// Names the resources; a handle's slot is its resource's place in m_resources.
     private readonly HandlePool<RGResourceTag, RenderGraphResource> m_handles = new();
     private readonly List<RenderGraphPass> m_passes = [];
+
+    /// The records of the passes and resources let go at a reset, for the next frame's: a graph is
+    /// declared anew every frame, and records made anew each time would be garbage every frame.
+    private readonly List<RenderGraphPass> m_freePasses = [];
+    private readonly List<RenderGraphResource> m_freeResources = [];
+
+    /// The one builder every pass is declared through; a pass declared inside another's setup gets
+    /// its own.
+    private PassBuilder? m_builder;
+    private bool m_declaringPass;
     private readonly List<int> m_executionOrder = [];
 
     /// Per resource: the execution position it takes its final state after, or -1.
@@ -49,6 +59,7 @@ public sealed class RenderGraph : IDisposable
 
     private readonly BarrierSolver m_barrierSolver = new BarrierSolver();
     private readonly TransientTexturePool? m_texturePool;
+    private readonly TransientBufferPool? m_bufferPool;
 
     /// One list per buffering slot: a deletion waits a whole cycle before it happens.
     private readonly List<List<DeferredDeletion>> m_deferredDeletions = [];
@@ -56,6 +67,9 @@ public sealed class RenderGraph : IDisposable
     /// The per subresource views made this frame, which live only as long as the pass that wanted
     /// them.
     private readonly List<TextureViewHandle> m_subresourceViews = [];
+
+    /// A bundle pass's bundles while it records, kept for the next one's.
+    private readonly List<IRenderBundle> m_bundles = [];
 
     /// Pass names as the profiler's ids, interned once each (a graph names the same passes every
     /// frame), for the profiler they were interned in.
@@ -91,6 +105,7 @@ public sealed class RenderGraph : IDisposable
         if (device != null)
         {
             m_texturePool = new TransientTexturePool(device);
+            m_bufferPool = new TransientBufferPool(device);
         }
 
         int slots = (config.FrameBufferCount > 0) ? config.FrameBufferCount : 1;
@@ -353,6 +368,7 @@ public sealed class RenderGraph : IDisposable
     {
         m_isCompiled = false;
         m_texturePool?.EndFrame();
+        m_bufferPool?.EndFrame();
     }
 
     /// Clears the passes while KEEPING the persistent resources' state, which is what a second
@@ -381,6 +397,7 @@ public sealed class RenderGraph : IDisposable
 
         // The pool's GPU textures were the Beef destructor's too, through the pool's own.
         m_texturePool?.Dispose();
+        m_bufferPool?.Dispose();
         m_gpuProfiler?.Dispose();
         m_gpuProfiler = null;
         m_passes.Clear();
@@ -392,7 +409,7 @@ public sealed class RenderGraph : IDisposable
 
     public RGHandle CreateTransient(string name, RGTextureDesc desc)
     {
-        RenderGraphResource resource = new RenderGraphResource(name, RGResourceType.Texture,
+        RenderGraphResource resource = NewResource(name, RGResourceType.Texture,
             RGResourceLifetime.Transient);
         RGTextureDesc resolved = desc;
         resolved.Resolve(m_outputWidth, m_outputHeight);
@@ -402,7 +419,7 @@ public sealed class RenderGraph : IDisposable
 
     public RGHandle CreateTransientBuffer(string name, RGBufferDesc desc)
     {
-        RenderGraphResource resource = new RenderGraphResource(name, RGResourceType.Buffer,
+        RenderGraphResource resource = NewResource(name, RGResourceType.Buffer,
             RGResourceLifetime.Transient);
         resource.BufferDesc = desc;
         return AddResource(resource);
@@ -411,7 +428,7 @@ public sealed class RenderGraph : IDisposable
     /// Registers a texture that survives frames. NOT OWNED: the caller made it and keeps it.
     public RGHandle RegisterPersistent(string name, TextureHandle texture, TextureViewHandle view)
     {
-        RenderGraphResource resource = new RenderGraphResource(name, RGResourceType.Texture,
+        RenderGraphResource resource = NewResource(name, RGResourceType.Texture,
             RGResourceLifetime.Persistent);
         resource.Texture = texture;
         resource.TakeExtent(m_device);
@@ -424,7 +441,7 @@ public sealed class RenderGraph : IDisposable
     public RGHandle RegisterPersistentPingPong(string name, TextureHandle first,
         TextureHandle second, TextureViewHandle firstView, TextureViewHandle secondView)
     {
-        RenderGraphResource resource = new RenderGraphResource(name, RGResourceType.Texture,
+        RenderGraphResource resource = NewResource(name, RGResourceType.Texture,
             RGResourceLifetime.Persistent);
         resource.Texture = first;
         resource.TakeExtent(m_device);
@@ -441,7 +458,7 @@ public sealed class RenderGraph : IDisposable
     public RGHandle ImportTarget(string name, TextureHandle texture, TextureViewHandle view,
         ResourceState? finalState = null, ResourceState? currentState = null)
     {
-        RenderGraphResource resource = new RenderGraphResource(name, RGResourceType.Texture,
+        RenderGraphResource resource = NewResource(name, RGResourceType.Texture,
             RGResourceLifetime.Imported);
         resource.Texture = texture;
         resource.TakeExtent(m_device);
@@ -468,7 +485,7 @@ public sealed class RenderGraph : IDisposable
 
     public RGHandle ImportBuffer(string name, BufferHandle buffer)
     {
-        RenderGraphResource resource = new RenderGraphResource(name, RGResourceType.Buffer,
+        RenderGraphResource resource = NewResource(name, RGResourceType.Buffer,
             RGResourceLifetime.Imported);
         resource.Buffer = buffer;
         return AddResource(resource);
@@ -737,17 +754,72 @@ public sealed class RenderGraph : IDisposable
     {
         ArgumentNullException.ThrowIfNull(setup);
 
-        RenderGraphPass pass = new RenderGraphPass(name, type);
-        PassBuilder builder = new PassBuilder(pass);
-        setup(builder);
+        RenderGraphPass pass;
+        if (m_freePasses.Count > 0)
+        {
+            pass = m_freePasses[^1];
+            m_freePasses.RemoveAt(m_freePasses.Count - 1);
+            pass.Begin(name, type);
+        }
+        else
+        {
+            pass = new RenderGraphPass(name, type);
+        }
+
+        if (m_declaringPass)
+        {
+            setup(new PassBuilder(pass));
+        }
+        else
+        {
+            if (m_builder == null)
+            {
+                m_builder = new PassBuilder(pass);
+            }
+            else
+            {
+                m_builder.Bind(pass);
+            }
+
+            m_declaringPass = true;
+            try
+            {
+                setup(m_builder);
+            }
+            finally
+            {
+                m_declaringPass = false;
+            }
+        }
 
         uint index = (uint)m_passes.Count;
         m_passes.Add(pass);
         return new PassHandle(index);
     }
 
+    /// A record for a new resource: one let go at a reset, made new again, or a fresh one.
+    private RenderGraphResource NewResource(string name, RGResourceType type,
+        RGResourceLifetime lifetime)
+    {
+        if (m_freeResources.Count == 0)
+        {
+            return new RenderGraphResource(name, type, lifetime);
+        }
+
+        RenderGraphResource resource = m_freeResources[^1];
+        m_freeResources.RemoveAt(m_freeResources.Count - 1);
+        resource.Begin(name, type, lifetime);
+        return resource;
+    }
+
     private void ClearPasses()
     {
+        foreach (RenderGraphPass pass in m_passes)
+        {
+            pass.Release();
+            m_freePasses.Add(pass);
+        }
+
         m_passes.Clear();
         m_executionOrder.Clear();
     }
@@ -767,6 +839,7 @@ public sealed class RenderGraph : IDisposable
             {
                 _ = m_handles.Free(resource.Handle);
                 m_resources[i] = null;
+                m_freeResources.Add(resource);
                 continue;
             }
 
@@ -1223,6 +1296,13 @@ public sealed class RenderGraph : IDisposable
             }
             else if (resource.ResourceType == RGResourceType.Buffer)
             {
+                if ((m_bufferPool != null)
+                    && m_bufferPool.TryAcquire(resource.BufferDesc, out BufferHandle buffer))
+                {
+                    resource.Buffer = buffer;
+                    continue;
+                }
+
                 _ = resource.AllocateBuffer(m_device);
             }
         }
@@ -1304,9 +1384,17 @@ public sealed class RenderGraph : IDisposable
             }
             else if ((resource.ResourceType == RGResourceType.Buffer) && resource.Buffer.IsValid)
             {
-                DeferredDeletion deletion = new DeferredDeletion();
-                deletion.Buffer = resource.Buffer;
-                deletions.Add(deletion);
+                if (m_bufferPool != null)
+                {
+                    m_bufferPool.ReturnToPool(resource.BufferDesc, resource.Buffer);
+                }
+                else
+                {
+                    DeferredDeletion deletion = new DeferredDeletion();
+                    deletion.Buffer = resource.Buffer;
+                    deletions.Add(deletion);
+                }
+
                 resource.Buffer = BufferHandle.Invalid;
             }
         }
@@ -1431,7 +1519,8 @@ public sealed class RenderGraph : IDisposable
 
         // A bundle pass records its bundles NOW, while the encoder is still recording and before
         // the pass begins, because that is the only time a bundle can be made.
-        List<IRenderBundle> bundles = [];
+        List<IRenderBundle> bundles = m_bundles;
+        bundles.Clear();
         if (hasBundles)
         {
             pass.BundleCallback!(encoder, bundles);
@@ -1541,6 +1630,7 @@ public sealed class RenderGraph : IDisposable
             if (bundles.Count > 0)
             {
                 renderPass.ExecuteBundles(CollectionsMarshal.AsSpan(bundles));
+                bundles.Clear(); // the pass's owner keeps them, not this list
             }
         }
         else

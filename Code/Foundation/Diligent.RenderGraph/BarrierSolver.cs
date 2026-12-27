@@ -22,6 +22,10 @@ public sealed class BarrierSolver
     /// Keyed by the texture's handle: identity is exactly what this needs, and a handle never
     /// names another texture.
     private readonly Dictionary<TextureHandle, SubresourceStateTracker> m_textureStates = [];
+
+    /// The trackers of the last frame's textures, for this frame's: one made anew per texture per
+    /// frame was garbage every frame.
+    private readonly List<SubresourceStateTracker> m_freeTrackers = [];
     private readonly List<TextureBarrier> m_textureBarriers = [];
     private readonly List<BufferBarrier> m_bufferBarriers = [];
 
@@ -33,6 +37,11 @@ public sealed class BarrierSolver
     public void Reset(ReadOnlySpan<RenderGraphResource?> resources)
     {
         m_resourceStates.Clear();
+        foreach (SubresourceStateTracker tracker in m_textureStates.Values)
+        {
+            m_freeTrackers.Add(tracker);
+        }
+
         m_textureStates.Clear();
 
         for (int i = 0; i < resources.Length; i++)
@@ -81,8 +90,8 @@ public sealed class BarrierSolver
                 continue;
             }
 
-            SubresourceStateTracker tracker = new SubresourceStateTracker(
-                resource.TotalMipLevels, resource.TotalArrayLayers, initialState);
+            SubresourceStateTracker tracker = NewTracker(resource.TotalMipLevels,
+                resource.TotalArrayLayers, initialState);
 
             // A persistent resource that ended the last frame with its subresources disagreeing
             // resumes exactly that, rather than being flattened to one state it was never in.
@@ -334,7 +343,23 @@ public sealed class BarrierSolver
         return ResourceState.Undefined;
     }
 
-    /// The tracker itself, for a caller that needs the whole subresource picture. BORROWED.
+    /// A tracker for a texture this frame: one the last frame let go, started anew, or a fresh one.
+    private SubresourceStateTracker NewTracker(uint mipCount, uint layerCount,
+        ResourceState initialState)
+    {
+        if (m_freeTrackers.Count == 0)
+        {
+            return new SubresourceStateTracker(mipCount, layerCount, initialState);
+        }
+
+        SubresourceStateTracker tracker = m_freeTrackers[^1];
+        m_freeTrackers.RemoveAt(m_freeTrackers.Count - 1);
+        tracker.Begin(mipCount, layerCount, initialState);
+        return tracker;
+    }
+
+    /// The tracker itself, for a caller that needs the whole subresource picture. BORROWED, and
+    /// only until the next Reset, which uses it again for another texture.
     public SubresourceStateTracker? GetTextureTracker(TextureHandle texture)
     {
         if (!texture.IsValid)

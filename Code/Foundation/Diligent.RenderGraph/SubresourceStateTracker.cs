@@ -16,8 +16,8 @@ public sealed class SubresourceStateTracker
     /// A count meaning everything remaining from the base.
     private const uint AllRemaining = 0xFFFFFFFF;
 
-    private readonly uint m_mipCount;
-    private readonly uint m_layerCount;
+    private uint m_mipCount;
+    private uint m_layerCount;
 
     /// Empty means uniform.
     private readonly List<ResourceState> m_states = [];
@@ -28,6 +28,15 @@ public sealed class SubresourceStateTracker
         m_mipCount = Base.Max(mipCount, 1u);
         m_layerCount = Base.Max(layerCount, 1u);
         m_uniformState = initialState;
+    }
+
+    /// Makes this tracker a new one, as the constructor would, keeping its storage's capacity.
+    internal void Begin(uint mipCount, uint layerCount, ResourceState initialState)
+    {
+        m_mipCount = Base.Max(mipCount, 1u);
+        m_layerCount = Base.Max(layerCount, 1u);
+        m_uniformState = initialState;
+        m_states.Clear();
     }
 
     public uint MipCount => m_mipCount;

@@ -446,4 +446,115 @@ public class RGExecutionTests
             harness.Device.DestroyTexture(ref target);
         }
     }
+
+    /// The graph is declared anew every frame. The records of its passes and resources are kept
+    /// between frames, and so are its transient textures and buffers, so a steady frame makes no
+    /// garbage.
+    [Fact]
+    public void ASteadyFrameAllocatesNothing()
+    {
+        using Harness harness = new Harness();
+        using RenderGraph graph = new RenderGraph(harness.Device);
+        graph.SetOutputSize(64, 64);
+        SteadyFrame frame = new SteadyFrame(harness);
+        for (int i = 0; i < 4; i++)
+        {
+            frame.Run(graph, i % 2);
+        }
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        bool executed = frame.Run(graph, 0);
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.True(executed);
+        Assert.Equal(0, allocated);
+    }
+
+    /// A transient buffer is the same GPU buffer the next frame, as a transient texture is.
+    [Fact]
+    public void ATransientBufferIsReusedTheNextFrame()
+    {
+        using Harness harness = new Harness();
+        using RenderGraph graph = new RenderGraph(harness.Device);
+        graph.SetOutputSize(64, 64);
+        SteadyFrame frame = new SteadyFrame(harness);
+        BufferHandle first = BufferHandle.Invalid;
+        BufferHandle second = BufferHandle.Invalid;
+        Assert.True(frame.Run(graph, 0, () => first = BufferOf(graph, "Data")));
+        Assert.True(frame.Run(graph, 1, () => second = BufferOf(graph, "Data")));
+        Assert.True(first.IsValid);
+        Assert.Equal(first, second);
+    }
+
+    private static BufferHandle BufferOf(RenderGraph graph, string name)
+    {
+        foreach (RenderGraphResource? resource in graph.Resources)
+        {
+            if ((resource != null) && (resource.Name == name))
+            {
+                return resource.Buffer;
+            }
+        }
+
+        return BufferHandle.Invalid;
+    }
+
+    /// A compute pass filling a transient buffer, a pass drawing into a transient target from it,
+    /// and one copying that to the backbuffer. Its setups are made once, so what a frame allocates
+    /// is the graph's own.
+    private sealed class SteadyFrame
+    {
+        private static readonly Action<IComputePassEncoder> s_fill = pass => { };
+        private static readonly Action<IRenderPassEncoder> s_draw = pass => { };
+
+        private readonly Harness m_harness;
+        private readonly Action<PassBuilder> m_fill;
+        private readonly Action<PassBuilder> m_draw;
+        private readonly Action<PassBuilder> m_present;
+        private RGHandle m_data;
+        private RGHandle m_target;
+        private RGHandle m_backbuffer;
+
+        public SteadyFrame(Harness harness)
+        {
+            m_harness = harness;
+            m_fill = builder =>
+            {
+                _ = builder.WriteStorage(m_data);
+                _ = builder.SetComputeExecute(s_fill);
+            };
+            m_draw = builder =>
+            {
+                _ = builder.ReadBuffer(m_data);
+                _ = builder.SetColorTarget(0, m_target, LoadOp.Clear, StoreOp.Store);
+                _ = builder.SetExecute(s_draw);
+            };
+            m_present = builder =>
+            {
+                _ = builder.ReadTexture(m_target);
+                _ = builder.SetColorTarget(0, m_backbuffer, LoadOp.Clear, StoreOp.Store);
+                _ = builder.NeverCull();
+                _ = builder.SetExecute(s_draw);
+            };
+        }
+
+        /// <paramref name="compiled"/>: called once the frame's transients are allocated, before
+        /// the graph records and hands them back.
+        public bool Run(RenderGraph graph, int slot, Action? compiled = null)
+        {
+            graph.BeginFrame(slot);
+            m_data = graph.CreateTransientBuffer("Data",
+                new RGBufferDesc(256, BufferUsage.Storage));
+            m_target = graph.CreateTransient("Target", new RGTextureDesc(TextureFormat.RGBA8Unorm));
+            m_backbuffer = graph.ImportTarget("Backbuffer", m_harness.Backbuffer,
+                m_harness.BackbufferView, ResourceState.Present);
+            _ = graph.AddComputePass("Fill", m_fill);
+            _ = graph.AddRenderPass("Draw", m_draw);
+            _ = graph.AddRenderPass("Present", m_present);
+            bool ok = graph.Compile().IsOk;
+            compiled?.Invoke();
+            ok &= graph.Execute(m_harness.Encoder).IsOk;
+            graph.EndFrame();
+            return ok;
+        }
+    }
 }

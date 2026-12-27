@@ -219,6 +219,40 @@ public class RGBarrierTests
         Assert.Equal(1u, fixture.Encoder.TextureBarriers[0].ArrayLayerCount);
     }
 
+    /// The solver keeps its texture trackers between frames. One that tracked a texture whose
+    /// layers disagreed starts the next frame's texture as a new one would: its size, and one
+    /// state throughout.
+    [Fact]
+    public void ATrackerUsedAgainStartsAsANewOne()
+    {
+        using Fixture fixture = new Fixture();
+        _ = fixture.AddResource("Cascades", fixture.MakeTexture(1, 4));
+        fixture.Solver.Reset(fixture.Resources);
+        RenderGraphPass write = PassWith("WriteOne", Access(0,
+            RGAccessType.WriteDepthTarget, new RGSubresourceRange(0, 1, 1, 1)));
+        fixture.Solver.EmitBarriers(write, fixture.Resources, fixture.Encoder);
+        TextureHandle cascades = fixture.Resources[0]!.Texture;
+        SubresourceStateTracker? first = fixture.Solver.GetTextureTracker(cascades);
+        Assert.NotNull(first);
+        Assert.False(first.IsUniform);
+
+        RenderGraphResource color = new RenderGraphResource("Color", RGResourceType.Texture,
+            RGResourceLifetime.Transient);
+        color.Texture = fixture.MakeTexture(2, 1);
+        color.TakeExtent(fixture.Device);
+        RenderGraphResource?[] next = [color];
+        fixture.Solver.Reset(next);
+
+        SubresourceStateTracker? tracker = fixture.Solver.GetTextureTracker(color.Texture);
+        Assert.Same(first, tracker);
+        Assert.Null(fixture.Solver.GetTextureTracker(cascades));
+        Assert.NotNull(tracker);
+        Assert.True(tracker.IsUniform);
+        Assert.Equal(ResourceState.Undefined, tracker.UniformState);
+        Assert.Equal(2u, tracker.MipCount);
+        Assert.Equal(1u, tracker.LayerCount);
+    }
+
     /// Reading the WHOLE of a resource whose layers disagree emits one barrier per layer that
     /// needs it, since each is coming from somewhere different.
     [Fact]

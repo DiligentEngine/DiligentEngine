@@ -15,13 +15,16 @@ namespace Diligent.RenderGraph;
 /// initialiser is nought, which is what RGSubresourceRange.All means.
 public sealed class PassBuilder
 {
-    private readonly RenderGraphPass m_pass;
+    private RenderGraphPass m_pass;
 
     public PassBuilder(RenderGraphPass pass)
     {
         ArgumentNullException.ThrowIfNull(pass);
         m_pass = pass;
     }
+
+    /// Points this builder at another pass: the graph keeps one builder for every pass it adds.
+    internal void Bind(RenderGraphPass pass) => m_pass = pass;
 
     // ---- reads ----
 

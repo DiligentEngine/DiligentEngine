@@ -17,6 +17,30 @@ public sealed class RenderGraphResource
         Lifetime = lifetime;
     }
 
+    /// Makes this record a new resource, as a fresh one would be: the graph keeps the records of
+    /// the resources it lets go at a reset and uses them for the next frame's.
+    internal void Begin(string name, RGResourceType type, RGResourceLifetime lifetime)
+    {
+        Name = name;
+        ResourceType = type;
+        Lifetime = lifetime;
+        Handle = RGHandle.Invalid;
+        ResetTracking();
+        TextureDesc = new RGTextureDesc();
+        Texture = TextureHandle.Invalid;
+        TextureView = TextureViewHandle.Invalid;
+        DepthOnlyView = TextureViewHandle.Invalid;
+        TextureGeneration = 0;
+        TextureMipCount = 1;
+        TextureLayerCount = 1;
+        BufferDesc = new RGBufferDesc();
+        Buffer = BufferHandle.Invalid;
+        LastKnownState = ResourceState.Undefined;
+        FinalState = null;
+        ReadableAfterWrite = false;
+        PersistentData = null;
+    }
+
     // ---- identity ----
 
     public string Name { get; set; }
