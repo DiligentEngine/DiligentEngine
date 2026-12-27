@@ -17,6 +17,10 @@
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Diligent.Core.Tests" />
+  </ItemGroup>
+
   <!-- THE GENERATORS TRAVEL WITH CORE. A project outside the engine declares [Serialized] types,
        registries and catalogs the same way the engine's own do, and only the generators make them
        work. Under analyzers/ NuGet adds them to every project that reaches Core, through the

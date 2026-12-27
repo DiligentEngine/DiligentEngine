@@ -464,6 +464,88 @@ public class JobSystemTests
     /// A worker whose last look for work came up empty returned on the stop without looking again:
     /// a job submitted in between was never run. The window is small, so the shutdown is repeated,
     /// with one worker (a second would drain what the first left).
+    /// An idle pool sleeps until there is work: none of its threads wakes on a timer. A pool that
+    /// polled woke every worker a thousand times a second, and two idle editor pools held two
+    /// and a half cores.
+    [Fact]
+    public void AnIdlePoolDoesNotWake()
+    {
+        using JobSystem jobs = new JobSystem(4);
+        Counter warm = new Counter(1);
+        jobs.Submit(() => { }, warm);
+        jobs.Wait(warm);
+        Thread.Sleep(100); // every worker asleep
+
+        long before = jobs.WakeCount;
+        Thread.Sleep(300);
+        Assert.Equal(before, jobs.WakeCount);
+
+        Counter done = new Counter(1);
+        jobs.Submit(() => { }, done);
+        jobs.Wait(done);
+
+        // The caller may have run the job itself; the workers still wake to look, a moment later.
+        Assert.True(SpinWait.SpinUntil(() => jobs.WakeCount > before, 5000));
+    }
+
+    /// A caller whose remaining jobs run on the workers sleeps, and wakes when its counter reaches
+    /// zero.
+    [Fact]
+    public void AWaitWhoseJobsRunElsewhereReturnsWhenTheyEnd()
+    {
+        using JobSystem jobs = new JobSystem(2);
+        using ManualResetEventSlim started = new ManualResetEventSlim();
+        Counter done = new Counter(1);
+        int ran = 0;
+        jobs.Submit(
+            () =>
+            {
+                started.Set();
+                Thread.Sleep(200);
+                Interlocked.Increment(ref ran);
+            },
+            done);
+        Assert.True(started.Wait(5000, TestContext.Current.CancellationToken));
+
+        jobs.Wait(done);
+        Assert.Equal(1, ran);
+    }
+
+    /// A wait on one pool for a counter that another pool's jobs bring to zero returns: the
+    /// counter wakes the pool that waits on it, not only the pool that ran its last job.
+    [Fact]
+    public void AWaitReturnsWhenAnotherPoolEndsItsCounter()
+    {
+        using JobSystem runner = new JobSystem(1);
+        using JobSystem waiter = new JobSystem(1);
+        Counter done = new Counter(1);
+        runner.Submit(() => Thread.Sleep(200), done);
+
+        Stopwatch watch = Stopwatch.StartNew();
+        waiter.Wait(done);
+        Assert.Equal(0, done.Value);
+        Assert.True(watch.ElapsedMilliseconds < 5000);
+    }
+
+    /// WaitForAll sleeps while the last jobs run on the workers, and returns when they end.
+    [Fact]
+    public void WaitForAllReturnsWhenTheLastJobEnds()
+    {
+        using JobSystem jobs = new JobSystem(2);
+        int ran = 0;
+        for (int i = 0; i < 4; i++)
+        {
+            jobs.Submit(() =>
+            {
+                Thread.Sleep(50);
+                Interlocked.Increment(ref ran);
+            });
+        }
+
+        jobs.WaitForAll();
+        Assert.Equal(4, ran);
+    }
+
     [Fact]
     public void RunsEveryJobSubmittedBeforeItIsDisposed()
     {

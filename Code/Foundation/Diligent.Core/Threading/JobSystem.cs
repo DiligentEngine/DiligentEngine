@@ -23,11 +23,12 @@ namespace Diligent.Core;
 /// process-wide instance also exists, in <see cref="GlobalJobSystem"/>, for the call sites that
 /// threading a pool through would cost more than it buys.
 ///
-/// The sleep and wake path is a SemaphoreSlim where the Beef used a latching WaitEvent, for the
-/// property the Beef's comment names: a wake that arrives between a worker's last check and its
-/// wait is not lost, so no idle mutex is needed to close that window. A semaphore counts the
-/// wakes rather than latching one, which only means a worker may wake to find another took the
-/// job, and it looks again.
+/// A thread with nothing to run sleeps until something it could act on happens: a job is
+/// scheduled, the counter it waits on reaches zero, every job is done, or the pool stops. Nothing
+/// wakes on a timer, so an idle pool costs no processor time; a pool that polled woke each worker
+/// a thousand times a second, and two idle pools of nineteen held two and a half cores. A wake
+/// is a generation number: a thread reads it before it looks for work and sleeps only while it is
+/// unchanged, so a wake that lands between the look and the sleep is not lost.
 public sealed class JobSystem : IDisposable
 {
     /// Passed as the worker count to pick logical cores minus one. This is the default.
@@ -60,10 +61,13 @@ public sealed class JobSystem : IDisposable
     private readonly object m_externalLock = new object();
     private readonly List<JobItem> m_external = [];
     private readonly List<Thread> m_workers = [];
-    private readonly SemaphoreSlim m_jobAvailable = new SemaphoreSlim(0);
+    private readonly object m_sleepLock = new object();
 
     private int m_pending;
     private int m_nextExternal;
+    private int m_generation;
+    private int m_sleepers;
+    private long m_wakes;
     private volatile bool m_stop;
 
     /// A negative worker count picks logical cores minus one. Zero is a pool with no workers,
@@ -107,6 +111,9 @@ public sealed class JobSystem : IDisposable
     /// thread. Size per-worker scratch by this and index it with <see cref="CurrentSlot"/>.
     public int SlotCount => m_workerCount + 1;
 
+    /// How many times a sleeping thread of this pool has woken. Nothing wakes an idle pool.
+    internal long WakeCount => Interlocked.Read(ref m_wakes);
+
     /// The calling thread's slot: its worker index, or <see cref="WorkerCount"/> for any
     /// non-worker. Stable for the duration of a job, so it can index per-worker scratch without
     /// locking.
@@ -124,13 +131,7 @@ public sealed class JobSystem : IDisposable
     public void Dispose()
     {
         m_stop = true;
-
-        // Every worker gets a wake, so none sleeps through the stop. The Beef set its event
-        // manually for the same reason.
-        if (m_workers.Count > 0)
-        {
-            m_jobAvailable.Release(m_workers.Count);
-        }
+        Wake();
 
         foreach (Thread worker in m_workers)
         {
@@ -138,7 +139,6 @@ public sealed class JobSystem : IDisposable
         }
 
         m_workers.Clear();
-        m_jobAvailable.Dispose();
     }
 
     /// Runs work sometime on the pool, optionally signalling a counter on completion.
@@ -232,10 +232,28 @@ public sealed class JobSystem : IDisposable
 
         while (counter.Value != 0)
         {
-            if (!RunOneJob())
+            int generation = Volatile.Read(ref m_generation);
+            if (RunOneJob())
             {
-                _ = Thread.Yield();
+                continue;
             }
+
+            // Nothing to run: the rest is running elsewhere. The counter wakes this pool when it
+            // reaches zero, whichever pool ran its last job.
+            lock (counter.Gate)
+            {
+                if (counter.Count == 0)
+                {
+                    return;
+                }
+
+                if (!counter.Waiters.Contains(this))
+                {
+                    counter.Waiters.Add(this);
+                }
+            }
+
+            Sleep(generation);
         }
     }
 
@@ -244,10 +262,18 @@ public sealed class JobSystem : IDisposable
     {
         while (Volatile.Read(ref m_pending) != 0)
         {
-            if (!RunOneJob())
+            int generation = Volatile.Read(ref m_generation);
+            if (RunOneJob())
             {
-                _ = Thread.Yield();
+                continue;
             }
+
+            if (Volatile.Read(ref m_pending) == 0)
+            {
+                return;
+            }
+
+            Sleep(generation);
         }
     }
 
@@ -266,6 +292,7 @@ public sealed class JobSystem : IDisposable
                 m_external.Add(job);
             }
 
+            Wake();
             return;
         }
 
@@ -280,7 +307,49 @@ public sealed class JobSystem : IDisposable
             deque.Items.Add(job);
         }
 
-        _ = m_jobAvailable.Release();
+        Wake();
+    }
+
+    /// Wakes every thread of this pool that sleeps, to look again.
+    ///
+    /// The generation is raised before the sleepers are read, and a sleeper is counted before it
+    /// reads the generation, both with full fences: either this sees the sleeper and pulses it, or
+    /// the sleeper sees the new generation and does not sleep.
+    private void Wake()
+    {
+        _ = Interlocked.Increment(ref m_generation);
+        if (Volatile.Read(ref m_sleepers) == 0)
+        {
+            return;
+        }
+
+        lock (m_sleepLock)
+        {
+            Monitor.PulseAll(m_sleepLock);
+        }
+    }
+
+    /// Sleeps until the generation moves on from <paramref name="generation"/>, read before the
+    /// caller last looked for work.
+    private void Sleep(int generation)
+    {
+        lock (m_sleepLock)
+        {
+            _ = Interlocked.Increment(ref m_sleepers);
+            try
+            {
+                while (Volatile.Read(ref m_generation) == generation)
+                {
+                    _ = Monitor.Wait(m_sleepLock);
+                }
+            }
+            finally
+            {
+                _ = Interlocked.Decrement(ref m_sleepers);
+            }
+        }
+
+        _ = Interlocked.Increment(ref m_wakes);
     }
 
     /// Runs one job if there is one: own deque last-in-first-out, else steal oldest-first from the
@@ -367,6 +436,7 @@ public sealed class JobSystem : IDisposable
         if (job.Signal is Counter signal)
         {
             List<JobItem>? ready = null;
+            List<JobSystem>? waiters = null;
 
             // Decremented inside the lock, as the Beef did, so that the one-to-zero transition and
             // the continuations it releases are one step: a continuation added by another thread
@@ -374,10 +444,19 @@ public sealed class JobSystem : IDisposable
             // and schedules itself.
             lock (signal.Gate)
             {
-                if (Interlocked.Decrement(ref signal.Count) == 0 && signal.Continuations.Count > 0)
+                if (Interlocked.Decrement(ref signal.Count) == 0)
                 {
-                    ready = [.. signal.Continuations];
-                    signal.Continuations.Clear();
+                    if (signal.Continuations.Count > 0)
+                    {
+                        ready = [.. signal.Continuations];
+                        signal.Continuations.Clear();
+                    }
+
+                    if (signal.Waiters.Count > 0)
+                    {
+                        waiters = [.. signal.Waiters];
+                        signal.Waiters.Clear();
+                    }
                 }
             }
 
@@ -388,9 +467,20 @@ public sealed class JobSystem : IDisposable
                     Schedule(continuation);
                 }
             }
+
+            if (waiters is not null)
+            {
+                foreach (JobSystem waiter in waiters)
+                {
+                    waiter.Wake();
+                }
+            }
         }
 
-        _ = Interlocked.Decrement(ref m_pending);
+        if (Interlocked.Decrement(ref m_pending) == 0)
+        {
+            Wake(); // a WaitForAll
+        }
     }
 
     private void WorkerLoop(int index)
@@ -401,27 +491,25 @@ public sealed class JobSystem : IDisposable
 
         while (true)
         {
+            int generation = Volatile.Read(ref m_generation);
             if (RunOneJob())
             {
                 continue;
             }
 
-            // Stopping, and nothing left: a job submitted between the failed run above and the
-            // stop is still run (returning on the stop alone left it unrun).
-            if (m_stop && !HasAnyWork())
+            // Stopping: a job submitted before the stop is still run, and once a worker has seen
+            // the stop it never sleeps again, so the stop's one wake reaches every worker.
+            if (m_stop)
             {
-                return;
+                if (!HasAnyWork())
+                {
+                    return;
+                }
+
+                continue;
             }
 
-            // The semaphore counts, so a release between the failed run above and this wait is not
-            // lost. A timeout keeps a worker from sleeping through a stop whose wake another
-            // worker took.
-            _ = m_jobAvailable.Wait(1);
-
-            if (m_stop && !HasAnyWork())
-            {
-                return;
-            }
+            Sleep(generation);
         }
     }
 

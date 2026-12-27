@@ -24,6 +24,9 @@ public sealed class Counter
 
     internal readonly List<JobItem> Continuations = [];
 
+    /// The pools with a thread asleep in a Wait on this counter, woken when it reaches zero.
+    internal readonly List<JobSystem> Waiters = [];
+
     public Counter(int initial = 0)
     {
         Count = initial;
