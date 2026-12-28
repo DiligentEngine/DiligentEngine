@@ -11,6 +11,7 @@ public sealed class ShaderResource
 {
     private ShaderSystem? m_system;
     private ShaderFlags m_vertexVariants = ShaderFlags.None;
+    private bool m_distortionSurface;
     private string m_name = string.Empty;
     private string m_depthName = string.Empty;
     private string m_pickName = string.Empty;
@@ -42,6 +43,12 @@ public sealed class ShaderResource
     }
 
     public void SetVertexVariants(ShaderFlags mask) => m_vertexVariants = mask;
+
+    /// Whether the shader is a distortion surface, which only a Distortion blend material may
+    /// draw with, and which such a material needs.
+    public bool IsDistortionSurface => m_distortionSurface;
+
+    public void SetDistortionSurface(bool distortion) => m_distortionSurface = distortion;
 
     /// Records the shader's own depth like programs (a ShaderSource's .depth and .pick), and
     /// whether they replace the built-ins for every material or only for a masked one.

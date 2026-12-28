@@ -205,6 +205,7 @@ public sealed class ShaderEditorPage : CodeAssetPage
             {
                 SurfaceModel.Lit => "Lit surface shader",
                 SurfaceModel.Unlit => "Unlit surface shader",
+                SurfaceModel.Distortion => "Distortion surface shader",
                 _ => "Low-level shader",
             };
 

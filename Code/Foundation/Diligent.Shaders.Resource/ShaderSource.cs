@@ -11,7 +11,7 @@ namespace Diligent.Shaders.Resource;
 /// declared (the layout every material on this shader is cooked with). A surface shader carries
 /// more programs beside its main one (its depth and pick), each registered under the shader's name
 /// plus its suffix.
-[Serialized(4)]
+[Serialized(5)]
 public sealed partial class ShaderSource
 {
     /// The suffixes of a shader's own depth like programs: the depth prepass and shadow maps, and
@@ -64,6 +64,10 @@ public sealed partial class ShaderSource
     /// The depth like programs replace the built-ins for every material on the shader (it moves
     /// its vertices), not only for a masked one (whose cut-out is its own).
     public bool DepthProgramsAlways;
+
+    /// A distortion surface (`// surface: distortion`): its forward program writes how far to move
+    /// the picture behind it, which only a material with the Distortion blend draws with.
+    public bool DistortionSurface;
 
     /// Adds a program beside the main one, registered as the shader's name plus suffix.
     public void AddProgram(string suffix, string vertex, string vertexEntry,

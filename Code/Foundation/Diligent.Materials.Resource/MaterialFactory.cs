@@ -60,6 +60,26 @@ public sealed class MaterialFactory : IResourceFactory
         // Where the material's effects are declared: the shader's vertex variants, and the
         // shader system serving the effects' tables (a custom shader's own, else the host's).
         ShaderNames names = ResolveShaderName(manager, source);
+
+        // A distortion material draws an offset, which only a distortion surface writes, and such
+        // a surface draws nothing else: a pair that disagrees would draw a colour as an offset, or
+        // an offset as a colour.
+        bool distortion = source.BlendMode == BlendMode.Distortion;
+        if (distortion != names.DistortionSurface)
+        {
+            if (distortion)
+            {
+                GlobalLogger.Log(LogLevel.Error,
+                    $"Materials: material '{source.Name}' has the Distortion blend but its shader '{names.Name}' is not a distortion surface (// surface: distortion).");
+            }
+            else
+            {
+                GlobalLogger.Log(LogLevel.Error,
+                    $"Materials: material '{source.Name}' draws with the distortion surface '{names.Name}' but its blend is {source.BlendMode}, not Distortion.");
+            }
+
+            return null;
+        }
         ShaderSystem? effectSystem = names.EffectSystem;
         Shaders.ShaderFlags vertexVariants = names.VertexVariants;
         if ((effectSystem == null) && (m_system != null) && (names.Name.Length != 0))
@@ -86,7 +106,7 @@ public sealed class MaterialFactory : IResourceFactory
     /// The cooked shader's name, or the builtin named directly when there is no resource to
     /// point at; and the shader's own depth and pick programs, where the material needs them.
     ///
-    /// ANSWERS a record where the Beef filled an out-string and two `ref` parameters: five
+    /// ANSWERS a record where the Beef filled an out-string and two `ref` parameters: six
     /// results of one lookup read better as one value than as five slots the caller declares.
     private static ShaderNames ResolveShaderName(ResourceManager manager, MaterialSource source)
     {
@@ -95,6 +115,7 @@ public sealed class MaterialFactory : IResourceFactory
         string pickName = string.Empty;
         ShaderSystem? effectSystem = null;
         Shaders.ShaderFlags vertexVariants = Shaders.ShaderFlags.None;
+        bool distortionSurface = false;
 
         if (source.ShaderId != Guid.Empty)
         {
@@ -109,6 +130,7 @@ public sealed class MaterialFactory : IResourceFactory
                 pickName = shader.Get.PickProgram(masked);
                 effectSystem = shader.Get.System;
                 vertexVariants = shader.Get.VertexVariants;
+                distortionSurface = shader.Get.IsDistortionSurface;
             }
         }
 
@@ -117,7 +139,8 @@ public sealed class MaterialFactory : IResourceFactory
             name = source.ShaderName;
         }
 
-        return new ShaderNames(name, depthName, pickName, effectSystem, vertexVariants);
+        return new ShaderNames(name, depthName, pickName, effectSystem, vertexVariants,
+            distortionSurface);
     }
 
     /// Resolves the stored texture slots and installs them as the material's defaults.
@@ -185,5 +208,5 @@ public sealed class MaterialFactory : IResourceFactory
 
     /// What one shader lookup answers.
     private readonly record struct ShaderNames(string Name, string DepthName, string PickName,
-        ShaderSystem? EffectSystem, Shaders.ShaderFlags VertexVariants);
+        ShaderSystem? EffectSystem, Shaders.ShaderFlags VertexVariants, bool DistortionSurface);
 }

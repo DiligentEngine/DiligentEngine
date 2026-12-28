@@ -73,6 +73,63 @@ public sealed class ExportDriverShaderTests
             CookedShaderFormat.SpirV).IsError, "and nothing the browser cannot use");
     }
 
+    /// A distortion surface ships to the browser: its forward program, the offset template, cooks
+    /// to WGSL, whose rules on where a texture is sampled are the strictest.
+    [Fact]
+    public void ADistortionSurfaceCooksToWgslForTheWeb()
+    {
+        if (OperatingSystem.IsMacOS())
+        {
+            return;
+        }
+
+        using ExportProjectFixture fx = new ExportProjectFixture("scratch_export_distortion");
+        string dataRoot = ExportProjectFixture.DataRootPath();
+        ShadersPipeline.RegisterAll();
+        ShaderResources.RegisterAll();
+        {
+            NativeFileSystem sources = new NativeFileSystem(fx.Project.SourcesRoot());
+            const string Text = """
+                // surface: distortion
+                properties
+                {
+                    float   DistortionStrength = 0.2;
+                    Texture Noise;
+                    Sampler MainSampler;
+                }
+                void Surface(SurfaceInput input, inout SurfaceOutput surface) {
+                    surface.distortion = Noise.Sample(MainSampler, input.uv + Time() * 0.2).rg * 2.0 - 1.0;
+                }
+                """;
+            Assert.True(sources.Save("shimmer.hlsl", Encoding.UTF8.GetBytes(Text)).IsOk);
+            ShaderAsset asset = new ShaderAsset();
+            ShaderImporter.Import("shimmer", "shimmer.hlsl", asset);
+            Instance? instance = fx.Project.SourceDb.RootGroup.CreateInstance("shimmer",
+                typeof(ShaderAsset).FullName!);
+            Assert.NotNull(instance);
+            Assert.True(instance.WriteObject(asset).IsOk);
+        }
+
+        _ = fx.Builders.Register(new ShaderAssetBuilder(dataRoot));
+
+        ExportPreset preset = new ExportPreset
+        {
+            Name = "Web Build",
+            Platform = "Web",
+            OutputSubdir = "web",
+        };
+        ExportResult result = new ExportResult();
+        Assert.True(ExportDriver.ExportOne(fx.Project, preset, fx.Builders, fx.OutRoot, dataRoot,
+            false, result, publisher: fx.Publisher).IsOk, result.Refusal);
+        Assert.Equal(0, result.Content.CookFailed);
+
+        CookedShaderPack pack = ReadPack(result.OutputDirectory);
+        Assert.True(pack.Find("shimmer", ShaderStage.Fragment, ShaderFlags.NoMotion,
+            CookedShaderFormat.Wgsl).IsOk, "the offset program, in WGSL");
+        Assert.True(pack.Find("shimmer", ShaderStage.Fragment, ShaderFlags.GBuffer,
+            CookedShaderFormat.Wgsl).IsError, "no G-buffer variant: it never draws there");
+    }
+
     /// A surface shader is three programs: the dist's pack holds the depth and pick programs'
     /// variants beside the forward one's, and the dist's product keeps none of their HLSL.
     [Fact]

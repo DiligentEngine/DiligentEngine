@@ -50,8 +50,8 @@ public sealed class ShaderAssetBuilder : IAssetBuilder
     /// lattices declare NO_MOTION (a view nothing reads motion vectors in skips them). 7: a
     /// properties block expands to its material table form too, and a surface shader's forward
     /// lattices declare MATERIAL_TABLE (materials that differ only by constants draw together).
-    /// 8: and so do its depth program's.
-    public int Version => 8;
+    /// 8: and so do its depth program's. 9: the product records a distortion surface.
+    public int Version => 9;
 
     public Result Build(Asset asset, AssetBuildContext context)
     {
@@ -123,6 +123,7 @@ public sealed class ShaderAssetBuilder : IAssetBuilder
 
         // It moves its vertices in every pass.
         cooked.DepthProgramsAlways = check.HasVertex;
+        cooked.DistortionSurface = check.Surface == SurfaceModel.Distortion;
         cooked.SetProperties(check.Block);
         return context.Output.WriteObject(cooked);
     }

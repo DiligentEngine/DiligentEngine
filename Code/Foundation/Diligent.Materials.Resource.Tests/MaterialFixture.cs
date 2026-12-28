@@ -101,7 +101,8 @@ public sealed class MaterialFixture : IDisposable
 
     /// <paramref name="programs"/>: with its own depth and pick programs, used by every
     /// material on it when <paramref name="always"/>, else by a masked one only.
-    public Guid CookShader(string name, bool programs = false, bool always = false)
+    public Guid CookShader(string name, bool programs = false, bool always = false,
+        bool distortion = false)
     {
         Instance? instance = Database.RootGroup.CreateInstance(name, ShaderTypeName);
         Xunit.Assert.NotNull(instance);
@@ -113,6 +114,7 @@ public sealed class MaterialFixture : IDisposable
             FragmentEntryPoint = "main",
             VertexSource = "float4 main() : SV_Position { return 0; }",
             FragmentSource = "float4 main() : SV_Target0 { return 1; }",
+            DistortionSurface = distortion,
         };
 
         if (programs)

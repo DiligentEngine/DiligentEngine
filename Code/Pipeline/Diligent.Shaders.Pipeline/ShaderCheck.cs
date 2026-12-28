@@ -24,6 +24,12 @@ public sealed class ShaderCheck
         ShaderFlags.AlphaTest | ShaderFlags.GBuffer | ShaderFlags.Dither | ShaderFlags.NoMotion
         | ShaderFlags.MaterialTable;
 
+    /// A distortion surface's forward pixel stage: it draws in the distortion pass alone, which
+    /// has no G-buffer, cuts nothing out and fades nothing, so those variants would never be asked
+    /// for.
+    public const ShaderFlags SurfaceDistortionFragmentMask =
+        ShaderFlags.NoMotion | ShaderFlags.MaterialTable;
+
     public const ShaderFlags SurfaceDepthVertexMask =
         ShaderFlags.Skinned | ShaderFlags.Instanced | ShaderFlags.AlphaTest | ShaderFlags.Wind
         | ShaderFlags.MaterialTable;
@@ -59,8 +65,8 @@ public sealed class ShaderCheck
 
     public bool IsOk => Errors.Count == 0;
 
-    /// The `// surface: lit` (or `unlit`) line, where the file says it is a surface shader: its
-    /// model and 1 based line. A `// surface:` line with another word puts it in `outBad`.
+    /// The `// surface: lit` (or `unlit`, or `distortion`) line, where the file says it is a surface
+    /// shader: its model and 1 based line. A `// surface:` line with another word puts it in `outBad`.
     public static SurfaceModel ParseSurfaceDirective(string text, out uint outLine,
         out string outBad)
     {
@@ -89,6 +95,11 @@ public sealed class ShaderCheck
             if (word.SequenceEqual("unlit"))
             {
                 return SurfaceModel.Unlit;
+            }
+
+            if (word.SequenceEqual("distortion"))
+            {
+                return SurfaceModel.Distortion;
             }
 
             outBad = word.ToString();
@@ -163,16 +174,19 @@ public sealed class ShaderCheck
     /// One of a surface shader's programs: the engine's API, the author's (expanded) text with its
     /// own line numbers, the glue and the pass's template.
     public static string SurfaceProgramText(string expanded, string file, SurfaceModel model,
-        bool hasVertex, bool hasAlphaCutoff, string passTemplate)
+        bool hasVertex, bool hasAlphaCutoff, bool hasDistortionStrength, string passTemplate)
     {
         StringBuilder text = new StringBuilder();
 
         // A variant that does not read an input keeps it.
         _ = text.Append("// preserve-interface\n");
         _ = text.Append("#define SURFACE_PROGRAM 1\n");
-        _ = text.Append((model == SurfaceModel.Lit)
-            ? "#define SURFACE_LIT 1\n"
-            : "#define SURFACE_UNLIT 1\n");
+        _ = text.Append(model switch
+        {
+            SurfaceModel.Lit => "#define SURFACE_LIT 1\n",
+            SurfaceModel.Distortion => "#define SURFACE_DISTORTION 1\n",
+            _ => "#define SURFACE_UNLIT 1\n",
+        });
         if (hasVertex)
         {
             _ = text.Append("#define SURFACE_HAS_VERTEX 1\n");
@@ -181,6 +195,11 @@ public sealed class ShaderCheck
         if (hasAlphaCutoff)
         {
             _ = text.Append("#define SURFACE_HAS_ALPHA_CUTOFF 1\n");
+        }
+
+        if (hasDistortionStrength)
+        {
+            _ = text.Append("#define SURFACE_HAS_DISTORTION_STRENGTH 1\n");
         }
 
         _ = text.Append("#include \"surface/surface.hlsli\"\n");
@@ -283,7 +302,7 @@ public sealed class ShaderCheck
             out string badWord);
         if (badWord.Length != 0)
         {
-            Fail(file, directiveLine, $"'{badWord}' is not a surface model (lit or unlit)");
+            Fail(file, directiveLine, $"'{badWord}' is not a surface model (lit, unlit or distortion)");
             return;
         }
 
@@ -347,16 +366,24 @@ public sealed class ShaderCheck
 
             HasVertex = DefinesVertexFunction(text);
             bool hasAlphaCutoff = false;
+            bool hasDistortionStrength = false;
             foreach (ShaderProperty property in Block.Properties)
             {
                 hasAlphaCutoff |= (property.Name == "AlphaCutoff")
                     && (property.Type == ShaderPropertyType.Float);
+                hasDistortionStrength |= (property.Name == "DistortionStrength")
+                    && (property.Type == ShaderPropertyType.Float);
             }
 
+            // A distortion surface's forward program writes an offset, in a pass of its own.
+            bool distortion = Surface == SurfaceModel.Distortion;
+            string forwardTemplate = distortion ? "forward_distortion.hlsli" : "forward.hlsli";
+            ShaderFlags forwardFragmentMask = distortion
+                ? SurfaceDistortionFragmentMask
+                : SurfaceForwardFragmentMask;
             (string Suffix, string Pass, ShaderFlags VertexMask, ShaderFlags FragmentMask)[] passes =
             [
-                (string.Empty, "forward.hlsli", SurfaceForwardVertexMask,
-                    SurfaceForwardFragmentMask),
+                (string.Empty, forwardTemplate, SurfaceForwardVertexMask, forwardFragmentMask),
                 (ShaderSource.DepthProgramSuffix, "depth.hlsli", SurfaceDepthVertexMask,
                     SurfaceDepthFragmentMask),
                 (ShaderSource.PickProgramSuffix, "pick.hlsli", SurfacePickVertexMask,
@@ -369,7 +396,7 @@ public sealed class ShaderCheck
                 {
                     Suffix = pass.Suffix,
                     Text = SurfaceProgramText(Expanded, file, Surface, HasVertex, hasAlphaCutoff,
-                        pass.Pass),
+                        hasDistortionStrength, pass.Pass),
                     VertexEntryPoint = "VSMain",
                     FragmentEntryPoint = "PSMain",
                     VertexMask = pass.VertexMask,
@@ -379,7 +406,7 @@ public sealed class ShaderCheck
 
             Expanded = Programs[0].Text;
             VertexMask = SurfaceForwardVertexMask;
-            FragmentMask = SurfaceForwardFragmentMask;
+            FragmentMask = forwardFragmentMask;
         }
 
         List<string> undeclared = [];

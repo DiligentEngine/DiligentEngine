@@ -94,7 +94,8 @@ public sealed partial class MeshRenderer : Renderer, IDisposable
     private const uint MaxRingWarnings = 8;
 
     private static readonly ushort[] Categories =
-        [RenderCategories.Opaque, RenderCategories.Masked, RenderCategories.Transparent];
+        [RenderCategories.Opaque, RenderCategories.Masked, RenderCategories.Transparent,
+            RenderCategories.Distortion];
 
     /// How many dropped-batch warnings have been given; they stop at MaxRingWarnings.
     private static uint s_ringWarnings;

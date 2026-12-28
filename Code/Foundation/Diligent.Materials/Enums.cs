@@ -44,6 +44,11 @@ public enum BlendMode : byte
     Additive,
     Multiply,
     PremultipliedAlpha,
+
+    /// Draws no colour: it moves the picture behind it. Its shader must be a distortion surface
+    /// (`// surface: distortion`), which writes the offset; a material and shader that disagree
+    /// are refused.
+    Distortion,
 }
 
 /// The predefined vertex layouts, which are the byte formats meshes and sprites supply.

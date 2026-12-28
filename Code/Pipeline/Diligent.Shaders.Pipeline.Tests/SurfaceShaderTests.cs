@@ -49,6 +49,22 @@ public sealed class SurfaceShaderTests
         }
         """;
 
+    /// A heat shimmer: a distortion surface scrolling a noise map into its offset, its strength the
+    /// material's.
+    private const string Shimmer = """
+        // surface: distortion
+        properties
+        {
+            float   DistortionStrength = 0.2 [0, 1];
+            Texture Noise;
+            Sampler MainSampler;
+        }
+        void Surface(SurfaceInput input, inout SurfaceOutput surface) {
+            float2 n = Noise.Sample(MainSampler, input.uv + Time() * 0.2).rg;
+            surface.distortion = n * 2.0 - 1.0;
+        }
+        """;
+
     [Fact]
     public void ALitSurfaceWithVertexIsThreeProgramsEveryVariantCompiling()
     {
@@ -106,6 +122,35 @@ public sealed class SurfaceShaderTests
             StringComparison.Ordinal);
         Assert.DoesNotContain("SURFACE_HAS_VERTEX", check.Programs[1].Text,
             StringComparison.Ordinal);
+    }
+
+    /// A distortion surface's forward program writes an offset in the distortion pass alone, so it
+    /// cooks without the G-buffer, cut-out and fade variants, and reads the material's
+    /// DistortionStrength; its depth and pick programs are as any surface's. Every variant
+    /// compiles.
+    [Fact]
+    public void ADistortionSurfaceWritesItsOffsetInItsOwnTemplate()
+    {
+        if (!HaveCompiler())
+        {
+            return;
+        }
+
+        ShaderCheck check = new ShaderCheck();
+        check.Run(Shimmer, "Shimmer.hlsl", LibraryOptions());
+        Assert.True(check.IsOk, Errors(check));
+        Assert.Equal(SurfaceModel.Distortion, check.Surface);
+        Assert.Equal(3, check.Programs.Count);
+        Assert.Equal(ShaderCheck.SurfaceDistortionFragmentMask, check.Programs[0].FragmentMask);
+        Assert.Equal(ShaderCheck.SurfaceDistortionFragmentMask, check.FragmentMask);
+        Assert.Equal(ShaderCheck.SurfaceForwardVertexMask, check.Programs[0].VertexMask);
+        Assert.Contains("#include \"surface/forward_distortion.hlsli\"", check.Programs[0].Text,
+            StringComparison.Ordinal);
+        Assert.Contains("#define SURFACE_HAS_DISTORTION_STRENGTH 1", check.Programs[0].Text,
+            StringComparison.Ordinal);
+        Assert.Contains("#include \"surface/depth.hlsli\"", check.Programs[1].Text,
+            StringComparison.Ordinal);
+        Assert.Equal(ShaderCheck.SurfaceDepthFragmentMask, check.Programs[1].FragmentMask);
     }
 
     [Fact]

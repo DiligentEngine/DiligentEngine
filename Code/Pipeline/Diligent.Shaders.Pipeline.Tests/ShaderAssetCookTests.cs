@@ -127,6 +127,43 @@ public sealed class ShaderAssetCookTests
         }
     }
 
+    /// A distortion surface's product says it is one, which is what its materials are checked
+    /// against; any other shader's does not.
+    [Fact]
+    public void ADistortionSurfacesProductSaysItIsOne()
+    {
+        if (!HaveCompiler())
+        {
+            return;
+        }
+
+        Fresh();
+        try
+        {
+            const string Shimmer = """
+                // surface: distortion
+                void Surface(SurfaceInput input, inout SurfaceOutput surface) {
+                    surface.distortion = float2(1.0, 0.0);
+                }
+                """;
+            string dataRoot = DataRoot.FindDataRoot();
+            Assert.NotEqual(string.Empty, dataRoot);
+            Assert.True(Cook(Shimmer, dataRoot, out ShaderSource? shimmer).IsOk);
+            Assert.NotNull(shimmer);
+            Assert.True(shimmer.DistortionSurface);
+            Assert.Equal((uint)ShaderCheck.SurfaceDistortionFragmentMask,
+                shimmer.FragmentVariantMask);
+
+            Assert.True(Cook(Good, string.Empty, out ShaderSource? other).IsOk);
+            Assert.NotNull(other);
+            Assert.False(other.DistortionSurface);
+        }
+        finally
+        {
+            Clean();
+        }
+    }
+
     [Fact]
     public void ACompileErrorFailsTheCookWithTheFileAndTheAuthorsLine()
     {

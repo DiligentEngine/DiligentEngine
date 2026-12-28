@@ -155,6 +155,9 @@ public sealed class PipelineStateCache : IDisposable
         BlendMode.Additive => BlendState.AlphaAdditive,
         BlendMode.Multiply => BlendState.Multiply,
         BlendMode.PremultipliedAlpha => BlendState.PremultipliedAlpha,
+
+        // Offsets add, so overlapping distortions sum in any order.
+        BlendMode.Distortion => BlendState.Additive,
         _ => null,
     };
 

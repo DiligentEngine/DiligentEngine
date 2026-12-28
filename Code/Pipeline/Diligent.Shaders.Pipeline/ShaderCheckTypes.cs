@@ -48,6 +48,10 @@ public enum SurfaceModel : byte
     None,
     Lit,
     Unlit,
+
+    /// Draws no colour: its Surface() says how far to move the picture behind it, for a material
+    /// with the Distortion blend.
+    Distortion,
 }
 
 public struct ShaderCheckOptions
