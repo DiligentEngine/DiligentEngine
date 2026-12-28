@@ -342,11 +342,13 @@ public sealed class ForwardPass : IDisposable
                 view.ViewportHeight);
             _ = builder.NeverCull();
 
+            // The depth is a read only target here, as in the transparent pass, so a soft
+            // particle that distorts fades against it there too.
             _ = builder.SetBundleExecute((encoder, bundles) =>
                 ResolveAndEmit(view, registry, encoder, frameIndex, viewIndex,
                     DistortionOffsetFormat, drawViewProj, prevViewProj, new Float2(0, 0),
                     new Float2(0, 0), PassAffinity.Distortion, new ClusterBinding(),
-                    new ShadowBinding(), new IblBinding(), bundles, TextureViewHandle.Invalid,
+                    new ShadowBinding(), new IblBinding(), bundles, graph.GetTextureView(depth),
                     false, 0, 0));
         });
 

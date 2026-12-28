@@ -2,7 +2,8 @@
 
   <!-- The particles plugin's runtime: a component's effect reference through a scene round trip
        and a resolve, the manager's attach, playback and extraction, the billboard instance's
-       layout contract, and what the plugin's parts add and take away. -->
+       layout contract, what the plugin's parts add and take away, and a distorting particle on a
+       real device. -->
 
   <PropertyGroup>
     <RootNamespace>Particles.Tests</RootNamespace>
@@ -22,6 +23,8 @@
     <ProjectReference Include="..\Particles.Pipeline\Particles.Pipeline.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.Scenes.Resource\Diligent.Scenes.Resource.csproj" />
     <ProjectReference Include="..\..\..\Foundation\Diligent.VFS\Diligent.VFS.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.RHI.TestSupport\Diligent.RHI.TestSupport.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Diligent.RHI.Vulkan\Diligent.RHI.Vulkan.csproj" />
   </ItemGroup>
 
   <ItemGroup>

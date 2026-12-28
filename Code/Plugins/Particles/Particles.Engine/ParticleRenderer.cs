@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Diligent.Core;
+using Diligent.Materials;
 using Diligent.Render;
 using Diligent.RHI;
 using Diligent.Shaders;
@@ -38,17 +39,19 @@ public sealed class ParticleRenderer : Renderer, IDisposable
 
     /// One pipeline per blend mode. The enum carries no count of its own, so this is the
     /// single place that has to grow when a mode is added.
-    private const int BlendModeCount = 4;
+    private const int BlendModeCount = 5;
 
     /// The ring sizing's chunk.
     private const uint Chunk = 8192;
 
-    private static readonly ushort[] Categories = [RenderCategories.Transparent];
+    private static readonly ushort[] Categories =
+        [RenderCategories.Transparent, RenderCategories.Distortion];
 
     private readonly IDevice m_device;
     private readonly ShaderSystem m_shaders;
     private readonly DynamicUniformRing m_instanceRing;
     private readonly DynamicUniformRing m_trailRing;
+    private readonly DynamicUniformRing m_trailDistortionRing;
     private readonly ViewUniformRing m_viewRing;
 
     /// Keyed by the view's handle, which never names another view once its own is destroyed. A
@@ -104,6 +107,9 @@ public sealed class ParticleRenderer : Renderer, IDisposable
         m_trailRing = new DynamicUniformRing(device, framesInFlight,
             (ulong)Unsafe.SizeOf<TrailVertex>(), BufferUsage.Vertex | BufferUsage.CopyDst,
             "particle.trailverts");
+        m_trailDistortionRing = new DynamicUniformRing(device, framesInFlight,
+            (ulong)Unsafe.SizeOf<TrailDistortion>(), BufferUsage.Vertex | BufferUsage.CopyDst,
+            "particle.traildistortion");
         m_viewRing = new ViewUniformRing(device, framesInFlight, ViewSlotSize, MinViews,
             "particle.view");
     }
@@ -228,6 +234,7 @@ public sealed class ParticleRenderer : Renderer, IDisposable
 
         m_instanceRing.BeginFrame(frameIndex);
         m_trailRing.BeginFrame(frameIndex);
+        m_trailDistortionRing.BeginFrame(frameIndex);
 
         // A slot per view, grown to the views a frame has.
         _ = m_viewRing.BeginFrame(frameIndex);
@@ -303,13 +310,16 @@ public sealed class ParticleRenderer : Renderer, IDisposable
         // written this frame can grow (a second view's need waits for the next frame).
         uint instances = 0;
         uint trailVertices = 0;
+        uint distortingTrails = 0;
         foreach (DrawItem item in items)
         {
             ParticleRenderDataBase data = (ParticleRenderDataBase)item.Data!;
             if (data.ParticleKind == 1)
             {
-                uint vertices = ((ParticleTrailRenderData)data).VertexCount;
+                ParticleTrailRenderData trail = (ParticleTrailRenderData)data;
+                uint vertices = trail.VertexCount;
                 trailVertices += (vertices < TrailMaxIndices) ? vertices : TrailMaxIndices;
+                distortingTrails += (trail.Blend == ParticleBlendMode.Distortion) ? 1u : 0u;
             }
             else
             {
@@ -325,6 +335,11 @@ public sealed class ParticleRenderer : Renderer, IDisposable
         if (trailVertices > 0)
         {
             _ = m_trailRing.MakeRoom(((trailVertices + Chunk - 1) / Chunk) * Chunk);
+        }
+
+        if (distortingTrails > 0)
+        {
+            _ = m_trailDistortionRing.MakeRoom(distortingTrails);
         }
 
         int i = 0;
@@ -384,6 +399,7 @@ public sealed class ParticleRenderer : Renderer, IDisposable
 
         m_instanceRing.EndFrame();
         m_trailRing.EndFrame();
+        m_trailDistortionRing.EndFrame();
         m_viewRing.EndFrame();
     }
 
@@ -392,6 +408,7 @@ public sealed class ParticleRenderer : Renderer, IDisposable
         Shutdown();
         m_instanceRing.Dispose();
         m_trailRing.Dispose();
+        m_trailDistortionRing.Dispose();
         m_viewRing.Dispose();
     }
 
@@ -410,21 +427,36 @@ public sealed class ParticleRenderer : Renderer, IDisposable
             case ParticleBlendMode.Multiply:
                 return BlendState.Multiply;
 
+            // Offsets add, so overlapping distortions sum in any order.
+            case ParticleBlendMode.Distortion:
+                return BlendState.Additive;
+
             default:
                 return BlendState.AlphaBlend;
         }
     }
 
     /// The pixel shader a blend mode draws with: multiply has its own, which leaves the scene
-    /// alone where the particle is clear (the Multiply blend multiplies by whatever it outputs).
-    private static string PixelShaderFor(string shader, ParticleBlendMode mode) =>
-        (mode == ParticleBlendMode.Multiply) ? shader + "_multiply" : shader;
+    /// alone where the particle is clear (the Multiply blend multiplies by whatever it outputs),
+    /// and distortion has its own, which writes an offset rather than a colour.
+    private static string PixelShaderFor(string shader, ParticleBlendMode mode) => mode switch
+    {
+        ParticleBlendMode.Multiply => shader + "_multiply",
+        ParticleBlendMode.Distortion => shader + "_distortion",
+        _ => shader,
+    };
+
+    /// The vertex stage a blend mode draws with: distortion's hands its pixel shader what it
+    /// needs to measure an offset on the screen.
+    private static string VertexShaderFor(string shader, ParticleBlendMode mode) =>
+        (mode == ParticleBlendMode.Distortion) ? shader + "_distortion" : shader;
 
     private static string BlendLabel(ParticleBlendMode mode) => mode switch
     {
         ParticleBlendMode.Additive => "particle.additive",
         ParticleBlendMode.Premultiplied => "particle.premultiplied",
         ParticleBlendMode.Multiply => "particle.multiply",
+        ParticleBlendMode.Distortion => "particle.distortion",
         _ => "particle.alpha",
     };
 
@@ -453,7 +485,13 @@ public sealed class ParticleRenderer : Renderer, IDisposable
                 continue;
             }
 
-            batch.Instances.Span[..(int)batch.Count].CopyTo(destination[written..]);
+            Span<ParticleBillboardInstance> run = destination.Slice(written, (int)batch.Count);
+            batch.Instances.Span[..(int)batch.Count].CopyTo(run);
+            if (batch.Blend == ParticleBlendMode.Distortion)
+            {
+                FillDistortion(run, batch.Distortion, context.TimeSeconds);
+            }
+
             written += (int)batch.Count;
         }
 
@@ -485,6 +523,24 @@ public sealed class ParticleRenderer : Renderer, IDisposable
             IndexCount = 6,
             InstanceCount = (uint)written,
         });
+    }
+
+    /// Writes a system's distortion into its instances as they go up, each system's own, so
+    /// distorting systems sharing a texture still draw together.
+    private static void FillDistortion(Span<ParticleBillboardInstance> run, Distortion distortion,
+        float seconds)
+    {
+        float shape = (float)distortion.Shape;
+        Float2 slid = distortion.SlidAt(seconds);
+        for (int n = 0; n < run.Length; n++)
+        {
+            ref ParticleBillboardInstance instance = ref run[n];
+            instance.DistortionShape = shape;
+            instance.DistortionScroll = slid;
+            instance.DistortionStrength = distortion.Strength;
+            instance.DistortionRadius = distortion.Radius;
+            instance.DistortionWidth = distortion.Width;
+        }
     }
 
     /// One system's ribbon: upload its already oriented vertices and draw them as a triangle
@@ -519,7 +575,7 @@ public sealed class ParticleRenderer : Renderer, IDisposable
             return;
         }
 
-        outDraws.Add(new ResolvedDraw
+        ResolvedDraw draw = new ResolvedDraw
         {
             Pso = pso,
             ViewSet = viewBindGroup,
@@ -532,7 +588,28 @@ public sealed class ParticleRenderer : Renderer, IDisposable
             IndexFormat = IndexFormat.UInt32,
             IndexCount = count,
             InstanceCount = 1,
-        });
+        };
+
+        // A distorting ribbon's settings ride a second stream at the instance rate, read once
+        // by its single instance.
+        if (batch.Blend == ParticleBlendMode.Distortion)
+        {
+            DynamicUniformRange settings = m_trailDistortionRing.AllocateRange(1);
+            if (!settings.Ok)
+            {
+                return;
+            }
+
+            *(TrailDistortion*)settings.Ptr = new TrailDistortion
+            {
+                Strength = batch.Distortion.Strength,
+                Slid = batch.Distortion.SlidAt(context.TimeSeconds),
+            };
+            draw.VertexBuffer1 = m_trailDistortionRing.Buffer;
+            draw.VertexOffset1 = settings.ByteOffset;
+        }
+
+        outDraws.Add(draw);
     }
 
     private BindGroupHandle EnsureViewBindGroup()
@@ -637,8 +714,9 @@ public sealed class ParticleRenderer : Renderer, IDisposable
         ref ParticlePipelineEntry entry = ref m_billboard[(int)mode];
 
         // A reload bumps the version, which is what rebuilds a stale pipeline.
+        string vertexShader = VertexShaderFor("particle", mode);
         string pixelShader = PixelShaderFor("particle", mode);
-        ulong shaderVersion = m_shaders.Version("particle") + m_shaders.Version(pixelShader);
+        ulong shaderVersion = m_shaders.Version(vertexShader) + m_shaders.Version(pixelShader);
         if (entry.Pso.IsValid && (entry.Format == colorFormat)
             && (entry.ShaderVersion == shaderVersion))
         {
@@ -650,8 +728,8 @@ public sealed class ParticleRenderer : Renderer, IDisposable
             m_device.DestroyRenderPipeline(ref entry.Pso);
         }
 
-        ShaderModuleHandle vs = m_shaders.GetVariant("particle", Diligent.Shaders.ShaderStage.Vertex,
-            ShaderFlags.None);
+        ShaderModuleHandle vs = m_shaders.GetVariant(vertexShader,
+            Diligent.Shaders.ShaderStage.Vertex, ShaderFlags.None);
         ShaderModuleHandle ps = m_shaders.GetVariant(pixelShader,
             Diligent.Shaders.ShaderStage.Fragment, ShaderFlags.None);
         if (!vs.IsValid || !ps.IsValid)
@@ -659,8 +737,8 @@ public sealed class ParticleRenderer : Renderer, IDisposable
             return RenderPipelineHandle.Invalid;
         }
 
-        // Six float4s, each carrying four of ParticleBillboardInstance's named fields (its
-        // layout test); particle.vs.hlsl unpacks them by name.
+        // Seven float4s, each carrying four of ParticleBillboardInstance's named fields (its
+        // layout test); particle_common.hlsli unpacks them by name.
         VertexAttribute[] billboardAttributes =
         [
             new VertexAttribute(VertexFormat.Float32x4, 0, 0),
@@ -669,6 +747,7 @@ public sealed class ParticleRenderer : Renderer, IDisposable
             new VertexAttribute(VertexFormat.Float32x4, 48, 3),
             new VertexAttribute(VertexFormat.Float32x4, 64, 4),
             new VertexAttribute(VertexFormat.Float32x4, 80, 5),
+            new VertexAttribute(VertexFormat.Float32x4, 96, 6),
         ];
 
         VertexBufferLayout layout = new VertexBufferLayout
@@ -678,7 +757,8 @@ public sealed class ParticleRenderer : Renderer, IDisposable
             Attributes = billboardAttributes,
         };
 
-        RenderPipelineHandle pso = CreatePipeline(m_pipelineLayout, vs, ps, layout, colorFormat,
+        VertexBufferLayout[] buffers = [layout];
+        RenderPipelineHandle pso = CreatePipeline(m_pipelineLayout, vs, ps, buffers, colorFormat,
             mode);
         if (!pso.IsValid)
         {
@@ -695,8 +775,9 @@ public sealed class ParticleRenderer : Renderer, IDisposable
         ParticleBlendMode mode)
     {
         ref ParticlePipelineEntry entry = ref m_trail[(int)mode];
+        string vertexShader = VertexShaderFor("particletrail", mode);
         string pixelShader = PixelShaderFor("particletrail", mode);
-        ulong shaderVersion = m_shaders.Version("particletrail") + m_shaders.Version(pixelShader);
+        ulong shaderVersion = m_shaders.Version(vertexShader) + m_shaders.Version(pixelShader);
         if (entry.Pso.IsValid && (entry.Format == colorFormat)
             && (entry.ShaderVersion == shaderVersion))
         {
@@ -708,7 +789,7 @@ public sealed class ParticleRenderer : Renderer, IDisposable
             m_device.DestroyRenderPipeline(ref entry.Pso);
         }
 
-        ShaderModuleHandle vs = m_shaders.GetVariant("particletrail",
+        ShaderModuleHandle vs = m_shaders.GetVariant(vertexShader,
             Diligent.Shaders.ShaderStage.Vertex, ShaderFlags.None);
         ShaderModuleHandle ps = m_shaders.GetVariant(pixelShader,
             Diligent.Shaders.ShaderStage.Fragment, ShaderFlags.None);
@@ -731,7 +812,21 @@ public sealed class ParticleRenderer : Renderer, IDisposable
             Attributes = trailAttributes,
         };
 
-        RenderPipelineHandle pso = CreatePipeline(m_trailPipelineLayout, vs, ps, layout,
+        VertexAttribute[] distortionAttributes =
+            [new VertexAttribute(VertexFormat.Float32x4, 0, 3)];
+        VertexBufferLayout[] buffers = (mode == ParticleBlendMode.Distortion)
+            ?
+            [
+                layout,
+                new VertexBufferLayout
+                {
+                    Stride = (uint)Unsafe.SizeOf<TrailDistortion>(),
+                    StepMode = VertexStepMode.Instance,
+                    Attributes = distortionAttributes,
+                },
+            ]
+            : [layout];
+        RenderPipelineHandle pso = CreatePipeline(m_trailPipelineLayout, vs, ps, buffers,
             colorFormat, mode);
         if (!pso.IsValid)
         {
@@ -747,7 +842,7 @@ public sealed class ParticleRenderer : Renderer, IDisposable
     /// What both pipelines share: blended, depth tested against the scene but never writing to
     /// it, and never culled.
     private RenderPipelineHandle CreatePipeline(PipelineLayoutHandle pipelineLayout,
-        ShaderModuleHandle vs, ShaderModuleHandle ps, VertexBufferLayout vertexLayout,
+        ShaderModuleHandle vs, ShaderModuleHandle ps, VertexBufferLayout[] buffers,
         TextureFormat colorFormat, ParticleBlendMode mode)
     {
         ColorTargetState target = new ColorTargetState
@@ -776,7 +871,6 @@ public sealed class ParticleRenderer : Renderer, IDisposable
         };
 
         desc.Vertex.Shader = new ProgrammableStage(vs, Diligent.RHI.ShaderStage.Vertex);
-        VertexBufferLayout[] buffers = [vertexLayout];
         desc.Vertex.Buffers = buffers;
         desc.Primitive.Topology = PrimitiveTopology.TriangleList;
         desc.Primitive.CullMode = CullMode.None;

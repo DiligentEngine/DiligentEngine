@@ -248,8 +248,7 @@ public sealed class SpriteRenderer : Renderer, IDisposable
                         Roll = sprite.Roll,
                         DistortionShape = (float)sprite.Distortion.Shape,
                         DistortionStrength = sprite.Distortion.Strength,
-                        DistortionScroll = ScrolledBy(sprite.Distortion.Scroll,
-                            context.TimeSeconds),
+                        DistortionScroll = sprite.Distortion.SlidAt(context.TimeSeconds),
                         DistortionRadius = sprite.Distortion.Radius,
                         DistortionWidth = sprite.Distortion.Width,
                         Tint = new Float4(sprite.Tint.R, sprite.Tint.G, sprite.Tint.B,
@@ -372,15 +371,6 @@ public sealed class SpriteRenderer : Renderer, IDisposable
         BindGroups.DropGroupsOfDestroyedViews(m_device, m_texBindGroups, static key => key.View);
         m_texBindGroups[(texture, sampler)] = bindGroup;
         return bindGroup;
-    }
-
-    /// How far an offset map scrolling at `scroll` texture coordinates a second has slid by
-    /// `seconds`, kept within one repeat so the precision does not wear away as time grows.
-    private static Float2 ScrolledBy(Float2 scroll, float seconds)
-    {
-        float x = scroll.X * seconds;
-        float y = scroll.Y * seconds;
-        return new Float2(x - MathF.Floor(x), y - MathF.Floor(y));
     }
 
     private RenderPipelineHandle EnsurePipeline(TextureFormat colorFormat, bool additive,

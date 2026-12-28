@@ -24,8 +24,9 @@ public sealed class ParticleEffectAssetBuilder : IAssetBuilder
     /// product's data version 6). Eleven: the lifetime colour curves scale the start colour (the
     /// product's data version 7). Twelve: a flipbook's random start (the product's data
     /// version 8). Thirteen: a sub-emitter's Every (the product's data version 9). Fourteen: a
-    /// trail's texture mode (the product's data version 10).
-    public int Version => 14;
+    /// trail's texture mode (the product's data version 10). Fifteen: each system its distortion
+    /// settings (the product's data version 11).
+    public int Version => 15;
 
     /// What each system draws with is a runtime REFERENCE (the factory binds it at load): its
     /// texture, its mesh and its materials, by id, or a texture by its edit time path. Declared

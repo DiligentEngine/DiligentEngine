@@ -37,9 +37,10 @@ public static class ParticleEffectSerialization
     /// depth bias (older ones have none). 6: the colour and alpha lifetime curves scale the start
     /// colour, where they replaced it (see KeepOlderCurveColours). 7: a flipbook's random start
     /// (older ones start every particle alike). 8: a sub-emitter's Every, for the interval and
-    /// distance triggers. 9: a trail's texture mode (older ribbons draw the centre column). A
-    /// cooked product is always written and read in this one.
-    public const uint Layout = 9;
+    /// distance triggers. 9: a trail's texture mode (older ribbons draw the centre column). 10:
+    /// each system its distortion settings (older ones have the defaults). A cooked product is
+    /// always written and read in this one.
+    public const uint Layout = 10;
 
     /// One system, in `layout`. The budget and the seed come FIRST, because on a read they are
     /// what the system has to be constructed with before anything else can be poured into it.
@@ -120,6 +121,15 @@ public static class ParticleEffectSerialization
         SerializeValue(ar, "lodStart", ref system.LodStartDistance);
         SerializeValue(ar, "lodCull", ref system.LodCullDistance);
         SerializeValue(ar, "lodMinRate", ref system.LodMinRate);
+        if (layout >= 10)
+        {
+            ar.Key("distortionShape");
+            SerializeEnum(ar, ref system.DistortionShape);
+            SerializeValue(ar, "distortionStrength", ref system.DistortionStrength);
+            SerializeValue(ar, "distortionScroll", ref system.DistortionScroll);
+            SerializeValue(ar, "distortionRadius", ref system.DistortionRadius);
+            SerializeValue(ar, "distortionWidth", ref system.DistortionWidth);
+        }
 
         ar.Key("emitter");
         ar.BeginObject();

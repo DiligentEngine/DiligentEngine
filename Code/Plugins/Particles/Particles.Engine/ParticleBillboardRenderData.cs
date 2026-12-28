@@ -1,4 +1,5 @@
 using System;
+using Diligent.Materials;
 using Diligent.RHI;
 
 namespace Particles;
@@ -21,4 +22,7 @@ public sealed class ParticleBillboardRenderData : ParticleRenderDataBase
 
     /// Selects the renderer's blend pipeline.
     public ParticleBlendMode Blend = ParticleBlendMode.Alpha;
+
+    /// How a Distortion blend system moves the picture behind it.
+    public Distortion Distortion = new Distortion();
 }

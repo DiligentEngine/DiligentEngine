@@ -577,12 +577,13 @@ public sealed class ParticleEffectComponentManager
             PackBillboards(system, scratch, ref boundsMin, ref boundsMax, order);
 
             ParticleBillboardRenderData data = snapshot.Add<ParticleBillboardRenderData>();
-            data.Category = RenderCategories.Transparent;
+            data.Category = CategoryOf(system);
             data.RendererId = m_billboardRendererId;
             data.Instances = new ReadOnlyMemory<ParticleBillboardInstance>(scratch, 0, alive);
             data.Count = (uint)alive;
             data.Texture = SystemTextureView(in component, s);
             data.Blend = system.BlendMode;
+            data.Distortion = DistortionOf(system);
 
             Float3 center = (boundsMin + boundsMax) * 0.5f;
             data.WorldCenter = center;
@@ -1015,7 +1016,7 @@ public sealed class ParticleEffectComponentManager
         }
 
         ParticleTrailRenderData data = snapshot.Add<ParticleTrailRenderData>();
-        data.Category = RenderCategories.Transparent;
+        data.Category = CategoryOf(system);
 
         // The ribbons ride the same renderer id as the billboards; the kind tells them apart.
         data.RendererId = m_billboardRendererId;
@@ -1023,11 +1024,27 @@ public sealed class ParticleEffectComponentManager
         data.VertexCount = (uint)vertices.Count;
         data.Texture = SystemTextureView(in component, systemIndex);
         data.Blend = system.BlendMode;
+        data.Distortion = DistortionOf(system);
 
         Float3 center = (boundsMin + boundsMax) * 0.5f;
         data.WorldCenter = center;
         data.WorldRadius = Length(boundsMax - center) + (settings.WidthStart * m_sizeScale);
     }
+
+    /// A distorting system draws offsets, not colour, in a category of its own.
+    private static ushort CategoryOf(ParticleSystem system) =>
+        (system.BlendMode == ParticleBlendMode.Distortion)
+            ? RenderCategories.Distortion
+            : RenderCategories.Transparent;
+
+    private static Distortion DistortionOf(ParticleSystem system) => new Distortion
+    {
+        Shape = system.DistortionShape,
+        Strength = system.DistortionStrength,
+        Scroll = system.DistortionScroll,
+        Radius = system.DistortionRadius,
+        Width = system.DistortionWidth,
+    };
 
     /// A pool buffer at least `count` long, borrowed for the frame.
     ///

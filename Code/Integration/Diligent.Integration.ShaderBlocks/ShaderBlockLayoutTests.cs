@@ -1041,6 +1041,18 @@ public class ShaderBlockLayoutTests
             particleView);
         Assert.True(pack.Find("particletrail_multiply", ShaderStage.Fragment, ShaderFlags.None,
             CookedShaderFormat.SpirV).IsOk, "the multiply trail's pixel shader cooks");
+
+        // The distorting billboard and ribbon, which read the view through their own stages.
+        Check("particle_distortion", ShaderStage.Vertex, ShaderFlags.None, "type.ParticleView",
+            particleView);
+        Check("particle_distortion", ShaderStage.Fragment, ShaderFlags.None, "type.ParticleView",
+            particleView);
+        Check("particletrail_distortion", ShaderStage.Vertex, ShaderFlags.None,
+            "type.ParticleView", particleView);
+        Assert.True(pack.Find("particletrail_distortion", ShaderStage.Fragment, ShaderFlags.None,
+            CookedShaderFormat.SpirV).IsOk, "the distorting trail's pixel shader cooks");
+        Check("sprite_distortion", ShaderStage.Vertex, ShaderFlags.None, "type.SpriteView",
+            SpriteViewRows());
         Check("terrain", ShaderStage.Fragment, ShaderFlags.None, "type.TerrainView",
             terrainView);
 

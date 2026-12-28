@@ -1,3 +1,4 @@
+using System;
 using Diligent.Core;
 
 namespace Diligent.Materials;
@@ -23,5 +24,14 @@ public struct Distortion
 
     public Distortion()
     {
+    }
+
+    /// How far the offset map has slid after `seconds`, kept within one repeat so the precision
+    /// does not wear away as time grows.
+    public readonly Float2 SlidAt(float seconds)
+    {
+        float x = Scroll.X * seconds;
+        float y = Scroll.Y * seconds;
+        return new Float2(x - MathF.Floor(x), y - MathF.Floor(y));
     }
 }

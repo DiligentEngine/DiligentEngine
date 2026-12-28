@@ -31,8 +31,9 @@ public struct ResolvedDraw
     public BufferHandle VertexBuffer0 = BufferHandle.Invalid;
     public ulong VertexOffset0 = 0;
 
-    /// The skinning stream, when skinned. An instanced draw's per instance offsets are a storage
-    /// buffer in its set one group, bound at DrawOffset, not a vertex stream.
+    /// A second stream: the skinning stream when skinned, or a draw's own settings read at the
+    /// instance rate. An instanced draw's per instance offsets are a storage buffer in its set
+    /// one group, bound at DrawOffset, not a vertex stream.
     public BufferHandle VertexBuffer1 = BufferHandle.Invalid;
     public ulong VertexOffset1 = 0;
 

@@ -46,6 +46,33 @@ public sealed class ParticleSystem
     public ParticleBlendMode BlendMode = ParticleBlendMode.Alpha;
     public ParticleRenderMode RenderMode = ParticleRenderMode.Billboard;
 
+    /// Where a distorting system's offset comes from. A trail reads its texture as an offset
+    /// map whatever this says: a ribbon has no centre for a ring or a swirl.
+    [VisibleWhen("BlendMode=4")]
+    public DistortionShape DistortionShape = DistortionShape.Texture;
+
+    /// How far the picture behind moves, in world units on the particle, at the shape's
+    /// strongest; each particle's alpha scales it.
+    [Range(-2, 2, 0.01f)]
+    [VisibleWhen("BlendMode=4")]
+    public float DistortionStrength = 0.1f;
+
+    /// Texture coordinates per second the offset map slides by.
+    [VisibleWhen("BlendMode=4")]
+    public Float2 DistortionScroll = new Float2(0, 0);
+
+    /// The ring's centre line, from the particle's centre (0) to its edge (1).
+    [DisplayName("Ring Radius")]
+    [Range(0, 1, 0.01f)]
+    [VisibleWhen("BlendMode=4")]
+    public float DistortionRadius = 0.5f;
+
+    /// The ring's width either side of its centre line.
+    [DisplayName("Ring Width")]
+    [Range(0.01f, 1, 0.01f)]
+    [VisibleWhen("BlendMode=4")]
+    public float DistortionWidth = 0.25f;
+
     /// The billboard sheet, bound where the effect loads (its factory, the editor's preview);
     /// the cook sets it from the texture an asset names. None is untextured (the soft dot).
     [DisplayName("Texture")]

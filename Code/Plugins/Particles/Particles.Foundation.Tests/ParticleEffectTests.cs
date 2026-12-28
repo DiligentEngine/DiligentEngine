@@ -51,7 +51,7 @@ public class ParticleEffectTests
     {
         // The modes are enums a row can offer.
         Assert.Equal(7, Enum.GetValues<ParticleRenderMode>().Length);
-        Assert.Equal(4, Enum.GetValues<ParticleBlendMode>().Length);
+        Assert.Equal(5, Enum.GetValues<ParticleBlendMode>().Length);
 
         // The references are typed: each names what it binds, and shows where its render mode
         // uses it.

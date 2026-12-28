@@ -4,6 +4,7 @@ using Diligent.Content;
 using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
+using Diligent.Materials;
 using Diligent.Pipeline.Core;
 using Diligent.Resource;
 using Diligent.RHI;
@@ -196,9 +197,9 @@ public class ParticleEffectCookTests
     [Fact]
     public void TheBuildersVersionMovedWithTheProducts()
     {
-        Assert.Equal(14, new ParticleEffectAssetBuilder().Version);
-        Assert.Equal(10u, ParticleEffectResource.DataVersion);
-        Assert.Equal(9u, ParticleEffectAsset.DataVersion);
+        Assert.Equal(15, new ParticleEffectAssetBuilder().Version);
+        Assert.Equal(11u, ParticleEffectResource.DataVersion);
+        Assert.Equal(10u, ParticleEffectAsset.DataVersion);
     }
 
     /// An emitter's start delay persists; a version 2 asset, written before it, reads with none,
@@ -352,6 +353,43 @@ public class ParticleEffectCookTests
         Assert.Equal(0.375f, older.LodMinRate);
     }
 
+    /// A system's distortion settings persist; a version 9 asset, written before them, reads
+    /// with the defaults, and nothing after them shifts.
+    [Fact]
+    public void ASystemsDistortionPersistsAndAVersionNineAssetHasTheDefaults()
+    {
+        Register();
+        MemoryStream buffer = new MemoryStream();
+        XmlSerializerContext writeContext = new XmlSerializerContext(buffer, SerializeMode.Write);
+        ParticleEffectAsset asset = new ParticleEffectAsset();
+        ParticleSystem haze = asset.Effect.AddSystem(16);
+        haze.BlendMode = ParticleBlendMode.Distortion;
+        haze.DistortionShape = DistortionShape.Ring;
+        haze.DistortionStrength = -0.3f;
+        haze.DistortionScroll = new Float2(0.25f, 0.5f);
+        haze.DistortionRadius = 0.6f;
+        haze.DistortionWidth = 0.15f;
+        haze.Emitter.SpawnRate = 7.0f;
+        asset.Serialize(writeContext.Serializer);
+        writeContext.Flush(buffer);
+        string text = Encoding.UTF8.GetString(buffer.Bytes);
+
+        ParticleSystem read = ReadText(text).Effect.GetSystem(0)!;
+        Assert.Equal(ParticleBlendMode.Distortion, read.BlendMode);
+        Assert.Equal(DistortionShape.Ring, read.DistortionShape);
+        Assert.Equal(-0.3f, read.DistortionStrength);
+        Assert.Equal(new Float2(0.25f, 0.5f), read.DistortionScroll);
+        Assert.Equal(0.6f, read.DistortionRadius);
+        Assert.Equal(0.15f, read.DistortionWidth);
+
+        string olderText = AsVersion(text, 9);
+        Assert.DoesNotContain("distortionShape", olderText, StringComparison.Ordinal);
+        ParticleSystem older = ReadText(olderText).Effect.GetSystem(0)!;
+        Assert.Equal(DistortionShape.Texture, older.DistortionShape);
+        Assert.Equal(0.1f, older.DistortionStrength);
+        Assert.Equal(7.0f, older.Emitter.SpawnRate);
+    }
+
     /// A sub-emitter's Every persists; a version 7 asset, written before it, reads with the
     /// default, and nothing after it shifts.
     [Fact]
@@ -461,6 +499,15 @@ public class ParticleEffectCookTests
             older = System.Text.RegularExpressions.Regex.Replace(older,
                 "<object name=\"offset\">.*?</object>", string.Empty,
                 System.Text.RegularExpressions.RegexOptions.Singleline);
+        }
+
+        if (version < 10)
+        {
+            older = System.Text.RegularExpressions.Regex.Replace(older,
+                "<object name=\"distortionScroll\">.*?</object>", string.Empty,
+                System.Text.RegularExpressions.RegexOptions.Singleline);
+            older = System.Text.RegularExpressions.Regex.Replace(older,
+                "<[a-z0-9]+ name=\"distortion[A-Za-z]+\">[^<]*</[a-z0-9]+>", string.Empty);
         }
 
         if (version < 9)

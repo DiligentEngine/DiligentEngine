@@ -4,6 +4,7 @@ using Diligent.Core;
 using Diligent.Core.IO;
 using Diligent.Core.Serialization;
 using Diligent.Engine.Render;
+using Diligent.Materials;
 using Diligent.Render;
 using Diligent.Resource;
 using Diligent.Scenes;
@@ -540,6 +541,57 @@ public class ParticleEffectRefTests
         foreach (ParticleBillboardInstance billboard in draw.Instances.Span)
         {
             Assert.Equal(1.25f, billboard.DepthBias);
+        }
+    }
+
+    /// A distorting system's billboards and ribbons draw in the Distortion category, carrying
+    /// its distortion settings.
+    [Fact]
+    public void ADistortingSystemDrawsInTheDistortionCategoryWithItsSettings()
+    {
+        ParticleResources.RegisterAll();
+        foreach (ParticleRenderMode mode in new[] { ParticleRenderMode.Billboard, ParticleRenderMode.Trail })
+        {
+            using Scene scene = new Scene();
+            ParticleEffectComponentManager manager =
+                scene.AddSystem<ParticleEffectComponentManager>();
+
+            ParticleEffectResource resource = new ParticleEffectResource();
+            ParticleSystem system = resource.Effect.AddSystem(4);
+            system.RenderMode = mode;
+            system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(10.0f, 10.0f);
+            system.AddInitializer<VelocityInitializer>().BaseVelocity = new Float3(4, 0, 0);
+            system.Emitter.Mode = EmissionMode.Burst;
+            system.Emitter.BurstCount = 1;
+            system.Trail.Enabled = true;
+            system.BlendMode = ParticleBlendMode.Distortion;
+            system.DistortionShape = DistortionShape.Swirl;
+            system.DistortionStrength = 0.4f;
+            system.DistortionScroll = new Float2(0.5f, 0.0f);
+            system.DistortionRadius = 0.3f;
+            system.DistortionWidth = 0.2f;
+
+            EntityHandle entity = scene.CreateEntity("Haze");
+            scene.SetLocalPosition(entity, new Float3(0, 0, -10));
+            manager.Add(entity).EffectAsset.SetDirect(resource);
+            for (int step = 0; step < 8; step++)
+            {
+                scene.Update(0.05f);
+            }
+
+            ExtractedScene snapshot = new ExtractedScene();
+            manager.ExtractRenderData(snapshot);
+            Assert.Equal(1, snapshot.Size);
+            ParticleRenderDataBase data = (ParticleRenderDataBase)snapshot.Items[0]!;
+            Assert.Equal(RenderCategories.Distortion, data.Category);
+            Distortion distortion = (mode == ParticleRenderMode.Trail)
+                ? ((ParticleTrailRenderData)data).Distortion
+                : ((ParticleBillboardRenderData)data).Distortion;
+            Assert.Equal(DistortionShape.Swirl, distortion.Shape);
+            Assert.Equal(0.4f, distortion.Strength);
+            Assert.Equal(new Float2(0.5f, 0.0f), distortion.Scroll);
+            Assert.Equal(0.3f, distortion.Radius);
+            Assert.Equal(0.2f, distortion.Width);
         }
     }
 
