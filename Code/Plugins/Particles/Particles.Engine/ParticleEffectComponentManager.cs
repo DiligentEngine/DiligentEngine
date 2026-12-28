@@ -397,7 +397,8 @@ public sealed class ParticleEffectComponentManager
     }
 
     /// A mesh particle's material blend maps onto a category the same way a regular mesh's
-    /// does: opaque and masked keep their pass, and everything else is transparent.
+    /// does: opaque and masked keep their pass, a distortion material draws in the distortion
+    /// pass, and everything else is transparent.
     private static ushort MeshCategoryFor(Material? material)
     {
         if (material == null)
@@ -409,6 +410,7 @@ public sealed class ParticleEffectComponentManager
         {
             Diligent.Materials.BlendMode.Opaque => RenderCategories.Opaque,
             Diligent.Materials.BlendMode.Masked => RenderCategories.Masked,
+            Diligent.Materials.BlendMode.Distortion => RenderCategories.Distortion,
             _ => RenderCategories.Transparent,
         };
     }

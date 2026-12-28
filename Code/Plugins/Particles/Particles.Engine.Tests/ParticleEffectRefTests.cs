@@ -892,6 +892,42 @@ public class ParticleEffectRefTests
 
     /// A mesh system whose component names no mesh or material draws with what the effect's own
     /// system references: its mesh, its whole-mesh material in slot nought, and each submesh's.
+    /// A mesh particle's material decides its category as a mesh's does: a distortion material
+    /// draws in the distortion pass.
+    [Fact]
+    public void AMeshParticleWithADistortionMaterialDrawsInTheDistortionCategory()
+    {
+        ParticleResources.RegisterAll();
+
+        using Scene scene = new Scene();
+        ParticleEffectComponentManager manager =
+            scene.AddSystem<ParticleEffectComponentManager>();
+
+        Diligent.Geometry.StaticMesh mesh = new Diligent.Geometry.StaticMesh();
+        Diligent.Materials.Material shimmer = new Diligent.Materials.Material();
+        shimmer.Pipeline.BlendMode = Diligent.Materials.BlendMode.Distortion;
+
+        ParticleEffectResource resource = new ParticleEffectResource();
+        ParticleSystem system = resource.Effect.AddSystem(4);
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(5.0f, 5.0f);
+        system.RenderMode = ParticleRenderMode.Mesh;
+        system.Emitter.Mode = EmissionMode.Burst;
+        system.Emitter.BurstCount = 1;
+        system.MeshRef.SetDirect(mesh);
+        Ref<Diligent.Materials.Material> reference = new Ref<Diligent.Materials.Material>(Guid.Empty);
+        reference.SetDirect(shimmer);
+        system.MaterialRefs.Add(reference);
+
+        EntityHandle entity = scene.CreateEntity("Shimmer");
+        manager.Add(entity).EffectAsset.SetDirect(resource);
+        scene.Update(0.016f);
+
+        ExtractedScene snapshot = new ExtractedScene();
+        manager.ExtractRenderData(snapshot);
+        Assert.Equal(1, snapshot.Size);
+        Assert.Equal(RenderCategories.Distortion, snapshot.Items[0]!.Category);
+    }
+
     [Fact]
     public void AMeshSystemDrawsWithItsOwnReferencesWhenTheComponentNamesNone()
     {
