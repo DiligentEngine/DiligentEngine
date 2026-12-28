@@ -108,6 +108,7 @@ public sealed class Gallery : EntityBehavior
             Row(gui, "lesson-9", 9, "Built-in PBR", "The engine's own material written as a surface: the reference to start from.", "Sources/Shaders/09_BuiltInPbr.hlsl");
             Row(gui, "lesson-10", 10, "Toon", "Both stages written out: the light in bands, a shadow colour, a rim.", "Sources/Shaders/10_Toon.hlsl");
             Row(gui, "lesson-11", 11, "Custom Lighting", "Walking the lights itself (LightsAt, LightAt, ShadowOf): half-Lambert and Blinn-Phong.", "Sources/Shaders/11_CustomLighting.hlsl");
+            Row(gui, "lesson-12", 12, "Cloak", "No colour, no light: it moves the picture behind it, most at its silhouette.", "Sources/Shaders/12_Cloak.hlsl");
         }
 
         Place(WorldPosition());

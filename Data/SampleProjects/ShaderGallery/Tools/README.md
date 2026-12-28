@@ -7,7 +7,7 @@ editor writes; `MCP_PORT` picks another port).
 
 ## In order
 
-1. `textures.py`: the generated textures (the tiles, the dissolve's noise) and ambientCG's Rock030
+1. `textures.py`: the generated textures (the tiles, the dissolve's noise, the heat haze's offset map) and ambientCG's Rock030
    (downloaded once), into `generated/` (gitignored).
    `blender --background --factory-startup --python blender/exhibits.py -- generated/Exhibits`:
    the knot, the rock, the water and the flag; then `importmodels.py` imports them into Models.
@@ -27,8 +27,12 @@ editor writes; `MCP_PORT` picks another port).
 5. `quality.py`: the three render quality levels (High, Medium, Low) and the project's list of
    them, High the default. The two upper levels ask for multisampling; a level is not scaffolded,
    so a project built again has none until this runs.
-6. `hall.py`: the hall's materials (Materials/Hall) and the hall (scene Hall), a plinth, exhibit
-   and viewpoint per lesson (and a flagpole for the flag), made the project's default scene.
+6. `effects.py`: the distortion bay's own assets, the heat haze's offset map (imported into
+   Textures) and the ShockRing particle effect. The project needs the particles plugin: the first
+   run enables it and stops, for the project to be opened again.
+7. `hall.py`: the hall's materials (Materials/Hall) and the hall (scene Hall), a plinth, exhibit
+   and viewpoint per lesson (and a flagpole for the flag), and the distortion bay around lesson 12,
+   made the project's default scene.
 
 `lessons.py` is the table the others read: a lesson is a row there and its `.hlsl`. `scenegen.py`
 (the scene document writer), `materialvalues.py` (a material's values, textures and modes by

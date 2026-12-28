@@ -1,0 +1,17 @@
+<root>
+	<string name="guid">91af5ed4-ee76-4f20-98b6-cfdf2646d199</string>
+	<string name="typeName">Diligent.Shaders.Pipeline.ShaderAsset</string>
+	<string name="source">Shaders/12_Cloak.hlsl</string>
+	<array name="dataVersions" count="1">
+		<u64 name="type">14168003888907758408</u64>
+		<u32 name="version">0</u32>
+	</array>
+	<object name="payload">
+		<object>
+			<string name="fileName">Shaders/12_Cloak.hlsl</string>
+			<string name="name">12_Cloak</string>
+			<string name="vertexEntryPoint">VSMain</string>
+			<string name="fragmentEntryPoint">PSMain</string>
+		</object>
+	</object>
+</root>

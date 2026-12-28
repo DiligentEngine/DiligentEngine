@@ -1,16 +1,15 @@
 <root>
 	<array name="dataVersions" count="1">
 		<u64 name="type">1950599372568842144</u64>
-		<u32 name="version">18</u32>
+		<u32 name="version">19</u32>
 	</array>
 	<object>
 		<string name="name">Shader Gallery</string>
 		<string name="engineVersion">0.1.0</string>
 		<string name="defaultSceneId">82b79b5c-2ff2-4105-a74d-ccd25395cd2a</string>
 		<string name="defaultScene">Hall</string>
-		<string name="runBehavior"/>
 		<string name="defaultInputMapId">18e437f0-5f3a-4e3d-9f32-98d6831f510c</string>
-		<string name="runBehaviorId">00000000-0000-0000-0000-000000000000</string>
+		<string name="runBehaviorClass"/>
 		<string name="defaultUiFontId">de255e52-ee1a-4940-aa3b-2d0d601922a9</string>
 		<array name="uiFontIds" count="0"/>
 		<u32 name="renderWidth">0</u32>
@@ -26,7 +25,7 @@
 			<string>8684f302-3287-419c-a368-0ae4391b40c8</string>
 		</array>
 		<string name="guiLoadingDocumentId">00000000-0000-0000-0000-000000000000</string>
-		<array name="plugins" count="3">
+		<array name="plugins" count="4">
 			<object>
 				<string name="id">gallery</string>
 				<string name="path">Code/Gallery</string>
@@ -35,13 +34,19 @@
 			</object>
 			<object>
 				<string name="id">physics_jolt</string>
-				<string name="path"></string>
+				<string name="path"/>
 				<array name="platforms" count="0"/>
 				<object name="settings"/>
 			</object>
 			<object>
 				<string name="id">physics</string>
-				<string name="path"></string>
+				<string name="path"/>
+				<array name="platforms" count="0"/>
+				<object name="settings"/>
+			</object>
+			<object>
+				<string name="id">particles</string>
+				<string name="path"/>
 				<array name="platforms" count="0"/>
 				<object name="settings"/>
 			</object>

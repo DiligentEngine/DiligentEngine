@@ -5,6 +5,7 @@ using Diligent.Core;
 using Diligent.Engine.GUI;
 using Diligent.Engine.Input;
 using Diligent.GUI;
+using Diligent.GUI.Resources;
 using Diligent.Scenes;
 
 /// Gallery: the camera's behaviour, the lesson list beside the view, a free flight through the
@@ -27,14 +28,31 @@ using Diligent.Scenes;
 /// edit the table and re-run Tools/behaviors.py, not this file.
 public sealed class Gallery : EntityBehavior
 {
+    [BehaviorProperty, References(typeof(GuiDocument))]
     private Guid m_document;
+
+    [BehaviorProperty]
     private float m_speed = 4.0f;
+
+    [BehaviorProperty]
     private float m_fastFactor = 3.0f;
+
+    [BehaviorProperty]
     private float m_mouseLook = 0.15f;
+
+    [BehaviorProperty]
     private float m_stickLook = 110.0f;
+
+    [BehaviorProperty]
     private float m_glideTime = 1.2f;
+
+    [BehaviorProperty]
     private float m_startYaw;
+
+    [BehaviorProperty]
     private float m_startPitch = -8.0f;
+
+    [BehaviorProperty]
     private float m_listYaw = 12.0f;
 
     private RunGui? m_gui;
@@ -58,16 +76,6 @@ public sealed class Gallery : EntityBehavior
         // Declared in the CONSTRUCTOR so the editor's inspector sees them: the describer makes the
         // class and asks it what it offers, and a binding made in OnStart would run in the game
         // but stay invisible to the inspector.
-        Properties.Bind("document", BehaviorValueKind.Asset,
-            () => BehaviorValue.FromAsset(m_document), v => m_document = v.AsAsset());
-        Properties.Bind("speed", () => m_speed, v => m_speed = v);
-        Properties.Bind("fastFactor", () => m_fastFactor, v => m_fastFactor = v);
-        Properties.Bind("mouseLook", () => m_mouseLook, v => m_mouseLook = v);
-        Properties.Bind("stickLook", () => m_stickLook, v => m_stickLook = v);
-        Properties.Bind("glideTime", () => m_glideTime, v => m_glideTime = v);
-        Properties.Bind("startYaw", () => m_startYaw, v => m_startYaw = v);
-        Properties.Bind("startPitch", () => m_startPitch, v => m_startPitch = v);
-        Properties.Bind("listYaw", () => m_listYaw, v => m_listYaw = v);
     }
 
     public override void OnStart()
