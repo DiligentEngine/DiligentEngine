@@ -14,7 +14,8 @@ namespace Diligent.Engine.Render;
 /// or a named frame of a sprite atlas, sized by the atlas's pixels per unit. The pivot is the
 /// point of the picture that sits on the entity.
 /// Data version 3 saves PostTonemap; an older record reads as drawn before the tone map.
-[SerializableComponent("sprite", 3, 1)]
+/// Data version 4 saves Roll; an older record reads as unturned.
+[SerializableComponent("sprite", 4, 1)]
 [Reflect]
 [DisplayName("Sprite")]
 [Category("Rendering")]
@@ -52,6 +53,13 @@ public struct SpriteComponent : ISerializable, IComponentResources
     public Color Tint = new Color(1.0f, 1.0f, 1.0f, 1.0f);
 
     public SpriteOrientation Orientation = SpriteOrientation.CameraFacing;
+
+    /// A turn of the picture about the quad's normal, in radians, counter clockwise as seen
+    /// from the front. Every orientation takes it, so a camera facing sprite turns while it
+    /// still faces the camera.
+    [Range(-3.15f, 3.15f, 0.01f)]
+    [Description("Turns the picture about its own facing, in radians, counter clockwise as seen from the front.")]
+    public float Roll;
 
     /// False is alpha over, true is additive, which is what a glow wants.
     public bool Additive;
@@ -107,6 +115,11 @@ public struct SpriteComponent : ISerializable, IComponentResources
         if ((ar.Mode == SerializeMode.Write) || (ar.Version >= 3))
         {
             SerializeValue(ar, "postTonemap", ref PostTonemap);
+        }
+
+        if ((ar.Mode == SerializeMode.Write) || (ar.Version >= 4))
+        {
+            SerializeValue(ar, "roll", ref Roll);
         }
     }
 }

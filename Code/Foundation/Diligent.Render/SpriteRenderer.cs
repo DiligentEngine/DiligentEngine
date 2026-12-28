@@ -238,6 +238,7 @@ public sealed class SpriteRenderer : Renderer, IDisposable
                         Orientation = sprite.Orientation,
                         Offset = sprite.Offset,
                         UvRotated = sprite.UvRotated ? 1.0f : 0.0f,
+                        Roll = sprite.Roll,
                         Tint = new Float4(sprite.Tint.R, sprite.Tint.G, sprite.Tint.B,
                             sprite.Tint.A),
                         UvRect = sprite.UvRect,

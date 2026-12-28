@@ -28,6 +28,10 @@ public class SpriteRenderData : RenderData
     /// horizontal plane, and three takes the axes below.
     public uint Orientation;
 
+    /// A turn about the quad's normal, in radians, counter clockwise as seen from the front,
+    /// applied after the orientation sets the quad's right and up.
+    public float Roll;
+
     /// False composites over, true adds.
     public bool Additive;
 

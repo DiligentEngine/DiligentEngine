@@ -192,6 +192,82 @@ public sealed class SpriteAtlasExtractTests
         Assert.Equal(77u, after);
     }
 
+    /// A sprite written before Roll was saved (version 3) reads as unturned, and nothing past
+    /// its own fields is consumed. Written and read back at the current version, the roll
+    /// survives.
+    [Fact]
+    public void AVersionThreeSpriteReadsAsUnturned()
+    {
+        Core.IO.MemoryStream stream = new Core.IO.MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(stream, SerializeMode.Write);
+            writer.PushVersionScope([new SerializedDataVersion(TypeId.Of("sprite"), 3)]);
+            Guid texture = Guid.Empty;
+            Float2 size = new Float2(2.0f, 3.0f);
+            Float4 uvRect = new Float4(0.0f, 0.0f, 1.0f, 1.0f);
+            Color tint = new Color(1.0f, 1.0f, 1.0f, 1.0f);
+            uint orientation = 0;
+            bool additive = false;
+            bool visible = true;
+            Guid atlas = Guid.Empty;
+            string frame = string.Empty;
+            Float2 pivot = new Float2(0.5f, 0.5f);
+            bool postTonemap = true;
+            Serializing.SerializeValue(writer, "texture", ref texture);
+            writer.Key("size");
+            Serializing.Serialize(writer, ref size);
+            writer.Key("uvRect");
+            Serializing.Serialize(writer, ref uvRect);
+            writer.Key("tint");
+            Serializing.Serialize(writer, ref tint);
+            Serializing.SerializeValue(writer, "orientation", ref orientation);
+            Serializing.SerializeValue(writer, "additive", ref additive);
+            Serializing.SerializeValue(writer, "visible", ref visible);
+            Serializing.SerializeValue(writer, "atlas", ref atlas);
+            Serializing.Serialize(writer, "frame", ref frame);
+            writer.Key("pivot");
+            Serializing.Serialize(writer, ref pivot);
+            Serializing.SerializeValue(writer, "postTonemap", ref postTonemap);
+            uint trailing = 77;
+            Serializing.SerializeValue(writer, "trailing", ref trailing);
+            writer.PopVersionScope();
+            Assert.True(writer.IsOk);
+        }
+
+        _ = stream.Seek(0, System.IO.SeekOrigin.Begin);
+        BinarySerializer reader = new BinarySerializer(stream, SerializeMode.Read);
+        reader.PushVersionScope([new SerializedDataVersion(TypeId.Of("sprite"), 3)]);
+        SpriteComponent sprite = new SpriteComponent();
+        sprite.Serialize(reader);
+        uint after = 0;
+        Serializing.SerializeValue(reader, "trailing", ref after);
+        reader.PopVersionScope();
+        Assert.True(reader.IsOk);
+        Assert.True(sprite.PostTonemap);
+        Assert.Equal(0.0f, sprite.Roll);
+        Assert.Equal(77u, after);
+
+        Core.IO.MemoryStream current = new Core.IO.MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(current, SerializeMode.Write);
+            writer.PushVersionScope([new SerializedDataVersion(TypeId.Of("sprite"), 4)]);
+            SpriteComponent turned = new SpriteComponent();
+            turned.Roll = -0.5f;
+            turned.Serialize(writer);
+            writer.PopVersionScope();
+            Assert.True(writer.IsOk);
+        }
+
+        _ = current.Seek(0, System.IO.SeekOrigin.Begin);
+        BinarySerializer currentReader = new BinarySerializer(current, SerializeMode.Read);
+        currentReader.PushVersionScope([new SerializedDataVersion(TypeId.Of("sprite"), 4)]);
+        SpriteComponent read = new SpriteComponent();
+        read.Serialize(currentReader);
+        currentReader.PopVersionScope();
+        Assert.True(currentReader.IsOk);
+        Assert.Equal(-0.5f, read.Roll);
+    }
+
     /// A sprite written before the atlas (version 1) reads as the centred texture it was, the
     /// new fields at their defaults and nothing past its own fields consumed.
     [Fact]

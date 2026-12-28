@@ -145,6 +145,7 @@ public sealed class MeshGpuLayoutTests
         Assert.Equal(64, OffsetOf(ref instance, ref instance.AxisRight));
         Assert.Equal(80, OffsetOf(ref instance, ref instance.AxisUp));
         Assert.Equal(96, OffsetOf(ref instance, ref instance.UvRotated));
+        Assert.Equal(100, OffsetOf(ref instance, ref instance.Roll));
     }
 
     /// Where a field sits inside its own struct, which is what the Beef's `offsetof` read.

@@ -590,6 +590,7 @@ public static class RenderExtract
             data.UvRotated = quad.Rotated;
             data.Tint = ToLinear(component.Tint);
             data.Orientation = (uint)component.Orientation;
+            data.Roll = component.Roll;
             data.Additive = component.Additive;
             data.PostTonemap = component.PostTonemap;
 

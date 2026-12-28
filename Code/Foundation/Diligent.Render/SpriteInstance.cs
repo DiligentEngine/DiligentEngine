@@ -37,7 +37,9 @@ public struct SpriteInstance
     /// back; nought otherwise.
     public float UvRotated = 0.0f;
 
-    public float Pad4 = 0.0f;
+    /// The quad's turn about its normal, in radians, counter clockwise from the front.
+    public float Roll = 0.0f;
+
     public float Pad5 = 0.0f;
     public float Pad6 = 0.0f;
 

@@ -48,4 +48,40 @@ public sealed class SpriteExtractTests
             Assert.Equal(RenderCategories.Transparent, snapshot.Items[0]!.Category);
         }
     }
+
+    /// A camera facing sprite keeps its orientation and takes its roll to the draw, and the
+    /// roll leaves the culling radius alone, since a turn about the quad's centre stays inside
+    /// the circle its diagonal draws.
+    [Fact]
+    public void ARollReachesTheDrawWithTheSpritesOrientation()
+    {
+        using Scene scene = new Scene("world");
+        SpriteComponentManager sprites = scene.AddSystem<SpriteComponentManager>();
+        TextureViewHandle view = new TextureViewHandle(0, (1 << 24) | 1);
+
+        EntityHandle entity = scene.CreateEntity("spark");
+        ref SpriteComponent sprite = ref sprites.Add(entity);
+        sprite.Texture = view;
+        sprite.Size = new Float2(2.0f, 1.0f);
+        scene.UpdateTransforms();
+
+        float unturnedRadius;
+        using (ExtractedScene snapshot = new ExtractedScene())
+        {
+            RenderExtract.ExtractSpritesInto(scene, snapshot, 1);
+            SpriteRenderData data = (SpriteRenderData)snapshot.Items[0]!;
+            Assert.Equal(0.0f, data.Roll);
+            unturnedRadius = data.WorldRadius;
+        }
+
+        sprites.Edit(entity).Roll = 0.75f;
+        using (ExtractedScene snapshot = new ExtractedScene())
+        {
+            RenderExtract.ExtractSpritesInto(scene, snapshot, 1);
+            SpriteRenderData data = (SpriteRenderData)snapshot.Items[0]!;
+            Assert.Equal(0.75f, data.Roll);
+            Assert.Equal((uint)SpriteOrientation.CameraFacing, data.Orientation);
+            Assert.Equal(unturnedRadius, data.WorldRadius);
+        }
+    }
 }
