@@ -616,7 +616,7 @@ public sealed class WebSceneApp : DefaultApplication
 
                 case 1:
                     sprite.Tint = new Color(0.4f, 0.8f, 1.0f, 1.0f);
-                    sprite.Additive = true;
+                    sprite.Blend = SpriteBlend.Additive;
                     break;
 
                 default:

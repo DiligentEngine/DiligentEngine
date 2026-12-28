@@ -1,3 +1,4 @@
+using Diligent.Materials;
 using System;
 using Diligent.Content;
 using Diligent.Core;
@@ -250,7 +251,7 @@ public sealed class SpriteAtlasExtractTests
         Core.IO.MemoryStream current = new Core.IO.MemoryStream();
         {
             BinarySerializer writer = new BinarySerializer(current, SerializeMode.Write);
-            writer.PushVersionScope([new SerializedDataVersion(TypeId.Of("sprite"), 4)]);
+            writer.PushVersionScope([new SerializedDataVersion(TypeId.Of("sprite"), 5)]);
             SpriteComponent turned = new SpriteComponent();
             turned.Roll = -0.5f;
             turned.Serialize(writer);
@@ -260,12 +261,101 @@ public sealed class SpriteAtlasExtractTests
 
         _ = current.Seek(0, System.IO.SeekOrigin.Begin);
         BinarySerializer currentReader = new BinarySerializer(current, SerializeMode.Read);
-        currentReader.PushVersionScope([new SerializedDataVersion(TypeId.Of("sprite"), 4)]);
+        currentReader.PushVersionScope([new SerializedDataVersion(TypeId.Of("sprite"), 5)]);
         SpriteComponent read = new SpriteComponent();
         read.Serialize(currentReader);
         currentReader.PopVersionScope();
         Assert.True(currentReader.IsOk);
         Assert.Equal(-0.5f, read.Roll);
+    }
+
+    /// A sprite written before the blend setting (version 4) reads its additive switch into
+    /// Blend, keeps its roll, and gets the distortion defaults, consuming nothing past its own
+    /// fields. Written and read back at the current version, the distortion settings survive.
+    [Fact]
+    public void AVersionFourSpritesAdditiveSwitchReadsIntoItsBlend()
+    {
+        Core.IO.MemoryStream stream = new Core.IO.MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(stream, SerializeMode.Write);
+            writer.PushVersionScope([new SerializedDataVersion(TypeId.Of("sprite"), 4)]);
+            Guid texture = Guid.Empty;
+            Float2 size = new Float2(2.0f, 3.0f);
+            Float4 uvRect = new Float4(0.0f, 0.0f, 1.0f, 1.0f);
+            Color tint = new Color(1.0f, 1.0f, 1.0f, 1.0f);
+            uint orientation = 0;
+            bool additive = true;
+            bool visible = true;
+            Guid atlas = Guid.Empty;
+            string frame = string.Empty;
+            Float2 pivot = new Float2(0.5f, 0.5f);
+            bool postTonemap = false;
+            float roll = 0.5f;
+            Serializing.SerializeValue(writer, "texture", ref texture);
+            writer.Key("size");
+            Serializing.Serialize(writer, ref size);
+            writer.Key("uvRect");
+            Serializing.Serialize(writer, ref uvRect);
+            writer.Key("tint");
+            Serializing.Serialize(writer, ref tint);
+            Serializing.SerializeValue(writer, "orientation", ref orientation);
+            Serializing.SerializeValue(writer, "additive", ref additive);
+            Serializing.SerializeValue(writer, "visible", ref visible);
+            Serializing.SerializeValue(writer, "atlas", ref atlas);
+            Serializing.Serialize(writer, "frame", ref frame);
+            writer.Key("pivot");
+            Serializing.Serialize(writer, ref pivot);
+            Serializing.SerializeValue(writer, "postTonemap", ref postTonemap);
+            Serializing.SerializeValue(writer, "roll", ref roll);
+            uint trailing = 77;
+            Serializing.SerializeValue(writer, "trailing", ref trailing);
+            writer.PopVersionScope();
+            Assert.True(writer.IsOk);
+        }
+
+        _ = stream.Seek(0, System.IO.SeekOrigin.Begin);
+        BinarySerializer reader = new BinarySerializer(stream, SerializeMode.Read);
+        reader.PushVersionScope([new SerializedDataVersion(TypeId.Of("sprite"), 4)]);
+        SpriteComponent sprite = new SpriteComponent();
+        sprite.Serialize(reader);
+        uint after = 0;
+        Serializing.SerializeValue(reader, "trailing", ref after);
+        reader.PopVersionScope();
+        Assert.True(reader.IsOk);
+        Assert.Equal(SpriteBlend.Additive, sprite.Blend);
+        Assert.Equal(0.5f, sprite.Roll);
+        Assert.Equal(DistortionShape.Texture, sprite.DistortionShape);
+        Assert.Equal(77u, after);
+
+        Core.IO.MemoryStream current = new Core.IO.MemoryStream();
+        {
+            BinarySerializer writer = new BinarySerializer(current, SerializeMode.Write);
+            writer.PushVersionScope([new SerializedDataVersion(TypeId.Of("sprite"), 5)]);
+            SpriteComponent wave = new SpriteComponent();
+            wave.Blend = SpriteBlend.Distortion;
+            wave.DistortionShape = DistortionShape.Swirl;
+            wave.DistortionStrength = -0.4f;
+            wave.DistortionScroll = new Float2(0.1f, 0.2f);
+            wave.DistortionRadius = 0.7f;
+            wave.DistortionWidth = 0.05f;
+            wave.Serialize(writer);
+            writer.PopVersionScope();
+            Assert.True(writer.IsOk);
+        }
+
+        _ = current.Seek(0, System.IO.SeekOrigin.Begin);
+        BinarySerializer currentReader = new BinarySerializer(current, SerializeMode.Read);
+        currentReader.PushVersionScope([new SerializedDataVersion(TypeId.Of("sprite"), 5)]);
+        SpriteComponent read = new SpriteComponent();
+        read.Serialize(currentReader);
+        currentReader.PopVersionScope();
+        Assert.True(currentReader.IsOk);
+        Assert.Equal(SpriteBlend.Distortion, read.Blend);
+        Assert.Equal(DistortionShape.Swirl, read.DistortionShape);
+        Assert.Equal(-0.4f, read.DistortionStrength);
+        Assert.Equal(new Float2(0.1f, 0.2f), read.DistortionScroll);
+        Assert.Equal(0.7f, read.DistortionRadius);
+        Assert.Equal(0.05f, read.DistortionWidth);
     }
 
     /// A sprite written before the atlas (version 1) reads as the centred texture it was, the

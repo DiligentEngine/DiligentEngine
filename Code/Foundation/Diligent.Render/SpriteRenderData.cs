@@ -1,4 +1,5 @@
 using Diligent.Core;
+using Diligent.Materials;
 using Diligent.RHI;
 
 namespace Diligent.Render;
@@ -34,6 +35,10 @@ public class SpriteRenderData : RenderData
 
     /// False composites over, true adds.
     public bool Additive;
+
+    /// How a sprite in the Distortion category moves the picture behind it; that category draws
+    /// offsets into the view's distortion image and no colour.
+    public Distortion Distortion = new Distortion();
 
     /// For the world space UI category: drawn after tone mapping, colours intact.
     public bool PostTonemap;

@@ -1,7 +1,9 @@
+using Diligent.Materials;
 using System;
 using Diligent.Core;
 using Diligent.Core.Reflection;
 using Diligent.Core.Serialization;
+using Diligent.Render;
 using Diligent.Resource;
 using Diligent.Scenes;
 using Diligent.Sprites.Resource;
@@ -15,7 +17,9 @@ namespace Diligent.Engine.Render;
 /// point of the picture that sits on the entity.
 /// Data version 3 saves PostTonemap; an older record reads as drawn before the tone map.
 /// Data version 4 saves Roll; an older record reads as unturned.
-[SerializableComponent("sprite", 4, 1)]
+/// Data version 5 saves Blend in place of the additive switch, and the distortion settings; an
+/// older record's switch reads into Blend.
+[SerializableComponent("sprite", 5, 1)]
 [Reflect]
 [DisplayName("Sprite")]
 [Category("Rendering")]
@@ -61,8 +65,42 @@ public struct SpriteComponent : ISerializable, IComponentResources
     [Description("Turns the picture about its own facing, in radians, counter clockwise as seen from the front.")]
     public float Roll;
 
-    /// False is alpha over, true is additive, which is what a glow wants.
-    public bool Additive;
+    /// Over by alpha, added (a glow), or a distortion, which draws no colour and moves the
+    /// picture behind it.
+    public SpriteBlend Blend = SpriteBlend.Alpha;
+
+    /// Where a distortion's offset comes from: the picture read as an offset map, a ring or a
+    /// swirl.
+    [VisibleWhen("Blend=2")]
+    [DisplayName("Distortion Shape")]
+    public DistortionShape DistortionShape = DistortionShape.Texture;
+
+    /// How far the picture behind appears to move, in world units on the sprite, at the shape's
+    /// strongest. Negative pulls the other way.
+    [VisibleWhen("Blend=2")]
+    [Range(-2.0f, 2.0f, 0.01f)]
+    [DisplayName("Distortion Strength")]
+    [Description("How far the picture behind moves, in world units on the sprite. Negative pulls the other way.")]
+    public float DistortionStrength = 0.1f;
+
+    /// Texture coordinates per second the offset map slides by.
+    [VisibleWhen("Blend=2")]
+    [DisplayName("Distortion Scroll")]
+    [Description("How fast the offset map slides, in texture coordinates per second.")]
+    public Float2 DistortionScroll = new Float2(0.0f, 0.0f);
+
+    /// A ring's centre line, from the sprite's centre (0) to its edge (1).
+    [VisibleWhen("Blend=2")]
+    [Range(0.0f, 1.0f, 0.01f)]
+    [DisplayName("Ring Radius")]
+    [Description("Where the ring sits, from the centre (0) to the edge (1). Grow it to send a shock wave out.")]
+    public float DistortionRadius = 0.5f;
+
+    /// A ring's width either side of its centre line, in the same units.
+    [VisibleWhen("Blend=2")]
+    [Range(0.01f, 1.0f, 0.01f)]
+    [DisplayName("Ring Width")]
+    public float DistortionWidth = 0.25f;
 
     /// Drawn AFTER tonemap, so it keeps the colours it was authored in (world UI, pixel art).
     /// Still hidden behind the scene, but sorted only among the other sprites drawn after it.
@@ -99,7 +137,20 @@ public struct SpriteComponent : ISerializable, IComponentResources
         SerializeValue(ar, "orientation", ref orientation);
         Orientation = (SpriteOrientation)orientation;
 
-        SerializeValue(ar, "additive", ref Additive);
+        // Before version 5, the blend was an additive switch at this place in the record.
+        if ((ar.Mode == SerializeMode.Read) && (ar.Version < 5))
+        {
+            bool additive = false;
+            SerializeValue(ar, "additive", ref additive);
+            Blend = additive ? SpriteBlend.Additive : SpriteBlend.Alpha;
+        }
+        else
+        {
+            uint blend = (uint)Blend;
+            SerializeValue(ar, "blend", ref blend);
+            Blend = (SpriteBlend)blend;
+        }
+
         SerializeValue(ar, "visible", ref Visible);
 
         // Version 1 had no atlas: a whole texture about its centre, read as one.
@@ -120,6 +171,18 @@ public struct SpriteComponent : ISerializable, IComponentResources
         if ((ar.Mode == SerializeMode.Write) || (ar.Version >= 4))
         {
             SerializeValue(ar, "roll", ref Roll);
+        }
+
+        if ((ar.Mode == SerializeMode.Write) || (ar.Version >= 5))
+        {
+            uint shape = (uint)DistortionShape;
+            SerializeValue(ar, "distortionShape", ref shape);
+            DistortionShape = (DistortionShape)shape;
+            SerializeValue(ar, "distortionStrength", ref DistortionStrength);
+            ar.Key("distortionScroll");
+            Serializing.Serialize(ar, ref DistortionScroll);
+            SerializeValue(ar, "distortionRadius", ref DistortionRadius);
+            SerializeValue(ar, "distortionWidth", ref DistortionWidth);
         }
     }
 }

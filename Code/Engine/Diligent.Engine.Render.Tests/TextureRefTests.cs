@@ -29,7 +29,7 @@ public sealed class TextureRefTests
             ref SpriteComponent sprite = ref sprites.Add(entity);
             sprite.TextureAsset.SetId(spriteTexture);
             sprite.Size = new Float2(2.0f, 3.0f);
-            sprite.Additive = true;
+            sprite.Blend = SpriteBlend.Additive;
             sprite.Atlas.SetId(decalTexture);
             sprite.Frame = "walk_3.png";
             sprite.Pivot = new Float2(0.5f, 0.0f);
@@ -63,7 +63,7 @@ public sealed class TextureRefTests
         Assert.False(Unsafe.IsNullRef(in read));
         Assert.Equal(spriteTexture, read.TextureAsset.Id);
         Assert.True(IsNear(read.Size.X, 2.0f));
-        Assert.True(read.Additive);
+        Assert.Equal(SpriteBlend.Additive, read.Blend);
         Assert.Equal(decalTexture, read.Atlas.Id);
         Assert.Equal("walk_3.png", read.Frame);
         Assert.Equal(new Float2(0.5f, 0.0f), read.Pivot);

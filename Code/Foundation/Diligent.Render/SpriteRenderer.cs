@@ -28,7 +28,8 @@ public sealed class SpriteRenderer : Renderer, IDisposable
     /// Two matrices, padded up to the dynamic uniform alignment.
     private const ulong ViewSlotSize = 256;
 
-    private static readonly ushort[] Categories = [RenderCategories.Transparent];
+    private static readonly ushort[] Categories =
+        [RenderCategories.Transparent, RenderCategories.Distortion];
 
     private readonly IDevice m_device;
     private readonly ShaderSystem m_shaders;
@@ -47,6 +48,11 @@ public sealed class SpriteRenderer : Renderer, IDisposable
     private PipelineLayoutHandle m_pipelineLayout = PipelineLayoutHandle.Invalid;
     private SamplerHandle m_sampler = SamplerHandle.Invalid;
     private BufferHandle m_indexBuffer = BufferHandle.Invalid;
+
+    /// What a ring or a swirl with no picture of its own samples: white, so its alpha masks
+    /// nothing.
+    private TextureHandle m_whiteTexture = TextureHandle.Invalid;
+    private TextureViewHandle m_whiteView = TextureViewHandle.Invalid;
 
     private BindGroupHandle m_viewBindGroup = BindGroupHandle.Invalid;
     private uint m_viewBindGroupGeneration = 0xFFFFFFFF;
@@ -155,7 +161,7 @@ public sealed class SpriteRenderer : Renderer, IDisposable
             m_device.Unmap(m_indexBuffer);
         }
 
-        return Result.Ok;
+        return CreateWhiteTexture() ? Result.Ok : ErrorCode.Unknown;
     }
 
     public override void PrepareFrame(uint maxDraws, uint frameIndex)
@@ -202,7 +208,8 @@ public sealed class SpriteRenderer : Renderer, IDisposable
         }
 
         // Fuse consecutive sprites sharing a texture, a sampler and a blend mode into one
-        // instanced draw.
+        // instanced draw. A distorting sprite draws into the view's offset image and nothing
+        // else, so it never shares a run with a coloured one.
         int i = 0;
         while (i < items.Length)
         {
@@ -213,7 +220,7 @@ public sealed class SpriteRenderer : Renderer, IDisposable
             {
                 SpriteRenderData next = (SpriteRenderData)items[j].Data!;
                 if ((next.Texture != head.Texture) || (next.Sampler != head.Sampler)
-                    || (next.Additive != head.Additive))
+                    || (next.Additive != head.Additive) || (next.Category != head.Category))
                 {
                     break;
                 }
@@ -239,6 +246,12 @@ public sealed class SpriteRenderer : Renderer, IDisposable
                         Offset = sprite.Offset,
                         UvRotated = sprite.UvRotated ? 1.0f : 0.0f,
                         Roll = sprite.Roll,
+                        DistortionShape = (float)sprite.Distortion.Shape,
+                        DistortionStrength = sprite.Distortion.Strength,
+                        DistortionScroll = ScrolledBy(sprite.Distortion.Scroll,
+                            context.TimeSeconds),
+                        DistortionRadius = sprite.Distortion.Radius,
+                        DistortionWidth = sprite.Distortion.Width,
                         Tint = new Float4(sprite.Tint.R, sprite.Tint.G, sprite.Tint.B,
                             sprite.Tint.A),
                         UvRect = sprite.UvRect,
@@ -247,9 +260,11 @@ public sealed class SpriteRenderer : Renderer, IDisposable
                     };
                 }
 
+                bool distorts = head.Category == RenderCategories.Distortion;
                 RenderPipelineHandle pipeline = EnsurePipeline(context.ColorFormat,
-                    head.Additive);
-                BindGroupHandle texBindGroup = EnsureTextureBindGroup(head.Texture, head.Sampler);
+                    head.Additive, distorts);
+                TextureViewHandle texture = head.Texture.IsValid ? head.Texture : m_whiteView;
+                BindGroupHandle texBindGroup = EnsureTextureBindGroup(texture, head.Sampler);
                 if (pipeline.IsValid && texBindGroup.IsValid)
                 {
                     outDraws.Add(new ResolvedDraw
@@ -359,15 +374,29 @@ public sealed class SpriteRenderer : Renderer, IDisposable
         return bindGroup;
     }
 
-    private RenderPipelineHandle EnsurePipeline(TextureFormat colorFormat, bool additive)
+    /// How far an offset map scrolling at `scroll` texture coordinates a second has slid by
+    /// `seconds`, kept within one repeat so the precision does not wear away as time grows.
+    private static Float2 ScrolledBy(Float2 scroll, float seconds)
     {
-        ulong shaderVersion = m_shaders.Version("sprite");
+        float x = scroll.X * seconds;
+        float y = scroll.Y * seconds;
+        return new Float2(x - MathF.Floor(x), y - MathF.Floor(y));
+    }
+
+    private RenderPipelineHandle EnsurePipeline(TextureFormat colorFormat, bool additive,
+        bool distorts)
+    {
+        // A distorting sprite has its own pixel shader, which writes an offset rather than a
+        // colour, and its own vertex stage, which hands that shader what it needs.
+        string shaderName = distorts ? "sprite_distortion" : "sprite";
+        ulong shaderVersion = m_shaders.Version(shaderName);
 
         Span<SpritePipelineEntry> cached = CollectionsMarshal.AsSpan(m_pipelines);
         int index = -1;
         for (int i = 0; i < cached.Length; i++)
         {
-            if ((cached[i].Format == colorFormat) && (cached[i].Additive == additive))
+            if ((cached[i].Format == colorFormat) && (cached[i].Additive == additive)
+                && (cached[i].Distorts == distorts))
             {
                 index = i;
                 break;
@@ -380,6 +409,7 @@ public sealed class SpriteRenderer : Renderer, IDisposable
             {
                 Format = colorFormat,
                 Additive = additive,
+                Distorts = distorts,
             });
 
             index = m_pipelines.Count - 1;
@@ -398,16 +428,16 @@ public sealed class SpriteRenderer : Renderer, IDisposable
             entry.Pipeline = RenderPipelineHandle.Invalid;
         }
 
-        ShaderModuleHandle vertex = m_shaders.GetVariant("sprite", Shaders.ShaderStage.Vertex,
+        ShaderModuleHandle vertex = m_shaders.GetVariant(shaderName, Shaders.ShaderStage.Vertex,
             ShaderFlags.None);
-        ShaderModuleHandle fragment = m_shaders.GetVariant("sprite", Shaders.ShaderStage.Fragment,
-            ShaderFlags.None);
+        ShaderModuleHandle fragment = m_shaders.GetVariant(shaderName,
+            Shaders.ShaderStage.Fragment, ShaderFlags.None);
         if (!vertex.IsValid || !fragment.IsValid)
         {
             return RenderPipelineHandle.Invalid;
         }
 
-        // Six float4s, each carrying SpriteInstance's named fields at its tested offsets.
+        // Nine float4s, each carrying SpriteInstance's named fields at its tested offsets.
         VertexAttribute[] attributes =
         [
             new VertexAttribute(VertexFormat.Float32x4, 0, 0),
@@ -417,6 +447,8 @@ public sealed class SpriteRenderer : Renderer, IDisposable
             new VertexAttribute(VertexFormat.Float32x4, 64, 4),
             new VertexAttribute(VertexFormat.Float32x4, 80, 5),
             new VertexAttribute(VertexFormat.Float32x4, 96, 6),
+            new VertexAttribute(VertexFormat.Float32x4, 112, 7),
+            new VertexAttribute(VertexFormat.Float32x4, 128, 8),
         ];
 
         VertexBufferLayout[] bufferLayouts =
@@ -437,7 +469,10 @@ public sealed class SpriteRenderer : Renderer, IDisposable
             new ColorTargetState
             {
                 Format = colorFormat,
-                Blend = additive
+                // Distortion offsets ADD, so overlapping distortions sum in any order.
+                Blend = distorts
+                    ? BlendState.Additive
+                    : additive
                     ? new BlendState(
                         new BlendComponent(BlendFactor.SrcAlpha, BlendFactor.One,
                             BlendOperation.Add),
@@ -462,7 +497,7 @@ public sealed class SpriteRenderer : Renderer, IDisposable
                 DepthWriteEnabled = false,
                 DepthCompare = Depth.NearerOrEqual,
             },
-            Label = additive ? "sprite.additive" : "sprite.alpha",
+            Label = distorts ? "sprite.distortion" : additive ? "sprite.additive" : "sprite.alpha",
         };
 
         desc.Vertex.Shader = new ProgrammableStage(vertex, RHI.ShaderStage.Vertex);
@@ -480,6 +515,43 @@ public sealed class SpriteRenderer : Renderer, IDisposable
         built.Pipeline = pipeline;
         built.ShaderVersion = shaderVersion;
         return pipeline;
+    }
+
+    private bool CreateWhiteTexture()
+    {
+        TextureDesc desc = new TextureDesc
+        {
+            Format = TextureFormat.RGBA8Unorm,
+            Width = 1,
+            Height = 1,
+            Usage = TextureUsage.Sampled | TextureUsage.CopyDst,
+            Label = "sprite.white",
+        };
+
+        if (!m_device.CreateTexture(desc).TryGetValue(out m_whiteTexture))
+        {
+            return false;
+        }
+
+        IQueue queue = m_device.GetQueue(QueueType.Graphics, 0);
+        if (!queue.CreateTransferBatch().TryGetValue(out ITransferBatch? batch) || (batch == null))
+        {
+            return false;
+        }
+
+        byte[] pixel = [255, 255, 255, 255];
+        batch.WriteTexture(m_whiteTexture, pixel, new TextureDataLayout
+        {
+            BytesPerRow = 4,
+            RowsPerImage = 1,
+        }, new Extent3D(1, 1, 1));
+        bool submitted = !batch.Submit().IsError;
+        queue.DestroyTransferBatch(ref batch);
+
+        return submitted && m_device.CreateTextureView(m_whiteTexture, new TextureViewDesc
+        {
+            Format = TextureFormat.RGBA8Unorm,
+        }).TryGetValue(out m_whiteView);
     }
 
     private void Shutdown()
@@ -521,6 +593,16 @@ public sealed class SpriteRenderer : Renderer, IDisposable
         if (m_sampler.IsValid)
         {
             m_device.DestroySampler(ref m_sampler);
+        }
+
+        if (m_whiteView.IsValid)
+        {
+            m_device.DestroyTextureView(ref m_whiteView);
+        }
+
+        if (m_whiteTexture.IsValid)
+        {
+            m_device.DestroyTexture(ref m_whiteTexture);
         }
 
         if (m_pipelineLayout.IsValid)

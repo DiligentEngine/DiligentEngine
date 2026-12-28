@@ -566,15 +566,22 @@ public static class RenderExtract
                 }
             }
 
-            if (!view.IsValid)
+            // A ring or a swirl needs no picture: the renderer gives it white to sample.
+            bool distorts = component.Blend == SpriteBlend.Distortion;
+            bool needsPicture = !distorts
+                || (component.DistortionShape == DistortionShape.Texture);
+            if (!view.IsValid && needsPicture)
             {
                 return;
             }
 
             SpriteRenderData data = outScene.Add<SpriteRenderData>();
 
-            // Drawn after tonemap means world UI, which keeps the colours as authored.
-            data.Category = component.PostTonemap
+            // A distortion draws offsets, not colour, in a category of its own. Otherwise drawn
+            // after tonemap means world UI, which keeps the colours as authored.
+            data.Category = distorts
+                ? RenderCategories.Distortion
+                : component.PostTonemap
                 ? RenderCategories.WorldUI
                 : RenderCategories.Transparent;
             data.RendererId = spriteRendererId;
@@ -591,7 +598,15 @@ public static class RenderExtract
             data.Tint = ToLinear(component.Tint);
             data.Orientation = (uint)component.Orientation;
             data.Roll = component.Roll;
-            data.Additive = component.Additive;
+            data.Additive = component.Blend == SpriteBlend.Additive;
+            data.Distortion = new Distortion
+            {
+                Shape = component.DistortionShape,
+                Strength = component.DistortionStrength,
+                Scroll = component.DistortionScroll,
+                Radius = component.DistortionRadius,
+                Width = component.DistortionWidth,
+            };
             data.PostTonemap = component.PostTonemap;
 
             if (component.Orientation == SpriteOrientation.EntityOriented)
