@@ -50,9 +50,10 @@ float2 DistortionAlong(int shape, float4 map, float picture, float2 local, float
 }
 
 // An offset in normalized device coordinates as the offset image stores it: in its own texture
-// coordinates, which run down where device coordinates run up.
-float4 DistortionOutput(float2 ndc) {
-    return float4(0.5 * ndc.x, -0.5 * ndc.y, 0.0, 0.0);
+// coordinates, which run down where device coordinates run up. `depth` is the drawing surface's
+// own, its SV_Position.z, which the image's alpha keeps the nearest of.
+float4 DistortionOutput(float2 ndc, float depth) {
+    return float4(0.5 * ndc.x, -0.5 * ndc.y, 0.0, depth);
 }
 
 #endif

@@ -26,7 +26,7 @@ float4 PSMain(VSOutput input) : SV_Target0 {
     float3 T = input.tangentWS.xyz - N * dot(input.tangentWS.xyz, N);
     float  tLen = length(T);
     if (tLen <= 1e-4) {
-        return float4(0.0, 0.0, 0.0, 0.0);
+        return DistortionOutput(float2(0.0, 0.0), input.clip.z);
     }
     T /= tLen;
     float3 B = cross(N, T) * input.tangentWS.w;
@@ -35,7 +35,7 @@ float4 PSMain(VSOutput input) : SV_Target0 {
     float2 along = s.distortion * SurfaceDistortionStrength() * s.alpha;
     float2 ndc = (along.x * DistortionNdcPerWorld(ViewProj, clip, T))
                + (along.y * DistortionNdcPerWorld(ViewProj, clip, B));
-    return DistortionOutput(ndc);
+    return DistortionOutput(ndc, input.clip.z);
 }
 
 #endif

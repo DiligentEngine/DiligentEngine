@@ -427,9 +427,10 @@ public sealed class ParticleRenderer : Renderer, IDisposable
             case ParticleBlendMode.Multiply:
                 return BlendState.Multiply;
 
-            // Offsets add, so overlapping distortions sum in any order.
+            // Offsets add, so overlapping distortions sum in any order; the alpha keeps the
+            // nearest one's depth.
             case ParticleBlendMode.Distortion:
-                return BlendState.Additive;
+                return BlendState.AdditiveMaxAlpha;
 
             default:
                 return BlendState.AlphaBlend;

@@ -41,6 +41,12 @@ public struct BlendState
         new BlendComponent(BlendFactor.One, BlendFactor.One, BlendOperation.Add),
         new BlendComponent(BlendFactor.One, BlendFactor.One, BlendOperation.Add));
 
+    /// Colour adds and alpha keeps the larger: what a distortion's offsets need, which sum in
+    /// any order while the alpha keeps the nearest drawing surface's reverse Z depth.
+    public static BlendState AdditiveMaxAlpha => new BlendState(
+        new BlendComponent(BlendFactor.One, BlendFactor.One, BlendOperation.Add),
+        new BlendComponent(BlendFactor.One, BlendFactor.One, BlendOperation.Max));
+
     public static BlendState Multiply => new BlendState(
         new BlendComponent(BlendFactor.Dst, BlendFactor.Zero, BlendOperation.Add),
         new BlendComponent(BlendFactor.DstAlpha, BlendFactor.Zero, BlendOperation.Add));

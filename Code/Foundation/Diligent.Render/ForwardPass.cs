@@ -309,9 +309,12 @@ public sealed class ForwardPass : IDisposable
         });
     }
 
-    /// The format of the offset image a distortion draws into: how far to move the picture, in
-    /// the image's own texture coordinates, two signed components added together.
-    public const TextureFormat DistortionOffsetFormat = TextureFormat.RG16Float;
+    /// The format of the offset image a distortion draws into: in red and green how far to move
+    /// the picture, in the image's own texture coordinates, added together; in alpha the depth
+    /// of the nearest surface that distorts there, kept by a Max blend (reverse Z, so the larger
+    /// is nearer), which the apply tests the scene against. Blue is unused. A distortion draw
+    /// blends with BlendState.AdditiveMaxAlpha and writes its own depth into alpha.
+    public const TextureFormat DistortionOffsetFormat = TextureFormat.RGBA16Float;
 
     /// The distortion draws: each writes how far to move the picture behind it into a fresh
     /// offset image, cleared to no offset, the depth read only so a distortion behind a wall

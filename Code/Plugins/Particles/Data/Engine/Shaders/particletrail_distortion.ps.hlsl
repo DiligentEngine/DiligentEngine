@@ -53,5 +53,5 @@ float4 main(PSIn i) : SV_Target {
     float mask = i.col.a;
     float2 along = DistortionAlong(0, map, 1.0, float2(0.0, 0.0), float2(0.0, 0.0), mask);
     float2 offset = i.distortion.x * mask * ((along.x * right) + (along.y * up));
-    return DistortionOutput(offset);
+    return DistortionOutput(offset, i.pos.z);
 }

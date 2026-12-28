@@ -459,9 +459,10 @@ public sealed class SpriteRenderer : Renderer, IDisposable
             new ColorTargetState
             {
                 Format = colorFormat,
-                // Distortion offsets ADD, so overlapping distortions sum in any order.
+                // Distortion offsets ADD, so overlapping distortions sum in any order; the
+                // alpha keeps the nearest one's depth.
                 Blend = distorts
-                    ? BlendState.Additive
+                    ? BlendState.AdditiveMaxAlpha
                     : additive
                     ? new BlendState(
                         new BlendComponent(BlendFactor.SrcAlpha, BlendFactor.One,

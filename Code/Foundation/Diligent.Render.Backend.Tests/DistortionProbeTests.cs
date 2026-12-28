@@ -12,8 +12,8 @@ using Xunit;
 namespace Diligent.Render.Backend.Tests;
 
 /// The distortion layer on a real device: a draw that writes an offset moves the picture behind
-/// it by that much, and an offset that lands on something nearer than what a pixel shows leaves
-/// the pixel as it was.
+/// it by that much, and an offset that lands on something in front of the distortion leaves the
+/// pixel as it was, while one that lands on something behind it, however near, still bends.
 ///
 /// The scene is a wall split red on the left and green on the right, seen straight on. A test
 /// renderer draws one distortion plane across the whole view, a little in front of the wall,
@@ -64,6 +64,24 @@ public sealed class DistortionProbeTests
         Assert.True(guarded[2] < 50, $"no blue pulled in ({guarded[2]})");
         Assert.True((guarded[0] > 100) && (guarded[1] < 50),
             $"the pixel's own red ({guarded[0]}, {guarded[1]})");
+    }
+
+    /// The green half stands half a unit nearer than the red, still behind the distortion plane,
+    /// as a floor sloping toward the camera stands nearer at the bottom of the view than a ring
+    /// lying on it. The offset lands on something nearer than what the pixel shows, but behind
+    /// what distorts, so the picture still moves.
+    [Fact]
+    public void AnOffsetLandingOnSomethingNearerButBehindTheDistortionStillBends()
+    {
+        using BackendProbeFixture fixture = new BackendProbeFixture(ProbeBackend.Vulkan);
+        if (!fixture.Ready)
+        {
+            Assert.Skip(fixture.NotReady());
+            return;
+        }
+
+        Span<byte> bent = Probe(fixture, Draw.Plane, nearQuad: false, greenNearer: true);
+        Assert.True((bent[1] > 100) && (bent[0] < 50), $"distorted, green ({bent[0]}, {bent[1]})");
     }
 
     /// A camera facing sprite reading its picture as an offset map, pointing right, moves the
@@ -131,7 +149,8 @@ public sealed class DistortionProbeTests
     }
 
     /// Renders the scene and answers the probe pixel's bytes.
-    private static Span<byte> Probe(BackendProbeFixture fixture, Draw draw, bool nearQuad)
+    private static Span<byte> Probe(BackendProbeFixture fixture, Draw draw, bool nearQuad,
+        bool greenNearer = false)
     {
         IDevice device = fixture.Device!;
 
@@ -199,7 +218,8 @@ public sealed class DistortionProbeTests
             }
 
             Add(wallHalf, new Float3(-1.5f, 0, 0), Unlit("probe.red", new Float4(1, 0, 0, 1)));
-            Add(wallHalf, new Float3(1.5f, 0, 0), Unlit("probe.green", new Float4(0, 1, 0, 1)));
+            Add(wallHalf, new Float3(1.5f, 0, greenNearer ? 0.5f : 0.0f),
+                Unlit("probe.green", new Float4(0, 1, 0, 1)));
 
             // Two world units in front of the wall, so nearer than the distortion plane, and
             // over the point the probe's offset lands on and not over the probe itself.
@@ -423,7 +443,7 @@ public sealed class DistortionProbeTests
                 + "}\n", "main");
             m_shaders.RegisterSource(m_shaderName, Shaders.ShaderStage.Fragment,
                 "float4 main(float4 pos : SV_Position) : SV_Target {\n"
-                + $"    return float4({offsetText}, 0.0, 0.0, 0.0);\n"
+                + $"    return float4({offsetText}, 0.0, 0.0, pos.z);\n"
                 + "}\n", "main");
 
             Assert.True(m_device.CreatePipelineLayout(new PipelineLayoutDesc())
@@ -483,8 +503,8 @@ public sealed class DistortionProbeTests
             }
         }
 
-        /// Additive into the offset image, so overlapping distortions sum, and depth tested
-        /// without writing, so the scene in front hides it.
+        /// Into the offset image as every distortion draws, the offsets added and its depth kept
+        /// in alpha, and depth tested without writing, so the scene in front hides it.
         private RenderPipelineHandle MakePipeline(TextureFormat colorFormat,
             TextureFormat depthFormat)
         {
@@ -505,11 +525,7 @@ public sealed class DistortionProbeTests
                         new ColorTargetState
                         {
                             Format = colorFormat,
-                            Blend = new BlendState(
-                                new BlendComponent(BlendFactor.One, BlendFactor.One,
-                                    BlendOperation.Add),
-                                new BlendComponent(BlendFactor.One, BlendFactor.One,
-                                    BlendOperation.Add)),
+                            Blend = BlendState.AdditiveMaxAlpha,
                         },
                     },
                 },

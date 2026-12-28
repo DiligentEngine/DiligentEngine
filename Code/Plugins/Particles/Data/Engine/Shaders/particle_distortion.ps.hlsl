@@ -33,5 +33,5 @@ float4 main(PSIn i) : SV_Target {
     float2 along = DistortionAlong(shape, map, picture, i.local, i.ring, mask);
 
     float2 ndc = i.shape.y * mask * ((along.x * i.screenPerWorld.xy) + (along.y * i.screenPerWorld.zw));
-    return DistortionOutput(ndc);
+    return DistortionOutput(ndc, i.pos.z);
 }
