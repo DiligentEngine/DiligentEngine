@@ -455,6 +455,18 @@ public sealed partial class RenderFrame
                 sceneColor, postDepth, TonemapPass.HdrFormat, unjitteredViewProj, prevViewProj,
                 jitter, prevJitter, cluster, shadow, ibl, probeRange.Base, probeRange.Count);
 
+            // The distortion AFTER the blended work, which it bends with everything behind it,
+            // and before bloom and the tone map, which then see the bent picture. Nothing is
+            // declared when the view has nothing that distorts.
+            if (m_distortion != null)
+            {
+                RGHandle offsets = m_pass.DeclareDistortion(view, m_registry, m_graph,
+                    m_frameIndex, viewIndex, postDepth, unjitteredViewProj, prevViewProj);
+                sceneColor = m_distortion.DeclareApply(m_graph, sceneColor, offsets, postDepth,
+                    view.Width, view.Height, view.ViewportX, view.ViewportY, view.ViewportWidth,
+                    view.ViewportHeight);
+            }
+
             RGHandle bloomHandle = RGHandle.Invalid;
             if ((m_bloom != null) && post.BloomEnabled && (post.BloomIntensity > 0.0f))
             {
@@ -540,7 +552,9 @@ public sealed partial class RenderFrame
         }
         else
         {
-            // No tone map: the forward writes the final target directly.
+            // No tone map: the forward writes the final target directly. This path is the
+            // fallback for a tone map that failed to start, and it draws no distortion: the
+            // bend reads the image it would write, which here is the target itself.
             m_pass.DeclarePass(view, m_registry, m_graph, m_frameIndex, viewIndex, colorHandle,
                 depth, clearColor, view.TargetFormat, normalTarget, velocityTarget,
                 materialTarget, albedoTarget, prevViewProj, jitter, prevJitter, cluster, shadow,

@@ -30,6 +30,7 @@ public sealed class CategoryRegistry
         _ = Register("GUI", SortMode.BackToFront, PassAffinity.Blended);
         _ = Register("Particle", SortMode.BackToFront, PassAffinity.Blended);
         _ = Register("WorldUI", SortMode.BackToFront, PassAffinity.PostTonemap);
+        _ = Register("Distortion", SortMode.BackToFront, PassAffinity.Distortion);
     }
 
     /// The ONE registry.

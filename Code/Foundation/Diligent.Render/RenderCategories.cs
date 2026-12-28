@@ -34,7 +34,10 @@ public static class RenderCategories
     /// authored colours and still be occluded.
     public const ushort WorldUI = 9;
 
-    public const ushort BuiltinCount = 10;
+    /// Writes screen offsets rather than colour, sorted back to front like the blended work.
+    public const ushort Distortion = 10;
+
+    public const ushort BuiltinCount = 11;
 
     /// The registry's table size, with room for extensions.
     public const ushort MaxCategories = 64;

@@ -309,6 +309,67 @@ public sealed class ForwardPass : IDisposable
         });
     }
 
+    /// The format of the offset image a distortion draws into: how far to move the picture, in
+    /// the image's own texture coordinates, two signed components added together.
+    public const TextureFormat DistortionOffsetFormat = TextureFormat.RG16Float;
+
+    /// The distortion draws: each writes how far to move the picture behind it into a fresh
+    /// offset image, cleared to no offset, the depth read only so a distortion behind a wall
+    /// writes nothing. Answers the image, or an invalid handle when the view has no distortion
+    /// draw, in which case nothing is declared at all: no image, no pass.
+    public RGHandle DeclareDistortion(RenderView view, RendererRegistry registry,
+        Diligent.RenderGraph.RenderGraph graph, uint frameIndex, uint viewIndex, RGHandle depth,
+        Float4x4 drawViewProj, Float4x4 prevViewProj)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(registry);
+        ArgumentNullException.ThrowIfNull(graph);
+
+        if ((view.Width == 0) || (view.Height == 0) || !HasDistortion(view))
+        {
+            return RGHandle.Invalid;
+        }
+
+        RGHandle offsets = graph.CreateTransient("distortion.offsets",
+            new RGTextureDesc(DistortionOffsetFormat, view.Width, view.Height));
+
+        _ = graph.AddRenderPass("distortion", builder =>
+        {
+            _ = builder.SetColorTarget(0, offsets, LoadOp.Clear, StoreOp.Store,
+                new ClearColor(0, 0, 0, 0));
+            _ = builder.SetReadOnlyDepthTarget(depth);
+            _ = builder.SetViewport(view.ViewportX, view.ViewportY, view.ViewportWidth,
+                view.ViewportHeight);
+            _ = builder.NeverCull();
+
+            _ = builder.SetBundleExecute((encoder, bundles) =>
+                ResolveAndEmit(view, registry, encoder, frameIndex, viewIndex,
+                    DistortionOffsetFormat, drawViewProj, prevViewProj, new Float2(0, 0),
+                    new Float2(0, 0), PassAffinity.Distortion, new ClusterBinding(),
+                    new ShadowBinding(), new IblBinding(), bundles, TextureViewHandle.Invalid,
+                    false, 0, 0));
+        });
+
+        return offsets;
+    }
+
+    /// Whether the view draws anything that distorts.
+    public static bool HasDistortion(RenderView view)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+
+        foreach (DrawItem item in view.DrawList)
+        {
+            if (CategoryRegistry.Instance.Affinity(item.Data!.Category)
+                == PassAffinity.Distortion)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public void Dispose() => ReleaseWorkerPools();
 
     /// Whether an item draws in this pass: its category's, and, for a view drawing from a mesh

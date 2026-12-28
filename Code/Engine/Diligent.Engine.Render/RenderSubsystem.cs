@@ -117,6 +117,7 @@ public sealed class RenderSubsystem : Subsystem, ISceneObserver, ISceneRenderer,
     private FxaaPass? m_fxaaPass;
     private DebugBlitPass? m_debugBlitPass;
     private DecalPass? m_decalPass;
+    private DistortionPass? m_distortionPass;
     private DebugDrawPass? m_debugPass;
     private ExposurePass? m_exposurePass;
 
@@ -894,6 +895,7 @@ public sealed class RenderSubsystem : Subsystem, ISceneObserver, ISceneRenderer,
         m_frame.SetDebug(m_debugPass, m_debugGlobal, m_debugScreen);
         m_frame.SetSceneOverlays(m_sceneOverlays.LiveItems);
         m_frame.SetDecal(m_decalPass);
+        m_frame.SetDistortion(m_distortionPass);
         m_frame.SetSsr(m_ssrPass);
         m_frame.SetSsgi(m_ssgiPass);
         m_frame.SetSsrParams(m_ssrEnabled, m_ssrParams);
@@ -1553,6 +1555,13 @@ public sealed class RenderSubsystem : Subsystem, ISceneObserver, ISceneRenderer,
             m_decalPass = null;
         }
 
+        m_distortionPass = new DistortionPass(m_device, m_shaders!);
+        if (m_distortionPass.Initialize().IsError)
+        {
+            m_distortionPass.Dispose();
+            m_distortionPass = null;
+        }
+
         m_debugPass = new DebugDrawPass(m_device, m_shaders!, m_framesInFlight);
         if (m_debugPass.Initialize().IsError)
         {
@@ -1638,6 +1647,8 @@ public sealed class RenderSubsystem : Subsystem, ISceneObserver, ISceneRenderer,
         m_fxaaPass = null;
         m_decalPass?.Dispose();
         m_decalPass = null;
+        m_distortionPass?.Dispose();
+        m_distortionPass = null;
         m_debugPass?.Dispose();
         m_debugPass = null;
         m_debugBlitPass?.Dispose();

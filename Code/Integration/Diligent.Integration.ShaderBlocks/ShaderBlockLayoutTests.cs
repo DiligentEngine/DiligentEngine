@@ -445,6 +445,18 @@ public class ShaderBlockLayoutTests
         ];
     }
 
+    private static FieldRow[] DistortionApplyPushRows()
+    {
+        static FieldRow R(string shown, string field, int extra = 0) =>
+            Row<DistortionApplyPush>(shown, field, extra);
+
+        return
+        [
+            R("ViewportMin", nameof(DistortionApplyPush.ViewportMin)),
+            R("ViewportMax", nameof(DistortionApplyPush.ViewportMax)),
+        ];
+    }
+
     private static FieldRow[] BloomPushRows()
     {
         static FieldRow R(string shown, string field, int extra = 0) =>
@@ -979,6 +991,8 @@ public class ShaderBlockLayoutTests
             AoBlurPushRows());
         Check("ao_apply", ShaderStage.Fragment, ShaderFlags.None,
             "type.ConstantBuffer.ApplyPush", AoApplyPushRows());
+        Check("distortion_apply", ShaderStage.Fragment, ShaderFlags.None,
+            "type.ConstantBuffer.DistortionApplyPush", DistortionApplyPushRows());
         Check("bloom_ds", ShaderStage.Fragment, ShaderFlags.None,
             "type.ConstantBuffer.BloomPush", bloom);
         Check("bloom_us", ShaderStage.Fragment, ShaderFlags.None,

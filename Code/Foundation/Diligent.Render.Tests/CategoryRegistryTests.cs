@@ -16,6 +16,7 @@ public sealed class CategoryRegistryTests
         Assert.Equal("Opaque", registry.Name(RenderCategories.Opaque));
         Assert.Equal("Transparent", registry.Name(RenderCategories.Transparent));
         Assert.Equal("WorldUI", registry.Name(RenderCategories.WorldUI));
+        Assert.Equal("Distortion", registry.Name(RenderCategories.Distortion));
     }
 
     [Fact]
@@ -34,6 +35,10 @@ public sealed class CategoryRegistryTests
         Assert.Equal(PassAffinity.None, registry.Affinity(RenderCategories.Sky));
 
         Assert.Equal(PassAffinity.PostTonemap, registry.Affinity(RenderCategories.WorldUI));
+
+        // Distortion is drawn back to front, as the blended work is, into a pass of its own.
+        Assert.Equal(SortMode.BackToFront, registry.Sort(RenderCategories.Distortion));
+        Assert.Equal(PassAffinity.Distortion, registry.Affinity(RenderCategories.Distortion));
     }
 
     /// An extension registers a category of its own without editing anything here.

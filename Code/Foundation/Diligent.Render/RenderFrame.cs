@@ -113,6 +113,7 @@ public sealed partial class RenderFrame : IDisposable
     private readonly ExposurePass? m_exposurePass;
     private readonly DebugBlitPass? m_debugBlit;
     private DecalPass? m_decalPass;
+    private DistortionPass? m_distortion;
     private SsrPass? m_ssr;
     private SsgiPass? m_ssgi;
     private MsaaResolvePass? m_msaaResolve;
@@ -265,6 +266,10 @@ public sealed partial class RenderFrame : IDisposable
         m_sceneOverlays = overlays;
 
     public void SetDecal(DecalPass? pass) => m_decalPass = pass;
+
+    /// The pass that bends the lit image by the view's distortion draws; without one, those
+    /// draws are left out.
+    public void SetDistortion(DistortionPass? pass) => m_distortion = pass;
 
     public void SetSsr(SsrPass? pass) => m_ssr = pass;
 
