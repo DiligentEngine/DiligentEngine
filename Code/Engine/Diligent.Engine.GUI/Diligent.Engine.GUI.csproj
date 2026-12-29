@@ -47,6 +47,8 @@
     <ProjectReference Include="..\..\Foundation\Diligent.GUI.Hosting\Diligent.GUI.Hosting.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.GUI.Resources\Diligent.GUI.Resources.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.GUI.Shell\Diligent.GUI.Shell.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Sprites\Diligent.Sprites.csproj" />
+    <ProjectReference Include="..\..\Foundation\Diligent.Sprites.Resource\Diligent.Sprites.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.Textures.Resource\Diligent.Textures.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.VG.Resource\Diligent.VG.Resource.csproj" />
     <ProjectReference Include="..\..\Foundation\Diligent.VG.Renderer\Diligent.VG.Renderer.csproj" />

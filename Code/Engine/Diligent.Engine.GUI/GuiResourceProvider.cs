@@ -9,6 +9,8 @@ using Diligent.Imaging;
 using Diligent.GUI.Resources;
 using Diligent.Resource;
 using Diligent.RHI;
+using Diligent.Sprites;
+using Diligent.Sprites.Resource;
 using Diligent.Textures.Resource;
 using Diligent.VG.Resource;
 using Diligent.VG.SVG;
@@ -28,6 +30,7 @@ public sealed class GuiResourceProvider : ResourceProvider, IDisposable
     private readonly List<Text> m_texts = [];
     private readonly List<Picture> m_pictures = [];
     private readonly List<TextureImage> m_images = [];
+    private readonly List<Atlas> m_atlases = [];
 
     /// Keys no texture backs now, kept for the views that may hold them.
     private readonly List<ImageDataRef> m_retired = [];
@@ -140,7 +143,8 @@ public sealed class GuiResourceProvider : ResourceProvider, IDisposable
             // what is known to be something else.
             if ((instance == null) || IsCookedAs(instance, typeof(VectorImageResource))
                 || IsCookedAs(instance, typeof(GuiDocumentSource))
-                || IsCookedAs(instance, typeof(GuiStyleSheetSource)))
+                || IsCookedAs(instance, typeof(GuiStyleSheetSource))
+                || IsCookedAs(instance, typeof(SpriteAtlasSource)))
             {
                 return null;
             }
@@ -156,6 +160,48 @@ public sealed class GuiResourceProvider : ResourceProvider, IDisposable
 
         Refresh(entry);
         return (entry.Uid != 0) ? entry.Key : null;
+    }
+
+    /// Frame `name` of the sprite atlas `atlas` names, cut from its sheet's texture; false until
+    /// the atlas and its texture have loaded.
+    public override bool LoadSprite(ReadOnlySpan<char> atlas, ReadOnlySpan<char> name,
+        out SpriteImage sprite)
+    {
+        sprite = default;
+        Atlas? entry = AtlasOf(atlas, out SpriteAtlas? found, out ImageData? sheet);
+        return (entry != null) && CutFrame(entry, found!, sheet!, new string(name), out sprite);
+    }
+
+    /// Clip `name` of the sprite atlas `atlas` names, its frames cut as LoadSprite cuts one; false
+    /// until it has loaded, and for a clip holding a frame the GUI cannot draw.
+    public override bool LoadSpriteClip(ReadOnlySpan<char> atlas, ReadOnlySpan<char> name,
+        out SpriteClipImage? clip)
+    {
+        clip = null;
+        Atlas? entry = AtlasOf(atlas, out SpriteAtlas? found, out ImageData? sheet);
+        SpriteClip? source = found?.FindClip(new string(name));
+        if ((entry == null) || (source == null) || (source.Frames.Count == 0))
+        {
+            return false;
+        }
+
+        SpriteClipImage made = new SpriteClipImage
+        {
+            SecondsPerFrame = source.SecondsPerFrame,
+            Loop = source.Loop,
+        };
+        foreach (string frame in source.Frames)
+        {
+            if (!CutFrame(entry, found!, sheet!, frame, out SpriteImage cut))
+            {
+                return false;
+            }
+
+            made.Frames.Add(cut);
+        }
+
+        clip = made;
+        return true;
     }
 
     /// A document's markup or a sheet's CSS, appended to `outText`.
@@ -304,6 +350,90 @@ public sealed class GuiResourceProvider : ResourceProvider, IDisposable
 
     private Instance? InstanceOf(Guid id) => m_resources?.Database.GetInstance(id);
 
+    /// The sprite atlas `path` names, once it and its sheet's texture have loaded; `sheet` is the
+    /// texture's image key, the one LoadImage gives that texture.
+    private Atlas? AtlasOf(ReadOnlySpan<char> path, out SpriteAtlas? atlas, out ImageData? sheet)
+    {
+        atlas = null;
+        sheet = null;
+        if (!ParseGuid(path, out Guid id) || (m_resources == null))
+        {
+            return null;
+        }
+
+        Atlas? entry = m_atlases.Find(known => known.Id == id);
+        if (entry == null)
+        {
+            Instance? instance = InstanceOf(id);
+            if ((instance == null) || !IsCookedAs(instance, typeof(SpriteAtlasSource)))
+            {
+                return null;
+            }
+
+            entry = new Atlas
+            {
+                Id = id,
+                Sheet = m_resources.Bind<SpriteAtlas>(id),
+            };
+            entry.Sheet.Retain();
+            m_atlases.Add(entry);
+        }
+
+        SpriteAtlas? found = entry.Sheet.Get;
+        if ((found == null) || (found.TextureId == Guid.Empty))
+        {
+            return null;
+        }
+
+        sheet = LoadImage(found.TextureId.ToString("D"));
+        if (sheet == null)
+        {
+            return null;
+        }
+
+        atlas = found;
+        return entry;
+    }
+
+    /// Frame `name` of `atlas`, cut from `sheet`: its region, and its untrimmed size with the
+    /// region's place in it (a frame's offset is centre to centre, y up). A rotated frame would
+    /// need a turned quad, which an image does not draw, so it is refused, said once.
+    private static bool CutFrame(Atlas entry, SpriteAtlas atlas, ImageData sheet, string name,
+        out SpriteImage sprite)
+    {
+        sprite = default;
+        SpriteFrame? frame = atlas.FindFrame(name);
+        if ((frame == null) || (frame.Width <= 0) || (frame.Height <= 0))
+        {
+            return false;
+        }
+
+        if (frame.Rotated)
+        {
+            if (!entry.RotatedLogged)
+            {
+                entry.RotatedLogged = true;
+                GlobalLogger.Log(LogLevel.Warning,
+                    $"GUI: sprite atlas {entry.Id} frame {name} is rotated on its sheet; the GUI draws unrotated frames only");
+            }
+
+            return false;
+        }
+
+        sprite.Sheet = sheet;
+        sprite.Region = new Rectangle(frame.X, frame.Y, frame.Width, frame.Height);
+        if ((frame.SourceWidth > 0) && (frame.SourceHeight > 0)
+            && ((frame.SourceWidth != frame.Width) || (frame.SourceHeight != frame.Height)))
+        {
+            sprite.FrameSize = new Float2(frame.SourceWidth, frame.SourceHeight);
+            sprite.FrameOffset = new Float2(
+                ((frame.SourceWidth - frame.Width) * 0.5f) + frame.Offset.X,
+                ((frame.SourceHeight - frame.Height) * 0.5f) - frame.Offset.Y);
+        }
+
+        return true;
+    }
+
     private void Tell(ImageData? key, TextureViewHandle view)
     {
         if ((m_sink != null) && (key != null))
@@ -321,6 +451,12 @@ public sealed class GuiResourceProvider : ResourceProvider, IDisposable
         }
 
         m_images.Clear();
+        foreach (Atlas entry in m_atlases)
+        {
+            entry.Sheet.Forget();
+        }
+
+        m_atlases.Clear();
         foreach (Picture entry in m_pictures)
         {
             entry.Image.Forget();
@@ -424,6 +560,18 @@ public sealed class GuiResourceProvider : ResourceProvider, IDisposable
 
         /// Null when the product did not parse, or there is none.
         public SVGDocument? Document;
+    }
+
+    /// A sprite atlas an image cut a frame or a clip from.
+    private sealed class Atlas
+    {
+        public Guid Id;
+
+        /// STORED, so retained; forgotten when the entry goes.
+        public Proxy<SpriteAtlas> Sheet;
+
+        /// A rotated frame was asked for and refused once.
+        public bool RotatedLogged;
     }
 
     /// A texture's image key.

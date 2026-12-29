@@ -5,6 +5,8 @@ using Diligent.Fonts.Resource;
 using Diligent.GUI.Resources;
 using Diligent.Resource;
 using Diligent.RHI.Null;
+using Diligent.Sprites;
+using Diligent.Sprites.Resource;
 using Diligent.Textures.Resource;
 using Diligent.VFS;
 using Diligent.VG.Resource;
@@ -33,6 +35,8 @@ public sealed class GuiTestProject : IDisposable
         VGResources.RegisterAll(serializables);
         TextureResources.RegisterAll(serializables);
         FontResources.RegisterAll(serializables);
+        SpriteTypes.RegisterAll(serializables);
+        SpriteResources.RegisterAll(serializables);
         NativeFileSystem mount = new NativeFileSystem(m_folder);
         SerializerFactory serializers =
             (stream, mode) => new BinarySerializerContext(stream, mode);
@@ -43,6 +47,7 @@ public sealed class GuiTestProject : IDisposable
         Resources.AddFactory(new VectorImageFactory());
         Resources.AddFactory(new TextureFactory(m_device));
         Resources.AddFactory(new FontFactory());
+        Resources.AddFactory(new SpriteAtlasFactory());
     }
 
     public ResourceManager Resources { get; }
@@ -154,6 +159,40 @@ public sealed class GuiTestProject : IDisposable
             Height = height,
         };
         Assert.True(instance.WriteObject(record).IsOk);
+        return instance.Id;
+    }
+
+    /// A sprite atlas on `texture`: frames a and b side by side, a trimmed one (10 by 20 cut from
+    /// a 32 by 32 frame, centred), a rotated one, and clips walk (a, b) and turned (a and the
+    /// rotated frame).
+    public Guid Atlas(string name, Guid texture)
+    {
+        Instance instance = m_database.RootGroup.CreateInstance(name,
+            "Diligent.Sprites.Resource.SpriteAtlasSource")!;
+        static SpriteFrame Frame(string frame, int x, int width, int height) =>
+            new SpriteFrame(frame, x, 0, width, height) { SourceWidth = width, SourceHeight = height };
+        SpriteAtlasSource source = new SpriteAtlasSource
+        {
+            TextureId = texture,
+            Frames =
+            [
+                Frame("a", 0, 16, 16),
+                Frame("b", 16, 16, 16),
+                new SpriteFrame("trim", 32, 0, 10, 20) { SourceWidth = 32, SourceHeight = 32 },
+                new SpriteFrame("turned", 48, 0, 16, 16)
+                {
+                    SourceWidth = 16,
+                    SourceHeight = 16,
+                    Rotated = true,
+                },
+            ],
+            Clips =
+            [
+                new SpriteClip { Name = "walk", Frames = ["a", "b"], SecondsPerFrame = 0.2f, Loop = false },
+                new SpriteClip { Name = "turned", Frames = ["a", "turned"] },
+            ],
+        };
+        Assert.True(instance.WriteObject(source).IsOk);
         return instance.Id;
     }
 

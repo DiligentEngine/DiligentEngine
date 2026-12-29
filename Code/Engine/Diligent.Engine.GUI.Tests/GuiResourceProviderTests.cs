@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Diligent.GUI;
 using Diligent.Imaging;
 using Diligent.VG.SVG;
 using Xunit;
@@ -91,6 +92,46 @@ public sealed class GuiResourceProviderTests
             // Before the project goes.
             provider.SetResourceManager(null);
         }
+    }
+
+    [Fact]
+    public void TheProviderCutsASpriteAtlassFramesAndClipsFromItsSheetsTexture()
+    {
+        using GuiTestProject project = new GuiTestProject("scratch_engine_gui_atlas");
+        Guid map = project.Texture("map", 128, 64);
+        Guid walker = project.Atlas("walker", map);
+        using GuiResourceProvider provider = new GuiResourceProvider();
+        provider.SetResourceManager(project.Resources);
+        string atlas = GuiTestProject.Braced(walker);
+
+        Assert.True(provider.LoadSprite(atlas, "b", out SpriteImage sprite));
+        Assert.Same(provider.LoadImage(GuiTestProject.Braced(map)), sprite.Sheet); // the sheet's own key
+        Assert.Equal(16.0f, sprite.Region.X);
+        Assert.Equal(16.0f, sprite.Region.Width);
+        Assert.Equal(0.0f, sprite.FrameSize.X); // untrimmed
+
+        Assert.True(provider.LoadSprite(atlas, "trim", out sprite));
+        Assert.Equal(32.0f, sprite.FrameSize.X);
+        Assert.Equal(11.0f, sprite.FrameOffset.X);
+        Assert.Equal(6.0f, sprite.FrameOffset.Y);
+        Assert.Equal(32.0f, sprite.Size.Y);
+
+        Assert.False(provider.LoadSprite(atlas, "turned", out _)); // rotated: not drawn
+        Assert.False(provider.LoadSprite(atlas, "nobody", out _));
+        Assert.False(provider.LoadSprite(GuiTestProject.Braced(map), "a", out _)); // a texture is no atlas
+        Assert.Null(provider.LoadImage(atlas)); // nor an atlas a texture
+
+        // Through a source, as an Image asks.
+        Assert.True(provider.Raster(atlas + "#a", out sprite));
+        Assert.Equal(0.0f, sprite.Region.X);
+
+        Assert.True(provider.LoadSpriteClip(atlas, "walk", out SpriteClipImage? clip));
+        Assert.NotNull(clip);
+        Assert.Equal(2, clip.Frames.Count);
+        Assert.Equal(16.0f, clip.Frames[1].Region.X);
+        Assert.Equal(0.2f, clip.SecondsPerFrame);
+        Assert.False(clip.Loop);
+        Assert.False(provider.LoadSpriteClip(atlas, "turned", out _)); // a frame it cannot draw
     }
 
     [Fact]
