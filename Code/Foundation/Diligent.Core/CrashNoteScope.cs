@@ -14,10 +14,11 @@ namespace Diligent.Core;
 ///
 /// WHAT IS DIFFERENT, and it matters: the Beef registered a crash WRITER with its runtime, which
 /// ran on the crashing thread however it died, a hard fault included. This runtime has no such
-/// hook. So the note is printed by an unhandled exception handler, which covers a managed crash
-/// and does NOT cover a native fault in a plugin, which is the case the facility was made for.
-/// <see cref="WriteNote"/> is the writer itself, separately callable, so whatever crash reporter
-/// the engine grows can hand it the note without going through an exception at all.
+/// hook, and a handler of our own cannot run managed code safely on a faulting thread. So the
+/// note is printed by an unhandled exception handler, which covers a managed crash; a native
+/// fault is caught by <see cref="CrashWatch"/>, whose dump holds this thread's note (the buffer
+/// is a thread static) without printing it. <see cref="WriteNote"/> is the writer itself,
+/// separately callable.
 public ref struct CrashNoteScope
 {
     /// The longest note kept; a longer one is cut.
