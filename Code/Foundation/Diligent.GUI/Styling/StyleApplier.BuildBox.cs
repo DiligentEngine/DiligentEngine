@@ -89,6 +89,7 @@ internal static partial class StyleApplierDetail
 
         nodeBox.FilterBlur = BlurOf(style, lengths, "filter");
         nodeBox.BackdropBlur = BlurOf(style, lengths, "backdrop-filter");
+        BuildFilterColor(style, lengths, nodeBox);
 
         StyleValue? blend = style.Value("mix-blend-mode");
         if (blend != null)
@@ -249,6 +250,69 @@ internal static partial class StyleApplierDetail
 
         return MathF.Sqrt(variance);
     }
+
+    /// The colour functions, in their order, as one matrix: a blur commutes with them, so where it
+    /// stands in the list does not matter. opacity() is the layer's opacity. The first
+    /// drop-shadow() is drawn under the filtered picture; the colour functions after it filter its
+    /// colour too, as they filter the shadow in CSS (later drop shadows are not drawn).
+    private static void BuildFilterColor(ResolvedStyle style, LengthContext lengths,
+        NodeBox nodeBox)
+    {
+        nodeBox.FilterColor = VGColorMatrix.Identity;
+        nodeBox.FilterOpacity = 1.0f;
+        nodeBox.FilterShadow = default;
+        StyleValue? filters = style.Value("filter");
+        if (filters == null)
+        {
+            return;
+        }
+
+        bool shadowed = false;
+        VGColorMatrix afterShadow = VGColorMatrix.Identity;
+        foreach (FilterFunction f in filters.Filters)
+        {
+            if (f.Kind == FilterKind.Opacity)
+            {
+                nodeBox.FilterOpacity *= f.Number;
+            }
+            else if ((f.Kind == FilterKind.DropShadow) && !shadowed)
+            {
+                shadowed = true;
+                nodeBox.FilterShadow = new VGDropShadow
+                {
+                    Offset = new Float2(CSSValues.ResolveLengthValue(f.Shadow.OffsetX, lengths),
+                        CSSValues.ResolveLengthValue(f.Shadow.OffsetY, lengths)),
+                    Blur = CSSValues.ResolveLengthValue(f.Shadow.Blur, lengths),
+                    Color = f.Shadow.ShadowColor,
+                };
+            }
+
+            VGColorMatrix step = ColorMatrixOf(f);
+            nodeBox.FilterColor = nodeBox.FilterColor.Then(step);
+            if (shadowed)
+            {
+                afterShadow = afterShadow.Then(step);
+            }
+        }
+
+        if (shadowed)
+        {
+            nodeBox.FilterShadow.Color = afterShadow.Apply(nodeBox.FilterShadow.Color);
+        }
+    }
+
+    /// A filter function's colour matrix: the identity for those that are not one.
+    private static VGColorMatrix ColorMatrixOf(FilterFunction f) => f.Kind switch
+    {
+        FilterKind.Brightness => VGColorMatrix.Brightness(f.Number),
+        FilterKind.Contrast => VGColorMatrix.Contrast(f.Number),
+        FilterKind.Grayscale => VGColorMatrix.Grayscale(f.Number),
+        FilterKind.HueRotate => VGColorMatrix.HueRotate(f.Number),
+        FilterKind.Invert => VGColorMatrix.Invert(f.Number),
+        FilterKind.Saturate => VGColorMatrix.Saturate(f.Number),
+        FilterKind.Sepia => VGColorMatrix.Sepia(f.Number),
+        _ => VGColorMatrix.Identity,
+    };
 
     /// Each text effect set, none included, replaces the inherited one. See the file comment.
     private static void BuildTextEffects(ResolvedStyle style, LengthContext lengths,

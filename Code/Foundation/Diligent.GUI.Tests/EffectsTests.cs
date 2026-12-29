@@ -5,7 +5,8 @@ using Xunit;
 
 namespace Diligent.GUI.Tests;
 
-// Effects through VG: filter and backdrop-filter blurs, mix-blend-mode, group opacity through
+// Effects through VG: filter's blur and colour functions, backdrop-filter's blur, mix-blend-mode,
+// group opacity through
 // layers, and overflow clipping to rounded corners; each parsed, applied, animated where it moves,
 // and drawn.
 
@@ -61,7 +62,7 @@ public class EffectsTests
     }
 
     [Fact]
-    public void FilterListsParseBlurAndRefuseWhatVgCannotDraw()
+    public void FilterListsParseBlurAndTheColourFunctionsAndRefuseTheRest()
     {
         List<FilterFunction> parsed = [];
         Assert.True(StyleValues.ParseFilters("blur(4px) blur(3px)", parsed));
@@ -75,8 +76,171 @@ public class EffectsTests
         Assert.True(Near(empty[0].Amount.Value, 0.0f));
         Assert.False(StyleValues.ParseFilters("blur(-1px)", []));
         Assert.False(StyleValues.ParseFilters("blur(10%)", []));
-        Assert.False(StyleValues.ParseFilters("brightness(2)", []));
-        Assert.False(StyleValues.ParseFilters("blur(2px) sepia(1)", []));
+        Assert.False(StyleValues.ParseFilters("blur(2px) url(#f)", []));
+
+        // Numbers and percentages; nothing is 100%, and a share past 100% stops there.
+        static FilterFunction One(string text)
+        {
+            List<FilterFunction> list = [];
+            Assert.True(StyleValues.ParseFilters(text, list), text);
+            return list[0];
+        }
+
+        Assert.Equal(FilterKind.Grayscale, One("grayscale(1)").Kind);
+        Assert.True(Near(One("grayscale(50%)").Number, 0.5f));
+        Assert.True(Near(One("grayscale()").Number, 1.0f));
+        Assert.True(Near(One("grayscale(250%)").Number, 1.0f));
+        Assert.True(Near(One("brightness(2)").Number, 2.0f)); // a factor, not a share
+        Assert.True(Near(One("saturate(300%)").Number, 3.0f));
+        Assert.Equal(FilterKind.Opacity, One("opacity(0.25)").Kind);
+        Assert.True(Near(One("hue-rotate(90deg)").Number, 90.0f, 1e-4f));
+        Assert.True(Near(One("hue-rotate(0.5turn)").Number, 180.0f, 1e-3f));
+        Assert.True(Near(One("hue-rotate(-45deg)").Number, -45.0f, 1e-4f));
+        Assert.True(Near(One("hue-rotate()").Number, 0.0f));
+        List<FilterFunction> four = [];
+        Assert.True(StyleValues.ParseFilters("blur(2px) sepia(1) contrast(1.2) invert(0)", four));
+        Assert.Equal(4, four.Count);
+        Assert.False(StyleValues.ParseFilters("grayscale(-1)", []));
+        Assert.False(StyleValues.ParseFilters("brightness(2px)", []));
+        Assert.False(StyleValues.ParseFilters("hue-rotate(90)", [])); // an angle needs its unit
+
+        // backdrop-filter blurs only: a colour function there is refused, not quietly dropped.
+        StyleValue backdrop = new StyleValue();
+        Assert.True(StyleProperties.ParseStyleValue(StyleGrammar.BackdropFilters, "blur(4px)", backdrop));
+        Assert.False(StyleProperties.ParseStyleValue(StyleGrammar.BackdropFilters, "grayscale(1)", backdrop));
+        Assert.False(StyleProperties.ParseStyleValue(StyleGrammar.BackdropFilters, "drop-shadow(1px 1px red)", backdrop));
+    }
+
+    [Fact]
+    public void DropShadowParsesAsOneShadowWithoutSpreadOrInset()
+    {
+        List<FilterFunction> parsed = [];
+        Assert.True(StyleValues.ParseFilters("drop-shadow(2px 3px 4px red)", parsed));
+        FilterFunction f = parsed[0];
+        Assert.Equal(FilterKind.DropShadow, f.Kind);
+        Assert.True(Near(f.Shadow.OffsetX.Value, 2.0f));
+        Assert.True(Near(f.Shadow.OffsetY.Value, 3.0f));
+        Assert.True(Near(f.Shadow.Blur.Value, 4.0f));
+        Assert.True(Near(f.Shadow.ShadowColor.R, 1.0f));
+        Assert.True(StyleValues.ParseFilters("drop-shadow(rgba(0,0,0,0.5) 1px 1px)", [])); // the colour first
+        List<FilterFunction> two = [];
+        Assert.True(StyleValues.ParseFilters("drop-shadow(1px 1px) grayscale(1)", two));
+        Assert.Equal(2, two.Count);
+        Assert.False(StyleValues.ParseFilters("drop-shadow(1px)", []));
+        Assert.False(StyleValues.ParseFilters("drop-shadow(1px 1px 2px 3px)", [])); // a spread
+        Assert.False(StyleValues.ParseFilters("drop-shadow(inset 1px 1px)", []));
+        Assert.False(StyleValues.ParseFilters("drop-shadow(1px 1px -2px)", []));
+        Assert.False(StyleValues.ParseFilters("drop-shadow(1px 1px, 2px 2px)", []));
+
+        // From none, a shadow grows from a transparent one in place.
+        StyleValue none = new StyleValue();
+        StyleValue shadow = new StyleValue();
+        Assert.True(StyleProperties.ParseStyleValue(StyleGrammar.Filters, "none", none));
+        Assert.True(StyleProperties.ParseStyleValue(StyleGrammar.Filters, "drop-shadow(4px 8px 2px black)", shadow));
+        StyleValue half = new StyleValue();
+        StyleInterpolation.InterpolateStyleValue(none, shadow, 0.5f, half);
+        Assert.Single(half.Filters);
+        Assert.True(Near(half.Filters[0].Shadow.OffsetY.Value, 4.0f));
+        Assert.True(Near(half.Filters[0].Shadow.Blur.Value, 1.0f));
+        Assert.True(Near(half.Filters[0].Shadow.ShadowColor.A, 0.5f));
+    }
+
+    [Fact]
+    public void ADropShadowIsTheBoxsAndAColourFunctionAfterItFiltersItsColour()
+    {
+        UIWidget w = Box("card");
+        Apply(w, "card { filter: drop-shadow(2px 3px 4px red); }");
+        VGDropShadow shadow = w.Box.FilterShadow;
+        Assert.True(Near(shadow.Offset.X, 2.0f));
+        Assert.True(Near(shadow.Offset.Y, 3.0f));
+        Assert.True(Near(shadow.Blur, 4.0f)); // a standard deviation, as blur()'s
+        Assert.True(Near(shadow.Color.R, 1.0f));
+        Assert.True(w.Box.NeedsLayer);
+
+        // Before the shadow, a filter changes the picture the shadow is cut from, not its colour;
+        // after it, the shadow's colour too.
+        Apply(w, "card { filter: invert(1) drop-shadow(1px 1px red); }");
+        Assert.True(Near(w.Box.FilterShadow.Color.R, 1.0f));
+        Assert.Equal(VGColorMatrix.Invert(1.0f), w.Box.FilterColor);
+        Apply(w, "card { filter: drop-shadow(1px 1px red) invert(1); }");
+        Assert.True(Near(w.Box.FilterShadow.Color.R, 0.0f));
+        Assert.True(Near(w.Box.FilterShadow.Color.G, 1.0f));
+        Assert.Equal(VGColorMatrix.Invert(1.0f), w.Box.FilterColor);
+
+        Apply(w, "card { filter: none; }");
+        Assert.True(w.Box.FilterShadow.IsNone);
+    }
+
+    [Fact]
+    public void ADropShadowDrawsWithTheLayerInDevicePixelsAndReachesTheNodesInk()
+    {
+        SceneRoot root = SceneFixtures.NewScene();
+        root.DisplayScale = 2.0f;
+        UIWidget card = Box("card");
+        root.AddChild(card);
+        Apply(card, "card { background-color: white; filter: drop-shadow(10px 0 2px black); }");
+        VGContext canvas = new VGContext();
+        DrawWith(root, canvas);
+        Assert.Single(canvas.GetBatch().Layers);
+        VGDropShadow shadow = canvas.GetBatch().Layers[0].Shadow;
+        Assert.True(Near(shadow.Offset.X, 20.0f));
+        Assert.True(Near(shadow.Blur, 4.0f));
+        Rect ink = card.SubtreeInk;
+        Assert.True(Near(ink.X + ink.Width, 100.0f + 10.0f + 6.0f)); // moved, then three sigmas
+    }
+
+    [Fact]
+    public void ColourFiltersInterpolateFromTheirIdentity()
+    {
+        StyleValue none = new StyleValue();
+        StyleValue grey = new StyleValue();
+        StyleValue turned = new StyleValue();
+        Assert.True(StyleProperties.ParseStyleValue(StyleGrammar.Filters, "none", none));
+        Assert.True(StyleProperties.ParseStyleValue(StyleGrammar.Filters, "grayscale(1) brightness(0.5)", grey));
+        StyleValue half = new StyleValue();
+        StyleInterpolation.InterpolateStyleValue(none, grey, 0.5f, half);
+        Assert.Equal(2, half.Filters.Count);
+        Assert.True(Near(half.Filters[0].Number, 0.5f));  // from grayscale(0)
+        Assert.True(Near(half.Filters[1].Number, 0.75f)); // from brightness(1)
+        Assert.True(StyleProperties.ParseStyleValue(StyleGrammar.Filters, "hue-rotate(-90deg)", turned));
+        StyleValue back = new StyleValue();
+        StyleInterpolation.InterpolateStyleValue(none, turned, 0.5f, back);
+        Assert.True(Near(back.Filters[0].Number, -45.0f, 1e-4f)); // may turn back
+        StyleValue under = new StyleValue();
+        StyleInterpolation.InterpolateStyleValue(none, grey, -0.5f, under);
+        Assert.True(Near(under.Filters[0].Number, 0.0f)); // never below 0
+    }
+
+    [Fact]
+    public void TheColourFunctionsFoldIntoTheBoxsMatrixInOrderOpacityIntoItsOpacity()
+    {
+        UIWidget w = Box("card");
+        Apply(w, "card { filter: brightness(0.5) invert(1) opacity(50%) blur(2px) opacity(0.5); }");
+        NodeBox box = w.Box;
+        Assert.Equal(VGColorMatrix.Brightness(0.5f).Then(VGColorMatrix.Invert(1.0f)), box.FilterColor);
+        Assert.True(Near(box.FilterOpacity, 0.25f));
+        Assert.True(Near(box.FilterBlur, 2.0f));
+        Assert.True(box.NeedsLayer);
+
+        Apply(w, "card { filter: grayscale(0) brightness(1); }"); // all identities
+        Assert.True(w.Box.FilterColor.IsIdentity);
+        Assert.False(w.Box.NeedsLayer);
+        Apply(w, "card { filter: opacity(0.5); }"); // alone, still a layer: the subtree fades as one
+        Assert.True(w.Box.NeedsLayer);
+    }
+
+    [Fact]
+    public void AColourFilterDrawsTheNodeThroughALayerCarryingItsMatrix()
+    {
+        UIWidget card = Box("card");
+        Apply(card, "card { background-color: red; filter: grayscale(100%) opacity(0.5); }");
+        card.Alpha = 0.5f;
+        VGContext canvas = new VGContext();
+        DrawWith(card, canvas);
+        Assert.Single(canvas.GetBatch().Layers);
+        VGLayer layer = canvas.GetBatch().Layers[0];
+        Assert.Equal(VGColorMatrix.Grayscale(1.0f), layer.Color);
+        Assert.True(Near(layer.Opacity, 0.25f)); // the node's alpha times opacity()
     }
 
     [Fact]

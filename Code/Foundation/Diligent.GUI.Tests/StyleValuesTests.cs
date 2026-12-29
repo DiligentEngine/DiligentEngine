@@ -172,7 +172,7 @@ public class StyleValuesTests
     }
 
     [Fact]
-    public void AFilterIsBlurAloneAndAPercentageIsNoAmount()
+    public void ABlursAmountIsALengthAndAPercentageIsNoAmount()
     {
         List<FilterFunction> filters = [];
         Assert.True(StyleValues.ParseFilters("none", filters));
@@ -190,7 +190,7 @@ public class StyleValuesTests
         Assert.Equal(0.0f, filters[0].Amount.Value);
 
         // A percentage, a negative amount, an unknown function and a bare word are all invalid.
-        foreach (string bad in (string[])["blur(50%)", "blur(-1px)", "brightness(2)", "blur"])
+        foreach (string bad in (string[])["blur(50%)", "blur(-1px)", "url(#f)", "blur"])
         {
             List<FilterFunction> none = [];
             Assert.False(StyleValues.ParseFilters(bad, none), bad);
@@ -574,7 +574,7 @@ public class StyleValuesTests
 
         Assert.True(StyleProperties.ParseStyleValue(StyleGrammar.Filters, "blur(3px)", v));
         Assert.Equal(new LengthValue(3.0f, LengthUnit.Px), Assert.Single(v.Filters).Amount);
-        Assert.False(StyleProperties.ParseStyleValue(StyleGrammar.Filters, "brightness(2)", v));
+        Assert.False(StyleProperties.ParseStyleValue(StyleGrammar.Filters, "url(#f)", v));
     }
 
     /// From the Beef's StyleValuesTests, as above.

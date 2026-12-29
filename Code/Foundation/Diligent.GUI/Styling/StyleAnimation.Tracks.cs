@@ -198,6 +198,7 @@ public static partial class StyleMotion
                 or StyleGrammar.Origin
                 or StyleGrammar.Layers
                 or StyleGrammar.Filters
+                or StyleGrammar.BackdropFilters
                 or StyleGrammar.TextOutline
                 or StyleGrammar.TextGlow => true,
             _ => false,

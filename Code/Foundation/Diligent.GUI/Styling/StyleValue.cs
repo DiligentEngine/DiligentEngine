@@ -57,13 +57,39 @@ public partial struct ShadowValue : IEquatable<ShadowValue>
         HashCode.Combine(OffsetX, OffsetY, Blur, Spread, ShadowColor, Inset);
 }
 
-/// The filter functions the GUI draws (through VG's layers): a Gaussian blur so far. Others
-/// (brightness, drop-shadow and the rest) need a colour pass VG does not have yet, so a list
-/// naming one does not parse.
+/// The filter functions the GUI draws through VG's layers: a Gaussian blur, and CSS's colour
+/// functions, which fold into one colour matrix (VGColorMatrix) and the layer's opacity.
 public enum FilterKind : byte
 {
     /// Amount: the Gaussian's standard deviation, a length.
     Blur,
+
+    /// Number: a factor on the colour.
+    Brightness,
+
+    /// Number: 0 mid grey, 1 unchanged.
+    Contrast,
+
+    /// Number: 0 unchanged, 1 grey.
+    Grayscale,
+
+    /// Number: degrees.
+    HueRotate,
+
+    /// Number: 0 unchanged, 1 inverted.
+    Invert,
+
+    /// Number: a factor on the alpha.
+    Opacity,
+
+    /// Number: 0 grey, 1 unchanged.
+    Saturate,
+
+    /// Number: 0 unchanged, 1 sepia.
+    Sepia,
+
+    /// Shadow: its offset, its blur (a standard deviation, as blur()'s) and its colour.
+    DropShadow,
 }
 
 public partial struct FilterFunction : IEquatable<FilterFunction>
@@ -80,10 +106,31 @@ public partial struct FilterFunction : IEquatable<FilterFunction>
 
     public FilterKind Kind { get; set; } = FilterKind.Blur;
 
+    /// Blur's.
     public LengthValue Amount { get; set; } = new LengthValue();
 
+    /// The colour functions'.
+    public float Number { get; set; }
+
+    /// drop-shadow's: no spread, never inset.
+    public ShadowValue Shadow { get; set; } = new ShadowValue();
+
+    /// The function that changes nothing, for a transition to or from a list without it.
+    public static FilterFunction Identity(FilterKind kind)
+    {
+        bool factor = kind is FilterKind.Brightness or FilterKind.Contrast or FilterKind.Opacity
+            or FilterKind.Saturate;
+        // drop-shadow's: transparent, with no offset.
+        return new FilterFunction(kind, new LengthValue())
+        {
+            Number = factor ? 1.0f : 0.0f,
+            Shadow = new ShadowValue { ShadowColor = new Color(0.0f, 0.0f, 0.0f, 0.0f) },
+        };
+    }
+
     public static bool operator ==(FilterFunction a, FilterFunction o) =>
-        (a.Kind == o.Kind) && (a.Amount == o.Amount);
+        (a.Kind == o.Kind) && (a.Amount == o.Amount) && (a.Number == o.Number)
+        && (a.Shadow == o.Shadow);
 
     public static bool operator !=(FilterFunction a, FilterFunction o) => !(a == o);
 
@@ -92,7 +139,7 @@ public partial struct FilterFunction : IEquatable<FilterFunction>
     public override readonly bool Equals(object? obj) =>
         (obj is FilterFunction other) && (this == other);
 
-    public override readonly int GetHashCode() => HashCode.Combine(Kind, Amount);
+    public override readonly int GetHashCode() => HashCode.Combine(Kind, Amount, Number, Shadow);
 }
 
 public enum TransformKind : byte
@@ -516,9 +563,14 @@ public static class StyleValues
         return true;
     }
 
-    /// `filter` and `backdrop-filter`: `none`, adding nothing, or functions separated by spaces,
-    /// added to `outFilters`: `blur(length)`, where no length is 0 and a negative one is invalid.
-    public static bool ParseFilters(ReadOnlySpan<char> value, List<FilterFunction> outFilters)
+    /// `filter` (and with `colour` false, `backdrop-filter`, which blurs only): `none`, adding
+    /// nothing, or functions separated by spaces, added to `outFilters`. `blur(length)`, where no
+    /// length is 0 and a negative one or a percentage is invalid; `hue-rotate(angle)`, 0 when
+    /// missing; the other colour functions take a number or percentage (see ParseFilterAmount);
+    /// `drop-shadow(x y [blur] [color])`, the colour first or last, read as box-shadow reads
+    /// one shadow but with no spread or inset. An unknown function makes the whole list invalid.
+    public static bool ParseFilters(ReadOnlySpan<char> value, List<FilterFunction> outFilters,
+        bool colour = true)
     {
         ArgumentNullException.ThrowIfNull(outFilters);
 
@@ -547,7 +599,19 @@ public static class StyleValues
             ReadOnlySpan<char> arguments = token[argumentsAt];
 
             FilterFunction f = new FilterFunction();
-            if (name.Equals("blur", StringComparison.Ordinal))
+            if (name.Equals("drop-shadow", StringComparison.Ordinal))
+            {
+                List<ShadowValue> shadows = [];
+                if (!colour || !ParseShadows(arguments, shadows) || (shadows.Count != 1)
+                    || shadows[0].Inset || (shadows[0].Spread.Value != 0.0f))
+                {
+                    return false;
+                }
+
+                f.Kind = FilterKind.DropShadow;
+                f.Shadow = shadows[0];
+            }
+            else if (name.Equals("blur", StringComparison.Ordinal))
             {
                 f.Kind = FilterKind.Blur;
                 if (ParseUtil.Trim(arguments).Length != 0)
@@ -564,7 +628,36 @@ public static class StyleValues
             }
             else
             {
-                return false;
+                FilterKind? kind = ColourFilterNamed(name);
+                if (!kind.HasValue || !colour)
+                {
+                    return false;
+                }
+
+                f.Kind = kind.Value;
+                if (f.Kind == FilterKind.HueRotate)
+                {
+                    if (ParseUtil.Trim(arguments).Length != 0)
+                    {
+                        float? radians = ParseAngle(arguments);
+                        if (!radians.HasValue)
+                        {
+                            return false;
+                        }
+
+                        f.Number = radians.Value * (180.0f / MathF.PI);
+                    }
+                }
+                else
+                {
+                    float? amount = ParseFilterAmount(arguments, f.Kind);
+                    if (!amount.HasValue)
+                    {
+                        return false;
+                    }
+
+                    f.Number = amount.Value;
+                }
             }
 
             filters.Add(f);
@@ -572,6 +665,54 @@ public static class StyleValues
 
         outFilters.AddRange(filters);
         return true;
+    }
+
+    private static FilterKind? ColourFilterNamed(ReadOnlySpan<char> name) => name switch
+    {
+        "brightness" => FilterKind.Brightness,
+        "contrast" => FilterKind.Contrast,
+        "grayscale" => FilterKind.Grayscale,
+        "hue-rotate" => FilterKind.HueRotate,
+        "invert" => FilterKind.Invert,
+        "opacity" => FilterKind.Opacity,
+        "saturate" => FilterKind.Saturate,
+        "sepia" => FilterKind.Sepia,
+        _ => null,
+    };
+
+    /// A colour function's argument: a number or a percentage, never negative; nothing gives 1.
+    /// Those whose amount is a share of an effect stop at 100%, as CSS clamps them.
+    private static float? ParseFilterAmount(ReadOnlySpan<char> arguments, FilterKind kind)
+    {
+        ReadOnlySpan<char> v = ParseUtil.Trim(arguments);
+        if (v.Length == 0)
+        {
+            return 1.0f;
+        }
+
+        float scale = 1.0f;
+        if (v[^1] == '%')
+        {
+            v = v[..^1];
+            scale = 0.01f;
+        }
+
+        // A plain number only: ParseLength would read past a unit.
+        if ((v.Length == 0) || !(ParseUtil.IsDigit(v[^1]) || (v[^1] == '.')))
+        {
+            return null;
+        }
+
+        float? n = CSSValues.ParseLength(v);
+        if (!n.HasValue || (n.Value < 0.0f))
+        {
+            return null;
+        }
+
+        float amount = n.Value * scale;
+        bool share = kind is FilterKind.Grayscale or FilterKind.Invert or FilterKind.Opacity
+            or FilterKind.Sepia;
+        return share ? MathF.Min(amount, 1.0f) : amount;
     }
 
     /// `text-outline: width [color]` and `text-glow: radius [color]`, in either order, as a

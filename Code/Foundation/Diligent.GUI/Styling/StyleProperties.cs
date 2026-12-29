@@ -129,6 +129,9 @@ public enum StyleGrammar : byte
     Layers,
     Filters,
 
+    /// A Filters value of blurs only.
+    BackdropFilters,
+
     // A width and an optional colour, as a Shadows value with the width as the spread.
     TextOutline,
 
@@ -416,9 +419,10 @@ public static class StyleProperties
             }
 
             case StyleGrammar.Filters:
+            case StyleGrammar.BackdropFilters:
             {
                 List<FilterFunction> filters = [];
-                if (StyleValues.ParseFilters(v, filters))
+                if (StyleValues.ParseFilters(v, filters, grammar == StyleGrammar.Filters))
                 {
                     outValue.Kind = StyleValueKind.Filters;
                     outValue.Filters.Clear();
@@ -781,7 +785,7 @@ internal static partial class StylePropertiesDetail
         new StylePropertySpec("text-shadow", StyleGrammar.Shadows),
         new StylePropertySpec("text-outline", StyleGrammar.TextOutline),
         new StylePropertySpec("text-glow", StyleGrammar.TextGlow),
-        new StylePropertySpec("backdrop-filter", StyleGrammar.Filters, "none"),
+        new StylePropertySpec("backdrop-filter", StyleGrammar.BackdropFilters, "none"),
         new StylePropertySpec("mix-blend-mode", StyleGrammar.Keyword, "normal"),
 
         // Layout: the node's box, out of flow, how it lays out its children, and how its

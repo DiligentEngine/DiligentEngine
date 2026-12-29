@@ -153,7 +153,12 @@ public partial class Node
 
         if (layered)
         {
-            ctx.VG.PushLayer(m_alpha, m_box.BlendMode, m_box.FilterBlur * ctx.DeviceScale);
+            // The drop shadow in device pixels, as the blur.
+            VGDropShadow shadow = m_box.FilterShadow;
+            shadow.Offset *= ctx.DeviceScale;
+            shadow.Blur *= ctx.DeviceScale;
+            ctx.VG.PushLayer(m_alpha * m_box.FilterOpacity, m_box.BlendMode,
+                m_box.FilterBlur * ctx.DeviceScale, m_box.FilterColor, shadow);
         }
         else if (pushedOpacity)
         {

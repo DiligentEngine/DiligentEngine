@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Diligent.VG;
 
 namespace Diligent.GUI;
 
@@ -128,6 +129,16 @@ public partial class Node
                     ink.Y - reach,
                     ink.Width + (2.0f * reach),
                     ink.Height + (2.0f * reach));
+            }
+
+            if (!m_box.FilterShadow.IsNone)
+            {
+                // The drop shadow: the picture moved by its offset and spread by its blur.
+                VGDropShadow shadow = m_box.FilterShadow;
+                float reach = 3.0f * shadow.Blur;
+                ink = Rect.Union(ink, new Rect(ink.X + shadow.Offset.X - reach,
+                    ink.Y + shadow.Offset.Y - reach, ink.Width + (2.0f * reach),
+                    ink.Height + (2.0f * reach)));
             }
 
             m_subtreeInk = ink;

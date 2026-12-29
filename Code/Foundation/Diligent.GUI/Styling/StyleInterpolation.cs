@@ -461,8 +461,9 @@ internal static partial class StyleInterpolationDetail
         return true;
     }
 
-    /// Filter lists: the shorter padded with the other's functions at their identity, a blur of
-    /// zero, then function by function; lists of different functions switch.
+    /// Filter lists: the shorter padded with the other's functions at their identity (blur(0),
+    /// grayscale(0), brightness(1) and so on), then function by function; lists of different
+    /// functions switch.
     public static bool MixFilters(List<FilterFunction> a, List<FilterFunction> b, float t,
         List<FilterFunction> outFilters, StyleInterpolationContext? ctx)
     {
@@ -470,12 +471,8 @@ internal static partial class StyleInterpolationDetail
         outFilters.Clear();
         for (int i = 0; i < n; i++)
         {
-            FilterFunction from = (i < a.Count)
-                ? a[i]
-                : new FilterFunction(b[i].Kind, new LengthValue());
-            FilterFunction to = (i < b.Count)
-                ? b[i]
-                : new FilterFunction(a[i].Kind, new LengthValue());
+            FilterFunction from = (i < a.Count) ? a[i] : FilterFunction.Identity(b[i].Kind);
+            FilterFunction to = (i < b.Count) ? b[i] : FilterFunction.Identity(a[i].Kind);
 
             if (from.Kind != to.Kind)
             {
@@ -490,7 +487,33 @@ internal static partial class StyleInterpolationDetail
             // An overshooting easing can take it below zero.
             LengthValue clamped = amount;
             clamped.Value = MathF.Max(0.0f, clamped.Value);
-            outFilters.Add(new FilterFunction(from.Kind, clamped));
+            float number = from.Number + ((to.Number - from.Number) * t);
+            if (from.Kind != FilterKind.HueRotate) // the one that may turn either way
+            {
+                number = MathF.Max(0.0f, number);
+            }
+
+            FilterFunction mixed = new FilterFunction(from.Kind, clamped) { Number = number };
+            if (from.Kind == FilterKind.DropShadow)
+            {
+                if (!MixLength(from.Shadow.OffsetX, to.Shadow.OffsetX, t, out LengthValue x, ctx)
+                    || !MixLength(from.Shadow.OffsetY, to.Shadow.OffsetY, t, out LengthValue y, ctx)
+                    || !MixLength(from.Shadow.Blur, to.Shadow.Blur, t, out LengthValue blur, ctx))
+                {
+                    return false;
+                }
+
+                blur.Value = MathF.Max(0.0f, blur.Value);
+                mixed.Shadow = new ShadowValue
+                {
+                    OffsetX = x,
+                    OffsetY = y,
+                    Blur = blur,
+                    ShadowColor = MixColor(from.Shadow.ShadowColor, to.Shadow.ShadowColor, t),
+                };
+            }
+
+            outFilters.Add(mixed);
         }
 
         return true;
