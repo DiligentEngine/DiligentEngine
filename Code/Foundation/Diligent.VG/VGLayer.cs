@@ -25,15 +25,15 @@ public struct VGLayer
     /// The sigma of a blurred copy drawn for backdrop composites; the layer itself stays sharp.
     public float BackdropBlur;
 
-    /// Colour filters applied at the composite: 0 is grey and 1 unchanged (CSS's saturate(),
-    /// grayscale() its complement), and a factor on the colour (brightness()).
-    public float Saturation;
+    /// The colour filter, applied to the drawn (and blurred) layer before its composite.
+    public VGColorMatrix Color;
 
-    public float Brightness;
+    /// Drawn under the layer from its filtered target; the bounds carry the shadow's blur.
+    public VGDropShadow Shadow;
 
     /// No parent, fully opaque and unfiltered, as the Beef's field initialisers said. C# runs no
-    /// constructor for `default`, where the parent would read as layer zero and the opacity,
-    /// saturation and brightness would all be nothing.
+    /// constructor for `default`, where the parent would read as layer zero, the opacity as nothing
+    /// and the colour matrix as all zeros.
     public VGLayer()
     {
         Parent = -1;
@@ -42,7 +42,6 @@ public struct VGLayer
         BlendMode = VGBlendMode.Normal;
         Blur = 0.0f;
         BackdropBlur = 0.0f;
-        Saturation = 1.0f;
-        Brightness = 1.0f;
+        Color = VGColorMatrix.Identity;
     }
 }

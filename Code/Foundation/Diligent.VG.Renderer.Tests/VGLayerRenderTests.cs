@@ -49,6 +49,44 @@ public class VGLayerRenderTests
             LayerPasses(fixture, ShaderModuleHandle.Invalid, ShaderModuleHandle.Invalid));
     }
 
+    /// A colour filtered layer runs one colour pass, after its blur; the identity costs nothing,
+    /// and without the shader the layer draws unfiltered.
+    [Fact]
+    public void AColourFilteredLayerRunsOneColourPassAfterItsBlurOrNoneWithoutTheShader()
+    {
+        using RendererFixture fixture = new RendererFixture(false, true);
+        VGColorMatrix grey = VGColorMatrix.Grayscale(1.0f);
+        Assert.Equal(2ul, LayerPasses(fixture, fixture.BlurVertexShader, fixture.BlurFragmentShader,
+            0.0f, grey, fixture.ColorFragmentShader)); // the content, the colour
+        Assert.Equal(4ul, LayerPasses(fixture, fixture.BlurVertexShader, fixture.BlurFragmentShader,
+            3.0f, grey, fixture.ColorFragmentShader)); // the content, across, down, the colour
+        Assert.Equal(1ul, LayerPasses(fixture, fixture.BlurVertexShader, fixture.BlurFragmentShader,
+            0.0f, VGColorMatrix.Identity, fixture.ColorFragmentShader));
+        Assert.Equal(1ul, LayerPasses(fixture, fixture.BlurVertexShader, fixture.BlurFragmentShader,
+            0.0f, grey, ShaderModuleHandle.Invalid));
+    }
+
+    /// A drop shadow is tinted in a colour pass, then blurred when it blurs, from the layer
+    /// after its filter.
+    [Fact]
+    public void ADropShadowIsTintedInAColourPassAndBlurredWhenItBlurs()
+    {
+        using RendererFixture fixture = new RendererFixture(false, true);
+        static VGDropShadow Shadow(float blur) => new VGDropShadow
+        {
+            Offset = new Float2(3.0f, 3.0f),
+            Blur = blur,
+            Color = Color.Black,
+        };
+        ShaderModuleHandle vs = fixture.BlurVertexShader;
+        ShaderModuleHandle fs = fixture.BlurFragmentShader;
+        ShaderModuleHandle color = fixture.ColorFragmentShader;
+        Assert.Equal(2ul, LayerPasses(fixture, vs, fs, 0.0f, null, color, Shadow(0.0f))); // the content, the tint
+        Assert.Equal(4ul, LayerPasses(fixture, vs, fs, 0.0f, null, color, Shadow(2.0f))); // and across, down
+        Assert.Equal(5ul, LayerPasses(fixture, vs, fs, 0.0f, VGColorMatrix.Grayscale(1.0f), color,
+            Shadow(2.0f))); // the filter before the shadow
+    }
+
     /// A premultiplied image draws through the composite shader with its own texture, no layer
     /// target asked for; without the shader it is skipped, never premultiplied again by the
     /// default one.
@@ -134,13 +172,15 @@ public class VGLayerRenderTests
         fixture.Device.DestroyCommandPool(ref pool);
     }
 
-    /// The render passes one RenderLayers records for a single layer blurred by a sigma of 3.
+    /// The render passes one RenderLayers records for a single layer blurred by `blur` (a sigma of
+    /// 3 unless told) and filtered by `color`.
     private static ulong LayerPasses(RendererFixture fixture, ShaderModuleHandle blurVertex,
-        ShaderModuleHandle blurFragment)
+        ShaderModuleHandle blurFragment, float blur = 3.0f, VGColorMatrix? color = null,
+        ShaderModuleHandle colorFragment = default, VGDropShadow shadow = default)
     {
         VGContext context = new VGContext();
         context.SetLayers(true);
-        context.PushLayer(1.0f, VGBlendMode.Normal, 3.0f);
+        context.PushLayer(1.0f, VGBlendMode.Normal, blur, color, shadow);
         context.FillRect(new Rectangle(20, 20, 16, 16), Color.White);
         context.PopLayer();
         VGBatch batch = context.GetBatch();
@@ -156,7 +196,7 @@ public class VGLayerRenderTests
         Assert.True(renderer.Initialize(fixture.Device, fixture.VertexShader,
             fixture.FragmentShader, TextureFormat.BGRA8UnormSrgb, 1, default, default, default,
             config, default, default, default, fixture.LayerFragmentShader, blurVertex,
-            blurFragment).IsOk);
+            blurFragment, colorFragment).IsOk);
 
         renderer.BeginFrame(0);
         VGRenderSlice slice = renderer.Prepare(batch, 0, 64, 64);

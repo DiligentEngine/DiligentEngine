@@ -115,16 +115,6 @@ public class VGVertexTests
         Assert.Equal(new Float2(0.1f, 0.2f), glyph.TexCoord);
         Assert.Equal(1.0f, glyph.Coverage);
         Assert.Equal(new Float2(0.125f, 0.25f), glyph.Effect);
-
-        // A layer composite: the filter as offsets from none, so a plain composite carries zeros.
-        VGVertex plain = VGVertex.LayerComposite(new Float2(0.0f, 0.0f), new Float2(1.0f, 1.0f),
-            Color.White, 1.0f, 1.0f);
-        Assert.Equal(new Float2(0.0f, 0.0f), plain.Effect);
-        Assert.Equal(1.0f, plain.Coverage);
-
-        VGVertex filtered = VGVertex.LayerComposite(new Float2(0.0f, 0.0f), new Float2(1.0f, 1.0f),
-            Color.White, 0.25f, 1.5f);
-        Assert.Equal(new Float2(0.75f, 0.5f), filtered.Effect);
     }
 
     private static int OffsetOf(string field) =>

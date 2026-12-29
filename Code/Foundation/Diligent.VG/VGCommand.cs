@@ -52,6 +52,10 @@ public struct VGCommand
     /// backdrop blur's shape (VGContext.DrawBackdropBlur).
     public bool Backdrop;
 
+    /// A Layer mode composite that samples the layer's drop shadow (VGLayer.Shadow), drawn at
+    /// the shadow's offset under the layer's own.
+    public bool Shadow;
+
     /// No texture, no layer and a non zero fill rule, as the Beef's field initialisers said. C#
     /// runs no constructor for `default`, where TextureIndex, Layer and CompositeLayer would all
     /// read as index zero rather than as none.
@@ -72,5 +76,6 @@ public struct VGCommand
         Layer = -1;
         CompositeLayer = -1;
         Backdrop = false;
+        Shadow = false;
     }
 }

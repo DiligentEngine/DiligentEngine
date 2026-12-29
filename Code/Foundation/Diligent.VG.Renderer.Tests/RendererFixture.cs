@@ -33,6 +33,7 @@ internal sealed class RendererFixture : IDisposable
             LayerFragmentShader = CreateModule();
             BlurVertexShader = CreateModule();
             BlurFragmentShader = CreateModule();
+            ColorFragmentShader = CreateModule();
         }
 
         VGTargetConfig config = new VGTargetConfig();
@@ -44,7 +45,7 @@ internal sealed class RendererFixture : IDisposable
         Assert.True(Renderer.Initialize(Device, VertexShader, FragmentShader,
             TextureFormat.BGRA8Unorm, FrameCount, DistanceFieldShader, GradRadialShader,
             GradConicShader, config, BoxShadowShader, BoxVertexShader, BoxFragmentShader,
-            LayerFragmentShader, BlurVertexShader, BlurFragmentShader).IsOk);
+            LayerFragmentShader, BlurVertexShader, BlurFragmentShader, ColorFragmentShader).IsOk);
     }
 
     public IBackend Backend { get; }
@@ -62,6 +63,7 @@ internal sealed class RendererFixture : IDisposable
     public ShaderModuleHandle LayerFragmentShader;
     public ShaderModuleHandle BlurVertexShader;
     public ShaderModuleHandle BlurFragmentShader;
+    public ShaderModuleHandle ColorFragmentShader;
 
     public VGRenderer Renderer { get; } = new VGRenderer();
 
@@ -78,6 +80,7 @@ internal sealed class RendererFixture : IDisposable
         Renderer.Dispose();
 
         DestroyModule(ref BlurFragmentShader);
+        DestroyModule(ref ColorFragmentShader);
         DestroyModule(ref BlurVertexShader);
         DestroyModule(ref LayerFragmentShader);
         DestroyModule(ref BoxFragmentShader);

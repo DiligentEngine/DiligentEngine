@@ -119,7 +119,8 @@ public sealed class GuiOffscreen : IDisposable
             shaders.BoxFragment,
             shaders.Layer,
             shaders.BlurVertex,
-            shaders.BlurFragment).IsError)
+            shaders.BlurFragment,
+            shaders.ColorFragment).IsError)
         {
             return;
         }

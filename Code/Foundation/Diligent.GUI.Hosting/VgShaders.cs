@@ -29,6 +29,7 @@ public struct VgShaderSet
     public ShaderModuleHandle Layer = ShaderModuleHandle.Invalid;
     public ShaderModuleHandle BlurVertex = ShaderModuleHandle.Invalid;
     public ShaderModuleHandle BlurFragment = ShaderModuleHandle.Invalid;
+    public ShaderModuleHandle ColorFragment = ShaderModuleHandle.Invalid;
 
     /// Declared so the field initializers above run: `new VgShaderSet()` is every handle invalid,
     /// which `default` is too here, since Invalid is the zero handle. It is written out because
@@ -79,6 +80,7 @@ public sealed class VgShaderLibrary : IDisposable
         m_set.Layer = m_host.GetVariant("vg_layer", Diligent.Shaders.ShaderStage.Fragment, ShaderFlags.None);
         m_set.BlurVertex = m_host.GetVariant("vg_blur", Diligent.Shaders.ShaderStage.Vertex, ShaderFlags.None);
         m_set.BlurFragment = m_host.GetVariant("vg_blur", Diligent.Shaders.ShaderStage.Fragment, ShaderFlags.None);
+        m_set.ColorFragment = m_host.GetVariant("vg_color", Diligent.Shaders.ShaderStage.Fragment, ShaderFlags.None);
         return m_set.IsUsable;
     }
 

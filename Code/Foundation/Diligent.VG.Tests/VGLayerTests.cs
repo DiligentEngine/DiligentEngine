@@ -52,15 +52,16 @@ public class VGLayerTests
         Assert.Equal(-1, batch.Commands[3].Layer);
     }
 
-    /// A layer's colour filters ride its composite's vertices as (1 - saturation,
-    /// brightness - 1), what the layer shader reads; a plain layer's carry zeros.
+    /// A layer keeps its colour filter for the renderer, which runs it before the composite; a
+    /// plain layer's is the identity.
     [Fact]
-    public void ALayersColourFiltersRideItsCompositesVertices()
+    public void ALayerKeepsItsColourFilterForTheRenderer()
     {
         VGContext context = new VGContext();
         context.SetLayers(true);
         Path square = Square(10, 10, 30, 30);
-        context.PushLayer(1.0f, VGBlendMode.Normal, 0.0f, 0.25f, 1.5f);
+        VGColorMatrix grey = VGColorMatrix.Grayscale(1.0f);
+        context.PushLayer(1.0f, VGBlendMode.Normal, 0.0f, grey);
         context.FillPath(square, Color.Red, FillRule.NonZero, false);
         context.PopLayer();
         context.PushLayer(1.0f);
@@ -69,33 +70,48 @@ public class VGLayerTests
 
         VGBatch batch = context.GetBatch();
         Assert.Equal(2, batch.Layers.Count);
-        Assert.True(Near(batch.Layers[0].Saturation, 0.25f));
-        Assert.True(Near(batch.Layers[0].Brightness, 1.5f));
+        Assert.Equal(grey, batch.Layers[0].Color);
+        Assert.True(batch.Layers[1].Color.IsIdentity);
+    }
 
-        int composites = 0;
-        foreach (VGCommand command in batch.Commands)
+    /// A layer's drop shadow composites under it, moved by its offset, at the layer's opacity
+    /// times its alpha, and the bounds carry three of its sigmas.
+    [Fact]
+    public void ALayersDropShadowCompositesUnderItMovedWithItsBlurInTheBounds()
+    {
+        VGDropShadow shadow = new VGDropShadow
         {
-            if (command.DrawMode != VGDrawMode.Layer)
-            {
-                continue;
-            }
+            Offset = new Float2(4.0f, 6.0f),
+            Blur = 2.0f,
+            Color = new Color(0.0f, 0.0f, 0.0f, 0.5f),
+        };
+        VGContext context = new VGContext();
+        context.SetLayers(true);
+        context.PushLayer(0.8f, VGBlendMode.Normal, 0.0f, null, shadow);
+        context.FillPath(Square(10, 10, 30, 30), Color.Red, FillRule.NonZero, false);
+        context.PopLayer();
+        VGContext plain = new VGContext();
+        plain.SetLayers(true);
+        plain.PushLayer(0.8f);
+        plain.FillPath(Square(10, 10, 30, 30), Color.Red, FillRule.NonZero, false);
+        plain.PopLayer();
 
-            VGVertex vertex = batch.Vertices[(int)batch.Indices[command.StartIndex]];
-            if (command.CompositeLayer == 0)
-            {
-                Assert.True(Near(vertex.Effect.X, 0.75f));
-                Assert.True(Near(vertex.Effect.Y, 0.5f));
-            }
-            else
-            {
-                Assert.True(Near(vertex.Effect.X, 0.0f) && Near(vertex.Effect.Y, 0.0f),
-                    "a plain layer: untouched");
-            }
-
-            composites++;
-        }
-
-        Assert.Equal(2, composites);
+        VGBatch batch = context.GetBatch();
+        Assert.Single(batch.Layers);
+        Assert.Equal(shadow, batch.Layers[0].Shadow);
+        Assert.True(Near(batch.Layers[0].Bounds.X, plain.GetBatch().Layers[0].Bounds.X - 6.0f));
+        Assert.Equal(3, batch.Commands.Count); // the square, the shadow, the layer
+        VGCommand under = batch.Commands[1];
+        VGCommand over = batch.Commands[2];
+        Assert.True(under.Shadow);
+        Assert.False(over.Shadow);
+        Assert.Equal(0, under.CompositeLayer);
+        Assert.Equal(0, over.CompositeLayer);
+        VGVertex First(VGCommand command) => batch.Vertices[(int)batch.Indices[command.StartIndex]];
+        Assert.True(Near(First(under).Position.X, First(over).Position.X + 4.0f));
+        Assert.True(Near(First(under).Position.Y, First(over).Position.Y + 6.0f));
+        Assert.True(Near(First(under).Color.A, 0.4f)); // the layer's opacity times the shadow's alpha
+        Assert.True(Near(First(over).Color.A, 0.8f));
     }
 
     [Fact]

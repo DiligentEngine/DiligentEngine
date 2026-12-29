@@ -140,6 +140,7 @@ public sealed class VGRenderer : IDisposable
 
     /// The layer blur (vg_blur): without it a blurred layer composites sharp.
     private RenderPipelineHandle m_blurPipeline;
+    private RenderPipelineHandle m_colorPipeline;
 
     private RenderPipelineHandle m_stencilWriteNonZero;
     private RenderPipelineHandle m_stencilWriteEvenOdd;
@@ -261,7 +262,8 @@ public sealed class VGRenderer : IDisposable
         ShaderModuleHandle boxFragmentShader = default,
         ShaderModuleHandle layerFragmentShader = default,
         ShaderModuleHandle blurVertexShader = default,
-        ShaderModuleHandle blurFragmentShader = default)
+        ShaderModuleHandle blurFragmentShader = default,
+        ShaderModuleHandle colorFragmentShader = default)
     {
         // Nullable, because a C# default parameter must be a constant and `new VGTargetConfig()`
         // is not one: its field initialisers run. Null means the plain pass, which is what
@@ -347,8 +349,17 @@ public sealed class VGRenderer : IDisposable
 
         // The layer blur (a layer's Blur): one axis of a Gaussian over its target.
         if (blurVertexShader.IsValid && blurFragmentShader.IsValid
-            && !CreateBlurPipeline(blurVertexShader, blurFragmentShader)
+            && !CreatePassPipeline(blurVertexShader, blurFragmentShader)
                 .TryGetValue(out m_blurPipeline))
+        {
+            return ErrorCode.Unknown;
+        }
+
+        // The layer colour filter (a layer's Color): its matrix over its target, with the blur's
+        // vertex stage.
+        if (blurVertexShader.IsValid && colorFragmentShader.IsValid
+            && !CreatePassPipeline(blurVertexShader, colorFragmentShader)
+                .TryGetValue(out m_colorPipeline))
         {
             return ErrorCode.Unknown;
         }
@@ -505,7 +516,19 @@ public sealed class VGRenderer : IDisposable
             layer.Blur = m_blurPipeline.IsValid ? source.Blur : 0.0f;
             layer.BackdropBlur = m_blurPipeline.IsValid ? source.BackdropBlur : 0.0f;
             bool blurs = (layer.Blur > 0.0f) || (layer.BackdropBlur > 0.0f);
-            uint slots = blurs ? 3u : 1u;
+            // A colour filter takes one more, its matrix.
+            layer.Color = source.Color;
+            layer.Colored = m_colorPipeline.IsValid && !source.Color.IsIdentity;
+            // A drop shadow one for its tint, and two for its own blur, when it blurs.
+            layer.Shadow = source.Shadow;
+            layer.Shadowed = m_colorPipeline.IsValid && !source.Shadow.IsNone;
+            if (!m_blurPipeline.IsValid)
+            {
+                layer.Shadow.Blur = 0.0f;
+            }
+
+            uint shadowSlots = !layer.Shadowed ? 0u : ((layer.Shadow.Blur > 0.0f) ? 3u : 1u);
+            uint slots = (blurs ? 3u : 1u) + (layer.Colored ? 1u : 0u) + shadowSlots;
             bool slotsRemaining = (nextUniformSlot + slots) <= MaxUniformSlots;
             if (!slotsRemaining)
             {
@@ -517,10 +540,27 @@ public sealed class VGRenderer : IDisposable
             {
                 layer.UniformOffset = nextUniformSlot * UniformSlotSize;
                 nextUniformSlot++;
+                if (layer.Colored)
+                {
+                    layer.ColorUniformOffset = nextUniformSlot * UniformSlotSize;
+                    nextUniformSlot++;
+                }
+
                 if (blurs)
                 {
                     layer.BlurUniformOffset = nextUniformSlot * UniformSlotSize;
                     nextUniformSlot += 2;
+                }
+
+                if (layer.Shadowed)
+                {
+                    layer.ShadowColorUniformOffset = nextUniformSlot * UniformSlotSize;
+                    nextUniformSlot++;
+                    if (layer.Shadow.Blur > 0.0f)
+                    {
+                        layer.ShadowBlurUniformOffset = nextUniformSlot * UniformSlotSize;
+                        nextUniformSlot += 2;
+                    }
                 }
             }
         }
@@ -576,19 +616,32 @@ public sealed class VGRenderer : IDisposable
             WriteValue(m_uniformBuffers[frameIndex], layer.UniformOffset, uniforms);
             if ((layer.Blur > 0.0f) || (layer.BackdropBlur > 0.0f))
             {
-                VGBlurUniforms blur = new VGBlurUniforms
-                {
-                    Region = new Float2((float)layer.Width / layer.TargetWidth,
-                        (float)layer.Height / layer.TargetHeight),
-                    Sigma = Max(layer.Blur, layer.BackdropBlur),
-                };
+                WriteBlurUniforms(frameIndex, layer, Max(layer.Blur, layer.BackdropBlur),
+                    layer.BlurUniformOffset);
+            }
 
-                blur.Radius = Ceil(3.0f * blur.Sigma);
-                blur.Step = new Float2(1.0f / layer.TargetWidth, 0.0f); // across
-                WriteValue(m_uniformBuffers[frameIndex], layer.BlurUniformOffset, blur);
-                blur.Step = new Float2(0.0f, 1.0f / layer.TargetHeight); // down
-                WriteValue(m_uniformBuffers[frameIndex],
-                    layer.BlurUniformOffset + UniformSlotSize, blur);
+            if (layer.Colored)
+            {
+                WriteValue(m_uniformBuffers[frameIndex], layer.ColorUniformOffset,
+                    new VGColorUniforms(layer.Color, uniforms.BlendSpace));
+            }
+
+            if (layer.Shadowed)
+            {
+                // Every pixel the shadow's colour, at the layer's alpha; its own alpha is the
+                // composite's.
+                Color c = layer.Shadow.Color;
+                VGColorMatrix tint = default;
+                tint.Red.W = c.R;
+                tint.Green.W = c.G;
+                tint.Blue.W = c.B;
+                WriteValue(m_uniformBuffers[frameIndex], layer.ShadowColorUniformOffset,
+                    new VGColorUniforms(tint, uniforms.BlendSpace));
+                if (layer.Shadow.Blur > 0.0f)
+                {
+                    WriteBlurUniforms(frameIndex, layer, layer.Shadow.Blur,
+                        layer.ShadowBlurUniformOffset);
+                }
             }
         }
 
@@ -744,7 +797,8 @@ public sealed class VGRenderer : IDisposable
                 ResourceState.ShaderRead);
             if (layer.Blur > 0.0f)
             {
-                BlurLayer(encoder, frameIndex, layer, targetIndex, targetIndex);
+                BlurLayer(encoder, frameIndex, layer, targetIndex, targetIndex,
+                    layer.BlurUniformOffset);
             }
 
             if (layer.BackdropBlur > 0.0f)
@@ -752,9 +806,41 @@ public sealed class VGRenderer : IDisposable
                 // A blurred copy for the backdrop shapes; the layer itself stays sharp.
                 int copy = AcquireLayerTarget(frameIndex, layer.TargetWidth, layer.TargetHeight,
                     true);
-                if ((copy >= 0) && BlurLayer(encoder, frameIndex, layer, targetIndex, copy))
+                if ((copy >= 0)
+                    && BlurLayer(encoder, frameIndex, layer, targetIndex, copy, layer.BlurUniformOffset))
                 {
                     layer.BackdropTarget = copy;
+                }
+            }
+
+            // The colour filter last: a blur commutes with it, and the backdrop copy is of what the
+            // layer drew, as a browser's backdrop under a filtered group is.
+            if (layer.Colored)
+            {
+                int colored = AcquireLayerTarget(frameIndex, layer.TargetWidth, layer.TargetHeight,
+                    true);
+                if ((colored >= 0)
+                    && FilterLayerColor(encoder, layer, targetIndex, colored, layer.ColorUniformOffset))
+                {
+                    targetIndex = colored;
+                }
+            }
+
+            // The drop shadow from the filtered layer, as CSS applies a filter list in order:
+            // tinted into a copy, then blurred there.
+            layer.ShadowTarget = -1;
+            if (layer.Shadowed)
+            {
+                int shadow = AcquireLayerTarget(frameIndex, layer.TargetWidth, layer.TargetHeight,
+                    true);
+                if ((shadow >= 0)
+                    && FilterLayerColor(encoder, layer, targetIndex, shadow,
+                        layer.ShadowColorUniformOffset)
+                    && ((layer.Shadow.Blur <= 0.0f)
+                        || BlurLayer(encoder, frameIndex, layer, shadow, shadow,
+                            layer.ShadowBlurUniformOffset)))
+                {
+                    layer.ShadowTarget = shadow;
                 }
             }
 
@@ -916,6 +1002,7 @@ public sealed class VGRenderer : IDisposable
         DestroyPipeline(ref m_boxPipeline);
         DestroyPipeline(ref m_layerPipeline);
         DestroyPipeline(ref m_blurPipeline);
+        DestroyPipeline(ref m_colorPipeline);
         DestroyPipeline(ref m_stencilWriteNonZero);
         DestroyPipeline(ref m_stencilWriteEvenOdd);
         DestroyPipeline(ref m_coverPipeline);
@@ -1120,11 +1207,10 @@ public sealed class VGRenderer : IDisposable
             if ((command.DrawMode == VGDrawMode.Layer) && (command.CompositeLayer >= 0))
             {
                 bool known = command.CompositeLayer < m_layers.Count;
-                int target = !known
-                    ? -1
-                    : (command.Backdrop
-                        ? m_layers[command.CompositeLayer].BackdropTarget
-                        : m_layers[command.CompositeLayer].Target);
+                int target = !known ? -1
+                    : command.Backdrop ? m_layers[command.CompositeLayer].BackdropTarget
+                    : command.Shadow ? m_layers[command.CompositeLayer].ShadowTarget
+                    : m_layers[command.CompositeLayer].Target;
                 if ((target < 0) || !m_layerTargets[target].BindGroup.IsValid)
                 {
                     stats.Skipped++;
@@ -2294,8 +2380,14 @@ public sealed class VGRenderer : IDisposable
                     continue;
                 }
 
-                // Read from the batch, never from the mapping, which may be write combined.
+                // Read from the batch, never from the mapping, which may be write combined. A
+                // shadow's quad is the layer's, moved by its offset.
                 Float2 position = source[at].Position;
+                if (command.Shadow)
+                {
+                    position -= layer.Shadow.Offset;
+                }
+
                 vertices[at].TexCoord = new Float2(
                     (position.X - layer.Bounds.X) / layer.TargetWidth,
                     (position.Y - layer.Bounds.Y) / layer.TargetHeight);
@@ -2371,11 +2463,30 @@ public sealed class VGRenderer : IDisposable
     private static uint RoundUpToBucket(uint size)
         => (size + LayerTargetBucket - 1) / LayerTargetBucket * LayerTargetBucket;
 
+    /// A layer's blur, its two passes' uniforms, across then down, from `uniformOffset`.
+    private void WriteBlurUniforms(int frameIndex, in PreparedLayer layer, float sigma,
+        uint uniformOffset)
+    {
+        VGBlurUniforms blur = new VGBlurUniforms
+        {
+            Region = new Float2((float)layer.Width / layer.TargetWidth,
+                (float)layer.Height / layer.TargetHeight),
+            Sigma = sigma,
+        };
+
+        blur.Radius = Ceil(3.0f * blur.Sigma);
+        blur.Step = new Float2(1.0f / layer.TargetWidth, 0.0f); // across
+        WriteValue(m_uniformBuffers[frameIndex], uniformOffset, blur);
+        blur.Step = new Float2(0.0f, 1.0f / layer.TargetHeight); // down
+        WriteValue(m_uniformBuffers[frameIndex], uniformOffset + UniformSlotSize, blur);
+    }
+
     /// Blurs a drawn layer's target into `intoIndex`, itself or a copy: across into a scratch
-    /// target, then down, both single sampled since the content is resolved already. False, with
-    /// nothing done, without a scratch target. Leaves both ends in ShaderRead.
+    /// target, then down, both single sampled since the content is resolved already, by the two
+    /// uniform slots from `uniformOffset`. False, with nothing done, without a scratch target.
+    /// Leaves both ends in ShaderRead.
     private bool BlurLayer(ICommandEncoder encoder, int frameIndex, PreparedLayer layer,
-        int targetIndex, int intoIndex)
+        int targetIndex, int intoIndex, uint uniformOffset)
     {
         int scratchIndex = AcquireLayerTarget(frameIndex, layer.TargetWidth, layer.TargetHeight,
             true);
@@ -2390,15 +2501,55 @@ public sealed class VGRenderer : IDisposable
 
         encoder.TransitionTexture(scratch.Color, ResourceState.Undefined,
             ResourceState.RenderTarget);
-        BlurPass(encoder, layer, target, scratch, layer.BlurUniformOffset);
+        BlurPass(encoder, layer, target, scratch, uniformOffset);
         encoder.TransitionTexture(scratch.Color, ResourceState.RenderTarget,
             ResourceState.ShaderRead);
         encoder.TransitionTexture(into.Color,
             (intoIndex == targetIndex) ? ResourceState.ShaderRead : ResourceState.Undefined,
             ResourceState.RenderTarget);
-        BlurPass(encoder, layer, scratch, into, layer.BlurUniformOffset + UniformSlotSize);
+        BlurPass(encoder, layer, scratch, into, uniformOffset + UniformSlotSize);
         encoder.TransitionTexture(into.Color, ResourceState.RenderTarget,
             ResourceState.ShaderRead);
+        return true;
+    }
+
+    /// A drawn layer's colour matrix, its filter or its drop shadow's tint by the slot at
+    /// `uniformOffset`: its target through vg_color into `intoIndex`, a plain target. False, with
+    /// nothing done, when the pass cannot begin. Leaves `intoIndex` in ShaderRead.
+    private bool FilterLayerColor(ICommandEncoder encoder, PreparedLayer layer, int targetIndex,
+        int intoIndex, uint uniformOffset)
+    {
+        LayerTarget target = m_layerTargets[targetIndex];
+        LayerTarget into = m_layerTargets[intoIndex];
+        encoder.TransitionTexture(into.Color, ResourceState.Undefined, ResourceState.RenderTarget);
+        ColorAttachment color = new ColorAttachment
+        {
+            View = into.ColorView,
+            LoadOp = LoadOp.Clear,
+            StoreOp = StoreOp.Store,
+            ClearValue = new ClearColor(0.0f, 0.0f, 0.0f, 0.0f),
+        };
+
+        RenderPassDesc desc = new RenderPassDesc();
+        desc.ColorAttachments.Add(color);
+        desc.Label = "VG layer colour";
+
+        IRenderPassEncoder? pass = encoder.BeginRenderPass(desc);
+        if (pass == null)
+        {
+            encoder.TransitionTexture(into.Color, ResourceState.RenderTarget, ResourceState.ShaderRead);
+            return false;
+        }
+
+        pass.SetViewport(0.0f, 0.0f, layer.Width, layer.Height, 0.0f, 1.0f);
+        pass.SetScissor(0, 0, layer.Width, layer.Height);
+        pass.SetPipeline(m_colorPipeline);
+        Span<uint> dynamicOffsets = [uniformOffset];
+        pass.SetBindGroup(0, target.BindGroup, dynamicOffsets);
+        pass.Draw(3, 1, 0, 0);
+        pass.End();
+        m_lastLayerStats.Drawn++;
+        encoder.TransitionTexture(into.Color, ResourceState.RenderTarget, ResourceState.ShaderRead);
         return true;
     }
 
@@ -2434,9 +2585,10 @@ public sealed class VGRenderer : IDisposable
         m_lastLayerStats.Drawn++;
     }
 
-    /// The blur pipeline: no vertex buffer (one triangle from the vertex index), single sampled, no
-    /// stencil, writing what it computes, since the target holds only the layer.
-    private Result<RenderPipelineHandle> CreateBlurPipeline(ShaderModuleHandle vertexShader,
+    /// A pass over a layer's target (a blur axis, a colour filter): no vertex buffer (one triangle
+    /// from the vertex index), single sampled, no stencil, writing what it computes, since the
+    /// target holds only the layer.
+    private Result<RenderPipelineHandle> CreatePassPipeline(ShaderModuleHandle vertexShader,
         ShaderModuleHandle fragmentShader)
     {
         if (m_device == null)
@@ -2708,6 +2860,24 @@ public sealed class VGRenderer : IDisposable
 
         /// Its two passes' slots, across then down.
         public uint BlurUniformOffset = 0;
+
+        /// The colour filter, and whether it runs: not the identity, with a pipeline to run it.
+        public VGColorMatrix Color = VGColorMatrix.Identity;
+        public bool Colored = false;
+
+        /// Its pass's slot.
+        public uint ColorUniformOffset = 0;
+
+        /// Drawn under the layer, and whether it is: a shadow, with the colour pipeline to tint it.
+        public VGDropShadow Shadow = default;
+        public bool Shadowed = false;
+
+        /// Its tint's slot, and its blur's two when it blurs.
+        public uint ShadowColorUniformOffset = 0;
+        public uint ShadowBlurUniformOffset = 0;
+
+        /// The tinted, blurred copy, set by RenderLayers.
+        public int ShadowTarget = -1;
 
         /// Ancestors: parents draw after their children.
         public int Depth = 0;

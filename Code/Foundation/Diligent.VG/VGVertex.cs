@@ -16,9 +16,7 @@ namespace Diligent.VG;
 /// - the box shadow (BoxShadow, vg_shadow.ps): TexCoord is the rounded box SDF operand q and
 ///   Coverage the corner radius in blur sigma units, negative for an inset shadow;
 /// - a distance-field glyph's effect pass (Glyph, vg_df.ps): Effect is the edge shift and the
-///   ramp width;
-/// - a layer composite (LayerComposite, vg_layer.ps): Effect is the colour filter as offsets from
-///   no filter, (1 - saturation, brightness - 1).
+///   ramp width.
 [StructLayout(LayoutKind.Sequential)]
 [NoAlloc]
 public struct VGVertex
@@ -45,7 +43,6 @@ public struct VGVertex
     /// Zero but for two pipelines. A distance-field glyph's effect pass (TextEffects), in the
     /// field's units (0.5 is the edge): X moves the edge outward, Y widens it into a soft ramp;
     /// either nonzero reads the field's true distance (alpha) instead of the multi-channel median.
-    /// A layer composite: (1 - saturation, brightness - 1).
     public Float2 Effect;
 
     /// Opaque white at full coverage, as the Beef's field initialisers said. C# runs no
@@ -95,19 +92,6 @@ public struct VGVertex
         VGVertex vertex = new VGVertex(position, uv, color, 1.0f)
         {
             Effect = edgeShiftRamp,
-        };
-
-        return vertex;
-    }
-
-    /// A layer composite's vertex (VGDrawMode.Layer): the colour filter rides Effect as offsets
-    /// from no filter, (1 - saturation, brightness - 1), so a plain composite carries zeros.
-    public static VGVertex LayerComposite(Float2 position, Float2 uv, Color tint, float saturation,
-        float brightness)
-    {
-        VGVertex vertex = new VGVertex(position, uv, tint)
-        {
-            Effect = new Float2(1.0f - saturation, brightness - 1.0f),
         };
 
         return vertex;

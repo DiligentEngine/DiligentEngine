@@ -354,7 +354,8 @@ public sealed class GuiPassRenderer : IDisposable
                 m_shaders.BoxFragment,
                 m_shaders.Layer,
                 m_shaders.BlurVertex,
-                m_shaders.BlurFragment).IsError)
+                m_shaders.BlurFragment,
+                m_shaders.ColorFragment).IsError)
             {
                 made.Renderer.Dispose();
                 return null;

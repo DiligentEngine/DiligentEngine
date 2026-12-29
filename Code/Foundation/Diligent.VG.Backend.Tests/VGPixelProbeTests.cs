@@ -641,19 +641,22 @@ public sealed class VGPixelProbeTests
             $"{detail}: and symmetric");
     }
 
-    /// Colour filters at a layer's composite, in an Encoded canvas (byte values as authored): a
-    /// red square greyed by saturation 0 reads its luma, 0.2126 of 255; a white one at
-    /// brightness 0.5 reads half; saturation 2 leaves red red (it cannot be more vivid); a plain
-    /// layer is untouched.
+    /// A layer's colour filter (CSS's functions as a matrix), read in sRGB bytes in either blend
+    /// space: grayscale(1) on red reads its luma, 0.2126 of 255; brightness(0.5) on white reads
+    /// half; saturate(2) leaves red red; the identity leaves a layer untouched; hue-rotate(180) on
+    /// red reads 0,109,109 and invert(1) on blue reads yellow.
     [Theory]
-    [InlineData(ProbeBackend.Vulkan, 1u)]
-    [InlineData(ProbeBackend.Vulkan, 4u)]
-    [InlineData(ProbeBackend.WebGpu, 1u)]
-    [InlineData(ProbeBackend.WebGpu, 4u)]
-    [InlineData(ProbeBackend.Dx12, 1u)]
-    [InlineData(ProbeBackend.Dx12, 4u)]
-    public void ALayersCompositeFiltersItsColourBySaturationAndBrightness(ProbeBackend kind,
-        uint sampleCount)
+    [InlineData(ProbeBackend.Vulkan, 1u, VGBlendSpace.Encoded)]
+    [InlineData(ProbeBackend.Vulkan, 4u, VGBlendSpace.Encoded)]
+    [InlineData(ProbeBackend.Vulkan, 1u, VGBlendSpace.Linear)]
+    [InlineData(ProbeBackend.WebGpu, 1u, VGBlendSpace.Encoded)]
+    [InlineData(ProbeBackend.WebGpu, 4u, VGBlendSpace.Encoded)]
+    [InlineData(ProbeBackend.WebGpu, 1u, VGBlendSpace.Linear)]
+    [InlineData(ProbeBackend.Dx12, 1u, VGBlendSpace.Encoded)]
+    [InlineData(ProbeBackend.Dx12, 4u, VGBlendSpace.Encoded)]
+    [InlineData(ProbeBackend.Dx12, 1u, VGBlendSpace.Linear)]
+    public void ALayersColourFilterIsCssColourMatrix(ProbeBackend kind, uint sampleCount,
+        VGBlendSpace blendSpace)
     {
         using VGProbeFixture fixture = new VGProbeFixture(kind);
         if (!fixture.Ready)
@@ -664,34 +667,68 @@ public sealed class VGPixelProbeTests
 
         CapturedImage? image = VGSceneRenderer.RenderScene(fixture, context =>
         {
-            context.PushLayer(1.0f, VGBlendMode.Normal, 0.0f, 0.0f, 1.0f);
-            context.FillRect(new Rectangle(8, 8, 20, 20), ByteColor(255, 0, 0));
+            void Square(float x, float y, VGColorMatrix color, Color fill)
+            {
+                context.PushLayer(1.0f, VGBlendMode.Normal, 0.0f, color);
+                context.FillRect(new Rectangle(x, y, 20, 20), fill);
+                context.PopLayer();
+            }
+
+            Square(8, 8, VGColorMatrix.Grayscale(1.0f), ByteColor(255, 0, 0));
+            Square(40, 8, VGColorMatrix.Brightness(0.5f), ByteColor(255, 255, 255));
+            Square(72, 8, VGColorMatrix.Saturate(2.0f), ByteColor(255, 0, 0));
+            Square(104, 8, VGColorMatrix.Identity, ByteColor(0, 128, 255));
+            Square(8, 40, VGColorMatrix.HueRotate(180.0f), ByteColor(255, 0, 0));
+            Square(40, 40, VGColorMatrix.Invert(1.0f), ByteColor(0, 0, 255));
+
+            // A hard blue drop shadow 12 down and right of a green square, from the inverted
+            // (filtered) picture: the shadow takes the shape after the filter, and its own colour.
+            VGDropShadow hard = new VGDropShadow
+            {
+                Offset = new Float2(12.0f, 12.0f),
+                Color = ByteColor(0, 0, 255),
+            };
+            context.PushLayer(1.0f, VGBlendMode.Normal, 0.0f, VGColorMatrix.Invert(1.0f), hard);
+            context.FillRect(new Rectangle(72, 40, 20, 20), ByteColor(255, 0, 255));
             context.PopLayer();
-            context.PushLayer(1.0f, VGBlendMode.Normal, 0.0f, 1.0f, 0.5f);
-            context.FillRect(new Rectangle(40, 8, 20, 20), ByteColor(255, 255, 255));
+
+            // A soft white one under a red square: solid in its middle, faded at its edge.
+            VGDropShadow soft = new VGDropShadow
+            {
+                Offset = new Float2(16.0f, 16.0f),
+                Blur = 3.0f,
+                Color = ByteColor(255, 255, 255),
+            };
+            context.PushLayer(1.0f, VGBlendMode.Normal, 0.0f, null, soft);
+            context.FillRect(new Rectangle(8, 72, 24, 24), ByteColor(255, 0, 0));
             context.PopLayer();
-            context.PushLayer(1.0f, VGBlendMode.Normal, 0.0f, 2.0f, 1.0f);
-            context.FillRect(new Rectangle(72, 8, 20, 20), ByteColor(255, 0, 0));
-            context.PopLayer();
-            context.PushLayer(1.0f);
-            context.FillRect(new Rectangle(104, 8, 20, 20), ByteColor(0, 128, 255));
-            context.PopLayer();
-        }, sampleCount, VGBlendSpace.Encoded);
+        }, sampleCount, blendSpace);
 
         Assert.True((image != null) && image.Valid, "the scene rendered");
+        string name = $"{kind} x{sampleCount} {blendSpace}";
+        void NearBytes(uint x, uint y, int r, int g, int b)
+        {
+            Span<byte> p = image!.At(x, y);
+            string text = $"{name}: at {x},{y} read {p[0]},{p[1]},{p[2]} wanted {r},{g},{b}";
+            Assert.True(System.Math.Abs(p[0] - r) <= 2, text);
+            Assert.True(System.Math.Abs(p[1] - g) <= 2, text);
+            Assert.True(System.Math.Abs(p[2] - b) <= 2, text);
+        }
 
-        string name = $"{kind} x{sampleCount}";
-        Span<byte> grey = image!.At(18, 18);
-        string greyText = $"{name}: grey {grey[0]},{grey[1]},{grey[2]}";
-        Assert.True(System.Math.Abs(grey[0] - 54) <= 2, greyText);
-        Assert.True(System.Math.Abs(grey[1] - 54) <= 2, greyText);
-        Assert.True(System.Math.Abs(grey[2] - 54) <= 2, greyText);
-        Assert.True(System.Math.Abs(image.At(50, 18)[0] - 128) <= 2,
-            $"{name}: dimmed to half");
-        Assert.True((image.At(82, 18)[0] >= 253) && (image.At(82, 18)[1] <= 2),
-            $"{name}: vivid red stays red");
-        Assert.True((System.Math.Abs(image.At(114, 18)[1] - 128) <= 2)
-            && (image.At(114, 18)[2] >= 253), $"{name}: a plain layer, untouched");
+        NearBytes(18, 18, 54, 54, 54);
+        NearBytes(50, 18, 128, 128, 128);
+        NearBytes(82, 18, 255, 0, 0);
+        NearBytes(114, 18, 0, 128, 255);
+        NearBytes(18, 50, 0, 109, 109);
+        NearBytes(50, 50, 255, 255, 0);
+        NearBytes(80, 48, 0, 255, 0); // the square, inverted
+        NearBytes(88, 56, 0, 255, 0); // over its shadow
+        NearBytes(98, 66, 0, 0, 255); // the shadow alone
+        NearBytes(78, 66, 0, 0, 0); // beside both
+        NearBytes(20, 84, 255, 0, 0); // the square over its soft shadow
+        NearBytes(40, 100, 255, 255, 255); // the shadow's middle, past the square
+        byte edge = image!.At(48, 100)[0]; // its edge, a blur's half
+        Assert.True((edge > 40) && (edge < 230), $"{name}: soft edge {edge}");
     }
 
     /// A red half and a blue half meet at x = 64; a backdrop blur over the middle of the seam

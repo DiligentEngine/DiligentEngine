@@ -894,6 +894,22 @@ public class ShaderBlockLayoutTests
         ];
     }
 
+    private static FieldRow[] VGColorRows()
+    {
+        static FieldRow R(string shown, string field, int extra = 0) =>
+            Row<Diligent.VG.Renderer.VGColorUniforms>(shown, field, extra);
+
+        return
+        [
+            R("Red", nameof(Diligent.VG.Renderer.VGColorUniforms.Red)),
+            R("Green", nameof(Diligent.VG.Renderer.VGColorUniforms.Green)),
+            R("Blue", nameof(Diligent.VG.Renderer.VGColorUniforms.Blue)),
+            R("BlendSpace", nameof(Diligent.VG.Renderer.VGColorUniforms.BlendSpace)),
+            R("Pad", nameof(Diligent.VG.Renderer.VGColorUniforms.Pad)),
+            R("Unused", nameof(Diligent.VG.Renderer.VGColorUniforms.Unused)),
+        ];
+    }
+
     [Fact]
     public void EveryEngineBlockMatchesItsMirrorMemberByMember()
     {
@@ -1072,6 +1088,7 @@ public class ShaderBlockLayoutTests
             terrainChunk);
         Check("vg", ShaderStage.Vertex, ShaderFlags.None, "type.VGUniforms", VGUniformsRows());
         Check("vg_blur", ShaderStage.Fragment, ShaderFlags.None, "type.VGBlur", VGBlurRows());
+        Check("vg_color", ShaderStage.Fragment, ShaderFlags.None, "type.VGColor", VGColorRows());
     }
 
     /// A built-in material's cbuffer Material has no mirror struct: MaterialBuilder lays its

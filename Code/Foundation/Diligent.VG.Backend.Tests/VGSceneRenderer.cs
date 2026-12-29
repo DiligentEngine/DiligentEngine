@@ -75,11 +75,14 @@ internal static class VGSceneRenderer
             ShaderFlags.None);
         ShaderModuleHandle shadowFragment = shaders.GetVariant("vg_shadow",
             ShaderStage.Fragment, ShaderFlags.None);
+        ShaderModuleHandle colorFragment = shaders.GetVariant("vg_color",
+            ShaderStage.Fragment, ShaderFlags.None);
 
         // Else boxes would quietly tessellate, layers be opacity pushes and blurred layers
         // stay sharp, and their probes prove nothing.
         if (!boxVertex.IsValid || !boxFragment.IsValid || !layerFragment.IsValid
-            || !blurVertex.IsValid || !blurFragment.IsValid || !shadowFragment.IsValid)
+            || !blurVertex.IsValid || !blurFragment.IsValid || !shadowFragment.IsValid
+            || !colorFragment.IsValid)
         {
             return null;
         }
@@ -94,7 +97,7 @@ internal static class VGSceneRenderer
         using VGRenderer renderer = new VGRenderer();
         if (renderer.Initialize(device, vertex, fragment, drawFormat, 2, distanceField,
             gradRadial, gradConic, targetConfig, shadowFragment, boxVertex, boxFragment,
-            layerFragment, blurVertex, blurFragment).IsError)
+            layerFragment, blurVertex, blurFragment, colorFragment).IsError)
         {
             return null;
         }

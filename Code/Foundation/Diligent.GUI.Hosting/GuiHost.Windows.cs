@@ -110,7 +110,8 @@ public sealed partial class GuiHost
             m_shaders.BoxFragment,
             m_shaders.Layer,
             m_shaders.BlurVertex,
-            m_shaders.BlurFragment).IsError)
+            m_shaders.BlurFragment,
+            m_shaders.ColorFragment).IsError)
         {
             data.Dispose();
             return;
