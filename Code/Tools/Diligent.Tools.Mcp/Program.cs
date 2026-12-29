@@ -32,12 +32,14 @@ namespace Diligent.Tools.Mcp;
 /// the script language here, so there is no such surface and those tools do not exist.
 public static class Program
 {
-    // An entry point cannot carry [RequiresUnreferencedCode], which the pipeline's own surface
+    public static int Main(string[] args) => Diligent.Core.CrashWatch.Run(args, Start);
+
+    // The entry point's body cannot carry [RequiresUnreferencedCode], which the pipeline's own surface
     // asks of its callers, so the suppression is here: this host is never trimmed (see open
     // question 6).
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
         Justification = "Reaches Program.Serve, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
-    public static int Main(string[] args)
+    private static int Start(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);
 

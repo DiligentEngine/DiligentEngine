@@ -22,7 +22,9 @@ namespace Diligent.Tools.Launcher;
 ///   GPU: [--vulkan|--dx12|--webgpu|--null-gpu] [--gpu-validation|--no-gpu-validation]
 public static class Program
 {
-    public static int Main(string[] args)
+    public static int Main(string[] args) => Diligent.Core.CrashWatch.Run(args, Start);
+
+    private static int Start(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);
 

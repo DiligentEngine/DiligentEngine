@@ -30,12 +30,14 @@ namespace Diligent.Tools.Export;
 /// --platform, Android64 for an Android app's assets.
 public static class Program
 {
-    // An entry point cannot carry [RequiresUnreferencedCode], which is what the export's own
+    public static int Main(string[] args) => Diligent.Core.CrashWatch.Run(args, Start);
+
+    // The entry point's body cannot carry [RequiresUnreferencedCode], which is what the export's own
     // surface asks of its callers, so the suppression is here: this tool is never trimmed (see
     // open question 6).
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
         Justification = "Reaches Program.Export, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
-    public static int Main(string[] args)
+    private static int Start(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);
 

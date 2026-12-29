@@ -32,12 +32,14 @@ namespace Diligent.Tools.Cook;
 /// The exit code is 1 when any cook failed (the count is printed), 0 on success.
 public static class Program
 {
-    // An entry point cannot carry [RequiresUnreferencedCode], which is what the cook's own
+    public static int Main(string[] args) => Diligent.Core.CrashWatch.Run(args, Start);
+
+    // The entry point's body cannot carry [RequiresUnreferencedCode], which is what the cook's own
     // surface asks of its callers, so the attribute sits on the body it calls and the suppression
     // is here: this tool is never trimmed (see open question 6).
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
         Justification = "Reaches Program.Cook, which reflects; see open question 6. It cannot carry the annotation, and the editor and tools are not trimmed.")]
-    public static int Main(string[] args)
+    private static int Start(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);
 

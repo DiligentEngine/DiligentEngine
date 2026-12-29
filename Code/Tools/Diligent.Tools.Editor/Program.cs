@@ -6,5 +6,5 @@ namespace Diligent.Tools.Editor;
 /// runs the same editor with its packages linked in.
 public static class Program
 {
-    public static int Main(string[] args) => EditorMain.Run(args);
+    public static int Main(string[] args) => Diligent.Core.CrashWatch.Run(args, EditorMain.Run);
 }

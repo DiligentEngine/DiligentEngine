@@ -13,7 +13,9 @@ namespace Diligent.Player.Desktop;
 /// its packages linked in.
 public static class Program
 {
-    public static int Main(string[] args)
+    public static int Main(string[] args) => Diligent.Core.CrashWatch.Run(args, Start);
+
+    private static int Start(string[] args)
     {
         // The plugins this player links, before the run reads the registry.
         LinkedPlugins.Link();
