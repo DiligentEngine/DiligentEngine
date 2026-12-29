@@ -1,6 +1,5 @@
 using System;
 using Diligent.Core;
-using Diligent.Imaging;
 using Diligent.VG.SVG;
 
 namespace Diligent.GUI;
@@ -97,9 +96,11 @@ public static class Pictures
     }
 
     /// A picture by its source, as a resource provider has it: an SvgDrawable for an SVG source (a
-    /// .svg path or one written inline), an ImageDrawable otherwise, or, for a source with no file
-    /// ending, which is an id, whichever of the two the provider has, each borrowing the
-    /// provider's picture; null when the provider has none.
+    /// .svg path or one written inline), an ImageDrawable otherwise, of the region or sprite frame
+    /// a fragment names (ResourceProvider.Raster), or a SpriteClipDrawable for a fragment naming
+    /// a sprite atlas's clip, or, for a source with no file ending, which is an id, whichever of
+    /// SVG or image the provider has, each borrowing the provider's picture; null when the
+    /// provider has none.
     public static Drawable? PictureDrawable(ResourceProvider resources, ReadOnlySpan<char> path)
     {
         ArgumentNullException.ThrowIfNull(resources);
@@ -110,10 +111,19 @@ public static class Pictures
             return (svg != null) ? new SvgDrawable(svg) : null;
         }
 
-        ImageData? image = resources.LoadImage(path);
-        if (image != null)
+        if (resources.Raster(path, out SpriteImage sprite))
         {
-            return new ImageDrawable(image);
+            return new ImageDrawable(sprite);
+        }
+
+        ResourceProvider.SplitImageFragment(path, out ReadOnlySpan<char> file,
+            out ReadOnlySpan<char> fragment);
+        if (fragment.Length != 0)
+        {
+            return (resources.LoadSpriteClip(file, fragment, out SpriteClipImage? clip)
+                && (clip != null) && (clip.Frames.Count != 0))
+                ? new SpriteClipDrawable(clip)
+                : null;
         }
 
         // A source with no file ending, a resource id or an engine's brace-wrapped guid, says

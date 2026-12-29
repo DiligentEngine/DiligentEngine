@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Globalization;
 using System.Text;
+using Diligent.Core;
 using Diligent.Imaging;
 using Diligent.VG.SVG;
 
@@ -15,6 +17,11 @@ namespace Diligent.GUI;
 // inline, as a `data:image/svg+xml,...` URL with its markup percent encoded, plain, or base64
 // after `;base64`: the provider parses such a one once and keeps it as it keeps a named one, so a
 // box borrows either for as long as the provider lives.
+//
+// A raster source may name a part of its image after a `#`: `atlas.png#xywh=0,32,16,16`, Media
+// Fragments' region, which is what an @spritesheet's sprite becomes, or `{atlas}#walk_0`, a frame
+// or a clip of a sprite atlas resource, which a provider that has sprite atlases resolves
+// (LoadSprite, LoadSpriteClip).
 //
 // THE NAME. The Beef called this `IResourceProvider` and then had to say in a comment that it is
 // an abstract class and not an interface, because it keeps the inline SVGs it has parsed. In C#
@@ -45,6 +52,98 @@ public abstract class ResourceProvider
     /// provider keeps, parsed once and borrowed, drawn as paths at whatever size it fills; null
     /// when there is none. Callers ask Svg, which answers an inline one itself.
     public abstract SVGDocument? LoadSvg(ReadOnlySpan<char> path);
+
+    /// Frame `name` of the sprite atlas `atlas` names. False when the provider has no sprite
+    /// atlases (files have none), no such atlas or frame, or the sheet is still loading.
+    public virtual bool LoadSprite(ReadOnlySpan<char> atlas, ReadOnlySpan<char> name,
+        out SpriteImage sprite)
+    {
+        sprite = default;
+        return false;
+    }
+
+    /// Clip `name` of the sprite atlas `atlas` names, as LoadSprite loads a frame.
+    public virtual bool LoadSpriteClip(ReadOnlySpan<char> atlas, ReadOnlySpan<char> name,
+        out SpriteClipImage? clip)
+    {
+        clip = null;
+        return false;
+    }
+
+    /// A raster picture by its source: the whole image, the region a `#xywh=` fragment names, or
+    /// a sprite atlas's frame a `#name` fragment names. False when there is none, or none yet.
+    public bool Raster(ReadOnlySpan<char> source, out SpriteImage picture)
+    {
+        picture = default;
+        SplitImageFragment(source, out ReadOnlySpan<char> path, out ReadOnlySpan<char> fragment);
+        if ((fragment.Length == 0) || ParseRegionFragment(fragment, out picture.Region))
+        {
+            picture.Sheet = LoadImage(path);
+            return picture.Sheet != null;
+        }
+
+        return LoadSprite(path, fragment, out picture);
+    }
+
+    /// Splits a picture's source at its fragment: `atlas.png#xywh=0,0,8,8` into the path and
+    /// `xywh=0,0,8,8`. An inline SVG has none, since its markup may hold a `#`.
+    public static void SplitImageFragment(ReadOnlySpan<char> source, out ReadOnlySpan<char> path,
+        out ReadOnlySpan<char> fragment)
+    {
+        path = source;
+        fragment = default;
+        if (IsSvgDataUrl(source))
+        {
+            return;
+        }
+
+        int at = source.IndexOf('#');
+        if (at >= 0)
+        {
+            path = source[..at];
+            fragment = source[(at + 1)..];
+        }
+    }
+
+    /// Reads a Media Fragments region, `xywh=x,y,w,h` in pixels. False for any other fragment.
+    public static bool ParseRegionFragment(ReadOnlySpan<char> fragment, out Rectangle region)
+    {
+        region = default;
+        const string Prefix = "xywh=";
+        if ((fragment.Length <= Prefix.Length) || !fragment.StartsWith(Prefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        Span<float> v = stackalloc float[4];
+        int n = 0;
+        ReadOnlySpan<char> rest = fragment[Prefix.Length..];
+        while (n < 4)
+        {
+            int comma = rest.IndexOf(',');
+            ReadOnlySpan<char> part = ParseUtil.Trim((comma < 0) ? rest : rest[..comma]);
+            if (!float.TryParse(part, NumberStyles.Float, CultureInfo.InvariantCulture, out float number))
+            {
+                return false;
+            }
+
+            v[n++] = number;
+            if (comma < 0)
+            {
+                break;
+            }
+
+            rest = rest[(comma + 1)..];
+        }
+
+        if ((n != 4) || (v[2] <= 0.0f) || (v[3] <= 0.0f))
+        {
+            return false;
+        }
+
+        region = new Rectangle(v[0], v[1], v[2], v[3]);
+        return true;
+    }
 
     /// An SVG picture by its source: one written inline, as a data: URL, parsed the first time and
     /// kept here, and any other through LoadSvg. Borrowed; null when there is none, an inline one
@@ -161,6 +260,51 @@ public abstract class ResourceProvider
         ReadOnlySpan<char> end = source[^4..];
         return end.SequenceEqual(".svg") || end.SequenceEqual(".SVG");
     }
+}
+
+/// A picture cut from a sheet: the sheet, the region of it to draw (empty for all of it), and, for
+/// a trimmed sprite, the untrimmed frame's size and where the region sits in it.
+public struct SpriteImage
+{
+    /// Borrowed from the provider.
+    public ImageData? Sheet;
+
+    public Rectangle Region;
+
+    /// Zero: the region's size.
+    public Float2 FrameSize;
+
+    /// The region's top-left in the frame.
+    public Float2 FrameOffset;
+
+    /// The picture's natural size: the frame's, else the region's, else the sheet's.
+    public readonly Float2 Size
+    {
+        get
+        {
+            if ((FrameSize.X > 0.0f) && (FrameSize.Y > 0.0f))
+            {
+                return FrameSize;
+            }
+
+            if ((Region.Width > 0.0f) && (Region.Height > 0.0f))
+            {
+                return new Float2(Region.Width, Region.Height);
+            }
+
+            return (Sheet != null) ? new Float2(Sheet.Width, Sheet.Height) : default;
+        }
+    }
+}
+
+/// A sprite atlas's clip: its frames in the order they play, each held as long.
+public sealed class SpriteClipImage
+{
+    public List<SpriteImage> Frames { get; } = [];
+
+    public float SecondsPerFrame { get; set; } = 0.1f;
+
+    public bool Loop { get; set; } = true;
 }
 
 /// The data: URL decoding ResourceProvider keeps out of the public surface.

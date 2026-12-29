@@ -88,45 +88,6 @@ internal static partial class StyleApplierDetail
         return false;
     }
 
-    /// An image's path and, after `#xywh=`, the region of it to draw, as Media Fragments write
-    /// one; with no region, all of it.
-    public static ReadOnlySpan<char> ImagePath(ReadOnlySpan<char> url, out Rectangle region)
-    {
-        region = default;
-
-        const string Fragment = "#xywh=";
-        for (int i = 0; i + Fragment.Length <= url.Length; i++)
-        {
-            if (!url.Slice(i, Fragment.Length).Equals(Fragment, StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            ReadOnlySpan<char> rest = url[(i + Fragment.Length)..];
-            Span<float> v = stackalloc float[4];
-            int n = 0;
-            List<Range> parts = [];
-            ParseUtil.SplitTopLevel(rest, ',', parts);
-            foreach (Range r in parts)
-            {
-                float? number = CSSValues.ParseLength(ParseUtil.Trim(rest[r]));
-                if (number.HasValue && (n < 4))
-                {
-                    v[n++] = number.Value;
-                }
-            }
-
-            if (n == 4)
-            {
-                region = new Rectangle(v[0], v[1], v[2], v[3]);
-            }
-
-            return url[..i];
-        }
-
-        return url;
-    }
-
     /// border-image: a url, one to four slices, an optional fill, optional widths and outsets
     /// after slashes, and one or two repeat keywords. See the file comment.
     public static void ParseBorderImage(ReadOnlySpan<char> value, ResourceProvider? resources,
@@ -274,13 +235,15 @@ internal static partial class StyleApplierDetail
         }
         else
         {
-            ReadOnlySpan<char> path = ImagePath(source, out Rectangle region);
-            outImage.Image = resources.LoadImage(path);
-            if (outImage.Image == null)
+            // A region (`#xywh=`) or a sprite atlas's frame (`{atlas}#name`) is sliced alone; a
+            // trimmed frame is sliced as it was cut.
+            if (!resources.Raster(source, out SpriteImage picture))
             {
                 return;
             }
 
+            outImage.Image = picture.Sheet!;
+            Rectangle region = picture.Region;
             outImage.Source = region;
             iw = (region.Width > 0.0f) ? region.Width : outImage.Image.Width;
             ih = (region.Width > 0.0f) ? region.Height : outImage.Image.Height;

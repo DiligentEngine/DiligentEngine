@@ -8,6 +8,9 @@ namespace Diligent.GUI;
 // A picture in its content box, placed as CSS places a replaced element's: `object-fit` sizes it,
 // `object-position` places it, and cover clips what overflows. Its picture is a Drawable from code
 // or `src` from markup or a sheet, loaded through the GUI's resource provider when first needed.
+// A source may name a part of its image (`atlas.png#xywh=0,0,16,16`), a sheet's sprite
+// (`src: url(star)` in a sheet with an @spritesheet naming it), or a sprite atlas resource's frame
+// or clip (`{atlas}#walk`); a clip plays on the GUI's clock.
 //
 // SIZED BY ONE AXIS ALONE, IT KEEPS ITS ASPECT RATIO on the other, as an `<img>` does. That is the
 // one behaviour here that is not just arithmetic: MeasureContent checks which axes the STYLE
@@ -77,6 +80,9 @@ public partial class Image : UIWidget
     private Drawable? m_drawable;
     private string m_source = string.Empty;
     private bool m_sourceLoaded = true;
+
+    /// The picture a TickAction advances.
+    private Drawable? m_playing;
     private ObjectFit m_fit = ObjectFit.Fill;
     private ObjectPositionAxis m_positionX = new ObjectPositionAxis();
     private ObjectPositionAxis m_positionY = new ObjectPositionAxis();
@@ -100,17 +106,20 @@ public partial class Image : UIWidget
         // Its size follows its picture's.
         RequestLayout();
         Invalidate();
+        Play();
     }
 
     public Drawable? Drawable => m_drawable;
 
-    /// Its picture by path, loaded through the GUI's resource provider when first needed.
+    /// Its picture by path, loaded through the GUI's resource provider when first needed. A style
+    /// sheet writes it as `url(path)`, which is read as the path.
     [GuiProperty("src")]
     public string Source
     {
         get => m_source;
         set
         {
+            value = ImageDetail.UnwrapUrl(value ?? string.Empty);
             if (value == m_source)
             {
                 return;
@@ -345,6 +354,7 @@ public partial class Image : UIWidget
     public override void OnLayout()
     {
         LoadSource();
+        Play(); // a picture set before the widget was in a GUI starts once it is
         base.OnLayout();
     }
 
@@ -427,7 +437,42 @@ public partial class Image : UIWidget
             // picture and all.
             RequestLayout();
             Invalidate();
+            Play();
         }
+    }
+
+    /// Advances an animated picture on the GUI's clock until it stops or is replaced.
+    private void Play()
+    {
+        Drawable? drawable = m_drawable;
+        if ((drawable == null) || ReferenceEquals(drawable, m_playing) || !drawable.IsAnimated
+            || (ActionManager == null))
+        {
+            return;
+        }
+
+        // An older picture's clock sees it is not this one and stops.
+        m_playing = drawable;
+        RunAction(new TickAction(elapsed =>
+        {
+            if (!ReferenceEquals(m_playing, drawable))
+            {
+                return false; // replaced
+            }
+
+            if (drawable.Advance(elapsed))
+            {
+                Invalidate();
+            }
+
+            if (drawable.IsAnimated)
+            {
+                return true;
+            }
+
+            m_playing = null; // a clip played once has ended
+            return false;
+        }));
     }
 }
 
@@ -436,6 +481,24 @@ internal static partial class ImageDetail
 {
     /// By ObjectFit.
     public static readonly string[] FitNames = ["fill", "contain", "cover", "none", "scale-down"];
+
+    /// `url(path)`, quoted or not, as its path; any other text as it is.
+    public static string UnwrapUrl(string text)
+    {
+        ReadOnlySpan<char> view = ParseUtil.Trim(text);
+        if ((view.Length > 5) && view.StartsWith("url(", StringComparison.Ordinal) && (view[^1] == ')'))
+        {
+            view = ParseUtil.Trim(view[4..^1]);
+            if ((view.Length >= 2) && ((view[0] == '"') || (view[0] == '\'')) && (view[^1] == view[0]))
+            {
+                view = view[1..^1];
+            }
+
+            return new string(view);
+        }
+
+        return (view.Length == text.Length) ? text : new string(view);
+    }
 
     public static float ParseNumber(ReadOnlySpan<char> text) =>
         (float)(TextRunsDetail.ParseFloat(text) ?? 0.0);

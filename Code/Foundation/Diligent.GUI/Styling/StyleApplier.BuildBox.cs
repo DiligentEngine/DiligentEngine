@@ -135,10 +135,12 @@ internal static partial class StyleApplierDetail
                 }
                 else if (resources != null)
                 {
-                    // A sprite's region too.
-                    ReadOnlySpan<char> imagePath = ImagePath(path, out Rectangle region);
-                    outLayer.Source = region;
-                    outLayer.Image = resources.LoadImage(imagePath);
+                    // Also a region or a sprite atlas's frame, drawn as cut, untrimmed.
+                    if (resources.Raster(path, out SpriteImage picture))
+                    {
+                        outLayer.Image = picture.Sheet;
+                        outLayer.Source = picture.Region;
+                    }
                 }
 
                 if ((outLayer.Image == null) && (outLayer.Svg == null))
