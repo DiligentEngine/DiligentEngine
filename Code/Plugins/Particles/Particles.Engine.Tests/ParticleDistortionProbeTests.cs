@@ -19,6 +19,10 @@ namespace Particles.Tests;
 /// pixel on the red half reads green when the particle moves the picture east by more than the
 /// probe's distance from the split. Only east-west offsets are used, so the answer does not
 /// depend on which way a backend stores its rows.
+///
+/// Also two plain billboards in the same frame, one drawn before tonemap and one after it, each
+/// probed over its own half: the one after keeps its authored colour, and fades into the ground
+/// when it is soft, so it reads the scene's depth.
 public sealed class ParticleDistortionProbeTests
 {
     private const uint Size = 64;
@@ -44,6 +48,38 @@ public sealed class ParticleDistortionProbeTests
 
         /// A ribbon over the probe reading an eastward offset map along its length.
         Ribbon,
+
+        /// Two half-red billboards flat over the ground: one over the probe drawn before
+        /// tonemap, one over its mirror east of the split drawn after it.
+        Colours,
+    }
+
+    /// The probe's mirror east of the split, on the green half.
+    private const uint EastProbeX = Size - ProbeX;
+
+    /// Both billboards in the one frame, so the alpha blend draws into the HDR colour and into
+    /// the target in turn, each with a pipeline of its own.
+    [Fact]
+    public void ABillboardDrawnAfterTonemapKeepsItsColourAndIsStillSoft()
+    {
+        using Fixture fixture = new Fixture();
+        if (!fixture.Ready)
+        {
+            Assert.Skip("no Vulkan device or no shaders here");
+            return;
+        }
+
+        byte[] before = Probe(fixture, Draw.Colours, ProbeX);
+        byte[] after = Probe(fixture, Draw.Colours, EastProbeX);
+        string seen = $"before tonemap ({before[0]}, {before[1]}), after ({after[0]}, {after[1]})";
+
+        // Linear 0.5 is 188 in sRGB, exactly, after tonemap; the tone map moves it before.
+        Assert.True((after[0] >= 185) && (after[0] <= 191) && (after[1] < 5), seen);
+        Assert.True((before[0] > 50) && ((before[0] < 180) || (before[0] > 196)), seen);
+
+        // A unit over the ground with a fade band of four, it lets most of the green through.
+        byte[] soft = Probe(fixture, Draw.Colours, EastProbeX, 4.0f);
+        Assert.True((soft[0] < after[0] - 40) && (soft[1] > 60), $"soft ({soft[0]}, {soft[1]})");
     }
 
     [Fact]
@@ -79,7 +115,9 @@ public sealed class ParticleDistortionProbeTests
         Assert.True((bent[1] > 100) && (bent[0] < 50), $"moved east, green ({bent[0]}, {bent[1]})");
     }
 
-    private static byte[] Probe(Fixture fixture, Draw draw)
+    /// `probeX` picks the pixel; `softDistance` softens the billboard drawn after tonemap.
+    private static byte[] Probe(Fixture fixture, Draw draw, uint probeX = ProbeX,
+        float softDistance = 0.0f)
     {
         IDevice device = fixture.Device!;
         Diligent.Shaders.ShaderSystem shaders = fixture.Host!.System!;
@@ -171,6 +209,36 @@ public sealed class ParticleDistortionProbeTests
                 };
             }
 
+            if (draw == Draw.Colours)
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    Float3 at = new Float3((i == 0) ? ProbeWorldX : -ProbeWorldX, 1.0f, 0);
+                    ParticleBillboardInstance[] one =
+                    [
+                        new ParticleBillboardInstance
+                        {
+                            Position = at,
+                            Width = 0.6f,
+                            Height = 0.6f,
+                            Mode = 2.0f, // flat on the ground
+                            SoftDistance = (i == 0) ? 0.0f : softDistance,
+                            Color = new Float4(0.5f, 0, 0, 1), // linear
+                            UvRect = new Float4(0, 0, 1, 1),
+                        },
+                    ];
+                    ParticleBillboardRenderData data = scene.Add<ParticleBillboardRenderData>();
+                    data.Category = (i == 0) ? RenderCategories.Transparent : RenderCategories.WorldUI;
+                    data.RendererId = particleRenderer.RendererId;
+                    data.WorldCenter = at;
+                    data.WorldRadius = 1.0f;
+                    data.Instances = one;
+                    data.Count = 1;
+                    data.Texture = whiteView;
+                    data.Blend = ParticleBlendMode.Alpha;
+                }
+            }
+
             if (draw == Draw.Ribbon)
             {
                 // Along +X, its u running east and its v across it, north to south.
@@ -211,7 +279,7 @@ public sealed class ParticleDistortionProbeTests
 
             CapturedImage image = Render(device, frame, scene, camera);
             Assert.True(image.Valid);
-            return image.At(ProbeX, Size / 2).ToArray();
+            return image.At(probeX, Size / 2).ToArray();
         }
         finally
         {

@@ -3030,7 +3030,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">16394791849041494097</u64>
-					<u32 name="version">3</u32>
+					<u32 name="version">4</u32>
 				</array>
 				<string name="effect">42e90a76-8567-4118-98aa-4b4aeaa6aae6</string>
 				<string name="mesh">00000000-0000-0000-0000-000000000000</string>
@@ -3041,6 +3041,7 @@
 				<bool name="visible">true</bool>
 				<bool name="autoPlay">true</bool>
 				<f32 name="sizeScale">1</f32>
+				<bool name="postTonemap">false</bool>
 			</object>
 		</object>
 		<object>
@@ -3049,7 +3050,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">16394791849041494097</u64>
-					<u32 name="version">3</u32>
+					<u32 name="version">4</u32>
 				</array>
 				<string name="effect">28b0f327-bd16-403e-b7f4-dd9a3b866761</string>
 				<string name="mesh">00000000-0000-0000-0000-000000000000</string>
@@ -3060,6 +3061,7 @@
 				<bool name="visible">true</bool>
 				<bool name="autoPlay">true</bool>
 				<f32 name="sizeScale">1</f32>
+				<bool name="postTonemap">false</bool>
 			</object>
 		</object>
 		<object>
@@ -3068,7 +3070,7 @@
 			<object name="data">
 				<array name="dataVersions" count="1">
 					<u64 name="type">16394791849041494097</u64>
-					<u32 name="version">3</u32>
+					<u32 name="version">4</u32>
 				</array>
 				<string name="effect">67615a22-5429-4d6f-bf3e-aaa80065c8bc</string>
 				<string name="mesh">00000000-0000-0000-0000-000000000000</string>
@@ -3079,6 +3081,7 @@
 				<bool name="visible">true</bool>
 				<bool name="autoPlay">true</bool>
 				<f32 name="sizeScale">1</f32>
+				<bool name="postTonemap">false</bool>
 			</object>
 		</object>
 		<object>

@@ -435,7 +435,32 @@ public class ParticleEffectRefTests
         Assert.True(reader.IsOk);
         Assert.True(olderManager.Get(entity).AutoPlay);
         Assert.Equal(1.0f, olderManager.Get(entity).SizeScale);
+        Assert.False(olderManager.Get(entity).PostTonemap); // drawn before the tone map
         Assert.Equal(77u, trailing);
+    }
+
+    /// A placement's post tonemap switch persists with the scene.
+    [Fact]
+    public void PostTonemapRoundTrips()
+    {
+        MemoryStream blob = new MemoryStream();
+        using (Scene authored = new Scene())
+        {
+            ParticleEffectComponentManager manager =
+                authored.AddSystem<ParticleEffectComponentManager>();
+            manager.Add(authored.CreateEntity("Board")).PostTonemap = true;
+
+            BinarySerializer writer = new BinarySerializer(blob, SerializeMode.Write);
+            SceneSerializer.SerializeScene(writer, authored);
+            Assert.True(writer.IsOk);
+        }
+
+        using Scene loaded = new Scene();
+        ParticleEffectComponentManager loadedManager =
+            loaded.AddSystem<ParticleEffectComponentManager>();
+        _ = blob.Seek(0, System.IO.SeekOrigin.Begin);
+        SceneSerializer.SerializeScene(new BinarySerializer(blob, SerializeMode.Read), loaded);
+        Assert.True(loadedManager.Get(Sole(loadedManager)).PostTonemap);
     }
 
     /// A placement's size scale persists with the scene.
@@ -593,6 +618,50 @@ public class ParticleEffectRefTests
             Assert.Equal(0.3f, distortion.Radius);
             Assert.Equal(0.2f, distortion.Width);
         }
+    }
+
+    /// A placement drawn after tonemap puts its billboards and ribbons among the Post Tonemap
+    /// sprites (the WorldUI category); a distorting system keeps its own pass.
+    [Theory]
+    [InlineData(ParticleRenderMode.Billboard, ParticleBlendMode.Alpha, false)]
+    [InlineData(ParticleRenderMode.Billboard, ParticleBlendMode.Alpha, true)]
+    [InlineData(ParticleRenderMode.Billboard, ParticleBlendMode.Distortion, true)]
+    [InlineData(ParticleRenderMode.Trail, ParticleBlendMode.Alpha, false)]
+    [InlineData(ParticleRenderMode.Trail, ParticleBlendMode.Alpha, true)]
+    [InlineData(ParticleRenderMode.Trail, ParticleBlendMode.Distortion, true)]
+    public void APostTonemapPlacementDrawsItsBillboardsAndRibbonsInTheWorldUICategory(
+        ParticleRenderMode mode, ParticleBlendMode blend, bool postTonemap)
+    {
+        ParticleResources.RegisterAll();
+        using Scene scene = new Scene();
+        ParticleEffectComponentManager manager = scene.AddSystem<ParticleEffectComponentManager>();
+        ParticleEffectResource resource = new ParticleEffectResource();
+        ParticleSystem system = resource.Effect.AddSystem(4);
+        system.RenderMode = mode;
+        system.AddInitializer<LifetimeInitializer>().Lifetime = new RangeFloat(10.0f, 10.0f);
+        system.AddInitializer<VelocityInitializer>().BaseVelocity = new Float3(4, 0, 0);
+        system.Emitter.Mode = EmissionMode.Burst;
+        system.Emitter.BurstCount = 1;
+        system.Trail.Enabled = true;
+        system.BlendMode = blend;
+
+        EntityHandle entity = scene.CreateEntity("Spark");
+        scene.SetLocalPosition(entity, new Float3(0, 0, -10));
+        ref ParticleEffectComponent component = ref manager.Add(entity);
+        component.EffectAsset.SetDirect(resource);
+        component.PostTonemap = postTonemap;
+        for (int step = 0; step < 8; step++)
+        {
+            scene.Update(0.05f);
+        }
+
+        ExtractedScene snapshot = new ExtractedScene();
+        manager.ExtractRenderData(snapshot);
+        Assert.Equal(1, snapshot.Size);
+        ushort expected = (blend == ParticleBlendMode.Distortion) ? RenderCategories.Distortion
+            : postTonemap ? RenderCategories.WorldUI
+            : RenderCategories.Transparent;
+        Assert.Equal(expected, snapshot.Items[0]!.Category);
     }
 
     /// A ribbon draws its texture's centre column along its length by default, and stretched

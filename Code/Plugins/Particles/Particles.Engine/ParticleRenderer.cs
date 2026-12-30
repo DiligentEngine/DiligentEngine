@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Diligent.Core;
 using Diligent.Materials;
 using Diligent.Render;
@@ -37,10 +38,6 @@ public sealed class ParticleRenderer : Renderer, IDisposable
     /// The soft dot's edge, in pixels.
     private const uint DotSize = 64;
 
-    /// One pipeline per blend mode. The enum carries no count of its own, so this is the
-    /// single place that has to grow when a mode is added.
-    private const int BlendModeCount = 5;
-
     /// The ring sizing's chunk.
     private const uint Chunk = 8192;
 
@@ -61,10 +58,10 @@ public sealed class ParticleRenderer : Renderer, IDisposable
     /// This frame's scene depth groups.
     private readonly List<BindGroupHandle> m_depthGroups = [];
 
-    private readonly ParticlePipelineEntry[] m_billboard =
-        new ParticlePipelineEntry[BlendModeCount];
+    /// One per blend mode and colour format (PipelineSlot).
+    private readonly List<ParticlePipelineEntry> m_billboard = [];
 
-    private readonly ParticlePipelineEntry[] m_trail = new ParticlePipelineEntry[BlendModeCount];
+    private readonly List<ParticlePipelineEntry> m_trail = [];
 
     private BindGroupLayoutHandle m_viewLayout = BindGroupLayoutHandle.Invalid;
     private BindGroupLayoutHandle m_texLayout = BindGroupLayoutHandle.Invalid;
@@ -712,14 +709,13 @@ public sealed class ParticleRenderer : Renderer, IDisposable
     private RenderPipelineHandle EnsurePipeline(TextureFormat colorFormat,
         ParticleBlendMode mode)
     {
-        ref ParticlePipelineEntry entry = ref m_billboard[(int)mode];
+        ref ParticlePipelineEntry entry = ref PipelineSlot(m_billboard, colorFormat, mode);
 
         // A reload bumps the version, which is what rebuilds a stale pipeline.
         string vertexShader = VertexShaderFor("particle", mode);
         string pixelShader = PixelShaderFor("particle", mode);
         ulong shaderVersion = m_shaders.Version(vertexShader) + m_shaders.Version(pixelShader);
-        if (entry.Pso.IsValid && (entry.Format == colorFormat)
-            && (entry.ShaderVersion == shaderVersion))
+        if (entry.Pso.IsValid && (entry.ShaderVersion == shaderVersion))
         {
             return entry.Pso;
         }
@@ -767,20 +763,52 @@ public sealed class ParticleRenderer : Renderer, IDisposable
         }
 
         entry.Pso = pso;
-        entry.Format = colorFormat;
         entry.ShaderVersion = shaderVersion;
         return pso;
+    }
+
+    /// The pipeline slot for a blend mode drawing into a colour format, made empty the first time.
+    /// One per format, not one rebuilt when the format changes: an effect drawn before tonemap
+    /// (the HDR colour) and one after it (the target's) in the same frame each keep theirs, and a
+    /// pipeline an earlier pass recorded is never destroyed under it.
+    private static ref ParticlePipelineEntry PipelineSlot(List<ParticlePipelineEntry> slots,
+        TextureFormat colorFormat, ParticleBlendMode mode)
+    {
+        Span<ParticlePipelineEntry> span = CollectionsMarshal.AsSpan(slots);
+        for (int i = 0; i < span.Length; i++)
+        {
+            if ((span[i].Format == colorFormat) && (span[i].Mode == mode))
+            {
+                return ref span[i];
+            }
+        }
+
+        slots.Add(new ParticlePipelineEntry { Format = colorFormat, Mode = mode });
+        return ref CollectionsMarshal.AsSpan(slots)[^1];
+    }
+
+    private void DestroyPipelines(List<ParticlePipelineEntry> slots)
+    {
+        Span<ParticlePipelineEntry> span = CollectionsMarshal.AsSpan(slots);
+        for (int i = 0; i < span.Length; i++)
+        {
+            if (span[i].Pso.IsValid)
+            {
+                m_device.DestroyRenderPipeline(ref span[i].Pso);
+            }
+        }
+
+        slots.Clear();
     }
 
     private RenderPipelineHandle EnsureTrailPipeline(TextureFormat colorFormat,
         ParticleBlendMode mode)
     {
-        ref ParticlePipelineEntry entry = ref m_trail[(int)mode];
+        ref ParticlePipelineEntry entry = ref PipelineSlot(m_trail, colorFormat, mode);
         string vertexShader = VertexShaderFor("particletrail", mode);
         string pixelShader = PixelShaderFor("particletrail", mode);
         ulong shaderVersion = m_shaders.Version(vertexShader) + m_shaders.Version(pixelShader);
-        if (entry.Pso.IsValid && (entry.Format == colorFormat)
-            && (entry.ShaderVersion == shaderVersion))
+        if (entry.Pso.IsValid && (entry.ShaderVersion == shaderVersion))
         {
             return entry.Pso;
         }
@@ -835,7 +863,6 @@ public sealed class ParticleRenderer : Renderer, IDisposable
         }
 
         entry.Pso = pso;
-        entry.Format = colorFormat;
         entry.ShaderVersion = shaderVersion;
         return pso;
     }
@@ -1040,21 +1067,8 @@ public sealed class ParticleRenderer : Renderer, IDisposable
             m_device.DestroyBindGroup(ref m_viewBindGroup);
         }
 
-        for (int i = 0; i < m_billboard.Length; i++)
-        {
-            if (m_billboard[i].Pso.IsValid)
-            {
-                m_device.DestroyRenderPipeline(ref m_billboard[i].Pso);
-            }
-        }
-
-        for (int i = 0; i < m_trail.Length; i++)
-        {
-            if (m_trail[i].Pso.IsValid)
-            {
-                m_device.DestroyRenderPipeline(ref m_trail[i].Pso);
-            }
-        }
+        DestroyPipelines(m_billboard);
+        DestroyPipelines(m_trail);
 
         if (m_trailIndexBuffer.IsValid)
         {

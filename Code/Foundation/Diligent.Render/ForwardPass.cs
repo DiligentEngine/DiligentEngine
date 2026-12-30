@@ -301,11 +301,13 @@ public sealed class ForwardPass : IDisposable
                 view.ViewportHeight);
             _ = builder.NeverCull();
 
+            // The depth is a read only target here, as in the transparent pass: its view softens
+            // the particles drawn after tonemap.
             _ = builder.SetBundleExecute((encoder, bundles) =>
                 ResolveAndEmit(view, registry, encoder, frameIndex, viewIndex, colorFormat,
                     drawViewProj, prevViewProj, new Float2(0, 0), new Float2(0, 0),
                     PassAffinity.PostTonemap, new ClusterBinding(), new ShadowBinding(),
-                    new IblBinding(), bundles, TextureViewHandle.Invalid, false, 0, 0));
+                    new IblBinding(), bundles, graph.GetTextureView(depth), false, 0, 0));
         });
     }
 

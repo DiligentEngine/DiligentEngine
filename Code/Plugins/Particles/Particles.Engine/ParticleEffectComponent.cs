@@ -21,7 +21,7 @@ namespace Particles;
 /// The instance, the clone and the caches are the MANAGER'S to make and drop, as they were when
 /// a component could not own heap data at all: the manager is still where an attach and a
 /// destroy happen.
-[SerializableComponent("particle_effect", 3, 1)]
+[SerializableComponent("particle_effect", 4, 1)]
 [DisplayName("Particle Effect")]
 [Category("Effects")]
 [Description("Plays a particle effect at the entity: billboards, trails, meshes or lights.")]
@@ -62,6 +62,14 @@ public struct ParticleEffectComponent : ISerializable, IComponentResources
     public float LightRange = 4.0f;
 
     public bool Visible = true;
+
+    /// Billboards and trails drawn AFTER tonemap, in their authored colours, sorted among the Post
+    /// Tonemap sprites: a board's effects over pictures that keep their painted colours. Still
+    /// hidden behind the scene. Mesh systems keep their material's pass, and a distorting system
+    /// its own.
+    [DisplayName("Post Tonemap")]
+    [Description("Draws the billboards and trails after tone mapping, in their authored colours, sorted with the Post Tonemap sprites. Still hidden behind the scene.")]
+    public bool PostTonemap;
 
     /// Emits as soon as the effect attaches. Off, it waits for Play: an attack's effect that
     /// starts idle.
@@ -132,6 +140,12 @@ public struct ParticleEffectComponent : ISerializable, IComponentResources
         if ((ar.Mode == SerializeMode.Write) || (ar.Version >= 3))
         {
             SerializeValue(ar, "sizeScale", ref SizeScale);
+        }
+
+        // Data version 4: postTonemap; an earlier record draws before the tone map.
+        if ((ar.Mode == SerializeMode.Write) || (ar.Version >= 4))
+        {
+            SerializeValue(ar, "postTonemap", ref PostTonemap);
         }
     }
 }
